@@ -123,6 +123,12 @@ export interface Segment {
   contacted: number;
   replied: number;
   meetings: number;
+  /**
+   * Won after the first contact (ML-22). Beside the reply rate it is the
+   * calibration the priority breakdown was missing: whether Hot companies
+   * end up won more often than Warm ones, not only answered more often.
+   */
+  won: number;
   replyRate: number | null;
   /** 95% Wilson interval on the reply rate, or null with no contacts. */
   interval: [number, number] | null;
@@ -292,6 +298,8 @@ interface Journey {
   firstInboundAfter: PerfTouch | null;
   firstInbound: PerfTouch | null;
   meetingAt: number | null;
+  /** The first `won` outcome after the first outbound touch, as for meetings. */
+  wonAt: number | null;
   lastTouchAt: number | null;
 }
 
@@ -304,6 +312,7 @@ function journeys(input: PerfInput): Map<string, Journey> {
       firstInboundAfter: null,
       firstInbound: null,
       meetingAt: null,
+      wonAt: null,
       lastTouchAt: null,
     });
   }
@@ -323,6 +332,13 @@ function journeys(input: PerfInput): Map<string, Journey> {
     if (t.kind === "meeting" && j.firstOutbound && j.meetingAt === null && at >= Date.parse(j.firstOutbound.occurredAt)) {
       j.meetingAt = at;
     }
+  }
+  for (const o of input.outcomes) {
+    if (o.kind !== "won" || !o.opportunityId) continue;
+    const j = byOpp.get(o.opportunityId);
+    if (!j?.firstOutbound) continue;
+    const at = Date.parse(o.occurredAt);
+    if (at >= Date.parse(j.firstOutbound.occurredAt) && (j.wonAt === null || at < j.wonAt)) j.wonAt = at;
   }
   for (const o of input.outcomes) {
     if (o.kind !== "meeting" || !o.opportunityId) continue;
@@ -392,6 +408,7 @@ function segmentsBy(
         contacted: list.length,
         replied,
         meetings: list.filter((j) => j.meetingAt !== null).length,
+        won: list.filter((j) => j.wonAt !== null).length,
         replyRate: list.length ? replied / list.length : null,
         interval: wilson(replied, list.length),
         companies: list.slice(0, 25).map((j) => ({ id: j.opp.id, name: j.opp.company })),

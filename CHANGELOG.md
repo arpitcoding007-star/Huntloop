@@ -9,6 +9,11 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- Performance → Where replies come from has a **Won** column, so each split
+  (priority, source, trigger, channel, owner, product) shows wins after the
+  first contact beside replies and meetings. Under Priority it is the check
+  on the score: whether Hot companies are won more often, not only answered
+  more often. The segments CSV carries it too.
 - The site describes itself to machines, in its own words: JSON-LD on the
   home page (the organisation and the product, no prices or ratings),
   `/llms.txt` for AI assistants (built from the same lists as the use-case
