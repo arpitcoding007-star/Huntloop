@@ -37,22 +37,32 @@ export function UsageCard({ rows, planName }: { rows: UsageRow[]; planName: stri
             const badge = level === "near" || level === "at" || level === "unknown" ? BADGE[level] : null;
             const share = r.readable && r.limit && r.used !== null ? Math.min(1, r.used / r.limit) : null;
             return (
-              <div key={r.metric} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2.5">
-                <dt className="min-w-[200px] flex-1 text-[13px] text-fg">{r.label}</dt>
+              /* Two lines on a phone, one from `sm`: the label with its badge,
+                 then the bar and the count. The count never wraps, and the
+                 bar takes whatever width is left, so "845 of 1,000 this
+                 month" cannot break across lines or push the badge sideways. */
+              <div key={r.metric} className="flex flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-4">
+                <dt className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-fg">
+                  <span>{r.label}</span>
+                  {badge && (
+                    <Badge variant={badge.variant} className="shrink-0 whitespace-nowrap">
+                      {badge.text}
+                    </Badge>
+                  )}
+                </dt>
                 <dd className="flex items-center gap-3 text-[13px] tabular-nums text-fg-secondary">
                   {share !== null && (
-                    <span aria-hidden className="h-1.5 w-24 overflow-hidden rounded-full bg-hover">
+                    <span aria-hidden className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-hover sm:w-24 sm:flex-none">
                       <span
                         className={`block h-full rounded-full ${level === "at" ? "bg-danger" : level === "near" ? "bg-warning" : "bg-brand"}`}
                         style={{ width: `${Math.round(share * 100)}%` }}
                       />
                     </span>
                   )}
-                  <span>
+                  <span className="min-w-[8.75rem] shrink-0 whitespace-nowrap text-right">
                     {usageText(r.used, r.limit, r.readable)}
                     {r.readable && r.period ? ` ${r.period}` : ""}
                   </span>
-                  {badge && <Badge variant={badge.variant}>{badge.text}</Badge>}
                 </dd>
               </div>
             );
