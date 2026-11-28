@@ -4,6 +4,8 @@
 // needs: E engine schedule · A AI key · D data providers · M mailbox sign-in · K encryption key · R email sender · X Exchange switch · - nothing further
 // evidence: ids from audit/pass-22/results.json, "suite:<name>", "prod:<probe>", "code:<finding>"
 export const STATUS = { L: "Live", B: "Built and tested", P: "Partial", X: "Not working", N: "Not implemented", F: "Planned", C: "Under consideration" };
+/** What a "needs" letter stands for, in words a reader can act on. */
+export const NEEDS = { E: "Engine schedule (CRON_SECRET and a scheduler)", A: "AI key (ANTHROPIC_API_KEY)", D: "Data provider keys", M: "Google or Microsoft mailbox sign-in", K: "Encryption key (MAILBOX_ENCRYPTION_KEY)", R: "Email sender (RESEND_API_KEY, EMAIL_FROM)", X: "Exchange switch (HUNTLOOP_EXCHANGE)" };
 export const CATS = [
 ["Public Website", "What anyone can use without an account", [
 ["View product, pricing and use-case pages","L","-","prod:pages"],
@@ -11,7 +13,7 @@ export const CATS = [
 ["Switch between light, dark and system themes","L","-","prod:pages theme"],
 ["Read terms, privacy and acceptable-use pages","P","-","prod:pages","Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding"],
 ["Read any company’s website before signing up","B","A","pub.discover prod:discover","Live page answers “That didn’t work”: the AI key and PUBLIC_RESEARCH_ENABLED are not set"],
-["Open the site at huntloop.pro without www","X","-","prod:apex","TLS certificate does not match the host; only www.huntloop.pro works"],
+["Open the site at huntloop.pro without www","L","-","prod:apex"],
 ]],
 ["Accounts and Onboarding", "From sign-up to a working workspace", [
 ["Open the sign-in and sign-up pages","L","-","prod:pages acct.login-page"],
@@ -26,7 +28,7 @@ export const CATS = [
 ["Use a personal, one-person workspace","B","-","suite:live"],
 ["Edit your name and kind of work","B","-","prof.name suite:live"],
 ["Change the sign-in email address","P","-","code:auth-update","Built; the confirmation emails have not been tested against the live sign-in service"],
-["Add a profile picture","N","-","code:no-ui","No image storage or upload"],
+["Add a profile picture","B","-","suite:live suite:web suite:db"],
 ]],
 ["B2B Lead Generation", "Turning a target profile into qualified companies", [
 ["Define the ideal customer profile: segments, sizes, regions, triggers, exclusions","B","-","icp.save"],
@@ -276,7 +278,7 @@ export const CATS = [
 ["Retry or cancel failed jobs","B","-","ops.retry"],
 ["Share engine capacity fairly between workspaces","B","E","suite:db"],
 ["Monitor errors and product usage","P","-","prod:health","Sentry and PostHog code is in place; neither is configured"],
-["Alert when the engine stops","P","E","prod:tick","The scheduled workflow fails visibly; nobody is paged"],
+["Alert when the engine stops","B","E","suite:web","Every tick checks in to a Sentry cron monitor and /api/health reports the last sweep; needs SENTRY_DSN and an alert rule"],
 ["Test and document a database restore","N","-","code:absent","No restore has been rehearsed"],
 ]],
 ["Future Capabilities", "Confirmed plans and ideas under review", [

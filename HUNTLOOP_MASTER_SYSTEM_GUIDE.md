@@ -689,7 +689,7 @@ only in the app.
 
 ```
 apps/web            Next.js app: pages, server actions, lib/data loaders, lib/ai wrappers
-packages/db         71 migrations, PGlite verification suites, doctor, seed, schema reference
+packages/db         72 migrations, PGlite verification suites, doctor, seed, schema reference
 packages/jobs       job handlers, queue, scheduler, mailbox adapters, email templates
 packages/ai         LLM task definitions, prompt versioning, grounding checks
 packages/providers  vendor adapters, budget reservation, caching, circuit breakers
@@ -882,7 +882,7 @@ and what changed afterwards: [docs/status](docs/status/README.md).
 
 | # | Blocker | Who |
 |---|---|---|
-| 1 | ~~Apply migrations 0048 → 0056 to production~~ Done: production runs every migration through 0071, and the Migrate database workflow applies new ones on push | — |
+| 1 | ~~Apply migrations 0048 → 0056 to production~~ Done: production runs every migration through 0072, and the Migrate database workflow applies new ones on push | — |
 | 2 | One live run with real keys (Anthropic, Apollo, Hunter, ZeroBounce, Gmail/Graph, HubSpot) | Owner |
 | 3 | Set `CRON_SECRET` (Vercel and GitHub) and `HUNTLOOP_URL` = `https://huntloop.pro` (the `www` host redirects, which the tick treats as a failure), then move the tick to Inngest. See [The heartbeat](docs/operations/heartbeat.md) | Owner |
 | 4 | Seven legal facts for the legal pages (`LEGAL-01`) | Owner / counsel |

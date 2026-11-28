@@ -902,6 +902,27 @@ function check(phase, id, title, ok, sev, detail) {
   check(9, "TEST-E2E", "An end-to-end suite exists", hasE2E, "warn", "No browser-level test covers sign-in or onboarding.");
 }
 
+/* ── Phase 1 — The feature reference is a view of the catalogue (DOC-FEATURES) ── */
+
+{
+  /*
+   * docs/product/features.md was hand-written in September and drifted from
+   * the code while brochure/catalogue.mjs, which the PDFs and pass 22 read,
+   * stayed current. The page is now generated from the catalogue; this fails
+   * when someone edits one without the other.
+   */
+  const { renderFeatures } = await import("./features-doc.mjs");
+  const have = (read("docs/product/features.md") ?? "").replace(/\r\n/g, "\n");
+  check(
+    1,
+    "DOC-FEATURES",
+    "docs/product/features.md matches brochure/catalogue.mjs",
+    have === renderFeatures(),
+    "fail",
+    "Regenerate it: node scripts/features-doc.mjs",
+  );
+}
+
 /* ── Phase 3 — Fixture-backed screens ───────────────────────────────────── */
 
 {
