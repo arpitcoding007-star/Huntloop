@@ -9,6 +9,11 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- Settings → General shows **Plan and usage**: model runs, emails,
+  enrichments and qualified opportunities this month, and seats, each as
+  "412 of 1,000", with a warning from four fifths of a limit. Until now a
+  team learned of a limit only when an action was refused. Every member
+  sees it; a counter that cannot be read says so instead of "unlimited".
 - Performance → Where replies come from has a **Won** column, so each split
   (priority, source, trigger, channel, owner, product) shows wins after the
   first contact beside replies and meetings. Under Priority it is the check

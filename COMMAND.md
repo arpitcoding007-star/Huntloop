@@ -1085,6 +1085,8 @@ All `/{org}/settings/*` pages share `settings/layout.tsx`: eyebrow "Settings" + 
 ### 10.1 General `/{org}/settings`
 **Reached from:** Settings rail, account menu "Workspace settings", Privacy "Organisation" links, onboarding review / dashboard "Connect a mailbox" (M-04).
 
+**Card "Plan and usage"** (`#usage`, ML-30; first on the page; every member, read-only): "{Plan} plan. Monthly counts start again on the 1st. To change the plan, contact support." Rows from `listUsage` (`lib/data/usage.ts`, the same `check_quota` / `org_seats` functions enforcement reads): Model runs · Emails sent · Contact enrichments · Qualified opportunities ("{used} of {limit} this month", or "of unlimited") · Seats (members and pending invitations). From 80% (`usageLevel`, `lib/usage-level.ts`) a **Close to the limit** badge and a sentence saying what happens at the limit; at it, **At the limit**; a counter that cannot be read shows "Could not be read" and **Unknown**, never "unlimited". Demo → example figures.
+
 **Card "Organisation"** (editable by owner/admin only; others see Note "Only an owner or an admin can rename the organisation…" and disabled fields, no Save):
 | Element | Action |
 |---|---|
