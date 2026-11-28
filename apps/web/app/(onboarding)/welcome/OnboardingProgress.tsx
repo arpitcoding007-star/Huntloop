@@ -107,7 +107,7 @@ export function OnboardingProgress() {
           const dot = (
             <span
               className={[
-                "flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold",
+                "flex size-5 shrink-0 items-center justify-center rounded-full border text-micro font-semibold",
                 done && "border-brand-border bg-brand-surface text-brand-text",
                 active && "border-brand bg-brand text-brand-ink",
                 !done && !active && "border-line bg-surface text-fg-muted",
@@ -122,7 +122,7 @@ export function OnboardingProgress() {
           const label = (
             <span
               className={[
-                "text-[13px] whitespace-nowrap",
+                "text-ui whitespace-nowrap",
                 active ? "font-medium text-fg" : "text-fg-muted",
               ].join(" ")}
             >
@@ -165,7 +165,7 @@ export function OnboardingProgress() {
       </ol>
 
       {(previous || org) && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-ui">
           {/* Spelled out as well as available through the dots above: a
               check mark reads as "done", not as "click to go back". */}
           {previous && (

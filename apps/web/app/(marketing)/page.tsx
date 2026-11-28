@@ -415,7 +415,7 @@ function Footer() {
       <div className="f flex flex-col gap-7 py-10">
         <Logo />
 
-        <div className="grid gap-8 border-t border-line-subtle pt-7 text-[13px] sm:grid-cols-2 md:grid-flow-col md:grid-cols-[minmax(0,1fr)] md:auto-cols-[180px] md:gap-6">
+        <div className="grid gap-8 border-t border-line-subtle pt-7 text-ui sm:grid-cols-2 md:grid-flow-col md:grid-cols-[minmax(0,1fr)] md:auto-cols-[180px] md:gap-6">
           <div className="flex flex-col items-start gap-4">
             <p className="text-fg-muted">© {new Date().getFullYear()} Huntloop</p>
             {/* The header drops its toggle on phones; this one is always there. */}

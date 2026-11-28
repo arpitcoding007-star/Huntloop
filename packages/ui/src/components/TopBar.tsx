@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronDown, HelpCircle, Menu, Search } from "lucide-react";
-import { cn } from "../utils/cn";
+import { cn, cnOverride } from "../utils/cn";
 import { useShortcutLabel } from "../utils/shortcut";
 import { Badge, type BadgeVariant } from "./Badge";
 
@@ -69,7 +69,7 @@ export function TopBar({
             type="button"
             onClick={onMenuClick}
             aria-label="Open navigation"
-            className="hl-focusable -ml-1 flex size-8 shrink-0 items-center justify-center rounded-md text-fg-secondary transition-colors duration-[120ms] hover:bg-toolbar-hover hover:text-fg lg:hidden"
+            className="hl-focusable -ml-1 flex size-8 shrink-0 items-center justify-center rounded-md text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg lg:hidden"
           >
             <Menu className="size-4" strokeWidth={1.75} />
           </button>
@@ -102,7 +102,7 @@ export function TopBar({
               <button
                 type="button"
                 onClick={crumb.onClick}
-                className="hl-focusable flex h-8 min-w-0 items-center gap-1.5 rounded-md px-2 text-[13px] text-fg transition-colors duration-[120ms] hover:bg-toolbar-hover"
+                className="hl-focusable flex h-8 min-w-0 items-center gap-1.5 rounded-md px-2 text-ui text-fg transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover"
               >
                 <span className="max-w-[160px] truncate">{crumb.label}</span>
                 {crumb.badge && (
@@ -113,7 +113,7 @@ export function TopBar({
                 <ChevronDown className="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.75} />
               </button>
             ) : (
-              <span className="flex h-8 min-w-0 items-center gap-1.5 px-2 text-[13px] text-fg">
+              <span className="flex h-8 min-w-0 items-center gap-1.5 px-2 text-ui text-fg">
                 <span className="max-w-[160px] truncate">{crumb.label}</span>
                 {crumb.badge && (
                   <Badge variant={crumb.badge.variant ?? "neutral"} size="sm">
@@ -134,12 +134,12 @@ export function TopBar({
             aria-label="Search or jump to"
             /* Collapses to a 36px icon button below md; the labelled field
                cannot share a phone's width with the brand and controls. */
-            className="hl-focusable flex size-9 shrink-0 items-center justify-center gap-2.5 rounded-[10px] border border-transparent bg-toolbar-well text-[14px] text-fg-muted transition-colors duration-[120ms] ease-out-hl hover:border-line hover:bg-toolbar-hover hover:text-fg-secondary md:w-full md:max-w-[660px] md:justify-start md:px-3.5"
+            className="hl-focusable flex size-9 shrink-0 items-center justify-center gap-2.5 rounded-md border border-transparent bg-toolbar-well text-body text-fg-muted transition-colors duration-(--hl-duration-fast) ease-out-hl hover:border-line hover:bg-toolbar-hover hover:text-fg-secondary md:w-full md:max-w-[660px] md:justify-start md:px-3.5"
           >
             <Search className="size-4 shrink-0 text-fg" strokeWidth={1.75} />
             <span className="hidden flex-1 truncate text-left md:inline">Search or jump to…</span>
             {shortcut && (
-              <kbd className="hidden shrink-0 rounded-[6px] bg-canvas px-1.5 py-0.5 font-mono text-[11px] font-normal text-fg-muted md:inline">
+              <kbd className="hidden shrink-0 rounded-sm bg-canvas px-1.5 py-0.5 font-mono text-micro font-normal text-fg-muted md:inline">
                 {shortcut}
               </kbd>
             )}
@@ -152,7 +152,7 @@ export function TopBar({
         {feedbackHref && (
           <a
             href={feedbackHref}
-            className="hl-focusable hidden h-8 items-center rounded-md px-2.5 text-[13px] text-fg-secondary transition-colors duration-[120ms] hover:bg-toolbar-hover hover:text-fg sm:inline-flex"
+            className="hl-focusable hidden h-8 items-center rounded-md px-2.5 text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg sm:inline-flex"
           >
             Feedback
           </a>
@@ -162,7 +162,7 @@ export function TopBar({
           <a
             href={helpHref}
             aria-label="Help"
-            className="hl-focusable flex size-8 items-center justify-center rounded-md text-fg-secondary transition-colors duration-[120ms] hover:bg-toolbar-hover hover:text-fg"
+            className="hl-focusable flex size-8 items-center justify-center rounded-md text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg"
           >
             <HelpCircle className="size-4" strokeWidth={1.75} />
           </a>
@@ -213,8 +213,8 @@ export function Avatar({
   const shows = isAvatarSrc(src) && !failed;
   return (
     <div
-      className={cn(
-        "flex size-7 items-center justify-center overflow-hidden rounded-full bg-ai-surface text-[11px] font-semibold text-ai-text",
+      className={cnOverride(
+        "flex size-7 items-center justify-center overflow-hidden rounded-full bg-ai-surface text-micro font-semibold text-ai-text",
         className,
       )}
     >

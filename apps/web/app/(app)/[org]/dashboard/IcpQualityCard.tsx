@@ -57,7 +57,7 @@ export function IcpQualityCard({
   return (
     <section
       aria-labelledby="icp-nudge-heading"
-      className="mt-10 rounded-lg border border-line-subtle bg-panel p-4"
+      className="mt-section rounded-lg border border-line-subtle bg-panel p-4"
     >
       <div className="flex flex-wrap items-start gap-3">
         {/* Not `Sparkles`. That icon marks model output everywhere else in
@@ -68,8 +68,8 @@ export function IcpQualityCard({
             fact and an inference never look alike. */}
         <Gauge aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.75} />
 
-        <div className="min-w-0 flex-1">
-          <h2 id="icp-nudge-heading" className="text-[13px] font-semibold text-fg">
+        <div className="min-w-0 flex-1 basis-56">
+          <h2 id="icp-nudge-heading" className="text-ui font-semibold text-fg">
             Your customer profile is {quality.score}% complete
           </h2>
           {/* The hints, not the number, are the point — each names a field and
@@ -78,7 +78,7 @@ export function IcpQualityCard({
               scoring cannot drift apart. */}
           <ul className="mt-2 space-y-1">
             {quality.suggestions.map((s) => (
-              <li key={s} className="text-[12px] leading-[1.5] text-fg-muted">
+              <li key={s} className="text-caption leading-normal text-fg-muted">
                 {s}
               </li>
             ))}

@@ -152,14 +152,14 @@ export function ScorePill({
         triggerClassName={cn(
           "inline-flex items-center justify-center rounded-full border border-dashed border-line bg-surface-hover",
           "font-semibold tracking-[0.06em] text-fg-secondary uppercase",
-          size === "sm" ? "h-5 px-2 text-[10.5px]" : "h-6 px-2.5 text-[11px]",
+          size === "sm" ? "h-5 px-2 text-micro" : "h-6 px-2.5 text-micro",
         )}
         panel={
           <>
-            <span className="block text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+            <span className="block text-micro font-semibold tracking-label text-fg-muted uppercase">
               Not scored
             </span>
-            <span className="mt-2 block text-[12px] leading-[1.5] text-fg-secondary">
+            <span className="mt-2 block text-caption leading-normal text-fg-secondary">
               {explanation}
             </span>
           </>
@@ -185,8 +185,8 @@ export function ScorePill({
       triggerClassName={cn(
         "hl-tabular inline-flex items-center justify-center rounded-full font-semibold",
         size === "sm"
-          ? "h-5 min-w-[28px] px-2 text-[11px]"
-          : "h-6 min-w-[34px] px-2.5 text-[12px]",
+          ? "h-5 min-w-[28px] px-2 text-micro"
+          : "h-6 min-w-[34px] px-2.5 text-caption",
       )}
       triggerStyle={{
         color: BAND_INK[b],
@@ -195,15 +195,15 @@ export function ScorePill({
       panel={
         <>
           <span className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+            <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">
               {BAND_LABEL[b]}
             </span>
-            <span className="hl-tabular text-[11px] font-semibold" style={{ color }}>
+            <span className="hl-tabular text-micro font-semibold" style={{ color }}>
               {score}/100
             </span>
           </span>
 
-          <span className="mt-2 block text-[12px] leading-[1.5] text-fg-secondary">
+          <span className="mt-2 block text-caption leading-normal text-fg-secondary">
             {explanation}
           </span>
 
@@ -211,10 +211,10 @@ export function ScorePill({
             <span className="mt-2.5 block border-t border-line-subtle pt-2.5">
               {dimensions.map((d) => (
                 <span key={d.label} className="block py-0.5">
-                  <span className="flex items-center justify-between gap-3 text-[12px]">
+                  <span className="flex items-center justify-between gap-3 text-caption">
                     <span className="truncate text-fg-muted">{d.label}</span>
                     {d.value === "unknown" ? (
-                      <span className="shrink-0 text-[11px] tracking-label text-fg-muted uppercase">
+                      <span className="shrink-0 text-micro tracking-label text-fg-muted uppercase">
                         Unknown
                       </span>
                     ) : (
@@ -246,7 +246,7 @@ export function ScorePill({
               {factors.map((f) => (
                 <span
                   key={f.label}
-                  className="flex items-center justify-between gap-3 py-0.5 text-[12px]"
+                  className="flex items-center justify-between gap-3 py-0.5 text-caption"
                 >
                   <span className="truncate text-fg-muted">{f.label}</span>
                   <span
@@ -264,7 +264,7 @@ export function ScorePill({
           )}
 
           {confidence && (
-            <span className="mt-2.5 block border-t border-line-subtle pt-2 text-[11px] tracking-label text-fg-muted uppercase">
+            <span className="mt-2.5 block border-t border-line-subtle pt-2 text-micro tracking-label text-fg-muted uppercase">
               {confidence} confidence in this score
             </span>
           )}

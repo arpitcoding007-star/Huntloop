@@ -27,16 +27,16 @@ export function ReachOutGoal({
   return (
     <section
       aria-label="Your reach-outs"
-      className="rounded-lg border border-line-subtle bg-surface px-4 py-3"
+      className="rounded-lg border border-line-subtle bg-surface px-card py-3"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-[13px] text-fg-secondary">
+        <p className="text-ui text-fg-secondary">
           Reached out today{" "}
-          <span className="hl-tabular text-[15px] font-medium text-fg">{today}</span>
+          <span className="hl-tabular text-lead font-medium text-fg">{today}</span>
           {dailyGoal !== null && <span className="text-fg-muted"> of {dailyGoal}</span>}
-          {done && <span className="ml-1.5 text-[12px] text-success-text">Today's goal met</span>}
+          {done && <span className="ml-1.5 text-caption text-success-text">Today's goal met</span>}
         </p>
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-caption text-fg-muted">
           <span className="hl-tabular">{week}</span>
           {weeklyGoal !== null ? ` of ${weeklyGoal}` : ""} this week
           {dailyGoal === null && canSetGoals && (

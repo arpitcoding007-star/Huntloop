@@ -6,7 +6,7 @@ description: >-
 
 # Status
 
-> **Layer:** Internal · **Audience:** everyone · **Checked:** 26 Nov 2026
+> **Layer:** Internal · **Audience:** everyone · **Checked:** 28 Nov 2026
 
 {% hint style="info" %}
 This page replaced six older ones on 26 Nov 2026: *Implementation status*,
@@ -24,7 +24,7 @@ date.
 | Area | State |
 |---|---|
 | Code | Broadly built. The latest full check, [audit pass 22](../../audit/pass-22/README.md), classified 236 capabilities: 7 fully live, 194 built and tested but not live, 9 partial, 1 not working, 2 not implemented, 23 planned |
-| Production | `huntloop.pro` runs `main` with the schema complete through migration 0071 |
+| Production | `huntloop.pro` runs `main` with the schema complete through migration 0072. The apex serves the site with a valid certificate, and `www` redirects to it (checked 28 Nov 2026) |
 | Health | `/api/health` answers `ok:false`. No cron secret, AI, data, mailbox, email or monitoring service is configured, and credential encryption is off |
 | Engine | Not running in production. Every scheduled "Engine tick" run fails (see [The heartbeat](../operations/heartbeat.md)) |
 | Tests | `npm run verify` and both Playwright suites pass in CI on every pull request |

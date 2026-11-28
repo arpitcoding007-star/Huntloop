@@ -37,8 +37,8 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
   const answered = need.attributes.map((a) => [a.label, need.requirement[a.key]?.value ?? null] as const);
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-6 py-8 lg:px-8">
-      <p className="text-[12px] text-fg-muted">
+    <div className="hl-page max-w-[1100px]">
+      <p className="text-caption text-fg-muted">
         <Link href={`/${org}/exchange`} className="hl-focusable hover:underline">
           My requests
         </Link>
@@ -46,7 +46,7 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
       <header className="mt-2 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="hl-heading text-fg">{need.summary}</h1>
-          <p className="mt-1 text-[13px] text-fg-muted">
+          <p className="mt-1 text-ui text-fg-muted">
             {need.kind === "partner" ? "Looking for a partner" : "Looking to buy"} · filed{" "}
             {new Date(need.createdAt).toLocaleDateString("en", { dateStyle: "medium" })} · last confirmed{" "}
             {new Date(need.lastConfirmedAt).toLocaleDateString("en", { dateStyle: "medium" })}
@@ -60,18 +60,18 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
         </div>
       </header>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0 space-y-6">
+      <div className="mt-6 grid gap-stack lg:grid-cols-[1fr_320px]">
+        <div className="min-w-0 space-y-stack">
           {asking.length > 0 && (
             <section aria-labelledby="asking" className="space-y-3">
-              <h2 id="asking" className="text-[15px] font-semibold text-fg">
+              <h2 id="asking" className="text-lead font-semibold text-fg">
                 Suppliers asking to talk
               </h2>
               {asking.map((i) => (
                 <Card key={i.id}>
-                  <p className="text-[14px] font-semibold text-fg">{i.providerName ?? "A supplier"} would like to talk about this request</p>
-                  <p className="mt-0.5 text-[12px] text-fg-muted">About their offering “{i.offeringTitle ?? ""}”. They do not know who you are.</p>
-                  {i.message && <p className="mt-2 text-[13px] text-fg">“{i.message}”</p>}
+                  <p className="text-body font-semibold text-fg">{i.providerName ?? "A supplier"} would like to talk about this request</p>
+                  <p className="mt-0.5 text-caption text-fg-muted">About their offering “{i.offeringTitle ?? ""}”. They do not know who you are.</p>
+                  {i.message && <p className="mt-2 text-ui text-fg">“{i.message}”</p>}
                   {writable && (
                     <div className="mt-3">
                       <IntroDecision org={org} introId={i.id} />
@@ -83,11 +83,11 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
           )}
           <section aria-labelledby="matches">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="matches" className="text-[15px] font-semibold text-fg">
+              <h2 id="matches" className="text-lead font-semibold text-fg">
                 Matched suppliers
               </h2>
               {need.matchList.filter((m) => m.state === "shortlisted").length >= 2 && (
-                <Link href={`/${org}/exchange/requests/${need.id}/compare`} className="hl-focusable text-[13px] text-brand underline">
+                <Link href={`/${org}/exchange/requests/${need.id}/compare`} className="hl-focusable text-ui text-brand underline">
                   Compare shortlisted
                 </Link>
               )}
@@ -112,8 +112,8 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
 
         <aside className="space-y-4">
           <Card>
-            <h2 className="text-[13px] font-semibold text-fg">What you asked for</h2>
-            <dl className="mt-3 space-y-2 text-[13px]">
+            <h2 className="text-ui font-semibold text-fg">What you asked for</h2>
+            <dl className="mt-3 space-y-2 text-ui">
               {[...facts, ...answered.filter(([label]) => !facts.some(([l]) => l === label))].map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-3">
                   <dt className="text-fg-muted">{label}</dt>

@@ -76,7 +76,7 @@ export function IcpEditor({
   const selected = creating ? null : (icps.find((i) => i.id === selectedId) ?? icps[0] ?? null);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       {icps.length > 1 && (
         <Card flush>
           <CardHeader
@@ -178,13 +178,13 @@ function IcpRow({
         className="hl-focusable min-w-0 flex-1 text-left"
       >
         <span className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-[13px] font-medium text-fg">{icp.name}</span>
+          <span className="truncate text-ui font-medium text-fg">{icp.name}</span>
           {icp.isActive && <Badge variant="success">Active</Badge>}
-          <span className="text-[12px] text-fg-muted">v{icp.version}</span>
+          <span className="text-caption text-fg-muted">v{icp.version}</span>
         </span>
       </button>
 
-      {error && <span className="text-[12px] text-danger">{error}</span>}
+      {error && <span className="text-caption text-danger">{error}</span>}
 
       {canWrite && !icp.isActive && (
         <Button
@@ -449,13 +449,13 @@ function IcpForm({
               >
                 {previewing ? "Reading them…" : "Preview what these add"}
               </Button>
-              <span className="text-[12px] text-fg-muted">
+              <span className="text-caption text-fg-muted">
                 Reads up to five of them. Nothing is saved.
               </span>
             </div>
 
             {previewError && (
-              <p role="alert" className="mt-2 text-[12px] text-danger">
+              <p role="alert" className="mt-2 text-caption text-danger">
                 {previewError}
               </p>
             )}
@@ -487,17 +487,17 @@ function IcpForm({
             appears nowhere in the product is one nobody can account for. */}
         {icp && icp.alsoOnProfile.length > 0 && (
           <div className="rounded-lg border border-line-subtle bg-surface px-3 py-2.5">
-            <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+            <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
               Also on this profile
             </p>
-            <p className="mt-1 text-[12px] leading-[1.5] text-fg-muted">
+            <p className="mt-1 text-caption leading-normal text-fg-muted">
               Drafted from your website when the profile was created. This
               screen has no field for them and does not change them when you
               save — they are still scored against.
             </p>
             <ul className="mt-2 space-y-1">
               {icp.alsoOnProfile.map((entry) => (
-                <li key={entry.label} className="text-[12px] leading-[1.5] text-fg-muted">
+                <li key={entry.label} className="text-caption leading-normal text-fg-muted">
                   <span className="text-fg-secondary">{entry.label}:</span>{" "}
                   {entry.values.slice(0, 6).join(", ")}
                   {entry.values.length > 6 && ` +${entry.values.length - 6}`}
@@ -558,7 +558,7 @@ function PersonaSection({
         />
         <CardBody className="space-y-4">
           {personas.length === 0 && !adding && (
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-ui text-fg-muted">
               No personas yet. Without one, an opportunity says which company is
               worth approaching but not who inside it.
             </p>
@@ -758,7 +758,7 @@ function PresetField({
 
   return (
     <fieldset>
-      <legend className="block text-[11px] leading-4 font-semibold tracking-label text-fg-muted uppercase">
+      <legend className="block text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase">
         {label}
       </legend>
       <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -773,7 +773,7 @@ function PresetField({
               onClick={() => toggle(option)}
               title={options.includes(option) ? undefined : "Saved earlier as free text"}
               className={[
-                "hl-focusable h-8 rounded-md border px-3 text-[13px] transition-colors duration-[120ms] disabled:opacity-60",
+                "hl-focusable h-8 rounded-md border px-3 text-ui transition-colors duration-(--hl-duration-fast) disabled:opacity-60",
                 on
                   ? "border-brand-border bg-brand-surface text-brand-text"
                   : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg",
@@ -785,7 +785,7 @@ function PresetField({
         })}
       </div>
       {error && (
-        <p role="alert" className="mt-1.5 text-[12px] text-danger">
+        <p role="alert" className="mt-1.5 text-caption text-danger">
           {error}
         </p>
       )}

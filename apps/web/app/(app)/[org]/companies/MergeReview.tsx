@@ -44,7 +44,7 @@ export function MergeReview({
     });
 
   return (
-    <div className="px-6 pt-6 lg:px-8">
+    <div className="px-gutter pt-section">
       <Card>
         <CardHeader
           title="Possible duplicates"

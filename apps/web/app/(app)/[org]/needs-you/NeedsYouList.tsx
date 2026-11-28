@@ -62,8 +62,18 @@ export function NeedsYouList({
 
   if (!grouped) {
     return (
-      <div className="flex flex-col gap-2">
-        <FormMessage result={result} />
+      <div
+        className={
+          /* The dashboard rail: one column beside the page at 1440px and up;
+             two side by side when it stacks above the page, where one card
+             per row stretched each "Reply" across 700px. Same `grid-cols-1`
+             reasoning as the grouped list below. */
+          compact
+            ? "grid grid-cols-1 gap-2 md:grid-cols-2 min-[1440px]:grid-cols-1"
+            : "flex flex-col gap-2"
+        }
+      >
+        <FormMessage result={result} className="col-span-full" />
         {visible.map((item) => (
           <ItemCard key={item.key} org={org} item={item} canWrite={canWrite} compact={compact} onSnoozed={onSnoozed} onLogged={setResult} />
         ))}
@@ -72,7 +82,7 @@ export function NeedsYouList({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       <FormMessage result={result} />
       {GROUP_ORDER.map((group) => {
         const inGroup = visible.filter((i) => i.group === group);
@@ -81,7 +91,7 @@ export function NeedsYouList({
           <section key={group} aria-labelledby={`needs-you-${group}`}>
             <h2
               id={`needs-you-${group}`}
-              className="mb-2 text-[11px] font-semibold tracking-label text-fg-muted uppercase"
+              className="hl-inset mb-2 text-micro font-semibold tracking-label text-fg-muted uppercase"
             >
               {GROUP_LABEL[group]} · {inGroup.length}
             </h2>
@@ -131,7 +141,7 @@ function ItemCard({
 
   return (
     <article
-      className="rounded-lg border border-line-subtle bg-surface p-3"
+      className={`rounded-lg border border-line-subtle bg-surface py-3 ${compact ? "px-3" : "px-card"}`}
       aria-label={`${item.label}: ${item.title}`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -146,10 +156,10 @@ function ItemCard({
               item.priority !== "watch" &&
               item.group !== "workspace" &&
               item.label.toLowerCase() !== item.priority && (
-                <span className="text-[11px] text-fg-muted capitalize">{item.priority}</span>
+                <span className="text-micro text-fg-muted capitalize">{item.priority}</span>
               )}
           </div>
-          <div className="mt-1.5 truncate text-[13px] font-medium text-fg">{item.title}</div>
+          <div className="mt-1.5 truncate text-ui font-medium text-fg">{item.title}</div>
         </div>
         <Menu
           label={`Snooze ${item.title}`}
@@ -160,7 +170,7 @@ function ItemCard({
               type="button"
               disabled={pending}
               aria-label={`Snooze ${item.title}`}
-              className="hl-focusable shrink-0 rounded-sm p-1 text-fg-muted transition-colors duration-[120ms] hover:text-fg-secondary disabled:opacity-50"
+              className="hl-focusable hl-hit inline-flex shrink-0 items-center justify-center rounded-sm p-1.5 text-fg-muted pointer-coarse:size-8 pointer-coarse:p-0 transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary disabled:opacity-50"
             >
               <AlarmClock className="size-3.5" strokeWidth={1.75} />
             </button>
@@ -175,7 +185,7 @@ function ItemCard({
 
       <p
         className={[
-          "mt-1.5 text-[12px] leading-[1.5] text-fg-secondary",
+          "mt-1.5 text-caption leading-normal text-fg-secondary",
           compact ? "line-clamp-3" : "",
         ].join(" ")}
       >
@@ -183,7 +193,7 @@ function ItemCard({
       </p>
 
       {item.context && (
-        <dl className="mt-1.5 space-y-0.5 text-[12px] leading-[1.5]">
+        <dl className="mt-1.5 space-y-0.5 text-caption leading-normal">
           {item.context.whyNow && (
             <div className="flex min-w-0 gap-1.5">
               <dt className="shrink-0 text-fg-muted">Why now</dt>
@@ -228,7 +238,16 @@ function ItemCard({
       )}
 
       <div className="mt-2.5 flex flex-wrap gap-1.5">
-        <Button size="sm" variant="secondary" href={item.href} linkComponent={Link} className="flex-1">
+        {/* Full width in the dashboard's narrow rail and on a phone; its own
+            width beside the other actions in the queue's wide cards, where a
+            600px "Reply" bar outweighed the item it acts on. */}
+        <Button
+          size="sm"
+          variant="secondary"
+          href={item.href}
+          linkComponent={Link}
+          className={compact ? "flex-1" : "flex-1 sm:min-w-28 sm:flex-none"}
+        >
           {item.actionLabel}
         </Button>
         {canWrite && reachable && opportunityHref && (
@@ -316,7 +335,7 @@ function LogTouch({
       <div className="flex flex-wrap gap-2">
         <Field label="Channel" className="min-w-[120px] flex-1">
           {(field) => (
-            <Select {...field} value={channel} onChange={(e) => setChannel(e.target.value)} disabled={pending} className="h-8 text-[13px]">
+            <Select {...field} value={channel} onChange={(e) => setChannel(e.target.value)} disabled={pending} className="h-8 text-ui">
               <option value="linkedin">LinkedIn</option>
               <option value="email">Email</option>
               <option value="phone">Phone</option>
@@ -331,7 +350,7 @@ function LogTouch({
               value={direction}
               onChange={(e) => setDirection(e.target.value === "inbound" ? "inbound" : "outbound")}
               disabled={pending}
-              className="h-8 text-[13px]"
+              className="h-8 text-ui"
             >
               <option value="outbound">I reached out</option>
               <option value="inbound">They replied</option>
@@ -346,7 +365,7 @@ function LogTouch({
         value={note}
         onChange={(e) => setNote(e.target.value)}
         disabled={pending}
-        className="text-[13px]"
+        className="text-ui"
       />
       <FormMessage result={error} />
       <div className="flex gap-1.5">

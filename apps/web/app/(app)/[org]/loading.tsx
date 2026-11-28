@@ -19,7 +19,7 @@ import { LoadingSkeleton } from "@huntloop/ui";
  */
 export default function Loading() {
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1600px]">
       {/* Header block: title, then the subtitle line under it. */}
       <div className="flex flex-col gap-2">
         <div
@@ -35,7 +35,7 @@ export default function Loading() {
       {/* The single `role="status"` lives here, on the body. The header blocks
           above are aria-hidden, so the page announces "Loading…" once rather
           than once per placeholder. */}
-      <LoadingSkeleton className="mt-8" rows={6} rowHeight={72} />
+      <LoadingSkeleton className="mt-section" rows={6} rowHeight={72} />
     </div>
   );
 }

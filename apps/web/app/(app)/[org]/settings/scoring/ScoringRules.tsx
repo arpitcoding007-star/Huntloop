@@ -77,10 +77,10 @@ export function ScoringRules({
   const [rescoring, startRescore] = useTransition();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-section">
       <div>
-        <h2 className="text-[20px] font-semibold text-fg">Scoring rules</h2>
-        <p className="mt-1 max-w-[60ch] text-[13px] text-fg-muted">
+        <h2 className="text-heading font-semibold text-fg">Scoring rules</h2>
+        <p className="mt-1 max-w-[60ch] text-ui text-fg-muted">
           Huntloop qualifies every company against your profile and gives it a
           score. These are the things you know that a qualification cannot work
           out on its own — who you never sell to, what always deserves a look.
@@ -139,7 +139,7 @@ export function ScoringRules({
         )}
       </div>
       {canWrite && (
-        <p className="max-w-[60ch] text-[12px] text-fg-muted">
+        <p className="max-w-[60ch] text-caption text-fg-muted">
           Rescoring runs one model call per opportunity, in batches, and each
           opportunity keeps the score it has until its new one is ready.
         </p>
@@ -157,7 +157,7 @@ export function ScoringRules({
 
       <section>
         <SectionLabel>Waiting for you</SectionLabel>
-        <p className="mt-2 max-w-[60ch] text-[12px] text-fg-muted">
+        <p className="hl-inset mt-2 max-w-[60ch] text-caption text-fg-muted">
           Nothing here is affecting any score. Read one, test it against your
           recent opportunities, and turn it on if it says what you meant.
         </p>
@@ -200,7 +200,7 @@ export function ScoringRules({
 
       <section>
         <SectionLabel>Running</SectionLabel>
-        <p className="mt-2 max-w-[60ch] text-[12px] text-fg-muted">
+        <p className="hl-inset mt-2 max-w-[60ch] text-caption text-fg-muted">
           Applied every time a company is scored, after the qualification. The
           score kept on each opportunity records what the model said before
           these ran, so turning one off does not rewrite history.
@@ -271,24 +271,24 @@ function RuleCard({
     <Card>
       <CardBody className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[14px] font-medium text-fg">{rule.name}</span>
+          <span className="text-body font-medium text-fg">{rule.name}</span>
           {rule.intent && <Badge variant="neutral">{rule.intent}</Badge>}
           {rule.effect === "veto" && <Badge variant="danger">excludes</Badge>}
           {rule.malformed && <Badge variant="warning">not running</Badge>}
         </div>
 
-        <p className="text-[13px] text-fg-secondary">{rule.summary}</p>
+        <p className="text-ui text-fg-secondary">{rule.summary}</p>
 
         {rule.malformed && (
-          <p className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-[12px] text-fg">
+          <p className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-caption text-fg">
             This rule can no longer be read, so the engine skips it:{" "}
             {rule.malformed} Edit it or remove it.
           </p>
         )}
 
-        {rule.rationale && <p className="text-[12px] text-fg-muted">{rule.rationale}</p>}
+        {rule.rationale && <p className="text-caption text-fg-muted">{rule.rationale}</p>}
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-fg-muted">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted">
           <span>{ORIGIN_LABEL[rule.origin]}</span>
           {rule.basis && <span>· from “{rule.basis}”</span>}
         </div>
@@ -470,11 +470,11 @@ function RuleForm({
 
         {nested ? (
           <div className="rounded-lg border border-line-subtle bg-surface px-3 py-2">
-            <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+            <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
               Condition
             </p>
-            <p className="mt-1 text-[13px] text-fg">{rule?.summary}</p>
-            <p className="mt-1 text-[12px] text-fg-muted">
+            <p className="mt-1 text-ui text-fg">{rule?.summary}</p>
+            <p className="mt-1 text-caption text-fg-muted">
               This rule combines several conditions, which this form does not
               edit. Its effect below is editable; to change the condition,
               remove it and write a new one.
@@ -671,7 +671,7 @@ function RuleForm({
           </div>
         )}
 
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-caption text-fg-muted">
           Testing runs this against your 50 most recently scored opportunities
           using company facts only — it cannot check conditions about observed
           evidence or signals, so a rule using those will report no matches here

@@ -39,7 +39,7 @@ export default async function FindPage() {
       </header>
       <main id="main" className="mx-auto max-w-[880px] px-6 py-14">
         <h1 className="hl-display text-fg">Say what you need. Stay anonymous until you choose.</h1>
-        <p className="mt-4 max-w-xl text-[16px] leading-[1.6] text-fg-secondary">
+        <p className="mt-4 max-w-xl text-subhead leading-prose text-fg-secondary">
           Describe a product, a service or a partner in your own words. Huntloop matches it against what suppliers list,
           shows you why each one fits, and introduces you only when you say so.
         </p>
@@ -54,16 +54,16 @@ export default async function FindPage() {
             {PROMISES.map((p) => (
               <Card key={p.heading} flush>
                 <CardBody>
-                  <h3 className="text-[14px] font-semibold text-fg">{p.heading}</h3>
-                  <p className="mt-1 text-[13px] leading-[1.6] text-fg-muted">{p.body}</p>
+                  <h3 className="text-body font-semibold text-fg">{p.heading}</h3>
+                  <p className="mt-1 text-ui leading-prose text-fg-muted">{p.body}</p>
                 </CardBody>
               </Card>
             ))}
           </div>
         </section>
         <section className="mt-12 rounded-md border border-warning-border bg-warning-surface/40 p-5">
-          <h2 className="text-[14px] font-semibold text-warning-text">What to expect</h2>
-          <p className="mt-2 max-w-2xl text-[14px] leading-[1.7] text-fg-secondary">
+          <h2 className="text-body font-semibold text-warning-text">What to expect</h2>
+          <p className="mt-2 max-w-2xl text-body leading-[1.7] text-fg-secondary">
             Matching opens category by category, as suppliers list in it. Until yours opens, your request is saved and
             you are shown no matches rather than poor ones. Huntloop is not a party to any purchase.
           </p>

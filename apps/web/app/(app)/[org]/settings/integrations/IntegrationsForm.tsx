@@ -89,7 +89,7 @@ export function IntegrationsForm({
         )}
 
         {connection.connected ? (
-          <div className="space-y-2 text-[13px] text-fg-secondary">
+          <div className="space-y-2 text-ui text-fg-secondary">
             <p>
               Connected{connection.hubId ? ` — portal ${connection.hubId}` : ""}.
             </p>

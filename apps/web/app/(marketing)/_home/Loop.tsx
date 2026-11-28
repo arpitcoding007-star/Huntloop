@@ -56,7 +56,7 @@ const STAGES: { name: string; icon: LucideIcon; note: string; body: ReactNode }[
     body: (
       <>
         <p className="sm mut mb-2.5">northwind.example/careers</p>
-        <p className="mb-4 text-[18px] leading-[1.6]">
+        <p className="mb-4 text-[18px] leading-prose">
           We closed our Series B in October and now operate three entities. You will{" "}
           <mark>own month-end close across all of them</mark>.
         </p>
@@ -114,7 +114,7 @@ const STAGES: { name: string; icon: LucideIcon; note: string; body: ReactNode }[
     note: "Waiting for a person",
     body: (
       <>
-        <p className="mb-4 text-[17px] leading-[1.6]">
+        <p className="mb-4 text-[17px] leading-prose">
           I saw Northwind is hiring a Senior Accountant right after the Series B. Ledgerline can run the
           month-end close while you recruit.
         </p>
@@ -130,7 +130,7 @@ const STAGES: { name: string; icon: LucideIcon; note: string; body: ReactNode }[
     note: "A reply arrives",
     body: (
       <>
-        <p className="mb-4 text-[18px] leading-[1.5]">
+        <p className="mb-4 text-[18px] leading-normal">
           &ldquo;We need multi-entity consolidation. Could we talk Tuesday?&rdquo;
         </p>
         <Li end={<Chip>Stopped</Chip>}>Sequence</Li>

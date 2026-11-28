@@ -33,11 +33,11 @@ export function PrivacyControls({
         <CardHeader title="Your requests" description="Change who may see each one." />
         <div className="mt-3 divide-y divide-line-subtle">
           {needs.length === 0 ? (
-            <p className="py-2 text-[13px] text-fg-muted">You have not filed any requests.</p>
+            <p className="py-2 text-ui text-fg-muted">You have not filed any requests.</p>
           ) : (
             needs.map((n) => (
               <div key={n.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <p className="min-w-0 flex-1 truncate text-[13px] text-fg">{n.summary}</p>
+                <p className="min-w-0 flex-1 basis-56 truncate text-ui text-fg">{n.summary}</p>
                 <Select
                   aria-label={`Who may see “${n.summary}”`}
                   className="mt-0 w-56"
@@ -62,7 +62,7 @@ export function PrivacyControls({
           title="Questionnaire transcripts"
           description="The conversations you had while filing requests. The requests themselves are kept if you delete these."
         />
-        <div className="mt-3 flex items-center gap-3 text-[13px] text-fg">
+        <div className="mt-3 flex items-center gap-3 text-ui text-fg">
           <span>
             {sessions === 0 ? "None kept." : `${sessions} ${sessions === 1 ? "transcript" : "transcripts"} kept.`}
           </span>
