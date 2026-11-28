@@ -9,6 +9,10 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- Needs you can be worked from the keyboard: Tab to the list, then **j**
+  and **k** (or the arrow keys) move between items, **Enter** opens one and
+  **s** snoozes it. The list is one tab stop, and the keys act only while an
+  item itself has focus, so typing in a form is never taken over.
 - Settings → Activity has **Download CSV**: the whole activity log, oldest
   first, for owners and admins, with the screen's labels beside the raw
   action codes. The screen still shows the newest 200. Each download is
