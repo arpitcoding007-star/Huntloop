@@ -11,12 +11,12 @@ Each run finishes **one** item that can be done from the code, proves it, and op
 
 ## Ground rules
 
-- **Merge your own pull requests when green** (owner's standing approval, 26 Nov 2026). Green means the `verify` and `End-to-end` checks passed and the PR is mergeable; ignore `Vercel – huntloop`, the disconnected project that fails on every commit. Use `gh pr merge <n> --merge`. **Exception:** a PR that adds a database migration waits for the owner, because merging applies it to production.
-- **Never push to `main` directly, create or move tags (except the release item), change GitHub or Vercel settings, set secrets, or touch production data.**
+- **Work on `main`** (owner, 29 Nov 2026): no feature branches, worktrees or pull requests. Commit to `main` and push once `npm run verify` passes. Ignore `Vercel – huntloop`, the disconnected project that fails on every commit. **Exception:** a commit that adds a database migration is not pushed until the owner says so, because a push to `main` applies it to production.
+- **Never create or move tags (except the release item), change GitHub or Vercel settings, set secrets, or touch production data.**
 - **Never decide for the owner.** Anything in the "Owner" list below, or anything marked **Decide** in `audit/PROJECT-INVENTORY-2026-11-26.md`, is reported, not done.
 - Follow `CONTRIBUTING.md`, `COMMAND.md`'s maintenance rule, and section 11 ("Do not change") of the inventory.
 - One item per run. If an item is bigger than one run, split it, ship the first slice, and record the rest.
-- Do not let pull requests pile up: if **three or more** pull requests opened by this command are open and unmerged, do not start new work. Report which ones wait on the owner and end the run.
+- If `main` is red after your push, fixing it **is** the next run's item.
 
 ## The tracker
 
@@ -24,14 +24,14 @@ Each run finishes **one** item that can be done from the code, proves it, and op
 
 ## Each run
 
-1. **Sync.** `git fetch --prune`. Check each open PR from the tracker with `gh pr checks`. Merge the green ones (see ground rules) and mark them done; if one failed CI, fixing it **is** this run's item. Then update local `main`.
+1. **Sync.** `git fetch --prune` and fast-forward local `main`. If CI on the last `main` commit failed, fixing it **is** this run's item.
 2. **If `$ARGUMENTS` is `status`:** print the tracker summary and stop.
 3. **Pick** the first item in the queue that is not done, not blocked, and whose dependencies are merged (or `$ARGUMENTS` names one).
-4. **Branch** from `origin/main`: `feat/…`, `fix/…`, `chore/…` or `docs/…`. Only stack on an unmerged branch when the item depends on it, and say so in the PR. Until PR #30 is merged, `main` does not have this file: if `.claude/commands/complete-project.md` is missing after the checkout, restore it unstaged with `MSYS_NO_PATHCONV=1 git show origin/feat/release-0.2-engine-alert:.claude/commands/complete-project.md > .claude/commands/complete-project.md` and never commit it on the item branch.
+4. **Stay on `main`.** No branch.
 5. **Do it.** Read the code before changing it; match the style and comment voice around it. Add or extend tests in the suites that already cover that area.
 6. **Prove it.** `npm run verify` must pass. Run `npm run test:e2e` when a screen changes. For a visible change, start the dev server with the preview tools and check it in the browser. Never claim a check you did not run.
 7. **Record** it in the docs that describe it (`docs/status/README.md`, `audit/pass-22/FINDINGS.md`/`PLAN.md`, `COMMAND.md`, `CHANGELOG.md` under Unreleased) in the same commit.
-8. **Ship.** Commit (with the session's attribution line), push, and open a PR against `main` that states what was verified and what was not.
+8. **Ship.** Commit to `main` (with the session's attribution line, and a body that states what was verified and what was not) and push.
 9. **Log** it in the tracker.
 10. **When the queue has nothing code-side left:** write the final report (done, waiting on the owner to merge, owner actions) and stop the loop with `ScheduleWakeup` `stop: true`.
 
