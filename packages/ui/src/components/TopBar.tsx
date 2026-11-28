@@ -1,29 +1,36 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronDown, HelpCircle, Menu, Search } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import { cn, cnOverride } from "../utils/cn";
 import { useShortcutLabel } from "../utils/shortcut";
-import { Badge, type BadgeVariant } from "./Badge";
 
-export interface BreadcrumbSwitcher {
-  label: string;
-  badge?: { label: string; variant?: BadgeVariant };
-  onClick?: () => void;
-}
+/**
+ * How wide the bar's left block is from `lg`, where the sidebar is in flow.
+ *
+ *  · `panel` — the rail and the panel are showing: the block is exactly the
+ *    sidebar's width (316), and its right border continues the sidebar's.
+ *  · `rail` — the person has hidden the panel: the rail's width (76).
+ *  · `auto` — the section has no panel (Home): the block takes the width of
+ *    what is in it, so the workspace name is never hidden on the one page
+ *    everyone lands on.
+ *
+ * The block was a fixed 240px, while the sidebar was 316 or 76, so the
+ * search field never started where the page did (audit B-1).
+ */
+export type TopBarSide = "panel" | "rail" | "auto";
 
 export interface TopBarProps {
-  logo?: ReactNode;
-  /** Org → workspace → campaign chain, each rendered as a chevron combobox. */
-  breadcrumbs: BreadcrumbSwitcher[];
-  onSearchClick?: () => void;
-  searchShortcut?: string;
-  feedbackHref?: string;
-  helpHref?: string;
-  /** Rendered as-is — pass an <img> or initials avatar. */
-  avatar?: ReactNode;
-  /** Extra controls before the avatar, e.g. a "Connect" button. */
-  actions?: ReactNode;
+  /** The workspace switcher. Over the sidebar. */
+  start?: ReactNode;
+  /** Where you are: the location trail. Starts on the page gutter. */
+  location?: ReactNode;
+  /** The command bar's trigger, {@link TopBarSearch}. Centred over the content. */
+  command?: ReactNode;
+  /** The fixed right-hand cluster, ending with the account menu. */
+  end?: ReactNode;
+  /** See {@link TopBarSide}. Defaults to `auto`. */
+  side?: TopBarSide;
   /**
    * Opens the off-canvas nav. The hamburger renders below `lg` only — at
    * that width the Sidebar is a drawer, so this is the sole way to reach
@@ -33,146 +40,109 @@ export interface TopBarProps {
   className?: string;
 }
 
+/* Width and border from `lg`. Padding sits here too, because `rail` centres
+   a single mark where the others start it 20px in: the mark's centre then
+   falls on the rail's centre line in every state. */
+const SIDE: Record<TopBarSide, string> = {
+  panel:
+    "lg:w-[calc(var(--hl-sidebar-rail)_+_var(--hl-sidebar-panel))] lg:border-r lg:border-line-subtle lg:pl-5",
+  rail: "lg:w-(--hl-sidebar-rail) lg:border-r lg:border-line-subtle lg:justify-center lg:px-0",
+  auto: "lg:pl-5",
+};
+
 /**
- * Org / project / branch chain from Supabase's topbar, rendered generically
- * as a breadcrumb of switchers (plan §1.4 #11). Each switcher is a plain
- * button — wire the actual dropdown menu at the call site.
+ * The global bar: the same on every in-app page, 48px tall at every width.
+ *
+ * Four slots on a grid rather than a prop bag, so what is in the bar is the
+ * app's business and where it sits is this component's. The grid's second
+ * and fourth columns share the free space, which centres the command field
+ * over the content column and keeps it still however long the location
+ * trail grows. Below `md` the right side packs to the end instead.
  */
 export function TopBar({
-  logo,
-  breadcrumbs,
-  onSearchClick,
-  searchShortcut,
-  feedbackHref,
-  helpHref,
-  avatar,
-  actions,
+  start,
+  location,
+  command,
+  end,
+  side = "auto",
   onMenuClick,
   className,
 }: TopBarProps) {
-  const platformShortcut = useShortcutLabel();
-  const shortcut = searchShortcut ?? platformShortcut;
   return (
-    /* The reference's full-width bar: brand at the left over the sidebar
-       column, search centred over the content, controls at the right. The
-       left block is the sidebar's width at lg, so the search field starts
-       where the page does. */
     <header
       className={cn(
-        "flex h-16 shrink-0 items-center gap-4 border-b border-line-subtle bg-toolbar px-4",
+        "grid h-(--hl-topbar-h) shrink-0 items-center border-b border-line-subtle bg-toolbar",
+        "grid-cols-[auto_minmax(0,1fr)_auto_auto] md:grid-cols-[auto_minmax(0,1fr)_auto_minmax(max-content,1fr)]",
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-1 lg:w-[240px] lg:shrink-0">
+      <div
+        data-side={side}
+        className={cn(
+          "flex h-full min-w-0 items-center gap-1 pl-2 sm:pl-3",
+          /* The panel's own width animation, mirrored, so the bar and the
+             sidebar move as one. To and from `auto` it snaps: `auto` is not
+             a length. */
+          "lg:transition-[width] lg:duration-(--hl-duration-base) lg:ease-out-hl motion-reduce:transition-none",
+          SIDE[side],
+        )}
+      >
         {onMenuClick && (
           <button
             type="button"
             onClick={onMenuClick}
             aria-label="Open navigation"
-            className="hl-focusable -ml-1 flex size-8 shrink-0 items-center justify-center rounded-md text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg lg:hidden"
+            className="hl-focusable flex size-8 shrink-0 items-center justify-center rounded-md text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg lg:hidden"
           >
             <Menu className="size-4" strokeWidth={1.75} />
           </button>
         )}
-
-        {logo && <div className="mr-1 flex min-w-0 items-center">{logo}</div>}
-
-        {breadcrumbs.map((crumb, i) => (
-          <div
-            key={i}
-            /* Only the last crumb survives on a phone — the full chain cannot
-               fit beside the search and avatar controls at 375px. */
-            className={cn(
-              "min-w-0 items-center gap-1",
-              i < breadcrumbs.length - 1 ? "hidden md:flex" : "flex",
-            )}
-          >
-            {i > 0 && <span className="mx-0.5 hidden text-fg-muted select-none md:inline">/</span>}
-            {/*
-              The chevron goes with the handler (audit UX-12).
-
-              A ChevronDown is the universal promise of a menu, and both crumbs
-              rendered one with `onClick` undefined — a focusable control that
-              announced as a button, showed a dropdown affordance, and did
-              nothing. Without a handler this is now plain text: no button, no
-              focus ring, no chevron. Same rule as the `unbuilt` nav flag and
-              the topbar's own Feedback and Help links.
-            */}
-            {crumb.onClick ? (
-              <button
-                type="button"
-                onClick={crumb.onClick}
-                className="hl-focusable flex h-8 min-w-0 items-center gap-1.5 rounded-md px-2 text-ui text-fg transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover"
-              >
-                <span className="max-w-[160px] truncate">{crumb.label}</span>
-                {crumb.badge && (
-                  <Badge variant={crumb.badge.variant ?? "neutral"} size="sm">
-                    {crumb.badge.label}
-                  </Badge>
-                )}
-                <ChevronDown className="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.75} />
-              </button>
-            ) : (
-              <span className="flex h-8 min-w-0 items-center gap-1.5 px-2 text-ui text-fg">
-                <span className="max-w-[160px] truncate">{crumb.label}</span>
-                {crumb.badge && (
-                  <Badge variant={crumb.badge.variant ?? "neutral"} size="sm">
-                    {crumb.badge.label}
-                  </Badge>
-                )}
-              </span>
-            )}
-          </div>
-        ))}
+        {start}
       </div>
 
-      <div className="flex min-w-0 flex-1 justify-end md:justify-center">
-        {onSearchClick && (
-          <button
-            type="button"
-            onClick={onSearchClick}
-            aria-label="Search or jump to"
-            /* Collapses to a 36px icon button below md; the labelled field
-               cannot share a phone's width with the brand and controls. */
-            className="hl-focusable flex size-9 shrink-0 items-center justify-center gap-2.5 rounded-md border border-transparent bg-toolbar-well text-body text-fg-muted transition-colors duration-(--hl-duration-fast) ease-out-hl hover:border-line hover:bg-toolbar-hover hover:text-fg-secondary md:w-full md:max-w-[660px] md:justify-start md:px-3.5"
-          >
-            <Search className="size-4 shrink-0 text-fg" strokeWidth={1.75} />
-            <span className="hidden flex-1 truncate text-left md:inline">Search or jump to…</span>
-            {shortcut && (
-              <kbd className="hidden shrink-0 rounded-sm bg-canvas px-1.5 py-0.5 font-mono text-micro font-normal text-fg-muted md:inline">
-                {shortcut}
-              </kbd>
-            )}
-          </button>
-        )}
-      </div>
+      <div className="flex min-w-0 items-center px-(--hl-gutter)">{location}</div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex min-w-0 items-center justify-end md:justify-center">{command}</div>
 
-        {feedbackHref && (
-          <a
-            href={feedbackHref}
-            className="hl-focusable hidden h-8 items-center rounded-md px-2.5 text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg sm:inline-flex"
-          >
-            Feedback
-          </a>
-        )}
-
-        {helpHref && (
-          <a
-            href={helpHref}
-            aria-label="Help"
-            className="hl-focusable flex size-8 items-center justify-center rounded-md text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg"
-          >
-            <HelpCircle className="size-4" strokeWidth={1.75} />
-          </a>
-        )}
-
-        {actions}
-
-        {avatar && <div className="ml-1 flex shrink-0 items-center">{avatar}</div>}
-      </div>
+      <div className="flex items-center justify-end gap-2 pr-2 pl-2 sm:pr-3 lg:pr-4">{end}</div>
     </header>
+  );
+}
+
+/**
+ * The command bar's trigger: "Search or jump to…" with ⌘K.
+ *
+ * Collapses to a 32px icon button below `md`; the labelled field cannot
+ * share a phone's width with the workspace and the controls. Its width is
+ * a third of the window between 240 and 520px.
+ */
+export function TopBarSearch({
+  onClick,
+  shortcut,
+}: {
+  onClick: () => void;
+  /** Overrides the platform's ⌘K / Ctrl K label. */
+  shortcut?: string;
+}) {
+  const platformShortcut = useShortcutLabel();
+  const kbd = shortcut ?? platformShortcut;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Search or jump to"
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Meta+K Control+K"
+      className="hl-focusable flex size-8 shrink-0 items-center justify-center gap-2.5 rounded-md border border-transparent bg-toolbar-well text-ui text-fg-muted transition-colors duration-(--hl-duration-fast) ease-out-hl hover:border-line hover:bg-toolbar-hover hover:text-fg-secondary md:w-[clamp(15rem,34vw,32.5rem)] md:justify-start md:px-3"
+    >
+      <Search className="size-4 shrink-0 text-fg" strokeWidth={1.75} />
+      <span className="hidden flex-1 truncate text-left md:inline">Search or jump to…</span>
+      {kbd && (
+        <kbd className="hidden shrink-0 rounded-sm bg-canvas px-1.5 py-0.5 font-mono text-micro font-normal text-fg-muted md:inline">
+          {kbd}
+        </kbd>
+      )}
+    </button>
   );
 }
 

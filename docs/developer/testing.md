@@ -106,7 +106,7 @@ nobody re-reads.
 |---|---|
 | 1 Repository | `REPO-01` Node floor matches · `REPO-02` every env var the code reads is in `.env.example` · CI runs typecheck/lint/test/build |
 | 2 Frontend | `UX-404`, `UX-ERR`, `UX-GERR` — the three error boundaries exist |
-| 3 Features | `NAV-01` no nav link onto a 404 · `NAV-02` no placeholder `href` · `NAV-03` every button acts, navigates, submits, or says why it cannot · `FEAT-FIXTURE` · `FEAT-DEMO` |
+| 3 Features | `NAV-01` no nav link onto a 404 · `NAV-04` every in-app page is in the route registry · `NAV-02` no placeholder `href` · `NAV-03` every button acts, navigates, submits, or says why it cannot · `FEAT-FIXTURE` · `FEAT-DEMO` |
 | 4 Backend | `PRV-CHK` no vendor named outside its adapter |
 | 5 Security | Five header checks · `SEC-CSP` · `SEC-CSP-MODE` · `SEC-ADMIN` · `SEC-SPEND` · `SEC-RATELIMIT` · `SEC-QUOTA` · `SEC-RATELIMIT-RLS` · `SEC-VAL` |
 | 6 Performance | `PERF-01` internal links use `next/link` |

@@ -101,7 +101,7 @@ Inside a component, use the plain scale: 4 to 8px between an icon and its label,
 
 **No compounded padding.** A wrapper that only groups things adds no padding; spacing between siblings is the parent's `gap` or `space-y`. One card per level, with one inset. The `Card` rules and the `DS-*` audit exist because 63 cards used to pad twice.
 
-**Density.** Rows are 40px in tables. Controls are 32px, and 28px for `sm`. A stat card holds the label, the value with its link on the same baseline, and an optional hint, about 112px tall on desktop. Height comes from content, never from padding.
+**Density.** Rows are 40px in tables. Controls are 32px, and 28px for `sm`. The top bar is 48px. A stat card holds the label, the value with its link on the same baseline, and an optional hint, about 112px tall on desktop. Height comes from content, never from padding.
 
 **Page wrapper.** `<div className="hl-page max-w-[N]">`. N is 880 for settings and focused forms, 1000–1200 for lists and details, and 1600 for the dashboard and tables.
 
@@ -234,9 +234,11 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 **Toast.** Transient confirmation of a background action, at most one at a time. Not for errors a person must act on; those go inline.
 
 **Sidebar, TopBar, the drawer.**
-* Desktop: a rail of stages beside a panel of pages, and the panel can be hidden.
+* Desktop: a rail of stages (`--hl-sidebar-rail`, 76) beside a panel of pages (`--hl-sidebar-panel`, 240), and the panel can be hidden.
 * Below `lg`: an off-canvas drawer with a scrim that closes on Escape, on navigation and on scrim tap.
-* The top bar carries the workspace switcher, search (⌘K) and the account menu.
+* The sections and their pages come from the route registry, `apps/web/lib/navigation/registry.ts`, never from a list in a component. `audit:site` NAV-04 fails when a page has no entry.
+* The top bar is `--hl-topbar-h` (48) at every width, with four slots: `start` (the workspace switcher), `location`, `command` (`TopBarSearch`, ⌘K) and `end` (the account menu).
+* From `lg` its left block is the sidebar's width (`side`): both columns, the rail alone when the panel is hidden (the switcher becomes the mark), or its own width on a section with no panel (Home). The search field is centred over the content column. The plan is `design/navigation/PLAN.md`.
 
 **SidebarQuota, QuotaBar.** Usage against a plan limit. The warning tone starts at 80%.
 
@@ -319,7 +321,8 @@ Done (November 2026):
 * the type, radius, layer and motion tokens, with all 887 hard-coded font sizes migrated;
 * `cnOverride`;
 * `Figures`, `SegmentedNav`, `hl-page` and `hl-hit`;
-* the `DS-*` audit rules.
+* the `DS-*` audit rules;
+* the route registry, and the 48px top bar aligned to the sidebar (`design/navigation/PLAN.md`, PR 1 of 8).
 
 Next, in order:
 1. A `PageHeader` component, replacing the hand-built headers on about 40 pages.

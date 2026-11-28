@@ -19,6 +19,14 @@ ship from.
   siblings open a priority view. Pages that match still come first.
 
 ### Changed
+- The top bar is 48px instead of 64, and from desktop width its left block
+  is exactly the sidebar's width, so the search field is centred over the
+  page. With the sidebar panel hidden, the workspace switcher becomes the
+  mark alone, over the rail. The sidebar, the ⌘K palette's pages and the
+  audit now read one route registry (`apps/web/lib/navigation/registry.ts`),
+  and `audit:site` NAV-04 fails when a page has no entry. ICP carries its AI
+  badge under Settings as well as Company. First of eight steps in
+  `design/navigation/PLAN.md`.
 - The design system is written down and enforced
   (`docs/architecture/design-system.md`). Type, radius, layer and motion
   values are named tokens (`text-ui`, `rounded-tile`, `z-(--hl-z-popover)`,

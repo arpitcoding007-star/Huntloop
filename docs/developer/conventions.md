@@ -81,6 +81,7 @@ is not done is either stated in the UI, tracked in this book, or built.
 | Every Server Action validates its input at runtime | `SEC-VAL` |
 | Every model-calling wrapper resolves its org, consumes a rate limit, and checks the quota | `SEC-SPEND`, `SEC-RATELIMIT`, `SEC-QUOTA` |
 | Every nav item points at a real route | `NAV-01` |
+| Every in-app page has an entry in the route registry | `NAV-04` |
 | Every `/[org]` screen reads a loader or declares demo figures | `FEAT-DEMO` |
 | Internal links use `next/link` | `PERF-01` |
 | Every env var the code reads is documented | `REPO-02` |

@@ -64,9 +64,20 @@ departures: "Leads" is called **Opportunities**, **Sources** is a first-class
 destination rather than a settings sub-page, and **Analyze a URL** gets its own
 entry because "is this actually a good lead?" is a top-level job.
 
+### The route registry
+
+Every in-app route is listed once in `apps/web/lib/navigation/registry.ts`: its
+path, label, section, parent, icon, and any badge, count or deployment flag. The
+sidebar's sections, the jump-to palette's pages and the active-row rule are
+built from it, and `scripts/audit.mjs` imports it directly: `NAV-01` checks
+every nav route exists, `NAV-04` that every `page.tsx` under `[org]` has an
+entry. It is plain data with no imports, so a Server Component, the client shell
+and Node can all read it. Icons are names, mapped to Lucide components in
+`icons.ts`. The plan it serves is `design/navigation/PLAN.md`.
+
 ### The `unbuilt` flag
 
-`Sidebar` supports an `unbuilt` flag that renders an item as a **label rather
+The registry and `Sidebar` support an `unbuilt` flag that renders an item as a **label rather
 than a link**. For most of the project's life two thirds of the nav pointed at
 404s. The rule is: the flag comes off in the same commit that adds the page.
 All 19 have had it removed, so no item carries it today — **keep the flag and

@@ -87,6 +87,7 @@ export {
   Sidebar,
   SidebarCollapseButton,
   SidebarQuota,
+  sectionHasPanel,
 } from "./components/Sidebar";
 export type { CountTone, NavItem, NavSection, SidebarProps } from "./components/Sidebar";
 
@@ -99,8 +100,8 @@ export type { JumpToItem, JumpToProps } from "./components/JumpTo";
 export { BrandMark } from "./components/BrandMark";
 export { useShortcutLabel } from "./utils/shortcut";
 
-export { Avatar, isAvatarSrc, TopBar } from "./components/TopBar";
-export type { BreadcrumbSwitcher, TopBarProps } from "./components/TopBar";
+export { Avatar, isAvatarSrc, TopBar, TopBarSearch } from "./components/TopBar";
+export type { TopBarProps, TopBarSide } from "./components/TopBar";
 
 /* ── Overlays and feedback ──────────────────────────────────────────────
    Modals, menus and toasts: the three surfaces the system asserted in its
