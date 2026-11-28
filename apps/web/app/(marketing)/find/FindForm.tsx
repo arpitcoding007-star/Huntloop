@@ -25,7 +25,7 @@ export function FindForm({ next, cta }: { next: string; cta: string }) {
       <Button type="submit" variant="primary" size="lg" icon={ArrowRight} disabled={text.trim().length < 3}>
         {cta}
       </Button>
-      <p className="text-[12px] leading-[1.5] text-fg-muted">
+      <p className="text-caption leading-normal text-fg-muted">
         This stays in your browser until you continue in your workspace. Nothing is sent or saved when you press the button.
       </p>
     </form>

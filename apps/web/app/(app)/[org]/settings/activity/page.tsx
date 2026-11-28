@@ -54,7 +54,7 @@ export default async function ActivityLogPage({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       {source !== "live" && (
         <DemoFigures what="The activity log reads a real workspace's history; this deployment has no database connected, so there is nothing to show." />
       )}
@@ -71,11 +71,11 @@ export default async function ActivityLogPage({
                 <li key={entry.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:gap-4">
                   <time
                     dateTime={entry.createdAt}
-                    className="shrink-0 text-[12px] tabular-nums text-fg-muted sm:w-44"
+                    className="shrink-0 text-caption tabular-nums text-fg-muted sm:w-44"
                   >
                     {formatWhen(entry.createdAt)}
                   </time>
-                  <div className="min-w-0 text-[13px] text-fg">
+                  <div className="min-w-0 text-ui text-fg">
                     <span className="font-medium">{entry.actorName ?? (entry.actorId ? "A former member" : "Huntloop")}</span>{" "}
                     <span>{lowerFirst(describeAuditAction(entry.action))}</span>
                     {entry.targetType && (
@@ -90,7 +90,7 @@ export default async function ActivityLogPage({
       )}
 
       {entries.length === LIMIT && (
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-caption text-fg-muted">
           Showing the newest {LIMIT}. Older entries are kept, and are in the download.
         </p>
       )}

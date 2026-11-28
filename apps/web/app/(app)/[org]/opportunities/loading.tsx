@@ -11,7 +11,7 @@ import { LoadingSkeleton } from "@huntloop/ui";
  */
 export default function Loading() {
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1600px]">
       <div className="flex flex-col gap-2">
         <div
           aria-hidden

@@ -43,13 +43,16 @@ function StateFrame({
     <div
       className={cn(
         "flex flex-col items-center justify-center rounded-lg border border-line-subtle",
-        "bg-surface px-5 py-7 text-center",
+        "bg-surface px-5 py-6 text-center",
+        /* Inside a card the card is the frame: a second border and fill
+           drew a box in a box, and its padding stacked on the card's. */
+        "[[data-slot=card]_&]:border-0 [[data-slot=card]_&]:bg-transparent [[data-slot=card]_&]:px-2 [[data-slot=card]_&]:py-4",
         className,
       )}
     >
       <span
         className={cn(
-          "flex size-11 items-center justify-center rounded-[12px]",
+          "flex size-11 items-center justify-center rounded-callout",
           tone === "danger" && "bg-danger-surface text-danger-text",
           tone === "warning" && "bg-warning-surface text-warning-text",
           tone === "neutral" && "bg-brand-surface text-brand-text",
@@ -58,9 +61,9 @@ function StateFrame({
         <Icon className="size-[22px]" strokeWidth={1.6} />
       </span>
 
-      <p className="mt-2.5 text-[16px] leading-6 font-semibold text-fg">{title}</p>
+      <p className="mt-2.5 text-subhead leading-6 font-semibold text-fg">{title}</p>
       {description && (
-        <p className="mt-1.5 max-w-[320px] text-[13px] leading-[18px] text-fg-secondary">
+        <p className="mt-1.5 max-w-[320px] text-ui leading-[18px] text-fg-secondary">
           {description}
         </p>
       )}
@@ -120,7 +123,7 @@ export function ErrorState({
         <>
           {description}
           {detail && (
-            <span className="mt-2 block font-mono text-[11px] break-all text-fg-muted">
+            <span className="mt-2 block font-mono text-micro break-all text-fg-muted">
               {detail}
             </span>
           )}
@@ -311,9 +314,9 @@ export function Confirmed({
     >
       <Check className="size-4 shrink-0 text-success-text" strokeWidth={1.75} />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] text-success-text">{title}</p>
+        <p className="text-ui text-success-text">{title}</p>
         {description && (
-          <p className="mt-0.5 text-[12px] leading-[1.5] text-fg-secondary">
+          <p className="mt-0.5 text-caption leading-normal text-fg-secondary">
             {description}
           </p>
         )}

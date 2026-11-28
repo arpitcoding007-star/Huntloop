@@ -33,7 +33,7 @@ export default async function AnalyzePage({
 
   if (!canSpend(viewer)) {
     return (
-      <div className="mx-auto w-full max-w-[900px] px-6 py-8 lg:px-8">
+      <div className="hl-page max-w-[900px]">
         <h1 className="hl-heading text-fg">Analyze a URL</h1>
         <PermissionDenied
           className="mt-6"

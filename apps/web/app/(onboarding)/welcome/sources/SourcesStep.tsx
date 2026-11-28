@@ -175,7 +175,7 @@ export function SourcesStep({ org }: { org: string }) {
         <h1 className="hl-title text-fg">
           Finding where your buyers show up…
         </h1>
-        <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+        <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
           Working through your segments and triggers, one source at a time.
         </p>
         <LoadingSkeleton className="mt-6 max-w-2xl" rows={5} rowHeight={64} />
@@ -230,7 +230,7 @@ export function SourcesStep({ org }: { org: string }) {
       <h1 className="hl-title text-fg">
         Where should we look?
       </h1>
-      <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+      <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
         Suggested from your ideal customer. Remove anything you don&rsquo;t want
         watched, and add your own.
       </p>
@@ -239,13 +239,13 @@ export function SourcesStep({ org }: { org: string }) {
       {result?.source === "unconfigured" && (
         <p
           role="status"
-          className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-[13px] leading-[1.5] text-fg-secondary"
+          className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
         >
           <span className="font-medium text-warning-text">No model is connected.</span>{" "}
           These are worked examples showing the shape of an answer — no model
           chose them for your business. Add{" "}
-          <span className="font-mono text-[12px] text-fg">ANTHROPIC_API_KEY</span> to{" "}
-          <span className="font-mono text-[12px] text-fg">apps/web/.env.local</span> to
+          <span className="font-mono text-caption text-fg">ANTHROPIC_API_KEY</span> to{" "}
+          <span className="font-mono text-caption text-fg">apps/web/.env.local</span> to
           make this real.
         </p>
       )}
@@ -256,7 +256,7 @@ export function SourcesStep({ org }: { org: string }) {
             title="Recommended"
             description="Based on your ICP."
             actions={
-              <span className="hl-tabular text-[12px] text-fg-muted">
+              <span className="hl-tabular text-caption text-fg-muted">
                 {accepted.length}/{recommendations.length} on
               </span>
             }
@@ -266,7 +266,7 @@ export function SourcesStep({ org }: { org: string }) {
               // A short list is a real answer — the task returns nothing rather
               // than padding a thin profile with the generic sources it would
               // give anyone. Saying so beats an empty card.
-              <p className="text-[13px] leading-[1.6] text-fg-muted">
+              <p className="text-ui leading-prose text-fg-muted">
                 Nothing specific enough to recommend from this profile yet. Add
                 your own sources below, or go back and add a buying trigger —
                 triggers are what make a source worth watching.
@@ -281,20 +281,20 @@ export function SourcesStep({ org }: { org: string }) {
                       key={key}
                       className="flex flex-wrap items-center gap-3 rounded-lg border border-line-subtle bg-surface px-3 py-2.5"
                     >
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 basis-56">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[13px] font-medium text-fg">
+                          <span className="text-ui font-medium text-fg">
                             {s.name}
                           </span>
                           <Badge variant="neutral">{KIND_LABELS[s.kind]}</Badge>
                         </div>
-                        <p className="mt-0.5 text-[12px] leading-[1.5] text-fg-muted">
+                        <p className="mt-0.5 text-caption leading-normal text-fg-muted">
                           {s.why}
                         </p>
                         {/* What makes the recommendation checkable rather than
                             merely plausible: it names the thing the user wrote
                             that put it here. */}
-                        <p className="mt-1 text-[11px] leading-[1.5] text-fg-muted">
+                        <p className="mt-1 text-micro leading-normal text-fg-muted">
                           <span className="text-fg-secondary">Because you said:</span>{" "}
                           {s.basis}
                         </p>
@@ -303,7 +303,7 @@ export function SourcesStep({ org }: { org: string }) {
                             href={s.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="hl-focusable mt-1 inline-block truncate rounded-sm font-mono text-[11px] text-fg-muted underline decoration-dotted underline-offset-2 transition-colors duration-[120ms] hover:text-fg-secondary"
+                            className="hl-focusable mt-1 inline-block truncate rounded-sm font-mono text-micro text-fg-muted underline decoration-dotted underline-offset-2 transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary"
                           >
                             {s.canonicalDomain ?? s.url}
                           </a>
@@ -339,7 +339,7 @@ export function SourcesStep({ org }: { org: string }) {
               <ul className="flex flex-wrap gap-1.5">
                 {custom.map((c) => (
                   <li key={c}>
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-active px-2.5 py-1 font-mono text-[12px] text-fg-secondary">
+                    <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-active px-2.5 py-1 font-mono text-caption text-fg-secondary">
                       {c}
                       <button
                         type="button"
@@ -370,7 +370,7 @@ export function SourcesStep({ org }: { org: string }) {
                 aria-label="Add your own source"
                 placeholder="https://example.com/blog"
                 maxLength={2048}
-                className="hl-focusable h-8 min-w-0 flex-1 rounded-md border border-line bg-field px-2.5 text-[13px] text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-[120ms] ease-out-hl hover:border-line-strong focus:bg-surface"
+                className="hl-focusable h-8 min-w-0 flex-1 rounded-md border border-line bg-field px-2.5 text-ui text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
               />
               <Button type="submit" size="sm" variant="secondary" icon={Plus}>
                 Add
@@ -381,7 +381,7 @@ export function SourcesStep({ org }: { org: string }) {
       </div>
 
       {saveError && (
-        <p role="alert" className="mt-4 max-w-2xl text-[13px] text-danger">
+        <p role="alert" className="mt-4 max-w-2xl text-ui text-danger">
           {saveError}
         </p>
       )}
@@ -399,12 +399,12 @@ export function SourcesStep({ org }: { org: string }) {
           /* Not a block. Sources catch triggers; discovery finds companies, and
              a workspace with a searchable profile has a full pipeline without
              a single feed. Saying what is lost is more useful than refusing. */
-          <span className="text-[13px] text-fg-muted">
+          <span className="text-ui text-fg-muted">
             No sources — we&rsquo;ll still find companies from your profile, but
             we won&rsquo;t catch news about them. You can add sources any time.
           </span>
         ) : (
-          <span className="text-[13px] text-fg-muted">
+          <span className="text-ui text-fg-muted">
             {count} source{count === 1 ? "" : "s"} will be monitored.
           </span>
         )}

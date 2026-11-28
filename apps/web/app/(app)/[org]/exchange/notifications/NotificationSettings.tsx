@@ -46,7 +46,7 @@ export function NotificationSettings({
 
   return (
     <form
-      className="space-y-6"
+      className="space-y-stack"
       onSubmit={(e) => {
         e.preventDefault();
         save();
@@ -68,23 +68,23 @@ export function NotificationSettings({
                 onChange={() => setAlerts(a.value)}
               />
               <span>
-                <span className="block text-[14px] font-medium text-fg">{a.label}</span>
-                <span className="block text-[12px] text-fg-muted">{a.detail}</span>
+                <span className="block text-body font-medium text-fg">{a.label}</span>
+                <span className="block text-caption text-fg-muted">{a.detail}</span>
               </span>
             </label>
           ))}
         </fieldset>
         {alerts !== "off" && (
           <div className="mt-4">
-            <p className="text-[11px] leading-4 font-semibold tracking-label text-fg-muted uppercase">Categories</p>
+            <p className="text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase">Categories</p>
             {categories.length === 0 ? (
-              <p className="mt-1 text-[12px] text-fg-muted">Alerts cover every category you list offerings in. List an offering to choose between them.</p>
+              <p className="mt-1 text-caption text-fg-muted">Alerts cover every category you list offerings in. List an offering to choose between them.</p>
             ) : (
               <>
-                <p className="mt-1 text-[12px] text-fg-muted">None ticked means all the categories you offer in.</p>
+                <p className="mt-1 text-caption text-fg-muted">None ticked means all the categories you offer in.</p>
                 <div className="mt-2 grid gap-1 sm:grid-cols-2">
                   {categories.map((c) => (
-                    <label key={c.id} htmlFor={`cat-${c.id}`} className="flex items-center gap-2 text-[13px] text-fg">
+                    <label key={c.id} htmlFor={`cat-${c.id}`} className="flex items-center gap-2 text-ui text-fg">
                       <input
                         id={`cat-${c.id}`}
                         aria-label={c.path}
@@ -111,7 +111,7 @@ export function NotificationSettings({
 
       <Card>
         <CardHeader title="Introductions and messages" description="When a supplier asks to talk, a buyer accepts, a new message arrives, or a request is due to be re-confirmed." />
-        <label htmlFor="exchange-emails" className="mt-3 flex items-center gap-2 text-[14px] text-fg">
+        <label htmlFor="exchange-emails" className="mt-3 flex items-center gap-2 text-body text-fg">
           <input id="exchange-emails" aria-label="Email me about introductions and messages" type="checkbox" checked={emails} onChange={(e) => setEmails(e.target.checked)} />
           Email me about these
         </label>

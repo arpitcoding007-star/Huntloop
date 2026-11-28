@@ -39,11 +39,11 @@ export function Narrative({
   const factText = (id: string) => result?.facts.find((f) => f.id === id)?.text ?? id;
 
   return (
-    <div className="mt-4 rounded-lg border border-ai-border bg-ai-surface px-4 py-3">
+    <div className="mt-4 rounded-lg border border-ai-border bg-ai-surface px-card py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Sparkles className="size-4 text-ai" strokeWidth={1.75} />
-          <span className="text-[13px] font-medium text-fg">Summary</span>
+          <span className="text-ui font-medium text-fg">Summary</span>
           {result && <ClaimBadge kind="inference" />}
         </div>
         <Button
@@ -64,7 +64,7 @@ export function Narrative({
       </div>
 
       {!result && !error && (
-        <p className="mt-1.5 text-[12px] text-fg-muted">
+        <p className="mt-1.5 text-caption text-fg-muted">
           A model reads the figures on this page and writes the paragraph you would send in a weekly
           update. It may connect figures; it cannot add any.
         </p>
@@ -74,7 +74,7 @@ export function Narrative({
       {result && (
         <div className="mt-2 space-y-3">
           {result.source === "unconfigured" && (
-            <p className="text-[12px] text-fg-muted">
+            <p className="text-caption text-fg-muted">
               No model is connected, so this is a worked example: the two most important figures,
               quoted as they are.
             </p>
@@ -86,7 +86,7 @@ export function Narrative({
           </div>
           {result.narrative.suggestions.length > 0 && (
             <div>
-              <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">Suggestions</p>
+              <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">Suggestions</p>
               <ul className="mt-1 space-y-1.5">
                 {result.narrative.suggestions.map((line, i) => (
                   <li key={i}>
@@ -105,15 +105,15 @@ export function Narrative({
 function Sentence({ text, sources }: { text: string; sources: string[] }) {
   return (
     <details className="group">
-      <summary className="hl-focusable cursor-pointer list-none rounded-sm text-[14px] leading-[1.55] text-fg marker:hidden">
+      <summary className="hl-focusable cursor-pointer list-none rounded-sm text-body leading-[1.55] text-fg marker:hidden">
         {text}{" "}
-        <span className="text-[11px] text-fg-muted underline decoration-dotted underline-offset-2 group-open:hidden">
+        <span className="text-micro text-fg-muted underline decoration-dotted underline-offset-2 group-open:hidden">
           based on {sources.length}
         </span>
       </summary>
       <ul className="mt-1 space-y-0.5 border-l border-line-subtle pl-3">
         {sources.map((s) => (
-          <li key={s} className="text-[12px] text-fg-muted">
+          <li key={s} className="text-caption text-fg-muted">
             {s}
           </li>
         ))}

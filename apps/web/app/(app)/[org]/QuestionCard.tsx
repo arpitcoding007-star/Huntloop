@@ -37,11 +37,11 @@ export function QuestionCard({ org, questionKey }: { org: string; questionKey: s
   const id = `question-${q.key.replace(/\./g, "-")}`;
   return (
     <section aria-labelledby={id} className="mb-4 rounded-md border border-brand-border bg-surface p-3.5">
-      <h2 id={id} className="flex items-center gap-1.5 text-[13px] font-semibold text-fg">
+      <h2 id={id} className="flex items-center gap-1.5 text-ui font-semibold text-fg">
         <HelpCircle aria-hidden className="size-4 text-brand-text" strokeWidth={1.75} />
         {q.ask}
       </h2>
-      <p className="mt-0.5 text-[12px] text-fg-muted">{q.why}</p>
+      <p className="mt-0.5 text-caption text-fg-muted">{q.why}</p>
 
       {q.input.kind === "choice" ? (
         <div className="mt-2.5 flex flex-wrap gap-1.5">

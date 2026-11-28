@@ -76,7 +76,7 @@ export function ProfileForm({ org, profile, canEdit }: { org: string; profile: P
             {profile ? "Save profile" : "Create profile"}
           </Button>
         ) : (
-          <p className="text-[12px] text-fg-muted">Only an owner or admin can change the supplier profile.</p>
+          <p className="text-caption text-fg-muted">Only an owner or admin can change the supplier profile.</p>
         )}
       </form>
     </Card>
@@ -139,8 +139,8 @@ export function OfferingsEditor({
               <div key={o.id} className="rounded-md border border-line p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[14px] font-semibold text-fg">{o.title}</p>
-                    <p className="mt-0.5 text-[12px] text-fg-muted">
+                    <p className="text-body font-semibold text-fg">{o.title}</p>
+                    <p className="mt-0.5 text-caption text-fg-muted">
                       {o.categoryPath ?? "Uncategorised"}
                       {formatPriceRange(o.priceFrom, o.priceTo, o.currency) ? ` · ${formatPriceRange(o.priceFrom, o.priceTo, o.currency)}` : ""}
                       {o.moq !== null ? ` · min. order ${o.moq.toLocaleString("en")}` : ""}
@@ -253,7 +253,7 @@ function OfferingForm({
     >
       {offering && <input type="hidden" name="id" value={offering.id} />}
       <div className="flex flex-wrap items-end gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-56">
           <Field label="Read from a page on your site" hint="Suggests values with the words they came from. Nothing is saved until you save.">
             {(p) => <Input {...p} inputMode="url" placeholder="https://" value={pageUrl} onChange={(e) => setPageUrl(e.target.value)} />}
           </Field>
@@ -263,7 +263,7 @@ function OfferingForm({
         </Button>
       </div>
       {read && (
-        <ul className="space-y-1 text-[12px] text-fg-muted" aria-label="What the page says">
+        <ul className="space-y-1 text-caption text-fg-muted" aria-label="What the page says">
           {[read.title, read.description, read.moq, read.priceFrom].filter((v) => v !== null).map((v) => (
             <li key={v.quote}>
               {String(v.value)} <q className="italic">{v.quote}</q>
@@ -389,7 +389,7 @@ function OfferingForm({
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-end">
-        <label className="flex items-center gap-2 text-[13px] text-fg">
+        <label className="flex items-center gap-2 text-ui text-fg">
           <input type="checkbox" name="serves_global" defaultChecked={offering?.servesGlobal ?? false} />
           Serves worldwide
         </label>
@@ -435,7 +435,7 @@ function EvidenceEditor({
   return (
     <div className="mt-3 border-t border-line-subtle pt-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[12px] font-semibold text-fg-muted">
+        <p className="text-caption font-semibold text-fg-muted">
           Evidence {evidence.length ? `(${evidence.length})` : "— none yet"}
         </p>
         {canEdit && !adding && (
@@ -445,7 +445,7 @@ function EvidenceEditor({
         )}
       </div>
       {evidence.length > 0 && (
-        <ul className="mt-2 space-y-1 text-[12px]">
+        <ul className="mt-2 space-y-1 text-caption">
           {evidence.map((e) => (
             <li key={e.id} className="flex flex-wrap items-center gap-2">
               <Badge variant={e.kind === "fact" ? "success" : "neutral"}>{e.kind === "fact" ? "Published" : "Your claim"}</Badge>

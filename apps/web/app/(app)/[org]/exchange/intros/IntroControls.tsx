@@ -87,7 +87,7 @@ export function AskIntro({
           {supplierName ?? "This supplier"} will see your workspace name and this request in full, and you can message each other. Your email is shared only if you choose to later.
         </Note>
       ) : (
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-caption text-fg-muted">
           The buyer sees your company, this offering and your note, and decides. They stay anonymous unless they accept.
         </p>
       )}
@@ -159,7 +159,7 @@ export function ShareContact({ org, introId }: { org: string; introId: string })
     <div className="space-y-2">
       {confirming ? (
         <>
-          <p className="text-[12px] text-fg-muted">Your name and email will be visible to this supplier, and only to them. It cannot be taken back.</p>
+          <p className="text-caption text-fg-muted">Your name and email will be visible to this supplier, and only to them. It cannot be taken back.</p>
           <div className="flex gap-2">
             <Button size="sm" variant="primary" icon={Share2} disabled={pending} onClick={() => act(() => shareContactAction(org, introId))}>
               Share my contact details
@@ -241,7 +241,7 @@ export function Thread({
   return (
     <div className="space-y-3">
       {messages.length === 0 ? (
-        <p className="text-[13px] text-fg-muted">{open ? "No messages yet." : "Messages open once the buyer accepts."}</p>
+        <p className="text-ui text-fg-muted">{open ? "No messages yet." : "Messages open once the buyer accepts."}</p>
       ) : (
         <ol className="space-y-2" aria-label="Messages">
           {messages.map((m) => (
@@ -249,12 +249,12 @@ export function Thread({
               <div
                 className={
                   m.side === side
-                    ? "max-w-[80%] rounded-lg bg-brand px-3 py-2 text-[14px] text-brand-ink"
-                    : "max-w-[80%] rounded-lg bg-field px-3 py-2 text-[14px] text-fg"
+                    ? "max-w-[80%] rounded-lg bg-brand px-3 py-2 text-body text-brand-ink"
+                    : "max-w-[80%] rounded-lg bg-field px-3 py-2 text-body text-fg"
                 }
               >
                 <p className="whitespace-pre-wrap">{m.body}</p>
-                <p className="mt-1 text-[10px] opacity-70">
+                <p className="mt-1 text-micro opacity-70">
                   {m.side === side ? "You" : m.side === "buyer" ? "Buyer" : "Supplier"} ·{" "}
                   {new Date(m.createdAt).toLocaleString("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC
                 </p>
@@ -299,7 +299,7 @@ export function IntroLink({ org, introId, state, side }: { org: string; introId:
   return (
     <span className="inline-flex items-center gap-2">
       <IntroStateBadge state={state} side={side} />
-      <Link href={`/${org}/exchange/intros/${introId}`} className="hl-focusable text-[12px] text-brand underline">
+      <Link href={`/${org}/exchange/intros/${introId}`} className="hl-focusable text-caption text-brand underline">
         Open
       </Link>
     </span>

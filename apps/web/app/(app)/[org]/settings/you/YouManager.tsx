@@ -120,15 +120,15 @@ export function YouManager({
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-section">
       {/* ── Controls ─────────────────────────────────────────────────────── */}
       <section aria-labelledby="you-learning" className="rounded-md border border-line bg-surface p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 max-w-xl">
-            <h2 id="you-learning" className="text-[14px] font-semibold text-fg">
+            <h2 id="you-learning" className="text-body font-semibold text-fg">
               {learning.learningPaused ? "Learning is paused" : "Huntloop is learning how you work"}
             </h2>
-            <p className="mt-1 text-[13px] leading-[1.6] text-fg-muted">
+            <p className="mt-1 text-ui leading-prose text-fg-muted">
               It notices what you change, reject and ask for again, and only concludes something
               after it has seen it at least three times. Everything here is private to you, admins
               included, unless you share it.
@@ -177,7 +177,7 @@ export function YouManager({
               <li key={p.id} className="rounded-md border border-warning-border bg-surface p-3">
                 <PreferenceBody p={p} />
                 {p.category === "targeting" && (
-                  <p className="mt-1.5 text-[12px] text-fg-muted">
+                  <p className="mt-1.5 text-caption text-fg-muted">
                     Saying yes makes the opportunity agent and Ask Huntloop work this way for you. It
                     doesn&rsquo;t change which companies are found or how they&rsquo;re scored — for that,{" "}
                     <Link href={`/${org}/settings/icp`} className="hl-focusable rounded-sm font-medium text-fg underline decoration-dotted underline-offset-2">
@@ -263,8 +263,8 @@ export function YouManager({
           <ul className="mt-3 space-y-2">
             {learning.shared.map((s) => (
               <li key={s.id} className="rounded-md border border-line bg-surface p-3">
-                <p className="text-[13px] text-fg">{s.content}</p>
-                <p className="mt-1 text-[12px] text-fg-muted">
+                <p className="text-ui text-fg">{s.content}</p>
+                <p className="mt-1 text-caption text-fg-muted">
                   From {s.ownerName}
                   {s.category ? ` · ${CATEGORY_LABELS[s.category as PreferenceCategoryValue]}` : ""}
                 </p>
@@ -309,11 +309,11 @@ export function YouManager({
         <SectionHeading id="you-workspace" title="Workspace policy"
           hint="Applies to everyone here. Where one of yours says otherwise, yours wins for you. Edited under Memory." />
         {learning.workspace.length === 0 ? (
-          <p className="mt-3 text-[13px] text-fg-muted">The workspace hasn&rsquo;t set any.</p>
+          <p className="mt-3 text-ui text-fg-muted">The workspace hasn&rsquo;t set any.</p>
         ) : (
           <ul className="mt-3 space-y-1.5">
             {learning.workspace.map((w) => (
-              <li key={w.id} className="flex items-start gap-2 text-[13px] text-fg">
+              <li key={w.id} className="flex items-start gap-2 text-ui text-fg">
                 <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-fg-muted" />
                 <span className="min-w-0">
                   {w.content}
@@ -335,9 +335,9 @@ function percent(value: number | null): string {
 
 function SectionHeading({ id, title, hint }: { id: string; title: string; hint: string }) {
   return (
-    <div className="min-w-0">
-      <h2 id={id} className="text-[14px] font-semibold text-fg">{title}</h2>
-      <p className="mt-0.5 text-[12px] text-fg-muted">{hint}</p>
+    <div className="hl-inset min-w-0">
+      <h2 id={id} className="text-body font-semibold text-fg">{title}</h2>
+      <p className="mt-0.5 text-caption text-fg-muted">{hint}</p>
     </div>
   );
 }
@@ -348,8 +348,8 @@ function PreferenceBody({ p }: { p: PersonalPreference }) {
     : "Everything";
   return (
     <div>
-      <p className="text-[13px] leading-[1.6] text-fg">{p.content}</p>
-      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-fg-muted">
+      <p className="text-ui leading-prose text-fg">{p.content}</p>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-caption text-fg-muted">
         {p.origin === "learned" ? (
           <Badge size="sm" variant="ai">Learned · {p.evidence.length || p.support} examples</Badge>
         ) : p.origin === "promoted" ? (
@@ -364,7 +364,7 @@ function PreferenceBody({ p }: { p: PersonalPreference }) {
         {p.sharedAt && <Badge size="sm" variant="brand">Shared</Badge>}
       </div>
       {p.evidence.length > 0 && (
-        <details className="mt-2 text-[12px]">
+        <details className="mt-2 text-caption">
           <summary className="hl-focusable cursor-pointer rounded-sm text-fg-muted hover:text-fg">
             Why Huntloop thinks this
           </summary>
@@ -437,11 +437,11 @@ function PreferenceForm({
         )}
       </Field>
       <fieldset>
-        <legend className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">Use it for</legend>
-        <p className="mt-0.5 text-[12px] text-fg-muted">Leave all unticked to use it everywhere.</p>
+        <legend className="text-micro font-semibold tracking-label text-fg-muted uppercase">Use it for</legend>
+        <p className="mt-0.5 text-caption text-fg-muted">Leave all unticked to use it everywhere.</p>
         <div className="mt-1.5 flex flex-wrap gap-3">
           {PREFERENCE_TASKS.map((t) => (
-            <label key={t.value} className="inline-flex items-center gap-1.5 text-[13px] text-fg">
+            <label key={t.value} className="inline-flex items-center gap-1.5 text-ui text-fg">
               <input
                 type="checkbox"
                 checked={tasks.includes(t.value)}
@@ -455,7 +455,7 @@ function PreferenceForm({
           ))}
         </div>
       </fieldset>
-      {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
+      {error && <p role="alert" className="text-ui text-danger">{error}</p>}
       <div className="flex gap-2">
         <Button type="submit" size="sm" variant="primary" disabled={pending || !content.trim()}>
           {pending ? "Saving…" : "Save"}

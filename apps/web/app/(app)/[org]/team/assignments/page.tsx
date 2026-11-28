@@ -29,10 +29,10 @@ export default async function AssignmentsPage({
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-[1000px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1000px]">
       <header>
         <h1 className="hl-heading text-fg">Assignments</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           Which opportunities each person in {org} owns.
         </p>
       </header>

@@ -181,7 +181,7 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions }
               setActive(0);
             }}
             onKeyDown={onKeyDown}
-            className="h-12 min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-fg-muted"
+            className="h-12 min-w-0 flex-1 bg-transparent text-body text-fg outline-none placeholder:text-fg-muted"
           />
         </label>
 
@@ -211,7 +211,7 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions }
                   onMouseMove={() => setActive(i)}
                   onClick={() => go(item)}
                   className={cn(
-                    "flex h-9 cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 text-[13.5px]",
+                    "flex h-9 cursor-pointer items-center gap-2.5 rounded-tile px-2.5 text-ui",
                     on ? "bg-nav-active text-fg shadow-nav-active" : "text-fg-secondary",
                   )}
                 >
@@ -223,7 +223,7 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions }
                   )}
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   {item.group && (
-                    <span className="shrink-0 text-[12px] text-fg-muted">{item.group}</span>
+                    <span className="shrink-0 text-caption text-fg-muted">{item.group}</span>
                   )}
                   {on && (
                     <CornerDownLeft aria-hidden className="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.7} />
@@ -233,7 +233,7 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions }
             })}
           </ul>
         ) : (
-          <p id={listId} role="status" className="px-5 py-8 text-center text-[13px] text-fg-muted">
+          <p id={listId} role="status" className="px-5 py-8 text-center text-ui text-fg-muted">
             {searching ? "Searching…" : failed ? "Records could not be searched. Try again." : onSearch ? `Nothing matches “${query}”.` : `No page matches “${query}”.`}
           </p>
         )}

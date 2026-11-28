@@ -8,6 +8,9 @@ import { OrgVoiceForm } from "./OrgVoiceForm";
 import { NotificationsForm } from "./NotificationsForm";
 import { getNotificationPreferences, supportedTimeZones } from "../../../../lib/data/notifications";
 import { isEmailConfigured } from "@huntloop/jobs";
+import { listUsage } from "../../../../lib/data/usage";
+import { listPlans } from "../../../../lib/data/plans";
+import { UsageCard } from "./UsageCard";
 
 /**
  * Settings root — the organisation itself.
@@ -27,16 +30,22 @@ export default async function SettingsPage({
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data: organization, source }, { data: notifications }] = await Promise.all([
+  const [{ data: organization, source }, { data: notifications }, { data: usage }, { data: plans }] = await Promise.all([
     getOrganization(org),
     getNotificationPreferences(org),
+    listUsage(org),
+    listPlans(),
   ]);
+  const planName = plans.find((p) => p.id === organization?.planId)?.name ?? null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       {source !== "live" && (
         <DemoFigures what="This is an example organisation, not the one on your account." />
       )}
+      {/* ML-30: every limit the plan sets, before one is reached. Read-only,
+          so every member sees it. */}
+      <UsageCard rows={usage} planName={planName} />
       <OrgSettingsForm
         org={org}
         organization={organization}

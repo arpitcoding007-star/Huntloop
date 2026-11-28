@@ -58,7 +58,7 @@ export function ProfileProposal({
       />
       <CardBody className="space-y-4">
         {proposal.items.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-ui text-fg-muted">
             Your profile already says what these companies have in common. Nothing to add.
           </p>
         ) : (
@@ -78,10 +78,10 @@ export function ProfileProposal({
                       onChange={() => toggle(k)}
                       className="row-span-2 mt-0.5 size-4 shrink-0 accent-[var(--color-brand)]"
                     />
-                    <span className="text-[13px] text-fg">
+                    <span className="text-ui text-fg">
                       {FIELD_LABEL[item.field]}: {item.value}
                     </span>
-                    <span className="mt-0.5 text-[12px] leading-[1.5] text-fg-muted">
+                    <span className="mt-0.5 text-caption leading-normal text-fg-muted">
                         {item.field === "exclusions"
                           ? `Marked not a fit ${item.declined} times and never taken on. Listing it would have kept ${item.declined === 1 ? "that company" : `those ${item.declined}`} off your list.`
                           : `${item.accepted} of ${proposal.basis.accepted} companies you took on${
@@ -113,7 +113,7 @@ export function ProfileProposal({
             >
               {pending ? "Adding…" : `Add ${chosen.length} to ${view.icpName}`}
             </Button>
-            <span className="text-[12px] text-fg-muted">
+            <span className="text-caption text-fg-muted">
               Adds to the profile; nothing on it is removed.
             </span>
           </div>

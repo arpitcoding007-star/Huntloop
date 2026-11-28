@@ -110,7 +110,7 @@ export default async function DiscoverPage({
               >
                 Create a free account
               </Button>
-              <span className="text-[13px] text-fg-muted">Or try another address:</span>
+              <span className="text-ui text-fg-muted">Or try another address:</span>
             </div>
             <div className="mt-4">
               <DomainInput size="md" canResearch={publicResearchEnabled()} />
@@ -122,7 +122,7 @@ export default async function DiscoverPage({
               Here&rsquo;s what we understood about{" "}
               {state.understanding.companyName}
             </h1>
-            <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+            <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
               Read from {state.domain}. Facts name the page they came from;
               conclusions are labelled as conclusions.
             </p>
@@ -132,7 +132,7 @@ export default async function DiscoverPage({
                 would be a small lie on the page whose entire argument is that
                 we do not tell them. */}
             {state.cached && state.researchedAt && (
-              <p className="mt-3 flex items-center gap-2 text-[12px] text-fg-muted">
+              <p className="mt-3 flex items-center gap-2 text-caption text-fg-muted">
                 <Freshness date={state.researchedAt} label="Read" />
                 <span>
                   Someone already looked this up, so you&rsquo;re seeing the
@@ -144,7 +144,7 @@ export default async function DiscoverPage({
             {state.isLive === false && (
               <p
                 role="status"
-                className="mt-4 rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-[13px] leading-[1.5] text-fg-secondary"
+                className="mt-4 rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
               >
                 <span className="font-medium text-warning-text">
                   This is a worked example, not a reading of your site.
@@ -163,12 +163,12 @@ export default async function DiscoverPage({
                 {state.understanding.findings.map((f) => (
                   <div key={f.field}>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+                      <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">
                         {f.label}
                       </span>
                       <ClaimBadge kind={f.kind} confidence={f.confidence ?? undefined} />
                     </div>
-                    <p className="mt-1.5 text-[14px] leading-[1.6] text-fg-secondary">
+                    <p className="mt-1.5 text-body leading-prose text-fg-secondary">
                       {f.value}
                     </p>
                     {f.kind === "fact" && f.sourceUrl && (
@@ -176,7 +176,7 @@ export default async function DiscoverPage({
                         href={f.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="hl-focusable mt-1 inline-block truncate rounded-sm font-mono text-[12px] text-fg-muted underline decoration-dotted underline-offset-2 hover:text-fg-secondary"
+                        className="hl-focusable mt-1 inline-block truncate rounded-sm font-mono text-caption text-fg-muted underline decoration-dotted underline-offset-2 hover:text-fg-secondary"
                       >
                         {f.sourceUrl}
                       </a>
@@ -194,10 +194,10 @@ export default async function DiscoverPage({
               <div className="flex items-start gap-3">
                 <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.75} />
                 <div className="min-w-0">
-                  <h2 className="text-[15px] font-semibold text-fg">
+                  <h2 className="text-lead font-semibold text-fg">
                     Next: who you should be selling to
                   </h2>
-                  <p className="mt-1.5 text-[13px] leading-[1.6] text-fg-secondary">
+                  <p className="mt-1.5 text-ui leading-prose text-fg-secondary">
                     From this reading, Huntloop drafts your ideal customer
                     profile — segments, size, geography, and the buying triggers
                     worth watching — then searches for companies that match it
@@ -205,7 +205,7 @@ export default async function DiscoverPage({
                     because it costs real provider credits and has to be stored
                     somewhere that belongs to you.
                   </p>
-                  <p className="mt-2 text-[13px] leading-[1.6] text-fg-muted">
+                  <p className="mt-2 text-ui leading-prose text-fg-muted">
                     You won&rsquo;t retype any of this. It carries over.
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">

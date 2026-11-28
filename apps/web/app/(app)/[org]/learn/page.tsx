@@ -38,10 +38,10 @@ export default async function LearnPage({
   const engine = await engineReadiness(db, viewer.kind === "member" ? viewer.orgId : null);
 
   return (
-    <div className="mx-auto w-full max-w-[880px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[880px]">
       <header>
         <h1 className="hl-heading text-fg">Learn</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           What happened, and what it suggests changing
         </p>
       </header>

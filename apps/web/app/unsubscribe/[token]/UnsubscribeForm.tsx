@@ -21,9 +21,9 @@ export function UnsubscribeForm({ token }: { token: string }) {
 
   if (state === "done") {
     return (
-      <div className="rounded-md border border-success-border bg-success-surface px-4 py-3">
-        <p className="text-[14px] text-success-text">You have been unsubscribed.</p>
-        <p className="mt-1 text-[13px] text-fg-secondary">
+      <div className="rounded-md border border-success-border bg-success-surface px-card py-3">
+        <p className="text-body text-success-text">You have been unsubscribed.</p>
+        <p className="mt-1 text-ui text-fg-secondary">
           You will not receive further messages from this sender. Nothing else on
           this page needs doing, and you can close it.
         </p>
@@ -49,7 +49,7 @@ export function UnsubscribeForm({ token }: { token: string }) {
       {typeof state === "object" && (
         <p
           role="alert"
-          className="mt-3 rounded-md border border-danger-border bg-danger-surface px-3 py-2 text-[13px] text-danger-text"
+          className="mt-3 rounded-md border border-danger-border bg-danger-surface px-3 py-2 text-ui text-danger-text"
         >
           {state.error}
         </p>

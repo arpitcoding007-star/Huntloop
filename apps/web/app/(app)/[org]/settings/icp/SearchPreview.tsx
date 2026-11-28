@@ -47,7 +47,7 @@ export function SearchPreview({ preview }: { preview: DiscoveryPreview | null })
         }
       />
       <CardBody className="space-y-4">
-        <p className="text-[13px] leading-[1.6] text-fg-secondary">
+        <p className="text-ui leading-prose text-fg-secondary">
           {preview.sentence}
         </p>
 
@@ -56,12 +56,12 @@ export function SearchPreview({ preview }: { preview: DiscoveryPreview | null })
             an expansion nobody can see is one nobody can disagree with. */}
         {preview.addedByExamples.length > 0 && (
           <div className="border-t border-line-subtle pt-3">
-            <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+            <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
               Added from your example companies
             </p>
             <ul className="mt-2 space-y-1">
               {preview.addedByExamples.map((added) => (
-                <li key={added.field} className="text-[12px] leading-[1.5] text-fg-muted">
+                <li key={added.field} className="text-caption leading-normal text-fg-muted">
                   <span className="text-fg-secondary">{added.field}:</span>{" "}
                   {added.values.join(", ")}
                 </li>
@@ -72,14 +72,14 @@ export function SearchPreview({ preview }: { preview: DiscoveryPreview | null })
 
         {preview.unmapped.length > 0 && (
           <div className="border-t border-line-subtle pt-3">
-            <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+            <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
               Not searchable directly
             </p>
             <ul className="mt-2 space-y-1.5">
               {preview.unmapped.map((criterion) => (
                 <li
                   key={criterion.field}
-                  className="text-[12px] leading-[1.5] text-fg-muted"
+                  className="text-caption leading-normal text-fg-muted"
                 >
                   <span className="text-fg-secondary">
                     {criterion.values.slice(0, 3).join(", ")}

@@ -104,7 +104,8 @@ person can read.
 
 1. **Migration** (if the schema changes): a new numbered file, never an edit to
    an existing one. Comment the table. Add `CHECK`s. Enable RLS and write both
-   policies. Add assertions to `verify-migrations.ts`.
+   policies. Add assertions to the matching file in
+   `packages/db/scripts/verify-migrations/`.
 2. **Loader** in `lib/data/<domain>.ts`, returning `Loaded<T>` via `load()`.
 3. **Page** — a Server Component that renders `DemoFigures` when
    `source !== "live"`.

@@ -53,7 +53,7 @@ export function NotificationsForm({
           </Note>
         )}
 
-        <label className="flex items-start gap-2.5 text-[13px] text-fg">
+        <label className="flex items-start gap-2.5 text-ui text-fg">
           <input
             type="checkbox"
             checked={daily}
@@ -63,7 +63,7 @@ export function NotificationsForm({
           />
           <span>
             Daily “Needs you” summary
-            <span className="mt-0.5 block text-[12px] text-fg-muted">
+            <span className="mt-0.5 block text-caption text-fg-muted">
               The top of your queue — replies waiting, drafts to approve, follow-ups due. Only on
               days something needs you.
             </span>
@@ -71,7 +71,7 @@ export function NotificationsForm({
         </label>
 
         {assigned !== null && (
-          <label className="flex items-start gap-2.5 text-[13px] text-fg">
+          <label className="flex items-start gap-2.5 text-ui text-fg">
             <input
               type="checkbox"
               checked={assigned}
@@ -81,7 +81,7 @@ export function NotificationsForm({
             />
             <span>
               Work assigned to you
-              <span className="mt-0.5 block text-[12px] text-fg-muted">
+              <span className="mt-0.5 block text-caption text-fg-muted">
                 One email when somebody else makes you an opportunity&rsquo;s owner.
               </span>
             </span>

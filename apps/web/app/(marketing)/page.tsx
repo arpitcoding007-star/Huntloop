@@ -12,6 +12,8 @@ import { Tiles } from "./_home/Tiles";
 import "./_home/home.css";
 import { describeLimit, listPublicPlans, type Plan } from "../../lib/data/plans";
 import { IDENTITY, legalIsComplete } from "../../lib/legal";
+import { homeStructuredData, jsonLdText } from "../../lib/machine-readable";
+import { siteUrl } from "../../lib/site-url";
 import { continueTarget, resolveVisitorDestination, type ContinueTarget } from "../../lib/data/destination";
 import type { UseCase } from "./for/use-cases";
 
@@ -45,6 +47,9 @@ export default async function LandingPage() {
 
   return (
     <div className="hm">
+      {/* JSON-LD (ML-17): the organisation and the product, in the page's own
+          words. A data block, never executed, so the CSP nonce is not needed. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeStructuredData(siteUrl().toString())) }} />
       <SnapToProblem />
       <Nav next={next} />
       <main id="main">
@@ -410,7 +415,7 @@ function Footer() {
       <div className="f flex flex-col gap-7 py-10">
         <Logo />
 
-        <div className="grid gap-8 border-t border-line-subtle pt-7 text-[13px] sm:grid-cols-2 md:grid-flow-col md:grid-cols-[minmax(0,1fr)] md:auto-cols-[180px] md:gap-6">
+        <div className="grid gap-8 border-t border-line-subtle pt-7 text-ui sm:grid-cols-2 md:grid-flow-col md:grid-cols-[minmax(0,1fr)] md:auto-cols-[180px] md:gap-6">
           <div className="flex flex-col items-start gap-4">
             <p className="text-fg-muted">© {new Date().getFullYear()} Huntloop</p>
             {/* The header drops its toggle on phones; this one is always there. */}

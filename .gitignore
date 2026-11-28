@@ -36,3 +36,11 @@ brochure/pages*/
 brochure/overview-*.html
 brochure/shots/*
 !brochure/shots/s-*.png
+
+# Evaluation output (packages/ai/evals). The runner, cases and _state.json are
+# committed; transcripts, reports and run logs are rebuilt by running the eval.
+.claude/hillclimb/**/traces/
+.claude/hillclimb/**/report.html
+.claude/hillclimb/**/state.json
+.claude/hillclimb/**/trajectory/
+.claude/hillclimb/**/progress.txt

@@ -141,6 +141,35 @@ describe("the cohort", () => {
     expect(p.cohort.meetings).toBe(2);
     expect(p.cohort.medianDaysToMeeting).toBe(6);
   });
+
+  it("counts a segment's wins after first contact, and not a win that came before it (ML-22)", () => {
+    const hotWon = opp({ priority: "hot" });
+    const hotOpen = opp({ priority: "hot" });
+    const warmWonEarly = opp({ priority: "warm" });
+    const outcome = (opportunityId: string, occurredAt: string): PerfOutcome => ({
+      opportunityId,
+      kind: "won",
+      occurredAt,
+      reasonCategory: null,
+      competitorId: null,
+    });
+    const p = computePerformance(
+      input({
+        opportunities: [hotWon, hotOpen, warmWonEarly],
+        touches: [
+          touch({ opportunityId: hotWon.id, occurredAt: day(9) }),
+          touch({ opportunityId: hotOpen.id, occurredAt: day(9) }),
+          touch({ opportunityId: warmWonEarly.id, occurredAt: day(9) }),
+        ],
+        // The warm one was marked won before anyone contacted it: not this loop's win.
+        outcomes: [outcome(hotWon.id, day(2)), outcome(warmWonEarly.id, day(12))],
+      }),
+    );
+    const byPriority = Object.fromEntries(p.breakdowns.priority.map((s) => [s.key, s]));
+    expect(byPriority.hot?.won).toBe(1);
+    expect(byPriority.hot?.contacted).toBe(2);
+    expect(byPriority.warm?.won).toBe(0);
+  });
 });
 
 describe("insights", () => {

@@ -299,6 +299,89 @@ test("an admin downloads the whole activity log as CSV; a member cannot (ML-9)",
   await clean("activity export");
 });
 
+test("Settings shows each plan limit and warns from four fifths of it, for any member (ML-30)", async ({ page, context }) => {
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const plans = await sql<{ id: string; limits: unknown }>(`select id, limits from plans`);
+  await sql(`update plans set limits = limits || '{"ai_runs": 10, "emails": 100}'::jsonb`);
+  await sql(
+    `insert into usage_counters (org_id, metric, period, used)
+       values ($1, 'ai_runs', to_char(now() at time zone 'utc', 'YYYY-MM'), 9)
+     on conflict (org_id, metric, period) do update set used = 9`,
+    [o!.id],
+  );
+  try {
+    /* A viewer: knowing a limit before it bites is not an admin's business only. */
+    await signIn(context, viewer);
+    await page.goto(`/${ACME}/settings`);
+    const card = page.locator("#usage");
+    await expect(card.getByText("Plan and usage")).toBeVisible();
+    const runs = card.locator("div").filter({ hasText: /^Model runs/ });
+    await expect(runs).toContainText("9 of 10 this month");
+    await expect(runs).toContainText("Close to the limit");
+    const emails = card.locator("div").filter({ hasText: /^Emails sent/ });
+    await expect(emails).toContainText("of 100 this month");
+    await expect(emails).not.toContainText("Close to the limit");
+    await expect(card).toContainText("One limit is at or past four fifths of the plan");
+  } finally {
+    for (const p of plans) await sql(`update plans set limits = $2::jsonb where id = $1`, [p.id, JSON.stringify(p.limits)]);
+    await sql(`delete from usage_counters where org_id = $1 and metric = 'ai_runs'`, [o!.id]);
+  }
+  await clean("usage card");
+});
+
+test("a person turns on two-step sign-in, is asked for a code after the email link, and turns it off with one (ML-2)", async ({ page, context }) => {
+  const me = await person("two-step");
+  await workspace(me, ACME, "member");
+  const code = (secret: string) => door<string>({ op: "totp", secret });
+  /* A wrong code is the backend's 422, which `clean` would count as a refusal. */
+  const onlyWrongCodes = async () => {
+    const r = await refused();
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((e) => e.status === 422 && e.message.includes("mfa_verification_failed")), JSON.stringify(r)).toBe(true);
+  };
+
+  await signIn(context, me);
+  await page.goto(`/${ACME}/settings/you`);
+  const card = page.locator("#two-step");
+  await expect(card).toContainText("Off.");
+  await card.getByRole("button", { name: "Set up an authenticator app" }).click();
+  const secret = (await card.getByTestId("totp-secret").innerText()).replace(/\s/g, "");
+  await expect(card.getByRole("img", { name: /QR code/ })).toBeVisible();
+
+  await card.getByLabel("Code from the app").fill("000000");
+  await card.getByRole("button", { name: "Turn on two-step sign-in" }).click();
+  await expect(card.getByText(/didn’t match/).first()).toBeVisible();
+  await onlyWrongCodes();
+  await card.getByLabel("Code from the app").fill(await code(secret));
+  await card.getByRole("button", { name: "Turn on two-step sign-in" }).click();
+  await expect(card.getByText(/Two-step sign-in is on/)).toBeVisible();
+  await expect(card).toContainText("Phone");
+
+  /* The next sign-in: the email link alone (an aal1 session) reaches no workspace page. */
+  await signIn(context, me);
+  await page.goto(`/${ACME}/opportunities?priority=hot`);
+  await expect(page).toHaveURL(/\/login\/verify\?next=/);
+  expect(new URL(page.url()).searchParams.get("next")).toBe(`/${ACME}/opportunities?priority=hot`);
+  await page.getByLabel("Six-digit code").fill("111111");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("#code-error")).toContainText("didn’t match");
+  await onlyWrongCodes();
+  await page.getByLabel("Six-digit code").fill(await code(secret));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(new RegExp(`/${ACME}/opportunities\\?priority=hot$`));
+
+  /* Off again, which takes a current code. */
+  await page.goto(`/${ACME}/settings/you`);
+  await card.getByRole("button", { name: "Remove…" }).click();
+  await card.getByLabel("Current code").fill(await code(secret));
+  await card.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(card.getByText(/Two-step sign-in is off/)).toBeVisible();
+  await signIn(context, me);
+  await page.goto(`/${ACME}/dashboard`);
+  await expect(page).toHaveURL(new RegExp(`/${ACME}/dashboard$`));
+  await clean("two-step sign-in");
+});
+
 test("a plan limit is shown, and refused in words at the limit", async ({ page, context }) => {
   await signIn(context, owner);
   await sql(`update plans set limits = limits || jsonb_build_object('needs_open', 1)`);

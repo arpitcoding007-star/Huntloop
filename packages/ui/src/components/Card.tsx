@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import { cn } from "../utils/cn";
 
 export interface CardProps {
@@ -11,18 +11,62 @@ export interface CardProps {
 }
 
 /**
+ * The card inset (`--hl-inset-card`: 12px on a phone, 16px from `sm`). Card, CardHeader and
+ * CardBody all take it from here, so the three cannot disagree about where
+ * a card's text starts.
+ */
+const INSET = "p-card";
+
+/**
+ * Inside a card that is already padded, a part adds no inset of its own.
+ * Higher specificity than the part's own padding, so it holds at every
+ * breakpoint. A body that follows a header keeps a 12px gap to it.
+ */
+const IN_PADDED_CARD = "[[data-pad]>&]:p-0";
+
+/**
+ * True when every child is a `CardHeader` or a `CardBody`, which carry the
+ * inset themselves.
+ *
+ * Until this existed a card built from its parts without `flush` was padded
+ * twice — the card's 20px, then the part's 20px — which put its text 40px in
+ * from the border. Sixty-three cards in the app were built that way: on a
+ * 375px phone, 80px of a 343px card spent on padding. A card that mixes a
+ * header with its own markup stays padded instead, and the header drops its
+ * inset (`IN_PADDED_CARD`), so the title and the content under it line up.
+ * Deciding it here, rather than asking each caller to remember `flush`,
+ * leaves one inset to get right instead of 168.
+ */
+function onlyParts(children: ReactNode): boolean {
+  const kids = Children.toArray(children);
+  return (
+    kids.length > 0 &&
+    kids.every(
+      (child) => isValidElement(child) && (child.type === CardHeader || child.type === CardBody),
+    )
+  );
+}
+
+/**
  * --hl-surface on --hl-canvas, one hairline border, radius `lg` (16px) and
  * the reference's wide, faint `shadow-card`. The shadow is low enough in
  * opacity that fourteen cards on one screen still read as one surface rather
  * than a pile of paper, and it resolves to none in dark.
  */
 export function Card({ children, className, flush, id }: CardProps) {
+  /* A caller that sets its own padding (the pipeline's compact `p-3`) gets
+     exactly that. `cn` concatenates rather than merges, so without this the
+     card inset could outrank the caller's `p-3`. */
+  const ownPadding = /(^|\s)p[xytrbl]?-/.test(className ?? "");
+  const padded = !flush && !onlyParts(children);
   return (
     <section
       id={id}
+      data-slot="card"
+      data-pad={padded ? "" : undefined}
       className={cn(
         "min-w-0 rounded-lg border border-line-subtle bg-surface shadow-card",
-        !flush && "p-5",
+        padded && !ownPadding && INSET,
         className,
       )}
     >
@@ -44,22 +88,30 @@ export function CardHeader({
 }) {
   return (
     <header
+      data-slot="card-header"
       className={cn(
         /* No rule under the header: the reference runs title, description
-           and content as one block, separated by space alone. */
-        "flex items-start justify-between gap-4 px-5 pt-5 pb-1",
+           and content as one block, separated by space alone.
+
+           Wraps. On a phone the actions drop under the title rather than
+           sitting beside it: beside it, a 100px button left the description
+           a column one or two words wide. `basis-56` is the width below
+           which the text would rather have the row to itself. */
+        "flex flex-wrap items-start justify-between gap-x-4 gap-y-2",
+        "px-card pt-card",
+        IN_PADDED_CARD,
         className,
       )}
     >
-      <div className="min-w-0">
-        <h2 className="font-display text-[17px] font-semibold tracking-heading text-fg">
+      <div className="min-w-0 flex-1 basis-56">
+        <h2 className="font-display text-subhead leading-6 font-semibold tracking-heading text-fg">
           {title}
         </h2>
         {description && (
-          <p className="mt-1 text-[13px] text-fg-secondary">{description}</p>
+          <p className="mt-0.5 text-ui leading-[18px] text-fg-secondary">{description}</p>
         )}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }
@@ -71,30 +123,61 @@ export function CardBody({
   children: ReactNode;
   className?: string;
 }) {
-  return <div className={cn("p-5", className)}>{children}</div>;
+  return (
+    <div
+      data-slot="card-body"
+      className={cn(
+        INSET,
+        /* Under a header the body starts 8px down, not a full inset: the
+           header and what it titles read as one block. */
+        "[[data-slot=card-header]+&]:pt-head",
+        IN_PADDED_CARD,
+        "[[data-pad]>[data-slot=card-header]+&]:pt-head",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
 /**
  * The title of a section of a page — the reference's "Outcomes": sentence
- * case, 19px, set in the heading ink. `eyebrow` is the small tracked-caps
- * label, for a label nested inside a card where a heading would outrank the
- * card's own title.
+ * case, set in the heading ink. `eyebrow` is the small tracked-caps label,
+ * for a label nested inside a card where a heading would outrank the card's
+ * own title.
  */
 export function SectionLabel({
   children,
   className,
   variant = "heading",
+  inset = true,
 }: {
   children: ReactNode;
   className?: string;
   variant?: "heading" | "eyebrow";
+  /**
+   * Indent to the card inset (the default), for a section that introduces
+   * cards. `false` for a section of plain prose with no card under it, where
+   * the title lines up with the paragraph instead.
+   */
+  inset?: boolean;
 }) {
   return (
     <div
       className={cn(
         variant === "heading"
-          ? "font-display text-[19px] leading-6 font-semibold tracking-heading text-fg"
-          : "text-[11px] leading-4 font-semibold tracking-label text-fg-muted uppercase",
+          ? [
+              "font-display text-section leading-6 font-semibold tracking-heading text-fg",
+              /* Inset by the card inset, so a section's title lines up with
+                 the text inside the cards under it, not with their borders.
+                 Not inside a card (where it is already inset) and not inside
+                 a header row that carries the inset itself (`hl-inset`). */
+              inset && "px-card [[data-slot=card]_&]:px-0 [.hl-inset_&]:px-0",
+            ]
+              .filter(Boolean)
+              .join(" ")
+          : "text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase",
         className,
       )}
     >

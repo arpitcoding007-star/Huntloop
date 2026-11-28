@@ -6,7 +6,7 @@ import type { MergeRecord } from "../../../../lib/data/merge-history";
 export function RecentMerges({ org, merges }: { org: string; merges: MergeRecord[] }) {
   if (!merges.length) return null;
   return (
-    <details className="px-6 pt-6 text-[13px] lg:px-8">
+    <details className="px-4 pt-5 text-ui sm:px-6 sm:pt-6 lg:px-8">
       <summary className="hl-focusable cursor-pointer rounded-sm text-fg-secondary">Recent merges ({merges.length})</summary>
       <ul className="mt-2 space-y-2">
         {merges.map((m) => (
