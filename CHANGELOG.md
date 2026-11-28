@@ -14,6 +14,12 @@ ship from.
   first contact beside replies and meetings. Under Priority it is the check
   on the score: whether Hot companies are won more often, not only answered
   more often. The segments CSV carries it too.
+- The site describes itself to machines, in its own words: JSON-LD on the
+  home page (the organisation and the product, no prices or ratings),
+  `/llms.txt` for AI assistants (built from the same lists as the use-case
+  and comparison pages), and `/.well-known/security.txt` (RFC 9116), which
+  stays a 404 until a contact address is supplied in `lib/legal.ts`.
+  `audit:site` checks all three (SEO-MACHINE).
 - Two-step sign-in. Settings → You adds an authenticator app (scan a QR code
   or type the key, then confirm with a code), up to two per person so a spare
   device can stand in for a lost one. Once on, the email link is followed by
