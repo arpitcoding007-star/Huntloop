@@ -84,7 +84,8 @@ export function Breakdowns({
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Contacted</th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Replied</th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Reply rate</th>
-                  <th scope="col" className="py-2 text-right font-medium">Meetings</th>
+                  <th scope="col" className="py-2 pr-3 text-right font-medium">Meetings</th>
+                  <th scope="col" className="py-2 text-right font-medium">Won</th>
                 </tr>
               </thead>
               <tbody>
@@ -148,11 +149,12 @@ function SegmentRow({
             </span>
           )}
         </td>
-        <td className="hl-tabular py-2 text-right text-fg-secondary">{s.meetings}</td>
+        <td className="hl-tabular py-2 pr-3 text-right text-fg-secondary">{s.meetings}</td>
+        <td className="hl-tabular py-2 text-right text-fg-secondary">{s.won}</td>
       </tr>
       {expanded && (
         <tr className="border-b border-line-subtle">
-          <td colSpan={5} className="pb-3 pl-5">
+          <td colSpan={6} className="pb-3 pl-5">
             <ul className="flex flex-wrap gap-x-3 gap-y-1">
               {s.companies.map((c) => (
                 <li key={c.id}>

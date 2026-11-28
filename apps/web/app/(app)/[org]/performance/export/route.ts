@@ -50,7 +50,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ org:
       );
       break;
     case "segments":
-      header = ["split by", "group", "contacted", "replied", "reply rate %", "range low %", "range high %", "meetings"];
+      header = ["split by", "group", "contacted", "replied", "reply rate %", "range low %", "range high %", "meetings", "won"];
       rows = (Object.entries(p.breakdowns) as [string, typeof p.breakdowns.channel][]).flatMap(([by, segments]) =>
         segments.map((s) => [
           by,
@@ -61,6 +61,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ org:
           s.interval ? rate(s.interval[0]) : null,
           s.interval ? rate(s.interval[1]) : null,
           s.meetings,
+          s.won,
         ]),
       );
       break;

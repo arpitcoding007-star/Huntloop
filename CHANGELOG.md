@@ -9,6 +9,11 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- Performance → Where replies come from has a **Won** column, so each split
+  (priority, source, trigger, channel, owner, product) shows wins after the
+  first contact beside replies and meetings. Under Priority it is the check
+  on the score: whether Hot companies are won more often, not only answered
+  more often. The segments CSV carries it too.
 - **Needs migration 0072.** Settings → You takes a profile picture. It is
   cropped to a 256px JPEG in the browser, stripped of location and camera
   details, and shown in the account menu, which now also uses the name edited
