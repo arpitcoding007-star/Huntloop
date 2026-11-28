@@ -158,7 +158,9 @@ unchanged dependency tree, and that must not turn an unrelated PR red.
 
 ## Writing a test
 
-* **Schema or constraint?** `packages/db/scripts/verify-migrations.ts`.
+* **Schema or constraint?** `packages/db/scripts/verify-migrations/`, one file
+  per subject, run in order against one database that `harness.ts` builds.
+  Add to the file whose subject or migration range it belongs to.
 * **Pure domain logic?** `verify-pure.ts` or `verify-rules.ts` — no framework.
 * **A job handler?** `packages/jobs/scripts/verify-jobs/`, one file per subject
   (send, sync, runner, Exchange and so on), with a stubbed scope.

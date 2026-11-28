@@ -31,8 +31,11 @@ ship from.
 
 ### Engineering
 - Lint reports no warnings: three unused `eslint-disable` directives are gone.
-- The engine's 5,400-line test file is split into twelve files by subject
-  under `packages/jobs/scripts/verify-jobs/`. The same 648 checks run.
+- The two longest test files are split by subject: the engine's into twelve
+  files under `packages/jobs/scripts/verify-jobs/` (the same 648 checks), and
+  the migrations suite into thirteen under
+  `packages/db/scripts/verify-migrations/` (the same 771 checks, in the same
+  order).
 
 ## [0.2.0] — 2026-11-26
 
