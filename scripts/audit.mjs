@@ -22,7 +22,7 @@
  */
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const args = new Set(process.argv.slice(2));
@@ -174,30 +174,31 @@ function check(phase, id, title, ok, sev, detail) {
 /* ── Phase 2/3 — Frontend & features: does the nav point at real pages? ─── */
 
 {
-  const shell = read("apps/web/app/(app)/[org]/OrgShell.tsx") ?? "";
-
-  // Each nav entry is an object literal; find its href and whether it carries
-  // the `unbuilt` flag that marks it as a non-link.
-  const entries = [...shell.matchAll(/\{[^{}]*?href:\s*`\/\$\{org\}([^`]*)`[^{}]*?\}/gs)].map(
-    (m) => ({ path: m[1], unbuilt: /unbuilt:\s*true/.test(m[0]) }),
+  /*
+   * The nav is the route registry's sections (lib/navigation/registry.ts),
+   * imported rather than grepped: Node strips its types, and it is plain
+   * data with no imports, which is what keeps this possible. NAV-01 used to
+   * regex the object literals in OrgShell.tsx.
+   */
+  const registry = await import(
+    pathToFileURL(join(ROOT, "apps/web/lib/navigation/registry.ts")).href
   );
 
-  const pages = new Set(
-    walk("apps/web/app")
+  // Every in-app page under /[org], as the registry spells paths.
+  const orgPages = new Set(
+    walk("apps/web/app/(app)/[org]")
       .filter((f) => f.endsWith("/page.tsx"))
-      .map((f) =>
-        f
-          .replace("apps/web/app", "")
-          .replace("/page.tsx", "")
-          // Route groups are folders, not URL segments.
-          .replace(/\/\([^)]+\)/g, "")
-          // The [org] segment is supplied by the nav's own template literal.
-          .replace("/[org]", ""),
-      ),
+      .map((f) => f.replace("apps/web/app/(app)/[org]", "").replace(/\/page\.tsx$/, "") || "/"),
   );
+
+  const navIds = registry.navRouteIds();
+  const entries = registry.ROUTES.filter((r) => navIds.has(r.id)).map((r) => ({
+    path: r.path,
+    unbuilt: r.unbuilt === true,
+  }));
 
   const linkedButMissing = entries
-    .filter((e) => !e.unbuilt && !pages.has(e.path))
+    .filter((e) => !e.unbuilt && !orgPages.has(e.path))
     .map((e) => e.path);
 
   check(
@@ -209,6 +210,32 @@ function check(phase, id, title, ok, sev, detail) {
     linkedButMissing.length
       ? `Linked but 404: ${linkedButMissing.join(", ")}`
       : `${entries.filter((e) => e.unbuilt).length} of ${entries.length} marked unbuilt`,
+  );
+
+  /*
+   * Every page is in the registry.
+   *
+   * The registry is only the one source of truth if nothing goes around it.
+   * A page added without an entry has no nav row, no place in the palette
+   * and (next) no location trail or title: it would work, and be
+   * unreachable except by typing its address. Entries for pages that do not
+   * exist yet fail too, unless the nav marks them `unbuilt`.
+   */
+  const registered = new Set(registry.ROUTES.map((r) => r.path));
+  const unregistered = [...orgPages].filter((path) => !registered.has(path)).sort();
+  const phantom = registry.ROUTES.filter((r) => !r.unbuilt && !orgPages.has(r.path)).map((r) => r.path);
+  check(
+    3,
+    "NAV-04",
+    "Every in-app page has exactly one entry in the route registry",
+    unregistered.length === 0 && phantom.length === 0,
+    "fail",
+    [
+      unregistered.length ? `No registry entry: ${unregistered.join(", ")}` : null,
+      phantom.length ? `Registry entry with no page: ${phantom.join(", ")}` : null,
+    ]
+      .filter(Boolean)
+      .join("; ") || `${orgPages.size} pages, ${registry.ROUTES.length} entries`,
   );
 
   /*

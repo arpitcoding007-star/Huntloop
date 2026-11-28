@@ -116,7 +116,7 @@ Roles: **owner › admin › member › viewer** (see §11.1). `currentViewer(or
 
 ### 1.1 Workspace shell (`app/(app)/[org]/OrgShell.tsx`) — present on every `/{org}/*` page
 
-Layout: **Top bar** (full width) · **Sidebar** = 76px **rail** of sections + 240px **panel** of the selected section's pages · **`<main id="main">`** (only scroller) · hidden sign-out form. **Print:** top bar and sidebar are hidden and the fixed-height scroll container becomes normal flow (`print:` classes), so a page prints in full — used by the share report (§9.1c).
+Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of sections + 240px **panel** of the selected section's pages. Sections, pages and their order come from the route registry (`apps/web/lib/navigation/registry.ts`) · **`<main id="main">`** (only scroller) · hidden sign-out form. **Print:** top bar and sidebar are hidden and the fixed-height scroll container becomes normal flow (`print:` classes), so a page prints in full — used by the share report (§9.1c).
 
 #### 1.1.1 Skip link
 - **Element:** "Skip to content" anchor, first focusable element, visible only on keyboard focus.
@@ -128,10 +128,10 @@ Layout: **Top bar** (full width) · **Sidebar** = 76px **rail** of sections + 24
 | Element | Where | Action → Destination | Branches / notes |
 |---|---|---|---|
 | **Open navigation** (☰) | Top-left, `< lg` only | Opens sidebar drawer (`navOpen=true`) → see 1.1.4 | Hidden ≥ lg |
-| **Workspace switcher** (brand mark + org name + plan label + ⇅) | Top-left | Link → `/orgs` (§5) | `/orgs` immediately redirects single-workspace users back to `/{org}/dashboard` (see §5). Plan label hidden when unknown |
-| **Search or jump to…** (field; icon-only on mobile) | Centre | Opens **Jump-to palette** (1.1.5) | Shows ⌘K / Ctrl K hint ≥ md |
+| **Workspace switcher** (brand mark + org name + plan label + ⇅) | Top-left, over the sidebar; from `lg` the block is the sidebar's width | Link → `/orgs` (§5) | `/orgs` immediately redirects single-workspace users back to `/{org}/dashboard` (see §5). Plan label hidden when unknown. With the panel hidden (≥ lg) it is the mark alone, centred over the rail; the name stays its accessible name |
+| **Search or jump to…** (field; icon-only on mobile) | Centred over the content column | Opens **Jump-to palette** (1.1.5) | Shows ⌘K / Ctrl K hint ≥ md |
 | **Feedback** | Right, ≥ sm | Plain `<a>` → `NEXT_PUBLIC_FEEDBACK_URL` | Rendered **only** when env var set |
-| **Avatar** (initials) | Right | Opens **Account menu** (1.1.6) | Initials = account name, or org name in demo |
+| **Avatar** (picture or initials, 28px) | Right | Opens **Account menu** (1.1.6) | Initials = account name, or org name in demo |
 
 #### 1.1.3 Sidebar (`packages/ui Sidebar`)
 
@@ -147,13 +147,13 @@ Layout: **Top bar** (full width) · **Sidebar** = 76px **rail** of sections + 24
 | **Company** | Yes — "What you sell, and who you sell it to." | Product → `/{org}/settings/product` · ICP [AI] → `/{org}/settings/icp` · Sources → `/{org}/sources` · Competitors → `/{org}/competitors` |
 | **Team** | Yes | Members → `/{org}/team` · Assignments → `/{org}/team/assignments` |
 | **Operate** | Yes — "Is the engine running, and what is it costing?" | Engine → `/{org}/ops` · AI spend → `/{org}/analytics` |
-| **Settings** (rail footer) | Yes — "How this workspace is set up." | General → `/{org}/settings` · **You** → `/{org}/settings/you` (§10.8) · Product · ICP · Scoring → `/{org}/settings/scoring` · Integrations → `/{org}/settings/integrations` · Data & privacy → `/{org}/settings/privacy` |
+| **Settings** (rail footer) | Yes — "How this workspace is set up." | General → `/{org}/settings` · **You** → `/{org}/settings/you` (§10.8) · Product · ICP [AI] · Scoring → `/{org}/settings/scoring` · Integrations → `/{org}/settings/integrations` · Activity log → `/{org}/settings/activity` · Data & privacy → `/{org}/settings/privacy` |
 
-- **Active state:** longest-prefix match of `pathname` against all item hrefs (detail pages light their list page). Product/ICP appear under both Company and Settings; the section you came from stays lit.
+- **Active state:** the route's own row, or its nearest ancestor's through the registry's `parent` chain (detail pages light their list page; `/settings/icp` never also lights `/settings`). Product/ICP appear under both Company and Settings; the section you came from stays lit.
 - **Panel footer:** `SidebarQuota` meter (`chrome.quota` label, used / limit) — omitted when plan unlimited/unknown. Not interactive.
 - **Rail footer: Hide/Show sidebar** (`SidebarCollapseButton`, ≥ lg only) → toggles panel; persisted in `localStorage["hl:sidebar-panel"]` (`hidden`/`shown`). Storage failure → toggles but not remembered.
 - **Attention dot** on a rail icon appears when any item has `count > 0` with `countTone: "attention"`. **Needs you** sets it from `chrome.needsYou` — the number of ranked items in this person's default view (`getDefaultNeedsYou`, request-cached and shared with the dashboard rail, so the two always agree). A failure to count costs the badge, never the shell.
-- **`unbuilt` flag:** renders an item as non-link "Soon" label. **No item uses it today** (every destination exists; `scripts/audit.mjs NAV-01` fails the build for a nav href without a route).
+- **`unbuilt` flag:** renders an item as non-link "Soon" label. **No item uses it today** (every destination exists; `scripts/audit.mjs NAV-01` fails the build for a nav href without a route, and `NAV-04` for a page without a registry entry).
 
 #### 1.1.4 Mobile drawer (`< lg`)
 - **Open:** ☰ in top bar. Sidebar slides in over a scrim; panel is forced open; tapping a rail item with a panel **selects** that section (preview) instead of navigating.

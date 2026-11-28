@@ -119,7 +119,9 @@ export interface SidebarProps {
 }
 
 const firstHref = (s: NavSection) => s.items.find((i) => !i.unbuilt)?.href ?? null;
-const hasPanel = (s: NavSection | undefined) => !!s && s.items.length > 1;
+/** A one-page section has no panel: a list of one is a heading, not navigation. */
+export const sectionHasPanel = (s: NavSection | undefined) => !!s && s.items.length > 1;
+const hasPanel = sectionHasPanel;
 
 /**
  * Two-level navigation: a 76px rail of sections, and a 240px panel listing
@@ -241,7 +243,7 @@ export function Sidebar({
     <>
       <nav aria-label="Primary" className={cn("flex h-full", className)}>
         {/* ── Rail ── */}
-        <div className="flex h-full w-[76px] shrink-0 flex-col items-center border-r border-line-subtle bg-sidebar">
+        <div className="flex h-full w-(--hl-sidebar-rail) shrink-0 flex-col items-center border-r border-line-subtle bg-sidebar">
           <ul
             className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2"
             /* The rail scrolls only on very short windows, and a scrollbar
@@ -270,13 +272,13 @@ export function Sidebar({
           className={cn(
             "h-full shrink-0 overflow-hidden bg-sidebar",
             "transition-[width] duration-(--hl-duration-base) ease-out-hl motion-reduce:transition-none",
-            panelVisible ? "w-[240px] border-r border-line-subtle" : "w-0",
+            panelVisible ? "w-(--hl-sidebar-panel) border-r border-line-subtle" : "w-0",
           )}
           aria-hidden={!panelVisible || undefined}
           inert={!panelVisible || undefined}
         >
           {shown && hasPanel(shown) && (
-            <div className="flex h-full w-[240px] flex-col">
+            <div className="flex h-full w-(--hl-sidebar-panel) flex-col">
               <div className="shrink-0 px-5 pt-5 pb-3">
                 <h2 className="truncate text-section leading-[1.2] font-semibold tracking-[-0.022em] text-fg">
                   {shown.title ?? shown.label}

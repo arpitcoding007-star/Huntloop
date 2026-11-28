@@ -163,6 +163,16 @@
   --hl-control-height-sm: 28px;
   --hl-control-height-lg: 40px;
 
+  /* ── Shell ───────────────────────────────────────────────────────────────
+     The app's chrome. The top bar is 48: 32px controls with 8 above and
+     below. It was 64, which spent 16px of every first screen, an eighth of
+     the bar on an 812px phone, on padding. The sidebar's two columns are
+     named so the top bar's left block can be exactly their width and the
+     search field starts where the page does (design/navigation/PLAN.md). */
+  --hl-topbar-h: 48px;
+  --hl-sidebar-rail: 76px;
+  --hl-sidebar-panel: 240px;
+
   /* ── Radius by role ────────────────────────────────────────────────────
      Two roles between the steps above that the product draws again and
      again: the small square icon tile (8) and the callout / large control

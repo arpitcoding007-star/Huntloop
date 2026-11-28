@@ -166,12 +166,12 @@ export function AccountMenu({
             type="button"
             {...props}
             aria-label={account ? `Account menu for ${account.name}` : "Account menu"}
-            className="hl-focusable group flex shrink-0 items-center rounded-full transition-shadow duration-(--hl-duration-fast) aria-expanded:shadow-[0_0_0_3px_var(--hl-brand-surface)]"
+            className="hl-focusable hl-hit group flex shrink-0 items-center rounded-full transition-shadow duration-(--hl-duration-fast) aria-expanded:shadow-[0_0_0_3px_var(--hl-brand-surface)]"
           >
             <Avatar
               initials={account?.name ?? chrome.orgName}
               src={account?.avatarUrl}
-              className="size-9 text-caption transition-[filter] duration-(--hl-duration-fast) group-hover:brightness-[0.96]"
+              className="size-7 text-micro transition-[filter] duration-(--hl-duration-fast) group-hover:brightness-[0.96]"
             />
           </button>
         )}
