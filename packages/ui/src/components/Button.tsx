@@ -76,7 +76,11 @@ const VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: "h-7 px-2.5 text-caption gap-1.5",
+  /* 28px for a mouse; 32px where the primary pointer is a finger. Two hundred
+     of these sit in list rows and card headers, where 28px is right for a
+     cursor and small for a thumb. Only the touch case grows, so a desktop
+     layout does not move. */
+  sm: "h-7 px-2.5 text-caption gap-1.5 pointer-coarse:h-8 pointer-coarse:px-3",
   md: "h-8 px-3 text-ui gap-2",
   /* A page header's actions — the reference's "Sources" / "Analyze a URL"
      pair at 42 / radius 12 — and the marketing nav CTA. */
@@ -94,7 +98,7 @@ const PRESS = "active:translate-y-[0.5px] motion-reduce:active:translate-y-0";
    the moment `xl` was added — the failure mode of a ternary chain with a
    default branch. */
 const ICON_ONLY: Record<ButtonSize, string> = {
-  sm: "w-7 px-0",
+  sm: "w-7 px-0 pointer-coarse:w-8 pointer-coarse:px-0",
   md: "w-8 px-0",
   lg: "w-[42px] px-0",
   xl: "w-[46px] px-0",

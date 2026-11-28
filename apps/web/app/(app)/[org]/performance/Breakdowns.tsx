@@ -81,7 +81,7 @@ export function Breakdowns({
                 setOpen(null);
               }}
               className={[
-                "hl-focusable shrink-0 rounded-md px-3 py-1.5 text-ui whitespace-nowrap transition-colors duration-(--hl-duration-fast)",
+                "hl-focusable shrink-0 rounded-md px-3 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2 transition-colors duration-(--hl-duration-fast)",
                 tab === t.key ? "bg-brand-surface font-medium text-brand-text" : "text-fg-muted hover:text-fg-secondary",
               ].join(" ")}
             >

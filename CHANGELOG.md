@@ -26,6 +26,9 @@ ship from.
   siblings open a priority view. Pages that match still come first.
 
 ### Changed
+- On a touch screen every control is at least 32px: small buttons, icon
+  buttons, segmented controls, tabs, the ask-about chips, the theme toggle
+  and close buttons. Desktop layouts do not move.
 - The design system is written down and enforced
   (`docs/architecture/design-system.md`). Type, radius, layer and motion
   values are named tokens (`text-ui`, `rounded-tile`, `z-(--hl-z-popover)`,

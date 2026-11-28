@@ -47,7 +47,7 @@ export function SegmentedNav({ label, items, linkComponent, className }: Segment
           href={item.href}
           aria-current={item.current ? "page" : undefined}
           className={cn(
-            "hl-focusable shrink-0 rounded-sm px-3 py-1.5 text-ui whitespace-nowrap transition-colors duration-(--hl-duration-fast)",
+            "hl-focusable shrink-0 rounded-sm px-3 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2 transition-colors duration-(--hl-duration-fast)",
             item.current
               ? "bg-brand-surface font-medium text-brand-text"
               : "text-fg-muted hover:text-fg-secondary",

@@ -170,7 +170,7 @@ function ItemCard({
               type="button"
               disabled={pending}
               aria-label={`Snooze ${item.title}`}
-              className="hl-focusable hl-hit shrink-0 rounded-sm p-1.5 text-fg-muted transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary disabled:opacity-50"
+              className="hl-focusable hl-hit inline-flex shrink-0 items-center justify-center rounded-sm p-1.5 text-fg-muted pointer-coarse:size-8 pointer-coarse:p-0 transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary disabled:opacity-50"
             >
               <AlarmClock className="size-3.5" strokeWidth={1.75} />
             </button>
