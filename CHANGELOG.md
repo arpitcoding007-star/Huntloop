@@ -28,6 +28,12 @@ ship from.
   historical.
 - `/complete-project` (`.claude/commands/`) works through the remaining
   code-side items one pull request at a time.
+- The feature reference (`docs/product/features.md`) is generated from the
+  capability catalogue by `node scripts/features-doc.mjs`, and `audit:site`
+  fails when the two disagree (DOC-FEATURES). The hand-written page dated
+  from September and contradicted the code. The catalogue now records the
+  profile picture and the engine-stopped alert as built, and the bare domain
+  as live. The status page and master guide count migration 0072.
 
 ### Engineering
 - Lint reports no warnings: three unused `eslint-disable` directives are gone.
