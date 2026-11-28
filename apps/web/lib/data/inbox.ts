@@ -3,6 +3,8 @@ import { writtenWith, type WrittenWith } from "./written-with";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 import { draftBlocked } from "../inbox/draft-blocked";
+import { approverWarnings } from "../inbox/draft-checks";
+import type { TenantClient } from "@huntloop/db";
 
 /**
  * The inbox — `threads`, `messages` and `message_events` from `0004`.
@@ -306,6 +308,11 @@ export interface Draft {
   campaign: string | null;
   /** Why approving it would send nothing (PANEL-304), or null when it can go. */
   blocked: string | null;
+  /**
+   * What the send gate and the banned-phrase list find in it (ML-4): shown to
+   * the person approving, as warnings. Empty when there is nothing to say.
+   */
+  checks: string[];
   /** The preferences it was written with (K2, `0044`); null before it. */
   writtenWith?: WrittenWith | null;
 }
@@ -332,6 +339,7 @@ export async function listDrafts(orgSlug: string): Promise<Loaded<Draft[]>> {
       if (error) throw new Error(`listDrafts: ${error.message}`);
 
       const applied = await writtenWith(db, "messages", ((data ?? []) as { id: string }[]).map((r) => String(r.id)));
+      const allowed = await draftDomains(db, orgId);
 
       /* eslint-disable @typescript-eslint/no-explicit-any -- nested select, no generated types */
       return ((data ?? []) as any[]).map((row): Draft => {
@@ -351,6 +359,11 @@ export async function listDrafts(orgSlug: string): Promise<Loaded<Draft[]>> {
           company: opp?.companies?.name ?? null,
           campaign: one(enrollment?.campaigns)?.name ?? null,
           blocked: enrollment ? draftBlocked(enrollment) : null,
+          checks: approverWarnings({
+            subject: row.subject ?? null,
+            body: row.body_text ?? null,
+            allowedDomains: row.to_email ? [...allowed, String(row.to_email)] : allowed,
+          }),
           writtenWith: applied.get(String(row.id)) ?? null,
         };
       });
@@ -358,6 +371,24 @@ export async function listDrafts(orgSlug: string): Promise<Loaded<Draft[]>> {
     },
     () => DEMO_DRAFTS,
   );
+}
+
+/**
+ * Where a draft may link or point (ML-4): the organisation's product sites
+ * and every connected mailbox, as `send_message` allows the sending mailbox
+ * and the products. Every mailbox, because which one sends is not decided
+ * until the send. The recipient's own domain is added per draft. A list that
+ * cannot be read is empty, which errs toward a warning, never toward silence.
+ */
+async function draftDomains(db: TenantClient, orgId: string): Promise<string[]> {
+  const [products, mailboxes] = await Promise.all([
+    db.from("products").select("website").eq("org_id", orgId).is("deleted_at", null),
+    db.from("mailboxes").select("email").eq("org_id", orgId).is("deleted_at", null),
+  ]);
+  return [
+    ...((products.data ?? []) as { website: string | null }[]).map((p) => p.website),
+    ...((mailboxes.data ?? []) as { email: string | null }[]).map((m) => m.email),
+  ].filter((d): d is string => Boolean(d));
 }
 
 /**
@@ -380,5 +411,6 @@ const DEMO_DRAFTS: Draft[] = [
     company: "Alphio AI",
     campaign: "Agent governance — founders",
     blocked: null,
+    checks: [],
   },
 ];

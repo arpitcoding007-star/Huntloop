@@ -260,6 +260,27 @@ test("a person adds a picture, sees it in the account menu, and removes it (V-18
   await clean("picture");
 });
 
+test("the person approving a draft sees what the send gate and the banned list would say (ML-4)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const [m] = await sql<{ id: string }>(
+    `insert into messages (org_id, direction, to_email, subject, body_text, ai_generated)
+       values ($1, 'outbound', 'dana@prospect-${stamp}.test', 'Hi {{first_name}}', 'Happy to touch base. The write-up: https://bit.ly/abc', false)
+     returning id`,
+    [o!.id],
+  );
+  await page.goto(`/${ACME}/inbox`);
+  const card = page.locator(`#draft-${m!.id}`);
+  await expect(card.getByText("Check before you approve")).toBeVisible();
+  await expect(card).toContainText("placeholder that was never filled in");
+  await expect(card).toContainText("bit.ly");
+  await expect(card).toContainText("“touch base”");
+  /* Advice, not a refusal: Approve is still there for the person accountable. */
+  await expect(card.getByRole("button", { name: "Approve" })).toBeEnabled();
+  await sql(`update messages set deleted_at = now() where id = $1`, [m!.id]);
+  await clean("approver checks");
+});
+
 test("an admin downloads the whole activity log as CSV; a member cannot (ML-9)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

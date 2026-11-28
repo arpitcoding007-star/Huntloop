@@ -139,6 +139,10 @@ export { estimateReach, type ReachEstimate } from "./reach.ts";
 /** Read by `saveCampaignAction` to release enrollments when a campaign starts. */
 export { CAMPAIGN_NOT_RUNNING } from "./enrollment-reasons.ts";
 
+/* The last look before an unattended send, exported so the approval screen
+   shows a person the same findings (ML-4). One rule set, two readers. */
+export { bareDomain, checkContent } from "./gate.ts";
+
 /**
  * The first sixty seconds of a workspace.
  *
