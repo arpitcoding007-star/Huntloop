@@ -9,6 +9,11 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- Settings → General shows **Plan and usage**: model runs, emails,
+  enrichments and qualified opportunities this month, and seats, each as
+  "412 of 1,000", with a warning from four fifths of a limit. Until now a
+  team learned of a limit only when an action was refused. Every member
+  sees it; a counter that cannot be read says so instead of "unlimited".
 - **Needs migration 0072.** Settings → You takes a profile picture. It is
   cropped to a 256px JPEG in the browser, stripped of location and camera
   details, and shown in the account menu, which now also uses the name edited

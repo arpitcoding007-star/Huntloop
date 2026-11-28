@@ -260,6 +260,36 @@ test("a person adds a picture, sees it in the account menu, and removes it (V-18
   await clean("picture");
 });
 
+test("Settings shows each plan limit and warns from four fifths of it, for any member (ML-30)", async ({ page, context }) => {
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const plans = await sql<{ id: string; limits: unknown }>(`select id, limits from plans`);
+  await sql(`update plans set limits = limits || '{"ai_runs": 10, "emails": 100}'::jsonb`);
+  await sql(
+    `insert into usage_counters (org_id, metric, period, used)
+       values ($1, 'ai_runs', to_char(now() at time zone 'utc', 'YYYY-MM'), 9)
+     on conflict (org_id, metric, period) do update set used = 9`,
+    [o!.id],
+  );
+  try {
+    /* A viewer: knowing a limit before it bites is not an admin's business only. */
+    await signIn(context, viewer);
+    await page.goto(`/${ACME}/settings`);
+    const card = page.locator("#usage");
+    await expect(card.getByText("Plan and usage")).toBeVisible();
+    const runs = card.locator("div").filter({ hasText: /^Model runs/ });
+    await expect(runs).toContainText("9 of 10 this month");
+    await expect(runs).toContainText("Close to the limit");
+    const emails = card.locator("div").filter({ hasText: /^Emails sent/ });
+    await expect(emails).toContainText("of 100 this month");
+    await expect(emails).not.toContainText("Close to the limit");
+    await expect(card).toContainText("One limit is at or past four fifths of the plan");
+  } finally {
+    for (const p of plans) await sql(`update plans set limits = $2::jsonb where id = $1`, [p.id, JSON.stringify(p.limits)]);
+    await sql(`delete from usage_counters where org_id = $1 and metric = 'ai_runs'`, [o!.id]);
+  }
+  await clean("usage card");
+});
+
 test("a plan limit is shown, and refused in words at the limit", async ({ page, context }) => {
   await signIn(context, owner);
   await sql(`update plans set limits = limits || jsonb_build_object('needs_open', 1)`);

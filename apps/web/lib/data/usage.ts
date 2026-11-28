@@ -1,5 +1,7 @@
 import "server-only";
 import type { TenantClient } from "@huntloop/db";
+import { requireOrgId } from "./org";
+import { load, type Loaded } from "./source";
 
 /**
  * Plan quota — `usage_counters` and `plans` from `0001`. Read here; written
@@ -106,3 +108,69 @@ const NOUNS: Record<UsageMetric, string> = {
  * "unlimited", not as a number this function does not have.
  */
 const UNKNOWN: Quota = { used: 0, limit: null, allowed: true };
+
+/** One plan limit as the usage card shows it (ML-30). */
+export interface UsageRow {
+  metric: UsageMetric;
+  label: string;
+  /** "this month", or nothing for seats, which are people rather than a monthly count. */
+  period: string;
+  used: number | null;
+  limit: number | null;
+  /** False when the counter could not be read: shown as such, never as "unlimited". */
+  readable: boolean;
+}
+
+const USAGE_ORDER: { metric: UsageMetric; label: string; period: string }[] = [
+  { metric: "ai_runs", label: "Model runs", period: "this month" },
+  { metric: "emails", label: "Emails sent", period: "this month" },
+  { metric: "enrich", label: "Contact enrichments", period: "this month" },
+  { metric: "opportunities", label: "Qualified opportunities", period: "this month" },
+  { metric: "seats", label: "Seats (members and pending invitations)", period: "" },
+];
+
+/**
+ * Every plan limit with what has been used (ML-30), for Settings → General.
+ *
+ * Reads the same functions enforcement reads (`check_quota`, `org_seats`),
+ * so the card and the refusal can never disagree. Unlike `checkQuota`, which
+ * fails open for enforcement, a counter that cannot be read is reported as
+ * unreadable rather than as unlimited. Any member may see it: the functions
+ * answer members, and knowing the limit before it bites is everyone's
+ * business, not only an admin's.
+ */
+export async function listUsage(orgSlug: string): Promise<Loaded<UsageRow[]>> {
+  return load(
+    async (db) => {
+      const orgId = await requireOrgId(orgSlug, "listUsage");
+      return Promise.all(
+        USAGE_ORDER.map(async ({ metric, label, period }): Promise<UsageRow> => {
+          const { data, error } =
+            metric === "seats"
+              ? await db.rpc("org_seats", { p_org: orgId })
+              : await db.rpc("check_quota", { p_org: orgId, p_metric: metric });
+          const row = (Array.isArray(data) ? data[0] : data) as { used?: unknown; quota?: unknown } | null | undefined;
+          if (error || !row) return { metric, label, period, used: null, limit: null, readable: false };
+          return {
+            metric,
+            label,
+            period,
+            used: Number(row.used ?? 0),
+            limit: row.quota === null || row.quota === undefined ? null : Number(row.quota),
+            readable: true,
+          };
+        }),
+      );
+    },
+    () => DEMO_USAGE,
+  );
+}
+
+/** Example figures for demo mode: one of each state the card can show. */
+const DEMO_USAGE: UsageRow[] = [
+  { metric: "ai_runs", label: "Model runs", period: "this month", used: 412, limit: 1000, readable: true },
+  { metric: "emails", label: "Emails sent", period: "this month", used: 845, limit: 1000, readable: true },
+  { metric: "enrich", label: "Contact enrichments", period: "this month", used: 120, limit: 500, readable: true },
+  { metric: "opportunities", label: "Qualified opportunities", period: "this month", used: 96, limit: 250, readable: true },
+  { metric: "seats", label: "Seats (members and pending invitations)", period: "", used: 3, limit: 5, readable: true },
+];
