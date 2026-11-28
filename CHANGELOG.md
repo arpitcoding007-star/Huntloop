@@ -9,6 +9,13 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- Two-step sign-in. Settings → You adds an authenticator app (scan a QR code
+  or type the key, then confirm with a code), up to two per person so a spare
+  device can stand in for a lost one. Once on, the email link is followed by
+  a six-digit code before any workspace page opens; removing an authenticator
+  takes a current code. Built on Supabase Auth's factors: no migration, and
+  Huntloop stores no secret. The database does not yet refuse a first-step
+  session's direct REST calls (ML-2b, a migration).
 - **Needs migration 0072.** Settings → You takes a profile picture. It is
   cropped to a 256px JPEG in the browser, stripped of location and camera
   details, and shown in the account menu, which now also uses the name edited

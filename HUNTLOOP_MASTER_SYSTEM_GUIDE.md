@@ -276,6 +276,9 @@ flowchart TD
   only when the deployment sets `NEXT_PUBLIC_AUTH_GOOGLE=true` (and Google is
   enabled in Supabase Auth).
 - **Errors:** an expired or reused link says so and offers a new one.
+- **Two-step sign-in** (optional, per person): with an authenticator app
+  turned on under Settings → You, the link is followed by **Enter your code**
+  at `/login/verify`; no workspace page opens until a six-digit code matches.
 
 ### 5.3 Onboarding: seven steps ✅
 
@@ -619,7 +622,7 @@ Spend by task and model, cache hit rate, failed runs, runs with no outcome.
 | Page | What you can do | Who | Behind the scenes |
 |---|---|---|---|
 | **General** `/settings` | Organisation name and postal address (needed in every email by law); voice and limits (tone, competitors, where you sell, backlog limit, follow-up reminder, send-after time, time zone, contact retention); your own email preferences (digest hour, time zone) | Admin; your own email prefs: anyone | `saveOrgProfileAction`, `saveOrgSettingsAction`, `saveNotificationPreferencesAction` |
-| **You** `/settings/you` | What you told Huntloop, what it learned from how you work, what teammates shared, and workspace policy. **Add a preference**, **Pause**, **Turn back on**, **Forget this**, **Share with workspace**, **Make it workspace policy** (admin), **Pause learning**, **Reset what it learned**, export | Anyone for their own | `memories`, `preference_signals`, `profiles` |
+| **You** `/settings/you` | Your name, kind of work, sign-in email and picture. **Two-step sign-in**: **Set up an authenticator app** (QR code or key, then a code), **Add a spare**, **Remove…** (needs a current code). What you told Huntloop, what it learned from how you work, what teammates shared, and workspace policy. **Add a preference**, **Pause**, **Turn back on**, **Forget this**, **Share with workspace**, **Make it workspace policy** (admin), **Pause learning**, **Reset what it learned**, export | Anyone for their own | `memories`, `preference_signals`, `profiles`; authenticators are Supabase Auth factors, never stored by Huntloop |
 | **Product** `/settings/product` | **Describe your product** or **Draft from a website** → **Draft it** (AI) → edit name, website, what it does, value propositions, proof points → **Create product** | Member | `products` |
 | **ICP** `/settings/icp` | Your ICPs (one active). Segments, company sizes, regions, buying triggers, obviously-right companies, not-a-fit. Personas (title patterns, seniority, pain points). **Preview what these add**. Suggestions from your decisions. **Create ICP**, activate, delete | Member | `icps`, `personas`; changing the active ICP schedules re-scoring |
 | **Scoring** `/settings/scoring` | Rules that adjust, veto or set a floor on a score. **Write a rule** (when, test, value, then, points), **Draft from my ICP** (AI), **Turn on**, preview against real opportunities, **Rescore all opportunities** | Member | `scoring_rules`; a rule never touches a dimension, and the trace sits beside the model's own score |
