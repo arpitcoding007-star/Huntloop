@@ -58,8 +58,8 @@ export default async function ComparePage({ params }: { params: Promise<{ org: s
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-6 py-8 lg:px-8">
-      <p className="text-[12px] text-fg-muted">
+    <div className="hl-page max-w-[1200px]">
+      <p className="text-caption text-fg-muted">
         <Link href={`/${org}/exchange/requests/${need.id}`} className="hl-focusable hover:underline">
           {need.summary}
         </Link>
@@ -74,10 +74,10 @@ export default async function ComparePage({ params }: { params: Promise<{ org: s
           />
         ) : (
           <div className="overflow-x-auto rounded-lg border border-line-subtle">
-            <table className="w-full min-w-[640px] text-left text-[13px]">
+            <table className="w-full min-w-[640px] text-left text-ui">
               <thead>
                 <tr className="border-b border-line-subtle">
-                  <th className="sticky left-0 bg-surface p-3 text-[11px] font-semibold tracking-label text-fg-muted uppercase" scope="col">
+                  <th className="sticky left-0 bg-surface p-3 text-micro font-semibold tracking-label text-fg-muted uppercase" scope="col">
                     Offering
                   </th>
                   {picked.map((m) => (

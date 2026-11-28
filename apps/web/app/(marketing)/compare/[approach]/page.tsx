@@ -60,16 +60,16 @@ export default async function ComparePage({
         <h1 className="hl-display mt-4 text-fg">
           {approach.headline}
         </h1>
-        <p className="mt-4 max-w-xl text-[16px] leading-[1.6] text-fg-secondary">
+        <p className="mt-4 max-w-xl text-subhead leading-prose text-fg-secondary">
           {approach.subhead}
         </p>
 
         {/* First, and not grudging. See the header. */}
         <section className="mt-10 rounded-lg border border-line-subtle bg-panel p-5">
-          <h2 className="text-[15px] font-semibold text-fg">
+          <h2 className="text-lead font-semibold text-fg">
             {approach.strengths.heading}
           </h2>
-          <p className="mt-2 text-[14px] leading-[1.7] text-fg-secondary">
+          <p className="mt-2 text-body leading-[1.7] text-fg-secondary">
             {approach.strengths.body}
           </p>
         </section>
@@ -87,14 +87,14 @@ export default async function ComparePage({
                 <tr className="border-b border-line">
                   <th
                     scope="col"
-                    className="w-1/3 py-2 pr-4 text-[12px] font-medium text-fg-muted"
+                    className="w-1/3 py-2 pr-4 text-caption font-medium text-fg-muted"
                   >
                     The question
                   </th>
-                  <th scope="col" className="px-3 py-2 text-[12px] font-medium text-fg-muted">
+                  <th scope="col" className="px-3 py-2 text-caption font-medium text-fg-muted">
                     {approach.label}
                   </th>
-                  <th scope="col" className="px-3 py-2 text-[12px] font-semibold text-brand">
+                  <th scope="col" className="px-3 py-2 text-caption font-semibold text-brand">
                     Huntloop
                   </th>
                 </tr>
@@ -104,14 +104,14 @@ export default async function ComparePage({
                   <tr key={row.question} className="border-b border-line-subtle align-top">
                     <th
                       scope="row"
-                      className="py-3 pr-4 text-[13px] font-medium text-fg"
+                      className="py-3 pr-4 text-ui font-medium text-fg"
                     >
                       {row.question}
                     </th>
-                    <td className="px-3 py-3 text-[13px] leading-[1.6] text-fg-muted">
+                    <td className="px-3 py-3 text-ui leading-prose text-fg-muted">
                       {row.other}
                     </td>
-                    <td className="px-3 py-3 text-[13px] leading-[1.6] text-fg-secondary">
+                    <td className="px-3 py-3 text-ui leading-prose text-fg-secondary">
                       {row.huntloop}
                     </td>
                   </tr>
@@ -123,10 +123,10 @@ export default async function ComparePage({
 
         {/* The section that makes this a comparison rather than an advert. */}
         <section className="mt-12 rounded-md border border-warning-border bg-warning-surface/40 p-5">
-          <h2 className="text-[14px] font-semibold text-warning-text">
+          <h2 className="text-body font-semibold text-warning-text">
             When to choose {approach.labelInSentence} instead
           </h2>
-          <p className="mt-2 max-w-2xl text-[14px] leading-[1.7] text-fg-secondary">
+          <p className="mt-2 max-w-2xl text-body leading-[1.7] text-fg-secondary">
             {approach.chooseOther}
           </p>
         </section>
@@ -135,7 +135,7 @@ export default async function ComparePage({
           <h2 className="text-[26px] leading-9 font-semibold tracking-[-0.01em] text-fg">
             Judge it on your own market
           </h2>
-          <p className="mt-2 max-w-lg text-[14px] leading-[1.6] text-fg-secondary">
+          <p className="mt-2 max-w-lg text-body leading-prose text-fg-secondary">
             Put in your domain and read what it produces. That is worth more
             than any table.
           </p>
@@ -145,7 +145,7 @@ export default async function ComparePage({
         </section>
 
         <nav aria-label="More" className="mt-14 border-t border-line-subtle pt-6">
-          <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+          <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
             Also compared to
           </p>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
@@ -153,7 +153,7 @@ export default async function ComparePage({
               <li key={other.slug}>
                 <Link
                   href={`/compare/${other.slug}`}
-                  className="hl-focusable rounded-sm text-[13px] text-fg-secondary underline decoration-dotted underline-offset-2 hover:text-fg"
+                  className="hl-focusable rounded-sm text-ui text-fg-secondary underline decoration-dotted underline-offset-2 hover:text-fg"
                 >
                   {other.label}
                 </Link>
@@ -161,7 +161,7 @@ export default async function ComparePage({
             ))}
           </ul>
 
-          <p className="mt-5 text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+          <p className="mt-5 text-micro font-semibold tracking-label text-fg-muted uppercase">
             Or by what you do
           </p>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
@@ -169,7 +169,7 @@ export default async function ComparePage({
               <li key={useCase.slug}>
                 <Link
                   href={`/for/${useCase.slug}`}
-                  className="hl-focusable rounded-sm text-[13px] text-fg-secondary underline decoration-dotted underline-offset-2 hover:text-fg"
+                  className="hl-focusable rounded-sm text-ui text-fg-secondary underline decoration-dotted underline-offset-2 hover:text-fg"
                 >
                   {useCase.label}
                 </Link>

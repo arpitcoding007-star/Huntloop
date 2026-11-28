@@ -21,6 +21,7 @@
  * It answers 501 for anything it does not implement, so a query it cannot
  * judge fails the test instead of passing it.
  */
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
@@ -35,6 +36,24 @@ const MIGRATIONS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..",
 
 interface Fk { name: string; table: string; cols: string[]; ref: string; refCols: string[] }
 interface Res { status: number; body?: unknown; headers?: Record<string, string> }
+/** An authenticator-app factor, as Supabase Auth keeps it (ML-2). */
+interface Factor { id: string; friendly_name: string; factor_type: "totp"; status: "unverified" | "verified"; secret: string; created_at: string; updated_at: string }
+
+const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+/**
+ * RFC 6238 TOTP: HMAC-SHA1 over the 30-second step, six digits. Exported so a
+ * test computes the code an authenticator app would show, from the secret the
+ * page displayed, with the same arithmetic this backend checks it with.
+ */
+export function totp(secret: string, at = Date.now()): string {
+  const bits = [...secret.replace(/[\s=]/g, "").toUpperCase()].map((c) => BASE32.indexOf(c).toString(2).padStart(5, "0")).join("");
+  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(at / 30_000)));
+  const h = createHmac("sha1", key).update(counter).digest();
+  const o = h[h.length - 1]! & 0xf;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
 class Unsupported extends Error {}
 class NotFound extends Error {}
 
@@ -120,7 +139,9 @@ function parseSelect(s: string): Sel {
 }
 
 export class LocalBackend {
-  readonly users = new Map<string, { id: string; email: string }>();
+  readonly users = new Map<string, { id: string; email: string; factors: Factor[] }>();
+  /** Open TOTP challenges: id → factor id. */
+  private readonly challenges = new Map<string, string>();
   /** Every refusal, so a test can assert there were none. */
   readonly errors: { method: string; path: string; status: number; message: string }[] = [];
   private fks: Fk[] = [];
@@ -170,14 +191,16 @@ export class LocalBackend {
   async addUser(email: string): Promise<{ id: string; email: string; token: string }> {
     if (!/@[\w.-]+\.(test|example)$/.test(email)) throw new Error(`Synthetic users use a reserved domain, not ${email}`);
     const id = await this.exclusive(async () => (await this.db.query<{ id: string }>(`insert into auth.users (email) values ($1) returning id`, [email])).rows[0]!.id);
-    this.users.set(id, { id, email });
+    this.users.set(id, { id, email, factors: [] });
     return { id, email, token: this.token(id, email) };
   }
 
-  token(id: string, email: string): string {
+  /** `aal` is how far this session got: the email link (`aal1`) or a factor's code too (`aal2`). */
+  token(id: string, email: string, aal: "aal1" | "aal2" = "aal1"): string {
     const part = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
     const now = Math.floor(Date.now() / 1000);
-    return `${part({ alg: "HS256", typ: "JWT" })}.${part({ sub: id, email, role: "authenticated", aud: "authenticated", iat: now, exp: now + 86_400 })}.${part("unsigned")}`;
+    const amr = [{ method: "otp", timestamp: now }, ...(aal === "aal2" ? [{ method: "totp", timestamp: now }] : [])];
+    return `${part({ alg: "HS256", typ: "JWT" })}.${part({ sub: id, email, role: "authenticated", aud: "authenticated", iat: now, exp: now + 86_400, aal, amr })}.${part("unsigned")}`;
   }
 
   /** The session cookie `@supabase/ssr` reads for this user. */
@@ -190,7 +213,63 @@ export class LocalBackend {
   }
 
   private authUser(u: { id: string; email: string }) {
-    return { id: u.id, aud: "authenticated", role: "authenticated", email: u.email, email_confirmed_at: new Date().toISOString(), app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() };
+    /* Without the secret, as Supabase Auth returns them. */
+    const factors = (this.users.get(u.id)?.factors ?? []).map(({ secret: _secret, ...f }) => f);
+    return { id: u.id, aud: "authenticated", role: "authenticated", email: u.email, email_confirmed_at: new Date().toISOString(), app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString(), factors };
+  }
+
+  /**
+   * The four factor endpoints supabase-js calls for TOTP: enroll, challenge,
+   * verify (which answers a new, `aal2` session) and unenroll. The refusals
+   * are the hosted service's, in its shape (`error_code`, which is what
+   * supabase-js reads into `error.code`): a wrong code is 422
+   * `mfa_verification_failed`,
+   * and a verified factor cannot be removed from a first-step session.
+   */
+  private factors(method: string, pathname: string, sub: string, aal: string, body: string): Res {
+    const user = this.users.get(sub);
+    if (!user) return { status: 401, body: { code: 401, error_code: "no_authorization", msg: "no session" } };
+    const input = (body ? JSON.parse(body) : {}) as { friendly_name?: string; factor_type?: string; issuer?: string; challenge_id?: string; code?: string };
+    const [, , , , id, verb] = pathname.split("/");
+    if (method === "POST" && !id) {
+      if (input.factor_type !== "totp") return { status: 422, body: { code: 422, error_code: "mfa_factor_type_unsupported", msg: "totp only here" } };
+      if (user.factors.some((f) => f.friendly_name === input.friendly_name)) {
+        return { status: 422, body: { code: 422, error_code: "mfa_factor_name_conflict", msg: "A factor with that friendly name already exists" } };
+      }
+      const secret = [...randomBytes(20)].map((b) => BASE32[b & 31]).join("");
+      const now = new Date().toISOString();
+      const factor: Factor = { id: randomUUID(), friendly_name: input.friendly_name ?? "", factor_type: "totp", status: "unverified", secret, created_at: now, updated_at: now };
+      user.factors.push(factor);
+      const issuer = encodeURIComponent(input.issuer ?? "test");
+      const uri = `otpauth://totp/${issuer}:${encodeURIComponent(user.email)}?secret=${secret}&issuer=${issuer}`;
+      const qr = `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="black"/></svg>`;
+      return { status: 200, body: { id: factor.id, type: "totp", friendly_name: factor.friendly_name, totp: { qr_code: qr, secret, uri } } };
+    }
+    const factor = user.factors.find((f) => f.id === id);
+    if (!factor) return { status: 404, body: { code: 404, error_code: "mfa_factor_not_found", msg: "Factor not found" } };
+    if (method === "POST" && verb === "challenge") {
+      const challenge = randomUUID();
+      this.challenges.set(challenge, factor.id);
+      return { status: 200, body: { id: challenge, type: "totp", expires_at: Math.floor(Date.now() / 1000) + 300 } };
+    }
+    if (method === "POST" && verb === "verify") {
+      if (this.challenges.get(input.challenge_id ?? "") !== factor.id) return { status: 422, body: { code: 422, error_code: "mfa_challenge_expired", msg: "Challenge not found" } };
+      this.challenges.delete(input.challenge_id ?? "");
+      const now = Date.now();
+      if (![-30_000, 0, 30_000].some((d) => totp(factor.secret, now + d) === input.code)) {
+        return { status: 422, body: { code: 422, error_code: "mfa_verification_failed", msg: "Invalid TOTP code entered" } };
+      }
+      factor.status = "verified";
+      factor.updated_at = new Date().toISOString();
+      const access = this.token(user.id, user.email, "aal2");
+      return { status: 200, body: { access_token: access, token_type: "bearer", expires_in: 86_400, refresh_token: "none", user: this.authUser(user) } };
+    }
+    if (method === "DELETE" && !verb) {
+      if (factor.status === "verified" && aal !== "aal2") return { status: 422, body: { code: 422, error_code: "insufficient_aal", msg: "AAL2 required to unenroll verified factor" } };
+      user.factors = user.factors.filter((f) => f.id !== factor.id);
+      return { status: 200, body: { id: factor.id } };
+    }
+    return { status: 501, body: { message: `not implemented: ${method} ${pathname}` } };
   }
 
   /** Direct SQL, as the operator. */
@@ -238,10 +317,13 @@ export class LocalBackend {
     const bearer = (headers.authorization ?? "").replace(/^Bearer /i, "");
     let role: "anon" | "authenticated" | "service_role" = "anon";
     let sub = "";
+    let aal = "";
     if (bearer === SERVICE_KEY || (!bearer && headers.apikey === SERVICE_KEY)) role = "service_role";
     else if (bearer.split(".").length === 3) {
       try {
-        sub = String((JSON.parse(Buffer.from(bearer.split(".")[1]!, "base64url").toString()) as { sub?: string }).sub ?? "");
+        const claims = JSON.parse(Buffer.from(bearer.split(".")[1]!, "base64url").toString()) as { sub?: string; aal?: string };
+        sub = String(claims.sub ?? "");
+        aal = String(claims.aal ?? "");
       } catch {
         sub = "";
       }
@@ -257,6 +339,7 @@ export class LocalBackend {
       return user ? { status: 200, body: this.authUser(user) } : { status: 401, body: { code: 401, msg: "no session" } };
     }
     if (u.pathname === "/auth/v1/logout") return { status: 204 };
+    if (u.pathname === "/auth/v1/factors" || u.pathname.startsWith("/auth/v1/factors/")) return note(this.factors(method, u.pathname, sub, aal, body));
     if (!u.pathname.startsWith("/rest/v1/")) return note({ status: 501, body: { message: `not implemented: ${u.pathname}` } });
     return note(
       await this.exclusive(async () => {

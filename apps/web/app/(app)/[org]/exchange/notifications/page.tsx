@@ -17,10 +17,10 @@ export default async function ExchangeNotificationsPage({ params }: { params: Pr
   const [{ data: prefs }, { data: categories }] = await Promise.all([getExchangePrefs(org), listExchangeCategories()]);
 
   return (
-    <div className="mx-auto w-full max-w-[820px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[820px]">
       <header>
         <h1 className="hl-heading text-fg">Exchange notifications</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           What the Exchange tells you, and when. Everything also appears under Updates, whatever you choose here.
         </p>
       </header>

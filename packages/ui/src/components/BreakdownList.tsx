@@ -36,7 +36,7 @@ export function BreakdownList({ items, formatValue, className }: BreakdownListPr
         const color = CHART_VARS[i % CHART_VARS.length];
         return (
           <li key={item.label} className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2 text-[13px]">
+            <div className="flex items-center justify-between gap-2 text-ui">
               <span className="truncate text-fg-secondary">{item.label}</span>
               <span className="hl-tabular shrink-0 font-medium text-fg">
                 {formatValue ? formatValue(item.value) : item.value}
@@ -44,7 +44,7 @@ export function BreakdownList({ items, formatValue, className }: BreakdownListPr
             </div>
             <div className="h-[5px] w-full overflow-hidden rounded-full bg-surface-active">
               <div
-                className="h-full rounded-full transition-[width] duration-[180ms]"
+                className="h-full rounded-full transition-[width] duration-(--hl-duration-base)"
                 style={{ width: `${pct}%`, backgroundColor: color }}
               />
             </div>

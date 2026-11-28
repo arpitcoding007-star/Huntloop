@@ -69,4 +69,8 @@ export const RESERVED_SLUGS = new Set([
   /* The email header's mark (app/email-mark.png). `slugify` can never
      produce a dot, so this is listed only to keep the route census whole. */
   "email-mark.png",
+  /* The machine-readable files (ML-18, ML-8). Unreachable by `slugify` for the
+     same reason, and listed for the same census. */
+  "llms.txt",
+  ".well-known",
 ]);

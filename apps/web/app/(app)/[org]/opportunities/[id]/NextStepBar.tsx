@@ -48,17 +48,15 @@ export function NextStepBar({
     });
 
   return (
-    <div className={`mt-5 rounded-lg border px-4 py-3 ${TONE[action.tone]}`}>
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-        <SectionLabel>{nextStep ? "Next step" : "Recommended"}</SectionLabel>
-        <div className="min-w-0 flex-1">
-          <p className="text-[14px] text-fg">{action.text}</p>
-          {action.inputs.length > 0 && (
-            <p className="mt-1 text-[12px] text-fg-muted">
-              <span className="font-medium">Based on:</span> {action.inputs.join(" · ")}
-            </p>
-          )}
-        </div>
+    /* The label and the controls share the top line; the advice takes the
+       full width under them. It used to be one wrapping row of label, text and
+       buttons, where the text was the only part allowed to shrink — on a
+       phone it was squeezed to a column one word wide and 400px tall. The
+       label is the eyebrow, not a 19px heading: it names the box, and the
+       sentence in it is what should be read first. */
+    <div className={`mt-4 rounded-lg border px-card py-3 sm:mt-5 ${TONE[action.tone]}`}>
+      <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <SectionLabel variant="eyebrow">{nextStep ? "Next step" : "Recommended"}</SectionLabel>
         {canWrite && !editing && (
           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
             {nextStep ? (
@@ -88,6 +86,12 @@ export function NextStepBar({
           </div>
         )}
       </div>
+      <p className="mt-1.5 text-body leading-5 text-fg">{action.text}</p>
+      {action.inputs.length > 0 && (
+        <p className="mt-1 text-caption leading-4 text-fg-muted">
+          <span className="font-medium">Based on:</span> {action.inputs.join(" · ")}
+        </p>
+      )}
 
       {editing && (
         <NextStepForm

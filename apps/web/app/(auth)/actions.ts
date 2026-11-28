@@ -8,7 +8,8 @@ import { safeNextPath } from "../../lib/safe-next";
 import { authOrigin } from "../../lib/buyer-host";
 import { SIGN_IN_MESSAGES, signInOutcome } from "../../lib/sign-in-outcome";
 import { siteUrl } from "../../lib/site-url";
-import type { AuthFormState } from "./auth-state";
+import type { AuthFormState, SecondStepState } from "./auth-state";
+import { totpCodeSchema, verifiedAuthenticators } from "../../lib/two-step";
 
 /**
  * Sign-in, moved off the client.
@@ -136,4 +137,44 @@ export async function signInWithGoogle(formData: FormData): Promise<void> {
   // Outside the try/catch shape on purpose: `redirect()` works by throwing, so
   // wrapping it turns a successful redirect into a caught error.
   redirect(data.url);
+}
+
+/**
+ * The second step (ML-2): a six-digit code from the person's authenticator
+ * app raises the session from `aal1` to `aal2`, and the request guard lets
+ * it through. A person with two authenticators (a phone and a spare) may use
+ * either, so each verified one is tried in turn.
+ *
+ * Supabase limits how fast codes may be tried; that refusal is told apart
+ * from a wrong code, because "try again" is the wrong advice for it.
+ */
+export async function verifySecondStep(_previous: SecondStepState, formData: FormData): Promise<SecondStepState> {
+  const next = safeNextPath(typeof formData.get("next") === "string" ? String(formData.get("next")) : null);
+  const code = totpCodeSchema.safeParse(String(formData.get("code") ?? ""));
+  if (!code.success) return { error: code.error.issues[0]?.message ?? "Enter the six-digit code." };
+
+  const supabase = await client();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
+
+  const authenticators = verifiedAuthenticators(user.factors);
+  if (authenticators.length === 0) redirect(next);
+
+  let limited = false;
+  for (const factor of authenticators) {
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.data });
+    if (!error) redirect(next);
+    if (error.status === 429 || error.code === "over_request_rate_limit") limited = true;
+    else if (error.code !== "mfa_verification_failed") {
+      // The code only, as with sign-in: never the provider's message.
+      console.error("[auth] second step refused", error.code ?? "unknown", error.status ?? "");
+    }
+  }
+  return {
+    error: limited
+      ? "Too many codes were tried. Wait a minute, then enter the code showing now."
+      : "That code didn’t match. Codes change every 30 seconds; enter the one showing now.",
+  };
 }

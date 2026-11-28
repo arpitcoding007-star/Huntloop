@@ -25,7 +25,7 @@ export default async function ScoringPage({
   const { data: rules, source } = await listRules(org);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       {source !== "live" && (
         <DemoFigures what="These are example rules, not ones running on your account." />
       )}

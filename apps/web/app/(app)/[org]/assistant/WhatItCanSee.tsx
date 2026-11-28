@@ -19,16 +19,16 @@ export function WhatItCanSee({
 }) {
   return (
     <section aria-labelledby="what-it-can-see" className="rounded-lg border border-line-subtle bg-surface p-3">
-      <h2 id="what-it-can-see" className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+      <h2 id="what-it-can-see" className="text-micro font-semibold tracking-label text-fg-muted uppercase">
         What it can see
       </h2>
       {focus && (
-        <p className="mt-1.5 text-[12px] text-fg-secondary">
+        <p className="mt-1.5 text-caption text-fg-secondary">
           Focused on <span className="font-medium">{focus}</span>: its opportunities only. Performance and
           competitors stay workspace-wide.
         </p>
       )}
-      <ul className="mt-2 space-y-1 text-[12px] leading-[1.5] text-fg-secondary">
+      <ul className="mt-2 space-y-1 text-caption leading-normal text-fg-secondary">
         <li>Your Needs you queue and the pipeline by stage</li>
         <li>Hot and warm opportunities, and any company you name</li>
         <li>The last 30 days of performance</li>
@@ -45,7 +45,7 @@ export function WhatItCanSee({
           — how you like answers, never cited as facts
         </li>
       </ul>
-      <p className="mt-2 text-[12px] leading-[1.5] text-fg-muted">
+      <p className="mt-2 text-caption leading-normal text-fg-muted">
         Nothing outside this workspace, and nothing a colleague keeps private. It learns: correct an answer
         (&ldquo;shorter&rdquo;, &ldquo;as bullets&rdquo;, &ldquo;from now on…&rdquo;) and it adapts — review what
         it learned under Settings → You.

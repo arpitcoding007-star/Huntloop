@@ -143,7 +143,7 @@ export function BuildingStep({
       <h1 className="hl-title text-fg">
         {finished ? "Your workspace is ready" : "Building your workspace…"}
       </h1>
-      <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+      <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
         {finished
           ? "Here's what happened."
           : "Searching your market, judging what we find against your profile, and working out who to talk to. This takes a minute."}
@@ -161,7 +161,7 @@ export function BuildingStep({
               <div className="min-w-0 flex-1">
                 <p
                   className={[
-                    "text-[13px]",
+                    "text-ui",
                     s.status === "waiting" ? "text-fg-muted" : "text-fg",
                   ].join(" ")}
                 >
@@ -170,7 +170,7 @@ export function BuildingStep({
                 {s.detail && (
                   <p
                     className={[
-                      "mt-0.5 text-[12px] leading-[1.5]",
+                      "mt-0.5 text-caption leading-normal",
                       s.status === "failed" ? "text-danger" : "text-fg-muted",
                     ].join(" ")}
                   >
@@ -188,10 +188,10 @@ export function BuildingStep({
           get wrong, so it is stated rather than implied. */}
       {nothingFound && (
         <div className="mt-6 max-w-2xl rounded-md border border-warning-border bg-warning-surface p-4">
-          <p className="text-[13px] font-medium text-warning-text">
+          <p className="text-ui font-medium text-warning-text">
             We didn&rsquo;t find companies on this run.
           </p>
-          <p className="mt-1.5 text-[13px] leading-[1.6] text-fg-secondary">
+          <p className="mt-1.5 text-ui leading-prose text-fg-secondary">
             The reasons are next to each step above. Most often it is one of
             two things: no company-search provider is connected yet, or the
             profile needs a segment or industry that a search can act on.
@@ -244,7 +244,7 @@ export function BuildingStep({
           </Button>
         )}
         {!finished && (
-          <span className="max-w-md text-[13px] text-fg-muted">
+          <span className="max-w-md text-ui text-fg-muted">
             {engineConfigured
               ? "Leaving stops this screen’s run. The search carries on in the background on the engine’s next run."
               : "Leaving stops this run. Nothing runs the engine on this deployment yet, so the search waits until it does."}

@@ -1,239 +1,467 @@
 ---
 description: >-
-  Every capability, with whether it exists, whether anything can reach it, and
-  what to do about it. Derived from the code on 2026-09-16.
+  Every capability Huntloop has built, is building or is weighing, with its
+  status and what it still needs. Generated from the capability catalogue.
 ---
 
 # Feature reference
 
 > **Layer:** Product / Internal · **Audience:** product, engineering, leadership
 
-## How to read the status column
-
-| Symbol | Meaning |
-|---|---|
-| ✅ | Complete, and a user or a clock can reach it in a deployed instance |
-| 🟡 | Built, but reaching it depends on something not yet configured (a key, a cron) |
-| 🔴 | Built and **unreachable** — no caller, no trigger, no UI |
-| ⚪ | Not started |
-| 🗑 | Exists in the schema and is read and written by nothing |
-
 {% hint style="info" %}
-**"Connected" means a user action or a clock can reach it.** A handler with no
-caller is not connected, however well it is written. This distinction is the
-single most useful thing in this table.
+**Generated. Do not edit by hand.** This page is written by
+`node scripts/features-doc.mjs` from `brochure/catalogue.mjs`, the same list
+the Product Overview PDFs and audit pass 22 are built from. `npm run
+audit:site` fails (DOC-FEATURES) when the two disagree. To change a status,
+change the catalogue, then regenerate this page.
 {% endhint %}
 
-***
+The code outranks this page on the question of what exists. Each row's
+evidence (a recorded end-to-end check, a test suite, a production probe or a
+code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.md).
 
-## Identity, tenancy, access
+## Summary
 
-| Capability | Status | Evidence |
-|---|---|---|
-| Magic-link auth | ✅ | `app/(auth)/`, `sendMagicLink` |
-| Google OAuth | ✅ | `signInWithGoogle` (currently hidden in the UI — see note) |
-| Org membership guard | ✅ | `app/(app)/[org]/layout.tsx` — 404, not 403, by design |
-| RLS tenant isolation | ✅ | Proven by a non-superuser cross-tenant test in `verify-migrations.ts` |
-| Roles: owner / admin / member / viewer | ✅ | `has_org_role()`; `lib/data/membership.ts` decides rendering |
-| Invitations with seat quota | ✅ | `inviteMemberAction`, `accept_invitation()` |
-| Same-domain join requests | ✅ | `0027`, `request_to_join()`, `approve_join_request()` |
-| Org switching | ✅ | `/orgs` |
-| Audit log | 🟡 | `lib/data/audit.ts` writes; **nothing reads it** |
-| SSO / SCIM | ⚪ | Deferred |
+236 capabilities.
 
-{% hint style="info" %}
-Google sign-in is present and working but hidden in the UI by commit
-`de3e50d` ("hide Google auth for testing"). Re-enabling it is a UI change, not
-a build.
-{% endhint %}
-
-## Onboarding
-
-| Capability | Status | Notes |
-|---|---|---|
-| `you` step | ✅ | Name and role, stored on `profiles` |
-| `company` step — URL to research | 🟡 | Needs `ANTHROPIC_API_KEY`; never verified against the live API |
-| Join an existing workspace | ✅ | Same email domain, `0027` |
-| `goals` step | ✅ | Max two goals; `saveGoals` |
-| `icp` step + look-alike preview + reach estimate | 🟡 | Strongest screen in the product; reach needs a provider key |
-| `sources` step | ✅ | Gate correctly does not require a source |
-| `building` step (first run) | 🟡 | Five stages, each degrading independently |
-| `review` / finish | ✅ | `finishOnboarding` |
-| Resume across devices | ✅ | Step stored on `organizations` (`0024`) |
-
-## Discovery and prospecting
-
-| Capability | Status | Notes |
-|---|---|---|
-| Company search | 🟡 | Works only via onboarding or an unconfigured cron |
-| Discovery runs, resumability, page cap | ✅ | `discovery_runs`, `page_cursor` |
-| Saved / recurring searches | 🟡 | `discovery_queries` + `claim_due_discovery_queries`; never claimed without a cron |
-| ICP to provider-filter translation | ✅ | Unmappable criteria are reported, not dropped |
-| Look-alike expansion | ✅ | `packages/jobs/src/look-alike.ts` |
-| Reach estimate | 🟡 | Provider total only — never inferred |
-| Source scanning (feeds, pages) | 🟡 | `scan_source` + `schedule_scans`; cron-gated |
-| Scan one source now | ✅ | `scanSourceNowAction` |
-| CSV import | ✅ | `/imports`, `importCsvAction` |
-| **Manual "hunt now" control** | ⚪ | **No app route enqueues discovery. Highest-value missing control.** |
-
-## Entity resolution and data quality
-
-| Capability | Status | Notes |
-|---|---|---|
-| Domain canonicalisation | ✅ | `packages/db/src/identity.ts`; refuses `linkedin.com` and similar |
-| `company_domains` resolution | 🔴 | Populated only by `resolve_entity`, which is never enqueued |
-| Merge candidates | 🔴 | Same |
-| Merge execution | 🔴 | `merge_companies_for_org()` is called by nothing; no review UI |
-| `company_merges` audit trail | 🔴 | Never written in practice |
-| Contact identity resolution | 🔴 | Via `enrich_person`, never enqueued |
-
-{% hint style="danger" %}
-Migration `0012` argues in its own header that deduplication "ships BEFORE any
-provider search does, and the plan makes that a hard ordering constraint".
-`discover_companies` runs; `resolve_entity` does not. **That constraint is
-currently inverted in production behaviour.**
-{% endhint %}
-
-## Enrichment
-
-| Capability | Status | Notes |
-|---|---|---|
-| Company enrichment | 🟡 | `enrich_company`; writes sourced evidence, fills blanks only |
-| Person enrichment | 🔴 | `enrich_person` never enqueued |
-| Email discovery | 🔴 | Via `person.match`; unreachable with `enrich_person` |
-| Email verification | 🟡 | ZeroBounce adapter, conservative status mapping |
-| Phone | 🔴 | Same path as email |
-| Provider waterfall / fallback chain | 🟡 | The registry picks **one** provider per capability; there is no fallback |
-| Per-capability cache with TTL | ✅ | `packages/providers/src/cache.ts` |
-| Budget + circuit breaker + ledger | ✅ | `0011`; `provider_calls` is append-only |
-
-## Signals
-
-| Capability | Status |
+| Status | Count |
 |---|---|
-| Hiring signals | 🟡 cron-gated |
-| Source-derived triggers | 🟡 cron-gated |
-| Funding signals | 🟡 |
-| Competitor mention resolution | 🟡 |
-| Job-change signals | ⚪ |
-| Intent data | ⚪ |
-| Website visitor identification | ⚪ (GDPR review first) |
-| **Signal to recommended action** | 🔴 Evidence lands; nothing converts it into a next action |
+| Live | 8 |
+| Built and tested | 196 |
+| Partial | 8 |
+| Not working | 0 |
+| Not implemented | 1 |
+| Planned | 9 |
+| Under consideration | 14 |
 
-## Qualification and scoring
+## How to read it
 
-| Capability | Status | Notes |
-|---|---|---|
-| Eight-dimension opportunity score | ✅ | Nullable dimensions, no invented weights — **this is the moat** |
-| Deterministic rule layer | ✅ | `packages/db/src/rules.ts`, `rule_trace` |
-| Priority with mandatory reason | ✅ | HOT / WARM / WATCH / IGNORE |
-| Human priority override | ✅ | `overridePriorityAction`, `record_override` |
-| Contact-fit score | ✅ | Drives buyer ordering on the opportunity page |
-| Score recomputation | 🟡 | `recompute_scores` + `schedule_recomputes`; cron-gated |
-| Rule authoring, preview, dry-run | ✅ | `/settings/scoring`, `previewRuleAction` |
-| **Composite "next best action"** | ⚪ | Three ranked signals, nothing composes them |
+| Status | Meaning |
+|---|---|
+| Live | Works in production today |
+| Built and tested | The code is complete and passes its tests; it is not live until what it needs is configured |
+| Partial | Some of it works; the gap is named |
+| Not working | Built, and fails where it runs |
+| Not implemented | No code |
+| Planned | Committed to, not started |
+| Under consideration | An idea, not a commitment |
 
-## AI
+**Needs** names what must be configured before a built capability runs in
+production. It is empty when nothing further is needed.
 
-| Capability | Status | Notes |
-|---|---|---|
-| 12 AI tasks | 🟡 | All referenced and tested against a scripted client; **none verified against the live API** |
-| Structured-output validation | ✅ | `claims.ts`, `ClaimValidationError` |
-| Untrusted-content wrapping | ✅ | `untrusted.ts` |
-| Run ledger with cost and latency | ✅ | `ai_runs`, `/analytics` |
-| Spend guard (org resolution) | ✅ | `SEC-SPEND` audit check |
-| Rate limit on model paths | ✅ | `SEC-RATELIMIT` |
-| Monthly AI quota, both paths | ✅ | `SEC-QUOTA` |
-| Per-opportunity agent | 🟡 | `AgentPanel.tsx`, `sales_agent` task |
+## Public Website
 
-## Outreach
+What anyone can use without an account.
 
-| Capability | Status | Notes |
-|---|---|---|
-| Campaigns and sequences | ✅ | `/outreach` |
-| Enrollment advancement | 🟡 | `advance_enrollments` is a sweeper — cron-gated |
-| Sending via Gmail / Outlook | 🟡 | Idempotent, approval-gated, allowance-claimed |
-| Autonomy ladder | ✅ | Draft-and-stop at low autonomy — a differentiator |
-| Reply sync and classification | 🟡 | `sync_mailbox` — cron-gated |
-| Inbox: status, assign, reply, approve | ✅ | `/inbox` |
-| Unsubscribe | ✅ | Public token route plus suppression |
-| Suppression and cadence caps | ✅ | `0017`, `can_contact()` |
-| Deliverability tooling | ⚪ | Bring-your-own mailbox; deliberately not building |
-| **Email quota enforcement** | 🔴 | `emails` limit defined and incremented, never checked |
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| View product, pricing and use-case pages | Live |  |  |
+| Compare approaches: list tools, AI SDRs, hiring, manual work | Live |  |  |
+| Switch between light, dark and system themes | Live |  |  |
+| Read terms, privacy and acceptable-use pages | Partial |  | Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding |
+| Read any company’s website before signing up | Built and tested | AI key (ANTHROPIC_API_KEY) | Live page answers “That didn’t work”: the AI key and PUBLIC_RESEARCH_ENABLED are not set |
+| Open the site at huntloop.pro without www | Live |  |  |
 
-## CRM
+## Accounts and Onboarding
 
-| Capability | Status | Notes |
-|---|---|---|
-| Internal pipeline | ✅ | `/pipeline`, opportunity status |
-| HubSpot connect / disconnect | ✅ | Admin-only, token encrypted at the application layer |
-| HubSpot push (company, contact, deal) | 🔴 | **`sync_hubspot` has no trigger** |
-| Deal-stage read-back as evidence | 🔴 | Same |
-| Two-way sync | ⚪ | Deliberate: stage is recorded, not obeyed |
-| Salesforce / Pipedrive | ⚪ | Single-vendor by design |
+From sign-up to a working workspace.
 
-## Learning and analytics
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Open the sign-in and sign-up pages | Live |  |  |
+| Sign in with an email link, without a password | Built and tested |  | Email sign-in is enabled in production; delivery of a link was not tested |
+| Sign in with Google | Built and tested |  | Disabled in the production authentication settings |
+| Complete guided setup: role, first job, company, goals, profile, sources, first run | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Draft product and ideal customer profile from a website | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Receive AI source recommendations during setup | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Run a first search, with research and scoring, during setup | Built and tested | AI key (ANTHROPIC_API_KEY); Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Resume an unfinished setup | Built and tested |  |  |
+| Create and switch between workspaces | Built and tested |  |  |
+| Use a personal, one-person workspace | Built and tested |  |  |
+| Edit your name and kind of work | Built and tested |  |  |
+| Change the sign-in email address | Partial |  | Built; the confirmation emails have not been tested against the live sign-in service |
+| Add a profile picture | Built and tested |  |  |
 
-| Capability | Status | Notes |
-|---|---|---|
-| Outcome capture | 🟡 | Reply classification to outcome; cron-gated |
-| Learning runs | 🟡 | `schedule_learning`, `analyze_performance` |
-| Findings review, one at a time | ✅ | `/learn` |
-| Org and rep memory | ✅ | `/memory`, `0004` |
-| AI spend analytics | ✅ | `/analytics` over `ai_runs` |
-| Engine health | ✅ | `/ops` — job and provider health, retry and cancel |
-| Intelligence / evidence browser | ✅ | `/intelligence` |
-| Score-correction capture | ✅ | `human_overrides` (`0016`) |
-| Product analytics (PostHog) | 🟡 | Server-side only; five events, onboarding funnel |
+## B2B Lead Generation
 
-## Commercial
+Turning a target profile into qualified companies.
 
-| Capability | Status | Notes |
-|---|---|---|
-| Plan catalogue read from the database | ✅ | `lib/data/plans.ts` — the pricing page reads the rows enforcement reads |
-| Usage display | ✅ | `lib/data/usage.ts` |
-| `seats` enforcement | ✅ | `team/actions.ts` |
-| `ai_runs` enforcement | ✅ | Request path and engine path |
-| `enrich` enforcement | 🔴 | Checked, but only inside the unreachable `enrich_person` |
-| `emails` enforcement | 🔴 | Counted, never checked |
-| `opportunities` enforcement | 🔴 | Neither counted nor checked in application code |
-| Payment / Stripe | ⚪ | Three env vars, **zero lines of code**; `subscriptions` unused since `0001` |
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Define the ideal customer profile: segments, sizes, regions, triggers, exclusions | Built and tested |  |  |
+| Maintain several profiles, one active at a time | Built and tested |  |  |
+| Keep a version history of each profile | Built and tested |  |  |
+| Describe several products and link profiles to them | Built and tested |  |  |
+| Define buyer personas by title and seniority | Built and tested |  |  |
+| Draft a product from a website | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Receive profile suggestions based on past decisions | Built and tested |  |  |
+| Measure profile completeness | Built and tested |  |  |
 
-## Orphaned schema objects
+## Business Discovery
 
-| Object | Origin | Status |
-|---|---|---|
-| `company_gaps` | `0003` | 🗑 never read or written |
-| `contact_frequency` | `0017` | 🗑 never read or written by application code |
-| `evidence_citations` | `0022` | 🗑 never read or written |
-| `company_merges` | `0012` | 🗑 in practice — its only writer is unreachable |
-| `subscriptions` | `0001` | 🗑 no billing exists |
-| `STRIPE_*` env vars | `.env.example` | 🗑 read by nothing |
+Finding companies that match.
 
-***
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Search business databases from the profile | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Start a search on demand with Hunt now | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Repeat saved searches on a schedule | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Report profile criteria the provider cannot search | Built and tested | Data provider keys |  |
+| Estimate market reach from provider totals | Built and tested | Data provider keys |  |
+| Preview look-alikes of known good customers | Built and tested | Data provider keys |  |
+| Monitor news, blogs, job boards, funding and custom feeds | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Suggest sources from the profile | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Scan a source immediately or set its interval | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Pause, remove and restore sources | Built and tested |  |  |
+| Adopt a feed found on a monitored page | Built and tested |  |  |
+| Pause discovery when the review backlog is full | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Analyze a single company by URL | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 
-## The four unreachable jobs
+## Contact Discovery
 
-Cross-referencing every name in `packages/jobs/src/queue.ts` against every
-`enqueue()` call site in the repository:
+Finding the right person and a deliverable address.
 
-| Job | Enqueued by | Consequence |
-|---|---|---|
-| `enrich_person` | nothing | Contact enrichment is unreachable; emails and phones are only acquired during first run |
-| `resolve_entity` | nothing | Entity resolution and deduplication never run |
-| `purge_contact_data` | nothing | GDPR erasure cannot be triggered |
-| `sync_hubspot` | nothing | CRM sync has no trigger |
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Find people at a company by role | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Rank contacts by fit with the buyer persona | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Find a work email address | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Verify an email address before use | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Show LinkedIn profile and phone when a provider supplies them | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Reject guessed and placeholder addresses | Built and tested |  |  |
+| Fall back to a second provider when the first fails | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
 
-Verify this yourself at any time:
+## Company Research and Intelligence
 
-```bash
-grep -rn "enqueue(" packages apps --include=*.ts --include=*.tsx
-```
+What is known, and how it is known.
 
-***
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Enrich size, industry, location, funding and technologies | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Research a company’s own website | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Request fresh research on demand | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Label every claim as fact, inference or unknown | Built and tested |  |  |
+| Require a source for every fact | Built and tested |  |  |
+| Count distinct sources behind a claim | Built and tested |  |  |
+| Browse all evidence, triggers and decisions | Built and tested |  |  |
+| View company pages with history and people | Built and tested |  |  |
+| Summarize the problem, current approach, gap and use case | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+
+## Buying Signals and Intent
+
+Evidence that timing is right.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Detect funding, hiring, launch, leadership, expansion and partnership signals | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Detect acquisitions, regulation, incidents, layoffs, complaints and technology adoption | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Read open roles from public job boards | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Read open roles from a data provider | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Date each signal and expire stale ones | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Explain why now, with the date written | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Verify quoted excerpts against the source page | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Track contact job changes | Under consideration |  |  |
+| Use third-party intent data | Under consideration |  |  |
+| Identify companies visiting a website | Under consideration |  |  |
+| Apply Web3 signal packs | Under consideration |  |  |
+
+## Lead Scoring and Prioritization
+
+Who to work first, and why.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Score opportunities on eight named dimensions | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Show unmeasured dimensions as Unknown | Built and tested |  |  |
+| Assign Hot, Warm, Watch or Ignore with a reason | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Write scoring rules that adjust, veto or set a floor | Built and tested |  |  |
+| Preview a rule against real opportunities | Built and tested |  |  |
+| Draft rules from the profile; saved inactive | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Override a priority and keep the correction | Built and tested |  |  |
+| Rescore after a profile or rule change | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+
+## Lead Lists and Management
+
+Keeping the list accurate.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Import companies and contacts from CSV, with preview | Built and tested |  |  |
+| Add, edit and remove companies | Built and tested |  |  |
+| Detect and merge duplicate companies | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Filter by product, priority and text | Built and tested |  |  |
+| Identify stale opportunities | Built and tested |  |  |
+| Archive in bulk | Built and tested |  |  |
+| Add to a campaign from the list | Built and tested |  |  |
+| Mark as not a fit, with a reason | Built and tested |  |  |
+| Search companies, opportunities and people from the top bar | Built and tested |  |  |
+
+## CRM and Sales Pipeline
+
+Managing the deal after qualification.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Work a ranked daily queue in Needs you | Built and tested |  |  |
+| Snooze items and bring them back | Built and tested |  |  |
+| Log calls, meetings and LinkedIn touches | Built and tested |  |  |
+| Set next steps with due dates | Built and tested |  |  |
+| Move deals through pipeline stages | Built and tested |  |  |
+| Record a reason for every lost deal | Built and tested |  |  |
+| Correct won and lost outcomes | Built and tested |  |  |
+| Record deal values and open pipeline | Built and tested |  |  |
+| Review the full activity timeline | Built and tested |  |  |
+| Use a role-based home screen | Built and tested |  |  |
+| Flag stalled and silent deals | Built and tested |  |  |
+
+## Outreach and Campaign Management
+
+Reaching out with control.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Create campaigns and multi-step sequences | Built and tested |  |  |
+| Draft each email from evidence, with citations | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Choose one of six autonomy levels per campaign | Partial |  | Levels 0–1 behave alike, and levels 3–5 behave alike |
+| Restrict unattended sending to administrators | Built and tested |  |  |
+| Send from a connected Gmail account | Built and tested | Google or Microsoft mailbox sign-in; Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Send from a connected Outlook account | Built and tested | Google or Microsoft mailbox sign-in; Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Stop a sequence when the recipient replies | Built and tested | Google or Microsoft mailbox sign-in; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Withdraw queued email when a campaign is archived | Built and tested |  |  |
+| Review every touch in the outreach log | Built and tested |  |  |
+
+## Email and Inbox Management
+
+Approvals, replies and deliverability safeguards.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Approve, edit, reject or redraft each email | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Keep the original AI draft beside the edit | Built and tested |  |  |
+| Synchronize and classify replies | Built and tested | Google or Microsoft mailbox sign-in; AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Reply from the inbox | Built and tested | Google or Microsoft mailbox sign-in; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Assign conversations and set their status | Built and tested |  |  |
+| Include unsubscribe and postal address in every campaign email | Built and tested |  |  |
+| Honour one-click unsubscribe | Built and tested |  |  |
+| Honour written opt-outs without AI | Built and tested | Google or Microsoft mailbox sign-in; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Prevent duplicate sends | Built and tested |  |  |
+| Enforce daily, per-contact and per-company limits | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Warm up new mailboxes | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Check SPF, DKIM, DMARC and MX records | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Send only in the recipient’s business hours | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Pause a mailbox with a high bounce rate | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Show why a message is waiting | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+
+## AI and Automation
+
+Assistance that cites its sources.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Run background jobs on a schedule | Built and tested | Engine schedule (CRON_SECRET and a scheduler) | Every scheduled production run fails: the engine secret is not set |
+| Ask an agent about one opportunity | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Ask Huntloop about the workspace | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Store organization, team, account and opportunity memory | Built and tested |  |  |
+| Add knowledge from a link, PDF or Word document | Built and tested |  |  |
+| Learn individual writing preferences | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Review, pause, share or forget learned preferences | Built and tested |  |  |
+| Propose findings from outcomes for approval | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Attribute results to sources | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Record the cost of every AI call | Built and tested |  |  |
+| Treat web content as untrusted input | Built and tested |  |  |
+
+## Competitor Intelligence
+
+Where competitors appear.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Maintain a competitor list | Built and tested |  |  |
+| Research a competitor’s website | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Record where you win and where they win | Built and tested |  |  |
+| Find competitor mentions among prospects | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Prospect a competitor’s named customers | Built and tested | AI key (ANTHROPIC_API_KEY); Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Propose competitors found in sources | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Prevent outreach from naming restricted competitors | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+
+## Market and Demand Intelligence
+
+What prospects ask for.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Capture requests, objections and blockers from replies | Built and tested | Google or Microsoft mailbox sign-in; AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Group statements into themes | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Create, rename and merge themes manually | Built and tested |  |  |
+| Track themes from open to shipped | Built and tested |  |  |
+| Resurface deals when a requested feature ships | Built and tested |  |  |
+| View anonymous market demand on Exchange | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+
+## Analytics and Reporting
+
+What is working.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| View the funnel with period comparison | Built and tested |  |  |
+| Measure reply rate, meeting rate and time to answer | Built and tested |  |  |
+| Track the five activation steps | Built and tested |  |  |
+| Break results down by channel, source, trigger, owner and product | Built and tested |  |  |
+| Summarize a period with AI, using computed figures only | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Set team goals and track pace | Built and tested |  |  |
+| Export reports to CSV | Built and tested |  |  |
+| Print or save a share report | Built and tested |  |  |
+| Review AI spend by task and model | Built and tested |  |  |
+| Review engine and provider health | Built and tested |  |  |
+
+## Team Collaboration
+
+Working together.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Invite teammates by email link | Built and tested | Email sender (RESEND_API_KEY, EMAIL_FROM) |  |
+| Use owner, admin, member and viewer roles | Built and tested |  |  |
+| Approve join requests from colleagues | Built and tested |  |  |
+| Assign opportunities and conversations | Built and tested |  |  |
+| Email the new owner when work is assigned, as a personal choice | Built and tested | Email sender (RESEND_API_KEY, EMAIL_FROM) |  |
+| Receive a daily Needs you digest | Built and tested | Email sender (RESEND_API_KEY, EMAIL_FROM); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Review administrative actions in an activity log | Built and tested |  |  |
+
+## Third-Party Integrations
+
+Connected services.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Connect HubSpot with an encrypted token | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY) |  |
+| Push companies, contacts and deals to HubSpot | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Read the HubSpot deal stage back as evidence | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Use Apollo, Hunter and ZeroBounce for business data | Built and tested | Data provider keys |  |
+| Use Gmail and Microsoft 365 mailboxes | Built and tested | Google or Microsoft mailbox sign-in; Encryption key (MAILBOX_ENCRYPTION_KEY) |  |
+| Use Anthropic Claude for AI tasks | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Synchronize with a CRM in both directions | Under consideration |  |  |
+| Use a public API and webhooks | Under consideration |  |  |
+
+## Huntloop Exchange
+
+Buyers state needs; suppliers respond.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| File a request through a guided questionnaire | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE); AI key (ANTHROPIC_API_KEY) |  |
+| File a request with a plain form | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Show each detail as stated, suggested or unknown | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Pause, reopen, reconfirm or fulfil a request | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Publish a supplier profile and offerings | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Fill an offering from a product page | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE); AI key (ANTHROPIC_API_KEY) |  |
+| Publish evidence for an offering | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Claim a company domain with a confirmed address | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Receive updates, alerts and digests | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE); Email sender (RESEND_API_KEY, EMAIL_FROM); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Report a party | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Moderate reports and suspend workspaces | Partial | Exchange switch (HUNTLOOP_EXCHANGE) | Works through operator SQL; no moderation screen |
+| Remove anonymous cards from regulated categories | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) | Off until the category list is reviewed (EX-10) |
+| Use a dedicated buyer website | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+
+## Buyer and Supplier Matching
+
+Explainable matching.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Match requests to offerings on named dimensions | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Explain matches against published evidence | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE); AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Rematch open requests as suppliers join | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Shortlist, dismiss and compare suppliers | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Show suppliers anonymous request cards | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Request, accept or decline introductions | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Exchange messages after acceptance | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Record outcomes from both sides | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Create a stated-need opportunity for the supplier | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Cover 15 sectors and 56 categories | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) | Seeded; matching opens per category once enough suppliers are active |
+| Require a confirmed company address for open requests | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) | Off until decision EX-4 |
+| Invite suppliers who are not registered | Planned | Exchange switch (HUNTLOOP_EXCHANGE) | Planned; requires legal review |
+| Claim a listing from a public invitation page | Planned | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+
+## C2B Connections
+
+Individuals as buyers and suppliers.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| File a request from a personal workspace | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) | Uses the same buyer flow as a business |
+| Register a supplier profile as an individual | Partial | Exchange switch (HUNTLOOP_EXCHANGE) | The profile type exists; verification without a company domain does not |
+| Verify freelancers and individual suppliers | Under consideration |  |  |
+| Offer services to individual consumers | Under consideration |  |  |
+
+## Privacy, Security and User Controls
+
+Control over data and actions.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Isolate each workspace’s data in the database | Live |  |  |
+| Require approval for email by default | Built and tested |  |  |
+| Encrypt mailbox and CRM credentials | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY) |  |
+| Export or erase a person’s data | Built and tested |  |  |
+| Export or delete a workspace | Built and tested |  |  |
+| Delete an account | Built and tested |  |  |
+| Set retention for contact details | Partial | Engine schedule (CRON_SECRET and a scheduler) | Removes contact points only; wider scope awaits a policy decision |
+| Remove deleted workspaces after a recovery period | Built and tested | Engine schedule (CRON_SECRET and a scheduler) | Off until the recovery period is decided |
+| Stop sending, AI or data calls in an emergency | Built and tested |  | Operator control, not an in-app switch |
+| Choose four visibility levels per Exchange request | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Review who was shown each request | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Share contact details only by explicit choice | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Keep Exchange data out of cold outreach and enrichment | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Export Exchange data | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Enforce the content security policy | Partial |  | Report-only until monitoring is configured |
+| Use MFA, SSO or SCIM | Under consideration |  |  |
+
+## Plans and Billing
+
+Usage and payment.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| View Free, Growth and Scale plans | Live |  |  |
+| Enforce limits for AI runs and seats | Built and tested |  |  |
+| Enforce limits for emails, enrichment and opportunities | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Enforce limits on Exchange requests and introductions | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| Pay for a plan | Planned |  | No checkout code exists; billing decision open |
+| Offer supplier plans with an introduction allowance | Planned |  |  |
+
+## Operations
+
+Running the service.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Report service readiness publicly | Live |  |  |
+| Retry or cancel failed jobs | Built and tested |  |  |
+| Share engine capacity fairly between workspaces | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Monitor errors and product usage | Partial |  | Sentry and PostHog code is in place; neither is configured |
+| Alert when the engine stops | Built and tested | Engine schedule (CRON_SECRET and a scheduler) | Every tick checks in to a Sentry cron monitor and /api/health reports the last sweep; needs SENTRY_DSN and an alert rule |
+| Test and document a database restore | Not implemented |  | No restore has been rehearsed |
+
+## Future Capabilities
+
+Confirmed plans and ideas under review.
+
+| Capability | Status | Needs | Gap |
+|---|---|---|---|
+| Activate production services and prove one live loop | Planned |  |  |
+| Complete legal review and open Exchange | Planned |  |  |
+| Add supplier invitations, with caps and consent | Planned |  |  |
+| Add payments and supplier plans | Planned |  |  |
+| Add an Exchange moderation screen | Planned |  |  |
+| Add structured quotes: one request, many responses | Under consideration |  |  |
+| Add buyer teams and CRM push of introductions | Under consideration |  |  |
+| Add multilingual intake and semantic matching | Under consideration |  |  |
+| Add labelled promoted listings | Under consideration |  |  |
+| Add a general notification centre | Under consideration |  |  |
 
 ## Related
 
-* [Implementation status](../status/README.md) — the same picture, summarised
-* [Technical debt](../status/README.md)
-* [Roadmap](../status/README.md)
+* [Status](../status/README.md): where Huntloop stands and what only the owner can unblock
+* [Audit pass 22: plan](../../audit/pass-22/PLAN.md) and [findings](../../audit/pass-22/FINDINGS.md)
+* [Plans, quotas and billing](plans-and-quotas.md)

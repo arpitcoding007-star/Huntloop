@@ -45,7 +45,7 @@ Simple link lists use tables (`Element | Where | Goes to | Notes`).
 
 ### 0.1 Request pipeline (`apps/web/proxy.ts`)
 
-Every request except static assets, `robots.txt`, `humans.txt`, `sitemap.xml` and image files passes through `proxy()`:
+Every request except static assets, `robots.txt`, `humans.txt`, `llms.txt`, `.well-known/security.txt`, `sitemap.xml` and image files passes through `proxy()`:
 
 ```mermaid
 flowchart TD
@@ -60,7 +60,9 @@ flowchart TD
   S -- "partial + production" --> U503
   S -- "complete, or partial outside production" --> A["supabase.auth.getUser — refresh session cookies"]
   A --> G{"No user AND path not public AND path is not '/'"}
-  G -- no --> PASS2["Pass + CSP nonce"]
+  G -- no --> T{"Signed in, path not public and not '/', a verified authenticator, session still aal1?"}
+  T -- no --> PASS2["Pass + CSP nonce"]
+  T -- yes --> TS["307 to /login/verify?next=path"]
   G -- yes --> K{"isProtectedRoute(path)?"}
   K -- no --> NF["Rewrite to /__not-found (404 page)"]
   K -- yes --> L{"path starts with /invite/?"}
@@ -71,6 +73,7 @@ flowchart TD
 - **Public prefixes** (no session needed): `/login`, `/signup`, `/auth`, `/kitchen-sink`, `/api/csp-report`, `/unsubscribe`, `/api/unsubscribe`, `/discover`, `/for`, `/compare`, `/privacy`, `/terms`, `/acceptable-use`, `/opengraph-image`, `/apple-icon`, `/api/jobs/tick`, `/api/inngest`, `/api/health`, `/dev/onboarded`, and `/` itself.
 - **Protected shapes** (`lib/protected-routes.ts`): `/orgs*`, `/welcome*`, `/invite*`, `/api*`, and `/{org}/{section}` where section ∈ analytics, analyze, assistant, companies, competitors, dashboard, demand, imports, inbox, intelligence, learn, memory, needs-you, opportunities, ops, outreach, performance, pipeline, settings, sources, team (`WORKSPACE_SECTIONS`, 21 entries). Anything else anonymous → 404 page (not a login wall).
 - **`?next=`** is path-only and re-validated by `lib/safe-next.ts` on consumption (no open redirect).
+- **Two-step sign-in** (ML-2, `lib/two-step.ts` `needsSecondStep`): factors come from `getUser()` (the auth server), the level from the verified access token's `aal` claim. Public paths and `/` are never sent to the second step.
 - Every response carries a per-request CSP nonce and `Reporting-Endpoints: csp-endpoint="/api/csp-report"`.
 
 ### 0.2 Workspace gate (`app/(app)/[org]/layout.tsx`)
@@ -249,6 +252,9 @@ Rules: skipped when the person already stated or Huntloop learned the same key; 
 | `app/error.tsx` | Root error boundary (replaces the whole document) |
 | `app/global-error.tsx` | Layout-level failure fallback |
 | `/robots.txt`, `/sitemap.xml`, `/humans.txt`, `/opengraph-image`, `/apple-icon` | Machine-readable; public |
+| `/llms.txt` (ML-18) | The public site summarised for AI assistants, built from `USE_CASES` and `APPROACHES` (`lib/machine-readable.ts`); static; outside the guard |
+| `/.well-known/security.txt` (ML-8) | RFC 9116: `Contact` from `IDENTITY.contactEmail`, `Expires` 180 days ahead per request, `Canonical`; **404 until the contact is supplied** in `lib/legal.ts`; outside the guard |
+| JSON-LD on `/` (ML-17) | `<script type="application/ld+json">`: `Organization` and `SoftwareApplication`, the Open Graph description, no price or rating |
 | `/kitchen-sink` | Dev-only component gallery; 404 in production |
 
 ---
@@ -415,6 +421,14 @@ flowchart LR
   D -- no --> R["resolveDestination: /demo/dashboard · /welcome · /orgs · /{org}/dashboard"]
 ```
 **First-time user** (no memberships) → `/welcome` (onboarding). **Returning single-workspace** → `/{org}/dashboard` (even if setup unfinished — SetupCard explains). **Multi-workspace** → `/orgs`.
+
+### 3.5 Second step `/login/verify?next=` (ML-2)
+**Reached from:** the proxy guard, for a signed-in person with a verified authenticator whose session is still first-step (`aal1`). Public (under `/login`), so it decides for itself: no database → `/login`; signed out → `/login?next=`; nothing to ask (no authenticator, or already `aal2`) → `next`.
+
+| Element | Action |
+|---|---|
+| **Six-digit code** (`one-time-code`, numeric keypad; a space is allowed) + **Continue** | SA `verifySecondStep` (`app/(auth)/actions.ts`): `totpCodeSchema` → `mfa.challengeAndVerify` against each verified authenticator in turn → session raised to `aal2` → redirect to `safeNextPath(next)`. Wrong code: "That code didn’t match. Codes change every 30 seconds; enter the one showing now." Rate-limited (429): "Too many codes were tried. Wait a minute, then enter the code showing now." |
+| **Sign out** (inline button in "Not you, or lost the device?") | `POST /auth/signout` (§3.4). The copy says a spare authenticator's code also works, and that an operator can remove an authenticator after confirming identity (`docs/OPERATIONS.md`) |
 
 ### 3.4 Sign out `POST /auth/signout`
 Triggered only by account menu "Sign out" (hidden form POST; CSRF-safe). Supabase `signOut()` → **303 → `/login`**. Endpoint: signed-out login page.
@@ -918,7 +932,7 @@ Rows: outbound touches with an opportunity — `email_sent`, `message`, `call`, 
 | Message **Approve** (outbound, unsent, unscheduled, `canWrite`) | SA `approveMessageAction` → "Approved. It is sent on the next run." → badge becomes "Queued to send" |
 | Badges | Received/Sent, "Drafted by Huntloop", evidence count / "No evidence cited", latest event (delivered…complained), "Awaiting approval"/"Queued to send" |
 
-**Approval queue** "Waiting for your approval · N" (every outbound draft, unsent and unapproved, threaded or not — `listDrafts`; first emails have no thread until sent, so before 0037 they appeared nowhere). Per `DraftCard` (anchor `#draft-{id}`): Drafted by Huntloop · evidence badge · "Edited by a person" · "Awaiting approval" · To {address} at {company → opportunity} · campaign.
+**Approval queue** "Waiting for your approval · N" (every outbound draft, unsent and unapproved, threaded or not — `listDrafts`; first emails have no thread until sent, so before 0037 they appeared nowhere). Per `DraftCard` (anchor `#draft-{id}`): Drafted by Huntloop · evidence badge · "Edited by a person" · "Awaiting approval" · To {address} at {company → opportunity} · campaign. **Check before you approve** (warning Note, ML-4) when `Draft.checks` is not empty: `approverWarnings` (`lib/inbox/draft-checks.ts`) runs the send gate (`checkContent` from `packages/jobs/src/gate.ts`: empty subject or body, over 5,000 characters, unfilled placeholder, HTML, a link or address outside the organisation's product sites, its connected mailboxes and the recipient's domain) and the banned-phrase list on the draft as it stands; advice only, Approve stays enabled; recomputed after **Save** (the inbox revalidates).
 | Element | Action |
 |---|---|
 | **Approve** | SA `approveMessageAction` (as before); disabled with reason when no recipient |
@@ -970,7 +984,7 @@ No drag-and-drop.
 | Funnel stat cards (Found, Qualified, First contacted, First replied, Positive replies, Meetings, Won) with change vs previous; **CSV** | CSV → `GET /{org}/performance/export?period=&table=funnel` |
 | Reply rate / Meeting rate / Time to an answer cards | Cohort = companies whose first outbound touch (any channel) fell in the period; replies and meetings counted after that touch, up to now; medians in days |
 | **Pipeline value** card | Open pipeline (sum of entered deal values on opportunities not won/lost/archived, "{n} of {m} open deals have a value") and Won in this period (by won-outcome date, "{n} won · {k} with a value"); empty hint points to Deal value on the opportunity. `pipelineValue` in `compute.ts`, tested |
-| **Where replies come from** — tabs First channel / Source / Trigger / Priority / Owner / **Product** (only when a product exists among the cohort; product through the opportunity's profile, else "No product"); **CSV** (`table=segments`, includes the product split) | Table: contacted, replied, reply rate with 95% range, meetings; a row expands to up to 25 company links → opportunity detail |
+| **Where replies come from** — tabs First channel / Source / Trigger / Priority / Owner / **Product** (only when a product exists among the cohort; product through the opportunity's profile, else "No product"); **CSV** (`table=segments`, includes the product split) | Table: contacted, replied, reply rate with 95% range, meetings, **won** (ML-22: a `won` outcome after the first outbound touch, as for meetings; a win recorded before first contact is not counted); a row expands to up to 25 company links → opportunity detail. The CSV `segments` table carries `won` too |
 | **Why deals ended** (+ CSV `table=reasons`) | Lost / Not a fit / Lost to (competitor) tallies for the period |
 | **Your pace** | Outbound touches you made this week and meetings on accounts you own this month, against workspace goals with an even-pace marker. Owner/admin: **Set goals / Edit goals** → Touches per week, Meetings per month → SA `saveGoalsAction` (`settings.goals`) |
 | **Stalled deals** | Meeting/proposal with no activity ≥ 14 days → opportunity links |
@@ -1071,6 +1085,8 @@ All `/{org}/settings/*` pages share `settings/layout.tsx`: eyebrow "Settings" + 
 
 ### 10.1 General `/{org}/settings`
 **Reached from:** Settings rail, account menu "Workspace settings", Privacy "Organisation" links, onboarding review / dashboard "Connect a mailbox" (M-04).
+
+**Card "Plan and usage"** (`#usage`, ML-30; first on the page; every member, read-only): "{Plan} plan. Monthly counts start again on the 1st. To change the plan, contact support." Rows from `listUsage` (`lib/data/usage.ts`, the same `check_quota` / `org_seats` functions enforcement reads): Model runs · Emails sent · Contact enrichments · Qualified opportunities ("{used} of {limit} this month", or "of unlimited") · Seats (members and pending invitations). From 80% (`usageLevel`, `lib/usage-level.ts`) a **Close to the limit** badge and a sentence saying what happens at the limit; at it, **At the limit**; a counter that cannot be read shows "Could not be read" and **Unknown**, never "unlimited". Demo → example figures.
 
 **Card "Organisation"** (editable by owner/admin only; others see Note "Only an owner or an admin can rename the organisation…" and disabled fields, no Save):
 | Element | Action |
@@ -1202,6 +1218,7 @@ Endpoint: connected → "Push to HubSpot" appears on every opportunity detail (�
 | Element | Action |
 |---|---|
 | **Choose a picture** (file input, JPEG/PNG/WebP up to 15 MB) → preview → **Save picture** / **Cancel**; **Remove picture** when one is stored | The browser crops to a square and re-encodes a 256px JPEG (`lib/avatar-resize.ts`, drops EXIF) → SA `savePictureAction` checks it and strips metadata again (`lib/avatar.ts`) → `profiles.avatar_url` as a data URL, bounded by `0072` → "Picture saved." / "Picture removed."; shown in the account menu (`Avatar src`, initials when absent or unsafe) |
+| **Two-step sign-in** card (`#two-step`, ML-2). Off: **Name this authenticator** (default "Phone") + **Set up an authenticator app**. Setting up: QR code, the key as text for typing in, **Code from the app** + **Turn on two-step sign-in** / **Cancel** ("Nothing changes until the code matches."). On: each authenticator with its date and **Remove…** → **Current code** + **Remove** / **Keep**; **Name for the spare** + **Add a spare** while fewer than two | SAs in `two-step-actions.ts`, all `minRole: "viewer"`, nothing stored in Huntloop's tables: `startAuthenticatorAction` (clears an unconfirmed set-up, refuses a third or a duplicate name, `mfa.enroll` totp with issuer "Huntloop") → `confirmAuthenticatorAction` (`mfa.challengeAndVerify`; also raises this session to `aal2`) → "Two-step sign-in is on. Next time you sign in, Huntloop asks for a code after the email link." · `removeAuthenticatorAction` (a current code from any of yours, then `mfa.unenroll`) → "Authenticator removed." / "Two-step sign-in is off. Signing in needs only the email link again." Loader `getMyAuthenticators` (`lib/data/profile.ts`). Demo: controls disabled |
 | **Pause learning** / **Resume learning** | SA `setLearningPausedAction` → `profiles.learning_paused`; while paused `recordSignal` writes nothing; what exists still applies |
 | **Export** | SA `exportMyLearningAction` → RPC `export_my_learning` → JSON download (your memories, signals, questions) |
 | **Reset what it learned** (ConfirmButton "Reset — keep what I told it") | SA `resetLearnedAction` → soft-deletes your learned memories, deletes your signals |
@@ -1218,6 +1235,13 @@ Endpoint: connected → "Push to HubSpot" appears on every opportunity detail (�
 | **Workspace policy** (read-only) | Active organisation memories; "Adopted from a teammate" / "Learned" badges. "Where one of yours says otherwise, yours wins for you" |
 
 Empty states: "Nothing yet" (with examples) for You told us; "Nothing learned yet" for Learned.
+
+### 10.9 Activity log `/{org}/settings/activity`
+**Reached from:** Settings panel. Owners and admins only; anyone else reads "Only owners and admins can see the activity log…" (the `audit_read` policy would return no rows, and an empty log would read as "nothing happened"). Loader `listAudit` (`lib/data/audit.ts`), newest 200: when (UTC), who ("A former member" / "Huntloop" when there is no actor), what (`describeAuditAction`), target type. Demo → DemoFigures; live and empty → "Nothing recorded yet…".
+
+| Element | Action |
+|---|---|
+| **Download CSV** (live, at least one entry) | `GET /{org}/settings/activity/export` (ML-9): admin-only (member or viewer → 403, non-member → 404, no database → 409); `listAuditForExport` reads the whole trail oldest first in pages of 1,000 (the hosted row cap), up to 50,000 rows (`x-huntloop-truncated: true` past that); columns: when (UTC), who, who (user id), what, action code, target type, target id, details (JSON); `toCsv` neutralises formula cells; file `huntloop-{org}-activity-{YYYY-MM-DD}.csv`. The download is recorded as `data.exported` (target `activity_log`) |
 
 ---
 

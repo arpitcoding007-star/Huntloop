@@ -31,7 +31,7 @@ export function WrittenWith({
   const total = data.items.length + data.hidden;
 
   return (
-    <details className="text-[12px]">
+    <details className="text-caption">
       <summary className="hl-focusable cursor-pointer rounded-sm text-fg-muted hover:text-fg">
         Written with {total} {total === 1 ? "preference" : "preferences"}
       </summary>

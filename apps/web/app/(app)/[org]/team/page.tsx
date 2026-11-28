@@ -34,10 +34,10 @@ export default async function TeamPage({
   const joinRequests = canAdmin(viewer) ? await listPendingJoinRequests(org) : [];
 
   return (
-    <div className="mx-auto w-full max-w-[880px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[880px]">
       <header>
         <h1 className="hl-heading text-fg">Members</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           Who is in {org}, and what each of them can do.
         </p>
       </header>

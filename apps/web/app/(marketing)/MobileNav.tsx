@@ -51,7 +51,7 @@ export function MobileNav({ links }: { links: { href: string; label: string }[] 
                 <a
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="hl-focusable block rounded-md px-2 py-2.5 text-[15px] text-fg-secondary hover:bg-hover hover:text-fg"
+                  className="hl-focusable block rounded-md px-2 py-2.5 text-lead text-fg-secondary hover:bg-hover hover:text-fg"
                 >
                   {l.label}
                 </a>
