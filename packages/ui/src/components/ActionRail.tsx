@@ -60,14 +60,14 @@ export function ActionRailItem({
     <div className="rounded-lg border border-line-subtle bg-surface p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-[13px] font-medium text-fg">{title}</div>
+          <div className="truncate text-ui font-medium text-fg">{title}</div>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             {source && (
               <Badge variant={sourceVariant} size="sm">
                 {source}
               </Badge>
             )}
-            {meta && <span className="text-[11px] text-fg-muted">{meta}</span>}
+            {meta && <span className="text-micro text-fg-muted">{meta}</span>}
           </div>
         </div>
         {onDismiss && (
@@ -75,7 +75,7 @@ export function ActionRailItem({
             type="button"
             onClick={onDismiss}
             aria-label={`Dismiss ${title}`}
-            className="hl-focusable shrink-0 rounded-sm p-0.5 text-fg-muted transition-colors duration-[120ms] hover:text-fg-secondary"
+            className="hl-focusable shrink-0 rounded-sm p-0.5 text-fg-muted transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary"
           >
             <X className="size-3.5" strokeWidth={1.75} />
           </button>
@@ -137,7 +137,7 @@ export function ActionRail({
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       {title && (
-        <div className="text-[11px] leading-4 font-semibold tracking-label text-fg-muted uppercase">
+        <div className="text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase">
           {title}
         </div>
       )}
@@ -150,12 +150,12 @@ export function ActionRail({
           <button
             type="button"
             onClick={onMoreClick}
-            className="hl-focusable rounded-sm text-left text-[12px] text-fg-muted transition-colors duration-[120ms] hover:text-fg-secondary"
+            className="hl-focusable rounded-sm text-left text-caption text-fg-muted transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary"
           >
             +{moreCount} more →
           </button>
         ) : (
-          <span className="text-[12px] text-fg-muted">+{moreCount} more</span>
+          <span className="text-caption text-fg-muted">+{moreCount} more</span>
         )
       )}
     </div>

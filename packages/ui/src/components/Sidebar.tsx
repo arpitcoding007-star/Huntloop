@@ -269,7 +269,7 @@ export function Sidebar({
         <div
           className={cn(
             "h-full shrink-0 overflow-hidden bg-sidebar",
-            "transition-[width] duration-[220ms] ease-out-hl motion-reduce:transition-none",
+            "transition-[width] duration-(--hl-duration-base) ease-out-hl motion-reduce:transition-none",
             panelVisible ? "w-[240px] border-r border-line-subtle" : "w-0",
           )}
           aria-hidden={!panelVisible || undefined}
@@ -278,11 +278,11 @@ export function Sidebar({
           {shown && hasPanel(shown) && (
             <div className="flex h-full w-[240px] flex-col">
               <div className="shrink-0 px-5 pt-5 pb-3">
-                <h2 className="truncate text-[19px] leading-[1.2] font-semibold tracking-[-0.022em] text-fg">
+                <h2 className="truncate text-section leading-[1.2] font-semibold tracking-[-0.022em] text-fg">
                   {shown.title ?? shown.label}
                 </h2>
                 {shown.description && (
-                  <p className="mt-1 text-[12px] leading-[1.45] text-fg-muted">
+                  <p className="mt-1 text-caption leading-[1.45] text-fg-muted">
                     {shown.description}
                   </p>
                 )}
@@ -350,8 +350,8 @@ function RailItem({
     <>
       <span
         className={cn(
-          "relative flex h-8 w-11 items-center justify-center rounded-[10px]",
-          "transition-[background-color,color,transform] duration-[160ms] ease-out-hl",
+          "relative flex h-8 w-11 items-center justify-center rounded-md",
+          "transition-[background-color,color,transform] duration-(--hl-duration-base) ease-out-hl",
           "group-active:scale-[0.94] motion-reduce:group-active:scale-100",
           selected
             ? "bg-nav-active text-brand-text"
@@ -368,7 +368,7 @@ function RailItem({
       </span>
       <span
         className={cn(
-          "max-w-full truncate px-1 text-[10.5px] leading-none tracking-[-0.005em]",
+          "max-w-full truncate px-1 text-micro leading-none tracking-[-0.005em]",
           selected ? "font-semibold text-fg" : "font-medium text-fg-muted group-hover:text-fg",
         )}
       >
@@ -377,7 +377,7 @@ function RailItem({
     </>
   );
 
-  const shared = "group flex w-[68px] flex-col items-center gap-1 rounded-[12px] py-[5px]";
+  const shared = "group flex w-[68px] flex-col items-center gap-1 rounded-callout py-[5px]";
 
   if (!href) {
     return (
@@ -429,7 +429,7 @@ function PanelRow({
   /* One trailing mark, never two — a row carrying three is how a nav stops
      being scannable. */
   const trailing = item.unbuilt ? (
-    <span className="shrink-0 text-[10px] tracking-[0.06em] text-fg-muted uppercase">Soon</span>
+    <span className="shrink-0 text-micro tracking-[0.06em] text-fg-muted uppercase">Soon</span>
   ) : item.badge ? (
     <Badge variant={item.badge.variant ?? "ai"} size="sm">
       {item.badge.label}
@@ -437,7 +437,7 @@ function PanelRow({
   ) : count ? (
     <CountPill value={count} tone={item.countTone ?? "muted"} />
   ) : item.hint ? (
-    <kbd className="shrink-0 font-mono text-[10.5px] font-normal text-fg-muted">{item.hint}</kbd>
+    <kbd className="shrink-0 font-mono text-micro font-normal text-fg-muted">{item.hint}</kbd>
   ) : item.dot ? (
     <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-attention" />
   ) : null;
@@ -446,7 +446,7 @@ function PanelRow({
     <>
       <Icon
         className={cn(
-          "size-4 shrink-0 transition-colors duration-[120ms]",
+          "size-4 shrink-0 transition-colors duration-(--hl-duration-fast)",
           active ? "text-brand-text" : "text-fg-muted group-hover:text-fg",
         )}
         strokeWidth={active ? 1.9 : 1.7}
@@ -457,8 +457,8 @@ function PanelRow({
   );
 
   const shared = cn(
-    "group relative flex h-8 items-center gap-2.5 rounded-[8px] px-2.5 text-[13.5px] tracking-[-0.006em]",
-    "transition-[background-color,color] duration-[120ms] ease-out-hl",
+    "group relative flex h-8 items-center gap-2.5 rounded-tile px-2.5 text-ui tracking-[-0.006em]",
+    "transition-[background-color,color] duration-(--hl-duration-fast) ease-out-hl",
   );
 
   if (item.unbuilt) {
@@ -498,10 +498,10 @@ function PanelRow({
 
 function CountPill({ value, tone }: { value: number; tone: CountTone }) {
   if (tone === "muted") {
-    return <span className="hl-tabular shrink-0 text-[12px] text-fg-muted">{value}</span>;
+    return <span className="hl-tabular shrink-0 text-caption text-fg-muted">{value}</span>;
   }
   return (
-    <span className="hl-tabular flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-attention px-1.5 text-[10.5px] font-semibold text-attention-ink">
+    <span className="hl-tabular flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-attention px-1.5 text-micro font-semibold text-attention-ink">
       {value}
     </span>
   );
@@ -529,11 +529,11 @@ export function SidebarQuota({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 rounded-[12px] bg-sidebar-raised px-3 py-2.5 shadow-raised ring-1 ring-line-subtle",
+        "flex flex-col gap-2 rounded-callout bg-sidebar-raised px-3 py-2.5 shadow-raised ring-1 ring-line-subtle",
         className,
       )}
     >
-      <div className="flex items-baseline justify-between gap-2 text-[12px]">
+      <div className="flex items-baseline justify-between gap-2 text-caption">
         <span className="truncate font-medium text-fg">{label}</span>
         <span className="hl-tabular shrink-0 text-fg-muted">{text}</span>
       </div>
@@ -551,7 +551,7 @@ export function SidebarQuota({
             0.8% bar is invisible. Zero stays empty. */}
         <div
           className={cn(
-            "h-full rounded-full bg-brand-vivid transition-[width] duration-[280ms] ease-out-hl motion-reduce:transition-none",
+            "h-full rounded-full bg-brand-vivid transition-[width] duration-(--hl-duration-slow) ease-out-hl motion-reduce:transition-none",
             used > 0 && "min-w-[5px]",
           )}
           style={{ width: `${pct}%` }}
@@ -580,8 +580,8 @@ export function SidebarCollapseButton({
       title={label}
       aria-expanded={!collapsed}
       className={cn(
-        "hl-focusable flex h-8 w-11 shrink-0 items-center justify-center rounded-[10px] text-fg-muted",
-        "transition-colors duration-[120ms] hover:bg-nav-hover hover:text-fg",
+        "hl-focusable flex h-8 w-11 shrink-0 items-center justify-center rounded-md text-fg-muted",
+        "transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg",
         className,
       )}
     >

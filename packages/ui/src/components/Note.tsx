@@ -30,7 +30,7 @@ export interface NoteProps {
  *
  * Seven screens had rendered the identical string
  *
- *   "rounded-md border border-line bg-surface px-3 py-2 text-[13px]
+ *   "rounded-md border border-line bg-surface px-3 py-2 text-ui
  *    text-fg-muted"
  *
  * around a sentence explaining that the reader's role is read-only. Seven
@@ -99,10 +99,10 @@ export function Note({ children, tone = "neutral", icon, className }: NoteProps)
          The component that *does* interrupt is Toast. */
       role="status"
       className={cn(
-        "flex items-start gap-2.5 border text-[13px] leading-[18px]",
+        "flex items-start gap-2.5 border text-ui leading-[18px]",
         tone === "quiet"
-          ? "rounded-[10px] px-3 py-2.5"
-          : "rounded-[12px] px-3 py-2.5 sm:px-3.5 sm:py-3",
+          ? "rounded-md px-3 py-2.5"
+          : "rounded-callout px-3 py-2.5 sm:px-3.5 sm:py-3",
         "[&_strong]:font-semibold",
         spec.frame,
         className,

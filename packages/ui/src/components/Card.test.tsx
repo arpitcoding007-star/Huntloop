@@ -13,7 +13,7 @@ describe("Card", () => {
         <p>Plain content</p>
       </Card>,
     );
-    expect(card(container).className).toContain("p-4");
+    expect(card(container).className).toContain("p-card");
     expect(card(container).hasAttribute("data-pad")).toBe(true);
   });
 
@@ -24,7 +24,7 @@ describe("Card", () => {
         <CardBody>Fields</CardBody>
       </Card>,
     );
-    expect(card(container).className).not.toMatch(/(^|\s)p-4(\s|$)/);
+    expect(card(container).className).not.toMatch(/(^|\s)p-card(\s|$)/);
     expect(card(container).hasAttribute("data-pad")).toBe(false);
   });
 
@@ -48,7 +48,7 @@ describe("Card", () => {
         <p>Compact</p>
       </Card>,
     );
-    expect(card(container).className).not.toContain("sm:p-5");
+    expect(card(container).className).not.toContain("p-card");
     expect(card(container).className).toContain("p-3");
   });
 
@@ -58,6 +58,6 @@ describe("Card", () => {
         <p>Table</p>
       </Card>,
     );
-    expect(card(container).className).not.toMatch(/(^|\s)p-4(\s|$)/);
+    expect(card(container).className).not.toMatch(/(^|\s)p-card(\s|$)/);
   });
 });

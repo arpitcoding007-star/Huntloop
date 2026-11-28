@@ -49,7 +49,7 @@ export interface DataTableProps<T> {
 
 /**
  * Supabase Auth→Users table: checkbox column, muted uppercase header,
- * 44px rows, hairline dividers, sticky header, horizontal scroll contained
+ * 40px rows, hairline dividers, sticky header, horizontal scroll contained
  * inside the component (the page body must never scroll sideways).
  */
 export function DataTable<T>({
@@ -116,17 +116,23 @@ export function DataTable<T>({
       )}
     >
       <table className="w-full min-w-[640px] border-collapse text-left">
-        <thead className="sticky top-0 z-10 bg-surface">
+        <thead className="sticky top-0 z-(--hl-z-sticky) bg-surface">
           <tr className="border-b border-line-subtle">
             {selectable && (
-              <th scope="col" className="w-9 py-2.5 pr-1 pl-3 sm:w-10 sm:px-4">
-                <input
-                  type="checkbox"
-                  aria-label="Select all rows"
-                  checked={allSelected}
-                  onChange={toggleAll}
-                  className="hl-focusable size-3.5 cursor-pointer accent-[var(--hl-brand)]"
-                />
+              <th scope="col" className="w-9 py-2 pr-1 pl-card sm:w-10">
+                {/* The label is the tap target: 32px around a 16px box,
+                    pulled back with a negative margin so the row height
+                    does not move. A bare 14px checkbox was under WCAG
+                    2.2's 24px floor and hard to hit on a phone. */}
+                <label className="-m-2 inline-flex size-8 cursor-pointer items-center justify-center align-middle">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all rows"
+                    checked={allSelected}
+                    onChange={toggleAll}
+                    className="hl-focusable size-4 cursor-pointer accent-[var(--hl-brand)]"
+                  />
+                </label>
               </th>
             )}
             {columns.map((col) => {
@@ -144,7 +150,7 @@ export function DataTable<T>({
                       : undefined
                   }
                   className={cn(
-                    "px-3 py-2.5 text-[11px] leading-4 font-semibold tracking-label text-fg-muted uppercase sm:px-4",
+                    "px-card py-2 text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase",
                     col.align === "right" && "text-right",
                     col.align === "center" && "text-center",
                   )}
@@ -157,7 +163,7 @@ export function DataTable<T>({
                          `text-transform: none`, so a sortable header read in
                          sentence case beside its capitalised neighbours. */
                       className={cn(
-                        "hl-focusable inline-flex items-center gap-1 rounded-sm tracking-label uppercase transition-colors duration-[120ms] hover:text-fg-secondary",
+                        "hl-focusable inline-flex items-center gap-1 rounded-sm tracking-label uppercase transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary",
                         active && "text-fg-secondary",
                       )}
                     >
@@ -182,9 +188,9 @@ export function DataTable<T>({
           {loading &&
             Array.from({ length: 5 }).map((_, i) => (
               <tr key={`sk-${i}`} className="border-b border-line-subtle">
-                {selectable && <td className="pr-1 pl-3 sm:px-4" />}
+                {selectable && <td className="pr-1 pl-card" />}
                 {columns.map((col) => (
-                  <td key={col.key} className="h-11 px-3 sm:px-4">
+                  <td key={col.key} className="h-10 px-card">
                     <span className="block h-3 w-2/3 animate-pulse rounded-sm bg-surface-active" />
                   </td>
                 ))}
@@ -198,7 +204,7 @@ export function DataTable<T>({
                 className="px-4 py-10 text-center sm:py-14"
               >
                 {empty ?? (
-                  <span className="text-[13px] text-fg-muted">No results</span>
+                  <span className="text-ui text-fg-muted">No results</span>
                 )}
               </td>
             </tr>
@@ -230,27 +236,29 @@ export function DataTable<T>({
                       : undefined
                   }
                   className={cn(
-                    "border-b border-line-subtle transition-colors duration-[120ms] last:border-b-0",
+                    "border-b border-line-subtle transition-colors duration-(--hl-duration-fast) last:border-b-0",
                     isSelected ? "bg-nav-active" : "hover:bg-hover",
                     onRowClick && "hl-focusable-row cursor-pointer",
                   )}
                 >
                   {selectable && (
-                    <td className="pr-1 pl-3 sm:px-4" onClick={(e) => e.stopPropagation()}>
-                      <input
-                        type="checkbox"
-                        aria-label={`Select row ${id}`}
-                        checked={isSelected}
-                        onChange={() => toggleRow(id)}
-                        className="hl-focusable size-3.5 cursor-pointer accent-[var(--hl-brand)]"
-                      />
+                    <td className="pr-1 pl-card" onClick={(e) => e.stopPropagation()}>
+                      <label className="-m-2 inline-flex size-8 cursor-pointer items-center justify-center align-middle">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select row ${id}`}
+                          checked={isSelected}
+                          onChange={() => toggleRow(id)}
+                          className="hl-focusable size-4 cursor-pointer accent-[var(--hl-brand)]"
+                        />
+                      </label>
                     </td>
                   )}
                   {columns.map((col) => (
                     <td
                       key={col.key}
                       className={cn(
-                        "h-11 px-3 text-[13px] text-fg-secondary sm:px-4",
+                        "h-10 px-card text-ui text-fg-secondary",
                         col.align === "right" && "text-right",
                         col.align === "center" && "text-center",
                       )}

@@ -45,7 +45,7 @@ export function FilterBar({
           className,
         )}
       >
-        <span className="hl-tabular text-[13px] font-medium text-brand-text">
+        <span className="hl-tabular text-ui font-medium text-brand-text">
           {selectionCount} selected
         </span>
         <div className="flex items-center gap-2">{selectionActions}</div>
@@ -64,7 +64,7 @@ export function FilterBar({
               onChange={(e) => onScopeChange?.(e.target.value)}
               className={cn(
                 "hl-focusable h-8 appearance-none rounded-md border border-line bg-field pr-7 pl-2.5",
-                "text-[13px] text-fg-secondary transition-colors duration-[120ms]",
+                "text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast)",
                 "hover:border-line-strong focus:border-line-strong",
               )}
             >
@@ -98,8 +98,8 @@ export function FilterBar({
             onChange={(e) => onChange(e.target.value)}
             className={cn(
               "hl-focusable h-8 w-full rounded-md border border-line bg-field pr-3 pl-8",
-              "text-[13px] text-fg placeholder:text-fg-muted",
-              "transition-colors duration-[120ms] hover:border-line-strong focus:border-line-strong",
+              "text-ui text-fg placeholder:text-fg-muted",
+              "transition-colors duration-(--hl-duration-fast) hover:border-line-strong focus:border-line-strong",
             )}
           />
         </div>

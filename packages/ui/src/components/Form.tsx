@@ -7,7 +7,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
-import { cn } from "../utils/cn";
+import { cn, cnOverride } from "../utils/cn";
 
 /**
  * Form primitives.
@@ -16,7 +16,7 @@ import { cn } from "../utils/cn";
  * release, and the alternative was forty copies of
  *
  *   "hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-surface
- *    px-3 text-[14px] text-fg placeholder:text-fg-muted"
+ *    px-3 text-body text-fg placeholder:text-fg-muted"
  *
  * — which is not a design system, it is a design system's shadow. The class
  * strings here are lifted verbatim from `OrgForm`, so nothing about the look
@@ -70,7 +70,7 @@ export function Field({
     <div className={className}>
       <label
         htmlFor={id}
-        className="block text-[11px] leading-4 font-semibold tracking-label text-fg-muted uppercase"
+        className="block text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase"
       >
         {label}
         {required && (
@@ -88,14 +88,14 @@ export function Field({
       })}
 
       {hint && !error && (
-        <p id={hintId} className="mt-1.5 text-[12px] text-fg-muted">
+        <p id={hintId} className="mt-1.5 text-caption text-fg-muted">
           {hint}
         </p>
       )}
       {error && (
         /* `role="alert"` so a failure that appears after submit is announced
            rather than silently rendered below the fold. */
-        <p id={errorId} role="alert" className="mt-1.5 text-[12px] text-danger-text">
+        <p id={errorId} role="alert" className="mt-1.5 text-caption text-danger-text">
           {error}
         </p>
       )}
@@ -119,49 +119,14 @@ export function Field({
  * pointer user the quiet rectangle is live before they commit a click.
  */
 const CONTROL =
-  "hl-focusable mt-1.5 w-full rounded-md border border-line bg-field px-3 text-[14px] text-fg placeholder:text-fg-muted " +
-  "transition-[border-color,background-color,box-shadow] duration-[120ms] ease-out-hl " +
+  "hl-focusable mt-1.5 w-full rounded-md border border-line bg-field px-3 text-body text-fg placeholder:text-fg-muted " +
+  "transition-[border-color,background-color,box-shadow] duration-(--hl-duration-fast) ease-out-hl " +
   "hover:border-line-strong focus:bg-surface " +
   "disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line " +
   "aria-[invalid=true]:border-danger-border aria-[invalid=true]:hover:border-danger";
 
-/*
- * A caller's size wins over the control's default.
- *
- * `cn` concatenates; it does not merge. So `<Select className="h-8 mt-0">`
- * rendered with both `h-10` and `h-8`, and which one applied was decided by
- * the order Tailwind happens to emit them in — `h-10` and `mt-1.5`, as it
- * turned out. Every compact select in a toolbar or a table row (Inbox, Team,
- * Sources, Pipeline, the Outreach log: thirteen of them) asked for 32px and
- * drew at 40px, 6px lower than the buttons beside it. Here a default is
- * dropped when the caller sets the same property, unprefixed.
- */
-const GROUP: [string, RegExp][] = [
-  ["h", /^h-/],
-  ["mt", /^mt-/],
-  ["w", /^w-/],
-  ["px", /^px-/],
-  ["pr", /^pr-/],
-  ["fs", /^text-(\[\d|xs$|sm$|base$|lg$)/],
-];
-const groupOf = (c: string) => GROUP.find(([, re]) => re.test(c))?.[0];
-
-/** Exported for its test. */
-export function controlClass(defaults: string, className?: string): string {
-  if (!className) return defaults;
-  const own = new Set(
-    className
-      .split(/\s+/)
-      .filter((c) => c && !c.includes(":"))
-      .map(groupOf)
-      .filter(Boolean),
-  );
-  const kept = defaults.split(/\s+/).filter((d) => {
-    const g = groupOf(d);
-    return !g || !own.has(g);
-  });
-  return cn(kept.join(" "), className);
-}
+/** The form controls' defaults, with a caller's size winning — see `cnOverride`. */
+export const controlClass = cnOverride;
 
 export function Input({
   className,
@@ -179,7 +144,7 @@ export function Textarea({
     <textarea
       {...rest}
       rows={rows}
-      className={controlClass(`${CONTROL} py-2 leading-[1.5]`, className)}
+      className={controlClass(`${CONTROL} py-2 leading-normal`, className)}
     />
   );
 }
@@ -266,7 +231,7 @@ export function FormMessage({
     <p
       role={good ? "status" : "alert"}
       className={cn(
-        "rounded-md border px-3 py-2 text-[13px]",
+        "rounded-md border px-3 py-2 text-ui",
         good
           ? "border-success-border bg-success-surface text-success-text"
           : "border-danger-border bg-danger-surface text-danger-text",

@@ -66,7 +66,7 @@ export function Badge({
            FACT / INFERENCE / UNKNOWN — stay in capitals; that is
            ClaimBadge, not this. */
         "inline-flex items-center gap-1.5 rounded-full border font-medium whitespace-nowrap",
-        size === "sm" ? "h-5 px-2 text-[11px]" : "h-6 px-2.5 text-[12px]",
+        size === "sm" ? "h-5 px-2 text-micro" : "h-6 px-2.5 text-caption",
         VARIANTS[variant],
         className,
       )}
@@ -97,7 +97,7 @@ export function StatusDot({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 text-[13px] text-fg-secondary",
+        "inline-flex items-center gap-2 text-ui text-fg-secondary",
         className,
       )}
     >

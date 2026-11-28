@@ -38,7 +38,7 @@ export function Figure({ label, value }: { label: ReactNode; value: ReactNode })
        wraps to two lines the numbers across the row still share a baseline. */
     <div className="flex min-w-0 flex-col">
       <dt className="hl-label">{label}</dt>
-      <dd className="hl-tabular mt-auto pt-0.5 text-[20px] leading-7 font-semibold tracking-[-0.01em] text-fg">
+      <dd className="hl-tabular mt-auto pt-0.5 text-heading leading-7 font-semibold tracking-[-0.01em] text-fg">
         {value}
       </dd>
     </div>

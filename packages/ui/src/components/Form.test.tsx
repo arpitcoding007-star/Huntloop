@@ -8,8 +8,8 @@ const tokens = (className: string) => className.split(/\s+/);
 
 describe("form control sizing", () => {
   it("drops a default the caller overrides, and keeps the rest", () => {
-    const out = tokens(controlClass("mt-1.5 h-10 w-full px-3 text-[14px] border", "mt-0 h-8 w-[150px]"));
-    expect(out).toEqual(expect.arrayContaining(["mt-0", "h-8", "w-[150px]", "px-3", "text-[14px]", "border"]));
+    const out = tokens(controlClass("mt-1.5 h-10 w-full px-3 text-body border", "mt-0 h-8 w-[150px]"));
+    expect(out).toEqual(expect.arrayContaining(["mt-0", "h-8", "w-[150px]", "px-3", "text-body", "border"]));
     expect(out).not.toContain("h-10");
     expect(out).not.toContain("mt-1.5");
     expect(out).not.toContain("w-full");
@@ -21,9 +21,15 @@ describe("form control sizing", () => {
     expect(out).toContain("sm:h-8");
   });
 
+  it("treats a type-scale token as a font size", () => {
+    const out = tokens(controlClass("text-body", "text-ui"));
+    expect(out).toContain("text-ui");
+    expect(out).not.toContain("text-body");
+  });
+
   it("does not mistake a text colour for a font size", () => {
-    const out = tokens(controlClass("text-[14px]", "text-fg-muted"));
-    expect(out).toContain("text-[14px]");
+    const out = tokens(controlClass("text-body", "text-fg-muted"));
+    expect(out).toContain("text-body");
   });
 
   it("renders a compact select at the size it asks for", () => {
