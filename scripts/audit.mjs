@@ -40,9 +40,9 @@ const read = (p) => {
 };
 const has = (p) => existsSync(join(ROOT, p));
 
-/** The engine suite: `verify-jobs.ts` and the subject files it runs. */
-const jobsSuite = () =>
-  ["packages/jobs/scripts/verify-jobs.ts", ...walk("packages/jobs/scripts/verify-jobs")].map((p) => read(p) ?? "").join("\n");
+/** A split test suite: its entry file and the subject files beside it, as one text. */
+const suite = (entry) => [entry, ...walk(entry.replace(/\.ts$/, ""))].map((p) => read(p) ?? "").join("\n");
+const jobsSuite = () => suite("packages/jobs/scripts/verify-jobs.ts");
 
 /** Every file under `dir`, recursively, skipping build and dependency output. */
 function walk(dir, out = []) {
@@ -1223,7 +1223,7 @@ function check(phase, id, title, ok, sev, detail) {
   check(6, "TEST-C9", "Enrol, then start: released, and a full quota waits instead of stranding mail",
     /PANEL-302/.test(jobsTests) && /PANEL-301/.test(read("apps/web/lib/data/outreach-release.test.ts") ?? ""), "fail", "the PANEL-301/302 scenarios are gone");
   check(6, "TEST-C10", "A retired profile's searches are never claimed again",
-    /claim_due_discovery_queries/.test(read("packages/db/scripts/verify-migrations.ts") ?? ""), "fail", "no claim_due_discovery_queries assertion in verify-migrations.ts");
+    /claim_due_discovery_queries/.test(suite("packages/db/scripts/verify-migrations.ts")), "fail", "no claim_due_discovery_queries assertion in the migrations suite");
 }
 
 /* ── Phase 5 — The Exchange firewall stays wired (FW-01) ───────────────── */
