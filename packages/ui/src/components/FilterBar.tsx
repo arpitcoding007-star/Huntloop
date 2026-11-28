@@ -45,7 +45,7 @@ export function FilterBar({
           className,
         )}
       >
-        <span className="hl-tabular text-[13px] font-medium text-brand-text">
+        <span className="hl-tabular text-ui font-medium text-brand-text">
           {selectionCount} selected
         </span>
         <div className="flex items-center gap-2">{selectionActions}</div>
@@ -54,7 +54,7 @@ export function FilterBar({
   }
 
   return (
-    <div className={cn("flex flex-wrap items-center justify-between gap-3", className)}>
+    <div className={cn("flex flex-wrap items-center justify-between gap-2 sm:gap-3", className)}>
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {scopes && scopes.length > 0 && (
           <div className="relative shrink-0">
@@ -64,7 +64,7 @@ export function FilterBar({
               onChange={(e) => onScopeChange?.(e.target.value)}
               className={cn(
                 "hl-focusable h-8 appearance-none rounded-md border border-line bg-field pr-7 pl-2.5",
-                "text-[13px] text-fg-secondary transition-colors duration-[120ms]",
+                "text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast)",
                 "hover:border-line-strong focus:border-line-strong",
               )}
             >
@@ -82,7 +82,7 @@ export function FilterBar({
           </div>
         )}
 
-        <div className="relative min-w-[200px] flex-1 sm:max-w-[360px]">
+        <div className="relative min-w-0 flex-1 basis-40 sm:max-w-[360px]">
           <Search
             aria-hidden
             className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-fg-muted"
@@ -98,8 +98,8 @@ export function FilterBar({
             onChange={(e) => onChange(e.target.value)}
             className={cn(
               "hl-focusable h-8 w-full rounded-md border border-line bg-field pr-3 pl-8",
-              "text-[13px] text-fg placeholder:text-fg-muted",
-              "transition-colors duration-[120ms] hover:border-line-strong focus:border-line-strong",
+              "text-ui text-fg placeholder:text-fg-muted",
+              "transition-colors duration-(--hl-duration-fast) hover:border-line-strong focus:border-line-strong",
             )}
           />
         </div>

@@ -147,7 +147,7 @@ export function Modal({
           "flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-modal",
           // Entrance. `open:` rather than a mount transition, because the
           // element is in the DOM the whole time.
-          "duration-[280ms] ease-emphasis motion-reduce:transition-none",
+          "duration-(--hl-duration-slow) ease-emphasis motion-reduce:transition-none",
           SIZES[size],
           className,
         )}
@@ -161,7 +161,7 @@ export function Modal({
               {title}
             </h2>
             {description && (
-              <p id={descId} className="mt-1 text-[13px] text-fg-muted">
+              <p id={descId} className="mt-1 text-ui text-fg-muted">
                 {description}
               </p>
             )}
@@ -171,7 +171,7 @@ export function Modal({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="hl-focusable -mt-1 -mr-1 flex size-7 shrink-0 items-center justify-center rounded-sm text-fg-muted transition-colors duration-[120ms] hover:bg-hover hover:text-fg"
+              className="hl-focusable -mt-1 -mr-1 flex size-7 pointer-coarse:size-8 shrink-0 items-center justify-center rounded-sm text-fg-muted transition-colors duration-(--hl-duration-fast) hover:bg-hover hover:text-fg"
             >
               <X className="size-4" strokeWidth={1.75} />
             </button>
@@ -179,7 +179,7 @@ export function Modal({
         </header>
 
         {children && (
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-[13px] leading-[1.6] text-fg-secondary">
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-ui leading-prose text-fg-secondary">
             {children}
           </div>
         )}

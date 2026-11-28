@@ -25,16 +25,21 @@ export function DataSourceBanner({ source }: { source: DataSource }) {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-warning-border bg-warning-surface px-6 py-2 lg:px-8"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-warning-border bg-warning-surface px-gutter py-1.5"
     >
       <Icon className="size-3.5 shrink-0 text-warning-text" strokeWidth={1.75} />
-      <span className="text-[12px] font-medium text-warning-text">Demo data.</span>
-      <span className="text-[12px] text-fg-secondary">
+      <span className="text-caption font-medium text-warning-text">Demo data.</span>
+      {/* The short form on a phone, where the full sentence took three lines
+          of the first screen on every page. */}
+      <span className="text-caption text-fg-secondary sm:hidden">
+        {noSchema ? "Migrations not applied yet." : "Fixtures, not a real company."}
+      </span>
+      <span className="text-caption text-fg-secondary max-sm:hidden">
         {noSchema ? (
           <>
             Supabase is connected, but the migrations haven&rsquo;t been applied
             yet — so there are no tables to read. Run them from{" "}
-            <span className="font-mono text-[11px] text-fg">
+            <span className="font-mono text-micro text-fg">
               packages/db/migrations
             </span>{" "}
             in order.

@@ -59,17 +59,17 @@ export default async function OutreachPage({
       : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1000px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1000px]">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Outreach</h1>
-          <p className="mt-1 text-[13px] text-fg-muted">
+          <p className="mt-1 text-ui text-fg-muted">
             What would go out, and who approves it first
           </p>
         </div>
         <Link
           href={`/${org}/outreach/log`}
-          className="hl-focusable rounded-sm text-[13px] text-fg-muted hover:text-fg-secondary"
+          className="hl-focusable hl-hit rounded-sm text-ui text-fg-muted hover:text-fg-secondary"
         >
           Outreach log →
         </Link>

@@ -50,7 +50,7 @@ export default function Error({
       {/* A way out that does not depend on the failing screen. */}
       <Link
         href="/"
-        className="hl-focusable rounded-sm text-[13px] text-fg-muted underline underline-offset-2 hover:text-fg"
+        className="hl-focusable rounded-sm text-ui text-fg-muted underline underline-offset-2 hover:text-fg"
       >
         Go to the home page
       </Link>

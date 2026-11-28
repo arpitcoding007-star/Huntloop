@@ -18,7 +18,7 @@ export function BrandLink({ href, size = "md" }: { href?: string; size?: "md" | 
       <BrandMark className={lg ? "size-8 text-fg" : "size-6 text-fg"} />
       <span
         className={`font-semibold text-fg ${
-          lg ? "text-[22px] tracking-[-0.035em]" : "text-[15px] tracking-[-0.02em]"
+          lg ? "text-metric-sm tracking-[-0.035em]" : "text-lead tracking-[-0.02em]"
         }`}
       >
         Huntloop

@@ -17,7 +17,7 @@ export function HuntNowButton({ org }: { org: string }) {
       <Button
         icon={Radar}
         variant="secondary"
-        size="lg"
+        size="md"
         disabled={pending}
         onClick={() =>
           start(async () => {

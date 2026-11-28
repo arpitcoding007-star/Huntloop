@@ -38,7 +38,7 @@ export default async function UnsubscribePage({
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col justify-center px-6 py-16">
       <h1 className="hl-title text-fg">Unsubscribe</h1>
-      <p className="mt-2 text-[14px] leading-[1.6] text-fg-secondary">
+      <p className="mt-2 text-body leading-prose text-fg-secondary">
         Confirm below and this sender will stop emailing you. This also stops any
         follow-up messages already scheduled.
       </p>
@@ -47,7 +47,7 @@ export default async function UnsubscribePage({
         <UnsubscribeForm token={token} />
       </div>
 
-      <p className="mt-8 text-[12px] leading-[1.6] text-fg-muted">
+      <p className="mt-8 text-caption leading-prose text-fg-muted">
         You are seeing this because you followed the unsubscribe link in an
         email. No account is needed, and nothing else about you is looked up.
       </p>

@@ -61,7 +61,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
   const proposed = demand.themes.filter((t) => t.status === "proposed");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       <div className="flex flex-wrap items-center gap-3">
         {canWrite && (
           <Button
@@ -83,7 +83,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
             Name a theme yourself
           </Button>
         )}
-        <span className="text-[12px] text-fg-muted">
+        <span className="text-caption text-fg-muted">
           {demand.unthemedCount} ungrouped
           {demand.lastClusteredAt ? ` · last grouped ${new Date(demand.lastClusteredAt).toLocaleDateString()}` : ""}
         </span>
@@ -94,7 +94,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
 
       {proposed.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-[13px] font-medium text-fg">Proposed — accept, merge or dismiss</h2>
+          <h2 className="text-ui font-medium text-fg">Proposed — accept, merge or dismiss</h2>
           {proposed.map((t) => (
             <ThemeCard key={t.id} org={org} theme={t} others={live} canWrite={canWrite} onResult={setResult} />
           ))}
@@ -110,7 +110,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
       ) : (
         live.length > 0 && (
           <section className="space-y-3">
-            <h2 className="text-[13px] font-medium text-fg">Themes</h2>
+            <h2 className="text-ui font-medium text-fg">Themes</h2>
             {live.map((t) => (
               <ThemeCard key={t.id} org={org} theme={t} others={live} canWrite={canWrite} onResult={setResult} />
             ))}
@@ -162,12 +162,12 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
 
 function Statement({ org, s }: { org: string; s: DemandStatement }) {
   return (
-    <span className="min-w-0 flex-1 text-[13px] text-fg-secondary">
+    <span className="min-w-0 flex-1 text-ui text-fg-secondary">
       <MessageSquareQuote className="mr-1 inline size-3.5 text-fg-muted" strokeWidth={1.75} aria-hidden />
       {/* PANEL-201: quote marks only for the prospect's own words. A
           paraphrase the model wrote is labelled as one. */}
       {s.paraphrased ? s.statement : <>“{s.statement}”</>}
-      <span className="text-[12px] text-fg-muted">
+      <span className="text-caption text-fg-muted">
         {" "}
         — {s.paraphrased ? "paraphrased from " : ""}
         {s.company ?? "a prospect"}, {SOURCE_LABEL[s.sourceType]}
@@ -231,7 +231,7 @@ function ThemeCard({
               </Button>
             </form>
           ) : (
-            <span className="text-[14px] font-medium text-fg">{theme.title}</span>
+            <span className="text-body font-medium text-fg">{theme.title}</span>
           )}
           <Badge variant={STATUS_TONE[theme.status]}>{STATUS_LABEL[theme.status]}</Badge>
           <Badge variant="neutral">{theme.kind}</Badge>
@@ -242,9 +242,9 @@ function ThemeCard({
           )}
         </div>
 
-        {theme.description && <p className="text-[13px] text-fg-secondary">{theme.description}</p>}
+        {theme.description && <p className="text-ui text-fg-secondary">{theme.description}</p>}
 
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-caption text-fg-muted">
           {theme.signals} statement{theme.signals === 1 ? "" : "s"} · {theme.opportunities} deal
           {theme.opportunities === 1 ? "" : "s"}
           {theme.lostDeals ? ` · ${theme.lostDeals} lost or ruled out` : ""}

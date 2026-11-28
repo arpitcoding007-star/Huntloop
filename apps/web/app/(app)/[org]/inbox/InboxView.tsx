@@ -9,6 +9,8 @@ import {
   CardBody,
   EmptyState,
   Field,
+  Figure,
+  Figures,
   FormMessage,
   Freshness,
   Input,
@@ -109,24 +111,24 @@ export function InboxView({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
+    <div className="space-y-stack">
+      <Figures>
         <Figure label="Waiting for approval" value={drafts.length} />
         <Figure label="Conversations" value={threads.length} />
         <Figure label="Waiting on you" value={needsReply.length} />
         <Figure label="With a delivery failure" value={failing.length} />
-      </div>
+      </Figures>
 
       {failing.length > 0 && (
-        <div className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-surface px-4 py-3">
+        <div className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-surface px-card py-3">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.75} />
           <div>
-            <p className="text-[13px] text-danger">
+            <p className="text-ui text-danger">
               {failing.length}{" "}
               {failing.length === 1 ? "conversation has" : "conversations have"} a
               message that did not reach anybody.
             </p>
-            <p className="mt-0.5 text-[12px] text-fg-secondary">
+            <p className="mt-0.5 text-caption text-fg-secondary">
               A bounce or a complaint is not a silent outcome — the address may
               be wrong, or the mailbox may be in trouble. Treat these as unsent.
             </p>
@@ -139,10 +141,10 @@ export function InboxView({
       {queue.length > 0 && (
         <section aria-labelledby="approval-queue" className="space-y-3">
           <div>
-            <h2 id="approval-queue" className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+            <h2 id="approval-queue" className="hl-inset text-micro font-semibold tracking-label text-fg-muted uppercase">
               Waiting for your approval · {queue.length}
             </h2>
-            <p className="mt-1 text-[12px] text-fg-muted">
+            <p className="hl-inset mt-1 text-caption text-fg-muted">
               Drafted by a campaign that waits for approval. Nothing sends, and the sequence waits, until a
               person approves. Edit the words if they are not right; reject to stop the sequence.
             </p>
@@ -171,16 +173,6 @@ export function InboxView({
   );
 }
 
-function Figure({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
-        {label}
-      </p>
-      <p className="mt-0.5 font-mono text-[18px] text-fg">{value}</p>
-    </div>
-  );
-}
 
 function ThreadCard({
   org,
@@ -211,7 +203,7 @@ function ThreadCard({
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="truncate text-[14px] font-medium text-fg">
+            <h2 className="truncate text-body font-medium text-fg">
               {thread.subject ?? "No subject"}
             </h2>
             {/* P0-2: a conversation is about an account. Reading a reply
@@ -219,7 +211,7 @@ function ThreadCard({
             {thread.opportunityId && (
               <Link
                 href={`/${org}/opportunities/${thread.opportunityId}`}
-                className="hl-focusable mt-0.5 inline-flex items-center gap-1 rounded-sm text-[12px] text-fg-secondary underline decoration-line-strong underline-offset-2 hover:text-fg"
+                className="hl-focusable mt-0.5 inline-flex items-center gap-1 rounded-sm text-caption text-fg-secondary underline decoration-line-strong underline-offset-2 hover:text-fg"
               >
                 {thread.company ?? "Open the opportunity"}
                 <ArrowUpRight className="size-3" strokeWidth={1.75} />
@@ -231,13 +223,13 @@ function ThreadCard({
               </Badge>
               {thread.classification &&
                 (canWrite ? (
-                  <label className="flex items-center gap-1 text-[12px] text-ai-text">
+                  <label className="flex items-center gap-1 text-caption text-ai-text">
                     <Sparkles className="size-3" strokeWidth={1.75} aria-hidden />
                     <span className="sr-only">Huntloop read this reply as</span>
                     <Select
                       value={thread.classification}
                       disabled={pending}
-                      className="mt-0 h-8 w-[150px]"
+                      className="mt-0 h-7 pointer-coarse:h-8 w-[140px] text-caption"
                       title="How Huntloop read this reply. Change it if it is wrong."
                       onChange={(e) =>
                         start(async () => {
@@ -261,14 +253,17 @@ function ThreadCard({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Assignee, status and Reply: one row of 32px controls. On a phone
+              the row takes the card's width and the two selects share it,
+              rather than each stacking on a line of its own. */}
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             {canWrite && members.length > 1 && (
-              <label>
+              <label className="min-w-0 flex-1 sm:flex-none">
                 <span className="sr-only">Who handles {thread.subject ?? "this conversation"}</span>
                 <Select
                   value={thread.assigneeId ?? ""}
                   disabled={pending}
-                  className="mt-0 h-8 w-[150px]"
+                  className="mt-0 h-8 w-full text-ui sm:w-[150px]"
                   onChange={(e) =>
                     start(async () => {
                       const res = await assignThreadAction(org, thread.id, e.target.value || null);
@@ -286,12 +281,12 @@ function ThreadCard({
               </label>
             )}
             {canWrite && (
-              <label>
+              <label className="min-w-0 flex-1 sm:flex-none">
                 <span className="sr-only">Status for {thread.subject ?? "this conversation"}</span>
                 <Select
                   value={STATUSES.includes(thread.status as (typeof STATUSES)[number]) ? thread.status : "open"}
                   disabled={pending}
-                  className="mt-0 h-8 w-[120px]"
+                  className="mt-0 h-8 w-full text-ui sm:w-[120px]"
                   onChange={(e) =>
                     start(async () => {
                       const res = await setThreadStatusAction(org, thread.id, e.target.value);
@@ -313,7 +308,6 @@ function ThreadCard({
             )}
             {canWrite && (
               <Button
-                size="sm"
                 variant="secondary"
                 onClick={() => setReplying((open) => !open)}
                 pending={
@@ -387,7 +381,7 @@ function MessageRow({
         </Badge>
 
         {message.aiGenerated && (
-          <span className="flex items-center gap-1 text-[12px] text-ai-text">
+          <span className="flex items-center gap-1 text-caption text-ai-text">
             <Sparkles className="size-3" strokeWidth={1.75} />
             Drafted by Huntloop
           </span>
@@ -433,7 +427,7 @@ function MessageRow({
         {/* OUT-014: a deferral used to leave no trace, so a held message read
             as stuck. It says what it is waiting for, and until when. */}
         {message.direction === "outbound" && !message.sentAt && message.scheduledAt && !notSent && message.waiting && (
-          <span className="text-[12px] text-fg-muted">
+          <span className="text-caption text-fg-muted">
             {message.waiting.reason ?? "Held by the engine."} Next try{" "}
             {new Date(message.waiting.until).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}.
           </span>
@@ -446,7 +440,7 @@ function MessageRow({
         {message.direction === "outbound" && !message.sentAt && !message.scheduledAt && (
           <a
             href={`#draft-${message.id}`}
-            className="hl-focusable rounded-sm text-[12px] text-brand-text underline underline-offset-2"
+            className="hl-focusable rounded-sm text-caption text-brand-text underline underline-offset-2"
           >
             {canWrite ? "Review in the approval queue" : "In the approval queue"}
           </a>
@@ -461,7 +455,7 @@ function MessageRow({
 
       {notSent && message.scheduledAt && (
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
-          <p className="text-[12px] text-danger-text">{notSent}</p>
+          <p className="text-caption text-danger-text">{notSent}</p>
           {canWrite && (
             <Button
               size="sm"
@@ -482,10 +476,10 @@ function MessageRow({
       )}
 
       {message.subject && (
-        <p className="mt-1.5 text-[13px] font-medium text-fg">{message.subject}</p>
+        <p className="mt-1.5 text-ui font-medium text-fg">{message.subject}</p>
       )}
       {message.bodyText && (
-        <p className="mt-1 text-[13px] whitespace-pre-wrap text-fg-secondary">
+        <p className="mt-1 text-ui whitespace-pre-wrap text-fg-secondary">
           {message.bodyText}
         </p>
       )}
@@ -601,7 +595,7 @@ function DraftCard({
       <CardBody className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           {draft.aiGenerated && (
-            <span className="flex items-center gap-1 text-[12px] text-ai-text">
+            <span className="flex items-center gap-1 text-caption text-ai-text">
               <Sparkles className="size-3" strokeWidth={1.75} />
               Drafted by Huntloop
             </span>
@@ -618,7 +612,7 @@ function DraftCard({
           </span>
         </div>
 
-        {draft.blocked && <p className="text-[13px] text-danger">{draft.blocked}</p>}
+        {draft.blocked && <p className="text-ui text-danger">{draft.blocked}</p>}
 
         {/* ML-4: what the send gate and the banned-phrase list would say.
             Advice for the person approving, who may still send it as it is;
@@ -635,7 +629,7 @@ function DraftCard({
           </Note>
         )}
 
-        <div className="text-[12px] text-fg-muted">
+        <div className="text-caption text-fg-muted">
           To <span className="font-mono text-fg-secondary">{draft.toEmail ?? "no address"}</span>
           {draft.company && (
             <>
@@ -670,9 +664,9 @@ function DraftCard({
           </div>
         ) : (
           <div>
-            {draft.subject && <p className="text-[13px] font-medium text-fg">{draft.subject}</p>}
+            {draft.subject && <p className="text-ui font-medium text-fg">{draft.subject}</p>}
             {draft.bodyText && (
-              <p className="mt-1 text-[13px] whitespace-pre-wrap text-fg-secondary">{draft.bodyText}</p>
+              <p className="mt-1 text-ui whitespace-pre-wrap text-fg-secondary">{draft.bodyText}</p>
             )}
           </div>
         )}

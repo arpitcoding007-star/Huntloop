@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   ArrowLeftRight,
@@ -74,6 +74,7 @@ export function AccountMenu({
   const helpHref = process.env.NEXT_PUBLIC_HELP_URL;
 
   useShortcutsHotkey(setShortcutsOpen);
+  const touchOnly = useTouchOnly();
 
   const items: MenuItem[] = [
     ...(account
@@ -104,12 +105,18 @@ export function AccountMenu({
         onChange: (value) => setTheme(value as ThemePreference),
       },
     },
-    {
-      label: "Keyboard shortcuts",
-      icon: Keyboard,
-      hint: "?",
-      onSelect: () => setShortcutsOpen(true),
-    },
+    /* Not on a touch screen, where it opened a dialog listing keys the device
+       does not have. `?` still opens it wherever there is a keyboard. */
+    ...(touchOnly
+      ? []
+      : [
+          {
+            label: "Keyboard shortcuts",
+            icon: Keyboard,
+            hint: "?",
+            onSelect: () => setShortcutsOpen(true),
+          },
+        ]),
     ...(helpHref
       ? [{ label: "Help & docs", icon: BookOpen, href: helpHref, external: true }]
       : []),
@@ -141,13 +148,13 @@ export function AccountMenu({
             <Avatar
               initials={account?.name ?? chrome.orgName}
               src={account?.avatarUrl}
-              className="size-9 text-[12px]"
+              className="size-9 text-caption"
             />
             <div className="min-w-0 leading-[1.3]">
-              <p className="truncate text-[13.5px] font-semibold text-fg">
+              <p className="truncate text-ui font-semibold text-fg">
                 {account?.name ?? chrome.orgName}
               </p>
-              <p className="truncate text-[12px] text-fg-muted">
+              <p className="truncate text-caption text-fg-muted">
                 {account?.email ?? "Sample data · nobody signed in"}
               </p>
             </div>
@@ -159,12 +166,12 @@ export function AccountMenu({
             type="button"
             {...props}
             aria-label={account ? `Account menu for ${account.name}` : "Account menu"}
-            className="hl-focusable group flex shrink-0 items-center rounded-full transition-shadow duration-[120ms] aria-expanded:shadow-[0_0_0_3px_var(--hl-brand-surface)]"
+            className="hl-focusable group flex shrink-0 items-center rounded-full transition-shadow duration-(--hl-duration-fast) aria-expanded:shadow-[0_0_0_3px_var(--hl-brand-surface)]"
           >
             <Avatar
               initials={account?.name ?? chrome.orgName}
               src={account?.avatarUrl}
-              className="size-9 text-[12px] transition-[filter] duration-[120ms] group-hover:brightness-[0.96]"
+              className="size-9 text-caption transition-[filter] duration-(--hl-duration-fast) group-hover:brightness-[0.96]"
             />
           </button>
         )}
@@ -172,6 +179,23 @@ export function AccountMenu({
 
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </>
+  );
+}
+
+/**
+ * True when the primary pointer is a finger and nothing can hover: a phone
+ * or a tablet without a keyboard attached. False on the server and on first
+ * render, so the server's HTML and the first client render agree.
+ */
+function useTouchOnly(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia("(hover: none) and (pointer: coarse)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(hover: none) and (pointer: coarse)").matches,
+    () => false,
   );
 }
 
@@ -209,7 +233,7 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
         {rows.map(({ keys, label }, i) => (
           <div
             key={label}
-            className={`flex items-center justify-between gap-4 py-2.5 text-[13.5px] ${
+            className={`flex items-center justify-between gap-4 py-2.5 text-ui ${
               i > 0 ? "border-t border-line-subtle" : ""
             }`}
           >
@@ -218,7 +242,7 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
               {keys.map((k) => (
                 <kbd
                   key={k}
-                  className="rounded-[6px] border border-line bg-canvas px-1.5 py-0.5 font-mono text-[11.5px] text-fg"
+                  className="rounded-sm border border-line bg-canvas px-1.5 py-0.5 font-mono text-micro text-fg"
                 >
                   {k}
                 </kbd>

@@ -4,6 +4,7 @@ import { isBuyerHost, SELLER_PAGES } from "./lib/buyer-host";
 import { siteUrl } from "./lib/site-url";
 import { buildCsp, createNonce } from "./lib/csp";
 import { isProtectedRoute, workspaceSlug } from "./lib/protected-routes";
+import { needsSecondStep, SECOND_STEP_PATH } from "./lib/two-step";
 
 /** Mirrors `LAST_ORG_COOKIE` in lib/data/destination.ts, which is server-only. */
 const LAST_ORG_COOKIE = "huntloop.org";
@@ -375,6 +376,38 @@ export async function proxy(request: NextRequest) {
     return sealCsp(NextResponse.redirect(login), responseHeader, policy);
   }
 
+  /*
+   * Two-step sign-in (ML-2). A person who has turned on an authenticator app
+   * and has only followed the email link holds a first-step (`aal1`)
+   * session; until they enter a code, every page that needs a session sends
+   * them to the second-step page, and back here afterwards.
+   *
+   * The factors come from `getUser()` above, which asked the auth server, so
+   * a factor added in another browser counts at once. The level comes from
+   * the access token that same call verified; `getSession()` only reads it
+   * from the cookie, which is why it is used for the token and nothing else.
+   *
+   * Public paths (sign-out, the second-step page itself, unsubscribe) and the
+   * landing page stay open: the first two must, and the rest need no session.
+   * Like everything in this file this is the convenience layer; the database
+   * half is ML-2b.
+   */
+  if (user && !isPublic && path !== "/") {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (needsSecondStep(user.factors, session?.access_token)) {
+      const verify = request.nextUrl.clone();
+      verify.pathname = SECOND_STEP_PATH;
+      verify.search = "";
+      verify.searchParams.set("next", path + request.nextUrl.search);
+      const redirect = NextResponse.redirect(verify);
+      /* Keep any refreshed session cookies the guard just wrote. */
+      for (const c of response.cookies.getAll()) redirect.cookies.set(c);
+      return sealCsp(redirect, responseHeader, policy);
+    }
+  }
+
   /* Remember the workspace a signed-in user is working in, so the next sign-in
      skips the picker (M-03). Set here because this is the one place that sees
      every workspace navigation and may write cookies; the org layout is a
@@ -408,7 +441,11 @@ export const config = {
      * /login — which makes a robots policy that nothing can read. They are
      * safe to exclude because neither is generated from a session: see the
      * files themselves, which list only public paths.
+     *
+     * `llms.txt` and `.well-known/security.txt` are excluded for the same
+     * reason (ML-18, ML-8): routes read by machines with no session, built
+     * from public facts only (`lib/machine-readable.ts`).
      */
-    "/((?!_next/static|_next/image|favicon.ico|robots\\.txt|humans\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|robots\\.txt|humans\\.txt|llms\\.txt|\\.well-known/security\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

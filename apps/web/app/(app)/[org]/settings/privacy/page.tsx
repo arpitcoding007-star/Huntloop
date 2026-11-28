@@ -37,7 +37,7 @@ export default async function PrivacyPage({
   const { data: organization, source } = await getOrganization(org);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       {source !== "live" && (
         <DemoFigures what="These controls act on a real workspace; this deployment has no database connected, so nothing here would run." />
       )}

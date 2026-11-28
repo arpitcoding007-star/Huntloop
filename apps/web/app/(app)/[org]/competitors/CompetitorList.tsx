@@ -51,7 +51,7 @@ export function CompetitorList({
     });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       {canWrite && (
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary" icon={Plus} onClick={() => setAdding((a) => !a)}>
@@ -84,7 +84,7 @@ export function CompetitorList({
                 <li key={c.id} className="flex flex-wrap items-center gap-3 py-2.5">
                   <Link
                     href={`/${org}/competitors/${c.id}`}
-                    className="hl-focusable min-w-0 flex-1 rounded-sm text-[13px] font-medium text-fg hover:underline"
+                    className="hl-focusable min-w-0 flex-1 basis-56 rounded-sm text-ui font-medium text-fg hover:underline"
                   >
                     {c.name}
                     {c.domain && <span className="ml-2 font-normal text-fg-muted">{c.domain}</span>}
@@ -123,7 +123,7 @@ export function CompetitorList({
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href={`/${org}/competitors/${c.id}`}
-                        className="hl-focusable rounded-sm text-[14px] font-medium text-fg hover:underline"
+                        className="hl-focusable rounded-sm text-body font-medium text-fg hover:underline"
                       >
                         {c.name}
                       </Link>
@@ -133,9 +133,9 @@ export function CompetitorList({
                       {c.prospectCustomers && <Badge variant="brand">Prospecting their customers</Badge>}
                     </div>
                     {c.positioning && (
-                      <p className="mt-1 line-clamp-2 text-[13px] text-fg-secondary">{c.positioning}</p>
+                      <p className="mt-1 line-clamp-2 text-ui text-fg-secondary">{c.positioning}</p>
                     )}
-                    <p className="mt-1 text-[12px] text-fg-muted">
+                    <p className="mt-1 text-caption text-fg-muted">
                       {summarize(c)}
                     </p>
                   </li>
@@ -147,13 +147,13 @@ export function CompetitorList({
       )}
 
       {dismissed.length > 0 && (
-        <details className="rounded-md border border-line-subtle bg-surface px-4 py-3">
-          <summary className="hl-focusable cursor-pointer text-[13px] text-fg-secondary">
+        <details className="rounded-md border border-line-subtle bg-surface px-card py-3">
+          <summary className="hl-focusable cursor-pointer text-ui text-fg-secondary">
             Dismissed ({dismissed.length})
           </summary>
           <ul className="mt-2 space-y-1.5">
             {dismissed.map((c) => (
-              <li key={c.id} className="flex items-center gap-3 text-[13px] text-fg-muted">
+              <li key={c.id} className="flex items-center gap-3 text-ui text-fg-muted">
                 <span className="flex-1">{c.name}</span>
                 {canWrite && (
                   <Button size="sm" variant="ghost" disabled={pending} onClick={() => setStatus(c.id, "active")}>

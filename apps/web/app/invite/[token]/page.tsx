@@ -35,7 +35,7 @@ export default async function InvitePage({
   if (!db) {
     return (
       <Shell title="No database connected">
-        <p className="text-[13px] text-fg-secondary">
+        <p className="text-ui text-fg-secondary">
           This deployment is running on demo data, so there are no
           organisations to join. Connect Supabase and run the migrations
           first — see SETUP.md.
@@ -58,7 +58,7 @@ export default async function InvitePage({
 
   return (
     <Shell title="You have been invited">
-      <p className="text-[13px] text-fg-secondary">
+      <p className="text-ui text-fg-secondary">
         You are signed in as{" "}
         <span className="font-medium text-fg">{data.user.email}</span>. An
         invitation can only be accepted by the address it was sent to — if that

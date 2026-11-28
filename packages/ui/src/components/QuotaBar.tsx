@@ -33,7 +33,7 @@ export function QuotaBar({ label, used, limit, unit, className }: QuotaBarProps)
     /* The reference's stacked meter: label and "used / limit" on one line,
        a 5px bar under them. */
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <div className="flex items-center justify-between gap-3 text-[12px] leading-4">
+      <div className="flex items-center justify-between gap-3 text-caption leading-4">
         <span className="min-w-0 truncate text-fg-secondary" title={label}>
           {label}
         </span>
@@ -59,7 +59,7 @@ export function QuotaBar({ label, used, limit, unit, className }: QuotaBarProps)
         className="h-[5px] w-full overflow-hidden rounded-full bg-surface-active"
       >
         <div
-          className={cn("h-full rounded-full transition-[width] duration-[280ms] ease-out-hl", trackColor)}
+          className={cn("h-full rounded-full transition-[width] duration-(--hl-duration-slow) ease-out-hl", trackColor)}
           style={{ width: `${pct}%` }}
         />
       </div>

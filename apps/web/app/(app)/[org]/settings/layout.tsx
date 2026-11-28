@@ -19,10 +19,10 @@ export default async function SettingsLayout({
   const { org } = await params;
 
   return (
-    <div className="mx-auto w-full max-w-[880px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[880px]">
       <SettingsHeading org={org} />
 
-      <div className="mt-8">{children}</div>
+      <div className="mt-section">{children}</div>
     </div>
   );
 }

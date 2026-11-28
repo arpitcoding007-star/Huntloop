@@ -37,15 +37,15 @@ export function LegalPage({
       <h1 className="hl-heading mt-6 text-fg">
         {title}
       </h1>
-      <p className="mt-2 text-[13px] text-fg-muted">Last updated {updated}</p>
+      <p className="mt-2 text-ui text-fg-muted">Last updated {updated}</p>
 
       {!legalIsComplete() && (
         <div className="mt-6 rounded-md border border-warning-border bg-warning-surface p-4">
-          <p className="flex items-center gap-2 text-[13px] font-medium text-warning-text">
+          <p className="flex items-center gap-2 text-ui font-medium text-warning-text">
             <AlertTriangle className="size-4 shrink-0" strokeWidth={1.75} />
             Draft — not in force
           </p>
-          <p className="mt-2 text-[13px] leading-[1.6] text-fg-secondary">
+          <p className="mt-2 text-ui leading-prose text-fg-secondary">
             Everything below describing what the software does is accurate and
             was checked against the source. {missing.length} fact
             {missing.length === 1 ? "" : "s"} that only the business can supply
@@ -66,7 +66,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
   return (
     <section>
       <h2 className="text-[18px] leading-7 font-semibold text-fg">{title}</h2>
-      <div className="mt-3 space-y-3 text-[14px] leading-[1.7] text-fg-secondary">
+      <div className="mt-3 space-y-3 text-body leading-[1.7] text-fg-secondary">
         {children}
       </div>
     </section>
@@ -83,10 +83,10 @@ export function Section({ title, children }: { title: string; children: ReactNod
 export function Pending({ what, why }: { what: string; why: string }) {
   return (
     <span className="inline-flex flex-col gap-0.5 rounded-sm border border-dashed border-warning-border bg-warning-surface px-2 py-1 align-top">
-      <span className="font-mono text-[11px] font-medium tracking-[0.04em] text-warning-text uppercase">
+      <span className="font-mono text-micro font-medium tracking-[0.04em] text-warning-text uppercase">
         Requires legal review — {what}
       </span>
-      <span className="text-[12px] leading-[1.5] text-fg-muted">{why}</span>
+      <span className="text-caption leading-normal text-fg-muted">{why}</span>
     </span>
   );
 }

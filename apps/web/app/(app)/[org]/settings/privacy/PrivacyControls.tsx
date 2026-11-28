@@ -55,7 +55,7 @@ export function PrivacyControls({
   live: boolean;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       {!canAdmin && (
         <Note>
           Only an owner or an admin can export or erase data. You can see what
@@ -153,18 +153,18 @@ function AboutPeople({
           >
             Export everything held
           </Button>
-          <span className="text-[12px] text-fg-muted">
+          <span className="text-caption text-fg-muted">
             A JSON file: their record, every contact point, message headers,
             which providers were asked, and whether they are suppressed.
           </span>
         </div>
 
         <div className="space-y-3 rounded-md border border-danger-border bg-danger-surface p-4">
-          <p className="flex items-center gap-2 text-[13px] font-medium text-danger">
+          <p className="flex items-center gap-2 text-ui font-medium text-danger">
             <AlertTriangle className="size-4" strokeWidth={1.75} />
             Erasure cannot be undone
           </p>
-          <p className="text-[12px] leading-[1.6] text-fg-secondary">
+          <p className="text-caption leading-prose text-fg-secondary">
             Contact points, enrichment records and the person row are deleted;
             message bodies are redacted. The suppression record is deliberately
             kept as a one-way hash of the address — without it, erasing someone
@@ -193,7 +193,7 @@ function AboutPeople({
           </Button>
         </div>
 
-        <p className="text-[12px] leading-[1.6] text-fg-muted">
+        <p className="text-caption leading-prose text-fg-muted">
           {retentionDays === null ? (
             <>
               No retention window is set, so contact details are kept
@@ -266,7 +266,7 @@ function AboutWorkspace({
         >
           {pending ? "Preparing…" : "Export this workspace"}
         </Button>
-        <p className="text-[12px] leading-[1.6] text-fg-muted">
+        <p className="text-caption leading-prose text-fg-muted">
           Companies, opportunities, your ICPs, products and memories in full.
           Evidence, messages, people and AI run records are counted rather than
           included because they are large — the export says so itself, and any
@@ -293,10 +293,10 @@ function DangerZone({ org, canOwn, live }: { org: string; canOwn: boolean; live:
         title="Deleting things"
         description="Both of these end access for real. Neither is offered with an undo."
       />
-      <CardBody className="space-y-6">
+      <CardBody className="space-y-stack">
         <div className="space-y-3 rounded-md border border-danger-border bg-danger-surface p-4">
-          <p className="text-[13px] font-medium text-danger">Delete this workspace</p>
-          <p className="text-[12px] leading-[1.6] text-fg-secondary">
+          <p className="text-ui font-medium text-danger">Delete this workspace</p>
+          <p className="text-caption leading-prose text-fg-secondary">
             Every member loses access, all outreach stops, and every scheduled
             source is disabled. {canOwn ? "" : "Only an owner can do this. "}
             The data is retained for the recovery window in our retention
@@ -340,8 +340,8 @@ function DangerZone({ org, canOwn, live }: { org: string; canOwn: boolean; live:
         </div>
 
         <div className="space-y-3 rounded-md border border-danger-border bg-danger-surface p-4">
-          <p className="text-[13px] font-medium text-danger">Delete your account</p>
-          <p className="text-[12px] leading-[1.6] text-fg-secondary">
+          <p className="text-ui font-medium text-danger">Delete your account</p>
+          <p className="text-caption leading-prose text-fg-secondary">
             Removes your sign-in and your membership of every workspace. If you
             are the only owner of a workspace that still exists, this is refused
             and says which one — delete it or make somebody else an owner first.

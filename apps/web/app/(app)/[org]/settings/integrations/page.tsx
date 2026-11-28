@@ -26,7 +26,7 @@ export default async function IntegrationsPage({
   const { data: connection, source } = await getHubspotConnection(org);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       {source !== "live" && (
         <DemoFigures what="This is an illustrative connection state, not your account's." />
       )}

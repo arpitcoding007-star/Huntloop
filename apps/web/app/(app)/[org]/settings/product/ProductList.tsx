@@ -36,8 +36,8 @@ export function ProductList({
     <div className="space-y-4">
       {products.length > 0 && (
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+          <div className="hl-inset flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">
               {products.length === 1 ? "Your product" : `Your products · ${products.length}`}
             </h2>
             {canWrite && !creating && (
@@ -62,7 +62,7 @@ export function ProductList({
                 <li key={p.id}>
                   <article
                     className={[
-                      "flex h-full flex-col rounded-lg border p-3 transition-colors duration-[120ms]",
+                      "flex h-full flex-col rounded-lg border p-3 transition-colors duration-(--hl-duration-fast)",
                       isSelected ? "border-brand-border bg-brand-surface" : "border-line-subtle bg-surface",
                     ].join(" ")}
                   >
@@ -76,17 +76,17 @@ export function ProductList({
                       }}
                       className="hl-focusable -m-1 rounded-md p-1 text-left"
                     >
-                      <span className="block truncate text-[14px] font-medium text-fg">{p.name}</span>
+                      <span className="block truncate text-body font-medium text-fg">{p.name}</span>
                       {p.website && (
-                        <span className="block truncate font-mono text-[11px] text-fg-muted">
+                        <span className="block truncate font-mono text-micro text-fg-muted">
                           {p.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                         </span>
                       )}
-                      <span className="mt-1.5 line-clamp-2 block text-[12px] leading-[1.5] text-fg-secondary">
+                      <span className="mt-1.5 line-clamp-2 block text-caption leading-normal text-fg-secondary">
                         {p.description || "No description yet — what it does is what every fit is judged against."}
                       </span>
                     </button>
-                    <dl className="mt-2 space-y-0.5 text-[12px]">
+                    <dl className="mt-2 space-y-0.5 text-caption">
                       <div className="flex min-w-0 gap-1.5">
                         <dt className="shrink-0 text-fg-muted">For</dt>
                         <dd className="min-w-0 truncate text-fg-secondary">
@@ -94,7 +94,7 @@ export function ProductList({
                         </dd>
                       </div>
                     </dl>
-                    <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-[12px]">
+                    <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-caption">
                       <Link
                         href={`/${org}/opportunities?product=${p.id}`}
                         className="hl-focusable rounded-sm text-brand-text underline-offset-2 hover:underline"

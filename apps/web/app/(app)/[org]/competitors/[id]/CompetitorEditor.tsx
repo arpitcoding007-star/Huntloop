@@ -68,11 +68,11 @@ export function CompetitorEditor({
     });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       <Card>
         <CardHeader title="Research" />
         <CardBody className="space-y-3">
-          <p className="text-[13px] text-fg-secondary">
+          <p className="text-ui text-fg-secondary">
             {competitor.researchRequestedAt
               ? "Queued. It runs on the engine's next pass."
               : competitor.lastResearchedAt
@@ -90,10 +90,10 @@ export function CompetitorEditor({
             </Button>
           )}
           {!competitor.domain && (
-            <p className="text-[12px] text-fg-muted">Add their website below first — research reads their own site.</p>
+            <p className="text-caption text-fg-muted">Add their website below first — research reads their own site.</p>
           )}
           {competitor.prospected > 0 && (
-            <p className="text-[12px] text-fg-muted">
+            <p className="text-caption text-fg-muted">
               {competitor.prospected} compan{competitor.prospected === 1 ? "y" : "ies"} found among the customers they name.
             </p>
           )}
@@ -132,7 +132,7 @@ export function CompetitorEditor({
           <Field label="Where they win" hint="Honest, so the agent never claims otherwise." error={errors.theirAdvantage}>
             {(a) => <Textarea {...a} rows={3} value={theirs} disabled={disabled} onChange={(e) => setTheirs(e.target.value)} />}
           </Field>
-          <label className="flex items-start gap-2.5 text-[13px] text-fg">
+          <label className="flex items-start gap-2.5 text-ui text-fg">
             <input
               type="checkbox"
               checked={prospect}
@@ -142,7 +142,7 @@ export function CompetitorEditor({
             />
             <span>
               Go after their customers
-              <span className="mt-0.5 block text-[12px] text-fg-muted">
+              <span className="mt-0.5 block text-caption text-fg-muted">
                 Customers they name on their own site become companies to research, using your
                 provider credits. Nobody is contacted automatically.
               </span>

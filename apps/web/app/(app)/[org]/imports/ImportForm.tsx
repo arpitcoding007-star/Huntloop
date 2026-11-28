@@ -7,6 +7,8 @@ import {
   Card,
   CardBody,
   CardHeader,
+  Figure,
+  Figures,
   FormMessage,
   Note,
   ScrollRegion,
@@ -99,7 +101,7 @@ export function ImportForm({ org, canWrite }: { org: string; canWrite: boolean }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       <Card>
         <CardHeader
           title="Import companies"
@@ -116,7 +118,7 @@ export function ImportForm({ org, canWrite }: { org: string; canWrite: boolean }
           <div>
             <label
               htmlFor="csv"
-              className="block text-[11px] font-semibold tracking-label text-fg-muted uppercase"
+              className="block text-micro font-semibold tracking-label text-fg-muted uppercase"
             >
               CSV
             </label>
@@ -126,10 +128,10 @@ export function ImportForm({ org, canWrite }: { org: string; canWrite: boolean }
               onChange={(e) => setCsv(e.target.value)}
               disabled={!canWrite || pending}
               rows={8}
-              className="font-mono text-[12px]"
+              className="font-mono text-caption"
               placeholder={"company,domain,industry,contact name,work email\nAcme,acme.com,AI infrastructure,Dana Whitfield,dana@acme.com"}
             />
-            <p className="mt-1.5 text-[12px] text-fg-muted">
+            <p className="mt-1.5 text-caption text-fg-muted">
               A header row is required. Up to 1,000 rows per import.
             </p>
           </div>
@@ -218,28 +220,28 @@ function Preview({ preview }: { preview: PreviewData }) {
         description="Read from the text above, by the same parser the server will use."
       />
       <CardBody className="space-y-5">
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <Figure label="Rows read" value={preview.rows.length} />
-          <Figure label="With a usable domain" value={preview.usable} />
-          <Figure label="Skipped" value={preview.unusable + preview.malformed} />
-        </div>
+        <Figures>
+          <Figure label="Rows read" value={preview.rows.length.toLocaleString()} />
+          <Figure label="With a usable domain" value={preview.usable.toLocaleString()} />
+          <Figure label="Skipped" value={(preview.unusable + preview.malformed).toLocaleString()} />
+        </Figures>
 
         {(preview.unusable > 0 || preview.malformed > 0 || preview.truncated) && (
-          <div className="flex items-start gap-2.5 rounded-md border border-warning-border bg-warning-surface px-4 py-3">
+          <div className="flex items-start gap-2.5 rounded-md border border-warning-border bg-warning-surface px-card py-3">
             <AlertTriangle
               className="mt-0.5 size-4 shrink-0 text-warning-text"
               strokeWidth={1.75}
             />
             <div className="space-y-1">
               {preview.unusable > 0 && (
-                <p className="text-[13px] text-warning-text">
+                <p className="text-ui text-warning-text">
                   {preview.unusable} {preview.unusable === 1 ? "row has" : "rows have"} no
                   usable domain and will be skipped. A domain is what keeps one
                   company one row.
                 </p>
               )}
               {preview.malformed > 0 && (
-                <p className="text-[13px] text-warning-text">
+                <p className="text-ui text-warning-text">
                   {preview.malformed}{" "}
                   {preview.malformed === 1 ? "row has" : "rows have"} a different number
                   of columns than the header, so importing them would shift values into
@@ -247,7 +249,7 @@ function Preview({ preview }: { preview: PreviewData }) {
                 </p>
               )}
               {preview.truncated && (
-                <p className="text-[13px] text-warning-text">
+                <p className="text-ui text-warning-text">
                   Only the first 1,000 rows will be imported. Split the file to import
                   the rest.
                 </p>
@@ -260,7 +262,7 @@ function Preview({ preview }: { preview: PreviewData }) {
           <SectionLabel>Columns recognised</SectionLabel>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {recognised.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-ui text-fg-muted">
                 None. Name a column {Object.keys(COLUMN_ALIASES).slice(0, 2).join(" and ")}.
               </p>
             ) : (
@@ -276,7 +278,7 @@ function Preview({ preview }: { preview: PreviewData }) {
             <>
               {/* Named rather than dropped quietly: a column the importer did
                   not understand is data the user thinks they imported. */}
-              <p className="mt-3 text-[12px] text-fg-muted">
+              <p className="mt-3 text-caption text-fg-muted">
                 Not recognised, and not imported:{" "}
                 <span className="text-fg-secondary">{preview.ignored.join(", ")}</span>
               </p>
@@ -288,7 +290,7 @@ function Preview({ preview }: { preview: PreviewData }) {
           <div>
             <SectionLabel>First rows</SectionLabel>
             <ScrollRegion label="Import preview" className="mt-2">
-              <table className="w-full min-w-[600px] border-collapse text-[12px]">
+              <table className="w-full min-w-[600px] border-collapse text-caption">
                 <thead>
                   <tr className="border-b border-line-subtle">
                     {preview.headers.map((h) => (
@@ -331,25 +333,15 @@ function Result({ summary }: { summary: ImportSummary }) {
         description="Existing companies were left as they were — an import does not overwrite what research found."
       />
       <CardBody>
-        <div className="flex flex-wrap gap-x-6 gap-y-3">
-          <Figure label="Companies added" value={summary.companiesAdded} />
-          <Figure label="Already on your list" value={summary.companiesAlreadyPresent} />
-          <Figure label="People added" value={summary.peopleAdded} />
-          <Figure label="Email addresses" value={summary.emailsAdded} />
-          {summary.unusable > 0 && <Figure label="Skipped" value={summary.unusable} />}
-        </div>
+        <Figures>
+          <Figure label="Companies added" value={summary.companiesAdded.toLocaleString()} />
+          <Figure label="Already on your list" value={summary.companiesAlreadyPresent.toLocaleString()} />
+          <Figure label="People added" value={summary.peopleAdded.toLocaleString()} />
+          <Figure label="Email addresses" value={summary.emailsAdded.toLocaleString()} />
+          {summary.unusable > 0 && <Figure label="Skipped" value={summary.unusable.toLocaleString()} />}
+        </Figures>
       </CardBody>
     </Card>
   );
 }
 
-function Figure({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
-        {label}
-      </p>
-      <p className="mt-0.5 font-mono text-[18px] text-fg">{value.toLocaleString()}</p>
-    </div>
-  );
-}

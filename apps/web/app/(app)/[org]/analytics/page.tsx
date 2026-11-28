@@ -90,10 +90,10 @@ export default async function AnalyticsPage({
 
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1600px]">
       <header>
         <h1 className="hl-heading text-fg">AI spend</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           Every model call this organisation has made in the last 30 days, and what
           it cost. Recorded before the call runs, so a crash still shows up here.
         </p>
@@ -105,7 +105,7 @@ export default async function AnalyticsPage({
         </div>
       )}
 
-      <section className="mt-8">
+      <section className="mt-section">
         <SectionLabel>Last 30 days</SectionLabel>
         <StatGrid className="mt-3">
           <StatCard
@@ -154,11 +154,11 @@ export default async function AnalyticsPage({
       </section>
 
       {spend.runs.length > 0 && (
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        <div className="mt-section grid gap-stack lg:grid-cols-2">
           <Card>
             <CardHeader title="Spend by task" />
             <BreakdownList
-              className="px-5 pb-4"
+              className="mt-3"
               items={spend.byTask.map((entry) => ({
                 label: `${label(entry.task)} · ${entry.runs} run${entry.runs === 1 ? "" : "s"}`,
                 value: entry.cents,
@@ -170,7 +170,7 @@ export default async function AnalyticsPage({
           <Card>
             <CardHeader title="Spend by model" />
             <BreakdownList
-              className="px-5 pb-4"
+              className="mt-3"
               items={spend.byModel.map((entry) => ({
                 label: `${entry.model} · ${entry.runs} run${entry.runs === 1 ? "" : "s"}`,
                 value: entry.cents,
@@ -181,7 +181,7 @@ export default async function AnalyticsPage({
         </div>
       )}
 
-      <section className="mt-10">
+      <section className="mt-section">
         <SectionLabel>Runs</SectionLabel>
         {/* Money and task labels are formatted here and handed over as plain
             maps: everything crossing into a Client Component has to be

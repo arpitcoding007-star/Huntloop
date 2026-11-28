@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Download } from "lucide-react";
 import { Card, CardBody, Note } from "@huntloop/ui";
 import { describeAuditAction } from "../../../../../lib/audit-labels";
 import { listAudit, type AuditRecord } from "../../../../../lib/data/audit";
@@ -53,7 +54,7 @@ export default async function ActivityLogPage({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       {source !== "live" && (
         <DemoFigures what="The activity log reads a real workspace's history; this deployment has no database connected, so there is nothing to show." />
       )}
@@ -70,11 +71,11 @@ export default async function ActivityLogPage({
                 <li key={entry.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:gap-4">
                   <time
                     dateTime={entry.createdAt}
-                    className="shrink-0 text-[12px] tabular-nums text-fg-muted sm:w-44"
+                    className="shrink-0 text-caption tabular-nums text-fg-muted sm:w-44"
                   >
                     {formatWhen(entry.createdAt)}
                   </time>
-                  <div className="min-w-0 text-[13px] text-fg">
+                  <div className="min-w-0 text-ui text-fg">
                     <span className="font-medium">{entry.actorName ?? (entry.actorId ? "A former member" : "Huntloop")}</span>{" "}
                     <span>{lowerFirst(describeAuditAction(entry.action))}</span>
                     {entry.targetType && (
@@ -89,9 +90,21 @@ export default async function ActivityLogPage({
       )}
 
       {entries.length === LIMIT && (
-        <p className="text-[12px] text-fg-muted">
-          Showing the newest {LIMIT}. Older entries are kept.
+        <p className="text-caption text-fg-muted">
+          Showing the newest {LIMIT}. Older entries are kept, and are in the download.
         </p>
+      )}
+      {source === "live" && entries.length > 0 && (
+        /* A plain link: the route answers with a file, and a download needs
+           no script (ML-9). The whole trail, oldest first, as CSV. */
+        <a
+          href={`/${org}/settings/activity/export`}
+          download
+          className="hl-focusable inline-flex h-9 items-center gap-2 rounded-[8px] border border-line bg-surface px-3 text-[13px] font-medium text-fg hover:border-brand-border hover:bg-hover"
+        >
+          <Download aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
+          Download CSV
+        </a>
       )}
     </div>
   );

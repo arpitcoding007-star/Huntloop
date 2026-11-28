@@ -20,14 +20,14 @@ export function LearningNewsCard({ org, news }: { org: string; news: LearningNew
 
   return (
     <section aria-labelledby="learning-news-heading" className="mb-6 rounded-md border border-ai-border bg-surface p-4">
-      <h2 id="learning-news-heading" className="flex items-center gap-1.5 text-[14px] font-semibold text-fg">
+      <h2 id="learning-news-heading" className="flex items-center gap-1.5 text-body font-semibold text-fg">
         <Sparkles aria-hidden className="size-4 text-ai" strokeWidth={1.75} />
         Huntloop noticed how you work
       </h2>
       {news.learned.length > 0 && (
         <>
-          <p className="mt-1 text-[13px] text-fg-muted">From your recent edits and corrections, it now does this for you:</p>
-          <ul className="mt-1.5 space-y-1 pl-4 text-[13px] text-fg">
+          <p className="mt-1 text-ui text-fg-muted">From your recent edits and corrections, it now does this for you:</p>
+          <ul className="mt-1.5 space-y-1 pl-4 text-ui text-fg">
             {news.learned.map((item) => (
               <li key={item.id} className="list-disc">{item.content}</li>
             ))}
@@ -35,7 +35,7 @@ export function LearningNewsCard({ org, news }: { org: string; news: LearningNew
         </>
       )}
       {news.proposed > 0 && (
-        <p className="mt-1.5 text-[13px] text-fg">
+        <p className="mt-1.5 text-ui text-fg">
           {news.proposed === 1 ? "One suggestion about" : `${news.proposed} suggestions about`} who to go after{" "}
           {news.proposed === 1 ? "is" : "are"} waiting for your yes — nothing changes until you answer.
         </p>
