@@ -243,15 +243,15 @@ export function OpportunityTable({
             className="hl-focusable block min-w-0 rounded-sm"
           >
             <div className="truncate font-medium text-fg">{o.company}</div>
-            <div className="truncate font-mono text-[11px] text-fg-muted">{o.domain}</div>
+            <div className="truncate font-mono text-micro text-fg-muted">{o.domain}</div>
             {productFilterShown && o.product && (
-              <div className="truncate text-[11px] text-fg-muted">For {o.product.name}</div>
+              <div className="truncate text-micro text-fg-muted">For {o.product.name}</div>
             )}
           </Link>
           {/* Siblings are links of their own, not part of the row's link: one
               anchor inside another is invalid and opens the wrong page. */}
           {o.alsoFits.length > 0 && (
-            <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-fg-muted">
+            <div className="mt-1 flex flex-wrap items-center gap-1 text-micro text-fg-muted">
               <span>Also fits</span>
               {o.alsoFits.map((s) => (
                 <Link
@@ -312,7 +312,7 @@ export function OpportunityTable({
       header: "Evidence",
       width: "128px",
       render: (o) => (
-        <span className="text-[12px] text-fg-muted">
+        <span className="text-caption text-fg-muted">
           {o.evidence.filter((e) => e.kind === "fact").length} fact ·{" "}
           {o.evidence.filter((e) => e.kind === "unknown").length} unknown
         </span>
@@ -331,7 +331,7 @@ export function OpportunityTable({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Opportunities</h1>
-          <p className="mt-1 text-[13px] text-fg-muted">
+          <p className="mt-1 text-ui text-fg-muted">
             {all.length} qualified against your ICP · ordered by verdict, then score
           </p>
         </div>
@@ -372,7 +372,7 @@ export function OpportunityTable({
             aria-label="Filter by product"
             value={product}
             onChange={(e) => setProduct(e.target.value)}
-            className="mr-1.5 h-8 w-auto min-w-[180px] shrink-0 text-[13px]"
+            className="mr-1.5 h-8 w-auto min-w-[180px] shrink-0 text-ui"
           >
             <option value="all">All products ({all.length})</option>
             {products.options.map((p) => (
@@ -391,8 +391,8 @@ export function OpportunityTable({
               aria-pressed={priority === f.value}
               onClick={() => setPriority(f.value)}
               className={[
-                "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-[13px] whitespace-nowrap",
-                "transition-colors duration-[120ms]",
+                "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-ui whitespace-nowrap",
+                "transition-colors duration-(--hl-duration-fast)",
                 priority === f.value
                   ? "border-brand-border bg-brand-surface text-brand-text"
                   : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg",
@@ -416,8 +416,8 @@ export function OpportunityTable({
             }}
             title={`Found ${STALE_AFTER_DAYS}+ days ago, never contacted, no trigger in 90 days`}
             className={[
-              "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-[13px] whitespace-nowrap",
-              "transition-colors duration-[120ms]",
+              "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-ui whitespace-nowrap",
+              "transition-colors duration-(--hl-duration-fast)",
               staleOnly
                 ? "border-brand-border bg-brand-surface text-brand-text"
                 : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg",
@@ -452,7 +452,7 @@ export function OpportunityTable({
       )}
       {archiveError && <FormMessage result={{ ok: false, error: archiveError }} className="mt-3" />}
       {staleOnly && (
-        <p className="mt-3 text-[12px] text-fg-muted">
+        <p className="mt-3 text-caption text-fg-muted">
           Found {STALE_AFTER_DAYS}+ days ago, never contacted, and no trigger in the last 90 days.
           Select them and archive to clear the backlog — archiving records no reason and teaches the
           learning loop nothing. Discovery that paused for a full backlog resumes on its next run.
@@ -687,7 +687,7 @@ function EnrollPanel({
       </div>
 
       {chosen && chosen.sendable && (
-        <p className="mt-3 text-[13px] text-fg-muted">
+        <p className="mt-3 text-ui text-fg-muted">
           {chosen.autonomyLevel === 2
             ? `"${chosen.name}" is at autonomy 2, so the first message waits for you and follow-ups are then sent without further approval.`
             : chosen.autonomyLevel > 2

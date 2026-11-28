@@ -72,7 +72,7 @@ export function MemberList({
   const owners = members.filter((m) => m.role === "owner").length;
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-stack">
       <Card flush>
         <CardHeader
           title="Members"
@@ -166,7 +166,7 @@ export function MemberList({
                 <dt>
                   <Badge variant={role === "viewer" ? "neutral" : "brand"}>{role}</Badge>
                 </dt>
-                <dd className="text-[13px] text-fg-secondary">{ROLE_HELP[role]}</dd>
+                <dd className="text-ui text-fg-secondary">{ROLE_HELP[role]}</dd>
               </div>
             ))}
           </dl>
@@ -259,7 +259,7 @@ function InviteForm({
           </Button>
         </div>
       </div>
-      <p className="mt-3 text-[12px] text-fg-muted">
+      <p className="mt-3 text-caption text-fg-muted">
         {emailConfigured
           ? "We email them the link. It only works for the address you type here, whoever ends up holding it."
           : "This creates a link. No email service is connected, so you send it yourself — the link only works for the address you type here, whoever ends up holding it."}
@@ -281,7 +281,7 @@ function IssuedLink({ url, email, emailed = false }: { url: string; email: strin
 
   return (
     <div className="mb-5 rounded-md border border-success-border bg-success-surface p-4">
-      <p className="text-[13px] text-success-text">
+      <p className="text-ui text-success-text">
         {emailed ? (
           <>
             Invitation emailed to <span className="font-medium">{email}</span>. The link
@@ -295,7 +295,7 @@ function IssuedLink({ url, email, emailed = false }: { url: string; email: strin
         )}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 basis-56 overflow-x-auto rounded-sm border border-line bg-canvas px-2 py-1.5 font-mono text-[12px] text-fg">
+        <code className="min-w-0 flex-1 basis-56 overflow-x-auto rounded-sm border border-line bg-canvas px-2 py-1.5 font-mono text-caption text-fg">
           {url}
         </code>
         <Button
@@ -352,8 +352,8 @@ function MemberRow({
           <span
             className={
               member.name
-                ? "truncate text-[14px] font-medium text-fg"
-                : "truncate font-mono text-[12px] text-fg"
+                ? "truncate text-body font-medium text-fg"
+                : "truncate font-mono text-caption text-fg"
             }
           >
             {name}
@@ -362,7 +362,7 @@ function MemberRow({
           {isLastOwner && <Badge variant="neutral">Last owner</Badge>}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-          {secondary && <span className="text-[12px] text-fg-muted">{secondary}</span>}
+          {secondary && <span className="text-caption text-fg-muted">{secondary}</span>}
           {member.joinedAt && (
             <Freshness date={member.joinedAt} now={new Date(now)} label="Joined" />
           )}
@@ -439,11 +439,11 @@ function InvitationRow({
     <li className="flex flex-wrap items-center gap-3 py-3">
       <div className="min-w-0 flex-1 basis-56">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-[14px] text-fg">{invitation.email}</span>
+          <span className="truncate text-body text-fg">{invitation.email}</span>
           <Badge variant="neutral">{invitation.role}</Badge>
           {invitation.expired && <Badge variant="warning">Expired</Badge>}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-fg-muted">
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted">
           <Freshness date={invitation.createdAt} now={new Date(now)} label="Invited" />
           {invitation.invitedByName && <span>by {invitation.invitedByName}</span>}
         </div>

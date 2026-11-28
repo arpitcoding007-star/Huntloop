@@ -95,10 +95,10 @@ export function DomainInput({
                Inside a dark band the same tokens give the design's #101113
                well on a #232427 hairline. */
             className={[
-              "hl-focusable w-full border border-line bg-surface text-fg placeholder:text-fg-muted transition-[border-color] duration-[120ms] ease-out-hl hover:border-line-strong",
+              "hl-focusable w-full border border-line bg-surface text-fg placeholder:text-fg-muted transition-[border-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong",
               size === "lg"
-                ? "h-[52px] rounded-[11px] px-[18px] text-[15px]"
-                : "h-10 rounded-md px-3 text-[14px]",
+                ? "h-[52px] rounded-[11px] px-[18px] text-lead"
+                : "h-10 rounded-md px-3 text-body",
             ].join(" ")}
           />
         </div>
@@ -115,7 +115,7 @@ export function DomainInput({
       </div>
       {/* The promise follows the switch. With the anonymous read off the
           box goes to sign-up, so "no account" would be untrue. */}
-      <p className="mt-3 text-[13px] text-fg-muted">
+      <p className="mt-3 text-ui text-fg-muted">
         {canResearch
           ? "No card. No account. Just your domain."
           : "No card. Create a free account and we’ll read your site first."}

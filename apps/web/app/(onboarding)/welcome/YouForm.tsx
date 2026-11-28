@@ -75,7 +75,7 @@ export function YouForm({
       <div className="max-w-md">
         <label
           htmlFor="fullName"
-          className="block text-[11px] font-semibold tracking-label text-fg-muted uppercase"
+          className="block text-micro font-semibold tracking-label text-fg-muted uppercase"
         >
           Your name
         </label>
@@ -92,25 +92,25 @@ export function YouForm({
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Alex Rivera"
-          className="hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 text-[14px] text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-[120ms] ease-out-hl hover:border-line-strong focus:bg-surface"
+          className="hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
         />
         {initialName && (
-          <p className="mt-1.5 text-[12px] text-fg-muted">
+          <p className="mt-1.5 text-caption text-fg-muted">
             From your account. Change it if it&rsquo;s not how you sign off.
           </p>
         )}
         {state && !state.ok && state.fieldErrors?.fullName && (
-          <p role="alert" className="mt-1.5 text-[13px] text-danger">
+          <p role="alert" className="mt-1.5 text-ui text-danger">
             {state.fieldErrors.fullName}
           </p>
         )}
       </div>
 
       <fieldset>
-        <legend className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+        <legend className="text-micro font-semibold tracking-label text-fg-muted uppercase">
           What do you do?
         </legend>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           This decides what your dashboard leads with. You can change it later.
         </p>
 
@@ -131,7 +131,7 @@ export function YouForm({
               <label
                 key={option.value}
                 className={[
-                  "hl-focusable-within grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 rounded-md border p-3 transition-colors duration-[120ms]",
+                  "hl-focusable-within grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 rounded-md border p-3 transition-colors duration-(--hl-duration-fast)",
                   selected
                     ? "border-brand-border bg-brand-surface"
                     : "border-line bg-surface hover:border-brand-border hover:bg-hover",
@@ -147,13 +147,13 @@ export function YouForm({
                 />
                 <span
                   className={[
-                    "text-[13px] font-medium",
+                    "text-ui font-medium",
                     selected ? "text-brand-text" : "text-fg",
                   ].join(" ")}
                 >
                   {option.label}
                 </span>
-                <span className="mt-0.5 text-[12px] leading-[1.5] text-fg-muted">
+                <span className="mt-0.5 text-caption leading-normal text-fg-muted">
                   {option.description}
                 </span>
               </label>
@@ -162,14 +162,14 @@ export function YouForm({
         </div>
 
         {state && !state.ok && state.fieldErrors?.role && (
-          <p role="alert" className="mt-2 text-[13px] text-danger">
+          <p role="alert" className="mt-2 text-ui text-danger">
             {state.fieldErrors.role}
           </p>
         )}
       </fieldset>
 
       {state && !state.ok && !state.fieldErrors && (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="text-ui text-danger">
           {state.error}
         </p>
       )}

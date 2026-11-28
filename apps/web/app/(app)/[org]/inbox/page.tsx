@@ -36,7 +36,7 @@ export default async function InboxPage({
     <div className="hl-page max-w-[1000px]">
       <header>
         <h1 className="hl-heading text-fg">Inbox</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           Drafts waiting for your approval, replies, and what happened to what you sent
         </p>
       </header>
@@ -51,7 +51,7 @@ export default async function InboxPage({
         {/* K4: asked where the answer matters — while reviewing drafts. */}
         {drafts.length > 0 && <QuestionCard org={org} questionKey={questionKey} />}
         {threads.length >= MAX_THREADS && (
-          <p role="status" className="mb-4 text-[13px] text-fg-muted">
+          <p role="status" className="mb-4 text-ui text-fg-muted">
             Showing the {MAX_THREADS} most recent conversations.
           </p>
         )}

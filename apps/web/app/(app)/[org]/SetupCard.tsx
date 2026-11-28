@@ -59,15 +59,15 @@ export function SetupCard({ state }: { state: OnboardingState }) {
   return (
     <section
       aria-labelledby="setup-heading"
-      className="mx-auto w-full max-w-[1600px] px-4 pt-5 sm:px-6 sm:pt-6 lg:px-8"
+      className="mx-auto w-full max-w-[1600px] px-gutter pt-section"
     >
       <div className="rounded-md border border-brand-border bg-brand-surface/30 p-4">
         <div className="flex flex-wrap items-start gap-4">
           <div className="min-w-0 flex-1 basis-56">
-            <h2 id="setup-heading" className="text-[14px] font-semibold text-fg">
+            <h2 id="setup-heading" className="text-body font-semibold text-fg">
               Finish setting up your workspace
             </h2>
-            <p className="mt-0.5 text-[12px] text-fg-muted">
+            <p className="mt-0.5 text-caption text-fg-muted">
               {done} of {VISIBLE_STEPS.length} steps done. Everything you
               entered is saved.
             </p>
@@ -79,7 +79,7 @@ export function SetupCard({ state }: { state: OnboardingState }) {
                     aria-hidden
                     className="mt-1 size-3.5 shrink-0 rounded-full border border-line bg-surface"
                   />
-                  <span className="min-w-0 text-[13px] leading-[1.5]">
+                  <span className="min-w-0 text-ui leading-normal">
                     <Link
                       href={m.href}
                       className="hl-focusable rounded-sm font-medium text-fg underline decoration-dotted underline-offset-2 hover:text-brand-text"

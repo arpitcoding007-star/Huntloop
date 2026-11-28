@@ -36,7 +36,7 @@ export function FitCard({ org, intel }: { org: string; intel: CompanyIntel }) {
       />
       <CardBody>
         {intel.fit.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-ui text-fg-muted">
             {intel.icpName ? (
               "Your profile states nothing this can be checked against."
             ) : (
@@ -55,8 +55,8 @@ export function FitCard({ org, intel }: { org: string; intel: CompanyIntel }) {
               const status: FitStatus = row.status;
               return (
                 <li key={row.criterion} className="flex flex-wrap items-start gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
-                  <span className="w-32 shrink-0 text-[12px] font-medium text-fg-muted">{row.criterion}</span>
-                  <span className="min-w-0 flex-1 basis-56 text-[13px] text-fg-secondary">
+                  <span className="w-32 shrink-0 text-caption font-medium text-fg-muted">{row.criterion}</span>
+                  <span className="min-w-0 flex-1 basis-56 text-ui text-fg-secondary">
                     {exclusion
                       ? row.actual
                         ? `Matches “${row.actual}”, which your profile lists as not a fit.`
@@ -87,13 +87,13 @@ export function WhatTheyUseCard({ org, intel }: { org: string; intel: CompanyInt
       />
       <CardBody className="space-y-3">
         {intel.techStack.length > 0 && (
-          <p className="text-[13px] text-fg-secondary">
+          <p className="text-ui text-fg-secondary">
             <span className="text-fg-muted">Detected stack: </span>
             {intel.techStack.slice(0, 12).join(", ")}
           </p>
         )}
         {intel.competitors.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-ui text-fg-muted">
             No competitor seen at this company.{" "}
             <Link href={`/${org}/competitors`} className="hl-focusable rounded-sm underline underline-offset-2">
               Manage competitors
@@ -104,7 +104,7 @@ export function WhatTheyUseCard({ org, intel }: { org: string; intel: CompanyInt
             {intel.competitors.map((c) => (
               <li key={`${c.competitorId}:${c.relationship}`}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[13px] text-fg">
+                  <span className="text-ui text-fg">
                     {RELATIONSHIP[c.relationship]}{" "}
                     <Link
                       href={`/${org}/competitors/${c.competitorId}`}
@@ -121,7 +121,7 @@ export function WhatTheyUseCard({ org, intel }: { org: string; intel: CompanyInt
                   )}
                 </div>
                 {c.claim && (
-                  <p className="mt-0.5 text-[12px] leading-[1.5] text-fg-muted">
+                  <p className="mt-0.5 text-caption leading-normal text-fg-muted">
                     “{c.claim}”
                     {c.sourceUrl && (
                       <>
@@ -134,7 +134,7 @@ export function WhatTheyUseCard({ org, intel }: { org: string; intel: CompanyInt
                   </p>
                 )}
                 {c.angle && (
-                  <p className="mt-1 rounded-md border border-brand-border bg-brand-surface px-2.5 py-1.5 text-[12px] text-fg">
+                  <p className="mt-1 rounded-md border border-brand-border bg-brand-surface px-2.5 py-1.5 text-caption text-fg">
                     Displacement angle, in your words: {c.angle}
                   </p>
                 )}
@@ -156,9 +156,9 @@ export function ProblemsCard({ intel }: { intel: CompanyIntel }) {
         {intel.problems.length > 0 && (
           <ul className="space-y-2">
             {intel.problems.map((p, i) => (
-              <li key={`p-${i}`} className="text-[13px]">
+              <li key={`p-${i}`} className="text-ui">
                 <span className="text-fg">{p.text}</span>
-                {p.severity !== null && <span className="ml-2 text-[12px] text-fg-muted">severity {p.severity}</span>}
+                {p.severity !== null && <span className="ml-2 text-caption text-fg-muted">severity {p.severity}</span>}
                 <SourceLine url={p.sourceUrl} excerpt={p.excerpt} />
               </li>
             ))}
@@ -172,7 +172,7 @@ export function ProblemsCard({ intel }: { intel: CompanyIntel }) {
 function SourceLine({ url, excerpt }: { url: string | null; excerpt: string | null }) {
   if (!url && !excerpt) return null;
   return (
-    <p className="mt-0.5 text-[12px] leading-[1.5] text-fg-muted">
+    <p className="mt-0.5 text-caption leading-normal text-fg-muted">
       {excerpt && <>“{excerpt}” </>}
       {url && (
         <a href={url} target="_blank" rel="noopener noreferrer" className="hl-focusable rounded-sm underline underline-offset-2">
@@ -214,11 +214,11 @@ export function RaiseConfidenceCard({
       <CardHeader title="What would raise confidence" />
       <CardBody className="space-y-3">
         {items.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">Nothing outstanding — every criterion and dimension is established.</p>
+          <p className="text-ui text-fg-muted">Nothing outstanding — every criterion and dimension is established.</p>
         ) : (
           <ul className="space-y-1">
             {items.map((item) => (
-              <li key={item} className="text-[13px] text-fg-secondary">
+              <li key={item} className="text-ui text-fg-secondary">
                 · {item}
               </li>
             ))}

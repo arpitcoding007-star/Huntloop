@@ -77,7 +77,7 @@ export function LearningReview({
   const open = latest?.status === "requested" || latest?.status === "running";
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-section">
       <Card>
         <CardHeader
           title="Analyse what happened"
@@ -85,7 +85,7 @@ export function LearningReview({
         />
         <CardBody className="space-y-4">
           {!engineRunning && (
-            <p className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-[12px] text-fg">
+            <p className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-caption text-fg">
               {engineConfigured ? (
                 <>
                   <code className="font-mono">/api/jobs/tick</code> would accept a
@@ -123,7 +123,7 @@ export function LearningReview({
               >
                 {pending ? "Requesting…" : "Run an analysis"}
               </Button>
-              <span className="text-[12px] text-fg-muted">
+              <span className="text-caption text-fg-muted">
                 {open
                   ? "One is already running. It will appear below when it finishes."
                   : "Looks at the last 90 days."}
@@ -176,11 +176,11 @@ function RunSection({
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
+      <div className="hl-inset flex flex-wrap items-baseline justify-between gap-3">
         <SectionLabel>
           {run.createdAt ? new Date(run.createdAt).toLocaleDateString() : "Latest analysis"}
         </SectionLabel>
-        <span className="text-[12px] text-fg-muted">
+        <span className="text-caption text-fg-muted">
           {run.outcomesConsidered} outcome{run.outcomesConsidered === 1 ? "" : "s"} ·{" "}
           {run.decisionsConsidered} override{run.decisionsConsidered === 1 ? "" : "s"} ·{" "}
           {run.ratingsConsidered} rating{run.ratingsConsidered === 1 ? "" : "s"}
@@ -194,7 +194,7 @@ function RunSection({
       {run.status === "requested" && (
         <Card>
           <CardBody>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-ui text-fg-muted">
               Queued. It starts within an hour while the engine is running.
             </p>
           </CardBody>
@@ -203,22 +203,22 @@ function RunSection({
       {run.status === "running" && (
         <Card>
           <CardBody>
-            <p className="text-[13px] text-fg-muted">Running. This takes a minute or two.</p>
+            <p className="text-ui text-fg-muted">Running. This takes a minute or two.</p>
           </CardBody>
         </Card>
       )}
       {run.status === "insufficient" && (
         <Card>
           <CardBody>
-            <p className="text-[13px] text-fg">{run.error ?? "Not enough has happened yet."}</p>
+            <p className="text-ui text-fg">{run.error ?? "Not enough has happened yet."}</p>
           </CardBody>
         </Card>
       )}
       {run.status === "failed" && (
         <Card>
           <CardBody className="space-y-1">
-            <p className="text-[13px] font-medium text-fg">This analysis did not finish.</p>
-            <p className="font-mono text-[12px] break-words text-fg-muted">{run.error}</p>
+            <p className="text-ui font-medium text-fg">This analysis did not finish.</p>
+            <p className="font-mono text-caption break-words text-fg-muted">{run.error}</p>
           </CardBody>
         </Card>
       )}
@@ -226,7 +226,7 @@ function RunSection({
       {run.summary && (
         <Card>
           <CardBody>
-            <p className="text-[13px] whitespace-pre-wrap text-fg">{run.summary}</p>
+            <p className="text-ui whitespace-pre-wrap text-fg">{run.summary}</p>
           </CardBody>
         </Card>
       )}
@@ -234,7 +234,7 @@ function RunSection({
       {run.status === "ready" && run.findings.length === 0 && (
         <Card>
           <CardBody>
-            <p className="text-[13px] text-fg-muted">
+            <p className="text-ui text-fg-muted">
               Nothing specific enough to act on in this period. That is a real
               answer, and a more useful one than three findings drawn from a
               handful of records.
@@ -306,17 +306,17 @@ function FindingCard({
         </div>
 
         <div>
-          <p className="text-[15px] font-medium text-fg">{finding.headline}</p>
-          <p className="mt-1 text-[13px] whitespace-pre-wrap text-fg-secondary">
+          <p className="text-lead font-medium text-fg">{finding.headline}</p>
+          <p className="mt-1 text-ui whitespace-pre-wrap text-fg-secondary">
             {finding.detail}
           </p>
         </div>
 
-        <p className="text-[13px] text-fg">{finding.recommendation}</p>
+        <p className="text-ui text-fg">{finding.recommendation}</p>
 
         {/* Both numbers, always. Showing only the supporting count is how a
             nine-against-eight coin flip reads as a finding. */}
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-caption text-fg-muted">
           {finding.supportingCount} record{finding.supportingCount === 1 ? "" : "s"} support
           this
           {finding.contradictingCount > 0
@@ -327,7 +327,7 @@ function FindingCard({
 
         {finding.citations.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+            <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">
               Based on
             </span>
             {finding.citations.map((c) =>
@@ -335,12 +335,12 @@ function FindingCard({
                 <Link
                   key={c.id}
                   href={c.href}
-                  className="hl-focusable rounded text-[12px] text-brand underline underline-offset-2"
+                  className="hl-focusable rounded text-caption text-brand underline underline-offset-2"
                 >
                   {c.label}
                 </Link>
               ) : (
-                <span key={c.id} className="text-[12px] text-fg-secondary">
+                <span key={c.id} className="text-caption text-fg-secondary">
                   {c.label}
                 </span>
               ),
@@ -349,7 +349,7 @@ function FindingCard({
               /* Reported rather than hidden. A cited row can be deleted between
                  the run and the review, and a reviewer seeing a shorter list
                  with no explanation would assume the finding rested on less. */
-              <span className="text-[12px] text-fg-muted">
+              <span className="text-caption text-fg-muted">
                 (+{finding.missingCitations} no longer available)
               </span>
             )}
@@ -359,14 +359,14 @@ function FindingCard({
         {finding.proposal && <Proposal proposal={finding.proposal} />}
 
         {!finding.proposal && !decided && (
-          <p className="text-[12px] text-fg-muted">
+          <p className="text-caption text-fg-muted">
             Nothing to apply automatically — accepting this just records that
             you read it and agreed.
           </p>
         )}
 
         {finding.status === "approved" && finding.appliedType === "scoring_rule" && (
-          <p className="text-[12px] text-fg-muted">
+          <p className="text-caption text-fg-muted">
             A rule was created and is{" "}
             <Link
               href={`/${org}/settings/scoring`}
@@ -378,7 +378,7 @@ function FindingCard({
           </p>
         )}
         {finding.status === "approved" && finding.appliedType === "memory" && (
-          <p className="text-[12px] text-fg-muted">
+          <p className="text-caption text-fg-muted">
             Added to{" "}
             <Link
               href={`/${org}/memory`}
@@ -444,21 +444,21 @@ function Proposal({ proposal }: { proposal: NonNullable<LearningFinding["proposa
   if (proposal.type === "memory") {
     return (
       <div className="rounded-lg border border-line-subtle bg-surface px-3 py-2">
-        <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+        <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
           Accepting adds this to Memory
         </p>
-        <p className="mt-1 text-[13px] text-fg">{proposal.content}</p>
+        <p className="mt-1 text-ui text-fg">{proposal.content}</p>
       </div>
     );
   }
 
   return (
     <div className="rounded-lg border border-line-subtle bg-surface px-3 py-2">
-      <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+      <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
         Accepting creates this rule, inactive
       </p>
-      <p className="mt-1 text-[13px] font-medium text-fg">{proposal.name}</p>
-      <p className="mt-0.5 text-[13px] text-fg-secondary">{proposal.summary}</p>
+      <p className="mt-1 text-ui font-medium text-fg">{proposal.name}</p>
+      <p className="mt-0.5 text-ui text-fg-secondary">{proposal.summary}</p>
     </div>
   );
 }

@@ -26,7 +26,7 @@ export default async function DemandPage({
     <div className="hl-page max-w-[1100px]">
       <header>
         <h1 className="hl-heading text-fg">What prospects ask for</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           Needs, objections and blockers from replies, lost deals and notes — grouped, so the roadmap follows the pipeline
         </p>
       </header>

@@ -68,10 +68,10 @@ export function OpsBoard({
     );
 
   return (
-    <div className="space-y-5 sm:space-y-6 p-6 lg:p-8">
+    <div className="space-y-section p-6 lg:p-8">
       <header>
         <h1 className="hl-heading text-fg">Engine</h1>
-        <p className="mt-1.5 max-w-[70ch] text-[13px] text-fg-muted">
+        <p className="mt-1.5 max-w-[70ch] text-ui text-fg-muted">
           Every piece of work this product does is a job. This is what is
           waiting, what is running, and what has been given up on — which is the
           list that explains why something you expected has not happened.
@@ -98,8 +98,8 @@ export function OpsBoard({
                 <div className="flex items-start gap-2.5">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" strokeWidth={1.75} />
                   <div>
-                    <p className="text-[13px] font-medium text-fg">Nothing is running the queue</p>
-                    <p className="mt-1 max-w-[70ch] text-[12px] text-fg-muted">
+                    <p className="text-ui font-medium text-fg">Nothing is running the queue</p>
+                    <p className="mt-1 max-w-[70ch] text-caption text-fg-muted">
                       <code className="font-mono">CRON_SECRET</code> is not set on this deployment,
                       so the tick endpoint refuses every request. Work is being queued and nothing is
                       claiming it. Everything below is accurate and will stay frozen until that is
@@ -114,9 +114,9 @@ export function OpsBoard({
           {snapshot.pauses.length > 0 && (
             <Card>
               <CardBody>
-                <p className="text-[13px] font-medium text-fg">Paused by an operator</p>
+                <p className="text-ui font-medium text-fg">Paused by an operator</p>
                 {snapshot.pauses.map((p) => (
-                  <p key={p.scope} className="mt-1 max-w-[70ch] text-[12px] text-fg-muted">
+                  <p key={p.scope} className="mt-1 max-w-[70ch] text-caption text-fg-muted">
                     {{ sends: "Sending email", ai: "AI work", providers: "Paid data lookups" }[p.scope]}: {p.reason}
                   </p>
                 ))}
@@ -127,7 +127,7 @@ export function OpsBoard({
           {snapshot.unreadable.length > 0 && (
             <Card>
               <CardBody>
-                <p role="status" className="text-[13px] text-warning-text">
+                <p role="status" className="text-ui text-warning-text">
                   Could not read: {snapshot.unreadable.join(", ")}. What is shown below for them is missing, not empty.
                 </p>
               </CardBody>
@@ -152,7 +152,7 @@ export function OpsBoard({
 
           <section>
             <SectionLabel>Given up on</SectionLabel>
-            <p className="mt-2 max-w-[70ch] text-[12px] text-fg-muted">
+            <p className="hl-inset mt-2 max-w-[70ch] text-caption text-fg-muted">
               These used every attempt they had. Nothing will retry them on its own — that is what
               being here means. Retrying grants exactly one more attempt, not a fresh three.
             </p>
@@ -170,7 +170,7 @@ export function OpsBoard({
                     <CardHeader
                       title={
                         <span className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[13px] text-fg">{job.jobName}</span>
+                          <span className="font-mono text-ui text-fg">{job.jobName}</span>
                           <Badge variant="danger">
                             {job.attempts} of {job.maxAttempts} attempts
                           </Badge>
@@ -183,12 +183,12 @@ export function OpsBoard({
                           usually a product rule, and paraphrasing it into
                           "something went wrong" throws away the only
                           explanation there is. */}
-                      <p className="font-mono text-[12px] break-words whitespace-pre-wrap text-fg-secondary">
+                      <p className="font-mono text-caption break-words whitespace-pre-wrap text-fg-secondary">
                         {job.error ?? "No error was recorded, which is itself worth investigating."}
                       </p>
 
                       {Object.keys(job.payload).length > 0 && (
-                        <p className="mt-2 font-mono text-[11px] break-words text-fg-muted">
+                        <p className="mt-2 font-mono text-micro break-words text-fg-muted">
                           {JSON.stringify(job.payload)}
                         </p>
                       )}
@@ -207,15 +207,15 @@ export function OpsBoard({
 
           <section>
             <SectionLabel>By job</SectionLabel>
-            <p className="mt-2 max-w-[70ch] text-[12px] text-fg-muted">
+            <p className="hl-inset mt-2 max-w-[70ch] text-caption text-fg-muted">
               One row per kind of work and the state it is in. A large queue that is up to date is
               healthy; a small one that is hours behind is not.
             </p>
 
             <ScrollRegion label="Recent job executions" className="mt-3">
-              <table className="w-full min-w-[520px] text-[13px]">
+              <table className="w-full min-w-[520px] text-ui">
                 <thead>
-                  <tr className="border-b border-line text-left text-[11px] tracking-wide text-fg-muted uppercase">
+                  <tr className="border-b border-line text-left text-micro tracking-wide text-fg-muted uppercase">
                     <th className="py-2 pr-3 font-medium">Job</th>
                     <th className="py-2 pr-3 font-medium">State</th>
                     <th className="py-2 pr-3 text-right font-medium">Count</th>
@@ -256,7 +256,7 @@ export function OpsBoard({
               <span id="providers-heading">Data providers · last 24 hours</span>
             </SectionLabel>
             {snapshot.providers.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">No provider was called in the last 24 hours.</p>
+              <p className="text-ui text-fg-muted">No provider was called in the last 24 hours.</p>
             ) : (
               <Card flush>
                 <CardBody>
@@ -265,11 +265,11 @@ export function OpsBoard({
                       const made = p.succeeded + p.failed + p.rateLimited;
                       const failRate = made > 0 ? p.failed / made : 0;
                       return (
-                        <li key={`${p.provider}-${p.capability}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[13px]">
+                        <li key={`${p.provider}-${p.capability}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-ui">
                           <span className="text-fg">
                             {p.provider} <span className="text-fg-muted">· {p.capability.replace(/_/g, " ")}</span>
                           </span>
-                          <span className="flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
+                          <span className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
                             <span className="hl-tabular">{p.calls} calls</span>
                             <span className="hl-tabular">{p.cacheHits} cached</span>
                             <span className="hl-tabular">{p.credits} credits</span>

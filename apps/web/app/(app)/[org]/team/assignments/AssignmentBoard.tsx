@@ -65,7 +65,7 @@ export function AssignmentBoard({
   const mine = assigned.filter((a) => a.ownerIsYou).length;
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-section">
       <Figures>
         <Figure label="Unassigned" value={unassigned.length} />
         <Figure label="Assigned" value={assigned.length} />
@@ -79,7 +79,7 @@ export function AssignmentBoard({
         <Card flush className="mt-3">
           {unassigned.length === 0 ? (
             <CardBody>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-ui text-fg-muted">
                 Every opportunity has an owner. New ones arrive here as a hunt
                 finds them.
               </p>
@@ -149,12 +149,12 @@ function AssignmentRow({
   const [pending, start] = useTransition();
 
   return (
-    <li className="flex flex-wrap items-center gap-3 px-4 sm:px-5 py-3.5">
+    <li className="flex flex-wrap items-center gap-3 px-card py-3.5">
       <div className="min-w-0 flex-1 basis-56">
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/${org}/opportunities/${assignment.id}`}
-            className="hl-focusable truncate text-[13px] font-medium text-fg underline-offset-2 hover:underline"
+            className="hl-focusable truncate text-ui font-medium text-fg underline-offset-2 hover:underline"
           >
             {assignment.company}
           </Link>
@@ -165,7 +165,7 @@ function AssignmentRow({
           <Badge variant="neutral">{assignment.status}</Badge>
         </div>
         {assignment.ownerId && (
-          <p className="mt-1 truncate text-[12px] text-fg-muted">
+          <p className="mt-1 truncate text-caption text-fg-muted">
             {assignment.ownerIsYou
               ? "You"
               : (assignment.ownerName ?? assignment.ownerId)}

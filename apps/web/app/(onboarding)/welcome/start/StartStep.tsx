@@ -66,7 +66,7 @@ export function StartStep({
               <label
                 key={option.value}
                 className={[
-                  "hl-focusable-within grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 rounded-md border p-3 transition-colors duration-[120ms]",
+                  "hl-focusable-within grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 rounded-md border p-3 transition-colors duration-(--hl-duration-fast)",
                   selected
                     ? "border-brand-border bg-brand-surface"
                     : "border-line bg-surface hover:border-brand-border hover:bg-hover",
@@ -80,10 +80,10 @@ export function StartStep({
                   onChange={() => setJob(option.value)}
                   className="row-span-2 mt-0.5 size-4 shrink-0 self-start accent-[var(--color-brand)]"
                 />
-                <span className={["text-[13px] font-medium", selected ? "text-brand-text" : "text-fg"].join(" ")}>
+                <span className={["text-ui font-medium", selected ? "text-brand-text" : "text-fg"].join(" ")}>
                   {label}
                 </span>
-                <span className="mt-0.5 text-[12px] leading-[1.5] text-fg-muted">{option.description}</span>
+                <span className="mt-0.5 text-caption leading-normal text-fg-muted">{option.description}</span>
               </label>
             );
           })}
@@ -94,7 +94,7 @@ export function StartStep({
         <div className="max-w-md">
           <label
             htmlFor="first-job-url"
-            className="block text-[11px] font-semibold tracking-label text-fg-muted uppercase"
+            className="block text-micro font-semibold tracking-label text-fg-muted uppercase"
           >
             Which company?
           </label>
@@ -110,10 +110,10 @@ export function StartStep({
             placeholder="acme.com"
             aria-invalid={urlError ? true : undefined}
             aria-describedby={urlError ? "first-job-url-error" : undefined}
-            className="hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 text-[14px] text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-[120ms] ease-out-hl hover:border-line-strong focus:bg-surface"
+            className="hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
           />
           {urlError && (
-            <p id="first-job-url-error" role="alert" className="mt-1.5 text-[13px] text-danger">
+            <p id="first-job-url-error" role="alert" className="mt-1.5 text-ui text-danger">
               {urlError}
             </p>
           )}
@@ -121,7 +121,7 @@ export function StartStep({
       )}
 
       {error && (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="text-ui text-danger">
           {error}
         </p>
       )}
@@ -132,7 +132,7 @@ export function StartStep({
         </Button>
         <Link
           href="/welcome?edit=1"
-          className="hl-focusable inline-flex items-center gap-1 rounded text-[13px] text-fg-muted hover:text-fg"
+          className="hl-focusable inline-flex items-center gap-1 rounded text-ui text-fg-muted hover:text-fg"
         >
           <ArrowLeft aria-hidden className="size-3.5" />
           Back to You

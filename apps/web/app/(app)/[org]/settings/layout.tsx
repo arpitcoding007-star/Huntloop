@@ -22,7 +22,7 @@ export default async function SettingsLayout({
     <div className="hl-page max-w-[880px]">
       <SettingsHeading org={org} />
 
-      <div className="mt-5 sm:mt-6">{children}</div>
+      <div className="mt-section">{children}</div>
     </div>
   );
 }

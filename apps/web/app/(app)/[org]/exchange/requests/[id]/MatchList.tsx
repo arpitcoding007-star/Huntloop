@@ -96,8 +96,8 @@ function MatchCard({
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[15px] font-semibold text-fg">{m.offering?.title ?? "An offering that is no longer listed"}</p>
-          <p className="mt-0.5 text-[12px] text-fg-muted">
+          <p className="text-lead font-semibold text-fg">{m.offering?.title ?? "An offering that is no longer listed"}</p>
+          <p className="mt-0.5 text-caption text-fg-muted">
             {m.provider?.name ?? "Unknown supplier"}
             {m.provider?.country ? ` · ${placeLabel(m.provider.country)}` : ""}
           </p>
@@ -112,7 +112,7 @@ function MatchCard({
           )}
           {m.state === "shortlisted" && <Badge variant="brand">Shortlisted</Badge>}
           <span
-            className="rounded-md border border-line px-2 py-0.5 text-[13px] font-semibold text-fg tabular-nums"
+            className="rounded-md border border-line px-2 py-0.5 text-ui font-semibold text-fg tabular-nums"
             title={m.score === null ? "Too little is known to score this match" : "The mean of the measured dimensions"}
           >
             {m.score === null ? "Not scored" : `${m.score} / 100`}
@@ -120,9 +120,9 @@ function MatchCard({
         </div>
       </div>
 
-      {m.offering?.description && <p className="mt-3 text-[13px] text-fg">{m.offering.description}</p>}
+      {m.offering?.description && <p className="mt-3 text-ui text-fg">{m.offering.description}</p>}
 
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[12px] sm:grid-cols-4">
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-caption sm:grid-cols-4">
         {[
           ["Price", price],
           ["Minimum order", m.offering?.moq !== null && m.offering?.moq !== undefined ? m.offering.moq.toLocaleString("en") : null],
@@ -148,9 +148,9 @@ function MatchCard({
           );
         })}
       </ul>
-      {m.explanation && <p className="mt-2 text-[12px] text-fg-muted">{m.explanation}</p>}
+      {m.explanation && <p className="mt-2 text-caption text-fg-muted">{m.explanation}</p>}
       {m.cited.length > 0 && (
-        <ul className="mt-2 space-y-1 text-[12px]" aria-label="Evidence this match cites">
+        <ul className="mt-2 space-y-1 text-caption" aria-label="Evidence this match cites">
           {m.cited.map((e) => (
             <li key={e.id} className="flex flex-wrap items-center gap-2">
               <Badge variant={e.kind === "fact" ? "success" : "neutral"}>{e.kind === "fact" ? "Published" : "Supplier says"}</Badge>

@@ -54,14 +54,14 @@ export default async function CompanyPage({
     <div className="hl-page max-w-[1200px]">
       <Link
         href={`/${org}/companies`}
-        className="hl-focusable inline-flex items-center gap-1.5 rounded-sm text-[13px] text-fg-muted hover:text-fg"
+        className="hl-focusable hl-hit inline-flex items-center gap-1.5 rounded-sm text-ui text-fg-muted hover:text-fg"
       >
         <ArrowLeft className="size-3.5" strokeWidth={1.75} /> Companies
       </Link>
 
       <header className="mt-4">
         <h1 className="hl-heading text-fg">{company.name}</h1>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-fg-muted">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui text-fg-muted">
           <a
             href={`https://${company.canonicalDomain}`}
             target="_blank"
@@ -76,7 +76,7 @@ export default async function CompanyPage({
           ))}
         </div>
         {company.description && (
-          <p className="mt-3 max-w-3xl text-[14px] leading-[1.6] text-fg-secondary">{company.description}</p>
+          <p className="mt-3 max-w-3xl text-body leading-prose text-fg-secondary">{company.description}</p>
         )}
       </header>
 
@@ -86,8 +86,8 @@ export default async function CompanyPage({
         </div>
       )}
 
-      <div className="mt-5 sm:mt-6 grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-4 sm:space-y-6">
+      <div className="mt-section grid gap-stack xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-stack">
           <Card flush>
             <CardHeader
               title="Opportunities"
@@ -107,15 +107,15 @@ export default async function CompanyPage({
                     <li key={o.id} className="flex flex-wrap items-center gap-2 py-2.5 first:pt-0 last:pb-0">
                       <Link
                         href={`/${org}/opportunities/${o.id}`}
-                        className="hl-focusable min-w-0 flex-1 basis-56 rounded-sm text-[13px] font-medium text-fg hover:underline"
+                        className="hl-focusable min-w-0 flex-1 basis-56 rounded-sm text-ui font-medium text-fg hover:underline"
                       >
                         {o.icpName ?? "No profile"}
                       </Link>
                       <PriorityBadge priority={o.priority} reason="The verdict on this opportunity. Open it for the evidence behind it." />
                       <Badge variant="neutral">{statusLabel(o.status)}</Badge>
-                      {o.score !== null && <span className="hl-tabular text-[12px] text-fg-muted">score {o.score}</span>}
+                      {o.score !== null && <span className="hl-tabular text-caption text-fg-muted">score {o.score}</span>}
                       {o.estimatedValueCents !== null && (
-                        <span className="hl-tabular text-[12px] text-fg-muted">
+                        <span className="hl-tabular text-caption text-fg-muted">
                           ${Math.round(o.estimatedValueCents / 100).toLocaleString()}
                         </span>
                       )}
@@ -134,18 +134,18 @@ export default async function CompanyPage({
             <CardHeader title="History" description="Every touch and change, across all of this company's opportunities." />
             <CardBody>
               {timeline.items.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">Nothing has happened with this company yet.</p>
+                <p className="text-ui text-fg-muted">Nothing has happened with this company yet.</p>
               ) : (
                 <ul className="space-y-2.5">
                   {timeline.items.map((item) => (
-                    <li key={item.id} className="text-[13px]">
+                    <li key={item.id} className="text-ui">
                       <span className="text-fg">{item.summary}</span>
                       <span className="text-fg-muted">
                         {" "}
                         · {item.actor ?? (item.actorType === "contact" ? "Them" : "Huntloop")} ·{" "}
                         {new Date(item.occurredAt).toLocaleDateString()}
                       </span>
-                      {item.detail && <p className="text-[12px] text-fg-muted">{item.detail}</p>}
+                      {item.detail && <p className="text-caption text-fg-muted">{item.detail}</p>}
                     </li>
                   ))}
                 </ul>
@@ -154,19 +154,19 @@ export default async function CompanyPage({
           </Card>
         </div>
 
-        <div className="min-w-0 space-y-4 sm:space-y-6">
+        <div className="min-w-0 space-y-stack">
           <Card flush>
             <CardHeader title="People on file" />
             <CardBody>
               {relations.people.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">No contacts found yet.</p>
+                <p className="text-ui text-fg-muted">No contacts found yet.</p>
               ) : (
                 <ul className="space-y-3">
                   {relations.people.map((p) => (
                     <li key={p.id} className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="truncate text-[13px] font-medium text-fg">{p.name}</div>
-                        <div className="truncate text-[12px] text-fg-muted">{p.title ?? "Title unknown"}</div>
+                        <div className="truncate text-ui font-medium text-fg">{p.name}</div>
+                        <div className="truncate text-caption text-fg-muted">{p.title ?? "Title unknown"}</div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         {p.isDecisionMaker && <Badge variant="brand">Decision maker</Badge>}
@@ -192,7 +192,7 @@ export default async function CompanyPage({
           {intel && (intel.funding || intel.leadership.length > 0) && (
             <Card flush>
               <CardHeader title="Funding and leadership" />
-              <CardBody className="space-y-2 text-[13px]">
+              <CardBody className="space-y-2 text-ui">
                 {intel.funding && (
                   <p className="text-fg-secondary">
                     {[

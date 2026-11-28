@@ -32,7 +32,7 @@ export default async function MarketDemandPage({ params }: { params: Promise<{ o
     <div className="hl-page max-w-[1000px]">
       <header>
         <h1 className="hl-heading text-fg">Market demand</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           Open buyer requests on the Exchange, by category and region. Groups of fewer than ten are never shown.
         </p>
       </header>
@@ -62,10 +62,10 @@ export default async function MarketDemandPage({ params }: { params: Promise<{ o
         ) : (
           groups.map(([path, rows]) => (
             <Card key={path}>
-              <h2 className="text-[15px] font-semibold text-fg">{path}</h2>
-              <table className="mt-3 w-full text-left text-[13px]">
+              <h2 className="text-lead font-semibold text-fg">{path}</h2>
+              <table className="mt-3 w-full text-left text-ui">
                 <thead>
-                  <tr className="text-[11px] tracking-label text-fg-muted uppercase">
+                  <tr className="text-micro tracking-label text-fg-muted uppercase">
                     <th className="py-1 pr-3 font-semibold">Region</th>
                     <th className="py-1 pr-3 text-right font-semibold">Open requests</th>
                     <th className="py-1 pr-3 text-right font-semibold">New in 30 days</th>
@@ -86,7 +86,7 @@ export default async function MarketDemandPage({ params }: { params: Promise<{ o
             </Card>
           ))
         )}
-        <p className="text-[11px] text-fg-muted">
+        <p className="text-micro text-fg-muted">
           Counts include requests a buyer chose to have counted, from confirmed accounts, and leave out your own workspace&apos;s. “Ready to buy” is read from what buyers stated about budget and timing.
         </p>
       </div>

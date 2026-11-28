@@ -98,13 +98,13 @@ export function MemoryManager({
   const derived = memories.filter((m) => m.source === "derived");
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-section">
       <Figures>
         <Figure label="You wrote" value={written.length} />
         <Figure label="Huntloop concluded" value={derived.length} />
       </Figures>
 
-      <p className="text-[13px] text-fg-muted">
+      <p className="text-ui text-fg-muted">
         This is the workspace&rsquo;s knowledge, shared by everyone in it. How <em>you</em> like
         to work — and what Huntloop learned about it — is private, under{" "}
         <Link href={`/${org}/settings/you`} className="hl-focusable rounded-sm font-medium text-fg underline decoration-dotted underline-offset-2 hover:text-brand-text">
@@ -116,7 +116,7 @@ export function MemoryManager({
       <FormMessage result={result} />
 
       <section>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="hl-inset flex flex-wrap items-center justify-between gap-3">
           <SectionLabel>What you have told Huntloop</SectionLabel>
           {canWrite && (
             <span className="flex flex-wrap items-center gap-2">
@@ -204,7 +204,7 @@ export function MemoryManager({
       {derived.length > 0 && (
         <section>
           <SectionLabel>What Huntloop worked out</SectionLabel>
-          <p className="mt-2 text-[12px] text-fg-muted">
+          <p className="hl-inset mt-2 text-caption text-fg-muted">
             Conclusions the product drew from what happened, not things you
             said. They can be removed but not rewritten — a conclusion edited in
             place stops being traceable to what produced it.
@@ -300,10 +300,10 @@ function MemoryCard({
           )}
         </div>
 
-        <p className="text-[13px] whitespace-pre-wrap text-fg">{memory.content}</p>
+        <p className="text-ui whitespace-pre-wrap text-fg">{memory.content}</p>
 
         {(memory.sourceUrl || memory.sourceLabel) && (
-          <p className="text-[12px] text-fg-muted">
+          <p className="text-caption text-fg-muted">
             From{" "}
             {memory.sourceUrl ? (
               <a
@@ -454,7 +454,7 @@ function IngestForm({
                   type="file"
                   accept=".pdf,.docx,.txt,.md,.markdown,.csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
                   disabled={busy}
-                  className="hl-focusable block w-full rounded-md border border-line bg-surface px-3 py-2 text-[13px] text-fg file:mr-3 file:rounded file:border-0 file:bg-surface-active file:px-3 file:py-1 file:text-[12px] file:text-fg"
+                  className="hl-focusable block w-full rounded-md border border-line bg-surface px-3 py-2 text-ui text-fg file:mr-3 file:rounded file:border-0 file:bg-surface-active file:px-3 file:py-1 file:text-caption file:text-fg"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file) void readFile(file);
@@ -462,7 +462,7 @@ function IngestForm({
                 />
               )}
             </Field>
-            {reading && <p className="text-[13px] text-fg-muted">Reading {filename}…</p>}
+            {reading && <p className="text-ui text-fg-muted">Reading {filename}…</p>}
             {text && !reading && (
               <Field
                 label="What will be stored"

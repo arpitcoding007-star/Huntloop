@@ -127,7 +127,7 @@ export default async function OpportunityPage({
     <div className="hl-page max-w-[1200px]">
       <Link
         href={`/${org}/opportunities`}
-        className="hl-focusable inline-flex items-center gap-1.5 rounded-sm text-[13px] text-fg-muted transition-colors duration-[120ms] hover:text-fg-secondary"
+        className="hl-focusable hl-hit inline-flex items-center gap-1.5 rounded-sm text-ui text-fg-muted transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary"
       >
         <ArrowLeft className="size-3.5" strokeWidth={1.75} />
         All opportunities
@@ -141,7 +141,7 @@ export default async function OpportunityPage({
             <PriorityBadge priority={o.priority} size="md" reason={o.priorityReason} />
             {o.statedNeed && <Badge variant="brand">Stated need</Badge>}
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-fg-muted">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui text-fg-muted">
             <a
               href={`https://${o.domain}`}
               target="_blank"
@@ -205,9 +205,9 @@ export default async function OpportunityPage({
       {/* Two columns from xl, not lg: at 1024px the workspace sidebar and a
           360px side column left the brief about 240px wide — narrower than
           its own forms. Below xl the side column stacks under the brief. */}
-      <div className="mt-5 sm:mt-6 grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-section grid gap-stack xl:grid-cols-[minmax(0,1fr)_340px]">
         {/* ── Main column ──────────────────────────────────────────────── */}
-        <div className="min-w-0 space-y-4 sm:space-y-6">
+        <div className="min-w-0 space-y-stack">
           {engaged && activity}
           {/* TRUST-003: the model wrote these, and they say so — the same badge
               the evidence list uses, rather than prose that reads like fact. */}
@@ -232,7 +232,7 @@ export default async function OpportunityPage({
               title="Evidence"
               description="Every claim above traces to one of these."
               actions={
-                <span className="text-[12px] text-fg-muted">
+                <span className="text-caption text-fg-muted">
                   {plural(o.evidence.filter((e) => e.kind === "fact").length, "fact")} ·{" "}
                   {plural(
                     o.evidence.filter((e) => e.kind === "inference").length,
@@ -254,7 +254,7 @@ export default async function OpportunityPage({
             />
             <CardBody>
               {o.triggers.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">
+                <p className="text-ui text-fg-muted">
                   No triggers on file. Nothing has changed at this company that we
                   can see.
                 </p>
@@ -265,10 +265,10 @@ export default async function OpportunityPage({
                       key={`${t.type}-${t.date}`}
                       className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
                     >
-                      <span className="text-[13px] text-fg">{t.type}</span>
+                      <span className="text-ui text-fg">{t.type}</span>
                       <div className="flex items-center gap-3">
                         {t.strength !== null && (
-                          <span className="hl-tabular text-[12px] text-fg-muted">
+                          <span className="hl-tabular text-caption text-fg-muted">
                             strength {t.strength}
                           </span>
                         )}
@@ -299,26 +299,26 @@ export default async function OpportunityPage({
               {o.outreachAngle && o.outreachAngle.trim() !== "" ? (
                 <div className="space-y-1.5">
                   <ClaimBadge kind="inference" />
-                  <p className="text-[14px] leading-[1.6] text-fg-secondary">{o.outreachAngle}</p>
+                  <p className="text-body leading-prose text-fg-secondary">{o.outreachAngle}</p>
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
                   <ClaimBadge kind="unknown" />
-                  <p className="text-[14px] leading-[1.6] text-fg-muted">No outreach angle has been written yet.</p>
+                  <p className="text-body leading-prose text-fg-muted">No outreach angle has been written yet.</p>
                 </div>
               )}
               {/* §62 rule 9 and §63: name the speculative parts before the
                   message is written, not after it has been sent. */}
               {o.evidence.some((e) => e.kind === "unknown") && (
                 <div className="rounded-md border border-warning-border bg-warning-surface px-3 py-2.5">
-                  <p className="text-[12px] leading-[1.5] text-warning-text">
+                  <p className="text-caption leading-normal text-warning-text">
                     Do not assert these — they are not established:
                   </p>
                   <ul className="mt-1.5 space-y-1">
                     {o.evidence
                       .filter((e) => e.kind === "unknown")
                       .map((e) => (
-                        <li key={e.claim} className="text-[12px] text-fg-secondary">
+                        <li key={e.claim} className="text-caption text-fg-secondary">
                           · {e.claim}
                         </li>
                       ))}
@@ -331,7 +331,7 @@ export default async function OpportunityPage({
         </div>
 
         {/* ── Side column ──────────────────────────────────────────────── */}
-        <div className="min-w-0 space-y-4 sm:space-y-6">
+        <div className="min-w-0 space-y-stack">
           <Card flush id="decision-makers" className="scroll-mt-20">
             <CardHeader title="Decision makers" />
             <CardBody>
@@ -349,10 +349,10 @@ export default async function OpportunityPage({
                     <li key={b.name}>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="truncate text-[13px] font-medium text-fg">
+                          <div className="truncate text-ui font-medium text-fg">
                             {b.name}
                           </div>
-                          <div className="truncate text-[12px] text-fg-muted">
+                          <div className="truncate text-caption text-fg-muted">
                             {b.title}
                           </div>
                         </div>
@@ -371,7 +371,7 @@ export default async function OpportunityPage({
                         </div>
                       </div>
                       {b.fitReason && (
-                        <p className="mt-1 text-[12px] leading-snug text-fg-muted">
+                        <p className="mt-1 text-caption leading-snug text-fg-muted">
                           {b.fitReason}
                         </p>
                       )}
@@ -379,7 +379,7 @@ export default async function OpportunityPage({
                         {b.email ? (
                           <a
                             href={`mailto:${b.email}`}
-                            className="hl-focusable inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-surface px-2 text-[12px] text-fg-secondary transition-colors duration-[120ms] hover:border-brand-border hover:bg-hover hover:text-fg"
+                            className="hl-focusable inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-surface px-2 text-caption text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
                           >
                             <Mail className="size-3" strokeWidth={1.75} />
                             {b.email}
@@ -392,7 +392,7 @@ export default async function OpportunityPage({
                         ) : b.unverifiedEmail ? (
                           /* TRUST-004: an address outreach would use, shown for
                              what it is — text, not a link, with its status. */
-                          <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-warning-border px-2 text-[12px] text-fg-secondary">
+                          <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-warning-border px-2 text-caption text-fg-secondary">
                             <Mail className="size-3" strokeWidth={1.75} />
                             {b.unverifiedEmail}
                             <span className="text-warning-text">· {b.emailStatus ?? "unverified"}</span>
@@ -400,7 +400,7 @@ export default async function OpportunityPage({
                         ) : (
                           /* No address is a real answer. Rendering a guessed
                              one would be the §78 failure this avoids. */
-                          <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-line px-2 text-[12px] text-fg-muted">
+                          <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-line px-2 text-caption text-fg-muted">
                             <Mail className="size-3" strokeWidth={1.75} />
                             No verified address
                           </span>
@@ -411,7 +411,7 @@ export default async function OpportunityPage({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`${b.name} on LinkedIn`}
-                            className="hl-focusable inline-flex size-7 items-center justify-center rounded-md border border-line bg-surface text-fg-secondary transition-colors duration-[120ms] hover:border-brand-border hover:bg-hover hover:text-fg"
+                            className="hl-focusable inline-flex size-7 items-center justify-center rounded-md border border-line bg-surface text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
                           >
                             <BriefcaseBusiness className="size-3" strokeWidth={1.75} />
                           </a>
@@ -487,11 +487,11 @@ function Prose({
   return (
     <section>
       <div className="flex items-center gap-2">
-        <SectionLabel>{title}</SectionLabel>
+        <SectionLabel inset={false}>{title}</SectionLabel>
         {!established && <ClaimBadge kind="unknown" />}
         {established && inferred && <ClaimBadge kind="inference" />}
         {established && writtenAt && (
-          <span className="text-[12px] text-fg-muted">
+          <span className="text-caption text-fg-muted">
             Written{" "}
             {new Date(writtenAt).toLocaleDateString("en-GB", {
               day: "numeric",
@@ -506,9 +506,9 @@ function Prose({
         className={
           established
             ? emphasis
-              ? "mt-2 text-[15px] leading-[1.6] text-fg"
-              : "mt-2 text-[14px] leading-[1.6] text-fg-secondary"
-            : "mt-2 text-[14px] leading-[1.6] text-fg-muted"
+              ? "mt-2 text-lead leading-prose text-fg"
+              : "mt-2 text-body leading-prose text-fg-secondary"
+            : "mt-2 text-body leading-prose text-fg-muted"
         }
       >
         {established ? body : (fallback ?? "Not established by the evidence on file.")}

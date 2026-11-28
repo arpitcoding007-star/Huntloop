@@ -180,7 +180,7 @@ export function Analyzer({
     <div className="hl-page max-w-[900px]">
       <header>
         <h1 className="hl-heading text-fg">Analyze a URL</h1>
-        <p className="mt-1 max-w-xl text-[13px] leading-[1.5] text-fg-muted">
+        <p className="mt-1 max-w-xl text-ui leading-normal text-fg-muted">
           Paste any company&rsquo;s website. Huntloop researches it against{" "}
           {org}&rsquo;s ICP and tells you whether it is worth contacting —{" "}
           <span className="text-fg-secondary">including when it isn&rsquo;t.</span>
@@ -220,7 +220,7 @@ export function Analyzer({
             onChange={(e) => setUrl(e.target.value)}
             aria-label="Company website"
             placeholder="https://company.com"
-            className="hl-focusable h-10 w-full rounded-md border border-line bg-field pr-3 pl-9 text-[14px] text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-[120ms] ease-out-hl hover:border-line-strong focus:bg-surface"
+            className="hl-focusable h-10 w-full rounded-md border border-line bg-field pr-3 pl-9 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
           />
         </div>
         <Button
@@ -235,9 +235,9 @@ export function Analyzer({
       </form>
 
       {phase === "running" && (
-        <div className="mt-5 sm:mt-6">
-          <SectionLabel>Researching</SectionLabel>
-          <p className="mt-2 text-[13px] text-fg-muted">
+        <div className="mt-section">
+          <SectionLabel inset={false}>Researching</SectionLabel>
+          <p className="mt-2 text-ui text-fg-muted">
             Reading their site and judging it against your ICP. This reads
             several pages, so it takes a moment.
           </p>
@@ -246,16 +246,16 @@ export function Analyzer({
       )}
 
       {phase === "done" && q && (
-        <div className="mt-5 sm:mt-6 space-y-4 sm:space-y-6">
+        <div className="mt-section space-y-stack">
           {/* The screen never lets a worked example pass for a real verdict. */}
           {result?.source === "unconfigured" && (
             <p
               role="status"
-              className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-[13px] leading-[1.5] text-fg-secondary"
+              className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
             >
               <span className="font-medium text-warning-text">No model is connected.</span>{" "}
               This is a worked example, not an assessment — nothing fetched{" "}
-              <span className="font-mono text-[12px] text-fg">{q.canonicalDomain}</span>, and
+              <span className="font-mono text-caption text-fg">{q.canonicalDomain}</span>, and
               it can&rsquo;t be saved. Real verdicts appear once this deployment has an AI
               model configured.
             </p>
@@ -265,7 +265,7 @@ export function Analyzer({
             <CardHeader
               title={
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[14px]">{q.canonicalDomain}</span>
+                  <span className="font-mono text-body">{q.canonicalDomain}</span>
                   <PriorityBadge priority={q.priority} reason={q.priorityReason} />
                 </span>
               }
@@ -279,14 +279,14 @@ export function Analyzer({
               }
             />
             <CardBody className="space-y-4">
-              <p className="text-[14px] leading-[1.6] text-fg-secondary">{q.summary}</p>
+              <p className="text-body leading-prose text-fg-secondary">{q.summary}</p>
 
               {/* The recommendation gets the same visual weight whether it is
                   "contact this week" or "don't". A refusal rendered quietly
                   reads as a failure of the tool rather than an answer. */}
               <div
                 className={[
-                  "rounded-md border px-4 py-3",
+                  "rounded-md border px-card py-3",
                   q.priority === "ignore"
                     ? "border-line bg-surface-active"
                     : "border-brand-border bg-brand-surface",
@@ -295,7 +295,7 @@ export function Analyzer({
                 <SectionLabel variant="eyebrow">Recommendation</SectionLabel>
                 <p
                   className={[
-                    "mt-1.5 text-[14px] leading-[1.6]",
+                    "mt-1.5 text-body leading-prose",
                     q.priority === "ignore" ? "text-fg-secondary" : "text-brand-text",
                   ].join(" ")}
                 >
@@ -329,7 +329,7 @@ export function Analyzer({
               />
               <CardBody>
                 {timing === null && (
-                  <p className="text-[13px] leading-[1.6] text-fg-muted">
+                  <p className="text-ui leading-prose text-fg-muted">
                     Not checked yet. This reasons over the evidence above — it
                     fetches nothing new, so it can only tell you what the
                     evidence already supports.
@@ -341,7 +341,7 @@ export function Analyzer({
                 )}
 
                 {timing && timing !== "running" && timing.error && (
-                  <p className="text-[13px] leading-[1.6] text-danger">
+                  <p className="text-ui leading-prose text-danger">
                     {timing.error}
                   </p>
                 )}
@@ -354,7 +354,7 @@ export function Analyzer({
                           <Badge variant="brand">
                             {URGENCY_LABELS[timing.result.whyNow.urgency!]}
                           </Badge>
-                          <span className="text-[11px] tracking-label text-fg-muted uppercase">
+                          <span className="text-micro tracking-label text-fg-muted uppercase">
                             {timing.result.whyNow.confidence} confidence
                           </span>
                         </>
@@ -367,7 +367,7 @@ export function Analyzer({
                       )}
                     </div>
 
-                    <p className="text-[14px] leading-[1.6] text-fg-secondary">
+                    <p className="text-body leading-prose text-fg-secondary">
                       {timing.result.whyNow.reason}
                     </p>
 
@@ -381,7 +381,7 @@ export function Analyzer({
                           {timing.result.whyNow.basedOn.map((claim) => (
                             <li
                               key={claim}
-                              className="border-l-2 border-line pl-2.5 text-[13px] leading-[1.5] text-fg-muted"
+                              className="border-l-2 border-line pl-2.5 text-ui leading-normal text-fg-muted"
                             >
                               {claim}
                             </li>
@@ -409,9 +409,9 @@ export function Analyzer({
               inferred from an absence. This is the limit a reader would never
               guess — the verdict is drawn from one website, because the scan
               pipeline that reads everything else does not run yet. */}
-          <p className="rounded-lg border border-line-subtle bg-surface px-4 py-3 text-[12px] leading-[1.6] text-fg-muted">
+          <p className="rounded-lg border border-line-subtle bg-surface px-card py-3 text-caption leading-prose text-fg-muted">
             <span className="text-fg-secondary">What this verdict could see:</span>{" "}
-            <span className="font-mono text-[11px] text-fg-secondary">
+            <span className="font-mono text-micro text-fg-secondary">
               {result?.readDomains.join(", ")}
             </span>
             . No news, funding, hiring or social sources were consulted — those
@@ -420,7 +420,7 @@ export function Analyzer({
             <em>trigger freshness</em> is often unknown here.
           </p>
 
-          <p className="flex flex-wrap items-center gap-1.5 text-[12px] text-fg-muted">
+          <p className="flex flex-wrap items-center gap-1.5 text-caption text-fg-muted">
             <ClaimBadge kind="fact" /> observed at a source ·
             <ClaimBadge kind="inference" /> concluded by a model ·
             <ClaimBadge kind="unknown" /> not established.

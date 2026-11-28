@@ -189,7 +189,7 @@ export function CompanyStep({
         <h1 className="hl-title text-fg">
           {forClient ? "What does your client sell?" : "What does your company sell?"}
         </h1>
-        <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+        <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
           {forClient
             ? "Give us their website and Huntloop will read it — what they sell, who buys it, and what problem it solves. This workspace hunts for their customers, and you can set up another client later."
             : "Give us your website and Huntloop will read it — what you sell, who buys it, and what problem it solves. You’ll check the result before anything else happens."}
@@ -197,7 +197,7 @@ export function CompanyStep({
 
         {isAgency && (
           <fieldset className="mt-5">
-            <legend className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+            <legend className="text-micro font-semibold tracking-label text-fg-muted uppercase">
               Who is this workspace for?
             </legend>
             <div role="group" className="mt-2 flex flex-wrap gap-1.5">
@@ -213,7 +213,7 @@ export function CompanyStep({
                   aria-pressed={subject === value}
                   onClick={() => setSubject(value)}
                   className={[
-                    "hl-focusable h-8 rounded-md border px-3 text-[13px] transition-colors duration-[120ms]",
+                    "hl-focusable h-8 rounded-md border px-3 text-ui transition-colors duration-(--hl-duration-fast)",
                     subject === value
                       ? "border-brand-border bg-brand-surface text-brand-text"
                       : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg",
@@ -223,7 +223,7 @@ export function CompanyStep({
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[12px] leading-[1.5] text-fg-muted">
+            <p className="mt-1.5 text-caption leading-normal text-fg-muted">
               Each client gets its own workspace, profile and pipeline. You
               switch between them from the workspace menu.
             </p>
@@ -267,7 +267,7 @@ export function CompanyStep({
                 onChange={(e) => setUrl(e.target.value)}
                 aria-label={forClient ? "Your client's website" : "Your company website"}
                 placeholder={forClient ? "https://theirclient.com" : "https://yourcompany.com"}
-                className="hl-focusable h-10 w-full rounded-md border border-line bg-field pr-3 pl-9 text-[14px] text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-[120ms] ease-out-hl hover:border-line-strong focus:bg-surface"
+                className="hl-focusable h-10 w-full rounded-md border border-line bg-field pr-3 pl-9 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
               />
             </div>
             <Button type="submit" variant="primary" size="lg">
@@ -279,7 +279,7 @@ export function CompanyStep({
               already fixed, and showing a preview of something unchangeable
               reads as an offer to change it. */}
           {!org && preview && (
-            <p className="mt-2 text-[12px] text-fg-muted">
+            <p className="mt-2 text-caption text-fg-muted">
               Your workspace will be{" "}
               <span className="font-mono text-fg-secondary">/{preview}</span>
               {" — this can't be changed later."}
@@ -296,7 +296,7 @@ export function CompanyStep({
         <h1 className="hl-title text-fg">
           Reading {url || "your website"}…
         </h1>
-        <p className="mt-1.5 text-[14px] text-fg-muted">
+        <p className="mt-1.5 text-body text-fg-muted">
           Working out what you sell, who buys it, and why. This reads several
           pages, so it takes a moment.
         </p>
@@ -312,7 +312,7 @@ export function CompanyStep({
       <h1 className="hl-title text-fg">
         Here&rsquo;s what we understood
       </h1>
-      <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+      <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
         Fix anything that&rsquo;s wrong. Everything after this — your ideal
         customer, your sources, every opportunity — is built on it.
       </p>
@@ -321,13 +321,13 @@ export function CompanyStep({
       {result?.source === "unconfigured" && (
         <p
           role="status"
-          className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-[13px] leading-[1.5] text-fg-secondary"
+          className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
         >
           <span className="font-medium text-warning-text">No model is connected.</span>{" "}
           These are worked examples, not a reading of your site — nothing fetched{" "}
           {url || "your website"}. Add{" "}
-          <span className="font-mono text-[12px] text-fg">ANTHROPIC_API_KEY</span> to{" "}
-          <span className="font-mono text-[12px] text-fg">apps/web/.env.local</span> to
+          <span className="font-mono text-caption text-fg">ANTHROPIC_API_KEY</span> to{" "}
+          <span className="font-mono text-caption text-fg">apps/web/.env.local</span> to
           make this real.
         </p>
       )}
@@ -344,7 +344,7 @@ export function CompanyStep({
               onChange={(e) => setCompanyName(e.target.value)}
               aria-label="Company name"
               maxLength={200}
-              className="hl-focusable -mx-1 w-full rounded-sm bg-transparent px-1 text-[15px] font-semibold text-fg"
+              className="hl-focusable -mx-1 w-full rounded-sm bg-transparent px-1 text-lead font-semibold text-fg"
             />
           }
           description={result?.understanding.canonicalDomain ?? url}
@@ -358,7 +358,7 @@ export function CompanyStep({
           {findings.map((f, i) => (
             <div key={f.field}>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+                <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">
                   {f.label}
                 </span>
                 <ClaimBadge kind={f.kind} confidence={f.confidence ?? undefined} />
@@ -366,7 +366,7 @@ export function CompanyStep({
                   <button
                     type="button"
                     onClick={() => setEditing(i)}
-                    className="hl-focusable ml-auto inline-flex items-center gap-1 rounded-sm text-[12px] text-fg-muted transition-colors duration-[120ms] hover:text-fg-secondary"
+                    className="hl-focusable ml-auto inline-flex items-center gap-1 rounded-sm text-caption text-fg-muted transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary"
                   >
                     <Pencil className="size-3" strokeWidth={1.75} />
                     Edit
@@ -391,10 +391,10 @@ export function CompanyStep({
                     )
                   }
                   onBlur={() => setEditing(null)}
-                  className="hl-focusable mt-2 w-full resize-y rounded-md border border-line bg-field px-2.5 py-2 text-[14px] leading-[1.6] text-fg transition-[border-color,background-color] duration-[120ms] ease-out-hl hover:border-line-strong focus:bg-surface"
+                  className="hl-focusable mt-2 w-full resize-y rounded-md border border-line bg-field px-2.5 py-2 text-body leading-prose text-fg transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
                 />
               ) : (
-                <p className="mt-1.5 text-[14px] leading-[1.6] text-fg-secondary">
+                <p className="mt-1.5 text-body leading-prose text-fg-secondary">
                   {f.value}
                 </p>
               )}
@@ -406,7 +406,7 @@ export function CompanyStep({
                   href={f.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hl-focusable mt-1 inline-block truncate rounded-sm font-mono text-[12px] text-fg-muted underline decoration-dotted underline-offset-2 transition-colors duration-[120ms] hover:text-fg-secondary"
+                  className="hl-focusable mt-1 inline-block truncate rounded-sm font-mono text-caption text-fg-muted underline decoration-dotted underline-offset-2 transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary"
                 >
                   {f.sourceUrl}
                 </a>
@@ -417,7 +417,7 @@ export function CompanyStep({
       </Card>
 
       {saveError && (
-        <p role="alert" className="mt-4 max-w-2xl text-[13px] text-danger">
+        <p role="alert" className="mt-4 max-w-2xl text-ui text-danger">
           {saveError}
         </p>
       )}

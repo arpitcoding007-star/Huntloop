@@ -29,17 +29,17 @@ export function ChangesCard({
   const stat = (n: number, one: string, many: string, href: string) => (
     <Link
       href={href}
-      className="hl-focusable flex flex-col rounded-md px-3 py-2 transition-colors duration-[120ms] hover:bg-hover"
+      className="hl-focusable flex flex-col rounded-md px-3 py-2 transition-colors duration-(--hl-duration-fast) hover:bg-hover"
     >
-      <span className="hl-tabular text-[20px] leading-7 font-semibold text-fg">{n}</span>
-      <span className="text-[12px] text-fg-muted">{n === 1 ? one : many}</span>
+      <span className="hl-tabular text-heading leading-7 font-semibold text-fg">{n}</span>
+      <span className="text-caption text-fg-muted">{n === 1 ? one : many}</span>
     </Link>
   );
 
   return (
     <>
       {seen}
-      <Card flush className="mb-5 sm:mb-6">
+      <Card flush className="mb-section">
         <CardHeader title="What changed" description={`New ${window.label}.`} />
         <div className="grid grid-cols-3 gap-1 px-2 pb-2">
           {stat(changes.opportunities, "opportunity found", "opportunities found", `/${org}/opportunities`)}
@@ -47,9 +47,9 @@ export function ChangesCard({
           {stat(changes.replies, "reply received", "replies received", `/${org}/needs-you`)}
         </div>
         {changes.recent.length > 0 && (
-          <ul className="border-t border-line-subtle px-4 sm:px-5 py-3">
+          <ul className="border-t border-line-subtle px-card py-3">
             {changes.recent.map((r, i) => (
-              <li key={`${r.company}-${i}`} className="flex flex-wrap items-center gap-x-2 py-1 text-[13px]">
+              <li key={`${r.company}-${i}`} className="flex flex-wrap items-center gap-x-2 py-1 text-ui">
                 {r.companyId ? (
                   <Link href={`/${org}/companies/${r.companyId}`} className="hl-focusable rounded-sm font-medium text-fg hover:underline">
                     {r.company}

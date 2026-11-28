@@ -63,7 +63,7 @@ export default async function StartPage({
   return (
     <>
       <h1 className="hl-title text-fg">What do you want to get done first?</h1>
-      <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+      <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
         Pick one. Huntloop asks for anything else it needs when you get there, and
         learns how you like to work as you use it.
       </p>

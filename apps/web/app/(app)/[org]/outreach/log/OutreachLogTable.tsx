@@ -81,7 +81,7 @@ export function OutreachLogTable({
       render: (r) => (
         <Link href={`/${org}/opportunities/${r.opportunityId}`} className="hl-focusable block min-w-0 rounded-sm">
           <div className="truncate font-medium text-fg">{r.company}</div>
-          {r.contact && <div className="truncate text-[12px] text-fg-muted">{r.contact}</div>}
+          {r.contact && <div className="truncate text-caption text-fg-muted">{r.contact}</div>}
         </Link>
       ),
     },
@@ -212,7 +212,7 @@ function FilterSelect({
   return (
     <Field label={label} className="min-w-[140px]">
       {(field) => (
-        <Select {...field} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 text-[13px]">
+        <Select {...field} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 text-ui">
           {options.map(([v, l]) => (
             <option key={v} value={v}>
               {l}

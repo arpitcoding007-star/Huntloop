@@ -67,10 +67,10 @@ export function JoinRequests({
               className="flex flex-wrap items-center gap-3 rounded-lg border border-line-subtle bg-surface px-3 py-2.5"
             >
               <div className="min-w-0 flex-1 basis-56">
-                <p className="truncate text-[13px] font-medium text-fg">
+                <p className="truncate text-ui font-medium text-fg">
                   {request.email}
                 </p>
-                <p className="text-[12px] text-fg-muted">
+                <p className="text-caption text-fg-muted">
                   <Freshness date={request.requestedAt} label="Asked" />
                 </p>
               </div>
@@ -99,7 +99,7 @@ export function JoinRequests({
         </ul>
 
         {error && (
-          <p role="alert" className="mt-3 text-[13px] text-danger">
+          <p role="alert" className="mt-3 text-ui text-danger">
             {error}
           </p>
         )}

@@ -46,7 +46,7 @@ export default async function LoginPage({
   return (
     <>
       <h1 className="hl-title text-fg">Sign in</h1>
-      <p className="mt-1.5 mb-6 text-[13px] text-fg-muted">
+      <p className="mt-1.5 mb-6 text-ui text-fg-muted">
         Know who needs you before you reach out.
       </p>
 
@@ -59,7 +59,7 @@ export default async function LoginPage({
 
       <AuthForm mode="login" next={next} />
 
-      <p className="mt-6 text-[13px] text-fg-muted">
+      <p className="mt-6 text-ui text-fg-muted">
         No account?{" "}
         <Link
           href="/signup"

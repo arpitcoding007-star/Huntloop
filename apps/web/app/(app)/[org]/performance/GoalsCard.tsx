@@ -116,10 +116,10 @@ function Pace({
     return (
       <div>
         <div className="flex items-baseline justify-between">
-          <span className="text-[13px] text-fg-secondary">{label}</span>
-          <span className="hl-tabular text-[15px] text-fg">{value}</span>
+          <span className="text-ui text-fg-secondary">{label}</span>
+          <span className="hl-tabular text-lead text-fg">{value}</span>
         </div>
-        <p className="text-[12px] text-fg-muted">No goal set.</p>
+        <p className="text-caption text-fg-muted">No goal set.</p>
       </div>
     );
   }
@@ -129,9 +129,9 @@ function Pace({
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <span className="text-[13px] text-fg-secondary">{label}</span>
-        <span className="hl-tabular text-[15px] text-fg">
-          {value} <span className="text-[12px] text-fg-muted">of {goal}</span>
+        <span className="text-ui text-fg-secondary">{label}</span>
+        <span className="hl-tabular text-lead text-fg">
+          {value} <span className="text-caption text-fg-muted">of {goal}</span>
         </span>
       </div>
       <div
@@ -144,7 +144,7 @@ function Pace({
       >
         <div className={ahead ? "h-full bg-success" : "h-full bg-warning"} style={{ width: `${width}%` }} />
       </div>
-      <p className="mt-1 text-[12px] text-fg-muted">
+      <p className="mt-1 text-caption text-fg-muted">
         {ahead ? "On pace" : "Behind pace"} — about {expected} by now for an even pace.
       </p>
     </div>
