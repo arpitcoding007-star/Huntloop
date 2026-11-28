@@ -30,6 +30,12 @@ ship from.
   code-side items one pull request at a time.
 
 ### Engineering
+- An evaluation for email drafting (`packages/ai/evals/personalize-message`):
+  20 reviewed cases run through the real task and graded by its own
+  validation, the send gate, house rules and a Claude Sonnet 5.5 judge on
+  grounding, with a report per run. Its self-test runs in `npm test` with no
+  API call; `npm run eval:drafts -- --live` measures the first live run once
+  a key exists.
 - Lint reports no warnings: three unused `eslint-disable` directives are gone.
 - The engine's 5,400-line test file is split into twelve files by subject
   under `packages/jobs/scripts/verify-jobs/`. The same 648 checks run.

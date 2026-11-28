@@ -21,6 +21,7 @@
     "verify": "npm run typecheck && npm run lint && npm test && npm run audit:site && npm run build && npm run audit:bundle",
     "audit:bundle": "node scripts/bundle-budget.mjs",
     "live-check": "node --experimental-strip-types scripts/live-check.ts",
+    "eval:drafts": "node --experimental-strip-types --no-warnings packages/ai/evals/personalize-message/run-eval.mjs",
     "load:rate-limit": "node scripts/load-rate-limit.mjs"
   },
   "engines": {
