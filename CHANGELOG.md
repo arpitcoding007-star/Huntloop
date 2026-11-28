@@ -61,6 +61,12 @@ ship from.
   siblings open a priority view. Pages that match still come first.
 
 ### Changed
+- The Needs-you count in the sidebar stays current: it is asked again after
+  each page change, when the window regains focus, and every minute while
+  the tab is visible (never while it is hidden, and backing off to five
+  minutes after errors). It used to show the number from the last full page
+  load. The count ranks the queue without reading the context the cards
+  need. Step 6 of `design/navigation/PLAN.md`.
 - The top bar is 48px instead of 64, and from desktop width its left block
   is exactly the sidebar's width, so the search field is centred over the
   page. With the sidebar panel hidden, the workspace switcher becomes the

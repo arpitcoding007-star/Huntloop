@@ -71,9 +71,25 @@ export const getDefaultNeedsYou = cache(async (orgSlug: string): Promise<Loaded<
   return getNeedsYou(orgSlug, defaultOwnership(layout.defaultFilter));
 });
 
+/**
+ * How many items the default queue holds, for the shell's live count (nav
+ * step 6, PLAN.md §13). The same gather and rank as the queue, so the number
+ * cannot disagree with the list, without the context read that only the
+ * rendered cards need. The shell polls this every minute while the tab is
+ * visible; the context read is the part of the queue whose cost grows with
+ * what is shown.
+ */
+export async function countDefaultNeedsYou(orgSlug: string): Promise<number | null> {
+  const onboarding = await getOnboardingState(orgSlug);
+  const layout = personalize(onboarding?.role ?? null, onboarding?.goals ?? [], orgSlug);
+  const res = await getNeedsYou(orgSlug, defaultOwnership(layout.defaultFilter), { context: false });
+  return res.data.items.length;
+}
+
 export async function getNeedsYou(
   orgSlug: string,
   filter: OwnershipFilter = "everyone",
+  { context = true }: { context?: boolean } = {},
 ): Promise<Loaded<NeedsYou>> {
   return load(
     async (db) => {
@@ -101,7 +117,7 @@ export async function getNeedsYou(
       });
 
       return {
-        items: await withContext(db, orgId, items),
+        items: context ? await withContext(db, orgId, items) : items,
         total: candidates.length,
         filter,
         quietAfterBusinessDays: quietAfter,

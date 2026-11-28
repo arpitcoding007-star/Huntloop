@@ -1,6 +1,8 @@
 "use client";
 
 import { searchRecordsAction } from "./search-actions";
+import { getShellCountsAction } from "./shell-actions";
+import { useLiveValue } from "../../../lib/use-live-counts";
 import { paletteActions } from "../../../lib/palette-actions";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -89,9 +91,20 @@ export function OrgShell({
    * layout because it attaches icon components, which cannot cross the
    * server→client boundary as props.
    */
+  /* The Needs-you count, kept fresh across client navigations (M-6, nav step
+     6). A null answer is a failed read: keep the last number and back off. */
+  const needsYou = useLiveValue(
+    chrome.needsYou,
+    async () => {
+      const { needsYou: n } = await getShellCountsAction(org);
+      if (n === null) throw new Error("count unavailable");
+      return n;
+    },
+    pathname,
+  );
   const { sections, footerSections } = useMemo(
-    () => buildNav({ org, flags: { exchange: chrome.exchange }, needsYou: chrome.needsYou }),
-    [org, chrome.exchange, chrome.needsYou],
+    () => buildNav({ org, flags: { exchange: chrome.exchange }, needsYou }),
+    [org, chrome.exchange, needsYou],
   );
 
   /* Stable across renders, because the Sidebar binds ⌘K against it. The
