@@ -106,7 +106,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             title={label}
             onClick={() => setPreference(value)}
             className={cn(
-              "hl-focusable flex size-7 items-center justify-center rounded-tile transition-colors duration-(--hl-duration-fast)",
+              "hl-focusable flex size-7 pointer-coarse:size-8 items-center justify-center rounded-tile transition-colors duration-(--hl-duration-fast)",
               active
                 ? "bg-toolbar-hover text-fg"
                 : "text-fg-muted hover:bg-toolbar-hover hover:text-fg",

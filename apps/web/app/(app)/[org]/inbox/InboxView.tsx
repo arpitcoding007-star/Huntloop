@@ -228,7 +228,7 @@ function ThreadCard({
                     <Select
                       value={thread.classification}
                       disabled={pending}
-                      className="mt-0 h-7 w-[140px] text-caption"
+                      className="mt-0 h-7 pointer-coarse:h-8 w-[140px] text-caption"
                       title="How Huntloop read this reply. Change it if it is wrong."
                       onChange={(e) =>
                         start(async () => {

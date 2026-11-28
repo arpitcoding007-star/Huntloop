@@ -158,7 +158,7 @@ export function AgentPanel({
               type="button"
               disabled={pending}
               onClick={() => setDraft(s)}
-              className="hl-focusable rounded-md border border-line bg-surface px-2 py-1 text-caption text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg disabled:opacity-60"
+              className="hl-focusable rounded-md border border-line bg-surface px-2 py-1 text-caption text-fg-secondary pointer-coarse:py-2 transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg disabled:opacity-60"
             >
               {s}
             </button>
