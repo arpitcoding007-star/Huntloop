@@ -316,7 +316,11 @@ function check(phase, id, title, ok, sev, detail) {
   for (const f of walk("apps/web/app")) {
     if (!f.endsWith(".tsx")) continue;
     const src = read(f) ?? "";
-    const hits = [...src.matchAll(/<a\s[^>]*href=[{"]`?\/(?!\/)/g)].length;
+    /* A `download` link is a file, not a page: `next/link` would attempt a
+       client-side navigation to a route handler, so a raw <a> is right. */
+    const hits = [...src.matchAll(/<a\s[^>]*>/g)].filter(
+      (m) => /href=[{"]`?\/(?!\/)/.test(m[0]) && !/\sdownload[\s>=]/.test(m[0]),
+    ).length;
     if (hits) {
       rawInternal += hits;
       offenders.push(`${relative(".", f).split(sep).join("/")}(${hits})`);

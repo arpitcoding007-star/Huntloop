@@ -207,6 +207,7 @@ for anyone with a verified factor (ML-2b, a migration).
 |---|---|---|
 | CSP is report-only | Medium | Deliberate; flip after a quiet week |
 | No load test of the rate limiter | Medium | Proven at the database level only |
+| `audit_logs` covers application actions only | Low | Settings → Activity reads it and exports it as CSV (ML-9); sign-ins live in Supabase Auth's own log |
 | No MFA enforcement in the database (ML-2b) | Medium | Two-step sign-in is enforced by `proxy.ts`; the migration is planned |
 | No SSO / SCIM | Low | Deferred |
 | No automated schema-drift check | Medium | `types.ts` is hand-maintained |

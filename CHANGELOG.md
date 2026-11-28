@@ -9,6 +9,10 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- Settings → Activity has **Download CSV**: the whole activity log, oldest
+  first, for owners and admins, with the screen's labels beside the raw
+  action codes. The screen still shows the newest 200. Each download is
+  itself recorded.
 - Settings → General shows **Plan and usage**: model runs, emails,
   enrichments and qualified opportunities this month, and seats, each as
   "412 of 1,000", with a warning from four fifths of a limit. Until now a

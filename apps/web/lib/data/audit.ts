@@ -155,6 +155,57 @@ export async function listAudit(
   }));
 }
 
+/** The most rows one export carries. Past it the file says so, rather than timing out. */
+export const AUDIT_EXPORT_MAX = 50_000;
+/** PostgREST answers at most this many rows per request on Supabase. */
+const PAGE = 1000;
+
+/**
+ * The whole trail for the CSV export (ML-9), oldest first, so the file reads
+ * as a history. Paged because a hosted PostgREST caps every answer at 1,000
+ * rows and would otherwise return the first thousand as if they were all.
+ * Ordered by time and then id, so a page boundary between two entries with
+ * the same timestamp neither repeats nor skips one.
+ */
+export async function listAuditForExport(
+  db: TenantClient,
+  orgId: string,
+  max = AUDIT_EXPORT_MAX,
+): Promise<{ records: AuditRecord[]; truncated: boolean }> {
+  const rows: { id: unknown; action: unknown; actor_id: string | null; target_type: string | null; target_id: string | null; meta: unknown; created_at: unknown }[] = [];
+  for (let from = 0; from < max; from += PAGE) {
+    const to = Math.min(from + PAGE, max) - 1;
+    const { data, error } = await db
+      .from("audit_logs")
+      .select("id, action, actor_id, target_type, target_id, meta, created_at")
+      .eq("org_id", orgId)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to);
+    if (error) throw new Error(`listAuditForExport: ${error.message}`);
+    rows.push(...(data ?? []));
+    if ((data ?? []).length < to - from + 1) break;
+  }
+  let truncated = false;
+  if (rows.length >= max) {
+    const { count } = await db.from("audit_logs").select("id", { count: "exact", head: true }).eq("org_id", orgId);
+    truncated = (count ?? 0) > rows.length;
+  }
+
+  const names = await resolveNames(db, rows.map((r) => r.actor_id).filter(Boolean) as string[]);
+  const records = rows.map((row) => ({
+    id: String(row.id),
+    action: String(row.action),
+    actorId: row.actor_id ?? null,
+    actorName: row.actor_id ? (names.get(String(row.actor_id)) ?? null) : null,
+    targetType: row.target_type ?? null,
+    targetId: row.target_id ?? null,
+    meta: (row.meta ?? {}) as Record<string, unknown>,
+    createdAt: String(row.created_at),
+  }));
+  return { records, truncated };
+}
+
 /**
  * uuid → a name a person recognises, for the ids on this page.
  *
