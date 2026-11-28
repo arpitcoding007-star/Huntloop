@@ -100,7 +100,7 @@ export default async function ActivityLogPage({
         <a
           href={`/${org}/settings/activity/export`}
           download
-          className="hl-focusable inline-flex h-9 items-center gap-2 rounded-[8px] border border-line bg-surface px-3 text-[13px] font-medium text-fg hover:border-brand-border hover:bg-hover"
+          className="hl-focusable inline-flex h-9 items-center gap-2 rounded-tile border border-line bg-surface px-3 text-ui font-medium text-fg hover:border-brand-border hover:bg-hover"
         >
           <Download aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
           Download CSV

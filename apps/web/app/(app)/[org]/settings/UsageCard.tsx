@@ -26,12 +26,12 @@ export function UsageCard({ rows, planName }: { rows: UsageRow[]; planName: stri
       />
       <CardBody className="space-y-3">
         {warned.length > 0 && (
-          <p className="text-[13px] text-fg-secondary">
+          <p className="text-ui text-fg-secondary">
             {warned.length === 1 ? "One limit is" : `${warned.length} limits are`} at or past four fifths of the plan. When a
             limit is reached, that action is refused until the count resets or the plan changes.
           </p>
         )}
-        <dl className="divide-y divide-line-subtle rounded-[8px] border border-line">
+        <dl className="divide-y divide-line-subtle rounded-tile border border-line">
           {rows.map((r) => {
             const level = usageLevel(r.used, r.limit, r.readable);
             const badge = level === "near" || level === "at" || level === "unknown" ? BADGE[level] : null;
@@ -42,7 +42,7 @@ export function UsageCard({ rows, planName }: { rows: UsageRow[]; planName: stri
                  bar takes whatever width is left, so "845 of 1,000 this
                  month" cannot break across lines or push the badge sideways. */
               <div key={r.metric} className="flex flex-col gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-4">
-                <dt className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-fg">
+                <dt className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-ui text-fg">
                   <span>{r.label}</span>
                   {badge && (
                     <Badge variant={badge.variant} className="shrink-0 whitespace-nowrap">
@@ -50,7 +50,7 @@ export function UsageCard({ rows, planName }: { rows: UsageRow[]; planName: stri
                     </Badge>
                   )}
                 </dt>
-                <dd className="flex items-center gap-3 text-[13px] tabular-nums text-fg-secondary">
+                <dd className="flex items-center gap-3 text-ui tabular-nums text-fg-secondary">
                   {share !== null && (
                     <span aria-hidden className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-hover sm:w-24 sm:flex-none">
                       <span

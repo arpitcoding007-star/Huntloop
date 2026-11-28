@@ -76,13 +76,13 @@ export function TwoStepCard({ org, authenticators, live }: { org: string; authen
       />
       <CardBody className="space-y-4">
         {on && (
-          <ul className="divide-y divide-line-subtle rounded-[8px] border border-line">
+          <ul className="divide-y divide-line-subtle rounded-tile border border-line">
             {list.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
                 <ShieldCheck aria-hidden className="size-4 shrink-0 text-brand-text" strokeWidth={1.75} />
                 <div className="min-w-[160px] flex-1">
-                  <p className="text-[13px] font-medium text-fg">{a.name}</p>
-                  {added(a.addedAt) && <p className="text-[12px] text-fg-muted">Added {added(a.addedAt)}</p>}
+                  <p className="text-ui font-medium text-fg">{a.name}</p>
+                  {added(a.addedAt) && <p className="text-caption text-fg-muted">Added {added(a.addedAt)}</p>}
                 </div>
                 {removing === a.id ? (
                   <div className="flex flex-wrap items-end gap-2">
@@ -134,16 +134,16 @@ export function TwoStepCard({ org, authenticators, live }: { org: string; authen
         )}
 
         {setup ? (
-          <div className="space-y-4 rounded-[8px] border border-line p-4">
+          <div className="space-y-4 rounded-tile border border-line p-4">
             <div className="flex flex-wrap items-start gap-5">
               {/* The secret, drawn by Supabase. White behind it so a dark theme
                   does not turn it into a code no camera can read. */}
-              <img src={setup.qr} alt="QR code to add Huntloop to your authenticator app" width={176} height={176} className="rounded-[6px] bg-white p-2" />
-              <div className="min-w-[220px] flex-1 space-y-2 text-[13px] text-fg-secondary">
+              <img src={setup.qr} alt="QR code to add Huntloop to your authenticator app" width={176} height={176} className="rounded-sm bg-white p-2" />
+              <div className="min-w-[220px] flex-1 space-y-2 text-ui text-fg-secondary">
                 <p>1. Scan this in your authenticator app (Google Authenticator, Microsoft Authenticator, 1Password and others).</p>
                 <p>
                   No camera? Enter this key instead:{" "}
-                  <code className="rounded bg-hover px-1.5 py-0.5 font-mono text-[12px] text-fg select-all" data-testid="totp-secret">
+                  <code className="rounded bg-hover px-1.5 py-0.5 font-mono text-caption text-fg select-all" data-testid="totp-secret">
                     {grouped(setup.secret)}
                   </code>
                 </p>
@@ -186,7 +186,7 @@ export function TwoStepCard({ org, authenticators, live }: { org: string; authen
                 Cancel
               </Button>
             </div>
-            <p className="text-[12px] text-fg-muted">Nothing changes until the code matches.</p>
+            <p className="text-caption text-fg-muted">Nothing changes until the code matches.</p>
           </div>
         ) : (
           list.length < MAX_AUTHENTICATORS && (

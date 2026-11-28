@@ -18,7 +18,7 @@ export function SecondStepForm({ next }: { next: string }) {
       <form action={formAction} className="space-y-3">
         <input type="hidden" name="next" value={next} />
         <div>
-          <label htmlFor="code" className="block text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+          <label htmlFor="code" className="block text-micro font-semibold tracking-label text-fg-muted uppercase">
             Six-digit code
           </label>
           <input
@@ -31,13 +31,13 @@ export function SecondStepForm({ next }: { next: string }) {
             maxLength={7}
             aria-describedby={state.error ? "code-error" : undefined}
             aria-invalid={state.error ? true : undefined}
-            className="hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 font-mono text-[16px] tracking-[0.2em] text-fg transition-[border-color,background-color] duration-[120ms] ease-out-hl hover:border-line-strong focus:bg-surface"
+            className="hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 font-mono text-base tracking-[0.2em] text-fg transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
           />
         </div>
         <SubmitButton />
       </form>
       {state.error && (
-        <p id="code-error" role="alert" className="text-[13px] text-danger">
+        <p id="code-error" role="alert" className="text-ui text-danger">
           {state.error}
         </p>
       )}
