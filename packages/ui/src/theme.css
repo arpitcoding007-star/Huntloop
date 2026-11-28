@@ -16,6 +16,7 @@
   --color-line-subtle: var(--hl-border-subtle);
   --color-line: var(--hl-border-default);
   --color-line-strong: var(--hl-border-strong);
+  --color-line-control: var(--hl-border-control);
 
   /* Text */
   --color-fg: var(--hl-text);

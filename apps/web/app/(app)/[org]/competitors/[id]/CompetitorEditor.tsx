@@ -138,7 +138,6 @@ export function CompetitorEditor({
               checked={prospect}
               disabled={disabled}
               onChange={(e) => setProspect(e.target.checked)}
-              className="mt-0.5 size-4 accent-[var(--color-brand)]"
             />
             <span>
               Go after their customers

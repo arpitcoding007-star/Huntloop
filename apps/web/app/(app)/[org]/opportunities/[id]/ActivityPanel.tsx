@@ -419,7 +419,6 @@ function LogActivityForm({
           checked={feedback}
           disabled={pending}
           onChange={(e) => setFeedback(e.target.checked)}
-          className="mt-0.5 size-4 accent-[var(--color-brand)]"
         />
         <span>
           They asked for something we don&rsquo;t have, or objected to something

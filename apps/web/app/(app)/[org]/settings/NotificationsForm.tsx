@@ -59,7 +59,6 @@ export function NotificationsForm({
             checked={daily}
             disabled={pending || demo}
             onChange={(e) => setDaily(e.target.checked)}
-            className="mt-0.5 size-4 accent-[var(--color-brand)]"
           />
           <span>
             Daily “Needs you” summary
@@ -77,7 +76,6 @@ export function NotificationsForm({
               checked={assigned}
               disabled={pending || demo}
               onChange={(e) => setAssigned(e.target.checked)}
-              className="mt-0.5 size-4 accent-[var(--color-brand)]"
             />
             <span>
               Work assigned to you

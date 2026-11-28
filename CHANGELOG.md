@@ -61,6 +61,13 @@ ship from.
 - On a touch screen every control is at least 32px: small buttons, icon
   buttons, segmented controls, tabs, the ask-about chips, the theme toggle
   and close buttons. Desktop layouts do not move.
+- Checkboxes are rounded everywhere: a 20px box with a 6px radius, a grey
+  hairline when empty, and the brand blue with a white tick when ticked (a
+  dash for "some"). One rule in `tokens.css` paints every native checkbox, so
+  there is no square one left and a new one is correct without a class. The
+  empty box's edge is 3:1 against its ground in both themes (new token
+  `border-line-control`), the table's tap area stays 32px, and `/kitchen-sink`
+  shows every state.
 - The design system is written down and enforced
   (`docs/architecture/design-system.md`). Type, radius, layer and motion
   values are named tokens (`text-ui`, `rounded-tile`, `z-(--hl-z-popover)`,

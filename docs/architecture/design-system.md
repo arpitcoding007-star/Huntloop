@@ -47,7 +47,7 @@ Semantic names only. A component never names a hex value.
 | Field | `bg-field`, `bg-field-hover` | The inside of an input, one step below its card |
 | Text | `text-fg`, `text-fg-secondary`, `text-fg-muted` | Headings and values; descriptions; metadata (≥ 4.5:1 everywhere) |
 | Decoration | `text-fg-faint` | Icons and chevrons only, **never text** (2.7:1) |
-| Lines | `border-line-subtle`, `border-line`, `border-line-strong` | Card hairlines; control borders; decoration |
+| Lines | `border-line-subtle`, `border-line`, `border-line-strong`, `border-line-control` | Card hairlines; control borders; decoration; the edge of a checkbox (3:1) |
 | Action | `bg-brand`, `text-brand-text`, `bg-brand-surface`, `border-brand-border` | Primary action, links, the selected item |
 | Model output | `bg-ai-surface`, `text-ai-text` | Anything a model concluded (an inference) |
 | Status | `{success,warning,danger,info}-{surface,border,text}` and the bare fill | Confirmed, caution, failure, note |
@@ -188,6 +188,13 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 * Fields are 40px in forms and 32px (`h-8 mt-0 text-ui`) in toolbars and rows. A caller's height, margin, width or size replaces the default (`cnOverride`), so ask for the size you want.
 * The label is an uppercase eyebrow above the field; the hint and error sit below it.
 * `FormMessage` reports the result of a save inline, with no toast.
+
+**Checkbox.** A plain `<input type="checkbox">` with no class: one base rule in `tokens.css` paints every checkbox, so a new one is correct by default and a square one cannot appear.
+* A rounded box, 20px (`--hl-check-size`) with a 6px radius (`rounded-sm`). Empty: a 1px `--hl-border-control` edge on `--hl-surface`. Ticked: a solid `--hl-brand` fill, no edge, a white tick (`--hl-brand-ink`). `:indeterminate` takes the same fill with a white dash.
+* States: hover steps the edge to `--hl-text-muted` (a ticked box steps to `--hl-brand-hover`); `:focus-visible` is the `hl-focusable` ring; `:disabled` is 0.6 opacity with `cursor-not-allowed`; `aria-invalid="true"` turns an empty edge to `--hl-danger`. Forced colours fall back to the system box.
+* Contrast: the empty edge is 3:1 or better against every ground it sits on (white, the page, a hovered row) in both themes (WCAG 1.4.11). `--hl-border-strong` is 2.4:1 on a dark card, so the edge has its own token. The white tick on the fill is 5.6:1.
+* The box is 20px, so the tap target comes from the caller: wrap it in a `<label>` that holds its text, or in a `size-8` label with `-m-1.5` as `DataTable` does. Keep the native input, because the label, `name`, `aria-*`, `indeterminate` and the keyboard all depend on it. `indeterminate` is a DOM property: set it from a ref, as the gallery does.
+* Radios keep the native look. A `Switch` is a different control and is not built from this.
 
 **Card, CardHeader, CardBody.**
 * A card built from `CardHeader` + `CardBody` takes its inset from those parts. A card with its own markup pads itself. A card mixing both stays padded, and its header drops its own inset.

@@ -162,6 +162,14 @@
   --hl-control-height: 32px;
   --hl-control-height-sm: 28px;
   --hl-control-height-lg: 40px;
+  /* The box of a checkbox. 20px with the 6px radius above is the owner's
+     reference; the tick and the dash are drawn from the same size. */
+  --hl-check-size: 20px;
+  /* The tick and the dash, as alpha masks: an SVG loaded as an image cannot
+     see `currentColor`, so the shape is a mask and the colour is the token
+     painted behind it (`--hl-brand-ink`). Both themes share the shapes. */
+  --hl-check-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E");
+  --hl-check-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
 
   /* ── Shell ───────────────────────────────────────────────────────────────
      The app's chrome. The top bar is 48: 32px controls with 8 above and
@@ -390,6 +398,11 @@
   --hl-border-subtle: #232322;
   --hl-border-default: #2e2e2c;
   --hl-border-strong: #5a5a57;
+  /* The edge of an unchecked checkbox. WCAG 1.4.11 asks 3:1 for the
+     boundary of a control, and --hl-border-strong is 2.4:1 on a card here, so
+     this is its own step: 3.8:1 on a card, 4.4:1 on the page, 3.2:1 on the
+     hover wash of a table row. */
+  --hl-border-control: #7b7b78;
 
   /* ── Text — warm neutrals ─────────────────────────────────────────────
      Muted #939390: 6.1 on canvas · 5.2 on a card · 4.8 on surface-hover.
@@ -531,6 +544,9 @@
   --hl-border-subtle: #e9edf0;  /* sidebar, top bar and card hairline */
   --hl-border-default: #dfe4f2; /* control borders, the kbd chip */
   --hl-border-strong: #838587;  /* chevrons — decoration */
+  /* The edge of an unchecked checkbox: the same grey, 3.7:1 on white, 3.5:1
+     on the page and 3.2:1 on a hovered row (WCAG 1.4.11 asks 3:1). */
+  --hl-border-control: #838587;
 
   /* ── Text ────────────────────────────────────────────────────────────── */
   --hl-text: #0d1422;           /* headings, numerals, nav labels */
@@ -858,4 +874,118 @@ body {
 .hl-focusable-row:focus-visible {
   outline: 2px solid var(--hl-brand-vivid);
   outline-offset: -2px;
+}
+
+/* ── Checkbox ─────────────────────────────────────────────────────────────
+   Every <input type="checkbox"> in the product, with no class: a rounded
+   20px box, a hairline edge on the surface colour when empty, and the brand
+   fill with a white tick (or dash) when ticked. The native input stays — so
+   labels, forms, `indeterminate`, `aria-*` and the keyboard keep working —
+   and only its paint changes.
+
+   In `@layer base`, so a utility on the element (`size-5`, `mt-1`) still
+   wins, and a bare `<input type="checkbox">` is correct by default. The tap
+   target is the caller's job: wrap it in a `size-8` label as DataTable does,
+   or in a `<label>` that holds the text.
+
+   Radios keep the native look; they are already round. */
+@layer base {
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none; /* a flex row never squeezes the box */
+    width: var(--hl-check-size);
+    height: var(--hl-check-size);
+    margin: 0;
+    border: 1px solid var(--hl-border-control);
+    border-radius: var(--hl-radius-sm);
+    background-color: var(--hl-surface);
+    cursor: pointer;
+    transition:
+      background-color var(--hl-duration-fast) var(--hl-ease-out),
+      border-color var(--hl-duration-fast) var(--hl-ease-out),
+      box-shadow var(--hl-duration-fast) var(--hl-ease-out);
+  }
+
+  /* The tick. Always present, scaled away until the box is ticked. */
+  input[type="checkbox"]::before {
+    content: "";
+    width: calc(var(--hl-check-size) * 0.7);
+    height: calc(var(--hl-check-size) * 0.7);
+    background-color: var(--hl-brand-ink);
+    -webkit-mask: var(--hl-check-tick) center / contain no-repeat;
+    mask: var(--hl-check-tick) center / contain no-repeat;
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity var(--hl-duration-fast) var(--hl-ease-out),
+      transform var(--hl-duration-fast) var(--hl-ease-out);
+  }
+
+  input[type="checkbox"]:indeterminate::before {
+    -webkit-mask-image: var(--hl-check-dash);
+    mask-image: var(--hl-check-dash);
+  }
+
+  /* Ticked, or "some" of a group: a solid brand fill and no visible edge. The
+     border stays (transparent) so the box does not change size. */
+  input[type="checkbox"]:checked,
+  input[type="checkbox"]:indeterminate {
+    border-color: transparent;
+    background-color: var(--hl-brand);
+  }
+
+  input[type="checkbox"]:checked::before,
+  input[type="checkbox"]:indeterminate::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Hover is a step on the edge (or on the fill), never the only signal. */
+  input[type="checkbox"]:hover:not(:disabled):not(:checked):not(:indeterminate) {
+    border-color: var(--hl-text-muted);
+  }
+
+  input[type="checkbox"]:hover:not(:disabled):checked,
+  input[type="checkbox"]:hover:not(:disabled):indeterminate {
+    background-color: var(--hl-brand-hover);
+  }
+
+  /* The same ring as `.hl-focusable`. */
+  input[type="checkbox"]:focus-visible {
+    outline: none;
+    box-shadow: var(--hl-focus-ring);
+  }
+
+  input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+    opacity: var(--hl-opacity-disabled);
+  }
+
+  /* Invalid: the edge turns danger, like a text field's. A ticked box has no
+     edge to turn, so it keeps its fill. */
+  input[type="checkbox"][aria-invalid="true"]:not(:checked):not(:indeterminate) {
+    border-color: var(--hl-danger);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"]::before {
+    transform: none;
+  }
+}
+
+/* Forced colours (Windows High Contrast) drop backgrounds and masks, so the
+   system draws the box and its tick instead. */
+@media (forced-colors: active) {
+  input[type="checkbox"] {
+    appearance: auto;
+    -webkit-appearance: auto;
+  }
+
+  input[type="checkbox"]::before {
+    display: none;
+  }
 }

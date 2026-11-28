@@ -109,6 +109,60 @@ const SIZES: ButtonSize[] = ["sm", "md", "lg"];
 const BADGES: BadgeVariant[] = ["neutral", "brand", "ai", "success", "warning", "danger", "info"];
 const NOTES: NoteTone[] = ["neutral", "quiet", "info", "success", "warning", "danger"];
 
+/**
+ * One checkbox in the gallery's grid: the real element, with the label that
+ * makes it a 20px box plus a text-sized tap target. `indeterminate` is a DOM
+ * property, not an attribute, so it is set from a ref.
+ */
+function CheckboxDemo({
+  label,
+  indeterminate,
+  ...input
+}: { label: string; indeterminate?: boolean } & React.ComponentProps<"input">) {
+  return (
+    <label className="inline-flex items-center gap-2 text-ui text-fg">
+      <input
+        type="checkbox"
+        {...input}
+        ref={(el) => {
+          if (el) el.indeterminate = Boolean(indeterminate);
+        }}
+      />
+      {label}
+    </label>
+  );
+}
+
+const GROUP = ["Email", "LinkedIn", "Phone"];
+
+/** The select-all pattern: a parent that reads "some" while only some are ticked. */
+function CheckboxGroupDemo() {
+  const [picked, setPicked] = useState<string[]>(["Email"]);
+  const all = picked.length === GROUP.length;
+  return (
+    <fieldset className="space-y-2">
+      <legend className="sr-only">Channels</legend>
+      <CheckboxDemo
+        label="All channels"
+        checked={all}
+        indeterminate={picked.length > 0 && !all}
+        onChange={() => setPicked(all ? [] : GROUP)}
+      />
+      <div className="ml-7 space-y-2">
+        {GROUP.map((g) => (
+          <div key={g}>
+            <CheckboxDemo
+              label={g}
+              checked={picked.includes(g)}
+              onChange={(e) => setPicked((prev) => (e.target.checked ? [...prev, g] : prev.filter((x) => x !== g)))}
+            />
+          </div>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function Foundations() {
   const [saved, setSaved] = useState<{ ok: true; message: string } | null>(null);
 
@@ -312,6 +366,41 @@ export function Foundations() {
                 Save
               </Button>
               <FormMessage result={saved} />
+            </div>
+            {/* Checkbox. No class: one rule in tokens.css paints every native
+                checkbox (20px, 6px radius, hairline when empty, brand fill and a
+                white tick when ticked), and the markup stays a plain input. */}
+            <div className="space-y-3 border-t border-line-subtle pt-4">
+              <p className="hl-label">Checkbox</p>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <CheckboxDemo label="Unchecked" />
+                <CheckboxDemo label="Checked" defaultChecked />
+                <CheckboxDemo label="Some (indeterminate)" indeterminate />
+                <CheckboxDemo label="Disabled" disabled />
+                <CheckboxDemo label="Disabled, checked" disabled defaultChecked />
+                <CheckboxDemo label="Invalid" aria-invalid />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <CheckboxGroupDemo />
+                <div className="space-y-2">
+                  <p className="text-caption text-fg-muted">
+                    In a table row (hover wash, 32px tap target around the box) — hover and press Tab to see the hover
+                    step and the focus ring.
+                  </p>
+                  <div className="flex items-center rounded-md bg-hover px-card py-1">
+                    <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center">
+                      <input type="checkbox" aria-label="Select this row" />
+                    </label>
+                    <span className="ml-3 text-ui text-fg-secondary">Acme Robotics</span>
+                  </div>
+                  <div className="flex items-center rounded-md bg-nav-active px-card py-1">
+                    <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center">
+                      <input type="checkbox" aria-label="Select this selected row" defaultChecked />
+                    </label>
+                    <span className="ml-3 text-ui text-fg-secondary">Selected row</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </CardBody>
         </Card>

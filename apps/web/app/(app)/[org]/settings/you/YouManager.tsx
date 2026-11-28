@@ -448,7 +448,6 @@ function PreferenceForm({
                 onChange={(e) =>
                   setTasks((prev) => (e.target.checked ? [...prev, t.value] : prev.filter((v) => v !== t.value)))
                 }
-                className="size-4 accent-[var(--color-brand)]"
               />
               {t.label}
             </label>

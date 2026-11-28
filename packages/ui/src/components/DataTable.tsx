@@ -120,17 +120,17 @@ export function DataTable<T>({
           <tr className="border-b border-line-subtle">
             {selectable && (
               <th scope="col" className="w-9 py-2 pr-1 pl-card sm:w-10">
-                {/* The label is the tap target: 32px around a 16px box,
-                    pulled back with a negative margin so the row height
-                    does not move. A bare 14px checkbox was under WCAG
-                    2.2's 24px floor and hard to hit on a phone. */}
-                <label className="-m-2 inline-flex size-8 cursor-pointer items-center justify-center align-middle">
+                {/* The label is the tap target: 32px around the 20px box (the
+                    rounded checkbox in tokens.css), pulled back with a
+                    negative margin so the row height does not move. A bare
+                    box was under WCAG 2.2's 24px floor and hard to hit on a
+                    phone. */}
+                <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle">
                   <input
                     type="checkbox"
                     aria-label="Select all rows"
                     checked={allSelected}
                     onChange={toggleAll}
-                    className="hl-focusable size-4 cursor-pointer accent-[var(--hl-brand)]"
                   />
                 </label>
               </th>
@@ -243,7 +243,7 @@ export function DataTable<T>({
                 >
                   {selectable && (
                     <td className="pr-1 pl-card" onClick={(e) => e.stopPropagation()}>
-                      <label className="-m-2 inline-flex size-8 cursor-pointer items-center justify-center align-middle">
+                      <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle">
                         <input
                           type="checkbox"
                           aria-label={`Select row ${id}`}

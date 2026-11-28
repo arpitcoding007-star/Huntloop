@@ -76,7 +76,7 @@ export function ProfileProposal({
                       checked={on}
                       disabled={!canWrite || pending}
                       onChange={() => toggle(k)}
-                      className="row-span-2 mt-0.5 size-4 shrink-0 accent-[var(--color-brand)]"
+                      className="row-span-2"
                     />
                     <span className="text-ui text-fg">
                       {FIELD_LABEL[item.field]}: {item.value}
