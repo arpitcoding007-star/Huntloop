@@ -20,6 +20,8 @@ client, a browser reporting a violation, an OAuth provider.
 | `/api/mailboxes/[provider]/callback` | GET | OAuth `state` cookie | No |
 | `/auth/callback` | GET | Supabase auth code | Yes |
 | `/auth/signout` | POST | Session | No |
+| `/llms.txt` | GET | None (static, outside the guard) | Yes |
+| `/.well-known/security.txt` | GET | None (outside the guard); 404 until `IDENTITY.contactEmail` is set | Yes |
 
 ***
 

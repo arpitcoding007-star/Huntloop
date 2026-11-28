@@ -441,7 +441,11 @@ export const config = {
      * /login — which makes a robots policy that nothing can read. They are
      * safe to exclude because neither is generated from a session: see the
      * files themselves, which list only public paths.
+     *
+     * `llms.txt` and `.well-known/security.txt` are excluded for the same
+     * reason (ML-18, ML-8): routes read by machines with no session, built
+     * from public facts only (`lib/machine-readable.ts`).
      */
-    "/((?!_next/static|_next/image|favicon.ico|robots\\.txt|humans\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|robots\\.txt|humans\\.txt|llms\\.txt|\\.well-known/security\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
