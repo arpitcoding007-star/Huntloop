@@ -9,6 +9,8 @@ import {
   CardBody,
   EmptyState,
   Field,
+  Figure,
+  Figures,
   FormMessage,
   Freshness,
   Input,
@@ -108,13 +110,13 @@ export function InboxView({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
+    <div className="space-y-4 sm:space-y-6">
+      <Figures>
         <Figure label="Waiting for approval" value={drafts.length} />
         <Figure label="Conversations" value={threads.length} />
         <Figure label="Waiting on you" value={needsReply.length} />
         <Figure label="With a delivery failure" value={failing.length} />
-      </div>
+      </Figures>
 
       {failing.length > 0 && (
         <div className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-surface px-4 py-3">
@@ -170,16 +172,6 @@ export function InboxView({
   );
 }
 
-function Figure({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
-        {label}
-      </p>
-      <p className="mt-0.5 font-mono text-[18px] text-fg">{value}</p>
-    </div>
-  );
-}
 
 function ThreadCard({
   org,
@@ -236,7 +228,7 @@ function ThreadCard({
                     <Select
                       value={thread.classification}
                       disabled={pending}
-                      className="mt-0 h-8 w-[150px]"
+                      className="mt-0 h-7 w-[140px] text-[12px]"
                       title="How Huntloop read this reply. Change it if it is wrong."
                       onChange={(e) =>
                         start(async () => {
@@ -260,14 +252,17 @@ function ThreadCard({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Assignee, status and Reply: one row of 32px controls. On a phone
+              the row takes the card's width and the two selects share it,
+              rather than each stacking on a line of its own. */}
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             {canWrite && members.length > 1 && (
-              <label>
+              <label className="min-w-0 flex-1 sm:flex-none">
                 <span className="sr-only">Who handles {thread.subject ?? "this conversation"}</span>
                 <Select
                   value={thread.assigneeId ?? ""}
                   disabled={pending}
-                  className="mt-0 h-8 w-[150px]"
+                  className="mt-0 h-8 w-full text-[13px] sm:w-[150px]"
                   onChange={(e) =>
                     start(async () => {
                       const res = await assignThreadAction(org, thread.id, e.target.value || null);
@@ -285,12 +280,12 @@ function ThreadCard({
               </label>
             )}
             {canWrite && (
-              <label>
+              <label className="min-w-0 flex-1 sm:flex-none">
                 <span className="sr-only">Status for {thread.subject ?? "this conversation"}</span>
                 <Select
                   value={STATUSES.includes(thread.status as (typeof STATUSES)[number]) ? thread.status : "open"}
                   disabled={pending}
-                  className="mt-0 h-8 w-[120px]"
+                  className="mt-0 h-8 w-full text-[13px] sm:w-[120px]"
                   onChange={(e) =>
                     start(async () => {
                       const res = await setThreadStatusAction(org, thread.id, e.target.value);
@@ -312,7 +307,6 @@ function ThreadCard({
             )}
             {canWrite && (
               <Button
-                size="sm"
                 variant="secondary"
                 onClick={() => setReplying((open) => !open)}
                 pending={

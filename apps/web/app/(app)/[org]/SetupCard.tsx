@@ -59,11 +59,11 @@ export function SetupCard({ state }: { state: OnboardingState }) {
   return (
     <section
       aria-labelledby="setup-heading"
-      className="mx-auto w-full max-w-[1600px] px-6 pt-6 lg:px-8"
+      className="mx-auto w-full max-w-[1600px] px-4 pt-5 sm:px-6 sm:pt-6 lg:px-8"
     >
       <div className="rounded-md border border-brand-border bg-brand-surface/30 p-4">
         <div className="flex flex-wrap items-start gap-4">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-56">
             <h2 id="setup-heading" className="text-[14px] font-semibold text-fg">
               Finish setting up your workspace
             </h2>

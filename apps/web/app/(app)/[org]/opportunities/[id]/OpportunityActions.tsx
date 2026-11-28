@@ -122,20 +122,20 @@ export function OpportunityActions({
           product can receive, and a control they have to hunt for is one they
           use once. */}
       <Button
-        variant="ghost"
+        variant="secondary"
         icon={ThumbsDown}
         onClick={() => toggle("disagree")}
       >
         Disagree
       </Button>
       {!closed && (
-        <Button variant="ghost" icon={Ban} onClick={() => toggle("not-fit")}>
+        <Button variant="secondary" icon={Ban} onClick={() => toggle("not-fit")}>
           Not a fit
         </Button>
       )}
       {crmConnected && (
         <Button
-          variant="ghost"
+          variant="secondary"
           icon={UploadCloud}
           disabled={pushing}
           onClick={() =>

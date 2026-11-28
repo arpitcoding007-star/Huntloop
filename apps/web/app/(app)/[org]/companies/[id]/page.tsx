@@ -51,7 +51,7 @@ export default async function CompanyPage({
   ].filter(Boolean);
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1200px]">
       <Link
         href={`/${org}/companies`}
         className="hl-focusable inline-flex items-center gap-1.5 rounded-sm text-[13px] text-fg-muted hover:text-fg"
@@ -86,8 +86,8 @@ export default async function CompanyPage({
         </div>
       )}
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-6">
+      <div className="mt-5 sm:mt-6 grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-4 sm:space-y-6">
           <Card flush>
             <CardHeader
               title="Opportunities"
@@ -107,7 +107,7 @@ export default async function CompanyPage({
                     <li key={o.id} className="flex flex-wrap items-center gap-2 py-2.5 first:pt-0 last:pb-0">
                       <Link
                         href={`/${org}/opportunities/${o.id}`}
-                        className="hl-focusable min-w-0 flex-1 rounded-sm text-[13px] font-medium text-fg hover:underline"
+                        className="hl-focusable min-w-0 flex-1 basis-56 rounded-sm text-[13px] font-medium text-fg hover:underline"
                       >
                         {o.icpName ?? "No profile"}
                       </Link>
@@ -154,7 +154,7 @@ export default async function CompanyPage({
           </Card>
         </div>
 
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-4 sm:space-y-6">
           <Card flush>
             <CardHeader title="People on file" />
             <CardBody>

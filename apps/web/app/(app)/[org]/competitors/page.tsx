@@ -24,7 +24,7 @@ export default async function CompetitorsPage({
   const { data: competitors, source } = await listCompetitors(org);
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1100px]">
       <header>
         <h1 className="hl-heading text-fg">Competitors</h1>
         <p className="mt-1 text-[13px] text-fg-muted">

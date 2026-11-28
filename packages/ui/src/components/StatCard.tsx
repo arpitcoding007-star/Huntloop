@@ -91,18 +91,29 @@ export function StatCard({
     <Root
       {...(href ? { href } : {})}
       className={cn(
-        "hl-focusable group relative flex flex-col gap-1.5 rounded-lg border border-line-subtle bg-surface p-[18px] shadow-card",
+        /* 14px inset on a phone, where two of these share a 343px row; 16px
+           from `sm`. */
+        "hl-focusable group relative flex min-w-0 flex-col gap-1 rounded-lg border border-line-subtle bg-surface p-3.5 shadow-card sm:p-4",
         "transition-[border-color,box-shadow] duration-[120ms] ease-out-hl",
         href && "hover:border-brand-border hover:shadow-raised",
         className,
       )}
     >
-      <div className="flex min-h-7 items-center justify-between gap-3">
-        <span className="hl-label truncate">{label}</span>
+      <div className="flex items-center justify-between gap-2 sm:min-h-7">
+        {/* Two lines before it truncates: at half a phone's width "Qualified
+            (hot or warm)" does not fit on one, and an eyebrow cut to
+            "QUALIFIED (HO…" names nothing. */}
+        {/* Tracked a little tighter on a phone, and the icon tile, which
+            repeats what the label says, steps aside: at half a phone's width
+            the tile took a quarter of the line and pushed "First contacted"
+            onto two lines, so the values in a row stopped lining up. */}
+        <span className="hl-label line-clamp-2 min-w-0 break-words max-sm:tracking-[0.08em]">
+          {label}
+        </span>
         {Icon && (
           <span
             className={cn(
-              "flex size-7 shrink-0 items-center justify-center rounded-[8px]",
+              "flex size-7 shrink-0 items-center justify-center rounded-[8px] max-sm:hidden",
               ICON_TONE[effectiveTone],
             )}
           >
@@ -111,16 +122,21 @@ export function StatCard({
         )}
       </div>
 
-      <div className="hl-tabular text-[32px] leading-9 font-semibold tracking-[-0.02em] text-fg">
+      <div className="hl-tabular text-[24px] leading-8 font-semibold tracking-[-0.02em] text-fg sm:text-[28px] sm:leading-9">
         {value}
       </div>
 
       {hint && <div className="text-[12px] leading-4 text-fg-muted">{hint}</div>}
 
       {/* The whole card is the link; this line is what says so before a
-          hover, and where it goes. */}
+          hover, and where it goes.
+
+          Pinned to the foot of the card (`mt-auto`). Cards in a row are
+          stretched to one height, so when one hint wraps to two lines, or one
+          card has a hint and its neighbours do not, every "Open …" link still
+          sits on one line across the row instead of stepping up and down it. */}
       {href && (
-        <span className="inline-flex items-center gap-0.5 text-[12px] leading-4 text-brand-text group-hover:underline">
+        <span className="mt-auto inline-flex items-center gap-0.5 pt-1.5 text-[12px] leading-4 text-brand-text group-hover:underline">
           {linkLabel}
           <ChevronRight aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
         </span>
@@ -141,8 +157,15 @@ export function StatGrid({
   return (
     <div
       className={cn(
-        "grid gap-4 sm:grid-cols-2",
-        columns === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3",
+        /* Two to a row from the smallest phone up. One per row made the
+           Command Center's eleven cards about 1,700px of a phone's scroll,
+           each a 150px box holding one number.
+
+           With an odd count the last card takes the whole row below `lg`
+           rather than sitting beside a hole. */
+        "grid grid-cols-2 gap-3 sm:gap-4",
+        "max-lg:[&>:last-child:nth-child(odd)]:col-span-2",
+        columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
         className,
       )}
     >

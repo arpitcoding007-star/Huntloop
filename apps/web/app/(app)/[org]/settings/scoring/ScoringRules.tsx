@@ -77,7 +77,7 @@ export function ScoringRules({
   const [rescoring, startRescore] = useTransition();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-6">
       <div>
         <h2 className="text-[20px] font-semibold text-fg">Scoring rules</h2>
         <p className="mt-1 max-w-[60ch] text-[13px] text-fg-muted">

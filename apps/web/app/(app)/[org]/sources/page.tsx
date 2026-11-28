@@ -47,34 +47,30 @@ export default async function SourcesPage({
       ? await Promise.all([backlogState(db, viewer.orgId), backlogByProfile(db, viewer.orgId)])
       : [null, null];
 
-  return (
+  const notices = (
     <>
       {source !== "live" && (
-        <div className="px-6 pt-6 lg:px-8">
-          <DemoFigures what="These are example sources, not the ones on your account." />
-        </div>
+        <DemoFigures what="These are example sources, not the ones on your account." />
       )}
       {backlog?.saturated && (
-        <div className="px-6 pt-6 lg:px-8">
-          <Note tone="warning">
-            Discovery is paused: {backlog.openCount} opportunities are waiting for review, which is
-            at your backlog limit of {backlog.cap}. Scans and searches resume on their own once some
-            are worked —{" "}
-            <Link href={`/${org}/opportunities`} className="underline underline-offset-2">
-              triage them
-            </Link>{" "}
-            or raise the limit under{" "}
-            <Link href={`/${org}/settings`} className="underline underline-offset-2">
-              Settings
-            </Link>
-            .
-          </Note>
-        </div>
+        <Note tone="warning">
+          Discovery is paused: {backlog.openCount} opportunities are waiting for review, which is
+          at your backlog limit of {backlog.cap}. Scans and searches resume on their own once some
+          are worked —{" "}
+          <Link href={`/${org}/opportunities`} className="underline underline-offset-2">
+            triage them
+          </Link>{" "}
+          or raise the limit under{" "}
+          <Link href={`/${org}/settings`} className="underline underline-offset-2">
+            Settings
+          </Link>
+          .
+        </Note>
       )}
       {/* Which profile is filling the one workspace cap — shown once more than
           one profile has work waiting, which is when it stops being obvious. */}
       {backlog && byProfile && byProfile.length > 1 && (
-        <p className="px-6 pt-4 text-[12px] text-fg-muted lg:px-8">
+        <p className="text-[12px] text-fg-muted">
           Review backlog {backlog.openCount} of {backlog.cap}:{" "}
           {byProfile.map((p, i) => (
             <span key={p.profile}>
@@ -85,6 +81,13 @@ export default async function SourcesPage({
           . The limit is shared by every profile.
         </p>
       )}
+    </>
+  );
+  const hasNotices =
+    source !== "live" || Boolean(backlog?.saturated) || Boolean(backlog && byProfile && byProfile.length > 1);
+
+  return (
+    <>
       <SourceManager
         org={org}
         sources={sources}
@@ -95,6 +98,7 @@ export default async function SourcesPage({
         /* Resolved once per request and passed down, so every relative age on
            the page is measured from the same instant. */
         now={new Date().toISOString()}
+        notices={hasNotices ? notices : undefined}
       />
     </>
   );

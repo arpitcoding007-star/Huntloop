@@ -253,7 +253,7 @@ function OfferingForm({
     >
       {offering && <input type="hidden" name="id" value={offering.id} />}
       <div className="flex flex-wrap items-end gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-56">
           <Field label="Read from a page on your site" hint="Suggests values with the words they came from. Nothing is saved until you save.">
             {(p) => <Input {...p} inputMode="url" placeholder="https://" value={pageUrl} onChange={(e) => setPageUrl(e.target.value)} />}
           </Field>

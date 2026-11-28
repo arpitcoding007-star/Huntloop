@@ -28,7 +28,7 @@ export default async function ProductPage({
   ]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {source !== "live" && (
         <DemoFigures what="This is an example product, not the one on your account." />
       )}

@@ -42,7 +42,7 @@ export default async function CompetitorPage({
   if (!competitor) notFound();
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1100px]">
       <Link
         href={`/${org}/competitors`}
         className="hl-focusable inline-flex items-center gap-1.5 rounded-sm text-[13px] text-fg-muted hover:text-fg"
@@ -76,8 +76,8 @@ export default async function CompetitorPage({
         </div>
       )}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-6">
+      <div className="mt-6 grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="space-y-4 sm:space-y-6">
           <ProfileCard profile={competitor.profile} researchedAt={competitor.lastResearchedAt} />
 
           <Card>

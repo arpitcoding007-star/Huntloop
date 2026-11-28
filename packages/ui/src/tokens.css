@@ -79,7 +79,9 @@
      unchanged UI density. */
   --hl-text-hero: 3.875rem;     /* 62 / 64 / 600 — landing hero only */
   --hl-text-display-lg: 2.625rem; /* 42 / 45 / 600 — section openers */
-  --hl-text-display: 2.5rem;    /* 40 / 46 / 700 — in-app page titles */
+  /* 30 / 36 / 700 — in-app page titles. Was 40: a marketing size on a work
+     screen, where the title is read once and the page under it all day. */
+  --hl-text-display: 1.875rem;
   --hl-text-title: 1.625rem;    /* 26 / 32 / 600 — focused-flow titles */
   --hl-text-h1: 1.25rem;        /* 20 / 28 / 600 */
   --hl-text-h2: 1rem;           /* 16 / 24 / 600 */
@@ -629,7 +631,7 @@ body {
 .hl-heading {
   font-family: var(--hl-font-display);
   font-size: var(--hl-text-display);
-  line-height: 1.15;
+  line-height: 1.2;
   font-weight: 700;
   letter-spacing: var(--hl-tracking-display);
   text-wrap: balance;
@@ -665,7 +667,7 @@ body {
     font-size: 1.875rem;
   }
   .hl-heading {
-    font-size: 1.875rem;
+    font-size: 1.5rem;
   }
   .hl-title {
     font-size: 1.375rem;

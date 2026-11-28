@@ -6,6 +6,7 @@ import {
   CardBody,
   CardHeader,
   Note,
+  SegmentedNav,
   StatCard,
   StatGrid,
 } from "@huntloop/ui";
@@ -100,7 +101,7 @@ export default async function PerformancePage({
   const pv = p.pipeline;
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1200px]">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Performance</h1>
@@ -109,37 +110,28 @@ export default async function PerformancePage({
             Rates are measured on the companies first contacted in the period, on every channel.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-        <nav aria-label="Whose figures" className="flex rounded-md border border-line bg-surface p-0.5">
-          {(["mine", "everyone"] as const).map((value) => (
-            <Link
-              key={value}
-              href={`/${org}/performance?period=${period}&scope=${value}`}
-              aria-current={value === scope ? "page" : undefined}
-              className={[
-                "hl-focusable rounded-sm px-3 py-1.5 text-[13px] transition-colors duration-[120ms]",
-                value === scope ? "bg-brand-surface font-medium text-brand-text" : "text-fg-muted hover:text-fg-secondary",
-              ].join(" ")}
-            >
-              {value === "mine" ? "Me" : "Everyone"}
-            </Link>
-          ))}
-        </nav>
-        <nav aria-label="Period" className="flex flex-wrap rounded-md border border-line bg-surface p-0.5">
-          {PERIODS.map((value) => (
-            <Link
-              key={value}
-              href={`/${org}/performance?period=${value}&scope=${scope}`}
-              aria-current={value === period ? "page" : undefined}
-              className={[
-                "hl-focusable rounded-sm px-3 py-1.5 text-[13px] transition-colors duration-[120ms]",
-                value === period ? "bg-brand-surface font-medium text-brand-text" : "text-fg-muted hover:text-fg-secondary",
-              ].join(" ")}
-            >
-              {PERIOD_LABEL[value]}
-            </Link>
-          ))}
-        </nav>
+        {/* `min-w-0`: without it the period picker's full width was this
+            group's minimum, and on a phone it pushed the page wider than the
+            screen instead of scrolling inside its own frame. */}
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
+        <SegmentedNav
+          label="Whose figures"
+          linkComponent={Link}
+          items={(["mine", "everyone"] as const).map((value) => ({
+            href: `/${org}/performance?period=${period}&scope=${value}`,
+            label: value === "mine" ? "Me" : "Everyone",
+            current: value === scope,
+          }))}
+        />
+        <SegmentedNav
+          label="Period"
+          linkComponent={Link}
+          items={PERIODS.map((value) => ({
+            href: `/${org}/performance?period=${value}&scope=${scope}`,
+            label: PERIOD_LABEL[value],
+            current: value === period,
+          }))}
+        />
         <Link
           href={`/${org}/performance/report?period=${period}&scope=${scope}`}
           className="hl-focusable rounded-sm px-1 text-[13px] text-fg-muted hover:text-fg-secondary"
@@ -170,13 +162,13 @@ export default async function PerformancePage({
 
       {/* ── Is the loop working? (ANL-301) ─────────────────────────────── */}
       {activation && (
-        <section aria-label="Is the loop working?" className="mt-8">
+        <section aria-label="Is the loop working?" className="mt-5 sm:mt-6">
           <ActivationCard summary={activation} />
         </section>
       )}
 
       {/* ── What the data says ─────────────────────────────────────────── */}
-      <section aria-labelledby="insights" className="mt-8">
+      <section aria-labelledby="insights" className="mt-5 sm:mt-6">
         <h2 id="insights" className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
           What the data says
         </h2>
@@ -203,7 +195,7 @@ export default async function PerformancePage({
       </section>
 
       {/* ── The funnel ─────────────────────────────────────────────────── */}
-      <section aria-labelledby="funnel" className="mt-8">
+      <section aria-labelledby="funnel" className="mt-5 sm:mt-6">
         <div className="flex items-baseline justify-between">
           <h2 id="funnel" className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
             {PERIOD_LABEL[period]}
@@ -284,17 +276,12 @@ export default async function PerformancePage({
       </section>
 
       {/* ── Where replies come from ─────────────────────────────────────── */}
-      <section className="mt-8 space-y-2">
-        <div className="flex justify-end">
-          <a href={exportHref("segments")} className="hl-focusable inline-flex items-center gap-1 rounded-sm text-[12px] text-fg-muted hover:text-fg-secondary">
-            <Download className="size-3" strokeWidth={1.75} /> CSV
-          </a>
-        </div>
-        <Breakdowns org={org} breakdowns={p.breakdowns} />
+      <section className="mt-5 sm:mt-6">
+        <Breakdowns org={org} breakdowns={p.breakdowns} csvHref={exportHref("segments")} />
       </section>
 
       {/* ── Why deals end, stalls, pace, cost ───────────────────────────── */}
-      <div className="mt-8 grid gap-4 lg:grid-cols-2">
+      <div className="mt-5 sm:mt-6 grid gap-4 lg:grid-cols-2">
         <Card flush>
           <CardHeader
             title="Why deals ended"

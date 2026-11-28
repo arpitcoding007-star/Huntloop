@@ -62,8 +62,18 @@ export function NeedsYouList({
 
   if (!grouped) {
     return (
-      <div className="flex flex-col gap-2">
-        <FormMessage result={result} />
+      <div
+        className={
+          /* The dashboard rail: one column beside the page at 1440px and up;
+             two side by side when it stacks above the page, where one card
+             per row stretched each "Reply" across 700px. Same `grid-cols-1`
+             reasoning as the grouped list below. */
+          compact
+            ? "grid grid-cols-1 gap-2 md:grid-cols-2 min-[1440px]:grid-cols-1"
+            : "flex flex-col gap-2"
+        }
+      >
+        <FormMessage result={result} className="col-span-full" />
         {visible.map((item) => (
           <ItemCard key={item.key} org={org} item={item} canWrite={canWrite} compact={compact} onSnoozed={onSnoozed} onLogged={setResult} />
         ))}
@@ -72,7 +82,7 @@ export function NeedsYouList({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <FormMessage result={result} />
       {GROUP_ORDER.map((group) => {
         const inGroup = visible.filter((i) => i.group === group);
@@ -228,7 +238,16 @@ function ItemCard({
       )}
 
       <div className="mt-2.5 flex flex-wrap gap-1.5">
-        <Button size="sm" variant="secondary" href={item.href} linkComponent={Link} className="flex-1">
+        {/* Full width in the dashboard's narrow rail and on a phone; its own
+            width beside the other actions in the queue's wide cards, where a
+            600px "Reply" bar outweighed the item it acts on. */}
+        <Button
+          size="sm"
+          variant="secondary"
+          href={item.href}
+          linkComponent={Link}
+          className={compact ? "flex-1" : "flex-1 sm:min-w-28 sm:flex-none"}
+        >
           {item.actionLabel}
         </Button>
         {canWrite && reachable && opportunityHref && (

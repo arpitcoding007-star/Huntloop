@@ -68,7 +68,7 @@ export function OpsBoard({
     );
 
   return (
-    <div className="space-y-8 p-6 lg:p-8">
+    <div className="space-y-5 sm:space-y-6 p-6 lg:p-8">
       <header>
         <h1 className="hl-heading text-fg">Engine</h1>
         <p className="mt-1.5 max-w-[70ch] text-[13px] text-fg-muted">

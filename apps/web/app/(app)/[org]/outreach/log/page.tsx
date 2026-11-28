@@ -31,7 +31,7 @@ export default async function OutreachLogPage({
   const replyRate = data.total > 0 ? Math.round((data.counts.replied / data.total) * 100) : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1200px]">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Outreach log</h1>

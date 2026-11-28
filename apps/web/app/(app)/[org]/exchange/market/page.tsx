@@ -29,7 +29,7 @@ export default async function MarketDemandPage({ params }: { params: Promise<{ o
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1000px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1000px]">
       <header>
         <h1 className="hl-heading text-fg">Market demand</h1>
         <p className="mt-1 text-[13px] text-fg-muted">

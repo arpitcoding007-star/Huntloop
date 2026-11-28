@@ -55,7 +55,7 @@ export function PrivacyControls({
   live: boolean;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {!canAdmin && (
         <Note>
           Only an owner or an admin can export or erase data. You can see what
@@ -293,7 +293,7 @@ function DangerZone({ org, canOwn, live }: { org: string; canOwn: boolean; live:
         title="Deleting things"
         description="Both of these end access for real. Neither is offered with an undo."
       />
-      <CardBody className="space-y-6">
+      <CardBody className="space-y-4 sm:space-y-6">
         <div className="space-y-3 rounded-md border border-danger-border bg-danger-surface p-4">
           <p className="text-[13px] font-medium text-danger">Delete this workspace</p>
           <p className="text-[12px] leading-[1.6] text-fg-secondary">

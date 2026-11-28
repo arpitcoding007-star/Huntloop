@@ -12,6 +12,8 @@ import {
   ConfirmButton,
   EmptyState,
   Field,
+  Figure,
+  Figures,
   FormMessage,
   Input,
   QuotaBar,
@@ -97,17 +99,17 @@ export function OutreachManager({
   const live = campaigns.filter((c) => c.status === "active");
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-6">
       {/* Stated at the top because it is the answer to "is anything emailing
           people right now?", and that should not require reading a list. */}
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
+      <Figures>
         <Figure label="Campaigns" value={campaigns.length} />
         <Figure label="Active" value={live.length} />
         <Figure
           label="Sending without approval"
           value={live.filter((c) => c.autonomyLevel >= 3).length}
         />
-      </div>
+      </Figures>
 
       <FormMessage result={result} />
 
@@ -201,16 +203,6 @@ export function OutreachManager({
   );
 }
 
-function Figure({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
-        {label}
-      </p>
-      <p className="mt-0.5 font-mono text-[18px] text-fg">{value}</p>
-    </div>
-  );
-}
 
 /**
  * Connect a mailbox — one button per provider this deployment can offer.
@@ -540,8 +532,10 @@ function StepEditor({
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-[12px] text-fg-muted">{position + 1}</span>
         <Badge variant="neutral">{step.kind}</Badge>
+        {/* Both kinds take the free width, so Edit sits at the row's end on
+            every step rather than beside the shorter "wait" text. */}
         {step.kind === "wait" ? (
-          <span className="text-[13px] text-fg-secondary">
+          <span className="min-w-0 flex-1 text-[13px] text-fg-secondary">
             wait {step.delayHours} hours
           </span>
         ) : (
@@ -905,7 +899,7 @@ function EnrollmentList({
                   <li key={r.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
                     <Link
                       href={`/${org}/opportunities/${r.opportunityId}`}
-                      className="hl-focusable min-w-0 flex-1 rounded-sm text-[13px] text-fg hover:underline"
+                      className="hl-focusable min-w-0 flex-1 basis-56 rounded-sm text-[13px] text-fg hover:underline"
                     >
                       {r.company}
                     </Link>

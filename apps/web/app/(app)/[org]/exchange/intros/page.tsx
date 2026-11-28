@@ -24,7 +24,7 @@ export default async function IntrosPage({ params }: { params: Promise<{ org: st
   const done = intros.filter((i) => !waiting.includes(i) && !live.includes(i));
 
   return (
-    <div className="mx-auto w-full max-w-[1000px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1000px]">
       <header>
         <h1 className="hl-heading text-fg">Introductions</h1>
         <p className="mt-1 text-[13px] text-fg-muted">Conversations between buyers and suppliers. Only the buyer accepts, and only then are they named.</p>
@@ -34,7 +34,7 @@ export default async function IntrosPage({ params }: { params: Promise<{ org: st
           <Note tone="info">There is no database on this deployment, so there are no introductions to show.</Note>
         </div>
       )}
-      <div className="mt-6 space-y-8">
+      <div className="mt-6 space-y-5 sm:space-y-6">
         {intros.length === 0 ? (
           <EmptyState
             icon={Handshake}

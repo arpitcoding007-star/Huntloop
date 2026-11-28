@@ -46,7 +46,7 @@ export function NotificationSettings({
 
   return (
     <form
-      className="space-y-6"
+      className="space-y-4 sm:space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
         save();

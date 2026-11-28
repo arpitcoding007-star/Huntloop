@@ -12,6 +12,8 @@ import {
   ConfirmButton,
   EmptyState,
   Field,
+  Figure,
+  Figures,
   FormMessage,
   Input,
   SectionLabel,
@@ -96,11 +98,11 @@ export function MemoryManager({
   const derived = memories.filter((m) => m.source === "derived");
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
+    <div className="space-y-5 sm:space-y-6">
+      <Figures>
         <Figure label="You wrote" value={written.length} />
         <Figure label="Huntloop concluded" value={derived.length} />
-      </div>
+      </Figures>
 
       <p className="text-[13px] text-fg-muted">
         This is the workspace&rsquo;s knowledge, shared by everyone in it. How <em>you</em> like
@@ -224,16 +226,6 @@ export function MemoryManager({
   );
 }
 
-function Figure({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
-        {label}
-      </p>
-      <p className="mt-0.5 font-mono text-[18px] text-fg">{value}</p>
-    </div>
-  );
-}
 
 function MemoryCard({
   org,

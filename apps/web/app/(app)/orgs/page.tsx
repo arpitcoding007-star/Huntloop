@@ -70,13 +70,13 @@ export default async function OrgsPage() {
   return (
     <div className="min-h-screen bg-canvas">
       <header className="border-b border-line-subtle bg-panel">
-        <div className="mx-auto flex max-w-[720px] items-center gap-2 px-6 py-3">
+        <div className="mx-auto flex max-w-[720px] items-center gap-2 px-4 py-3 sm:px-6">
           <BrandLink />
           <ThemeToggle className="ml-auto" />
         </div>
       </header>
 
-      <div className="mx-auto max-w-[720px] px-6 py-10">
+      <div className="mx-auto max-w-[720px] px-4 py-6 sm:px-6 sm:py-10">
         <h1 className="hl-title text-fg">
           Which workspace?
         </h1>
@@ -96,7 +96,7 @@ export default async function OrgsPage() {
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-brand-surface text-[15px] font-semibold text-brand-text">
                         {m.name.slice(0, 1).toUpperCase()}
                       </span>
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 basis-56">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-[14px] font-medium text-fg">
                             {m.name}

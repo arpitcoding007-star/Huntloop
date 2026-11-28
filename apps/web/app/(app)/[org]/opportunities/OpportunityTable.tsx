@@ -327,7 +327,7 @@ export function OpportunityTable({
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1600px]">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Opportunities</h1>
@@ -364,13 +364,15 @@ export function OpportunityTable({
 
           The chips are the survivor because they are the control: they carry
           `aria-pressed`, they filter, and they already show the counts. */}
-      <div className="mt-6 flex flex-wrap items-center gap-1.5">
+      {/* One row on a phone, scrolled sideways, rather than three rows of
+          wrapped chips pushing the table below the first screen. */}
+      <div className="-mx-1 mt-4 flex items-center gap-1.5 overflow-x-auto p-1 [scrollbar-width:none] sm:mt-5 sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden">
         {productFilterShown && (
           <Select
             aria-label="Filter by product"
             value={product}
             onChange={(e) => setProduct(e.target.value)}
-            className="mr-1.5 h-8 w-auto min-w-[180px] text-[13px]"
+            className="mr-1.5 h-8 w-auto min-w-[180px] shrink-0 text-[13px]"
           >
             <option value="all">All products ({all.length})</option>
             {products.options.map((p) => (
@@ -381,7 +383,7 @@ export function OpportunityTable({
             {products.unbound > 0 && <option value="none">No product ({products.unbound})</option>}
           </Select>
         )}
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by priority">
+        <div className="flex shrink-0 gap-1.5 sm:flex-wrap" role="group" aria-label="Filter by priority">
           {FILTERS.map((f) => (
             <button
               key={f.value}
@@ -389,7 +391,7 @@ export function OpportunityTable({
               aria-pressed={priority === f.value}
               onClick={() => setPriority(f.value)}
               className={[
-                "hl-focusable inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-[13px]",
+                "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-[13px] whitespace-nowrap",
                 "transition-colors duration-[120ms]",
                 priority === f.value
                   ? "border-brand-border bg-brand-surface text-brand-text"
@@ -414,7 +416,7 @@ export function OpportunityTable({
             }}
             title={`Found ${STALE_AFTER_DAYS}+ days ago, never contacted, no trigger in 90 days`}
             className={[
-              "hl-focusable inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-[13px]",
+              "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-[13px] whitespace-nowrap",
               "transition-colors duration-[120ms]",
               staleOnly
                 ? "border-brand-border bg-brand-surface text-brand-text"

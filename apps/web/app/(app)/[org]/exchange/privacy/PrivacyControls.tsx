@@ -37,7 +37,7 @@ export function PrivacyControls({
           ) : (
             needs.map((n) => (
               <div key={n.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <p className="min-w-0 flex-1 truncate text-[13px] text-fg">{n.summary}</p>
+                <p className="min-w-0 flex-1 basis-56 truncate text-[13px] text-fg">{n.summary}</p>
                 <Select
                   aria-label={`Who may see “${n.summary}”`}
                   className="mt-0 w-56"

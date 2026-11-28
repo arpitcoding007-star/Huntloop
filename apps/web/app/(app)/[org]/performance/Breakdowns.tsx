@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Card, CardBody, CardHeader } from "@huntloop/ui";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Download } from "lucide-react";
 import type { BreakdownKey, Segment } from "../../../../lib/performance/compute";
 
 /**
@@ -30,11 +30,14 @@ export function Breakdowns({
   org,
   breakdowns,
   focus,
+  csvHref,
 }: {
   org: string;
   breakdowns: Record<BreakdownKey, Segment[]>;
   /** Open on this breakdown — e.g. from an insight's "See the numbers". */
   focus?: BreakdownKey;
+  /** The export, in the card's header like every other card's CSV link. */
+  csvHref?: string;
 }) {
   /* Product only once there is a product to split by — a tab whose one row is
      "No product" says nothing. */
@@ -48,9 +51,25 @@ export function Breakdowns({
       <CardHeader
         title="Where replies come from"
         description="Companies first contacted in this period, split by what they had in common. The range is the 95% interval: wide ranges mean small groups."
+        actions={
+          csvHref && (
+            <a
+              href={csvHref}
+              className="hl-focusable inline-flex items-center gap-1 rounded-sm text-[12px] text-fg-muted hover:text-fg-secondary"
+            >
+              <Download className="size-3" strokeWidth={1.75} /> CSV
+            </a>
+          )
+        }
       />
       <CardBody className="space-y-3">
-        <div role="tablist" aria-label="Split by" className="flex flex-wrap gap-1">
+        <div
+          role="tablist"
+          aria-label="Split by"
+          /* One row that scrolls on a phone. Wrapped, "Owner" sat alone on a
+             second line under the other four. */
+          className="-mx-1 flex gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {tabs.map((t) => (
             <button
               key={t.key}
@@ -62,7 +81,7 @@ export function Breakdowns({
                 setOpen(null);
               }}
               className={[
-                "hl-focusable rounded-md px-3 py-1.5 text-[13px] transition-colors duration-[120ms]",
+                "hl-focusable shrink-0 rounded-md px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors duration-[120ms]",
                 tab === t.key ? "bg-brand-surface font-medium text-brand-text" : "text-fg-muted hover:text-fg-secondary",
               ].join(" ")}
             >

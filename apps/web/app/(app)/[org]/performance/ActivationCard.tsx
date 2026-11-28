@@ -36,7 +36,14 @@ export function ActivationCard({ summary }: { summary: ActivationSummary }) {
       <CardBody>
         {/* Sized by the card, not the window: two sidebars leave a 1024 px window a ~550 px card. */}
         <div className="@container">
-        <ol aria-label="Steps of the loop" className="grid gap-2 @md:grid-cols-3 @3xl:grid-cols-5">
+        {/* In a narrow card the steps are a checklist, one row each with
+            its date at the end; from `@md` they become the row of tiles. As
+            tiles stacked one per line they were five bordered boxes, 300px
+            of a phone's screen for five facts. */}
+        <ol
+          aria-label="Steps of the loop"
+          className="grid divide-y divide-line-subtle @md:grid-cols-3 @md:gap-2 @md:divide-y-0 @3xl:grid-cols-5"
+        >
           {steps.map((s) => {
             const done = s.at !== null;
             const isCurrent = s.key === current;
@@ -44,8 +51,9 @@ export function ActivationCard({ summary }: { summary: ActivationSummary }) {
               <li
                 key={s.key}
                 className={[
-                  "rounded-md border px-3 py-2",
-                  isCurrent ? "border-brand-border bg-brand-surface" : "border-line-subtle",
+                  "flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0",
+                  "@md:block @md:rounded-md @md:border @md:px-3 @md:py-2 @md:first:pt-2 @md:last:pb-2",
+                  isCurrent ? "@md:border-brand-border @md:bg-brand-surface" : "@md:border-line-subtle",
                 ].join(" ")}
               >
                 <div className="flex items-center gap-1.5">
@@ -56,7 +64,12 @@ export function ActivationCard({ summary }: { summary: ActivationSummary }) {
                   )}
                   <span className="text-[13px] font-medium text-fg">{s.label}</span>
                 </div>
-                <p className="mt-1 text-[12px] text-fg-muted">
+                <p
+                  className={[
+                    "shrink-0 text-[12px] @md:mt-1",
+                    isCurrent ? "font-medium text-brand-text @md:font-normal @md:text-fg-muted" : "text-fg-muted",
+                  ].join(" ")}
+                >
                   {done ? (
                     <>
                       {date(s.at!)}

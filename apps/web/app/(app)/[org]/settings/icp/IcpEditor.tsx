@@ -76,7 +76,7 @@ export function IcpEditor({
   const selected = creating ? null : (icps.find((i) => i.id === selectedId) ?? icps[0] ?? null);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {icps.length > 1 && (
         <Card flush>
           <CardHeader

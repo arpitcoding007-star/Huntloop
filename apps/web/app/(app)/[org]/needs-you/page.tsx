@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, CardBody, EmptyState } from "@huntloop/ui";
+import { Card, CardBody, EmptyState, SegmentedNav } from "@huntloop/ui";
 import { CheckCircle2 } from "lucide-react";
 import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { defaultOwnership, getNeedsYou, getReachOutProgress } from "../../../../lib/data/needs-you";
@@ -56,7 +56,7 @@ export default async function NeedsYouPage({
   const canSetGoals = viewer.kind === "member" && (viewer.role === "owner" || viewer.role === "admin");
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1100px]">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Needs you</h1>
@@ -67,23 +67,15 @@ export default async function NeedsYouPage({
             a reply shows up here.
           </p>
         </div>
-        <nav aria-label="Whose work" className="flex rounded-md border border-line bg-surface p-0.5">
-          {FILTERS.map((f) => (
-            <Link
-              key={f.value}
-              href={`/${org}/needs-you?filter=${f.value}`}
-              aria-current={filter === f.value ? "page" : undefined}
-              className={[
-                "hl-focusable rounded-sm px-3 py-1.5 text-[13px] transition-colors duration-[120ms]",
-                filter === f.value
-                  ? "bg-brand-surface font-medium text-brand-text"
-                  : "text-fg-muted hover:text-fg-secondary",
-              ].join(" ")}
-            >
-              {f.label}
-            </Link>
-          ))}
-        </nav>
+        <SegmentedNav
+          label="Whose work"
+          linkComponent={Link}
+          items={FILTERS.map((f) => ({
+            href: `/${org}/needs-you?filter=${f.value}`,
+            label: f.label,
+            current: filter === f.value,
+          }))}
+        />
       </header>
 
       {source !== "live" && (

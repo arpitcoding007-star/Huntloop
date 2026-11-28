@@ -125,11 +125,49 @@ const CONTROL =
   "disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line " +
   "aria-[invalid=true]:border-danger-border aria-[invalid=true]:hover:border-danger";
 
+/*
+ * A caller's size wins over the control's default.
+ *
+ * `cn` concatenates; it does not merge. So `<Select className="h-8 mt-0">`
+ * rendered with both `h-10` and `h-8`, and which one applied was decided by
+ * the order Tailwind happens to emit them in — `h-10` and `mt-1.5`, as it
+ * turned out. Every compact select in a toolbar or a table row (Inbox, Team,
+ * Sources, Pipeline, the Outreach log: thirteen of them) asked for 32px and
+ * drew at 40px, 6px lower than the buttons beside it. Here a default is
+ * dropped when the caller sets the same property, unprefixed.
+ */
+const GROUP: [string, RegExp][] = [
+  ["h", /^h-/],
+  ["mt", /^mt-/],
+  ["w", /^w-/],
+  ["px", /^px-/],
+  ["pr", /^pr-/],
+  ["fs", /^text-(\[\d|xs$|sm$|base$|lg$)/],
+];
+const groupOf = (c: string) => GROUP.find(([, re]) => re.test(c))?.[0];
+
+/** Exported for its test. */
+export function controlClass(defaults: string, className?: string): string {
+  if (!className) return defaults;
+  const own = new Set(
+    className
+      .split(/\s+/)
+      .filter((c) => c && !c.includes(":"))
+      .map(groupOf)
+      .filter(Boolean),
+  );
+  const kept = defaults.split(/\s+/).filter((d) => {
+    const g = groupOf(d);
+    return !g || !own.has(g);
+  });
+  return cn(kept.join(" "), className);
+}
+
 export function Input({
   className,
   ...rest
 }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...rest} className={cn(CONTROL, "h-10", className)} />;
+  return <input {...rest} className={controlClass(`${CONTROL} h-10`, className)} />;
 }
 
 export function Textarea({
@@ -141,7 +179,7 @@ export function Textarea({
     <textarea
       {...rest}
       rows={rows}
-      className={cn(CONTROL, "py-2 leading-[1.5]", className)}
+      className={controlClass(`${CONTROL} py-2 leading-[1.5]`, className)}
     />
   );
 }
@@ -172,7 +210,7 @@ export function Select({
   ...rest
 }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select {...rest} className={cn(CONTROL, "h-10 pr-9", SELECT_CHEVRON, className)}>
+    <select {...rest} className={controlClass(`${CONTROL} h-10 pr-9 ${SELECT_CHEVRON}`, className)}>
       {children}
     </select>
   );

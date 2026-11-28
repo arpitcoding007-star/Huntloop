@@ -72,7 +72,7 @@ export function MemberList({
   const owners = members.filter((m) => m.role === "owner").length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <Card flush>
         <CardHeader
           title="Members"
@@ -295,7 +295,7 @@ function IssuedLink({ url, email, emailed = false }: { url: string; email: strin
         )}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 overflow-x-auto rounded-sm border border-line bg-canvas px-2 py-1.5 font-mono text-[12px] text-fg">
+        <code className="min-w-0 flex-1 basis-56 overflow-x-auto rounded-sm border border-line bg-canvas px-2 py-1.5 font-mono text-[12px] text-fg">
           {url}
         </code>
         <Button
@@ -347,7 +347,7 @@ function MemberRow({
 
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-56">
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={
@@ -437,7 +437,7 @@ function InvitationRow({
 
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-56">
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate text-[14px] text-fg">{invitation.email}</span>
           <Badge variant="neutral">{invitation.role}</Badge>

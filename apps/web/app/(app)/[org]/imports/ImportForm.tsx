@@ -7,6 +7,8 @@ import {
   Card,
   CardBody,
   CardHeader,
+  Figure,
+  Figures,
   FormMessage,
   Note,
   ScrollRegion,
@@ -99,7 +101,7 @@ export function ImportForm({ org, canWrite }: { org: string; canWrite: boolean }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <Card>
         <CardHeader
           title="Import companies"
@@ -218,11 +220,11 @@ function Preview({ preview }: { preview: PreviewData }) {
         description="Read from the text above, by the same parser the server will use."
       />
       <CardBody className="space-y-5">
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <Figure label="Rows read" value={preview.rows.length} />
-          <Figure label="With a usable domain" value={preview.usable} />
-          <Figure label="Skipped" value={preview.unusable + preview.malformed} />
-        </div>
+        <Figures>
+          <Figure label="Rows read" value={preview.rows.length.toLocaleString()} />
+          <Figure label="With a usable domain" value={preview.usable.toLocaleString()} />
+          <Figure label="Skipped" value={(preview.unusable + preview.malformed).toLocaleString()} />
+        </Figures>
 
         {(preview.unusable > 0 || preview.malformed > 0 || preview.truncated) && (
           <div className="flex items-start gap-2.5 rounded-md border border-warning-border bg-warning-surface px-4 py-3">
@@ -331,25 +333,15 @@ function Result({ summary }: { summary: ImportSummary }) {
         description="Existing companies were left as they were — an import does not overwrite what research found."
       />
       <CardBody>
-        <div className="flex flex-wrap gap-x-6 gap-y-3">
-          <Figure label="Companies added" value={summary.companiesAdded} />
-          <Figure label="Already on your list" value={summary.companiesAlreadyPresent} />
-          <Figure label="People added" value={summary.peopleAdded} />
-          <Figure label="Email addresses" value={summary.emailsAdded} />
-          {summary.unusable > 0 && <Figure label="Skipped" value={summary.unusable} />}
-        </div>
+        <Figures>
+          <Figure label="Companies added" value={summary.companiesAdded.toLocaleString()} />
+          <Figure label="Already on your list" value={summary.companiesAlreadyPresent.toLocaleString()} />
+          <Figure label="People added" value={summary.peopleAdded.toLocaleString()} />
+          <Figure label="Email addresses" value={summary.emailsAdded.toLocaleString()} />
+          {summary.unusable > 0 && <Figure label="Skipped" value={summary.unusable.toLocaleString()} />}
+        </Figures>
       </CardBody>
     </Card>
   );
 }
 
-function Figure({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
-        {label}
-      </p>
-      <p className="mt-0.5 font-mono text-[18px] text-fg">{value.toLocaleString()}</p>
-    </div>
-  );
-}

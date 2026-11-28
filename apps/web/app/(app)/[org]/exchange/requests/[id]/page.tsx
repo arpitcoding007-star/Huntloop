@@ -37,7 +37,7 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
   const answered = need.attributes.map((a) => [a.label, need.requirement[a.key]?.value ?? null] as const);
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1100px]">
       <p className="text-[12px] text-fg-muted">
         <Link href={`/${org}/exchange`} className="hl-focusable hover:underline">
           My requests
@@ -60,8 +60,8 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
         </div>
       </header>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0 space-y-6">
+      <div className="mt-6 grid gap-4 sm:gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="min-w-0 space-y-4 sm:space-y-6">
           {asking.length > 0 && (
             <section aria-labelledby="asking" className="space-y-3">
               <h2 id="asking" className="text-[15px] font-semibold text-fg">

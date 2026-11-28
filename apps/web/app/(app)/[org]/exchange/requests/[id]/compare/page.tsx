@@ -58,7 +58,7 @@ export default async function ComparePage({ params }: { params: Promise<{ org: s
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1200px]">
       <p className="text-[12px] text-fg-muted">
         <Link href={`/${org}/exchange/requests/${need.id}`} className="hl-focusable hover:underline">
           {need.summary}

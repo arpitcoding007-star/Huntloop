@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   ArrowLeftRight,
@@ -74,6 +74,7 @@ export function AccountMenu({
   const helpHref = process.env.NEXT_PUBLIC_HELP_URL;
 
   useShortcutsHotkey(setShortcutsOpen);
+  const touchOnly = useTouchOnly();
 
   const items: MenuItem[] = [
     ...(account
@@ -104,12 +105,18 @@ export function AccountMenu({
         onChange: (value) => setTheme(value as ThemePreference),
       },
     },
-    {
-      label: "Keyboard shortcuts",
-      icon: Keyboard,
-      hint: "?",
-      onSelect: () => setShortcutsOpen(true),
-    },
+    /* Not on a touch screen, where it opened a dialog listing keys the device
+       does not have. `?` still opens it wherever there is a keyboard. */
+    ...(touchOnly
+      ? []
+      : [
+          {
+            label: "Keyboard shortcuts",
+            icon: Keyboard,
+            hint: "?",
+            onSelect: () => setShortcutsOpen(true),
+          },
+        ]),
     ...(helpHref
       ? [{ label: "Help & docs", icon: BookOpen, href: helpHref, external: true }]
       : []),
@@ -172,6 +179,23 @@ export function AccountMenu({
 
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </>
+  );
+}
+
+/**
+ * True when the primary pointer is a finger and nothing can hover: a phone
+ * or a tablet without a keyboard attached. False on the server and on first
+ * render, so the server's HTML and the first client render agree.
+ */
+function useTouchOnly(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia("(hover: none) and (pointer: coarse)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(hover: none) and (pointer: coarse)").matches,
+    () => false,
   );
 }
 
