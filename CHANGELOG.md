@@ -9,6 +9,12 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- The site describes itself to machines, in its own words: JSON-LD on the
+  home page (the organisation and the product, no prices or ratings),
+  `/llms.txt` for AI assistants (built from the same lists as the use-case
+  and comparison pages), and `/.well-known/security.txt` (RFC 9116), which
+  stays a 404 until a contact address is supplied in `lib/legal.ts`.
+  `audit:site` checks all three (SEO-MACHINE).
 - **Needs migration 0072.** Settings → You takes a profile picture. It is
   cropped to a 256px JPEG in the browser, stripped of location and camera
   details, and shown in the account menu, which now also uses the name edited

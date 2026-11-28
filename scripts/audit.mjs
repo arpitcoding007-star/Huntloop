@@ -717,6 +717,20 @@ function check(phase, id, title, ok, sev, detail) {
   check(8, "SEO-BASE", "metadataBase is set", layout.includes("metadataBase"), "fail");
   check(8, "SEO-OG", "Open Graph tags are set", layout.includes("openGraph"), "warn");
 
+  /* ML-17, ML-18, ML-8: the site described for machines, in its own words
+     (lib/machine-readable.ts). Fails if the home page loses its JSON-LD, or
+     either text file loses its route or falls behind the session guard. */
+  const home = read("apps/web/app/(marketing)/page.tsx") ?? "";
+  const guard = proxySource();
+  const machineMissing = [
+    home.includes('type="application/ld+json"') ? null : "home page JSON-LD",
+    has("apps/web/app/llms.txt/route.ts") && guard.includes("llms\\\\.txt") ? null : "llms.txt route or its guard exclusion",
+    has("apps/web/app/.well-known/security.txt/route.ts") && guard.includes("\\\\.well-known/security\\\\.txt")
+      ? null
+      : "security.txt route or its guard exclusion",
+  ].filter(Boolean);
+  check(8, "SEO-MACHINE", "JSON-LD, llms.txt and security.txt are in place and outside the guard", machineMissing.length === 0, "fail", machineMissing.join(", ") || null);
+
   // A crawler route behind the auth guard is a policy nothing can read.
   const mw = proxySource();
   check(

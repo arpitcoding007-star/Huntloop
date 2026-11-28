@@ -45,7 +45,7 @@ Simple link lists use tables (`Element | Where | Goes to | Notes`).
 
 ### 0.1 Request pipeline (`apps/web/proxy.ts`)
 
-Every request except static assets, `robots.txt`, `humans.txt`, `sitemap.xml` and image files passes through `proxy()`:
+Every request except static assets, `robots.txt`, `humans.txt`, `llms.txt`, `.well-known/security.txt`, `sitemap.xml` and image files passes through `proxy()`:
 
 ```mermaid
 flowchart TD
@@ -249,6 +249,9 @@ Rules: skipped when the person already stated or Huntloop learned the same key; 
 | `app/error.tsx` | Root error boundary (replaces the whole document) |
 | `app/global-error.tsx` | Layout-level failure fallback |
 | `/robots.txt`, `/sitemap.xml`, `/humans.txt`, `/opengraph-image`, `/apple-icon` | Machine-readable; public |
+| `/llms.txt` (ML-18) | The public site summarised for AI assistants, built from `USE_CASES` and `APPROACHES` (`lib/machine-readable.ts`); static; outside the guard |
+| `/.well-known/security.txt` (ML-8) | RFC 9116: `Contact` from `IDENTITY.contactEmail`, `Expires` 180 days ahead per request, `Canonical`; **404 until the contact is supplied** in `lib/legal.ts`; outside the guard |
+| JSON-LD on `/` (ML-17) | `<script type="application/ld+json">`: `Organization` and `SoftwareApplication`, the Open Graph description, no price or rating |
 | `/kitchen-sink` | Dev-only component gallery; 404 in production |
 
 ---
