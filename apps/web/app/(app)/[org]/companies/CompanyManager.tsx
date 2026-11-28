@@ -76,11 +76,11 @@ export function CompanyManager({
         <div className="min-w-0">
           <Link
             href={`/${org}/companies/${c.id}`}
-            className="hl-focusable block truncate rounded-sm text-[13px] font-medium text-fg hover:underline"
+            className="hl-focusable block truncate rounded-sm text-ui font-medium text-fg hover:underline"
           >
             {c.name}
           </Link>
-          <span className="block truncate font-mono text-[12px] text-fg-muted">
+          <span className="block truncate font-mono text-caption text-fg-muted">
             {c.canonicalDomain}
           </span>
         </div>
@@ -116,7 +116,7 @@ export function CompanyManager({
       width: "190px",
       render: (c) =>
         c.opportunityCount === 0 ? (
-          <span className="text-[12px] text-fg-muted">None yet</span>
+          <span className="text-caption text-fg-muted">None yet</span>
         ) : (
           <span className="flex items-center gap-2">
             {c.topPriority && <PriorityBadge priority={c.topPriority} reason={priorityReason(c)} />}
@@ -125,7 +125,7 @@ export function CompanyManager({
                 worse, a link to an unfiltered list. */}
             <Link
               href={`/${org}/opportunities?company=${encodeURIComponent(c.name)}`}
-              className="hl-focusable text-[12px] text-brand-text underline-offset-2 hover:underline"
+              className="hl-focusable text-caption text-brand-text underline-offset-2 hover:underline"
             >
               {c.opportunityCount} open
             </Link>
@@ -158,7 +158,7 @@ export function CompanyManager({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Companies</h1>
-          <p className="mt-1 text-[13px] text-fg-muted">
+          <p className="mt-1 text-ui text-fg-muted">
             {companies.length} {companies.length === 1 ? "company" : "companies"} ·
             the accounts your opportunities are about
           </p>
@@ -239,9 +239,9 @@ export function CompanyManager({
  */
 function Unknown({ value }: { value: string | null }) {
   return value ? (
-    <span className="text-[13px] text-fg-secondary">{value}</span>
+    <span className="text-ui text-fg-secondary">{value}</span>
   ) : (
-    <span className="text-[12px] text-fg-muted uppercase">Unknown</span>
+    <span className="text-caption text-fg-muted uppercase">Unknown</span>
   );
 }
 

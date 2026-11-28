@@ -41,7 +41,7 @@ export default async function LearnPage({
     <div className="hl-page max-w-[880px]">
       <header>
         <h1 className="hl-heading text-fg">Learn</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           What happened, and what it suggests changing
         </p>
       </header>

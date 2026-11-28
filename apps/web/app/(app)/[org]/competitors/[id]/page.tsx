@@ -45,7 +45,7 @@ export default async function CompetitorPage({
     <div className="hl-page max-w-[1100px]">
       <Link
         href={`/${org}/competitors`}
-        className="hl-focusable inline-flex items-center gap-1.5 rounded-sm text-[13px] text-fg-muted hover:text-fg"
+        className="hl-focusable hl-hit inline-flex items-center gap-1.5 rounded-sm text-ui text-fg-muted hover:text-fg"
       >
         <ArrowLeft className="size-3.5" strokeWidth={1.75} /> Competitors
       </Link>
@@ -58,7 +58,7 @@ export default async function CompetitorPage({
         )}
       </header>
       {competitor.domain && (
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           <a
             href={`https://${competitor.domain}`}
             target="_blank"
@@ -76,8 +76,8 @@ export default async function CompetitorPage({
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-4 sm:space-y-6">
+      <div className="mt-6 grid gap-stack xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="space-y-stack">
           <ProfileCard profile={competitor.profile} researchedAt={competitor.lastResearchedAt} />
 
           <Card>
@@ -99,19 +99,19 @@ export default async function CompetitorPage({
                       {c.opportunityId ? (
                         <Link
                           href={`/${org}/opportunities/${c.opportunityId}`}
-                          className="hl-focusable rounded-sm text-[13px] font-medium text-fg hover:underline"
+                          className="hl-focusable rounded-sm text-ui font-medium text-fg hover:underline"
                         >
                           {c.name}
                         </Link>
                       ) : (
                         <Link
                           href={`/${org}/companies/${c.companyId}`}
-                          className="hl-focusable rounded-sm text-[13px] font-medium text-fg hover:underline"
+                          className="hl-focusable rounded-sm text-ui font-medium text-fg hover:underline"
                         >
                           {c.name}
                         </Link>
                       )}
-                      <span className="text-[12px] text-fg-muted">{RELATIONSHIP_LABEL[c.relationship]}</span>
+                      <span className="text-caption text-fg-muted">{RELATIONSHIP_LABEL[c.relationship]}</span>
                       {!c.hasEvidence && <Badge variant="neutral">No evidence yet</Badge>}
                     </li>
                   ))}
@@ -124,11 +124,11 @@ export default async function CompetitorPage({
             <CardHeader title="Deals lost to them" description="Recorded when a deal is closed as lost to this competitor." />
             <CardBody>
               {competitor.lossList.length === 0 ? (
-                <p className="text-[13px] text-fg-muted">None recorded.</p>
+                <p className="text-ui text-fg-muted">None recorded.</p>
               ) : (
                 <ul className="space-y-2">
                   {competitor.lossList.map((loss, i) => (
-                    <li key={`${loss.opportunityId ?? "loss"}-${i}`} className="text-[13px]">
+                    <li key={`${loss.opportunityId ?? "loss"}-${i}`} className="text-ui">
                       {loss.opportunityId ? (
                         <Link
                           href={`/${org}/opportunities/${loss.opportunityId}`}
@@ -182,7 +182,7 @@ function ProfileCard({
       <Card>
         <CardHeader title="What they say about themselves" />
         <CardBody>
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-ui text-fg-muted">
             Not researched yet. Add their website and press Research — Huntloop reads their own
             pages and records each finding with the page it came from.
           </p>
@@ -206,10 +206,10 @@ function ProfileCard({
           return (
             <div key={claim}>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">{label}</span>
+                <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">{label}</span>
                 {c && <ClaimBadge kind={c.kind} confidence={c.confidence ?? undefined} />}
               </div>
-              <p className="mt-1 text-[13px] text-fg">{text || c?.note || "Could not be established from their site."}</p>
+              <p className="mt-1 text-ui text-fg">{text || c?.note || "Could not be established from their site."}</p>
               <Sources claim={c} />
             </div>
           );
@@ -217,14 +217,14 @@ function ProfileCard({
 
         {profile.customerExamples.length > 0 && (
           <div>
-            <span className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">Customers they name</span>
-            <p className="mt-1 text-[13px] text-fg">{profile.customerExamples.map((c) => c.value).join(" · ")}</p>
+            <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">Customers they name</span>
+            <p className="mt-1 text-ui text-fg">{profile.customerExamples.map((c) => c.value).join(" · ")}</p>
             <Sources claim={profile.claims.customer_examples} />
           </div>
         )}
 
         {profile.icpOverlap.length > 0 && (
-          <div className="rounded-md border border-brand-border bg-brand-surface px-3 py-2 text-[13px] text-fg">
+          <div className="rounded-md border border-brand-border bg-brand-surface px-3 py-2 text-ui text-fg">
             Overlaps your profile on: {profile.icpOverlap.join(", ")}
           </div>
         )}
@@ -237,7 +237,7 @@ function Sources({ claim }: { claim: ProfileClaim | undefined }) {
   const links = claim?.evidence.filter((e) => e.sourceUrl) ?? [];
   if (!links.length) return null;
   return (
-    <p className="mt-0.5 text-[12px] text-fg-muted">
+    <p className="mt-0.5 text-caption text-fg-muted">
       Source:{" "}
       {links.map((e, i) => (
         <span key={e.id}>

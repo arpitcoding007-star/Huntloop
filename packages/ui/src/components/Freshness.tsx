@@ -65,7 +65,7 @@ export function Freshness({ date, now, label, className }: FreshnessProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-[12px]",
+        "inline-flex items-center gap-1.5 text-caption",
         BAND_STYLE[band],
         className,
       )}
@@ -89,7 +89,7 @@ export function Freshness({ date, now, label, className }: FreshnessProps) {
         {elapsedLabel(days)}
       </time>
       {band === "stale" && (
-        <span className="rounded-full border border-line px-1.5 text-[10px] font-semibold tracking-[0.06em] uppercase">
+        <span className="rounded-full border border-line px-1.5 text-micro font-semibold tracking-[0.06em] uppercase">
           Stale
         </span>
       )}

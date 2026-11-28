@@ -19,6 +19,32 @@ ship from.
   siblings open a priority view. Pages that match still come first.
 
 ### Changed
+- The design system is written down and enforced
+  (`docs/architecture/design-system.md`). Type, radius, layer and motion
+  values are named tokens (`text-ui`, `rounded-tile`, `z-(--hl-z-popover)`,
+  `duration-(--hl-duration-fast)`), and every hard-coded one in the app has
+  moved onto them: 887 font sizes, 72 durations, 23 radii, 8 layers. Motion
+  now follows reduced-motion everywhere. `audit:site` fails on a new
+  hard-coded value (DS-01 to DS-05). `/kitchen-sink` opens with the
+  foundations and every button, form, note and navigation state, with a
+  theme switch.
+- Spacing by role: `p-card`, `mt-section`, `space-y-stack`, `gap-grid` and
+  the page gutter are named tokens with their phone and desktop values in
+  one place. The product is tighter: cards inset 12px on a phone and 16px
+  on a desktop (from 16 / 20), pages 16 / 24px (from 16 / 32), sections
+  16 / 24px apart, table rows 40px. Stat cards put their link on the
+  value's line and are about 112px tall on desktop, from 140. Fifteen boxed
+  callouts share the card inset. `audit:site` DS-06 keeps hand-written
+  breakpoint pairs out.
+- Section headings line up with the text inside the cards under them
+  instead of with the cards' borders, on every page and at every width.
+  Stat cards and Needs-you queue cards take the standard card inset so the
+  line holds.
+- Small targets reach WCAG 2.2's 24px: table checkboxes have a 32px tap
+  area, and back links, CSV links and the snooze button a larger hit box.
+- A component's caller now wins over its defaults (`cnOverride`): large
+  buttons keep their 12px radius, icon-only buttons lose the stray padding,
+  and the account menu's initials keep their size.
 - A compact layout for every in-app page, on phones and desktops
   (`design/compact-redesign/PLAN.md`). Cards built from a header and a body
   no longer pad twice (text sat 40px in from the border on 63 cards); pages

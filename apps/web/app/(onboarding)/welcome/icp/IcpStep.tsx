@@ -116,7 +116,7 @@ function ChipField({
   return (
     <div id={id} className="scroll-mt-6">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+        <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">
           {label}
         </span>
         {/* Only when the field was actually drafted. An empty field carries no
@@ -128,7 +128,7 @@ function ChipField({
         )}
       </div>
 
-      {hint && <p className="mt-1 text-[12px] leading-[1.5] text-fg-muted">{hint}</p>}
+      {hint && <p className="mt-1 text-caption leading-normal text-fg-muted">{hint}</p>}
 
       {options ? (
         <div role="group" aria-label={label} className="mt-2 flex flex-wrap gap-1.5">
@@ -141,7 +141,7 @@ function ChipField({
                 aria-pressed={on}
                 onClick={() => toggle(option)}
                 className={[
-                  "hl-focusable h-8 rounded-md border px-3 text-[13px] transition-colors duration-[120ms]",
+                  "hl-focusable h-8 rounded-md border px-3 text-ui transition-colors duration-(--hl-duration-fast)",
                   on
                     ? "border-brand-border bg-brand-surface text-brand-text"
                     : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg",
@@ -158,7 +158,7 @@ function ChipField({
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {values.map((v) => (
                 <li key={v}>
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-active px-2.5 py-1 text-[13px] text-fg-secondary">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-active px-2.5 py-1 text-ui text-fg-secondary">
                     {v}
                     <button
                       type="button"
@@ -187,7 +187,7 @@ function ChipField({
               aria-label={`Add to ${label}`}
               placeholder={placeholder ?? "Add…"}
               maxLength={400}
-              className="hl-focusable h-8 min-w-0 flex-1 rounded-md border border-line bg-field px-2.5 text-[13px] text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-[120ms] ease-out-hl hover:border-line-strong focus:bg-surface"
+              className="hl-focusable h-8 min-w-0 flex-1 rounded-md border border-line bg-field px-2.5 text-ui text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
             />
             <Button type="submit" size="sm" variant="secondary" icon={Plus}>
               Add
@@ -199,7 +199,7 @@ function ChipField({
       {/* What makes the draft checkable rather than merely plausible: it names
           the sentence from the user's own site that put this here. */}
       {basis && (
-        <p className="mt-1.5 text-[11px] leading-[1.5] text-fg-muted">
+        <p className="mt-1.5 text-micro leading-normal text-fg-muted">
           <span className="text-fg-secondary">Because your site says:</span> {basis}
         </p>
       )}
@@ -385,7 +385,7 @@ export function IcpStep({
         <h1 className="hl-title text-fg">
           Working out who you should be selling to…
         </h1>
-        <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+        <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
           Reading back what your site said, and turning it into a profile
           Huntloop can search with.
         </p>
@@ -445,7 +445,7 @@ export function IcpStep({
       </h1>
       {saved && !state.result ? (
         <div className="mt-1.5 flex max-w-2xl flex-wrap items-start gap-3">
-          <p className="max-w-lg flex-1 text-[14px] leading-[1.6] text-fg-muted">
+          <p className="max-w-lg flex-1 text-body leading-prose text-fg-muted">
             Your saved profile. Change anything that&rsquo;s wrong — this decides
             what counts as a good opportunity.
           </p>
@@ -454,7 +454,7 @@ export function IcpStep({
           </Button>
         </div>
       ) : (
-        <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+        <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
           Drafted from your website — every line says which sentence it came from.
           Correct anything that&rsquo;s wrong. This decides what counts as a good
           opportunity.
@@ -464,13 +464,13 @@ export function IcpStep({
       {state.result?.source === "unconfigured" && (
         <p
           role="status"
-          className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-[13px] leading-[1.5] text-fg-secondary"
+          className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
         >
           <span className="font-medium text-warning-text">No model is connected.</span>{" "}
           This is a worked example showing the shape of an answer — no model
           drafted it for your business. Add{" "}
-          <span className="font-mono text-[12px] text-fg">ANTHROPIC_API_KEY</span> to{" "}
-          <span className="font-mono text-[12px] text-fg">apps/web/.env.local</span> to
+          <span className="font-mono text-caption text-fg">ANTHROPIC_API_KEY</span> to{" "}
+          <span className="font-mono text-caption text-fg">apps/web/.env.local</span> to
           make this real.
         </p>
       )}
@@ -480,7 +480,7 @@ export function IcpStep({
       {state.researchWasExample && state.result?.source !== "unconfigured" && (
         <p
           role="status"
-          className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-[13px] leading-[1.5] text-fg-secondary"
+          className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
         >
           This was drafted from a worked example rather than a real reading of
           your site — the research step ran without a model connected. Go back
@@ -680,13 +680,13 @@ export function IcpStep({
                   >
                     {lookAlikePending ? "Reading them…" : "Preview what these add"}
                   </Button>
-                  <span className="text-[12px] text-fg-muted">
+                  <span className="text-caption text-fg-muted">
                     Reads up to five. Nothing is saved.
                   </span>
                 </div>
 
                 {lookAlikeError && (
-                  <p role="alert" className="mt-2 text-[12px] text-danger">
+                  <p role="alert" className="mt-2 text-caption text-danger">
                     {lookAlikeError}
                   </p>
                 )}
@@ -711,7 +711,7 @@ export function IcpStep({
       </div>
 
       {saveError && (
-        <p role="alert" className="mt-4 max-w-2xl text-[13px] text-danger">
+        <p role="alert" className="mt-4 max-w-2xl text-ui text-danger">
           {saveError}
         </p>
       )}
@@ -724,7 +724,7 @@ export function IcpStep({
           /* Named rather than a generic "complete the form". Five required
              fields on a long screen is exactly the case where "something is
              missing" makes a user re-read all of it. */
-          <span className="text-[13px] text-warning-text">
+          <span className="text-ui text-warning-text">
             Still needed:{" "}
             {/* Each one jumps to its field. "A region" on its own sent people
                 re-reading the whole screen for a row of toggles they had
@@ -773,9 +773,9 @@ function ReachBar({ reach, pending }: { reach: ReachState | null; pending: boole
       <div className="flex flex-wrap items-center gap-2">
         <Sparkles aria-hidden className="size-4 text-brand" strokeWidth={1.75} />
         {pending ? (
-          <span className="text-[13px] text-fg-muted">Counting matching companies…</span>
+          <span className="text-ui text-fg-muted">Counting matching companies…</span>
         ) : reach?.total !== null && reach?.total !== undefined ? (
-          <span className="text-[13px] text-fg">
+          <span className="text-ui text-fg">
             About{" "}
             <span className="hl-tabular font-semibold">
               {reach.total.toLocaleString()}
@@ -789,12 +789,12 @@ function ReachBar({ reach, pending }: { reach: ReachState | null; pending: boole
           /* A configuration state, not a failure, and emphatically not zero.
              "0 companies match" would send a user to edit a profile that is
              fine — the single most damaging confusion available here. */
-          <span className="text-[13px] text-fg-muted">
+          <span className="text-ui text-fg-muted">
             No company-search provider is connected, so we can&rsquo;t count the
             market yet. Your profile still works for everything else.
           </span>
         ) : (
-          <span className="text-[13px] text-fg-muted">{reach?.error}</span>
+          <span className="text-ui text-fg-muted">{reach?.error}</span>
         )}
       </div>
 
@@ -804,7 +804,7 @@ function ReachBar({ reach, pending }: { reach: ReachState | null; pending: boole
       {reach && reach.unmapped.length > 0 && (
         <ul className="mt-2 space-y-1 border-t border-line-subtle pt-2">
           {reach.unmapped.slice(0, 4).map((u) => (
-            <li key={u.field} className="text-[12px] leading-[1.5] text-fg-muted">
+            <li key={u.field} className="text-caption leading-normal text-fg-muted">
               <span className="text-fg-secondary">{u.values.slice(0, 2).join(", ")}</span>
               {u.values.length > 2 && ` +${u.values.length - 2}`} — {u.reason}
               {u.handledElsewhere && (
@@ -818,13 +818,13 @@ function ReachBar({ reach, pending }: { reach: ReachState | null; pending: boole
       {/* Both directions of "this profile will not work", said while editing
           is still free rather than a week later from an empty pipeline. */}
       {reach?.total !== null && reach?.total !== undefined && reach.total > 50_000 && (
-        <p className="mt-2 text-[12px] leading-[1.5] text-warning-text">
+        <p className="mt-2 text-caption leading-normal text-warning-text">
           That&rsquo;s very broad — Huntloop will surface a lot that isn&rsquo;t
           a fit. Adding an industry or a size band narrows it sharply.
         </p>
       )}
       {reach?.total !== null && reach?.total !== undefined && reach.total > 0 && reach.total < 50 && (
-        <p className="mt-2 text-[12px] leading-[1.5] text-fg-muted">
+        <p className="mt-2 text-caption leading-normal text-fg-muted">
           That&rsquo;s a small, precise market. Fine for account-based selling —
           you may also want to import your target list directly.
         </p>

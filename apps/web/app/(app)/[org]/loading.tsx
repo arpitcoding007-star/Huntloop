@@ -35,7 +35,7 @@ export default function Loading() {
       {/* The single `role="status"` lives here, on the body. The header blocks
           above are aria-hidden, so the page announces "Loading…" once rather
           than once per placeholder. */}
-      <LoadingSkeleton className="mt-5 sm:mt-6" rows={6} rowHeight={72} />
+      <LoadingSkeleton className="mt-section" rows={6} rowHeight={72} />
     </div>
   );
 }

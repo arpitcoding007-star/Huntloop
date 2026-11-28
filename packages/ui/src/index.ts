@@ -1,4 +1,4 @@
-export { cn } from "./utils/cn";
+export { cn, cnOverride } from "./utils/cn";
 export { Anchor } from "./utils/link";
 export type { LinkComponent, LinkComponentProps } from "./utils/link";
 

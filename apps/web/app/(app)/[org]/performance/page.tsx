@@ -105,7 +105,7 @@ export default async function PerformancePage({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Performance</h1>
-          <p className="mt-1 max-w-[640px] text-[13px] text-fg-muted">
+          <p className="mt-1 max-w-[640px] text-ui text-fg-muted">
             What the loop produced in this period, what the numbers say about why, and what it cost.
             Rates are measured on the companies first contacted in the period, on every channel.
           </p>
@@ -134,14 +134,14 @@ export default async function PerformancePage({
         />
         <Link
           href={`/${org}/performance/report?period=${period}&scope=${scope}`}
-          className="hl-focusable rounded-sm px-1 text-[13px] text-fg-muted hover:text-fg-secondary"
+          className="hl-focusable hl-hit rounded-sm px-1 text-ui text-fg-muted hover:text-fg-secondary"
         >
           Share report →
         </Link>
         </div>
       </header>
       {scope === "mine" && (
-        <p className="mt-3 text-[12px] text-fg-muted">
+        <p className="mt-3 text-caption text-fg-muted">
           Showing opportunities you own. Model spend is the workspace's.{" "}
           <Link href={`/${org}/performance?period=${period}&scope=everyone`} className="hl-focusable rounded-sm underline underline-offset-2">
             See everyone
@@ -162,30 +162,30 @@ export default async function PerformancePage({
 
       {/* ── Is the loop working? (ANL-301) ─────────────────────────────── */}
       {activation && (
-        <section aria-label="Is the loop working?" className="mt-5 sm:mt-6">
+        <section aria-label="Is the loop working?" className="mt-section">
           <ActivationCard summary={activation} />
         </section>
       )}
 
       {/* ── What the data says ─────────────────────────────────────────── */}
-      <section aria-labelledby="insights" className="mt-5 sm:mt-6">
-        <h2 id="insights" className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+      <section aria-labelledby="insights" className="mt-section">
+        <h2 id="insights" className="hl-inset text-micro font-semibold tracking-label text-fg-muted uppercase">
           What the data says
         </h2>
         <ul className="mt-3 grid gap-3 md:grid-cols-2">
           {p.insights.map((i) => (
-            <li key={i.id} className={`rounded-lg border px-4 py-3 ${TONE[i.tone]}`}>
-              <p className="text-[14px] text-fg">{i.headline}</p>
-              <p className="mt-1 text-[12px] text-fg-muted">{i.basis}</p>
+            <li key={i.id} className={`rounded-lg border px-card py-3 ${TONE[i.tone]}`}>
+              <p className="text-body text-fg">{i.headline}</p>
+              <p className="mt-1 text-caption text-fg-muted">{i.basis}</p>
               {i.breakdown && (
-                <a href="#breakdowns" className="hl-focusable mt-1 inline-block rounded-sm text-[12px] text-brand-text underline underline-offset-2">
+                <a href="#breakdowns" className="hl-focusable mt-1 inline-block rounded-sm text-caption text-brand-text underline underline-offset-2">
                   See the companies behind it
                 </a>
               )}
             </li>
           ))}
           {p.insights.length === 0 && (
-            <li className="rounded-lg border border-line-subtle px-4 py-3 text-[13px] text-fg-muted">
+            <li className="rounded-lg border border-line-subtle px-card py-3 text-ui text-fg-muted">
               Nothing stands out. No group differs from the rest by more than chance, and nothing is
               stalled.
             </li>
@@ -195,12 +195,12 @@ export default async function PerformancePage({
       </section>
 
       {/* ── The funnel ─────────────────────────────────────────────────── */}
-      <section aria-labelledby="funnel" className="mt-5 sm:mt-6">
-        <div className="flex items-baseline justify-between">
-          <h2 id="funnel" className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+      <section aria-labelledby="funnel" className="mt-section">
+        <div className="hl-inset flex items-baseline justify-between">
+          <h2 id="funnel" className="text-micro font-semibold tracking-label text-fg-muted uppercase">
             {PERIOD_LABEL[period]}
           </h2>
-          <a href={exportHref("funnel")} className="hl-focusable inline-flex items-center gap-1 rounded-sm text-[12px] text-fg-muted hover:text-fg-secondary">
+          <a href={exportHref("funnel")} className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-caption text-fg-muted hover:text-fg-secondary">
             <Download className="size-3" strokeWidth={1.75} /> CSV
           </a>
         </div>
@@ -218,8 +218,8 @@ export default async function PerformancePage({
           <Card flush>
             <CardHeader title="Reply rate" description={`Of ${p.cohort.contacted} first contacted`} />
             <CardBody>
-              <p className="hl-tabular text-[28px] leading-none text-fg">{pct(p.cohort.replyRate)}</p>
-              <p className="mt-2 text-[12px] text-fg-muted">
+              <p className="hl-tabular text-metric leading-none text-fg">{pct(p.cohort.replyRate)}</p>
+              <p className="mt-2 text-caption text-fg-muted">
                 Previous period {pct(p.previousCohort.replyRate)} of {p.previousCohort.contacted}
               </p>
             </CardBody>
@@ -227,15 +227,15 @@ export default async function PerformancePage({
           <Card flush>
             <CardHeader title="Meeting rate" description={`Of ${p.cohort.contacted} first contacted`} />
             <CardBody>
-              <p className="hl-tabular text-[28px] leading-none text-fg">{pct(p.cohort.meetingRate)}</p>
-              <p className="mt-2 text-[12px] text-fg-muted">
+              <p className="hl-tabular text-metric leading-none text-fg">{pct(p.cohort.meetingRate)}</p>
+              <p className="mt-2 text-caption text-fg-muted">
                 Previous period {pct(p.previousCohort.meetingRate)} of {p.previousCohort.contacted}
               </p>
             </CardBody>
           </Card>
           <Card flush>
             <CardHeader title="Time to an answer" description="Median, from first touch" />
-            <CardBody className="space-y-1 text-[14px] text-fg">
+            <CardBody className="space-y-1 text-body text-fg">
               <Row label="To a reply" value={days(p.cohort.medianDaysToReply)} />
               <Row label="To a meeting" value={days(p.cohort.medianDaysToMeeting)} />
             </CardBody>
@@ -252,21 +252,21 @@ export default async function PerformancePage({
           />
           <CardBody className="grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="text-[12px] text-fg-muted">Open pipeline</p>
-              <p className="hl-tabular text-[24px] leading-tight text-fg">{money(pv.openCents)}</p>
-              <p className="text-[12px] text-fg-muted">
+              <p className="text-caption text-fg-muted">Open pipeline</p>
+              <p className="hl-tabular text-metric-sm leading-tight text-fg">{money(pv.openCents)}</p>
+              <p className="text-caption text-fg-muted">
                 {pv.openWithValue} of {pv.openCount} open {pv.openCount === 1 ? "deal has" : "deals have"} a value
               </p>
             </div>
             <div>
-              <p className="text-[12px] text-fg-muted">Won in this period</p>
-              <p className="hl-tabular text-[24px] leading-tight text-fg">{money(pv.wonCents)}</p>
-              <p className="text-[12px] text-fg-muted">
+              <p className="text-caption text-fg-muted">Won in this period</p>
+              <p className="hl-tabular text-metric-sm leading-tight text-fg">{money(pv.wonCents)}</p>
+              <p className="text-caption text-fg-muted">
                 {pv.wonCount} won · {pv.wonWithValue} with a value
               </p>
             </div>
             {pv.openWithValue === 0 && (
-              <p className="text-[12px] text-fg-muted sm:col-span-2">
+              <p className="text-caption text-fg-muted sm:col-span-2">
                 No open deal has a value yet. Add one under Deal value on an opportunity, and it is
                 summed here and on the Pipeline board.
               </p>
@@ -276,25 +276,25 @@ export default async function PerformancePage({
       </section>
 
       {/* ── Where replies come from ─────────────────────────────────────── */}
-      <section className="mt-5 sm:mt-6">
+      <section className="mt-section">
         <Breakdowns org={org} breakdowns={p.breakdowns} csvHref={exportHref("segments")} />
       </section>
 
       {/* ── Why deals end, stalls, pace, cost ───────────────────────────── */}
-      <div className="mt-5 sm:mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-section grid gap-4 lg:grid-cols-2">
         <Card flush>
           <CardHeader
             title="Why deals ended"
             description="Lost and not-a-fit reasons recorded in this period."
             actions={
-              <a href={exportHref("reasons")} className="hl-focusable inline-flex items-center gap-1 rounded-sm text-[12px] text-fg-muted hover:text-fg-secondary">
+              <a href={exportHref("reasons")} className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-caption text-fg-muted hover:text-fg-secondary">
                 <Download className="size-3" strokeWidth={1.75} /> CSV
               </a>
             }
           />
           <CardBody className="space-y-4">
             {p.reasons.lost.length + p.reasons.disqualified.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-ui text-fg-muted">
                 No deal was lost or ruled out in this period — or none was given a reason. Reasons are
                 asked for when a deal moves to Lost and when it is marked not a fit.
               </p>
@@ -302,19 +302,19 @@ export default async function PerformancePage({
               <>
                 {p.reasons.lost.length > 0 && (
                   <div>
-                    <p className="text-[12px] font-medium text-fg-secondary">Lost</p>
+                    <p className="text-caption font-medium text-fg-secondary">Lost</p>
                     <BreakdownList items={p.reasons.lost.map((t) => ({ label: t.label, value: t.count }))} />
                   </div>
                 )}
                 {p.reasons.disqualified.length > 0 && (
                   <div>
-                    <p className="text-[12px] font-medium text-fg-secondary">Not a fit</p>
+                    <p className="text-caption font-medium text-fg-secondary">Not a fit</p>
                     <BreakdownList items={p.reasons.disqualified.map((t) => ({ label: t.label, value: t.count }))} />
                   </div>
                 )}
                 {p.reasons.competitors.length > 0 && (
                   <div>
-                    <p className="text-[12px] font-medium text-fg-secondary">Lost to</p>
+                    <p className="text-caption font-medium text-fg-secondary">Lost to</p>
                     <BreakdownList items={p.reasons.competitors.map((t) => ({ label: t.label, value: t.count }))} />
                   </div>
                 )}
@@ -332,11 +332,11 @@ export default async function PerformancePage({
           />
           <CardBody>
             {p.stalled.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">Nothing late-stage has gone quiet.</p>
+              <p className="text-ui text-fg-muted">Nothing late-stage has gone quiet.</p>
             ) : (
               <ul className="divide-y divide-line-subtle">
                 {p.stalled.slice(0, 10).map((s) => (
-                  <li key={s.id} className="flex items-center justify-between gap-2 py-2 text-[13px]">
+                  <li key={s.id} className="flex items-center justify-between gap-2 py-2 text-ui">
                     <Link href={`/${org}/opportunities/${s.id}`} className="hl-focusable rounded-sm text-fg underline-offset-2 hover:underline">
                       {s.company}
                     </Link>
@@ -352,7 +352,7 @@ export default async function PerformancePage({
 
         <Card flush>
           <CardHeader title="What it cost" description="Model spend and provider credits in this period, against what they produced." />
-          <CardBody className="space-y-2 text-[13px]">
+          <CardBody className="space-y-2 text-ui">
             <Row label="Model spend" value={`$${(p.cost.aiCents / 100).toFixed(2)}`} />
             <Row label="Provider credits" value={String(p.cost.providerCredits)} />
             <Row
@@ -363,7 +363,7 @@ export default async function PerformancePage({
               label="Model spend per meeting"
               value={p.cost.perMeetingCents === null ? "—" : `$${(p.cost.perMeetingCents / 100).toFixed(2)}`}
             />
-            <p className="pt-1 text-[12px] text-fg-muted">
+            <p className="pt-1 text-caption text-fg-muted">
               Credits are not converted to money: the price per credit is set by your provider
               contract, and inventing one would put a made-up number here.{" "}
               <Link href={`/${org}/analytics`} className="hl-focusable rounded-sm underline underline-offset-2">

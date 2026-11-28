@@ -70,7 +70,7 @@ export function NeedControls({
             </Button>
           )}
         </div>
-        <div className="flex items-center gap-2 text-[12px] text-fg-muted">
+        <div className="flex items-center gap-2 text-caption text-fg-muted">
           <ConfirmButton
             size="sm"
             icon={Trash2}

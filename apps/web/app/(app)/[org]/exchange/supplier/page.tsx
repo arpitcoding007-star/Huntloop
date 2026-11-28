@@ -27,12 +27,12 @@ export default async function SupplierPage({ params }: { params: Promise<{ org: 
     <div className="hl-page max-w-[1100px]">
       <header>
         <h1 className="hl-heading text-fg">Supplier profile</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           What you sell on the Exchange. Buyers&apos; requests are matched against your active offerings — buyers stay anonymous unless they choose otherwise.
         </p>
       </header>
 
-      <div className="mt-6 space-y-4 sm:space-y-6">
+      <div className="mt-6 space-y-stack">
         {quotas.filter((q) => q.metric === "intro_requests").map((q) => (
           <Note key={q.metric} tone={q.used >= q.quota ? "warning" : "info"}>
             {q.used} of {q.quota} introduction requests used this month. The count starts again on the 1st (UTC).

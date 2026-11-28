@@ -27,7 +27,7 @@ export function DemoFigures({ what }: { what: string }) {
   return (
     <div
       role="status"
-      className="mx-auto flex w-full max-w-[1600px] items-start gap-2 rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-[12px] leading-[17px] sm:px-4"
+      className="mx-auto flex w-full max-w-[1600px] items-start gap-2 rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-caption leading-[17px] sm:px-4"
     >
       <FlaskConical className="mt-px size-3.5 shrink-0 text-warning-text" strokeWidth={1.75} />
       {/* One run of text rather than a wrapping row of three spans, so it

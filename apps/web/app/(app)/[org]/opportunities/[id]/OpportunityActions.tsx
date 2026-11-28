@@ -318,7 +318,7 @@ function Enrol({
 
       {/* §46's ladder, stated before the commit rather than after it. */}
       {chosen && chosen.sendable && (
-        <p className="mt-3 text-[13px] text-fg-muted">
+        <p className="mt-3 text-ui text-fg-muted">
           {chosen.autonomyLevel === 2
             ? `"${chosen.name}" is at autonomy 2, so the first message waits for you and follow-ups are then sent without further approval.`
             : chosen.autonomyLevel > 2
@@ -375,7 +375,7 @@ function Disagree({
 
   return (
     <div className="max-w-[520px] space-y-3">
-      <p className="text-[12px] text-fg-muted">
+      <p className="text-caption text-fg-muted">
         The system called this <strong className="text-fg-secondary">{priority}</strong>. Setting a
         different band changes it now and keeps your correction, which the weekly
         analysis reads alongside what actually happened.
@@ -470,7 +470,7 @@ function NotAFit({
 
   return (
     <div className="max-w-[560px] space-y-3">
-      <p className="text-[12px] text-fg-muted">
+      <p className="text-caption text-fg-muted">
         This closes the opportunity, moves it to Ignore, and stops any sequence on it. The reason is
         kept for the learning loop and shows on the timeline.
       </p>

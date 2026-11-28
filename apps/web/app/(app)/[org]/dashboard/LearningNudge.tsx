@@ -49,7 +49,7 @@ export function LearningNudge({ org, nudge }: { org: string; nudge: Nudge }) {
   return (
     <section
       aria-labelledby="nudge-heading"
-      className="mt-6 sm:mt-8 rounded-md border border-ai-border bg-ai-surface/40 p-4"
+      className="mt-section rounded-md border border-ai-border bg-ai-surface/40 p-4"
     >
       <div className="flex flex-wrap items-start gap-3">
         <BrainCircuit
@@ -59,10 +59,10 @@ export function LearningNudge({ org, nudge }: { org: string; nudge: Nudge }) {
         />
 
         <div className="min-w-0 flex-1 basis-56">
-          <h2 id="nudge-heading" className="text-[13px] font-semibold text-fg">
+          <h2 id="nudge-heading" className="text-ui font-semibold text-fg">
             {nudge.title}
           </h2>
-          <p className="mt-1 text-[12px] leading-[1.6] text-fg-muted">{nudge.body}</p>
+          <p className="mt-1 text-caption leading-prose text-fg-muted">{nudge.body}</p>
           <div className="mt-3">
             <Button
               size="sm"

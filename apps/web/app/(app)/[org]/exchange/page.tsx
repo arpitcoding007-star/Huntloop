@@ -24,7 +24,7 @@ export default async function ExchangeRequestsPage({ params }: { params: Promise
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">My requests</h1>
-          <p className="mt-1 text-[13px] text-fg-muted">
+          <p className="mt-1 text-ui text-fg-muted">
             What you have asked the Exchange for, and the suppliers matched to each
           </p>
         </div>
@@ -42,7 +42,7 @@ export default async function ExchangeRequestsPage({ params }: { params: Promise
       )}
 
       {quotas.filter((q) => q.metric === "needs_open").map((q) => (
-        <p key={q.metric} className="mt-4 text-[13px] text-fg-muted">
+        <p key={q.metric} className="mt-4 text-ui text-fg-muted">
           {q.used} of {q.quota} open requests in use.
         </p>
       ))}
@@ -66,10 +66,10 @@ export default async function ExchangeRequestsPage({ params }: { params: Promise
               <Card key={n.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <Link href={`/${org}/exchange/requests/${n.id}`} className="hl-focusable text-[15px] font-semibold text-fg hover:underline">
+                    <Link href={`/${org}/exchange/requests/${n.id}`} className="hl-focusable text-lead font-semibold text-fg hover:underline">
                       {n.summary}
                     </Link>
-                    <p className="mt-1 text-[12px] text-fg-muted">
+                    <p className="mt-1 text-caption text-fg-muted">
                       {n.categoryPath ?? "Uncategorised"}
                       {facts.length ? ` · ${facts.join(" · ")}` : ""}
                     </p>

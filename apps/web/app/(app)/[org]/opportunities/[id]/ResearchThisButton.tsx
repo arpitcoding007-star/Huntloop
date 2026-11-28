@@ -36,7 +36,7 @@ export function ResearchThisButton({
         >
           {queued ? "Research queued" : pending ? "Requesting…" : "Research this"}
         </Button>
-        <span className="text-[12px] text-fg-muted">
+        <span className="text-caption text-fg-muted">
           {lastResearchedAt ? `Last researched ${new Date(lastResearchedAt).toLocaleDateString()}.` : "Not researched yet."}
         </span>
       </div>

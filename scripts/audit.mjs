@@ -1291,6 +1291,74 @@ function check(phase, id, title, ok, sev, detail) {
   );
 }
 
+/* ── Phase 2 — The design system holds (docs/architecture/design-system.md) ──
+ *
+ * The values a page may choose are tokens: a type step, a motion duration, a
+ * layer, a radius, the page gutters. Each check below is a hard-coded value
+ * that the November 2026 design-system pass removed from every in-app file —
+ * 887 font sizes, 72 durations, 23 radii, 8 z-indexes, 45 page wrappers — and
+ * that a new file would otherwise bring straight back. The public site
+ * (`(marketing)`) keeps its own display scale in `_home/home.css` and is out
+ * of scope, as is the component gallery.
+ */
+{
+  const files = [...walk("apps/web/app"), ...walk("packages/ui/src")].filter(
+    (f) =>
+      /\.tsx?$/.test(f) &&
+      !f.includes("(marketing)") &&
+      !f.includes("kitchen-sink") &&
+      !/\.test\.tsx?$/.test(f),
+  );
+  const offenders = (re) => {
+    const out = [];
+    for (const f of files) {
+      const n = [...stripComments(read(f) ?? "").matchAll(re)].length;
+      if (n) out.push(`${f.replace(/^apps\/web\/app\/|^packages\/ui\/src\//, "")}(${n})`);
+    }
+    return out;
+  };
+  const rule = (id, title, re, fix) => {
+    const hits = offenders(re);
+    check(2, id, title, hits.length === 0, "fail", hits.length ? `${fix} — ${hits.join(", ")}` : null);
+  };
+  rule(
+    "DS-01",
+    "Font sizes come from the type scale",
+    /\btext-\[\d+(?:\.\d+)?px\]/g,
+    "use text-micro/caption/ui/body/lead/subhead/section/heading/metric",
+  );
+  rule(
+    "DS-02",
+    "Durations come from the motion tokens (they follow reduced motion)",
+    /\bduration-\[\d+ms\]/g,
+    "use duration-(--hl-duration-fast|base|slow)",
+  );
+  rule(
+    "DS-03",
+    "Stacking uses the layer tokens",
+    /(?<![\w-])z-(?:\d+|\[\d+\])(?![\w-])/g,
+    "use z-(--hl-z-sticky|scrim|drawer|skip|popover|toast)",
+  );
+  rule(
+    "DS-04",
+    "Radii come from the radius scale",
+    /\brounded-\[\d+px\]/g,
+    "use rounded-xs/sm/tile/md/callout/lg/xl/full",
+  );
+  rule(
+    "DS-05",
+    "Pages use the shared page gutters",
+    /px-6 py-8 lg:px-8/g,
+    "use the hl-page utility",
+  );
+  rule(
+    "DS-06",
+    "Spacing by role comes from the role tokens, not hand-written breakpoint pairs",
+    /(?<![\w:-])(?:px-4 sm:px-5|p-4 sm:p-5|mt-5 sm:mt-6|mt-6 sm:mt-8|space-y-4 sm:space-y-6|space-y-5 sm:space-y-6|gap-4 sm:gap-6)(?![\w-])/g,
+    "use p-card/px-card, mt-section, space-y-section/stack, gap-stack",
+  );
+}
+
 /* ── Report ─────────────────────────────────────────────────────────────── */
 
 const failed = results.filter((r) => !r.ok && r.severity === "fail");

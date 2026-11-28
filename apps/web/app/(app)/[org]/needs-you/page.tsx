@@ -60,7 +60,7 @@ export default async function NeedsYouPage({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Needs you</h1>
-          <p className="mt-1 max-w-[640px] text-[13px] text-fg-muted">
+          <p className="mt-1 max-w-[640px] text-ui text-fg-muted">
             What deserves a person next, ranked by how urgent and how valuable it is. Every item
             says why it is here. Accounts a sequence is already following up are left to the
             sequence; anything gone quiet after {data.quietAfterBusinessDays} business days without
@@ -109,7 +109,7 @@ export default async function NeedsYouPage({
       </div>
 
       {data.snoozedCount > 0 && (
-        <div className="mt-6 flex flex-wrap items-center gap-3 text-[13px] text-fg-muted">
+        <div className="mt-6 flex flex-wrap items-center gap-3 text-ui text-fg-muted">
           <span>
             {data.snoozedCount} {data.snoozedCount === 1 ? "item is" : "items are"} snoozed and will
             come back on their own.

@@ -80,7 +80,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   const [preference, setPreference] = useThemePreference();
 
   if (!preference) {
-    return <div className={cn("h-9 w-[96px] rounded-[10px]", className)} aria-hidden />;
+    return <div className={cn("h-9 w-[96px] rounded-md", className)} aria-hidden />;
   }
 
   return (
@@ -91,7 +91,7 @@ export function ThemeToggle({ className }: { className?: string }) {
          toolbar-hover tint — the same value a hover lands on, so selecting
          an option reads as the hover staying put. */
       className={cn(
-        "inline-flex h-9 items-center gap-0.5 rounded-[10px] border border-line-subtle bg-surface p-[3px] shadow-raised",
+        "inline-flex h-9 items-center gap-0.5 rounded-md border border-line-subtle bg-surface p-[3px] shadow-raised",
         className,
       )}
     >
@@ -106,7 +106,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             title={label}
             onClick={() => setPreference(value)}
             className={cn(
-              "hl-focusable flex size-7 items-center justify-center rounded-[7px] transition-colors duration-[120ms]",
+              "hl-focusable flex size-7 items-center justify-center rounded-tile transition-colors duration-(--hl-duration-fast)",
               active
                 ? "bg-toolbar-hover text-fg"
                 : "text-fg-muted hover:bg-toolbar-hover hover:text-fg",

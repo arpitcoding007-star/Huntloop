@@ -138,12 +138,12 @@ export function AgentPanel({
             hedge buried in a paragraph the reader may skim past. */}
         {unresolved.length > 0 && (
           <div className="rounded-md border border-warning-border bg-warning-surface px-3 py-2.5">
-            <p className="text-[11px] font-semibold tracking-label text-warning-text uppercase">
+            <p className="text-micro font-semibold tracking-label text-warning-text uppercase">
               Not established
             </p>
             <ul className="mt-1.5 space-y-1">
               {unresolved.map((item) => (
-                <li key={item} className="text-[12px] leading-[1.5] text-fg-secondary">
+                <li key={item} className="text-caption leading-normal text-fg-secondary">
                   {item}
                 </li>
               ))}
@@ -158,7 +158,7 @@ export function AgentPanel({
               type="button"
               disabled={pending}
               onClick={() => setDraft(s)}
-              className="hl-focusable rounded-md border border-line bg-surface px-2 py-1 text-[12px] text-fg-secondary transition-colors duration-[120ms] hover:border-brand-border hover:bg-hover hover:text-fg disabled:opacity-60"
+              className="hl-focusable rounded-md border border-line bg-surface px-2 py-1 text-caption text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg disabled:opacity-60"
             >
               {s}
             </button>
@@ -173,7 +173,7 @@ export function AgentPanel({
             rows={3}
             aria-label={`Ask about ${company}`}
             placeholder="Ask anything about this opportunity…"
-            className="hl-focusable min-h-[64px] w-full resize-y rounded-md border border-line bg-field px-2.5 py-2 text-[13px] text-fg placeholder:text-fg-muted disabled:opacity-60 transition-[border-color,background-color] duration-[120ms] ease-out-hl hover:border-line-strong focus:bg-surface"
+            className="hl-focusable min-h-[64px] w-full resize-y rounded-md border border-line bg-field px-2.5 py-2 text-ui text-fg placeholder:text-fg-muted disabled:opacity-60 transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
           />
           <Button
             variant="primary"
@@ -191,7 +191,7 @@ export function AgentPanel({
 
         <FormMessage result={result} />
 
-        <p className="flex flex-wrap items-center gap-1.5 text-[11px] leading-[1.5] text-fg-muted">
+        <p className="flex flex-wrap items-center gap-1.5 text-micro leading-normal text-fg-muted">
           Answers cite <ClaimBadge kind="fact" /> with a source, mark
           <ClaimBadge kind="inference" /> as reasoning, and say
           <ClaimBadge kind="unknown" /> rather than guess.
@@ -214,7 +214,7 @@ function Turn({ turn }: { turn: ConversationTurn }) {
       <div className="flex items-center gap-2">
         <Badge variant={mine ? "neutral" : "ai"}>{mine ? "You" : "Huntloop"}</Badge>
       </div>
-      <p className="mt-1.5 text-[13px] leading-[1.55] whitespace-pre-wrap text-fg-secondary">
+      <p className="mt-1.5 text-ui leading-[1.55] whitespace-pre-wrap text-fg-secondary">
         {turn.content}
       </p>
 
@@ -223,7 +223,7 @@ function Turn({ turn }: { turn: ConversationTurn }) {
           this product exists not to do. */}
       {turn.citedClaims.length > 0 && (
         <details className="group mt-2">
-          <summary className="hl-focusable inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-[11px] tracking-label text-fg-muted uppercase">
+          <summary className="hl-focusable inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-micro tracking-label text-fg-muted uppercase">
             Based on ({turn.citedClaims.length})
             <span aria-hidden className="group-open:hidden">
               ▸
@@ -234,7 +234,7 @@ function Turn({ turn }: { turn: ConversationTurn }) {
           </summary>
           <ul className="mt-1.5 space-y-1">
             {turn.citedClaims.map((claim) => (
-              <li key={claim} className="text-[12px] leading-[1.5] text-fg-muted">
+              <li key={claim} className="text-caption leading-normal text-fg-muted">
                 {claim}
               </li>
             ))}

@@ -31,7 +31,7 @@ export default async function MemoryPage({
     <div className="hl-page max-w-[880px]">
       <header>
         <h1 className="hl-heading text-fg">Memory</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           Standing instructions, and what Huntloop has concluded
         </p>
       </header>

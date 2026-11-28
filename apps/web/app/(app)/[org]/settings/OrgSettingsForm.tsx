@@ -100,13 +100,13 @@ export function OrgSettingsForm({
         </Field>
 
         <div>
-          <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+          <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
             Address
           </p>
-          <p className="mt-1.5 font-mono text-[13px] text-fg">
+          <p className="mt-1.5 font-mono text-ui text-fg">
             /{organization?.slug ?? org}
           </p>
-          <p className="mt-1.5 text-[12px] text-fg-muted">
+          <p className="mt-1.5 text-caption text-fg-muted">
             Fixed. It is the first segment of every link in this workspace, so
             changing it would break bookmarks and anything already shared.
           </p>
@@ -154,7 +154,7 @@ export function OrgSettingsForm({
           </Field>
 
           {retention.trim() !== "" && (
-            <p className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-[12px] leading-[1.5] text-fg-secondary">
+            <p className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-caption leading-normal text-fg-secondary">
               With a window set, contact details and enrichment for people you
               have never messaged are deleted once they pass it. Companies,
               opportunities and anyone you have contacted are never touched.

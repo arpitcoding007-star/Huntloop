@@ -62,11 +62,11 @@ export function ActivationCard({ summary }: { summary: ActivationSummary }) {
                   ) : (
                     <Circle className="size-4 shrink-0 text-fg-muted" strokeWidth={1.75} aria-hidden />
                   )}
-                  <span className="text-[13px] font-medium text-fg">{s.label}</span>
+                  <span className="text-ui font-medium text-fg">{s.label}</span>
                 </div>
                 <p
                   className={[
-                    "shrink-0 text-[12px] @md:mt-1",
+                    "shrink-0 text-caption @md:mt-1",
                     isCurrent ? "font-medium text-brand-text @md:font-normal @md:text-fg-muted" : "text-fg-muted",
                   ].join(" ")}
                 >
@@ -87,7 +87,7 @@ export function ActivationCard({ summary }: { summary: ActivationSummary }) {
         </ol>
 
         {nextStep && (
-          <p className="mt-3 text-[13px] text-fg-secondary">
+          <p className="mt-3 text-ui text-fg-secondary">
             <span className="font-medium text-fg">Next: {nextStep.label.toLowerCase()}.</span> {nextStep.next}{" "}
             <Link href={nextStep.href} className="hl-focusable rounded-sm text-brand-text underline underline-offset-2">
               Go there
@@ -95,7 +95,7 @@ export function ActivationCard({ summary }: { summary: ActivationSummary }) {
           </p>
         )}
 
-        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-[13px] @md:grid-cols-3 @3xl:grid-cols-5">
+        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-ui @md:grid-cols-3 @3xl:grid-cols-5">
           <div>
             <dt className="text-fg-muted">Sent, 30 days</dt>
             <dd className="hl-tabular text-fg">{summary.sent30d}</dd>

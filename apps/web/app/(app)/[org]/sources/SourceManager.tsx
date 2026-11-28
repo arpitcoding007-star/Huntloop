@@ -148,7 +148,7 @@ export function SourceManager({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Sources</h1>
-          <p className="mt-1 text-[13px] text-fg-muted">
+          <p className="mt-1 text-ui text-fg-muted">
             {monitored.length} monitored · where Huntloop looks for signals
           </p>
         </div>
@@ -226,14 +226,14 @@ export function SourceManager({
           gone (OPS-04), so "configured and nothing is calling it" is now the
           ordinary state and the screen has to be able to say it. */}
       {monitored.length > 0 && !engineDriven && (
-        <div className="mt-6 flex items-start gap-2.5 rounded-md border border-line bg-surface px-4 py-3">
+        <div className="mt-section flex items-start gap-2.5 rounded-md border border-line bg-surface px-card py-3">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-fg-muted" strokeWidth={1.75} />
           <div>
-            <p className="text-[13px] text-fg">
+            <p className="text-ui text-fg">
               Nothing is reading these sources on a timer.
             </p>
             {engineRunning ? (
-              <p className="mt-0.5 text-[12px] text-fg-secondary">
+              <p className="mt-0.5 text-caption text-fg-secondary">
                 <code className="font-mono">CRON_SECRET</code> is set, so{" "}
                 <code className="font-mono">/api/jobs/tick</code> would accept a
                 caller — but nothing has called it, and no job has ever run for
@@ -242,7 +242,7 @@ export function SourceManager({
                 scheduler at it.
               </p>
             ) : (
-              <p className="mt-0.5 text-[12px] text-fg-secondary">
+              <p className="mt-0.5 text-caption text-fg-secondary">
                 The scanner runs from <code className="font-mono">/api/jobs/tick</code>,
                 which refuses every request until <code className="font-mono">CRON_SECRET</code>{" "}
                 is set on this deployment. Until then these sources are a list,
@@ -256,14 +256,14 @@ export function SourceManager({
       {/* §58, stated where it changes what the numbers mean: a degraded source
           silently returning fewer results would make the hunt look complete. */}
       {failing.length > 0 && (
-        <div className="mt-6 flex items-start gap-2.5 rounded-md border border-warning-border bg-warning-surface px-4 py-3">
+        <div className="mt-section flex items-start gap-2.5 rounded-md border border-warning-border bg-warning-surface px-card py-3">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" strokeWidth={1.75} />
           <div>
-            <p className="text-[13px] text-warning-text">
+            <p className="text-ui text-warning-text">
               {failing.length} of {monitored.length} sources are not returning full
               results.
             </p>
-            <p className="mt-0.5 text-[12px] text-fg-secondary">
+            <p className="mt-0.5 text-caption text-fg-secondary">
               The hunt continued without them and will retry. Treat this
               cycle&rsquo;s results as incomplete rather than as an empty market.
             </p>
@@ -303,12 +303,12 @@ export function SourceManager({
 
       <FormMessage result={result} className="mt-6" />
 
-      <section className="mt-5 sm:mt-6">
+      <section className="mt-section">
         <SectionLabel>Monitored</SectionLabel>
         <Card flush className="mt-3">
           {monitored.length === 0 ? (
             <CardBody>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-ui text-fg-muted">
                 Nothing is being monitored. Add a source, or accept one of the
                 suggestions below — until then a hunt has nowhere to look.
               </p>
@@ -334,7 +334,7 @@ export function SourceManager({
         </Card>
       </section>
 
-      <section className="mt-5 sm:mt-6">
+      <section className="mt-section">
         <Card flush>
           <CardHeader
             title={
@@ -370,7 +370,7 @@ export function SourceManager({
           />
           <CardBody>
             {recommended.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-ui text-fg-muted">
                 No suggestions waiting. Ask for some, or add your own with
                 &ldquo;Add a source&rdquo;.
               </p>
@@ -380,14 +380,14 @@ export function SourceManager({
                   <li key={r.id} className="flex flex-wrap items-center gap-3">
                     <div className="min-w-0 flex-1 basis-56">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[13px] font-medium text-fg">{r.name}</span>
+                        <span className="text-ui font-medium text-fg">{r.name}</span>
                         <Badge variant="neutral">{KIND_LABELS[r.kind] ?? r.kind}</Badge>
                         {r.recommendedBy === "user" && (
                           <Badge variant="neutral">Paused by you</Badge>
                         )}
                       </div>
                       {r.url && (
-                        <p className="mt-0.5 truncate font-mono text-[12px] text-fg-muted">
+                        <p className="mt-0.5 truncate font-mono text-caption text-fg-muted">
                           {r.url}
                         </p>
                       )}
@@ -448,19 +448,19 @@ function SourceRow({
   const meta = STATUS_META[source.status];
 
   return (
-    <li className="flex flex-wrap items-center gap-3 px-4 sm:px-5 py-3.5">
+    <li className="flex flex-wrap items-center gap-3 px-card py-3.5">
       <div className="min-w-0 flex-1 basis-56">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-[13px] font-medium text-fg">{source.name}</span>
+          <span className="truncate text-ui font-medium text-fg">{source.name}</span>
           <Badge variant="neutral">{KIND_LABELS[source.kind] ?? source.kind}</Badge>
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
           {source.lastScannedAt ? (
             <Freshness date={source.lastScannedAt} now={new Date(now)} label="Scanned" />
           ) : (
-            <span className="text-[12px] text-fg-muted">Never scanned</span>
+            <span className="text-caption text-fg-muted">Never scanned</span>
           )}
-          <span className="text-[12px] text-fg-muted">
+          <span className="text-caption text-fg-muted">
             {/* Both numbers, because the difference between them is the
                 diagnosis. "40 documents, 0 claims" is a source being read that
                 publishes nothing this ICP cares about — a reason to drop it.
@@ -476,10 +476,10 @@ function SourceRow({
           </span>
         </div>
         {source.lastError && (
-          <p className="mt-1 text-[12px] text-fg-muted">{source.lastError}</p>
+          <p className="mt-1 text-caption text-fg-muted">{source.lastError}</p>
         )}
         {canWrite && (source.discoveredFeeds?.length ?? 0) > 0 && (
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-caption text-fg-muted">
             Its page offers a feed, which is read more reliably:
             {source.discoveredFeeds!.map((feed) => (
               <Button

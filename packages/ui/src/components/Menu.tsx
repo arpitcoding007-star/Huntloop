@@ -270,8 +270,8 @@ export function Menu({
 
   const rowClasses = (item: MenuItem) =>
     cn(
-      "hl-focusable flex h-8 w-full items-center gap-2.5 rounded-sm px-2 text-left text-[13px]",
-      "transition-colors duration-[120ms]",
+      "hl-focusable flex h-8 w-full items-center gap-2.5 rounded-sm px-2 text-left text-ui",
+      "transition-colors duration-(--hl-duration-fast)",
       item.disabled
         ? "cursor-not-allowed text-fg-muted/60"
         : item.tone === "danger"
@@ -305,7 +305,7 @@ export function Menu({
             maxHeight: pos?.maxHeight,
           }}
           className={cn(
-            "fixed z-[80] min-w-[180px] overflow-y-auto overscroll-contain rounded-lg border border-line bg-panel p-1 shadow-popover outline-none",
+            "fixed z-(--hl-z-popover) min-w-[180px] overflow-y-auto overscroll-contain rounded-lg border border-line bg-panel p-1 shadow-popover outline-none",
             // Hidden until measured, rather than rendered off-screen and
             // moved: a menu that visibly jumps on open reads as a bug.
             pos ? "opacity-100" : "opacity-0",
@@ -329,12 +329,12 @@ export function Menu({
               return (
                 <div key={item.label} role="group" aria-label={item.label}>
                   {rule}
-                  <div className="flex h-9 items-center gap-2.5 px-2 text-[13px] text-fg-secondary">
+                  <div className="flex h-9 items-center gap-2.5 px-2 text-ui text-fg-secondary">
                     {Icon && <Icon className="size-4 shrink-0" strokeWidth={1.6} />}
                     <span aria-hidden className="min-w-0 flex-1 truncate">
                       {item.label}
                     </span>
-                    <div className="flex items-center gap-0.5 rounded-[8px] border border-line-subtle bg-surface p-0.5">
+                    <div className="flex items-center gap-0.5 rounded-tile border border-line-subtle bg-surface p-0.5">
                       {options.map((option, c) => {
                         const at = stopIndex(i, c);
                         const checked = value === option.value;
@@ -358,7 +358,7 @@ export function Menu({
                               setCursor(at);
                             }}
                             className={cn(
-                              "hl-focusable flex size-6 items-center justify-center rounded-[6px] transition-colors duration-[120ms]",
+                              "hl-focusable flex size-6 items-center justify-center rounded-sm transition-colors duration-(--hl-duration-fast)",
                               checked
                                 ? "bg-toolbar-hover text-fg"
                                 : "text-fg-muted hover:bg-hover hover:text-fg",
@@ -380,7 +380,7 @@ export function Menu({
                 {Icon && <Icon className="size-4 shrink-0" strokeWidth={1.6} />}
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
                 {item.hint && (
-                  <kbd className="shrink-0 font-sans text-[11.5px] text-fg-muted">{item.hint}</kbd>
+                  <kbd className="shrink-0 font-sans text-micro text-fg-muted">{item.hint}</kbd>
                 )}
               </>
             );

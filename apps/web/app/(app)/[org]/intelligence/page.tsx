@@ -53,7 +53,7 @@ export default async function IntelligencePage({
     <div className="hl-page max-w-[1000px]">
       <header>
         <h1 className="hl-heading text-fg">Intelligence</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           What has been observed, and how much of it is established
         </p>
       </header>
@@ -77,13 +77,13 @@ export default async function IntelligencePage({
            account looks like before anything has been verified at a source —
            and it changes how much weight the rest of the product's output
            deserves. */
-        <p className="mt-4 rounded-md border border-warning-border bg-warning-surface px-4 py-3 text-[13px] text-warning-text">
+        <p className="mt-4 rounded-md border border-warning-border bg-warning-surface px-card py-3 text-ui text-warning-text">
           Nothing here is established at a source yet. Every claim below is an
           inference, so treat the priorities built on them as provisional.
         </p>
       )}
 
-      <section className="mt-5 sm:mt-6">
+      <section className="mt-section">
         <SectionLabel>Evidence</SectionLabel>
         <Card className="mt-3">
           <CardHeader
@@ -104,12 +104,12 @@ export default async function IntelligencePage({
         </Card>
       </section>
 
-      <section className="mt-5 sm:mt-6">
+      <section className="mt-section">
         <SectionLabel>Triggers</SectionLabel>
         <Card flush className="mt-3">
           {data.triggers.length === 0 ? (
             <CardBody>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-ui text-fg-muted">
                 No triggers recorded. A trigger is the event that makes now the
                 moment — funding, a hire, a launch.
               </p>
@@ -117,9 +117,9 @@ export default async function IntelligencePage({
           ) : (
             <ul className="divide-y divide-line-subtle">
               {data.triggers.map((t) => (
-                <li key={t.id} className="flex flex-wrap items-center gap-3 px-4 sm:px-5 py-3">
+                <li key={t.id} className="flex flex-wrap items-center gap-3 px-card py-3">
                   <div className="min-w-0 flex-1 basis-56">
-                    <span className="truncate text-[13px] font-medium text-fg">
+                    <span className="truncate text-ui font-medium text-fg">
                       {t.company}
                     </span>
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-3">
@@ -129,7 +129,7 @@ export default async function IntelligencePage({
                   </div>
                   {/* §78: a null strength is UNKNOWN, and rendering it as 0
                       would assert "we measured this and it is weak". */}
-                  <span className="font-mono text-[12px] text-fg-muted">
+                  <span className="font-mono text-caption text-fg-muted">
                     {t.strength === null ? "strength unknown" : `strength ${t.strength}`}
                   </span>
                 </li>
@@ -139,12 +139,12 @@ export default async function IntelligencePage({
         </Card>
       </section>
 
-      <section className="mt-5 sm:mt-6">
+      <section className="mt-section">
         <SectionLabel>Corrections</SectionLabel>
         <Card flush className="mt-3">
           {data.decisions.length === 0 ? (
             <CardBody>
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-ui text-fg-muted">
                 Nobody has overruled Huntloop yet. When somebody does, what it said
                 is kept beside the correction, and the learning loop reads the pair.
               </p>
@@ -152,12 +152,12 @@ export default async function IntelligencePage({
           ) : (
             <ul className="divide-y divide-line-subtle">
               {data.decisions.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-center gap-3 px-4 sm:px-5 py-3">
+                <li key={d.id} className="flex flex-wrap items-center gap-3 px-card py-3">
                   <div className="min-w-0 flex-1">
-                    <span className="text-[13px] text-fg">
+                    <span className="text-ui text-fg">
                       {d.subject}: {d.from ?? "not set"} → {d.to}
                     </span>
-                    {d.reason && <p className="text-[12px] text-fg-muted">{d.reason}</p>}
+                    {d.reason && <p className="text-caption text-fg-muted">{d.reason}</p>}
                     {d.createdAt && (
                       <div className="mt-0.5">
                         <Freshness date={d.createdAt} now={now} label="Corrected" />

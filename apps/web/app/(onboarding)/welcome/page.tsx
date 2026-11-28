@@ -99,7 +99,7 @@ export default async function WelcomePage({
       <h1 className="hl-title text-fg">
         First — who are you?
       </h1>
-      <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+      <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
         Two questions, then you choose what to do first. Huntloop lays itself
         out around how you work.
       </p>

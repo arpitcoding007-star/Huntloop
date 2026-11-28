@@ -85,9 +85,13 @@
   --hl-text-title: 1.625rem;    /* 26 / 32 / 600 — focused-flow titles */
   --hl-text-h1: 1.25rem;        /* 20 / 28 / 600 */
   --hl-text-h2: 1rem;           /* 16 / 24 / 600 */
+  --hl-text-lead: 0.9375rem;    /* 15 — a page's one introductory line */
   --hl-text-body: 0.875rem;     /* 14 / 20 / 400 — the workhorse */
   --hl-text-body-sm: 0.8125rem; /* 13 / 18 / 400 */
   --hl-text-caption: 0.75rem;   /* 12 / 16 / 400 */
+  /* 11 — the floor. Badges, table headers, kbd chips. Nothing smaller is
+     text: 10px and 10.5px were in use and are gone. */
+  --hl-text-micro: 0.6875rem;
   --hl-text-label: 0.71875rem;  /* 11.5 / 16 / 600 uppercase — the eyebrow */
   --hl-text-metric: 2rem;       /* 32 / 36 / 600 tabular */
   --hl-text-metric-sm: 1.25rem; /* 20 / 24 / 600 tabular */
@@ -116,6 +120,29 @@
   --hl-space-12: 3rem;
   --hl-space-16: 4rem;
 
+  /* ── Spacing by role ─────────────────────────────────────────────────────
+     The 4px scale above says what sizes exist. These say which one each
+     *job* uses, and they are responsive by themselves: a component writes
+     `p-card`, not `p-4 sm:p-5`, and the phone and desktop values live here
+     and nowhere else. Tightening or loosening the whole product is an edit
+     to this block.
+
+     Text alignment is the constraint the values serve. Everything that sits
+     inside a card — a stat, a queue item, a list row — uses `card`, and a
+     section heading above cards uses `card` too, so one left edge runs down
+     the page. `compact` is for chips and callouts that are not aligned to
+     anything. Phone values are the base; the media queries below step them
+     up. */
+  --hl-gutter: 1rem;          /* page side gutter          16 → 20 → 24 */
+  --hl-page-top: 1rem;        /* above the page title      16 → 20 → 24 */
+  --hl-page-bottom: 2rem;     /* room under the last block 32 → 40 */
+  --hl-inset-card: 0.75rem;   /* inside a card, a row      12 → 16 */
+  --hl-inset-compact: 0.625rem; /* callouts, chips         10 → 12 */
+  --hl-gap-section: 1rem;     /* between page sections     16 → 24 */
+  --hl-gap-stack: 0.75rem;    /* between sibling cards     12 → 16 */
+  --hl-gap-grid: 0.75rem;     /* between cards in a grid   12 */
+  --hl-gap-head: 0.5rem;      /* a heading to its content   8 */
+
   /* ── Radius ──────────────────────────────────────────────────────────── */
   /* Meridian's 10 / 16 / 24. The whole chrome is built from these names,
      so the curve of every button, input, card, badge and panel in the
@@ -135,6 +162,31 @@
   --hl-control-height: 32px;
   --hl-control-height-sm: 28px;
   --hl-control-height-lg: 40px;
+
+  /* ── Radius by role ────────────────────────────────────────────────────
+     Two roles between the steps above that the product draws again and
+     again: the small square icon tile (8) and the callout / large control
+     (12). Named for the role so a new tile does not guess a pixel value. */
+  --hl-radius-tile: 8px;
+  --hl-radius-callout: 12px;
+
+  /* ── Layers ──────────────────────────────────────────────────────────────
+     Every stacking context in the product, lowest first. A new overlay
+     takes one of these; it never invents a number. */
+  --hl-z-raised: 1;      /* an element lifted inside its own card */
+  --hl-z-sticky: 10;     /* table headers, sticky bars */
+  --hl-z-scrim: 40;      /* the navigation drawer's backdrop */
+  --hl-z-drawer: 50;     /* the navigation drawer */
+  --hl-z-skip: 60;       /* the skip link, above the drawer */
+  --hl-z-popover: 80;    /* menus, hover panels */
+  --hl-z-toast: 90;      /* toasts, above everything */
+
+  /* ── Opacity ─────────────────────────────────────────────────────────── */
+  --hl-opacity-disabled: 0.6;
+  --hl-opacity-muted: 0.6;   /* a decided item kept in a list */
+
+  /* ── Breakpoints (documentation; Tailwind's defaults are used as-is) ─────
+     sm 640 · md 768 · lg 1024 (sidebar in flow) · xl 1280 · 1440 (rail). */
 
   /* ── Motion ──────────────────────────────────────────────────────────── */
   --hl-duration-fast: 120ms;
@@ -248,6 +300,25 @@
   /* ── Focus — alias, composed from theme leaves ──────────────────────── */
   --hl-focus: var(--hl-brand-vivid);
   --hl-focus-ring: 0 0 0 2px var(--hl-canvas), 0 0 0 4px var(--hl-brand-vivid);
+}
+
+@media (width >= 40rem) {
+  :root {
+    --hl-gutter: 1.25rem;
+    --hl-page-top: 1.25rem;
+    --hl-page-bottom: 2.5rem;
+    --hl-inset-card: 1rem;
+    --hl-inset-compact: 0.75rem;
+    --hl-gap-section: 1.5rem;
+    --hl-gap-stack: 1rem;
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --hl-gutter: 1.5rem;
+    --hl-page-top: 1.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

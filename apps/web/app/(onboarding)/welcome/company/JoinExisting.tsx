@@ -50,12 +50,12 @@ export function JoinExisting({
       <div className="flex items-start gap-3">
         <Building2 aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.75} />
         <div className="min-w-0 flex-1">
-          <h2 id="join-existing-heading" className="text-[14px] font-semibold text-fg">
+          <h2 id="join-existing-heading" className="text-body font-semibold text-fg">
             {workspaces.length === 1
               ? "Your company already has a workspace"
               : "Your company already has workspaces here"}
           </h2>
-          <p className="mt-1 text-[13px] leading-[1.6] text-fg-muted">
+          <p className="mt-1 text-ui leading-prose text-fg-muted">
             Joining shares the customer profile, the sources and the pipeline
             your colleagues have already built. Setting up a new one starts from
             scratch and bills separately.
@@ -70,8 +70,8 @@ export function JoinExisting({
                   className="flex flex-wrap items-center gap-3 rounded-lg border border-line-subtle bg-surface px-3 py-2"
                 >
                   <div className="min-w-0 flex-1 basis-56">
-                    <p className="text-[13px] font-medium text-fg">{workspace.name}</p>
-                    <p className="text-[12px] text-fg-muted">
+                    <p className="text-ui font-medium text-fg">{workspace.name}</p>
+                    <p className="text-caption text-fg-muted">
                       {workspace.memberCount}{" "}
                       {workspace.memberCount === 1 ? "member" : "members"} ·{" "}
                       <span className="font-mono">/{workspace.slug}</span>
@@ -102,14 +102,14 @@ export function JoinExisting({
           </ul>
 
           {requested.length > 0 && (
-            <p role="status" className="mt-3 text-[12px] leading-[1.5] text-fg-muted">
+            <p role="status" className="mt-3 text-caption leading-normal text-fg-muted">
               An admin will see the request. You can carry on setting up your own
               workspace below in the meantime — nothing is waiting on them.
             </p>
           )}
 
           {error && (
-            <p role="alert" className="mt-3 text-[13px] text-danger">
+            <p role="alert" className="mt-3 text-ui text-danger">
               {error}
             </p>
           )}

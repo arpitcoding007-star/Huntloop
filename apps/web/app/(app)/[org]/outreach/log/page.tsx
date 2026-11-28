@@ -35,7 +35,7 @@ export default async function OutreachLogPage({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Outreach log</h1>
-          <p className="mt-1 max-w-[680px] text-[13px] text-fg-muted">
+          <p className="mt-1 max-w-[680px] text-ui text-fg-muted">
             Every reach-out on every channel, newest first. Emails are recorded as they send; log
             LinkedIn messages and calls from Needs you or the opportunity. A touch counts as replied
             when the account answers afterwards on any channel, and as no response after{" "}
@@ -44,7 +44,7 @@ export default async function OutreachLogPage({
         </div>
         <Link
           href={`/${org}/outreach`}
-          className="hl-focusable rounded-sm text-[13px] text-fg-muted hover:text-fg-secondary"
+          className="hl-focusable hl-hit rounded-sm text-ui text-fg-muted hover:text-fg-secondary"
         >
           Campaigns and mailboxes →
         </Link>
@@ -56,7 +56,7 @@ export default async function OutreachLogPage({
         </div>
       )}
 
-      <p className="mt-6 text-[13px] text-fg-secondary" role="status">
+      <p className="mt-6 text-ui text-fg-secondary" role="status">
         <span className="hl-tabular font-medium text-fg">{data.total}</span> reach-outs in the last{" "}
         {filters.days} days
         {replyRate !== null && (
@@ -69,7 +69,7 @@ export default async function OutreachLogPage({
         )}
       </p>
       {data.capped && (
-        <p className="mt-1 text-[12px] text-fg-muted">
+        <p className="mt-1 text-caption text-fg-muted">
           Showing the newest {LIMIT}. Narrow the period, channel or person to reach the rest.
         </p>
       )}

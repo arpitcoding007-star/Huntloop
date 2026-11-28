@@ -59,7 +59,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
 
   return (
     <div className="hl-page max-w-[1100px]">
-      <p className="text-[12px] text-fg-muted">
+      <p className="text-caption text-fg-muted">
         <Link href={`/${org}/exchange/intros`} className="hl-focusable hover:underline">
           Introductions
         </Link>
@@ -67,7 +67,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
       <header className="mt-2 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="hl-heading text-fg">{counterpart}</h1>
-          <p className="mt-1 text-[13px] text-fg-muted">
+          <p className="mt-1 text-ui text-fg-muted">
             {buyer ? "Supplying you" : "Buying from you"} · {intro.offering.title}
           </p>
         </div>
@@ -77,7 +77,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
         </div>
       </header>
 
-      <div className="mt-6 grid gap-4 sm:gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="mt-6 grid gap-stack lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-4">
           {intro.message && (
             <Note tone="info">
@@ -97,7 +97,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
           )}
           {intro.state === "requested" && intro.direction === intro.side && writable && (
             <Card>
-              <p className="text-[13px] text-fg">Waiting for the buyer to decide. Unanswered requests lapse after 14 days.</p>
+              <p className="text-ui text-fg">Waiting for the buyer to decide. Unanswered requests lapse after 14 days.</p>
               <div className="mt-3">
                 <WithdrawIntro org={org} introId={intro.id} />
               </div>
@@ -113,9 +113,9 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
 
         <aside className="space-y-4">
           <Card>
-            <h2 className="text-[13px] font-semibold text-fg">{buyer ? "Your request" : revealed ? "Their request" : "The request, as the buyer shows it"}</h2>
-            {revealed && n.summary && <p className="mt-2 text-[13px] text-fg">“{n.summary}”</p>}
-            <dl className="mt-3 space-y-2 text-[13px]">
+            <h2 className="text-ui font-semibold text-fg">{buyer ? "Your request" : revealed ? "Their request" : "The request, as the buyer shows it"}</h2>
+            {revealed && n.summary && <p className="mt-2 text-ui text-fg">“{n.summary}”</p>}
+            <dl className="mt-3 space-y-2 text-ui">
               {facts.map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-3">
                   <dt className="text-fg-muted">{label}</dt>
@@ -127,9 +127,9 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
 
           {revealed && (
             <Card>
-              <h2 className="text-[13px] font-semibold text-fg">Contact</h2>
+              <h2 className="text-ui font-semibold text-fg">Contact</h2>
               {intro.contact ? (
-                <p className="mt-2 text-[13px] text-fg">
+                <p className="mt-2 text-ui text-fg">
                   {intro.contact.name ?? "The buyer"}
                   {intro.contact.email && (
                     <>
@@ -141,7 +141,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
                   )}
                 </p>
               ) : (
-                <p className="mt-2 text-[13px] text-fg-muted">
+                <p className="mt-2 text-ui text-fg-muted">
                   {buyer ? "Not shared. The supplier reaches you here until you choose to share it." : "The buyer has not shared their contact details. Reply here."}
                 </p>
               )}
@@ -151,7 +151,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
                 </div>
               )}
               {!buyer && intro.opportunityId && (
-                <p className="mt-3 text-[12px]">
+                <p className="mt-3 text-caption">
                   <Link href={`/${org}/opportunities/${intro.opportunityId}`} className="hl-focusable text-brand underline">
                     Open the opportunity
                   </Link>
@@ -163,9 +163,9 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
 
           {["accepted", "closed", "stale"].includes(intro.state) && (
             <Card>
-              <h2 className="text-[13px] font-semibold text-fg">Outcome</h2>
+              <h2 className="text-ui font-semibold text-fg">Outcome</h2>
               {intro.outcomes.length > 0 && (
-                <ul className="mt-2 space-y-1 text-[13px]">
+                <ul className="mt-2 space-y-1 text-ui">
                   {intro.outcomes.map((o) => (
                     <li key={o.side}>
                       <span className="text-fg-muted">{o.side === intro.side ? "You" : buyer ? "Supplier" : "Buyer"}:</span>{" "}
@@ -180,7 +180,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
                   <OutcomeForm org={org} introId={intro.id} current={mine?.outcome ?? null} />
                 </div>
               )}
-              <p className="mt-2 text-[11px] text-fg-muted">Reporting an outcome closes the conversation. Both sides report; a disagreement is kept, not resolved.</p>
+              <p className="mt-2 text-micro text-fg-muted">Reporting an outcome closes the conversation. Both sides report; a disagreement is kept, not resolved.</p>
             </Card>
           )}
         </aside>

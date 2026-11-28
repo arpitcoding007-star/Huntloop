@@ -55,7 +55,7 @@ export function Breakdowns({
           csvHref && (
             <a
               href={csvHref}
-              className="hl-focusable inline-flex items-center gap-1 rounded-sm text-[12px] text-fg-muted hover:text-fg-secondary"
+              className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-caption text-fg-muted hover:text-fg-secondary"
             >
               <Download className="size-3" strokeWidth={1.75} /> CSV
             </a>
@@ -81,7 +81,7 @@ export function Breakdowns({
                 setOpen(null);
               }}
               className={[
-                "hl-focusable shrink-0 rounded-md px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors duration-[120ms]",
+                "hl-focusable shrink-0 rounded-md px-3 py-1.5 text-ui whitespace-nowrap transition-colors duration-(--hl-duration-fast)",
                 tab === t.key ? "bg-brand-surface font-medium text-brand-text" : "text-fg-muted hover:text-fg-secondary",
               ].join(" ")}
             >
@@ -91,14 +91,14 @@ export function Breakdowns({
         </div>
 
         {rows.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-ui text-fg-muted">
             Nobody was first contacted in this period, so there is nothing to split yet.
           </p>
         ) : (
           <div role="tabpanel" className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-[13px]">
+            <table className="w-full min-w-[520px] text-ui">
               <thead>
-                <tr className="border-b border-line-subtle text-left text-[11px] tracking-label text-fg-muted uppercase">
+                <tr className="border-b border-line-subtle text-left text-micro tracking-label text-fg-muted uppercase">
                   <th scope="col" className="py-2 pr-3 font-medium">Group</th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Contacted</th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Replied</th>
@@ -162,7 +162,7 @@ function SegmentRow({
         <td className="hl-tabular py-2 pr-3 text-right text-fg">
           {pct(s.replyRate)}
           {s.interval && (
-            <span className="ml-1.5 text-[11px] text-fg-muted">
+            <span className="ml-1.5 text-micro text-fg-muted">
               ({pct(s.interval[0])}–{pct(s.interval[1])})
             </span>
           )}
@@ -177,14 +177,14 @@ function SegmentRow({
                 <li key={c.id}>
                   <Link
                     href={`/${org}/opportunities/${c.id}`}
-                    className="hl-focusable rounded-sm text-[12px] text-fg-secondary underline decoration-line-strong underline-offset-2 hover:text-fg"
+                    className="hl-focusable rounded-sm text-caption text-fg-secondary underline decoration-line-strong underline-offset-2 hover:text-fg"
                   >
                     {c.name}
                   </Link>
                 </li>
               ))}
               {s.contacted > s.companies.length && (
-                <li className="text-[12px] text-fg-muted">and {s.contacted - s.companies.length} more</li>
+                <li className="text-caption text-fg-muted">and {s.contacted - s.companies.length} more</li>
               )}
             </ul>
           </td>

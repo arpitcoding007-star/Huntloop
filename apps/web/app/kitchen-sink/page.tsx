@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Foundations } from "./Foundations";
 import { useMemo, useState } from "react";
 import {
   Badge,
@@ -284,7 +285,7 @@ export default function KitchenSink() {
       render: (l) => (
         <div className="min-w-0">
           <div className="truncate font-medium text-fg">{l.company}</div>
-          <div className="truncate font-mono text-[11px] text-fg-muted">
+          <div className="truncate font-mono text-micro text-fg-muted">
             {l.domain}
           </div>
         </div>
@@ -297,7 +298,7 @@ export default function KitchenSink() {
       render: (l) => (
         <div className="min-w-0">
           <div className="truncate text-fg">{l.person}</div>
-          <div className="truncate text-[11px] text-fg-muted">{l.title}</div>
+          <div className="truncate text-micro text-fg-muted">{l.title}</div>
         </div>
       ),
     },
@@ -342,7 +343,11 @@ export default function KitchenSink() {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-[1400px] px-6 py-8 lg:px-10">
+    <main className="hl-page max-w-[1400px]">
+      <Foundations />
+
+      <div id="overview" className="mt-6 scroll-mt-6 border-t border-line-subtle pt-6 sm:mt-8 sm:pt-8">
+      <p className="hl-label mb-3">In context — the product components on a sample Command Center</p>
       {/* ── Page header (Kima's Command Center chrome) ─────────────────── */}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -354,7 +359,7 @@ export default function KitchenSink() {
               Live
             </Badge>
           </div>
-          <p className="mt-1 text-[13px] text-fg-muted">
+          <p className="mt-1 text-ui text-fg-muted">
             Tuesday, August 11, 2026 · 14 sources monitored · autonomy L2 —
             Huntloop recommends, you approve
           </p>
@@ -377,15 +382,15 @@ export default function KitchenSink() {
           links to a screen reader and move focus nowhere when activated.
           The trailing "→" goes too — it reads as "this navigates". */}
       <div className="mt-6 flex flex-wrap gap-2">
-        <span className="inline-flex h-8 items-center gap-2 rounded-md border border-warning-border bg-warning-surface px-3 text-[13px] text-warning-text">
+        <span className="inline-flex h-8 items-center gap-2 rounded-md border border-warning-border bg-warning-surface px-3 text-ui text-warning-text">
           <Zap className="size-3.5" strokeWidth={1.75} />
           9 new triggers in the last 24h
         </span>
-        <span className="inline-flex h-8 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-[13px] text-brand-text">
+        <span className="inline-flex h-8 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-ui text-brand-text">
           <Sparkles className="size-3.5" strokeWidth={1.75} />
           12 opportunities awaiting review
         </span>
-        <span className="inline-flex h-8 items-center gap-2 rounded-md border border-ai-border bg-ai-surface px-3 text-[13px] text-ai-text">
+        <span className="inline-flex h-8 items-center gap-2 rounded-md border border-ai-border bg-ai-surface px-3 text-ui text-ai-text">
           <MessageSquare className="size-3.5" strokeWidth={1.75} />
           5 messages need approval
         </span>
@@ -488,12 +493,12 @@ export default function KitchenSink() {
           sort={sort}
           onSortChange={setSort}
           empty={
-            <span className="text-[13px] text-fg-muted">
+            <span className="text-ui text-fg-muted">
               No opportunities match “{query}”. Try a different search field.
             </span>
           }
         />
-        <p className="mt-2 text-[12px] text-fg-muted">
+        <p className="mt-2 text-caption text-fg-muted">
           Hover or focus a score to see why the model assigned it. Scores never
           appear without an explanation.
         </p>
@@ -731,10 +736,10 @@ export default function KitchenSink() {
               rowKey={() => ""}
               empty={
                 <div className="space-y-2">
-                  <div className="text-[13px] text-fg-secondary">
+                  <div className="text-ui text-fg-secondary">
                     No opportunities discovered yet
                   </div>
-                  <div className="text-[12px] text-fg-muted">
+                  <div className="text-caption text-fg-muted">
                     Define an ICP and pick your sources to start hunting.
                   </div>
                   <Button size="sm" variant="primary" className="mt-1">
@@ -749,7 +754,7 @@ export default function KitchenSink() {
 
       <OverlaysAndFeedback />
 
-      <footer className="mt-12 border-t border-line-subtle pt-6 text-[12px] text-fg-muted">
+      <footer className="mt-12 border-t border-line-subtle pt-6 text-caption text-fg-muted">
         Huntloop design system · tokens in{" "}
         <span className="font-mono text-fg-secondary">
           packages/ui/src/tokens.css
@@ -760,6 +765,7 @@ export default function KitchenSink() {
           View the assembled Command Center →
         </Link>
       </footer>
+      </div>
     </main>
   );
 }

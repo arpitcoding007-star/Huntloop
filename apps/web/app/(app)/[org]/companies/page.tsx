@@ -33,12 +33,12 @@ export default async function CompaniesPage({
   return (
     <>
       {companies.length >= COMPANY_LIST_LIMIT && (
-        <p role="status" className="px-4 pt-5 text-[13px] text-fg-muted sm:px-6 sm:pt-6 lg:px-8">
+        <p role="status" className="px-4 pt-5 text-ui text-fg-muted sm:px-6 sm:pt-6 lg:px-8">
           Showing the first {COMPANY_LIST_LIMIT.toLocaleString("en")} companies by name. Search looks only within these.
         </p>
       )}
       {source !== "live" && (
-        <div className="px-4 pt-5 sm:px-6 sm:pt-6 lg:px-8">
+        <div className="px-gutter pt-section">
           <DemoFigures what="These are example companies, not the ones on your account." />
         </div>
       )}

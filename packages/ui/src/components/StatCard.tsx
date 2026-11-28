@@ -91,15 +91,18 @@ export function StatCard({
     <Root
       {...(href ? { href } : {})}
       className={cn(
-        /* 14px inset on a phone, where two of these share a 343px row; 16px
-           from `sm`. */
-        "hl-focusable group relative flex min-w-0 flex-col gap-1 rounded-lg border border-line-subtle bg-surface p-3.5 shadow-card sm:p-4",
-        "transition-[border-color,box-shadow] duration-[120ms] ease-out-hl",
+        /* The card inset (`p-card`), so a stat's label lines up with the
+           section title above it and with every other card's text. Compact by
+           its own rhythm rather than by a smaller inset: the icon is the
+           height of the label line, the value's line box is its cap height,
+           and nothing between them is padding. About 100px tall, from 140. */
+        "hl-focusable group relative flex min-w-0 flex-col rounded-lg border border-line-subtle bg-surface p-card shadow-card",
+        "transition-[border-color,box-shadow] duration-(--hl-duration-fast) ease-out-hl",
         href && "hover:border-brand-border hover:shadow-raised",
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 sm:min-h-7">
+      <div className="flex items-center justify-between gap-2">
         {/* Two lines before it truncates: at half a phone's width "Qualified
             (hot or warm)" does not fit on one, and an eyebrow cut to
             "QUALIFIED (HO…" names nothing. */}
@@ -113,34 +116,36 @@ export function StatCard({
         {Icon && (
           <span
             className={cn(
-              "flex size-7 shrink-0 items-center justify-center rounded-[8px] max-sm:hidden",
+              "flex size-6 shrink-0 items-center justify-center rounded-sm max-sm:hidden",
               ICON_TONE[effectiveTone],
             )}
           >
-            <Icon className="size-4" strokeWidth={1.75} />
+            <Icon className="size-3.5" strokeWidth={1.75} />
           </span>
         )}
       </div>
 
-      <div className="hl-tabular text-[24px] leading-8 font-semibold tracking-[-0.02em] text-fg sm:text-[28px] sm:leading-9">
-        {value}
+      {/* The value and, on its baseline at the right, the link that says
+          where the card goes. The link used to be a row of its own under the
+          hint — a fifth line in a card that says one number. On the value's
+          row every card in a grid keeps its link at the same height, because
+          the label row above it is the same height in every card. */}
+      <div className="mt-1.5 flex min-w-0 items-baseline justify-between gap-2">
+        <span className="hl-tabular text-metric-sm leading-7 font-semibold tracking-[-0.02em] text-fg sm:text-metric sm:leading-8">
+          {value}
+        </span>
+        {href && (
+          <span className="inline-flex min-w-0 items-center gap-0.5 text-caption leading-4 text-brand-text group-hover:underline">
+            {/* On a phone, half a screen wide, the words truncated
+                ("Open opportuniti…"); the chevron alone says the card is a
+                link there, and the words stay for a screen reader. */}
+            <span className="truncate max-sm:sr-only">{linkLabel}</span>
+            <ChevronRight aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
+          </span>
+        )}
       </div>
 
-      {hint && <div className="text-[12px] leading-4 text-fg-muted">{hint}</div>}
-
-      {/* The whole card is the link; this line is what says so before a
-          hover, and where it goes.
-
-          Pinned to the foot of the card (`mt-auto`). Cards in a row are
-          stretched to one height, so when one hint wraps to two lines, or one
-          card has a hint and its neighbours do not, every "Open …" link still
-          sits on one line across the row instead of stepping up and down it. */}
-      {href && (
-        <span className="mt-auto inline-flex items-center gap-0.5 pt-1.5 text-[12px] leading-4 text-brand-text group-hover:underline">
-          {linkLabel}
-          <ChevronRight aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
-        </span>
-      )}
+      {hint && <div className="mt-0.5 text-caption leading-4 text-fg-muted">{hint}</div>}
     </Root>
   );
 }
@@ -163,7 +168,7 @@ export function StatGrid({
 
            With an odd count the last card takes the whole row below `lg`
            rather than sitting beside a hole. */
-        "grid grid-cols-2 gap-3 sm:gap-4",
+        "grid grid-cols-2 gap-grid",
         "max-lg:[&>:last-child:nth-child(odd)]:col-span-2",
         columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
         className,

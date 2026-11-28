@@ -30,26 +30,26 @@ export function LookAlikeResult({ preview }: { preview: LookAlikePreview }) {
     <div className="mt-3 border-t border-line-subtle pt-3">
       {preview.added.length > 0 ? (
         <>
-          <p className="text-[12px] leading-[1.5] text-fg-secondary">
+          <p className="text-caption leading-normal text-fg-secondary">
             Reading {preview.resolved.join(", ")} would widen the search:
           </p>
           <ul className="mt-1.5 space-y-1">
             {preview.added.map((line) => (
-              <li key={line} className="text-[12px] leading-[1.5] text-fg-muted">
+              <li key={line} className="text-caption leading-normal text-fg-muted">
                 · {line}
               </li>
             ))}
           </ul>
         </>
       ) : (
-        <p className="text-[12px] leading-[1.5] text-fg-muted">
+        <p className="text-caption leading-normal text-fg-muted">
           {preview.skipped ??
             "These match what you have already described, so the search is unchanged."}
         </p>
       )}
 
       {preview.notDomains.length > 0 && (
-        <p className="mt-2 text-[12px] leading-[1.5] text-warning-text">
+        <p className="mt-2 text-caption leading-normal text-warning-text">
           {preview.notDomains.length === 1
             ? "This is not a domain, so it was not looked up"
             : "These are not domains, so they were not looked up"}
@@ -59,14 +59,14 @@ export function LookAlikeResult({ preview }: { preview: LookAlikePreview }) {
       )}
 
       {preview.unreadable.length > 0 && (
-        <p className="mt-2 text-[12px] leading-[1.5] text-fg-muted">
+        <p className="mt-2 text-caption leading-normal text-fg-muted">
           Couldn&rsquo;t read {preview.unreadable.join(", ")} just now. The rest
           still counts.
         </p>
       )}
 
       {preview.beyondCap.length > 0 && (
-        <p className="mt-2 text-[12px] leading-[1.5] text-fg-muted">
+        <p className="mt-2 text-caption leading-normal text-fg-muted">
           Only the first five are read, so {preview.beyondCap.join(", ")} were
           not used. Past five the attributes converge, and each extra company
           costs a credit to confirm what the previous ones said.

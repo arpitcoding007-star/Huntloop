@@ -161,7 +161,7 @@ export default async function DashboardPage({
             Each card deep-links into the list filtered to its bucket, which is
             why `?priority=` exists on that page. These four were `href="#"`:
             cards that said "Click to view →" and did not. */}
-        <section className="mt-5 sm:mt-6">
+        <section className="mt-section">
           <SectionLabel>Priority</SectionLabel>
           <StatGrid className="mt-4">
             <StatCard
@@ -218,7 +218,7 @@ export default async function DashboardPage({
             trustworthy. Evidence sits inline rather than behind a click:
             a why-now claim with the source one page away is a claim most
             users will never check. */}
-        <section className="mt-6 sm:mt-8">
+        <section className="mt-section">
           <SectionLabel>Why now</SectionLabel>
           {whyNow.length === 0 ? (
             <Card className="mt-3">
@@ -257,16 +257,16 @@ export default async function DashboardPage({
                       the three cards read down that edge as a list. The
                       evidence toggle was a third row of its own, in 11px
                       tracked capitals, under a gap. */}
-                  <div className="flex items-start justify-between gap-3 px-4 pt-3.5 sm:px-5 sm:pt-4">
+                  <div className="flex items-start justify-between gap-3 px-card pt-card">
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                       <Link
                         href={`/${org}/opportunities/${o.id}`}
-                        className="hl-focusable rounded-sm text-[15px] leading-6 font-semibold text-fg sm:text-base"
+                        className="hl-focusable rounded-sm text-lead leading-6 font-semibold text-fg sm:text-base"
                       >
                         {o.company}
                       </Link>
                       <PriorityBadge priority={o.priority} reason={o.priorityReason} />
-                      <span className="font-mono text-[12px] text-fg-muted max-sm:hidden">
+                      <span className="font-mono text-caption text-fg-muted max-sm:hidden">
                         {o.domain}
                       </span>
                     </div>
@@ -278,29 +278,29 @@ export default async function DashboardPage({
                     />
                   </div>
 
-                  <details className="group px-4 pt-1 pb-3.5 sm:px-5 sm:pb-4">
+                  <details className="group px-card pt-1 pb-card">
                     <summary className="hl-focusable flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-sm [&::-webkit-details-marker]:hidden">
                       {o.trigger ? (
                         <>
-                          <span className="min-w-0 text-[13px] text-fg-secondary">{o.trigger}</span>
+                          <span className="min-w-0 text-ui text-fg-secondary">{o.trigger}</span>
                           {o.triggerDate && <Freshness date={o.triggerDate} now={now} />}
                         </>
                       ) : (
                         /* §7: no trigger on file is a fact about the
                            evidence, not a blank space to fill with one. */
-                        <span className="text-[13px] text-fg-muted">No trigger recorded yet</span>
+                        <span className="text-ui text-fg-muted">No trigger recorded yet</span>
                       )}
-                      <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-[12px] text-fg-muted transition-colors duration-[120ms] group-hover:text-fg-secondary">
+                      <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-caption text-fg-muted transition-colors duration-(--hl-duration-fast) group-hover:text-fg-secondary">
                         Evidence ({o.evidence.length})
                         <ChevronDown
                           aria-hidden
-                          className="size-3.5 transition-transform duration-[120ms] group-open:rotate-180"
+                          className="size-3.5 transition-transform duration-(--hl-duration-fast) group-open:rotate-180"
                           strokeWidth={1.75}
                         />
                       </span>
                     </summary>
                     {o.evidence.length === 0 ? (
-                      <p className="mt-3 text-[13px] text-fg-muted">
+                      <p className="mt-3 text-ui text-fg-muted">
                         Nothing is attributed to this opportunity yet, so the score
                         above rests on the company research rather than on evidence
                         gathered for it.
@@ -321,7 +321,7 @@ export default async function DashboardPage({
         {/* Activity, demoted below the verdict it produces. Each card now has
             the screen its number came from, because each of those screens
             exists — they were `href="#"` when they did not. */}
-        <section className="mt-6 sm:mt-8">
+        <section className="mt-section">
           <SectionLabel>Loop this week</SectionLabel>
           <StatGrid className="mt-4">
             <StatCard
@@ -366,7 +366,7 @@ export default async function DashboardPage({
             />
           </StatGrid>
 
-          <SectionLabel className="mt-6 sm:mt-8">Outcomes</SectionLabel>
+          <SectionLabel className="mt-section">Outcomes</SectionLabel>
           <StatGrid className="mt-4" columns={3}>
             <StatCard
               label="Meetings"
@@ -405,7 +405,7 @@ export default async function DashboardPage({
     capacity: (
       <>
         {capacity.length > 0 && (
-          <section className="mt-6 sm:mt-8">
+          <section className="mt-section">
             <SectionLabel>Sending capacity</SectionLabel>
             <Card className="mt-3">
               <QuotaBarGroup>
@@ -420,7 +420,7 @@ export default async function DashboardPage({
     ),
     signals: (
       <>
-        <section className="mt-6 sm:mt-8 grid gap-4 lg:grid-cols-2">
+        <section className="mt-section grid gap-4 lg:grid-cols-2">
           <Card flush>
             <CardHeader
               title="Signals by type"
@@ -461,7 +461,7 @@ export default async function DashboardPage({
           beside an empty column. */}
       <div
         className={[
-          "hl-page grid max-w-[1600px] gap-5 sm:gap-6",
+          "hl-page grid max-w-[1600px] gap-section",
           attention.length > 0 ? "min-[1440px]:grid-cols-[minmax(0,1fr)_320px]" : "",
         ].join(" ")}
       >
@@ -478,7 +478,7 @@ export default async function DashboardPage({
                   next to invented figures it read as a claim that they were
                   real — the §7 failure this screen is most exposed to. */}
             </div>
-            <p className="mt-1 text-[13px] leading-5 text-fg-muted">
+            <p className="mt-1 text-ui leading-5 text-fg-muted">
               {totalOpportunities === 0
                 ? "No opportunities yet"
                 : `${totalOpportunities} ${totalOpportunities === 1 ? "opportunity" : "opportunities"} scored against your ICP`}
@@ -488,7 +488,7 @@ export default async function DashboardPage({
                 one that names why it is arranged this way is legible — and it
                 makes the role answer from onboarding visibly load-bearing
                 rather than a question that went nowhere. */}
-            <p className="text-[13px] leading-5 text-fg-muted">{layout.lead}</p>
+            <p className="text-ui leading-5 text-fg-muted">{layout.lead}</p>
           </div>
           {/* "Analyze a URL" starts work that costs money, so a viewer does not
               get a button that would fail at the database (audit FEAT-04). It
@@ -537,7 +537,7 @@ export default async function DashboardPage({
         */}
         <div className="mt-4 flex flex-wrap gap-2 empty:hidden">
           {data.triggersLastDay > 0 && (
-            <span className="inline-flex h-8 items-center gap-2 rounded-md border border-warning-border bg-warning-surface px-3 text-[13px] text-warning-text">
+            <span className="inline-flex h-8 items-center gap-2 rounded-md border border-warning-border bg-warning-surface px-3 text-ui text-warning-text">
               <Zap className="size-3.5" strokeWidth={1.75} />
               {data.triggersLastDay} new{" "}
               {data.triggersLastDay === 1 ? "trigger" : "triggers"} in the last 24h
@@ -546,7 +546,7 @@ export default async function DashboardPage({
           {data.awaitingReview > 0 && (
             <Link
               href={`/${org}/opportunities`}
-              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-[13px] text-brand-text transition-colors duration-[120ms] hover:border-brand"
+              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-ui text-brand-text transition-colors duration-(--hl-duration-fast) hover:border-brand"
             >
               <Sparkles className="size-3.5" strokeWidth={1.75} />
               {data.awaitingReview}{" "}
@@ -560,7 +560,7 @@ export default async function DashboardPage({
           {!mayHunt && (
             <Link
               href={`/${org}/analyze`}
-              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-md border border-line bg-surface px-3 text-[13px] text-fg-secondary transition-colors duration-[120ms] hover:border-brand-border hover:bg-hover hover:text-fg"
+              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-md border border-line bg-surface px-3 text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
             >
               <Search className="size-3.5" strokeWidth={1.75} />
               Analyze a company URL →
@@ -609,7 +609,7 @@ export default async function DashboardPage({
         {/* Each badge and its meaning stay together on one line; the rule
             under them is its own sentence. Wrapped as one run, it broke
             between a badge and its words on a phone. */}
-        <div className="mt-5 text-[12px] leading-5 text-fg-muted sm:mt-6">
+        <div className="mt-section text-caption leading-5 text-fg-muted">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <ClaimBadge kind="fact" /> observed at a source
@@ -654,13 +654,13 @@ export default async function DashboardPage({
              sideways below 1440px. */
           className="order-first flex min-w-0 flex-col gap-3 min-[1440px]:order-none"
         >
-          <div className="flex items-baseline justify-between gap-2">
+          <div className="flex items-baseline justify-between gap-2 px-3">
             <h2 id="needs-you-rail" className="hl-label">
               Needs you · {attention.length}
             </h2>
             <Link
               href={`/${org}/needs-you`}
-              className="hl-focusable rounded-sm text-[12px] text-fg-muted transition-colors duration-[120ms] hover:text-fg-secondary"
+              className="hl-focusable hl-hit rounded-sm text-caption text-fg-muted transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary"
             >
               {attention.length > RAIL_LIMIT ? `See all ${attention.length} →` : "Open the queue →"}
             </Link>
@@ -677,10 +677,10 @@ export default async function DashboardPage({
 function BreakdownEmpty({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col items-center py-4 text-center">
-      <span className="flex size-11 items-center justify-center rounded-[12px] bg-brand-surface text-fg-muted">
+      <span className="flex size-11 items-center justify-center rounded-callout bg-brand-surface text-fg-muted">
         <FileText aria-hidden className="size-[18px]" strokeWidth={1.75} />
       </span>
-      <p className="mt-3 max-w-[260px] text-[13px] leading-relaxed text-fg-muted">{children}</p>
+      <p className="mt-3 max-w-[260px] text-ui leading-relaxed text-fg-muted">{children}</p>
     </div>
   );
 }

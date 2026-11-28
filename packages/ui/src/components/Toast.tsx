@@ -117,7 +117,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-relevant="additions"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] flex flex-col items-center gap-2 p-4 sm:items-end"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-(--hl-z-toast) flex flex-col items-center gap-2 p-4 sm:items-end"
       >
         {toasts.map((t) => (
           <ToastCard key={t.id} toast={t} onDismiss={() => dismiss(t.id)} />
@@ -164,9 +164,9 @@ function ToastCard({ toast, onDismiss }: { toast: ToastRecord; onDismiss: () => 
     >
       <Icon className={cn("mt-px size-4 shrink-0", className)} strokeWidth={1.75} aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium text-fg">{toast.title}</p>
+        <p className="text-ui font-medium text-fg">{toast.title}</p>
         {toast.description && (
-          <p className="mt-0.5 text-[12px] leading-[1.5] text-fg-muted">
+          <p className="mt-0.5 text-caption leading-normal text-fg-muted">
             {toast.description}
           </p>
         )}
@@ -177,7 +177,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastRecord; onDismiss: () => 
               toast.action?.onClick();
               onDismiss();
             }}
-            className="hl-focusable mt-2 rounded-sm text-[12px] font-medium text-brand-text underline underline-offset-2"
+            className="hl-focusable mt-2 rounded-sm text-caption font-medium text-brand-text underline underline-offset-2"
           >
             {toast.action.label}
           </button>
@@ -187,7 +187,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastRecord; onDismiss: () => 
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss"
-        className="hl-focusable -mt-0.5 -mr-0.5 flex size-6 shrink-0 items-center justify-center rounded-sm text-fg-muted transition-colors duration-[120ms] hover:bg-hover hover:text-fg"
+        className="hl-focusable -mt-0.5 -mr-0.5 flex size-6 shrink-0 items-center justify-center rounded-sm text-fg-muted transition-colors duration-(--hl-duration-fast) hover:bg-hover hover:text-fg"
       >
         <X className="size-3.5" strokeWidth={1.75} />
       </button>

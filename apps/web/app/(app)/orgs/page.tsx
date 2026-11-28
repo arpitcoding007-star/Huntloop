@@ -80,7 +80,7 @@ export default async function OrgsPage() {
         <h1 className="hl-title text-fg">
           Which workspace?
         </h1>
-        <p className="mt-1.5 text-[14px] leading-[1.6] text-fg-muted">
+        <p className="mt-1.5 text-body leading-prose text-fg-muted">
           You belong to {memberships.length} organisations. Each has its own
           customer profile, sources and pipeline.
         </p>
@@ -93,12 +93,12 @@ export default async function OrgsPage() {
                 <Card flush>
                   <CardBody>
                     <div className="flex flex-wrap items-center gap-3">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-brand-surface text-[15px] font-semibold text-brand-text">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-brand-surface text-lead font-semibold text-brand-text">
                         {m.name.slice(0, 1).toUpperCase()}
                       </span>
                       <div className="min-w-0 flex-1 basis-56">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[14px] font-medium text-fg">
+                          <span className="text-body font-medium text-fg">
                             {m.name}
                           </span>
                           <Badge variant="neutral">{m.role}</Badge>
@@ -112,7 +112,7 @@ export default async function OrgsPage() {
                               like a fault in one of them. */}
                           {!setUp && <Badge variant="warning">Setup unfinished</Badge>}
                         </div>
-                        <p className="mt-0.5 font-mono text-[12px] text-fg-muted">
+                        <p className="mt-0.5 font-mono text-caption text-fg-muted">
                           /{m.slug}
                         </p>
                         {/* Only the metrics that have actually been used.
@@ -121,7 +121,7 @@ export default async function OrgsPage() {
                             nothing, and it would sit under every row of a new
                             agency's list looking like a fault. */}
                         {usage.get(m.orgId) && (
-                          <p className="mt-1 text-[12px] text-fg-muted">
+                          <p className="mt-1 text-caption text-fg-muted">
                             {METRIC_LABELS.filter(
                               ([metric]) => (usage.get(m.orgId)?.used[metric] ?? 0) > 0,
                             )

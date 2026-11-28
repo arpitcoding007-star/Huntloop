@@ -70,7 +70,7 @@ export default async function SourcesPage({
       {/* Which profile is filling the one workspace cap — shown once more than
           one profile has work waiting, which is when it stops being obvious. */}
       {backlog && byProfile && byProfile.length > 1 && (
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-caption text-fg-muted">
           Review backlog {backlog.openCount} of {backlog.cap}:{" "}
           {byProfile.map((p, i) => (
             <span key={p.profile}>

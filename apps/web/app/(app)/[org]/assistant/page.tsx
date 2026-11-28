@@ -58,7 +58,7 @@ export default async function AssistantPage({
     <div className="hl-page max-w-[1180px]">
       <header>
         <h1 className="hl-heading text-fg">Ask Huntloop</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           Questions about your pipeline, answered from your own workspace — every answer shows what it rests on
         </p>
       </header>
@@ -71,20 +71,20 @@ export default async function AssistantPage({
 
       {/* Phones: conversations, the chat, then what it can see. From lg the
           list and the panel share the left column beside the chat. */}
-      <div className="mt-6 grid gap-4 sm:gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <div className="mt-6 grid gap-stack lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         <aside className="min-w-0 lg:col-start-1 lg:row-start-1">
           <nav aria-label="Your conversations" className="space-y-1">
             <div className="flex items-center justify-between gap-2 px-1">
-              <h2 className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">Conversations</h2>
+              <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Conversations</h2>
               <Link
                 href={`/${org}/assistant?c=new`}
-                className="hl-focusable rounded-sm text-[12px] text-brand-text underline-offset-2 hover:underline"
+                className="hl-focusable rounded-sm text-caption text-brand-text underline-offset-2 hover:underline"
               >
                 New
               </Link>
             </div>
             {conversations.length === 0 ? (
-              <p className="px-1 text-[12px] text-fg-muted">Your first question starts one.</p>
+              <p className="px-1 text-caption text-fg-muted">Your first question starts one.</p>
             ) : (
               <ul className="max-h-[320px] space-y-0.5 overflow-y-auto lg:max-h-[480px]">
                 {conversations.map((x) => (
@@ -93,14 +93,14 @@ export default async function AssistantPage({
                       href={`/${org}/assistant?c=${x.id}`}
                       aria-current={selected?.id === x.id ? "page" : undefined}
                       className={[
-                        "hl-focusable block rounded-md px-2 py-1.5 text-[13px] transition-colors duration-[120ms]",
+                        "hl-focusable block rounded-md px-2 py-1.5 text-ui transition-colors duration-(--hl-duration-fast)",
                         selected?.id === x.id
                           ? "bg-brand-surface text-brand-text"
                           : "text-fg-secondary hover:bg-hover hover:text-fg",
                       ].join(" ")}
                     >
                       <span className="block truncate">{x.title}</span>
-                      <span className="block truncate text-[11px] text-fg-muted">
+                      <span className="block truncate text-micro text-fg-muted">
                         {x.productName ? `${x.productName} · ` : ""}
                         {x.lastMessageAt ? x.lastMessageAt.slice(0, 10) : "No answers yet"}
                       </span>

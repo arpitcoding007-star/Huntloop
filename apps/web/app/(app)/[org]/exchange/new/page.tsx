@@ -23,7 +23,7 @@ export default async function NewRequestPage({ params }: { params: Promise<{ org
     <div className="hl-page max-w-[820px]">
       <header>
         <h1 className="hl-heading text-fg">New request</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           Say what you need in your own words. You confirm every detail before it is saved, and you choose who may see it.
         </p>
       </header>

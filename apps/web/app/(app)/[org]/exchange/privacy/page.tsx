@@ -28,13 +28,13 @@ export default async function ExchangePrivacyPage({ params }: { params: Promise<
     <div className="hl-page max-w-[900px]">
       <header>
         <h1 className="hl-heading text-fg">Exchange privacy</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">What suppliers can see of your requests, and how to change it</p>
+        <p className="mt-1 text-ui text-fg-muted">What suppliers can see of your requests, and how to change it</p>
       </header>
 
-      <div className="mt-6 space-y-4 sm:space-y-6">
+      <div className="mt-6 space-y-stack">
         <Card>
           <CardHeader title="What we promise" />
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-[13px] text-fg">
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-ui text-fg">
             <li>
               What you tell the Exchange is used to match you with suppliers, and for nothing else. It is never enriched with data about you from other sources, never added to an outreach sequence, and never synced to a CRM.
             </li>
@@ -49,7 +49,7 @@ export default async function ExchangePrivacyPage({ params }: { params: Promise<
 
         <Card>
           <CardHeader title="Visibility levels" />
-          <dl className="mt-3 space-y-3 text-[13px]">
+          <dl className="mt-3 space-y-3 text-ui">
             {VISIBILITY.map((v) => (
               <div key={v.level}>
                 <dt className="font-medium text-fg">{v.label}</dt>
@@ -73,11 +73,11 @@ export default async function ExchangePrivacyPage({ params }: { params: Promise<
           />
           <div className="mt-3">
             {reveals.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">No supplier has seen any of your requests.</p>
+              <p className="text-ui text-fg-muted">No supplier has seen any of your requests.</p>
             ) : (
-              <table className="w-full text-left text-[13px]">
+              <table className="w-full text-left text-ui">
                 <thead>
-                  <tr className="text-[11px] tracking-label text-fg-muted uppercase">
+                  <tr className="text-micro tracking-label text-fg-muted uppercase">
                     <th className="py-1 pr-3 font-semibold">Request</th>
                     <th className="py-1 pr-3 font-semibold">Supplier</th>
                     <th className="py-1 pr-3 font-semibold">Saw</th>
@@ -111,7 +111,7 @@ export default async function ExchangePrivacyPage({ params }: { params: Promise<
           </div>
         </Card>
 
-        <p className="text-[12px] text-fg-muted">
+        <p className="text-caption text-fg-muted">
           For the rest of your workspace&apos;s data, see{" "}
           <Link href={`/${org}/settings/privacy`} className="hl-focusable underline">
             Data &amp; privacy
