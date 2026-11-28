@@ -64,7 +64,7 @@ export default async function UseCasePage({
         <h1 className="hl-display mt-4 text-fg">
           {useCase.headline}
         </h1>
-        <p className="mt-4 max-w-xl text-[16px] leading-[1.6] text-fg-secondary">
+        <p className="mt-4 max-w-xl text-subhead leading-prose text-fg-secondary">
           {useCase.subhead}
         </p>
 
@@ -76,7 +76,7 @@ export default async function UseCasePage({
           <h2 className="text-[22px] leading-8 font-semibold text-fg">
             {useCase.problem.heading}
           </h2>
-          <p className="mt-3 max-w-2xl text-[15px] leading-[1.7] text-fg-secondary">
+          <p className="mt-3 max-w-2xl text-lead leading-[1.7] text-fg-secondary">
             {useCase.problem.body}
           </p>
         </section>
@@ -96,10 +96,10 @@ export default async function UseCasePage({
                       strokeWidth={2.5}
                     />
                     <div className="min-w-0">
-                      <h3 className="text-[14px] font-semibold text-fg">
+                      <h3 className="text-body font-semibold text-fg">
                         {item.heading}
                       </h3>
-                      <p className="mt-1 text-[13px] leading-[1.6] text-fg-muted">
+                      <p className="mt-1 text-ui leading-prose text-fg-muted">
                         {item.body}
                       </p>
                     </div>
@@ -116,17 +116,17 @@ export default async function UseCasePage({
           <h2 className="text-[22px] leading-8 font-semibold text-fg">
             A profile that works for this
           </h2>
-          <p className="mt-2 max-w-2xl text-[14px] leading-[1.6] text-fg-muted">
+          <p className="mt-2 max-w-2xl text-body leading-prose text-fg-muted">
             Huntloop drafts yours from your website and shows which sentence
             each line came from. This is the shape it aims for.
           </p>
           <dl className="mt-5 divide-y divide-line-subtle rounded-lg border border-line-subtle bg-panel">
             {useCase.profile.map((row) => (
               <div key={row.label} className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-3">
-                <dt className="w-40 shrink-0 text-[12px] font-medium tracking-label text-fg-muted uppercase">
+                <dt className="w-40 shrink-0 text-caption font-medium tracking-label text-fg-muted uppercase">
                   {row.label}
                 </dt>
-                <dd className="min-w-0 flex-1 text-[13px] leading-[1.6] text-fg-secondary">
+                <dd className="min-w-0 flex-1 text-ui leading-prose text-fg-secondary">
                   {row.value}
                 </dd>
               </div>
@@ -135,10 +135,10 @@ export default async function UseCasePage({
         </section>
 
         <section className="mt-12 rounded-md border border-warning-border bg-warning-surface/40 p-5">
-          <h2 className="text-[14px] font-semibold text-warning-text">
+          <h2 className="text-body font-semibold text-warning-text">
             Where Huntloop is the wrong tool
           </h2>
-          <p className="mt-2 max-w-2xl text-[14px] leading-[1.7] text-fg-secondary">
+          <p className="mt-2 max-w-2xl text-body leading-[1.7] text-fg-secondary">
             {useCase.caveat}
           </p>
         </section>
@@ -147,7 +147,7 @@ export default async function UseCasePage({
           <h2 className="text-[26px] leading-9 font-semibold tracking-[-0.01em] text-fg">
             See what it finds for you
           </h2>
-          <p className="mt-2 max-w-lg text-[14px] leading-[1.6] text-fg-secondary">
+          <p className="mt-2 max-w-lg text-body leading-prose text-fg-secondary">
             Put in your domain. Two minutes, no card.
           </p>
           <div className="mt-6 flex w-full justify-center">
@@ -156,7 +156,7 @@ export default async function UseCasePage({
         </section>
 
         <nav aria-label="Other use cases" className="mt-14 border-t border-line-subtle pt-6">
-          <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+          <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
             Also for
           </p>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
@@ -164,7 +164,7 @@ export default async function UseCasePage({
               <li key={other.slug}>
                 <Link
                   href={`/for/${other.slug}`}
-                  className="hl-focusable rounded-sm text-[13px] text-fg-secondary underline decoration-dotted underline-offset-2 hover:text-fg"
+                  className="hl-focusable rounded-sm text-ui text-fg-secondary underline decoration-dotted underline-offset-2 hover:text-fg"
                 >
                   {other.label}
                 </Link>

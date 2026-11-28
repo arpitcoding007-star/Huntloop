@@ -135,7 +135,7 @@ export function ActivityPanel({
         <FormMessage result={result} />
 
         {timeline.items.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-ui text-fg-muted">
             Nothing has happened with this account yet. When an email goes out or arrives it appears
             here on its own; log a LinkedIn message, a call or a meeting with “Log activity”.
           </p>
@@ -155,10 +155,10 @@ export function ActivityPanel({
         )}
 
         {timeline.hasMore && (
-          <p className="text-[12px] text-fg-muted">Showing the 50 most recent. Older history is kept.</p>
+          <p className="text-caption text-fg-muted">Showing the 50 most recent. Older history is kept.</p>
         )}
         {timeline.ledgerStartedAt && timeline.items.length > 0 && (
-          <p className="text-[11px] text-fg-muted">
+          <p className="text-micro text-fg-muted">
             Stage changes are recorded from{" "}
             {new Date(timeline.ledgerStartedAt).toLocaleDateString("en-GB", {
               day: "numeric",
@@ -197,7 +197,7 @@ function TimelineRow({
       {!last && <span aria-hidden className="absolute top-7 bottom-0 left-[13px] w-px bg-line-subtle" />}
       <span
         className={[
-          "relative z-[1] flex size-7 shrink-0 items-center justify-center rounded-full border",
+          "relative z-(--hl-z-raised) flex size-7 shrink-0 items-center justify-center rounded-full border",
           quiet ? "border-line-subtle bg-canvas text-fg-muted" : "border-line bg-surface text-fg-secondary",
         ].join(" ")}
       >
@@ -205,10 +205,10 @@ function TimelineRow({
       </span>
       <div className="min-w-0 flex-1 pt-0.5">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className={quiet ? "text-[13px] text-fg-muted" : "text-[13px] font-medium text-fg"}>
+          <span className={quiet ? "text-ui text-fg-muted" : "text-ui font-medium text-fg"}>
             {item.summary}
           </span>
-          {who && <span className="text-[12px] text-fg-muted">· {who}</span>}
+          {who && <span className="text-caption text-fg-muted">· {who}</span>}
           <span className="ml-auto">
             <Freshness date={item.occurredAt} now={new Date(now)} label="" />
           </span>
@@ -217,15 +217,15 @@ function TimelineRow({
           (item.href ? (
             <Link
               href={item.href}
-              className="hl-focusable mt-0.5 block truncate rounded-sm text-[12px] text-fg-secondary underline decoration-line-strong underline-offset-2 hover:text-fg"
+              className="hl-focusable mt-0.5 block truncate rounded-sm text-caption text-fg-secondary underline decoration-line-strong underline-offset-2 hover:text-fg"
             >
               {item.detail}
             </Link>
           ) : (
-            <p className="mt-0.5 text-[12px] text-fg-secondary">{item.detail}</p>
+            <p className="mt-0.5 text-caption text-fg-secondary">{item.detail}</p>
           ))}
         {item.body && (
-          <p className="mt-1 text-[13px] leading-[1.55] whitespace-pre-wrap text-fg-secondary">{item.body}</p>
+          <p className="mt-1 text-ui leading-[1.55] whitespace-pre-wrap text-fg-secondary">{item.body}</p>
         )}
         {item.mine && (
           <button
@@ -237,7 +237,7 @@ function TimelineRow({
                 onResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
               })
             }
-            className="hl-focusable mt-1 inline-flex items-center gap-1 rounded-sm text-[11px] text-fg-muted transition-colors duration-[120ms] hover:text-danger disabled:opacity-50"
+            className="hl-focusable mt-1 inline-flex items-center gap-1 rounded-sm text-micro text-fg-muted transition-colors duration-(--hl-duration-fast) hover:text-danger disabled:opacity-50"
           >
             <Trash2 className="size-3" strokeWidth={1.75} />
             Remove
@@ -413,7 +413,7 @@ function LogActivityForm({
         )}
       </Field>
 
-      <label className="flex items-start gap-2 text-[13px] text-fg-secondary">
+      <label className="flex items-start gap-2 text-ui text-fg-secondary">
         <input
           type="checkbox"
           checked={feedback}
@@ -423,7 +423,7 @@ function LogActivityForm({
         />
         <span>
           They asked for something we don&rsquo;t have, or objected to something
-          <span className="block text-[12px] text-fg-muted">Counted under Prospect demand, so it can shape the roadmap.</span>
+          <span className="block text-caption text-fg-muted">Counted under Prospect demand, so it can shape the roadmap.</span>
         </span>
       </label>
 
@@ -447,7 +447,7 @@ function LogActivityForm({
         </Field>
       </div>
 
-      <p className="text-[12px] text-fg-muted">
+      <p className="text-caption text-fg-muted">
         {kind === "meeting"
           ? "Logging a meeting moves the opportunity to Meeting if it is earlier in the pipeline."
           : twoWay && direction === "inbound"

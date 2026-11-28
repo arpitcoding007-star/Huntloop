@@ -14,6 +14,24 @@ ship from.
   "412 of 1,000", with a warning from four fifths of a limit. Until now a
   team learned of a limit only when an action was refused. Every member
   sees it; a counter that cannot be read says so instead of "unlimited".
+- Performance → Where replies come from has a **Won** column, so each split
+  (priority, source, trigger, channel, owner, product) shows wins after the
+  first contact beside replies and meetings. Under Priority it is the check
+  on the score: whether Hot companies are won more often, not only answered
+  more often. The segments CSV carries it too.
+- The site describes itself to machines, in its own words: JSON-LD on the
+  home page (the organisation and the product, no prices or ratings),
+  `/llms.txt` for AI assistants (built from the same lists as the use-case
+  and comparison pages), and `/.well-known/security.txt` (RFC 9116), which
+  stays a 404 until a contact address is supplied in `lib/legal.ts`.
+  `audit:site` checks all three (SEO-MACHINE).
+- Two-step sign-in. Settings → You adds an authenticator app (scan a QR code
+  or type the key, then confirm with a code), up to two per person so a spare
+  device can stand in for a lost one. Once on, the email link is followed by
+  a six-digit code before any workspace page opens; removing an authenticator
+  takes a current code. Built on Supabase Auth's factors: no migration, and
+  Huntloop stores no secret. The database does not yet refuse a first-step
+  session's direct REST calls (ML-2b, a migration).
 - **Needs migration 0072.** Settings → You takes a profile picture. It is
   cropped to a 256px JPEG in the browser, stripped of location and camera
   details, and shown in the account menu, which now also uses the name edited
@@ -23,9 +41,53 @@ ship from.
   at …" filters the list to a company, and "Show hot opportunities" and its
   siblings open a priority view. Pages that match still come first.
 
+### Changed
+- On a touch screen every control is at least 32px: small buttons, icon
+  buttons, segmented controls, tabs, the ask-about chips, the theme toggle
+  and close buttons. Desktop layouts do not move.
+- The design system is written down and enforced
+  (`docs/architecture/design-system.md`). Type, radius, layer and motion
+  values are named tokens (`text-ui`, `rounded-tile`, `z-(--hl-z-popover)`,
+  `duration-(--hl-duration-fast)`), and every hard-coded one in the app has
+  moved onto them: 887 font sizes, 72 durations, 23 radii, 8 layers. Motion
+  now follows reduced-motion everywhere. `audit:site` fails on a new
+  hard-coded value (DS-01 to DS-05). `/kitchen-sink` opens with the
+  foundations and every button, form, note and navigation state, with a
+  theme switch.
+- Spacing by role: `p-card`, `mt-section`, `space-y-stack`, `gap-grid` and
+  the page gutter are named tokens with their phone and desktop values in
+  one place. The product is tighter: cards inset 12px on a phone and 16px
+  on a desktop (from 16 / 20), pages 16 / 24px (from 16 / 32), sections
+  16 / 24px apart, table rows 40px. Stat cards put their link on the
+  value's line and are about 112px tall on desktop, from 140. Fifteen boxed
+  callouts share the card inset. `audit:site` DS-06 keeps hand-written
+  breakpoint pairs out.
+- Section headings line up with the text inside the cards under them
+  instead of with the cards' borders, on every page and at every width.
+  Stat cards and Needs-you queue cards take the standard card inset so the
+  line holds.
+- Small targets reach WCAG 2.2's 24px: table checkboxes have a 32px tap
+  area, and back links, CSV links and the snooze button a larger hit box.
+- A component's caller now wins over its defaults (`cnOverride`): large
+  buttons keep their 12px radius, icon-only buttons lose the stray padding,
+  and the account menu's initials keep their size.
+- A compact layout for every in-app page, on phones and desktops
+  (`design/compact-redesign/PLAN.md`). Cards built from a header and a body
+  no longer pad twice (text sat 40px in from the border on 63 cards); pages
+  share one set of gutters (16 / 24 / 32px); page titles are 30px (24px on a
+  phone); stat cards sit two to a row on a phone with their links level; the
+  demo notices take one line each. Phone pages are 19% shorter in total, the
+  Command Center by a third.
+
 ### Fixed
 - The ⌘K palette always reopens empty. Pressing Escape and then ⌘K quickly,
   especially after a jump, could bring the last query back.
+- Performance's period picker no longer makes the page wider than a phone.
+- On a phone, 22 rows with a name and controls (Sources, Members and
+  Assignments among them) let the controls wrap instead of crushing the name
+  to a column one word wide; so does the opportunity page's "Recommended" box.
+- Compact selects in toolbars and rows draw at the 32px they ask for, level
+  with the buttons beside them, instead of 40px.
 
 ### Documentation
 - The master guide no longer calls the Exchange unbuilt, counts 71 migrations,
@@ -33,11 +95,26 @@ ship from.
   historical.
 - `/complete-project` (`.claude/commands/`) works through the remaining
   code-side items one pull request at a time.
+- The feature reference (`docs/product/features.md`) is generated from the
+  capability catalogue by `node scripts/features-doc.mjs`, and `audit:site`
+  fails when the two disagree (DOC-FEATURES). The hand-written page dated
+  from September and contradicted the code. The catalogue now records the
+  profile picture and the engine-stopped alert as built, and the bare domain
+  as live. The status page and master guide count migration 0072.
 
 ### Engineering
+- An evaluation for email drafting (`packages/ai/evals/personalize-message`):
+  20 reviewed cases run through the real task and graded by its own
+  validation, the send gate, house rules and a Claude Sonnet 5.5 judge on
+  grounding, with a report per run. Its self-test runs in `npm test` with no
+  API call; `npm run eval:drafts -- --live` measures the first live run once
+  a key exists.
 - Lint reports no warnings: three unused `eslint-disable` directives are gone.
-- The engine's 5,400-line test file is split into twelve files by subject
-  under `packages/jobs/scripts/verify-jobs/`. The same 648 checks run.
+- The two longest test files are split by subject: the engine's into twelve
+  files under `packages/jobs/scripts/verify-jobs/` (the same 648 checks), and
+  the migrations suite into thirteen under
+  `packages/db/scripts/verify-migrations/` (the same 771 checks, in the same
+  order).
 
 ## [0.2.0] — 2026-11-26
 

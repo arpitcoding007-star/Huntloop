@@ -39,7 +39,7 @@ export default async function SettingsPage({
   const planName = plans.find((p) => p.id === organization?.planId)?.name ?? null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-stack">
       {source !== "live" && (
         <DemoFigures what="This is an example organisation, not the one on your account." />
       )}

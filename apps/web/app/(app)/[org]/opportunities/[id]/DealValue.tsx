@@ -62,7 +62,7 @@ export function DealValue({
             <FormMessage result={result} />
           </>
         ) : (
-          <p className="text-[13px] text-fg-secondary">
+          <p className="text-ui text-fg-secondary">
             {cents === null ? "Not set." : `$${Math.round(cents / 100).toLocaleString()}`}
           </p>
         )}

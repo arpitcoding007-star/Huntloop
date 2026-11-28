@@ -58,7 +58,7 @@ export function FinishButton({ org }: { org: string }) {
           <Button variant="ghost" size="lg" onClick={() => router.push(`/${org}/dashboard`)}>
             Open it anyway
           </Button>
-          <p role="status" className="w-full text-[13px] text-fg-muted">
+          <p role="status" className="w-full text-ui text-fg-muted">
             {note}
           </p>
         </>

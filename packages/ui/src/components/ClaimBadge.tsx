@@ -50,7 +50,7 @@ export function ClaimBadge({
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border font-semibold",
         "tracking-[0.08em] whitespace-nowrap uppercase",
-        size === "sm" ? "h-[18px] px-2 text-[10.5px]" : "h-[22px] px-2.5 text-[11px]",
+        size === "sm" ? "h-[18px] px-2 text-micro" : "h-[22px] px-2.5 text-micro",
         STYLES[kind],
         className,
       )}

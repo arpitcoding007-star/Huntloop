@@ -54,7 +54,7 @@ export interface LegalIdentity {
   jurisdiction: string | null;
   /** Where a person sends a data-protection request. */
   privacyContactEmail: string | null;
-  /** General contact, for the footer and for CAN-SPAM identification. */
+  /** General contact, for the footer, CAN-SPAM identification and `/.well-known/security.txt`. */
   contactEmail: string | null;
   /**
    * EU/UK representative under GDPR Art. 27, where required.

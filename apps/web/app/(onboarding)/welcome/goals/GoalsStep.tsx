@@ -85,17 +85,17 @@ export function GoalsStep({
       <h1 className="hl-title text-fg">
         What do you want Huntloop to do?
       </h1>
-      <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+      <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
         Pick one or two. This decides what your workspace leads with and which
         work runs on a schedule — not what you&rsquo;re allowed to use.
       </p>
 
       <div className="mt-6 max-w-2xl">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+          <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">
             Mainly
           </span>
-          <span className="hl-tabular text-[12px] text-fg-muted">
+          <span className="hl-tabular text-caption text-fg-muted">
             {goals.length}/{MAX_GOALS}
           </span>
         </div>
@@ -110,7 +110,7 @@ export function GoalsStep({
                 aria-pressed={on}
                 onClick={() => toggle(option.value)}
                 className={[
-                  "hl-focusable flex w-full items-start gap-3 rounded-md border p-3 text-left transition-colors duration-[120ms]",
+                  "hl-focusable flex w-full items-start gap-3 rounded-md border p-3 text-left transition-colors duration-(--hl-duration-fast)",
                   on
                     ? "border-brand-border bg-brand-surface"
                     : "border-line bg-surface hover:border-brand-border hover:bg-hover",
@@ -129,7 +129,7 @@ export function GoalsStep({
                   <span className="flex flex-wrap items-center gap-2">
                     <span
                       className={[
-                        "text-[13px] font-medium",
+                        "text-ui font-medium",
                         on ? "text-brand-text" : "text-fg",
                       ].join(" ")}
                     >
@@ -139,7 +139,7 @@ export function GoalsStep({
                         the landing page name it. One vocabulary everywhere. */}
                     <Badge variant="neutral">{option.stage}</Badge>
                   </span>
-                  <span className="mt-0.5 block text-[12px] leading-[1.5] text-fg-muted">
+                  <span className="mt-0.5 block text-caption leading-normal text-fg-muted">
                     {option.description}
                   </span>
                 </span>
@@ -150,10 +150,10 @@ export function GoalsStep({
       </div>
 
       <fieldset className="mt-8 max-w-2xl">
-        <legend className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+        <legend className="text-micro font-semibold tracking-label text-fg-muted uppercase">
           How do you want to reach people?
         </legend>
-        <p className="mt-1 text-[13px] text-fg-muted">
+        <p className="mt-1 text-ui text-fg-muted">
           Nothing is ever sent without you approving it, whichever you pick.
         </p>
 
@@ -169,7 +169,7 @@ export function GoalsStep({
               <label
                 key={option.value}
                 className={[
-                  "hl-focusable-within grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 rounded-md border p-3 transition-colors duration-[120ms]",
+                  "hl-focusable-within grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 rounded-md border p-3 transition-colors duration-(--hl-duration-fast)",
                   selected
                     ? "border-brand-border bg-brand-surface"
                     : "border-line bg-surface hover:border-brand-border hover:bg-hover",
@@ -185,13 +185,13 @@ export function GoalsStep({
                 />
                 <span
                   className={[
-                    "text-[13px] font-medium",
+                    "text-ui font-medium",
                     selected ? "text-brand-text" : "text-fg",
                   ].join(" ")}
                 >
                   {option.label}
                 </span>
-                <span className="mt-0.5 text-[12px] leading-[1.5] text-fg-muted">
+                <span className="mt-0.5 text-caption leading-normal text-fg-muted">
                   {option.description}
                 </span>
               </label>
@@ -201,7 +201,7 @@ export function GoalsStep({
       </fieldset>
 
       {error && (
-        <p role="alert" className="mt-4 text-[13px] text-danger">
+        <p role="alert" className="mt-4 text-ui text-danger">
           {error}
         </p>
       )}

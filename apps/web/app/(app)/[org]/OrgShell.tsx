@@ -408,7 +408,7 @@ export function OrgShell({
       */}
       <a
         href="#main"
-        className="hl-focusable sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-md focus:border focus:border-line-subtle focus:bg-surface focus:px-3 focus:py-2 focus:text-[13px] focus:font-medium focus:text-fg"
+        className="hl-focusable sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-(--hl-z-skip) focus:rounded-md focus:border focus:border-line-subtle focus:bg-surface focus:px-3 focus:py-2 focus:text-ui focus:font-medium focus:text-fg"
       >
         Skip to content
       </a>
@@ -436,15 +436,15 @@ export function OrgShell({
           <Link
             href="/orgs"
             title="Switch workspace"
-            className="hl-focusable flex h-10 max-w-full min-w-0 items-center gap-2.5 rounded-[10px] pr-2 pl-1.5 transition-colors duration-[120ms] hover:bg-nav-hover"
+            className="hl-focusable flex h-10 max-w-full min-w-0 items-center gap-2.5 rounded-md pr-2 pl-1.5 transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover"
           >
             <BrandMark className="size-7 text-fg" />
             <span className="flex min-w-0 flex-col items-start leading-[1.15]">
-              <span className="max-w-full truncate text-[16px] font-semibold tracking-[-0.02em] text-fg">
+              <span className="max-w-full truncate text-subhead font-semibold tracking-[-0.02em] text-fg">
                 {chrome.orgName}
               </span>
               {chrome.planLabel && (
-                <span className="max-w-full truncate text-[11px] text-fg-muted">
+                <span className="max-w-full truncate text-micro text-fg-muted">
                   {chrome.planLabel}
                 </span>
               )}
@@ -492,13 +492,13 @@ export function OrgShell({
             type="button"
             aria-label="Close navigation"
             onClick={() => setNavOpen(false)}
-            className="fixed inset-0 z-40 bg-overlay lg:hidden"
+            className="fixed inset-0 z-(--hl-z-scrim) bg-overlay lg:hidden"
           />
         )}
 
         <div
           className={[
-            "fixed inset-y-0 left-0 z-50 transition-transform duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+            "fixed inset-y-0 left-0 z-(--hl-z-drawer) transition-transform duration-(--hl-duration-base) ease-[cubic-bezier(0.16,1,0.3,1)]",
             "motion-reduce:transition-none lg:static lg:z-auto",
             "lg:shrink-0 print:hidden",
             // Scoped to max-lg deliberately: an unprefixed `-translate-x-full`

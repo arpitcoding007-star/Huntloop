@@ -142,7 +142,7 @@ export default function PrivacyPolicyPage() {
         </p>
         <p>
           You can export your workspace and delete your account from{" "}
-          <span className="font-mono text-[13px] text-fg">
+          <span className="font-mono text-ui text-fg">
             Settings → Data &amp; privacy
           </span>
           , without asking us.
@@ -158,7 +158,7 @@ export default function PrivacyPolicyPage() {
           customer authorises it.
         </p>
         <ScrollRegion label="Sub-processors">
-          <table className="mt-2 w-full border-collapse text-left text-[13px]">
+          <table className="mt-2 w-full border-collapse text-left text-ui">
             <thead>
               <tr className="border-b border-line">
                 <th scope="col" className="py-2 pr-3 font-medium text-fg">Who</th>
@@ -203,7 +203,7 @@ export default function PrivacyPolicyPage() {
           being shown a consent banner: there is nothing to consent to.
         </p>
         <ScrollRegion label="Cookies this site sets">
-          <table className="mt-2 w-full border-collapse text-left text-[13px]">
+          <table className="mt-2 w-full border-collapse text-left text-ui">
             <thead>
               <tr className="border-b border-line">
                 <th scope="col" className="py-2 pr-3 font-medium text-fg">Cookie</th>
@@ -214,7 +214,7 @@ export default function PrivacyPolicyPage() {
             <tbody>
               {COOKIES.map((c) => (
                 <tr key={c.name} className="border-b border-line-subtle align-top">
-                  <th scope="row" className="py-2.5 pr-3 font-mono text-[12px] font-normal text-fg-secondary">
+                  <th scope="row" className="py-2.5 pr-3 font-mono text-caption font-normal text-fg-secondary">
                     {c.name}
                   </th>
                   <td className="px-3 py-2.5 text-fg-secondary">{c.purpose}</td>

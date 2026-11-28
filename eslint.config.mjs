@@ -121,7 +121,7 @@ export default tseslint.config(
   {
     // Scripts are operational tooling: they run in Node, outside the app, and
     // legitimately talk to the console.
-    files: ["packages/db/scripts/**/*.ts", "scripts/**/*.mjs"],
+    files: ["packages/db/scripts/**/*.ts", "scripts/**/*.mjs", "packages/ai/evals/**/*.{ts,mjs}"],
     rules: { "no-console": "off" },
   },
 
@@ -138,7 +138,7 @@ export default tseslint.config(
      * Declared inline rather than pulling in the `globals` package — this is
      * the only place in the repo that needs them, and it is five names.
      */
-    files: ["scripts/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "packages/ai/evals/**/*.mjs"],
     languageOptions: {
       globals: {
         process: "readonly",
@@ -148,6 +148,10 @@ export default tseslint.config(
         __dirname: "readonly",
         fetch: "readonly",
         performance: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+        setInterval: "readonly",
+        clearInterval: "readonly",
       },
     },
   },

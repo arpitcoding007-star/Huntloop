@@ -13,10 +13,10 @@ import { Button } from "@huntloop/ui";
 export function PersonalStartCard({ org }: { org: string }) {
   return (
     <section aria-labelledby="personal-start-heading" className="mb-6 rounded-md border border-line bg-surface p-4">
-      <h2 id="personal-start-heading" className="text-[14px] font-semibold text-fg">
+      <h2 id="personal-start-heading" className="text-body font-semibold text-fg">
         Your workspace is ready
       </h2>
-      <p className="mt-0.5 max-w-2xl text-[13px] leading-[1.6] text-fg-muted">
+      <p className="mt-0.5 max-w-2xl text-ui leading-prose text-fg-muted">
         Research any company, or bring a list you already have. When you want Huntloop to
         find companies for you too, tell it what you sell. That takes about two minutes.
       </p>

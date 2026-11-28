@@ -87,8 +87,8 @@ function AuthFormBody({
           {local ? (
             <>
               There is nothing to sign in to yet. Copy{" "}
-              <span className="font-mono text-[12px]">.env.example</span> to{" "}
-              <span className="font-mono text-[12px]">apps/web/.env.local</span>, fill
+              <span className="font-mono text-caption">.env.example</span> to{" "}
+              <span className="font-mono text-caption">apps/web/.env.local</span>, fill
               in the Supabase URL and publishable key, and restart the dev server.
             </>
           ) : (
@@ -173,7 +173,7 @@ function AuthFormBody({
         <div>
           <label
             htmlFor="email"
-            className="block text-[11px] font-semibold tracking-label text-fg-muted uppercase"
+            className="block text-micro font-semibold tracking-label text-fg-muted uppercase"
           >
             Work email
           </label>
@@ -184,7 +184,7 @@ function AuthFormBody({
             required
             autoComplete="email"
             placeholder="you@company.com"
-            className="hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 text-[14px] text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-[120ms] ease-out-hl hover:border-line-strong focus:bg-surface"
+            className="hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
           />
         </div>
 
@@ -201,7 +201,7 @@ function AuthFormBody({
       )}
 
       {state.status === "error" && (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="text-ui text-danger">
           {state.message}
         </p>
       )}

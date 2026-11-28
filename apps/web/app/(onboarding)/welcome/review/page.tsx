@@ -69,7 +69,7 @@ export default async function ReviewPage({
           ? "Here's who to pursue next"
           : "Your workspace is set up"}
       </h1>
-      <p className="mt-1.5 max-w-lg text-[14px] leading-[1.6] text-fg-muted">
+      <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
         {top.length > 0
           ? "Judged against the profile you just built. Every score breaks down into the criteria it matched, and every claim names where it was read."
           : "Everything you told us is saved and the search is running on a schedule."}
@@ -125,10 +125,10 @@ export default async function ReviewPage({
                     the difference between news and an anniversary. */}
                 {o.trigger && (
                   <div>
-                    <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+                    <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
                       Why now
                     </p>
-                    <p className="mt-1 text-[13px] leading-[1.6] text-fg-secondary">
+                    <p className="mt-1 text-ui leading-prose text-fg-secondary">
                       {o.trigger}
                     </p>
                   </div>
@@ -138,10 +138,10 @@ export default async function ReviewPage({
                     the score — a number repeated in words explains nothing. */}
                 {o.priorityReason && (
                   <div>
-                    <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+                    <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
                       Why a fit
                     </p>
-                    <p className="mt-1 text-[13px] leading-[1.6] text-fg-secondary">
+                    <p className="mt-1 text-ui leading-prose text-fg-secondary">
                       {o.priorityReason}
                     </p>
                   </div>
@@ -182,7 +182,7 @@ export default async function ReviewPage({
           Saying it here, once, is the whole of the handover. */}
       {rules.proposed.length > 0 && (
         <div className="mt-6 max-w-2xl rounded-lg border border-line-subtle bg-panel p-4">
-          <p className="text-[13px] leading-[1.6] text-fg-secondary">
+          <p className="text-ui leading-prose text-fg-secondary">
             <span className="font-medium text-fg">
               We also drafted {rules.proposed.length} scoring{" "}
               {rules.proposed.length === 1 ? "rule" : "rules"} from your triggers.

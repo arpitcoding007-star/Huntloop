@@ -49,7 +49,7 @@ export function SpendTable({
       render: (run) => (
         <div className="min-w-0">
           <div className="truncate text-fg">{labelForTask[run.task] ?? run.task}</div>
-          <div className="truncate font-mono text-[11px] text-fg-muted">{run.model}</div>
+          <div className="truncate font-mono text-micro text-fg-muted">{run.model}</div>
         </div>
       ),
     },
@@ -83,7 +83,7 @@ export function SpendTable({
       width: "200px",
       align: "right",
       render: (run) => (
-        <span className="hl-tabular text-[12px] text-fg-muted">
+        <span className="hl-tabular text-caption text-fg-muted">
           {run.inputTokens.toLocaleString()} in · {run.outputTokens.toLocaleString()} out
           {run.cacheReadTokens > 0 && (
             <> · {run.cacheReadTokens.toLocaleString()} cached</>
@@ -97,7 +97,7 @@ export function SpendTable({
       width: "96px",
       align: "right",
       render: (run) => (
-        <span className="hl-tabular text-[12px] text-fg-muted">
+        <span className="hl-tabular text-caption text-fg-muted">
           {run.latencyMs === null ? "—" : `${(run.latencyMs / 1000).toFixed(1)}s`}
         </span>
       ),

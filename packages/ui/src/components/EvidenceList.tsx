@@ -56,7 +56,7 @@ export function EvidenceList({ items, now, className }: EvidenceListProps) {
     // §78 "No strong signals" — an empty evidence list is a real answer and
     // says so, rather than rendering nothing and implying the claim stands.
     return (
-      <p className={cn("text-[13px] text-fg-muted", className)}>
+      <p className={cn("text-ui text-fg-muted", className)}>
         No evidence on file. Nothing here is established.
       </p>
     );
@@ -76,7 +76,7 @@ export function EvidenceList({ items, now, className }: EvidenceListProps) {
             <ClaimBadge kind={item.kind} confidence={item.confidence} />
             {item.eventDate && <Freshness date={item.eventDate} now={now} label="Happened" />}
             {item.subject && (
-              <span className="text-[12px] text-fg-muted">
+              <span className="text-caption text-fg-muted">
                 About{" "}
                 {item.subjectHref ? (
                   <a
@@ -94,7 +94,7 @@ export function EvidenceList({ items, now, className }: EvidenceListProps) {
 
           <p
             className={cn(
-              "text-[14px] leading-5",
+              "text-body leading-5",
               item.kind === "unknown" ? "text-fg-secondary" : "text-fg",
             )}
           >
@@ -102,13 +102,13 @@ export function EvidenceList({ items, now, className }: EvidenceListProps) {
           </p>
 
           {item.excerpt && (
-            <blockquote className="border-l-2 border-line pl-3 text-[12px] leading-[1.5] text-fg-secondary italic">
+            <blockquote className="border-l-2 border-line pl-3 text-caption leading-normal text-fg-secondary italic">
               {item.excerpt}
             </blockquote>
           )}
 
           {(item.source || item.observedAt || (item.sightings ?? 0) > 1) && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-fg-muted">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted">
               {item.source &&
                 (item.sourceUrl ? (
                   <a
@@ -117,7 +117,7 @@ export function EvidenceList({ items, now, className }: EvidenceListProps) {
                     // Source URLs are third-party by definition; never hand
                     // them a window.opener handle back into the app.
                     rel="noopener noreferrer nofollow"
-                    className="hl-focusable inline-flex items-center gap-1 rounded-sm text-brand-text underline-offset-2 transition-colors duration-[120ms] hover:underline"
+                    className="hl-focusable inline-flex items-center gap-1 rounded-sm text-brand-text underline-offset-2 transition-colors duration-(--hl-duration-fast) hover:underline"
                   >
                     {item.source}
                     <ExternalLink aria-hidden className="size-3" strokeWidth={1.75} />

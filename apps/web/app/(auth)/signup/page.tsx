@@ -51,7 +51,7 @@ export default async function SignupPage({
       <h1 className="hl-title text-fg">
         {domain ? "Keep going" : "Create your account"}
       </h1>
-      <p className="mt-1.5 mb-6 text-[13px] leading-[1.5] text-fg-muted">
+      <p className="mt-1.5 mb-6 text-ui leading-normal text-fg-muted">
         {domain ? (
           <>
             We&rsquo;ve already read{" "}
@@ -81,7 +81,7 @@ export default async function SignupPage({
         asserting that agreeing to it means something.
       */}
       {legalIsComplete() && (
-        <p className="mt-5 text-[12px] leading-[1.6] text-fg-muted">
+        <p className="mt-5 text-caption leading-prose text-fg-muted">
           By creating an account you agree to our{" "}
           <Link
             href="/terms"
@@ -107,7 +107,7 @@ export default async function SignupPage({
         </p>
       )}
 
-      <p className="mt-6 text-[13px] text-fg-muted">
+      <p className="mt-6 text-ui text-fg-muted">
         Already have an account?{" "}
         <Link
           href="/login"
