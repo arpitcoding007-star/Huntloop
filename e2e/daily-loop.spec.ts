@@ -41,6 +41,38 @@ test.describe("needs you", () => {
     expect(errors).toEqual([]);
   });
 
+  test("the queue can be worked from the keyboard, one tab stop for the list (ML-24)", async ({ page }) => {
+    await page.goto(`/${ORG}/needs-you`);
+    const articles = page.getByRole("article");
+    await expect(page.getByText(/Keyboard: Tab to the list/)).toBeVisible();
+    // A roving tabindex: the list is one stop in the tab order, not one per card.
+    await expect(page.locator("article[tabindex='0']")).toHaveCount(1);
+
+    await articles.first().focus();
+    await page.keyboard.press("j");
+    await expect(articles.nth(1)).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(articles.nth(2)).toBeFocused();
+    await page.keyboard.press("k");
+    await expect(articles.nth(1)).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(articles.last()).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(articles.first()).toBeFocused();
+    await expect(articles.first()).toHaveAttribute("tabindex", "0");
+
+    // s opens the focused item's snooze menu.
+    await page.keyboard.press("s");
+    await expect(page.getByRole("menuitem", { name: /tomorrow morning/i })).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // Enter follows the focused item's action.
+    await articles.first().focus();
+    const href = await articles.first().locator("[data-primary] a[href]").first().getAttribute("href");
+    await page.keyboard.press("Enter");
+    await page.waitForURL((url) => `${url.pathname}${url.search}${url.hash}`.startsWith(href!.split("#")[0]!));
+  });
+
   test("the ownership filter is a link a colleague can be sent", async ({ page }) => {
     await page.goto(`/${ORG}/needs-you?filter=unassigned`);
     await expect(page.getByRole("link", { name: "Unassigned" })).toHaveAttribute("aria-current", "page");

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type KeyboardEvent } from "react";
 import { Badge, Button, ClaimBadge, Field, FormMessage, Menu, Select, Textarea } from "@huntloop/ui";
 import { AlarmClock, CalendarClock, Clock, MessageSquarePlus, PenLine, Sunrise } from "lucide-react";
 import type { NeedsYouItem } from "../../../../lib/data/needs-you";
@@ -35,6 +35,53 @@ const GROUP_ORDER: AttentionGroup[] = ["conversations", "follow-ups", "opportuni
 
 type Result = { ok: true; message?: string } | { ok: false; error: string } | null;
 
+/** The keys the full page answers, for `aria-keyshortcuts` and the hint. */
+const KEYS = "j k ArrowDown ArrowUp Home End Enter s";
+
+/**
+ * Keyboard triage on the full page (ML-24): with an item focused, j / ↓ and
+ * k / ↑ move between items, Home and End jump, Enter opens the item's action
+ * and s opens its snooze menu.
+ *
+ * Only while an item itself has focus, never inside its buttons or the Log
+ * touch form, which is both what makes typing safe and what WCAG 2.1.4 asks
+ * of single-character shortcuts ("active only on focus"). One item is in the
+ * tab order at a time (a roving tabindex), so the list is a single tab stop
+ * rather than one per card.
+ */
+function onTriageKey(event: KeyboardEvent<HTMLElement>) {
+  const card = event.target as HTMLElement;
+  if (!card.hasAttribute("data-needs-you-item") || event.ctrlKey || event.metaKey || event.altKey) return;
+  const cards = [...(event.currentTarget.querySelectorAll<HTMLElement>("[data-needs-you-item]") ?? [])];
+  const at = cards.indexOf(card);
+  const go = (i: number) => cards[Math.max(0, Math.min(cards.length - 1, i))]?.focus();
+  switch (event.key) {
+    case "j":
+    case "ArrowDown":
+      go(at + 1);
+      break;
+    case "k":
+    case "ArrowUp":
+      go(at - 1);
+      break;
+    case "Home":
+      go(0);
+      break;
+    case "End":
+      go(cards.length - 1);
+      break;
+    case "Enter":
+      card.querySelector<HTMLElement>("[data-primary] a[href]")?.click();
+      break;
+    case "s":
+      card.querySelector<HTMLElement>("button[aria-label^='Snooze ']")?.click();
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+}
+
 export function NeedsYouList({
   org,
   items,
@@ -54,6 +101,9 @@ export function NeedsYouList({
   const [result, setResult] = useState<Result>(null);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const visible = items.filter((i) => !hidden.has(i.key));
+  /* The one item in the tab order; the first until another is focused. */
+  const [active, setActive] = useState<string | null>(null);
+  const current = visible.some((i) => i.key === active) ? active : (visible[0]?.key ?? null);
 
   const onSnoozed = (key: string, res: Result) => {
     setResult(res);
@@ -72,8 +122,18 @@ export function NeedsYouList({
   }
 
   return (
-    <div className="space-y-6">
+    /* Delegation, not a widget of its own: the keys act only on the focused
+       item cards (each one tabbable, see onTriageKey), and this wrapper is
+       where their events bubble to. */
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div className="space-y-6" onKeyDown={onTriageKey}>
       <FormMessage result={result} />
+      {visible.length > 1 && (
+        <p className="text-[12px] text-fg-muted">
+          Keyboard: Tab to the list, then <kbd className="font-mono">j</kbd> and <kbd className="font-mono">k</kbd> move
+          between items, <kbd className="font-mono">Enter</kbd> opens one, <kbd className="font-mono">s</kbd> snoozes it.
+        </p>
+      )}
       {GROUP_ORDER.map((group) => {
         const inGroup = visible.filter((i) => i.group === group);
         if (inGroup.length === 0) return null;
@@ -91,7 +151,16 @@ export function NeedsYouList({
                 phone. */}
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {inGroup.map((item) => (
-                <ItemCard key={item.key} org={org} item={item} canWrite={canWrite} compact={false} onSnoozed={onSnoozed} onLogged={setResult} />
+                <ItemCard
+                  key={item.key}
+                  org={org}
+                  item={item}
+                  canWrite={canWrite}
+                  compact={false}
+                  onSnoozed={onSnoozed}
+                  onLogged={setResult}
+                  triage={{ tabIndex: item.key === current ? 0 : -1, onFocus: () => setActive(item.key) }}
+                />
               ))}
             </div>
           </section>
@@ -108,6 +177,7 @@ function ItemCard({
   compact,
   onSnoozed,
   onLogged,
+  triage,
 }: {
   org: string;
   item: NeedsYouItem;
@@ -115,6 +185,8 @@ function ItemCard({
   compact: boolean;
   onSnoozed: (key: string, res: Result) => void;
   onLogged: (res: Result) => void;
+  /** Set on the full page only: this card's place in the keyboard triage. */
+  triage?: { tabIndex: 0 | -1; onFocus: () => void };
 }) {
   const [pending, start] = useTransition();
   const [logging, setLogging] = useState(false);
@@ -131,8 +203,18 @@ function ItemCard({
 
   return (
     <article
-      className="rounded-lg border border-line-subtle bg-surface p-3"
+      className={["rounded-lg border border-line-subtle bg-surface p-3", triage ? "hl-focusable" : ""].join(" ")}
       aria-label={`${item.label}: ${item.title}`}
+      {...(triage
+        ? {
+            tabIndex: triage.tabIndex,
+            "data-needs-you-item": "",
+            "aria-keyshortcuts": KEYS,
+            onFocus: (e: React.FocusEvent<HTMLElement>) => {
+              if (e.target === e.currentTarget) triage.onFocus();
+            },
+          }
+        : {})}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -227,7 +309,7 @@ function ItemCard({
         </dl>
       )}
 
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
+      <div className="mt-2.5 flex flex-wrap gap-1.5" data-primary>
         <Button size="sm" variant="secondary" href={item.href} linkComponent={Link} className="flex-1">
           {item.actionLabel}
         </Button>

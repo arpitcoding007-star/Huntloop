@@ -9,6 +9,10 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- Needs you can be worked from the keyboard: Tab to the list, then **j**
+  and **k** (or the arrow keys) move between items, **Enter** opens one and
+  **s** snoozes it. The list is one tab stop, and the keys act only while an
+  item itself has focus, so typing in a form is never taken over.
 - **Needs migration 0072.** Settings → You takes a profile picture. It is
   cropped to a 256px JPEG in the browser, stripped of location and camera
   details, and shown in the account menu, which now also uses the name edited
