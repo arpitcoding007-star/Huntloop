@@ -260,6 +260,45 @@ test("a person adds a picture, sees it in the account menu, and removes it (V-18
   await clean("picture");
 });
 
+test("an admin downloads the whole activity log as CSV; a member cannot (ML-9)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  /* More than one page of the hosted row cap, so a single unpaged read would fall short. */
+  await sql(
+    `insert into audit_logs (org_id, actor_id, action, target_type, meta, created_at)
+       select $1, $2, 'member.invited', 'invitation', jsonb_build_object('n', i), now() - make_interval(secs => 5000 - i)
+         from generate_series(1, 1205) i`,
+    [o!.id, owner.id],
+  );
+  /* A name somebody typed that a spreadsheet would run as a formula. */
+  const prankster = await person("formula");
+  await workspace(prankster, ACME, "member");
+  await sql(`update profiles set full_name = '=SUM(1,1)' where id = $1`, [prankster.id]);
+  await sql(`insert into audit_logs (org_id, actor_id, action, target_type) values ($1, $2, 'organization.updated', 'organization')`, [o!.id, prankster.id]);
+  await page.goto(`/${ACME}/settings/activity`);
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download CSV" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(new RegExp(`^huntloop-${ACME}-activity-\\d{4}-\\d{2}-\\d{2}\\.csv$`));
+  const text = await (await import("node:fs/promises")).readFile((await file.path())!, "utf8");
+  const lines = text.trim().split(/\r\n/);
+  expect(lines[0]).toBe("when (UTC),who,who (user id),what,action code,target type,target id,details");
+  expect(lines.length).toBeGreaterThan(1206);
+  expect(text).toContain("member.invited");
+  /* Oldest first: the first data row is not the newest entry. */
+  expect(lines[1]).not.toContain("organization.updated");
+  /* …and opens as the text it is. */
+  expect(text).toContain(`"'=SUM(1,1)"`);
+  expect(text).not.toMatch(/(^|,)=SUM/m);
+  /* The download is itself on the record. */
+  await expect.poll(async () => (await sql(`select 1 from audit_logs where org_id = $1 and action = 'data.exported' and target_type = 'activity_log'`, [o!.id])).length).toBeGreaterThan(0);
+
+  await signIn(context, viewer);
+  const refusedForViewer = await page.request.get(`/${ACME}/settings/activity/export`);
+  expect(refusedForViewer.status()).toBe(403);
+  await clean("activity export");
+});
+
 test("a plan limit is shown, and refused in words at the limit", async ({ page, context }) => {
   await signIn(context, owner);
   await sql(`update plans set limits = limits || jsonb_build_object('needs_open', 1)`);

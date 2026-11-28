@@ -9,6 +9,10 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- Settings → Activity has **Download CSV**: the whole activity log, oldest
+  first, for owners and admins, with the screen's labels beside the raw
+  action codes. The screen still shows the newest 200. Each download is
+  itself recorded.
 - **Needs migration 0072.** Settings → You takes a profile picture. It is
   cropped to a 256px JPEG in the browser, stripped of location and camera
   details, and shown in the account menu, which now also uses the name edited

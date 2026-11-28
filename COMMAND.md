@@ -1218,6 +1218,13 @@ Endpoint: connected → "Push to HubSpot" appears on every opportunity detail (�
 
 Empty states: "Nothing yet" (with examples) for You told us; "Nothing learned yet" for Learned.
 
+### 10.9 Activity log `/{org}/settings/activity`
+**Reached from:** Settings panel. Owners and admins only; anyone else reads "Only owners and admins can see the activity log…" (the `audit_read` policy would return no rows, and an empty log would read as "nothing happened"). Loader `listAudit` (`lib/data/audit.ts`), newest 200: when (UTC), who ("A former member" / "Huntloop" when there is no actor), what (`describeAuditAction`), target type. Demo → DemoFigures; live and empty → "Nothing recorded yet…".
+
+| Element | Action |
+|---|---|
+| **Download CSV** (live, at least one entry) | `GET /{org}/settings/activity/export` (ML-9): admin-only (member or viewer → 403, non-member → 404, no database → 409); `listAuditForExport` reads the whole trail oldest first in pages of 1,000 (the hosted row cap), up to 50,000 rows (`x-huntloop-truncated: true` past that); columns: when (UTC), who, who (user id), what, action code, target type, target id, details (JSON); `toCsv` neutralises formula cells; file `huntloop-{org}-activity-{YYYY-MM-DD}.csv`. The download is recorded as `data.exported` (target `activity_log`) |
+
 ---
 
 ## 11. Team & Operate

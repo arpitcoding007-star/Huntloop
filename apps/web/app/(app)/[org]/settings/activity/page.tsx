@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Download } from "lucide-react";
 import { Card, CardBody, Note } from "@huntloop/ui";
 import { describeAuditAction } from "../../../../../lib/audit-labels";
 import { listAudit, type AuditRecord } from "../../../../../lib/data/audit";
@@ -90,8 +91,20 @@ export default async function ActivityLogPage({
 
       {entries.length === LIMIT && (
         <p className="text-[12px] text-fg-muted">
-          Showing the newest {LIMIT}. Older entries are kept.
+          Showing the newest {LIMIT}. Older entries are kept, and are in the download.
         </p>
+      )}
+      {source === "live" && entries.length > 0 && (
+        /* A plain link: the route answers with a file, and a download needs
+           no script (ML-9). The whole trail, oldest first, as CSV. */
+        <a
+          href={`/${org}/settings/activity/export`}
+          download
+          className="hl-focusable inline-flex h-9 items-center gap-2 rounded-[8px] border border-line bg-surface px-3 text-[13px] font-medium text-fg hover:border-brand-border hover:bg-hover"
+        >
+          <Download aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
+          Download CSV
+        </a>
       )}
     </div>
   );

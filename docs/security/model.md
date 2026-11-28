@@ -179,7 +179,7 @@ Connecting is **refused** when the key is unset, rather than storing plain text.
 |---|---|---|
 | CSP is report-only | Medium | Deliberate; flip after a quiet week |
 | No load test of the rate limiter | Medium | Proven at the database level only |
-| `audit_logs` is write-only | Low | Forensic-only until a read surface exists |
+| `audit_logs` covers application actions only | Low | Settings → Activity reads it and exports it as CSV (ML-9); sign-ins live in Supabase Auth's own log |
 | No SSO / SCIM | Low | Deferred |
 | No automated schema-drift check | Medium | `types.ts` is hand-maintained |
 | Two moderate dev-only advisories (`vitest`) | Low | `npm audit --audit-level=high` is clean |
