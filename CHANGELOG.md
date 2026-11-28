@@ -19,6 +19,12 @@ ship from.
   siblings open a priority view. Pages that match still come first.
 
 ### Fixed
+- The approval screen shows the person approving what the send gate and the
+  banned-phrase list find in a draft (an unfilled placeholder, a link to
+  somewhere neither side owns, "touch base"…), as advice under **Check
+  before you approve**. Both checks existed, but the gate ran only before
+  unattended sends and the banned list only on the AI's own output, although
+  the list was documented as applying to a person's edits too.
 - The ⌘K palette always reopens empty. Pressing Escape and then ⌘K quickly,
   especially after a jump, could bring the last query back.
 

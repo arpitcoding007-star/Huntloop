@@ -12,6 +12,7 @@ import {
   FormMessage,
   Freshness,
   Input,
+  Note,
   SectionLabel,
   Select,
   Textarea,
@@ -618,6 +619,21 @@ function DraftCard({
         </div>
 
         {draft.blocked && <p className="text-[13px] text-danger">{draft.blocked}</p>}
+
+        {/* ML-4: what the send gate and the banned-phrase list would say.
+            Advice for the person approving, who may still send it as it is;
+            only an unattended send is held back by these. Recomputed when an
+            edit is saved, since the page reloads its drafts. */}
+        {draft.checks.length > 0 && (
+          <Note tone="warning">
+            <p className="font-medium">Check before you approve</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-fg-secondary">
+              {draft.checks.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </Note>
+        )}
 
         <div className="text-[12px] text-fg-muted">
           To <span className="font-mono text-fg-secondary">{draft.toEmail ?? "no address"}</span>
