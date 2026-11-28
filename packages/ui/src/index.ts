@@ -100,6 +100,8 @@ export type { JumpToItem, JumpToProps } from "./components/JumpTo";
 export { BrandMark } from "./components/BrandMark";
 export { useShortcutLabel } from "./utils/shortcut";
 
+export { Breadcrumbs, middleTruncate } from "./components/Breadcrumbs";
+export type { BreadcrumbItem, BreadcrumbsProps } from "./components/Breadcrumbs";
 export { Avatar, isAvatarSrc, TopBar, TopBarSearch } from "./components/TopBar";
 export type { TopBarProps, TopBarSide } from "./components/TopBar";
 

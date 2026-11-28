@@ -4,6 +4,7 @@ import { getQuestionFor } from "../../../../lib/data/questions";
 import { PermissionDenied } from "@huntloop/ui";
 import { canSpend, currentViewer } from "../../../../lib/data/membership";
 import { Analyzer } from "./Analyzer";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Master context §17 — paste any company URL, get an honest assessment.
@@ -59,4 +60,4 @@ export default async function AnalyzePage({
   );
 }
 
-export const metadata = { title: "Analyze a URL" };
+export const metadata = routeMetadata("analyze");

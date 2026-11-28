@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../lib/exchange/flag";
+import { documentTitle } from "../../../../lib/navigation/registry";
 import { Badge, Button, Card, EmptyState, Note } from "@huntloop/ui";
 import { ClipboardList, MessageSquarePlus } from "lucide-react";
 import { getExchangeQuotas, listMyNeeds } from "../../../../lib/data/exchange";
@@ -96,4 +97,4 @@ export default async function ExchangeRequestsPage({ params }: { params: Promise
   );
 }
 
-export const generateMetadata = exchangeMetadata("My requests");
+export const generateMetadata = exchangeMetadata(documentTitle("exchange"));

@@ -3,6 +3,7 @@ import { canAdmin, currentViewer } from "../../../../../lib/data/membership";
 import { getHubspotConnection } from "../../../../../lib/data/integrations";
 import { DemoFigures } from "../../DemoFigures";
 import { IntegrationsForm } from "./IntegrationsForm";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * Integrations — HubSpot sync, per the roadmap's first-and-only CRM
@@ -35,4 +36,4 @@ export default async function IntegrationsPage({
   );
 }
 
-export const metadata = { title: "Integrations" };
+export const metadata = routeMetadata("settings.integrations");

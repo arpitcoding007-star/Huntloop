@@ -7,6 +7,7 @@ import { MergeReview } from "./MergeReview";
 import { RecentMerges } from "./RecentMerges";
 import { listRecentMerges } from "../../../../lib/data/merge-history";
 import { listMergeCandidates } from "../../../../lib/data/merge-candidates";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Companies — master context §12.
@@ -49,4 +50,4 @@ export default async function CompaniesPage({
   );
 }
 
-export const metadata = { title: "Companies" };
+export const metadata = routeMetadata("companies");

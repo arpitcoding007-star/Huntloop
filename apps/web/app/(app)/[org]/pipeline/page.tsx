@@ -5,6 +5,7 @@ import { listCompetitorOptions } from "../../../../lib/data/competitors";
 import { getPipelineExtras } from "../../../../lib/data/pipeline";
 import { DemoFigures } from "../DemoFigures";
 import { PipelineBoard } from "./PipelineBoard";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Pipeline — the `opportunity_status` enum from `0003`, as a board.
@@ -78,4 +79,4 @@ function money(cents: number): string {
   return `${Math.round(cents / 100).toLocaleString("en-US")}`;
 }
 
-export const metadata = { title: "Pipeline" };
+export const metadata = routeMetadata("pipeline");

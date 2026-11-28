@@ -6,6 +6,7 @@ import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { getOutreach } from "../../../../lib/data/outreach";
 import { DemoFigures } from "../DemoFigures";
 import { OutreachManager } from "./OutreachManager";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Outreach — master context §46.
@@ -100,4 +101,4 @@ function single(value: string | string[] | undefined): string | null {
   return typeof value === "string" && value.trim() ? value : null;
 }
 
-export const metadata = { title: "Outreach" };
+export const metadata = routeMetadata("outreach");

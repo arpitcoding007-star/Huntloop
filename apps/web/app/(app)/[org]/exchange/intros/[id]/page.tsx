@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, CardHeader, Note } from "@huntloop/ui";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../../lib/exchange/flag";
+import { documentTitle } from "../../../../../../lib/navigation/registry";
 import { getIntroDetail } from "../../../../../../lib/data/exchange";
 import { canWrite, currentViewer } from "../../../../../../lib/data/membership";
 import { formatMoney, placeLabel, timelineLabel } from "../../../../../../lib/exchange/format";
@@ -189,4 +190,4 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
   );
 }
 
-export const generateMetadata = exchangeMetadata("Introduction");
+export const generateMetadata = exchangeMetadata(documentTitle("exchange.intro"));

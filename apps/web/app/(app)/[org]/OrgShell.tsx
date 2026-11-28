@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BrandMark,
+  Breadcrumbs,
   Sidebar,
   SidebarCollapseButton,
   SidebarQuota,
@@ -17,7 +18,7 @@ import {
 } from "@huntloop/ui";
 import type { ShellChrome } from "../../../lib/data/chrome";
 import { buildNav } from "../../../lib/navigation/nav";
-import { activeNavRoute, hrefFor } from "../../../lib/navigation/registry";
+import { activeNavRoute, hrefFor, trailFor, type SectionId } from "../../../lib/navigation/registry";
 import { AccountMenu } from "./AccountMenu";
 import { ChevronsUpDown } from "lucide-react";
 
@@ -132,6 +133,9 @@ export function OrgShell({
     s.items.some((i) => i.href === activeHref),
   );
   const side: TopBarSide = !sectionHasPanel(activeSection) ? "auto" : collapsed ? "rail" : "panel";
+  /* Where this page is, from the same registry. The section is the one the
+     sidebar lit, for the pages that sit in two (Product, ICP). */
+  const trail = trailFor(pathname, activeSection?.id as SectionId | undefined);
   const compactSwitcher = side === "rail";
   const feedbackHref = process.env.NEXT_PUBLIC_FEEDBACK_URL;
 
@@ -202,6 +206,10 @@ export function OrgShell({
             className={[
               "hl-focusable flex h-8 max-w-full min-w-0 items-center gap-2 rounded-md pr-1.5 pl-2 transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover",
               compactSwitcher ? "lg:w-8 lg:justify-center lg:p-0" : "",
+              /* On a phone a child or record page shows `‹ Parent` here
+                 instead (PLAN.md §5.3); the switcher is one tap away in the
+                 drawer. */
+              trail && trail.ancestors.length > 0 ? "max-md:hidden" : "",
             ].join(" ")}
           >
             <BrandMark className="size-5 shrink-0 text-fg" />
@@ -235,6 +243,17 @@ export function OrgShell({
           This was once `() => {}`, a search field for a shortcut nothing
           bound (audit UX-02).
         */
+        location={
+          trail && (
+            <Breadcrumbs
+              section={trail.section?.label}
+              ancestors={trail.ancestors}
+              current={trail.current.label}
+              pageKey={pathname}
+              linkComponent={Link}
+            />
+          )
+        }
         command={<TopBarSearch onClick={() => setJumpOpen(true)} />}
         end={
           <>

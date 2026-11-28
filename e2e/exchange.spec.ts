@@ -18,8 +18,8 @@ const SCREENS = [
   ["/demo/exchange/updates", "Updates"],
   ["/demo/exchange/supplier", "Supplier profile"],
   ["/demo/exchange/market", "Market demand"],
-  ["/demo/exchange/privacy", "Exchange privacy"],
-  ["/demo/exchange/notifications", "Exchange notifications"],
+  ["/demo/exchange/privacy", "Privacy"],
+  ["/demo/exchange/notifications", "Notifications"],
 ] as const;
 
 for (const [path, heading] of SCREENS) {

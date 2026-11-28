@@ -6,6 +6,7 @@ import { listMembers } from "../../../../lib/data/team";
 import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { DemoFigures } from "../DemoFigures";
 import { InboxView } from "./InboxView";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Inbox — `threads` and `messages` from `0004`.
@@ -68,4 +69,4 @@ export default async function InboxPage({
   );
 }
 
-export const metadata = { title: "Inbox" };
+export const metadata = routeMetadata("inbox");

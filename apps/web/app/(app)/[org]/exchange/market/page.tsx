@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Button, Card, EmptyState, Note } from "@huntloop/ui";
 import { BarChart3, Store } from "lucide-react";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../lib/exchange/flag";
+import { documentTitle } from "../../../../../lib/navigation/registry";
 import { getMarketDemand, type DemandRow } from "../../../../../lib/data/exchange";
 import { currentViewer } from "../../../../../lib/data/membership";
 
@@ -94,4 +95,4 @@ export default async function MarketDemandPage({ params }: { params: Promise<{ o
   );
 }
 
-export const generateMetadata = exchangeMetadata("Market demand");
+export const generateMetadata = exchangeMetadata(documentTitle("exchange.market"));

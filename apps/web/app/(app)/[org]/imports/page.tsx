@@ -3,6 +3,7 @@ import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { listCompanies } from "../../../../lib/data/company";
 import { DemoFigures } from "../DemoFigures";
 import { ImportForm } from "./ImportForm";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Imports — master context §59, §60.
@@ -52,4 +53,4 @@ export default async function ImportsPage({
   );
 }
 
-export const metadata = { title: "Imports" };
+export const metadata = routeMetadata("imports");

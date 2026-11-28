@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Badge, Card, EmptyState, Note } from "@huntloop/ui";
 import { Handshake } from "lucide-react";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../lib/exchange/flag";
+import { documentTitle } from "../../../../../lib/navigation/registry";
 import { getIntroList, type IntroListItem } from "../../../../../lib/data/exchange";
 import { currentViewer } from "../../../../../lib/data/membership";
 import { IntroStateBadge } from "./IntroControls";
@@ -86,4 +87,4 @@ function Section({ org, title, items }: { org: string; title: string; items: Int
   );
 }
 
-export const generateMetadata = exchangeMetadata("Introductions");
+export const generateMetadata = exchangeMetadata(documentTitle("exchange.intros"));

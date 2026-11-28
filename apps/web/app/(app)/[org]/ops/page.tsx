@@ -4,6 +4,7 @@ import { getDb } from "../../../../lib/data/org";
 import { opsSnapshot } from "../../../../lib/data/ops";
 import { canAdmin, currentViewer } from "../../../../lib/data/membership";
 import { OpsBoard } from "./OpsBoard";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * The engine, as an operator sees it — `JOB-01`.
@@ -59,4 +60,4 @@ export default async function OpsPage({
   );
 }
 
-export const metadata = { title: "Engine" };
+export const metadata = routeMetadata("ops");

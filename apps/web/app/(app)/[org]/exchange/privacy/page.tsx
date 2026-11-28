@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../lib/exchange/flag";
+import { documentTitle } from "../../../../../lib/navigation/registry";
 import { Badge, Card, CardHeader } from "@huntloop/ui";
 import { countMyIntakeSessions, getRevealLog, listMyNeeds } from "../../../../../lib/data/exchange";
 import { canWrite, currentViewer } from "../../../../../lib/data/membership";
@@ -27,7 +28,7 @@ export default async function ExchangePrivacyPage({ params }: { params: Promise<
   return (
     <div className="hl-page max-w-[900px]">
       <header>
-        <h1 className="hl-heading text-fg">Exchange privacy</h1>
+        <h1 className="hl-heading text-fg">Privacy</h1>
         <p className="mt-1 text-ui text-fg-muted">What suppliers can see of your requests, and how to change it</p>
       </header>
 
@@ -123,4 +124,4 @@ export default async function ExchangePrivacyPage({ params }: { params: Promise<
   );
 }
 
-export const generateMetadata = exchangeMetadata("Exchange privacy");
+export const generateMetadata = exchangeMetadata(documentTitle("exchange.privacy"));

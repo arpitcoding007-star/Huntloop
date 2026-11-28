@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../../lib/exchange/flag";
+import { documentTitle } from "../../../../../../lib/navigation/registry";
 import { Badge, Card, Note } from "@huntloop/ui";
 import { getNeed, getNeedIntros } from "../../../../../../lib/data/exchange";
 import { IntroDecision } from "../../intros/IntroControls";
@@ -129,4 +130,4 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
   );
 }
 
-export const generateMetadata = exchangeMetadata("Request");
+export const generateMetadata = exchangeMetadata(documentTitle("exchange.request"));

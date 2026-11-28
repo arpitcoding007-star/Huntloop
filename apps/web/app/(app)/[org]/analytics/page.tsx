@@ -12,6 +12,7 @@ import { currentViewer } from "../../../../lib/data/membership";
 import { getSpend } from "../../../../lib/data/spend";
 import { DemoFigures } from "../DemoFigures";
 import { SpendTable } from "./SpendTable";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * What the AI actually cost.
@@ -199,4 +200,4 @@ export default async function AnalyticsPage({
   );
 }
 
-export const metadata = { title: "AI spend" };
+export const metadata = routeMetadata("analytics");

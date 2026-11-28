@@ -3,6 +3,7 @@ import { canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { getProductStats, listProducts } from "../../../../../lib/data/product";
 import { DemoFigures } from "../../DemoFigures";
 import { ProductList } from "./ProductList";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * Product — master context §8.
@@ -37,4 +38,4 @@ export default async function ProductPage({
   );
 }
 
-export const metadata = { title: "Product" };
+export const metadata = routeMetadata("settings.product");

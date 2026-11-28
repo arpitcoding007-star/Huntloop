@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Badge, Card, CardBody, CardHeader, EmptyState, PriorityBadge } from "@huntloop/ui";
-import { ArrowLeft, BriefcaseBusiness, ExternalLink, Target } from "lucide-react";
+import { BriefcaseBusiness, ExternalLink, Target } from "lucide-react";
 import { getCompany, mergedInto } from "../../../../../lib/data/company";
 import { getCompanyIntel } from "../../../../../lib/data/company-intel";
 import { getCompanyRelations } from "../../../../../lib/data/company-page";
@@ -10,6 +10,7 @@ import { currentViewer } from "../../../../../lib/data/membership";
 import { statusLabel } from "../../../../../lib/data/opportunity-map";
 import { DemoFigures } from "../../DemoFigures";
 import { FitCard, ProblemsCard, WhatTheyUseCard } from "../../opportunities/[id]/BriefSections";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * One company, across every profile it fits — §14.2's missing company page.
@@ -52,14 +53,7 @@ export default async function CompanyPage({
 
   return (
     <div className="hl-page max-w-[1200px]">
-      <Link
-        href={`/${org}/companies`}
-        className="hl-focusable hl-hit inline-flex items-center gap-1.5 rounded-sm text-ui text-fg-muted hover:text-fg"
-      >
-        <ArrowLeft className="size-3.5" strokeWidth={1.75} /> Companies
-      </Link>
-
-      <header className="mt-4">
+      <header>
         <h1 className="hl-heading text-fg">{company.name}</h1>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui text-fg-muted">
           <a
@@ -227,4 +221,4 @@ export default async function CompanyPage({
   );
 }
 
-export const metadata = { title: "Company" };
+export const metadata = routeMetadata("companies.detail");

@@ -7,6 +7,7 @@ import { getPerformance, type PerformanceScope } from "../../../../../lib/data/p
 import { PERIODS, PERIOD_LABEL, type Period } from "../../../../../lib/performance/compute";
 import { BrandLink } from "../../../../BrandLink";
 import { PrintButton } from "./PrintButton";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * Share report — Performance and competitors on one printable page. §9.1c.
@@ -249,4 +250,4 @@ function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
   );
 }
 
-export const metadata = { title: "Performance report" };
+export const metadata = routeMetadata("performance.report");

@@ -3,6 +3,7 @@ import { canAdmin, canOwn, currentViewer } from "../../../../../lib/data/members
 import { getOrganization } from "../../../../../lib/data/organization";
 import { DemoFigures } from "../../DemoFigures";
 import { PrivacyControls } from "./PrivacyControls";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * Data & privacy — where the rights the schema already implements become
@@ -52,4 +53,4 @@ export default async function PrivacyPage({
   );
 }
 
-export const metadata = { title: "Data & privacy" };
+export const metadata = routeMetadata("settings.privacy");

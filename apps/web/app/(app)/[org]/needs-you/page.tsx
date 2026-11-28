@@ -11,6 +11,7 @@ import { DemoFigures } from "../DemoFigures";
 import { NeedsYouList } from "./NeedsYouList";
 import { ClearSnoozesButton } from "./ClearSnoozesButton";
 import { ReachOutGoal } from "./ReachOutGoal";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * "Needs you" — the whole queue. COMMAND.md §16.3-B.
@@ -121,4 +122,4 @@ export default async function NeedsYouPage({
   );
 }
 
-export const metadata = { title: "Needs you" };
+export const metadata = routeMetadata("needs-you");

@@ -7,6 +7,7 @@ import { canAdmin, currentViewer } from "../../../../../lib/data/membership";
 import { requireOrgId } from "../../../../../lib/data/org";
 import { load } from "../../../../../lib/data/source";
 import { DemoFigures } from "../../DemoFigures";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * Activity log — the reader `audit_logs` never had.
@@ -128,4 +129,4 @@ function lowerFirst(s: string): string {
   return s.charAt(0).toLowerCase() + s.slice(1);
 }
 
-export const metadata = { title: "Activity log" };
+export const metadata = routeMetadata("settings.activity");

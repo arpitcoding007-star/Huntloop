@@ -6,6 +6,7 @@ import { DemoFigures } from "../DemoFigures";
 import { MemberList } from "./MemberList";
 import { JoinRequests } from "./JoinRequests";
 import { isEmailConfigured } from "@huntloop/jobs";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Members — master context §38.
@@ -66,4 +67,4 @@ export default async function TeamPage({
   );
 }
 
-export const metadata = { title: "Members" };
+export const metadata = routeMetadata("team");

@@ -16,6 +16,7 @@ import { Lightbulb } from "lucide-react";
 import { getIntelligence } from "../../../../lib/data/intelligence";
 import { currentViewer } from "../../../../lib/data/membership";
 import { DemoFigures } from "../DemoFigures";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Intelligence — what Huntloop has actually observed.
@@ -206,4 +207,4 @@ function toEvidenceItem(row: {
   };
 }
 
-export const metadata = { title: "Intelligence" };
+export const metadata = routeMetadata("intelligence");

@@ -4,6 +4,7 @@ import { canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { getOutreachLog, LIMIT, parseLogFilters } from "../../../../../lib/data/outreach-log";
 import { DemoFigures } from "../../DemoFigures";
 import { OutreachLogTable } from "./OutreachLogTable";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * Outreach log — every reach-out on every channel, with what came of it.
@@ -86,4 +87,4 @@ export default async function OutreachLogPage({
   );
 }
 
-export const metadata = { title: "Outreach log" };
+export const metadata = routeMetadata("outreach.log");

@@ -37,6 +37,7 @@ import { ActivationCard } from "./ActivationCard";
 import { Breakdowns } from "./Breakdowns";
 import { GoalsCard } from "./GoalsCard";
 import { Narrative } from "./Narrative";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Performance — what the loop is producing, and why. COMMAND.md §16.3-E.
@@ -391,4 +392,4 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-export const metadata = { title: "Performance" };
+export const metadata = routeMetadata("performance");

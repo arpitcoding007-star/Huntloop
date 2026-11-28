@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { EmptyState } from "@huntloop/ui";
 import { Columns3 } from "lucide-react";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../../../lib/exchange/flag";
+import { documentTitle } from "../../../../../../../lib/navigation/registry";
 import { getNeed, type DimensionKey, type MatchView } from "../../../../../../../lib/data/exchange";
 import { currentViewer } from "../../../../../../../lib/data/membership";
 import { AVAILABILITY_LABEL, formatPriceRange, placeLabel } from "../../../../../../../lib/exchange/format";
@@ -112,4 +113,4 @@ export default async function ComparePage({ params }: { params: Promise<{ org: s
   );
 }
 
-export const generateMetadata = exchangeMetadata("Compare");
+export const generateMetadata = exchangeMetadata(documentTitle("exchange.request.compare"));

@@ -3,6 +3,7 @@ import { listCompetitors } from "../../../../lib/data/competitor-intel";
 import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { DemoFigures } from "../DemoFigures";
 import { CompetitorList } from "./CompetitorList";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Competitors — COMMAND.md §16.3-D.
@@ -45,4 +46,4 @@ export default async function CompetitorsPage({
   );
 }
 
-export const metadata = { title: "Competitors" };
+export const metadata = routeMetadata("competitors");

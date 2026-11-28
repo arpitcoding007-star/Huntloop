@@ -3,6 +3,7 @@ import { getDemand } from "../../../../lib/data/demand";
 import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { DemoFigures } from "../DemoFigures";
 import { DemandBoard } from "./DemandBoard";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * What prospects ask for — COMMAND.md §16.3-I (P6).
@@ -25,7 +26,7 @@ export default async function DemandPage({
   return (
     <div className="hl-page max-w-[1100px]">
       <header>
-        <h1 className="hl-heading text-fg">What prospects ask for</h1>
+        <h1 className="hl-heading text-fg">Prospect demand</h1>
         <p className="mt-1 text-ui text-fg-muted">
           Needs, objections and blockers from replies, lost deals and notes — grouped, so the roadmap follows the pipeline
         </p>
@@ -44,4 +45,4 @@ export default async function DemandPage({
   );
 }
 
-export const metadata = { title: "What prospects ask for" };
+export const metadata = routeMetadata("demand");

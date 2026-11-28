@@ -130,7 +130,7 @@ test.describe("learn", () => {
 
     /* Level 1: the sidebar's section title is an h2 with the same name,
        which is correct structure rather than a duplicate. */
-    await expect(page.getByRole("heading", { name: "Learn", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What we’ve learned", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: /analyse what happened/i })).toBeVisible();
 
     /* A finding renders its detail and BOTH counts. Showing only the

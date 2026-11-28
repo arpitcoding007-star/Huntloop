@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Badge, Button, Card, EmptyState, Note } from "@huntloop/ui";
 import { Bell, Settings2 } from "lucide-react";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../lib/exchange/flag";
+import { documentTitle } from "../../../../../lib/navigation/registry";
 import { getExchangeNotices } from "../../../../../lib/data/exchange";
 import { currentViewer } from "../../../../../lib/data/membership";
 import { MarkRead } from "./MarkRead";
@@ -76,4 +77,4 @@ export default async function ExchangeUpdatesPage({ params }: { params: Promise<
   );
 }
 
-export const generateMetadata = exchangeMetadata("Updates");
+export const generateMetadata = exchangeMetadata(documentTitle("exchange.updates"));

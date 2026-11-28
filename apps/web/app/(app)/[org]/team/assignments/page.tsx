@@ -3,6 +3,7 @@ import { canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { listAssignments, listMembers } from "../../../../../lib/data/team";
 import { DemoFigures } from "../../DemoFigures";
 import { AssignmentBoard } from "./AssignmentBoard";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * Assignments — master context §14.
@@ -55,4 +56,4 @@ export default async function AssignmentsPage({
   );
 }
 
-export const metadata = { title: "Assignments" };
+export const metadata = routeMetadata("team.assignments");

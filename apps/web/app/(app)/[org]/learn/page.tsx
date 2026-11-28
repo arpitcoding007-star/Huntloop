@@ -5,6 +5,7 @@ import { getDb } from "../../../../lib/data/source";
 import { listLearningRuns } from "../../../../lib/data/learning";
 import { DemoFigures } from "../DemoFigures";
 import { LearningReview } from "./LearningReview";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Learn — the last stage of §4's loop, and the one that had no implementation.
@@ -40,7 +41,7 @@ export default async function LearnPage({
   return (
     <div className="hl-page max-w-[880px]">
       <header>
-        <h1 className="hl-heading text-fg">Learn</h1>
+        <h1 className="hl-heading text-fg">What we&rsquo;ve learned</h1>
         <p className="mt-1 text-ui text-fg-muted">
           What happened, and what it suggests changing
         </p>
@@ -65,4 +66,4 @@ export default async function LearnPage({
   );
 }
 
-export const metadata = { title: "Learn" };
+export const metadata = routeMetadata("learn");

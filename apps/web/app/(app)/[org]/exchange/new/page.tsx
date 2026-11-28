@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../lib/exchange/flag";
+import { documentTitle } from "../../../../../lib/navigation/registry";
 import { Note } from "@huntloop/ui";
 import { listExchangeCategories } from "../../../../../lib/data/exchange";
 import { canWrite, currentViewer } from "../../../../../lib/data/membership";
@@ -38,4 +39,4 @@ export default async function NewRequestPage({ params }: { params: Promise<{ org
   );
 }
 
-export const generateMetadata = exchangeMetadata("New request");
+export const generateMetadata = exchangeMetadata(documentTitle("exchange.new"));

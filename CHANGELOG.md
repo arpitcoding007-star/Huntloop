@@ -9,6 +9,17 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- The top bar says where you are: the section and the pages above this one
+  (Hunt › Opportunities), with the page's own name joining once its heading
+  scrolls away. On a phone a record or child page shows `‹ Opportunities` in
+  its place. Tab titles name the page and its section ("Opportunities · Hunt
+  · Huntloop"), from the same route registry as the nav. The back links on
+  opportunity, company and competitor pages, the Settings eyebrow and the
+  dashboard's workspace eyebrow are gone: the trail says it. Pages headed
+  differently from their nav row now match it ("What we’ve learned",
+  "Prospect demand", Exchange "Privacy" and "Notifications"), and
+  `audit:site` NAV-05 fails if one drifts again. Step 2 of
+  `design/navigation/PLAN.md`.
 - Needs you can be worked from the keyboard: Tab to the list, then **j**
   and **k** (or the arrow keys) move between items, **Enter** opens one and
   **s** snoozes it. The list is one tab stop, and the keys act only while an

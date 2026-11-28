@@ -4,6 +4,7 @@ import { listMemories } from "../../../../lib/data/memory";
 import { listMemorySubjects } from "../../../../lib/data/memory-subjects";
 import { DemoFigures } from "../DemoFigures";
 import { MemoryManager } from "./MemoryManager";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Memory — master context §20, §21, §37.
@@ -54,4 +55,4 @@ export default async function MemoryPage({
   );
 }
 
-export const metadata = { title: "Memory" };
+export const metadata = routeMetadata("memory");

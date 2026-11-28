@@ -15,6 +15,7 @@ import { getDb } from "../../../../lib/data/source";
 import { DemoFigures } from "../DemoFigures";
 import { AssistantChat } from "./AssistantChat";
 import { WhatItCanSee } from "./WhatItCanSee";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Ask Huntloop — the workspace assistant. COMMAND.md §9.5, §16.3-G (P4).
@@ -140,4 +141,4 @@ export default async function AssistantPage({
   );
 }
 
-export const metadata = { title: "Ask Huntloop" };
+export const metadata = routeMetadata("assistant");

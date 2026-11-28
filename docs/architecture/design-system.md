@@ -330,7 +330,8 @@ Done (November 2026):
 * `Figures`, `SegmentedNav`, `hl-page` and `hl-hit`;
 * the `DS-*` audit rules;
 * the route registry, and the 48px top bar aligned to the sidebar (`design/navigation/PLAN.md`, PR 1 of 8).
-* 32px controls on touch screens (`pointer-coarse:`).
+* 32px controls on touch screens (`pointer-coarse:`);
+* `Breadcrumbs`, the location trail in the global bar: the section and the pages above, the page's own name once its `h1` scrolls away, and `‹ Parent` on phones (`design/navigation/PLAN.md` step 2). Tab titles come from the registry (`routeMetadata`), and `audit:site` NAV-05 holds each page's `h1` to its registry label.
 
 Next, in order:
 1. A `PageHeader` component, replacing the hand-built headers on about 40 pages.

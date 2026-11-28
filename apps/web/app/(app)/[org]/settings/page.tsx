@@ -11,6 +11,7 @@ import { isEmailConfigured } from "@huntloop/jobs";
 import { listUsage } from "../../../../lib/data/usage";
 import { listPlans } from "../../../../lib/data/plans";
 import { UsageCard } from "./UsageCard";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Settings root — the organisation itself.
@@ -72,4 +73,4 @@ export default async function SettingsPage({
   );
 }
 
-export const metadata = { title: "Settings" };
+export const metadata = routeMetadata("settings");

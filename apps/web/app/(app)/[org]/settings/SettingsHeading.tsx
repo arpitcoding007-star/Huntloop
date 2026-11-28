@@ -55,8 +55,7 @@ export function SettingsHeading({ org }: { org: string }) {
 
   return (
     <header>
-      <p className="hl-label">Settings</p>
-      <h1 className="hl-heading mt-1.5 text-fg">{page.title}</h1>
+      <h1 className="hl-heading text-fg">{page.title}</h1>
       <p className="mt-1 text-ui text-fg-muted">{page.description}</p>
     </header>
   );

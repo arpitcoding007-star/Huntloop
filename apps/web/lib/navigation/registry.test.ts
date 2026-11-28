@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildNav } from "./nav";
 import { NAV_ICONS } from "./icons";
-import { ROUTES, SECTIONS, activeNavRoute, matchRoute, navRouteIds, routeById } from "./registry";
+import { ROUTES, SECTIONS, activeNavRoute, documentTitle, matchRoute, navRouteIds, routeById, trailFor } from "./registry";
 
 /*
  * The registry replaced the nav array that lived in OrgShell. `audit.mjs`
@@ -118,7 +118,7 @@ describe("buildNav", () => {
           "Performance /acme/performance",
           "Ask Huntloop /acme/assistant [AI]",
           "Intelligence /acme/intelligence [AI]",
-          "What we've learned /acme/learn [AI]",
+          "What we’ve learned /acme/learn [AI]",
           "Memory /acme/memory",
           "Prospect demand /acme/demand",
         ],
@@ -132,8 +132,8 @@ describe("buildNav", () => {
           "Updates /acme/exchange/updates",
           "Supplier profile /acme/exchange/supplier",
           "Market demand /acme/exchange/market",
-          "Exchange privacy /acme/exchange/privacy",
-          "Exchange notifications /acme/exchange/notifications",
+          "Privacy /acme/exchange/privacy",
+          "Notifications /acme/exchange/notifications",
         ],
       ],
       [
@@ -180,5 +180,52 @@ describe("buildNav", () => {
     expect(needs(0)).toMatchObject({ count: 0 });
     /* Null is "could not be read": no badge, never a false zero (PANEL-106). */
     expect(needs(null).count).toBeUndefined();
+  });
+});
+
+describe("trailFor (the location trail, PLAN.md §5.3)", () => {
+  const show = (pathname: string, lit?: Parameters<typeof trailFor>[1]) => {
+    const t = trailFor(pathname, lit);
+    if (!t) return undefined;
+    return [t.section?.label ?? "-", ...t.ancestors.map((a) => `${a.label} ${a.href}`), `${t.current.label} ${t.current.href}`];
+  };
+
+  it("gives Home no section, and a top-level page its section only", () => {
+    expect(show("/acme/dashboard")).toEqual(["-", "Command Center /acme/dashboard"]);
+    expect(show("/acme/opportunities")).toEqual(["Hunt", "Opportunities /acme/opportunities"]);
+  });
+
+  it("links each page above a child or a record, carrying the record's id up", () => {
+    expect(show("/acme/outreach/log")).toEqual(["Engage", "Outreach /acme/outreach", "Outreach log /acme/outreach/log"]);
+    expect(show("/acme/opportunities/alphio-ai")).toEqual([
+      "Hunt",
+      "Opportunities /acme/opportunities",
+      "Opportunity /acme/opportunities/alphio-ai",
+    ]);
+    expect(show("/acme/exchange/requests/r1/compare")).toEqual([
+      "Exchange",
+      "My requests /acme/exchange",
+      "Request /acme/exchange/requests/r1",
+      "Compare /acme/exchange/requests/r1/compare",
+    ]);
+  });
+
+  it("names the section the sidebar lit for a page in two, and ignores one that does not hold it", () => {
+    expect(show("/acme/settings/icp")?.[0]).toBe("Company");
+    expect(show("/acme/settings/icp", "settings")?.[0]).toBe("Settings");
+    expect(show("/acme/opportunities", "settings")?.[0]).toBe("Hunt");
+  });
+
+  it("knows nothing outside the registry", () => {
+    expect(trailFor("/acme/nope")).toBeUndefined();
+  });
+});
+
+describe("documentTitle", () => {
+  it("is the page and its section, without repeating a name", () => {
+    expect(documentTitle("opportunities")).toBe("Opportunities · Hunt");
+    expect(documentTitle("dashboard")).toBe("Command Center");
+    expect(documentTitle("settings.privacy")).toBe("Data & privacy · Settings");
+    expect(() => documentTitle("nope")).toThrow();
   });
 });

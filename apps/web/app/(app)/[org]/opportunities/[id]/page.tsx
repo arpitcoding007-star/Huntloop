@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   Badge,
@@ -13,7 +12,7 @@ import {
   ScorePill,
   SectionLabel,
 } from "@huntloop/ui";
-import { ArrowLeft, BriefcaseBusiness, ExternalLink, Mail } from "lucide-react";
+import { BriefcaseBusiness, ExternalLink, Mail } from "lucide-react";
 import { getOpportunity } from "../../../../../lib/data/opportunities";
 import { hasHubspot, listCampaignTargets } from "../../../../../lib/data/outreach";
 import { listMembers } from "../../../../../lib/data/team";
@@ -30,6 +29,7 @@ import { getCompanyIntel } from "../../../../../lib/data/company-intel";
 import { FitCard, ProblemsCard, RaiseConfidenceCard, WhatTheyUseCard } from "./BriefSections";
 import { DealValue } from "./DealValue";
 import { WhyNowButton } from "./WhyNowButton";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * The §47 company/opportunity page — the screen the product is judged on.
@@ -125,16 +125,8 @@ export default async function OpportunityPage({
 
   return (
     <div className="hl-page max-w-[1200px]">
-      <Link
-        href={`/${org}/opportunities`}
-        className="hl-focusable hl-hit inline-flex items-center gap-1.5 rounded-sm text-ui text-fg-muted transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary"
-      >
-        <ArrowLeft className="size-3.5" strokeWidth={1.75} />
-        All opportunities
-      </Link>
-
       {/* ── Header: the verdict, above everything it justifies ─────────── */}
-      <header className="mt-4 flex flex-wrap items-start justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="hl-heading text-fg">{o.company}</h1>
@@ -518,6 +510,4 @@ function Prose({
   );
 }
 
-export const metadata = {
-  title: "Opportunity",
-};
+export const metadata = routeMetadata("opportunities.detail");

@@ -3,6 +3,7 @@ import { canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { listRules } from "../../../../../lib/data/scoring";
 import { DemoFigures } from "../../DemoFigures";
 import { ScoringRules } from "./ScoringRules";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * Scoring — the customer's own policy, on top of the qualifier's judgement.
@@ -34,4 +35,4 @@ export default async function ScoringPage({
   );
 }
 
-export const metadata = { title: "Scoring" };
+export const metadata = routeMetadata("settings.scoring");

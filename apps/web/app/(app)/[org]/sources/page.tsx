@@ -13,6 +13,7 @@ import { listHuntSources } from "../../../../lib/data/hunt-source";
 import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { DemoFigures } from "../DemoFigures";
 import { SourceManager } from "./SourceManager";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * Source management (§10).
@@ -104,6 +105,4 @@ export default async function SourcesPage({
   );
 }
 
-export const metadata = {
-  title: "Sources",
-};
+export const metadata = routeMetadata("sources");

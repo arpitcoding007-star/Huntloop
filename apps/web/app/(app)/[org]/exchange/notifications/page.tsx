@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../lib/exchange/flag";
+import { documentTitle } from "../../../../../lib/navigation/registry";
 import { getExchangePrefs, listExchangeCategories } from "../../../../../lib/data/exchange";
 import { currentViewer } from "../../../../../lib/data/membership";
 import { NotificationSettings } from "./NotificationSettings";
@@ -19,7 +20,7 @@ export default async function ExchangeNotificationsPage({ params }: { params: Pr
   return (
     <div className="hl-page max-w-[820px]">
       <header>
-        <h1 className="hl-heading text-fg">Exchange notifications</h1>
+        <h1 className="hl-heading text-fg">Notifications</h1>
         <p className="mt-1 text-ui text-fg-muted">
           What the Exchange tells you, and when. Everything also appears under Updates, whatever you choose here.
         </p>
@@ -35,4 +36,4 @@ export default async function ExchangeNotificationsPage({ params }: { params: Pr
   );
 }
 
-export const generateMetadata = exchangeMetadata("Exchange notifications");
+export const generateMetadata = exchangeMetadata(documentTitle("exchange.notifications"));

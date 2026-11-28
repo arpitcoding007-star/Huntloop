@@ -7,7 +7,6 @@ import { canSpend, canWrite, currentViewer } from "../../../../lib/data/membersh
 import { getDashboard } from "../../../../lib/data/dashboard";
 import { getDefaultNeedsYou } from "../../../../lib/data/needs-you";
 import { NeedsYouList } from "../needs-you/NeedsYouList";
-import { getShellChrome } from "../../../../lib/data/chrome";
 import { getOnboardingState } from "../../../../lib/data/onboarding";
 import { PersonalStartCard } from "./PersonalStartCard";
 import { LearningNewsCard } from "./LearningNewsCard";
@@ -58,6 +57,7 @@ import {
   Trophy,
   Zap,
 } from "lucide-react";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * The Command Center — plan §2's layout, re-cut against the master context.
@@ -100,15 +100,12 @@ export default async function DashboardPage({
   const { org } = await params;
   /* Debt #13: the window "What changed" counts over, from this browser's last visit. */
   const changesWindow = resolveWindow((await cookies()).get(seenCookieName(org))?.value ?? null, new Date());
-  /* `chrome` is the layout's own request-cached lookup, so the eyebrow can
-     name the workspace — not echo the URL slug — at no extra cost. */
-  const [viewer, { data }, onboarding, icpQuality, nudge, chrome, learningNews, questionKey, { data: changes }] = await Promise.all([
+  const [viewer, { data }, onboarding, icpQuality, nudge, learningNews, questionKey, { data: changes }] = await Promise.all([
     currentViewer(org),
     getDashboard(org),
     getOnboardingState(org),
     getIcpQuality(org),
     getNudge(org),
-    getShellChrome(org),
     getLearningNews(org),
     getQuestionFor(org, "dashboard"),
     getChangesSince(org, changesWindow.since),
@@ -469,8 +466,7 @@ export default async function DashboardPage({
       <div className="min-w-0">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="hl-label">{chrome.orgName}</div>
-            <div className="mt-1 flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5">
               <h1 className="hl-heading text-fg">
                 Command Center
               </h1>
@@ -686,4 +682,4 @@ function BreakdownEmpty({ children }: { children: ReactNode }) {
 }
 
 
-export const metadata = { title: "Command Center" };
+export const metadata = routeMetadata("dashboard");

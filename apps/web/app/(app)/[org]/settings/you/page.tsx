@@ -6,6 +6,7 @@ import { getLearningTrend, getMyLearning } from "../../../../../lib/data/persona
 import { DemoFigures } from "../../DemoFigures";
 import { YouManager } from "./YouManager";
 import { TwoStepCard } from "./TwoStepCard";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * Settings → You — what Huntloop knows about how you work, and your control
@@ -41,4 +42,4 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
   );
 }
 
-export const metadata = { title: "You" };
+export const metadata = routeMetadata("settings.you");

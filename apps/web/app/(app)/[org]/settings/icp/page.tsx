@@ -8,6 +8,7 @@ import { SearchPreview } from "./SearchPreview";
 import { getDiscoveryPreview } from "../../../../../lib/data/discovery-preview";
 import { getIcpProposal } from "../../../../../lib/data/icp-proposal";
 import { ProfileProposal } from "./ProfileProposal";
+import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
  * ICP — master context §9.
@@ -59,4 +60,4 @@ export default async function IcpPage({
   );
 }
 
-export const metadata = { title: "ICP" };
+export const metadata = routeMetadata("settings.icp");

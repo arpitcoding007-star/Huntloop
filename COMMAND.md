@@ -143,7 +143,7 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 | **Hunt** | Yes — "Find and qualify the accounts worth pursuing." | Opportunities → `/{org}/opportunities` · Companies → `/{org}/companies` · Analyze a URL → `/{org}/analyze` · Imports → `/{org}/imports` |
 | **Engage** | Yes — "Reach out, follow up and move deals forward." | **Needs you** (count) → `/{org}/needs-you` · Outreach → `/{org}/outreach` · Outreach log → `/{org}/outreach/log` (§8.1b) · Inbox → `/{org}/inbox` · Pipeline → `/{org}/pipeline` |
 | **Learn** | Yes — "What the loop is teaching you." | Performance → `/{org}/performance` · Ask Huntloop [AI] → `/{org}/assistant` · Intelligence [AI] → `/{org}/intelligence` · What we've learned [AI] → `/{org}/learn` · Memory → `/{org}/memory` · Prospect demand → `/{org}/demand` |
-| **Exchange** (only with `HUNTLOOP_EXCHANGE=on`) | Yes — "Say what you need, and see who can supply it." | My requests → `/{org}/exchange` · New request → `/exchange/new` · Introductions → `/exchange/intros` · Updates → `/exchange/updates` · Supplier profile → `/exchange/supplier` · Market demand → `/exchange/market` · Exchange privacy → `/exchange/privacy` · Exchange notifications → `/exchange/notifications` (§11B) |
+| **Exchange** (only with `HUNTLOOP_EXCHANGE=on`) | Yes — "Say what you need, and see who can supply it." | My requests → `/{org}/exchange` · New request → `/exchange/new` · Introductions → `/exchange/intros` · Updates → `/exchange/updates` · Supplier profile → `/exchange/supplier` · Market demand → `/exchange/market` · Privacy → `/exchange/privacy` · Notifications → `/exchange/notifications` (§11B) |
 | **Company** | Yes — "What you sell, and who you sell it to." | Product → `/{org}/settings/product` · ICP [AI] → `/{org}/settings/icp` · Sources → `/{org}/sources` · Competitors → `/{org}/competitors` |
 | **Team** | Yes | Members → `/{org}/team` · Assignments → `/{org}/team/assignments` |
 | **Operate** | Yes — "Is the engine running, and what is it costing?" | Engine → `/{org}/ops` · AI spend → `/{org}/analytics` |
@@ -1009,7 +1009,7 @@ Content: Last 30 days stat cards (Total spend, Cache hit rate, Failed, No outcom
 ### 9.2 Intelligence `/{org}/intelligence`
 **Read-only.** Figures (Facts · Inferences · Open questions · Triggers); **Evidence** (EvidenceList with source links; empty "No evidence yet — Evidence arrives from a hunt or from Analyze a URL…"); **Triggers** (with "Happened" freshness); **Decisions and overrides** (with "Overruled by a human" badge). Demo → DemoFigures. No actions.
 
-### 9.3 What we've learned `/{org}/learn` (page H1 "Learn")
+### 9.3 What we’ve learned `/{org}/learn`
 **Reached from:** Learn rail, all three dashboard LearningNudges, opportunity-detail rejection-streak nudge.
 
 | Element | Shown when | Action |
@@ -1062,7 +1062,7 @@ Personal memories are not listed here at all — they live on Settings → You (
 | **Delete conversation** (ConfirmButton "Delete it") | SA `deleteConversationAction` deletes its turns and soft-deletes it → `?c=new` |
 | No model key / demo | **Worked example** |
 
-### 9.6 Prospect demand `/{org}/demand` (H1 "What prospects ask for")
+### 9.6 Prospect demand `/{org}/demand`
 **Reached from:** Learn rail "Prospect demand", jump-to. Data: `demand_signals`, `demand_themes` (`0042`).
 
 Statements come from three producers: `classify_reply` (objections and requests a prospect stated, citing the message), deals closed lost / not a fit with a reason (trigger on `outcomes`), and activities marked as product feedback (trigger on `activities`). Erasing a contact deletes the statements drawn from them.
@@ -1353,8 +1353,8 @@ A match whose offering is paused, removed or no longer fits is deleted the next 
 |---|---|
 | Updates `/{org}/exchange/updates` | Feed rows → their href; opening marks read (SA `markExchangeNoticesReadAction`); **Notification settings** → notifications |
 | Market demand `/{org}/exchange/market` | Counts by category and region, k ≥ 10. No supplier profile → **Create a supplier profile** → supplier |
-| Exchange privacy `/{org}/exchange/privacy` | Visibility select per request (SA `updateNeedAction`); who has seen each request; export (SA `exportExchangeDataAction`, JSON download); delete questionnaire transcripts (ConfirmButton, SA `deleteMyIntakeSessionsAction`); link → Data & privacy |
-| Exchange notifications `/{org}/exchange/notifications` | Alerts off / digest / instant, categories, emails, quiet hours + **Save** (SA `saveExchangeNotificationsAction`) |
+| Privacy `/{org}/exchange/privacy` | Visibility select per request (SA `updateNeedAction`); who has seen each request; export (SA `exportExchangeDataAction`, JSON download); delete questionnaire transcripts (ConfirmButton, SA `deleteMyIntakeSessionsAction`); link → Data & privacy |
+| Notifications `/{org}/exchange/notifications` | Alerts off / digest / instant, categories, emails, quiet hours + **Save** (SA `saveExchangeNotificationsAction`) |
 
 ---
 

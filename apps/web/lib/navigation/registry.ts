@@ -176,13 +176,13 @@ export const ROUTES: readonly RouteDef[] = [
      Performance is the outcome analytics the label promised; spend moved to
      Operate, where it is the engine's running cost. */
   { id: "performance", path: "/performance", label: "Performance", section: "learn", icon: "bar-chart-3" },
-  { id: "performance.report", path: "/performance/report", label: "Report", section: "learn", parent: "performance" },
+  { id: "performance.report", path: "/performance/report", label: "Performance report", section: "learn", parent: "performance" },
   /* P4: questions about the workspace, answered from its own records. */
   { id: "assistant", path: "/assistant", label: "Ask Huntloop", section: "learn", icon: "messages-square", badge: "ai" },
   { id: "intelligence", path: "/intelligence", label: "Intelligence", section: "learn", icon: "lightbulb", badge: "ai" },
   /* The Learn stage of §4, which had no destination until the analysis
      behind it existed. */
-  { id: "learn", path: "/learn", label: "What we've learned", section: "learn", icon: "graduation-cap", badge: "ai" },
+  { id: "learn", path: "/learn", label: "What we’ve learned", section: "learn", icon: "graduation-cap", badge: "ai" },
   { id: "memory", path: "/memory", label: "Memory", section: "learn", icon: "brain" },
   /* P6: what prospects ask for, grouped into a roadmap. */
   { id: "demand", path: "/demand", label: "Prospect demand", section: "learn", icon: "layers" },
@@ -197,8 +197,8 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "exchange.updates", path: "/exchange/updates", label: "Updates", section: "exchange", icon: "bell", flag: "exchange" },
   { id: "exchange.supplier", path: "/exchange/supplier", label: "Supplier profile", section: "exchange", icon: "store", flag: "exchange" },
   { id: "exchange.market", path: "/exchange/market", label: "Market demand", section: "exchange", icon: "bar-chart-2", flag: "exchange" },
-  { id: "exchange.privacy", path: "/exchange/privacy", label: "Exchange privacy", section: "exchange", icon: "lock", flag: "exchange" },
-  { id: "exchange.notifications", path: "/exchange/notifications", label: "Exchange notifications", section: "exchange", icon: "settings", flag: "exchange" },
+  { id: "exchange.privacy", path: "/exchange/privacy", label: "Privacy", section: "exchange", icon: "lock", flag: "exchange" },
+  { id: "exchange.notifications", path: "/exchange/notifications", label: "Notifications", section: "exchange", icon: "settings", flag: "exchange" },
 
   // ── Company
   { id: "settings.product", path: "/settings/product", label: "Product", section: "company", icon: "package" },
@@ -381,4 +381,76 @@ export function activeNavRoute(pathname: string): RouteDef | undefined {
     route = route.parent ? routeById(route.parent) : undefined;
   }
   return route && inNav.has(route.id) ? route : undefined;
+}
+
+export function sectionById(id: SectionId): SectionDef | undefined {
+  return SECTIONS.find((s) => s.id === id);
+}
+
+/** One step of the location trail. A crumb without `href` is plain text. */
+export interface Crumb {
+  id: string;
+  label: string;
+  href?: string;
+}
+
+export interface Trail {
+  /** The section, plain text: sections have no page of their own. Absent on Home. */
+  section?: { id: SectionId; label: string };
+  /** The pages above the current one, outermost first, each a link. */
+  ancestors: Crumb[];
+  /** The page itself. Its label is the registry's; a record page's name comes from its `h1`. */
+  current: Crumb;
+}
+
+/**
+ * Where a pathname is: `Section / Parent page / Current` (PLAN.md §5.3).
+ *
+ * An ancestor's href is the pathname cut to the ancestor's depth, so a
+ * record's parameters carry up: `/acme/exchange/requests/r1/compare` has
+ * `/acme/exchange/requests/r1` as its request. `litSection` is the section
+ * the sidebar has lit, for the pages that sit in two (Product, ICP).
+ */
+export function trailFor(pathname: string, litSection?: SectionId): Trail | undefined {
+  const route = matchRoute(pathname);
+  if (!route) return undefined;
+  const parts = pathname.split("?")[0]!.split("/").filter(Boolean);
+  const org = parts[0];
+  const depth = (r: RouteDef) => r.path.split("/").filter(Boolean).length;
+  const hrefOf = (r: RouteDef) => `/${[org, ...parts.slice(1, 1 + depth(r))].join("/")}`;
+
+  const ancestors: Crumb[] = [];
+  const seen = new Set<string>([route.id]);
+  for (let p = route.parent ? routeById(route.parent) : undefined; p && !seen.has(p.id); p = p.parent ? routeById(p.parent) : undefined) {
+    seen.add(p.id);
+    ancestors.unshift({ id: p.id, label: p.label, href: hrefOf(p) });
+  }
+
+  const sectionId =
+    litSection && sectionById(litSection)?.items.some((id) => id === route.id || ancestors.some((a) => a.id === id))
+      ? litSection
+      : route.section;
+  const section = sectionId === "home" ? undefined : sectionById(sectionId);
+  return {
+    section: section ? { id: section.id, label: section.label } : undefined,
+    ancestors,
+    current: { id: route.id, label: route.label, href: hrefOf(route) },
+  };
+}
+
+/**
+ * A route's document title before the root layout's "· Huntloop" template:
+ * `Opportunities · Hunt`, or `Command Center` on Home. Generated here so the
+ * tab, the nav row and the trail cannot drift apart again (B-5).
+ */
+export function documentTitle(id: string): string {
+  const route = routeById(id);
+  if (!route) throw new Error(`No route ${id}`);
+  const section = route.section === "home" ? undefined : sectionById(route.section);
+  return section && section.label !== route.label ? `${route.label} · ${section.label}` : route.label;
+}
+
+/** `export const metadata = routeMetadata("opportunities")` in a page. */
+export function routeMetadata(id: string): { title: string } {
+  return { title: documentTitle(id) };
 }

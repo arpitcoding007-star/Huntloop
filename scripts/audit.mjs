@@ -239,6 +239,55 @@ function check(phase, id, title, ok, sev, detail) {
   );
 
   /*
+   * A page's heading is its registry label (B-3).
+   *
+   * The trail, the tab title and the nav row all print the label; the page
+   * prints its `h1`. Two pages had already drifted ("What we've learned" was
+   * headed "Learn"). For each page without parameters, the literal `h1` text
+   * in its folder (the page or a component beside it) must equal the label.
+   * Settings pages take their heading from SettingsHeading's table, checked
+   * the same way. A page whose `h1` is computed is skipped, not failed.
+   */
+  const decode = (t) =>
+    t.replace(/&rsquo;/g, "’").replace(/&amp;/g, "&").replace(/&apos;|&#39;/g, "'").replace(/\s+/g, " ").trim();
+  const settingsDir = "apps/web/app/(app)/[org]/settings";
+  const settingsTitles = new Map(
+    [...(read(`${settingsDir}/SettingsHeading.tsx`) ?? "").matchAll(/"(\/[a-z-]*|)":\s*\{\s*title:\s*"([^"]+)"/g)].map(
+      (m) => [`/settings${m[1]}`, m[2]],
+    ),
+  );
+  const ORG_DIR = "apps/web/app/(app)/[org]";
+  const misnamed = [];
+  for (const r of registry.ROUTES) {
+    if (r.path.includes("[") || r.unbuilt) continue;
+    if (settingsTitles.has(r.path)) {
+      if (settingsTitles.get(r.path) !== r.label) misnamed.push(`${r.path}: "${settingsTitles.get(r.path)}" ≠ "${r.label}"`);
+      continue;
+    }
+    const dir = `${ORG_DIR}${r.path}`;
+    let names = [];
+    try {
+      for (const f of readdirSync(join(ROOT, dir))) {
+        if (!f.endsWith(".tsx") || f.endsWith(".test.tsx")) continue;
+        const src = stripComments(read(`${dir}/${f}`) ?? "");
+        names.push(...[...src.matchAll(/<h1\b[^>]*>([^<{]+)<\/h1>/g)].map((m) => decode(m[1])));
+      }
+    } catch {
+      continue;
+    }
+    names = names.filter(Boolean);
+    if (names.length && !names.includes(r.label)) misnamed.push(`${r.path}: "${names[0]}" ≠ "${r.label}"`);
+  }
+  check(
+    3,
+    "NAV-05",
+    "Every page's heading is the name the nav, the trail and the tab use",
+    misnamed.length === 0,
+    "fail",
+    misnamed.length ? misnamed.join("; ") : null,
+  );
+
+  /*
    * Dead hrefs — `href="#"` and `href=""`.
    *
    * NAV-01 above only inspects the sidebar, and PERF-01 below only matches

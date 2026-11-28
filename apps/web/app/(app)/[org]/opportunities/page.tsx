@@ -5,6 +5,7 @@ import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { OpportunityTable } from "./OpportunityTable";
 import { getOnboardingState } from "../../../../lib/data/onboarding";
 import { personalize } from "../../../../lib/data/personalization";
+import { routeMetadata } from "../../../../lib/navigation/registry";
 
 /**
  * The opportunity list.
@@ -113,6 +114,4 @@ export default async function OpportunitiesPage({
   );
 }
 
-export const metadata = {
-  title: "Opportunities",
-};
+export const metadata = routeMetadata("opportunities");
