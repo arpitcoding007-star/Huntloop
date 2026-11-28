@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Card, CardBody, CardHeader } from "@huntloop/ui";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Download } from "lucide-react";
 import type { BreakdownKey, Segment } from "../../../../lib/performance/compute";
 
 /**
@@ -30,11 +30,14 @@ export function Breakdowns({
   org,
   breakdowns,
   focus,
+  csvHref,
 }: {
   org: string;
   breakdowns: Record<BreakdownKey, Segment[]>;
   /** Open on this breakdown — e.g. from an insight's "See the numbers". */
   focus?: BreakdownKey;
+  /** The export, in the card's header like every other card's CSV link. */
+  csvHref?: string;
 }) {
   /* Product only once there is a product to split by — a tab whose one row is
      "No product" says nothing. */
@@ -48,9 +51,25 @@ export function Breakdowns({
       <CardHeader
         title="Where replies come from"
         description="Companies first contacted in this period, split by what they had in common. The range is the 95% interval: wide ranges mean small groups."
+        actions={
+          csvHref && (
+            <a
+              href={csvHref}
+              className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-caption text-fg-muted hover:text-fg-secondary"
+            >
+              <Download className="size-3" strokeWidth={1.75} /> CSV
+            </a>
+          )
+        }
       />
       <CardBody className="space-y-3">
-        <div role="tablist" aria-label="Split by" className="flex flex-wrap gap-1">
+        <div
+          role="tablist"
+          aria-label="Split by"
+          /* One row that scrolls on a phone. Wrapped, "Owner" sat alone on a
+             second line under the other four. */
+          className="-mx-1 flex gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {tabs.map((t) => (
             <button
               key={t.key}
@@ -62,7 +81,7 @@ export function Breakdowns({
                 setOpen(null);
               }}
               className={[
-                "hl-focusable rounded-md px-3 py-1.5 text-[13px] transition-colors duration-[120ms]",
+                "hl-focusable shrink-0 rounded-md px-3 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2 transition-colors duration-(--hl-duration-fast)",
                 tab === t.key ? "bg-brand-surface font-medium text-brand-text" : "text-fg-muted hover:text-fg-secondary",
               ].join(" ")}
             >
@@ -72,14 +91,14 @@ export function Breakdowns({
         </div>
 
         {rows.length === 0 ? (
-          <p className="text-[13px] text-fg-muted">
+          <p className="text-ui text-fg-muted">
             Nobody was first contacted in this period, so there is nothing to split yet.
           </p>
         ) : (
           <div role="tabpanel" className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-[13px]">
+            <table className="w-full min-w-[520px] text-ui">
               <thead>
-                <tr className="border-b border-line-subtle text-left text-[11px] tracking-label text-fg-muted uppercase">
+                <tr className="border-b border-line-subtle text-left text-micro tracking-label text-fg-muted uppercase">
                   <th scope="col" className="py-2 pr-3 font-medium">Group</th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Contacted</th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Replied</th>
@@ -144,7 +163,7 @@ function SegmentRow({
         <td className="hl-tabular py-2 pr-3 text-right text-fg">
           {pct(s.replyRate)}
           {s.interval && (
-            <span className="ml-1.5 text-[11px] text-fg-muted">
+            <span className="ml-1.5 text-micro text-fg-muted">
               ({pct(s.interval[0])}–{pct(s.interval[1])})
             </span>
           )}
@@ -160,14 +179,14 @@ function SegmentRow({
                 <li key={c.id}>
                   <Link
                     href={`/${org}/opportunities/${c.id}`}
-                    className="hl-focusable rounded-sm text-[12px] text-fg-secondary underline decoration-line-strong underline-offset-2 hover:text-fg"
+                    className="hl-focusable rounded-sm text-caption text-fg-secondary underline decoration-line-strong underline-offset-2 hover:text-fg"
                   >
                     {c.name}
                   </Link>
                 </li>
               ))}
               {s.contacted > s.companies.length && (
-                <li className="text-[12px] text-fg-muted">and {s.contacted - s.companies.length} more</li>
+                <li className="text-caption text-fg-muted">and {s.contacted - s.companies.length} more</li>
               )}
             </ul>
           </td>

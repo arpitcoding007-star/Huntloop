@@ -41,17 +41,17 @@ export function MatchedRequests({
               <div key={c.matchId} className="rounded-md border border-line p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[14px] font-semibold text-fg">{c.categoryPath ?? "Uncategorised request"}</p>
-                    <p className="mt-0.5 text-[12px] text-fg-muted">Matched to your offering “{c.offeringTitle}”</p>
+                    <p className="text-body font-semibold text-fg">{c.categoryPath ?? "Uncategorised request"}</p>
+                    <p className="mt-0.5 text-caption text-fg-muted">Matched to your offering “{c.offeringTitle}”</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant={c.level >= 3 ? "brand" : "neutral"}>{c.level >= 3 ? "Open to introductions" : "Anonymous"}</Badge>
-                    <span className="rounded-md border border-line px-2 py-0.5 text-[13px] font-semibold text-fg tabular-nums">
+                    <span className="rounded-md border border-line px-2 py-0.5 text-ui font-semibold text-fg tabular-nums">
                       {c.score === null ? "Not scored" : `${c.score} / 100`}
                     </span>
                   </div>
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[12px] sm:grid-cols-4">
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-caption sm:grid-cols-4">
                   {[
                     ["Quantity", c.quantityBand ? `${c.quantityBand}${c.unit ? ` ${c.unit}` : ""}` : null],
                     ["Budget", c.budgetBand],
@@ -64,8 +64,8 @@ export function MatchedRequests({
                     </div>
                   ))}
                 </dl>
-                {c.summary && <p className="mt-3 text-[13px] text-fg">“{c.summary}”</p>}
-                {c.mustHaves && <p className="mt-1 text-[12px] text-fg-muted">Must-haves: {c.mustHaves}</p>}
+                {c.summary && <p className="mt-3 text-ui text-fg">“{c.summary}”</p>}
+                {c.mustHaves && <p className="mt-1 text-caption text-fg-muted">Must-haves: {c.mustHaves}</p>}
                 <div className="mt-3 flex flex-wrap items-start gap-2">
                   {(() => {
                     const intro = intros.find((i) => i.side === "provider" && i.matchId === c.matchId);

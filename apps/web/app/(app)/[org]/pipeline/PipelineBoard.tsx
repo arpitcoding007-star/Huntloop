@@ -141,10 +141,10 @@ export function PipelineBoard({
             return (
               <section key={stage.key} className="w-[260px] shrink-0">
                 <header className="flex items-center justify-between px-1 pb-2">
-                  <h2 className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+                  <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">
                     {stage.label}
                   </h2>
-                  <span className="font-mono text-[12px] text-fg-muted">
+                  <span className="font-mono text-caption text-fg-muted">
                     {cards.length}
                     {value > 0 && <span className="ml-1.5">· {money(value)}</span>}
                   </span>
@@ -152,7 +152,7 @@ export function PipelineBoard({
 
                 <div className="space-y-2">
                   {cards.length === 0 ? (
-                    <p className="rounded-md border border-dashed border-line px-3 py-4 text-center text-[12px] text-fg-muted">
+                    <p className="rounded-md border border-dashed border-line px-3 py-4 text-center text-caption text-fg-muted">
                       Nothing here
                     </p>
                   ) : (
@@ -213,7 +213,7 @@ function PipelineCard({
     <Card className="p-3">
       <Link
         href={`/${org}/opportunities/${opportunity.id}`}
-        className="hl-focusable block truncate text-[13px] font-medium text-fg underline-offset-2 hover:underline"
+        className="hl-focusable block truncate text-ui font-medium text-fg underline-offset-2 hover:underline"
       >
         {opportunity.company}
       </Link>
@@ -229,7 +229,7 @@ function PipelineCard({
           <Badge variant="neutral">Unassigned</Badge>
         )}
         {extra?.valueCents ? (
-          <span className="hl-tabular text-[12px] text-fg-secondary">{money(extra.valueCents)}</span>
+          <span className="hl-tabular text-caption text-fg-secondary">{money(extra.valueCents)}</span>
         ) : null}
       </div>
 
@@ -241,7 +241,7 @@ function PipelineCard({
           <Select
             value={opportunity.status}
             disabled={pending}
-            className="mt-0 h-8 text-[12px]"
+            className="mt-0 h-8 text-caption"
             onChange={(e) => {
               if (e.target.value === "lost") {
                 setAskingWhy(true);
@@ -304,7 +304,7 @@ function due(iso: string, now: string): { text: string; late: boolean } {
 function CardFacts({ extra, now }: { extra: PipelineExtra; now: string }) {
   const step = extra.nextStep ? (extra.nextStepDueAt ? due(extra.nextStepDueAt, now) : null) : null;
   return (
-    <dl className="mt-2 space-y-0.5 text-[12px] leading-[1.45]">
+    <dl className="mt-2 space-y-0.5 text-caption leading-[1.45]">
       <div className="flex gap-1.5">
         <dt className="shrink-0 text-fg-muted">Last touch</dt>
         <dd className="min-w-0 truncate text-fg-secondary">
@@ -375,10 +375,10 @@ function LostReason({
 
   return (
     <div className="mt-3 space-y-2 rounded-md border border-line bg-canvas p-2.5">
-      <p className="text-[12px] text-fg-secondary">Why was {company} lost?</p>
+      <p className="text-caption text-fg-secondary">Why was {company} lost?</p>
       <Field label="Reason">
         {(field) => (
-          <Select {...field} value={category} disabled={pending} className="mt-1 h-8 text-[12px]" onChange={(e) => setCategory(e.target.value)}>
+          <Select {...field} value={category} disabled={pending} className="mt-1 h-8 text-caption" onChange={(e) => setCategory(e.target.value)}>
             {LOSS_REASONS.map((r) => (
               <option key={r.value} value={r.value}>
                 {r.label}
@@ -390,7 +390,7 @@ function LostReason({
       {category === "chose_competitor" && competitors.length > 0 && (
         <Field label="To whom">
           {(field) => (
-            <Select {...field} value={competitorId} disabled={pending} className="mt-1 h-8 text-[12px]" onChange={(e) => setCompetitorId(e.target.value)}>
+            <Select {...field} value={competitorId} disabled={pending} className="mt-1 h-8 text-caption" onChange={(e) => setCompetitorId(e.target.value)}>
               <option value="">Not sure</option>
               {competitors.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -403,7 +403,7 @@ function LostReason({
       )}
       <Field label={category === "missing_capability" ? "What did they need?" : "Detail (optional)"}>
         {(field) => (
-          <Input {...field} value={reason} maxLength={1000} disabled={pending} className="mt-1 h-8 text-[12px]" onChange={(e) => setReason(e.target.value)} />
+          <Input {...field} value={reason} maxLength={1000} disabled={pending} className="mt-1 h-8 text-caption" onChange={(e) => setReason(e.target.value)} />
         )}
       </Field>
       <div className="flex flex-wrap items-center gap-1.5">

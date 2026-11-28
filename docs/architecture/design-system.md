@@ -1,144 +1,335 @@
 ---
-description: Tokens, the semantic colour rule, theming, and the twenty components.
+description: The Huntloop design system — tokens, layout, components, patterns, accessibility, and the rules every new screen follows.
 ---
 
 # Design system
 
-{% hint style="danger" %}
-<!-- SPEC-PACK-BANNER -->
-**Colour description is outdated (2026-10-08).** The implementation uses a **blue** brand (`#1F58F0` light / `#3F63BD` dark), AI output is a blue tint (violet is only an icon-tile colour), light cards carry a faint `shadow-card`, and the dark ladder is `#111111 → #151515 → #20201F`. The accurate, value-level description is the [Design Brief](../spec/04-design-brief.md).
-{% endhint %}
+> **Layer:** Developer / Product · **Audience:** design, engineering · **Status:** normative
 
+This is the reference every screen and component follows. Where code and this page disagree, the code is a bug or this page is out of date. Fix one of them in the same pull request.
 
-> **Layer:** Developer / Product · **Audience:** design, engineering
+* **Code.** `packages/ui`: tokens in `src/tokens.css`, the Tailwind mapping in `src/theme.css`, components in `src/components/`. App-wide utilities are in `apps/web/app/globals.css`.
+* **Gallery.** `/kitchen-sink` (no login) shows every component in every state.
+* **Enforcement.** `npm run audit:site` fails the build on the hard-coded values this page forbids (`DS-01`…`DS-05`). Lint enforces the accessibility rules, and the end-to-end suite runs axe on every screen at phone and desktop width.
 
-`packages/ui`. Tokens are canonical in `src/tokens.css`. The live gallery is at
-`/kitchen-sink` — it needs no login.
+## Principles
 
-## Where the look comes from
+Linear's precision, Attio's information architecture and Notion's simplicity, applied to Huntloop's own brand: the mark, Geist, one blue.
 
-* **Colour and chrome** derive from Supabase: near-black layered surfaces, a
-  single saturated green accent, hairline borders, **no shadows**.
-* **Light** derives from the reference report screenshots — warm paper canvas,
-  white cards, rust/amber flag accent — rather than being an inversion of Dark.
-* **Dashboard semantics** (stat grid, quota bars) derive from Kima BD OS.
+1. **One accent.** Blue means "act on this", or that the model produced it. Green means confirmed. Grey means unknown. Nothing else is coloured for decoration.
+2. **Never colour alone.** Every state that matters also carries a word or a shape: a priority is a dot plus a word, a claim is a badge plus a word.
+3. **Density by subtraction.** Text stays 13–14px. Compactness comes from removing doubled and oversized spacing, never from shrinking what people read.
+4. **Inline before overlay.** A control acts where it is. Edits open in place, confirmations arm in place, and panels expand under the thing they act on. A modal is reserved for the two cases in [Overlays](#overlays).
+5. **Tokens, not values.** A component or page chooses a step from a scale. A new value is added to the scale first, with its reason.
+6. **Every state, both themes, every width.** A component isn't done until it has been seen empty, loading, errored, disabled and focused, in light and dark, at 375px and 1440px.
 
-## The semantic colour rule
-
-This holds in **both** themes, and it is not decoration.
-
-| Colour | Means |
-|---|---|
-| **green** | system state · primary action · a **source-verified fact** |
-| **violet** | a model produced this — which includes every **inference** |
-| **gray** | **unknown** — nothing on file |
-
-{% hint style="info" %}
-The epistemic clause is load-bearing. Colour is the fastest place an inference
-could quietly become a fact, so the palette carries the distinction too. A fact
-is something observed at a source (hence: system state); an inference is
-something a model concluded.
-{% endhint %}
-
-### Priority is a fifth, ranked scale
-
-`HOT` / `WARM` / `WATCH` / `IGNORE` alias existing hues:
-
-| Priority | Token alias |
-|---|---|
-| HOT | `--hl-danger` |
-| WARM | `--hl-warning` |
-| WATCH | `--hl-info` |
-| IGNORE | `--hl-text-muted` |
-
-**It always ships with the word and a dot shape as well as the colour.**
-Nothing in this UI is communicated by colour alone.
-
-### Score bands
-
-| Band | Range | Token |
-|---|---|---|
-| Poor | 0–39 | `--hl-score-poor` |
-| Fair | 40–69 | `--hl-score-fair` |
-| Good | 70–89 | `--hl-score-good` |
-| Excellent | 90+ | `--hl-score-excellent` |
-
-An unmeasured dimension renders **UNKNOWN**, which is not a band.
-
-## Token architecture
+## Token layers
 
 ```
-:root
-├── never theme-dependent: spacing, radius, density, motion, type scale, fonts
-├── composite aliases as var() references: priority-*, score-*, focus-ring
-│   (custom properties resolve at used-value time, so one declaration
-│    serves both themes)
-│
-[data-theme="dark"]   every colour leaf token
-[data-theme="light"]  every colour leaf token
+primitive   tokens.css :root            raw scales: spacing, radius, type, motion, layers
+semantic    tokens.css [data-theme=…]   colour by meaning: canvas, surface, fg, brand, success…
+            tokens.css :root aliases    priority-*, score-*, attention, focus-ring
+utility     theme.css @theme inline     Tailwind names: bg-surface, text-ui, rounded-tile…
+component   packages/ui/src/components  sizes and variants built only from the above
 ```
 
-Both selectors are scoped on `<html>`, which is also `:root`, so they have equal
-specificity — safe here because **no token is declared in both places**.
+Every colour leaf lives in the `[data-theme]` blocks and nowhere else. Composite tokens are `var()` aliases in `:root`, so one declaration serves both themes. A `data-theme="dark"` attribute on a section inverts everything inside it; that is how the marketing bands work.
 
-### Type scale
+## Colour
 
-| Token | Size | Role |
+Semantic names only. A component never names a hex value.
+
+| Role | Utilities | Use |
 |---|---|---|
-| `--hl-text-display` | 30/36/600 | Page titles |
-| `--hl-text-body` | 14/20/400 | The workhorse |
-| `--hl-text-body-sm` | 13/18/400 | Dense rows |
-| `--hl-text-caption` | 12/16/400 | |
-| `--hl-text-label` | 11/16/500 uppercase | **The signature** — section labels |
-| `--hl-text-metric` | 32/36/600 tabular | Stat cards |
-| `--hl-text-metric-sm` | 20/24/600 tabular | |
+| Ground | `bg-canvas` | The page |
+| Chrome | `bg-panel`, `bg-sidebar`, `bg-toolbar` | Top bar, sidebar, drawers |
+| Surface | `bg-surface`, `bg-surface-hover`, `bg-surface-active` | Cards, menus, modals; their hover and pressed states |
+| Field | `bg-field`, `bg-field-hover` | The inside of an input, one step below its card |
+| Text | `text-fg`, `text-fg-secondary`, `text-fg-muted` | Headings and values; descriptions; metadata (≥ 4.5:1 everywhere) |
+| Decoration | `text-fg-faint` | Icons and chevrons only, **never text** (2.7:1) |
+| Lines | `border-line-subtle`, `border-line`, `border-line-strong` | Card hairlines; control borders; decoration |
+| Action | `bg-brand`, `text-brand-text`, `bg-brand-surface`, `border-brand-border` | Primary action, links, the selected item |
+| Model output | `bg-ai-surface`, `text-ai-text` | Anything a model concluded (an inference) |
+| Status | `{success,warning,danger,info}-{surface,border,text}` and the bare fill | Confirmed, caution, failure, note |
+| Priority | `{hot,warm,watch,ignore}`, `-dot`, `-surface`, `-border` | The ranked verdict; aliases of the status hues |
+| Interaction | `bg-hover`, `bg-nav-hover`, `bg-nav-active` | The one hover wash; the active nav row |
 
-## Theming
+**The epistemic rule.** A fact (observed at a source) is green, an inference (concluded by a model) is blue, and unknown is grey. `ClaimBadge` always writes the word. Never present an inference in fact colours.
 
-Three preferences — **System / Light / Dark** — stored in the `hl-theme` cookie
-and rendered into `data-theme` **server-side**, so an explicit choice never
-flashes.
+**Contrast.** Every text token is measured against the lightest ground it can sit on; the measurements are in comments in `tokens.css`. In light mode, status *fills* are graphic values (about 3:1), so status *text* always uses the `-text` leaf.
 
-`"system"` is the only case the server cannot resolve. For it, `data-theme` is
-left unset on the server-rendered HTML and `THEME_INIT_SCRIPT` — the first thing
-to run in `<body>`, synchronous, before any later content paints — sets it from
-`matchMedia`. A `change` listener keeps System following the OS live, re-reading
-`data-theme-preference` on every firing so a later switch via the toggle is
-respected rather than closed over as a stale value.
+## Typography
 
-## The components
+Geist and Geist Mono (`next/font`). The base is 14px at line height 1.43, with −0.011em tracking.
 
-| Component | Product meaning |
+| Utility | Size | Role |
+|---|---|---|
+| `text-micro` | 11 | The floor: badges, table headers, kbd chips. Nothing smaller is text. |
+| `text-caption` | 12 | Metadata, hints, timestamps, helper text |
+| `text-ui` | 13 | **The workhorse**: controls, rows, descriptions |
+| `text-body` | 14 | Reading text, form fields |
+| `text-lead` | 15 | A page's one introductory line; large buttons |
+| `text-subhead` | 16 | Card titles, list item titles |
+| `text-section` | 18 | Section titles inside a page (`SectionLabel`) |
+| `text-heading` | 20 | A headline figure inside a card (`Figure`) |
+| `text-metric-sm` / `text-metric` | 24 / 28 | Stat values (`StatCard`) |
+| `.hl-heading` | 30 (24 on phones) | The in-app page title, exactly one per page |
+| `.hl-title` | 26 (22) | Focused flows: sign-in, onboarding, invite |
+| `.hl-display` / `.hl-hero` | 42 / 62 | Marketing only |
+| `.hl-label` | 11.5 uppercase, +0.14em | The eyebrow: titles a group without spending a heading |
+
+* Size utilities set **font size only**; line height stays with the element. Use `leading-normal` (1.5) for UI text that wraps and `leading-prose` (1.6) for paragraphs.
+* Numbers that update use `.hl-tabular`. Identifiers (domains, IDs, code) use `font-mono`.
+* Weights: 400 for text, 500 for emphasis inside a line and labels, 600 for titles and values, 700 only in `.hl-heading`.
+
+## Spacing and layout
+
+A **4px base** (Tailwind's scale, where `1` is 4px), and on top of it **spacing by role**: named tokens that say which step each *job* uses, responsive by themselves. A component writes `p-card`, not `p-4 sm:p-5`. The phone and desktop values live once, in `tokens.css`, so tightening the whole product is one edit.
+
+| Utility | Token | Phone | ≥ 640 | ≥ 1024 | Use |
+|---|---|---|---|---|---|
+| `hl-page` | `--hl-gutter` | 16 | 20 | 24 | Page side gutter |
+| `hl-page` | `--hl-page-top` / `-bottom` | 16 / 32 | 20 / 40 | 24 / 40 | Above the title, under the last block |
+| `p-card`, `px-card`, `hl-inset` | `--hl-inset-card` | 12 | 16 | 16 | Inside every card, list row, callout, table cell; section headings |
+| `p-compact` | `--hl-inset-compact` | 10 | 12 | 12 | Chips and boxes not aligned to anything |
+| `mt-section`, `space-y-section`, `gap-section` | `--hl-gap-section` | 16 | 24 | 24 | Between page sections |
+| `space-y-stack`, `gap-stack` | `--hl-gap-stack` | 12 | 16 | 16 | Between sibling cards |
+| `gap-grid` | `--hl-gap-grid` | 12 | 12 | 12 | Cards in a grid (`StatGrid`) |
+| `pt-head` | `--hl-gap-head` | 8 | 8 | 8 | A heading to its content (card header to body) |
+
+Inside a component, use the plain scale: 4 to 8px between an icon and its label, 8 between buttons in a group, 6 between a field's label and its input, and 20 (`space-y-5`) between form fields.
+
+**No compounded padding.** A wrapper that only groups things adds no padding; spacing between siblings is the parent's `gap` or `space-y`. One card per level, with one inset. The `Card` rules and the `DS-*` audit exist because 63 cards used to pad twice.
+
+**Density.** Rows are 40px in tables. Controls are 32px, and 28px for `sm`. A stat card holds the label, the value with its link on the same baseline, and an optional hint, about 112px tall on desktop. Height comes from content, never from padding.
+
+**Page wrapper.** `<div className="hl-page max-w-[N]">`. N is 880 for settings and focused forms, 1000–1200 for lists and details, and 1600 for the dashboard and tables.
+
+**Breakpoints** (Tailwind defaults): `sm` 640, `md` 768, `lg` 1024 (the sidebar joins the layout), `xl` 1280, and `min-[1440px]` for the dashboard rail. Design at 375, 768, 1024 and 1440.
+
+**Responsive rules.**
+
+* Nothing scrolls the page sideways. Wide content (tables, boards, tab rows, segmented controls) scrolls inside its own frame.
+* A wrapping row with a text column gives that column a base width (`flex-1 basis-56 min-w-0`), so the controls wrap under it instead of crushing it.
+* Grids are two-up on phones for metrics (`StatGrid`, `Figures`) and one-up for content cards.
+* Containers that sit in panels of unknown width use container queries (`@container`, `@md:`), not viewport breakpoints.
+
+## Radius, elevation, layers, opacity, motion
+
+| Radius | Value | Use |
+|---|---|---|
+| `rounded-xs` | 4 | Tiny chips |
+| `rounded-sm` | 6 | Segments, focus rings on text links |
+| `rounded-tile` | 8 | Icon tiles |
+| `rounded-md` | 10 | Buttons, inputs, menus' items |
+| `rounded-callout` | 12 | Notes, large buttons |
+| `rounded-lg` | 16 | Cards, panels |
+| `rounded-xl` | 24 | Modals, drawers |
+| `rounded-full` | — | Badges, avatars, dots |
+
+Nested corners are concentric: a child's radius is the parent's radius minus the padding between them.
+
+**Elevation.** Light mode lifts with a hairline plus a shadow: `shadow-card` at rest, `shadow-raised` on hover, `shadow-popover` for menus, `shadow-modal` for dialogs. Dark mode lifts by surface value (canvas `#111` → chrome `#151515` → surface `#20201F`), and shadows apply only to things that float.
+
+| Layer | Token | Use |
+|---|---|---|
+| raised | `z-(--hl-z-raised)` 1 | Lifted inside its own card |
+| sticky | `z-(--hl-z-sticky)` 10 | Table headers |
+| scrim | `z-(--hl-z-scrim)` 40 | Drawer backdrop |
+| drawer | `z-(--hl-z-drawer)` 50 | Navigation drawer |
+| skip | `z-(--hl-z-skip)` 60 | Skip link |
+| popover | `z-(--hl-z-popover)` 80 | Menus, hover panels |
+| toast | `z-(--hl-z-toast)` 90 | Toasts |
+
+Native `<dialog>` (`Modal`, `JumpTo`) sits in the top layer and needs no z-index.
+
+**Opacity.** Disabled controls use 0.5 (buttons) or 0.6 (fields); a decided item kept in a list uses `--hl-opacity-muted` (0.6). Disabled state is never conveyed by opacity alone: the control is also `disabled` or `aria-disabled`.
+
+**Motion.** Use `duration-(--hl-duration-fast)` (120ms) for colour and hover changes, `-base` (180ms) for disclosure and the drawer, and `-slow` (280ms) for overlays entering. Easing is `ease-out-hl`, or `ease-emphasis` for overlays. All three durations become 0ms under `prefers-reduced-motion`, so a component that uses the tokens respects the setting without further work. Transforms also add `motion-reduce:` guards.
+
+## Icons
+
+Lucide (`lucide-react`) at stroke 1.75. Sizes:
+
+* `size-3.5` (14) inline with 12–13px text;
+* `size-4` (16) in buttons and rows;
+* `size-[18px]` to `size-[22px]` in empty-state tiles.
+
+Icons are `aria-hidden`. An icon-only control carries an `aria-label`. Status icons pair with a word.
+
+## Interaction states
+
+Every interactive element has all of these, in order of precedence:
+
+| State | Treatment |
 |---|---|
-| `ClaimBadge` | fact / inference / unknown — **the epistemic rule made visible** |
-| `ScorePill` + `SCORE_DIMENSIONS` | The eight dimensions; UNKNOWN is a state |
-| `PriorityBadge` | Colour + word + dot |
-| `EvidenceList` | Claims with their sources |
-| `Freshness` · `elapsedLabel` · `freshnessBand` | Why-now decay, rendered |
-| `BreakdownList` | Score explanation |
-| `QuotaBar` · `QuotaBarGroup` | Plan usage |
-| `StatCard` · `StatGrid` | Dashboard metrics |
-| `DataTable` | Rows; **not focusable without `onRowClick`**, because they do nothing |
-| `FilterBar` | List filtering |
-| `HoverPanel` | Explanations reachable on a phone too, not hover-only |
-| `ActionRail` · `ActionRailItem` | Per-item actions |
-| `Sidebar` | Nav, with the `unbuilt` flag |
-| `TopBar` · `Avatar` | Chrome |
-| `ThemeToggle` | System / Light / Dark |
-| `Badge` · `StatusDot` · `Button` · `Card` · `Form` · `States` · `Anchor` | Generic |
+| Focus (keyboard) | `hl-focusable`: a 2px ring offset by 2px in `--hl-brand-vivid`. Table rows use `hl-focusable-row` (inset outline). It is never removed without a replacement. |
+| Disabled | `disabled` / `aria-disabled`, reduced opacity, `cursor-not-allowed`, no press motion. When the reason isn't obvious, `Button`'s `pending` prop explains it in place. |
+| Pressed | Half a pixel of travel (`PRESS`), off under reduced motion |
+| Hover | `bg-hover` wash or a border step; never the only signal of interactivity |
+| Selected / current | `bg-nav-active` or `bg-brand-surface` with `text-brand-text`, plus `aria-current` / `aria-pressed` / `aria-selected` |
+| Invalid | `aria-invalid` turns the border to danger; the message sits under the field (`Field`) |
+| Busy | The label changes ("Saving…"), the control disables, and the page doesn't jump |
 
-## Conventions when adding a component
+**Touch targets.** The floor is WCAG 2.2's 24×24 (2.5.8), and controls aim for 32px or more. Where the primary pointer is a finger (`pointer-coarse:`), every control is at least 32px: `sm` buttons, icon buttons, segments, tabs, chips, the theme toggle and close buttons all step up from 28px or less. A mouse layout never moves. A target that draws smaller (a standalone text link, a small icon button, a table checkbox) gets an invisible larger hit area: the `hl-hit` utility, the `ConfirmButton` overlay, or a wrapping `label` as in `DataTable`. Links inside a sentence are exempt.
 
-1. **Tokens only.** No literal colour in a component file.
-2. **Never colour alone.** If a state is meaningful, it needs a word or a shape.
-3. **No shadows.** Elevation is surface layering plus a hairline border.
-4. **Respect `prefers-reduced-motion`** — `motion-reduce:transition-none` is used
-   throughout.
-5. **Focusable only if actionable.** `hl-focusable` is the shared focus ring.
-6. **Add it to `/kitchen-sink`.** A component that is not in the gallery is a
-   component nobody can review.
+## Components
+
+Each entry gives its sizes, variants and the rules that are not obvious from the props. All are in `/kitchen-sink`.
+
+**Button.**
+* Variants: `primary` (one per view, the main action), `secondary` (bordered, the default), `ghost` (tertiary, inside dense rows), `danger` and `destructive`.
+* Sizes: `sm` 28 (32 on touch), `md` 32 (the app default, including page headers), `lg` 42 (focused flows), `xl` 46 (marketing).
+* Icon-only buttons need an `aria-label`. A button that has nothing to do yet takes `pending="why"` rather than a silent `disabled`. In a row that may wrap, use `secondary` rather than `ghost`, so the wrapped line doesn't look indented.
+
+**ConfirmButton.** Destructive actions arm in place. The first click turns the button red and says "Confirm", and it disarms on blur, Escape or after 4s. This replaces confirmation dialogs.
+
+**Form: `Field`, `Input`, `Textarea`, `Select`, `ListInput`, `FormMessage`.**
+* Fields are 40px in forms and 32px (`h-8 mt-0 text-ui`) in toolbars and rows. A caller's height, margin, width or size replaces the default (`cnOverride`), so ask for the size you want.
+* The label is an uppercase eyebrow above the field; the hint and error sit below it.
+* `FormMessage` reports the result of a save inline, with no toast.
+
+**Card, CardHeader, CardBody.**
+* A card built from `CardHeader` + `CardBody` takes its inset from those parts. A card with its own markup pads itself. A card mixing both stays padded, and its header drops its own inset.
+* `flush` is for tables and lists that own their row insets, which use `px-card`.
+* `CardHeader` actions wrap under the title on a phone.
+* One level of card only. Inside a card, use a `Note`, a divider or a tinted well, never another card. An `EmptyState` inside a card drops its own frame automatically.
+
+**StatCard / StatGrid.**
+* `StatGrid` puts two cards to a row on a phone and three or four from `lg`, with a `gap-grid` gap. An odd last card spans the row.
+* The link sits on the value's baseline at the right, so links across a row stay level. On a phone it shows as a chevron, with the words kept for screen readers.
+* `StatCard` is for metrics that lead somewhere (`href`). For an inert line of counts, use `Figures`.
+
+**Figures / Figure.** A frameless row of label and number pairs that introduces a page. Two columns on a phone, one row on wider screens, with each number on the foot of its cell.
+
+**DataTable.**
+* Rows are 40px with a muted uppercase header.
+* Minimum width is 640px; the table scrolls inside its own frame. Cell padding is the card inset (`px-card`), so a table lines up with the cards around it.
+* Selection checkboxes have a 32px tap target.
+* The identifying cell holds a real link; row click is a convenience on top of it.
+
+**FilterBar.** The scope select and the search share a row; the search never forces a wrap (`basis-40 min-w-0`). With a selection, the bar becomes a selection bar with bulk actions.
+
+**SegmentedNav.** Link-based segments, where each choice is a URL (Mine / Everyone, a period). It never wraps: it scrolls in its own frame. For in-page view switches that aren't URLs, use `role="tablist"` buttons with the same styling.
+
+**Badge, StatusDot, PriorityBadge, ClaimBadge, ScorePill, ScoreRing, Freshness.**
+* Badges are 11px and `rounded-full`. Pick the variant by meaning (see Colour).
+* `PriorityBadge` is always dot plus word.
+* `ScorePill` opens its explanation in a `HoverPanel`, which works on tap as well as hover.
+* `Freshness` shows age and marks it stale past the window.
+
+**Note.** An inline callout: `neutral`, `quiet`, `info`, `success`, `warning` or `danger`. It always carries an icon and text, and uses `role="status"`. This is the in-page alert; banners are only for the shell (`DataSourceBanner`).
+
+**EmptyState, ErrorState, LoadingSkeleton, PermissionDenied, RateLimited, Confirmed.**
+* Every list and panel renders all of its states.
+* An empty state names the one next action. A loading skeleton keeps the final layout's size. An error says what happened and offers a retry.
+* `Confirmed` with an undo is preferred over a confirmation step wherever the action can be reversed.
+
+**Menu.** A dropdown for actions and choices, closed with Escape or a click outside, and fully keyboard-navigable. For more than about 7 actions, group them with separators.
+
+**HoverPanel.** An explanation anchored to its trigger that opens on hover, focus or tap. Use it for "why" content, never for actions.
+
+**Modal, JumpTo.** See [Overlays](#overlays).
+
+**Toast.** Transient confirmation of a background action, at most one at a time. Not for errors a person must act on; those go inline.
+
+**Sidebar, TopBar, the drawer.**
+* Desktop: a rail of stages beside a panel of pages, and the panel can be hidden.
+* Below `lg`: an off-canvas drawer with a scrim that closes on Escape, on navigation and on scrim tap.
+* The top bar carries the workspace switcher, search (⌘K) and the account menu.
+
+**SidebarQuota, QuotaBar.** Usage against a plan limit. The warning tone starts at 80%.
+
+**EvidenceList, BreakdownList, ActionRail.** Domain lists: claims with their sources, ranked bars, and per-item actions.
+
+### Overlays
+
+| Need | Use |
+|---|---|
+| Confirm a destructive action | `ConfirmButton` (inline), or `Confirmed` with an undo |
+| Edit a record | An inline panel under the control (`basis-full` in the header row) or an in-place form |
+| Explain a value | `HoverPanel` |
+| Choose an action | `Menu` |
+| Report a result | `FormMessage` inline; `Toast` for background work |
+| Go anywhere / run a command | `JumpTo` (⌘K), a modal by convention: it takes the keyboard, and Escape returns you |
+| A global reference with no anchor | `Modal` (keyboard shortcuts, `?`, hidden on touch screens) |
+
+Drawers and bottom sheets are not used for content. The navigation drawer is the one drawer. A new modal needs a reason in its pull request that this table doesn't cover.
+
+## Patterns
+
+**Page header.** An optional eyebrow (`hl-label`), then the `h1.hl-heading`, then one `text-ui text-fg-muted` description (`mt-1`, at most about 70ch). Actions sit on the right and wrap under on a phone, at `md` size, with at most one primary. A demo or data notice goes **under** the header.
+
+**Section.** A `SectionLabel` (`text-section`) or an eyebrow, then content `mt-3`. Sections are separated by `mt-section`.
+
+**Two left edges, and only two.**
+* Page-level elements sit on the **page gutter**: the page title, its description, page notices and `Figures`.
+* A section's heading, its description and its header-row actions sit at the **card inset** (`px-card`: 12px, 16px from `sm`), so they line up with the text inside the cards they introduce, not with the cards' borders.
+* `SectionLabel` carries the inset itself. Give a header row (label plus actions) or a description under a heading `hl-inset`. Inside that, `SectionLabel` drops its own inset, and inside a card it never applies.
+* A section of plain prose with no card under it takes `SectionLabel inset={false}`, so its title lines up with its paragraph.
+* Every card's content starts at that same inset, `StatCard` and the Needs-you queue cards included. The compact queue in the dashboard's 320px rail is the one exception: its cards and its heading share 12px.
+
+**List of records.** Use a `Card flush` with `divide-y` rows, each `px-card py-3`. The identifying text is a link, with metadata in `text-caption text-fg-muted` and controls on the right that wrap under on a phone.
+
+**Detail page.** A back link (`hl-hit`), the header with the verdict, then the next-step box. Content is two columns from `xl` (a main column plus a 340px side column), stacked below that.
+
+**Forms and settings.** One card per concern. Fields stack, with `space-y-5`. The save button sits at the card's foot and reports inline. Read-only facts render as text, not as disabled inputs.
+
+**AI output.** Mark it as AI (`ai` badge or tint). Every claim carries `ClaimBadge` and its evidence. A model never writes a fact without a source. A paid action is a button the person presses, never a page load.
+
+**Conversations and outreach.** Messages show the direction, the status badges and the age. Drafts awaiting approval show the approve, edit, redraft and reject actions inline. Nothing sends without a person approving it, below autonomy level 2.
+
+**Dashboards.** The rail of what needs a person comes first when stacked. Metrics go in `StatGrid`, breakdowns in cards, and the epistemic legend sits at the foot.
+
+## Accessibility (WCAG 2.2 AA)
+
+Acceptance criteria for every screen:
+
+* Text contrast is at least 4.5:1, and large text and graphics at least 3:1, in both themes.
+* Everything is operable by keyboard in a logical order. The skip link reaches `#main`, and focus is always visible.
+* Focus management:
+  * menus and dialogs return focus to their trigger;
+  * the drawer closes on Escape;
+  * nothing moves focus on page load.
+* Targets are at least 24×24 (with `hl-hit` where needed); controls aim for 32.
+* No information is carried by colour alone. Icons are `aria-hidden`, and icon-only controls are labelled.
+* Live results use `role="status"`, and state changes are announced (as in `ConfirmButton`).
+* Motion respects `prefers-reduced-motion` (use the duration tokens).
+* At 320px wide and 200% zoom, nothing is cut off and the page doesn't scroll sideways (1.4.10).
+* `a11y.spec.ts` runs axe on every screen at desktop and Pixel 7 width; a new screen is added there.
+
+## Rules for new code
+
+1. Use tokens only: no hex colour, `text-[Npx]`, `duration-[Nms]`, `z-N`, `rounded-[Npx]` or hand-written page gutters. `audit:site` `DS-01`…`DS-05` fails the build. Arbitrary values remain for one-off geometry (a chart's height, a 340px side column).
+2. Before writing markup, look for a component that already does the job. Add a variant before a copy. Six private `Figure` components and three hand-built segmented controls were the result of skipping this.
+3. When a component sets a default the caller may override, build its classes with `cnOverride`, not `cn`.
+4. Put a new component in `/kitchen-sink` in every state, and give it a test for the behaviour that isn't visual.
+5. Check the screen at 375 and 1440, in light and dark, before asking for review. `scripts/audit-density.mjs` measures gutters, insets and overflow across every route.
+
+## Exceptions
+
+* **The public site** (`(marketing)`, `_home/home.css`) has its own display scale and band rhythm. It shares colour and type tokens but not the in-app spacing rules.
+* **Printed report** (`/performance/report`): print styles drop the chrome and the page gutters.
+* **`/kitchen-sink`** may show values outside the scales to demonstrate them.
+
+## Roadmap
+
+Done (November 2026):
+* compact layout (`design/compact-redesign/PLAN.md`);
+* the type, radius, layer and motion tokens, with all 887 hard-coded font sizes migrated;
+* `cnOverride`;
+* `Figures`, `SegmentedNav`, `hl-page` and `hl-hit`;
+* the `DS-*` audit rules;
+* 32px controls on touch screens (`pointer-coarse:`).
+
+Next, in order:
+1. A `PageHeader` component, replacing the hand-built headers on about 40 pages.
+2. A `ListRow` component for the `Card flush` + `divide-y` pattern.
+3. A `Tabs` component for the in-page tab lists (Performance's breakdowns, Settings).
+4. Move the marketing pages onto the shared type tokens.
 
 ## Related
 
 * [Frontend](frontend.md)
+* [Design brief](../spec/04-design-brief.md)
 * [Vision and principles](../product/vision-and-principles.md)

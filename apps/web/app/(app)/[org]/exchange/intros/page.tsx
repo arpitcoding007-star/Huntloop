@@ -24,17 +24,17 @@ export default async function IntrosPage({ params }: { params: Promise<{ org: st
   const done = intros.filter((i) => !waiting.includes(i) && !live.includes(i));
 
   return (
-    <div className="mx-auto w-full max-w-[1000px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1000px]">
       <header>
         <h1 className="hl-heading text-fg">Introductions</h1>
-        <p className="mt-1 text-[13px] text-fg-muted">Conversations between buyers and suppliers. Only the buyer accepts, and only then are they named.</p>
+        <p className="mt-1 text-ui text-fg-muted">Conversations between buyers and suppliers. Only the buyer accepts, and only then are they named.</p>
       </header>
       {source !== "live" && (
         <div className="mt-6">
           <Note tone="info">There is no database on this deployment, so there are no introductions to show.</Note>
         </div>
       )}
-      <div className="mt-6 space-y-8">
+      <div className="mt-6 space-y-section">
         {intros.length === 0 ? (
           <EmptyState
             icon={Handshake}
@@ -57,7 +57,7 @@ function Section({ org, title, items }: { org: string; title: string; items: Int
   if (!items.length) return null;
   return (
     <section>
-      <h2 className="text-[13px] font-semibold tracking-label text-fg-muted uppercase">{title}</h2>
+      <h2 className="hl-inset text-micro font-semibold tracking-label text-fg-muted uppercase">{title}</h2>
       <div className="mt-3 space-y-2">
         {items.map((i) => {
           const counterpart = i.side === "buyer" ? (i.providerName ?? "A supplier") : (i.buyerName ?? "An anonymous buyer");
@@ -65,10 +65,10 @@ function Section({ org, title, items }: { org: string; title: string; items: Int
             <Card key={i.id}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <Link href={`/${org}/exchange/intros/${i.id}`} className="hl-focusable text-[15px] font-semibold text-fg hover:underline">
+                  <Link href={`/${org}/exchange/intros/${i.id}`} className="hl-focusable text-lead font-semibold text-fg hover:underline">
                     {counterpart}
                   </Link>
-                  <p className="mt-0.5 text-[12px] text-fg-muted">
+                  <p className="mt-0.5 text-caption text-fg-muted">
                     {i.side === "buyer" ? "You are buying" : "You are supplying"} · {i.offeringTitle}
                     {i.needSummary ? ` · “${i.needSummary}”` : i.categoryPath ? ` · ${i.categoryPath}` : ""}
                   </p>

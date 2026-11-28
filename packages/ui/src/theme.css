@@ -109,7 +109,39 @@
   --color-ignore-surface: var(--hl-priority-ignore-surface);
   --color-ignore-border: var(--hl-priority-ignore-border);
 
+  /* Type scale — the UI sizes, by role. `text-ui` (13) is the workhorse
+     for controls, rows and descriptions; `text-body` (14) is reading text;
+     `text-caption` (12) is metadata; `text-micro` (11) is the floor.
+     Font size only: line height stays with the element (body is 1.43), so
+     moving a class onto a token never moves a baseline. */
+  --text-micro: var(--hl-text-micro);
+  --text-caption: var(--hl-text-caption);
+  --text-ui: var(--hl-text-body-sm);
+  --text-body: var(--hl-text-body);
+  --text-lead: var(--hl-text-lead);
+  --text-subhead: var(--hl-text-h2);
+  /* Display steps: a section title, a card's headline, a metric. */
+  --text-section: 1.125rem;
+  --text-heading: var(--hl-text-h1);
+  --text-metric-sm: 1.5rem;
+  --text-metric: 1.75rem;
+
+  /* Spacing by role (tokens.css) — `p-card`, `px-card`, `mt-section`,
+     `space-y-stack`, `gap-grid`… each already responsive. */
+  --spacing-card: var(--hl-inset-card);
+  --spacing-compact: var(--hl-inset-compact);
+  --spacing-section: var(--hl-gap-section);
+  --spacing-stack: var(--hl-gap-stack);
+  --spacing-grid: var(--hl-gap-grid);
+  --spacing-head: var(--hl-gap-head);
+  --spacing-gutter: var(--hl-gutter);
+
+  /* Reading line height for paragraphs of prose. */
+  --leading-prose: 1.6;
+
   /* Radius */
+  --radius-tile: var(--hl-radius-tile);
+  --radius-callout: var(--hl-radius-callout);
   --radius-xs: var(--hl-radius-xs);
   --radius-sm: var(--hl-radius-sm);
   --radius-md: var(--hl-radius-md);

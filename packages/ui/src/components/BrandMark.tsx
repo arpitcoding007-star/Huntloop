@@ -1,5 +1,5 @@
 import { BRAND_MARK_DOT_R, BRAND_MARK_PATH, BRAND_MARK_STROKE } from "../brand";
-import { cn } from "../utils/cn";
+import { cnOverride } from "../utils/cn";
 
 /**
  * The Huntloop mark: a loop that spirals in and closes on a single target.
@@ -41,7 +41,7 @@ export function BrandMark({
     <svg
       viewBox="0 0 32 32"
       fill="none"
-      className={cn("size-6 shrink-0", className)}
+      className={cnOverride("size-6 shrink-0", className)}
       {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
     >
       <path

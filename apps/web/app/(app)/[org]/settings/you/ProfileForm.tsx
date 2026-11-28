@@ -46,7 +46,7 @@ export function ProfileForm({
       <CardHeader title="Your profile" description="Your name is shown to your team and used to sign drafts." />
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center gap-4">
-          <Avatar initials={name || profile.email || "You"} src={chosen ?? picture} className="size-16 text-[18px]" />
+          <Avatar initials={name || profile.email || "You"} src={chosen ?? picture} className="size-16 text-section" />
           <div className="min-w-[220px] flex-1 space-y-2">
             <div className="flex flex-wrap gap-2">
               {/* A real file input inside a visible label styled as the
@@ -55,7 +55,7 @@ export function ProfileForm({
               <label
                 htmlFor={fileId}
                 className={[
-                  "inline-flex h-9 cursor-pointer items-center gap-2 rounded-[8px] border border-line bg-surface px-3 text-[13px] font-medium text-fg",
+                  "inline-flex h-9 cursor-pointer items-center gap-2 rounded-tile border border-line bg-surface px-3 text-ui font-medium text-fg",
                   "hover:border-brand-border hover:bg-hover has-[:focus-visible]:shadow-[var(--hl-focus-ring)]",
                   !live || pending ? "pointer-events-none opacity-50" : "",
                 ].join(" ")}
@@ -123,7 +123,7 @@ export function ProfileForm({
                 )
               )}
             </div>
-            <p className="text-[12px] text-fg-muted">
+            <p className="text-caption text-fg-muted">
               Shown to your team. Cropped to a square and stored small; location and camera details are removed.
             </p>
           </div>

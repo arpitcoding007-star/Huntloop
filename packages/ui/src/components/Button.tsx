@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ComponentType, ReactNode } from "react";
-import { cn } from "../utils/cn";
+import { cn, cnOverride } from "../utils/cn";
 import { Anchor, type LinkComponent } from "../utils/link";
 
 /**
@@ -76,13 +76,17 @@ const VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: "h-7 px-2.5 text-[12px] gap-1.5",
-  md: "h-8 px-3 text-[13px] gap-2",
+  /* 28px for a mouse; 32px where the primary pointer is a finger. Two hundred
+     of these sit in list rows and card headers, where 28px is right for a
+     cursor and small for a thumb. Only the touch case grows, so a desktop
+     layout does not move. */
+  sm: "h-7 px-2.5 text-caption gap-1.5 pointer-coarse:h-8 pointer-coarse:px-3",
+  md: "h-8 px-3 text-ui gap-2",
   /* A page header's actions — the reference's "Sources" / "Analyze a URL"
      pair at 42 / radius 12 — and the marketing nav CTA. */
-  lg: "h-[42px] px-[18px] text-[15px] gap-2.5 rounded-[12px]",
+  lg: "h-[42px] px-[18px] text-lead gap-2.5 rounded-callout",
   /* Marketing only — the hero CTA: 46px at radius 12 (board 03). */
-  xl: "h-[46px] px-[22px] text-[15px] gap-2 rounded-[12px]",
+  xl: "h-[46px] px-[22px] text-lead gap-2 rounded-callout",
 };
 
 /* The press — Meridian's half-pixel of travel. Enough to feel like a key
@@ -94,7 +98,7 @@ const PRESS = "active:translate-y-[0.5px] motion-reduce:active:translate-y-0";
    the moment `xl` was added — the failure mode of a ternary chain with a
    default branch. */
 const ICON_ONLY: Record<ButtonSize, string> = {
-  sm: "w-7 px-0",
+  sm: "w-7 px-0 pointer-coarse:w-8 pointer-coarse:px-0",
   md: "w-8 px-0",
   lg: "w-[42px] px-0",
   xl: "w-[46px] px-0",
@@ -113,9 +117,14 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const iconOnly = !children;
-  const classes = cn(
+  /* Layered with `cnOverride`, each layer winning over the one before: the
+     base, then the size (`lg` has its own radius), then the icon-only shape
+     (no horizontal padding), then the variant, then the caller. Joined with
+     `cn` they collided — an icon-only button carried `px-3` and `px-0`, and
+     a large one `rounded-md` and its 12px radius, and CSS order decided. */
+  const base = cn(
     "hl-focusable inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap",
-    "transition-[background-color,border-color,color,box-shadow,transform] duration-[120ms] ease-out-hl",
+    "transition-[background-color,border-color,color,box-shadow,transform] duration-(--hl-duration-fast) ease-out-hl",
     PRESS,
     /* A control that cannot act must not animate as though it did. */
     "disabled:active:translate-y-0 aria-disabled:active:translate-y-0",
@@ -124,11 +133,9 @@ export function Button({
     // is still the right answer for a control that is momentarily busy, and
     // `pending` is the right answer for one that has nothing to do yet.
     "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
-    SIZES[size],
-    iconOnly && ICON_ONLY[size],
-    VARIANTS[variant],
-    className,
   );
+  const sized = cnOverride(cnOverride(base, SIZES[size]), iconOnly ? ICON_ONLY[size] : undefined);
+  const classes = cnOverride(cn(sized, VARIANTS[variant]), className);
 
   const content = (
     <>

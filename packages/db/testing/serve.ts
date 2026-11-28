@@ -1,6 +1,6 @@
 /** The isolated backend on a fixed port, for `npm run test:e2e:live`. Loopback only; see local-backend.ts. */
 import { createServer } from "node:http";
-import { LocalBackend } from "./local-backend.ts";
+import { LocalBackend, totp } from "./local-backend.ts";
 
 const backend = await LocalBackend.start();
 await backend.listen(3199);
@@ -10,13 +10,14 @@ createServer((req, res) => {
   req.on("data", (c) => (body += c));
   req.on("end", async () => {
     try {
-      const { op, ...a } = JSON.parse(body || "{}") as { op?: string; email?: string; text?: string; args?: unknown[] };
+      const { op, ...a } = JSON.parse(body || "{}") as { op?: string; email?: string; text?: string; args?: unknown[]; secret?: string };
       let out: unknown = null;
       if (op === "user") {
         const u = await backend.addUser(a.email ?? "");
         out = { ...u, session: backend.session(u) };
       } else if (op === "sql") out = await backend.sql(a.text ?? "", a.args ?? []);
       else if (op === "errors") out = backend.errors.splice(0);
+      else if (op === "totp") out = totp(a.secret ?? "");
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify(out));
     } catch (e) {

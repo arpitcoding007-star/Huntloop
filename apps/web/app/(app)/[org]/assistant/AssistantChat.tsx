@@ -121,7 +121,7 @@ export function AssistantChat({
       {(title || focus) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
-            {title && <h2 className="truncate text-[15px] font-medium text-fg">{title}</h2>}
+            {title && <h2 className="truncate text-lead font-medium text-fg">{title}</h2>}
             {focus && <Badge variant="neutral" size="sm">Focus: {focus}</Badge>}
           </div>
           {conversationId && (
@@ -153,7 +153,7 @@ export function AssistantChat({
       {turns.length === 0 ? (
         <Card>
           <CardBody className="space-y-3">
-            <p className="text-[13px] text-fg-secondary">
+            <p className="text-ui text-fg-secondary">
               Ask about your pipeline, your results or what to do next. Answers come only from this
               workspace&rsquo;s records, and say so when the records don&rsquo;t cover it. Correct an
               answer and it learns how you like them.
@@ -185,7 +185,7 @@ export function AssistantChat({
         <ol className="space-y-4" aria-live="polite">
           {turns.map((t, i) =>
             t.role === "user" ? (
-              <li key={i} className="ml-auto max-w-[85%] rounded-lg bg-brand-surface px-3.5 py-2.5 text-[14px] text-fg">
+              <li key={i} className="ml-auto max-w-[85%] rounded-lg bg-brand-surface px-3.5 py-2.5 text-body text-fg">
                 {t.content}
               </li>
             ) : (
@@ -200,7 +200,7 @@ export function AssistantChat({
             ),
           )}
           {pending && (
-            <li className="text-[13px] text-fg-muted" role="status">
+            <li className="text-ui text-fg-muted" role="status">
               Reading your workspace…
             </li>
           )}
@@ -208,14 +208,14 @@ export function AssistantChat({
       )}
 
       {error && (
-        <p role="alert" className="text-[13px] text-danger">
+        <p role="alert" className="text-ui text-danger">
           {error}
         </p>
       )}
 
       {canAsk && usual.length > 0 && (
         <div>
-          <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">Your usual questions</p>
+          <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">Your usual questions</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {usual.map((q) => (
               <Button key={q.text} size="sm" variant="secondary" disabled={pending} onClick={() => ask(q.text)}
@@ -256,7 +256,7 @@ export function AssistantChat({
           </Button>
         </form>
       ) : (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-ui text-fg-muted">
           {canWrite ? "Asking is not available on this deployment." : "Your role is read-only, so you cannot ask the assistant."}
         </p>
       )}
@@ -280,24 +280,24 @@ function AssistantAnswerCard({
     <Card>
       <CardBody className="space-y-3">
         {turn.example && <Badge variant="warning">Worked example</Badge>}
-        <p className="whitespace-pre-line text-[14px] leading-[1.6] text-fg">{turn.answer}</p>
+        <p className="whitespace-pre-line text-body leading-prose text-fg">{turn.answer}</p>
 
         {turn.citations.length > 0 && (
           <div>
-            <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">Based on</p>
+            <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">Based on</p>
             <ul className="mt-1 flex flex-wrap gap-1.5">
               {turn.citations.map((c) => (
                 <li key={c.ref}>
                   {c.href ? (
                     <Link
                       href={c.href}
-                      className="hl-focusable inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-0.5 text-[12px] text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg"
+                      className="hl-focusable inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-0.5 text-caption text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg"
                     >
                       {c.title}
                       <ArrowUpRight className="size-3" strokeWidth={1.75} />
                     </Link>
                   ) : (
-                    <span className="inline-flex rounded-md border border-line px-2 py-0.5 text-[12px] text-fg-muted">
+                    <span className="inline-flex rounded-md border border-line px-2 py-0.5 text-caption text-fg-muted">
                       {c.title}
                     </span>
                   )}
@@ -309,10 +309,10 @@ function AssistantAnswerCard({
 
         {turn.unresolved.length > 0 && (
           <div>
-            <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">Not in your records</p>
+            <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">Not in your records</p>
             <ul className="mt-1 space-y-0.5">
               {turn.unresolved.map((u) => (
-                <li key={u} className="text-[12px] text-fg-muted">
+                <li key={u} className="text-caption text-fg-muted">
                   · {u}
                 </li>
               ))}

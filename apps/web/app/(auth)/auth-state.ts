@@ -17,3 +17,10 @@ export const initialAuthState: AuthFormState = {
   message: "",
   email: "",
 };
+
+/** The second-step form's state: the one thing it can say is what went wrong. */
+export interface SecondStepState {
+  error: string;
+}
+
+export const initialSecondStepState: SecondStepState = { error: "" };

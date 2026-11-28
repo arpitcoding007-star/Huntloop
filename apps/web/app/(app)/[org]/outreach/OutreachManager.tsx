@@ -12,6 +12,8 @@ import {
   ConfirmButton,
   EmptyState,
   Field,
+  Figure,
+  Figures,
   FormMessage,
   Input,
   QuotaBar,
@@ -97,22 +99,22 @@ export function OutreachManager({
   const live = campaigns.filter((c) => c.status === "active");
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-section">
       {/* Stated at the top because it is the answer to "is anything emailing
           people right now?", and that should not require reading a list. */}
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
+      <Figures>
         <Figure label="Campaigns" value={campaigns.length} />
         <Figure label="Active" value={live.length} />
         <Figure
           label="Sending without approval"
           value={live.filter((c) => c.autonomyLevel >= 3).length}
         />
-      </div>
+      </Figures>
 
       <FormMessage result={result} />
 
       <section>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="hl-inset flex flex-wrap items-center justify-between gap-3">
           <SectionLabel>Campaigns</SectionLabel>
           {canWrite && !creating && (
             <Button size="sm" variant="secondary" icon={Plus} onClick={() => setCreating(true)}>
@@ -183,7 +185,7 @@ export function OutreachManager({
           />
           <CardBody>
             {mailboxes.length === 0 ? (
-              <p className="text-[13px] text-fg-muted">
+              <p className="text-ui text-fg-muted">
                 No mailbox is connected, so nothing can send yet. Campaigns can
                 still be written and reviewed.
               </p>
@@ -201,16 +203,6 @@ export function OutreachManager({
   );
 }
 
-function Figure({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
-        {label}
-      </p>
-      <p className="mt-0.5 font-mono text-[18px] text-fg">{value}</p>
-    </div>
-  );
-}
 
 /**
  * Connect a mailbox — one button per provider this deployment can offer.
@@ -278,7 +270,7 @@ function MailboxRow({
   return (
     <li className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[13px] font-medium text-fg">{mailbox.email}</span>
+        <span className="text-ui font-medium text-fg">{mailbox.email}</span>
         <Badge variant="neutral">{mailbox.provider}</Badge>
         <Badge variant={mailbox.status === "connected" ? "success" : "warning"}>
           {mailbox.status}
@@ -357,7 +349,7 @@ function CampaignCard({
           <Badge variant={campaign.autonomyLevel >= 3 ? "warning" : "neutral"}>
             autonomy {campaign.autonomyLevel}
           </Badge>
-          <span className="text-[12px] text-fg-muted">
+          <span className="text-caption text-fg-muted">
             {campaign.enrollmentCount === 0
               ? "Nobody enrolled"
               : `${campaign.enrollmentCount} enrolled`}
@@ -396,7 +388,7 @@ function SequenceList({
   return (
     <div className="space-y-4">
       {campaign.sequences.length === 0 ? (
-        <p className="text-[13px] text-fg-muted">
+        <p className="text-ui text-fg-muted">
           No sequence yet. A campaign with no sequence has nothing to send.
         </p>
       ) : (
@@ -461,9 +453,9 @@ function SequenceEditor({
   const [adding, setAdding] = useState(false);
 
   return (
-    <div className="rounded-md border border-line bg-surface px-4 py-3">
+    <div className="rounded-md border border-line bg-surface px-card py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[13px] font-medium text-fg">
+        <span className="text-ui font-medium text-fg">
           {sequence.name}{" "}
           <span className="font-normal text-fg-muted">v{sequence.version}</span>
         </span>
@@ -503,7 +495,7 @@ function SequenceEditor({
       )}
 
       {sequence.steps.length === 0 && !adding && (
-        <p className="mt-2 text-[12px] text-fg-muted">No steps yet.</p>
+        <p className="mt-2 text-caption text-fg-muted">No steps yet.</p>
       )}
     </div>
   );
@@ -538,14 +530,16 @@ function StepEditor({
   if (!open && step) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[12px] text-fg-muted">{position + 1}</span>
+        <span className="font-mono text-caption text-fg-muted">{position + 1}</span>
         <Badge variant="neutral">{step.kind}</Badge>
+        {/* Both kinds take the free width, so Edit sits at the row's end on
+            every step rather than beside the shorter "wait" text. */}
         {step.kind === "wait" ? (
-          <span className="text-[13px] text-fg-secondary">
+          <span className="min-w-0 flex-1 text-ui text-fg-secondary">
             wait {step.delayHours} hours
           </span>
         ) : (
-          <span className="min-w-0 flex-1 truncate text-[13px] text-fg-secondary">
+          <span className="min-w-0 flex-1 truncate text-ui text-fg-secondary">
             {step.subject || "No subject"}
           </span>
         )}
@@ -891,12 +885,12 @@ function EnrollmentList({
       </Button>
       {open && (
         <div className="mt-2 rounded-md border border-line-subtle">
-          {error && <p className="px-3 py-2 text-[13px] text-danger">{error}</p>}
-          {!rows && !error && <p className="px-3 py-2 text-[13px] text-fg-muted">Loading…</p>}
+          {error && <p className="px-3 py-2 text-ui text-danger">{error}</p>}
+          {!rows && !error && <p className="px-3 py-2 text-ui text-fg-muted">Loading…</p>}
           {rows && (
             <>
               {parked > 0 && (
-                <p className="border-b border-line-subtle bg-warning-surface px-3 py-2 text-[12px] text-warning-text">
+                <p className="border-b border-line-subtle bg-warning-surface px-3 py-2 text-caption text-warning-text">
                   {parked} waiting for a person — each says why.
                 </p>
               )}
@@ -905,12 +899,12 @@ function EnrollmentList({
                   <li key={r.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
                     <Link
                       href={`/${org}/opportunities/${r.opportunityId}`}
-                      className="hl-focusable min-w-0 flex-1 rounded-sm text-[13px] text-fg hover:underline"
+                      className="hl-focusable min-w-0 flex-1 basis-56 rounded-sm text-ui text-fg hover:underline"
                     >
                       {r.company}
                     </Link>
                     <Badge variant={ENROLLMENT_TONE[r.status] ?? "neutral"}>{r.status}</Badge>
-                    <span className="text-[12px] text-fg-muted">step {r.currentStep + 1}</span>
+                    <span className="text-caption text-fg-muted">step {r.currentStep + 1}</span>
                     {canWrite && (r.status === "parked" || r.status === "paused") && (
                       <Button
                         size="sm"
@@ -944,7 +938,7 @@ function EnrollmentList({
                       </Button>
                     )}
                     {r.parkedReason && (
-                      <p className="w-full text-[12px] text-fg-muted">{r.parkedReason}</p>
+                      <p className="w-full text-caption text-fg-muted">{r.parkedReason}</p>
                     )}
                   </li>
                 ))}

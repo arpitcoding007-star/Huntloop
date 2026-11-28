@@ -124,8 +124,8 @@ export function IntakeFlow({ org, categories }: { org: string; categories: Excha
                 <p
                   className={
                     t.role === "user"
-                      ? "max-w-[80%] rounded-lg bg-brand px-3 py-2 text-[14px] text-brand-ink"
-                      : "max-w-[80%] rounded-lg bg-field px-3 py-2 text-[14px] text-fg"
+                      ? "max-w-[80%] rounded-lg bg-brand px-3 py-2 text-body text-brand-ink"
+                      : "max-w-[80%] rounded-lg bg-field px-3 py-2 text-body text-fg"
                   }
                 >
                   {t.text}
@@ -156,7 +156,7 @@ export function IntakeFlow({ org, categories }: { org: string; categories: Excha
               if (answer.trim()) run(() => answerIntakeAction(org, { sessionId: state.sessionId!, answer }));
             }}
           >
-            {state.question && <p className="text-[14px] font-medium text-fg">{state.question}</p>}
+            {state.question && <p className="text-body font-medium text-fg">{state.question}</p>}
             {state.quickReplies.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {state.quickReplies.map((q) => (
@@ -224,7 +224,7 @@ function CategoryPicker({
           if (choice) onPick(choice);
         }}
       >
-        {prompt && <p className="text-[14px] font-medium text-fg">{prompt}</p>}
+        {prompt && <p className="text-body font-medium text-fg">{prompt}</p>}
         <CategorySelect categories={categories} value={choice} onChange={setChoice} />
         <Button type="submit" variant="primary" disabled={pending || !choice} pending={pending ? "Thinking…" : undefined}>
           Continue
@@ -356,8 +356,8 @@ function ReviewCard({ org, categories, state }: { org: string; categories: Excha
         }}
       >
         <div>
-          <h2 className="text-[15px] font-semibold text-fg">Check your request</h2>
-          <p className="mt-1 text-[13px] text-fg-muted">
+          <h2 className="text-lead font-semibold text-fg">Check your request</h2>
+          <p className="mt-1 text-ui text-fg-muted">
             Nothing is saved until you confirm. Anything left empty is recorded as unknown, never guessed.
           </p>
         </div>
@@ -437,7 +437,7 @@ function ReviewCard({ org, categories, state }: { org: string; categories: Excha
         </div>
 
         <fieldset>
-          <legend className="text-[11px] leading-4 font-semibold tracking-label text-fg-muted uppercase">
+          <legend className="text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase">
             Who may see this request
           </legend>
           <div className="mt-2 space-y-2">
@@ -457,8 +457,8 @@ function ReviewCard({ org, categories, state }: { org: string; categories: Excha
                   onChange={() => setVisibility(v.level)}
                 />
                 <span>
-                  <span className="block text-[14px] font-medium text-fg">{v.label}</span>
-                  <span className="block text-[12px] text-fg-muted">{v.detail}</span>
+                  <span className="block text-body font-medium text-fg">{v.label}</span>
+                  <span className="block text-caption text-fg-muted">{v.detail}</span>
                 </span>
               </label>
             ))}
@@ -483,7 +483,7 @@ function ReviewCard({ org, categories, state }: { org: string; categories: Excha
         />
 
         {missingRequired.length > 0 && (
-          <p className="text-[12px] text-fg-muted">
+          <p className="text-caption text-fg-muted">
             Still unknown: {missingRequired.map((a) => a.label).join(", ")}. Suppliers match better with these, but you can save without them.
           </p>
         )}
@@ -505,9 +505,9 @@ function SupplierPreview({ level, fields }: { level: number; fields: Parameters<
   const card = previewCard(level, fields);
   return (
     <div className="rounded-md border border-dashed border-line-strong p-4">
-      <p className="text-[11px] leading-4 font-semibold tracking-label text-fg-muted uppercase">What a matched supplier sees</p>
+      <p className="text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase">What a matched supplier sees</p>
       {card.visible ? (
-        <dl className="mt-2 grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[140px_1fr]">
+        <dl className="mt-2 grid gap-x-4 gap-y-1 text-ui sm:grid-cols-[140px_1fr]">
           {card.rows.map((r) => (
             <div key={r.label} className="contents">
               <dt className="text-fg-muted">{r.label}</dt>
@@ -516,7 +516,7 @@ function SupplierPreview({ level, fields }: { level: number; fields: Parameters<
           ))}
         </dl>
       ) : null}
-      <p className="mt-2 text-[12px] text-fg-muted">{card.note}</p>
+      <p className="mt-2 text-caption text-fg-muted">{card.note}</p>
     </div>
   );
 }

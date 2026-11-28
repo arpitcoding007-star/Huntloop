@@ -129,7 +129,7 @@ export function ScoreRing({
           strokeDasharray={`${value} 100`}
           strokeLinecap="round"
           transform={`rotate(-90 ${c} ${c})`}
-          className={cn(arc, "transition-[stroke-dasharray] duration-[280ms] ease-out-hl")}
+          className={cn(arc, "transition-[stroke-dasharray] duration-(--hl-duration-slow) ease-out-hl")}
         />
       )}
       <text

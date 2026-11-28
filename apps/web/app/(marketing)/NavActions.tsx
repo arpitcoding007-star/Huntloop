@@ -31,7 +31,7 @@ export function NavActions({
     <>
       <Link
         href="/login"
-        className="hl-focusable rounded-sm px-3 py-1.5 text-[13px] text-fg-secondary hover:text-fg"
+        className="hl-focusable rounded-sm px-3 py-1.5 text-ui text-fg-secondary hover:text-fg"
       >
         Sign in
       </Link>

@@ -68,15 +68,15 @@ export function PriorityBadge({
          filled 6px dot in the scale's fill and the word in its text leaf. */
       triggerClassName={cn(
         "inline-flex items-center gap-1.5 rounded-full border font-semibold whitespace-nowrap",
-        size === "sm" ? "h-5 px-2 text-[11px]" : "h-6 px-2.5 text-[12px]",
+        size === "sm" ? "h-5 px-2 text-micro" : "h-6 px-2.5 text-caption",
         STYLES[priority],
       )}
       panel={
         <>
-          <span className="block text-[11px] font-semibold tracking-label text-fg-muted uppercase">
+          <span className="block text-micro font-semibold tracking-label text-fg-muted uppercase">
             {priority}
           </span>
-          <span className="mt-1.5 block text-[12px] leading-[1.5] text-fg-secondary">
+          <span className="mt-1.5 block text-caption leading-normal text-fg-secondary">
             {reason}
           </span>
         </>

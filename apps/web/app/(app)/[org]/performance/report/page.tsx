@@ -52,7 +52,7 @@ export default async function PerformanceReportPage({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link
           href={`/${org}/performance?period=${period}&scope=${scope}`}
-          className="hl-focusable rounded-sm text-[13px] text-fg-muted hover:text-fg-secondary"
+          className="hl-focusable hl-hit rounded-sm text-ui text-fg-muted hover:text-fg-secondary"
         >
           ← Back to Performance
         </Link>
@@ -70,28 +70,28 @@ export default async function PerformanceReportPage({
         <div className="mb-5">
           <BrandLink />
         </div>
-        <p className="text-[12px] text-fg-muted">{chrome.orgName}</p>
-        <h1 className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">Performance report</h1>
-        <p className="mt-1 text-[13px] text-fg-secondary">
+        <p className="text-caption text-fg-muted">{chrome.orgName}</p>
+        <h1 className="mt-1 text-metric-sm font-semibold tracking-[-0.02em]">Performance report</h1>
+        <p className="mt-1 text-ui text-fg-secondary">
           {PERIOD_LABEL[period]} ({p.window.from.slice(0, 10)} to {p.window.to.slice(0, 10)}) ·{" "}
           {scope === "mine" ? "Opportunities owned by the person who made this report" : "Whole workspace"} · generated{" "}
           {generated}
         </p>
         {source !== "live" && (
-          <p className="mt-2 text-[12px] text-warning-text">
+          <p className="mt-2 text-caption text-warning-text">
             Example data — this deployment has no database connected. Nothing here describes a real company.
           </p>
         )}
-        {data.partial && <p className="mt-2 text-[12px] text-warning-text">{data.partial}</p>}
+        {data.partial && <p className="mt-2 text-caption text-warning-text">{data.partial}</p>}
       </header>
 
       <Section title="What the data says">
         {p.insights.length === 0 ? (
-          <p className="text-[13px] text-fg-secondary">
+          <p className="text-ui text-fg-secondary">
             Nothing stands out: no group differs from the rest by more than chance, and nothing is stalled.
           </p>
         ) : (
-          <ul className="list-disc space-y-2 pl-5 text-[13px]">
+          <ul className="list-disc space-y-2 pl-5 text-ui">
             {p.insights.map((i) => (
               <li key={i.id}>
                 {i.headline} <span className="text-fg-muted">{i.basis}</span>
@@ -120,7 +120,7 @@ export default async function PerformanceReportPage({
       </Section>
 
       <Section title="Pipeline value">
-        <p className="text-[13px]">
+        <p className="text-ui">
           Open pipeline <strong>{money(p.pipeline.openCents)}</strong> from {p.pipeline.openWithValue} of{" "}
           {p.pipeline.openCount} open deals with a value entered. Won this period{" "}
           <strong>{money(p.pipeline.wonCents)}</strong> ({p.pipeline.wonCount} won, {p.pipeline.wonWithValue} with a
@@ -130,7 +130,7 @@ export default async function PerformanceReportPage({
 
       <Section title="Where replies come from (first channel)">
         {p.breakdowns.channel.length === 0 ? (
-          <p className="text-[13px] text-fg-secondary">Nobody was first contacted in this period.</p>
+          <p className="text-ui text-fg-secondary">Nobody was first contacted in this period.</p>
         ) : (
           <Table
             head={["Channel", "Contacted", "Replied", "Reply rate", "Meetings"]}
@@ -149,7 +149,7 @@ export default async function PerformanceReportPage({
 
       <Section title="Why deals ended">
         {p.reasons.lost.length + p.reasons.disqualified.length === 0 ? (
-          <p className="text-[13px] text-fg-secondary">No deal was lost or ruled out with a reason in this period.</p>
+          <p className="text-ui text-fg-secondary">No deal was lost or ruled out with a reason in this period.</p>
         ) : (
           <Table
             head={["Reason", "Lost", "Not a fit"]}
@@ -164,7 +164,7 @@ export default async function PerformanceReportPage({
 
       <Section title="Stalled deals">
         {p.stalled.length === 0 ? (
-          <p className="text-[13px] text-fg-secondary">Nothing at meeting or proposal stage has gone quiet for 14+ days.</p>
+          <p className="text-ui text-fg-secondary">Nothing at meeting or proposal stage has gone quiet for 14+ days.</p>
         ) : (
           <Table head={["Company", "Stage", "Days without activity"]} rows={p.stalled.slice(0, 20).map((s) => [s.company, s.stage, s.idleDays])} />
         )}
@@ -172,7 +172,7 @@ export default async function PerformanceReportPage({
 
       <Section title="Competitors">
         {active.length === 0 ? (
-          <p className="text-[13px] text-fg-secondary">No competitors have been accepted in this workspace.</p>
+          <p className="text-ui text-fg-secondary">No competitors have been accepted in this workspace.</p>
         ) : (
           <Table
             head={["Competitor", "Tier", "Prospects using them", "Evaluating", "Deals lost to them", "Our advantage"]}
@@ -186,13 +186,13 @@ export default async function PerformanceReportPage({
             ])}
           />
         )}
-        <p className="mt-2 text-[11px] text-fg-muted">
+        <p className="mt-2 text-micro text-fg-muted">
           Prospect counts are evidence-backed signals only. Losses are all-time, from reasons recorded when deals were lost.
         </p>
       </Section>
 
       <Section title="What it cost">
-        <p className="text-[13px]">
+        <p className="text-ui">
           Model spend {money(p.cost.aiCents)}
           {p.cost.perMeetingCents !== null && <> · {money(p.cost.perMeetingCents)} per meeting</>}
           {p.cost.perQualifiedCents !== null && <> · {money(p.cost.perQualifiedCents)} per qualified opportunity</>} ·
@@ -207,7 +207,7 @@ export default async function PerformanceReportPage({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-6 break-inside-avoid">
-      <h2 className="mb-2 text-[12px] font-semibold tracking-label text-fg-secondary uppercase">{title}</h2>
+      <h2 className="mb-2 text-caption font-semibold tracking-label text-fg-secondary uppercase">{title}</h2>
       {children}
     </section>
   );
@@ -223,11 +223,11 @@ function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
       role="region"
       aria-label={`${head.join(", ")} table`}
     >
-      <table className="w-full border-collapse text-[13px]">
+      <table className="w-full border-collapse text-ui">
         <thead>
           <tr>
             {head.map((h, i) => (
-              <th key={i} className="border-b border-line py-1.5 pr-3 text-left text-[12px] font-medium text-fg-muted">
+              <th key={i} className="border-b border-line py-1.5 pr-3 text-left text-caption font-medium text-fg-muted">
                 {h}
               </th>
             ))}

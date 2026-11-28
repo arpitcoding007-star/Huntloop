@@ -5,6 +5,47 @@
 /* Tailwind must scan the design-system package for class names. */
 @source "../../../packages/ui/src";
 
+/* A section's heading, its description and its actions, inset by the card
+   inset (`--hl-inset-card`: 12px, 16px from sm) so they line up with the text inside the cards
+   they introduce rather than with the cards' borders. Page-level elements —
+   the title, notices, counts — stay on the page gutter; this is the step
+   between the two. SectionLabel carries it already; use this on a header
+   row (label + actions) or a description under a section heading. */
+@utility hl-inset {
+  padding-inline: var(--hl-inset-card);
+}
+
+/* A tap target bigger than what it draws. A standalone text link or a small
+   icon button keeps its visual size, and an invisible box around it takes
+   the hit area past 24px — WCAG 2.2's 2.5.8 floor — without moving the
+   layout. The same technique ConfirmButton uses. Not for links inside a
+   sentence, which are exempt and whose boxes would overlap the next line. */
+@utility hl-hit {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+}
+
+/* The page inside the app shell: centred, with the gutters every in-app page
+   shares — 16px on a phone, 20px on a tablet, 24px on a desktop — and room
+   under the last block. Each page sets only its own `max-w-[…]`.
+
+   Forty-five pages used to type `px-6 py-8 lg:px-8` by hand, which gave a
+   375px phone 24px gutters and a 32px gap above the title: a seventh of the
+   width and most of a line of the first screen, spent before any content. A
+   utility rather than a component, so a page can still add `grid`, `gap-*`
+   or a `pb-0` beside it. */
+@utility hl-page {
+  width: 100%;
+  margin-inline: auto;
+  /* The spacing-by-role tokens in tokens.css: 16 / 20 / 24 at the sides. */
+  padding: var(--hl-page-top) var(--hl-gutter) var(--hl-page-bottom);
+}
+
 ::selection {
   background: color-mix(in srgb, var(--hl-brand) 30%, transparent);
   color: var(--hl-text);
