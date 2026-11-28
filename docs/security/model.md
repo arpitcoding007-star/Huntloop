@@ -28,6 +28,7 @@ convenience that improves the experience of a boundary it does not enforce.
 | XSS | Nonce-based CSP with `strict-dynamic` |
 | Clickjacking | `X-Frame-Options: DENY` + `frame-ancestors 'none'` |
 | Open redirect after login | `lib/safe-next.ts` validates `?next=` |
+| Someone with access to a person's email signs in as them | Two-step sign-in (opt-in authenticator app): the proxy sends a first-step session to `/login/verify` until a code is entered. The database half is ML-2b, below |
 | A tampered Server Action payload | Zod at the edge, `SEC-VAL` enforced |
 | Unbounded input to make us pay for tokenization | Every string and array is bounded |
 
@@ -173,13 +174,41 @@ encryption — reusing an IV under GCM is not a weakness, it is a break.
 
 Connecting is **refused** when the key is unset, rather than storing plain text.
 
+## Two-step sign-in
+
+Opt-in, per person, under Settings → You (ML-2). It uses Supabase Auth's
+TOTP factors: the secret is generated and kept by Supabase in
+`auth.mfa_factors`, shown to the person once as a QR code and as text, and
+never stored by Huntloop. A session's access token carries `aal1` after the
+email link and `aal2` after a code. `lib/two-step.ts` `needsSecondStep`
+decides, from the factors `getUser()` returned and the verified token's
+claim, whether a session must pass the second step; `proxy.ts` and the
+`/login/verify` page both ask it.
+
+- Up to two authenticators per person, so a spare device covers a lost one.
+- Removing one takes a current code, and Supabase refuses it from a
+  first-step session.
+- A set-up that was started and never confirmed protects nothing and is
+  cleared on the next attempt.
+
+**Recovery.** No workspace role can remove another person's authenticator.
+An operator can, in the Supabase dashboard (Authentication → Users → the
+person → their factor), after confirming identity some way other than the
+email account that may have been lost or taken.
+
+**What is not enforced yet.** Like the rest of `proxy.ts`, the redirect is
+the convenience layer. A first-step token used directly against the REST API
+is not refused by the database until the membership helpers require `aal2`
+for anyone with a verified factor (ML-2b, a migration).
+
 ## Known gaps
 
 | Gap | Severity | Status |
 |---|---|---|
 | CSP is report-only | Medium | Deliberate; flip after a quiet week |
 | No load test of the rate limiter | Medium | Proven at the database level only |
-| `audit_logs` is write-only | Low | Forensic-only until a read surface exists |
+| `audit_logs` covers application actions only | Low | Settings → Activity reads it and exports it as CSV (ML-9); sign-ins live in Supabase Auth's own log |
+| No MFA enforcement in the database (ML-2b) | Medium | Two-step sign-in is enforced by `proxy.ts`; the migration is planned |
 | No SSO / SCIM | Low | Deferred |
 | No automated schema-drift check | Medium | `types.ts` is hand-maintained |
 | Two moderate dev-only advisories (`vitest`) | Low | `npm audit --audit-level=high` is clean |

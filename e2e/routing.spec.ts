@@ -57,6 +57,33 @@ test.describe("crawler routes", () => {
     expect(body).toContain("Sitemap:");
   });
 
+  test("llms.txt is served to a visitor with no session, and links only real pages (ML-18)", async ({ request }) => {
+    const response = await request.get("/llms.txt", { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    const body = await response.text();
+    expect(body.startsWith("# Huntloop\n")).toBe(true);
+    const links = [...body.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map((m) => new URL(m[1]!).pathname);
+    expect(links.length).toBeGreaterThan(4);
+    for (const path of links) {
+      expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBeLessThan(400);
+    }
+  });
+
+  test("security.txt is not published without a contact address, and is not a login wall (ML-8)", async ({ request }) => {
+    // The demo deployment has no legal facts, so there is no contact to list.
+    const response = await request.get("/.well-known/security.txt", { maxRedirects: 0 });
+    expect(response.status()).toBe(404);
+  });
+
+  test("the home page describes itself in JSON-LD, in its own words (ML-17)", async ({ page }) => {
+    await page.goto("/");
+    const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(blocks).toHaveLength(1);
+    const graph = (JSON.parse(blocks[0]!) as { "@graph": { "@type": string; description?: string }[] })["@graph"];
+    expect(graph.map((n) => n["@type"])).toEqual(["Organization", "SoftwareApplication"]);
+    expect(graph[1]!.description).toContain("Know who needs you before you reach out.");
+  });
+
   test("sitemap.xml is served, not redirected to /login", async ({ request }) => {
     const response = await request.get("/sitemap.xml", { maxRedirects: 0 });
     expect(response.status()).toBe(200);

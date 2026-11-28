@@ -358,7 +358,7 @@ export function Menu({
                               setCursor(at);
                             }}
                             className={cn(
-                              "hl-focusable flex size-6 items-center justify-center rounded-sm transition-colors duration-(--hl-duration-fast)",
+                              "hl-focusable flex size-6 pointer-coarse:size-8 items-center justify-center rounded-sm transition-colors duration-(--hl-duration-fast)",
                               checked
                                 ? "bg-toolbar-hover text-fg"
                                 : "text-fg-muted hover:bg-hover hover:text-fg",

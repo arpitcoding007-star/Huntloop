@@ -9,6 +9,37 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- Needs you can be worked from the keyboard: Tab to the list, then **j**
+  and **k** (or the arrow keys) move between items, **Enter** opens one and
+  **s** snoozes it. The list is one tab stop, and the keys act only while an
+  item itself has focus, so typing in a form is never taken over.
+- Settings → Activity has **Download CSV**: the whole activity log, oldest
+  first, for owners and admins, with the screen's labels beside the raw
+  action codes. The screen still shows the newest 200. Each download is
+  itself recorded.
+- Settings → General shows **Plan and usage**: model runs, emails,
+  enrichments and qualified opportunities this month, and seats, each as
+  "412 of 1,000", with a warning from four fifths of a limit. Until now a
+  team learned of a limit only when an action was refused. Every member
+  sees it; a counter that cannot be read says so instead of "unlimited".
+- Performance → Where replies come from has a **Won** column, so each split
+  (priority, source, trigger, channel, owner, product) shows wins after the
+  first contact beside replies and meetings. Under Priority it is the check
+  on the score: whether Hot companies are won more often, not only answered
+  more often. The segments CSV carries it too.
+- The site describes itself to machines, in its own words: JSON-LD on the
+  home page (the organisation and the product, no prices or ratings),
+  `/llms.txt` for AI assistants (built from the same lists as the use-case
+  and comparison pages), and `/.well-known/security.txt` (RFC 9116), which
+  stays a 404 until a contact address is supplied in `lib/legal.ts`.
+  `audit:site` checks all three (SEO-MACHINE).
+- Two-step sign-in. Settings → You adds an authenticator app (scan a QR code
+  or type the key, then confirm with a code), up to two per person so a spare
+  device can stand in for a lost one. Once on, the email link is followed by
+  a six-digit code before any workspace page opens; removing an authenticator
+  takes a current code. Built on Supabase Auth's factors: no migration, and
+  Huntloop stores no secret. The database does not yet refuse a first-step
+  session's direct REST calls (ML-2b, a migration).
 - **Needs migration 0072.** Settings → You takes a profile picture. It is
   cropped to a 256px JPEG in the browser, stripped of location and camera
   details, and shown in the account menu, which now also uses the name edited
@@ -27,6 +58,9 @@ ship from.
   and `audit:site` NAV-04 fails when a page has no entry. ICP carries its AI
   badge under Settings as well as Company. First of eight steps in
   `design/navigation/PLAN.md`.
+- On a touch screen every control is at least 32px: small buttons, icon
+  buttons, segmented controls, tabs, the ask-about chips, the theme toggle
+  and close buttons. Desktop layouts do not move.
 - The design system is written down and enforced
   (`docs/architecture/design-system.md`). Type, radius, layer and motion
   values are named tokens (`text-ui`, `rounded-tile`, `z-(--hl-z-popover)`,
@@ -62,6 +96,12 @@ ship from.
   Command Center by a third.
 
 ### Fixed
+- The approval screen shows the person approving what the send gate and the
+  banned-phrase list find in a draft (an unfilled placeholder, a link to
+  somewhere neither side owns, "touch base"…), as advice under **Check
+  before you approve**. Both checks existed, but the gate ran only before
+  unattended sends and the banned list only on the AI's own output, although
+  the list was documented as applying to a person's edits too.
 - The ⌘K palette always reopens empty. Pressing Escape and then ⌘K quickly,
   especially after a jump, could bring the last query back.
 - Performance's period picker no longer makes the page wider than a phone.
@@ -77,11 +117,26 @@ ship from.
   historical.
 - `/complete-project` (`.claude/commands/`) works through the remaining
   code-side items one pull request at a time.
+- The feature reference (`docs/product/features.md`) is generated from the
+  capability catalogue by `node scripts/features-doc.mjs`, and `audit:site`
+  fails when the two disagree (DOC-FEATURES). The hand-written page dated
+  from September and contradicted the code. The catalogue now records the
+  profile picture and the engine-stopped alert as built, and the bare domain
+  as live. The status page and master guide count migration 0072.
 
 ### Engineering
+- An evaluation for email drafting (`packages/ai/evals/personalize-message`):
+  20 reviewed cases run through the real task and graded by its own
+  validation, the send gate, house rules and a Claude Sonnet 5.5 judge on
+  grounding, with a report per run. Its self-test runs in `npm test` with no
+  API call; `npm run eval:drafts -- --live` measures the first live run once
+  a key exists.
 - Lint reports no warnings: three unused `eslint-disable` directives are gone.
-- The engine's 5,400-line test file is split into twelve files by subject
-  under `packages/jobs/scripts/verify-jobs/`. The same 648 checks run.
+- The two longest test files are split by subject: the engine's into twelve
+  files under `packages/jobs/scripts/verify-jobs/` (the same 648 checks), and
+  the migrations suite into thirteen under
+  `packages/db/scripts/verify-migrations/` (the same 771 checks, in the same
+  order).
 
 ## [0.2.0] — 2026-11-26
 

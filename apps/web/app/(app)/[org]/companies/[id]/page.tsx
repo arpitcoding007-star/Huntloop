@@ -176,7 +176,7 @@ export default async function CompanyPage({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`${p.name} on LinkedIn`}
-                            className="hl-focusable inline-flex size-7 items-center justify-center rounded-md border border-line bg-surface text-fg-secondary hover:bg-hover"
+                            className="hl-focusable inline-flex size-7 pointer-coarse:size-8 items-center justify-center rounded-md border border-line bg-surface text-fg-secondary hover:bg-hover"
                           >
                             <BriefcaseBusiness className="size-3" strokeWidth={1.75} />
                           </a>

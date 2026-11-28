@@ -40,9 +40,9 @@ const read = (p) => {
 };
 const has = (p) => existsSync(join(ROOT, p));
 
-/** The engine suite: `verify-jobs.ts` and the subject files it runs. */
-const jobsSuite = () =>
-  ["packages/jobs/scripts/verify-jobs.ts", ...walk("packages/jobs/scripts/verify-jobs")].map((p) => read(p) ?? "").join("\n");
+/** A split test suite: its entry file and the subject files beside it, as one text. */
+const suite = (entry) => [entry, ...walk(entry.replace(/\.ts$/, ""))].map((p) => read(p) ?? "").join("\n");
+const jobsSuite = () => suite("packages/jobs/scripts/verify-jobs.ts");
 
 /** Every file under `dir`, recursively, skipping build and dependency output. */
 function walk(dir, out = []) {
@@ -343,7 +343,11 @@ function check(phase, id, title, ok, sev, detail) {
   for (const f of walk("apps/web/app")) {
     if (!f.endsWith(".tsx")) continue;
     const src = read(f) ?? "";
-    const hits = [...src.matchAll(/<a\s[^>]*href=[{"]`?\/(?!\/)/g)].length;
+    /* A `download` link is a file, not a page: `next/link` would attempt a
+       client-side navigation to a route handler, so a raw <a> is right. */
+    const hits = [...src.matchAll(/<a\s[^>]*>/g)].filter(
+      (m) => /href=[{"]`?\/(?!\/)/.test(m[0]) && !/\sdownload[\s>=]/.test(m[0]),
+    ).length;
     if (hits) {
       rawInternal += hits;
       offenders.push(`${relative(".", f).split(sep).join("/")}(${hits})`);
@@ -744,6 +748,20 @@ function check(phase, id, title, ok, sev, detail) {
   check(8, "SEO-BASE", "metadataBase is set", layout.includes("metadataBase"), "fail");
   check(8, "SEO-OG", "Open Graph tags are set", layout.includes("openGraph"), "warn");
 
+  /* ML-17, ML-18, ML-8: the site described for machines, in its own words
+     (lib/machine-readable.ts). Fails if the home page loses its JSON-LD, or
+     either text file loses its route or falls behind the session guard. */
+  const home = read("apps/web/app/(marketing)/page.tsx") ?? "";
+  const guard = proxySource();
+  const machineMissing = [
+    home.includes('type="application/ld+json"') ? null : "home page JSON-LD",
+    has("apps/web/app/llms.txt/route.ts") && guard.includes("llms\\\\.txt") ? null : "llms.txt route or its guard exclusion",
+    has("apps/web/app/.well-known/security.txt/route.ts") && guard.includes("\\\\.well-known/security\\\\.txt")
+      ? null
+      : "security.txt route or its guard exclusion",
+  ].filter(Boolean);
+  check(8, "SEO-MACHINE", "JSON-LD, llms.txt and security.txt are in place and outside the guard", machineMissing.length === 0, "fail", machineMissing.join(", ") || null);
+
   // A crawler route behind the auth guard is a policy nothing can read.
   const mw = proxySource();
   check(
@@ -927,6 +945,27 @@ function check(phase, id, title, ok, sev, detail) {
   const hasE2E =
     has("playwright.config.ts") || has("cypress.config.ts") || has("e2e");
   check(9, "TEST-E2E", "An end-to-end suite exists", hasE2E, "warn", "No browser-level test covers sign-in or onboarding.");
+}
+
+/* ── Phase 1 — The feature reference is a view of the catalogue (DOC-FEATURES) ── */
+
+{
+  /*
+   * docs/product/features.md was hand-written in September and drifted from
+   * the code while brochure/catalogue.mjs, which the PDFs and pass 22 read,
+   * stayed current. The page is now generated from the catalogue; this fails
+   * when someone edits one without the other.
+   */
+  const { renderFeatures } = await import("./features-doc.mjs");
+  const have = (read("docs/product/features.md") ?? "").replace(/\r\n/g, "\n");
+  check(
+    1,
+    "DOC-FEATURES",
+    "docs/product/features.md matches brochure/catalogue.mjs",
+    have === renderFeatures(),
+    "fail",
+    "Regenerate it: node scripts/features-doc.mjs",
+  );
 }
 
 /* ── Phase 3 — Fixture-backed screens ───────────────────────────────────── */
@@ -1250,7 +1289,7 @@ function check(phase, id, title, ok, sev, detail) {
   check(6, "TEST-C9", "Enrol, then start: released, and a full quota waits instead of stranding mail",
     /PANEL-302/.test(jobsTests) && /PANEL-301/.test(read("apps/web/lib/data/outreach-release.test.ts") ?? ""), "fail", "the PANEL-301/302 scenarios are gone");
   check(6, "TEST-C10", "A retired profile's searches are never claimed again",
-    /claim_due_discovery_queries/.test(read("packages/db/scripts/verify-migrations.ts") ?? ""), "fail", "no claim_due_discovery_queries assertion in verify-migrations.ts");
+    /claim_due_discovery_queries/.test(suite("packages/db/scripts/verify-migrations.ts")), "fail", "no claim_due_discovery_queries assertion in the migrations suite");
 }
 
 /* ── Phase 5 — The Exchange firewall stays wired (FW-01) ───────────────── */

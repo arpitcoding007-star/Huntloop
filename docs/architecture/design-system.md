@@ -171,7 +171,7 @@ Every interactive element has all of these, in order of precedence:
 | Invalid | `aria-invalid` turns the border to danger; the message sits under the field (`Field`) |
 | Busy | The label changes ("Saving…"), the control disables, and the page doesn't jump |
 
-**Touch targets.** The floor is WCAG 2.2's 24×24 (2.5.8), and controls aim for 32px or more. A target that draws smaller (a standalone text link, a small icon button, a table checkbox) gets an invisible larger hit area: the `hl-hit` utility, the `ConfirmButton` overlay, or a wrapping `label` as in `DataTable`. Links inside a sentence are exempt.
+**Touch targets.** The floor is WCAG 2.2's 24×24 (2.5.8), and controls aim for 32px or more. Where the primary pointer is a finger (`pointer-coarse:`), every control is at least 32px: `sm` buttons, icon buttons, segments, tabs, chips, the theme toggle and close buttons all step up from 28px or less. A mouse layout never moves. A target that draws smaller (a standalone text link, a small icon button, a table checkbox) gets an invisible larger hit area: the `hl-hit` utility, the `ConfirmButton` overlay, or a wrapping `label` as in `DataTable`. Links inside a sentence are exempt.
 
 ## Components
 
@@ -179,7 +179,7 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 
 **Button.**
 * Variants: `primary` (one per view, the main action), `secondary` (bordered, the default), `ghost` (tertiary, inside dense rows), `danger` and `destructive`.
-* Sizes: `sm` 28, `md` 32 (the app default, including page headers), `lg` 42 (focused flows), `xl` 46 (marketing).
+* Sizes: `sm` 28 (32 on touch), `md` 32 (the app default, including page headers), `lg` 42 (focused flows), `xl` 46 (marketing).
 * Icon-only buttons need an `aria-label`. A button that has nothing to do yet takes `pending="why"` rather than a silent `disabled`. In a row that may wrap, use `secondary` rather than `ghost`, so the wrapped line doesn't look indented.
 
 **ConfirmButton.** Destructive actions arm in place. The first click turns the button red and says "Confirm", and it disarms on blur, Escape or after 4s. This replaces confirmation dialogs.
@@ -323,13 +323,13 @@ Done (November 2026):
 * `Figures`, `SegmentedNav`, `hl-page` and `hl-hit`;
 * the `DS-*` audit rules;
 * the route registry, and the 48px top bar aligned to the sidebar (`design/navigation/PLAN.md`, PR 1 of 8).
+* 32px controls on touch screens (`pointer-coarse:`).
 
 Next, in order:
 1. A `PageHeader` component, replacing the hand-built headers on about 40 pages.
 2. A `ListRow` component for the `Card flush` + `divide-y` pattern.
 3. A `Tabs` component for the in-page tab lists (Performance's breakdowns, Settings).
-4. Raise `sm` controls to 32px on touch (`pointer: coarse`).
-5. Move the marketing pages onto the shared type tokens.
+4. Move the marketing pages onto the shared type tokens.
 
 ## Related
 
