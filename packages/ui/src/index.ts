@@ -67,6 +67,10 @@ export type { NoteProps, NoteTone } from "./components/Note";
 export { DataTable } from "./components/DataTable";
 export type { Column, DataTableProps } from "./components/DataTable";
 
+export { Figure, Figures } from "./components/Figures";
+export { SegmentedNav } from "./components/SegmentedNav";
+export type { SegmentedNavItem, SegmentedNavProps } from "./components/SegmentedNav";
+
 export { FilterBar } from "./components/FilterBar";
 export type { FilterBarProps, FilterScope } from "./components/FilterBar";
 

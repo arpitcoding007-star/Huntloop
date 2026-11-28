@@ -44,6 +44,9 @@ function StateFrame({
       className={cn(
         "flex flex-col items-center justify-center rounded-lg border border-line-subtle",
         "bg-surface px-5 py-7 text-center",
+        /* Inside a card the card is the frame: a second border and fill
+           drew a box in a box, and its padding stacked on the card's. */
+        "[[data-slot=card]_&]:border-0 [[data-slot=card]_&]:bg-transparent [[data-slot=card]_&]:px-2 [[data-slot=card]_&]:py-5",
         className,
       )}
     >

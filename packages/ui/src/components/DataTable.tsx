@@ -94,7 +94,7 @@ export function DataTable<T>({
     <div
       /*
        * Focusable, for the reason `ScrollRegion` exists: the table has a
-       * 720px minimum and this box scrolls it, so on any viewport narrower
+       * 640px minimum and this box scrolls it, so on any viewport narrower
        * than that a keyboard user could not reach the right-hand columns at
        * all. Axe found it on the mobile project and not on desktop, which is
        * the shape of the bug — it only exists where nothing is wide enough.
@@ -108,18 +108,18 @@ export function DataTable<T>({
       tabIndex={0}
       className={cn(
         // min-w-0 is load-bearing: a scroll container defaults to
-        // min-width:auto, which lets the 720px table widen its flex/grid
+        // min-width:auto, which lets the 640px table widen its flex/grid
         // parent and scroll the whole page sideways instead of itself.
         "min-w-0 overflow-x-auto rounded-lg border border-line-subtle bg-surface",
         "hl-focusable",
         className,
       )}
     >
-      <table className="w-full min-w-[720px] border-collapse text-left">
+      <table className="w-full min-w-[640px] border-collapse text-left">
         <thead className="sticky top-0 z-10 bg-surface">
           <tr className="border-b border-line-subtle">
             {selectable && (
-              <th scope="col" className="w-10 px-4 py-2.5">
+              <th scope="col" className="w-9 py-2.5 pr-1 pl-3 sm:w-10 sm:px-4">
                 <input
                   type="checkbox"
                   aria-label="Select all rows"
@@ -144,7 +144,7 @@ export function DataTable<T>({
                       : undefined
                   }
                   className={cn(
-                    "px-4 py-2.5 text-[11px] leading-4 font-semibold tracking-label text-fg-muted uppercase",
+                    "px-3 py-2.5 text-[11px] leading-4 font-semibold tracking-label text-fg-muted uppercase sm:px-4",
                     col.align === "right" && "text-right",
                     col.align === "center" && "text-center",
                   )}
@@ -182,9 +182,9 @@ export function DataTable<T>({
           {loading &&
             Array.from({ length: 5 }).map((_, i) => (
               <tr key={`sk-${i}`} className="border-b border-line-subtle">
-                {selectable && <td className="px-4" />}
+                {selectable && <td className="pr-1 pl-3 sm:px-4" />}
                 {columns.map((col) => (
-                  <td key={col.key} className="h-11 px-4">
+                  <td key={col.key} className="h-11 px-3 sm:px-4">
                     <span className="block h-3 w-2/3 animate-pulse rounded-sm bg-surface-active" />
                   </td>
                 ))}
@@ -195,7 +195,7 @@ export function DataTable<T>({
             <tr>
               <td
                 colSpan={columns.length + (selectable ? 1 : 0)}
-                className="px-4 py-14 text-center"
+                className="px-4 py-10 text-center sm:py-14"
               >
                 {empty ?? (
                   <span className="text-[13px] text-fg-muted">No results</span>
@@ -236,7 +236,7 @@ export function DataTable<T>({
                   )}
                 >
                   {selectable && (
-                    <td className="px-4" onClick={(e) => e.stopPropagation()}>
+                    <td className="pr-1 pl-3 sm:px-4" onClick={(e) => e.stopPropagation()}>
                       <input
                         type="checkbox"
                         aria-label={`Select row ${id}`}
@@ -250,7 +250,7 @@ export function DataTable<T>({
                     <td
                       key={col.key}
                       className={cn(
-                        "h-11 px-4 text-[13px] text-fg-secondary",
+                        "h-11 px-3 text-[13px] text-fg-secondary sm:px-4",
                         col.align === "right" && "text-right",
                         col.align === "center" && "text-center",
                       )}
