@@ -193,13 +193,24 @@ and the smaller of two harms: refusing would make onboarding untestable before
 Supabase is wired up, while running unmetered is **visible** (the screen says
 so) and **bounded**.
 
+## Evaluating a task
+
+`packages/ai/evals/` measures what a task produces against the real model
+(ML-26). The first is `personalize-message/`: 20 cases a person reviews in
+`cases.md`, run through the real `runTask(personalizeMessage, …)` and graded by
+the task's own validation, the send gate (`checkContent`), per-case house rules
+and a Claude Sonnet 5.5 judge on grounding. Its self-test runs in `npm test`
+with no API call; a live run needs a key and an explicit `--live`. See
+[packages/ai/evals/README.md](../../packages/ai/evals/README.md).
+
 ## Current limitation
 
 {% hint style="danger" %}
 **No AI task has ever called the real Anthropic API.** All twelve are tested
 against a scripted client (198 checks in `verify-tasks.ts`). Adding
 `ANTHROPIC_API_KEY` runs them for the first time. Treat every task's live
-behaviour as unverified until that happens.
+behaviour as unverified until that happens; for email drafting, the
+evaluation above is how to measure it (`npm run eval:drafts -- --live`).
 {% endhint %}
 
 ## Related

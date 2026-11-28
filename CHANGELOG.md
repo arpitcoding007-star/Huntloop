@@ -84,6 +84,12 @@ ship from.
   as live. The status page and master guide count migration 0072.
 
 ### Engineering
+- An evaluation for email drafting (`packages/ai/evals/personalize-message`):
+  20 reviewed cases run through the real task and graded by its own
+  validation, the send gate, house rules and a Claude Sonnet 5.5 judge on
+  grounding, with a report per run. Its self-test runs in `npm test` with no
+  API call; `npm run eval:drafts -- --live` measures the first live run once
+  a key exists.
 - Lint reports no warnings: three unused `eslint-disable` directives are gone.
 - The two longest test files are split by subject: the engine's into twelve
   files under `packages/jobs/scripts/verify-jobs/` (the same 648 checks), and

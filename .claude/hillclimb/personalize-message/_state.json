@@ -1,0 +1,25 @@
+{
+  "flow": "personalize-message",
+  "metrics": [
+    { "id": "sendable", "label": "Sendable", "kind": "binary" },
+    { "id": "accepted", "label": "Accepted", "kind": "binary" },
+    { "id": "gate_clean", "label": "Gate clean", "kind": "binary" },
+    { "id": "grounded", "label": "Grounded", "kind": "binary" },
+    { "id": "case_rules", "label": "House rules", "kind": "binary" },
+    { "id": "refused", "label": "Refused", "kind": "binary", "better": "lower" }
+  ],
+  "perf_fields": [
+    { "id": "cost_usd", "label": "Cost", "unit": "$" },
+    { "id": "in_tokens", "label": "In tokens" },
+    { "id": "out_tokens", "label": "Out tokens" },
+    { "id": "latency_s", "label": "Latency", "unit": "s" },
+    { "id": "words", "label": "Words" },
+    { "id": "cited", "label": "Cited" }
+  ],
+  "harness_paths": [
+    "packages/ai/evals/personalize-message/flow.ts",
+    "packages/ai/evals/personalize-message/cases.ts",
+    "packages/ai/src/tasks/personalize-message.ts",
+    "packages/ai/src/client.ts"
+  ]
+}

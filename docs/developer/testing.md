@@ -151,7 +151,7 @@ unchanged dependency tree, and that must not turn an unrelated PR red.
 
 | Gap | Why it matters |
 |---|---|
-| **No AI task has called the real API** | All 12 are tested against a scripted client. Live behaviour is unverified |
+| **No AI task has called the real API** | All 12 are tested against a scripted client. Live behaviour is unverified. For email drafting, `packages/ai/evals/personalize-message` is ready to measure it: its self-test (oracle 100%, null 0%, plumbing failures filed) runs in `npm test`; the live run needs a key (`npm run eval:drafts -- --live`) |
 | **No load test** | The rate limiter is proven by database-level tests and by nothing driving it through HTTP |
 | **No live vendor call** | Apollo, Hunter, ZeroBounce and HubSpot have never been called with a real key in a verified environment |
 | **No schema-drift check in CI** | `packages/db/src/types.ts` is maintained by hand |
