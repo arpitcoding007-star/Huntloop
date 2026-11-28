@@ -37,7 +37,7 @@ export default async function PipelinePage({
   const openCents = valued.reduce((s, o) => s + (extras[o.id]?.valueCents ?? 0), 0);
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1600px]">
       <header>
         <h1 className="hl-heading text-fg">Pipeline</h1>
         <p className="mt-1 text-[13px] text-fg-muted">

@@ -58,7 +58,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
       ];
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1100px]">
       <p className="text-[12px] text-fg-muted">
         <Link href={`/${org}/exchange/intros`} className="hl-focusable hover:underline">
           Introductions
@@ -77,7 +77,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
         </div>
       </header>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="mt-6 grid gap-4 sm:gap-6 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-4">
           {intro.message && (
             <Note tone="info">

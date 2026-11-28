@@ -24,7 +24,7 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
   const [{ data, source }, trend, profile] = await Promise.all([getMyLearning(org), getLearningTrend(org), getMyProfile()]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {source !== "live" && (
         <DemoFigures what="These are example preferences. With a database connected this page shows what Huntloop knows about how you work." />
       )}

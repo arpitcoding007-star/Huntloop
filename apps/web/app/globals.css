@@ -5,6 +5,29 @@
 /* Tailwind must scan the design-system package for class names. */
 @source "../../../packages/ui/src";
 
+/* The page inside the app shell: centred, with the gutters every in-app page
+   shares — 16px on a phone, 24px on a tablet, 32px on a desktop — and room
+   under the last block. Each page sets only its own `max-w-[…]`.
+
+   Forty-five pages used to type `px-6 py-8 lg:px-8` by hand, which gave a
+   375px phone 24px gutters and a 32px gap above the title: a seventh of the
+   width and most of a line of the first screen, spent before any content. A
+   utility rather than a component, so a page can still add `grid`, `gap-*`
+   or a `pb-0` beside it. */
+@utility hl-page {
+  width: 100%;
+  margin-inline: auto;
+  padding: 1.25rem 1rem 2rem;
+
+  @media (width >= 40rem) {
+    padding: 1.5rem 1.5rem 2.5rem;
+  }
+
+  @media (width >= 64rem) {
+    padding: 1.75rem 2rem 3rem;
+  }
+}
+
 ::selection {
   background: color-mix(in srgb, var(--hl-brand) 30%, transparent);
   color: var(--hl-text);

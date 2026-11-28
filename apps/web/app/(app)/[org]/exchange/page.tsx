@@ -20,7 +20,7 @@ export default async function ExchangeRequestsPage({ params }: { params: Promise
   const writable = canWrite(viewer);
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1100px]">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">My requests</h1>

@@ -57,7 +57,7 @@ export function IcpQualityCard({
   return (
     <section
       aria-labelledby="icp-nudge-heading"
-      className="mt-10 rounded-lg border border-line-subtle bg-panel p-4"
+      className="mt-6 sm:mt-8 rounded-lg border border-line-subtle bg-panel p-4"
     >
       <div className="flex flex-wrap items-start gap-3">
         {/* Not `Sparkles`. That icon marks model output everywhere else in
@@ -68,7 +68,7 @@ export function IcpQualityCard({
             fact and an inference never look alike. */}
         <Gauge aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.75} />
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-56">
           <h2 id="icp-nudge-heading" className="text-[13px] font-semibold text-fg">
             Your customer profile is {quality.score}% complete
           </h2>

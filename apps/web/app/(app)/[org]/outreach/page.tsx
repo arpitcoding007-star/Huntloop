@@ -59,7 +59,7 @@ export default async function OutreachPage({
       : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1000px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1000px]">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Outreach</h1>

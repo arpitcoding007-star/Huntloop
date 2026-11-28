@@ -5,10 +5,12 @@ import {
   CardBody,
   CardHeader,
   EmptyState,
+  type EvidenceItem,
   EvidenceList,
+  Figure,
+  Figures,
   Freshness,
   SectionLabel,
-  type EvidenceItem,
 } from "@huntloop/ui";
 import { Lightbulb } from "lucide-react";
 import { getIntelligence } from "../../../../lib/data/intelligence";
@@ -48,7 +50,7 @@ export default async function IntelligencePage({
   const total = data.counts.fact + data.counts.inference + data.counts.unknown;
 
   return (
-    <div className="mx-auto w-full max-w-[1000px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1000px]">
       <header>
         <h1 className="hl-heading text-fg">Intelligence</h1>
         <p className="mt-1 text-[13px] text-fg-muted">
@@ -62,12 +64,12 @@ export default async function IntelligencePage({
         </div>
       )}
 
-      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+      <Figures className="mt-6">
         <Figure label="Facts" value={data.counts.fact} />
         <Figure label="Inferences" value={data.counts.inference} />
         <Figure label="Open questions" value={data.counts.unknown} />
         <Figure label="Triggers" value={data.triggers.length} />
-      </div>
+      </Figures>
 
       {total > 0 && data.counts.fact === 0 && (
         /* Worth saying out loud rather than leaving to be inferred from a
@@ -81,7 +83,7 @@ export default async function IntelligencePage({
         </p>
       )}
 
-      <section className="mt-8">
+      <section className="mt-5 sm:mt-6">
         <SectionLabel>Evidence</SectionLabel>
         <Card className="mt-3">
           <CardHeader
@@ -102,7 +104,7 @@ export default async function IntelligencePage({
         </Card>
       </section>
 
-      <section className="mt-8">
+      <section className="mt-5 sm:mt-6">
         <SectionLabel>Triggers</SectionLabel>
         <Card flush className="mt-3">
           {data.triggers.length === 0 ? (
@@ -115,8 +117,8 @@ export default async function IntelligencePage({
           ) : (
             <ul className="divide-y divide-line-subtle">
               {data.triggers.map((t) => (
-                <li key={t.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
-                  <div className="min-w-0 flex-1">
+                <li key={t.id} className="flex flex-wrap items-center gap-3 px-4 sm:px-5 py-3">
+                  <div className="min-w-0 flex-1 basis-56">
                     <span className="truncate text-[13px] font-medium text-fg">
                       {t.company}
                     </span>
@@ -137,7 +139,7 @@ export default async function IntelligencePage({
         </Card>
       </section>
 
-      <section className="mt-8">
+      <section className="mt-5 sm:mt-6">
         <SectionLabel>Corrections</SectionLabel>
         <Card flush className="mt-3">
           {data.decisions.length === 0 ? (
@@ -150,7 +152,7 @@ export default async function IntelligencePage({
           ) : (
             <ul className="divide-y divide-line-subtle">
               {data.decisions.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                <li key={d.id} className="flex flex-wrap items-center gap-3 px-4 sm:px-5 py-3">
                   <div className="min-w-0 flex-1">
                     <span className="text-[13px] text-fg">
                       {d.subject}: {d.from ?? "not set"} → {d.to}
@@ -172,16 +174,6 @@ export default async function IntelligencePage({
   );
 }
 
-function Figure({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold tracking-label text-fg-muted uppercase">
-        {label}
-      </p>
-      <p className="mt-0.5 font-mono text-[18px] text-fg">{value}</p>
-    </div>
-  );
-}
 
 /** The shared `EvidenceList` shape, so this screen renders claims identically
  *  to the opportunity detail rather than inventing a second presentation. */

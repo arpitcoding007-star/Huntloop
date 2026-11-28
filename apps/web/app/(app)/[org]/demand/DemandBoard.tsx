@@ -61,7 +61,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
   const proposed = demand.themes.filter((t) => t.status === "proposed");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         {canWrite && (
           <Button

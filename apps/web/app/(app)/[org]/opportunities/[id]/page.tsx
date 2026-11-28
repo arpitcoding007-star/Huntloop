@@ -124,7 +124,7 @@ export default async function OpportunityPage({
 
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1200px]">
       <Link
         href={`/${org}/opportunities`}
         className="hl-focusable inline-flex items-center gap-1.5 rounded-sm text-[13px] text-fg-muted transition-colors duration-[120ms] hover:text-fg-secondary"
@@ -154,6 +154,9 @@ export default async function OpportunityPage({
             <span>{o.industry}</span>
             <span>{o.location}</span>
             <span>{o.employees} employees</span>
+            {/* With the company's facts rather than floating on its own line
+                under the recommendation, where it read as a footnote to it. */}
+            {o.triggerDate && <Freshness date={o.triggerDate} now={now} label="Trigger" />}
           </div>
         </div>
 
@@ -196,20 +199,15 @@ export default async function OpportunityPage({
         nextStep={o.nextStep}
         canWrite={mayWrite}
       />
-      {o.triggerDate ? (
-        <div className="mt-2 flex justify-end">
-          <Freshness date={o.triggerDate} now={now} label="Trigger" />
-        </div>
-      ) : null}
 
       {streakNudge && <LearningNudge org={org} nudge={streakNudge} />}
 
       {/* Two columns from xl, not lg: at 1024px the workspace sidebar and a
           360px side column left the brief about 240px wide — narrower than
           its own forms. Below xl the side column stacks under the brief. */}
-      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-5 sm:mt-6 grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         {/* ── Main column ──────────────────────────────────────────────── */}
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-4 sm:space-y-6">
           {engaged && activity}
           {/* TRUST-003: the model wrote these, and they say so — the same badge
               the evidence list uses, rather than prose that reads like fact. */}
@@ -333,7 +331,7 @@ export default async function OpportunityPage({
         </div>
 
         {/* ── Side column ──────────────────────────────────────────────── */}
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-4 sm:space-y-6">
           <Card flush id="decision-makers" className="scroll-mt-20">
             <CardHeader title="Decision makers" />
             <CardBody>

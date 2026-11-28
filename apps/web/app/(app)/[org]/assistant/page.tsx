@@ -55,7 +55,7 @@ export default async function AssistantPage({
   const focusable = source === "live" && products.length > 1 ? products.map((p) => ({ id: p.id, name: p.name })) : [];
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1180px]">
       <header>
         <h1 className="hl-heading text-fg">Ask Huntloop</h1>
         <p className="mt-1 text-[13px] text-fg-muted">
@@ -71,7 +71,7 @@ export default async function AssistantPage({
 
       {/* Phones: conversations, the chat, then what it can see. From lg the
           list and the panel share the left column beside the chat. */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <div className="mt-6 grid gap-4 sm:gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         <aside className="min-w-0 lg:col-start-1 lg:row-start-1">
           <nav aria-label="Your conversations" className="space-y-1">
             <div className="flex items-center justify-between gap-2 px-1">

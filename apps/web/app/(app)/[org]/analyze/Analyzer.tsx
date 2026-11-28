@@ -177,7 +177,7 @@ export function Analyzer({
   const seal = state.seal;
 
   return (
-    <div className="mx-auto w-full max-w-[900px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[900px]">
       <header>
         <h1 className="hl-heading text-fg">Analyze a URL</h1>
         <p className="mt-1 max-w-xl text-[13px] leading-[1.5] text-fg-muted">
@@ -207,7 +207,7 @@ export function Analyzer({
       ) : null}
 
       <form onSubmit={analyze} className="mt-6 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1">
+        <div className="relative min-w-0 flex-1 basis-56">
           <Globe
             aria-hidden
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-muted"
@@ -235,7 +235,7 @@ export function Analyzer({
       </form>
 
       {phase === "running" && (
-        <div className="mt-8">
+        <div className="mt-5 sm:mt-6">
           <SectionLabel>Researching</SectionLabel>
           <p className="mt-2 text-[13px] text-fg-muted">
             Reading their site and judging it against your ICP. This reads
@@ -246,7 +246,7 @@ export function Analyzer({
       )}
 
       {phase === "done" && q && (
-        <div className="mt-8 space-y-6">
+        <div className="mt-5 sm:mt-6 space-y-4 sm:space-y-6">
           {/* The screen never lets a worked example pass for a real verdict. */}
           {result?.source === "unconfigured" && (
             <p

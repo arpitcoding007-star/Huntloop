@@ -18,9 +18,24 @@ ship from.
   at …" filters the list to a company, and "Show hot opportunities" and its
   siblings open a priority view. Pages that match still come first.
 
+### Changed
+- A compact layout for every in-app page, on phones and desktops
+  (`design/compact-redesign/PLAN.md`). Cards built from a header and a body
+  no longer pad twice (text sat 40px in from the border on 63 cards); pages
+  share one set of gutters (16 / 24 / 32px); page titles are 30px (24px on a
+  phone); stat cards sit two to a row on a phone with their links level; the
+  demo notices take one line each. Phone pages are 19% shorter in total, the
+  Command Center by a third.
+
 ### Fixed
 - The ⌘K palette always reopens empty. Pressing Escape and then ⌘K quickly,
   especially after a jump, could bring the last query back.
+- Performance's period picker no longer makes the page wider than a phone.
+- On a phone, 22 rows with a name and controls (Sources, Members and
+  Assignments among them) let the controls wrap instead of crushing the name
+  to a column one word wide; so does the opportunity page's "Recommended" box.
+- Compact selects in toolbars and rows draw at the 32px they ask for, level
+  with the buttons beside them, instead of 40px.
 
 ### Documentation
 - The master guide no longer calls the Exchange unbuilt, counts 71 migrations,

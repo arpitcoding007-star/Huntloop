@@ -53,7 +53,7 @@ export default async function ActivityLogPage({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {source !== "live" && (
         <DemoFigures what="The activity log reads a real workspace's history; this deployment has no database connected, so there is nothing to show." />
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import {
   Badge,
   Button,
@@ -84,6 +84,7 @@ export function SourceManager({
   inngestDriving,
   lastTickAt,
   now,
+  notices,
 }: {
   org: string;
   sources: HuntSources;
@@ -114,6 +115,12 @@ export function SourceManager({
   lastTickAt: string | null;
   /** The server's clock, so every relative age is measured from one instant. */
   now: string;
+  /**
+   * Page-level notices (the demo line, a paused backlog), shown under the
+   * title like on every other page. They were rendered above the page's own
+   * container, so they sat over the title and ran wider than the content.
+   */
+  notices?: ReactNode;
 }) {
   /* Configured is not the same as running, and this is the difference.
      Inngest owns a schedule, so its presence is enough; otherwise the only
@@ -137,7 +144,7 @@ export function SourceManager({
   const failing = monitored.filter((s) => s.status !== "ok");
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1200px]">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Sources</h1>
@@ -203,6 +210,8 @@ export function SourceManager({
           )}
         </div>
       </header>
+
+      {notices && <div className="mt-4 space-y-3">{notices}</div>}
 
       {/* The state that explains every zero on this screen. Shown above the
           source list rather than beside one source, because it is a property of
@@ -294,7 +303,7 @@ export function SourceManager({
 
       <FormMessage result={result} className="mt-6" />
 
-      <section className="mt-8">
+      <section className="mt-5 sm:mt-6">
         <SectionLabel>Monitored</SectionLabel>
         <Card flush className="mt-3">
           {monitored.length === 0 ? (
@@ -325,7 +334,7 @@ export function SourceManager({
         </Card>
       </section>
 
-      <section className="mt-8">
+      <section className="mt-5 sm:mt-6">
         <Card flush>
           <CardHeader
             title={
@@ -369,7 +378,7 @@ export function SourceManager({
               <ul className="space-y-3">
                 {recommended.map((r) => (
                   <li key={r.id} className="flex flex-wrap items-center gap-3">
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 basis-56">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[13px] font-medium text-fg">{r.name}</span>
                         <Badge variant="neutral">{KIND_LABELS[r.kind] ?? r.kind}</Badge>
@@ -439,8 +448,8 @@ function SourceRow({
   const meta = STATUS_META[source.status];
 
   return (
-    <li className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-      <div className="min-w-0 flex-1">
+    <li className="flex flex-wrap items-center gap-3 px-4 sm:px-5 py-3.5">
+      <div className="min-w-0 flex-1 basis-56">
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate text-[13px] font-medium text-fg">{source.name}</span>
           <Badge variant="neutral">{KIND_LABELS[source.kind] ?? source.kind}</Badge>

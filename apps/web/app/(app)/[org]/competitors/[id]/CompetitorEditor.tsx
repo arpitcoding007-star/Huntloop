@@ -68,7 +68,7 @@ export function CompetitorEditor({
     });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <Card>
         <CardHeader title="Research" />
         <CardBody className="space-y-3">

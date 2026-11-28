@@ -56,7 +56,7 @@ export function FitCard({ org, intel }: { org: string; intel: CompanyIntel }) {
               return (
                 <li key={row.criterion} className="flex flex-wrap items-start gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
                   <span className="w-32 shrink-0 text-[12px] font-medium text-fg-muted">{row.criterion}</span>
-                  <span className="min-w-0 flex-1 text-[13px] text-fg-secondary">
+                  <span className="min-w-0 flex-1 basis-56 text-[13px] text-fg-secondary">
                     {exclusion
                       ? row.actual
                         ? `Matches “${row.actual}”, which your profile lists as not a fit.`

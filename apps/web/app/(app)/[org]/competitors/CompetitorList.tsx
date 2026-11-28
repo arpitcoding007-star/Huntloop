@@ -51,7 +51,7 @@ export function CompetitorList({
     });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {canWrite && (
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary" icon={Plus} onClick={() => setAdding((a) => !a)}>
@@ -84,7 +84,7 @@ export function CompetitorList({
                 <li key={c.id} className="flex flex-wrap items-center gap-3 py-2.5">
                   <Link
                     href={`/${org}/competitors/${c.id}`}
-                    className="hl-focusable min-w-0 flex-1 rounded-sm text-[13px] font-medium text-fg hover:underline"
+                    className="hl-focusable min-w-0 flex-1 basis-56 rounded-sm text-[13px] font-medium text-fg hover:underline"
                   >
                     {c.name}
                     {c.domain && <span className="ml-2 font-normal text-fg-muted">{c.domain}</span>}

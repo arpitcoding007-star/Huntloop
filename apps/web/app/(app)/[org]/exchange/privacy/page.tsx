@@ -25,13 +25,13 @@ export default async function ExchangePrivacyPage({ params }: { params: Promise<
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-[900px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[900px]">
       <header>
         <h1 className="hl-heading text-fg">Exchange privacy</h1>
         <p className="mt-1 text-[13px] text-fg-muted">What suppliers can see of your requests, and how to change it</p>
       </header>
 
-      <div className="mt-6 space-y-6">
+      <div className="mt-6 space-y-4 sm:space-y-6">
         <Card>
           <CardHeader title="What we promise" />
           <ul className="mt-3 list-disc space-y-2 pl-5 text-[13px] text-fg">

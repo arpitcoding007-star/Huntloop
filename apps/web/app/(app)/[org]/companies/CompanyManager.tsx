@@ -154,7 +154,7 @@ export function CompanyManager({
     editing && editing !== "new" ? (companies.find((c) => c.id === editing) ?? null) : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-6 py-8 lg:px-8">
+    <div className="hl-page max-w-[1200px]">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="hl-heading text-fg">Companies</h1>
