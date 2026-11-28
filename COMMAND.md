@@ -60,7 +60,9 @@ flowchart TD
   S -- "partial + production" --> U503
   S -- "complete, or partial outside production" --> A["supabase.auth.getUser — refresh session cookies"]
   A --> G{"No user AND path not public AND path is not '/'"}
-  G -- no --> PASS2["Pass + CSP nonce"]
+  G -- no --> T{"Signed in, path not public and not '/', a verified authenticator, session still aal1?"}
+  T -- no --> PASS2["Pass + CSP nonce"]
+  T -- yes --> TS["307 to /login/verify?next=path"]
   G -- yes --> K{"isProtectedRoute(path)?"}
   K -- no --> NF["Rewrite to /__not-found (404 page)"]
   K -- yes --> L{"path starts with /invite/?"}
@@ -71,6 +73,7 @@ flowchart TD
 - **Public prefixes** (no session needed): `/login`, `/signup`, `/auth`, `/kitchen-sink`, `/api/csp-report`, `/unsubscribe`, `/api/unsubscribe`, `/discover`, `/for`, `/compare`, `/privacy`, `/terms`, `/acceptable-use`, `/opengraph-image`, `/apple-icon`, `/api/jobs/tick`, `/api/inngest`, `/api/health`, `/dev/onboarded`, and `/` itself.
 - **Protected shapes** (`lib/protected-routes.ts`): `/orgs*`, `/welcome*`, `/invite*`, `/api*`, and `/{org}/{section}` where section ∈ analytics, analyze, assistant, companies, competitors, dashboard, demand, imports, inbox, intelligence, learn, memory, needs-you, opportunities, ops, outreach, performance, pipeline, settings, sources, team (`WORKSPACE_SECTIONS`, 21 entries). Anything else anonymous → 404 page (not a login wall).
 - **`?next=`** is path-only and re-validated by `lib/safe-next.ts` on consumption (no open redirect).
+- **Two-step sign-in** (ML-2, `lib/two-step.ts` `needsSecondStep`): factors come from `getUser()` (the auth server), the level from the verified access token's `aal` claim. Public paths and `/` are never sent to the second step.
 - Every response carries a per-request CSP nonce and `Reporting-Endpoints: csp-endpoint="/api/csp-report"`.
 
 ### 0.2 Workspace gate (`app/(app)/[org]/layout.tsx`)
@@ -415,6 +418,14 @@ flowchart LR
   D -- no --> R["resolveDestination: /demo/dashboard · /welcome · /orgs · /{org}/dashboard"]
 ```
 **First-time user** (no memberships) → `/welcome` (onboarding). **Returning single-workspace** → `/{org}/dashboard` (even if setup unfinished — SetupCard explains). **Multi-workspace** → `/orgs`.
+
+### 3.5 Second step `/login/verify?next=` (ML-2)
+**Reached from:** the proxy guard, for a signed-in person with a verified authenticator whose session is still first-step (`aal1`). Public (under `/login`), so it decides for itself: no database → `/login`; signed out → `/login?next=`; nothing to ask (no authenticator, or already `aal2`) → `next`.
+
+| Element | Action |
+|---|---|
+| **Six-digit code** (`one-time-code`, numeric keypad; a space is allowed) + **Continue** | SA `verifySecondStep` (`app/(auth)/actions.ts`): `totpCodeSchema` → `mfa.challengeAndVerify` against each verified authenticator in turn → session raised to `aal2` → redirect to `safeNextPath(next)`. Wrong code: "That code didn’t match. Codes change every 30 seconds; enter the one showing now." Rate-limited (429): "Too many codes were tried. Wait a minute, then enter the code showing now." |
+| **Sign out** (inline button in "Not you, or lost the device?") | `POST /auth/signout` (§3.4). The copy says a spare authenticator's code also works, and that an operator can remove an authenticator after confirming identity (`docs/OPERATIONS.md`) |
 
 ### 3.4 Sign out `POST /auth/signout`
 Triggered only by account menu "Sign out" (hidden form POST; CSRF-safe). Supabase `signOut()` → **303 → `/login`**. Endpoint: signed-out login page.
@@ -1201,6 +1212,7 @@ Endpoint: connected → "Push to HubSpot" appears on every opportunity detail (�
 | Element | Action |
 |---|---|
 | **Choose a picture** (file input, JPEG/PNG/WebP up to 15 MB) → preview → **Save picture** / **Cancel**; **Remove picture** when one is stored | The browser crops to a square and re-encodes a 256px JPEG (`lib/avatar-resize.ts`, drops EXIF) → SA `savePictureAction` checks it and strips metadata again (`lib/avatar.ts`) → `profiles.avatar_url` as a data URL, bounded by `0072` → "Picture saved." / "Picture removed."; shown in the account menu (`Avatar src`, initials when absent or unsafe) |
+| **Two-step sign-in** card (`#two-step`, ML-2). Off: **Name this authenticator** (default "Phone") + **Set up an authenticator app**. Setting up: QR code, the key as text for typing in, **Code from the app** + **Turn on two-step sign-in** / **Cancel** ("Nothing changes until the code matches."). On: each authenticator with its date and **Remove…** → **Current code** + **Remove** / **Keep**; **Name for the spare** + **Add a spare** while fewer than two | SAs in `two-step-actions.ts`, all `minRole: "viewer"`, nothing stored in Huntloop's tables: `startAuthenticatorAction` (clears an unconfirmed set-up, refuses a third or a duplicate name, `mfa.enroll` totp with issuer "Huntloop") → `confirmAuthenticatorAction` (`mfa.challengeAndVerify`; also raises this session to `aal2`) → "Two-step sign-in is on. Next time you sign in, Huntloop asks for a code after the email link." · `removeAuthenticatorAction` (a current code from any of yours, then `mfa.unenroll`) → "Authenticator removed." / "Two-step sign-in is off. Signing in needs only the email link again." Loader `getMyAuthenticators` (`lib/data/profile.ts`). Demo: controls disabled |
 | **Pause learning** / **Resume learning** | SA `setLearningPausedAction` → `profiles.learning_paused`; while paused `recordSignal` writes nothing; what exists still applies |
 | **Export** | SA `exportMyLearningAction` → RPC `export_my_learning` → JSON download (your memories, signals, questions) |
 | **Reset what it learned** (ConfirmButton "Reset — keep what I told it") | SA `resetLearnedAction` → soft-deletes your learned memories, deletes your signals |

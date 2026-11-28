@@ -1,10 +1,11 @@
-import { getMyProfile } from "../../../../../lib/data/profile";
+import { getMyAuthenticators, getMyProfile } from "../../../../../lib/data/profile";
 import { ProfileForm } from "./ProfileForm";
 import { notFound } from "next/navigation";
 import { currentViewer } from "../../../../../lib/data/membership";
 import { getLearningTrend, getMyLearning } from "../../../../../lib/data/personal-learning";
 import { DemoFigures } from "../../DemoFigures";
 import { YouManager } from "./YouManager";
+import { TwoStepCard } from "./TwoStepCard";
 
 /**
  * Settings → You — what Huntloop knows about how you work, and your control
@@ -21,7 +22,12 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data, source }, trend, profile] = await Promise.all([getMyLearning(org), getLearningTrend(org), getMyProfile()]);
+  const [{ data, source }, trend, profile, authenticators] = await Promise.all([
+    getMyLearning(org),
+    getLearningTrend(org),
+    getMyProfile(),
+    getMyAuthenticators(),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -29,6 +35,7 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
         <DemoFigures what="These are example preferences. With a database connected this page shows what Huntloop knows about how you work." />
       )}
       <ProfileForm org={org} profile={profile} live={source === "live"} />
+      <TwoStepCard org={org} authenticators={authenticators} live={source === "live"} />
       <YouManager org={org} learning={data} trend={trend} live={source === "live"} />
     </div>
   );
