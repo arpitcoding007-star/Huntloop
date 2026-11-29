@@ -6,7 +6,9 @@ import { getPipelineExtras } from "../../../../lib/data/pipeline";
 import { DemoFigures } from "../DemoFigures";
 import { PipelineBoard } from "./PipelineBoard";
 import { routeMetadata } from "../../../../lib/navigation/registry";
-import { PageHeader } from "@huntloop/ui";
+import Link from "next/link";
+import { PageHeader, PageToolbar, SegmentedNav } from "@huntloop/ui";
+import { PipelineTable } from "./PipelineTable";
 
 /**
  * Pipeline — the `opportunity_status` enum from `0003`, as a board.
@@ -19,10 +21,14 @@ import { PageHeader } from "@huntloop/ui";
  */
 export default async function PipelinePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ org: string }>;
+  searchParams: Promise<{ view?: string }>;
 }) {
   const { org } = await params;
+  /* Board or table (D-6), a link so the choice can be shared. */
+  const view = (await searchParams).view === "table" ? "table" : "board";
 
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
@@ -54,6 +60,20 @@ export default async function PipelinePage({
           )}</>}
       />
 
+      <PageToolbar
+        className="mt-3"
+        leading={
+          <SegmentedNav
+            label="View"
+            linkComponent={Link}
+            items={[
+              { href: `/${org}/pipeline`, label: "Board", current: view === "board" },
+              { href: `/${org}/pipeline?view=table`, label: "Table", current: view === "table" },
+            ]}
+          />
+        }
+      />
+
       {source !== "live" && (
         <div className="mt-6">
           <DemoFigures what="This is an example pipeline, not the opportunities on your account." />
@@ -61,6 +81,9 @@ export default async function PipelinePage({
       )}
 
       <div className="mt-6">
+        {view === "table" ? (
+          <PipelineTable org={org} opportunities={opportunities} extras={extras} />
+        ) : (
         <PipelineBoard
           org={org}
           opportunities={opportunities}
@@ -69,6 +92,7 @@ export default async function PipelinePage({
           extras={extras}
           now={new Date().toISOString()}
         />
+        )}
       </div>
     </div>
   );

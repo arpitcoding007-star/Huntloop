@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import {
+  FilterFold,
   Badge,
   Button,
   ConfirmButton,
@@ -370,7 +371,11 @@ export function OpportunityTable({
           `aria-pressed`, they filter, and they already show the counts. */}
       {/* One row on a phone, scrolled sideways, rather than three rows of
           wrapped chips pushing the table below the first screen. */}
-      <div className="-mx-1 mt-4 flex items-center gap-1.5 overflow-x-auto p-1 [scrollbar-width:none] sm:mt-5 sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden">
+      <FilterFold
+        className="mt-4 sm:mt-5"
+        active={(priority !== "all" ? 1 : 0) + (product !== "all" ? 1 : 0) + (staleOnly ? 1 : 0)}
+      >
+      <div className="-mx-1 flex flex-wrap items-center gap-1.5 p-1">
         {productFilterShown && (
           <Select
             aria-label="Filter by product"
@@ -433,6 +438,7 @@ export function OpportunityTable({
           </button>
         )}
       </div>
+      </FilterFold>
 
       {/* Below the filters and above the table, because that is where the
           selection it acts on is. A dialog would cover the rows the user is
