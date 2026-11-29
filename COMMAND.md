@@ -132,8 +132,8 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 | **Location trail** | Left of centre | Section (text) › parent pages (links) › this page, which fades in once its `h1` scrolls away | From the route registry. Below md: `‹ Parent` on child and record pages, in place of the switcher |
 | **Search or jump to…** (field; icon-only on mobile) | Centred over the content column | Opens **Jump-to palette** (1.1.5) | Shows ⌘K / Ctrl K hint ≥ md |
 | **Notifications** (bell) | Right | ≥ md: popover (newest 30, Unread toggle, Mark all read, category chips, Needs-you strip, View all updates). < md: link → `/{org}/updates` | A count (1–9, 9+) for unread *Needs action*; a dot for other unread; nothing when all read or unreadable. Counts refresh with Needs you (every 60s visible, on focus, on navigation). From `notifications` (0073) and `exchange_notifications` (0064) |
-| **Create** (+) | Right, icon strip | Menu: the current section's verbs first, then Analyze a URL · Add a company (`/companies?new=1`) · Import a CSV · Add a source (`/sources?new=1`) · Add a competitor (`/competitors?new=1`) · New Exchange request (flag) · Invite a teammate (`/team?invite=1`, admins) · Ask Huntloop | Absent for viewers and in demo. `?new=1` / `?invite=1` open the page's own form once, then leave the address |
-| **More** (⋯) | Right, icon strip, after the bell | Menu: Help & docs ↗ (`NEXT_PUBLIC_HELP_URL`) · Keyboard shortcuts `?` (not on touch-only screens) · Send feedback ↗ (`NEXT_PUBLIC_FEEDBACK_URL`) · Huntloop home page | Replaces the bar's Feedback link and the account menu's help items |
+| **Create** (+) | Right, icon strip; tooltip "Create · C"; `c` opens it (single-key shortcuts on) | Menu: the current section's verbs first, then Analyze a URL · Add a company (`/companies?new=1`) · Import a CSV · Add a source (`/sources?new=1`) · Add a competitor (`/competitors?new=1`) · New Exchange request (flag) · Invite a teammate (`/team?invite=1`, admins) · Ask Huntloop | Absent for viewers and in demo. `?new=1` / `?invite=1` open the page's own form once, then leave the address |
+| **More** (⋯) | Right, icon strip, after the bell | Menu: Help & docs ↗ (`NEXT_PUBLIC_HELP_URL`) · Keyboard shortcuts `?` and Turn off / on single-key shortcuts (not on touch-only screens) · Send feedback ↗ (`NEXT_PUBLIC_FEEDBACK_URL`) · **What's new** → `/{org}/whats-new` · Huntloop home page | Replaces the bar's Feedback link and the account menu's help items |
 | **Avatar** (picture or initials, 28px) | Right | Opens **Account menu** (1.1.6) | Initials = account name, or org name in demo |
 
 #### 1.1.3 Sidebar (`packages/ui Sidebar`)
@@ -164,6 +164,8 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 - **Endpoint:** chosen page rendered, drawer closed.
 
 #### 1.1.5 Jump-to palette (`packages/ui JumpTo`, opened by top-bar search, ⌘K/Ctrl K, or `/` when not typing)
+- **Opens** 8px under the bar (`Modal placement="top"`). **Scope chips** All · Pages · Commands · Records; **Tab** / Shift+Tab cycles them. **Prefixes:** `>` commands and actions · `#` companies and opportunities · `@` people.
+- **On this page:** commands the current page registered (`usePageCommands` / `<PageCommands>`, `lib/page-commands.tsx`): opportunity — Ask about {company}, Set next step, Add to campaign, Not a fit (each **moves focus** to the page's own control; nothing sends or spends from here); Command Center — Open Needs you, Analyze a URL, Review sources; Needs you — Show my / unassigned / everyone's work; Pipeline — Show the board / table. Shown before typing (after Continue and Recent) and ranked after pages once typing.
 - **Before typing (nav step 4):** **Continue** (top 3 Needs-you items, `getContinueAction`, asked on open) · **Recent** (last 5 pages and records opened here, this device: `localStorage hl:recent:{org}`) · **Create** (the Create verbs this role may use; none for viewers or demo) · **Go to** (every page). Empty groups are left out; a page in Recent is not repeated under Go to.
 - **Ask Huntloop: "{query}"** — last row when the query has 3+ words or ends in "?", for roles that can spend → `/{org}/assistant?c=new&q={query}` (question filled in, not sent). A query ending in "?" gets no "Opportunities at …" row.
 - **Role filtering (B-4):** "Analyze {domain}" is offered only to roles that can spend.
@@ -193,7 +195,7 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 #### 1.1.7 Keyboard shortcuts modal & global hotkeys
 - **Single-key shortcuts** (`/`, `?`, `[`, `]`) can be turned off in More (⋯) → "Turn off single-key shortcuts" (WCAG 2.1.4; per browser, `localStorage hl:single-keys`). ⌘K always works.
 - **Open:** More menu (⋯) item, or `?` anywhere not typing in an input/textarea/select/contenteditable.
-- **Content (read-only list):** ⌘K/Ctrl K — search or jump · `/` — command bar · `?` — show shortcuts · `[` `]` — previous / next record from a list · ↑ ↓ — move through menus/results · Enter — open highlighted result · Esc — close menu/dialog/drawer.
+- **Content (read-only list):** ⌘K/Ctrl K — search or jump · `/` — command bar · `?` — show shortcuts · `[` `]` — previous / next record from a list · `c` — open Create · ↑ ↓ — move through menus/results · Enter — open highlighted result · Esc — close menu/dialog/drawer.
 - **Close:** ✕, Esc, backdrop click. **Endpoint:** modal closed.
 
 #### 1.1.8 Banners injected by the org layout (every `/{org}/*` page)
@@ -617,9 +619,13 @@ Client runs SA `runStageAction(org, stage)` sequentially for **discover → enri
 
 ### 1.4 Updates `/{org}/updates`
 
-The bell's full page (design/navigation/PLAN.md §5.6). Category chips (All, For you, Replies & messages, Opportunities & signals, Exchange (flag), Team, System) and Everything / Unread / Archived, all links (`?category=`, `?view=`). Rows grouped Today / Yesterday / Earlier this week / Older; opening a row marks it read; ✓ marks read; archive moves it to Archived for 90 days; **Mark all read**. SAs `markNotificationsReadAction`, `archiveNotificationsAction` (any role, own rows only). Demo: five labelled examples.
+The bell's full page (design/navigation/PLAN.md §5.6). Category chips (All, For you, Replies & messages, Opportunities & signals, Exchange (flag), Team, System) and Everything / Unread / Archived, all links (`?category=`, `?view=`). Rows grouped Today / Yesterday / Earlier this week / Older, and rows sharing a `group_key` on one day collapse under the newest ("+ N more like this"). **Inline actions:** join request → **Approve** / **Decline** (owners and admins; `approveJoinAction` / `declineJoinAction`); Exchange introduction request → **Accept** (arms, then "Accept and name both sides") / **Decline** (`decideIntroAction`). Both also in the bell's popover; opening a row marks it read; ✓ marks read; archive moves it to Archived for 90 days; **Mark all read**. SAs `markNotificationsReadAction`, `archiveNotificationsAction` (any role, own rows only). Demo: five labelled examples.
 
 Writers (triggers, 0073): join request → owners/admins (needs action; read when decided) · inbound reply → thread assignee, else opportunity owner, else owners/admins (needs action on Hot) · opportunity turns Hot → owner, else owners/admins · assigned to you by someone else · member joined → owners/admins (FYI) · usage at 80% / 100% → owners/admins. Settings → You → **Notifications** mutes a category (`notifications_set_muted`); a muted category is not written.
+
+### 1.5 What's new `/{org}/whats-new`
+
+The product changelog, newest first, from `CHANGELOG.md` through `apps/web/lib/changelog.generated.ts` (`node scripts/changelog-data.mjs`; `audit:site` DOC-CHANGELOG fails when stale). Engineering, documentation and database sections are left out. Reached from More (⋯) → What's new. Any member.
 
 ## 6. Home: Command Center `/{org}/dashboard`
 
@@ -743,6 +749,7 @@ Server: `listOpportunities` (capped at `LIST_LIMIT`; notice "Showing the N highe
 |---|---|
 | **Analyze a URL** (header, `canWrite`) | → `/{org}/analyze` |
 | **Product** select ("All products (n)" · each product (n) · "No product (n)") — only when the rows carry ≥ 2 products, or 1 product plus unbound rows | Client filter; URL `?product=` via `history.replaceState`; an id no row carries is ignored. Priority chip counts follow it. Each company cell then also reads "For {product}" |
+| Filters row (product select, priority chips, Stale) — below md behind one **Filters (n)** button (`FilterFold`), n = filters set | Opens the row in place |
 | Priority chips All / Hot / Warm / Watch / Ignore (with counts) | Client filter; URL `?priority=` updated via `history.replaceState` (no navigation) |
 | FilterBar scope (Company / Domain / Industry) + search | Client filter. `?company=` pre-fills search |
 | Refresh (FilterBar right) | `router.refresh()` |
@@ -959,7 +966,7 @@ Threads: card anchor `#thread-{id}`; **{company} ↗** link → `/{org}/opportun
 **Empty:** "Nothing here yet — Replies to your outreach arrive here…" (only when there are no threads **and** no drafts).
 
 ### 8.3 Pipeline `/{org}/pipeline`
-**Reached from:** Engage rail, dashboard Meetings/Won cards. Horizontal board scrolls within its own region.
+**Reached from:** Engage rail, dashboard Meetings/Won cards. Horizontal board scrolls within its own region. **View:** Board · Table tabs (`?view=table`). The table (`PipelineTable.tsx`) lists Company (link) · Priority · Stage · Owner · Value · Next step, sortable by company, stage, owner, value and next step; its order feeds the opportunity's previous / next.
 
 Columns: Discovered · Researching · Qualified · Assigned · Contacted · Replied · Meeting · Proposal · Won · Closed (lost + archived). Empty column: "Nothing here".
 
@@ -1118,7 +1125,7 @@ All `/{org}/settings/*` pages share `settings/layout.tsx`: eyebrow "Settings" + 
 | Follow-up reminder (business days, 1–20, blank = 4) | When an unanswered touch shows as "Gone quiet" in Needs you (`settings.followup.quietAfterBusinessDays`) |
 | **Save** | SA `saveOrgProfileAction` |
 
-No mailbox, billing or member controls live here.
+No mailbox, billing or member controls live here. The personal email settings (daily digest, digest hour and time zone, assignment email) moved to Settings → You (§10.8).
 
 ### 10.2 Product `/{org}/settings/product`
 **Reached from:** Company rail "Product", Settings panel, opportunity list (indirectly, via `?product=`). **Every product as a card** (`ProductList.tsx`): name, website, what it does (2 lines), **For** = the customer profiles bound to it (or "No customer profile bound yet" + **Bind a profile** → `/{org}/settings/icp`), **{n} open opportunities →** → `/{org}/opportunities?product={id}` (counted through `icps.product_id`, `getProductStats`). Clicking a card (`aria-pressed`) selects it for the form below; **Add a product** (`canWrite`) opens an empty form (**Cancel** returns). No products → the empty form.
@@ -1225,7 +1232,9 @@ Endpoint: connected → "Push to HubSpot" appears on every opportunity detail (�
 | **Delete your account**: type "delete my account" → **Delete my account** | SA `deleteOwnAccountAction` (refused if sole owner of a live workspace, naming it) → full reload to `/login` |
 
 ### 10.8 You `/{org}/settings/you` (K2, `0044`)
-**Reached from:** Settings panel "You", account menu "What Huntloop knows about you", Memory's "Settings → You" link, every **Written with** disclosure ("Manage your preferences"). Loader `getMyLearning` (`lib/data/personal-learning.ts`). Every write is the caller's own and admits viewers (`minRole: "viewer"`), except **Make it workspace policy** (admin). Demo → example preferences, controls disabled. Database without `0044` → Note naming the migration.
+**Notifications** on this page: **Notifications** (`#notifications`, mute a category: For you · Replies & messages · Opportunities & signals · Team · System; SA `setMutedCategoriesAction`) · **Your email** (`#email-notifications`: daily digest, hour, time zone, assignment email; moved from General) · **Exchange alerts** (`#exchange-alerts`, with the flag; moved from Exchange → Notifications).
+
+**Reached from:** Settings panel "You", account menu "Profile & preferences" and "Notifications", the bell's settings icon, Memory's "Settings → You" link, every **Written with** disclosure ("Manage your preferences"). Loader `getMyLearning` (`lib/data/personal-learning.ts`). Every write is the caller's own and admits viewers (`minRole: "viewer"`), except **Make it workspace policy** (admin). Demo → example preferences, controls disabled. Database without `0044` → Note naming the migration.
 
 | Element | Action |
 |---|---|
@@ -1366,7 +1375,7 @@ A match whose offering is paused, removed or no longer fits is deleted the next 
 | Updates `/{org}/exchange/updates` | 308 → `/{org}/updates?category=exchange` (nav step 8). No longer in the Exchange panel; digest emails that link here still land |
 | Market demand `/{org}/exchange/market` | Counts by category and region, k ≥ 10. No supplier profile → **Create a supplier profile** → supplier |
 | Privacy `/{org}/exchange/privacy` | Visibility select per request (SA `updateNeedAction`); who has seen each request; export (SA `exportExchangeDataAction`, JSON download); delete questionnaire transcripts (ConfirmButton, SA `deleteMyIntakeSessionsAction`); link → Data & privacy |
-| Notifications `/{org}/exchange/notifications` | Alerts off / digest / instant, categories, emails, quiet hours + **Save** (SA `saveExchangeNotificationsAction`) |
+| Notifications `/{org}/exchange/notifications` | 308 → `/{org}/settings/you#exchange-alerts`, where the alert settings (off / digest / instant, categories, emails, quiet hours, **Save**, SA `saveExchangeNotificationsAction`) now live. No longer in the Exchange panel; Exchange emails link to the new place |
 
 ---
 

@@ -9,6 +9,37 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **Notifications you can act on.** A join request has Approve and Decline
+  on its row, and an Exchange introduction request Accept (which asks once
+  more, since it names both sides) and Decline, in the bell and on Updates.
+  Several updates about one thing ("New reply" twice on a thread) collapse
+  under the newest, with "+ 1 more like this".
+- **Settings → You holds every notification setting**: what reaches the
+  bell, the daily digest and assignment email (moved from Settings →
+  General), and Exchange alerts (moved from Exchange → Notifications, which
+  now goes there).
+- **What's new** (⋯ → What's new): this changelog, in the app.
+- **Pipeline has a Table view** beside the board, sortable by company,
+  stage, owner, value and next step.
+- **Search knows the page you are on**: "On this page" offers what the page
+  can do (on an opportunity: ask about it, set the next step, add it to a
+  campaign, mark it not a fit). A command that would send or spend takes you
+  to the page's own button instead of running. Type `>` for commands, `#`
+  for companies, `@` for people, or press Tab to switch between All, Pages,
+  Commands and Records. It opens just under the bar.
+- Icon buttons show their name (and shortcut) on hover and on keyboard
+  focus. `c` opens Create.
+- On a phone, Opportunities' filters sit behind one **Filters (n)** button.
+- The workspace menu lists the workspaces you opened most recently first.
+
+### Changed
+- Every page's title, badges and actions use one header, record pages
+  included, so they line up the same way everywhere. The location trail no
+  longer squeezes its crumbs to a letter each on a narrow screen.
+- The public site uses the same type sizes as the app.
+
+### Fixed
+- Recent pages in search showed names with the letter "s" missing.
 - The search box opens with suggestions before you type: the top of Needs
   you, the last pages and records you opened here, what you can create,
   then every page. A question ("who replied this week?") gets an **Ask

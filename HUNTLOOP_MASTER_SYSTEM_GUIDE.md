@@ -621,8 +621,8 @@ Spend by task and model, cache hit rate, failed runs, runs with no outcome.
 
 | Page | What you can do | Who | Behind the scenes |
 |---|---|---|---|
-| **General** `/settings` | **Plan and usage**: each limit this month (and seats), with a warning from 80%. Organisation name and postal address (needed in every email by law); voice and limits (tone, competitors, where you sell, backlog limit, follow-up reminder, send-after time, time zone, contact retention); your own email preferences (digest hour, time zone) | Admin; your own email prefs: anyone | `saveOrgProfileAction`, `saveOrgSettingsAction`, `saveNotificationPreferencesAction` |
-| **You** `/settings/you` | Your name, kind of work, sign-in email and picture. **Two-step sign-in**: **Set up an authenticator app** (QR code or key, then a code), **Add a spare**, **Remove…** (needs a current code). What you told Huntloop, what it learned from how you work, what teammates shared, and workspace policy. **Add a preference**, **Pause**, **Turn back on**, **Forget this**, **Share with workspace**, **Make it workspace policy** (admin), **Pause learning**, **Reset what it learned**, export | Anyone for their own | `memories`, `preference_signals`, `profiles`; authenticators are Supabase Auth factors, never stored by Huntloop |
+| **General** `/settings` | **Plan and usage**: each limit this month (and seats), with a warning from 80%. Organisation name and postal address (needed in every email by law); voice and limits (tone, competitors, where you sell, backlog limit, follow-up reminder, send-after time, time zone, contact retention) | Admin | `saveOrgProfileAction`, `saveOrgSettingsAction` |
+| **You** `/settings/you` | Your name, kind of work, sign-in email and picture. **Notifications**: mute a category of the bell; your email (daily digest, its hour and time zone, assignment email); Exchange alerts (with the Exchange). **Two-step sign-in**: **Set up an authenticator app** (QR code or key, then a code), **Add a spare**, **Remove…** (needs a current code). What you told Huntloop, what it learned from how you work, what teammates shared, and workspace policy. **Add a preference**, **Pause**, **Turn back on**, **Forget this**, **Share with workspace**, **Make it workspace policy** (admin), **Pause learning**, **Reset what it learned**, export | Anyone for their own | `memories`, `preference_signals`, `profiles`; authenticators are Supabase Auth factors, never stored by Huntloop |
 | **Product** `/settings/product` | **Describe your product** or **Draft from a website** → **Draft it** (AI) → edit name, website, what it does, value propositions, proof points → **Create product** | Member | `products` |
 | **ICP** `/settings/icp` | Your ICPs (one active). Segments, company sizes, regions, buying triggers, obviously-right companies, not-a-fit. Personas (title patterns, seniority, pain points). **Preview what these add**. Suggestions from your decisions. **Create ICP**, activate, delete | Member | `icps`, `personas`; changing the active ICP schedules re-scoring |
 | **Scoring** `/settings/scoring` | Rules that adjust, veto or set a floor on a score. **Write a rule** (when, test, value, then, points), **Draft from my ICP** (AI), **Turn on**, preview against real opportunities, **Rescore all opportunities** | Member | `scoring_rules`; a rule never touches a dimension, and the trace sits beside the model's own score |
@@ -693,7 +693,7 @@ only in the app.
 
 ```
 apps/web            Next.js app: pages, server actions, lib/data loaders, lib/ai wrappers
-packages/db         72 migrations, PGlite verification suites, doctor, seed, schema reference
+packages/db         73 migrations, PGlite verification suites, doctor, seed, schema reference
 packages/jobs       job handlers, queue, scheduler, mailbox adapters, email templates
 packages/ai         LLM task definitions, prompt versioning, grounding checks
 packages/providers  vendor adapters, budget reservation, caching, circuit breakers
@@ -886,7 +886,7 @@ and what changed afterwards: [docs/status](docs/status/README.md).
 
 | # | Blocker | Who |
 |---|---|---|
-| 1 | ~~Apply migrations 0048 → 0056 to production~~ Done: production runs every migration through 0072, and the Migrate database workflow applies new ones on push | — |
+| 1 | ~~Apply migrations 0048 → 0056 to production~~ Done: production runs every migration through 0073, and the Migrate database workflow applies new ones on push | — |
 | 2 | One live run with real keys (Anthropic, Apollo, Hunter, ZeroBounce, Gmail/Graph, HubSpot) | Owner |
 | 3 | Set `CRON_SECRET` (Vercel and GitHub) and `HUNTLOOP_URL` = `https://huntloop.pro` (the `www` host redirects, which the tick treats as a failure), then move the tick to Inngest. See [The heartbeat](docs/operations/heartbeat.md) | Owner |
 | 4 | Seven legal facts for the legal pages (`LEGAL-01`) | Owner / counsel |

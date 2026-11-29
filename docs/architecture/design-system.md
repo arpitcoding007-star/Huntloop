@@ -333,13 +333,16 @@ Done (November 2026):
 * 32px controls on touch screens (`pointer-coarse:`);
 * `Breadcrumbs`, the location trail in the global bar: the section and the pages above, the page's own name once its `h1` scrolls away, and `‹ Parent` on phones (`design/navigation/PLAN.md` step 2). Tab titles come from the registry (`routeMetadata`), and `audit:site` NAV-05 holds each page's `h1` to its registry label.
 
-* `PageHeader` (title, badges, description, actions; no eyebrow) on 28 pages, and `PageToolbar`, the sticky context toolbar that takes the canvas and a hairline once stuck (`design/navigation/PLAN.md` step 3). Record pages, the Command Center, Analyze and Engine keep their own headers for now: each carries more than the component's slots.
+* `PageHeader` (title, badges, a record's `meta` line, description, actions, `align`; no eyebrow) on every in-app page, and `PageToolbar`, the sticky context toolbar that takes the canvas and a hairline once stuck (`design/navigation/PLAN.md` step 3);
+* `Tooltip`: a control's name and shortcut on hover (after 400ms) and on keyboard focus, dismissed with Escape (WCAG 1.4.13), for icon-only controls instead of `title`;
+* `FilterFold`: a page's filters inline from `md`, behind one "Filters (n)" button below it;
+* `Tabs`: in-page tabs, the full ARIA pattern (Performance's breakdowns); `SegmentedNav` stays the one for switching pages;
+* `List` and `ListRow`: the `Card flush` + `divide-y` rows (Intelligence's triggers, proposed competitors);
+* the public site on the shared type tokens, with `text-title` (26px) and `text-title-sm` (22px) for its section headings; `DS-*` now cover it. Its landing hero keeps the display scale in `_home/home.css`.
 
 Next, in order:
-1. Record pages onto `PageHeader` (badges and the verdict row).
-2. A `ListRow` component for the `Card flush` + `divide-y` pattern.
-3. A `Tabs` component for the in-page tab lists (Performance's breakdowns, Settings).
-4. Move the marketing pages onto the shared type tokens.
+1. Move the remaining `Card flush` + `divide-y` lists (eight screens) onto `ListRow`.
+2. Settings' own tab-like lists onto `Tabs` where they switch in place.
 
 ## Related
 

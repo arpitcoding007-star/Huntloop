@@ -87,11 +87,13 @@ omitted rather than shown as zero when "zero" would be a claim (e.g. reach count
 
 ### 1.6 Global affordances on every workspace page
 
-Skip link · top bar (workspace switcher → `/orgs`, Jump-to ⌘K/Ctrl K — **pages only**, Feedback if
-configured, account menu) · sidebar rail/panel (or drawer < `lg`) · `SetupCard` while onboarding is
-incomplete · `DataSourceBanner` when not live · keyboard shortcuts (`?`).
-Account menu: What Huntloop knows about you, Account & privacy, Workspace settings, Integrations,
-Switch workspace, Theme, Keyboard shortcuts, Help (if configured), Home, **Sign out**.
+Skip link · top bar (workspace menu, location trail, command bar ⌘K/Ctrl K or `/` — pages, records,
+commands and Ask Huntloop; Create `+` (writers), the bell (notifications, `/updates`), More `⋯`,
+account menu) · sidebar rail/panel (or drawer < `lg`) · `SetupCard` while onboarding is
+incomplete · `DataSourceBanner` when not live · single-key shortcuts (`/ ? [ ] c`, can be turned off).
+Account menu: Profile & preferences, Notifications, Account & privacy, Workspace settings, Members and
+Activity log (admins), Integrations, Theme, **Sign out**. More: Help, Keyboard shortcuts, Feedback,
+What's new, Home. See `design/navigation/PLAN.md`.
 
 ---
 
