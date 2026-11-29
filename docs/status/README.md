@@ -24,7 +24,7 @@ date.
 | Area | State |
 |---|---|
 | Code | Broadly built. The latest full check, [audit pass 22](../../audit/pass-22/README.md), classified 236 capabilities: 7 fully live, 194 built and tested but not live, 9 partial, 1 not working, 2 not implemented, 23 planned |
-| Production | `huntloop.pro` runs `main` with the schema complete through migration 0073 (notifications, applied 29 Nov 2026). The apex serves the site with a valid certificate, and `www` redirects to it (checked 28 Nov 2026) |
+| Production | `huntloop.pro` runs `main` with the schema complete through migration 0074 (0073 notifications, applied 29 Nov 2026; 0074 reading one Exchange notification, applied 30 Nov 2026). The apex serves the site with a valid certificate, and `www` redirects to it (checked 28 Nov 2026) |
 | Health | `/api/health` answers `ok:false`. No cron secret, AI, data, mailbox, email or monitoring service is configured, and credential encryption is off |
 | Engine | Not running in production. Every scheduled "Engine tick" run fails (see [The heartbeat](../operations/heartbeat.md)) |
 | Tests | `npm run verify` and both Playwright suites pass in CI on every pull request |
