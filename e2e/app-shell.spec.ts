@@ -226,6 +226,12 @@ test.describe("accessibility", () => {
   });
 });
 
+/** On a phone the filters sit behind one "Filters (n)" button (FilterFold); open it. */
+async function openFilters(page: import("@playwright/test").Page) {
+  const fold = page.getByRole("button", { name: /^Filters/ });
+  if (await fold.isVisible()) await fold.click();
+}
+
 test.describe("the opportunity list", () => {
   test("?priority= seeds the filter, so the dashboard cards can deep-link", async ({
     page,
@@ -233,6 +239,7 @@ test.describe("the opportunity list", () => {
     // The filter used to be client state only, which is why the four priority
     // cards on the Command Center had nowhere to point and were `href="#"`.
     await page.goto(`/${ORG}/opportunities?priority=hot`);
+    await openFilters(page);
     // Scoped to the filter group: "Hot" also appears as a stat card label and
     // on every priority badge in the table.
     await expect(
@@ -246,6 +253,7 @@ test.describe("the opportunity list", () => {
     // The parameter can only ever select among values the component already
     // renders. Anything else falls back to All.
     await page.goto(`/${ORG}/opportunities?priority=<script>alert(1)</script>`);
+    await openFilters(page);
     await expect(
       page
         .getByRole("group", { name: /filter by priority/i })
@@ -526,6 +534,7 @@ test.describe("the priority filter is one control", () => {
      * come back.
      */
     await page.goto(`/${ORG}/opportunities`);
+    await openFilters(page);
 
     /* Scoped to the filter group. A loose "hot" also matches each row's
        PriorityBadge, which is a per-row explanation rather than a second

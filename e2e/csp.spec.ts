@@ -202,6 +202,9 @@ test.describe("the policy against real pages", () => {
      * is alive under the policy.
      */
     await page.goto(`/${ORG}/opportunities`);
+    /* On a phone the filters sit behind "Filters (n)" (FilterFold). */
+    const fold = page.getByRole("button", { name: /^Filters/ });
+    if (await fold.isVisible()) await fold.click();
 
     const filters = page.getByRole("group", { name: /filter by priority/i });
     await filters.getByRole("button", { name: /hot/i }).click();
