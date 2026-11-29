@@ -7,6 +7,7 @@ import { Bell } from "lucide-react";
 import type { FeedItem } from "../../../../lib/notifications/model";
 import { archiveNotificationsAction, markNotificationsReadAction } from "./actions";
 import { FeedList } from "./FeedList";
+import { FeedActions } from "./FeedActions";
 
 /** The Updates page's list: read, archive and "Mark all read", applied in place. */
 export function UpdatesFeed({
@@ -14,11 +15,13 @@ export function UpdatesFeed({
   items: initial,
   archived,
   emptyText,
+  canAdmin,
 }: {
   org: string;
   items: FeedItem[];
   archived: boolean;
   emptyText: string;
+  canAdmin: boolean;
 }) {
   const router = useRouter();
   const [items, setItems] = useState(initial);
@@ -81,6 +84,7 @@ export function UpdatesFeed({
             }}
             onMarkRead={archived ? undefined : (i) => read([i.id])}
             onArchive={archived ? undefined : (i) => archive(i.id)}
+            renderActions={archived ? undefined : (i) => <FeedActions org={org} item={i} canAdmin={canAdmin} onDone={(done) => read([done.id])} />}
           />
         </div>
       )}

@@ -40,7 +40,7 @@ export function NotificationsForm({
   }, []);
 
   return (
-    <Card id="notifications">
+    <Card id="email-notifications">
       <CardHeader
         title="Your email"
         description="Just for you, in this workspace. Nobody else's settings change."

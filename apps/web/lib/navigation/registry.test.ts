@@ -132,7 +132,6 @@ describe("buildNav", () => {
           "Supplier profile /acme/exchange/supplier",
           "Market demand /acme/exchange/market",
           "Privacy /acme/exchange/privacy",
-          "Notifications /acme/exchange/notifications",
         ],
       ],
       [

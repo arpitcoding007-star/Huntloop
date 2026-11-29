@@ -7,6 +7,7 @@ import { Tooltip } from "@huntloop/ui";
 import { bellState, CATEGORIES, type Category, type FeedItem, type UnreadCounts } from "../../../lib/notifications/model";
 import { listFeedAction, markNotificationsReadAction } from "./updates/actions";
 import { FeedList } from "./updates/FeedList";
+import { FeedActions } from "./updates/FeedActions";
 
 /**
  * The bell in the global bar (design/navigation/PLAN.md §5.6, nav step 8).
@@ -24,12 +25,15 @@ export function NotificationBell({
   counts,
   needsYou,
   exchange,
+  canAdmin,
   onChanged,
 }: {
   org: string;
   counts: UnreadCounts | null;
   needsYou: number | null;
   exchange: boolean;
+  /** Owners and admins may approve join requests from a row. */
+  canAdmin: boolean;
   /** Ask the shell for fresh counts after this person reads something. */
   onChanged: () => void;
 }) {
@@ -213,6 +217,9 @@ export function NotificationBell({
                   if (!i.readAt) read([i.id]);
                 }}
                 onMarkRead={(i) => read([i.id])}
+                renderActions={(i) => (
+                  <FeedActions org={org} item={i} canAdmin={canAdmin} onDone={(done) => read([done.id])} />
+                )}
               />
             )}
           </div>

@@ -936,7 +936,7 @@ export async function saveExchangeNotificationsAction(
         { onConflict: "org_id,user_id" },
       );
       if (error) return fail(`Your settings could not be saved: ${error.message}`);
-      revalidatePath(`/${org}/exchange/notifications`);
+      revalidatePath(`/${org}/settings/you`);
       return ok(undefined, "Saved.");
     },
     { minRole: "viewer" },

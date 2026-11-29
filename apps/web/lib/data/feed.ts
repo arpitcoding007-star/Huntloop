@@ -41,7 +41,7 @@ export async function listFeed(orgSlug: string, q: FeedQuery = {}): Promise<Load
         if (!wantApp) return [];
         let query = db
           .from("notifications")
-          .select("id, kind, category, priority, title, body, href, group_key, read_at, archived_at, created_at")
+          .select("id, kind, category, priority, title, body, href, group_key, subject_id, read_at, archived_at, created_at")
           .eq("org_id", orgId)
           .order("created_at", { ascending: false })
           .limit(limit);
@@ -62,6 +62,7 @@ export async function listFeed(orgSlug: string, q: FeedQuery = {}): Promise<Load
           body: str(r.body),
           href: String(r.href),
           groupKey: str(r.group_key),
+          subjectId: str(r.subject_id),
           readAt: str(r.read_at),
           archivedAt: str(r.archived_at),
           createdAt: String(r.created_at),
@@ -72,7 +73,7 @@ export async function listFeed(orgSlug: string, q: FeedQuery = {}): Promise<Load
         if (!wantExchange) return [];
         let query = db
           .from("exchange_notifications")
-          .select("id, kind, title, body, href, hot, read_at, created_at")
+          .select("id, kind, title, body, href, hot, intro_id, read_at, created_at")
           .eq("org_id", orgId)
           .order("created_at", { ascending: false })
           .limit(limit);
@@ -89,6 +90,7 @@ export async function listFeed(orgSlug: string, q: FeedQuery = {}): Promise<Load
           body: str(r.body),
           href: String(r.href),
           groupKey: null,
+          subjectId: str(r.intro_id),
           readAt: str(r.read_at),
           archivedAt: null,
           createdAt: String(r.created_at),
@@ -176,7 +178,8 @@ export async function getMutedCategories(orgSlug: string): Promise<Loaded<Catego
 function demoFeed(orgSlug: string, q: FeedQuery): FeedItem[] {
   const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
   const all: FeedItem[] = [
-    item("d1", "reply_received", "replies", "action", "New reply from Alphio AI", "Re: permissioning for agents", `/${orgSlug}/inbox`, ago(1), null),
+    { ...item("d1", "reply_received", "replies", "action", "New reply from Alphio AI", "Re: permissioning for agents", `/${orgSlug}/inbox`, ago(1), null), groupKey: "thread:demo" },
+    { ...item("d6", "reply_received", "replies", "important", "New reply from Alphio AI", "Re: pricing", `/${orgSlug}/inbox`, ago(2), ago(1.5)), groupKey: "thread:demo" },
     item("d2", "join_requested", "team", "action", "sam@demo.test asked to join this workspace", null, `/${orgSlug}/team`, ago(3), null),
     item("d3", "hot_opportunity", "opportunities", "important", "Alphio AI is now Hot", "Raised $12M Series A three days ago.", `/${orgSlug}/opportunities/alphio-ai`, ago(20), null),
     item("d4", "quota_warning", "system", "important", "Model runs: four fifths of this month's limit is used", "812 of 1000 this month", `/${orgSlug}/settings#usage`, ago(30), ago(28)),
@@ -201,5 +204,5 @@ function item(
   createdAt: string,
   readAt: string | null,
 ): FeedItem {
-  return { id: `app:00000000-0000-4000-8000-0000000000${id.slice(1).padStart(2, "0")}`, source: "app", kind, category, priority, title, body, href, groupKey: null, readAt, archivedAt: null, createdAt };
+  return { id: `app:00000000-0000-4000-8000-0000000000${id.slice(1).padStart(2, "0")}`, source: "app", kind, category, priority, title, body, href, groupKey: null, subjectId: null, readAt, archivedAt: null, createdAt };
 }

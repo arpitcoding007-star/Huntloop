@@ -280,7 +280,6 @@ export const SECTIONS: readonly SectionDef[] = [
       "exchange.supplier",
       "exchange.market",
       "exchange.privacy",
-      "exchange.notifications",
     ],
   },
   {

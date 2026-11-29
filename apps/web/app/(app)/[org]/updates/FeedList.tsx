@@ -14,7 +14,8 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { groupByDay, type FeedItem } from "../../../../lib/notifications/model";
+import { useState, type ReactNode } from "react";
+import { groupByDay, groupEntries, type FeedEntry, type FeedItem } from "../../../../lib/notifications/model";
 
 const ICON: Record<string, LucideIcon> = {
   join_requested: UserPlus,
@@ -47,9 +48,12 @@ export function FeedList({
   onOpen,
   onMarkRead,
   onArchive,
+  renderActions,
   compact = false,
 }: {
   items: FeedItem[];
+  /** A row's inline actions (Approve, Accept), under its text. */
+  renderActions?: (item: FeedItem) => ReactNode;
   now: Date;
   /** Called as a row is followed, before navigation. */
   onOpen?: (item: FeedItem) => void;
@@ -64,21 +68,56 @@ export function FeedList({
         <section key={g.day} aria-label={g.day}>
           <h3 className="px-3 pb-1 text-micro font-semibold tracking-label text-fg-muted uppercase">{g.day}</h3>
           <ul className="space-y-0.5">
-            {g.items.map((item) => (
-              <FeedRow
-                key={item.id}
-                item={item}
+            {groupEntries(g.items).map((entry) => (
+              <FeedEntryRows
+                key={entry.lead.id}
+                entry={entry}
                 now={now}
                 compact={compact}
                 onOpen={onOpen}
                 onMarkRead={onMarkRead}
                 onArchive={onArchive}
+                renderActions={renderActions}
               />
             ))}
           </ul>
         </section>
       ))}
     </div>
+  );
+}
+
+/** One entry: its newest row, and "+ N more" that opens the rest in place. */
+function FeedEntryRows({
+  entry,
+  ...rest
+}: {
+  entry: FeedEntry;
+  now: Date;
+  compact: boolean;
+  onOpen?: (item: FeedItem) => void;
+  onMarkRead?: (item: FeedItem) => void;
+  onArchive?: (item: FeedItem) => void;
+  renderActions?: (item: FeedItem) => ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <FeedRow item={entry.lead} {...rest} />
+      {entry.more.length > 0 && (
+        <li className="pl-14">
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className="hl-focusable rounded-sm text-caption text-fg-muted hover:text-fg"
+          >
+            {open ? "Show less" : `+ ${entry.more.length} more like this`}
+          </button>
+        </li>
+      )}
+      {open && entry.more.map((item) => <FeedRow key={item.id} item={item} {...rest} />)}
+    </>
   );
 }
 
@@ -89,10 +128,12 @@ function FeedRow({
   onOpen,
   onMarkRead,
   onArchive,
+  renderActions,
 }: {
   item: FeedItem;
   now: Date;
   compact: boolean;
+  renderActions?: (item: FeedItem) => ReactNode;
   onOpen?: (item: FeedItem) => void;
   onMarkRead?: (item: FeedItem) => void;
   onArchive?: (item: FeedItem) => void;
@@ -133,6 +174,7 @@ function FeedRow({
           <time dateTime={item.createdAt}>{age(item.createdAt, now)}</time>
           {item.source === "exchange" && <span>Exchange</span>}
         </p>
+        {renderActions?.(item)}
       </div>
       {(onMarkRead || (onArchive && !compact)) && (
         <div className="relative z-(--hl-z-sticky) flex shrink-0 gap-1 opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">

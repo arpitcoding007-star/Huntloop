@@ -171,9 +171,9 @@ export async function sendExchangeNotifications(ctx: JobContext): Promise<JobOut
     const token = exchangeUnsubscribeToken(orgId, userId);
     const unsubscribe = token
       ? site(`/api/notifications/exchange-unsubscribe?token=${encodeURIComponent(token)}`)!
-      : site(`/${slug}/exchange/notifications`)!;
+      : site(`/${slug}/settings/you#exchange-alerts`)!;
     return {
-      preferences: site(`/${slug}/exchange/notifications`)!,
+      preferences: site(`/${slug}/settings/you#exchange-alerts`)!,
       unsubscribe,
       headers: token
         ? { "List-Unsubscribe": `<${unsubscribe}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }

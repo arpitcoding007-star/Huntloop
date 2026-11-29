@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bellState, dayGroup, exchangePriority, groupByDay, splitIds, type FeedItem } from "./model";
+import { bellState, dayGroup, exchangePriority, groupByDay, groupEntries, splitIds, type FeedItem } from "./model";
 
 describe("bellState (PLAN.md §5.6, the bell)", () => {
   it("counts what needs action, and caps the number at 9+", () => {
@@ -50,5 +50,19 @@ describe("splitIds", () => {
     const a = "0b7c6a1e-1111-4111-8111-111111111111";
     const b = "0b7c6a1e-2222-4222-8222-222222222222";
     expect(splitIds([`app:${a}`, `exchange:${b}`, "app:nope", "other:" + a, a])).toEqual({ app: [a], exchange: [b] });
+  });
+});
+
+describe("groupEntries", () => {
+  const at = (h: number) => new Date(Date.UTC(2026, 10, 29, h)).toISOString();
+  const item = (id: string, groupKey: string | null, h: number) => ({ id, groupKey, createdAt: at(h) }) as FeedItem;
+
+  it("collapses rows that share a key on one day, led by the newest, and keeps order", () => {
+    const entries = groupEntries([item("a", "thread:1", 9), item("b", null, 8), item("c", "thread:1", 7), item("d", "thread:2", 6)]);
+    expect(entries.map((e) => [e.lead.id, e.more.map((m) => m.id)])).toEqual([
+      ["a", ["c"]],
+      ["b", []],
+      ["d", []],
+    ]);
   });
 });

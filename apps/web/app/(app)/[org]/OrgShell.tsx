@@ -318,6 +318,7 @@ export function OrgShell({
               counts={counts.unread}
               needsYou={needsYou}
               exchange={chrome.exchange}
+              canAdmin={access.admin && !access.demo}
               onChanged={refreshCounts}
             />
               <MoreMenu />

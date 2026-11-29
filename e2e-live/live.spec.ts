@@ -236,9 +236,9 @@ test("a person edits their name and turns assignment email off", async ({ page, 
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText("Profile saved.")).toBeVisible();
   expect((await sql<{ full_name: string }>(`select full_name from profiles where id = $1`, [viewer.id]))[0]!.full_name).toBe("Vic Viewer");
-  await page.goto(`/${ACME}/settings`);
+  /* The email settings moved from Settings → General to Settings → You (nav step 8). */
   await page.getByRole("checkbox", { name: /Work assigned to you/ }).uncheck();
-  await page.locator("#notifications").getByRole("button", { name: "Save" }).click();
+  await page.locator("#email-notifications").getByRole("button", { name: "Save" }).click();
   await expect.poll(async () => (await sql<{ a: boolean }>(`select assignment_emails as a from notification_preferences where user_id = $1`, [viewer.id]))[0]?.a).toBe(false);
   await clean("profile");
 });

@@ -19,7 +19,8 @@ const SCREENS = [
   ["/demo/exchange/supplier", "Supplier profile"],
   ["/demo/exchange/market", "Market demand"],
   ["/demo/exchange/privacy", "Privacy"],
-  ["/demo/exchange/notifications", "Notifications"],
+  /* Redirects to Settings → You, where the Exchange alert settings moved. */
+  ["/demo/exchange/notifications", "You"],
 ] as const;
 
 for (const [path, heading] of SCREENS) {

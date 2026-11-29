@@ -35,6 +35,8 @@ export interface FeedItem {
   body: string | null;
   href: string;
   groupKey: string | null;
+  /** The record it is about, for the row's inline actions: a join request, an introduction. */
+  subjectId: string | null;
   readAt: string | null;
   archivedAt: string | null;
   createdAt: string;
@@ -101,6 +103,37 @@ export function splitIds(ids: readonly string[]): { app: string[]; exchange: str
     if (!rest || !uuid.test(rest)) continue;
     if (source === "app") out.app.push(rest);
     else if (source === "exchange") out.exchange.push(rest);
+  }
+  return out;
+}
+
+/** A row in the feed: one notification, or several that share a group key. */
+export interface FeedEntry {
+  lead: FeedItem;
+  more: FeedItem[];
+}
+
+/**
+ * Rows with the same group key on the same day collapse into one ("5 replies
+ * on this thread"), led by the newest (§5.6). Rows without a key stand alone.
+ * Order is kept: an entry sits where its newest row was.
+ */
+export function groupEntries(items: FeedItem[]): FeedEntry[] {
+  const out: FeedEntry[] = [];
+  const byKey = new Map<string, FeedEntry>();
+  for (const item of items) {
+    if (!item.groupKey) {
+      out.push({ lead: item, more: [] });
+      continue;
+    }
+    const key = `${item.groupKey}|${item.createdAt.slice(0, 10)}`;
+    const entry = byKey.get(key);
+    if (entry) entry.more.push(item);
+    else {
+      const e = { lead: item, more: [] };
+      byKey.set(key, e);
+      out.push(e);
+    }
   }
   return out;
 }

@@ -5,9 +5,6 @@ import { parseOrgProfile } from "@huntloop/db/org-profile";
 import { DemoFigures } from "../DemoFigures";
 import { OrgSettingsForm } from "./OrgSettingsForm";
 import { OrgVoiceForm } from "./OrgVoiceForm";
-import { NotificationsForm } from "./NotificationsForm";
-import { getNotificationPreferences, supportedTimeZones } from "../../../../lib/data/notifications";
-import { isEmailConfigured } from "@huntloop/jobs";
 import { listUsage } from "../../../../lib/data/usage";
 import { listPlans } from "../../../../lib/data/plans";
 import { UsageCard } from "./UsageCard";
@@ -31,9 +28,8 @@ export default async function SettingsPage({
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data: organization, source }, { data: notifications }, { data: usage }, { data: plans }] = await Promise.all([
+  const [{ data: organization, source }, { data: usage }, { data: plans }] = await Promise.all([
     getOrganization(org),
-    getNotificationPreferences(org),
     listUsage(org),
     listPlans(),
   ]);
@@ -61,14 +57,9 @@ export default async function SettingsPage({
         profile={parseOrgProfile(organization?.settings)}
         canAdmin={canAdmin(viewer)}
       />
-      {/* Personal, so every member sees it — not only admins. */}
-      <NotificationsForm
-        org={org}
-        preferences={notifications}
-        timeZones={supportedTimeZones()}
-        emailConfigured={isEmailConfigured()}
-        demo={source !== "live"}
-      />
+      {/* The daily digest and its hour moved to Settings → You →
+          Notifications (nav step 8): they are one person's, not the
+          workspace's. */}
     </div>
   );
 }

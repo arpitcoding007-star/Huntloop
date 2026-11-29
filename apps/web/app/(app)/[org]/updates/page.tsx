@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Note, PageHeader } from "@huntloop/ui";
 import { listFeed } from "../../../../lib/data/feed";
-import { currentViewer } from "../../../../lib/data/membership";
+import { canAdmin, currentViewer } from "../../../../lib/data/membership";
 import { isExchangeEnabled } from "../../../../lib/exchange/flag";
 import { CATEGORIES, isCategory } from "../../../../lib/notifications/model";
 import { routeMetadata } from "../../../../lib/navigation/registry";
@@ -23,7 +23,8 @@ export default async function UpdatesPage({
 }) {
   const { org } = await params;
   const { category: rawCategory, view } = await searchParams;
-  if (!(await currentViewer(org))) notFound();
+  const viewer = await currentViewer(org);
+  if (!viewer) notFound();
 
   const exchange = isExchangeEnabled();
   const category = isCategory(rawCategory) && (rawCategory !== "exchange" || exchange) ? rawCategory : undefined;
@@ -81,7 +82,7 @@ export default async function UpdatesPage({
       </nav>
 
       <div className="mt-section">
-        <UpdatesFeed org={org} items={items} archived={archived} emptyText={archived ? "Nothing archived in the last 90 days." : unread ? "Nothing unread." : "Nothing here yet."} />
+        <UpdatesFeed org={org} items={items} archived={archived} canAdmin={viewer.kind === "member" && canAdmin(viewer)} emptyText={archived ? "Nothing archived in the last 90 days." : unread ? "Nothing unread." : "Nothing here yet."} />
       </div>
     </div>
   );
