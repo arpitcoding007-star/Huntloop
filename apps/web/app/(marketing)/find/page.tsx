@@ -47,7 +47,7 @@ export default async function FindPage() {
           <FindForm next={next} cta={destination.kind === "anonymous" ? "Continue with a free account" : "Continue to your request"} />
         </div>
         <section className="mt-14" aria-labelledby="find-promise">
-          <h2 id="find-promise" className="text-[22px] leading-8 font-semibold text-fg">
+          <h2 id="find-promise" className="text-title-sm leading-8 font-semibold text-fg">
             What happens to your request
           </h2>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">

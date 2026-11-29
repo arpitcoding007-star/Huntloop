@@ -9,6 +9,8 @@ import {
   Figure,
   Figures,
   Freshness,
+  List,
+  ListRow,
   PageHeader,
   SectionLabel,
   type EvidenceItem,
@@ -115,26 +117,28 @@ export default async function IntelligencePage({
               </p>
             </CardBody>
           ) : (
-            <ul className="divide-y divide-line-subtle">
+            <List>
               {data.triggers.map((t) => (
-                <li key={t.id} className="flex flex-wrap items-center gap-3 px-card py-3">
-                  <div className="min-w-0 flex-1 basis-56">
-                    <span className="truncate text-ui font-medium text-fg">
-                      {t.company}
-                    </span>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3">
+                <ListRow
+                  key={t.id}
+                  inset
+                  title={t.company}
+                  meta={
+                    <>
                       <Badge variant="neutral">{t.triggerType}</Badge>
                       <Freshness date={t.eventDate} now={now} label="Happened" />
-                    </div>
-                  </div>
-                  {/* §78: a null strength is UNKNOWN, and rendering it as 0
-                      would assert "we measured this and it is weak". */}
-                  <span className="font-mono text-caption text-fg-muted">
-                    {t.strength === null ? "strength unknown" : `strength ${t.strength}`}
-                  </span>
-                </li>
+                    </>
+                  }
+                  /* §78: a null strength is UNKNOWN, and rendering it as 0
+                     would assert "we measured this and it is weak". */
+                  trailing={
+                    <span className="font-mono text-caption text-fg-muted">
+                      {t.strength === null ? "strength unknown" : `strength ${t.strength}`}
+                    </span>
+                  }
+                />
               ))}
-            </ul>
+            </List>
           )}
         </Card>
       </section>

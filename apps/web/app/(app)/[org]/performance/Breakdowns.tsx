@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Card, CardBody, CardHeader } from "@huntloop/ui";
+import { Card, CardBody, CardHeader, Tabs } from "@huntloop/ui";
 import { ChevronDown, ChevronRight, Download } from "lucide-react";
 import type { BreakdownKey, Segment } from "../../../../lib/performance/compute";
 
@@ -63,32 +63,17 @@ export function Breakdowns({
         }
       />
       <CardBody className="space-y-3">
-        <div
-          role="tablist"
-          aria-label="Split by"
-          /* One row that scrolls on a phone. Wrapped, "Owner" sat alone on a
-             second line under the other four. */
-          className="-mx-1 flex gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.key}
-              onClick={() => {
-                setTab(t.key);
-                setOpen(null);
-              }}
-              className={[
-                "hl-focusable shrink-0 rounded-md px-3 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2 transition-colors duration-(--hl-duration-fast)",
-                tab === t.key ? "bg-brand-surface font-medium text-brand-text" : "text-fg-muted hover:text-fg-secondary",
-              ].join(" ")}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        {/* One row that scrolls on a phone: wrapped, "Owner" sat alone on a
+            second line under the other four. */}
+        <Tabs
+          label="Split by"
+          items={tabs}
+          value={tab}
+          onChange={(k) => {
+            setTab(k);
+            setOpen(null);
+          }}
+        />
 
         {rows.length === 0 ? (
           <p className="text-ui text-fg-muted">

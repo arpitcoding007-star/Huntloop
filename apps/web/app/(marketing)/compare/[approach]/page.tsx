@@ -75,7 +75,7 @@ export default async function ComparePage({
         </section>
 
         <section className="mt-12">
-          <h2 className="text-[22px] leading-8 font-semibold text-fg">
+          <h2 className="text-title-sm leading-8 font-semibold text-fg">
             Where they differ
           </h2>
 
@@ -132,7 +132,7 @@ export default async function ComparePage({
         </section>
 
         <section className="mt-14 flex flex-col items-center text-center">
-          <h2 className="text-[26px] leading-9 font-semibold tracking-[-0.01em] text-fg">
+          <h2 className="text-title leading-9 font-semibold tracking-[-0.01em] text-fg">
             Judge it on your own market
           </h2>
           <p className="mt-2 max-w-lg text-body leading-prose text-fg-secondary">

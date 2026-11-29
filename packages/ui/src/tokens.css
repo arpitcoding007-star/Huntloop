@@ -83,6 +83,7 @@
      screen, where the title is read once and the page under it all day. */
   --hl-text-display: 1.875rem;
   --hl-text-title: 1.625rem;    /* 26 / 32 / 600 — focused-flow titles */
+  --hl-text-title-sm: 1.375rem; /* 22 / 32 / 600 — a marketing section's heading */
   --hl-text-h1: 1.25rem;        /* 20 / 28 / 600 */
   --hl-text-h2: 1rem;           /* 16 / 24 / 600 */
   --hl-text-lead: 0.9375rem;    /* 15 — a page's one introductory line */

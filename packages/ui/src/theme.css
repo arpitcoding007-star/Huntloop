@@ -124,6 +124,9 @@
   /* Display steps: a section title, a card's headline, a metric. */
   --text-section: 1.125rem;
   --text-heading: var(--hl-text-h1);
+  /* The public site's section headings (marketing only). */
+  --text-title-sm: var(--hl-text-title-sm);
+  --text-title: var(--hl-text-title);
   --text-metric-sm: 1.5rem;
   --text-metric: 1.75rem;
 

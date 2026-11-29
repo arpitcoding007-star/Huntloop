@@ -1431,15 +1431,15 @@ function check(phase, id, title, ok, sev, detail) {
  * layer, a radius, the page gutters. Each check below is a hard-coded value
  * that the November 2026 design-system pass removed from every in-app file —
  * 887 font sizes, 72 durations, 23 radii, 8 z-indexes, 45 page wrappers — and
- * that a new file would otherwise bring straight back. The public site
- * (`(marketing)`) keeps its own display scale in `_home/home.css` and is out
- * of scope, as is the component gallery.
+ * that a new file would otherwise bring straight back. The public site's
+ * pages came onto the same tokens on 30 Nov 2026 (`text-title`,
+ * `text-title-sm` for its section headings); its landing hero keeps its own
+ * display scale in `_home/home.css`. The component gallery is out of scope.
  */
 {
   const files = [...walk("apps/web/app"), ...walk("packages/ui/src")].filter(
     (f) =>
       /\.tsx?$/.test(f) &&
-      !f.includes("(marketing)") &&
       !f.includes("kitchen-sink") &&
       !/\.test\.tsx?$/.test(f),
   );

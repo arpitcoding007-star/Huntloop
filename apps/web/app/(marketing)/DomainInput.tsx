@@ -97,7 +97,7 @@ export function DomainInput({
             className={[
               "hl-focusable w-full border border-line bg-surface text-fg placeholder:text-fg-muted transition-[border-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong",
               size === "lg"
-                ? "h-[52px] rounded-[11px] px-[18px] text-lead"
+                ? "h-[52px] rounded-callout px-[18px] text-lead"
                 : "h-10 rounded-md px-3 text-body",
             ].join(" ")}
           />
@@ -107,7 +107,7 @@ export function DomainInput({
           variant="primary"
           size={size === "lg" ? "xl" : "md"}
           disabled={pending || !plausible}
-          className={size === "lg" ? "h-[52px]! rounded-[11px]!" : undefined}
+          className={size === "lg" ? "h-[52px]! rounded-callout!" : undefined}
         >
           {pending ? "Reading…" : "See what Huntloop finds"}
           <ChevronRight aria-hidden className="-mr-1 size-4" strokeWidth={1.8} />

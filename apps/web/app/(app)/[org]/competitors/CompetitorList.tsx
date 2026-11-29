@@ -12,6 +12,8 @@ import {
   Field,
   FormMessage,
   Input,
+  List,
+  ListRow,
   Select,
 } from "@huntloop/ui";
 import { Check, Plus, Swords, X } from "lucide-react";
@@ -81,29 +83,31 @@ export function CompetitorList({
             description="Named in what your sources said about prospects. Nothing counts until you accept it."
           />
           <CardBody>
-            <ul className="divide-y divide-line-subtle">
+            <List>
               {proposed.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center gap-3 py-2.5">
-                  <Link
-                    href={`/${org}/competitors/${c.id}`}
-                    className="hl-focusable min-w-0 flex-1 basis-56 rounded-sm text-ui font-medium text-fg hover:underline"
-                  >
-                    {c.name}
-                    {c.domain && <span className="ml-2 font-normal text-fg-muted">{c.domain}</span>}
-                  </Link>
-                  {canWrite && (
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="secondary" icon={Check} disabled={pending} onClick={() => setStatus(c.id, "active")}>
-                        Accept
-                      </Button>
-                      <Button size="sm" variant="ghost" icon={X} disabled={pending} onClick={() => setStatus(c.id, "dismissed")}>
-                        Dismiss
-                      </Button>
-                    </div>
-                  )}
-                </li>
+                <ListRow
+                  key={c.id}
+                  title={
+                    <Link href={`/${org}/competitors/${c.id}`} className="hl-focusable rounded-sm hover:underline">
+                      {c.name}
+                    </Link>
+                  }
+                  meta={c.domain ? <span>{c.domain}</span> : undefined}
+                  trailing={
+                    canWrite && (
+                      <>
+                        <Button size="sm" variant="secondary" icon={Check} disabled={pending} onClick={() => setStatus(c.id, "active")}>
+                          Accept
+                        </Button>
+                        <Button size="sm" variant="ghost" icon={X} disabled={pending} onClick={() => setStatus(c.id, "dismissed")}>
+                          Dismiss
+                        </Button>
+                      </>
+                    )
+                  }
+                />
               ))}
-            </ul>
+            </List>
           </CardBody>
         </Card>
       )}

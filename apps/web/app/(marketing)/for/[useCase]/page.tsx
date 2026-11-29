@@ -73,7 +73,7 @@ export default async function UseCasePage({
         </div>
 
         <section className="mt-14">
-          <h2 className="text-[22px] leading-8 font-semibold text-fg">
+          <h2 className="text-title-sm leading-8 font-semibold text-fg">
             {useCase.problem.heading}
           </h2>
           <p className="mt-3 max-w-2xl text-lead leading-[1.7] text-fg-secondary">
@@ -82,7 +82,7 @@ export default async function UseCasePage({
         </section>
 
         <section className="mt-12">
-          <h2 className="text-[22px] leading-8 font-semibold text-fg">
+          <h2 className="text-title-sm leading-8 font-semibold text-fg">
             How Huntloop fits
           </h2>
           <div className="mt-5 space-y-3">
@@ -113,7 +113,7 @@ export default async function UseCasePage({
         {/* The thing that makes this a page rather than a landing variant: a
             profile shape somebody can act on before signing up. */}
         <section className="mt-12">
-          <h2 className="text-[22px] leading-8 font-semibold text-fg">
+          <h2 className="text-title-sm leading-8 font-semibold text-fg">
             A profile that works for this
           </h2>
           <p className="mt-2 max-w-2xl text-body leading-prose text-fg-muted">
@@ -144,7 +144,7 @@ export default async function UseCasePage({
         </section>
 
         <section className="mt-14 flex flex-col items-center text-center">
-          <h2 className="text-[26px] leading-9 font-semibold tracking-[-0.01em] text-fg">
+          <h2 className="text-title leading-9 font-semibold tracking-[-0.01em] text-fg">
             See what it finds for you
           </h2>
           <p className="mt-2 max-w-lg text-body leading-prose text-fg-secondary">

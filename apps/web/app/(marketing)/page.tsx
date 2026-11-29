@@ -81,7 +81,7 @@ function Logo() {
   return (
     <Link
       href="/"
-      className="hl-focusable flex items-center gap-[9px] self-start rounded-sm text-[18px] font-semibold tracking-[-0.03em] text-fg"
+      className="hl-focusable flex items-center gap-[9px] self-start rounded-sm text-section font-semibold tracking-[-0.03em] text-fg"
     >
       <BrandMark className="size-[26px]" />
       Huntloop
@@ -102,12 +102,12 @@ const SECTIONS = [
 
 function Nav({ next }: { next: ContinueTarget | null }) {
   return (
-    <header className="sticky top-0 z-30 h-[68px] border-b border-line-subtle bg-panel/82 backdrop-blur-[16px] backdrop-saturate-[1.6]">
+    <header className="sticky top-0 z-(--hl-z-sticky) h-[68px] border-b border-line-subtle bg-panel/82 backdrop-blur-[16px] backdrop-saturate-[1.6]">
       <div className="f flex h-full items-center justify-between gap-4">
         <div className="flex">
           <Logo />
         </div>
-        <nav aria-label="Main" className="hidden items-center gap-7 text-[14.5px] text-fg-secondary lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-7 text-body text-fg-secondary lg:flex">
           {SECTIONS.map((s) => (
             <a key={s.href} href={s.href} className="hl-focusable rounded-sm transition-colors hover:text-fg">
               {s.label}
@@ -123,7 +123,7 @@ function Nav({ next }: { next: ContinueTarget | null }) {
             <>
               <Link
                 href="/login"
-                className="hl-focusable rounded-sm text-[14.5px] text-fg-secondary transition-colors hover:text-fg max-lg:hidden"
+                className="hl-focusable rounded-sm text-body text-fg-secondary transition-colors hover:text-fg max-lg:hidden"
               >
                 Sign in
               </Link>
@@ -162,7 +162,7 @@ function Hero({ next }: { next: ContinueTarget | null }) {
             <Link
               href="/dev/onboarded"
               prefetch={false}
-              className="hl-focusable rounded-sm border border-dashed border-warning-border px-2 py-1 text-[12.5px] text-warning-text max-sm:hidden"
+              className="hl-focusable rounded-sm border border-dashed border-warning-border px-2 py-1 text-ui text-warning-text max-sm:hidden"
             >
               Dev: open onboarded workspace
             </Link>
