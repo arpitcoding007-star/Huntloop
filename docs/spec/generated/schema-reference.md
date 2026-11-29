@@ -4,18 +4,18 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 72 migrations
-> (`0001_identity.sql` … `0072_profile_picture.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 73 migrations
+> (`0001_identity.sql` … `0073_notifications.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 98 tables · 10 views · 220 public functions · 10 enum types · 172 RLS policies · 338 indexes · 169 triggers.
+**Totals:** 99 tables · 10 views · 232 public functions · 10 enum types · 173 RLS policies · 345 indexes · 174 triggers.
 
-**RLS enabled on:** 98 of 98 tables.
+**RLS enabled on:** 99 of 99 tables.
 
 ## Contents
 
-[`activities`](#activities) · [`ai_decisions`](#ai_decisions) · [`ai_runs`](#ai_runs) · [`attention_snoozes`](#attention_snoozes) · [`audit_logs`](#audit_logs) · [`campaigns`](#campaigns) · [`companies`](#companies) · [`company_competitor_signals`](#company_competitor_signals) · [`company_domains`](#company_domains) · [`company_gaps`](#company_gaps) · [`company_merges`](#company_merges) · [`company_problems`](#company_problems) · [`company_triggers`](#company_triggers) · [`competitor_evidence`](#competitor_evidence) · [`competitor_profiles`](#competitor_profiles) · [`competitors`](#competitors) · [`contact_fit_scores`](#contact_fit_scores) · [`contact_frequency`](#contact_frequency) · [`contact_points`](#contact_points) · [`contact_send_lanes`](#contact_send_lanes) · [`conversation_messages`](#conversation_messages) · [`conversations`](#conversations) · [`demand_signals`](#demand_signals) · [`demand_state`](#demand_state) · [`demand_themes`](#demand_themes) · [`discovery_queries`](#discovery_queries) · [`discovery_results`](#discovery_results) · [`discovery_runs`](#discovery_runs) · [`enrichment_records`](#enrichment_records) · [`enrollments`](#enrollments) · [`events`](#events) · [`evidence`](#evidence) · [`evidence_citations`](#evidence_citations) · [`exchange_categories`](#exchange_categories) · [`exchange_intake_sessions`](#exchange_intake_sessions) · [`exchange_intros`](#exchange_intros) · [`exchange_matches`](#exchange_matches) · [`exchange_messages`](#exchange_messages) · [`exchange_needs`](#exchange_needs) · [`exchange_notifications`](#exchange_notifications) · [`exchange_offering_evidence`](#exchange_offering_evidence) · [`exchange_offerings`](#exchange_offerings) · [`exchange_outcomes`](#exchange_outcomes) · [`exchange_policy`](#exchange_policy) · [`exchange_provider_profiles`](#exchange_provider_profiles) · [`exchange_reports`](#exchange_reports) · [`exchange_reveal_log`](#exchange_reveal_log) · [`exchange_suspensions`](#exchange_suspensions) · [`external_ids`](#external_ids) · [`hubspot_connections`](#hubspot_connections) · [`human_overrides`](#human_overrides) · [`icp_versions`](#icp_versions) · [`icps`](#icps) · [`invitations`](#invitations) · [`job_executions`](#job_executions) · [`join_requests`](#join_requests) · [`learning_findings`](#learning_findings) · [`learning_runs`](#learning_runs) · [`mailboxes`](#mailboxes) · [`memberships`](#memberships) · [`memories`](#memories) · [`memory_evidence`](#memory_evidence) · [`merge_candidates`](#merge_candidates) · [`message_events`](#message_events) · [`message_unsubscribe_tokens`](#message_unsubscribe_tokens) · [`messages`](#messages) · [`notification_preferences`](#notification_preferences) · [`opportunities`](#opportunities) · [`opportunity_scores`](#opportunity_scores) · [`organizations`](#organizations) · [`outcomes`](#outcomes) · [`people`](#people) · [`personas`](#personas) · [`plans`](#plans) · [`platform_pauses`](#platform_pauses) · [`preference_signals`](#preference_signals) · [`preference_state`](#preference_state) · [`products`](#products) · [`profiles`](#profiles) · [`provider_accounts`](#provider_accounts) · [`provider_breakers`](#provider_breakers) · [`provider_cache`](#provider_cache) · [`provider_calls`](#provider_calls) · [`public_research`](#public_research) · [`public_research_attempts`](#public_research_attempts) · [`rate_limits`](#rate_limits) · [`score_recompute_requests`](#score_recompute_requests) · [`scoring_rules`](#scoring_rules) · [`sequence_steps`](#sequence_steps) · [`sequences`](#sequences) · [`source_documents`](#source_documents) · [`source_events`](#source_events) · [`sources`](#sources) · [`subscriptions`](#subscriptions) · [`suppressions`](#suppressions) · [`threads`](#threads) · [`usage_counters`](#usage_counters) · [`user_questions`](#user_questions)
+[`activities`](#activities) · [`ai_decisions`](#ai_decisions) · [`ai_runs`](#ai_runs) · [`attention_snoozes`](#attention_snoozes) · [`audit_logs`](#audit_logs) · [`campaigns`](#campaigns) · [`companies`](#companies) · [`company_competitor_signals`](#company_competitor_signals) · [`company_domains`](#company_domains) · [`company_gaps`](#company_gaps) · [`company_merges`](#company_merges) · [`company_problems`](#company_problems) · [`company_triggers`](#company_triggers) · [`competitor_evidence`](#competitor_evidence) · [`competitor_profiles`](#competitor_profiles) · [`competitors`](#competitors) · [`contact_fit_scores`](#contact_fit_scores) · [`contact_frequency`](#contact_frequency) · [`contact_points`](#contact_points) · [`contact_send_lanes`](#contact_send_lanes) · [`conversation_messages`](#conversation_messages) · [`conversations`](#conversations) · [`demand_signals`](#demand_signals) · [`demand_state`](#demand_state) · [`demand_themes`](#demand_themes) · [`discovery_queries`](#discovery_queries) · [`discovery_results`](#discovery_results) · [`discovery_runs`](#discovery_runs) · [`enrichment_records`](#enrichment_records) · [`enrollments`](#enrollments) · [`events`](#events) · [`evidence`](#evidence) · [`evidence_citations`](#evidence_citations) · [`exchange_categories`](#exchange_categories) · [`exchange_intake_sessions`](#exchange_intake_sessions) · [`exchange_intros`](#exchange_intros) · [`exchange_matches`](#exchange_matches) · [`exchange_messages`](#exchange_messages) · [`exchange_needs`](#exchange_needs) · [`exchange_notifications`](#exchange_notifications) · [`exchange_offering_evidence`](#exchange_offering_evidence) · [`exchange_offerings`](#exchange_offerings) · [`exchange_outcomes`](#exchange_outcomes) · [`exchange_policy`](#exchange_policy) · [`exchange_provider_profiles`](#exchange_provider_profiles) · [`exchange_reports`](#exchange_reports) · [`exchange_reveal_log`](#exchange_reveal_log) · [`exchange_suspensions`](#exchange_suspensions) · [`external_ids`](#external_ids) · [`hubspot_connections`](#hubspot_connections) · [`human_overrides`](#human_overrides) · [`icp_versions`](#icp_versions) · [`icps`](#icps) · [`invitations`](#invitations) · [`job_executions`](#job_executions) · [`join_requests`](#join_requests) · [`learning_findings`](#learning_findings) · [`learning_runs`](#learning_runs) · [`mailboxes`](#mailboxes) · [`memberships`](#memberships) · [`memories`](#memories) · [`memory_evidence`](#memory_evidence) · [`merge_candidates`](#merge_candidates) · [`message_events`](#message_events) · [`message_unsubscribe_tokens`](#message_unsubscribe_tokens) · [`messages`](#messages) · [`notification_preferences`](#notification_preferences) · [`notifications`](#notifications) · [`opportunities`](#opportunities) · [`opportunity_scores`](#opportunity_scores) · [`organizations`](#organizations) · [`outcomes`](#outcomes) · [`people`](#people) · [`personas`](#personas) · [`plans`](#plans) · [`platform_pauses`](#platform_pauses) · [`preference_signals`](#preference_signals) · [`preference_state`](#preference_state) · [`products`](#products) · [`profiles`](#profiles) · [`provider_accounts`](#provider_accounts) · [`provider_breakers`](#provider_breakers) · [`provider_cache`](#provider_cache) · [`provider_calls`](#provider_calls) · [`public_research`](#public_research) · [`public_research_attempts`](#public_research_attempts) · [`rate_limits`](#rate_limits) · [`score_recompute_requests`](#score_recompute_requests) · [`scoring_rules`](#scoring_rules) · [`sequence_steps`](#sequence_steps) · [`sequences`](#sequences) · [`source_documents`](#source_documents) · [`source_events`](#source_events) · [`sources`](#sources) · [`subscriptions`](#subscriptions) · [`suppressions`](#suppressions) · [`threads`](#threads) · [`usage_counters`](#usage_counters) · [`user_questions`](#user_questions)
 
 ---
 
@@ -2502,6 +2502,7 @@ RLS: **enabled**
 
 **Triggers**
 
+- `join_requests_notify`
 - `join_requests_touch`
 
 ## learning_findings
@@ -2703,6 +2704,7 @@ RLS: **enabled**
 **Triggers**
 
 - `memberships_guard_owner`
+- `memberships_notify_joined`
 - `memberships_seat_limit`
 - `memberships_touch`
 
@@ -2992,6 +2994,7 @@ RLS: **enabled**
 - `messages_demand_erasure`
 - `messages_guard_integrity`
 - `messages_issue_unsubscribe_token`
+- `messages_notify_reply`
 - `messages_project_activity`
 - `messages_same_org`
 - `messages_touch`
@@ -3017,6 +3020,7 @@ RLS: **enabled**
 | `quiet_end_hour` | smallint | null |  |
 | `last_exchange_digest_on` | date | null |  |
 | `assignment_emails` | boolean | NOT NULL | `true` |
+| `muted_categories` | text[] | NOT NULL | `'{}'::text[]` |
 
 **Constraints**
 
@@ -3036,6 +3040,57 @@ RLS: **enabled**
 **Triggers**
 
 - `notification_preferences_touch`
+
+## notifications
+
+RLS: **enabled**
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `id` | uuid | NOT NULL | `gen_random_uuid()` |
+| `org_id` | uuid | NOT NULL |  |
+| `user_id` | uuid | NOT NULL |  |
+| `kind` | text | NOT NULL |  |
+| `category` | text | NOT NULL |  |
+| `priority` | text | NOT NULL |  |
+| `title` | text | NOT NULL |  |
+| `body` | text | null |  |
+| `href` | text | NOT NULL |  |
+| `subject_type` | text | null |  |
+| `subject_id` | uuid | null |  |
+| `group_key` | text | null |  |
+| `dedupe_key` | text | NOT NULL |  |
+| `actor_id` | uuid | null |  |
+| `read_at` | timestamp with time zone | null |  |
+| `archived_at` | timestamp with time zone | null |  |
+| `created_at` | timestamp with time zone | NOT NULL | `now()` |
+
+**Constraints**
+
+- CHECK `notifications_body_check` — `CHECK (((body IS NULL) OR (length(body) <= 600)))`
+- CHECK `notifications_category_check` — `CHECK ((category = ANY (ARRAY['for_you'::text, 'replies'::text, 'opportunities'::text, 'team'::text, 'system'::text])))`
+- CHECK `notifications_href_check` — `CHECK ((href ~ '^/'::text))`
+- CHECK `notifications_kind_check` — `CHECK ((kind = ANY (ARRAY['join_requested'::text, 'reply_received'::text, 'hot_opportunity'::text, 'assigned'::text, 'member_joined'::text, 'quota_warning'::text, 'quota_reached'::text])))`
+- CHECK `notifications_priority_check` — `CHECK ((priority = ANY (ARRAY['action'::text, 'important'::text, 'fyi'::text])))`
+- CHECK `notifications_subject_type_check` — `CHECK (((subject_type IS NULL) OR (subject_type = ANY (ARRAY['join_request'::text, 'thread'::text, 'opportunity'::text, 'membership'::text, 'usage'::text]))))`
+- CHECK `notifications_title_check` — `CHECK (((length(title) >= 1) AND (length(title) <= 300)))`
+- FK `notifications_actor_id_fkey` — `FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `notifications_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `notifications_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `notifications_pkey` — `PRIMARY KEY (id)`
+- UNIQUE `notifications_dedupe_key_key` — `UNIQUE (dedupe_key)`
+
+**Indexes**
+
+- `notifications_actor_fk_idx` — `notifications USING btree (actor_id)`
+- `notifications_org_fk_idx` — `notifications USING btree (org_id)`
+- `notifications_subject_idx` — `notifications USING btree (subject_type, subject_id)`
+- `notifications_unread_idx` — `notifications USING btree (user_id, org_id, priority) WHERE ((read_at IS NULL) AND (archived_at IS NULL))`
+- `notifications_user_idx` — `notifications USING btree (user_id, org_id, created_at DESC)`
+
+**Policies**
+
+- `notifications_own` — SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 
 ## opportunities
 
@@ -3118,6 +3173,7 @@ RLS: **enabled**
 
 - `opportunities_mark_exchange_company`
 - `opportunities_moved_to_exchange`
+- `opportunities_notify`
 - `opportunities_origin_permanent`
 - `opportunities_project_activity`
 - `opportunities_same_org`
@@ -4250,6 +4306,7 @@ RLS: **enabled**
 
 **Triggers**
 
+- `usage_counters_notify`
 - `usage_counters_touch`
 
 ## user_questions
@@ -4496,9 +4553,21 @@ RLS: **enabled**
 | `migration_0070_applied` |  | boolean |  |
 | `migration_0071_applied` |  | boolean |  |
 | `migration_0072_applied` |  | boolean |  |
+| `migration_0073_applied` |  | boolean |  |
+| `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
+| `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
+| `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |
+| `notify` | `p_org uuid, p_user uuid, p_kind text, p_category text, p_priority text, p_title text, p_body text, p_href text, p_subject_type text, p_subject_id uuid, p_group_key text, p_dedupe_key text, p_actor uuid` | void | yes |
+| `notify_join_request` |  | trigger | yes |
+| `notify_member_joined` |  | trigger | yes |
+| `notify_opportunity` |  | trigger | yes |
+| `notify_quota` |  | trigger | yes |
+| `notify_reply` |  | trigger | yes |
 | `open_opportunity_count` | `p_org uuid` | bigint | yes |
+| `org_admin_ids` | `p_org uuid` | SETOF uuid | yes |
 | `org_has_hubspot` | `p_org uuid` | boolean | yes |
 | `org_seats` | `p_org uuid` | TABLE(used bigint, quota bigint, allowed boolean) | yes |
+| `org_slug` | `p_org uuid` | text | yes |
 | `platform_paused` | `p_scope text, p_org uuid` | text | yes |
 | `project_message_activity` |  | trigger | yes |
 | `project_message_event_activity` |  | trigger | yes |
