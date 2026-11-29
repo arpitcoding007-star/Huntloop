@@ -102,6 +102,8 @@ export { useShortcutLabel } from "./utils/shortcut";
 
 export { Breadcrumbs, middleTruncate } from "./components/Breadcrumbs";
 export { PageHeader, PageToolbar } from "./components/PageHeader";
+export { Tooltip } from "./components/Tooltip";
+export type { TooltipProps } from "./components/Tooltip";
 export type { PageHeaderProps, PageToolbarProps } from "./components/PageHeader";
 export type { BreadcrumbItem, BreadcrumbsProps } from "./components/Breadcrumbs";
 export { Avatar, isAvatarSrc, TopBar, TopBarSearch } from "./components/TopBar";

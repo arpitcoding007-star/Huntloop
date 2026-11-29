@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Tooltip } from "@huntloop/ui";
 import { isTyping, singleKeysOn } from "./shortcuts";
 
 /*
@@ -79,9 +80,11 @@ export function RecordPager({
   return (
     <nav aria-label={`${label}, ${at.index + 1} of ${at.total}`} className={`flex items-center gap-1 text-caption text-fg-muted ${className}`}>
       {at.prev ? (
-        <Link href={hrefFor(at.prev)} aria-label="Previous" aria-keyshortcuts="[" title="Previous · [" className={button}>
-          <ChevronLeft className="size-4" strokeWidth={1.75} />
-        </Link>
+        <Tooltip label="Previous" shortcut="[">
+          <Link href={hrefFor(at.prev)} aria-label="Previous" aria-keyshortcuts="[" className={button}>
+            <ChevronLeft className="size-4" strokeWidth={1.75} />
+          </Link>
+        </Tooltip>
       ) : (
         <span aria-hidden className={`${button} opacity-40`}>
           <ChevronLeft className="size-4" strokeWidth={1.75} />
@@ -91,9 +94,11 @@ export function RecordPager({
         {at.index + 1} of {at.total}
       </span>
       {at.next ? (
-        <Link href={hrefFor(at.next)} aria-label="Next" aria-keyshortcuts="]" title="Next · ]" className={button}>
-          <ChevronRight className="size-4" strokeWidth={1.75} />
-        </Link>
+        <Tooltip label="Next" shortcut="]" align="end">
+          <Link href={hrefFor(at.next)} aria-label="Next" aria-keyshortcuts="]" className={button}>
+            <ChevronRight className="size-4" strokeWidth={1.75} />
+          </Link>
+        </Tooltip>
       ) : (
         <span aria-hidden className={`${button} opacity-40`}>
           <ChevronRight className="size-4" strokeWidth={1.75} />

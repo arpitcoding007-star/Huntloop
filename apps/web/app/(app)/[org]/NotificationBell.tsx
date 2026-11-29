@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Bell, Settings } from "lucide-react";
+import { Tooltip } from "@huntloop/ui";
 import { bellState, CATEGORIES, type Category, type FeedItem, type UnreadCounts } from "../../../lib/notifications/model";
 import { listFeedAction, markNotificationsReadAction } from "./updates/actions";
 import { FeedList } from "./updates/FeedList";
@@ -110,6 +111,7 @@ export function NotificationBell({
       <Link href={`/${org}/updates`} aria-label={bell.label} className={`${iconButton} md:hidden`}>
         {glyph}
       </Link>
+      <Tooltip label="Notifications" align="end" className="max-md:hidden">
       <button
         ref={button}
         type="button"
@@ -122,6 +124,7 @@ export function NotificationBell({
       >
         {glyph}
       </button>
+      </Tooltip>
 
       {open && (
         <div

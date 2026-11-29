@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -21,7 +21,7 @@ import {
   UserPlus,
   type LucideIcon,
 } from "lucide-react";
-import { Menu, Modal, useShortcutLabel, type MenuItem } from "@huntloop/ui";
+import { Menu, Modal, Tooltip, useShortcutLabel, type MenuItem } from "@huntloop/ui";
 import type { SectionId } from "../../../lib/navigation/registry";
 import type { ShellAccess } from "./OrgShell";
 import { isTyping, setSingleKeys, singleKeysOn, useSingleKeys } from "../../../lib/shortcuts";
@@ -90,6 +90,19 @@ export function CreateMenu({
   exchange: boolean;
 }) {
   const verbs = createVerbs(org, access, section, exchange);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  /* `c` opens it, like the Create shortcut in the plan (§5.5). */
+  useEffect(() => {
+    if (verbs.length === 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "c" || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || !singleKeysOn()) return;
+      if (document.querySelector("dialog[open],[role=menu]")) return;
+      e.preventDefault();
+      trigger.current?.click();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [verbs.length]);
   if (verbs.length === 0) return null;
   const here = verbs.filter((v) => v.here).length;
   const items: MenuItem[] = verbs.map((v, i) => ({
@@ -107,9 +120,21 @@ export function CreateMenu({
       className="w-60"
       items={items}
       trigger={(props) => (
-        <button type="button" {...props} aria-label="Create" title="Create" className={STRIP_BUTTON}>
-          <Plus className="size-4" strokeWidth={1.75} />
-        </button>
+        <Tooltip label="Create" shortcut="C" align="end">
+          <button
+            type="button"
+            {...props}
+            ref={(el) => {
+              trigger.current = el;
+              props.ref(el);
+            }}
+            aria-label="Create"
+            aria-keyshortcuts="c"
+            className={STRIP_BUTTON}
+          >
+            <Plus className="size-4" strokeWidth={1.75} />
+          </button>
+        </Tooltip>
       )}
     />
   );
@@ -158,9 +183,11 @@ export function MoreMenu() {
         className="w-60"
         items={items}
         trigger={(props) => (
-          <button type="button" {...props} aria-label="More" title="More" className={STRIP_BUTTON}>
-            <Ellipsis className="size-4" strokeWidth={1.75} />
-          </button>
+          <Tooltip label="More" align="end">
+            <button type="button" {...props} aria-label="More" className={STRIP_BUTTON}>
+              <Ellipsis className="size-4" strokeWidth={1.75} />
+            </button>
+          </Tooltip>
         )}
       />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
@@ -208,6 +235,7 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
     { keys: ["/"], label: "Open the command bar (single key)" },
     { keys: ["?"], label: "Show keyboard shortcuts (single key)" },
     { keys: ["[", "]"], label: "Previous or next record, from a list (single key)" },
+    { keys: ["c"], label: "Open Create (single key)" },
     { keys: ["↑", "↓"], label: "Move through menus and search results" },
     { keys: ["Enter"], label: "Open the highlighted result" },
     { keys: ["Esc"], label: "Close a menu, dialog or the navigation drawer" },
