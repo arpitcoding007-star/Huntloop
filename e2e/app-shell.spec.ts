@@ -229,7 +229,12 @@ test.describe("accessibility", () => {
 /** On a phone the filters sit behind one "Filters (n)" button (FilterFold); open it. */
 async function openFilters(page: import("@playwright/test").Page) {
   const fold = page.getByRole("button", { name: /^Filters/ });
-  if (await fold.isVisible()) await fold.click();
+  if (!(await fold.isVisible())) return;
+  /* Retried: a tap before hydration does nothing. */
+  await expect(async () => {
+    if ((await fold.getAttribute("aria-expanded")) !== "true") await fold.click();
+    await expect(fold).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass({ timeout: 15000 });
 }
 
 test.describe("the opportunity list", () => {
@@ -560,6 +565,7 @@ test.describe("the priority filter is one control", () => {
      */
     await page.goto(`/${ORG}/opportunities`);
     await expect(page).not.toHaveURL(/priority=/);
+    await openFilters(page);
 
     await page.getByRole("group", { name: /filter by priority/i })
       .getByRole("button", { name: /^hot/i })
@@ -583,6 +589,7 @@ test.describe("the priority filter is one control", () => {
     // back through five chip presses.
     await page.goto(`/${ORG}/dashboard`);
     await page.goto(`/${ORG}/opportunities`);
+    await openFilters(page);
 
     const group = page.getByRole("group", { name: /filter by priority/i });
     await group.getByRole("button", { name: /^hot/i }).click();
