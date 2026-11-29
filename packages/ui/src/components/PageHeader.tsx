@@ -10,6 +10,13 @@ export interface PageHeaderProps {
   badges?: ReactNode;
   /** One line under the title, at most about 70 characters wide. */
   description?: ReactNode;
+  /**
+   * A record's facts under its title: domain, industry, size, freshness.
+   * Muted, wrapping, a gap between each.
+   */
+  meta?: ReactNode;
+  /** Line the actions up with the title's top (records) or its bottom (lists). */
+  align?: "end" | "start";
   /** The page's own actions, at most one primary. They wrap under on phones. */
   actions?: ReactNode;
   className?: string;
@@ -24,10 +31,16 @@ export interface PageHeaderProps {
  * No eyebrow: the trail names the section, so a label above the title would
  * say it twice (R-1, R-2).
  */
-export function PageHeader({ title, badges, description, actions, className }: PageHeaderProps) {
+export function PageHeader({ title, badges, description, meta, align = "end", actions, className }: PageHeaderProps) {
   return (
-    <header className={cn("flex flex-wrap items-end justify-between gap-x-4 gap-y-3", className)}>
-      <div className="min-w-0 max-w-[70ch]">
+    <header
+      className={cn(
+        "flex flex-wrap justify-between gap-x-4 gap-y-3",
+        align === "start" ? "items-start" : "items-end",
+        className,
+      )}
+    >
+      <div className={cn("min-w-0", meta ? "" : "max-w-[70ch]")}>
         {badges ? (
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="hl-heading text-fg">{title}</h1>
@@ -36,7 +49,8 @@ export function PageHeader({ title, badges, description, actions, className }: P
         ) : (
           <h1 className="hl-heading text-fg">{title}</h1>
         )}
-        {description && <p className="mt-1 text-ui text-fg-muted">{description}</p>}
+        {meta && <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui text-fg-muted">{meta}</div>}
+        {description && <p className="mt-1 max-w-[70ch] text-ui text-fg-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

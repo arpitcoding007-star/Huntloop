@@ -11,11 +11,12 @@ import {
   CardHeader,
   ClaimBadge,
   ErrorState,
-  FormMessage,
-  RateLimited,
   EvidenceList,
+  FormMessage,
   LoadingSkeleton,
+  PageHeader,
   PriorityBadge,
+  RateLimited,
   ScorePill,
   SectionLabel,
   type EvidenceItem,
@@ -178,14 +179,16 @@ export function Analyzer({
 
   return (
     <div className="hl-page max-w-[900px]">
-      <header>
-        <h1 className="hl-heading text-fg">Analyze a URL</h1>
-        <p className="mt-1 max-w-xl text-ui leading-normal text-fg-muted">
-          Paste any company&rsquo;s website. Huntloop researches it against{" "}
-          {org}&rsquo;s ICP and tells you whether it is worth contacting —{" "}
-          <span className="text-fg-secondary">including when it isn&rsquo;t.</span>
-        </p>
-      </header>
+      <PageHeader
+        title="Analyze a URL"
+        description={
+          <>
+            Paste any company&rsquo;s website. Huntloop researches it against{" "}
+            {org}&rsquo;s ICP and tells you whether it is worth contacting —{" "}
+            <span className="text-fg-secondary">including when it isn&rsquo;t.</span>
+          </>
+        }
+      />
 
       {question && <div className="mt-6">{question}</div>}
 

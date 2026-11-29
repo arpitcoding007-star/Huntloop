@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Card, CardBody, CardHeader, ClaimBadge, EmptyState } from "@huntloop/ui";
+import { Badge, Card, CardBody, CardHeader, ClaimBadge, EmptyState, PageHeader } from "@huntloop/ui";
 import { Building2 } from "lucide-react";
 import {
   getCompetitor,
@@ -43,13 +43,19 @@ export default async function CompetitorPage({
 
   return (
     <div className="hl-page max-w-[1100px]">
-      <header className="flex flex-wrap items-center gap-2">
-        <h1 className="hl-heading text-fg">{competitor.name}</h1>
-        {competitor.tier && <Badge variant="neutral">{TIER_LABEL[competitor.tier]}</Badge>}
-        {competitor.status !== "active" && (
-          <Badge variant="warning">{competitor.status === "proposed" ? "Proposed" : "Dismissed"}</Badge>
-        )}
-      </header>
+      <PageHeader
+        title={competitor.name}
+        badges={
+          competitor.tier || competitor.status !== "active" ? (
+            <>
+              {competitor.tier && <Badge variant="neutral">{TIER_LABEL[competitor.tier]}</Badge>}
+              {competitor.status !== "active" && (
+                <Badge variant="warning">{competitor.status === "proposed" ? "Proposed" : "Dismissed"}</Badge>
+              )}
+            </>
+          ) : undefined
+        }
+      />
       {competitor.domain && (
         <p className="mt-1 text-ui text-fg-muted">
           <a

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../../lib/exchange/flag";
 import { documentTitle } from "../../../../../../lib/navigation/registry";
-import { Badge, Card, Note } from "@huntloop/ui";
+import { Badge, Card, Note, PageHeader } from "@huntloop/ui";
 import { getNeed, getNeedIntros } from "../../../../../../lib/data/exchange";
 import { IntroDecision } from "../../intros/IntroControls";
 import { canWrite, currentViewer } from "../../../../../../lib/data/membership";
@@ -44,22 +44,26 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
           My requests
         </Link>
       </p>
-      <header className="mt-2 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="hl-heading text-fg">{need.summary}</h1>
-          <p className="mt-1 text-ui text-fg-muted">
+      <PageHeader
+        className="mt-2"
+        align="start"
+        title={need.summary}
+        description={
+          <>
             {need.kind === "partner" ? "Looking for a partner" : "Looking to buy"} · filed{" "}
             {new Date(need.createdAt).toLocaleDateString("en", { dateStyle: "medium" })} · last confirmed{" "}
             {new Date(need.lastConfirmedAt).toLocaleDateString("en", { dateStyle: "medium" })}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+          </>
+        }
+        actions={
+          <>
           {need.intentBand && (
             <Badge variant={need.intentBand === "hot" ? "brand" : "neutral"}>{INTENT_LABEL[need.intentBand]}</Badge>
           )}
           <Badge variant={need.status === "open" ? "success" : "neutral"}>{STATUS_LABEL[need.status] ?? need.status}</Badge>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <div className="mt-6 grid gap-stack lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-stack">

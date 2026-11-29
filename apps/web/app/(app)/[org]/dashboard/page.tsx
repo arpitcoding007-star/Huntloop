@@ -30,6 +30,7 @@ import {
   EmptyState,
   EvidenceList,
   Freshness,
+  PageHeader,
   PriorityBadge,
   QuotaBar,
   QuotaBarGroup,
@@ -467,39 +468,22 @@ export default async function DashboardPage({
         {/* The title and its chips are one group, a section gap above the
             first card (the chips used to sit flush on it). */}
         <div className="mb-section">
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="hl-heading text-fg">
-                Command Center
-              </h1>
-              {/* No "Live" badge. It described the hunt, not the data, and
-                  next to invented figures it read as a claim that they were
-                  real — the §7 failure this screen is most exposed to. */}
-            </div>
-            <p className="mt-1 text-ui leading-5 text-fg-muted">
+        <PageHeader
+          align="start"
+          title="Command Center"
+          description={
+            <>
               {totalOpportunities === 0
                 ? "No opportunities yet"
                 : `${totalOpportunities} ${totalOpportunities === 1 ? "opportunity" : "opportunities"} scored against your ICP`}
-            </p>
-            {/* What this arrangement leads with, said out loud. A dashboard
-                that quietly rearranged itself per user would be disorienting;
-                one that names why it is arranged this way is legible — and it
-                makes the role answer from onboarding visibly load-bearing
-                rather than a question that went nowhere. */}
-            <p className="text-ui leading-5 text-fg-muted">{layout.lead}</p>
-          </div>
-          {/* "Analyze a URL" starts work that costs money, so a viewer does not
-              get a button that would fail at the database (audit FEAT-04). It
-              is a link rather than a `pending` button, because unlike the
-              "New hunt" it replaced, its destination exists: scheduled hunting
-              is the sources screen's scan interval, and one-off qualification
-              is Analyze. There was never a third thing for that button to do. */}
-          {/* The page-header size every other screen uses. These were the
-              42px marketing size, which beside a 30px title made the buttons
-              the loudest thing on the screen. On a phone "Sources" keeps its
-              icon and name for a screen reader, and the row fits on one line. */}
-          <div className="flex flex-wrap items-center gap-2">
+              {/* What this arrangement leads with, said out loud: a dashboard
+                  that rearranged itself per role without saying why would be
+                  disorienting. */}
+              <span className="block">{layout.lead}</span>
+            </>
+          }
+          actions={
+            <>
             <RefreshButton />
             <Button
               icon={Database}
@@ -520,8 +504,9 @@ export default async function DashboardPage({
                 Analyze a URL
               </Button>
             )}
-          </div>
-        </header>
+            </>
+          }
+        />
 
         {/*
           Alert chips. All three were `href="#"` — links that look like links,

@@ -8,6 +8,7 @@ import {
   EmptyState,
   EvidenceList,
   Freshness,
+  PageHeader,
   PriorityBadge,
   ScorePill,
   SectionLabel,
@@ -128,14 +129,17 @@ export default async function OpportunityPage({
     <div className="hl-page max-w-[1200px]">
       <OpportunityPager org={org} id={o.id} />
       {/* ── Header: the verdict, above everything it justifies ─────────── */}
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="hl-heading text-fg">{o.company}</h1>
+      <PageHeader
+        align="start"
+        title={o.company}
+        badges={
+          <>
             <PriorityBadge priority={o.priority} size="md" reason={o.priorityReason} />
             {o.statedNeed && <Badge variant="brand">Stated need</Badge>}
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui text-fg-muted">
+          </>
+        }
+        meta={
+          <>
             <a
               href={`https://${o.domain}`}
               target="_blank"
@@ -151,13 +155,10 @@ export default async function OpportunityPage({
             {/* With the company's facts rather than floating on its own line
                 under the recommendation, where it read as a footnote to it. */}
             {o.triggerDate && <Freshness date={o.triggerDate} now={now} label="Trigger" />}
-          </div>
-        </div>
-
-        {/* No `shrink-0` here: on a phone this row is wider than the viewport,
-            and refusing to shrink pushes the buttons off-screen instead of
-            letting them wrap onto their own line. */}
-        <div className="flex flex-wrap items-center gap-2">
+          </>
+        }
+        actions={
+          <>
           <ScorePill
             score={o.score}
             explanation={o.scoreExplanation}
@@ -180,8 +181,9 @@ export default async function OpportunityPage({
             closed={["won", "lost", "archived"].includes(o.stage)}
             statedNeed={o.statedNeed || Boolean(o.metOnExchange)}
           />
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {/* What next, immediately under the verdict — §46 asks the page to
           answer "what do I do next" without scrolling. The person's own next

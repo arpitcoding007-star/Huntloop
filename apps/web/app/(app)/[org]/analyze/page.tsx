@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { QuestionCard } from "../QuestionCard";
 import { getQuestionFor } from "../../../../lib/data/questions";
-import { PermissionDenied } from "@huntloop/ui";
+import { PageHeader, PermissionDenied } from "@huntloop/ui";
 import { canSpend, currentViewer } from "../../../../lib/data/membership";
 import { Analyzer } from "./Analyzer";
 import { routeMetadata } from "../../../../lib/navigation/registry";
@@ -35,7 +35,7 @@ export default async function AnalyzePage({
   if (!canSpend(viewer)) {
     return (
       <div className="hl-page max-w-[900px]">
-        <h1 className="hl-heading text-fg">Analyze a URL</h1>
+        <PageHeader title="Analyze a URL" />
         <PermissionDenied
           className="mt-6"
           resource="company analysis"

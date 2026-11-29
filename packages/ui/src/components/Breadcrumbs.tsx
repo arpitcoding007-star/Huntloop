@@ -134,7 +134,9 @@ export function Breadcrumbs({
           className={cn(
             "flex min-w-0 shrink-0 items-center gap-1 font-medium text-fg",
             "transition-[opacity,translate] duration-(--hl-duration-base) ease-out-hl motion-reduce:transition-none",
-            scrolledPast ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-1 opacity-0",
+            /* Hidden it takes no room (sr-only keeps it for screen readers), so the
+               crumbs above it are not squeezed; shown, it rises in. */
+            scrolledPast ? "animate-[hl-crumb-in_var(--hl-duration-base)_ease-out] motion-reduce:animate-none" : "sr-only",
           )}
         >
           {section || ancestors.length > 0 ? <Separator /> : null}

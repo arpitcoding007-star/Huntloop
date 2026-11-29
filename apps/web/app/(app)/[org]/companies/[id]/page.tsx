@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Badge, Card, CardBody, CardHeader, EmptyState, PriorityBadge } from "@huntloop/ui";
+import { Badge, Card, CardBody, CardHeader, EmptyState, PageHeader, PriorityBadge } from "@huntloop/ui";
 import { BriefcaseBusiness, ExternalLink, Target } from "lucide-react";
 import { getCompany, mergedInto } from "../../../../../lib/data/company";
 import { getCompanyIntel } from "../../../../../lib/data/company-intel";
@@ -53,9 +53,10 @@ export default async function CompanyPage({
 
   return (
     <div className="hl-page max-w-[1200px]">
-      <header>
-        <h1 className="hl-heading text-fg">{company.name}</h1>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui text-fg-muted">
+      <PageHeader
+        title={company.name}
+        meta={
+          <>
           <a
             href={`https://${company.canonicalDomain}`}
             target="_blank"
@@ -68,11 +69,12 @@ export default async function CompanyPage({
           {facts.map((f) => (
             <span key={f}>{f}</span>
           ))}
-        </div>
-        {company.description && (
-          <p className="mt-3 max-w-3xl text-body leading-prose text-fg-secondary">{company.description}</p>
-        )}
-      </header>
+          </>
+        }
+      />
+      {company.description && (
+        <p className="mt-3 max-w-3xl text-body leading-prose text-fg-secondary">{company.description}</p>
+      )}
 
       {!live && (
         <div className="mt-6">

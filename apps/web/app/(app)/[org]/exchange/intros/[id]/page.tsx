@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, CardHeader, Note } from "@huntloop/ui";
+import { Card, CardHeader, Note, PageHeader } from "@huntloop/ui";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../../lib/exchange/flag";
 import { documentTitle } from "../../../../../../lib/navigation/registry";
 import { getIntroDetail } from "../../../../../../lib/data/exchange";
@@ -65,18 +65,22 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
           Introductions
         </Link>
       </p>
-      <header className="mt-2 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="hl-heading text-fg">{counterpart}</h1>
-          <p className="mt-1 text-ui text-fg-muted">
+      <PageHeader
+        className="mt-2"
+        align="start"
+        title={counterpart}
+        description={
+          <>
             {buyer ? "Supplying you" : "Buying from you"} · {intro.offering.title}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+          </>
+        }
+        actions={
+          <>
           <IntroStateBadge state={intro.state} side={intro.side} />
           {writable && <ReportButton org={org} subject="intro" subjectId={intro.id} label="Report this conversation" />}
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <div className="mt-6 grid gap-stack lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-4">

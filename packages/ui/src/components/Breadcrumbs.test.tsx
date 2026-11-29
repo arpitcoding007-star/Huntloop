@@ -19,10 +19,10 @@ describe("Breadcrumbs", () => {
     expect(nav.textContent).toContain("Hunt");
     const links = screen.getAllByRole("link", { name: /Opportunities/ });
     expect(links.map((l) => l.getAttribute("href"))).toEqual(["/acme/opportunities", "/acme/opportunities"]);
-    /* Faded until the h1 scrolls away, but always in the accessibility tree. */
+    /* Out of sight, and taking no room, until the h1 scrolls away; always in the accessibility tree. */
     const current = nav.querySelector('[aria-current="page"]')!;
     expect(current.textContent).toContain("Opportunity");
-    expect(current.className).toContain("opacity-0");
+    expect(current.className).toContain("sr-only");
   });
 
   it("takes a record's name from the page's h1", async () => {

@@ -10,6 +10,7 @@ import {
   EmptyState,
   FormMessage,
   Freshness,
+  PageHeader,
   ScrollRegion,
   SectionLabel,
   StatCard,
@@ -69,14 +70,16 @@ export function OpsBoard({
 
   return (
     <div className="space-y-section p-6 lg:p-8">
-      <header>
-        <h1 className="hl-heading text-fg">Engine</h1>
-        <p className="mt-1.5 max-w-[70ch] text-ui text-fg-muted">
-          Every piece of work this product does is a job. This is what is
-          waiting, what is running, and what has been given up on — which is the
-          list that explains why something you expected has not happened.
-        </p>
-      </header>
+      <PageHeader
+        title="Engine"
+        description={
+          <>
+            Every piece of work this product does is a job. This is what is
+            waiting, what is running, and what has been given up on — which is the
+            list that explains why something you expected has not happened.
+          </>
+        }
+      />
 
       {!live && (
         <EmptyState
