@@ -4,12 +4,12 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 73 migrations
-> (`0001_identity.sql` … `0073_notifications.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 74 migrations
+> (`0001_identity.sql` … `0074_exchange_notification_read.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 99 tables · 10 views · 232 public functions · 10 enum types · 173 RLS policies · 345 indexes · 174 triggers.
+**Totals:** 99 tables · 10 views · 234 public functions · 10 enum types · 173 RLS policies · 345 indexes · 174 triggers.
 
 **RLS enabled on:** 99 of 99 tables.
 
@@ -4438,6 +4438,7 @@ RLS: **enabled**
 | `exchange_lift_suspension` | `p_org uuid` | boolean | yes |
 | `exchange_magnitude_band` | `p numeric` | text |  |
 | `exchange_mark_intro_read` | `p_intro uuid` | void | yes |
+| `exchange_mark_notification_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `exchange_mark_notifications_read` | `p_org uuid` | integer | yes |
 | `exchange_market_demand` | `p_org uuid` | TABLE(category_id uuid, region text, open_requests bigint, new_30d bigint, hot bigint) | yes |
 | `exchange_match_guard` |  | trigger | yes |
@@ -4554,6 +4555,7 @@ RLS: **enabled**
 | `migration_0071_applied` |  | boolean |  |
 | `migration_0072_applied` |  | boolean |  |
 | `migration_0073_applied` |  | boolean |  |
+| `migration_0074_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |

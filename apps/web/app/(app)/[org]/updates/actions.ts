@@ -39,12 +39,21 @@ export async function markNotificationsReadAction(org: string, ids: string[] | n
         if (error) return fail(error.message);
         changed += Number(data ?? 0);
       }
-      /* The Exchange marks its feed read as a whole (0064); one of its rows
-         opened from the bell reads them all, which is what its own Updates
-         page has always done on a visit. */
+      /* Exchange rows: the ones named (0074), or the whole feed for "Mark all
+         read" (0064). Until 0074 is applied the named ones fall back to the
+         whole feed, which is what opening one did before. */
       if (isExchangeEnabled() && (!split || split.exchange.length > 0)) {
-        const { data, error } = await db.rpc("exchange_mark_notifications_read", { p_org: orgId });
-        if (!error) changed += Number(data ?? 0);
+        if (split) {
+          const one = await db.rpc("exchange_mark_notification_read", { p_org: orgId, p_ids: split.exchange });
+          if (!one.error) changed += Number(one.data ?? 0);
+          else {
+            const all = await db.rpc("exchange_mark_notifications_read", { p_org: orgId });
+            if (!all.error) changed += Number(all.data ?? 0);
+          }
+        } else {
+          const { data, error } = await db.rpc("exchange_mark_notifications_read", { p_org: orgId });
+          if (!error) changed += Number(data ?? 0);
+        }
       }
       return ok(changed);
     },

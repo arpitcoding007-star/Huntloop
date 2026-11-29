@@ -693,7 +693,7 @@ only in the app.
 
 ```
 apps/web            Next.js app: pages, server actions, lib/data loaders, lib/ai wrappers
-packages/db         73 migrations, PGlite verification suites, doctor, seed, schema reference
+packages/db         74 migrations, PGlite verification suites, doctor, seed, schema reference
 packages/jobs       job handlers, queue, scheduler, mailbox adapters, email templates
 packages/ai         LLM task definitions, prompt versioning, grounding checks
 packages/providers  vendor adapters, budget reservation, caching, circuit breakers

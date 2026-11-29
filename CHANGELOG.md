@@ -40,6 +40,9 @@ ship from.
 
 ### Fixed
 - Recent pages in search showed names with the letter "s" missing.
+- Opening one Exchange notification marked every Exchange notification
+  read. It now reads only that one (migration 0074); **Mark all read**
+  still reads them all.
 - The search box opens with suggestions before you type: the top of Needs
   you, the last pages and records you opened here, what you can create,
   then every page. A question ("who replied this week?") gets an **Ask

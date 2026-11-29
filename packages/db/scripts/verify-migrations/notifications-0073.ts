@@ -114,3 +114,48 @@ console.log("\n0073 — notifications");
   await engine();
   await db.exec("rollback");
 }
+
+console.log("\n0074 — read one Exchange notification");
+{
+  const A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+  const B = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
+  const OWNER_A = "11111111-1111-1111-1111-111111111111";
+  const VIEWER_A = "22222222-2222-2222-2222-222222222222";
+  const engine = async () => {
+    await db.exec("reset role");
+    await db.query(`select set_config('request.jwt.claim.sub', '', true)`);
+  };
+  const as = async (u: string) => {
+    await db.exec("set local role authenticated");
+    await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [u]);
+  };
+  const scalar = async <T>(sql: string, params: unknown[] = []) =>
+    ((await db.query<{ v: T }>(sql, params)).rows[0]?.v ?? null) as T | null;
+  const row = (user: string, key: string) =>
+    scalar<string>(
+      `insert into exchange_notifications (org_id, user_id, kind, title, href, channel, dedupe_key)
+       values ($1, $2, 'new_message', 'A message', '/org-a/exchange/intros', 'none', $3) returning id as v`,
+      [A, user, key],
+    );
+  const unread = (id: string) => scalar<boolean>(`select read_at is null as v from exchange_notifications where id = $1`, [id]);
+
+  await db.exec("begin");
+  await engine();
+  const one = (await row(OWNER_A, "t74:1"))!;
+  const two = (await row(OWNER_A, "t74:2"))!;
+  const theirs = (await row(VIEWER_A, "t74:3"))!;
+  await as(OWNER_A);
+  const changed = await scalar<number>(`select public.exchange_mark_notification_read($1, array[$2]::uuid[]) as v`, [A, one]);
+  await engine();
+  if (changed === 1 && (await unread(one)) === false && (await unread(two)) === true) ok("reading one Exchange notification leaves the rest unread");
+  else fail("reading one Exchange notification leaves the rest unread", { changed, one: await unread(one), two: await unread(two) });
+  await as(OWNER_A);
+  const stolen = await scalar<number>(`select public.exchange_mark_notification_read($1, array[$2]::uuid[]) as v`, [A, theirs]);
+  await engine();
+  if (stolen === 0 && (await unread(theirs)) === true) ok("and nobody can read someone else's");
+  else fail("and nobody can read someone else's", { stolen });
+  await as(OWNER_A);
+  await expectRejectTx(db, "nor in a workspace they are not in", `select public.exchange_mark_notification_read($1, array[$2]::uuid[])`, [B, two]);
+  await engine();
+  await db.exec("rollback");
+}
