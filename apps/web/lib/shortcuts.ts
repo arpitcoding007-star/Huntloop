@@ -83,3 +83,34 @@ export function pushRecent(org: string, entry: RecentEntry): void {
     /* Storage blocked: no Recent group. */
   }
 }
+
+/* ── Recent workspaces (the switcher's order, §5.2) ────────────────────── */
+
+const WORKSPACES_KEY = "hl:recent-workspaces";
+
+/** Slugs of the workspaces opened on this device, most recent first. */
+export function readRecentWorkspaces(): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(WORKSPACES_KEY) ?? "[]");
+    return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string").slice(0, 20) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function touchWorkspace(slug: string): void {
+  try {
+    localStorage.setItem(WORKSPACES_KEY, JSON.stringify([slug, ...readRecentWorkspaces().filter((s) => s !== slug)].slice(0, 20)));
+  } catch {
+    /* Storage blocked: alphabetical order instead. */
+  }
+}
+
+/** Most recently opened first; never opened after, in their own order. */
+export function byRecent<T extends { slug: string }>(items: readonly T[], recent: readonly string[]): T[] {
+  const rank = (slug: string) => {
+    const i = recent.indexOf(slug);
+    return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  return [...items].sort((a, b) => rank(a.slug) - rank(b.slug));
+}

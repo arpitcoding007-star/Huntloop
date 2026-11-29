@@ -321,7 +321,7 @@ export function OrgShell({
               canAdmin={access.admin && !access.demo}
               onChanged={refreshCounts}
             />
-              <MoreMenu />
+              <MoreMenu org={org} />
             </div>
             <NotificationAnnouncer action={counts.unread?.action ?? null} />
             <AccountMenu

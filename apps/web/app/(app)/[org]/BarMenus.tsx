@@ -16,6 +16,7 @@ import {
   MessagesSquare,
   Plus,
   Radar,
+  Sparkles,
   Swords,
   Upload,
   UserPlus,
@@ -146,7 +147,7 @@ export function CreateMenu({
  * menu now answers only who you are, which workspace, how it looks, and
  * leaving.
  */
-export function MoreMenu() {
+export function MoreMenu({ org }: { org: string }) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const helpHref = process.env.NEXT_PUBLIC_HELP_URL;
   const feedbackHref = process.env.NEXT_PUBLIC_FEEDBACK_URL;
@@ -171,7 +172,8 @@ export function MoreMenu() {
         ]),
     ...(feedbackHref ? [{ label: "Send feedback", icon: MessageSquare, href: feedbackHref, external: true }] : []),
     /* The public site renders for signed-in visitors too, with a way back. */
-    { label: "Huntloop home page", icon: Home, href: "/", separated: true },
+    { label: "What’s new", icon: Sparkles, href: `/${org}/whats-new`, separated: true },
+    { label: "Huntloop home page", icon: Home, href: "/" },
   ];
 
   return (

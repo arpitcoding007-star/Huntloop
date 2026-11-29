@@ -998,6 +998,21 @@ function check(phase, id, title, ok, sev, detail) {
   check(9, "TEST-E2E", "An end-to-end suite exists", hasE2E, "warn", "No browser-level test covers sign-in or onboarding.");
 }
 
+/* ── Phase 1 — What's new is a view of CHANGELOG.md (DOC-CHANGELOG) ── */
+
+{
+  const { renderChangelogModule } = await import("./changelog-data.mjs");
+  const have = (read("apps/web/lib/changelog.generated.ts") ?? "").replace(/\r\n/g, "\n");
+  check(
+    1,
+    "DOC-CHANGELOG",
+    "The What's new page's data matches CHANGELOG.md",
+    have === renderChangelogModule(),
+    "fail",
+    "Regenerate it: node scripts/changelog-data.mjs",
+  );
+}
+
 /* ── Phase 1 — The feature reference is a view of the catalogue (DOC-FEATURES) ── */
 
 {

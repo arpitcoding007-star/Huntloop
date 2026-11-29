@@ -147,6 +147,8 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "dashboard", path: "/dashboard", label: "Command Center", section: "home", icon: "zap" },
   /* The bell's full page (PLAN.md §5.6). No nav row: the bell is its door. */
   { id: "updates", path: "/updates", label: "Updates", section: "home" },
+  /* The changelog, from the More menu (D-7). No nav row. */
+  { id: "whats-new", path: "/whats-new", label: "What’s new", section: "home" },
 
   // ── Hunt
   { id: "opportunities", path: "/opportunities", label: "Opportunities", section: "hunt", icon: "flame" },

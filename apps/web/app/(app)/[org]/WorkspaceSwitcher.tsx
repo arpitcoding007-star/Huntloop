@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Check, ChevronsUpDown, LayoutGrid } from "lucide-react";
 import { BrandMark, Menu, type MenuItem } from "@huntloop/ui";
 import { matchRoute, routeById } from "../../../lib/navigation/registry";
+import { byRecent, readRecentWorkspaces, touchWorkspace } from "../../../lib/shortcuts";
 import { listMyWorkspacesAction, type WorkspaceChoice } from "./shell-actions";
 
 const ROLE: Record<string, string> = { owner: "Owner", admin: "Admin", member: "Member", viewer: "Viewer" };
@@ -42,13 +43,15 @@ export function WorkspaceSwitcher({
   /* idle: not asked yet · none: nobody signed in (demo), so no list to show */
   const [list, setList] = useState<WorkspaceChoice[] | "idle" | "none" | "loading" | "failed">("idle");
   const asked = useRef(false);
+  /* This workspace is now the most recently opened one on this device. */
+  useEffect(() => touchWorkspace(org), [org]);
 
   const preload = () => {
     if (asked.current) return;
     asked.current = true;
     setList("loading");
     listMyWorkspacesAction()
-      .then((l) => setList(l ?? "none"))
+      .then((l) => setList(l ? byRecent(l, readRecentWorkspaces()) : "none"))
       .catch(() => {
         asked.current = false;
         setList("failed");

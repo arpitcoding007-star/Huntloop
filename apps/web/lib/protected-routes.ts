@@ -45,6 +45,7 @@ export const WORKSPACE_SECTIONS = [
   "sources",
   "team",
   "updates",
+  "whats-new",
 ] as const;
 
 /** Signed-in-only prefixes that are not inside a workspace. */

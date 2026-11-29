@@ -1,0 +1,258 @@
+// Generated from CHANGELOG.md by scripts/changelog-data.mjs. Do not edit by hand.
+// audit:site DOC-CHANGELOG fails when this and CHANGELOG.md differ.
+
+export interface ChangelogRelease {
+  version: string;
+  date: string | null;
+  sections: { title: string; entries: string[] }[];
+}
+
+export const CHANGELOG: readonly ChangelogRelease[] = [
+  {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "The search box opens with suggestions before you type: the top of Needs you, the last pages and records you opened here, what you can create, then every page. A question (\"who replied this week?\") gets an **Ask Huntloop** row that opens the assistant with it filled in; nothing is sent until you press Send. `/` opens it, and **⋯ → Turn off single-key shortcuts** turns `/`, `?`, `[` and `]` off for anyone who needs them off. A viewer is no longer offered \"Analyze …\", which their role cannot run. Step 4 of `design/navigation/PLAN.md`; all eight steps are done.",
+          "An opportunity opened from the list has **‹ 3 of 12 ›** at the top, and `[` and `]`, through the list in the order and with the filters you left it. Opened any other way, there is none. Outreach and Outreach log are tabs under one heading. Twenty-eight pages share one page header (`PageHeader`), so titles, descriptions and actions sit the same way everywhere. Step 3 of `design/navigation/PLAN.md`.",
+          "The workspace name at the top left is a menu now: your workspaces with your role in each, and choosing one keeps the page you are on. A **+** button gathers every \"add\" in one place (analyze a URL, add a company, source or competitor, import, invite a teammate), with the current section's first; it opens each page's own form. **⋯** holds help, keyboard shortcuts, feedback and the home page. The account menu is now who you are, the workspace, theme and sign out, with Notifications and, for admins, Members and Activity log. Onboarding and the workspace picker have a Sign out. Step 5 of `design/navigation/PLAN.md`.",
+          "A bell in the top bar. It shows a number when something waits on you (a join request, a reply on a Hot opportunity, a plan limit reached), a dot when there is only news, and nothing otherwise. On a laptop it opens the newest notifications by day, with category chips, an Unread switch, Mark all read and the Needs-you count; on a phone it opens the new Updates page (`/updates`), which also has Archived. The database writes each notification where the event already lands (migration 0073): join requests, inbound replies, opportunities turning Hot, assignments, people joining and usage crossing 80% and 100%. Settings → You → Notifications mutes a category. Exchange updates appear under Exchange, and the old Exchange → Updates page redirects there. Steps 7 and 8 of `design/navigation/PLAN.md`.",
+          "The top bar says where you are: the section and the pages above this one (Hunt › Opportunities), with the page's own name joining once its heading scrolls away. On a phone a record or child page shows `‹ Opportunities` in its place. Tab titles name the page and its section (\"Opportunities · Hunt · Huntloop\"), from the same route registry as the nav. The back links on opportunity, company and competitor pages, the Settings eyebrow and the dashboard's workspace eyebrow are gone: the trail says it. Pages headed differently from their nav row now match it (\"What we’ve learned\", \"Prospect demand\", Exchange \"Privacy\" and \"Notifications\"), and `audit:site` NAV-05 fails if one drifts again. Step 2 of `design/navigation/PLAN.md`.",
+          "Needs you can be worked from the keyboard: Tab to the list, then **j** and **k** (or the arrow keys) move between items, **Enter** opens one and **s** snoozes it. The list is one tab stop, and the keys act only while an item itself has focus, so typing in a form is never taken over.",
+          "Settings → Activity has **Download CSV**: the whole activity log, oldest first, for owners and admins, with the screen's labels beside the raw action codes. The screen still shows the newest 200. Each download is itself recorded.",
+          "Settings → General shows **Plan and usage**: model runs, emails, enrichments and qualified opportunities this month, and seats, each as \"412 of 1,000\", with a warning from four fifths of a limit. Until now a team learned of a limit only when an action was refused. Every member sees it; a counter that cannot be read says so instead of \"unlimited\".",
+          "Performance → Where replies come from has a **Won** column, so each split (priority, source, trigger, channel, owner, product) shows wins after the first contact beside replies and meetings. Under Priority it is the check on the score: whether Hot companies are won more often, not only answered more often. The segments CSV carries it too.",
+          "The site describes itself to machines, in its own words: JSON-LD on the home page (the organisation and the product, no prices or ratings), `/llms.txt` for AI assistants (built from the same lists as the use-case and comparison pages), and `/.well-known/security.txt` (RFC 9116), which stays a 404 until a contact address is supplied in `lib/legal.ts`. `audit:site` checks all three (SEO-MACHINE).",
+          "Two-step sign-in. Settings → You adds an authenticator app (scan a QR code or type the key, then confirm with a code), up to two per person so a spare device can stand in for a lost one. Once on, the email link is followed by a six-digit code before any workspace page opens; removing an authenticator takes a current code. Built on Supabase Auth's factors: no migration, and Huntloop stores no secret. The database does not yet refuse a first-step session's direct REST calls (ML-2b, a migration).",
+          "**Needs migration 0072.** Settings → You takes a profile picture. It is cropped to a 256px JPEG in the browser, stripped of location and camera details, and shown in the account menu, which now also uses the name edited there. 0072 limits `profiles.avatar_url` to an https URL or such an upload.",
+          "The ⌘K palette offers actions for what you type: \"Analyze stripe.com\" opens Analyze with the address filled in (it never starts a run), \"Opportunities at …\" filters the list to a company, and \"Show hot opportunities\" and its siblings open a priority view. Pages that match still come first."
+        ]
+      },
+      {
+        "title": "Changed",
+        "entries": [
+          "The Needs-you count in the sidebar stays current: it is asked again after each page change, when the window regains focus, and every minute while the tab is visible (never while it is hidden, and backing off to five minutes after errors). It used to show the number from the last full page load. The count ranks the queue without reading the context the cards need. Step 6 of `design/navigation/PLAN.md`.",
+          "The top bar is 48px instead of 64, and from desktop width its left block is exactly the sidebar's width, so the search field is centred over the page. With the sidebar panel hidden, the workspace switcher becomes the mark alone, over the rail. The sidebar, the ⌘K palette's pages and the audit now read one route registry (`apps/web/lib/navigation/registry.ts`), and `audit:site` NAV-04 fails when a page has no entry. ICP carries its AI badge under Settings as well as Company. First of eight steps in `design/navigation/PLAN.md`.",
+          "On a touch screen every control is at least 32px: small buttons, icon buttons, segmented controls, tabs, the ask-about chips, the theme toggle and close buttons. Desktop layouts do not move.",
+          "Checkboxes are rounded everywhere: a 20px box with a 6px radius, a grey hairline when empty, and the brand blue with a white tick when ticked (a dash for \"some\"). One rule in `tokens.css` paints every native checkbox, so there is no square one left and a new one is correct without a class. The empty box's edge is 3:1 against its ground in both themes (new token `border-line-control`), the table's tap area stays 32px, and `/kitchen-sink` shows every state.",
+          "The design system is written down and enforced (`docs/architecture/design-system.md`). Type, radius, layer and motion values are named tokens (`text-ui`, `rounded-tile`, `z-(--hl-z-popover)`, `duration-(--hl-duration-fast)`), and every hard-coded one in the app has moved onto them: 887 font sizes, 72 durations, 23 radii, 8 layers. Motion now follows reduced-motion everywhere. `audit:site` fails on a new hard-coded value (DS-01 to DS-05). `/kitchen-sink` opens with the foundations and every button, form, note and navigation state, with a theme switch.",
+          "Spacing by role: `p-card`, `mt-section`, `space-y-stack`, `gap-grid` and the page gutter are named tokens with their phone and desktop values in one place. The product is tighter: cards inset 12px on a phone and 16px on a desktop (from 16 / 20), pages 16 / 24px (from 16 / 32), sections 16 / 24px apart, table rows 40px. Stat cards put their link on the value's line and are about 112px tall on desktop, from 140. Fifteen boxed callouts share the card inset. `audit:site` DS-06 keeps hand-written breakpoint pairs out.",
+          "Section headings line up with the text inside the cards under them instead of with the cards' borders, on every page and at every width. Stat cards and Needs-you queue cards take the standard card inset so the line holds.",
+          "Small targets reach WCAG 2.2's 24px: table checkboxes have a 32px tap area, and back links, CSV links and the snooze button a larger hit box.",
+          "A component's caller now wins over its defaults (`cnOverride`): large buttons keep their 12px radius, icon-only buttons lose the stray padding, and the account menu's initials keep their size.",
+          "A compact layout for every in-app page, on phones and desktops (`design/compact-redesign/PLAN.md`). Cards built from a header and a body no longer pad twice (text sat 40px in from the border on 63 cards); pages share one set of gutters (16 / 24 / 32px); page titles are 30px (24px on a phone); stat cards sit two to a row on a phone with their links level; the demo notices take one line each. Phone pages are 19% shorter in total, the Command Center by a third."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "The approval screen shows the person approving what the send gate and the banned-phrase list find in a draft (an unfilled placeholder, a link to somewhere neither side owns, \"touch base\"…), as advice under **Check before you approve**. Both checks existed, but the gate ran only before unattended sends and the banned list only on the AI's own output, although the list was documented as applying to a person's edits too.",
+          "The ⌘K palette always reopens empty. Pressing Escape and then ⌘K quickly, especially after a jump, could bring the last query back.",
+          "Performance's period picker no longer makes the page wider than a phone.",
+          "On a phone, 22 rows with a name and controls (Sources, Members and Assignments among them) let the controls wrap instead of crushing the name to a column one word wide; so does the opportunity page's \"Recommended\" box.",
+          "Compact selects in toolbars and rows draw at the 32px they ask for, level with the buttons beside them, instead of 40px."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "date": "2026-11-26",
+    "sections": [
+      {
+        "title": "Engine-stopped alert",
+        "entries": [
+          "Every engine tick, from GitHub Actions or Inngest, checks in to a Sentry cron monitor (`engine-tick`). With `SENTRY_DSN` set, two missed or failed check-ins open a Sentry issue; add a Crons alert rule to be notified.",
+          "`/api/health` reports `jobs.heartbeat`, the age of the last sweep, and answers 503 when it is over 15 minutes or no sweep has ever run. The queue lag alone could not see a stopped engine on a quiet queue."
+        ]
+      },
+      {
+        "title": "Cleanup",
+        "entries": [
+          "Superseded documents, design comps, retired logos and dead code removed; one status page replaces six. Everything removed is kept at the `pre-cleanup` tag.",
+          "Duplicated code merged (unsubscribe page, rule schema, AI evidence text); scoring rules are validated on save, and rules over 12 conditions are refused.",
+          "Dependencies used but undeclared are now declared; Stripe variables no code read are gone.",
+          "Upgrades: typescript-eslint 8.74 (`npm audit`: 0 advisories), `@supabase/ssr` 0.12, `@anthropic-ai/sdk` 1.14, `lucide-react` 1.81.",
+          "The hand-paste file for migrations 0024–0027 is retired."
+        ]
+      },
+      {
+        "title": "Changed",
+        "entries": [
+          "The home page is rebuilt as seven sections, with examples a visitor can try. `LIVE` in `(marketing)/page.tsx` controls the not-live-yet wording."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "Signing in without an account no longer reports a wrong address, which also revealed who has one. Limits and mail failures have their own messages.",
+          "Autonomy 2 (“Approve the first”) sent the first message without approval. It now waits for a person; follow-ups then send.",
+          "The website, onboarding and draft terms no longer say there is no autonomous mode."
+        ]
+      },
+      {
+        "title": "Performance",
+        "entries": [
+          "Functions run in Sydney, beside the database.",
+          "The home page keeps the public plans for five minutes."
+        ]
+      },
+      {
+        "title": "Pass 22 gaps — needs migration **0071**",
+        "entries": [
+          "Jump-to finds companies, opportunities and people.",
+          "Settings → You edits your name, kind of work and sign-in email.",
+          "Assignment emails can be turned off per person.",
+          "Scoring and Analyze fill the problem, approach, gap and use case.",
+          "Two Exchange rules and workspace purging are built and off (`exchange_policy`, `WORKSPACE_PURGE_DAYS`).",
+          "Product email goes only to an address Auth confirmed."
+        ]
+      },
+      {
+        "title": "Pass 22 fixes",
+        "entries": [
+          "The opportunity agent and Ask Huntloop save their conversations again: a question's row now carries the same columns as its answer's.",
+          "Rescoring works after a person has set the priority; their priority stays.",
+          "Learning credits sources with what they found; a failed read fails the run.",
+          "The new owner of an opportunity is emailed. No migration is needed.",
+          "Audit checks DATA-C11 (filter columns) and AI-TURNS."
+        ]
+      },
+      {
+        "title": "Outreach safety",
+        "entries": [
+          "An opt-out (\"remove me\", \"stop emailing me\", a bare \"STOP\") or a bounce from `mailer-daemon`/`postmaster` is recognised by rule before any model call, so it suppresses the address even with no API key or an exhausted quota.",
+          "A sequence step is not sent when the recipient has written back since the last email and that reply has not been answered — classified or not. An out-of-office does not count; a reply sent from the inbox is never held.",
+          "Campaigns at autonomy 2+ only email verified addresses.",
+          "A mailbox stops sending when more than 5% of its last 14 days' sends bounced (from 10 sends), with the reason on the mailbox.",
+          "At autonomy 2+ a draft is checked before it leaves — unfilled placeholders, empty subject or body, oversized body, active HTML, and links outside the sender's, recipient's and organisation's own domains — and goes back for approval with the reasons if it fails.",
+          "The tick report includes `oldestDueSeconds`, and the GitHub heartbeat goes red when a due job has waited more than 15 minutes.",
+          "A held sequence step (reply pending, or failed the pre-send check) goes back to the approval queue; approving it clears the hold."
+        ]
+      },
+      {
+        "title": "Outreach readiness — needs migration **0048**",
+        "entries": [
+          "New mailboxes warm up: 10 sends on day one, +5 a day, up to the mailbox's limit, enforced in `claim_mailbox_send`. Existing mailboxes are unaffected.",
+          "`check_mailbox_domain` reads MX, SPF, DMARC and DKIM daily for each connected mailbox. A domain with no MX or SPF sends no cold email.",
+          "Sequence steps wait for an inbox read less than 30 minutes old, and for 08:00–18:00 Monday–Friday in the recipient's country.",
+          "Waiting sends use `messages.not_before` instead of failing, so they never exhaust their retries or block the send sweep."
+        ]
+      },
+      {
+        "title": "Spend and send races — needs migration **0050**",
+        "entries": [
+          "A provider call reserves its credit in the same statement that checks the budget, so parallel lanes can no longer each spend the last credit.",
+          "One message per recipient address is in flight at a time; a second one waits 15 minutes instead of sending alongside it.",
+          "Every company, however it was added (by hand, import, scan, analyze) or restored, is queued for duplicate resolution and site profiling.",
+          "A send that waits says why in the inbox (\"Waiting to send\", the reason, and the next try)."
+        ]
+      },
+      {
+        "title": "Engine",
+        "entries": [
+          "Failed model runs (refusals, truncations, rule violations) record the tokens and cost they were billed for.",
+          "The scorer sees hiring and site evidence alongside research, and drafts can cite the company's recent hiring postings and site facts.",
+          "Apollo's `email_not_unlocked@domain.com` placeholder is dropped in the adapter.",
+          "A tick claims further batches while the queue keeps it busy (up to five of twelve); the Inngest route uses the same settings as the cron route.",
+          "Model cost is priced at the model that answered, not the one routed.",
+          "An address already verified is not sent to the verifier again.",
+          "AI errors from the Anthropic SDK reach the screen as a sentence, not raw API text.",
+          "A tick runs up to 4 jobs at once and claims 12 by default (was 1 and 5).",
+          "Discovery queues `resolve_entity` for each new company; contact ranking queues `enrich_person` for the top two contacts without a verified address.",
+          "Hourly and daily sweepers run once per period instead of every tick.",
+          "`npm run migrate --workspace @huntloop/db` applies pending migrations with a ledger (`schema_migrations`); `.github/workflows/migrate.yml` runs it on merge when `DATABASE_URL` is set."
+        ]
+      },
+      {
+        "title": "Models",
+        "entries": [
+          "Routes move to `claude-opus-5-5`, `claude-sonnet-5-5` and `claude-haiku-5-5`, with prices updated ($4/$20, $2/$10, $0.10/$0.50). Haiku now runs adaptive thinking; its two tasks get larger token budgets, and no server-side fallback is requested for it."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "An unscored opportunity shows no score, rather than 0, and sorts last.",
+          "A demo company's page lists its opportunity and people, matching the company list.",
+          "Adding a company that was removed restores it instead of failing with an error about a row nobody can see.",
+          "Opportunities of a removed company no longer appear in the opportunity list.",
+          "`/api/jobs/tick?limit=` accepts only 1–25.",
+          "Removed the unused `createNamedWorkspace` action.",
+          "The web test timeout is 90 s, for cold runs on Windows."
+        ]
+      },
+      {
+        "title": "Security",
+        "entries": [
+          "Dependencies patched: `npm audit` reports 0 vulnerabilities (was 3 critical, 4 high, 2 moderate). `next` 16.4.0 — the previous version was inside the range of a critical remote-code-execution advisory in `next/og`, which the Open Graph card and the Apple touch icon use. Also `undici` 8.11.2, `sharp` 0.35.5, and `vitest` 4.1.11 for the test suites.",
+          "`0046`: signed-in and anonymous sessions can no longer call `usage_limit`, which returned any workspace's plan limits to anyone holding its id.",
+          "The anonymous-research IP hash no longer falls back to a salt published in the repository; without `PUBLIC_RESEARCH_SALT` it derives one from the deployment's Supabase secret.",
+          "The 2026-10-11 security audit's thirteen leads are closed (`0047` for the database half). Seven of them had been reproduced locally first: - A workspace admin can no longer change its own plan, trial or deletion date directly. Deleting a workspace still goes through the owner-only flow. - Usage can no longer be inflated from a session: a member meters one AI run at a time, viewers meter nothing, and every other metric is the engine's. A single call used to be able to lock a workspace out until the month ended. - A record can no longer point at another workspace's record (an opportunity at another workspace's company, an enrollment at its opportunity, and 88 more references). The engine follows these links with no tenant filter, so a planted one leaked the other workspace's data. - Approving a join request from a removed owner brings them back as a member, not as an owner. Un-deleting an owner now needs an owner. - An admin's provider credit limit can only lower the plan's ceiling, not raise it. - Unsubscribe tokens moved to a table no signed-in role can read, so a viewer (or a removed member) can no longer use them to suppress contacts and stop sequences. Links already sent keep working, and opening one again records no second event. - Nobody, admins included, can change who wrote a logged note, call or meeting. - Mail headers: a line break in a subject, recipient or In-Reply-To can no longer add a header (such as a Bcc). Drafted, replied and edited subjects are one line, a recipient must be one valid address or the message is not sent, and an imported CSV cell that is not a valid address is not stored as one. - Pages and documents added to Memory reach the message writer as reference material, not as house style, which the writer ranks above its own rules. - `/discover` researches only the front page of the domain it caches under (never the visitor's own path, query or a `www.www.` host), and reserves each paid lookup before the model is called, so failed, concurrent and refreshed lookups count against the limits. Expired readings are now swept daily. - Accepting an invitation needs a confirmed email address. - PDFs added to Memory are measured before they are read: one whose compressed streams expand past 64 MB, a password-protected one, or one with more than 500 pages is refused with a message saying what to do."
+        ]
+      },
+      {
+        "title": "Changed",
+        "entries": [
+          "The interface now follows the design reference boards (logo, colour, type and layout, components): pill badges in sentence case; FACT / INFERENCE / UNKNOWN chips; Hot / Warm / Watch / Ignore pills; score pills and rings that show an unmeasured score as \"Unknown\" or \"?\" rather than 0; stat cards with the label first and a named link (\"Open inbox →\"); a 5 px quota meter; the evidence list as a hairline-separated list with blue source links; empty states, notes and the armed \"click again\" button as drawn on the boards.",
+          "Brand placements per the logo board: the app icon and favicon on the dark tile; a mark-only social card; the mark and wordmark in product emails, on the share report, the invitation page and the legal pages; the lockup centred on sign-in, onboarding and the domain-research page."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "Below 1440 px the Command Center scrolled sideways and pushed **Log touch** and **Draft** off-screen in the Needs-you rail.",
+          "A Hot item in Needs you no longer reads \"Hot HOT\".",
+          "Sortable table headers were in sentence case beside capitalised ones."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "date": "2026-10-08",
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "Opportunities: a product filter (`?product=`), \"Also fits\" chips linking the same company's opportunities under other profiles, and a **Stale** view with bulk **Archive** for opportunities found 60+ days ago, never contacted, with no recent trigger (only pre-contact rows are archived; nothing is taught to learning).",
+          "Needs you: \"Reached out today\" against the daily share of the weekly goal; each reach-out item shows its why-now and who to reach (or \"find one\"), with inline **Log touch** and **Draft**.",
+          "**Outreach log** (`/outreach/log`): every touch on every channel, filtered by period, channel, person and outcome; outcomes (replied / waiting / no response) derived from the activity ledger; one-click **Got a reply**.",
+          "Product settings as cards (what it does, who it is for, open opportunities) and **Draft from a website** for a new product.",
+          "Ask Huntloop: several saved conversations per person, an optional product focus per conversation, and a **What it can see** panel.",
+          "Performance: **Me / Everyone** (role default), a product breakdown, and pipeline value from deal values people entered; a printable **Share report** (Performance and competitors, browser save-as-PDF).",
+          "Pipeline cards: last touch, next step and when it is due, sequence progress, deal value; column value totals.",
+          "Sources: the review backlog split by customer profile.",
+          "Start from a task instead of company research (`/welcome/start`), personal workspaces, and Analyze `?url=&run=1`.",
+          "**Settings → You**: what Huntloop was told and learned about how you work — correct, pause, forget, share, export; \"Written with\" on drafts and answers.",
+          "Learning from edits, rejections, redrafts with a note, assistant corrections, score overrides and losses; style applies itself with undo, targeting is only proposed.",
+          "Just-in-time questions on the dashboard, Inbox, Ask Huntloop and Analyze; \"Your usual questions\"; \"Is it working?\" measurement.",
+          "Competitors and their research; opportunity brief sections and deal value; notifications and digests.",
+          "**Ask Huntloop**, the workspace assistant answering from the workspace's own records with citations.",
+          "Several products and the company page; prospect demand themes; PDF/DOCX Memory ingest; learning over competitors and demand."
+        ]
+      },
+      {
+        "title": "Changed",
+        "entries": [
+          "The production schema gate (`LATEST_TABLE`) now probes `user_questions` (0044) instead of `hubspot_connections` (0028), so a database missing 0040–0045 no longer reads as complete.",
+          "The workspace shell prints in full: chrome is hidden and the page flows normally on paper.",
+          "COMMAND.md §10.2 described the pre-P5 single-product form; it now matches the product list."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "Personal (user-scoped) memories were readable and editable by every member, and included in workspace exports; they are now private to their subject (0044).",
+          "Drafts ignored the sender's own preferences.",
+          "The assistant presented a person's own memories to the model as team notes.",
+          "A draft insert named a column that only exists after 0044, which would have failed every draft on an older database; it now retries without it.",
+          "`erase_contact` failed for anyone with a manual activity (0042 trigger).",
+          "The Memory end-to-end test still chose \"user\" scope, which left that screen in K2."
+        ]
+      }
+    ]
+  }
+];
