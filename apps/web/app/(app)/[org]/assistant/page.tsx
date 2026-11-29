@@ -16,6 +16,7 @@ import { DemoFigures } from "../DemoFigures";
 import { AssistantChat } from "./AssistantChat";
 import { WhatItCanSee } from "./WhatItCanSee";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { PageHeader } from "@huntloop/ui";
 
 /**
  * Ask Huntloop — the workspace assistant. COMMAND.md §9.5, §16.3-G (P4).
@@ -57,12 +58,10 @@ export default async function AssistantPage({
 
   return (
     <div className="hl-page max-w-[1180px]">
-      <header>
-        <h1 className="hl-heading text-fg">Ask Huntloop</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          Questions about your pipeline, answered from your own workspace — every answer shows what it rests on
-        </p>
-      </header>
+      <PageHeader
+        title="Ask Huntloop"
+        description={<>Questions about your pipeline, answered from your own workspace — every answer shows what it rests on</>}
+      />
 
       {source !== "live" && (
         <div className="mt-6">

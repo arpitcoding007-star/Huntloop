@@ -6,6 +6,7 @@ import { listLearningRuns } from "../../../../lib/data/learning";
 import { DemoFigures } from "../DemoFigures";
 import { LearningReview } from "./LearningReview";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { PageHeader } from "@huntloop/ui";
 
 /**
  * Learn — the last stage of §4's loop, and the one that had no implementation.
@@ -40,12 +41,10 @@ export default async function LearnPage({
 
   return (
     <div className="hl-page max-w-[880px]">
-      <header>
-        <h1 className="hl-heading text-fg">What we&rsquo;ve learned</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          What happened, and what it suggests changing
-        </p>
-      </header>
+      <PageHeader
+        title={<>What we&rsquo;ve learned</>}
+        description={<>What happened, and what it suggests changing</>}
+      />
 
       {source !== "live" && (
         <div className="mt-6">

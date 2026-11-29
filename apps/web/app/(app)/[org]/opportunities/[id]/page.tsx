@@ -30,6 +30,7 @@ import { FitCard, ProblemsCard, RaiseConfidenceCard, WhatTheyUseCard } from "./B
 import { DealValue } from "./DealValue";
 import { WhyNowButton } from "./WhyNowButton";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
+import { OpportunityPager } from "./OpportunityPager";
 
 /**
  * The §47 company/opportunity page — the screen the product is judged on.
@@ -125,6 +126,7 @@ export default async function OpportunityPage({
 
   return (
     <div className="hl-page max-w-[1200px]">
+      <OpportunityPager org={org} id={o.id} />
       {/* ── Header: the verdict, above everything it justifies ─────────── */}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">

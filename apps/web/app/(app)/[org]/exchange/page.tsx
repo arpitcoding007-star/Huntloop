@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../lib/exchange/flag";
 import { documentTitle } from "../../../../lib/navigation/registry";
-import { Badge, Button, Card, EmptyState, Note } from "@huntloop/ui";
+import { Badge, Button, Card, EmptyState, Note, PageHeader } from "@huntloop/ui";
 import { ClipboardList, MessageSquarePlus } from "lucide-react";
 import { getExchangeQuotas, listMyNeeds } from "../../../../lib/data/exchange";
 import { canWrite, currentViewer } from "../../../../lib/data/membership";
@@ -22,19 +22,19 @@ export default async function ExchangeRequestsPage({ params }: { params: Promise
 
   return (
     <div className="hl-page max-w-[1100px]">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="hl-heading text-fg">My requests</h1>
-          <p className="mt-1 text-ui text-fg-muted">
-            What you have asked the Exchange for, and the suppliers matched to each
-          </p>
-        </div>
-        {writable && (
-          <Button variant="primary" icon={MessageSquarePlus} href={`/${org}/exchange/new`} linkComponent={Link}>
-            New request
-          </Button>
-        )}
-      </header>
+      <PageHeader
+        title="My requests"
+        description={<>What you have asked the Exchange for, and the suppliers matched to each</>}
+        actions={
+          <>
+            {writable && (
+              <Button variant="primary" icon={MessageSquarePlus} href={`/${org}/exchange/new`} linkComponent={Link}>
+                New request
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {source !== "live" && (
         <div className="mt-6">

@@ -333,8 +333,10 @@ Done (November 2026):
 * 32px controls on touch screens (`pointer-coarse:`);
 * `Breadcrumbs`, the location trail in the global bar: the section and the pages above, the page's own name once its `h1` scrolls away, and `‹ Parent` on phones (`design/navigation/PLAN.md` step 2). Tab titles come from the registry (`routeMetadata`), and `audit:site` NAV-05 holds each page's `h1` to its registry label.
 
+* `PageHeader` (title, badges, description, actions; no eyebrow) on 28 pages, and `PageToolbar`, the sticky context toolbar that takes the canvas and a hairline once stuck (`design/navigation/PLAN.md` step 3). Record pages, the Command Center, Analyze and Engine keep their own headers for now: each carries more than the component's slots.
+
 Next, in order:
-1. A `PageHeader` component, replacing the hand-built headers on about 40 pages.
+1. Record pages onto `PageHeader` (badges and the verdict row).
 2. A `ListRow` component for the `Card flush` + `divide-y` pattern.
 3. A `Tabs` component for the in-page tab lists (Performance's breakdowns, Settings).
 4. Move the marketing pages onto the shared type tokens.

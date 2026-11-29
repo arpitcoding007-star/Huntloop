@@ -4,6 +4,7 @@ import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { DemoFigures } from "../DemoFigures";
 import { CompetitorList } from "./CompetitorList";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { PageHeader } from "@huntloop/ui";
 
 /**
  * Competitors — COMMAND.md §16.3-D.
@@ -26,12 +27,10 @@ export default async function CompetitorsPage({
 
   return (
     <div className="hl-page max-w-[1100px]">
-      <header>
-        <h1 className="hl-heading text-fg">Competitors</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          Who you compete with, where they show up among your prospects, and the deals they won
-        </p>
-      </header>
+      <PageHeader
+        title="Competitors"
+        description={<>Who you compete with, where they show up among your prospects, and the deals they won</>}
+      />
 
       {source !== "live" && (
         <div className="mt-6">

@@ -14,6 +14,7 @@ import {
   FilterBar,
   FormMessage,
   Input,
+  PageHeader,
   PriorityBadge,
   Textarea,
   type Column,
@@ -157,24 +158,24 @@ export function CompanyManager({
 
   return (
     <div className="hl-page max-w-[1200px]">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="hl-heading text-fg">Companies</h1>
-          <p className="mt-1 text-ui text-fg-muted">
-            {companies.length} {companies.length === 1 ? "company" : "companies"} ·
-            the accounts your opportunities are about
-          </p>
-        </div>
-        {canWrite && (
-          <Button
-            icon={Plus}
-            variant="primary"
-            onClick={() => setEditing(editing === "new" ? null : "new")}
-          >
-            Add a company
-          </Button>
-        )}
-      </header>
+      <PageHeader
+        title="Companies"
+        description={<>{companies.length} {companies.length === 1 ? "company" : "companies"} ·
+            the accounts your opportunities are about</>}
+        actions={
+          <>
+            {canWrite && (
+              <Button
+                icon={Plus}
+                variant="primary"
+                onClick={() => setEditing(editing === "new" ? null : "new")}
+              >
+                Add a company
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {(editing === "new" || editingCompany) && (
         <div className="mt-6">

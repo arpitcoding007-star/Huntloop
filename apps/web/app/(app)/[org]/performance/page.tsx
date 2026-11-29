@@ -6,6 +6,7 @@ import {
   CardBody,
   CardHeader,
   Note,
+  PageHeader,
   SegmentedNav,
   StatCard,
   StatGrid,
@@ -103,44 +104,44 @@ export default async function PerformancePage({
 
   return (
     <div className="hl-page max-w-[1200px]">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="hl-heading text-fg">Performance</h1>
-          <p className="mt-1 max-w-[640px] text-ui text-fg-muted">
-            What the loop produced in this period, what the numbers say about why, and what it cost.
-            Rates are measured on the companies first contacted in the period, on every channel.
-          </p>
-        </div>
-        {/* `min-w-0`: without it the period picker's full width was this
-            group's minimum, and on a phone it pushed the page wider than the
-            screen instead of scrolling inside its own frame. */}
-        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
-        <SegmentedNav
-          label="Whose figures"
-          linkComponent={Link}
-          items={(["mine", "everyone"] as const).map((value) => ({
-            href: `/${org}/performance?period=${period}&scope=${value}`,
-            label: value === "mine" ? "Me" : "Everyone",
-            current: value === scope,
-          }))}
-        />
-        <SegmentedNav
-          label="Period"
-          linkComponent={Link}
-          items={PERIODS.map((value) => ({
-            href: `/${org}/performance?period=${value}&scope=${scope}`,
-            label: PERIOD_LABEL[value],
-            current: value === period,
-          }))}
-        />
-        <Link
-          href={`/${org}/performance/report?period=${period}&scope=${scope}`}
-          className="hl-focusable hl-hit rounded-sm px-1 text-ui text-fg-muted hover:text-fg-secondary"
-        >
-          Share report →
-        </Link>
-        </div>
-      </header>
+      <PageHeader
+        title="Performance"
+        description={<>What the loop produced in this period, what the numbers say about why, and what it cost.
+            Rates are measured on the companies first contacted in the period, on every channel.</>}
+        actions={
+          <>
+            {/* `min-w-0`: without it the period picker's full width was this
+                group's minimum, and on a phone it pushed the page wider than the
+                screen instead of scrolling inside its own frame. */}
+            <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
+            <SegmentedNav
+              label="Whose figures"
+              linkComponent={Link}
+              items={(["mine", "everyone"] as const).map((value) => ({
+                href: `/${org}/performance?period=${period}&scope=${value}`,
+                label: value === "mine" ? "Me" : "Everyone",
+                current: value === scope,
+              }))}
+            />
+            <SegmentedNav
+              label="Period"
+              linkComponent={Link}
+              items={PERIODS.map((value) => ({
+                href: `/${org}/performance?period=${value}&scope=${scope}`,
+                label: PERIOD_LABEL[value],
+                current: value === period,
+              }))}
+            />
+            <Link
+              href={`/${org}/performance/report?period=${period}&scope=${scope}`}
+              className="hl-focusable hl-hit rounded-sm px-1 text-ui text-fg-muted hover:text-fg-secondary"
+            >
+              Share report →
+            </Link>
+            </div>
+          </>
+        }
+      />
       {scope === "mine" && (
         <p className="mt-3 text-caption text-fg-muted">
           Showing opportunities you own. Model spend is the workspace's.{" "}

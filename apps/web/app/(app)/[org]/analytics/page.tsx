@@ -3,6 +3,7 @@ import {
   BreakdownList,
   Card,
   CardHeader,
+  PageHeader,
   SectionLabel,
   StatCard,
   StatGrid,
@@ -92,13 +93,11 @@ export default async function AnalyticsPage({
 
   return (
     <div className="hl-page max-w-[1600px]">
-      <header>
-        <h1 className="hl-heading text-fg">AI spend</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          Every model call this organisation has made in the last 30 days, and what
-          it cost. Recorded before the call runs, so a crash still shows up here.
-        </p>
-      </header>
+      <PageHeader
+        title="AI spend"
+        description={<>Every model call this organisation has made in the last 30 days, and what
+          it cost. Recorded before the call runs, so a crash still shows up here.</>}
+      />
 
       {source !== "live" && (
         <div className="mt-6">

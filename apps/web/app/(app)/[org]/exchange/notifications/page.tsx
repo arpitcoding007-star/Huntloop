@@ -4,6 +4,7 @@ import { documentTitle } from "../../../../../lib/navigation/registry";
 import { getExchangePrefs, listExchangeCategories } from "../../../../../lib/data/exchange";
 import { currentViewer } from "../../../../../lib/data/membership";
 import { NotificationSettings } from "./NotificationSettings";
+import { PageHeader } from "@huntloop/ui";
 
 /**
  * Exchange notification settings (build plan DN-36, DN-79): alerts off,
@@ -19,12 +20,10 @@ export default async function ExchangeNotificationsPage({ params }: { params: Pr
 
   return (
     <div className="hl-page max-w-[820px]">
-      <header>
-        <h1 className="hl-heading text-fg">Notifications</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          What the Exchange tells you, and when. Everything also appears under Updates, whatever you choose here.
-        </p>
-      </header>
+      <PageHeader
+        title="Notifications"
+        description={<>What the Exchange tells you, and when. Everything also appears under Updates, whatever you choose here.</>}
+      />
       <div className="mt-6">
         <NotificationSettings
           org={org}

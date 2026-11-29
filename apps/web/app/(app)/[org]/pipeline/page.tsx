@@ -6,6 +6,7 @@ import { getPipelineExtras } from "../../../../lib/data/pipeline";
 import { DemoFigures } from "../DemoFigures";
 import { PipelineBoard } from "./PipelineBoard";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { PageHeader } from "@huntloop/ui";
 
 /**
  * Pipeline — the `opportunity_status` enum from `0003`, as a board.
@@ -39,10 +40,9 @@ export default async function PipelinePage({
 
   return (
     <div className="hl-page max-w-[1600px]">
-      <header>
-        <h1 className="hl-heading text-fg">Pipeline</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          {opportunities.length}{" "}
+      <PageHeader
+        title="Pipeline"
+        description={<>{opportunities.length}{" "}
           {opportunities.length === 1 ? "opportunity" : "opportunities"} · where
           each one has got to
           {valued.length > 0 && (
@@ -51,9 +51,8 @@ export default async function PipelinePage({
               <span className="hl-tabular text-fg-secondary">{money(openCents)}</span> open pipeline
               from {valued.length} of {open.length} open deals with a value
             </>
-          )}
-        </p>
-      </header>
+          )}</>}
+      />
 
       {source !== "live" && (
         <div className="mt-6">

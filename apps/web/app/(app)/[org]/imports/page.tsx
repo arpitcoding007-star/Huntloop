@@ -4,6 +4,7 @@ import { listCompanies } from "../../../../lib/data/company";
 import { DemoFigures } from "../DemoFigures";
 import { ImportForm } from "./ImportForm";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { PageHeader } from "@huntloop/ui";
 
 /**
  * Imports — master context §59, §60.
@@ -31,14 +32,12 @@ export default async function ImportsPage({
 
   return (
     <div className="hl-page max-w-[880px]">
-      <header>
-        <h1 className="hl-heading text-fg">Imports</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          {companies.length}{" "}
+      <PageHeader
+        title="Imports"
+        description={<>{companies.length}{" "}
           {companies.length === 1 ? "company" : "companies"} on your list · bring
-          your own in from a spreadsheet
-        </p>
-      </header>
+          your own in from a spreadsheet</>}
+      />
 
       {source !== "live" && (
         <div className="mt-6">

@@ -1,10 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { getOutreachLog, LIMIT, parseLogFilters } from "../../../../../lib/data/outreach-log";
 import { DemoFigures } from "../../DemoFigures";
 import { OutreachLogTable } from "./OutreachLogTable";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
+import { PageHeader } from "@huntloop/ui";
+import { OutreachTabs } from "../OutreachTabs";
 
 /**
  * Outreach log — every reach-out on every channel, with what came of it.
@@ -33,23 +34,14 @@ export default async function OutreachLogPage({
 
   return (
     <div className="hl-page max-w-[1200px]">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="hl-heading text-fg">Outreach log</h1>
-          <p className="mt-1 max-w-[680px] text-ui text-fg-muted">
-            Every reach-out on every channel, newest first. Emails are recorded as they send; log
+      <PageHeader
+        title="Outreach log"
+        description={<>Every reach-out on every channel, newest first. Emails are recorded as they send; log
             LinkedIn messages and calls from Needs you or the opportunity. A touch counts as replied
             when the account answers afterwards on any channel, and as no response after{" "}
-            {data.quietAfterBusinessDays} business days of silence.
-          </p>
-        </div>
-        <Link
-          href={`/${org}/outreach`}
-          className="hl-focusable hl-hit rounded-sm text-ui text-fg-muted hover:text-fg-secondary"
-        >
-          Campaigns and mailboxes →
-        </Link>
-      </header>
+            {data.quietAfterBusinessDays} business days of silence.</>}
+      />
+      <OutreachTabs org={org} current="log" />
 
       {source !== "live" && (
         <div className="mt-6">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Note } from "@huntloop/ui";
+import { Note, PageHeader } from "@huntloop/ui";
 import { listFeed } from "../../../../lib/data/feed";
 import { currentViewer } from "../../../../lib/data/membership";
 import { isExchangeEnabled } from "../../../../lib/exchange/flag";
@@ -49,12 +49,10 @@ export default async function UpdatesPage({
 
   return (
     <div className="hl-page max-w-[900px]">
-      <header>
-        <h1 className="hl-heading text-fg">Updates</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          Replies, requests and changes addressed to you. Work that waits on you stays in Needs you until it is done.
-        </p>
-      </header>
+      <PageHeader
+        title="Updates"
+        description={<>Replies, requests and changes addressed to you. Work that waits on you stays in Needs you until it is done.</>}
+      />
 
       {source !== "live" && (
         <div className="mt-section">

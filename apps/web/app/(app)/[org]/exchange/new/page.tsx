@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../lib/exchange/flag";
 import { documentTitle } from "../../../../../lib/navigation/registry";
-import { Note } from "@huntloop/ui";
+import { Note, PageHeader } from "@huntloop/ui";
 import { listExchangeCategories } from "../../../../../lib/data/exchange";
 import { canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { IntakeFlow } from "./IntakeFlow";
@@ -22,12 +22,10 @@ export default async function NewRequestPage({ params }: { params: Promise<{ org
 
   return (
     <div className="hl-page max-w-[820px]">
-      <header>
-        <h1 className="hl-heading text-fg">New request</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          Say what you need in your own words. You confirm every detail before it is saved, and you choose who may see it.
-        </p>
-      </header>
+      <PageHeader
+        title="New request"
+        description={<>Say what you need in your own words. You confirm every detail before it is saved, and you choose who may see it.</>}
+      />
       <div className="mt-6">
         {canWrite(viewer) ? (
           <IntakeFlow org={org} categories={categories} />

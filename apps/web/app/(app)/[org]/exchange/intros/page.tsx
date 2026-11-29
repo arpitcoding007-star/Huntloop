@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Card, EmptyState, Note } from "@huntloop/ui";
+import { Badge, Card, EmptyState, Note, PageHeader } from "@huntloop/ui";
 import { Handshake } from "lucide-react";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../lib/exchange/flag";
 import { documentTitle } from "../../../../../lib/navigation/registry";
@@ -26,10 +26,10 @@ export default async function IntrosPage({ params }: { params: Promise<{ org: st
 
   return (
     <div className="hl-page max-w-[1000px]">
-      <header>
-        <h1 className="hl-heading text-fg">Introductions</h1>
-        <p className="mt-1 text-ui text-fg-muted">Conversations between buyers and suppliers. Only the buyer accepts, and only then are they named.</p>
-      </header>
+      <PageHeader
+        title="Introductions"
+        description={<>Conversations between buyers and suppliers. Only the buyer accepts, and only then are they named.</>}
+      />
       {source !== "live" && (
         <div className="mt-6">
           <Note tone="info">There is no database on this deployment, so there are no introductions to show.</Note>

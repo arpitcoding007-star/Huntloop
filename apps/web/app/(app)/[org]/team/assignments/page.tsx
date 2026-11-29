@@ -4,6 +4,7 @@ import { listAssignments, listMembers } from "../../../../../lib/data/team";
 import { DemoFigures } from "../../DemoFigures";
 import { AssignmentBoard } from "./AssignmentBoard";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
+import { PageHeader } from "@huntloop/ui";
 
 /**
  * Assignments — master context §14.
@@ -31,12 +32,10 @@ export default async function AssignmentsPage({
 
   return (
     <div className="hl-page max-w-[1000px]">
-      <header>
-        <h1 className="hl-heading text-fg">Assignments</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          Which opportunities each person in {org} owns.
-        </p>
-      </header>
+      <PageHeader
+        title="Assignments"
+        description={<>Which opportunities each person in {org} owns.</>}
+      />
 
       {source !== "live" && (
         <div className="mt-6">

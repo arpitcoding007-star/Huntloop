@@ -5,6 +5,7 @@ import { listMemorySubjects } from "../../../../lib/data/memory-subjects";
 import { DemoFigures } from "../DemoFigures";
 import { MemoryManager } from "./MemoryManager";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { PageHeader } from "@huntloop/ui";
 
 /**
  * Memory — master context §20, §21, §37.
@@ -30,12 +31,10 @@ export default async function MemoryPage({
 
   return (
     <div className="hl-page max-w-[880px]">
-      <header>
-        <h1 className="hl-heading text-fg">Memory</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          Standing instructions, and what Huntloop has concluded
-        </p>
-      </header>
+      <PageHeader
+        title="Memory"
+        description={<>Standing instructions, and what Huntloop has concluded</>}
+      />
 
       {source !== "live" && (
         <div className="mt-6">

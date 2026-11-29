@@ -7,6 +7,7 @@ import { MemberList } from "./MemberList";
 import { JoinRequests } from "./JoinRequests";
 import { isEmailConfigured } from "@huntloop/jobs";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { PageHeader } from "@huntloop/ui";
 
 /**
  * Members — master context §38.
@@ -36,12 +37,10 @@ export default async function TeamPage({
 
   return (
     <div className="hl-page max-w-[880px]">
-      <header>
-        <h1 className="hl-heading text-fg">Members</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          Who is in {org}, and what each of them can do.
-        </p>
-      </header>
+      <PageHeader
+        title="Members"
+        description={<>Who is in {org}, and what each of them can do.</>}
+      />
 
       {source !== "live" && (
         <div className="mt-6">

@@ -12,6 +12,7 @@ import {
   FilterBar,
   FormMessage,
   Freshness,
+  PageHeader,
   PriorityBadge,
   ScorePill,
   Select,
@@ -24,6 +25,7 @@ import { isStale, STALE_AFTER_DAYS } from "../../../../lib/opportunities/stale";
 import type { CampaignTarget } from "../../../../lib/data/outreach";
 import { archiveOpportunitiesAction, enrollOpportunitiesAction } from "./actions";
 import { RefreshButton } from "../RefreshButton";
+import { useRememberList } from "../../../../lib/record-pager";
 
 /**
  * The opportunity list.
@@ -228,6 +230,8 @@ export function OpportunityTable({
       return 0;
     });
   }, [inProduct, priority, query, scope, sort]);
+  /* Previous / next on each opportunity walks this order (PLAN.md §5.9). */
+  useRememberList("opportunities", rows.map((o) => o.id));
   const filtered = query !== "" || priority !== "all" || product !== "all" || staleOnly;
 
   const columns: Column<OpportunityRow>[] = [
@@ -328,33 +332,33 @@ export function OpportunityTable({
 
   return (
     <div className="hl-page max-w-[1600px]">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="hl-heading text-fg">Opportunities</h1>
-          <p className="mt-1 text-ui text-fg-muted">
-            {all.length} qualified against your ICP · ordered by verdict, then score
-          </p>
-        </div>
-        {/* One Refresh, not two. There was a second identical one eleven rows
-            below in the FilterBar; that is the one kept, because it sits with
-            the other controls that change what is displayed (audit UX-04).
+      <PageHeader
+        title="Opportunities"
+        description={<>{all.length} qualified against your ICP · ordered by verdict, then score</>}
+        actions={
+          <>
+            {/* One Refresh, not two. There was a second identical one eleven rows
+                below in the FilterBar; that is the one kept, because it sits with
+                the other controls that change what is displayed (audit UX-04).
 
-            "Analyze a URL" is a real destination and is now a link to it. It
-            was a primary button with no handler on the screen a salesperson
-            spends the most time on. */}
-        <div className="flex items-center gap-2">
-          {canWrite && (
-            <Button
-              icon={Plus}
-              variant="primary"
-              href={`/${org}/analyze`}
-              linkComponent={Link}
-            >
-              Analyze a URL
-            </Button>
-          )}
-        </div>
-      </header>
+                "Analyze a URL" is a real destination and is now a link to it. It
+                was a primary button with no handler on the screen a salesperson
+                spends the most time on. */}
+            <div className="flex items-center gap-2">
+              {canWrite && (
+                <Button
+                  icon={Plus}
+                  variant="primary"
+                  href={`/${org}/analyze`}
+                  linkComponent={Link}
+                >
+                  Analyze a URL
+                </Button>
+              )}
+            </div>
+          </>
+        }
+      />
 
       {/* UX-09: one priority control, not two. Four stat cards used to sit
           directly above these chips — same four buckets, same four counts,

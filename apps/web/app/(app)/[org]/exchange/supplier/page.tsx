@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../lib/exchange/flag";
 import { documentTitle } from "../../../../../lib/navigation/registry";
-import { Note } from "@huntloop/ui";
+import { Note, PageHeader } from "@huntloop/ui";
 import { getExchangeQuotas, getIntroList, getMatchedCards, getSupplier, listExchangeCategories } from "../../../../../lib/data/exchange";
 import { canAdmin, canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { OfferingsEditor, ProfileForm } from "./SupplierForms";
@@ -26,12 +26,10 @@ export default async function SupplierPage({ params }: { params: Promise<{ org: 
 
   return (
     <div className="hl-page max-w-[1100px]">
-      <header>
-        <h1 className="hl-heading text-fg">Supplier profile</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          What you sell on the Exchange. Buyers&apos; requests are matched against your active offerings — buyers stay anonymous unless they choose otherwise.
-        </p>
-      </header>
+      <PageHeader
+        title="Supplier profile"
+        description={<>What you sell on the Exchange. Buyers&apos; requests are matched against your active offerings — buyers stay anonymous unless they choose otherwise.</>}
+      />
 
       <div className="mt-6 space-y-stack">
         {quotas.filter((q) => q.metric === "intro_requests").map((q) => (

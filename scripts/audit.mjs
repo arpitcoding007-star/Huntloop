@@ -271,6 +271,8 @@ function check(phase, id, title, ok, sev, detail) {
         if (!f.endsWith(".tsx") || f.endsWith(".test.tsx")) continue;
         const src = stripComments(read(`${dir}/${f}`) ?? "");
         names.push(...[...src.matchAll(/<h1\b[^>]*>([^<{]+)<\/h1>/g)].map((m) => decode(m[1])));
+        /* PageHeader (nav step 3) renders the h1 from its title. */
+        names.push(...[...src.matchAll(/<PageHeader\s+title=(?:"([^"]+)"|\{<>([^<{]+)<\/>\})/g)].map((m) => decode(m[1] ?? m[2])));
       }
     } catch {
       continue;

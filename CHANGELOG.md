@@ -9,6 +9,12 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- An opportunity opened from the list has **‹ 3 of 12 ›** at the top, and
+  `[` and `]`, through the list in the order and with the filters you left
+  it. Opened any other way, there is none. Outreach and Outreach log are
+  tabs under one heading. Twenty-eight pages share one page header
+  (`PageHeader`), so titles, descriptions and actions sit the same way
+  everywhere. Step 3 of `design/navigation/PLAN.md`.
 - The workspace name at the top left is a menu now: your workspaces with
   your role in each, and choosing one keeps the page you are on. A **+**
   button gathers every "add" in one place (analyze a URL, add a company,

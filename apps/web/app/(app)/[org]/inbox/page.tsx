@@ -7,6 +7,7 @@ import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { DemoFigures } from "../DemoFigures";
 import { InboxView } from "./InboxView";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { PageHeader } from "@huntloop/ui";
 
 /**
  * Inbox — `threads` and `messages` from `0004`.
@@ -35,12 +36,10 @@ export default async function InboxPage({
 
   return (
     <div className="hl-page max-w-[1000px]">
-      <header>
-        <h1 className="hl-heading text-fg">Inbox</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          Drafts waiting for your approval, replies, and what happened to what you sent
-        </p>
-      </header>
+      <PageHeader
+        title="Inbox"
+        description={<>Drafts waiting for your approval, replies, and what happened to what you sent</>}
+      />
 
       {source !== "live" && (
         <div className="mt-6">

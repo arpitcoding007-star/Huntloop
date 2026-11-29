@@ -870,7 +870,7 @@ Server-side refusals: no rows, no company column, company without domain column.
 ### 8.1 Outreach `/{org}/outreach[?mailbox_connected=|?mailbox_error=]`
 **Reached from:** Engage rail, dashboard "Contacted", mailbox OAuth return, opportunity tooltips ("Create one under Outreach"). Demo → DemoFigures.
 
-Header link **Outreach log →** → `/{org}/outreach/log` (§8.1b).
+Tabs under the header: **Campaigns and mailboxes** (this page) · **Outreach log** → `/{org}/outreach/log` (§8.1b). Both keep their sidebar rows.
 
 **Summary figures** (static): Campaigns · Active · Sending without approval (active & autonomy ≥ 3). Shared `FormMessage` shows every outcome on the page, seeded by the OAuth query-string notice ("{email} is connected and can send." / error text).
 
@@ -912,7 +912,7 @@ sequenceDiagram
 ```
 
 ### 8.1b Outreach log `/{org}/outreach/log[?days=7|30|90][&channel=email|linkedin|phone|chat|other][&person=me|{userId}][&outcome=replied|waiting|no-response]`
-**Reached from:** Engage rail "Outreach log", Outreach header link, jump-to. A view over the activity ledger (`lib/data/outreach-log.ts`), not a separate store. Demo → DemoFigures and the empty state (fixtures have no touches).
+**Reached from:** Engage rail "Outreach log", the Outreach tabs, jump-to. A view over the activity ledger (`lib/data/outreach-log.ts`), not a separate store. Demo → DemoFigures and the empty state (fixtures have no touches).
 
 Rows: outbound touches with an opportunity — `email_sent`, `message`, `call`, `connection_request` — in the window, newest first, at most 500 ("Showing the newest 500…" when hit). **Outcome** per touch (`lib/outreach-log/outcome.ts`, pure, tested): **Replied** = any inbound touch on that opportunity after it, any channel · **No response** = none, and the workspace's quiet period (Settings → follow-up, default 4 business days) has passed · **Waiting** = otherwise. Outcomes are derived, never typed in.
 

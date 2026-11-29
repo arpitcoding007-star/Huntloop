@@ -5,12 +5,13 @@ import {
   CardBody,
   CardHeader,
   EmptyState,
-  type EvidenceItem,
   EvidenceList,
   Figure,
   Figures,
   Freshness,
+  PageHeader,
   SectionLabel,
+  type EvidenceItem,
 } from "@huntloop/ui";
 import { Lightbulb } from "lucide-react";
 import { getIntelligence } from "../../../../lib/data/intelligence";
@@ -52,12 +53,10 @@ export default async function IntelligencePage({
 
   return (
     <div className="hl-page max-w-[1000px]">
-      <header>
-        <h1 className="hl-heading text-fg">Intelligence</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          What has been observed, and how much of it is established
-        </p>
-      </header>
+      <PageHeader
+        title="Intelligence"
+        description={<>What has been observed, and how much of it is established</>}
+      />
 
       {source !== "live" && (
         <div className="mt-6">

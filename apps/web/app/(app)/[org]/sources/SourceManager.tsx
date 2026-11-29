@@ -7,11 +7,12 @@ import {
   Card,
   CardBody,
   CardHeader,
-  Field,
   Confirmed,
+  Field,
   FormMessage,
   Freshness,
   Input,
+  PageHeader,
   SectionLabel,
   Select,
   StatusDot,
@@ -147,71 +148,71 @@ export function SourceManager({
 
   return (
     <div className="hl-page max-w-[1200px]">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="hl-heading text-fg">Sources</h1>
-          <p className="mt-1 text-ui text-fg-muted">
-            {monitored.length} monitored · where Huntloop looks for signals
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {/* The scanner exists now, and this either starts it or says why it
-              cannot. Every source is brought forward at once rather than one
-              at a time: the person pressing this wants a hunt, not a source. */}
-          {canWrite &&
-            (engineDriven ? (
-              <Button
-                icon={RefreshCw}
-                variant="secondary"
-                disabled={scanning || monitored.length === 0}
-                onClick={() =>
-                  startScan(async () => {
-                    setResult(null);
-                    const outcomes = await Promise.all(
-                      monitored.map((s) => scanSourceNowAction(org, s.id)),
-                    );
-                    const failed = outcomes.find((o) => !o.ok);
-                    if (failed && !failed.ok) {
-                      const went = outcomes.filter((o) => o.ok && o.data.queued).length;
-                      const missed = outcomes.filter((o) => !o.ok).length;
-                      setResult({ ok: false, error: `${went} queued, ${missed} not: ${failed.error}` });
-                      return;
+      <PageHeader
+        title="Sources"
+        description={<>{monitored.length} monitored · where Huntloop looks for signals</>}
+        actions={
+          <>
+            <div className="flex items-center gap-2">
+              {/* The scanner exists now, and this either starts it or says why it
+                  cannot. Every source is brought forward at once rather than one
+                  at a time: the person pressing this wants a hunt, not a source. */}
+              {canWrite &&
+                (engineDriven ? (
+                  <Button
+                    icon={RefreshCw}
+                    variant="secondary"
+                    disabled={scanning || monitored.length === 0}
+                    onClick={() =>
+                      startScan(async () => {
+                        setResult(null);
+                        const outcomes = await Promise.all(
+                          monitored.map((s) => scanSourceNowAction(org, s.id)),
+                        );
+                        const failed = outcomes.find((o) => !o.ok);
+                        if (failed && !failed.ok) {
+                          const went = outcomes.filter((o) => o.ok && o.data.queued).length;
+                          const missed = outcomes.filter((o) => !o.ok).length;
+                          setResult({ ok: false, error: `${went} queued, ${missed} not: ${failed.error}` });
+                          return;
+                        }
+                        const queued = outcomes.filter(
+                          (o) => o.ok && o.data.queued,
+                        ).length;
+                        setResult({
+                          ok: true,
+                          message:
+                            queued === 0
+                              ? "Everything was already queued. The next tick reads them."
+                              : `${queued} source${queued === 1 ? "" : "s"} queued. They are read on the next tick, within about five minutes.`,
+                        });
+                      })
                     }
-                    const queued = outcomes.filter(
-                      (o) => o.ok && o.data.queued,
-                    ).length;
-                    setResult({
-                      ok: true,
-                      message:
-                        queued === 0
-                          ? "Everything was already queued. The next tick reads them."
-                          : `${queued} source${queued === 1 ? "" : "s"} queued. They are read on the next tick, within about five minutes.`,
-                    });
-                  })
-                }
-              >
-                {scanning ? "Queueing…" : "Scan now"}
-              </Button>
-            ) : (
-              <Button
-                icon={RefreshCw}
-                variant="secondary"
-                pending={
-                  engineRunning
-                    ? "CRON_SECRET is set, so /api/jobs/tick would accept a caller — but nothing has called it and no job has ever run here. A queued scan would sit in the queue. Connect Inngest, or point a scheduler at it."
-                    : "Nothing is running the scanner on this deployment. CRON_SECRET is not set, so /api/jobs/tick refuses every request and a queued scan would never be picked up."
-                }
-              >
-                Scan now
-              </Button>
-            ))}
-          {canWrite && (
-            <Button icon={Plus} variant="primary" onClick={() => setAdding((a) => !a)}>
-              Add a source
-            </Button>
-          )}
-        </div>
-      </header>
+                  >
+                    {scanning ? "Queueing…" : "Scan now"}
+                  </Button>
+                ) : (
+                  <Button
+                    icon={RefreshCw}
+                    variant="secondary"
+                    pending={
+                      engineRunning
+                        ? "CRON_SECRET is set, so /api/jobs/tick would accept a caller — but nothing has called it and no job has ever run here. A queued scan would sit in the queue. Connect Inngest, or point a scheduler at it."
+                        : "Nothing is running the scanner on this deployment. CRON_SECRET is not set, so /api/jobs/tick refuses every request and a queued scan would never be picked up."
+                    }
+                  >
+                    Scan now
+                  </Button>
+                ))}
+              {canWrite && (
+                <Button icon={Plus} variant="primary" onClick={() => setAdding((a) => !a)}>
+                  Add a source
+                </Button>
+              )}
+            </div>
+          </>
+        }
+      />
 
       {notices && <div className="mt-4 space-y-3">{notices}</div>}
 

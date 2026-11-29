@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { PageHeader } from "@huntloop/ui";
 
 /**
  * The settings section's heading.
@@ -53,10 +54,5 @@ export function SettingsHeading({ org }: { org: string }) {
     .sort((a, b) => b.length - a.length)[0];
   const page = PAGES[key ?? ""];
 
-  return (
-    <header>
-      <h1 className="hl-heading text-fg">{page.title}</h1>
-      <p className="mt-1 text-ui text-fg-muted">{page.description}</p>
-    </header>
-  );
+  return <PageHeader title={page.title} description={page.description} />;
 }

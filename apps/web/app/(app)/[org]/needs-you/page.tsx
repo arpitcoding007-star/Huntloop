@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, CardBody, EmptyState, SegmentedNav } from "@huntloop/ui";
+import { Card, CardBody, EmptyState, PageHeader, SegmentedNav } from "@huntloop/ui";
 import { CheckCircle2 } from "lucide-react";
 import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { defaultOwnership, getNeedsYou, getReachOutProgress } from "../../../../lib/data/needs-you";
@@ -58,26 +58,26 @@ export default async function NeedsYouPage({
 
   return (
     <div className="hl-page max-w-[1100px]">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="hl-heading text-fg">Needs you</h1>
-          <p className="mt-1 max-w-[640px] text-ui text-fg-muted">
-            What deserves a person next, ranked by how urgent and how valuable it is. Every item
+      <PageHeader
+        title="Needs you"
+        description={<>What deserves a person next, ranked by how urgent and how valuable it is. Every item
             says why it is here. Accounts a sequence is already following up are left to the
             sequence; anything gone quiet after {data.quietAfterBusinessDays} business days without
-            a reply shows up here.
-          </p>
-        </div>
-        <SegmentedNav
-          label="Whose work"
-          linkComponent={Link}
-          items={FILTERS.map((f) => ({
-            href: `/${org}/needs-you?filter=${f.value}`,
-            label: f.label,
-            current: filter === f.value,
-          }))}
-        />
-      </header>
+            a reply shows up here.</>}
+        actions={
+          <>
+            <SegmentedNav
+              label="Whose work"
+              linkComponent={Link}
+              items={FILTERS.map((f) => ({
+                href: `/${org}/needs-you?filter=${f.value}`,
+                label: f.label,
+                current: filter === f.value,
+              }))}
+            />
+          </>
+        }
+      />
 
       {source !== "live" && (
         <div className="mt-6">

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isEncryptionConfigured } from "@huntloop/db";
 import { configuredProviders } from "@huntloop/jobs";
@@ -7,6 +6,8 @@ import { getOutreach } from "../../../../lib/data/outreach";
 import { DemoFigures } from "../DemoFigures";
 import { OutreachManager } from "./OutreachManager";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { PageHeader } from "@huntloop/ui";
+import { OutreachTabs } from "./OutreachTabs";
 
 /**
  * Outreach — master context §46.
@@ -61,20 +62,11 @@ export default async function OutreachPage({
 
   return (
     <div className="hl-page max-w-[1000px]">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="hl-heading text-fg">Outreach</h1>
-          <p className="mt-1 text-ui text-fg-muted">
-            What would go out, and who approves it first
-          </p>
-        </div>
-        <Link
-          href={`/${org}/outreach/log`}
-          className="hl-focusable hl-hit rounded-sm text-ui text-fg-muted hover:text-fg-secondary"
-        >
-          Outreach log →
-        </Link>
-      </header>
+      <PageHeader
+        title="Outreach"
+        description={<>What would go out, and who approves it first</>}
+      />
+      <OutreachTabs org={org} current="campaigns" />
 
       {source !== "live" && (
         <div className="mt-6">

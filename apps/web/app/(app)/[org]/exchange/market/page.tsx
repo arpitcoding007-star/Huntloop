@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, Card, EmptyState, Note } from "@huntloop/ui";
+import { Button, Card, EmptyState, Note, PageHeader } from "@huntloop/ui";
 import { BarChart3, Store } from "lucide-react";
 import { exchangeMetadata, isExchangeEnabled } from "../../../../../lib/exchange/flag";
 import { documentTitle } from "../../../../../lib/navigation/registry";
@@ -31,12 +31,10 @@ export default async function MarketDemandPage({ params }: { params: Promise<{ o
 
   return (
     <div className="hl-page max-w-[1000px]">
-      <header>
-        <h1 className="hl-heading text-fg">Market demand</h1>
-        <p className="mt-1 text-ui text-fg-muted">
-          Open buyer requests on the Exchange, by category and region. Groups of fewer than ten are never shown.
-        </p>
-      </header>
+      <PageHeader
+        title="Market demand"
+        description={<>Open buyer requests on the Exchange, by category and region. Groups of fewer than ten are never shown.</>}
+      />
       {source !== "live" && (
         <div className="mt-6">
           <Note tone="info">There is no database on this deployment, so there is no demand to show.</Note>
