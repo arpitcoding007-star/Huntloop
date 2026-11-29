@@ -28,6 +28,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Changed",
         "entries": [
+          "On Opportunities, the search bar stays at the top as you scroll, and with rows ticked it is the bar with their bulk actions.",
           "Every page's title, badges and actions use one header, record pages included, so they line up the same way everywhere. The location trail no longer squeezes its crumbs to a letter each on a narrow screen.",
           "The public site uses the same type sizes as the app."
         ]

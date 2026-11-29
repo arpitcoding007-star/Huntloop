@@ -337,12 +337,10 @@ Done (November 2026):
 * `Tooltip`: a control's name and shortcut on hover (after 400ms) and on keyboard focus, dismissed with Escape (WCAG 1.4.13), for icon-only controls instead of `title`;
 * `FilterFold`: a page's filters inline from `md`, behind one "Filters (n)" button below it;
 * `Tabs`: in-page tabs, the full ARIA pattern (Performance's breakdowns); `SegmentedNav` stays the one for switching pages;
-* `List` and `ListRow`: the `Card flush` + `divide-y` rows (Intelligence's triggers, proposed competitors);
+* `List` and `ListRow`: every divided list in the app is on `List`, and the rows that are a title, a line of facts and actions are `ListRow` (Intelligence, competitors); `wrapTitle` for rows whose title is a sentence;
 * the public site on the shared type tokens, with `text-title` (26px) and `text-title-sm` (22px) for its section headings; `DS-*` now cover it. Its landing hero keeps the display scale in `_home/home.css`.
 
-Next, in order:
-1. Move the remaining `Card flush` + `divide-y` lists (eight screens) onto `ListRow`.
-2. Settings' own tab-like lists onto `Tabs` where they switch in place.
+Next: rows with bespoke layouts (Sources, Members, Assignments, Engine) onto `ListRow` as each screen is next touched.
 
 ## Related
 

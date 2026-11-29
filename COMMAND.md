@@ -749,6 +749,7 @@ Server: `listOpportunities` (capped at `LIST_LIMIT`; notice "Showing the N highe
 |---|---|
 | **Analyze a URL** (header, `canWrite`) | → `/{org}/analyze` |
 | **Product** select ("All products (n)" · each product (n) · "No product (n)") — only when the rows carry ≥ 2 products, or 1 product plus unbound rows | Client filter; URL `?product=` via `history.replaceState`; an id no row carries is ignored. Priority chip counts follow it. Each company cell then also reads "For {product}" |
+| Search / selection bar | Sticky (`PageToolbar`); with rows ticked it shows "{n} selected" with **Add to campaign** and **Clear** |
 | Filters row (product select, priority chips, Stale) — below md behind one **Filters (n)** button (`FilterFold`), n = filters set | Opens the row in place |
 | Priority chips All / Hot / Warm / Watch / Ignore (with counts) | Client filter; URL `?priority=` updated via `history.replaceState` (no navigation) |
 | FilterBar scope (Company / Domain / Industry) + search | Client filter. `?company=` pre-fills search |
