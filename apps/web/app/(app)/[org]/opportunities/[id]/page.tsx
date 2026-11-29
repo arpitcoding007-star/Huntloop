@@ -32,6 +32,7 @@ import { DealValue } from "./DealValue";
 import { WhyNowButton } from "./WhyNowButton";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
 import { OpportunityPager } from "./OpportunityPager";
+import { PageCommands } from "../../../../../lib/page-commands";
 
 /**
  * The §47 company/opportunity page — the screen the product is judged on.
@@ -183,6 +184,14 @@ export default async function OpportunityPage({
           />
           </>
         }
+      />
+      <PageCommands
+        commands={[
+          { label: `Ask about ${o.company}`, href: '#focus:textarea[aria-label^="Ask about"]' },
+          { label: "Set next step", href: "#focus-button:Set next step" },
+          { label: "Add to campaign", href: "#focus-button:Add to campaign" },
+          { label: "Not a fit", href: "#focus-button:Not a fit" },
+        ]}
       />
 
       {/* What next, immediately under the verdict — §46 asks the page to

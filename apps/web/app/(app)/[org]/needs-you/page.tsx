@@ -12,6 +12,7 @@ import { NeedsYouList } from "./NeedsYouList";
 import { ClearSnoozesButton } from "./ClearSnoozesButton";
 import { ReachOutGoal } from "./ReachOutGoal";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { PageCommands } from "../../../../lib/page-commands";
 
 /**
  * "Needs you" — the whole queue. COMMAND.md §16.3-B.
@@ -77,6 +78,13 @@ export default async function NeedsYouPage({
             />
           </>
         }
+      />
+      <PageCommands
+        commands={[
+          { label: "Show my work", href: `/${org}/needs-you?filter=mine` },
+          { label: "Show unassigned work", href: `/${org}/needs-you?filter=unassigned` },
+          { label: "Show everyone's work", href: `/${org}/needs-you?filter=everyone` },
+        ]}
       />
 
       {source !== "live" && (

@@ -9,6 +9,7 @@ import { routeMetadata } from "../../../../lib/navigation/registry";
 import Link from "next/link";
 import { PageHeader, PageToolbar, SegmentedNav } from "@huntloop/ui";
 import { PipelineTable } from "./PipelineTable";
+import { PageCommands } from "../../../../lib/page-commands";
 
 /**
  * Pipeline — the `opportunity_status` enum from `0003`, as a board.
@@ -58,6 +59,12 @@ export default async function PipelinePage({
               from {valued.length} of {open.length} open deals with a value
             </>
           )}</>}
+      />
+      <PageCommands
+        commands={[
+          { label: "Show the board", href: `/${org}/pipeline` },
+          { label: "Show the table", href: `/${org}/pipeline?view=table` },
+        ]}
       />
 
       <PageToolbar

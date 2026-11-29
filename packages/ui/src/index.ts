@@ -94,8 +94,8 @@ export type { CountTone, NavItem, NavSection, SidebarProps } from "./components/
 export { ScoreRing, SCORE_RING_THRESHOLD } from "./components/ScoreRing";
 export type { ScoreRingProps, ScoreRingSize, ScoreRingTone } from "./components/ScoreRing";
 
-export { JumpTo } from "./components/JumpTo";
-export type { JumpToGroup, JumpToItem, JumpToProps } from "./components/JumpTo";
+export { JumpTo, parseQuery } from "./components/JumpTo";
+export type { JumpScope, JumpToGroup, JumpToItem, JumpToProps } from "./components/JumpTo";
 
 export { BrandMark } from "./components/BrandMark";
 export { useShortcutLabel } from "./utils/shortcut";

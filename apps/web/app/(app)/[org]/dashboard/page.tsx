@@ -59,6 +59,7 @@ import {
   Zap,
 } from "lucide-react";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { PageCommands } from "../../../../lib/page-commands";
 
 /**
  * The Command Center — plan §2's layout, re-cut against the master context.
@@ -506,6 +507,13 @@ export default async function DashboardPage({
             )}
             </>
           }
+        />
+        <PageCommands
+          commands={[
+            { label: "Open Needs you", href: `/${org}/needs-you` },
+            { label: "Analyze a URL", href: `/${org}/analyze` },
+            { label: "Review sources", href: `/${org}/sources` },
+          ]}
         />
 
         {/*

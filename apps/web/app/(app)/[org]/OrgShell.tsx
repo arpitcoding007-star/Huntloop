@@ -6,6 +6,7 @@ import { NotificationAnnouncer, NotificationBell } from "./NotificationBell";
 import { useLiveValue } from "../../../lib/use-live-counts";
 import { askAction, paletteActions } from "../../../lib/palette-actions";
 import { isTyping, pushRecent, readRecent, singleKeysOn } from "../../../lib/shortcuts";
+import { PageCommandsProvider, runFocusCommand, usePageCommandState } from "../../../lib/page-commands";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -132,6 +133,8 @@ export function OrgShell({
    * (what this role may make). Each group shows only when it has something.
    */
   const [suggestions, setSuggestions] = useState<JumpToGroup[]>([]);
+  /* What the current page registered for "On this page" (usePageCommands). */
+  const [pageCommands, setPageCommands] = usePageCommandState(pathname);
   const section = trailFor(pathname)?.section?.id;
   useEffect(() => {
     if (!jumpOpen) return;
@@ -153,7 +156,7 @@ export function OrgShell({
      has one (a record's name), else the registry's label. */
   useEffect(() => {
     const t = setTimeout(() => {
-      const h1 = document.querySelector("#main h1")?.textContent?.replace(/s+/g, " ").trim();
+      const h1 = document.querySelector("#main h1")?.textContent?.replace(/\s+/g, " ").trim();
       const label = h1 || trailFor(pathname)?.current.label;
       if (label) pushRecent(org, { label, href: pathname });
     }, 1200);
@@ -179,6 +182,8 @@ export function OrgShell({
     () => ({
       onNavigate: (href: string) => {
         setNavOpen(false);
+        /* A page command that focuses the page's own control (§5.4). */
+        if (runFocusCommand(href)) return;
         router.push(href);
       },
       onSearch: async (q: string) => {
@@ -192,10 +197,11 @@ export function OrgShell({
       /* Fills the question in on Ask Huntloop; nothing spends from here. */
       onAsk: (q: string) => askAction(org, q, { canSpend: access.write }),
       suggestions,
+      commands: pageCommands.map((c) => ({ ...c, group: "On this page" })),
       open: jumpOpen,
       onOpenChange: setJumpOpen,
     }),
-    [router, jumpOpen, org, access.write, suggestions],
+    [router, jumpOpen, org, access.write, suggestions, pageCommands],
   );
 
   /* The route's own row, or its nearest ancestor's: a detail page
@@ -407,7 +413,7 @@ export function OrgShell({
             tabIndex={-1}
             className="relative min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible"
           >
-            {children}
+            <PageCommandsProvider onChange={setPageCommands}>{children}</PageCommandsProvider>
           </main>
 
           {/*

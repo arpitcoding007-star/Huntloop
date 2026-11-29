@@ -25,6 +25,11 @@ export interface ModalProps {
    * right there.
    */
   dismissible?: boolean;
+  /**
+   * Centred (the default), or 8px under the top bar: the command bar opens
+   * where its field is, so it reads as the field growing (PLAN.md §5.4).
+   */
+  placement?: "center" | "top";
   className?: string;
 }
 
@@ -60,6 +65,7 @@ export function Modal({
   footer,
   size = "md",
   dismissible = true,
+  placement = "center",
   className,
 }: ModalProps) {
   const id = useId();
@@ -135,7 +141,7 @@ export function Modal({
         // the div inside. `open:flex` because <dialog> is display:none until
         // it is open, and a flex display would override that.
         "m-0 h-full max-h-none w-full max-w-none bg-transparent p-4 open:flex",
-        "items-center justify-center",
+        placement === "top" ? "items-start justify-center pt-2 sm:pt-14" : "items-center justify-center",
         // Styling the backdrop is the one thing that must reach outside the
         // element, and the pseudo-element is how.
         "backdrop:bg-overlay backdrop:backdrop-blur-[2px]",

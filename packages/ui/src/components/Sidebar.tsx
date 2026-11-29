@@ -104,6 +104,7 @@ export interface SidebarProps {
     onActions?: (query: string) => JumpToItem[];
     suggestions?: JumpToGroup[];
     onAsk?: (query: string) => JumpToItem | null;
+    commands?: JumpToItem[];
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
   };
@@ -320,6 +321,7 @@ export function Sidebar({
           onActions={jumpTo.onActions}
           suggestions={jumpTo.suggestions}
           onAsk={jumpTo.onAsk}
+          commands={jumpTo.commands}
         />
       )}
     </>

@@ -56,6 +56,33 @@ export interface JumpToProps {
    * the assistant with the question filled in.
    */
   onAsk?: (query: string) => JumpToItem | null;
+  /**
+   * What the current page offers (§5.4 "On this page"): shown before typing
+   * and ranked after the pages once something is typed.
+   */
+  commands?: JumpToItem[];
+}
+
+/** The scopes Tab cycles through, and the prefix that picks each. */
+export type JumpScope = "all" | "pages" | "commands" | "records";
+const SCOPES: { id: JumpScope; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "pages", label: "Pages" },
+  { id: "commands", label: "Commands" },
+  { id: "records", label: "Records" },
+];
+
+/**
+ * A leading `>` asks for commands and actions only, `#` for companies and
+ * opportunities, `@` for people. Returns the scope, the record kind to keep
+ * (for `#` and `@`) and the query without its prefix. Pure, for tests.
+ */
+export function parseQuery(raw: string): { scope: JumpScope | null; kind: "company" | "person" | null; q: string } {
+  const t = raw.trimStart();
+  if (t.startsWith(">")) return { scope: "commands", kind: null, q: t.slice(1).trim() };
+  if (t.startsWith("#")) return { scope: "records", kind: "company", q: t.slice(1).trim() };
+  if (t.startsWith("@")) return { scope: "records", kind: "person", q: t.slice(1).trim() };
+  return { scope: null, kind: null, q: raw.trim() };
 }
 
 export interface JumpToGroup {
@@ -81,12 +108,17 @@ export interface JumpToGroup {
  * The list is the ARIA combobox pattern: focus stays in the input, and the
  * highlighted option is announced through `aria-activedescendant`.
  */
-export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, suggestions, onAsk }: JumpToProps) {
+export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, suggestions, onAsk, commands = [] }: JumpToProps) {
   const id = useId();
   const listId = `${id}-list`;
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [chosenScope, setChosenScope] = useState<JumpScope>("all");
+  const parsed = parseQuery(query);
+  /* A prefix wins over the chip, so typing "#" is enough. */
+  const scope: JumpScope = parsed.scope ?? chosenScope;
+  const q = parsed.q;
 
   /* A fresh palette every time it opens: a stale query from the last jump
      would hide the very list the user opened it to see. */
@@ -94,6 +126,7 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
     if (!open) return;
     setQuery("");
     setActive(0);
+    setChosenScope("all");
     /* Modal's own effect has already called `showModal()` by now — effects
        run child-first — so the input is focusable. Without this the dialog
        focuses its first tabbable element, which is the Close button. */
@@ -120,7 +153,7 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const q = query.trim();
+    const q = parseQuery(query).q;
     setRecords([]);
     setFailed(false);
     if (!open || !onSearch || q.length < 2) {
@@ -150,16 +183,21 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
     };
   }, [open, query, onSearch]);
 
-  const actions = useMemo(() => (onActions ? onActions(query.trim()) : []), [onActions, query]);
-  const ask = useMemo(() => (onAsk && query.trim() ? onAsk(query.trim()) : null), [onAsk, query]);
+  const actions = useMemo(() => (onActions ? onActions(q) : []), [onActions, q]);
+  const ask = useMemo(() => (onAsk && q ? onAsk(q) : null), [onAsk, q]);
   /* Before typing: the suggestion groups, then every page under "Go to".
      After: pages, actions, records, then the question. Each row carries the
      heading it sits under, drawn when the heading changes. */
   const results = useMemo<(JumpToItem & { heading?: string })[]>(() => {
-    if (!query.trim() && suggestions?.some((g) => g.items.length)) {
+    const groups = [
+      ...(suggestions ?? []).slice(0, 2),
+      { label: "On this page", items: commands.slice(0, 5) },
+      ...(suggestions ?? []).slice(2),
+    ];
+    if (!query.trim() && scope === "all" && groups.some((g) => g.items.length)) {
       const seen = new Set<string>();
       const rows: (JumpToItem & { heading?: string })[] = [];
-      for (const g of suggestions) {
+      for (const g of groups) {
         for (const item of g.items) {
           if (seen.has(item.href)) continue;
           seen.add(item.href);
@@ -169,8 +207,15 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
       for (const item of items) if (!seen.has(item.href)) rows.push({ ...item, heading: "Go to" });
       return rows;
     }
-    return [...rank(items, query), ...actions, ...records, ...(ask ? [ask] : [])];
-  }, [actions, ask, items, query, records, suggestions]);
+    const kept = parsed.kind
+      ? records.filter((r) => (parsed.kind === "person" ? /^Person/.test(r.group ?? "") : !/^Person/.test(r.group ?? "")))
+      : records;
+    const pages = scope === "all" || scope === "pages" ? rank(items, q) : [];
+    const cmds = scope === "all" || scope === "commands" ? [...rank(commands, q), ...actions] : [];
+    const recs = scope === "all" || scope === "records" ? kept : [];
+    const asking = (scope === "all" || scope === "commands") && ask ? [ask] : [];
+    return [...pages, ...cmds, ...recs, ...asking];
+  }, [actions, ask, commands, items, parsed.kind, q, query, records, scope, suggestions]);
   const what = onSearch ? "Search pages and records" : "Search pages";
 
   useEffect(() => {
@@ -193,13 +238,19 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
     } else if (e.key === "Enter") {
       e.preventDefault();
       go(results[active]);
+    } else if (e.key === "Tab" && !parsed.scope) {
+      /* Tab changes scope (All, Pages, Commands, Records); Shift+Tab goes back. */
+      e.preventDefault();
+      const i = SCOPES.findIndex((x) => x.id === chosenScope);
+      setChosenScope(SCOPES[(i + (e.shiftKey ? SCOPES.length - 1 : 1)) % SCOPES.length]!.id);
+      setActive(0);
     }
   };
 
   const optionId = (i: number) => `${id}-opt-${i}`;
 
   return (
-    <Modal open={open} onClose={close} title="Jump to" size="md" className="max-h-[min(560px,100%)]">
+    <Modal open={open} onClose={close} title="Jump to" size="md" placement="top" className="max-h-[min(560px,100%)]">
       <div className="-mx-5 -my-4 flex min-h-0 flex-col">
         <label className="flex items-center gap-2.5 border-b border-line-subtle px-5">
           <Search aria-hidden className="size-4 shrink-0 text-fg-muted" strokeWidth={1.7} />
@@ -221,6 +272,25 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
             className="h-12 min-w-0 flex-1 bg-transparent text-body text-fg outline-none placeholder:text-fg-muted"
           />
         </label>
+        <div role="group" aria-label="Search in" className="flex items-center gap-1 border-b border-line-subtle px-4 py-1.5">
+          {SCOPES.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              tabIndex={-1}
+              aria-pressed={scope === x.id}
+              onClick={() => {
+                setChosenScope(x.id);
+                setActive(0);
+                input.current?.focus();
+              }}
+              className="h-6 rounded-sm px-2 text-caption text-fg-muted hover:bg-hover hover:text-fg aria-pressed:bg-nav-active aria-pressed:text-fg"
+            >
+              {x.label}
+            </button>
+          ))}
+          <span className="ml-auto hidden text-micro text-fg-faint sm:inline">Tab to change · &gt; commands · # companies · @ people</span>
+        </div>
 
         {results.length ? (
           <ul

@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Flame } from "lucide-react";
-import { JumpTo, rank, type JumpToItem } from "./JumpTo";
+import { JumpTo, parseQuery, rank, type JumpToItem } from "./JumpTo";
 import { Sidebar } from "./Sidebar";
 
 /** Explicit cleanup, because `globals: false`. See the note in DataTable.test.tsx. */
@@ -220,5 +220,33 @@ describe("suggestions and the question row (PLAN.md §5.4)", () => {
     expect(options[options.length - 1]!.textContent).toContain("Ask Huntloop");
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "inbox" } });
     expect(screen.queryByText(/Ask Huntloop/)).toBeNull();
+  });
+});
+
+describe("prefixes, scopes and page commands (PLAN.md §5.4)", () => {
+  it("reads > as commands, # as companies and @ as people", () => {
+    expect(parseQuery("> hot")).toEqual({ scope: "commands", kind: null, q: "hot" });
+    expect(parseQuery("#acme")).toEqual({ scope: "records", kind: "company", q: "acme" });
+    expect(parseQuery("@dana")).toEqual({ scope: "records", kind: "person", q: "dana" });
+    expect(parseQuery("inbox")).toEqual({ scope: null, kind: null, q: "inbox" });
+  });
+
+  const pages = [{ label: "Inbox", href: "/acme/inbox", group: "Engage" }];
+  const commands = [{ label: "Set next step", href: "#focus:next-step", group: "On this page" }];
+
+  it("offers this page's commands before anything is typed, and only commands after >", () => {
+    render(<JumpTo open onClose={() => {}} items={pages} onNavigate={() => {}} commands={commands} />);
+    expect(screen.getAllByText("On this page").length).toBeGreaterThan(0);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "> " } });
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([expect.stringContaining("Set next step")]);
+  });
+
+  it("changes scope with Tab", () => {
+    render(<JumpTo open onClose={() => {}} items={pages} onNavigate={() => {}} commands={commands} />);
+    const box = screen.getByRole("combobox");
+    fireEvent.change(box, { target: { value: "e" } });
+    fireEvent.keyDown(box, { key: "Tab" });
+    expect(screen.getByRole("button", { name: "Pages" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([expect.stringContaining("Inbox")]);
   });
 });
