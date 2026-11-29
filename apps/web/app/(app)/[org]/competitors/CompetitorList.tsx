@@ -123,7 +123,7 @@ export function CompetitorList({
           <Card flush>
             <CardHeader title="Your competitors" description={`${active.length} on the list`} />
             <CardBody>
-              <ul className="divide-y divide-line-subtle">
+              <List>
                 {active.map((c) => (
                   <li key={c.id} className="py-3">
                     <div className="flex flex-wrap items-center gap-2">
@@ -146,7 +146,7 @@ export function CompetitorList({
                     </p>
                   </li>
                 ))}
-              </ul>
+              </List>
             </CardBody>
           </Card>
         )

@@ -16,6 +16,7 @@ import {
   Figures,
   FormMessage,
   Input,
+  List,
   QuotaBar,
   SectionLabel,
   Select,
@@ -894,7 +895,7 @@ function EnrollmentList({
                   {parked} waiting for a person — each says why.
                 </p>
               )}
-              <ul className="divide-y divide-line-subtle">
+              <List>
                 {rows.map((r) => (
                   <li key={r.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
                     <Link
@@ -942,7 +943,7 @@ function EnrollmentList({
                     )}
                   </li>
                 ))}
-              </ul>
+              </List>
             </>
           )}
         </div>

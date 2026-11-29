@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Badge, Card, CardBody, CardHeader, EmptyState, PageHeader, PriorityBadge } from "@huntloop/ui";
+import { Badge, Card, CardBody, CardHeader, EmptyState, List, PageHeader, PriorityBadge } from "@huntloop/ui";
 import { BriefcaseBusiness, ExternalLink, Target } from "lucide-react";
 import { getCompany, mergedInto } from "../../../../../lib/data/company";
 import { getCompanyIntel } from "../../../../../lib/data/company-intel";
@@ -98,7 +98,7 @@ export default async function CompanyPage({
                   className="border-0 bg-transparent py-4"
                 />
               ) : (
-                <ul className="divide-y divide-line-subtle">
+                <List>
                   {relations.opportunities.map((o) => (
                     <li key={o.id} className="flex flex-wrap items-center gap-2 py-2.5 first:pt-0 last:pb-0">
                       <Link
@@ -117,7 +117,7 @@ export default async function CompanyPage({
                       )}
                     </li>
                   ))}
-                </ul>
+                </List>
               )}
             </CardBody>
           </Card>

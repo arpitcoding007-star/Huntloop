@@ -8,6 +8,7 @@ import {
   EmptyState,
   EvidenceList,
   Freshness,
+  List,
   PageHeader,
   PriorityBadge,
   ScorePill,
@@ -264,7 +265,7 @@ export default async function OpportunityPage({
                   can see.
                 </p>
               ) : (
-                <ul className="divide-y divide-line-subtle">
+                <List>
                   {o.triggers.map((t) => (
                     <li
                       key={`${t.type}-${t.date}`}
@@ -281,7 +282,7 @@ export default async function OpportunityPage({
                       </div>
                     </li>
                   ))}
-                </ul>
+                </List>
               )}
             </CardBody>
           </Card>

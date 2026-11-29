@@ -12,6 +12,7 @@ import {
   Field,
   FormMessage,
   Input,
+  List,
   Select,
 } from "@huntloop/ui";
 import { Check, Layers, MessageSquareQuote, Plus, RefreshCw, X } from "lucide-react";
@@ -125,7 +126,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
             description={`${demand.unthemedCount} statement${demand.unthemedCount === 1 ? "" : "s"}. Grouping proposes themes once there are a few.`}
           />
           <CardBody>
-            <ul className="divide-y divide-line-subtle">
+            <List>
               {demand.unthemed.map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center gap-2 py-2">
                   <Statement org={org} s={s} />
@@ -152,7 +153,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
                   )}
                 </li>
               ))}
-            </ul>
+            </List>
           </CardBody>
         </Card>
       )}

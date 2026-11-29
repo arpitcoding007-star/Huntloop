@@ -12,6 +12,7 @@ import {
   FormMessage,
   Freshness,
   Input,
+  List,
   Select,
 } from "@huntloop/ui";
 import { Copy, Mail, Trash2, UserPlus, X } from "lucide-react";
@@ -111,7 +112,7 @@ export function MemberList({
 
           {issued && <IssuedLink url={issued.url} email={issued.email} emailed={issued.emailed} />}
 
-          <ul className="divide-y divide-line-subtle">
+          <List>
             {members.map((m) => (
               <MemberRow
                 key={m.id}
@@ -123,7 +124,7 @@ export function MemberList({
                 onResult={setResult}
               />
             ))}
-          </ul>
+          </List>
 
           <FormMessage result={result} className="mt-4" />
         </CardBody>
@@ -140,7 +141,7 @@ export function MemberList({
             description="Nothing is emailed automatically — each of these is a link somebody has to be sent."
           />
           <CardBody>
-            <ul className="divide-y divide-line-subtle">
+            <List>
               {invitations.map((inv) => (
                 <InvitationRow
                   emailConfigured={emailConfigured}
@@ -151,7 +152,7 @@ export function MemberList({
                   onResult={setResult}
                 />
               ))}
-            </ul>
+            </List>
           </CardBody>
         </Card>
       )}

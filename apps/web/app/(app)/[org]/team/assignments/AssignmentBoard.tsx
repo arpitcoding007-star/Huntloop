@@ -10,6 +10,7 @@ import {
   Figure,
   Figures,
   FormMessage,
+  List,
   PriorityBadge,
   SectionLabel,
   Select,
@@ -85,7 +86,7 @@ export function AssignmentBoard({
               </p>
             </CardBody>
           ) : (
-            <ul className="divide-y divide-line-subtle">
+            <List>
               {unassigned.map((a) => (
                 <AssignmentRow
                   key={a.id}
@@ -96,7 +97,7 @@ export function AssignmentBoard({
                   onResult={setResult}
                 />
               ))}
-            </ul>
+            </List>
           )}
         </Card>
       </section>
@@ -113,7 +114,7 @@ export function AssignmentBoard({
               />
             </CardBody>
           ) : (
-            <ul className="divide-y divide-line-subtle">
+            <List>
               {assigned.map((a) => (
                 <AssignmentRow
                   key={a.id}
@@ -124,7 +125,7 @@ export function AssignmentBoard({
                   onResult={setResult}
                 />
               ))}
-            </ul>
+            </List>
           )}
         </Card>
       </section>

@@ -26,15 +26,17 @@ export interface ListRowProps {
   trailing?: ReactNode;
   /** Rows at the card inset (a flush card). */
   inset?: boolean;
+  /** Let a long title wrap instead of truncating (a sentence, not a name). */
+  wrapTitle?: boolean;
   className?: string;
 }
 
-export function ListRow({ title, meta, leading, trailing, inset = false, className }: ListRowProps) {
+export function ListRow({ title, meta, leading, trailing, inset = false, wrapTitle = false, className }: ListRowProps) {
   return (
     <li className={cn("flex flex-wrap items-center gap-3 py-3", inset && "px-card", className)}>
       {leading && <span className="shrink-0">{leading}</span>}
       <div className="min-w-0 flex-1 basis-56">
-        <div className="truncate text-ui font-medium text-fg">{title}</div>
+        <div className={cn("text-ui font-medium text-fg", !wrapTitle && "truncate")}>{title}</div>
         {meta && <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted">{meta}</div>}
       </div>
       {trailing && <div className="flex shrink-0 flex-wrap items-center gap-2">{trailing}</div>}

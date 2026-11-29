@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, Card, CardBody, CardHeader, ClaimBadge } from "@huntloop/ui";
+import { Badge, Card, CardBody, CardHeader, ClaimBadge, List } from "@huntloop/ui";
 import type { CompanyIntel } from "../../../../../lib/data/company-intel";
 import type { FitStatus } from "../../../../../lib/icp-fit";
 import { ResearchThisButton } from "./ResearchThisButton";
@@ -49,7 +49,7 @@ export function FitCard({ org, intel }: { org: string; intel: CompanyIntel }) {
             )}
           </p>
         ) : (
-          <ul className="divide-y divide-line-subtle">
+          <List>
             {intel.fit.map((row) => {
               const exclusion = row.criterion === "Not a fit";
               const status: FitStatus = row.status;
@@ -71,7 +71,7 @@ export function FitCard({ org, intel }: { org: string; intel: CompanyIntel }) {
                 </li>
               );
             })}
-          </ul>
+          </List>
         )}
       </CardBody>
     </Card>

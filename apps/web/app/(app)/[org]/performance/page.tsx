@@ -5,6 +5,7 @@ import {
   Card,
   CardBody,
   CardHeader,
+  List,
   Note,
   PageHeader,
   SegmentedNav,
@@ -336,7 +337,7 @@ export default async function PerformancePage({
             {p.stalled.length === 0 ? (
               <p className="text-ui text-fg-muted">Nothing late-stage has gone quiet.</p>
             ) : (
-              <ul className="divide-y divide-line-subtle">
+              <List>
                 {p.stalled.slice(0, 10).map((s) => (
                   <li key={s.id} className="flex items-center justify-between gap-2 py-2 text-ui">
                     <Link href={`/${org}/opportunities/${s.id}`} className="hl-focusable rounded-sm text-fg underline-offset-2 hover:underline">
@@ -347,7 +348,7 @@ export default async function PerformancePage({
                     </span>
                   </li>
                 ))}
-              </ul>
+              </List>
             )}
           </CardBody>
         </Card>

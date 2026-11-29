@@ -12,6 +12,7 @@ import {
   FormMessage,
   Freshness,
   Input,
+  List,
   PageHeader,
   SectionLabel,
   Select,
@@ -317,7 +318,7 @@ export function SourceManager({
               </p>
             </CardBody>
           ) : (
-            <ul className="divide-y divide-line-subtle">
+            <List>
               {monitored.map((s) => (
                 <SourceRow
                   key={s.id}
@@ -332,7 +333,7 @@ export function SourceManager({
                   }}
                 />
               ))}
-            </ul>
+            </List>
           )}
         </Card>
       </section>

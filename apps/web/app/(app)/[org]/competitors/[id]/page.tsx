@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Card, CardBody, CardHeader, ClaimBadge, EmptyState, PageHeader } from "@huntloop/ui";
+import { Badge, Card, CardBody, CardHeader, ClaimBadge, EmptyState, List, ListRow, PageHeader } from "@huntloop/ui";
 import { Building2 } from "lucide-react";
 import {
   getCompetitor,
@@ -92,29 +92,27 @@ export default async function CompetitorPage({
                   description="When a source says a prospect uses, is evaluating or left them, it appears here."
                 />
               ) : (
-                <ul className="divide-y divide-line-subtle">
+                <List>
                   {competitor.companies.map((c) => (
-                    <li key={`${c.companyId}:${c.relationship}`} className="flex flex-wrap items-center gap-2 py-2">
-                      {c.opportunityId ? (
+                    <ListRow
+                      key={`${c.companyId}:${c.relationship}`}
+                      title={
                         <Link
-                          href={`/${org}/opportunities/${c.opportunityId}`}
-                          className="hl-focusable rounded-sm text-ui font-medium text-fg hover:underline"
+                          href={c.opportunityId ? `/${org}/opportunities/${c.opportunityId}` : `/${org}/companies/${c.companyId}`}
+                          className="hl-focusable rounded-sm hover:underline"
                         >
                           {c.name}
                         </Link>
-                      ) : (
-                        <Link
-                          href={`/${org}/companies/${c.companyId}`}
-                          className="hl-focusable rounded-sm text-ui font-medium text-fg hover:underline"
-                        >
-                          {c.name}
-                        </Link>
-                      )}
-                      <span className="text-caption text-fg-muted">{RELATIONSHIP_LABEL[c.relationship]}</span>
-                      {!c.hasEvidence && <Badge variant="neutral">No evidence yet</Badge>}
-                    </li>
+                      }
+                      meta={
+                        <>
+                          <span>{RELATIONSHIP_LABEL[c.relationship]}</span>
+                          {!c.hasEvidence && <Badge variant="neutral">No evidence yet</Badge>}
+                        </>
+                      }
+                    />
                   ))}
-                </ul>
+                </List>
               )}
             </CardBody>
           </Card>

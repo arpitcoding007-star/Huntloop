@@ -10,6 +10,7 @@ import {
   EmptyState,
   FormMessage,
   Freshness,
+  List,
   PageHeader,
   ScrollRegion,
   SectionLabel,
@@ -263,7 +264,7 @@ export function OpsBoard({
             ) : (
               <Card flush>
                 <CardBody>
-                  <ul className="divide-y divide-line-subtle">
+                  <List>
                     {snapshot.providers.map((p) => {
                       const made = p.succeeded + p.failed + p.rateLimited;
                       const failRate = made > 0 ? p.failed / made : 0;
@@ -285,7 +286,7 @@ export function OpsBoard({
                         </li>
                       );
                     })}
-                  </ul>
+                  </List>
                 </CardBody>
               </Card>
             )}

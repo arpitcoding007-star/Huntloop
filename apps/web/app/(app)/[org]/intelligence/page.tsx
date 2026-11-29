@@ -154,23 +154,28 @@ export default async function IntelligencePage({
               </p>
             </CardBody>
           ) : (
-            <ul className="divide-y divide-line-subtle">
+            <List>
               {data.decisions.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-center gap-3 px-card py-3">
-                  <div className="min-w-0 flex-1">
-                    <span className="text-ui text-fg">
+                <ListRow
+                  key={d.id}
+                  inset
+                  wrapTitle
+                  title={
+                    <span className="font-normal">
                       {d.subject}: {d.from ?? "not set"} → {d.to}
                     </span>
-                    {d.reason && <p className="text-caption text-fg-muted">{d.reason}</p>}
-                    {d.createdAt && (
-                      <div className="mt-0.5">
-                        <Freshness date={d.createdAt} now={now} label="Corrected" />
-                      </div>
-                    )}
-                  </div>
-                </li>
+                  }
+                  meta={
+                    d.reason || d.createdAt ? (
+                      <>
+                        {d.reason && <span>{d.reason}</span>}
+                        {d.createdAt && <Freshness date={d.createdAt} now={now} label="Corrected" />}
+                      </>
+                    ) : undefined
+                  }
+                />
               ))}
-            </ul>
+            </List>
           )}
         </Card>
       </section>
