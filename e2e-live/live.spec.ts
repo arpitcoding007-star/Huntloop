@@ -31,7 +31,7 @@ async function clean(what: string) {
 }
 const broken = /something went wrong|couldn.t load|could not be loaded|application error/i;
 
-const SCREENS = ["dashboard", "analytics", "analyze", "assistant", "companies", "competitors", "demand", "exchange", "exchange/new", "exchange/intros", "exchange/updates", "exchange/supplier", "exchange/market", "exchange/privacy", "exchange/notifications", "imports", "inbox", "intelligence", "learn", "memory", "needs-you", "opportunities", "ops", "outreach", "performance", "pipeline", "settings", "sources", "team"];
+const SCREENS = ["dashboard", "analytics", "analyze", "assistant", "companies", "competitors", "demand", "exchange", "exchange/new", "exchange/intros", "exchange/updates", "updates", "exchange/supplier", "exchange/market", "exchange/privacy", "exchange/notifications", "imports", "inbox", "intelligence", "learn", "memory", "needs-you", "opportunities", "ops", "outreach", "performance", "pipeline", "settings", "sources", "team"];
 
 let owner: Person, viewer: Person, seller: Person;
 test.beforeAll(async () => {

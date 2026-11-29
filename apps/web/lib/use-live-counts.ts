@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /** How often the shell asks while the tab is visible. */
 export const POLL_MS = 60_000;
@@ -21,7 +21,7 @@ export function nextDelay(failures: number): number {
  * minutes. `initial` is what the server rendered, so the first paint needs no
  * request.
  */
-export function useLiveValue<T>(initial: T, fetcher: () => Promise<T>, key: string): T {
+export function useLiveValue<T>(initial: T, fetcher: () => Promise<T>, key: string): [T, () => void] {
   const [value, setValue] = useState(initial);
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
@@ -81,5 +81,7 @@ export function useLiveValue<T>(initial: T, fetcher: () => Promise<T>, key: stri
     askRef.current();
   }, [key]);
 
-  return value;
+  /* Ask now: after this person changed something the value counts. */
+  const refresh = useCallback(() => askRef.current(), []);
+  return [value, refresh];
 }

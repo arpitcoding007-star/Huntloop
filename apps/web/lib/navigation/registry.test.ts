@@ -129,7 +129,6 @@ describe("buildNav", () => {
           "My requests /acme/exchange",
           "New request /acme/exchange/new",
           "Introductions /acme/exchange/intros",
-          "Updates /acme/exchange/updates",
           "Supplier profile /acme/exchange/supplier",
           "Market demand /acme/exchange/market",
           "Privacy /acme/exchange/privacy",

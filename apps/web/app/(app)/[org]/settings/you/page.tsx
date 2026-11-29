@@ -6,6 +6,8 @@ import { getLearningTrend, getMyLearning } from "../../../../../lib/data/persona
 import { DemoFigures } from "../../DemoFigures";
 import { YouManager } from "./YouManager";
 import { TwoStepCard } from "./TwoStepCard";
+import { NotificationsCard } from "./NotificationsCard";
+import { getMutedCategories } from "../../../../../lib/data/feed";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
@@ -23,11 +25,12 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data, source }, trend, profile, authenticators] = await Promise.all([
+  const [{ data, source }, trend, profile, authenticators, { data: muted }] = await Promise.all([
     getMyLearning(org),
     getLearningTrend(org),
     getMyProfile(),
     getMyAuthenticators(),
+    getMutedCategories(org),
   ]);
 
   return (
@@ -37,6 +40,7 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
       )}
       <ProfileForm org={org} profile={profile} live={source === "live"} />
       <TwoStepCard org={org} authenticators={authenticators} live={source === "live"} />
+      <NotificationsCard org={org} muted={muted} live={source === "live"} />
       <YouManager org={org} learning={data} trend={trend} live={source === "live"} />
     </div>
   );

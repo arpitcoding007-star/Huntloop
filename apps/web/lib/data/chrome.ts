@@ -7,6 +7,8 @@ import { getDefaultNeedsYou } from "./needs-you";
 import { load } from "./source";
 import { isExchangeEnabled } from "../exchange/flag";
 import { isRenderableAvatar } from "../avatar";
+import { countUnread } from "./feed";
+import type { UnreadCounts } from "../notifications/model";
 
 /**
  * What the app shell itself needs to render — as opposed to what any one
@@ -47,6 +49,8 @@ export interface ShellChrome {
    * The same number the dashboard rail shows, from the same cached call.
    */
   needsYou: number | null;
+  /** Unread notifications for the bell (0073). Null when they could not be read. */
+  unread: UnreadCounts | null;
   /** The Exchange section is shown only when the deployment flag is on. */
   exchange: boolean;
 }
@@ -57,7 +61,7 @@ export interface ShellChrome {
  * inside the layout to ask the same question without paying twice.
  */
 export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome> => {
-  const [{ data: org }, { data: plans }, session, needsYou] = await Promise.all([
+  const [{ data: org }, { data: plans }, session, needsYou, unread] = await Promise.all([
     getOrganization(orgSlug),
     listPlans(),
     loadSession(),
@@ -65,6 +69,7 @@ export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome
        page, and a sidebar that threw because a count did would take the whole
        workspace down with it. */
     getDefaultNeedsYou(orgSlug).then((r) => r.data.items.length).catch(() => null),
+    countUnread(orgSlug).catch(() => null),
   ]);
 
   const plan = org?.planId ? plans.find((p) => p.id === org.planId) : undefined;
@@ -86,6 +91,7 @@ export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome
           },
     account: session,
     needsYou,
+    unread,
     exchange: isExchangeEnabled(),
   };
 });

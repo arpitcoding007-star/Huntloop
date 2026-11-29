@@ -371,7 +371,7 @@ function PreferenceBody({ p }: { p: PersonalPreference }) {
           <ul className="mt-1.5 space-y-1 pl-3">
             {p.evidence.slice(0, 10).map((e) => (
               <li key={e.id} className="text-fg-muted">
-                {describeSignal(e)} · {new Date(e.createdAt).toLocaleDateString()}
+                {describeSignal(e)} · {new Date(e.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
               </li>
             ))}
           </ul>

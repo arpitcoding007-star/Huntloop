@@ -1,6 +1,6 @@
 # Top navigation: audit and plan
 
-29 November 2026. **Status: approved by the owner on 29 November 2026, with the recommendations in §18.** Work happens on `main` (owner, 29 Nov 2026), so each "PR" below is a step. Steps 1 (the route registry and the bar's geometry) 2 (location) and 6 (live counts) are done. The notifications migration (PR 7, D-4) still waits for the owner before it merges.
+29 November 2026. **Status: approved by the owner on 29 November 2026, with the recommendations in §18.** Work happens on `main` (owner, 29 Nov 2026), so each "PR" below is a step. Steps 1 (the route registry and the bar's geometry) 2 (location), 6 (live counts), 7 (the `notifications` migration, approved by the owner on 29 Nov 2026) and 8 (the bell and Updates) are done. Step 7 differs from §5.6 in one way: the Exchange keeps `exchange_notifications` and the feed reads both tables, rather than moving its rows behind a view.
 
 The owner's brief: analyse the whole authenticated experience and plan the top navigation bar section by section. Decide what stays global and what changes with the page, section, role and workflow. Cover the command bar, notifications, contextual navigation, communication, account controls, visual design, responsive behaviour, states, consistency, accessibility and performance. Audit every page and say what the bar holds there, what goes, and what changes.
 

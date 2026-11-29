@@ -145,6 +145,8 @@ export const ROUTES: readonly RouteDef[] = [
      view *of* the loop. As a one-item section it has no panel, so the
      Command Center gets the full width. */
   { id: "dashboard", path: "/dashboard", label: "Command Center", section: "home", icon: "zap" },
+  /* The bell's full page (PLAN.md §5.6). No nav row: the bell is its door. */
+  { id: "updates", path: "/updates", label: "Updates", section: "home" },
 
   // ── Hunt
   { id: "opportunities", path: "/opportunities", label: "Opportunities", section: "hunt", icon: "flame" },
@@ -275,7 +277,6 @@ export const SECTIONS: readonly SectionDef[] = [
       "exchange",
       "exchange.new",
       "exchange.intros",
-      "exchange.updates",
       "exchange.supplier",
       "exchange.market",
       "exchange.privacy",

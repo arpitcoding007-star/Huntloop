@@ -1053,7 +1053,9 @@ function check(phase, id, title, ok, sev, detail) {
     .filter((f) => f.endsWith("page.tsx"))
     .filter((f) => {
       const src = read(f) ?? "";
-      return !/lib\/data\//.test(src) && !/DemoFigures/.test(src);
+      /* A page that only redirects renders nothing to label. */
+      const redirectOnly = /permanentRedirect\(|\bredirect\(/.test(src) && !/return \(/.test(src);
+      return !redirectOnly && !/lib\/data\//.test(src) && !/DemoFigures/.test(src);
     });
   check(
     3,

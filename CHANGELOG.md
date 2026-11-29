@@ -9,6 +9,18 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- A bell in the top bar. It shows a number when something waits on you (a
+  join request, a reply on a Hot opportunity, a plan limit reached), a dot
+  when there is only news, and nothing otherwise. On a laptop it opens the
+  newest notifications by day, with category chips, an Unread switch, Mark
+  all read and the Needs-you count; on a phone it opens the new Updates page
+  (`/updates`), which also has Archived. The database writes each
+  notification where the event already lands (migration 0073): join
+  requests, inbound replies, opportunities turning Hot, assignments, people
+  joining and usage crossing 80% and 100%. Settings → You → Notifications
+  mutes a category. Exchange updates appear under Exchange, and the old
+  Exchange → Updates page redirects there. Steps 7 and 8 of
+  `design/navigation/PLAN.md`.
 - The top bar says where you are: the section and the pages above this one
   (Hunt › Opportunities), with the page's own name joining once its heading
   scrolls away. On a phone a record or child page shows `‹ Opportunities` in

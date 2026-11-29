@@ -1,7 +1,8 @@
 "use client";
 
 import { searchRecordsAction } from "./search-actions";
-import { getShellCountsAction } from "./shell-actions";
+import { getShellCountsAction, type ShellCounts } from "./shell-actions";
+import { NotificationAnnouncer, NotificationBell } from "./NotificationBell";
 import { useLiveValue } from "../../../lib/use-live-counts";
 import { paletteActions } from "../../../lib/palette-actions";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -91,17 +92,23 @@ export function OrgShell({
    * layout because it attaches icon components, which cannot cross the
    * server→client boundary as props.
    */
-  /* The Needs-you count, kept fresh across client navigations (M-6, nav step
-     6). A null answer is a failed read: keep the last number and back off. */
-  const needsYou = useLiveValue(
-    chrome.needsYou,
+  /* The Needs-you count and the bell's unread counts, kept fresh across
+     client navigations (M-6, nav steps 6 and 8). A null Needs-you answer is
+     a failed read: keep the last numbers and back off. */
+  const rendered = useMemo<ShellCounts>(
+    () => ({ needsYou: chrome.needsYou, unread: chrome.unread }),
+    [chrome.needsYou, chrome.unread],
+  );
+  const [counts, refreshCounts] = useLiveValue(
+    rendered,
     async () => {
-      const { needsYou: n } = await getShellCountsAction(org);
-      if (n === null) throw new Error("count unavailable");
-      return n;
+      const next = await getShellCountsAction(org);
+      if (next.needsYou === null) throw new Error("count unavailable");
+      return next;
     },
     pathname,
   );
+  const needsYou = counts.needsYou;
   const { sections, footerSections } = useMemo(
     () => buildNav({ org, flags: { exchange: chrome.exchange }, needsYou }),
     [org, chrome.exchange, needsYou],
@@ -286,6 +293,14 @@ export function OrgShell({
             )}
             {/* The account menu: identity, workspace, theme, shortcuts, help
                 and sign-out in one place, at every width. */}
+            <NotificationBell
+              org={org}
+              counts={counts.unread}
+              needsYou={needsYou}
+              exchange={chrome.exchange}
+              onChanged={refreshCounts}
+            />
+            <NotificationAnnouncer action={counts.unread?.action ?? null} />
             <AccountMenu
               org={org}
               chrome={chrome}

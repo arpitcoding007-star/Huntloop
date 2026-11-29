@@ -129,7 +129,9 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 |---|---|---|---|
 | **Open navigation** (☰) | Top-left, `< lg` only | Opens sidebar drawer (`navOpen=true`) → see 1.1.4 | Hidden ≥ lg |
 | **Workspace switcher** (brand mark + org name + plan label + ⇅) | Top-left, over the sidebar; from `lg` the block is the sidebar's width | Link → `/orgs` (§5) | `/orgs` immediately redirects single-workspace users back to `/{org}/dashboard` (see §5). Plan label hidden when unknown. With the panel hidden (≥ lg) it is the mark alone, centred over the rail; the name stays its accessible name |
+| **Location trail** | Left of centre | Section (text) › parent pages (links) › this page, which fades in once its `h1` scrolls away | From the route registry. Below md: `‹ Parent` on child and record pages, in place of the switcher |
 | **Search or jump to…** (field; icon-only on mobile) | Centred over the content column | Opens **Jump-to palette** (1.1.5) | Shows ⌘K / Ctrl K hint ≥ md |
+| **Notifications** (bell) | Right | ≥ md: popover (newest 30, Unread toggle, Mark all read, category chips, Needs-you strip, View all updates). < md: link → `/{org}/updates` | A count (1–9, 9+) for unread *Needs action*; a dot for other unread; nothing when all read or unreadable. Counts refresh with Needs you (every 60s visible, on focus, on navigation). From `notifications` (0073) and `exchange_notifications` (0064) |
 | **Feedback** | Right, ≥ sm | Plain `<a>` → `NEXT_PUBLIC_FEEDBACK_URL` | Rendered **only** when env var set |
 | **Avatar** (picture or initials, 28px) | Right | Opens **Account menu** (1.1.6) | Initials = account name, or org name in demo |
 
@@ -143,7 +145,7 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 | **Hunt** | Yes — "Find and qualify the accounts worth pursuing." | Opportunities → `/{org}/opportunities` · Companies → `/{org}/companies` · Analyze a URL → `/{org}/analyze` · Imports → `/{org}/imports` |
 | **Engage** | Yes — "Reach out, follow up and move deals forward." | **Needs you** (count) → `/{org}/needs-you` · Outreach → `/{org}/outreach` · Outreach log → `/{org}/outreach/log` (§8.1b) · Inbox → `/{org}/inbox` · Pipeline → `/{org}/pipeline` |
 | **Learn** | Yes — "What the loop is teaching you." | Performance → `/{org}/performance` · Ask Huntloop [AI] → `/{org}/assistant` · Intelligence [AI] → `/{org}/intelligence` · What we've learned [AI] → `/{org}/learn` · Memory → `/{org}/memory` · Prospect demand → `/{org}/demand` |
-| **Exchange** (only with `HUNTLOOP_EXCHANGE=on`) | Yes — "Say what you need, and see who can supply it." | My requests → `/{org}/exchange` · New request → `/exchange/new` · Introductions → `/exchange/intros` · Updates → `/exchange/updates` · Supplier profile → `/exchange/supplier` · Market demand → `/exchange/market` · Privacy → `/exchange/privacy` · Notifications → `/exchange/notifications` (§11B) |
+| **Exchange** (only with `HUNTLOOP_EXCHANGE=on`) | Yes — "Say what you need, and see who can supply it." | My requests → `/{org}/exchange` · New request → `/exchange/new` · Introductions → `/exchange/intros` · Supplier profile → `/exchange/supplier` · Market demand → `/exchange/market` · Privacy → `/exchange/privacy` · Notifications → `/exchange/notifications` (§11B) |
 | **Company** | Yes — "What you sell, and who you sell it to." | Product → `/{org}/settings/product` · ICP [AI] → `/{org}/settings/icp` · Sources → `/{org}/sources` · Competitors → `/{org}/competitors` |
 | **Team** | Yes | Members → `/{org}/team` · Assignments → `/{org}/team/assignments` |
 | **Operate** | Yes — "Is the engine running, and what is it costing?" | Engine → `/{org}/ops` · AI spend → `/{org}/analytics` |
@@ -608,6 +610,12 @@ Client runs SA `runStageAction(org, stage)` sequentially for **discover → enri
 | **Create another workspace** | → `/welcome?new=1` (see M-02) |
 
 ---
+
+### 1.4 Updates `/{org}/updates`
+
+The bell's full page (design/navigation/PLAN.md §5.6). Category chips (All, For you, Replies & messages, Opportunities & signals, Exchange (flag), Team, System) and Everything / Unread / Archived, all links (`?category=`, `?view=`). Rows grouped Today / Yesterday / Earlier this week / Older; opening a row marks it read; ✓ marks read; archive moves it to Archived for 90 days; **Mark all read**. SAs `markNotificationsReadAction`, `archiveNotificationsAction` (any role, own rows only). Demo: five labelled examples.
+
+Writers (triggers, 0073): join request → owners/admins (needs action; read when decided) · inbound reply → thread assignee, else opportunity owner, else owners/admins (needs action on Hot) · opportunity turns Hot → owner, else owners/admins · assigned to you by someone else · member joined → owners/admins (FYI) · usage at 80% / 100% → owners/admins. Settings → You → **Notifications** mutes a category (`notifications_set_muted`); a muted category is not written.
 
 ## 6. Home: Command Center `/{org}/dashboard`
 
@@ -1351,7 +1359,7 @@ A match whose offering is paused, removed or no longer fits is deleted the next 
 ### 11B.6 Other pages
 | Page | Elements |
 |---|---|
-| Updates `/{org}/exchange/updates` | Feed rows → their href; opening marks read (SA `markExchangeNoticesReadAction`); **Notification settings** → notifications |
+| Updates `/{org}/exchange/updates` | 308 → `/{org}/updates?category=exchange` (nav step 8). No longer in the Exchange panel; digest emails that link here still land |
 | Market demand `/{org}/exchange/market` | Counts by category and region, k ≥ 10. No supplier profile → **Create a supplier profile** → supplier |
 | Privacy `/{org}/exchange/privacy` | Visibility select per request (SA `updateNeedAction`); who has seen each request; export (SA `exportExchangeDataAction`, JSON download); delete questionnaire transcripts (ConfirmButton, SA `deleteMyIntakeSessionsAction`); link → Data & privacy |
 | Notifications `/{org}/exchange/notifications` | Alerts off / digest / instant, categories, emails, quiet hours + **Save** (SA `saveExchangeNotificationsAction`) |
