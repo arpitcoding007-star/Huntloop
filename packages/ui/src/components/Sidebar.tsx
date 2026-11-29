@@ -12,7 +12,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { cn } from "../utils/cn";
 import { Anchor, type LinkComponent } from "../utils/link";
 import { Badge, type BadgeVariant } from "./Badge";
-import { JumpTo, type JumpToItem } from "./JumpTo";
+import { JumpTo, type JumpToGroup, type JumpToItem } from "./JumpTo";
 
 /**
  * How a trailing number on a nav row should read.
@@ -102,6 +102,8 @@ export interface SidebarProps {
     onNavigate: (href: string) => void;
     onSearch?: (query: string) => Promise<JumpToItem[]>;
     onActions?: (query: string) => JumpToItem[];
+    suggestions?: JumpToGroup[];
+    onAsk?: (query: string) => JumpToItem | null;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
   };
@@ -316,6 +318,8 @@ export function Sidebar({
           onNavigate={jumpTo.onNavigate}
           onSearch={jumpTo.onSearch}
           onActions={jumpTo.onActions}
+          suggestions={jumpTo.suggestions}
+          onAsk={jumpTo.onAsk}
         />
       )}
     </>

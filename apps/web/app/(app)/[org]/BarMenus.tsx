@@ -9,6 +9,8 @@ import {
   Globe,
   Home,
   Keyboard,
+  KeyRound,
+
   MessageSquare,
   MessageSquarePlus,
   MessagesSquare,
@@ -22,6 +24,7 @@ import {
 import { Menu, Modal, useShortcutLabel, type MenuItem } from "@huntloop/ui";
 import type { SectionId } from "../../../lib/navigation/registry";
 import type { ShellAccess } from "./OrgShell";
+import { isTyping, setSingleKeys, singleKeysOn, useSingleKeys } from "../../../lib/shortcuts";
 
 /* The bar's icon strip (design/navigation/PLAN.md §5.10): square 28px
    buttons, 32 on a coarse pointer, filled while their menu is open. */
@@ -48,6 +51,28 @@ const VERBS: readonly CreateVerb[] = [
 ];
 
 /**
+ * The Create verbs this person may use, the current section's first. Shared
+ * by the Create menu and the command bar's Create group. None for viewers
+ * or in demo mode.
+ */
+export function createVerbs(
+  org: string,
+  access: ShellAccess,
+  section: SectionId | undefined,
+  exchange: boolean,
+): { label: string; icon: LucideIcon; href: string; here: boolean }[] {
+  if (access.demo || !access.write) return [];
+  const allowed = VERBS.filter((v) => (v.gate === "admin" ? access.admin : v.gate === "exchange" ? exchange : access.write));
+  const mine = (v: CreateVerb) => v.section === section;
+  return [...allowed.filter(mine), ...allowed.filter((v) => !mine(v))].map((v) => ({
+    label: v.label,
+    icon: v.icon,
+    href: `/${org}${v.path}`,
+    here: mine(v),
+  }));
+}
+
+/**
  * Create (§5.5): every "make a new …" verb in one place, two or three clicks
  * nearer than its page. The current section's verbs come first. Absent, not
  * greyed out, for viewers and in demo mode: a menu of things you may not do
@@ -64,17 +89,14 @@ export function CreateMenu({
   section: SectionId | undefined;
   exchange: boolean;
 }) {
-  if (access.demo || !access.write) return null;
-  const allowed = VERBS.filter(
-    (v) => (v.gate === "admin" ? access.admin : v.gate === "exchange" ? exchange : access.write),
-  );
-  const here = allowed.filter((v) => v.section === section);
-  const rest = allowed.filter((v) => v.section !== section);
-  const items: MenuItem[] = [...here, ...rest].map((v, i) => ({
+  const verbs = createVerbs(org, access, section, exchange);
+  if (verbs.length === 0) return null;
+  const here = verbs.filter((v) => v.here).length;
+  const items: MenuItem[] = verbs.map((v, i) => ({
     label: v.label,
     icon: v.icon,
-    href: `/${org}${v.path}`,
-    separated: here.length > 0 && i === here.length,
+    href: v.href,
+    separated: here > 0 && i === here,
   }));
 
   return (
@@ -104,13 +126,24 @@ export function MoreMenu() {
   const helpHref = process.env.NEXT_PUBLIC_HELP_URL;
   const feedbackHref = process.env.NEXT_PUBLIC_FEEDBACK_URL;
   const touchOnly = useTouchOnly();
+  const singleKeys = useSingleKeys();
   useShortcutsHotkey(setShortcutsOpen);
 
   const items: MenuItem[] = [
     ...(helpHref ? [{ label: "Help & docs", icon: BookOpen, href: helpHref, external: true }] : []),
     /* Not on a touch screen, where it would list keys the device does not
        have. `?` still opens it wherever there is a keyboard. */
-    ...(touchOnly ? [] : [{ label: "Keyboard shortcuts", icon: Keyboard, hint: "?", onSelect: () => setShortcutsOpen(true) }]),
+    ...(touchOnly
+      ? []
+      : [
+          { label: "Keyboard shortcuts", icon: Keyboard, hint: singleKeys ? "?" : undefined, onSelect: () => setShortcutsOpen(true) },
+          /* WCAG 2.1.4: single-character shortcuts can be turned off. */
+          {
+            label: singleKeys ? "Turn off single-key shortcuts" : "Turn on single-key shortcuts",
+            icon: KeyRound,
+            onSelect: () => setSingleKeys(!singleKeys),
+          },
+        ]),
     ...(feedbackHref ? [{ label: "Send feedback", icon: MessageSquare, href: feedbackHref, external: true }] : []),
     /* The public site renders for signed-in visitors too, with a way back. */
     { label: "Huntloop home page", icon: Home, href: "/", separated: true },
@@ -155,9 +188,7 @@ function useTouchOnly(): boolean {
 function useShortcutsHotkey(setOpen: (open: boolean) => void) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "?" || e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = e.target as HTMLElement | null;
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key !== "?" || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || !singleKeysOn()) return;
       e.preventDefault();
       setOpen(true);
     };
@@ -174,7 +205,9 @@ function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void
   const jump = useShortcutLabel();
   const rows: { keys: string[]; label: string }[] = [
     { keys: [jump], label: "Search or jump to a page" },
-    { keys: ["?"], label: "Show keyboard shortcuts" },
+    { keys: ["/"], label: "Open the command bar (single key)" },
+    { keys: ["?"], label: "Show keyboard shortcuts (single key)" },
+    { keys: ["[", "]"], label: "Previous or next record, from a list (single key)" },
     { keys: ["↑", "↓"], label: "Move through menus and search results" },
     { keys: ["Enter"], label: "Open the highlighted result" },
     { keys: ["Esc"], label: "Close a menu, dialog or the navigation drawer" },

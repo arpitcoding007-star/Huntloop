@@ -64,6 +64,7 @@ export function AssistantChat({
   canAsk,
   canWrite,
   aiConfigured,
+  initialQuestion = "",
 }: {
   org: string;
   /** The open conversation, or null for a new one (0045). */
@@ -80,10 +81,12 @@ export function AssistantChat({
   canAsk: boolean;
   canWrite: boolean;
   aiConfigured: boolean;
+  /** From the command bar's "Ask Huntloop": filled in, not sent. */
+  initialQuestion?: string;
 }) {
   const router = useRouter();
   const [turns, setTurns] = useState<Turn[]>(() => fromHistory(history));
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useState(initialQuestion);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [productId, setProductId] = useState("");

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { isTyping, singleKeysOn } from "./shortcuts";
 
 /*
  * Previous / next on a record page reached from a list (design/navigation/
@@ -64,9 +65,7 @@ export function RecordPager({
   useEffect(() => {
     if (!at) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = e.target as HTMLElement | null;
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || !singleKeysOn()) return;
       if (e.key === "[" && at.prev) router.push(hrefFor(at.prev));
       if (e.key === "]" && at.next) router.push(hrefFor(at.next));
     };

@@ -1,7 +1,7 @@
 "use server";
 
 import { currentViewer } from "../../../lib/data/membership";
-import { countDefaultNeedsYou } from "../../../lib/data/needs-you";
+import { countDefaultNeedsYou, getDefaultNeedsYou } from "../../../lib/data/needs-you";
 import { countUnread } from "../../../lib/data/feed";
 import type { UnreadCounts } from "../../../lib/notifications/model";
 import { orgSlugSchema, parseInput } from "../../../lib/validation";
@@ -54,4 +54,25 @@ export async function listMyWorkspacesAction(): Promise<WorkspaceChoice[] | null
   const memberships = await listMemberships();
   if (!memberships) return null;
   return memberships.slice(0, 50).map((m) => ({ slug: m.slug, name: m.name, role: m.role }));
+}
+
+/** A command bar suggestion: where it goes and what it says. */
+export interface Suggestion {
+  label: string;
+  href: string;
+}
+
+/**
+ * The command bar's "Continue" group (PLAN.md §5.4): the first three items of
+ * this person's Needs-you queue, asked when the palette opens.
+ */
+export async function getContinueAction(org: string): Promise<Suggestion[]> {
+  const slug = parseInput(orgSlugSchema, org, "organisation");
+  if (!slug.ok || !(await currentViewer(slug.value))) return [];
+  try {
+    const { data } = await getDefaultNeedsYou(slug.value);
+    return data.items.slice(0, 3).map((i) => ({ label: `${i.label}: ${i.title}`, href: i.href }));
+  } catch {
+    return [];
+  }
 }

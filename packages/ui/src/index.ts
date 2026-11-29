@@ -95,7 +95,7 @@ export { ScoreRing, SCORE_RING_THRESHOLD } from "./components/ScoreRing";
 export type { ScoreRingProps, ScoreRingSize, ScoreRingTone } from "./components/ScoreRing";
 
 export { JumpTo } from "./components/JumpTo";
-export type { JumpToItem, JumpToProps } from "./components/JumpTo";
+export type { JumpToGroup, JumpToItem, JumpToProps } from "./components/JumpTo";
 
 export { BrandMark } from "./components/BrandMark";
 export { useShortcutLabel } from "./utils/shortcut";

@@ -1,10 +1,11 @@
 "use client";
 
 import { searchRecordsAction } from "./search-actions";
-import { getShellCountsAction, type ShellCounts } from "./shell-actions";
+import { getContinueAction, getShellCountsAction, type ShellCounts } from "./shell-actions";
 import { NotificationAnnouncer, NotificationBell } from "./NotificationBell";
 import { useLiveValue } from "../../../lib/use-live-counts";
-import { paletteActions } from "../../../lib/palette-actions";
+import { askAction, paletteActions } from "../../../lib/palette-actions";
+import { isTyping, pushRecent, readRecent, singleKeysOn } from "../../../lib/shortcuts";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -16,13 +17,14 @@ import {
   TopBar,
   TopBarSearch,
   sectionHasPanel,
+  type JumpToGroup,
   type TopBarSide,
 } from "@huntloop/ui";
 import type { ShellChrome } from "../../../lib/data/chrome";
 import { buildNav } from "../../../lib/navigation/nav";
 import { activeNavRoute, hrefFor, trailFor, type SectionId } from "../../../lib/navigation/registry";
 import { AccountMenu } from "./AccountMenu";
-import { CreateMenu, MoreMenu } from "./BarMenus";
+import { CreateMenu, MoreMenu, createVerbs } from "./BarMenus";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
 const PANEL_KEY = "hl:sidebar-panel";
@@ -124,6 +126,52 @@ export function OrgShell({
     [org, chrome.exchange, needsYou],
   );
 
+  /*
+   * The command bar before anything is typed (PLAN.md §5.4): Continue (the
+   * top of Needs you, asked when it opens), Recent (this device), Create
+   * (what this role may make). Each group shows only when it has something.
+   */
+  const [suggestions, setSuggestions] = useState<JumpToGroup[]>([]);
+  const section = trailFor(pathname)?.section?.id;
+  useEffect(() => {
+    if (!jumpOpen) return;
+    let live = true;
+    const create = createVerbs(org, access, section, chrome.exchange).map((v) => ({ label: v.label, href: v.href, icon: v.icon, group: "Create" }));
+    const recent = readRecent(org).filter((r) => r.href !== pathname).map((r) => ({ ...r, group: "Recent" }));
+    setSuggestions([{ label: "Recent", items: recent }, { label: "Create", items: create }]);
+    getContinueAction(org)
+      .then((items) => {
+        if (live) setSuggestions([{ label: "Continue", items: items.map((i) => ({ ...i, group: "Needs you" })) }, { label: "Recent", items: recent }, { label: "Create", items: create }]);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [jumpOpen]); // asked once per opening; the rest is read at that moment
+
+  /* Recent: what this page is called once it has rendered, its h1 when it
+     has one (a record's name), else the registry's label. */
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const h1 = document.querySelector("#main h1")?.textContent?.replace(/s+/g, " ").trim();
+      const label = h1 || trailFor(pathname)?.current.label;
+      if (label) pushRecent(org, { label, href: pathname });
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [org, pathname]);
+
+  /* `/` opens the command bar when focus is not in a field, unless the
+     person turned single-key shortcuts off (More → Single-key shortcuts). */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || !singleKeysOn()) return;
+      e.preventDefault();
+      setJumpOpen(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   /* Stable across renders, because the Sidebar binds ⌘K against it. The
      drawer closes on a jump for the same reason it closes on Escape: below
      lg it covers the page the user just asked to see. */
@@ -140,11 +188,14 @@ export function OrgShell({
       },
       /* UX-15: verbs for what was typed, each a link to a screen that already
          takes it as a parameter. See `lib/palette-actions.ts`. */
-      onActions: (q: string) => paletteActions(org, q),
+      onActions: (q: string) => paletteActions(org, q, { canSpend: access.write }),
+      /* Fills the question in on Ask Huntloop; nothing spends from here. */
+      onAsk: (q: string) => askAction(org, q, { canSpend: access.write }),
+      suggestions,
       open: jumpOpen,
       onOpenChange: setJumpOpen,
     }),
-    [router, jumpOpen, org],
+    [router, jumpOpen, org, access.write, suggestions],
   );
 
   /* The route's own row, or its nearest ancestor's: a detail page

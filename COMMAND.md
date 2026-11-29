@@ -163,13 +163,16 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 - **Close paths:** tap scrim ("Close navigation" button) · `Esc` · choosing any page (pathname change auto-closes) · navigating via Jump-to.
 - **Endpoint:** chosen page rendered, drawer closed.
 
-#### 1.1.5 Jump-to palette (`packages/ui JumpTo`, opened by top-bar search or ⌘K/Ctrl K)
+#### 1.1.5 Jump-to palette (`packages/ui JumpTo`, opened by top-bar search, ⌘K/Ctrl K, or `/` when not typing)
+- **Before typing (nav step 4):** **Continue** (top 3 Needs-you items, `getContinueAction`, asked on open) · **Recent** (last 5 pages and records opened here, this device: `localStorage hl:recent:{org}`) · **Create** (the Create verbs this role may use; none for viewers or demo) · **Go to** (every page). Empty groups are left out; a page in Recent is not repeated under Go to.
+- **Ask Huntloop: "{query}"** — last row when the query has 3+ words or ends in "?", for roles that can spend → `/{org}/assistant?c=new&q={query}` (question filled in, not sent). A query ending in "?" gets no "Opportunities at …" row.
+- **Role filtering (B-4):** "Analyze {domain}" is offered only to roles that can spend.
+- **States:** "Searching…" only after 300ms; a failed record search says "Record search is unavailable. Pages and commands still work."
 - **Element:** modal "Jump to" with a combobox "Search pages and records" and a listbox of every nav destination (deduped by href; group = section label). From two characters, after the matching pages: **actions** (group "Action", `apps/web/lib/palette-actions.ts`, UX-15), then matching opportunities, companies and people (SA `searchRecordsAction`, the reader's own permissions).
 - **Actions offered (each a link; none spends):** "Analyze {query}" when the query looks like a domain or URL → `/{org}/analyze?url={query}` (box filled, no run: `?run=1` is never set) · "Opportunities at "{query}"" → `/{org}/opportunities?company={query}` · "Show hot / warm / watch-list opportunities" when the query matches → `/{org}/opportunities?priority=hot|warm|watch`.
 - **Actions:** type → ranked filter (prefix > word-prefix > substring > group match) · ↑/↓ move highlight (wraps) · Enter or click → close + `router.push(href)` (also closes mobile drawer) · hover moves highlight · `Esc`/backdrop/✕ closes · ⌘K again toggles closed. Every close (and every jump) clears the query, so the palette always reopens empty.
 - **Empty state:** "Nothing matches "{query}"."
 - **Endpoint:** target workspace page, or palette closed with no navigation.
-- Only pages are searchable — **no records** (companies, opportunities) are indexed.
 
 #### 1.1.6 Account menu (`app/(app)/[org]/AccountMenu.tsx`)
 **Trigger:** avatar button (aria "Account menu for {name}"). Menu header shows name + email + your role (demo: org name + "Sample data · nobody signed in"). Keyboard: ↑/↓, Enter, `Esc` closes and returns focus; click outside closes.
@@ -188,8 +191,9 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 | Sign in | Demo mode | → `/login` |
 
 #### 1.1.7 Keyboard shortcuts modal & global hotkeys
+- **Single-key shortcuts** (`/`, `?`, `[`, `]`) can be turned off in More (⋯) → "Turn off single-key shortcuts" (WCAG 2.1.4; per browser, `localStorage hl:single-keys`). ⌘K always works.
 - **Open:** More menu (⋯) item, or `?` anywhere not typing in an input/textarea/select/contenteditable.
-- **Content (read-only list):** ⌘K/Ctrl K — search or jump · `?` — show shortcuts · ↑ ↓ — move through menus/results · Enter — open highlighted result · Esc — close menu/dialog/drawer.
+- **Content (read-only list):** ⌘K/Ctrl K — search or jump · `/` — command bar · `?` — show shortcuts · `[` `]` — previous / next record from a list · ↑ ↓ — move through menus/results · Enter — open highlighted result · Esc — close menu/dialog/drawer.
 - **Close:** ✕, Esc, backdrop click. **Endpoint:** modal closed.
 
 #### 1.1.8 Banners injected by the org layout (every `/{org}/*` page)

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useEffect,
   useId,
   useMemo,
@@ -43,6 +44,23 @@ export interface JumpToProps {
    * client-side jump as choosing a page.
    */
   onActions?: (query: string) => JumpToItem[];
+  /**
+   * What to offer before anything is typed (design/navigation/PLAN.md §5.4):
+   * Continue, Recent, Create, in that order, each shown only when it has
+   * something. The pages follow under "Go to". Read when the palette opens.
+   */
+  suggestions?: JumpToGroup[];
+  /**
+   * The last row for a question ("Ask Huntloop: …"), or null when the query
+   * is not one or the person may not spend. Never runs anything: it opens
+   * the assistant with the question filled in.
+   */
+  onAsk?: (query: string) => JumpToItem | null;
+}
+
+export interface JumpToGroup {
+  label: string;
+  items: JumpToItem[];
 }
 
 /**
@@ -63,7 +81,7 @@ export interface JumpToProps {
  * The list is the ARIA combobox pattern: focus stays in the input, and the
  * highlighted option is announced through `aria-activedescendant`.
  */
-export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions }: JumpToProps) {
+export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, suggestions, onAsk }: JumpToProps) {
   const id = useId();
   const listId = `${id}-list`;
   const input = useRef<HTMLInputElement>(null);
@@ -110,7 +128,9 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions }
       return;
     }
     let stale = false;
-    setSearching(true);
+    const slow = setTimeout(() => {
+      if (!stale) setSearching(true);
+    }, 300);
     const timer = setTimeout(() => {
       onSearch(q)
         .then((found) => {
@@ -126,14 +146,31 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions }
     return () => {
       stale = true;
       clearTimeout(timer);
+      clearTimeout(slow);
     };
   }, [open, query, onSearch]);
 
   const actions = useMemo(() => (onActions ? onActions(query.trim()) : []), [onActions, query]);
-  const results = useMemo(
-    () => [...rank(items, query), ...actions, ...records],
-    [actions, items, query, records],
-  );
+  const ask = useMemo(() => (onAsk && query.trim() ? onAsk(query.trim()) : null), [onAsk, query]);
+  /* Before typing: the suggestion groups, then every page under "Go to".
+     After: pages, actions, records, then the question. Each row carries the
+     heading it sits under, drawn when the heading changes. */
+  const results = useMemo<(JumpToItem & { heading?: string })[]>(() => {
+    if (!query.trim() && suggestions?.some((g) => g.items.length)) {
+      const seen = new Set<string>();
+      const rows: (JumpToItem & { heading?: string })[] = [];
+      for (const g of suggestions) {
+        for (const item of g.items) {
+          if (seen.has(item.href)) continue;
+          seen.add(item.href);
+          rows.push({ ...item, heading: g.label });
+        }
+      }
+      for (const item of items) if (!seen.has(item.href)) rows.push({ ...item, heading: "Go to" });
+      return rows;
+    }
+    return [...rank(items, query), ...actions, ...records, ...(ask ? [ask] : [])];
+  }, [actions, ask, items, query, records, suggestions]);
   const what = onSearch ? "Search pages and records" : "Search pages";
 
   useEffect(() => {
@@ -198,13 +235,19 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions }
             {results.map((item, i) => {
               const Icon = item.icon;
               const on = i === active;
+              const heading = item.heading && item.heading !== results[i - 1]?.heading ? item.heading : null;
               return (
-                /* eslint-disable-next-line jsx-a11y/click-events-have-key-events --
+                <Fragment key={item.href}>
+                {heading && (
+                  <li role="presentation" aria-hidden className="px-2.5 pt-2 pb-1 text-micro font-semibold tracking-label text-fg-muted uppercase first:pt-0">
+                    {heading}
+                  </li>
+                )}
+                {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events --
                    The combobox pattern: focus never leaves the input, which
                    owns Arrow/Enter for every option. An option is never
-                   focused, so a key handler on it could never fire. */
+                   focused, so a key handler on it could never fire. */}
                 <li
-                  key={item.href}
                   id={optionId(i)}
                   role="option"
                   aria-selected={on}
@@ -229,12 +272,13 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions }
                     <CornerDownLeft aria-hidden className="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.7} />
                   )}
                 </li>
+                </Fragment>
               );
             })}
           </ul>
         ) : (
           <p id={listId} role="status" className="px-5 py-8 text-center text-ui text-fg-muted">
-            {searching ? "Searching…" : failed ? "Records could not be searched. Try again." : onSearch ? `Nothing matches “${query}”.` : `No page matches “${query}”.`}
+            {searching ? "Searching…" : failed ? "Record search is unavailable. Pages and commands still work." : onSearch ? `Nothing matches “${query}”.` : `No page matches “${query}”.`}
           </p>
         )}
       </div>

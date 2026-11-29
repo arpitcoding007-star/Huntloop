@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { looksLikeUrl, paletteActions } from "./palette-actions";
+import { askAction, looksLikeUrl, paletteActions } from "./palette-actions";
 
 describe("looksLikeUrl", () => {
   it("accepts bare domains and URLs", () => {
@@ -59,5 +59,21 @@ describe("paletteActions", () => {
 
   it("labels every verb as an action", () => {
     expect(paletteActions("acme", "acme.com").every((a) => a.group === "Action")).toBe(true);
+  });
+});
+
+describe("role filtering and the question row (PLAN.md §5.4, B-4)", () => {
+  it("does not offer a viewer the spend verb", () => {
+    expect(paletteActions("acme", "stripe.com", { canSpend: false }).map((a) => a.label)).not.toContain("Analyze stripe.com");
+    expect(paletteActions("acme", "stripe.com", { canSpend: true }).map((a) => a.label)).toContain("Analyze stripe.com");
+  });
+
+  it("asks only for something that reads as a question, and never for a viewer", () => {
+    expect(askAction("acme", "who replied this week", { canSpend: true })?.href).toBe(
+      "/acme/assistant?c=new&q=who%20replied%20this%20week",
+    );
+    expect(askAction("acme", "pipeline?", { canSpend: true })).not.toBeNull();
+    expect(askAction("acme", "inbox", { canSpend: true })).toBeNull();
+    expect(askAction("acme", "who replied this week", { canSpend: false })).toBeNull();
   });
 });

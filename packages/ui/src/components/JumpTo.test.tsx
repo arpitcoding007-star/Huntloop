@@ -63,7 +63,7 @@ describe("records", () => {
   it("says when records could not be searched", async () => {
     render(<JumpTo open onClose={() => {}} items={items} onNavigate={() => {}} onSearch={async () => { throw new Error("down"); }} />);
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "zzzz" } });
-    expect(await screen.findByText(/could not be searched/)).toBeTruthy();
+    expect(await screen.findByText(/Record search is unavailable. Pages and commands still work./)).toBeTruthy();
   });
 
   it("does not search for one character", async () => {
@@ -179,5 +179,46 @@ describe("the sidebar's ⌘K palette", () => {
     const options = screen.getAllByRole("option").map((o) => o.textContent);
     expect(options.some((t) => t?.includes("Opportunities"))).toBe(true);
     expect(options.some((t) => t?.includes("Companies"))).toBe(false);
+  });
+});
+
+describe("suggestions and the question row (PLAN.md §5.4)", () => {
+  const pages = [
+    { label: "Inbox", href: "/acme/inbox", group: "Engage" },
+    { label: "Opportunities", href: "/acme/opportunities", group: "Hunt" },
+  ];
+
+  it("offers Continue, Recent and Go to before anything is typed, each under its heading", () => {
+    render(
+      <JumpTo
+        open
+        onClose={() => {}}
+        items={pages}
+        onNavigate={() => {}}
+        suggestions={[
+          { label: "Continue", items: [{ label: "Reply from Alphio AI", href: "/acme/inbox?t=1" }] },
+          { label: "Recent", items: [{ label: "Inbox", href: "/acme/inbox" }] },
+          { label: "Create", items: [] },
+        ]}
+      />,
+    );
+    const options = screen.getAllByRole("option").map((o) => o.textContent);
+    expect(options[0]).toContain("Reply from Alphio AI");
+    expect(options[1]).toContain("Inbox");
+    /* Inbox is in Recent, so Go to does not repeat it. */
+    expect(options.filter((o) => o?.includes("Inbox"))).toHaveLength(1);
+    expect(screen.getByText("Continue")).toBeTruthy();
+    expect(screen.queryByText("Create")).toBeNull();
+    expect(screen.getByText("Go to")).toBeTruthy();
+  });
+
+  it("puts the question last once something is typed, and only when the app offers it", () => {
+    const onAsk = (q: string) => (q.endsWith("?") ? { label: `Ask Huntloop: “${q}”`, href: "/acme/assistant?q=x" } : null);
+    render(<JumpTo open onClose={() => {}} items={pages} onNavigate={() => {}} onAsk={onAsk} />);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "who replied this week?" } });
+    const options = screen.getAllByRole("option");
+    expect(options[options.length - 1]!.textContent).toContain("Ask Huntloop");
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "inbox" } });
+    expect(screen.queryByText(/Ask Huntloop/)).toBeNull();
   });
 });

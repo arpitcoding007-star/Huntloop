@@ -35,9 +35,12 @@ export default async function AssistantPage({
   searchParams,
 }: {
   params: Promise<{ org: string }>;
-  searchParams: Promise<{ c?: string }>;
+  searchParams: Promise<{ c?: string; q?: string }>;
 }) {
-  const [{ org }, { c }] = await Promise.all([params, searchParams]);
+  const [{ org }, { c, q }] = await Promise.all([params, searchParams]);
+  /* The command bar's "Ask Huntloop" (PLAN.md §5.4) fills the question in;
+     the person still presses Send, so nothing spends from the palette. */
+  const initialQuestion = c === "new" && typeof q === "string" ? q.slice(0, 500) : "";
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
@@ -129,6 +132,7 @@ export default async function AssistantPage({
             canAsk={canSpend(viewer) && source === "live"}
             canWrite={canWrite(viewer)}
             aiConfigured={isAiConfigured()}
+            initialQuestion={initialQuestion}
           />
         </div>
 

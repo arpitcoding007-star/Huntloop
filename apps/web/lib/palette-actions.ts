@@ -1,4 +1,4 @@
-import { Flame, Gauge, ScanSearch, Search, Telescope } from "lucide-react";
+import { Flame, Gauge, MessagesSquare, ScanSearch, Search, Telescope } from "lucide-react";
 import type { JumpToItem } from "@huntloop/ui";
 
 /**
@@ -34,13 +34,21 @@ const STANDING: { label: string; path: string; words: string[]; icon: JumpToItem
   { label: "Show watch-list opportunities", path: "opportunities?priority=watch", words: ["watch", "watch-list", "priority", "opportunities", "show"], icon: Telescope },
 ];
 
-export function paletteActions(org: string, query: string): JumpToItem[] {
+/**
+ * What the person may do, for the verbs that need it (B-4): a viewer was
+ * offered "Analyze acme.com", which the Analyze page then refused.
+ */
+export interface PaletteAccess {
+  canSpend: boolean;
+}
+
+export function paletteActions(org: string, query: string, access: PaletteAccess = { canSpend: true }): JumpToItem[] {
   const q = query.trim().slice(0, MAX_QUERY);
   if (q.length < 2) return [];
   const base = `/${encodeURIComponent(org)}`;
   const out: JumpToItem[] = [];
 
-  if (looksLikeUrl(q)) {
+  if (access.canSpend && looksLikeUrl(q)) {
     out.push({
       label: `Analyze ${q}`,
       href: `${base}/analyze?url=${encodeURIComponent(q)}`,
@@ -49,7 +57,8 @@ export function paletteActions(org: string, query: string): JumpToItem[] {
     });
   }
 
-  out.push({
+  /* A question is for Ask Huntloop, not a company name. */
+  if (!q.endsWith("?")) out.push({
     label: `Opportunities at “${q}”`,
     href: `${base}/opportunities?company=${encodeURIComponent(q)}`,
     group: "Action",
@@ -63,4 +72,26 @@ export function paletteActions(org: string, query: string): JumpToItem[] {
     }
   }
   return out;
+}
+
+/** A query that reads as a question: three or more words, or ending in "?". */
+export function looksLikeQuestion(query: string): boolean {
+  const q = query.trim();
+  return q.endsWith("?") || q.split(/\s+/).filter(Boolean).length >= 3;
+}
+
+/**
+ * "Ask Huntloop: …", the command bar's last row for a question (§5.4). It
+ * opens the assistant with the question filled in and waits for Send, so
+ * nothing spends from the palette. Absent for a role that cannot spend.
+ */
+export function askAction(org: string, query: string, access: PaletteAccess): JumpToItem | null {
+  const q = query.trim().slice(0, MAX_QUERY);
+  if (!access.canSpend || !looksLikeQuestion(q)) return null;
+  return {
+    label: `Ask Huntloop: “${q}”`,
+    href: `/${encodeURIComponent(org)}/assistant?c=new&q=${encodeURIComponent(q)}`,
+    group: "Ask",
+    icon: MessagesSquare,
+  };
 }

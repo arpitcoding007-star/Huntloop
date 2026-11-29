@@ -9,6 +9,14 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- The search box opens with suggestions before you type: the top of Needs
+  you, the last pages and records you opened here, what you can create,
+  then every page. A question ("who replied this week?") gets an **Ask
+  Huntloop** row that opens the assistant with it filled in; nothing is
+  sent until you press Send. `/` opens it, and **⋯ → Turn off single-key
+  shortcuts** turns `/`, `?`, `[` and `]` off for anyone who needs them
+  off. A viewer is no longer offered "Analyze …", which their role cannot
+  run. Step 4 of `design/navigation/PLAN.md`; all eight steps are done.
 - An opportunity opened from the list has **‹ 3 of 12 ›** at the top, and
   `[` and `]`, through the list in the order and with the filters you left
   it. Opened any other way, there is none. Outreach and Outreach log are
