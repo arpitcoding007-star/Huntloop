@@ -464,6 +464,9 @@ export default async function DashboardPage({
       >
       {/* ── Main column ─────────────────────────────────────────────── */}
       <div className="min-w-0">
+        {/* The title and its chips are one group, a section gap above the
+            first card (the chips used to sit flush on it). */}
+        <div className="mb-section">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5">
@@ -562,6 +565,7 @@ export default async function DashboardPage({
               Analyze a company URL →
             </Link>
           )}
+        </div>
         </div>
 
         {/* Ordered by role and goal — see the record above. The fragment
