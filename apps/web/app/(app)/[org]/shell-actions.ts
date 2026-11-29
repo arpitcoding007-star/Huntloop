@@ -5,6 +5,7 @@ import { countDefaultNeedsYou } from "../../../lib/data/needs-you";
 import { countUnread } from "../../../lib/data/feed";
 import type { UnreadCounts } from "../../../lib/notifications/model";
 import { orgSlugSchema, parseInput } from "../../../lib/validation";
+import { listMemberships } from "../../../lib/data/destination";
 
 /** The live numbers the shell shows. Null is "could not be read": no badge, never a false zero. */
 export interface ShellCounts {
@@ -34,4 +35,23 @@ export async function getShellCountsAction(org: string): Promise<ShellCounts> {
     countUnread(slug.value).catch(() => null),
   ]);
   return { needsYou, unread };
+}
+
+/** One row of the workspace switcher. */
+export interface WorkspaceChoice {
+  slug: string;
+  name: string;
+  role: string;
+}
+
+/**
+ * The workspaces the signed-in person belongs to, for the switcher menu
+ * (PLAN.md §5.2). Asked when the menu is about to open, not with every page:
+ * most people have one workspace and never open it. Null when there is
+ * nobody signed in or nothing to read (demo).
+ */
+export async function listMyWorkspacesAction(): Promise<WorkspaceChoice[] | null> {
+  const memberships = await listMemberships();
+  if (!memberships) return null;
+  return memberships.slice(0, 50).map((m) => ({ slug: m.slug, name: m.name, role: m.role }));
 }

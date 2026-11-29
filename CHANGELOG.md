@@ -9,6 +9,15 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- The workspace name at the top left is a menu now: your workspaces with
+  your role in each, and choosing one keeps the page you are on. A **+**
+  button gathers every "add" in one place (analyze a URL, add a company,
+  source or competitor, import, invite a teammate), with the current
+  section's first; it opens each page's own form. **⋯** holds help,
+  keyboard shortcuts, feedback and the home page. The account menu is now
+  who you are, the workspace, theme and sign out, with Notifications and,
+  for admins, Members and Activity log. Onboarding and the workspace picker
+  have a Sign out. Step 5 of `design/navigation/PLAN.md`.
 - A bell in the top bar. It shows a number when something waits on you (a
   join request, a reply on a Hot opportunity, a plan limit reached), a dot
   when there is only news, and nothing otherwise. On a laptop it opens the

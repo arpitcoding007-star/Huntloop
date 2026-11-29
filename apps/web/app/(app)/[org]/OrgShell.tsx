@@ -9,7 +9,6 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  BrandMark,
   Breadcrumbs,
   Sidebar,
   SidebarCollapseButton,
@@ -23,7 +22,8 @@ import type { ShellChrome } from "../../../lib/data/chrome";
 import { buildNav } from "../../../lib/navigation/nav";
 import { activeNavRoute, hrefFor, trailFor, type SectionId } from "../../../lib/navigation/registry";
 import { AccountMenu } from "./AccountMenu";
-import { ChevronsUpDown } from "lucide-react";
+import { CreateMenu, MoreMenu } from "./BarMenus";
+import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
 const PANEL_KEY = "hl:sidebar-panel";
 
@@ -34,13 +34,23 @@ const PANEL_KEY = "hl:sidebar-panel";
  * references — so the nav is built HERE, from the route registry's plain
  * data, rather than in the server layout and passed down.
  */
+/** What the signed-in person may do here, for the bar's menus. */
+export interface ShellAccess {
+  demo: boolean;
+  role: string | null;
+  write: boolean;
+  admin: boolean;
+}
+
 export function OrgShell({
   org,
   chrome,
+  access,
   children,
 }: {
   org: string;
   chrome: ShellChrome;
+  access: ShellAccess;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -157,7 +167,6 @@ export function OrgShell({
      sidebar lit, for the pages that sit in two (Product, ICP). */
   const trail = trailFor(pathname, activeSection?.id as SectionId | undefined);
   const compactSwitcher = side === "rail";
-  const feedbackHref = process.env.NEXT_PUBLIC_FEEDBACK_URL;
 
   /* The drawer closes once a page is chosen: below lg it covers the page. */
   const [drawnAt, setDrawnAt] = useState(pathname);
@@ -220,43 +229,14 @@ export function OrgShell({
            * alone, centred over the rail; the name stays in its accessible
            * name.
            */
-          <Link
-            href="/orgs"
-            title="Switch workspace"
-            className={[
-              "hl-focusable flex h-8 max-w-full min-w-0 items-center gap-2 rounded-md pr-1.5 pl-2 transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover",
-              compactSwitcher ? "lg:w-8 lg:justify-center lg:p-0" : "",
-              /* On a phone a child or record page shows `‹ Parent` here
-                 instead (PLAN.md §5.3); the switcher is one tap away in the
-                 drawer. */
-              trail && trail.ancestors.length > 0 ? "max-md:hidden" : "",
-            ].join(" ")}
-          >
-            <BrandMark className="size-5 shrink-0 text-fg" />
-            <span
-              className={[
-                "flex min-w-0 flex-col items-start leading-[1.15]",
-                compactSwitcher ? "lg:sr-only" : "",
-              ].join(" ")}
-            >
-              <span className="max-w-full truncate text-ui font-semibold tracking-[-0.01em] text-fg">
-                {chrome.orgName}
-              </span>
-              {chrome.planLabel && (
-                <span className="max-w-full truncate text-micro text-fg-muted">
-                  {chrome.planLabel}
-                </span>
-              )}
-            </span>
-            <ChevronsUpDown
-              aria-hidden
-              className={[
-                "size-3.5 shrink-0 text-fg-faint",
-                compactSwitcher ? "lg:hidden" : "",
-              ].join(" ")}
-              strokeWidth={1.8}
-            />
-          </Link>
+          <WorkspaceSwitcher
+            org={org}
+            orgName={chrome.orgName}
+            planLabel={chrome.planLabel}
+            role={access.role}
+            compact={compactSwitcher}
+            hideOnPhone={Boolean(trail && trail.ancestors.length > 0)}
+          />
         }
         /*
           Opens the jump-to palette the Sidebar builds and binds ⌘K for.
@@ -277,22 +257,11 @@ export function OrgShell({
         command={<TopBarSearch onClick={() => setJumpOpen(true)} />}
         end={
           <>
-            {/*
-              Was `"#"`, a Feedback link that looked live and went nowhere
-              (audit ANL-03), so it renders only while the variable is set.
-              Help used to sit beside it under the same rule; it now lives in
-              the account menu, with the theme choice.
-            */}
-            {feedbackHref && (
-              <a
-                href={feedbackHref}
-                className="hl-focusable hidden h-8 items-center rounded-md px-2.5 text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg sm:inline-flex"
-              >
-                Feedback
-              </a>
-            )}
-            {/* The account menu: identity, workspace, theme, shortcuts, help
-                and sign-out in one place, at every width. */}
+            {/* The icon strip (PLAN.md §5.10): Create, the bell, More. Then
+                the account menu, which is a person, not a tool. Feedback and
+                Help moved into More. */}
+            <div className="flex items-center gap-0.5">
+              <CreateMenu org={org} access={access} section={trail?.section?.id} exchange={chrome.exchange} />
             <NotificationBell
               org={org}
               counts={counts.unread}
@@ -300,10 +269,13 @@ export function OrgShell({
               exchange={chrome.exchange}
               onChanged={refreshCounts}
             />
+              <MoreMenu />
+            </div>
             <NotificationAnnouncer action={counts.unread?.action ?? null} />
             <AccountMenu
               org={org}
               chrome={chrome}
+              access={access}
               onSignOut={() => signOutForm.current?.requestSubmit()}
             />
           </>

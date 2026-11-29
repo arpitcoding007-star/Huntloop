@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { Badge, Button, Card, CardBody, ThemeToggle } from "@huntloop/ui";
+import { SignOutButton } from "../../_components/SignOutButton";
 import { Plus } from "lucide-react";
 import {
   LAST_ORG_COOKIE,
@@ -73,6 +74,7 @@ export default async function OrgsPage() {
         <div className="mx-auto flex max-w-[720px] items-center gap-2 px-4 py-3 sm:px-6">
           <BrandLink />
           <ThemeToggle className="ml-auto" />
+          <SignOutButton />
         </div>
       </header>
 

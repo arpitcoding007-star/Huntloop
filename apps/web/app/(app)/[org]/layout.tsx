@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getShellChrome } from "../../../lib/data/chrome";
 import { resolveDataSource } from "../../../lib/data/source";
-import { currentViewer } from "../../../lib/data/membership";
+import { canAdmin, canWrite, currentViewer } from "../../../lib/data/membership";
 import { DataSourceBanner } from "./DataSourceBanner";
 import { OrgShell } from "./OrgShell";
 import { SetupCard } from "./SetupCard";
@@ -60,7 +60,16 @@ export default async function OrgLayout({
   const [onboarding, chrome] = await Promise.all([getOnboardingState(org), getShellChrome(org)]);
 
   return (
-    <OrgShell org={org} chrome={chrome}>
+    <OrgShell
+      org={org}
+      chrome={chrome}
+      access={{
+        demo: viewer.kind === "demo",
+        role: viewer.kind === "member" ? viewer.role : null,
+        write: canWrite(viewer),
+        admin: canAdmin(viewer),
+      }}
+    >
       <DataSourceBanner source={source} />
       {onboarding && <SetupCard state={onboarding} />}
       {children}

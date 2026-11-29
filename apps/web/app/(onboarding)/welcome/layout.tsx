@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { OnboardingProgress } from "./OnboardingProgress";
 import { BrandLink } from "../../BrandLink";
 import { ThemeToggle } from "@huntloop/ui";
+import { SignOutButton } from "../../_components/SignOutButton";
 
 /**
  * Onboarding shell — master context §8 → §9 → §10, in that order.
@@ -21,7 +22,10 @@ export default function WelcomeLayout({ children }: { children: ReactNode }) {
           <span aria-hidden />
           {/* To the landing page, which offers "Continue setup" back here. */}
           <BrandLink href="/" />
-          <ThemeToggle className="justify-self-end" />
+          <div className="flex items-center gap-1 justify-self-end">
+            <ThemeToggle />
+            <SignOutButton />
+          </div>
         </div>
       </header>
 

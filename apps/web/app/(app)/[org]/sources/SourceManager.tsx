@@ -29,6 +29,7 @@ import {
   setSourceEnabledAction,
   suggestSourcesAction,
 } from "./actions";
+import { useOpenFromQuery } from "../../../../lib/use-open-from-query";
 
 /**
  * Source management — master context §10, §58.
@@ -128,6 +129,7 @@ export function SourceManager({
   const engineDriven = inngestDriving || lastTickAt !== null;
 
   const [adding, setAdding] = useState(false);
+  useOpenFromQuery("new", () => setAdding(true), canWrite);
   /* The last removal, kept so it can be undone. One at a time: a stack of
      undos is a thing nobody reads, and the offer only makes sense for the
      action just taken. */

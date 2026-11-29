@@ -17,6 +17,7 @@ import {
 import { Check, Plus, Swords, X } from "lucide-react";
 import type { CompetitorSummary } from "../../../../lib/data/competitor-intel";
 import { addCompetitorAction, setCompetitorStatusAction } from "./actions";
+import { useOpenFromQuery } from "../../../../lib/use-open-from-query";
 
 type Result = { ok: true; message?: string } | { ok: false; error: string } | null;
 
@@ -37,6 +38,7 @@ export function CompetitorList({
   canWrite: boolean;
 }) {
   const [adding, setAdding] = useState(false);
+  useOpenFromQuery("new", () => setAdding(true), canWrite);
   const [result, setResult] = useState<Result>(null);
   const [pending, start] = useTransition();
 

@@ -21,6 +21,7 @@ import {
 import { Building2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import type { Company } from "../../../../lib/data/company";
 import { deleteCompanyAction, saveCompanyAction } from "./actions";
+import { useOpenFromQuery } from "../../../../lib/use-open-from-query";
 
 /**
  * Companies — master context §12.
@@ -49,6 +50,7 @@ export function CompanyManager({
   const [scope, setScope] = useState("name");
   /** `null` = not editing. `"new"` = the blank form. Otherwise a company id. */
   const [editing, setEditing] = useState<string | null>(null);
+  useOpenFromQuery("new", () => setEditing("new"), canWrite);
   /* M-07: the form reports success and then unmounts, so the outcome is held
      here, where it outlasts the form. */
   const [notice, setNotice] = useState<string | null>(null);

@@ -128,11 +128,12 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 | Element | Where | Action → Destination | Branches / notes |
 |---|---|---|---|
 | **Open navigation** (☰) | Top-left, `< lg` only | Opens sidebar drawer (`navOpen=true`) → see 1.1.4 | Hidden ≥ lg |
-| **Workspace switcher** (brand mark + org name + plan label + ⇅) | Top-left, over the sidebar; from `lg` the block is the sidebar's width | Link → `/orgs` (§5) | `/orgs` immediately redirects single-workspace users back to `/{org}/dashboard` (see §5). Plan label hidden when unknown. With the panel hidden (≥ lg) it is the mark alone, centred over the rail; the name stays its accessible name |
+| **Workspace switcher** (brand mark + org name + plan label + ⇅) | Top-left, over the sidebar; from `lg` the block is the sidebar's width | Opens a **menu**: header (name, plan, your role), up to 7 workspaces (✓ the current one; choosing one keeps the page, a record page goes to its list), **All workspaces** → `/orgs` | List loaded on pointer-enter/focus (`listMyWorkspacesAction`). Demo: only All workspaces. Plan label hidden when unknown and below md. With the panel hidden (≥ lg) it is the mark alone. Hidden below md on child pages, where `‹ Parent` shows |
 | **Location trail** | Left of centre | Section (text) › parent pages (links) › this page, which fades in once its `h1` scrolls away | From the route registry. Below md: `‹ Parent` on child and record pages, in place of the switcher |
 | **Search or jump to…** (field; icon-only on mobile) | Centred over the content column | Opens **Jump-to palette** (1.1.5) | Shows ⌘K / Ctrl K hint ≥ md |
 | **Notifications** (bell) | Right | ≥ md: popover (newest 30, Unread toggle, Mark all read, category chips, Needs-you strip, View all updates). < md: link → `/{org}/updates` | A count (1–9, 9+) for unread *Needs action*; a dot for other unread; nothing when all read or unreadable. Counts refresh with Needs you (every 60s visible, on focus, on navigation). From `notifications` (0073) and `exchange_notifications` (0064) |
-| **Feedback** | Right, ≥ sm | Plain `<a>` → `NEXT_PUBLIC_FEEDBACK_URL` | Rendered **only** when env var set |
+| **Create** (+) | Right, icon strip | Menu: the current section's verbs first, then Analyze a URL · Add a company (`/companies?new=1`) · Import a CSV · Add a source (`/sources?new=1`) · Add a competitor (`/competitors?new=1`) · New Exchange request (flag) · Invite a teammate (`/team?invite=1`, admins) · Ask Huntloop | Absent for viewers and in demo. `?new=1` / `?invite=1` open the page's own form once, then leave the address |
+| **More** (⋯) | Right, icon strip, after the bell | Menu: Help & docs ↗ (`NEXT_PUBLIC_HELP_URL`) · Keyboard shortcuts `?` (not on touch-only screens) · Send feedback ↗ (`NEXT_PUBLIC_FEEDBACK_URL`) · Huntloop home page | Replaces the bar's Feedback link and the account menu's help items |
 | **Avatar** (picture or initials, 28px) | Right | Opens **Account menu** (1.1.6) | Initials = account name, or org name in demo |
 
 #### 1.1.3 Sidebar (`packages/ui Sidebar`)
@@ -171,24 +172,23 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 - Only pages are searchable — **no records** (companies, opportunities) are indexed.
 
 #### 1.1.6 Account menu (`app/(app)/[org]/AccountMenu.tsx`)
-**Trigger:** avatar button (aria "Account menu for {name}"). Menu header shows name + email (demo: org name + "Sample data · nobody signed in"). Keyboard: ↑/↓, Enter, `Esc` closes and returns focus; click outside closes.
+**Trigger:** avatar button (aria "Account menu for {name}"). Menu header shows name + email + your role (demo: org name + "Sample data · nobody signed in"). Keyboard: ↑/↓, Enter, `Esc` closes and returns focus; click outside closes.
 
 | Item | Shown when | Action → Destination |
 |---|---|---|
-| What Huntloop knows about you | Signed in | → `/{org}/settings/you` (§10.8) |
+| Profile & preferences | Signed in | → `/{org}/settings/you` (§10.8) |
+| Notifications | Signed in | → `/{org}/settings/you#notifications` |
 | Account & privacy | Signed in | → `/{org}/settings/privacy` (§10.7) |
 | Workspace settings | Always | → `/{org}/settings` (§10.1) |
+| Members | Owners and admins | → `/{org}/team` |
 | Integrations | Always | → `/{org}/settings/integrations` (§10.6) |
-| Switch workspace | Always | → `/orgs` (§5) |
+| Activity log | Owners and admins | → `/{org}/settings/activity` |
 | Theme: System / Light / Dark (inline choice row) | Always | Sets `data-theme` on `<html>` + `hl-theme` cookie (1 year); all theme controls stay in sync via MutationObserver. No navigation |
-| Keyboard shortcuts `?` | Always | Opens **Keyboard shortcuts** modal (1.1.7) |
-| Help & docs ↗ | `NEXT_PUBLIC_HELP_URL` set | External link |
-| Huntloop home page | Always | → `/` (landing renders "Open workspace" CTA for signed-in users) |
 | **Sign out** (danger) | Signed in | `requestSubmit()` on hidden `<form method=post action="/auth/signout">` → `POST /auth/signout` → Supabase signOut → **303 → `/login`** |
 | Sign in | Demo mode | → `/login` |
 
 #### 1.1.7 Keyboard shortcuts modal & global hotkeys
-- **Open:** account menu item, or `?` anywhere not typing in an input/textarea/select/contenteditable.
+- **Open:** More menu (⋯) item, or `?` anywhere not typing in an input/textarea/select/contenteditable.
 - **Content (read-only list):** ⌘K/Ctrl K — search or jump · `?` — show shortcuts · ↑ ↓ — move through menus/results · Enter — open highlighted result · Esc — close menu/dialog/drawer.
 - **Close:** ✕, Esc, backdrop click. **Endpoint:** modal closed.
 

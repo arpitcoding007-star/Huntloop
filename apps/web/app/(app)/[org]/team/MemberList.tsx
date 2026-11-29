@@ -24,6 +24,7 @@ import {
   revokeInvitationAction,
   setMemberRoleAction,
 } from "./actions";
+import { useOpenFromQuery } from "../../../../lib/use-open-from-query";
 
 /**
  * Members — the role enum from `0001`, made editable, and `0007`'s invitations.
@@ -67,6 +68,7 @@ export function MemberList({
 }) {
   const [result, setResult] = useState<Result>(null);
   const [inviting, setInviting] = useState(false);
+  useOpenFromQuery("invite", () => setInviting(true), canAdmin);
   const [issued, setIssued] = useState<{ url: string; email: string; emailed: boolean } | null>(null);
 
   const owners = members.filter((m) => m.role === "owner").length;
