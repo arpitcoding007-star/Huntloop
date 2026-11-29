@@ -99,7 +99,8 @@ test("buyer to outcome, through the screens", async ({ page, context }) => {
   await signIn(context, seller);
   await page.goto(`/${SELLERS}/exchange/supplier`);
   await page.getByLabel(/name/i).first().fill(`Seller Compute ${stamp}`);
-  await page.getByRole("button", { name: /create|save/i }).first().click();
+  /* Inside the page: the bar has its own "Create" (nav step 5). */
+  await page.getByRole("main").getByRole("button", { name: /create|save/i }).first().click();
   await expect(page.getByText(/saved|Seller Compute/i).first()).toBeVisible();
   const [profile] = await sql<{ id: string }>(`select id from exchange_provider_profiles where name = 'Seller Compute ${stamp}'`);
   expect(profile).toBeTruthy();
