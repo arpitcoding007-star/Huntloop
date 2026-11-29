@@ -14,6 +14,7 @@ import {
   FormMessage,
   Freshness,
   PageHeader,
+  PageToolbar,
   PriorityBadge,
   ScorePill,
   Select,
@@ -469,65 +470,69 @@ export function OpportunityTable({
         </p>
       )}
 
-      <FilterBar
-        className="mt-3"
-        value={query}
-        onChange={setQuery}
-        placeholder="Search opportunities…"
-        scopes={[
-          { value: "company", label: "Company" },
-          { value: "domain", label: "Domain" },
-          { value: "industry", label: "Industry" },
-        ]}
-        scope={scope}
-        onScopeChange={setScope}
-        selectionCount={selected.length}
-        selectionActions={
-          <>
-            {/* Selecting rows is a read; acting on the selection is not. A
-                viewer can still select and clear, which is how you compare
-                things — they just get no button that would fail. */}
-            {canWrite && (
-              <Button
-                size="sm"
-                variant="secondary"
-                icon={Send}
-                onClick={() => setEnrolling((open) => !open)}
-                pending={
-                  campaigns.length === 0
-                    ? "There are no campaigns to add these to yet. Create one under Outreach."
-                    : undefined
-                }
-              >
-                Add to campaign
+      {/* Sticky (PageToolbar), and it is the selection bar while rows are
+          ticked (PLAN.md §5.9), so the bulk actions stay in reach down a long list. */}
+      <PageToolbar className="mt-3">
+        <FilterBar
+          className="w-full"
+          value={query}
+          onChange={setQuery}
+          placeholder="Search opportunities…"
+          scopes={[
+            { value: "company", label: "Company" },
+            { value: "domain", label: "Domain" },
+            { value: "industry", label: "Industry" },
+          ]}
+          scope={scope}
+          onScopeChange={setScope}
+          selectionCount={selected.length}
+          selectionActions={
+            <>
+              {/* Selecting rows is a read; acting on the selection is not. A
+                  viewer can still select and clear, which is how you compare
+                  things — they just get no button that would fail. */}
+              {canWrite && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={Send}
+                  onClick={() => setEnrolling((open) => !open)}
+                  pending={
+                    campaigns.length === 0
+                      ? "There are no campaigns to add these to yet. Create one under Outreach."
+                      : undefined
+                  }
+                >
+                  Add to campaign
+                </Button>
+              )}
+              {canWrite && (
+                <ConfirmButton
+                  size="sm"
+                  icon={Archive}
+                  label="Archive"
+                  confirmLabel={`Archive ${selected.length}?`}
+                  pending={archiving}
+                  onConfirm={() =>
+                    startArchive(async () => {
+                      const res = await archiveOpportunitiesAction(org, selected);
+                      if (res.ok) {
+                        setArchiveError(null);
+                        setSelected([]);
+                        setNotice(res.message ?? "Archived.");
+                      } else setArchiveError(res.error);
+                    })
+                  }
+                />
+              )}
+              <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
+                Clear
               </Button>
-            )}
-            {canWrite && (
-              <ConfirmButton
-                size="sm"
-                icon={Archive}
-                label="Archive"
-                confirmLabel={`Archive ${selected.length}?`}
-                pending={archiving}
-                onConfirm={() =>
-                  startArchive(async () => {
-                    const res = await archiveOpportunitiesAction(org, selected);
-                    if (res.ok) {
-                      setArchiveError(null);
-                      setSelected([]);
-                      setNotice(res.message ?? "Archived.");
-                    } else setArchiveError(res.error);
-                  })
-                }
-              />
-            )}
-            <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
-              Clear
-            </Button>
-          </>
-        }
-        actions={<RefreshButton />}
-      />
+            </>
+          }
+          actions={<RefreshButton />}
+        />
+      </PageToolbar>
 
       <DataTable
         label="Opportunities"
