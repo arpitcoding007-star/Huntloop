@@ -32,6 +32,7 @@ for (const subject of [
   "research-0016-0027",
   "rls-0030-0032",
   "loop-0035-0044",
+  "restore-check",
 ]) {
   await import(`./verify-migrations/${subject}.ts`);
 }

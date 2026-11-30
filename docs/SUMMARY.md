@@ -69,6 +69,7 @@
 * [Deployment](operations/deployment.md)
 * [The heartbeat](operations/heartbeat.md)
 * [Migrations](operations/migrations.md)
+* [Restore drill](operations/restore-drill.md)
 * [First live run](operations/first-live-run.md)
 * [Observability](operations/observability.md)
 * [Performance](operations/performance.md)

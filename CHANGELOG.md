@@ -257,6 +257,12 @@ ship from.
   with the buttons beside them, instead of 40px.
 
 ### Documentation
+- **A restore drill, ready to run.** `docs/operations/restore-drill.md` walks
+  through restoring the database into a throwaway project, and
+  `npm run db:restore-check` checks the copy without writing anything: the
+  newest migration, row-level security on every tenant table, views that run
+  as the caller, no rows crossing workspaces, and row counts to compare with
+  production. The drill itself has not been run yet.
 - The master guide no longer calls the Exchange unbuilt, counts 71 migrations,
   and lists the current owner blockers. The specification pack is marked
   historical.

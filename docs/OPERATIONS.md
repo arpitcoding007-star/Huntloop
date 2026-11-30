@@ -286,6 +286,10 @@ worst time to learn a console:
 
 That third item is the one that turns this from a document into a capability.
 
+The step-by-step drill, and the read-only check to run against the restored
+copy (`npm run db:restore-check`), are in
+[operations/restore-drill.md](operations/restore-drill.md) (ML-31).
+
 ### What is *not* backed up
 
 Worth stating, because it is the part people assume is covered:

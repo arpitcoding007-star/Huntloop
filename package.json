@@ -15,6 +15,7 @@
     "test": "npm run test --workspaces --if-present",
     "lint": "eslint .",
     "db:doctor": "npm run doctor --workspace @huntloop/db --",
+    "db:restore-check": "npm run restore-check --workspace @huntloop/db --",
     "db:seed": "npm run seed --workspace @huntloop/db --",
     "test:e2e:live": "playwright test -c playwright.live.config.ts",
     "audit:site": "node scripts/audit.mjs",
