@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-255 capabilities.
+256 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 216 |
+| Built and tested | 217 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -118,6 +118,7 @@ Finding companies that match.
 | Scan a source immediately or set its interval | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Pause, remove and restore sources | Built and tested |  |  |
 | Adopt a feed found on a monitored page | Built and tested |  |  |
+| Notice when a monitored page changes, and record it on the company | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Pause discovery when the review backlog is full | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Analyze a single company by URL | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 

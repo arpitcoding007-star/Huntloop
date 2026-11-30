@@ -56,6 +56,7 @@ export const CATS = [
 ["Scan a source immediately or set its interval","B","AE","src.scan"],
 ["Pause, remove and restore sources","B","-","src.pause"],
 ["Adopt a feed found on a monitored page","B","-","src.adopt"],
+["Notice when a monitored page changes, and record it on the company","B","E","suite:jobs"],
 ["Pause discovery when the review backlog is full","B","E","suite:jobs"],
 ["Analyze a single company by URL","B","A","an.analyze an.save"],
 ]],

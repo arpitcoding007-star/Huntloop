@@ -30,6 +30,7 @@ import { extractSignals, type ExtractedSignal } from "@huntloop/ai";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import { canonicalize, extract, urlHash, UnreadableContent } from "../extract.ts";
 import { FetchRefused, fetchPage } from "../fetch.ts";
+import { recordPageChange } from "../page-change.ts";
 import { enqueue } from "../queue.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -228,17 +229,29 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
 
   await scope.rpc("record_source_success", { p_source: sourceId });
 
+  const storedConfig = (source.config as Record<string, unknown> | null) ?? {};
+  let config = storedConfig;
+  let pageChanged = false;
+
+  /* ML-12. A source that is one page is compared with its last reading:
+     its URL is unique, so a changed page lands above as a duplicate and
+     would otherwise never be heard of again. See `page-change.ts`. */
+  if (extraction.format === "html" && extraction.documents.length === 1) {
+    const doc = extraction.documents[0]!;
+    const page = await recordPageChange(scope, { sourceId, config, url: doc.url, text: doc.text, now: ctx.now });
+    config = page.config;
+    pageChanged = page.recorded;
+  }
+
   if (extraction.discoveredFeeds.length > 0 && extraction.format === "html") {
     /* Recorded, not adopted. Switching the source to a feed we found would
        change what the user's source list says it is, without them asking —
        and the sources screen offers "use this feed instead" from this field. */
-    await scope.update("sources", {
-        config: {
-          ...((source.config as Record<string, unknown> | null) ?? {}),
-          discovered_feeds: extraction.discoveredFeeds.slice(0, 5),
-        },
-      })
-      .eq("id", sourceId);
+    config = { ...config, discovered_feeds: extraction.discoveredFeeds.slice(0, 5) };
+  }
+
+  if (config !== storedConfig) {
+    await scope.update("sources", { config }).eq("id", sourceId);
   }
 
   return {
@@ -250,6 +263,7 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
       events,
       companies,
       merged_evidence: merged,
+      ...(pageChanged ? { page_changed: true } : {}),
       ...(skippedExtraction ? { extraction_skipped: skippedExtraction } : {}),
     },
   };

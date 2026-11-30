@@ -1209,6 +1209,8 @@ Note the free-text Company sizes / Regions here vs. fixed option chips in onboar
 | ⏸ Pause {name} | SA `setSourceEnabledAction(false)` → source moves to "Recommended" with badge "Paused by you" |
 | 🗑 Remove {name} (single click) | SA `deleteSourceAction` → **Confirmed** banner "{name} removed." + **Undo** (SA `restoreSourceAction`) — the only undo in the app |
 
+**A page that changes (ML-12):** a source that is one web page (not a feed) keeps a fingerprint of its sentences in `sources.config.page_print` (hashes, never the text). On the next scan a material change — at least 3 sentences added or removed, or any added sentence that reads like a price — on the domain of a live company becomes dated evidence on that company (kind fact, the page as source, the first new sentence as excerpt: "The pricing page changed between {date} and {date}: …"), and the company is rescored. Not a trigger: whether it counts toward why now is a scoring decision. The first scan only stores the fingerprint. `packages/jobs/src/page-change.ts`.
+
 **Recommended for your ICP** ("Suggested, not enabled"):
 | Element | Action |
 |---|---|

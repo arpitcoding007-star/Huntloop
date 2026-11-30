@@ -15,6 +15,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
+          "**Pages that change.** A source that is a single page, such as a company's pricing or careers page, is compared with its last reading. When it changes in earnest (several sentences, or any price), the change is recorded on that company as dated evidence quoting the new text, and the company is scored again. Only short fingerprints of the page are kept, never a copy.",
           "**Why an address is not used.** When none of a contact's addresses will be emailed, the opportunity page shows the address struck through and says why: it bounced, they asked not to be emailed, it is on the do-not-contact list, the verifier could not confirm it, or the provider withheld it.",
           "**The home page's questions, for search engines and assistants.** Every question and answer in the home page's help is now also published as `FAQPage` structured data, word for word, from the same list the page shows.",
           "**A scorecard for each data provider.** Operate now shows, per provider over the last 30 days, how many calls it answered, what it cost in credits, and of the email addresses it supplied, how many were confirmed and how many later bounced. The workspace's own numbers, not the provider's sales page.",
