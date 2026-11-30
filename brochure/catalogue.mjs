@@ -199,6 +199,7 @@ export const CATS = [
 ["View the funnel with period comparison","B","-","perf.page"],
 ["Measure reply rate, meeting rate and time to answer","B","-","perf.page"],
 ["Track the five activation steps","B","-","perf.page"],
+["See how long the first opportunity took after sign-up","B","-","suite:web"],
 ["Break results down by channel, source, trigger, owner and product, including wins","B","-","suite:web perf.page"],
 ["Summarize a period with AI, using computed figures only","B","A","perf.summary"],
 ["Set team goals and track pace","B","-","perf.goals"],

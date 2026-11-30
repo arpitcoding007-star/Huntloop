@@ -173,6 +173,11 @@ test.describe("performance", () => {
     expect(errors).toEqual([]);
   });
 
+  test("says how long the first opportunity took, in minutes (ML-19)", async ({ page }) => {
+    await page.goto(`/${ORG}/performance`);
+    await expect(page.getByTestId("time-to-first-opportunity")).toHaveText("First opportunity 18 minutes after the workspace was created.");
+  });
+
   test("periods are links", async ({ page }) => {
     await page.goto(`/${ORG}/performance`);
     await page.getByRole("link", { name: "Last 90 days" }).click();

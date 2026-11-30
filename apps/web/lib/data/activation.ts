@@ -18,6 +18,8 @@ export interface ActivationRow {
   signedUpAt: string;
   onboardingCompletedAt: string | null;
   firstWarmAt: string | null;
+  /** The earliest opportunity of any priority (ML-19); not in `org_activation`, read beside it. */
+  firstOpportunityAt?: string | null;
   firstSendAt: string | null;
   firstReplyAt: string | null;
   firstMeetingAt: string | null;
@@ -54,6 +56,22 @@ export interface ActivationSummary {
   replies30d: number;
   drafts30d: number;
   meetings30d: number;
+  /**
+   * Workspace created → first opportunity, as words ("18 minutes"), or null
+   * before there is one (ML-19). Days alone could not tell a two-minute
+   * first run from a slow one: both are "day 0".
+   */
+  timeToFirstOpportunity: string | null;
+}
+
+/** A duration as a person says it: minutes under two hours, hours under two days, then days. */
+export function describeDuration(ms: number): string {
+  const minutes = Math.max(0, Math.floor(ms / 60_000));
+  if (minutes < 1) return "under a minute";
+  if (minutes < 120) return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${hours} hours`;
+  return `${Math.round(hours / 24)} days`;
 }
 
 const DAY_MS = 24 * 3600_000;
@@ -119,6 +137,9 @@ export function summarizeActivation(row: ActivationRow, org: string): Activation
     replies30d: row.replies30d,
     drafts30d: row.drafts30d,
     meetings30d: row.meetings30d,
+    timeToFirstOpportunity: row.firstOpportunityAt
+      ? describeDuration(Date.parse(row.firstOpportunityAt) - Date.parse(row.signedUpAt))
+      : null,
   };
 }
 
@@ -127,6 +148,7 @@ const DEMO_ROW: ActivationRow = {
   signedUpAt: "2026-11-02T09:00:00.000Z",
   onboardingCompletedAt: "2026-11-02T09:20:00.000Z",
   firstWarmAt: "2026-11-02T09:18:00.000Z",
+  firstOpportunityAt: "2026-11-02T09:18:00.000Z",
   firstSendAt: null,
   firstReplyAt: null,
   firstMeetingAt: null,
@@ -147,6 +169,14 @@ export async function getActivation(orgSlug: string): Promise<Loaded<ActivationS
       if (!viewer || viewer.kind !== "member") {
         throw new Error(`getActivation: no membership resolved for "${orgSlug}" on a live database.`);
       }
+      /* ML-19: the earliest opportunity, removed ones included: it happened. */
+      const first = db
+        .from("opportunities")
+        .select("created_at")
+        .eq("org_id", viewer.orgId)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
       const { data, error } = await db
         .from("org_activation")
         .select(
@@ -157,12 +187,15 @@ export async function getActivation(orgSlug: string): Promise<Loaded<ActivationS
         .maybeSingle();
       if (error) throw new Error(`getActivation: ${error.message}`);
       if (!data) return null;
+      const { data: firstOpp, error: firstError } = await first;
+      if (firstError) throw new Error(`getActivation first opportunity: ${firstError.message}`);
       const r = data as unknown as Record<string, unknown>;
       return summarizeActivation(
         {
           signedUpAt: String(r.signed_up_at),
           onboardingCompletedAt: t(r.onboarding_completed_at),
           firstWarmAt: t(r.first_warm_at),
+          firstOpportunityAt: t((firstOpp as { created_at?: unknown } | null)?.created_at),
           firstSendAt: t(r.first_send_at),
           firstReplyAt: t(r.first_reply_at),
           firstMeetingAt: t(r.first_meeting_at),

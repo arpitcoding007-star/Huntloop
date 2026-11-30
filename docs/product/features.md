@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-258 capabilities.
+259 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 219 |
+| Built and tested | 220 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -321,6 +321,7 @@ What is working.
 | View the funnel with period comparison | Built and tested |  |  |
 | Measure reply rate, meeting rate and time to answer | Built and tested |  |  |
 | Track the five activation steps | Built and tested |  |  |
+| See how long the first opportunity took after sign-up | Built and tested |  |  |
 | Break results down by channel, source, trigger, owner and product, including wins | Built and tested |  |  |
 | Summarize a period with AI, using computed figures only | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Set team goals and track pace | Built and tested |  |  |

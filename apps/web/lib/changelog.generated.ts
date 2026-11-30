@@ -15,6 +15,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
+          "**Time to the first opportunity.** Performance now says how long after the workspace was created the first opportunity arrived, in minutes, hours or days, where it used to say only \"day 0\".",
           "**How the score moved.** An opportunity scored more than once shows each scoring, newest first: the score, how much it changed, when, and which of the eight dimensions moved it.",
           "**Two-step changes in the activity log.** Turning on two-step sign-in, and removing an authenticator, now appear in the workspace's activity log, so an administrator can see when someone's sign-in protection changed.",
           "**Pages that change.** A source that is a single page, such as a company's pricing or careers page, is compared with its last reading. When it changes in earnest (several sentences, or any price), the change is recorded on that company as dated evidence quoting the new text, and the company is scored again. Only short fingerprints of the page are kept, never a copy.",

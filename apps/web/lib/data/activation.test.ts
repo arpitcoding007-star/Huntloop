@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizeActivation, type ActivationRow } from "./activation";
+import { describeDuration, summarizeActivation, type ActivationRow } from "./activation";
 
 /**
  * The activation summary (ANL-301): which step the workspace is on, the 7-day
@@ -20,6 +20,25 @@ const base: ActivationRow = {
   draftsRejected30d: 0,
   meetings30d: 0,
 };
+
+describe("time to first opportunity (ML-19)", () => {
+  it("says minutes for a fast first run, where days would say day 0", () => {
+    const s = summarizeActivation({ ...base, firstOpportunityAt: "2026-11-01T10:18:30.000Z" }, "acme");
+    expect(s.timeToFirstOpportunity).toBe("18 minutes");
+  });
+
+  it("is null before the first opportunity, not zero", () => {
+    expect(summarizeActivation(base, "acme").timeToFirstOpportunity).toBeNull();
+  });
+
+  it("moves to hours, then days", () => {
+    expect(describeDuration(30_000)).toBe("under a minute");
+    expect(describeDuration(60_000)).toBe("1 minute");
+    expect(describeDuration(119 * 60_000)).toBe("119 minutes");
+    expect(describeDuration(5 * 3600_000)).toBe("5 hours");
+    expect(describeDuration(3 * 86_400_000)).toBe("3 days");
+  });
+});
 
 describe("summarizeActivation", () => {
   it("points a brand-new workspace at its first warm opportunity", () => {

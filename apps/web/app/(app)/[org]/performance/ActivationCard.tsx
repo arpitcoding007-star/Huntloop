@@ -86,6 +86,12 @@ export function ActivationCard({ summary }: { summary: ActivationSummary }) {
           })}
         </ol>
 
+        {summary.timeToFirstOpportunity && (
+          <p className="mt-3 text-ui text-fg-secondary" data-testid="time-to-first-opportunity">
+            First opportunity <span className="font-medium text-fg">{summary.timeToFirstOpportunity}</span> after the workspace was created.
+          </p>
+        )}
+
         {nextStep && (
           <p className="mt-3 text-ui text-fg-secondary">
             <span className="font-medium text-fg">Next: {nextStep.label.toLowerCase()}.</span> {nextStep.next}{" "}
