@@ -1,4 +1,5 @@
 import type { TenantClient } from "@huntloop/db";
+import type { SuppressionRow } from "@huntloop/db/contact";
 import type { EvidenceItem } from "@huntloop/ui";
 import { DEFAULT_QUIET_AFTER_BUSINESS_DAYS, parseOrgProfile } from "@huntloop/db/org-profile";
 import { NOW as FIXTURE_NOW, OPPORTUNITIES, findOpportunity } from "../fixtures/opportunities";
@@ -224,14 +225,15 @@ export async function getOpportunity(
         .filter((p) => p.deleted_at === null)
         .map((p) => p.id);
 
-      const [evidence, viewerId, fit, context] = await Promise.all([
+      const [evidence, viewerId, fit, context, suppressions] = await Promise.all([
         evidenceFor(db, orgId, id, (data as { company_id: string }).company_id),
         currentUserId(db),
         contactFitFor(db, orgId, personIds),
         detailContext(db, orgId, id),
+        suppressionsFor(db, orgId, row),
       ]);
 
-      return mapDetail(row, evidence, viewerId, fit, context);
+      return mapDetail(row, evidence, viewerId, fit, context, suppressions);
     },
     () => {
       const fixture = findOpportunity(id);
@@ -267,7 +269,7 @@ export async function getOpportunity(
         nextStep: null,
         nextAction: action,
         recommendedAction: action.text,
-        buyers: fixture.buyers.map((b, i) => ({ ...b, id: `${fixture.id}-buyer-${i}` })),
+        buyers: fixture.buyers.map((b, i) => ({ ...b, skippedEmail: null, id: `${fixture.id}-buyer-${i}` })),
       };
     },
   );
@@ -281,6 +283,35 @@ export async function getOpportunity(
  * back to the verdict-only rule, which is still true — it never makes the page
  * fail.
  */
+/**
+ * The do-not-contact rows that apply to this company's people (ML-15): each
+ * address and the company's domain. Without them the page offered a bounced
+ * or opted-out address as one outreach would use, and the sender refused it.
+ */
+async function suppressionsFor(db: TenantClient, orgId: string, row: DetailQueryRow): Promise<SuppressionRow[]> {
+  const emails = new Set<string>();
+  const domains = new Set<string>();
+  if (row.companies?.canonical_domain) domains.add(String(row.companies.canonical_domain).toLowerCase());
+  for (const p of row.companies?.people ?? []) {
+    if (p.deleted_at !== null) continue;
+    for (const c of p.contact_points) {
+      if (c.kind !== "email" || c.deleted_at !== null || !c.value.includes("@")) continue;
+      const v = c.value.trim().toLowerCase();
+      emails.add(v);
+      domains.add(v.slice(v.lastIndexOf("@") + 1));
+    }
+  }
+  if (emails.size === 0) return [];
+  const values = [...emails, ...domains].slice(0, 200);
+  const { data, error } = await db.from("suppressions").select("kind, value, source").eq("org_id", orgId).in("value", values).limit(400);
+  if (error) throw new Error(`getOpportunity suppressions: ${error.message}`);
+  return ((data ?? []) as { kind: string; value: string; source: string | null }[]).map((s) => ({
+    kind: String(s.kind),
+    value: String(s.value),
+    source: s.source ?? null,
+  }));
+}
+
 async function detailContext(db: TenantClient, orgId: string, opportunityId: string): Promise<DetailContext> {
   const [touch, thread, enrolled, org] = await Promise.all([
     db

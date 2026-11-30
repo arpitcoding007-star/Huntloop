@@ -3,7 +3,9 @@ import {
   isPlaceholderEmail,
   isSendableEmail,
   isVerifiedEmail,
+  unsendableReason,
   verificationLabel,
+  type SuppressionRow,
 } from "@huntloop/db/contact";
 import { DEFAULT_QUIET_AFTER_BUSINESS_DAYS } from "@huntloop/db/org-profile";
 import {
@@ -153,6 +155,13 @@ export interface OpportunityDetail {
     unverifiedEmail: string | null;
     /** The status word for whichever address is shown. */
     emailStatus: string | null;
+    /**
+     * An address outreach will not send to, and why (ML-15): suppressed
+     * (bounced, opted out, do-not-contact), risky, undeliverable, or a
+     * provider's placeholder. Set only when neither `email` nor
+     * `unverifiedEmail` is — a suppressed address is never shown as a link.
+     */
+    skippedEmail: { value: string; reason: string } | null;
     linkedin: string | null;
     /**
      * `contact_fit_scores.score`, 0–100, or null when this person has not
@@ -608,6 +617,7 @@ export function mapDetail(
   viewerId: string | null,
   fit: ContactFit = new Map(),
   context: DetailContext = NO_CONTEXT(),
+  suppressions: readonly SuppressionRow[] = [],
 ): OpportunityDetail {
   const score = latestScore(r.opportunity_scores);
   const triggers = liveTriggers(r.companies.company_triggers);
@@ -621,7 +631,11 @@ export function mapDetail(
          `verification_status` says whether it was checked. An unverified
          address is not shown as a mailto — it is a guess, and a guess rendered
          as a link is a guess that gets sent. */
-      const emails = contacts.filter((c) => c.kind === "email" && !isPlaceholderEmail(c.value));
+      /* ML-15: a suppressed address is not one outreach will use, whatever
+         its status says, so it is not offered as one. With no status passed,
+         unsendableReason answers only for placeholders and suppressions. */
+      const allEmails = contacts.filter((c) => c.kind === "email");
+      const emails = allEmails.filter((c) => unsendableReason(c.value, null, suppressions) === null);
       const email = emails.find((c) => isVerifiedEmail(c.verification_status));
       /* TRUST-004: the sender mails unverified addresses, so hiding them here
          told the user "no address" about the one that would be used. */
@@ -639,6 +653,7 @@ export function mapDetail(
         emailConfidence: email?.confidence ?? null,
         unverifiedEmail: unverified?.value ?? null,
         emailStatus: verificationLabelFor(email ?? unverified),
+        skippedEmail: email || unverified ? null : skipped(allEmails, suppressions),
         linkedin: linkedin?.value ?? null,
         fitScore: ranked?.score ?? null,
         fitReason: ranked?.explanation ?? null,
@@ -735,4 +750,21 @@ export function mapDetail(
       strength: t.strength ?? null,
     })),
   };
+}
+
+/**
+ * The address to explain when there is none to send to (ML-15): the first
+ * one with a reason, verified ones first, so the sentence describes the best
+ * address the person had rather than a placeholder beside it.
+ */
+function skipped(
+  emails: readonly { value: string; verification_status: string | null }[],
+  suppressions: readonly SuppressionRow[],
+): { value: string; reason: string } | null {
+  const ordered = [...emails].sort((a, b) => Number(isPlaceholderEmail(a.value)) - Number(isPlaceholderEmail(b.value)));
+  for (const c of ordered) {
+    const reason = unsendableReason(c.value, c.verification_status, suppressions);
+    if (reason) return { value: isPlaceholderEmail(c.value) ? "Address withheld" : c.value, reason };
+  }
+  return null;
 }

@@ -691,6 +691,49 @@ export function isSendableEmail(value: string | null | undefined, status: string
   return status !== "undeliverable" && status !== "risky";
 }
 
+/** One row of `suppressions`, as far as the reason for a refusal needs it. */
+export interface SuppressionRow {
+  kind: string;
+  value: string;
+  source: string | null;
+}
+
+/**
+ * Why outreach will not send to this address, in words a person reads, or
+ * null when it would (ML-15).
+ *
+ * The order is the order of certainty. A placeholder is not an address at
+ * all; a suppression is something that happened (a bounce, an opt-out, a
+ * person's decision) and stops every send whatever the status says; the
+ * statuses are a verifier's judgement. `risky` is stored without the
+ * verifier's own word, so its sentence names both things it can mean —
+ * a domain that accepts every address, or a known complainer — rather than
+ * guessing which (`zerobounce.ts` mapStatus).
+ */
+export function unsendableReason(
+  value: string | null | undefined,
+  status: string | null | undefined,
+  suppressions: readonly SuppressionRow[] = [],
+): string | null {
+  if (isPlaceholderEmail(value)) return "The provider withheld the real address, so there is nothing to send to.";
+  const address = String(value).trim().toLowerCase();
+  const domain = address.slice(address.lastIndexOf("@") + 1);
+  const own = suppressions.find((s) => s.kind === "email" && s.value.trim().toLowerCase() === address);
+  if (own) {
+    if (own.source === "bounce") return "A message to this address bounced, so nothing more is sent to it.";
+    if (own.source === "unsubscribe" || own.source === "reply") return "They asked not to be emailed.";
+    return "This address is on the do-not-contact list.";
+  }
+  if (suppressions.some((s) => s.kind === "domain" && s.value.trim().toLowerCase() === domain)) {
+    return "Their company's domain is on the do-not-contact list.";
+  }
+  if (status === "undeliverable") return "The verifier found the mailbox does not exist or should not be mailed, or a message to it bounced.";
+  if (status === "risky") {
+    return "The verifier could not confirm the mailbox, because the domain accepts every address, or flagged it as a known complainer.";
+  }
+  return null;
+}
+
 /** The words a person reads for each status. */
 export function verificationLabel(status: string | null | undefined): string {
   switch (status) {

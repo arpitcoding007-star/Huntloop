@@ -403,6 +403,18 @@ export default async function OpportunityPage({
                             {b.unverifiedEmail}
                             <span className="text-warning-text">· {b.emailStatus ?? "unverified"}</span>
                           </span>
+                        ) : b.skippedEmail ? (
+                          /* ML-15: an address outreach will not use, struck
+                             through, with the reason beside it rather than a
+                             bare "no address" that hides why. */
+                          <span data-testid="skipped-email" className="flex w-full flex-col items-start gap-1">
+                            <span className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-md border border-dashed border-line px-2 text-caption text-fg-muted">
+                              <Mail className="size-3 shrink-0" strokeWidth={1.75} />
+                              <span className="truncate line-through">{b.skippedEmail.value}</span>
+                              <span className="shrink-0">· not sent to</span>
+                            </span>
+                            <span className="text-caption leading-snug text-fg-muted">{b.skippedEmail.reason}</span>
+                          </span>
                         ) : (
                           /* No address is a real answer. Rendering a guessed
                              one would be the §78 failure this avoids. */

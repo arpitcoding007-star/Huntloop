@@ -808,6 +808,7 @@ On success the panel closes and the "{n} enrolled" confirmation shows under the 
 | **Research this** ("What would raise confidence" card, `canSpend`) | SA `askResearchAction` → research requested on the engine's next run. Hidden, and refused by the SA and the database, when the company was met through the Exchange (0066) |
 | Evidence list items | Source links (external) |
 | Decision makers: email chip | `mailto:` (only verified addresses shown); LinkedIn icon → external profile |
+| Decision makers: address not sent to (ML-15) | When no usable address exists: the address struck through, "· not sent to", and the reason below — bounced, asked not to be emailed, on the do-not-contact list (address or domain, from `suppressions`), undeliverable, risky (catch-all or known complainer; the verifier's own word is not stored), or "Address withheld" for a provider placeholder. A suppressed address is never shown as a `mailto:` whatever its status. Rule: `unsendableReason` in `packages/db/src/contact.ts` |
 | Decision makers empty | "Buyer identification incomplete" |
 | **AgentPanel "Ask about {company}"** | See below |
 

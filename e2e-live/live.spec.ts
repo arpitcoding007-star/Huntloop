@@ -348,6 +348,26 @@ test("each mailbox shows its last 30 days against the bounce and spam lines (ML-
   await clean("mailbox health");
 });
 
+test("an opportunity says why a contact's address is not sent to: bounced, risky (ML-15)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const [opp] = await sql<{ id: string; company_id: string }>(`select id, company_id from opportunities where org_id = $1 order by created_at limit 1`, [o!.id]);
+  const [bounced] = await sql<{ id: string }>(`insert into people (org_id, company_id, first_name, last_name) values ($1, $2, 'Bounce', 'Dana-${stamp}') returning id`, [o!.id, opp!.company_id]);
+  const [risky] = await sql<{ id: string }>(`insert into people (org_id, company_id, first_name, last_name) values ($1, $2, 'Risky', 'Lee-${stamp}') returning id`, [o!.id, opp!.company_id]);
+  /* A verified address that later bounced (case differs from the suppression), and a catch-all. */
+  await sql(`insert into contact_points (org_id, person_id, kind, value, verification_status) values ($1, $2, 'email', $3, 'deliverable')`, [o!.id, bounced!.id, `Dana-${stamp}@skip.test`]);
+  await sql(`insert into suppressions (org_id, kind, value, source) values ($1, 'email', $2, 'bounce')`, [o!.id, `dana-${stamp}@skip.test`]);
+  await sql(`insert into contact_points (org_id, person_id, kind, value, verification_status) values ($1, $2, 'email', $3, 'risky')`, [o!.id, risky!.id, `lee-${stamp}@skip.test`]);
+
+  await page.goto(`/${ACME}/opportunities/${opp!.id}`);
+  const skippedFor = (name: string) => page.getByRole("listitem").filter({ hasText: name }).getByTestId("skipped-email");
+  await expect(skippedFor(`Dana-${stamp}`)).toContainText("bounced");
+  await expect(page.locator(`a[href="mailto:Dana-${stamp}@skip.test"]`)).toHaveCount(0);
+  await expect(skippedFor(`Lee-${stamp}`)).toContainText("accepts every address");
+  await sql(`update people set deleted_at = now() where id in ($1, $2)`, [bounced!.id, risky!.id]);
+  await clean("skipped addresses");
+});
+
 test("Operate scores each provider on its own ledger: answers, credits, confirmed and bounced addresses (ML-14)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

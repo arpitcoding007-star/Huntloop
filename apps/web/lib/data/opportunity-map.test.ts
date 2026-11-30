@@ -490,6 +490,53 @@ describe("mapDetail", () => {
     expect(mapped.buyers[0]?.unverifiedEmail).toBeNull();
   });
 
+  const withEmails = (points: { value: string; verification_status: string }[]) =>
+    detail({
+      companies: {
+        ...detail().companies,
+        people: [person({ contact_points: points.map((p) => ({ kind: "email", confidence: null, deleted_at: null, ...p })) })],
+      },
+    });
+
+  it("says why an address is not sent to: risky, undeliverable, withheld (ML-15)", () => {
+    const risky = mapDetail(withEmails([{ value: "all@alphio.ai", verification_status: "risky" }]), [], null).buyers[0]!;
+    expect(risky.skippedEmail?.value).toBe("all@alphio.ai");
+    expect(risky.skippedEmail?.reason).toMatch(/accepts every address|known complainer/);
+
+    const gone = mapDetail(withEmails([{ value: "gone@alphio.ai", verification_status: "undeliverable" }]), [], null).buyers[0]!;
+    expect(gone.skippedEmail?.reason).toMatch(/does not exist/);
+
+    const locked = mapDetail(withEmails([{ value: "email_not_unlocked@domain.com", verification_status: "provider_verified" }]), [], null).buyers[0]!;
+    expect(locked.skippedEmail).toEqual({ value: "Address withheld", reason: expect.stringMatching(/withheld/) });
+  });
+
+  it("does not offer a verified address that bounced or opted out, and says which (ML-15)", () => {
+    const row = withEmails([{ value: "Dana@Alphio.ai", verification_status: "deliverable" }]);
+    const bounced = mapDetail(row, [], null, undefined, undefined, [{ kind: "email", value: "dana@alphio.ai", source: "bounce" }]).buyers[0]!;
+    expect(bounced.email).toBeNull();
+    expect(bounced.unverifiedEmail).toBeNull();
+    expect(bounced.skippedEmail).toEqual({ value: "Dana@Alphio.ai", reason: expect.stringMatching(/bounced/) });
+
+    const optedOut = mapDetail(row, [], null, undefined, undefined, [{ kind: "email", value: "dana@alphio.ai", source: "unsubscribe" }]).buyers[0]!;
+    expect(optedOut.skippedEmail?.reason).toBe("They asked not to be emailed.");
+
+    const domain = mapDetail(row, [], null, undefined, undefined, [{ kind: "domain", value: "alphio.ai", source: null }]).buyers[0]!;
+    expect(domain.skippedEmail?.reason).toMatch(/domain is on the do-not-contact list/);
+  });
+
+  it("explains nothing when an address is usable, and prefers the usable one", () => {
+    const ok = mapDetail(
+      withEmails([
+        { value: "gone@alphio.ai", verification_status: "undeliverable" },
+        { value: "dana@alphio.ai", verification_status: "deliverable" },
+      ]),
+      [],
+      null,
+    ).buyers[0]!;
+    expect(ok.email).toBe("dana@alphio.ai");
+    expect(ok.skippedEmail).toBeNull();
+  });
+
   it("shows a verified address with the confidence it was recorded at", () => {
     const mapped = mapDetail(
       detail({

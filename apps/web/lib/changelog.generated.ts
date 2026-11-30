@@ -15,6 +15,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
+          "**Why an address is not used.** When none of a contact's addresses will be emailed, the opportunity page shows the address struck through and says why: it bounced, they asked not to be emailed, it is on the do-not-contact list, the verifier could not confirm it, or the provider withheld it.",
           "**The home page's questions, for search engines and assistants.** Every question and answer in the home page's help is now also published as `FAQPage` structured data, word for word, from the same list the page shows.",
           "**A scorecard for each data provider.** Operate now shows, per provider over the last 30 days, how many calls it answered, what it cost in credits, and of the email addresses it supplied, how many were confirmed and how many later bounced. The workspace's own numbers, not the provider's sales page.",
           "**How each mailbox is doing.** Under every connected mailbox on Outreach: the last 30 days of sends, and how many bounced, opted out or answered negatively, against Gmail's and Yahoo's 0.3% spam line and the usual 2% bounce warning. Complaints show only when one was reported; a personal mailbox is never told, so the line does not print a reassuring 0%.",
@@ -44,6 +45,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Fixed",
         "entries": [
+          "An address that had bounced or opted out was still shown on an opportunity as a working email link when its verification said deliverable. Sending already refused it; now the page agrees.",
           "Recent pages in search showed names with the letter \"s\" missing.",
           "Opening one Exchange notification marked every Exchange notification read. It now reads only that one (migration 0074); **Mark all read** still reads them all.",
           "The search box opens with suggestions before you type: the top of Needs you, the last pages and records you opened here, what you can create, then every page. A question (\"who replied this week?\") gets an **Ask Huntloop** row that opens the assistant with it filled in; nothing is sent until you press Send. `/` opens it, and **⋯ → Turn off single-key shortcuts** turns `/`, `?`, `[` and `]` off for anyone who needs them off. A viewer is no longer offered \"Analyze …\", which their role cannot run. Step 4 of `design/navigation/PLAN.md`; all eight steps are done.",

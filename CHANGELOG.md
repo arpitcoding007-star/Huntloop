@@ -9,6 +9,10 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **Why an address is not used.** When none of a contact's addresses will be
+  emailed, the opportunity page shows the address struck through and says
+  why: it bounced, they asked not to be emailed, it is on the do-not-contact
+  list, the verifier could not confirm it, or the provider withheld it.
 - **The home page's questions, for search engines and assistants.** Every
   question and answer in the home page's help is now also published as
   `FAQPage` structured data, word for word, from the same list the page shows.
@@ -79,6 +83,9 @@ ship from.
 - The public site uses the same type sizes as the app.
 
 ### Fixed
+- An address that had bounced or opted out was still shown on an
+  opportunity as a working email link when its verification said
+  deliverable. Sending already refused it; now the page agrees.
 - Recent pages in search showed names with the letter "s" missing.
 - Opening one Exchange notification marked every Exchange notification
   read. It now reads only that one (migration 0074); **Mark all read**

@@ -66,6 +66,7 @@ export const CATS = [
 ["Verify an email address before use","B","DE","onb.7-first-run suite:providers"],
 ["Show LinkedIn profile and phone when a provider supplies them","B","DE","onb.7-first-run suite:providers"],
 ["Reject guessed and placeholder addresses","B","-","suite:providers imp.csv"],
+["Show why a contact's address is not sent to: bounced, opted out, risky or undeliverable","B","-","suite:live"],
 ["Fall back to a second provider when the first fails","B","DE","suite:providers"],
 ]],
 ["Company Research and Intelligence", "What is known, and how it is known", [
