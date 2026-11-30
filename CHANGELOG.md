@@ -9,6 +9,11 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **A home page that moves by itself.** The examples under the headline turn
+  on their own and still answer a drag, a key or an arrow at once, with a
+  button to pause them. The scattered list of companies sorts itself as you
+  scroll to it. The questions section has grown to 43 answers, searchable and
+  grouped by topic, with the most asked shown first.
 - **Results for each step of a campaign.** Under every email step that has
   gone out: how many were sent, replied, replied warmly, booked a meeting or
   opted out, credited to the last step sent before the answer. A reply rate
@@ -38,6 +43,15 @@ ship from.
 - The workspace menu lists the workspaces you opened most recently first.
 
 ### Changed
+- **One left edge per page.** Section headings, tabs, figures and card borders
+  now start where the page title does; only what is inside a card is
+  indented. Text buttons that start a line line up with the text above them,
+  the gap between sections is the same on every page, and a page header's
+  controls scroll inside the screen instead of pushing past it on a phone.
+- **The home page's navigation sits in the centre**, the logo takes you back
+  to the top, and each section fills the screen so a jump lands it cleanly.
+  Pricing is no longer on the home page: start with a workspace, and see your
+  plan's limits inside the app.
 - On Opportunities, the search bar stays at the top as you scroll, and with
   rows ticked it is the bar with their bulk actions.
 - Every page's title, badges and actions use one header, record pages

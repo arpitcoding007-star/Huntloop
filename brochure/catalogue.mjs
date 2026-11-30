@@ -8,7 +8,8 @@ export const STATUS = { L: "Live", B: "Built and tested", P: "Partial", X: "Not 
 export const NEEDS = { E: "Engine schedule (CRON_SECRET and a scheduler)", A: "AI key (ANTHROPIC_API_KEY)", D: "Data provider keys", M: "Google or Microsoft mailbox sign-in", K: "Encryption key (MAILBOX_ENCRYPTION_KEY)", R: "Email sender (RESEND_API_KEY, EMAIL_FROM)", X: "Exchange switch (HUNTLOOP_EXCHANGE)" };
 export const CATS = [
 ["Public Website", "What anyone can use without an account", [
-["View product, pricing and use-case pages","L","-","prod:pages"],
+["View product and use-case pages","L","-","prod:pages"],
+["Browse 43 searchable answers on the home page, grouped by topic","B","-","suite:web"],
 ["Compare approaches: list tools, AI SDRs, hiring, manual work","L","-","prod:pages pub.pages"],
 ["Switch between light, dark and system themes","L","-","prod:pages theme"],
 ["Read terms, privacy and acceptable-use pages","P","-","prod:pages","Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding"],
@@ -280,7 +281,7 @@ export const CATS = [
 ["Use SSO or SCIM","C","","code:absent"],
 ]],
 ["Plans and Billing", "Usage and payment", [
-["View Free, Growth and Scale plans","L","-","prod:plans"],
+["See the Free, Growth and Scale plans' limits inside the app (not on the public site, by decision)","B","-","suite:live"],
 ["Enforce limits for AI runs and seats","B","-","plan.quota plan.seats"],
 ["Enforce limits for emails, enrichment and opportunities","B","E","suite:jobs"],
 ["Enforce limits on Exchange requests and introductions","B","X","suite:live"],

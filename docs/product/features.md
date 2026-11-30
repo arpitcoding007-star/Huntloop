@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-250 capabilities.
+251 capabilities.
 
 | Status | Count |
 |---|---|
-| Live | 8 |
-| Built and tested | 210 |
+| Live | 7 |
+| Built and tested | 212 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -55,7 +55,8 @@ What anyone can use without an account.
 
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
-| View product, pricing and use-case pages | Live |  |  |
+| View product and use-case pages | Live |  |  |
+| Browse 43 searchable answers on the home page, grouped by topic | Built and tested |  |  |
 | Compare approaches: list tools, AI SDRs, hiring, manual work | Live |  |  |
 | Switch between light, dark and system themes | Live |  |  |
 | Read terms, privacy and acceptable-use pages | Partial |  | Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding |
@@ -437,7 +438,7 @@ Usage and payment.
 
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
-| View Free, Growth and Scale plans | Live |  |  |
+| See the Free, Growth and Scale plans' limits inside the app (not on the public site, by decision) | Built and tested |  |  |
 | Enforce limits for AI runs and seats | Built and tested |  |  |
 | Enforce limits for emails, enrichment and opportunities | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Enforce limits on Exchange requests and introductions | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |

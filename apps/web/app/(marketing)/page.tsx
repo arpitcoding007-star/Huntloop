@@ -1,16 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Plus } from "lucide-react";
 import { BrandMark, ThemeToggle } from "@huntloop/ui";
 import { MobileNav } from "./MobileNav";
 import { ClosingMark } from "./_home/ClosingMark";
 import { Dial } from "./_home/Dial";
 import { FindReasons } from "./_home/FindReasons";
+import { Help } from "./_home/Help";
+import { helpItems } from "./_home/help-items";
 import { Loop } from "./_home/Loop";
 import { SnapToProblem } from "./_home/SnapToProblem";
 import { Tiles } from "./_home/Tiles";
 import "./_home/home.css";
-import { describeLimit, listPublicPlans, type Plan } from "../../lib/data/plans";
 import { IDENTITY, legalIsComplete } from "../../lib/legal";
 import { homeStructuredData, jsonLdText } from "../../lib/machine-readable";
 import { siteUrl } from "../../lib/site-url";
@@ -26,14 +26,14 @@ const LIVE: boolean = false;
 
 /**
  * The front door, in seven sections: hero, problem, features, how it works,
- * pricing and comparison, FAQ, closing.
+ * comparison, questions, closing.
  *
  * Rules it keeps:
  *
  *  · Every company on it is invented, and it says so.
  *  · It shows what is built, and says what is not switched on (`LIVE`).
- *  · Plans come from `listPublicPlans()`, the catalogue metering reads.
- *    There is no checkout, so no button pretends to sell a paid plan.
+ *  · No pricing (owner, 30 Nov 2026): onboarding comes first. Plan limits
+ *    are shown inside the app (Settings → General), where they apply.
  *  · Autonomy is described as it behaves: a person approves every message
  *    until an owner or admin says otherwise.
  *
@@ -42,8 +42,7 @@ const LIVE: boolean = false;
  * into an error screen. Their buttons read "Open workspace" instead.
  */
 export default async function LandingPage() {
-  const [destination, plans] = await Promise.all([resolveVisitorDestination(), listPublicPlans()]);
-  const next = continueTarget(destination);
+  const next = continueTarget(await resolveVisitorDestination());
 
   return (
     <div className="hm">
@@ -57,7 +56,7 @@ export default async function LandingPage() {
         <Problem />
         <Features />
         <HowItWorks />
-        <Pricing plans={plans} next={next} />
+        <Compare />
         <Faq />
         <Closing next={next} />
       </main>
@@ -77,15 +76,17 @@ function StartLink({ next, className = "btn" }: { next: ContinueTarget | null; c
   );
 }
 
+/** On this page the mark goes to the top of the page; it is the page it names. */
 function Logo() {
   return (
-    <Link
-      href="/"
+    <a
+      href="#top"
+      aria-label="Huntloop, back to the top"
       className="hl-focusable flex items-center gap-[9px] self-start rounded-sm text-section font-semibold tracking-[-0.03em] text-fg"
     >
       <BrandMark className="size-[26px]" />
       Huntloop
-    </Link>
+    </a>
   );
 }
 
@@ -96,14 +97,15 @@ function Logo() {
 const SECTIONS = [
   { href: "#features", label: "Features" },
   { href: "#how", label: "How it works" },
-  { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "FAQ" },
 ];
 
 function Nav({ next }: { next: ContinueTarget | null }) {
   return (
     <header className="sticky top-0 z-(--hl-z-sticky) h-[68px] border-b border-line-subtle bg-panel/82 backdrop-blur-[16px] backdrop-saturate-[1.6]">
-      <div className="f flex h-full items-center justify-between gap-4">
+      {/* Three columns, the outer two equal: the links sit in the centre of the
+          screen whatever the widths of the logo and the actions. */}
+      <div className="f grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4">
         <div className="flex">
           <Logo />
         </div>
@@ -114,7 +116,7 @@ function Nav({ next }: { next: ContinueTarget | null }) {
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="col-start-3 flex items-center justify-end gap-2 sm:gap-4">
           <ThemeToggle className="max-lg:hidden" />
           <MobileNav links={next ? SECTIONS : [...SECTIONS, { href: "/login", label: "Sign in" }]} />
           {next ? (
@@ -226,15 +228,7 @@ function HowItWorks() {
   );
 }
 
-/* ── 5 · Pricing and comparison ──────────────────────────────────────────── */
-
-function planSummary({ limits }: Plan) {
-  const seats = `${describeLimit(limits.seats)} seats`;
-  const found = `${describeLimit(limits.opportunities)} opportunities`;
-  return limits.emails === 0
-    ? `${found} and ${seats}. No sending.`
-    : `${found}, ${describeLimit(limits.emails)} emails and ${seats}.`;
-}
+/* ── 5 · Comparison ──────────────────────────────────────────────────────── */
 
 const APPROACHES = [
   ["List tools", "Names that match a filter", "Varies", "Usually written elsewhere"],
@@ -243,42 +237,15 @@ const APPROACHES = [
 ] as const;
 const COLUMNS = ["Approach", "Who to contact", "Why now", "What you send"] as const;
 
-function Pricing({ plans, next }: { plans: Plan[]; next: ContinueTarget | null }) {
+/* Pricing left this page on 30 Nov 2026 (owner): onboarding comes first. The
+   comparison stayed, because it answers "why this and not a list?" */
+function Compare() {
   return (
-    <section className="sc" id="pricing">
+    <section className="sc" id="compare">
       <div className="f">
         <div className="hd">
-          <h2 className="rise">Start free.</h2>
-          <p className="lead">
-            There is no checkout yet, so nothing here can charge you. Paid plans are what we intend to charge.
-          </p>
-        </div>
-        <div className="plans win">
-          {plans.map((plan) => (
-            <div key={plan.id}>
-              <h3>{plan.name}</h3>
-              <p className="pr tn">
-                ${(plan.priceCents / 100).toLocaleString()}
-                <small>a month</small>
-              </p>
-              <p className="sec tn">{planSummary(plan)}</p>
-              {/* A paid tier's button never creates a Free account under
-                  another name: it writes to us, or says there is nothing to
-                  buy yet. */}
-              {plan.priceCents === 0 ? (
-                <StartLink next={next} />
-              ) : IDENTITY.contactEmail ? (
-                <a
-                  className="btn s"
-                  href={`mailto:${IDENTITY.contactEmail}?subject=${encodeURIComponent(`Huntloop ${plan.name}`)}`}
-                >
-                  Talk to us about {plan.name}
-                </a>
-              ) : (
-                <p className="na">Not available yet</p>
-              )}
-            </div>
-          ))}
+          <h2 className="rise">Three ways to find customers.</h2>
+          <p className="lead">The difference is the reason: who to contact, why now, and what you can say.</p>
         </div>
         <div className="cmp" role="table" aria-label="Three approaches">
           <div role="row">
@@ -304,55 +271,17 @@ function Pricing({ plans, next }: { plans: Plan[]; next: ContinueTarget | null }
   );
 }
 
-/* ── 6 · FAQ ─────────────────────────────────────────────────────────────── */
-
-const QUESTIONS: { q: string; a: string }[] = [
-  {
-    q: "Can it email people without me?",
-    a: "Only if an owner or admin raises a campaign's level. New campaigns start at 0, where every message waits for a person.",
-  },
-  {
-    q: "Does a high score mean they will buy?",
-    a: "No. It means they fit and there is recent evidence. What cannot be measured stays Unknown.",
-  },
-  {
-    q: "Where does the data come from?",
-    a: "Company websites, public job boards, feeds you choose, your own files, and licensed providers once connected. Facts carry a source.",
-  },
-  {
-    q: "Does it replace my CRM?",
-    a: "No. It keeps its own pipeline and can push to HubSpot. Email goes from your own Gmail or Outlook.",
-  },
-  {
-    q: "Is my data private?",
-    a: "Workspace data is isolated in the database. You can export or erase it.",
-  },
-  ...(LIVE
-    ? []
-    : [
-        {
-          q: "What works today?",
-          a: "The website, sign-in pages and database are live. Research, sending and Exchange are built and tested, and not switched on.",
-        },
-      ]),
-];
+/* ── 6 · Questions ───────────────────────────────────────────────────────── */
 
 function Faq() {
   return (
     <section className="sc alt" id="faq">
       <div className="f faq">
-        <h2 className="rise">Fair questions.</h2>
         <div>
-          {QUESTIONS.map(({ q, a }) => (
-            <details key={q}>
-              <summary>
-                {q}
-                <Plus aria-hidden className="size-5" strokeWidth={1.8} />
-              </summary>
-              <p>{a}</p>
-            </details>
-          ))}
+          <h2 className="rise">Fair questions.</h2>
+          <p className="lead mt-4">How Huntloop works, what it will and will not do, and what is switched on today.</p>
         </div>
+        <Help items={helpItems(LIVE)} />
       </div>
     </section>
   );
@@ -427,9 +356,6 @@ function Footer() {
             </a>
             <a href="#how" className={footerLink}>
               How it works
-            </a>
-            <a href="#pricing" className={footerLink}>
-              Pricing
             </a>
             <a href="#faq" className={footerLink}>
               FAQ

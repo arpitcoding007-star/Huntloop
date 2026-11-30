@@ -102,8 +102,20 @@ html:has(.hm) {
   .sm {
     font-size: 13.5px;
   }
+  /* Every section below the hero is at least one screen tall under the 68px
+     header, with its content centred in it. A nav jump scrolls the section's
+     top to the header (scroll-padding-top above), so the heading lands at the
+     same place every time and the section's end sits at the bottom of the
+     screen instead of the next section peeking in (owner, 30 Nov 2026). A
+     section taller than the screen simply runs on. */
   .sc {
-    padding-block: clamp(76px, 9vw, 132px);
+    display: grid;
+    align-content: center;
+    min-height: calc(100svh - 68px);
+    padding-block: clamp(48px, 7vh, 96px);
+  }
+  .sc > .f {
+    width: 100%;
   }
   .alt {
     background: var(--hl-canvas);
@@ -965,6 +977,71 @@ html:has(.hm) {
   .faq details p {
     padding: 0 40px 20px 0;
     color: var(--hl-text-secondary);
+  }
+  .help .hs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--hl-border-default);
+    border-radius: 12px;
+    background: var(--hl-surface);
+    color: var(--hl-text-muted);
+  }
+  .help .hs:focus-within {
+    border-color: var(--hl-brand-vivid);
+  }
+  .help .hs input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    color: var(--hl-text);
+    font-size: 16px;
+    outline: none;
+  }
+  .help .ht {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .help .ht button {
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--hl-border-default);
+    border-radius: 999px;
+    font-size: 13.5px;
+    color: var(--hl-text-secondary);
+  }
+  .help .ht button[aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--hl-text);
+    color: var(--hl-panel);
+  }
+  .help .hc {
+    margin: 16px 0 4px;
+  }
+  /* On a phone the eleven topics would take six rows; one row that scrolls
+     sideways keeps the questions on the first screen. */
+  @media (max-width: 699px) {
+    .help .ht {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .help .ht button {
+      flex: none;
+    }
+  }
+  .help .hg h3 {
+    margin: 24px 0 4px;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hl-text-muted);
   }
 
   /* ── 7 · Closing ── */

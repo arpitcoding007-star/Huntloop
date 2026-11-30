@@ -25,10 +25,39 @@ const ITEMS = (() => {
     .sort((p, q) => p.r - q.r);
 })();
 
-/** A scattered list of names; the button keeps the three with a reason. */
+/** Before the sort starts, once most of the scatter is on screen. */
+const AUTO_DELAY_MS = 900;
+
+/**
+ * A scattered list of names that sorts itself: once most of it is on screen
+ * the three with a reason come forward (owner, 30 Nov 2026: no click needed),
+ * and scrolling away puts the list back so it plays again next time. The
+ * button still works; a person who uses it has taken over, and the scroll
+ * stops driving it for the rest of the visit.
+ */
 export function FindReasons() {
   const box = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
+  const manual = useRef(false);
+
+  useEffect(() => {
+    const el = box.current!;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const seen = new IntersectionObserver(
+      ([e]) => {
+        if (manual.current || !e) return;
+        clearTimeout(timer);
+        if (e.intersectionRatio >= 0.6) timer = setTimeout(() => !manual.current && setOn(true), AUTO_DELAY_MS);
+        else if (!e.isIntersecting) setOn(false);
+      },
+      { threshold: [0, 0.6] },
+    );
+    seen.observe(el);
+    return () => {
+      clearTimeout(timer);
+      seen.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const el = box.current!;
@@ -80,7 +109,14 @@ export function FindReasons() {
         ))}
       </div>
       <p className="row mt-5 justify-center">
-        <button type="button" className="btn" onClick={() => setOn(!on)}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            manual.current = true;
+            setOn(!on);
+          }}
+        >
           {on ? "Back to the list" : "Find the reasons"}
         </button>
       </p>

@@ -275,50 +275,57 @@ All public pages are reachable without a session. Signed-in visitors see the sam
 
 **Reached from:** direct/SEO, every "Huntloop" logo link (including the legal pages' and the invitation page's mark + wordmark), account menu "Huntloop home page", error pages "Go to the home page", 503 page, onboarding header logo.
 
-#### Sticky nav
+#### Sticky nav (68px; links centred on the screen: a three-column grid with equal outer columns)
 | Element | Action → Destination | Notes |
 |---|---|---|
-| Logo "Huntloop" | → `/` | |
-| Product | In-page anchor → `#discover` | Hidden < md (no mobile menu) |
-| How it works | → `#how` | Hidden < md |
-| Pricing | → `#pricing` | Hidden < md |
-| ThemeToggle | Theme switch | Hidden < sm (footer copy always present) |
-| Sign in | → `/login` | Anonymous/demo only |
-| **Start free** | → `/signup` | Anonymous/demo only |
+| Logo "Huntloop" | → `#top` (back to the top of this page) | aria-label "Huntloop, back to the top" |
+| Features · How it works · FAQ | In-page anchors `#features` · `#how` · `#faq` | From lg; below lg in MobileNav. No Pricing (owner, 30 Nov 2026: onboarding first) |
+| ThemeToggle | Theme switch | From lg (footer copy always present) |
+| Sign in | → `/login` | Anonymous only |
+| **Create a workspace** | → `/signup` | Anonymous only |
 | **Continue setup / Open workspace** | → `continueTarget` href | Signed-in only; replaces both above |
 
-#### Hero
-| Element | Action → Destination |
-|---|---|
-| **Start free** / signed-in CTA | → `/signup` or `continueTarget` href |
-| See how it works › | → `#how` |
-| *Dev: open onboarded workspace* | Dev builds only → `GET /dev/onboarded` → `resolveDestination()` path, or `/login?next=/dev/onboarded` if anonymous. 404 outside `next dev` |
+A jump lands the section's top under the header (`scroll-padding-top: 68px`); every section below the hero is at least one screen tall with its content centred, so the heading and the section's end both sit on screen.
 
-Hero mock, feature strip, "list is not the answer", loop diagram, Discover/Qualify/Evidence/Claim-kinds/In-control sections are **static** (no interactive elements) except:
-- "Show evidence ›" text link (Qualify section) → `#evidence`.
-
-#### Data & pricing section (`#pricing`)
-| Element | Shown when | Action |
-|---|---|---|
-| Read our data practices › | `legalIsComplete()` | → `/privacy` |
-| Plan cards (from `listPublicPlans()`) | Always | Static limits |
-| **Start free** (Free plan) | price = 0 | → `/signup` |
-| **Talk to us about {Plan}** | paid plan + `IDENTITY.contactEmail` set | `mailto:{contact}?subject=Huntloop {Plan}` (external mail client) |
-| "Not available yet" (inert) | paid plan, no contact email | None |
-
-Warning copy: "There is no checkout yet." — no billing flow exists anywhere in the product.
-
-#### Closing CTA
+#### 1 · Hero (`#top`)
 | Element | Action |
 |---|---|
-| Try it on your domain › | → `#domain` (scrolls to the input below) |
-| **DomainInput** (`#domain`) | See 2.2 |
+| **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href |
+| See how it works | → `#how` |
+| *Dev: open onboarded workspace* | Dev builds only → `GET /dev/onboarded` |
+| Dial (slider "Example companies") | Drag, arrow keys, or click a dot to turn. **Autoplay**: next company with a reason every 3.2s, only while on screen, not hovered, 6s after the last touch; off under reduced motion |
+| ← / → | Previous / next company with a reason |
+| Pause / Play the examples | Stops or resumes autoplay (aria-pressed) |
+
+One wheel step from the hero lands on `#problem` and one step up returns (`SnapToProblem`).
+
+#### 2 · Problem (`#problem`)
+The scatter of invented companies **sorts itself** 0.9s after 60% of it is on screen (the three with a reason come forward) and resets when scrolled out of view. **Find the reasons / Back to the list** toggles it by hand; using it stops the scroll from driving it for the visit.
+
+#### 3 · Features (`#features`) · 4 · How it works (`#how`)
+Interactive tiles and the loop (Next stage / Back, accept and activate at the end); see `e2e/home.spec.ts`.
+
+#### 5 · Comparison (`#compare`)
+Static table: list tools, conventional CRM, Huntloop. No plans or prices on the page.
+
+#### 6 · Questions (`#faq`)
+| Element | Action |
+|---|---|
+| Search box | Filters all 43 questions by every word typed, in question or answer; matches open |
+| Topic chips | Popular (default, the 8 marked `top`) · All · eleven topics; a second click returns to Popular |
+| Question rows | Native `<details>`, one answer each (`_home/help-items.ts`) |
+
+#### 7 · Closing
+| Element | Action |
+|---|---|
+| **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href |
+| Explore the demo | → `#how` |
 
 #### Footer
 | Column | Links |
 |---|---|
 | (left) | © year · ThemeToggle |
-| Product | How it works → `#how` · Pricing → `#pricing` · Compared to a list tool → `/compare/list-tools` · Compared to an AI SDR → `/compare/ai-sdr` |
+| Product | Features → `#features` · How it works → `#how` · FAQ → `#faq` · Compared to a list tool → `/compare/list-tools` · Compared to an AI SDR → `/compare/ai-sdr` |
 | Use cases | Founder-led sales → `/for/founder-led-sales` · Outbound teams → `/for/outbound-teams` · Agencies and consultants → `/for/agencies` · Account-based → `/for/account-based` |
 | Company | Contact (`mailto:`, only if contact email set) · Sign in → `/login` · Create an account → `/signup` |
 | Legal (only if `legalIsComplete()`) | Privacy → `/privacy` · Terms → `/terms` · Acceptable use → `/acceptable-use` |

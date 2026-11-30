@@ -87,10 +87,47 @@ test("the loop waits for a person, then closes", async ({ page }) => {
   await expect(page.getByTestId("loop-status")).toHaveText("Round 2, with your rule");
 });
 
-test("no paid plan can be started", async ({ page }) => {
-  const plans = page.locator("#pricing .plans > div");
-  await expect(plans).toHaveCount(3);
-  await expect(plans.locator('a[href="/signup"]')).toHaveCount(1);
+test("pricing is on neither the page nor the nav: onboarding comes first", async ({ page }) => {
+  await expect(page.locator("#pricing")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Pricing" })).toHaveCount(0);
+});
+
+test("the dial turns by itself, and the pause button stops it", async ({ page }) => {
+  const company = page.getByTestId("dial-company");
+  await expect(company).toContainText("Northwind Systems");
+  /* First autoplay step after the idle wait (6s) and one interval (3.2s). */
+  await expect(company).not.toContainText("Northwind Systems", { timeout: 15000 });
+  await page.getByRole("button", { name: "Pause the examples" }).click();
+  const held = await company.textContent();
+  await page.waitForTimeout(7000);
+  await expect(company).toHaveText(held!);
+  await expect(page.getByRole("button", { name: "Play the examples" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the companies sort themselves when the section comes into view", async ({ page }) => {
+  await page.locator("#problem").scrollIntoViewIfNeeded();
+  await expect(page.locator(".mess").getByText("Hiring finance, 3 days ago")).toBeVisible({ timeout: 5000 });
+  await expect(page.getByRole("button", { name: "Back to the list" })).toBeVisible();
+});
+
+test("a nav link lands its section under the header, and the logo goes back to the top", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the section links are in the menu on phones");
+  await page.locator("header").getByRole("link", { name: "FAQ" }).click();
+  await expect.poll(() => page.locator("#faq").evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(68);
+  await page.getByRole("link", { name: "Huntloop, back to the top" }).first().click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("the questions can be searched and filtered by topic", async ({ page }) => {
+  const help = page.locator("#faq");
+  await help.getByRole("searchbox").fill("unsubscribe link");
+  await expect(help.getByText("one-click unsubscribe link")).toBeVisible();
+  await help.getByRole("searchbox").fill("zzzz");
+  await expect(help.getByText("No answers match")).toBeVisible();
+  await help.getByRole("searchbox").fill("");
+  await help.getByRole("button", { name: "Teams" }).click();
+  await expect(help.getByRole("heading", { name: "Teams" })).toBeVisible();
+  await expect(help.getByRole("heading", { name: "Exchange" })).toHaveCount(0);
 });
 
 test("nothing overflows sideways", async ({ page }) => {
@@ -103,6 +140,6 @@ for (const width of [360, 800, 1280])
     const menu = page.getByRole("button", { name: "Open menu" });
     if (await menu.isVisible()) await menu.click();
     const header = page.locator("header");
-    await expect(header.getByRole("link", { name: "Pricing" })).toBeVisible();
+    await expect(header.getByRole("link", { name: "FAQ" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
   });
