@@ -381,6 +381,36 @@ test("an opportunity shows which of its profile's personas have someone with a u
   await clean("persona coverage");
 });
 
+test("a person saves a filter as a view, finds it after a reload, applies and deletes it (ML-25)", async ({ page, context }) => {
+  const viewer2 = await person("views");
+  const slug = `views-${stamp}`;
+  const org = await workspace(viewer2, slug);
+  await signIn(context, viewer2);
+  for (const [name, priority] of [["Hot Views Co", "hot"], ["Warm Views Co", "warm"]] as const) {
+    const [c] = await sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, $2, $3) returning id`, [org, `${priority}.views.${stamp}.test`, name]);
+    await sql(`insert into opportunities (org_id, company_id, priority, priority_reason) values ($1, $2, $3, 'synthetic')`, [org, c!.id, priority]);
+  }
+
+  await page.goto(`/${slug}/opportunities?priority=hot`);
+  await expect(page.getByText("Warm Views Co")).toHaveCount(0);
+  const views = page.getByTestId("saved-views");
+  await views.getByRole("button", { name: "Save this view" }).click();
+  await views.getByLabel("Name for this view").fill("Hot only");
+  await views.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(views.getByRole("button", { name: "Hot only", exact: true })).toBeVisible();
+
+  await page.goto(`/${slug}/opportunities?priority=all`);
+  await expect(page.getByText("Warm Views Co").first()).toBeVisible();
+  await page.getByTestId("saved-views").getByRole("button", { name: "Hot only", exact: true }).click();
+  await expect(page.getByText("Warm Views Co")).toHaveCount(0);
+  await expect(page.getByText("Hot Views Co").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Delete the view Hot only" }).click();
+  await expect(page.getByTestId("saved-views").getByText("No saved views")).toBeVisible();
+  expect((await sql<{ n: number }>(`select count(*)::int as n from saved_views where org_id = $1`, [org]))[0]!.n).toBe(0);
+  await clean("saved views");
+});
+
 test("three corrections the same way on one industry suggest a rule, proposed inactive (ML-23)", async ({ page, context }) => {
   const scorer = await person("corrections");
   const slug = `corr-${stamp}`;

@@ -921,3 +921,14 @@ export const sourcesStepSchema = z.object({
  * stage there without a runner here is a type error at the call site.
  */
 export const firstRunStageSchema = z.enum(FIRST_RUN_STAGES);
+
+/* ML-25: a saved view. `state` is the screen's own filter state — a handful
+   of short strings and a boolean — so it is bounded by key count and value
+   size here, and by 2 KB in the database (0075). The screen re-validates
+   every value when a view is applied. */
+const savedViewValue = z.union([z.string().max(160), z.boolean(), z.null()]);
+export const savedViewSchema = z.object({
+  page: z.enum(["opportunities", "companies"]),
+  name: z.string().trim().min(1, "Give the view a name.").max(60, "Keep the name under 60 characters."),
+  state: z.record(z.string().max(32), savedViewValue).refine((s) => Object.keys(s).length <= 12, "Too many settings in one view."),
+});

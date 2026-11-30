@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-266 capabilities.
+267 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 227 |
+| Built and tested | 228 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -215,6 +215,7 @@ Managing the deal after qualification.
 
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
+| Save your own filters as named views on Opportunities and Companies | Built and tested |  |  |
 | Work a ranked daily queue in Needs you | Built and tested |  |  |
 | Work Needs you from the keyboard | Built and tested |  |  |
 | Snooze items and bring them back | Built and tested |  |  |

@@ -28,6 +28,7 @@ for (const subject of [
   "exchange-0059-0069",
   "passes-0070-0072",
   "notifications-0073",
+  "saved-views-0075",
   "pipeline-0011-0017",
   "research-0016-0027",
   "rls-0030-0032",

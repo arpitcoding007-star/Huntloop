@@ -123,6 +123,7 @@ export const CATS = [
 ["Keep bulk actions in view on a long list","B","-","suite:web"],
 ]],
 ["CRM and Sales Pipeline", "Managing the deal after qualification", [
+["Save your own filters as named views on Opportunities and Companies","B","-","suite:live"],
 ["Work a ranked daily queue in Needs you","B","-","needs.list"],
 ["Work Needs you from the keyboard","B","-","suite:web"],
 ["Snooze items and bring them back","B","-","needs.snooze"],

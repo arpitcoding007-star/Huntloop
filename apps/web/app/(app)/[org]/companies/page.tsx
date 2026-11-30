@@ -1,3 +1,4 @@
+import { listSavedViews } from "../../../../lib/data/saved-views";
 import { notFound } from "next/navigation";
 import { COMPANY_LIST_LIMIT, listCompanies } from "../../../../lib/data/company";
 import { canWrite, currentViewer } from "../../../../lib/data/membership";
@@ -25,10 +26,11 @@ export default async function CompaniesPage({
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data: companies, source }, { data: duplicates }, { data: merges }] = await Promise.all([
+  const [{ data: companies, source }, { data: duplicates }, { data: merges }, savedViews] = await Promise.all([
     listCompanies(org),
     listMergeCandidates(org),
     listRecentMerges(org),
+    listSavedViews(org, "companies"),
   ]);
 
   return (
@@ -45,7 +47,7 @@ export default async function CompaniesPage({
       )}
       <MergeReview org={org} candidates={duplicates} canWrite={canWrite(viewer)} />
       <RecentMerges org={org} merges={merges} />
-      <CompanyManager org={org} companies={companies} canWrite={canWrite(viewer)} />
+      <CompanyManager org={org} companies={companies} canWrite={canWrite(viewer)} savedViews={savedViews} />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import type { Priority } from "@huntloop/ui";
 import { LIST_LIMIT, listOpportunities } from "../../../../lib/data/opportunities";
 import { listCampaignTargets } from "../../../../lib/data/outreach";
+import { listSavedViews } from "../../../../lib/data/saved-views";
 import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { OpportunityTable } from "./OpportunityTable";
 import { getOnboardingState } from "../../../../lib/data/onboarding";
@@ -58,13 +59,14 @@ export default async function OpportunitiesPage({
 }) {
   const [{ org }, query] = await Promise.all([params, searchParams]);
 
-  const [{ data }, { data: campaigns }, onboarding] = await Promise.all([
+  const [{ data }, { data: campaigns }, onboarding, savedViews] = await Promise.all([
     listOpportunities(org),
     /* Loaded here rather than in the table, because whether there is anything
        to add a selection to is a fact about the workspace and not a fact the
        browser should go and ask for after the button is pressed. */
     listCampaignTargets(org),
     getOnboardingState(org),
+    listSavedViews(org, "opportunities"),
   ]);
 
   /* The role's default view (§14.2: `defaultFilter` was computed and only
@@ -109,6 +111,7 @@ export default async function OpportunitiesPage({
         // determine, even for a rendering decision. See lib/data/membership.ts.
         canWrite={canWrite(await currentViewer(org))}
         campaigns={campaigns}
+        savedViews={savedViews}
       />
     </>
   );

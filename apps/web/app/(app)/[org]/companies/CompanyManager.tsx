@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
+import type { SavedView } from "../../../../lib/data/saved-views";
+import { SavedViews } from "../SavedViews";
 import {
   Button,
   Card,
@@ -42,10 +44,13 @@ export function CompanyManager({
   org,
   companies,
   canWrite,
+  savedViews = [],
 }: {
   org: string;
   companies: Company[];
   canWrite: boolean;
+  /** ML-25: the viewer's own saved views for this screen. */
+  savedViews?: SavedView[];
 }) {
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState("name");
@@ -208,6 +213,19 @@ export function CompanyManager({
           scope={scope}
           onScopeChange={setScope}
         />
+        <div className="mt-2">
+          <SavedViews
+            org={org}
+            page="companies"
+            views={savedViews}
+            current={{ query, scope }}
+            onApply={(state) => {
+              /* Values from a database row: only what this screen renders. */
+              setQuery(typeof state.query === "string" ? state.query.slice(0, 160) : "");
+              setScope(state.scope === "domain" || state.scope === "industry" ? state.scope : "name");
+            }}
+          />
+        </div>
       </div>
 
       <div className="mt-4">

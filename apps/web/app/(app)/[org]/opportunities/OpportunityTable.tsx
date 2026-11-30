@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState, useTransition } from "react";
+import type { SavedView } from "../../../../lib/data/saved-views";
+import { SavedViews } from "../SavedViews";
 import {
   FilterFold,
   Badge,
@@ -62,6 +64,7 @@ export function OpportunityTable({
   initialProduct,
   canWrite,
   campaigns,
+  savedViews = [],
 }: {
   org: string;
   rows: OpportunityRow[];
@@ -98,6 +101,8 @@ export function OpportunityTable({
    * said so.
    */
   campaigns: CampaignTarget[];
+  /** ML-25: the viewer's own saved views for this screen. */
+  savedViews?: SavedView[];
 }) {
   const [query, setQuery] = useState(initialQuery ?? "");
   const [scope, setScope] = useState("company");
@@ -332,6 +337,26 @@ export function OpportunityTable({
     },
   ];
 
+
+  /* ML-25. A saved view is data from a database row, so each value is
+     checked against what this screen renders before it reaches state —
+     the same rule the URL parameters follow. */
+  const applyView = (state: Record<string, unknown>) => {
+    const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+    const p = str(state.priority);
+    setPriority(p === "all" || (p !== undefined && Object.hasOwn(RANK, p)) ? (p as Priority | "all") : "all");
+    const prod = str(state.product);
+    setProduct(prod && (prod === "none" || all.some((o) => o.product?.id === prod)) ? prod : "all");
+    setQuery((str(state.query) ?? "").slice(0, 160));
+    const sc = str(state.scope);
+    setScope(sc === "domain" || sc === "industry" ? sc : "company");
+    setStaleOnly(state.staleOnly === true);
+    const key = str(state.sortKey);
+    if (key && columns.some((c) => c.key === key && c.sortable)) {
+      setSort({ key, direction: state.sortDir === "asc" ? "asc" : "desc" });
+    }
+    setSelected([]);
+  };
   return (
     <div className="hl-page max-w-[1600px]">
       <PageHeader
@@ -440,6 +465,24 @@ export function OpportunityTable({
         )}
       </div>
       </FilterFold>
+
+      <div className="mt-3">
+        <SavedViews
+          org={org}
+          page="opportunities"
+          views={savedViews}
+          current={{
+            priority,
+            product: productValue,
+            query,
+            scope,
+            staleOnly,
+            sortKey: sort.key,
+            sortDir: sort.direction,
+          }}
+          onApply={applyView}
+        />
+      </div>
 
       {/* Below the filters and above the table, because that is where the
           selection it acts on is. A dialog would cover the rows the user is
