@@ -22,17 +22,17 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-236 capabilities.
+249 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 196 |
-| Partial | 8 |
+| Built and tested | 209 |
+| Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
 | Planned | 9 |
-| Under consideration | 14 |
+| Under consideration | 13 |
 
 ## How to read it
 
@@ -61,6 +61,7 @@ What anyone can use without an account.
 | Read terms, privacy and acceptable-use pages | Partial |  | Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding |
 | Read any company’s website before signing up | Built and tested | AI key (ANTHROPIC_API_KEY) | Live page answers “That didn’t work”: the AI key and PUBLIC_RESEARCH_ENABLED are not set |
 | Open the site at huntloop.pro without www | Live |  |  |
+| Describe the site to machines: structured data, llms.txt and security.txt | Partial |  | Structured data and llms.txt are live; security.txt answers 404 until the contact email is supplied |
 
 ## Accounts and Onboarding
 
@@ -71,6 +72,7 @@ From sign-up to a working workspace.
 | Open the sign-in and sign-up pages | Live |  |  |
 | Sign in with an email link, without a password | Built and tested |  | Email sign-in is enabled in production; delivery of a link was not tested |
 | Sign in with Google | Built and tested |  | Disabled in the production authentication settings |
+| Add a second sign-in step with an authenticator app | Built and tested |  | The database does not yet refuse a first-step token used directly against its API (ML-2b) |
 | Complete guided setup: role, first job, company, goals, profile, sources, first run | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Draft product and ideal customer profile from a website | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Receive AI source recommendations during setup | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
@@ -195,6 +197,8 @@ Keeping the list accurate.
 | Add to a campaign from the list | Built and tested |  |  |
 | Mark as not a fit, with a reason | Built and tested |  |  |
 | Search companies, opportunities and people from the top bar | Built and tested |  |  |
+| Find pages, records and actions from the command bar | Built and tested |  |  |
+| Keep bulk actions in view on a long list | Built and tested |  |  |
 
 ## CRM and Sales Pipeline
 
@@ -203,10 +207,12 @@ Managing the deal after qualification.
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
 | Work a ranked daily queue in Needs you | Built and tested |  |  |
+| Work Needs you from the keyboard | Built and tested |  |  |
 | Snooze items and bring them back | Built and tested |  |  |
 | Log calls, meetings and LinkedIn touches | Built and tested |  |  |
 | Set next steps with due dates | Built and tested |  |  |
 | Move deals through pipeline stages | Built and tested |  |  |
+| View the pipeline as a board or a sortable table | Built and tested |  |  |
 | Record a reason for every lost deal | Built and tested |  |  |
 | Correct won and lost outcomes | Built and tested |  |  |
 | Record deal values and open pipeline | Built and tested |  |  |
@@ -238,6 +244,7 @@ Approvals, replies and deliverability safeguards.
 |---|---|---|---|
 | Approve, edit, reject or redraft each email | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Keep the original AI draft beside the edit | Built and tested |  |  |
+| Show the approver what the send checks find | Built and tested |  |  |
 | Synchronize and classify replies | Built and tested | Google or Microsoft mailbox sign-in; AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Reply from the inbox | Built and tested | Google or Microsoft mailbox sign-in; Engine schedule (CRON_SECRET and a scheduler) |  |
 | Assign conversations and set their status | Built and tested |  |  |
@@ -269,6 +276,7 @@ Assistance that cites its sources.
 | Attribute results to sources | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Record the cost of every AI call | Built and tested |  |  |
 | Treat web content as untrusted input | Built and tested |  |  |
+| Measure email drafts against a scored evaluation set | Built and tested | AI key (ANTHROPIC_API_KEY) | Built and self-tested; not yet run against the live model |
 
 ## Competitor Intelligence
 
@@ -306,7 +314,7 @@ What is working.
 | View the funnel with period comparison | Built and tested |  |  |
 | Measure reply rate, meeting rate and time to answer | Built and tested |  |  |
 | Track the five activation steps | Built and tested |  |  |
-| Break results down by channel, source, trigger, owner and product | Built and tested |  |  |
+| Break results down by channel, source, trigger, owner and product, including wins | Built and tested |  |  |
 | Summarize a period with AI, using computed figures only | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Set team goals and track pace | Built and tested |  |  |
 | Export reports to CSV | Built and tested |  |  |
@@ -327,6 +335,11 @@ Working together.
 | Email the new owner when work is assigned, as a personal choice | Built and tested | Email sender (RESEND_API_KEY, EMAIL_FROM) |  |
 | Receive a daily Needs you digest | Built and tested | Email sender (RESEND_API_KEY, EMAIL_FROM); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Review administrative actions in an activity log | Built and tested |  |  |
+| Export the activity log as CSV | Built and tested |  |  |
+| Receive in-app notifications: a bell and an Updates page | Built and tested |  |  |
+| Approve joins and accept introductions from a notification | Built and tested |  |  |
+| Mute notification categories | Built and tested |  |  |
+| Read what's new in the product | Built and tested |  |  |
 
 ## Third-Party Integrations
 
@@ -415,7 +428,7 @@ Control over data and actions.
 | Keep Exchange data out of cold outreach and enrichment | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
 | Export Exchange data | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
 | Enforce the content security policy | Partial |  | Report-only until monitoring is configured |
-| Use MFA, SSO or SCIM | Under consideration |  |  |
+| Use SSO or SCIM | Under consideration |  |  |
 
 ## Plans and Billing
 
@@ -427,6 +440,7 @@ Usage and payment.
 | Enforce limits for AI runs and seats | Built and tested |  |  |
 | Enforce limits for emails, enrichment and opportunities | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Enforce limits on Exchange requests and introductions | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
+| See usage against each plan limit | Built and tested |  |  |
 | Pay for a plan | Planned |  | No checkout code exists; billing decision open |
 | Offer supplier plans with an introduction allowance | Planned |  |  |
 
@@ -458,7 +472,6 @@ Confirmed plans and ideas under review.
 | Add buyer teams and CRM push of introductions | Under consideration |  |  |
 | Add multilingual intake and semantic matching | Under consideration |  |  |
 | Add labelled promoted listings | Under consideration |  |  |
-| Add a general notification centre | Under consideration |  |  |
 
 ## Related
 

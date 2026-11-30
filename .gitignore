@@ -33,6 +33,7 @@ packages/db/pending-migrations.sql
 
 # Brochure renders and intermediate HTML; `node brochure/build.mjs` makes them.
 brochure/pages*/
+encyclopedia/pages/
 brochure/overview-*.html
 brochure/shots/*
 !brochure/shots/s-*.png

@@ -34,7 +34,7 @@ for (const [i, k] of [[1, "email_sent"], [2, "email_received"]]) await sql(`inse
 await sql(`update opportunities set next_step='Send the proposal',next_step_due_at=now() where id=$1`, [ids[3]]);
 // exchange
 const buyer = await person(`buyer@by${st}.test`); const [bo] = await sql(`insert into organizations(name,slug,onboarding_step,onboarding_completed_at) values('Fieldnote',$1,'done',now()) returning id`, ["by" + st]); await sql(`insert into memberships(org_id,user_id,role) values($1,$2,'owner')`, [bo.id, buyer.id]);
-const [cat] = await sql(`select id from exchange_categories where slug='accounting-tax'`);
+const [cat] = await sql(`select id from exchange_categories where slug='accounting-tax'`); await sql(`update exchange_categories set matching_enabled=true where id=$1`, [cat.id]);
 await signIn; const [pf] = await sql(`insert into exchange_provider_profiles(org_id,name,claimed_at) values($1,'Ledgerline',now()) returning id`, [o.id]).catch(async (e) => { console.log(e.message, (await sql(`select column_name c from information_schema.columns where table_name='exchange_provider_profiles'`)).map(x=>x.c).join()); throw e; });
 const [of] = await sql(`insert into exchange_offerings(provider_id,category_id,title,status,serves_global) values($1,$2,'Monthly bookkeeping for startups','active',true) returning id`, [pf.id, cat.id]);
 const [n] = await sql(`insert into exchange_needs(org_id,created_by,category_id,summary,visibility,status) values($1,$2,$3,'Monthly bookkeeping for a 12-person startup',2,'open') returning id`, [bo.id, buyer.id, cat.id]);
