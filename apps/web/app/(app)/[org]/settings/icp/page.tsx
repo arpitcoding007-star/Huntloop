@@ -8,6 +8,8 @@ import { SearchPreview } from "./SearchPreview";
 import { getDiscoveryPreview } from "../../../../../lib/data/discovery-preview";
 import { getIcpProposal } from "../../../../../lib/data/icp-proposal";
 import { ProfileProposal } from "./ProfileProposal";
+import { CriterionOutcomes } from "./CriterionOutcomes";
+import { getIcpOutcomes } from "../../../../../lib/data/icp-outcomes";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
 
 /**
@@ -29,12 +31,13 @@ export default async function IcpPage({
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data: icps, source }, { data: products }, searchPreview, proposal] =
+  const [{ data: icps, source }, { data: products }, searchPreview, proposal, outcomes] =
     await Promise.all([
       listIcps(org),
       listProducts(org),
       getDiscoveryPreview(org),
       getIcpProposal(org),
+      getIcpOutcomes(org),
     ]);
 
   return (
@@ -56,6 +59,8 @@ export default async function IcpPage({
       {/* What the companies this workspace took on have in common (M-12).
           Absent until there are enough decisions to count. */}
       {proposal && <ProfileProposal org={org} view={proposal} canWrite={canWrite(viewer)} />}
+      {/* ML-20: what happened to the deals this profile found. Absent until one closed. */}
+      {outcomes && <CriterionOutcomes view={outcomes} />}
     </div>
   );
 }

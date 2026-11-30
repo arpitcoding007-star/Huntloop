@@ -38,6 +38,7 @@ export const CATS = [
 ["Define the ideal customer profile: segments, sizes, regions, triggers, exclusions","B","-","icp.save"],
 ["Maintain several profiles, one active at a time","B","-","icp.second"],
 ["Keep a version history of each profile","B","-","icp.save suite:db"],
+["See won and lost deals per profile criterion, and wins from outside the profile","B","-","suite:live"],
 ["Describe several products and link profiles to them","B","-","prod.add"],
 ["Define buyer personas by title and seniority","B","-","icp.persona"],
 ["Draft a product from a website","B","A","onb.3-company"],

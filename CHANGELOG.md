@@ -9,6 +9,10 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **How closed deals went, by profile criterion.** Settings → ICP shows, for
+  each industry, region and size in the active profile, how many deals found
+  for it were won and lost, and how many closed deals matched none of them —
+  the wins that came from outside the profile.
 - **Results by score dimension.** Performance shows, for each of the eight
   score dimensions, how the period's contacted companies did when that
   dimension was high, middle, low or unknown: replies and wins, with a rate

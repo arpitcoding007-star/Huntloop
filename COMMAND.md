@@ -1171,6 +1171,7 @@ Fields: Name\*, Website, What it does, Value propositions (one per line), Proof 
 | Cancel | Creating while others exist | Back to selected ICP |
 | **Add another ICP** | `canWrite`, not creating | Blank form (new ICPs are created inactive) |
 | **SearchPreview** "What this searches for" | A saved discovery search exists | Read-only: provider filters vs. qualification-only criteria, "Paused" badge |
+| **How closed deals went, by criterion** (ML-20) | Live, an active ICP with industries, regions or a size, and at least one won/lost opportunity found for it | Read-only table: each industry and region (name substring, as exclusions match) and the size range (employee count), won · lost · win rate from 10 deals; last row **Outside the profile** — closed deals matching none. Free-text segments are not compared, and the description says so. Only this ICP's opportunities (`icp_id`), 2,000 newest. `lib/icp/outcomes.ts`, `lib/data/icp-outcomes.ts` |
 
 **Personas** (only for a saved, selected ICP): **Add persona** → PersonaForm (Persona\*, Title patterns, Seniority, Pain points) → **Add persona / Save persona** (SA `savePersonaAction`) · **Remove this persona** ConfirmButton · Cancel. Empty: "No personas yet…".
 

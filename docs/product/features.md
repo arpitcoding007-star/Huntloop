@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-262 capabilities.
+263 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 223 |
+| Built and tested | 224 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -95,6 +95,7 @@ Turning a target profile into qualified companies.
 | Define the ideal customer profile: segments, sizes, regions, triggers, exclusions | Built and tested |  |  |
 | Maintain several profiles, one active at a time | Built and tested |  |  |
 | Keep a version history of each profile | Built and tested |  |  |
+| See won and lost deals per profile criterion, and wins from outside the profile | Built and tested |  |  |
 | Describe several products and link profiles to them | Built and tested |  |  |
 | Define buyer personas by title and seniority | Built and tested |  |  |
 | Draft a product from a website | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
