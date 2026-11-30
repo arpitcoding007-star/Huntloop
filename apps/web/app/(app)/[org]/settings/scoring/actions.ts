@@ -152,6 +152,43 @@ export async function draftRulesAction(
   });
 }
 
+/**
+ * Save a rule the workspace's own corrections suggest (ML-23), inactive.
+ *
+ * Only the industry comes from the browser; the rule is recomputed here from
+ * the corrections on file, so nothing the page sent becomes policy, and a
+ * suggestion that no longer holds is refused rather than saved.
+ */
+export async function proposeRuleFromCorrectionsAction(org: string, industry: string): Promise<ActionResult<{ id: string }>> {
+  return mutate(org, "proposeRuleFromCorrections", async ({ db, orgId }) => {
+    const { ruleSuggestions } = await import("../../../../../lib/data/rule-suggestions");
+    const wanted = String(industry ?? "").trim().toLowerCase();
+    const suggestion = (await ruleSuggestions(db, orgId)).find((s) => s.industry.toLowerCase() === wanted);
+    if (!suggestion) return fail("That suggestion no longer holds. The corrections behind it changed, or a rule already covers it.");
+    const { data, error } = await db
+      .from("scoring_rules")
+      .insert({
+        org_id: orgId,
+        name: suggestion.name,
+        expression: suggestion.expression,
+        effect: suggestion.effect,
+        weight: suggestion.weight,
+        floor_priority: suggestion.floorPriority,
+        intent: suggestion.intent,
+        rationale: suggestion.rationale,
+        basis: `${suggestion.count} priority corrections`,
+        origin: "learned",
+        is_active: false,
+        proposed_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
+    if (error || !data) return fail(`That rule could not be saved: ${error?.message ?? "no row"}`);
+    revalidatePath(`/${org}/settings/scoring`);
+    return ok({ id: String(data.id) }, "Proposed, not active. Preview it under Waiting for you, then activate it if it is right.");
+  });
+}
+
 /** Create or edit a rule by hand. Always lands inactive when it is new. */
 export async function saveRuleAction(
   org: string,

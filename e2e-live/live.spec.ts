@@ -348,6 +348,46 @@ test("each mailbox shows its last 30 days against the bounce and spam lines (ML-
   await clean("mailbox health");
 });
 
+test("three corrections the same way on one industry suggest a rule, proposed inactive (ML-23)", async ({ page, context }) => {
+  const scorer = await person("corrections");
+  const slug = `corr-${stamp}`;
+  const org = await workspace(scorer, slug);
+  await signIn(context, scorer);
+  const opps = await sql<{ id: string }>(
+    `with c as (insert into companies (org_id, canonical_domain, name, industry)
+                select $1, 'corr' || i || '.${stamp}.test', 'Corr ' || i, case when i <= 3 then 'Fintech' else 'Retail' end from generate_series(1, 5) i returning id, industry)
+     insert into opportunities (org_id, company_id, priority, priority_reason) select $1, id, 'hot', 'synthetic' from c order by industry returning id`,
+    [org],
+  );
+  /* Three Fintech companies marked down, one Retail down and one Retail up: only Fintech is a pattern. */
+  const correct = (id: string, human: string) =>
+    sql(`insert into human_overrides (org_id, actor_id, subject, entity_type, entity_id, system_value, human_value) values ($1, $2, 'opportunity_priority', 'opportunity', $3, 'hot', $4)`, [org, scorer.id, id, human]);
+  const fintech = await sql<{ id: string }>(`select o.id from opportunities o join companies c on c.id = o.company_id where o.org_id = $1 and c.industry = 'Fintech'`, [org]);
+  const retail = await sql<{ id: string }>(`select o.id from opportunities o join companies c on c.id = o.company_id where o.org_id = $1 and c.industry = 'Retail'`, [org]);
+  expect(opps).toHaveLength(5);
+  for (const o of fintech) await correct(o.id, "watch");
+  await correct(retail[0]!.id, "watch");
+  await sql(`update human_overrides set system_value = 'watch' where entity_id = $1`, [retail[1]!.id]);
+  await correct(retail[1]!.id, "hot");
+
+  await page.goto(`/${slug}/settings/scoring`);
+  const suggestions = page.getByTestId("rule-suggestions");
+  await expect(suggestions.getByText("Lower Fintech companies")).toBeVisible();
+  await expect(suggestions).toContainText("You moved 3 Fintech companies below the priority the scoring gave them.");
+  await expect(suggestions).not.toContainText("Retail");
+  await suggestions.getByRole("button", { name: "Propose this rule" }).click();
+  await expect(page.getByText(/Proposed, not active/)).toBeVisible();
+  const [rule] = await sql<{ is_active: boolean; origin: string; weight: number; expression: { value: string } }>(
+    `select is_active, origin, weight::int as weight, expression from scoring_rules where org_id = $1`,
+    [org],
+  );
+  expect(rule).toMatchObject({ is_active: false, origin: "learned", weight: -15, expression: { value: "Fintech" } });
+  /* Saved, so it is no longer suggested. */
+  await page.reload();
+  await expect(page.getByTestId("rule-suggestions")).toHaveCount(0);
+  await clean("rule suggestions");
+});
+
 test("Settings → ICP shows won and lost per criterion, and the wins from outside the profile (ML-20)", async ({ page, context }) => {
   const planner = await person("icp-outcomes");
   const slug = `icpout-${stamp}`;

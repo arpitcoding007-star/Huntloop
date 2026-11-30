@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-263 capabilities.
+264 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 224 |
+| Built and tested | 225 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -186,6 +186,7 @@ Who to work first, and why.
 | Write scoring rules that adjust, veto or set a floor | Built and tested |  |  |
 | Preview a rule against real opportunities | Built and tested |  |  |
 | Draft rules from the profile; saved inactive | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Suggest a rule from repeated priority corrections; saved inactive | Built and tested |  |  |
 | Override a priority and keep the correction | Built and tested |  |  |
 | Rescore after a profile or rule change | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 

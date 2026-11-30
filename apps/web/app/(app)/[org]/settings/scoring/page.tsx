@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { listRules } from "../../../../../lib/data/scoring";
+import { resolveDataSource } from "../../../../../lib/data/source";
+import { ruleSuggestions } from "../../../../../lib/data/rule-suggestions";
 import { DemoFigures } from "../../DemoFigures";
 import { ScoringRules } from "./ScoringRules";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
@@ -24,13 +26,17 @@ export default async function ScoringPage({
   if (!viewer) notFound();
 
   const { data: rules, source } = await listRules(org);
+  /* ML-23: rules the workspace's own corrections suggest. Live only: demo
+     has no corrections to learn from. */
+  const { db } = await resolveDataSource();
+  const suggestions = db && viewer.kind === "member" ? await ruleSuggestions(db, viewer.orgId) : [];
 
   return (
     <div className="space-y-stack">
       {source !== "live" && (
         <DemoFigures what="These are example rules, not ones running on your account." />
       )}
-      <ScoringRules org={org} rules={rules} canWrite={canWrite(viewer)} />
+      <ScoringRules org={org} rules={rules} canWrite={canWrite(viewer)} suggestions={suggestions} />
     </div>
   );
 }

@@ -1184,6 +1184,7 @@ Note the free-text Company sizes / Regions here vs. fixed option chips in onboar
 |---|---|
 | **Write a rule** (`canWrite`) | Opens RuleForm (new) |
 | **Draft from my ICP** | SA `draftRulesAction` → proposed (inactive) rules appear under "Waiting for you" ("Drafting…") |
+| **Suggested by your corrections** (ML-23; live, when a pattern exists) | Three or more priority corrections (`human_overrides`, last 180 days, 500 newest) on companies of one industry, all down or all up, and no rule already naming it: card with the rule it implies — down: adjust −15 ("Lower {industry} companies"), up: floor at the most-chosen priority — and why. **Propose this rule** (`canWrite`) → SA `proposeRuleFromCorrectionsAction`: recomputes the suggestion server-side, saves it inactive (`origin` learned) into Waiting for you → "Proposed, not active…"; refused if it no longer holds. `lib/scoring/override-patterns.ts`, `lib/data/rule-suggestions.ts` |
 | **Rescore all opportunities** | SA `recomputeScoresAction` ("Starting…"); refuses a second concurrent rescore ("A rescore is already running…") |
 | Section **Waiting for you** (proposed) / **Running** (active) | Rule cards; empty states "Nothing waiting" / "No rules are running" |
 | Rule card **Turn on / Turn off** | SA `setRuleActiveAction` (disabled for malformed rules, which show a "not running" badge + warning) |

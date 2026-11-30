@@ -104,6 +104,7 @@ export const CATS = [
 ["Write scoring rules that adjust, veto or set a floor","B","-","score.rule"],
 ["Preview a rule against real opportunities","B","-","suite:web"],
 ["Draft rules from the profile; saved inactive","B","A","score.draft"],
+["Suggest a rule from repeated priority corrections; saved inactive","B","-","suite:live"],
 ["Override a priority and keep the correction","B","-","opp.disagree"],
 ["Rescore after a profile or rule change","B","AE","score.rescore prio.override-rescore suite:simulation"],
 ]],

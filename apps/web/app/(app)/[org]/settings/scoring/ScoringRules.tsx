@@ -19,10 +19,12 @@ import {
 import { FlaskConical, Plus, RefreshCw, Save, Scale, Sparkles, Trash2 } from "lucide-react";
 import type { RuleField, RuleOperator } from "@huntloop/db/rules";
 import type { Rule, RuleSet } from "../../../../../lib/data/scoring";
+import type { RuleSuggestion } from "../../../../../lib/scoring/override-patterns";
 import {
   deleteRuleAction,
   draftRulesAction,
   previewRuleAction,
+  proposeRuleFromCorrectionsAction,
   recomputeScoresAction,
   saveRuleAction,
   setRuleActiveAction,
@@ -63,10 +65,13 @@ export function ScoringRules({
   org,
   rules,
   canWrite,
+  suggestions = [],
 }: {
   org: string;
   rules: RuleSet;
   canWrite: boolean;
+  /** Rules the workspace's own corrections suggest (ML-23). */
+  suggestions?: RuleSuggestion[];
 }) {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -153,6 +158,19 @@ export function ScoringRules({
           onDone={() => setAdding(false)}
           onResult={setResult}
         />
+      )}
+
+      {/* ML-23: the pattern in a person's own corrections, offered as the rule
+          it implies. Proposing saves it inactive, into Waiting for you below. */}
+      {suggestions.length > 0 && (
+        <section data-testid="rule-suggestions">
+          <SectionLabel>Suggested by your corrections</SectionLabel>
+          <div className="mt-3 space-y-3">
+            {suggestions.map((s) => (
+              <SuggestionCard key={s.industry} org={org} suggestion={s} canWrite={canWrite} onResult={setResult} />
+            ))}
+          </div>
+        </section>
       )}
 
       <section>
@@ -677,6 +695,51 @@ function RuleForm({
           evidence or signals, so a rule using those will report no matches here
           and may still fire in the engine.
         </p>
+      </CardBody>
+    </Card>
+  );
+}
+
+function SuggestionCard({
+  org,
+  suggestion,
+  canWrite,
+  onResult,
+}: {
+  org: string;
+  suggestion: RuleSuggestion;
+  canWrite: boolean;
+  onResult: (r: { ok: true; message?: string } | { ok: false; error: string }) => void;
+}) {
+  const [pending, start] = useTransition();
+  return (
+    <Card>
+      <CardBody className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-64">
+          <p className="text-ui font-medium text-fg">{suggestion.name}</p>
+          <p className="mt-1 text-caption text-fg-muted">{suggestion.rationale}</p>
+          <p className="mt-1 text-caption text-fg-secondary">
+            {suggestion.effect === "adjust"
+              ? `Would lower the score of companies whose industry includes “${suggestion.industry}” by ${Math.abs(suggestion.weight ?? 0)} points.`
+              : `Would keep companies whose industry includes “${suggestion.industry}” at ${suggestion.floorPriority} or above.`}
+          </p>
+        </div>
+        {canWrite && (
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={Sparkles}
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const res = await proposeRuleFromCorrectionsAction(org, suggestion.industry);
+                onResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
+              })
+            }
+          >
+            {pending ? "Proposing…" : "Propose this rule"}
+          </Button>
+        )}
       </CardBody>
     </Card>
   );

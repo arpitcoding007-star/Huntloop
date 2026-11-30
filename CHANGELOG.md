@@ -9,6 +9,10 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **Rules from your own corrections.** When you move three or more companies
+  in the same industry the same way (down, or up), Settings → Scoring
+  suggests the rule that would do it for you. Proposing it saves it switched
+  off, so you can preview it before it changes any score. No AI needed.
 - **How closed deals went, by profile criterion.** Settings → ICP shows, for
   each industry, region and size in the active profile, how many deals found
   for it were won and lost, and how many closed deals matched none of them —
