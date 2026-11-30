@@ -9,6 +9,10 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **A scorecard for each data provider.** Operate now shows, per provider
+  over the last 30 days, how many calls it answered, what it cost in credits,
+  and of the email addresses it supplied, how many were confirmed and how many
+  later bounced. The workspace's own numbers, not the provider's sales page.
 - **How each mailbox is doing.** Under every connected mailbox on Outreach:
   the last 30 days of sends, and how many bounced, opted out or answered
   negatively, against Gmail's and Yahoo's 0.3% spam line and the usual 2%

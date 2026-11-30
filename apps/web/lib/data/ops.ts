@@ -1,6 +1,8 @@
 import "server-only";
 import { pauseState } from "@huntloop/db/pause";
 import type { TenantClient } from "@huntloop/db";
+import { SCORECARD_DAYS, providerScorecard, type ProviderScore } from "../ops/provider-scorecard";
+import { paged } from "./performance";
 
 /**
  * The operator's view of the engine — `0019`'s views, read through RLS.
@@ -80,6 +82,8 @@ export interface OpsSnapshot {
   pressure: QueuePressure | null;
   /** Provider calls in the last 24 hours. Empty when none were made. */
   providers: ProviderHealthRow[];
+  /** Each provider over the last SCORECARD_DAYS (ML-14). Empty when none was used. */
+  scorecard: ProviderScore[];
   /** Panels that could not be read (PANEL-405). Shown as unread, never as empty. */
   unreadable: string[];
   /** Operator pauses in force (PANEL-410). */
@@ -100,6 +104,10 @@ export async function opsSnapshot(
 ): Promise<OpsSnapshot> {
   const SCOPES = ["sends", "ai", "providers"] as const;
   const pausedReads = Promise.all(SCOPES.map((scope) => pauseState(db, scope, orgId)));
+  const scorecardRead = loadScorecard(db, orgId).then(
+    (rows) => ({ rows, failed: false }),
+    () => ({ rows: [] as ProviderScore[], failed: true }),
+  );
   const [health, dead, pressure, providers] = await Promise.all([
     db
       .from("job_health")
@@ -126,12 +134,14 @@ export async function opsSnapshot(
       .order("calls", { ascending: false }),
   ]);
 
+  const scorecard = await scorecardRead;
   const unreadable = (
     [
       ["jobs", health.error],
       ["failures", dead.error],
       ["queue", pressure.error],
       ["providers", providers.error],
+      ["scorecard", scorecard.failed],
     ] as const
   )
     .filter(([, e]) => e)
@@ -141,6 +151,7 @@ export async function opsSnapshot(
   return {
     unreadable,
     pauses,
+    scorecard: scorecard.rows,
     health: (health.data ?? []).map((row) => ({
       jobName: String(row.job_name),
       status: String(row.status),
@@ -188,3 +199,70 @@ export async function opsSnapshot(
     })),
   };
 }
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- paged rows, no generated types (DB-03) */
+const SCORECARD_CEILING = 20_000;
+
+/**
+ * The provider scorecard's three reads (ML-14): the ledger, the email
+ * addresses providers supplied, and the addresses that bounced. What each
+ * number means is in `lib/ops/provider-scorecard.ts`.
+ */
+async function loadScorecard(db: TenantClient, orgId: string): Promise<ProviderScore[]> {
+  const since = new Date(Date.now() - SCORECARD_DAYS * 86_400_000).toISOString();
+  const q = db as any;
+  const [calls, addresses, bounced] = await Promise.all([
+    paged(
+      (a, b) =>
+        q
+          .from("provider_calls")
+          .select("provider, outcome, credits")
+          .eq("org_id", orgId)
+          .gte("created_at", since)
+          .order("created_at", { ascending: true })
+          .range(a, b),
+      SCORECARD_CEILING,
+      "provider calls",
+      "opsSnapshot",
+    ),
+    paged(
+      (a, b) =>
+        q
+          .from("contact_points")
+          .select("provider, value, verification_status")
+          .eq("org_id", orgId)
+          .eq("kind", "email")
+          .gte("created_at", since)
+          .is("deleted_at", null)
+          .order("created_at", { ascending: true })
+          .range(a, b),
+      SCORECARD_CEILING,
+      "provider addresses",
+      "opsSnapshot",
+    ),
+    paged(
+      (a, b) =>
+        q
+          .from("suppressions")
+          .select("value")
+          .eq("org_id", orgId)
+          .eq("kind", "email")
+          .eq("source", "bounce")
+          .order("value", { ascending: true })
+          .range(a, b),
+      SCORECARD_CEILING,
+      "bounced addresses",
+      "opsSnapshot",
+    ),
+  ]);
+  return providerScorecard({
+    calls: calls.rows.map((r: any) => ({ provider: String(r.provider), outcome: String(r.outcome), credits: Number(r.credits ?? 0) })),
+    addresses: addresses.rows.map((r: any) => ({
+      provider: r.provider ? String(r.provider) : null,
+      value: String(r.value ?? ""),
+      status: r.verification_status ? String(r.verification_status) : null,
+    })),
+    bounced: new Set(bounced.rows.map((r: any) => String(r.value ?? "").trim().toLowerCase())),
+  });
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */

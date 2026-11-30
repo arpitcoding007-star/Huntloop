@@ -203,6 +203,7 @@ export const CATS = [
 ["Print or save a share report","B","-","perf.report"],
 ["Review AI spend by task and model","B","-","spend.page"],
 ["Review engine and provider health","B","-","ops.page ops.retry"],
+["Score each data provider on answers, credits, confirmed and bounced addresses","B","D","suite:live"],
 ]],
 ["Team Collaboration", "Working together", [
 ["Invite teammates by email link","B","R","team.invite team.accept"],

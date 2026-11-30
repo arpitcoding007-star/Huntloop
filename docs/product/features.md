@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-253 capabilities.
+254 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 214 |
+| Built and tested | 215 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -325,6 +325,7 @@ What is working.
 | Print or save a share report | Built and tested |  |  |
 | Review AI spend by task and model | Built and tested |  |  |
 | Review engine and provider health | Built and tested |  |  |
+| Score each data provider on answers, credits, confirmed and bounced addresses | Built and tested | Data provider keys |  |
 
 ## Team Collaboration
 

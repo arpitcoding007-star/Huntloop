@@ -348,6 +348,40 @@ test("each mailbox shows its last 30 days against the bounce and spam lines (ML-
   await clean("mailbox health");
 });
 
+test("Operate scores each provider on its own ledger: answers, credits, confirmed and bounced addresses (ML-14)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const prov = `scorer-${stamp}`;
+  /* Twelve live calls (nine answered, one empty, two failed), cache hits and refusals beside them, and one call from before the window. */
+  await sql(
+    `insert into provider_calls (org_id, capability, provider, request_hash, credits, outcome)
+     select $1, 'person_search', $2, md5(i::text), case when o in ('ok', 'partial') then 2 else 0 end, o
+     from unnest(array['ok','ok','ok','ok','ok','ok','ok','ok','partial','empty','failed','rate_limited','cache_hit','cache_hit','refused']) with ordinality as t(o, i)`,
+    [o!.id, prov],
+  );
+  await sql(`insert into provider_calls (org_id, capability, provider, request_hash, credits, outcome, created_at) values ($1, 'person_search', $2, 'old', 50, 'ok', now() - interval '40 days')`, [o!.id, prov]);
+  /* Ten addresses: seven confirmed, one of them later bounced, three unverified. */
+  const [company] = await sql<{ id: string }>(`select id from companies where org_id = $1 limit 1`, [o!.id]);
+  const [p] = await sql<{ id: string }>(`insert into people (org_id, company_id, first_name) values ($1, $2, 'Scored') returning id`, [o!.id, company!.id]);
+  await sql(
+    `insert into contact_points (org_id, person_id, kind, value, provider, verification_status)
+     select $1, $2, 'email', 'p' || i || '-${stamp}@scored.test', $3, case when i <= 7 then 'provider_verified' else 'unverified' end
+     from generate_series(1, 10) i`,
+    [o!.id, p!.id, prov],
+  );
+  await sql(`insert into suppressions (org_id, kind, value, source) values ($1, 'email', $2, 'bounce')`, [o!.id, `P1-${stamp}@scored.test`]);
+
+  await page.goto(`/${ACME}/ops`);
+  const row = page.getByTestId("provider-scorecard").locator(`[data-provider="${prov}"]`);
+  await expect(row).toContainText("15 calls");
+  await expect(row).toContainText("75% answered");
+  await expect(row).toContainText("18 credits");
+  await expect(row).toContainText("10 addresses");
+  await expect(row).toContainText("60% confirmed");
+  await expect(row).toContainText("10% bounced");
+  await clean("provider scorecard");
+});
+
 test("an admin downloads the whole activity log as CSV; a member cannot (ML-9)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

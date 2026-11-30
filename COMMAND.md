@@ -1322,6 +1322,7 @@ Figures Unassigned · Assigned · Yours. Two lists: **Nobody is working on these
 | **Cancel** (admin) | SA `cancelJobAction` → "Cancelled. It will not run." |
 | **By job** table | Per job: state, count, backlog (static) |
 | **Data providers · last 24 hours** | Per provider and capability (`provider_health`, 0019): calls, cached, credits, p95 latency, rate-limited badge, failure-rate badge (over calls actually made). Empty: "No provider was called in the last 24 hours." |
+| **Provider scorecard · last 30 days** (ML-14) | Per provider (`provider_calls`, email `contact_points.provider`, bounce `suppressions`): calls, answered % (over live calls; cache hits and refusals left out), credits, addresses supplied, confirmed % (`provider_verified`/`deliverable` as it stands now), bounced % badge (danger from 2%). Rates from 10 calls / 10 addresses, counts below. Hidden when unreadable (named in the unread banner). Empty: "No provider was used in the last 30 days." Rules: `lib/ops/provider-scorecard.ts` |
 | "This organisation is most of the queue" | > 80% of queue and > 50 queued |
 
 ---

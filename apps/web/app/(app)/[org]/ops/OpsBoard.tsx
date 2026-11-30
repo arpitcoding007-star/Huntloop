@@ -292,6 +292,54 @@ export function OpsBoard({
             )}
           </section>
 
+          {/* Provider scorecard, last 30 days (ML-14): each provider judged on
+              the workspace's own ledger rather than its sales page. How each
+              number is counted is in `lib/ops/provider-scorecard.ts`. */}
+          {!snapshot.unreadable.includes("scorecard") && (
+            <section aria-labelledby="scorecard-heading" className="space-y-3" data-testid="provider-scorecard">
+              <SectionLabel>
+                <span id="scorecard-heading">Provider scorecard · last 30 days</span>
+              </SectionLabel>
+              {snapshot.scorecard.length === 0 ? (
+                <p className="text-ui text-fg-muted">No provider was used in the last 30 days.</p>
+              ) : (
+                <Card flush>
+                  <CardBody>
+                    <List>
+                      {snapshot.scorecard.map((s) => (
+                        <li key={s.provider} data-provider={s.provider} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-ui">
+                          <span className="text-fg">{s.provider}</span>
+                          <span className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
+                            <span className="hl-tabular">{s.calls} calls</span>
+                            <span className="hl-tabular">
+                              {s.answerRate === null ? `${s.answered} answered` : `${pct(s.answerRate)} answered`}
+                            </span>
+                            <span className="hl-tabular">{s.credits} credits</span>
+                            {s.addresses > 0 && (
+                              <>
+                                <span className="hl-tabular">{s.addresses} addresses</span>
+                                <span className="hl-tabular">
+                                  {s.confirmedRate === null ? `${s.confirmed} confirmed` : `${pct(s.confirmedRate)} confirmed`}
+                                </span>
+                                <Badge variant={s.bounced === 0 ? "success" : s.bounceRate !== null && s.bounceRate >= 0.02 ? "danger" : "warning"}>
+                                  {s.bounceRate === null ? `${s.bounced} bounced` : `${pct(s.bounceRate)} bounced`}
+                                </Badge>
+                              </>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </List>
+                  </CardBody>
+                </Card>
+              )}
+              <p className="text-caption text-fg-muted">
+                Answered is over calls the provider actually took; cached answers and calls a budget stopped are left out.
+                Confirmed and bounced are over the email addresses it supplied. Rates appear from ten of each.
+              </p>
+            </section>
+          )}
+
           {result && <FormMessage result={result} />}
         </>
       )}
@@ -384,4 +432,8 @@ function describeAge(at: string, now: string): string {
   if (seconds < 3600) return `${Math.round(seconds / 60)}m ago`;
   if (seconds < 86_400) return `${Math.round(seconds / 3600)}h ago`;
   return `${Math.round(seconds / 86_400)}d ago`;
+}
+
+function pct(rate: number): string {
+  return `${Math.round(rate * 100)}%`;
 }
