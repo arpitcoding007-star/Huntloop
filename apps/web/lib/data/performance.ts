@@ -3,8 +3,10 @@ import "server-only";
 import { parseOrgProfile, type OrgGoals } from "@huntloop/db/org-profile";
 import { OPPORTUNITIES, NOW as FIXTURE_NOW } from "../fixtures/opportunities";
 import {
+  DIMENSIONS,
   computePerformance,
   goalProgress,
+  type DimensionKey,
   windowsFor,
   type GoalProgress,
   type Performance,
@@ -55,8 +57,9 @@ export interface PerformanceData {
 }
 
 const PAGE = 1000;
-const CEILING = { opportunities: 10_000, touches: 20_000, outcomes: 10_000, spend: 20_000 } as const;
+const CEILING = { opportunities: 10_000, touches: 20_000, outcomes: 10_000, spend: 20_000, scores: 20_000 } as const;
 const LOOKBACK_MS = 180 * 24 * 3600_000;
+const DIMENSION_COLUMNS = DIMENSIONS.map((d) => d[0]).join(", ");
 const TOUCH_KINDS = ["email_sent", "email_received", "message", "call", "meeting", "connection_request"];
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- paged rows, no generated types (DB-03) */
@@ -162,6 +165,26 @@ export async function getPerformance(
         currentUserId(db),
       ]);
 
+      /* ML-22b: the latest score's dimensions per opportunity. Newest first, so
+         the first row seen for an opportunity is its current score. */
+      const scores = await paged(
+        (a, b) =>
+          db
+            .from("opportunity_scores")
+            .select(`opportunity_id, computed_at, ${DIMENSION_COLUMNS}`)
+            .eq("org_id", orgId)
+            .order("computed_at", { ascending: false })
+            .range(a, b),
+        CEILING.scores,
+        "scores",
+      );
+      const latestDims = new Map<string, Partial<Record<DimensionKey, number | null>>>();
+      for (const s of scores.rows) {
+        const id = String(s.opportunity_id);
+        if (latestDims.has(id)) continue;
+        latestDims.set(id, Object.fromEntries(DIMENSIONS.map(([k]) => [k, typeof s[k] === "number" ? s[k] : null])));
+      }
+
       const everyOpportunity: PerfOpportunity[] = opps.rows.map((r) => {
         const companies = Array.isArray(r.companies) ? r.companies[0] : r.companies;
         const icp = Array.isArray(r.icps) ? r.icps[0] : r.icps;
@@ -183,6 +206,7 @@ export async function getPerformance(
             r.estimated_value_cents === null || r.estimated_value_cents === undefined
               ? null
               : Number(r.estimated_value_cents),
+          dimensions: latestDims.get(String(r.id)) ?? null,
         };
       });
       /* "Mine": the viewer's own accounts, and only the touches and outcomes on

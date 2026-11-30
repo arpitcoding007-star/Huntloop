@@ -37,6 +37,7 @@ import { getActivation } from "../../../../lib/data/activation";
 import { DemoFigures } from "../DemoFigures";
 import { ActivationCard } from "./ActivationCard";
 import { Breakdowns } from "./Breakdowns";
+import { DimensionOutcomes } from "./DimensionOutcomes";
 import { GoalsCard } from "./GoalsCard";
 import { Narrative } from "./Narrative";
 import { routeMetadata } from "../../../../lib/navigation/registry";
@@ -282,6 +283,13 @@ export default async function PerformancePage({
       <section className="mt-section">
         <Breakdowns org={org} breakdowns={p.breakdowns} csvHref={exportHref("segments")} />
       </section>
+
+      {/* ── Which score dimensions line up with results (ML-22b) ────────── */}
+      {p.dimensions.some((d) => d.bands.some((b) => b.key !== "unknown")) && (
+        <section className="mt-section">
+          <DimensionOutcomes dimensions={p.dimensions} />
+        </section>
+      )}
 
       {/* ── Why deals end, stalls, pace, cost ───────────────────────────── */}
       <div className="mt-section grid gap-4 lg:grid-cols-2">

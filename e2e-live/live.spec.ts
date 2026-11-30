@@ -348,6 +348,43 @@ test("each mailbox shows its last 30 days against the bounce and spam lines (ML-
   await clean("mailbox health");
 });
 
+test("Performance splits the period's contacted companies by each score dimension's band (ML-22b)", async ({ page, context }) => {
+  /* A workspace of its own, so these touches do not move another test's figures. */
+  const analyst = await person("dims");
+  const slug = `dims-${stamp}`;
+  const org = await workspace(analyst, slug);
+  await signIn(context, analyst);
+  await sql(`insert into companies (org_id, canonical_domain, name) select $1, 'dims' || i || '.${stamp}.test', 'Dims ' || i from generate_series(1, 12) i`, [org]);
+  const opps = await sql<{ id: string }>(
+    `insert into opportunities (org_id, company_id, priority, status, priority_reason)
+     select org_id, id, 'warm', 'contacted', 'synthetic' from companies where org_id = $1 order by name returning id`,
+    [org],
+  );
+  /* Ten with a strong trigger (four replied, one won), two with a weak one. */
+  for (const [i, o] of opps.entries()) {
+    await sql(
+      `insert into opportunity_scores (org_id, opportunity_id, model_version, score, explanation, trigger_strength) values ($1, $2, 'v1', 60, 'Synthetic.', $3)`,
+      [org, o.id, i < 10 ? 80 : 10],
+    );
+    const act = (direction: string, kind: string, days: number) =>
+      sql(
+        `insert into activities (org_id, opportunity_id, kind, channel, direction, actor_type, origin, occurred_at, summary)
+         values ($1, $2, $3, 'email', $4, $5, 'backfill', now() - ($6 || ' days')::interval, 'Synthetic touch')`,
+        [org, o.id, kind, direction, direction === "outbound" ? "user" : "contact", String(days)],
+      );
+    await act("outbound", "email_sent", 9);
+    if (i < 4) await act("inbound", "email_received", 8);
+  }
+  await sql(`insert into outcomes (org_id, opportunity_id, kind) values ($1, $2, 'won')`, [org, opps[0]!.id]);
+
+  await page.goto(`/${slug}/performance?period=30d&scope=everyone`);
+  const row = page.getByTestId("dimension-outcomes").locator('tr[data-dimension="trigger_strength"]');
+  await expect(row).toContainText("40% · 4 of 10 replied · 1 won");
+  await expect(row).toContainText("0 of 2 replied · 0 won");
+  await expect(page.getByTestId("dimension-outcomes").locator('tr[data-dimension="icp_fit"]')).toContainText("33% · 4 of 12 replied · 1 won");
+  await clean("dimension outcomes");
+});
+
 test("a competitor lists the deals won where it was present, not only those lost to it (ML-27b)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

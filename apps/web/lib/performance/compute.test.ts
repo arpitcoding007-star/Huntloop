@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   MIN_SEGMENT,
   computePerformance,
+  dimensionBand,
   goalProgress,
   median,
   pipelineValue,
@@ -169,6 +170,40 @@ describe("the cohort", () => {
     expect(byPriority.hot?.won).toBe(1);
     expect(byPriority.hot?.contacted).toBe(2);
     expect(byPriority.warm?.won).toBe(0);
+  });
+});
+
+describe("outcomes by score dimension band (ML-22b)", () => {
+  it("bands a dimension in thirds, and an unmeasured one as unknown, never as low", () => {
+    expect([dimensionBand(100), dimensionBand(67), dimensionBand(66), dimensionBand(34), dimensionBand(33), dimensionBand(0), dimensionBand(null), dimensionBand(undefined)]).toEqual([
+      "high", "high", "middle", "middle", "low", "low", "unknown", "unknown",
+    ]);
+  });
+
+  it("splits contacted companies by each dimension's band, with replies and wins per band", () => {
+    const strong = opp({ dimensions: { trigger_strength: 80 } });
+    const strong2 = opp({ dimensions: { trigger_strength: 90 } });
+    const weak = opp({ dimensions: { trigger_strength: 10 } });
+    const unscored = opp();
+    const notContacted = opp({ dimensions: { trigger_strength: 95 } });
+    const p = computePerformance(
+      input({
+        opportunities: [strong, strong2, weak, unscored, notContacted],
+        touches: [
+          ...[strong, strong2, weak, unscored].map((o) => touch({ opportunityId: o.id, occurredAt: day(9) })),
+          touch({ opportunityId: strong.id, direction: "inbound", kind: "email_received", occurredAt: day(8) }),
+        ],
+        outcomes: [{ opportunityId: strong.id, kind: "won", occurredAt: day(2), reasonCategory: null, competitorId: null }],
+      }),
+    );
+    const trigger = p.dimensions.find((d) => d.key === "trigger_strength")!;
+    expect(trigger.bands.map((b) => [b.key, b.label, b.contacted, b.replied, b.won])).toEqual([
+      ["high", "67–100", 2, 1, 1],
+      ["low", "0–33", 1, 0, 0],
+      ["unknown", "Unknown", 1, 0, 0],
+    ]);
+    expect(p.dimensions).toHaveLength(8);
+    expect(p.dimensions.find((d) => d.key === "icp_fit")!.bands.map((b) => b.key)).toEqual(["unknown"]);
   });
 });
 

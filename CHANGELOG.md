@@ -9,6 +9,11 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **Results by score dimension.** Performance shows, for each of the eight
+  score dimensions, how the period's contacted companies did when that
+  dimension was high, middle, low or unknown: replies and wins, with a rate
+  once there are ten companies. It tells you which parts of the score line
+  up with results.
 - **Wins beside losses, per competitor.** A competitor's page now lists the
   deals you won at companies known to use, evaluate, have left or mention it,
   next to the deals lost to it, and the competitor list counts both.

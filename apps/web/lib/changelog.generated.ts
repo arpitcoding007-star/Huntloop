@@ -15,6 +15,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
+          "**Results by score dimension.** Performance shows, for each of the eight score dimensions, how the period's contacted companies did when that dimension was high, middle, low or unknown: replies and wins, with a rate once there are ten companies. It tells you which parts of the score line up with results.",
           "**Wins beside losses, per competitor.** A competitor's page now lists the deals you won at companies known to use, evaluate, have left or mention it, next to the deals lost to it, and the competitor list counts both.",
           "**What each source led to.** On Sources, every source that produced something now says what came of it over the last 90 days: companies, qualified opportunities, meetings and wins. Saved searches get the same line, so a source or search that never leads anywhere is easy to spot.",
           "**Time to the first opportunity.** Performance now says how long after the workspace was created the first opportunity arrived, in minutes, hours or days, where it used to say only \"day 0\".",

@@ -53,6 +53,42 @@ export interface PerfOpportunity {
   product?: string | null;
   /** `estimated_value_cents` (0040): typed by a person, never estimated. */
   valueCents?: number | null;
+  /** The latest score's eight dimensions (ML-22b); absent or null: not measured. */
+  dimensions?: Partial<Record<DimensionKey, number | null>> | null;
+}
+
+/** The eight score dimensions, in the order the score breakdown shows them. */
+export const DIMENSIONS = [
+  ["icp_fit", "ICP fit"],
+  ["problem_severity", "Problem severity"],
+  ["evidence_strength", "Evidence strength"],
+  ["trigger_strength", "Trigger strength"],
+  ["trigger_freshness", "Trigger freshness"],
+  ["buying_likelihood", "Buying likelihood"],
+  ["product_relevance", "Product relevance"],
+  ["decision_maker_accessibility", "Decision-maker access"],
+] as const;
+export type DimensionKey = (typeof DIMENSIONS)[number][0];
+
+/**
+ * A dimension's value as a band: top, middle or bottom third of 0–100, or
+ * unknown. Thirds rather than the scorer's own cut points because the
+ * dimensions have none; the question is only whether a higher band does
+ * better than a lower one, and thirds answer it without a number nobody set.
+ */
+export function dimensionBand(value: number | null | undefined): "high" | "middle" | "low" | "unknown" {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "unknown";
+  return value >= 67 ? "high" : value >= 34 ? "middle" : "low";
+}
+
+const BAND_LABEL = { high: "67–100", middle: "34–66", low: "0–33", unknown: "Unknown" } as const;
+const BAND_ORDER = ["high", "middle", "low", "unknown"];
+
+export interface DimensionOutcomes {
+  key: DimensionKey;
+  label: string;
+  /** One segment per band that has any contacted company, high to unknown. */
+  bands: Segment[];
 }
 
 export interface PerfTouch {
@@ -171,6 +207,12 @@ export interface Performance {
   stalled: { id: string; company: string; stage: string; idleDays: number }[];
   insights: Insight[];
   pipeline: PipelineValue;
+  /**
+   * The period's contacted companies split by each score dimension's band
+   * (ML-22b): whether the dimensions the scorer weighs line up with replies,
+   * meetings and wins. Rates follow MIN_SEGMENT like every segment here.
+   */
+  dimensions: DimensionOutcomes[];
 }
 
 /**
@@ -559,6 +601,13 @@ export function computePerformance(input: PerfInput): Performance {
     stalled,
     insights: insights({ cohort, previousCohort, breakdowns, reasons, stalled }),
     pipeline: pipelineValue(input.opportunities, input.outcomes, input.window),
+    dimensions: DIMENSIONS.map(([key, label]) => ({
+      key,
+      label,
+      bands: segmentsBy(members, (j) => dimensionBand(j.opp.dimensions?.[key]), (k) => BAND_LABEL[k as keyof typeof BAND_LABEL]).sort(
+        (a, b) => BAND_ORDER.indexOf(a.key) - BAND_ORDER.indexOf(b.key),
+      ),
+    })),
   };
 }
 
