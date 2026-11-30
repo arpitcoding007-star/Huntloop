@@ -151,7 +151,7 @@ export function NeedsYouList({
           <section key={group} aria-labelledby={`needs-you-${group}`}>
             <h2
               id={`needs-you-${group}`}
-              className="hl-inset mb-2 text-micro font-semibold tracking-label text-fg-muted uppercase"
+              className="mb-2 text-micro font-semibold tracking-label text-fg-muted uppercase"
             >
               {GROUP_LABEL[group]} · {inGroup.length}
             </h2>

@@ -43,7 +43,7 @@ export default async function TeamPage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="These are example members, not the ones on your account." />
         </div>
       )}
@@ -52,7 +52,7 @@ export default async function TeamPage({
           and the list of people who are already in is not. */}
       <JoinRequests org={org} requests={joinRequests} />
 
-      <div className="mt-6">
+      <div className="mt-section">
         <MemberList
           org={org}
           members={members}

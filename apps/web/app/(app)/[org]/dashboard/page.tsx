@@ -647,7 +647,7 @@ export default async function DashboardPage({
              sideways below 1440px. */
           className="order-first flex min-w-0 flex-col gap-3 min-[1440px]:order-none"
         >
-          <div className="flex items-baseline justify-between gap-2 px-3">
+          <div className="flex items-baseline justify-between gap-2">
             <h2 id="needs-you-rail" className="hl-label">
               Needs you · {attention.length}
             </h2>

@@ -31,11 +31,11 @@ export default async function IntrosPage({ params }: { params: Promise<{ org: st
         description={<>Conversations between buyers and suppliers. Only the buyer accepts, and only then are they named.</>}
       />
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <Note tone="info">There is no database on this deployment, so there are no introductions to show.</Note>
         </div>
       )}
-      <div className="mt-6 space-y-section">
+      <div className="mt-section space-y-section">
         {intros.length === 0 ? (
           <EmptyState
             icon={Handshake}
@@ -58,7 +58,7 @@ function Section({ org, title, items }: { org: string; title: string; items: Int
   if (!items.length) return null;
   return (
     <section>
-      <h2 className="hl-inset text-micro font-semibold tracking-label text-fg-muted uppercase">{title}</h2>
+      <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">{title}</h2>
       <div className="mt-3 space-y-2">
         {items.map((i) => {
           const counterpart = i.side === "buyer" ? (i.providerName ?? "A supplier") : (i.buyerName ?? "An anonymous buyer");

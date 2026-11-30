@@ -239,7 +239,7 @@ export function Analyzer({
 
       {phase === "running" && (
         <div className="mt-section">
-          <SectionLabel inset={false}>Researching</SectionLabel>
+          <SectionLabel>Researching</SectionLabel>
           <p className="mt-2 text-ui text-fg-muted">
             Reading their site and judging it against your ICP. This reads
             several pages, so it takes a moment.

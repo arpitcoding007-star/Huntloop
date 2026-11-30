@@ -207,7 +207,7 @@ export default async function PerformanceReportPage({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-6 break-inside-avoid">
+    <section className="mt-section break-inside-avoid">
       <h2 className="mb-2 text-caption font-semibold tracking-label text-fg-secondary uppercase">{title}</h2>
       {children}
     </section>

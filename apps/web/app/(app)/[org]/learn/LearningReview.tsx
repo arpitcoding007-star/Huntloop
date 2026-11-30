@@ -176,7 +176,7 @@ function RunSection({
 
   return (
     <section className="space-y-3">
-      <div className="hl-inset flex flex-wrap items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
         <SectionLabel>
           {run.createdAt ? new Date(run.createdAt).toLocaleDateString() : "Latest analysis"}
         </SectionLabel>

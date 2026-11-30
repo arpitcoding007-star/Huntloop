@@ -52,7 +52,10 @@ export function PageHeader({ title, badges, description, meta, align = "end", ac
         {meta && <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui text-fg-muted">{meta}</div>}
         {description && <p className="mt-1 max-w-[70ch] text-ui text-fg-muted">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {/* `min-w-0 max-w-full`: a flex item's minimum is its content, so a wide
+          control here (Performance's period switcher) pushed the header past a
+          375px screen instead of scrolling in its own frame. */}
+      {actions && <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }

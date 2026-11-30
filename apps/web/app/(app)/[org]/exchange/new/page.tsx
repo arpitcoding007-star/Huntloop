@@ -26,7 +26,7 @@ export default async function NewRequestPage({ params }: { params: Promise<{ org
         title="New request"
         description={<>Say what you need in your own words. You confirm every detail before it is saved, and you choose who may see it.</>}
       />
-      <div className="mt-6">
+      <div className="mt-section">
         {canWrite(viewer) ? (
           <IntakeFlow org={org} categories={categories} />
         ) : (

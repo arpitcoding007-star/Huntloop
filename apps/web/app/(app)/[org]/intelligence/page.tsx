@@ -61,12 +61,12 @@ export default async function IntelligencePage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="This is example evidence, not findings about your accounts." />
         </div>
       )}
 
-      <Figures className="mt-6">
+      <Figures className="mt-section">
         <Figure label="Facts" value={data.counts.fact} />
         <Figure label="Inferences" value={data.counts.inference} />
         <Figure label="Open questions" value={data.counts.unknown} />

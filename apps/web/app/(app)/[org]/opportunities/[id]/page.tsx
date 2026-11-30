@@ -493,7 +493,7 @@ function Prose({
   return (
     <section>
       <div className="flex items-center gap-2">
-        <SectionLabel inset={false}>{title}</SectionLabel>
+        <SectionLabel>{title}</SectionLabel>
         {!established && <ClaimBadge kind="unknown" />}
         {established && inferred && <ClaimBadge kind="inference" />}
         {established && writtenAt && (

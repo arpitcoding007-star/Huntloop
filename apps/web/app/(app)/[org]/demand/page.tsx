@@ -32,12 +32,12 @@ export default async function DemandPage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="There is nothing captured on this deployment yet." />
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-section">
         <DemandBoard org={org} demand={demand} canWrite={canWrite(viewer)} />
       </div>
     </div>

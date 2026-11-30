@@ -77,7 +77,7 @@ export default async function CompanyPage({
       )}
 
       {!live && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="This is an example company, not one on your account." />
         </div>
       )}

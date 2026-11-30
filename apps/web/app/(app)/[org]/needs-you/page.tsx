@@ -88,16 +88,16 @@ export default async function NeedsYouPage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="This queue is built from example opportunities, not your workspace." />
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-section">
         <ReachOutGoal org={org} progress={progress} canSetGoals={canSetGoals} />
       </div>
 
-      <div className="mt-6">
+      <div className="mt-section">
         {data.items.length === 0 ? (
           <Card>
             <CardBody>
@@ -118,7 +118,7 @@ export default async function NeedsYouPage({
       </div>
 
       {data.snoozedCount > 0 && (
-        <div className="mt-6 flex flex-wrap items-center gap-3 text-ui text-fg-muted">
+        <div className="mt-section flex flex-wrap items-center gap-3 text-ui text-fg-muted">
           <span>
             {data.snoozedCount} {data.snoozedCount === 1 ? "item is" : "items are"} snoozed and will
             come back on their own.

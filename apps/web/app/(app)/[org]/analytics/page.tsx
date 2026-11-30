@@ -100,7 +100,7 @@ export default async function AnalyticsPage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="These are example figures, not this workspace's spend." />
         </div>
       )}

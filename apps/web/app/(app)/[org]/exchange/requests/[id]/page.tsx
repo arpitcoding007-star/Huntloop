@@ -65,7 +65,7 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
         }
       />
 
-      <div className="mt-6 grid gap-stack lg:grid-cols-[1fr_320px]">
+      <div className="mt-section grid gap-stack lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-stack">
           {asking.length > 0 && (
             <section aria-labelledby="asking" className="space-y-3">

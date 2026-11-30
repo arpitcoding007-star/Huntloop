@@ -32,7 +32,7 @@ export default async function ExchangePrivacyPage({ params }: { params: Promise<
         description={<>What suppliers can see of your requests, and how to change it</>}
       />
 
-      <div className="mt-6 space-y-stack">
+      <div className="mt-section space-y-stack">
         <Card>
           <CardHeader title="What we promise" />
           <ul className="mt-3 list-disc space-y-2 pl-5 text-ui text-fg">

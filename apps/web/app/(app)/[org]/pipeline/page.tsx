@@ -82,12 +82,12 @@ export default async function PipelinePage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="This is an example pipeline, not the opportunities on your account." />
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-section">
         {view === "table" ? (
           <PipelineTable org={org} opportunities={opportunities} extras={extras} />
         ) : (

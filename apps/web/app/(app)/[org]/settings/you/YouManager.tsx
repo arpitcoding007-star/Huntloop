@@ -122,7 +122,7 @@ export function YouManager({
   return (
     <div className="space-y-section">
       {/* ── Controls ─────────────────────────────────────────────────────── */}
-      <section aria-labelledby="you-learning" className="rounded-md border border-line bg-surface p-4">
+      <section aria-labelledby="you-learning" className="rounded-md border border-line-subtle bg-surface p-card">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 max-w-xl">
             <h2 id="you-learning" className="text-body font-semibold text-fg">
@@ -335,7 +335,7 @@ function percent(value: number | null): string {
 
 function SectionHeading({ id, title, hint }: { id: string; title: string; hint: string }) {
   return (
-    <div className="hl-inset min-w-0">
+    <div className="min-w-0">
       <h2 id={id} className="text-body font-semibold text-fg">{title}</h2>
       <p className="mt-0.5 text-caption text-fg-muted">{hint}</p>
     </div>

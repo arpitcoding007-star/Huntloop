@@ -69,12 +69,12 @@ export default async function OutreachPage({
       <OutreachTabs org={org} current="campaigns" />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="This is an example campaign, not one on your account." />
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-section">
         <OutreachManager
           org={org}
           outreach={outreach}

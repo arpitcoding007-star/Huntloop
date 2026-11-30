@@ -151,32 +151,22 @@ export function SectionLabel({
   children,
   className,
   variant = "heading",
-  inset = true,
 }: {
   children: ReactNode;
   className?: string;
   variant?: "heading" | "eyebrow";
-  /**
-   * Indent to the card inset (the default), for a section that introduces
-   * cards. `false` for a section of plain prose with no card under it, where
-   * the title lines up with the paragraph instead.
-   */
-  inset?: boolean;
 }) {
   return (
     <div
       className={cn(
+        /* Flush with the page title, never inset. A section heading belongs to
+           the page, so it shares the page's left edge with the title, the tabs
+           and the card borders; only what is inside a card is inset. It used
+           to be indented by the card inset to line up with the text inside the
+           cards below, which left the page with two left edges a few pixels
+           apart and made every heading look misplaced (owner, 30 Nov 2026). */
         variant === "heading"
-          ? [
-              "font-display text-section leading-6 font-semibold tracking-heading text-fg",
-              /* Inset by the card inset, so a section's title lines up with
-                 the text inside the cards under it, not with their borders.
-                 Not inside a card (where it is already inset) and not inside
-                 a header row that carries the inset itself (`hl-inset`). */
-              inset && "px-card [[data-slot=card]_&]:px-0 [.hl-inset_&]:px-0",
-            ]
-              .filter(Boolean)
-              .join(" ")
+          ? "font-display text-section leading-6 font-semibold tracking-heading text-fg"
           : "text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase",
         className,
       )}

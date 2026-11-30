@@ -70,12 +70,12 @@ export default async function CompetitorPage({
       )}
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="This is an example competitor, not one on your account." />
         </div>
       )}
 
-      <div className="mt-6 grid gap-stack xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-section grid gap-stack xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-stack">
           <ProfileCard profile={competitor.profile} researchedAt={competitor.lastResearchedAt} />
 

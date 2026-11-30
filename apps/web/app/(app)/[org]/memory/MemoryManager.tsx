@@ -116,7 +116,7 @@ export function MemoryManager({
       <FormMessage result={result} />
 
       <section>
-        <div className="hl-inset flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <SectionLabel>What you have told Huntloop</SectionLabel>
           {canWrite && (
             <span className="flex flex-wrap items-center gap-2">
@@ -204,7 +204,7 @@ export function MemoryManager({
       {derived.length > 0 && (
         <section>
           <SectionLabel>What Huntloop worked out</SectionLabel>
-          <p className="hl-inset mt-2 text-caption text-fg-muted">
+          <p className="mt-2 text-caption text-fg-muted">
             Conclusions the product drew from what happened, not things you
             said. They can be removed but not rewritten — a conclusion edited in
             place stops being traceable to what produced it.

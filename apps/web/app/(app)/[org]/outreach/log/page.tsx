@@ -44,12 +44,12 @@ export default async function OutreachLogPage({
       <OutreachTabs org={org} current="log" />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="Example data has no reach-outs, so the log is empty." />
         </div>
       )}
 
-      <p className="mt-6 text-ui text-fg-secondary" role="status">
+      <p className="mt-section text-ui text-fg-secondary" role="status">
         <span className="hl-tabular font-medium text-fg">{data.total}</span> reach-outs in the last{" "}
         {filters.days} days
         {replyRate !== null && (

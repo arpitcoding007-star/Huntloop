@@ -141,10 +141,10 @@ export function InboxView({
       {queue.length > 0 && (
         <section aria-labelledby="approval-queue" className="space-y-3">
           <div>
-            <h2 id="approval-queue" className="hl-inset text-micro font-semibold tracking-label text-fg-muted uppercase">
+            <h2 id="approval-queue" className="text-micro font-semibold tracking-label text-fg-muted uppercase">
               Waiting for your approval · {queue.length}
             </h2>
-            <p className="hl-inset mt-1 text-caption text-fg-muted">
+            <p className="mt-1 text-caption text-fg-muted">
               Drafted by a campaign that waits for approval. Nothing sends, and the sequence waits, until a
               person approves. Edit the words if they are not right; reject to stop the sequence.
             </p>

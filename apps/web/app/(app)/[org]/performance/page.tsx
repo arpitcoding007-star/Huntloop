@@ -135,7 +135,7 @@ export default async function PerformancePage({
             />
             <Link
               href={`/${org}/performance/report?period=${period}&scope=${scope}`}
-              className="hl-focusable hl-hit rounded-sm px-1 text-ui text-fg-muted hover:text-fg-secondary"
+              className="hl-focusable hl-hit rounded-sm text-ui text-fg-muted hover:text-fg-secondary"
             >
               Share report →
             </Link>
@@ -153,12 +153,12 @@ export default async function PerformancePage({
       )}
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="These figures come from example opportunities with no outreach history, which is why most of the screen says there is nothing to measure yet." />
         </div>
       )}
       {data.partial && (
-        <div className="mt-6">
+        <div className="mt-section">
           <Note tone="warning">{data.partial}</Note>
         </div>
       )}
@@ -172,7 +172,7 @@ export default async function PerformancePage({
 
       {/* ── What the data says ─────────────────────────────────────────── */}
       <section aria-labelledby="insights" className="mt-section">
-        <h2 id="insights" className="hl-inset text-micro font-semibold tracking-label text-fg-muted uppercase">
+        <h2 id="insights" className="text-micro font-semibold tracking-label text-fg-muted uppercase">
           What the data says
         </h2>
         <ul className="mt-3 grid gap-3 md:grid-cols-2">
@@ -199,7 +199,7 @@ export default async function PerformancePage({
 
       {/* ── The funnel ─────────────────────────────────────────────────── */}
       <section aria-labelledby="funnel" className="mt-section">
-        <div className="hl-inset flex items-baseline justify-between">
+        <div className="flex items-baseline justify-between">
           <h2 id="funnel" className="text-micro font-semibold tracking-label text-fg-muted uppercase">
             {PERIOD_LABEL[period]}
           </h2>

@@ -183,10 +183,10 @@ export function Foundations() {
       </nav>
 
       <section id="foundations" aria-labelledby="foundations-h" className="scroll-mt-6">
-        <h2 id="foundations-h" className="hl-inset text-section font-semibold tracking-heading text-fg">
+        <h2 id="foundations-h" className="text-section font-semibold tracking-heading text-fg">
           Foundations
         </h2>
-        <p className="hl-inset mt-1 max-w-[70ch] text-ui text-fg-muted">
+        <p className="mt-1 max-w-[70ch] text-ui text-fg-muted">
           The scales every screen chooses from. A value that is not on one of them is added here, with its reason, before
           it is used.
         </p>

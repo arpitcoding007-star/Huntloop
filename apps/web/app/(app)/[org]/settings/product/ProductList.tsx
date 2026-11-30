@@ -36,7 +36,7 @@ export function ProductList({
     <div className="space-y-4">
       {products.length > 0 && (
         <div className="space-y-2">
-          <div className="hl-inset flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">
               {products.length === 1 ? "Your product" : `Your products · ${products.length}`}
             </h2>

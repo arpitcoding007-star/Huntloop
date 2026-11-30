@@ -82,7 +82,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
         }
       />
 
-      <div className="mt-6 grid gap-stack lg:grid-cols-[1fr_340px]">
+      <div className="mt-section grid gap-stack lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-4">
           {intro.message && (
             <Note tone="info">

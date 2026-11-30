@@ -5,14 +5,31 @@
 /* Tailwind must scan the design-system package for class names. */
 @source "../../../packages/ui/src";
 
-/* A section's heading, its description and its actions, inset by the card
-   inset (`--hl-inset-card`: 12px, 16px from sm) so they line up with the text inside the cards
-   they introduce rather than with the cards' borders. Page-level elements —
-   the title, notices, counts — stay on the page gutter; this is the step
-   between the two. SectionLabel carries it already; use this on a header
-   row (label + actions) or a description under a section heading. */
-@utility hl-inset {
-  padding-inline: var(--hl-inset-card);
+/* The layout grid, in one place (owner, 30 Nov 2026).
+
+   One left edge per level. Page level: the title, its description, tabs,
+   figures, section headings, notices and the BORDERS of cards all start on
+   the page gutter. Card level: everything inside a card starts at the card
+   inset (`p-card`). A card nested in a card repeats the rule one level in.
+   Nothing sits between two levels: the old `hl-inset` utility, which pushed
+   section headings in by the card inset, is gone, and so is SectionLabel's
+   matching indent.
+
+   Vertical rhythm uses the spacing-by-role tokens only: `space-y-section`
+   between page sections, `mt-head` from a heading to what it introduces,
+   `space-y-stack` between sibling cards. */
+
+/* A small ghost button that starts a line of its own ("Show who's enrolled")
+   is pulled back by its own side padding, so its label starts on the same
+   left edge as the text above it. Without it the label sat 10px (12px on a
+   touch screen) to the right of everything else in the card. Matches the
+   `sm` size in Button.tsx. */
+@utility hl-flush-start {
+  margin-inline-start: -0.625rem;
+
+  @media (pointer: coarse) {
+    margin-inline-start: -0.75rem;
+  }
 }
 
 /* A tap target bigger than what it draws. A standalone text link or a small

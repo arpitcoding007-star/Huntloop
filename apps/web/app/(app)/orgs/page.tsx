@@ -87,7 +87,7 @@ export default async function OrgsPage() {
           customer profile, sources and pipeline.
         </p>
 
-        <ul className="mt-6 space-y-2">
+        <ul className="mt-section space-y-2">
           {memberships.map((m) => {
             const setUp = Boolean(m.completedAt) || m.step === "done";
             return (
@@ -165,7 +165,7 @@ export default async function OrgsPage() {
           })}
         </ul>
 
-        <div className="mt-6">
+        <div className="mt-section">
           <Button
             variant="ghost"
             icon={Plus}

@@ -47,12 +47,12 @@ export default async function LearnPage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="This is an example analysis, not one run on your data." />
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-section">
         <LearningReview
           org={org}
           runs={runs}

@@ -33,12 +33,12 @@ export default async function CompetitorsPage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="These are example competitors, not the ones on your account." />
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-section">
         <CompetitorList org={org} competitors={competitors} canWrite={canWrite(viewer)} />
       </div>
     </div>

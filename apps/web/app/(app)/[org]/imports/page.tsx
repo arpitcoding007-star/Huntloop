@@ -40,12 +40,12 @@ export default async function ImportsPage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="This deployment has no database, so an import has nowhere to go and will say so." />
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-section">
         <ImportForm org={org} canWrite={canWrite(viewer)} />
       </div>
     </div>

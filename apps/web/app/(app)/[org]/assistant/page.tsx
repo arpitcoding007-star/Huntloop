@@ -67,17 +67,17 @@ export default async function AssistantPage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="There is no workspace data to answer from on this deployment." />
         </div>
       )}
 
       {/* Phones: conversations, the chat, then what it can see. From lg the
           list and the panel share the left column beside the chat. */}
-      <div className="mt-6 grid gap-stack lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <div className="mt-section grid gap-stack lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         <aside className="min-w-0 lg:col-start-1 lg:row-start-1">
           <nav aria-label="Your conversations" className="space-y-1">
-            <div className="flex items-center justify-between gap-2 px-1">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Conversations</h2>
               <Link
                 href={`/${org}/assistant?c=new`}
@@ -87,7 +87,7 @@ export default async function AssistantPage({
               </Link>
             </div>
             {conversations.length === 0 ? (
-              <p className="px-1 text-caption text-fg-muted">Your first question starts one.</p>
+              <p className="text-caption text-fg-muted">Your first question starts one.</p>
             ) : (
               <ul className="max-h-[320px] space-y-0.5 overflow-y-auto lg:max-h-[480px]">
                 {conversations.map((x) => (

@@ -42,12 +42,12 @@ export default async function InboxPage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="These are example conversations, not messages on your account." />
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-section">
         {/* K4: asked where the answer matters — while reviewing drafts. */}
         {drafts.length > 0 && <QuestionCard org={org} questionKey={questionKey} />}
         {threads.length >= MAX_THREADS && (

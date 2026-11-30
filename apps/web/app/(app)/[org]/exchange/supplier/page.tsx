@@ -31,7 +31,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ org: 
         description={<>What you sell on the Exchange. Buyers&apos; requests are matched against your active offerings — buyers stay anonymous unless they choose otherwise.</>}
       />
 
-      <div className="mt-6 space-y-stack">
+      <div className="mt-section space-y-stack">
         {quotas.filter((q) => q.metric === "intro_requests").map((q) => (
           <Note key={q.metric} tone={q.used >= q.quota ? "warning" : "info"}>
             {q.used} of {q.quota} introduction requests used this month. The count starts again on the 1st (UTC).

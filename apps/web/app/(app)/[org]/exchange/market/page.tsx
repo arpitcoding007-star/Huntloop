@@ -36,11 +36,11 @@ export default async function MarketDemandPage({ params }: { params: Promise<{ o
         description={<>Open buyer requests on the Exchange, by category and region. Groups of fewer than ten are never shown.</>}
       />
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <Note tone="info">There is no database on this deployment, so there is no demand to show.</Note>
         </div>
       )}
-      <div className="mt-6 space-y-4">
+      <div className="mt-section space-y-4">
         {!data.hasProfile && source === "live" ? (
           <EmptyState
             icon={Store}

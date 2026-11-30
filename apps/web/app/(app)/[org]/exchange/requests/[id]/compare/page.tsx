@@ -66,7 +66,7 @@ export default async function ComparePage({ params }: { params: Promise<{ org: s
         </Link>
       </p>
       <h1 className="mt-2 hl-heading text-fg">Compare shortlisted suppliers</h1>
-      <div className="mt-6">
+      <div className="mt-section">
         {picked.length < 2 ? (
           <EmptyState
             icon={Columns3}

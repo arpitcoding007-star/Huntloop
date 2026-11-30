@@ -37,12 +37,12 @@ export default async function MemoryPage({
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <DemoFigures what="These are example memories, not instructions on your account." />
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-section">
         <MemoryManager
           org={org}
           memories={memories}

@@ -157,7 +157,7 @@ export function ScoringRules({
 
       <section>
         <SectionLabel>Waiting for you</SectionLabel>
-        <p className="hl-inset mt-2 max-w-[60ch] text-caption text-fg-muted">
+        <p className="mt-2 max-w-[60ch] text-caption text-fg-muted">
           Nothing here is affecting any score. Read one, test it against your
           recent opportunities, and turn it on if it says what you meant.
         </p>
@@ -200,7 +200,7 @@ export function ScoringRules({
 
       <section>
         <SectionLabel>Running</SectionLabel>
-        <p className="hl-inset mt-2 max-w-[60ch] text-caption text-fg-muted">
+        <p className="mt-2 max-w-[60ch] text-caption text-fg-muted">
           Applied every time a company is scored, after the qualification. The
           score kept on each opportunity records what the model said before
           these ran, so turning one off does not rewrite history.

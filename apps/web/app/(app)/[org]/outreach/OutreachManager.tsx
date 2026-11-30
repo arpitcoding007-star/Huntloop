@@ -116,7 +116,7 @@ export function OutreachManager({
       <FormMessage result={result} />
 
       <section>
-        <div className="hl-inset flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <SectionLabel>Campaigns</SectionLabel>
           {canWrite && !creating && (
             <Button size="sm" variant="secondary" icon={Plus} onClick={() => setCreating(true)}>
@@ -126,7 +126,7 @@ export function OutreachManager({
         </div>
 
         {creating && (
-          <div className="mt-3">
+          <div className="mt-head">
             <CampaignForm
               org={org}
               campaign={null}
@@ -137,7 +137,7 @@ export function OutreachManager({
           </div>
         )}
 
-        <div className="mt-3 space-y-4">
+        <div className="mt-head space-y-stack">
           {campaigns.length === 0 && !creating ? (
             <Card>
               <CardBody>
@@ -164,7 +164,7 @@ export function OutreachManager({
 
       <section>
         <SectionLabel>Mailboxes</SectionLabel>
-        <Card className="mt-3">
+        <Card className="mt-head">
           <CardHeader
             title="Where mail goes out from"
             description="A campaign cannot send without one."
@@ -343,7 +343,7 @@ function CampaignCard({
           ) : null
         }
       />
-      <CardBody className="space-y-5">
+      <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={campaign.status === "active" ? "success" : "neutral"}>
             {campaign.status}
@@ -455,7 +455,7 @@ function SequenceEditor({
   const [adding, setAdding] = useState(false);
 
   return (
-    <div className="rounded-md border border-line bg-surface px-card py-3">
+    <div className="rounded-md border border-line-subtle bg-surface p-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-ui font-medium text-fg">
           {sequence.name}{" "}
@@ -518,7 +518,7 @@ function StepResultsLine({ r }: { r: StepResult }) {
     ...(r.unsubscribed ? [`${r.unsubscribed} opted out`] : []),
   ];
   return (
-    <p className="w-full pl-5 text-caption text-fg-muted" data-testid="step-results">
+    <p className="w-full pl-7 text-caption text-fg-muted" data-testid="step-results">
       {parts.join(" · ")}
       {" · "}
       {r.replyRate !== null && r.interval
@@ -557,7 +557,9 @@ function StepEditor({
   if (!open && step) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-caption text-fg-muted">{position + 1}</span>
+        {/* A fixed-width number column, so badges, titles and the results line
+            below share one grid however many steps there are. */}
+        <span className="w-5 shrink-0 font-mono text-caption text-fg-muted tabular-nums">{position + 1}</span>
         <Badge variant="neutral">{step.kind}</Badge>
         {/* Both kinds take the free width, so Edit sits at the row's end on
             every step rather than beside the shorter "wait" text. */}
@@ -766,7 +768,7 @@ function CampaignForm({
           ) : null
         }
       />
-      <CardBody className="space-y-5">
+      <CardBody className="space-y-4">
         <Field label="Name" required error={fieldErrors.name}>
           {(a) => (
             <Input
@@ -903,6 +905,7 @@ function EnrollmentList({
       <Button
         size="sm"
         variant="ghost"
+        className="hl-flush-start"
         aria-expanded={open}
         onClick={() => {
           setOpen((v) => !v);

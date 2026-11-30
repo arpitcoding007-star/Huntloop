@@ -37,7 +37,7 @@ export default async function AnalyzePage({
       <div className="hl-page max-w-[900px]">
         <PageHeader title="Analyze a URL" />
         <PermissionDenied
-          className="mt-6"
+          className="mt-section"
           resource="company analysis"
           requiredRole="member"
         />

@@ -37,7 +37,7 @@ export default async function ExchangeRequestsPage({ params }: { params: Promise
       />
 
       {source !== "live" && (
-        <div className="mt-6">
+        <div className="mt-section">
           <Note tone="info">There is no database on this deployment, so there are no requests to show.</Note>
         </div>
       )}
@@ -48,7 +48,7 @@ export default async function ExchangeRequestsPage({ params }: { params: Promise
         </p>
       ))}
 
-      <div className="mt-6 space-y-3">
+      <div className="mt-section space-y-3">
         {needs.length === 0 ? (
           <EmptyState
             icon={ClipboardList}
