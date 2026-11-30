@@ -169,10 +169,10 @@ async function yieldsFor(db: import("@huntloop/db").TenantClient, orgId: string,
     const { data, error } = await q
       .from("outcomes")
       .select("opportunity_id, kind")
+      .limit(5_000)
       .eq("org_id", orgId)
       .in("opportunity_id", oppIds.slice(i, i + IN_BATCH))
-      .in("kind", ["meeting", "won"])
-      .limit(5_000);
+      .in("kind", ["meeting", "won"]);
     if (error) throw new Error(`listHuntSources outcomes: ${error.message}`);
     for (const oc of data ?? []) outcomes.push({ opportunityId: String(oc.opportunity_id), kind: String(oc.kind) });
   }
