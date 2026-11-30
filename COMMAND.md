@@ -1211,6 +1211,8 @@ Note the free-text Company sizes / Regions here vs. fixed option chips in onboar
 | ⏸ Pause {name} | SA `setSourceEnabledAction(false)` → source moves to "Recommended" with badge "Paused by you" |
 | 🗑 Remove {name} (single click) | SA `deleteSourceAction` → **Confirmed** banner "{name} removed." + **Undo** (SA `restoreSourceAction`) — the only undo in the app |
 
+**Led to (ML-21):** under each monitored source with any, "Led to {n} companies · {n} qualified · {n} meetings · {n} won" — the companies its evidence was about in the last 90 days, their live opportunities, hot/warm as qualified, and `outcomes` meeting/won; a company two sources wrote about counts for both, which a note under the list says (`lib/sources/yield.ts`, `yieldsFor` in `lib/data/hunt-source.ts`). **Saved searches** (when any): name, companies · qualified · meetings · last run, from `discovery_performance` (0018), all time, most qualified first, 50 at most.
+
 **A page that changes (ML-12):** a source that is one web page (not a feed) keeps a fingerprint of its sentences in `sources.config.page_print` (hashes, never the text). On the next scan a material change — at least 3 sentences added or removed, or any added sentence that reads like a price — on the domain of a live company becomes dated evidence on that company (kind fact, the page as source, the first new sentence as excerpt: "The pricing page changed between {date} and {date}: …"), and the company is rescored. Not a trigger: whether it counts toward why now is a scoring decision. The first scan only stores the fingerprint. `packages/jobs/src/page-change.ts`.
 
 **Recommended for your ICP** ("Suggested, not enabled"):

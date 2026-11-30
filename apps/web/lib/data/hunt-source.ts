@@ -1,5 +1,7 @@
 import "server-only";
+import { YIELD_DAYS, sourceYield, type SourceYield } from "../sources/yield";
 import { requireOrgId } from "./org";
+import { paged } from "./performance";
 import { load, type Loaded } from "./source";
 
 /**
@@ -60,12 +62,27 @@ export interface HuntSource {
   /** When it is next due. Null means "never scanned", which is due now. */
   nextScanAt: string | null;
   lastSuccessAt: string | null;
+  /** What its evidence led to over the last YIELD_DAYS (ML-21); null when it led to no company. */
+  yield90?: SourceYield | null;
+}
+
+/** One saved discovery search and what it found, all time (`discovery_performance`, 0018). */
+export interface SearchYield {
+  id: string;
+  name: string;
+  companies: number;
+  opportunities: number;
+  qualified: number;
+  meetings: number;
+  lastRunAt: string | null;
 }
 
 export interface HuntSources {
   monitored: HuntSource[];
   /** Suggested and not yet accepted. Nothing reads these. */
   recommended: HuntSource[];
+  /** Saved searches with what each found (ML-21). Empty when there are none. */
+  searches?: SearchYield[];
 }
 
 export async function listHuntSources(orgSlug: string): Promise<Loaded<HuntSources>> {
@@ -90,16 +107,98 @@ export async function listHuntSources(orgSlug: string): Promise<Loaded<HuntSourc
       const ids = rows.map((r) => String(r.id));
       const counts = await evidenceCounts(db, orgId, ids);
       const documents = await documentCounts(db, orgId, ids);
+      const [yields, searches] = await Promise.all([yieldsFor(db, orgId, ids), searchYields(db, orgId)]);
 
-      const all = rows.map((r) => mapSource(r, counts, documents));
+      const all = rows.map((r) => ({ ...mapSource(r, counts, documents), yield90: yields.get(String(r.id)) ?? null }));
       return {
         monitored: all.filter((s) => s.isEnabled),
         recommended: all.filter((s) => !s.isEnabled),
+        searches,
       };
     },
     () => DEMO,
   );
 }
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- paged rows, no generated types (DB-03) */
+const YIELD_CEILING = 20_000;
+const IN_BATCH = 200;
+
+/**
+ * Each source's last YIELD_DAYS of company evidence, followed to the
+ * opportunities on those companies and their outcomes (ML-21). Three reads,
+ * the last two in batches of ids; the counting rule is `lib/sources/yield.ts`.
+ */
+async function yieldsFor(db: import("@huntloop/db").TenantClient, orgId: string, sourceIds: string[]): Promise<Map<string, SourceYield>> {
+  if (sourceIds.length === 0) return new Map();
+  const since = new Date(Date.now() - YIELD_DAYS * 86_400_000).toISOString();
+  const q = db as any;
+  const evidence = await paged(
+    (a, b) =>
+      q
+        .from("evidence")
+        .select("source_id, subject_id")
+        .eq("org_id", orgId)
+        .eq("subject_type", "company")
+        .in("source_id", sourceIds)
+        .gte("created_at", since)
+        .is("deleted_at", null)
+        .order("created_at", { ascending: true })
+        .range(a, b),
+    YIELD_CEILING,
+    "source evidence",
+    "listHuntSources",
+  );
+  const rows = evidence.rows.map((r: any) => ({ sourceId: String(r.source_id), companyId: String(r.subject_id) }));
+  const companyIds = [...new Set(rows.map((r: { companyId: string }) => r.companyId))];
+  const opportunities: { id: string; companyId: string; priority: string }[] = [];
+  for (let i = 0; i < companyIds.length; i += IN_BATCH) {
+    const { data, error } = await q
+      .from("opportunities")
+      .select("id, company_id, priority")
+      .eq("org_id", orgId)
+      .in("company_id", companyIds.slice(i, i + IN_BATCH))
+      .is("deleted_at", null)
+      .limit(5_000);
+    if (error) throw new Error(`listHuntSources opportunities: ${error.message}`);
+    for (const o of data ?? []) opportunities.push({ id: String(o.id), companyId: String(o.company_id), priority: String(o.priority) });
+  }
+  const outcomes: { opportunityId: string; kind: string }[] = [];
+  const oppIds = opportunities.map((o) => o.id);
+  for (let i = 0; i < oppIds.length; i += IN_BATCH) {
+    const { data, error } = await q
+      .from("outcomes")
+      .select("opportunity_id, kind")
+      .eq("org_id", orgId)
+      .in("opportunity_id", oppIds.slice(i, i + IN_BATCH))
+      .in("kind", ["meeting", "won"])
+      .limit(5_000);
+    if (error) throw new Error(`listHuntSources outcomes: ${error.message}`);
+    for (const oc of data ?? []) outcomes.push({ opportunityId: String(oc.opportunity_id), kind: String(oc.kind) });
+  }
+  return sourceYield({ evidence: rows, opportunities, outcomes });
+}
+
+/** Saved searches and what each found, from the view 0018 built and nothing read (COMMAND.md §16.1 D1). */
+async function searchYields(db: import("@huntloop/db").TenantClient, orgId: string): Promise<SearchYield[]> {
+  const { data, error } = await (db as any)
+    .from("discovery_performance")
+    .select("query_id, query_name, companies, opportunities, qualified, meetings, last_run_at")
+    .eq("org_id", orgId)
+    .order("qualified", { ascending: false })
+    .limit(50);
+  if (error) throw new Error(`listHuntSources searches: ${error.message}`);
+  return (data ?? []).map((r: any) => ({
+    id: String(r.query_id),
+    name: String(r.query_name ?? "Saved search"),
+    companies: Number(r.companies ?? 0),
+    opportunities: Number(r.opportunities ?? 0),
+    qualified: Number(r.qualified ?? 0),
+    meetings: Number(r.meetings ?? 0),
+    lastRunAt: r.last_run_at ? String(r.last_run_at) : null,
+  }));
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** Ten at a time, so a workspace with many sources does not open a request per row at once. */
 async function inBatches(ids: string[], run: (id: string) => Promise<void>): Promise<void> {

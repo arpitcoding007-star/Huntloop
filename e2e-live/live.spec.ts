@@ -348,6 +348,38 @@ test("each mailbox shows its last 30 days against the bounce and spam lines (ML-
   await clean("mailbox health");
 });
 
+test("Sources says what each source and saved search led to (ML-21)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const name = `Yield feed ${stamp}`;
+  const [src] = await sql<{ id: string }>(`insert into sources (org_id, kind, name, url, is_enabled) values ($1, 'news', $2, 'https://yield.example/feed', true) returning id`, [o!.id, name]);
+  /* Three hot opportunities' companies, written about in the window (one twice), and one before it, which must not count. */
+  const hot = await sql<{ id: string; company_id: string }>(`select id, company_id from opportunities where org_id = $1 and priority = 'hot' order by created_at limit 4`, [o!.id]);
+  const evidence = (companyId: string, days: number) =>
+    sql(
+      `insert into evidence (org_id, subject_type, subject_id, claim, kind, confidence, source_id, created_at)
+       values ($1, 'company', $2, 'Synthetic yield.', 'inference', 'low', $3, now() - ($4 || ' days')::interval)`,
+      [o!.id, companyId, src!.id, String(days)],
+    );
+  for (const h of hot.slice(0, 3)) await evidence(h.company_id, 5);
+  await evidence(hot[0]!.company_id, 6);
+  await evidence(hot[3]!.company_id, 120);
+  await sql(`insert into outcomes (org_id, opportunity_id, kind) values ($1, $2, 'meeting')`, [o!.id, hot[0]!.id]);
+  /* A saved search whose one run found one of those companies. */
+  const [q] = await sql<{ id: string }>(`insert into discovery_queries (org_id, name, filters_hash) values ($1, $2, md5($2)) returning id`, [o!.id, `Search ${stamp}`]);
+  const [run] = await sql<{ id: string }>(`insert into discovery_runs (org_id, channel, query_id, status) values ($1, 'provider', $2, 'succeeded') returning id`, [o!.id, q!.id]);
+  await sql(`insert into discovery_results (org_id, run_id, query_id, company_id, outcome) values ($1, $2, $3, $4, 'new')`, [o!.id, run!.id, q!.id, hot[0]!.company_id]);
+
+  await page.goto(`/${ACME}/sources`);
+  const row = page.getByRole("listitem").filter({ hasText: name });
+  await expect(row.getByTestId("source-yield")).toHaveText("Led to 3 companies · 3 qualified · 1 meeting · 0 won");
+  await expect(page.getByTestId("search-yield").getByRole("listitem").filter({ hasText: `Search ${stamp}` })).toContainText("1 company · 1 qualified · 1 meeting");
+  await sql(`delete from outcomes where opportunity_id = $1 and kind = 'meeting'`, [hot[0]!.id]);
+  await sql(`update sources set deleted_at = now() where id = $1`, [src!.id]);
+  await sql(`update discovery_queries set deleted_at = now() where id = $1`, [q!.id]);
+  await clean("source yield");
+});
+
 test("an opportunity shows how its score moved, scoring by scoring (ML-35)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

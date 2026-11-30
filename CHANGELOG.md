@@ -9,6 +9,10 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **What each source led to.** On Sources, every source that produced
+  something now says what came of it over the last 90 days: companies,
+  qualified opportunities, meetings and wins. Saved searches get the same
+  line, so a source or search that never leads anywhere is easy to spot.
 - **Time to the first opportunity.** Performance now says how long after the
   workspace was created the first opportunity arrived, in minutes, hours or
   days, where it used to say only "day 0".

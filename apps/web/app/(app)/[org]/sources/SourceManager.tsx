@@ -21,6 +21,7 @@ import {
 import { AlertTriangle, Pause, Plus, RefreshCw, Save, Sparkles, Trash2 } from "lucide-react";
 import type { HuntSource, HuntSources, SourceStatus } from "../../../../lib/data/hunt-source";
 import type { SourceInput } from "./actions";
+import { describeYield, YIELD_DAYS } from "../../../../lib/sources/yield";
 import {
   adoptFeedAction,
   deleteSourceAction,
@@ -336,7 +337,33 @@ export function SourceManager({
             </List>
           )}
         </Card>
+        {monitored.some((s) => describeYield(s.yield90)) && (
+          <p className="mt-2 text-caption text-fg-muted">
+            Led to, last {YIELD_DAYS} days: companies a source wrote about, their opportunities, and what came of them. A
+            company two sources wrote about counts for both.
+          </p>
+        )}
       </section>
+
+      {/* ML-21: what each saved search found, from `discovery_performance` (0018). */}
+      {(sources.searches?.length ?? 0) > 0 && (
+        <section className="mt-section" data-testid="search-yield">
+          <SectionLabel>Saved searches</SectionLabel>
+          <Card flush className="mt-3">
+            <List>
+              {sources.searches!.map((q) => (
+                <li key={q.id} className="flex flex-wrap items-baseline justify-between gap-2 px-card py-3 text-ui">
+                  <span className="text-fg">{q.name}</span>
+                  <span className="hl-tabular text-caption text-fg-muted">
+                    {q.companies} {q.companies === 1 ? "company" : "companies"} · {q.qualified} qualified · {q.meetings} meeting{q.meetings === 1 ? "" : "s"}
+                    {q.lastRunAt ? <> · <Freshness date={q.lastRunAt} now={new Date(now)} label="Last run" /></> : " · never run"}
+                  </span>
+                </li>
+              ))}
+            </List>
+          </Card>
+        </section>
+      )}
 
       <section className="mt-section">
         <Card flush>
@@ -479,6 +506,11 @@ function SourceRow({
                 }`}
           </span>
         </div>
+        {describeYield(source.yield90) && (
+          <p className="mt-1 text-caption text-fg-secondary" data-testid="source-yield">
+            Led to {describeYield(source.yield90)}
+          </p>
+        )}
         {source.lastError && (
           <p className="mt-1 text-caption text-fg-muted">{source.lastError}</p>
         )}
