@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-252 capabilities.
+253 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 213 |
+| Built and tested | 214 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -260,6 +260,7 @@ Approvals, replies and deliverability safeguards.
 | Check SPF, DKIM, DMARC and MX records | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Send only in the recipient’s business hours | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Pause a mailbox with a high bounce rate | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| See each mailbox's bounce, opt-out and negative-reply rates against the 0.3% spam line | Built and tested | Google or Microsoft mailbox sign-in |  |
 | Show why a message is waiting | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 
 ## AI and Automation

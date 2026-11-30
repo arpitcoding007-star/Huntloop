@@ -25,6 +25,7 @@ import {
 import { Mail, Plus, Save, Send, Trash2, Unplug } from "lucide-react";
 import type { ProviderId } from "@huntloop/jobs";
 import type { Campaign, Mailbox, Outreach, Sequence, SequenceStep } from "../../../../lib/data/outreach";
+import { BOUNCE_LINE, COMPLAINT_LINE, HEALTH_DAYS, type MailboxHealth } from "../../../../lib/outreach/mailbox-health";
 import type { StepResult } from "../../../../lib/outreach/step-results";
 import {
   createSequenceAction,
@@ -300,6 +301,7 @@ function MailboxRow({
         used={mailbox.sentToday}
         limit={mailbox.dailyLimit}
       />
+      <MailboxHealthLine h={mailbox.health} />
     </li>
   );
 }
@@ -508,6 +510,45 @@ function SequenceEditor({
  * sends, with its interval, because a rate on three sends is a guess wearing a
  * percent sign. The attribution rule is in `lib/outreach/step-results.ts`.
  */
+/**
+ * What the last thirty days of this mailbox's sends led to (ML-11), against
+ * Gmail's and Yahoo's 0.3% spam line and the 2% bounce convention. The rules
+ * and their sources are in `lib/outreach/mailbox-health.ts`.
+ */
+function MailboxHealthLine({ h }: { h: MailboxHealth | null }) {
+  if (!h)
+    return (
+      <p className="text-caption text-fg-muted" data-testid="mailbox-health">
+        Nothing sent in the last {HEALTH_DAYS} days.
+      </p>
+    );
+  const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+  const parts =
+    h.verdict === "too_few"
+      ? [`${h.sent} sent`, `${h.bounced} bounced`, `${h.optedOut} opted out`, `${h.negative} negative`]
+      : [
+          `${h.sent} sent`,
+          `${pct(h.bounceRate!)} bounced`,
+          `${pct(h.optOutRate!)} opted out`,
+          `${pct(h.negativeRate!)} negative replies`,
+          ...(h.complaintRate !== null ? [`${pct(h.complaintRate)} reported as spam`] : []),
+        ];
+  const verdict = {
+    too_few: { variant: "neutral", label: "Too few sends to judge" },
+    ok: { variant: "success", label: "Within limits" },
+    watch: { variant: "warning", label: `Bounces at ${Math.round(BOUNCE_LINE * 100)}% or more` },
+    over: { variant: "danger", label: `Over the ${COMPLAINT_LINE * 100}% spam line` },
+  }[h.verdict] as { variant: "neutral" | "success" | "warning" | "danger"; label: string };
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-fg-muted" data-testid="mailbox-health">
+      <span>
+        Last {HEALTH_DAYS} days: {parts.join(" · ")}
+      </span>
+      <Badge variant={verdict.variant}>{verdict.label}</Badge>
+    </p>
+  );
+}
+
 function StepResultsLine({ r }: { r: StepResult }) {
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   const parts = [

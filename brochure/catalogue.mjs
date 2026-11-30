@@ -158,6 +158,7 @@ export const CATS = [
 ["Check SPF, DKIM, DMARC and MX records","B","E","mb.domain"],
 ["Send only in the recipient’s business hours","B","E","suite:jobs"],
 ["Pause a mailbox with a high bounce rate","B","E","suite:jobs"],
+["See each mailbox's bounce, opt-out and negative-reply rates against the 0.3% spam line","B","M","suite:live"],
 ["Show why a message is waiting","B","E","inbox.approve suite:jobs"],
 ]],
 ["AI and Automation", "Assistance that cites its sources", [

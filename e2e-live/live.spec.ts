@@ -316,6 +316,38 @@ test("each sent step shows what its sends led to, credited to the last step befo
   await clean("step results");
 });
 
+test("each mailbox shows its last 30 days against the bounce and spam lines (ML-11)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const email = `health-${stamp}@acme.example`;
+  const [mb] = await sql<{ id: string }>(`insert into mailboxes (org_id, provider, email) values ($1, 'gmail', $2) returning id`, [o!.id, email]);
+  const send = (days: number) =>
+    sql<{ id: string }>(
+      `insert into messages (org_id, mailbox_id, direction, sent_at, provider_message_id) values ($1, $2, 'outbound', now() - ($3 || ' days')::interval, gen_random_uuid()::text) returning id`,
+      [o!.id, mb!.id, String(days)],
+    );
+  /* Twenty sends in the window and one before it, which must not count. */
+  const ids: string[] = [];
+  for (let i = 0; i < 20; i++) ids.push((await send(2 + (i % 20)))[0]!.id);
+  await send(40);
+  /* One one-click opt-out on a send, and one bounce notice that came back as mail. */
+  await sql(`insert into message_events (org_id, message_id, kind) values ($1, $2, 'unsubscribed')`, [o!.id, ids[0]]);
+  const [bounce] = await sql<{ id: string }>(
+    `insert into messages (org_id, mailbox_id, direction, sent_at, provider_message_id) values ($1, $2, 'inbound', now() - interval '1 day', gen_random_uuid()::text) returning id`,
+    [o!.id, mb!.id],
+  );
+  await sql(`insert into message_events (org_id, message_id, kind, payload) values ($1, $2, 'bounced', '{"label":"bounce"}')`, [o!.id, bounce!.id]);
+
+  await page.goto(`/${ACME}/outreach`);
+  const line = page.getByRole("listitem").filter({ hasText: email }).getByTestId("mailbox-health");
+  await expect(line).toContainText("Last 30 days: 20 sent · 5.0% bounced · 5.0% opted out · 0.0% negative replies");
+  await expect(line).toContainText("Bounces at 2% or more");
+  /* Complaints are never reported to a personal mailbox: no figure, rather than 0%. */
+  await expect(line).not.toContainText("reported as spam");
+  await sql(`update mailboxes set deleted_at = now() where id = $1`, [mb!.id]);
+  await clean("mailbox health");
+});
+
 test("an admin downloads the whole activity log as CSV; a member cannot (ML-9)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

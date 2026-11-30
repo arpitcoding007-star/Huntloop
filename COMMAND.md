@@ -925,6 +925,7 @@ Enrolment happens from Opportunities (§7.1), not here. There is no enrolled-con
 | **Connect Gmail** / **Connect Outlook** | `canWrite`, live DB, provider credentials, encryption key | Link → `GET /api/mailboxes/{provider}/start?org=` (see flow below) |
 | **Connect a mailbox** (aria-disabled + reason) | Any prerequisite missing | Tooltip: no DB / no OAuth credentials / `MAILBOX_ENCRYPTION_KEY` unset |
 | Mailbox rows | Connected mailboxes | Email, provider, status, warm-up stage, "Sent today" quota bar — **no disconnect control** |
+| Mailbox health (ML-11) | Under each mailbox | Last 30 days: sent, bounced %, opted out %, negative replies %, reported spam % only when a complaint was ever recorded; badge **Within limits** / **Bounces at 2% or more** / **Over the 0.3% spam line** / **Too few sends to judge** (under 10 sends: counts only). "Nothing sent in the last 30 days." when idle. Rules: `lib/outreach/mailbox-health.ts`; sending itself pauses above 5% bounces in 14 days (`bounceHealth`) |
 
 ```mermaid
 sequenceDiagram

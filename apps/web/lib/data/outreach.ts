@@ -1,5 +1,6 @@
 import "server-only";
 import { mailboxDailyCap } from "../mailbox-cap";
+import { HEALTH_DAYS, mailboxHealth, type MailboxHealth } from "../outreach/mailbox-health";
 import { stepResults, type StepResult } from "../outreach/step-results";
 import { requireOrgId } from "./org";
 import { paged } from "./performance";
@@ -67,6 +68,8 @@ export interface Mailbox {
   sentToday: number;
   healthScore: number | null;
   warmupStage: string | null;
+  /** The last HEALTH_DAYS of this mailbox's sends (ML-11); null when it sent nothing. */
+  health: MailboxHealth | null;
 }
 
 export interface Outreach {
@@ -105,10 +108,13 @@ export async function getOutreach(orgSlug: string): Promise<Loaded<Outreach>> {
       if (campaigns.error) throw new Error(`getOutreach campaigns: ${campaigns.error.message}`);
       if (mailboxes.error) throw new Error(`getOutreach mailboxes: ${mailboxes.error.message}`);
 
-      const results = await loadStepResults(db, orgId, campaigns.data ?? []);
+      const [results, health] = await Promise.all([
+        loadStepResults(db, orgId, campaigns.data ?? []),
+        loadMailboxHealth(db, orgId, mailboxes.data ?? []),
+      ]);
       return {
         campaigns: (campaigns.data ?? []).map((row) => mapCampaign(row, results)),
-        mailboxes: (mailboxes.data ?? []).map(mapMailbox),
+        mailboxes: (mailboxes.data ?? []).map((row) => mapMailbox(row, health)),
       };
     },
     () => DEMO,
@@ -199,6 +205,59 @@ async function loadStepResults(db: any, orgId: string, campaignRows: any[]): Pro
   });
 }
 
+/**
+ * Mailbox health (ML-11): the last HEALTH_DAYS of each mailbox's sends and the
+ * replies that came back to it. What counts as a bounce or an opt-out, and
+ * where the lines come from, is in `lib/outreach/mailbox-health.ts`. Nothing
+ * is read without a connected mailbox.
+ */
+async function loadMailboxHealth(db: any, orgId: string, mailboxRows: any[]): Promise<Map<string, MailboxHealth>> {
+  if (mailboxRows.length === 0) return new Map();
+  const since = new Date(Date.now() - HEALTH_DAYS * 86_400_000).toISOString();
+  const [sends, replies] = await Promise.all([
+    paged(
+      (a, b) =>
+        db
+          .from("messages")
+          .select("mailbox_id, message_events(kind)")
+          .eq("org_id", orgId)
+          .eq("direction", "outbound")
+          .not("mailbox_id", "is", null)
+          .gte("sent_at", since)
+          .is("deleted_at", null)
+          .order("sent_at", { ascending: true })
+          .range(a, b),
+      RESULT_CEILING,
+      "mailbox sends",
+      "getOutreach",
+    ),
+    paged(
+      (a, b) =>
+        db
+          .from("messages")
+          .select("mailbox_id, message_events(kind, payload)")
+          .eq("org_id", orgId)
+          .eq("direction", "inbound")
+          .not("mailbox_id", "is", null)
+          .gte("created_at", since)
+          .is("deleted_at", null)
+          .order("created_at", { ascending: true })
+          .range(a, b),
+      RESULT_CEILING,
+      "mailbox replies",
+      "getOutreach",
+    ),
+  ]);
+  const events = (r: any): any[] => (Array.isArray(r.message_events) ? r.message_events : []);
+  return mailboxHealth({
+    sends: sends.rows.map((r: any) => ({ mailboxId: String(r.mailbox_id), events: events(r).map((e) => String(e?.kind)) })),
+    replies: replies.rows.map((r: any) => {
+      const ev = events(r).find((e) => typeof e?.payload?.label === "string");
+      return { mailboxId: String(r.mailbox_id), label: ev ? String(ev.payload.label) : null };
+    }),
+  });
+}
+
 function mapCampaign(row: any, results: Map<string, StepResult> = new Map()): Campaign {
   return {
     id: String(row.id),
@@ -251,7 +310,7 @@ function mapStep(row: any, results: Map<string, StepResult>): SequenceStep {
   };
 }
 
-function mapMailbox(row: any): Mailbox {
+function mapMailbox(row: any, health: Map<string, MailboxHealth> = new Map()): Mailbox {
   return {
     id: String(row.id),
     email: String(row.email ?? ""),
@@ -262,6 +321,7 @@ function mapMailbox(row: any): Mailbox {
     sentToday: Number(row.sent_today ?? 0),
     healthScore: typeof row.health_score === "number" ? row.health_score : null,
     warmupStage: row.warmup_stage ?? null,
+    health: health.get(String(row.id)) ?? null,
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

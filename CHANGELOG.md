@@ -9,6 +9,11 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **How each mailbox is doing.** Under every connected mailbox on Outreach:
+  the last 30 days of sends, and how many bounced, opted out or answered
+  negatively, against Gmail's and Yahoo's 0.3% spam line and the usual 2%
+  bounce warning. Complaints show only when one was reported; a personal
+  mailbox is never told, so the line does not print a reassuring 0%.
 - **A home page that moves by itself.** The examples under the headline turn
   on their own and still answer a drag, a key or an arrow at once, with a
   button to pause them. The scattered list of companies sorts itself as you
