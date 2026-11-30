@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-257 capabilities.
+258 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 218 |
+| Built and tested | 219 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -179,6 +179,7 @@ Who to work first, and why.
 |---|---|---|---|
 | Score opportunities on eight named dimensions | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Show unmeasured dimensions as Unknown | Built and tested |  |  |
+| See how an opportunity's score moved, and which dimensions moved it | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Assign Hot, Warm, Watch or Ignore with a reason | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Write scoring rules that adjust, veto or set a floor | Built and tested |  |  |
 | Preview a rule against real opportunities | Built and tested |  |  |

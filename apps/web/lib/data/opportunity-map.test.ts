@@ -9,6 +9,7 @@ import {
   mapDetail,
   mapEvidence,
   mapListRow,
+  scoreHistory,
   withAlsoFits,
   isStale,
   recommendedAction,
@@ -75,6 +76,36 @@ describe("dimensionsOf — §78, an unmeasured dimension is not a zero", () => {
     const dims = dimensionsOf(undefined);
     expect(dims).toHaveLength(8);
     expect(dims.every((d) => d.value === "unknown")).toBe(true);
+  });
+});
+
+describe("scoreHistory — how the score moved (ML-35)", () => {
+  it("lists every scoring newest first, with the change and the dimensions that moved", () => {
+    const h = scoreHistory([
+      score({ computed_at: "2026-08-03T00:00:00Z", score: 82, trigger_strength: 80 }),
+      score({ computed_at: "2026-08-01T00:00:00Z", score: 70 }),
+    ]);
+    expect(h).toEqual([
+      { at: "2026-08-03T00:00:00Z", score: 82, change: 12, moved: ["Trigger strength 50 → 80"] },
+      { at: "2026-08-01T00:00:00Z", score: 70, change: null, moved: [] },
+    ]);
+  });
+
+  it("reads a dimension that became unmeasured as unknown, not as a drop to zero", () => {
+    const [latest] = scoreHistory([score({ computed_at: "2026-08-01T00:00:00Z" }), score({ computed_at: "2026-08-02T00:00:00Z", icp_fit: null })]);
+    expect(latest!.moved).toEqual(["ICP fit 80 → unknown"]);
+    expect(latest!.change).toBe(0);
+  });
+
+  it("keeps the newest eight", () => {
+    const many = Array.from({ length: 12 }, (_, i) => score({ computed_at: `2026-08-${String(i + 1).padStart(2, "0")}T00:00:00Z`, score: 50 + i }));
+    const h = scoreHistory(many);
+    expect(h).toHaveLength(8);
+    expect(h[0]!.score).toBe(61);
+  });
+
+  it("is empty before the first scoring", () => {
+    expect(scoreHistory([])).toEqual([]);
   });
 });
 

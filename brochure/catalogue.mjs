@@ -97,6 +97,7 @@ export const CATS = [
 ["Lead Scoring and Prioritization", "Who to work first, and why", [
 ["Score opportunities on eight named dimensions","B","AE","opp.score8"],
 ["Show unmeasured dimensions as Unknown","B","-","opp.score8 suite:db"],
+["See how an opportunity's score moved, and which dimensions moved it","B","AE","suite:live"],
 ["Assign Hot, Warm, Watch or Ignore with a reason","B","AE","opp.list opp.score8"],
 ["Write scoring rules that adjust, veto or set a floor","B","-","score.rule"],
 ["Preview a rule against real opportunities","B","-","suite:web"],

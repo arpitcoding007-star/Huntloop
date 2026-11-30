@@ -348,6 +348,30 @@ test("each mailbox shows its last 30 days against the bounce and spam lines (ML-
   await clean("mailbox health");
 });
 
+test("an opportunity shows how its score moved, scoring by scoring (ML-35)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const [opp] = await sql<{ id: string }>(`select id from opportunities where org_id = $1 order by created_at offset 1 limit 1`, [o!.id]);
+  const scoreAt = (days: number, score: number, trigger: number | null) =>
+    sql(
+      `insert into opportunity_scores (org_id, opportunity_id, model_version, score, explanation, computed_at, icp_fit, trigger_strength)
+       values ($1, $2, 'v1', $3, 'Synthetic.', now() - ($4 || ' days')::interval, 70, $5)`,
+      [o!.id, opp!.id, score, String(days), trigger],
+    );
+  await scoreAt(9, 58, null);
+  await scoreAt(2, 74, 80);
+
+  await page.goto(`/${ACME}/opportunities/${opp!.id}`);
+  const history = page.getByTestId("score-history");
+  await expect(history.getByRole("listitem")).toHaveCount(2);
+  await expect(history.getByRole("listitem").first()).toContainText("74");
+  await expect(history.getByRole("listitem").first()).toContainText("+16");
+  await expect(history.getByRole("listitem").first()).toContainText("Trigger strength unknown → 80");
+  await expect(history.getByRole("listitem").last()).toContainText("First scored");
+  await sql(`delete from opportunity_scores where opportunity_id = $1 and explanation = 'Synthetic.'`, [opp!.id]);
+  await clean("score history");
+});
+
 test("an opportunity says why a contact's address is not sent to: bounced, risky (ML-15)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

@@ -9,6 +9,9 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **How the score moved.** An opportunity scored more than once shows each
+  scoring, newest first: the score, how much it changed, when, and which of
+  the eight dimensions moved it.
 - **Two-step changes in the activity log.** Turning on two-step sign-in, and
   removing an authenticator, now appear in the workspace's activity log, so an
   administrator can see when someone's sign-in protection changed.

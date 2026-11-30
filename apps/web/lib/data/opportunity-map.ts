@@ -109,6 +109,8 @@ export interface OpportunityDetail {
   scoreExplanation: string;
   confidence: "high" | "medium" | "low";
   dimensions: ScoreDimension[];
+  /** Every scoring of this opportunity, newest first, with what moved (ML-35). */
+  scoreHistory: ScoreChange[];
   status: string;
   owner: string | null;
   /**
@@ -393,6 +395,41 @@ export function latestScore(scores: ScoreRow[]): ScoreRow | undefined {
   return [...scores].sort(
     (a, b) => Date.parse(b.computed_at) - Date.parse(a.computed_at),
   )[0];
+}
+
+/** One scoring and what moved since the one before it (ML-35). */
+export interface ScoreChange {
+  at: string;
+  score: number;
+  /** Against the previous scoring; null for the first. */
+  change: number | null;
+  /** Dimensions whose value differs from the previous scoring, "Trigger strength 40 → 70". */
+  moved: string[];
+}
+
+export const SCORE_HISTORY_MAX = 8;
+
+/**
+ * The score's history, newest first (ML-35). `opportunity_scores` keeps every
+ * scoring rather than overwriting (§58), and the page only ever showed the
+ * newest, so "why is this hot now when it was watch last week" had no answer
+ * on the screen. A dimension that went from measured to unknown, or back,
+ * is a move too, and reads as such rather than as a number.
+ */
+export function scoreHistory(scores: ScoreRow[], max = SCORE_HISTORY_MAX): ScoreChange[] {
+  const ordered = [...scores].sort((a, b) => Date.parse(a.computed_at) - Date.parse(b.computed_at));
+  const out = ordered.map((s, i) => {
+    const prev = i > 0 ? ordered[i - 1] : undefined;
+    const before = prev ? dimensionsOf(prev) : [];
+    const moved = prev
+      ? dimensionsOf(s).flatMap((d, j) => {
+          const was = before[j]!.value;
+          return was === d.value ? [] : [`${d.label} ${was === "unknown" ? "unknown" : was} → ${d.value === "unknown" ? "unknown" : d.value}`];
+        })
+      : [];
+    return { at: s.computed_at, score: s.score, change: prev ? s.score - prev.score : null, moved };
+  });
+  return out.reverse().slice(0, max);
 }
 
 /**
@@ -715,6 +752,7 @@ export function mapDetail(
     scoreExplanation: score?.explanation ?? "Not scored yet.",
     confidence: score?.confidence ?? r.confidence ?? "low",
     dimensions: dimensionsOf(score),
+    scoreHistory: scoreHistory(r.opportunity_scores),
     status: statusLabel(r.status),
     /* No lookup of another user's name: that means reading `auth.users`, which
        the tenant client cannot do and should not. An opportunity owned by a

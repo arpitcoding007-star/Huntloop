@@ -270,6 +270,8 @@ export async function getOpportunity(
         nextAction: action,
         recommendedAction: action.text,
         buyers: fixture.buyers.map((b, i) => ({ ...b, skippedEmail: null, id: `${fixture.id}-buyer-${i}` })),
+        /* A fixture has one score and no past ones; no invented history. */
+        scoreHistory: [],
       };
     },
   );

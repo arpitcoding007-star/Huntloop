@@ -442,6 +442,37 @@ export default async function OpportunityPage({
             </CardBody>
           </Card>
 
+          {/* ML-35: every scoring is kept (§58); this says how the number got
+              here. Shown once there is a second scoring to compare with. */}
+          {o.scoreHistory.length > 1 && (
+            <Card>
+              <CardHeader title="How the score moved" />
+              <CardBody>
+                <ol className="space-y-2.5" data-testid="score-history">
+                  {o.scoreHistory.map((h) => (
+                    <li key={h.at} className="text-ui">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="hl-tabular font-medium text-fg">{h.score}</span>
+                        {h.change !== null && h.change !== 0 && (
+                          <span className={h.change > 0 ? "hl-tabular text-success-text" : "hl-tabular text-danger-text"}>
+                            {h.change > 0 ? `+${h.change}` : h.change}
+                          </span>
+                        )}
+                        <span className="text-caption text-fg-muted">
+                          <Freshness date={h.at} now={now} label="Scored" />
+                        </span>
+                      </div>
+                      {h.moved.length > 0 && (
+                        <p className="mt-0.5 text-caption leading-snug text-fg-muted">{h.moved.join(" · ")}</p>
+                      )}
+                      {h.change === null && <p className="mt-0.5 text-caption text-fg-muted">First scored</p>}
+                    </li>
+                  ))}
+                </ol>
+              </CardBody>
+            </Card>
+          )}
+
           <DealValue
             org={org}
             opportunityId={o.id}
