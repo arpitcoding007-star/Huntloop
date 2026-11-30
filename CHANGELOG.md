@@ -9,6 +9,9 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **Wins beside losses, per competitor.** A competitor's page now lists the
+  deals you won at companies known to use, evaluate, have left or mention it,
+  next to the deals lost to it, and the competitor list counts both.
 - **What each source led to.** On Sources, every source that produced
   something now says what came of it over the last 90 days: companies,
   qualified opportunities, meetings and wins. Saved searches get the same

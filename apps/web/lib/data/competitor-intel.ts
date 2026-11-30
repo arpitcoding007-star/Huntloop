@@ -1,4 +1,5 @@
 import "server-only";
+import { toSignalRow, winsByCompetitor, type CompetitorWin } from "../competitors/wins";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 
@@ -34,6 +35,8 @@ export interface CompetitorSummary {
   signals: Record<Relationship, number>;
   /** Deals recorded as lost to this competitor. */
   losses: number;
+  /** Won deals at companies with an evidenced signal about this competitor (ML-27b). */
+  wins?: number;
 }
 
 export interface ProfileClaim {
@@ -78,6 +81,8 @@ export interface CompetitorDetail extends CompetitorSummary {
   profile: CompetitorProfileView | null;
   companies: CompetitorCompany[];
   lossList: CompetitorLoss[];
+  /** Won deals where this competitor was present (ML-27b), newest signals first, 50 at most. */
+  winList?: CompetitorWin[];
   /** Companies found through "go after their customers". */
   prospected: number;
 }
@@ -132,7 +137,7 @@ export async function listCompetitors(orgSlug: string): Promise<Loaded<Competito
           .from("company_competitor_signals")
           /* PANEL-210: inner-join the company so removed companies stop
              counting, as the detail page already does. */
-          .select("competitor_id, relationship, companies!inner(deleted_at)")
+          .select("competitor_id, relationship, evidence_id, companies!inner(name, deleted_at, opportunities(id, status, deleted_at))")
           .eq("org_id", orgId)
           .not("evidence_id", "is", null)
           .is("companies.deleted_at", null)
@@ -156,6 +161,7 @@ export async function listCompetitors(orgSlug: string): Promise<Loaded<Competito
         if (RELATIONSHIPS.includes(s.relationship)) c[s.relationship as Relationship] += 1;
         counts.set(String(s.competitor_id), c);
       }
+      const wins = winsByCompetitor(((signals.data ?? []) as any[]).map(toSignalRow));
       const lossCounts = new Map<string, number>();
       for (const o of (losses.data ?? []) as any[]) {
         lossCounts.set(String(o.competitor_id), (lossCounts.get(String(o.competitor_id)) ?? 0) + 1);
@@ -166,6 +172,7 @@ export async function listCompetitors(orgSlug: string): Promise<Loaded<Competito
         positioning: positioning.get(String(row.id)) ?? null,
         signals: counts.get(String(row.id)) ?? emptySignals(),
         losses: lossCounts.get(String(row.id)) ?? 0,
+        wins: wins.get(String(row.id))?.length ?? 0,
       }));
     },
     () => DEMO_COMPETITORS,
@@ -189,7 +196,7 @@ export async function getCompetitor(
       if (error) throw new Error(`getCompetitor: ${error.message}`);
       if (!row) return null;
 
-      const [profileRes, signalRes, lossRes, prospectRes] = await Promise.all([
+      const [profileRes, signalRes, lossRes, prospectRes, winRes] = await Promise.all([
         db.from("competitor_profiles").select("*").eq("org_id", orgId).eq("competitor_id", id).maybeSingle(),
         db
           .from("company_competitor_signals")
@@ -215,6 +222,16 @@ export async function getCompetitor(
           .eq("org_id", orgId)
           .eq("discovered_via", `competitor:${id}`)
           .is("deleted_at", null),
+        /* ML-27b: every evidenced signal, not only the 100 newest listed above,
+           so a win is not missed because its signal is old. */
+        db
+          .from("company_competitor_signals")
+          .select("competitor_id, evidence_id, companies!inner(name, deleted_at, opportunities(id, status, deleted_at))")
+          .eq("org_id", orgId)
+          .eq("competitor_id", id)
+          .not("evidence_id", "is", null)
+          .order("observed_at", { ascending: false, nullsFirst: false })
+          .limit(2000),
       ]);
 
       const p = profileRes.data as any;
@@ -309,6 +326,7 @@ export async function getCompetitor(
         positioning: profile?.positioning ?? null,
         signals,
         losses: lossList.length,
+        winList: (winsByCompetitor(((winRes.data ?? []) as any[]).map(toSignalRow)).get(id) ?? []).slice(0, 50),
         profile,
         companies,
         lossList,
@@ -317,7 +335,7 @@ export async function getCompetitor(
     },
     () => {
       const demo = DEMO_COMPETITORS.find((c) => c.id === id);
-      return demo ? { ...demo, profile: null, companies: [], lossList: [], prospected: 0 } : null;
+      return demo ? { ...demo, profile: null, companies: [], lossList: [], winList: [], prospected: 0 } : null;
     },
   );
 }

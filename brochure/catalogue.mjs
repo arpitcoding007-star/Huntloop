@@ -184,6 +184,7 @@ export const CATS = [
 ["Research a competitor’s website","B","AE","comp.research"],
 ["Record where you win and where they win","B","-","comp.add suite:web"],
 ["Find competitor mentions among prospects","B","E","comp.mentions"],
+["See deals won where a competitor was present, beside the deals lost to it","B","-","suite:live"],
 ["Prospect a competitor’s named customers","B","ADE","comp.customers"],
 ["Propose competitors found in sources","B","E","suite:jobs"],
 ["Prevent outreach from naming restricted competitors","B","A","suite:ai"],

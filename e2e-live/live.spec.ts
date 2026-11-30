@@ -348,6 +348,37 @@ test("each mailbox shows its last 30 days against the bounce and spam lines (ML-
   await clean("mailbox health");
 });
 
+test("a competitor lists the deals won where it was present, not only those lost to it (ML-27b)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const [k] = await sql<{ id: string }>(`insert into competitors (org_id, name, status) values ($1, $2, 'active') returning id`, [o!.id, `Rival ${stamp}`]);
+  const won = await sql<{ id: string; company_id: string; name: string }>(
+    `select o.id, o.company_id, c.name from opportunities o join companies c on c.id = o.company_id where o.org_id = $1 and o.status = 'won' order by o.created_at limit 2`,
+    [o!.id],
+  );
+  const [open] = await sql<{ company_id: string }>(`select company_id from opportunities where org_id = $1 and status = 'qualified' limit 1`, [o!.id]);
+  const signal = async (companyId: string, relationship: string, withEvidence: boolean) => {
+    const [e] = withEvidence
+      ? await sql<{ id: string }>(`insert into evidence (org_id, subject_type, subject_id, claim, kind, confidence) values ($1, 'company', $2, 'Uses the rival.', 'inference', 'low') returning id`, [o!.id, companyId])
+      : [null];
+    await sql(`insert into company_competitor_signals (org_id, company_id, competitor_id, relationship, evidence_id) values ($1, $2, $3, $4, $5)`, [o!.id, companyId, k!.id, relationship, e?.id ?? null]);
+  };
+  /* Won with evidence (twice over, two relationships): counts once. Won without evidence, and an open deal: do not count. */
+  await signal(won[0]!.company_id, "uses", true);
+  await signal(won[0]!.company_id, "evaluating", true);
+  await signal(won[1]!.company_id, "uses", false);
+  await signal(open!.company_id, "uses", true);
+
+  await page.goto(`/${ACME}/competitors/${k!.id}`);
+  const wins = page.getByTestId("competitor-wins").getByRole("listitem");
+  await expect(wins).toHaveCount(1);
+  await expect(wins.first()).toHaveText(won[0]!.name);
+  await page.goto(`/${ACME}/competitors`);
+  await expect(page.getByText(`Rival ${stamp}`).locator("xpath=ancestor::li[1]")).toContainText("1 won where they were present");
+  await sql(`update competitors set deleted_at = now() where id = $1`, [k!.id]);
+  await clean("competitor wins");
+});
+
 test("Sources says what each source and saved search led to (ML-21)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

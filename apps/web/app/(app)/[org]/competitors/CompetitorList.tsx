@@ -184,6 +184,7 @@ function summarize(c: CompetitorSummary): string {
   }
   if (c.signals.evaluating) parts.push(`${c.signals.evaluating} evaluating`);
   if (c.signals.former) parts.push(`${c.signals.former} left them`);
+  if (c.wins) parts.push(`${c.wins} won where they were present`);
   if (c.losses) parts.push(`${c.losses} deal${c.losses === 1 ? "" : "s"} lost to them`);
   return parts.length ? parts.join(" · ") : "No evidence among your prospects yet";
 }

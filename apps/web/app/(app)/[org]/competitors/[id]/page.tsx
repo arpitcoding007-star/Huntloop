@@ -117,6 +117,34 @@ export default async function CompetitorPage({
             </CardBody>
           </Card>
 
+          {/* ML-27b: the other half of the record. "Present", not "beat": the
+              signal says they were in the picture, not that the buyer chose
+              between the two. */}
+          <Card>
+            <CardHeader
+              title="Deals won where they were present"
+              description="Won deals at companies with evidence that they use, are evaluating, left or mentioned this competitor."
+            />
+            <CardBody>
+              {(competitor.winList?.length ?? 0) === 0 ? (
+                <p className="text-ui text-fg-muted">None yet.</p>
+              ) : (
+                <ul className="space-y-2" data-testid="competitor-wins">
+                  {competitor.winList!.map((win) => (
+                    <li key={win.opportunityId} className="text-ui">
+                      <Link
+                        href={`/${org}/opportunities/${win.opportunityId}`}
+                        className="hl-focusable rounded-sm font-medium text-fg hover:underline"
+                      >
+                        {win.companyName}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardBody>
+          </Card>
+
           <Card>
             <CardHeader title="Deals lost to them" description="Recorded when a deal is closed as lost to this competitor." />
             <CardBody>

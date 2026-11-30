@@ -1234,6 +1234,7 @@ Empty: "No suggestions waiting…".
 | Detail: Name, Website, How directly they compete; **Your positioning** — Where we win / Where they win (person-owned; research never writes them) | SA `updateCompetitorAction` |
 | Detail: **Research** | SA `requestCompetitorResearchAction` → request column (`0039`) → `research_competitor`; refused when nothing drives the engine |
 | Detail: delete | SA `deleteCompetitorAction` |
+| Detail: **Deals won where they were present** (ML-27b) | Won opportunities at companies with an evidence-backed signal about this competitor (uses, evaluating, left, mentioned), each once, from up to 2,000 evidenced signals; links to the opportunity; "None yet." The list row adds "{n} won where they were present" before "{n} deals lost to them". "Present", not "beat": `lib/competitors/wins.ts` |
 
 ### 10.6 Integrations `/{org}/settings/integrations`
 **Reached from:** Settings panel, account menu "Integrations", HubSpot error copy.
