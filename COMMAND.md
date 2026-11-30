@@ -275,7 +275,7 @@ All public pages are reachable without a session. Signed-in visitors see the sam
 
 **Reached from:** direct/SEO, every "Huntloop" logo link (including the legal pages' and the invitation page's mark + wordmark), account menu "Huntloop home page", error pages "Go to the home page", 503 page, onboarding header logo.
 
-#### Sticky nav (68px; links centred on the screen: a three-column grid with equal outer columns)
+#### Sticky nav (56px; links centred on the screen: a three-column grid with equal outer columns)
 | Element | Action → Destination | Notes |
 |---|---|---|
 | Logo "Huntloop" | → `#top` (back to the top of this page) | aria-label "Huntloop, back to the top" |
@@ -285,7 +285,7 @@ All public pages are reachable without a session. Signed-in visitors see the sam
 | **Create a workspace** | → `/signup` | Anonymous only |
 | **Continue setup / Open workspace** | → `continueTarget` href | Signed-in only; replaces both above |
 
-A jump lands the section's top under the header (`scroll-padding-top: 68px`); every section below the hero is at least one screen tall with its content centred, so the heading and the section's end both sit on screen.
+A jump lands the section's top under the header (`scroll-padding-top: 56px`); every section follows the site theme (no fixed dark bands since 1 Dec 2026); every section below the hero is at least one screen tall with its content centred, so the heading and the section's end both sit on screen.
 
 #### 1 · Hero (`#top`)
 | Element | Action |
@@ -293,7 +293,7 @@ A jump lands the section's top under the header (`scroll-padding-top: 68px`); ev
 | **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href |
 | See how it works | → `#how` |
 | *Dev: open onboarded workspace* | Dev builds only → `GET /dev/onboarded` |
-| Dial (slider "Example companies") | Drag, arrow keys, or click a dot to turn. **Autoplay**: next company with a reason every 3.2s, only while on screen, not hovered, 6s after the last touch; off under reduced motion |
+| Dial (slider "Example companies") | Drag, arrow keys, or click a dot to turn. **Autoplay**: next company with a reason every 2.85s (the turn takes about 0.3s, so each name rests about as long as before), only while on screen, not hovered, 6s after the last touch; off under reduced motion |
 | ← / → | Previous / next company with a reason |
 | Pause / Play the examples | Stops or resumes autoplay (aria-pressed) |
 
@@ -305,12 +305,22 @@ The scatter of invented companies **sorts itself** 0.9s after 60% of it is on sc
 #### 3 · Features (`#features`) · 4 · How it works (`#how`)
 Interactive tiles and the loop (Next stage / Back, accept and activate at the end); see `e2e/home.spec.ts`.
 
+**Autoplay** (shared `useAutoplay` in `_home/motion.ts`): only while on screen, not hovered, 6s after the last press or key inside it; off under reduced motion; `aria-live` is off while it plays by itself.
+
+| Element | Action |
+|---|---|
+| Tiles | Each presses its own example every 3s, the five 0.6s apart; a hand on one tile takes over that tile |
+| Pause / Play the benefits | Stops or resumes all five tiles (aria-pressed) |
+| Loop | One stage every 3.6s from Discover to Learn, then back to Discover; never accepts or activates the rule; stands aside once the finding is accepted |
+| Pause / Play the loop | Stops or resumes the loop (aria-pressed) |
+
 #### 5 · Comparison (`#compare`)
 Static table: list tools, conventional CRM, Huntloop. No plans or prices on the page.
 
 #### 6 · Questions (`#faq`)
 | Element | Action |
 |---|---|
+| Layout | Heading, search and topics in the left column (sticky on wide screens); questions alone on the right, so the 8 most asked fit on one screen |
 | Search box | Filters all 43 questions by every word typed, in question or answer; matches open |
 | Topic chips | Popular (default, the 8 marked `top`) · All · eleven topics; a second click returns to Popular |
 | Question rows | Native `<details>`, one answer each (`_home/help-items.ts`) |

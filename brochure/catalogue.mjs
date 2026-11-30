@@ -10,6 +10,7 @@ export const CATS = [
 ["Public Website", "What anyone can use without an account", [
 ["View product and use-case pages","L","-","prod:pages"],
 ["Browse 43 searchable answers on the home page, grouped by topic","B","-","suite:web"],
+["Watch the home page examples, tiles and loop play by themselves, with pause buttons","B","-","suite:web"],
 ["Compare approaches: list tools, AI SDRs, hiring, manual work","L","-","prod:pages pub.pages"],
 ["Switch between light, dark and system themes","L","-","prod:pages theme"],
 ["Read terms, privacy and acceptable-use pages","P","-","prod:pages","Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding"],

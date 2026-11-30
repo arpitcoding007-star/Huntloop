@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { reducedMotion } from "./motion";
 
-const HEADER = 68;
+const HEADER = 56;
 
 /**
  * One wheel gesture from the hero lands on the problem, and one gesture up

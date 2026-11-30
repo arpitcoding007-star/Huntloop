@@ -102,7 +102,7 @@ const SECTIONS = [
 
 function Nav({ next }: { next: ContinueTarget | null }) {
   return (
-    <header className="sticky top-0 z-(--hl-z-sticky) h-[68px] border-b border-line-subtle bg-panel/82 backdrop-blur-[16px] backdrop-saturate-[1.6]">
+    <header className="sticky top-0 z-(--hl-z-sticky) h-[56px] border-b border-line-subtle bg-panel/82 backdrop-blur-[16px] backdrop-saturate-[1.6]">
       {/* Three columns, the outer two equal: the links sit in the centre of the
           screen whatever the widths of the logo and the actions. */}
       <div className="f grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4">
@@ -202,11 +202,12 @@ function Features() {
     <section className="sc alt" id="features">
       <div className="f">
         <h2 className="rise">Less guessing. More control.</h2>
-        <Tiles />
-        <p className="sm mut mt-6">
-          {LIVE ? "Examples are illustrative." : "Examples are illustrative. Built and tested; live services are not on yet."}{" "}
-          Exchange is a preview and switched off.
-        </p>
+        <Tiles
+          note={
+            (LIVE ? "Examples are illustrative." : "Examples are illustrative. Built and tested; live services are not on yet.") +
+            " Exchange is a preview and switched off."
+          }
+        />
       </div>
     </section>
   );
@@ -216,7 +217,7 @@ function Features() {
 
 function HowItWorks() {
   return (
-    <section className="sc hl-band" data-theme="dark" id="how">
+    <section className="sc" id="how">
       <div className="f">
         <div className="hd">
           <h2 className="rise">One loop. Intelligence in motion.</h2>
@@ -241,7 +242,7 @@ const COLUMNS = ["Approach", "Who to contact", "Why now", "What you send"] as co
    comparison stayed, because it answers "why this and not a list?" */
 function Compare() {
   return (
-    <section className="sc" id="compare">
+    <section className="sc alt" id="compare">
       <div className="f">
         <div className="hd">
           <h2 className="rise">Three ways to find customers.</h2>
@@ -275,14 +276,16 @@ function Compare() {
 
 function Faq() {
   return (
-    <section className="sc alt" id="faq">
-      <div className="f faq">
-        <div>
-          <h2 className="rise">Fair questions.</h2>
-          <p className="lead mt-4">How Huntloop works, what it will and will not do, and what is switched on today.</p>
-        </div>
-        <Help items={helpItems(LIVE)} />
-      </div>
+    <section className="sc" id="faq">
+      <Help
+        items={helpItems(LIVE)}
+        intro={
+          <>
+            <h2 className="rise">Fair questions.</h2>
+            <p className="lead mt-4">How Huntloop works, what it will and will not do, and what is switched on today.</p>
+          </>
+        }
+      />
     </section>
   );
 }
@@ -291,7 +294,7 @@ function Faq() {
 
 function Closing({ next }: { next: ContinueTarget | null }) {
   return (
-    <section className="hl-band" data-theme="dark">
+    <section className="alt">
       <div className="f end">
         <div>
           <h2>Your next opportunity is out there. Find it with Huntloop.</h2>

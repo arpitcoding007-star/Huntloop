@@ -13,7 +13,9 @@ ship from.
   on their own and still answer a drag, a key or an arrow at once, with a
   button to pause them. The scattered list of companies sorts itself as you
   scroll to it. The questions section has grown to 43 answers, searchable and
-  grouped by topic, with the most asked shown first.
+  grouped by topic, with the most asked shown first. The benefit tiles and
+  the seven-stage loop play themselves too, each with a pause button; the
+  loop never approves anything on its own.
 - **Results for each step of a campaign.** Under every email step that has
   gone out: how many were sent, replied, replied warmly, booked a meeting or
   opted out, credited to the last step sent before the answer. A reply rate
@@ -52,6 +54,11 @@ ship from.
   to the top, and each section fills the screen so a jump lands it cleanly.
   Pricing is no longer on the home page: start with a workspace, and see your
   plan's limits inside the app.
+- **The home page follows your theme all the way down.** The loop and the
+  closing section were always dark; in light mode they are now light. The
+  bar at the top is thinner, the examples under the headline change names
+  faster while resting on each as long as before, and the questions keep
+  their search and topics beside them so the most asked fit on one screen.
 - On Opportunities, the search bar stays at the top as you scroll, and with
   rows ticked it is the bar with their bulk actions.
 - Every page's title, badges and actions use one header, record pages

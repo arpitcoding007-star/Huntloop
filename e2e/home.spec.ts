@@ -33,13 +33,13 @@ test("one wheel gesture lands on the problem, and one returns", async ({ page, i
   const top = () => page.locator("#problem").evaluate((el) => Math.round(el.getBoundingClientRect().top));
   await page.mouse.move(400, 300);
   await page.mouse.wheel(0, 120);
-  await expect.poll(top).toBe(68);
+  await expect.poll(top).toBe(56);
   await page.waitForTimeout(800); // the gesture's own lock
   await page.mouse.wheel(0, -120);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.waitForTimeout(800);
   await page.mouse.wheel(0, 120);
-  await expect.poll(top).toBe(68);
+  await expect.poll(top).toBe(56);
   await page.waitForTimeout(800);
   await page.mouse.wheel(0, 400);
   await expect.poll(top).toBeLessThan(-100);
@@ -54,6 +54,8 @@ test("finding the reasons keeps three companies, and goes back", async ({ page }
 
 test("each benefit responds", async ({ page }) => {
   const tiles = page.locator("#features");
+  /* Held still, so a toggle the test presses is not one autoplay already pressed. */
+  await tiles.getByRole("button", { name: "Pause the benefits" }).click();
   await tiles.getByRole("button", { name: "Senior Accountant role" }).click();
   await tiles.getByRole("button", { name: "Series B in October" }).click();
   await expect(tiles.getByRole("img", { name: "Score 41" })).toBeVisible();
@@ -104,6 +106,47 @@ test("the dial turns by itself, and the pause button stops it", async ({ page })
   await expect(page.getByRole("button", { name: "Play the examples" })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("the benefits play by themselves, and one button pauses all five", async ({ page }) => {
+  const tiles = page.locator("#features");
+  /* Each tile plays only while it is on screen; on a phone that is one at a time. */
+  const scores = tiles.locator("article").first();
+  await scores.scrollIntoViewIfNeeded();
+  await expect(scores.getByRole("img", { name: "Score 92" })).toBeVisible();
+  /* First step: one interval (3s) after the tile comes on screen. */
+  await expect(scores.getByRole("img", { name: "Score 71" })).toBeVisible({ timeout: 8000 });
+  await tiles.getByRole("button", { name: "Pause the benefits" }).click();
+  await scores.scrollIntoViewIfNeeded();
+  const held = await scores.getByRole("img").first().getAttribute("aria-label");
+  await page.waitForTimeout(4000);
+  await expect(scores.getByRole("img").first()).toHaveAttribute("aria-label", held!);
+});
+
+test("the loop walks itself to the approval and never approves", async ({ page }) => {
+  const loop = page.locator("#how");
+  await loop.locator(".loopg").scrollIntoViewIfNeeded();
+  const stage = loop.locator(".panh b");
+  await expect(stage).toHaveText("Discover");
+  /* One stage per 3.6s while on screen. */
+  await expect(stage).toHaveText("Research", { timeout: 8000 });
+  await loop.getByRole("button", { name: "Pause the loop" }).click();
+  await page.waitForTimeout(4500);
+  await expect(stage).toHaveText("Research");
+  await expect(loop.getByRole("button", { name: "Play the loop" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the loop follows the site theme", async ({ page }) => {
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const ink = await page.locator("#how h2").evaluate((el) => {
+      const [r, g, b] = getComputedStyle(el).color.match(/\d+/g)!.map(Number);
+      return (0.2126 * r! + 0.7152 * g! + 0.0722 * b!) / 255;
+    });
+    /* Dark text on a light page, light text on a dark one. */
+    if (scheme === "light") expect(ink).toBeLessThan(0.4);
+    else expect(ink).toBeGreaterThan(0.6);
+  }
+});
+
 test("the companies sort themselves when the section comes into view", async ({ page }) => {
   await page.locator("#problem").scrollIntoViewIfNeeded();
   await expect(page.locator(".mess").getByText("Hiring finance, 3 days ago")).toBeVisible({ timeout: 5000 });
@@ -113,7 +156,7 @@ test("the companies sort themselves when the section comes into view", async ({ 
 test("a nav link lands its section under the header, and the logo goes back to the top", async ({ page, isMobile }) => {
   test.skip(isMobile, "the section links are in the menu on phones");
   await page.locator("header").getByRole("link", { name: "FAQ" }).click();
-  await expect.poll(() => page.locator("#faq").evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(68);
+  await expect.poll(() => page.locator("#faq").evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(56);
   await page.getByRole("link", { name: "Huntloop, back to the top" }).first().click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });

@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { BRAND_MARK_PATH } from "@huntloop/ui/brand";
-import { reducedMotion } from "./motion";
+import { IDLE_MS, reducedMotion } from "./motion";
 
 /** Invented companies. Most have no reason yet; that is the point. */
 const QUIET = [
@@ -27,9 +27,11 @@ const N = COMPANIES.length;
 const STEP = 7.5; // degrees between dots
 const PLACES = 360 / STEP; // the set goes round twice
 const START = 2;
-/** Autoplay: one company with a reason every PLAY_MS, after IDLE_MS without a touch. */
-const PLAY_MS = 3200;
-const IDLE_MS = 6000;
+/** Autoplay: one company with a reason every PLAY_MS, after IDLE_MS without a touch.
+    The turn itself takes about a third of a second, so the dial rests on each
+    name about as long as before while the change between names is quick
+    (owner, 1 Dec 2026). */
+const PLAY_MS = 2850;
 const mod = (a: number, m: number) => ((a % m) + m) % m;
 const at = (p: number) => COMPANIES[mod(Math.round(p), N)]!;
 /** Signed distance, in places, from dot `i` to the top of the dial. */
@@ -86,7 +88,7 @@ export function Dial({ note }: { note: string }) {
       if (p !== START) setMoved(true);
       const tick = () => {
         frame.current = 0;
-        const ease = reducedMotion() ? 1 : drag.current ? 0.5 : 0.11;
+        const ease = reducedMotion() ? 1 : drag.current ? 0.5 : 0.22;
         pos.current += (to.current - pos.current) * ease;
         if (Math.abs(to.current - pos.current) < 0.002) pos.current = to.current;
         lay();

@@ -4,6 +4,8 @@ import {
   Activity,
   FileSearch,
   GraduationCap,
+  Pause,
+  Play,
   Radar,
   Scale,
   Send,
@@ -14,7 +16,7 @@ import {
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { ClaimBadge, PriorityBadge, ScoreRing } from "@huntloop/ui";
 import { BRAND_MARK_DOT_R, BRAND_MARK_PATH, BRAND_MARK_STROKE } from "@huntloop/ui/brand";
-import { reducedMotion } from "./motion";
+import { reducedMotion, useAutoplay } from "./motion";
 
 function Li({ children, note, end }: { children: ReactNode; note?: string; end: ReactNode }) {
   return (
@@ -402,6 +404,24 @@ export function Loop() {
     svg.current?.querySelector<SVGGElement>(`[data-i="${k}"]`)?.focus();
     goTo(k);
   };
+  /* Autoplay (owner, 1 Dec 2026): the loop walks itself from Discover to
+     Learn, waits there, and starts over. It never accepts or activates the
+     rule; that stays a person's press, which is the point of the last stage.
+     Once someone has accepted the finding, the loop is theirs and autoplay
+     stands aside until the next round. */
+  const root = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
+  const live = useAutoplay(
+    root,
+    () => {
+      if (approved > 0 || dragging.current) return;
+      if (stage.current < LAST) return goTo(stage.current + 1);
+      show(0);
+      moveTo(0, () => halo(0));
+    },
+    { every: 3600, paused },
+  );
+
   const onGate = () => {
     if (at < LAST) goTo(LAST);
     else if (approved < 2) approve();
@@ -419,7 +439,7 @@ export function Loop() {
   const current = STAGES[at]!;
 
   return (
-    <div className="loopg">
+    <div className="loopg" ref={root}>
       <svg
         ref={svg}
         className="orbit"
@@ -492,7 +512,7 @@ export function Loop() {
             cx={GATE[0]}
             cy={GATE[1]}
             r={20}
-            fill={approved === 2 ? "var(--hl-brand)" : "var(--hl-band)"}
+            fill={approved === 2 ? "var(--hl-brand)" : "var(--hl-panel)"}
             stroke={
               approved === 2 ? "var(--hl-brand)" : approved ? "var(--hl-brand-vivid)" : "var(--hl-border-strong)"
             }
@@ -501,7 +521,7 @@ export function Loop() {
           <User x={GATE[0] - 10} y={GATE[1] - 10} width={20} height={20} strokeWidth={1.8} aria-hidden />
         </g>
         <g ref={traveller} className="trav" opacity={0} pointerEvents="none">
-          <circle r={11} fill="var(--hl-mark-dot)" stroke="var(--hl-band)" strokeWidth={4} />
+          <circle r={11} fill="var(--hl-mark-dot)" stroke="var(--hl-panel)" strokeWidth={4} />
         </g>
       </svg>
 
@@ -510,7 +530,7 @@ export function Loop() {
           <b>{current.name}</b>
           <span className="mut">{current.note}</span>
         </div>
-        <div className="panb" data-moved={moved ? "" : undefined} aria-live="polite" ref={body}>
+        <div className="panb" data-moved={moved ? "" : undefined} aria-live={live} ref={body}>
           <div key={at}>{at === LAST ? <Learn approved={approved} onApprove={approve} /> : current.body}</div>
         </div>
         <div className="panf">
@@ -520,6 +540,19 @@ export function Loop() {
             ))}
           </span>
           <span className="row">
+            <button
+              type="button"
+              className="ib"
+              aria-label={paused ? "Play the loop" : "Pause the loop"}
+              aria-pressed={paused}
+              onClick={() => setPaused((p) => !p)}
+            >
+              {paused ? (
+                <Play aria-hidden className="size-[16px]" strokeWidth={1.8} />
+              ) : (
+                <Pause aria-hidden className="size-[16px]" strokeWidth={1.8} />
+              )}
+            </button>
             <button type="button" className="btn s c" disabled={at === 0 || approved === 2} onClick={() => goTo(at - 1)}>
               Back
             </button>

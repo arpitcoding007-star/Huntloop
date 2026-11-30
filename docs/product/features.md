@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-251 capabilities.
+252 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 212 |
+| Built and tested | 213 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -57,6 +57,7 @@ What anyone can use without an account.
 |---|---|---|---|
 | View product and use-case pages | Live |  |  |
 | Browse 43 searchable answers on the home page, grouped by topic | Built and tested |  |  |
+| Watch the home page examples, tiles and loop play by themselves, with pause buttons | Built and tested |  |  |
 | Compare approaches: list tools, AI SDRs, hiring, manual work | Live |  |  |
 | Switch between light, dark and system themes | Live |  |  |
 | Read terms, privacy and acceptable-use pages | Partial |  | Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding |
