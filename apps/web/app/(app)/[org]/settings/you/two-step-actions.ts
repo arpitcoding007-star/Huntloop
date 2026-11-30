@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { recordAudit } from "../../../../../lib/data/audit";
 import { fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
 import { parseForm } from "../../../../../lib/validation";
 import {
@@ -80,7 +81,7 @@ export async function confirmAuthenticatorAction(org: string, input: unknown): P
   return mutate(
     org,
     "confirmAuthenticator",
-    async ({ db }) => {
+    async ({ db, orgId }) => {
       /* Verifying also raises this session to `aal2`, so turning it on never
          sends the person straight to the second-step page. */
       const { error } = await db.auth.mfa.challengeAndVerify({ factorId: parsed.value.factorId, code: parsed.value.code });
@@ -91,6 +92,10 @@ export async function confirmAuthenticatorAction(org: string, input: unknown): P
         console.error("[two-step] confirm refused", error.code ?? "unknown", error.status ?? "");
         return fail("That set-up has expired or was removed. Start again.");
       }
+      /* ML-33: a change to how someone signs in is the kind of event an
+         administrator looks for after the fact. Recorded in the workspace
+         where it was made; the factor itself lives in Supabase Auth. */
+      await recordAudit(db, orgId, { action: "security.two_step_enabled", targetType: "user", meta: { factor: parsed.value.factorId } });
       revalidatePath(`/${org}/settings/you`);
       return ok(undefined, "Two-step sign-in is on. Next time you sign in, Huntloop asks for a code after the email link.");
     },
@@ -109,7 +114,7 @@ export async function removeAuthenticatorAction(org: string, input: unknown): Pr
   return mutate(
     org,
     "removeAuthenticator",
-    async ({ db }) => {
+    async ({ db, orgId }) => {
       const { data: auth } = await db.auth.getUser();
       if (!auth.user) return fail("Your session expired. Sign in again.");
       const mine = verifiedAuthenticators(auth.user.factors);
@@ -130,6 +135,11 @@ export async function removeAuthenticatorAction(org: string, input: unknown): Pr
         console.error("[two-step] remove refused", error.code ?? "unknown", error.status ?? "");
         return fail("The authenticator could not be removed. Try again.");
       }
+      await recordAudit(db, orgId, {
+        action: "security.two_step_removed",
+        targetType: "user",
+        meta: { factor: parsed.value.factorId, remaining: mine.length - 1 },
+      });
       revalidatePath(`/${org}/settings/you`);
       return ok(
         undefined,

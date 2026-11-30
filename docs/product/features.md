@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-256 capabilities.
+257 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 217 |
+| Built and tested | 218 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -343,6 +343,7 @@ Working together.
 | Receive a daily Needs you digest | Built and tested | Email sender (RESEND_API_KEY, EMAIL_FROM); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Review administrative actions in an activity log | Built and tested |  |  |
 | Export the activity log as CSV | Built and tested |  |  |
+| Record two-step sign-in changes in the activity log | Built and tested |  |  |
 | Receive in-app notifications: a bell and an Updates page | Built and tested |  |  |
 | Approve joins and accept introductions from a notification | Built and tested |  |  |
 | Mute notification categories | Built and tested |  |  |

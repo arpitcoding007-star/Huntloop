@@ -15,6 +15,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
+          "**Two-step changes in the activity log.** Turning on two-step sign-in, and removing an authenticator, now appear in the workspace's activity log, so an administrator can see when someone's sign-in protection changed.",
           "**Pages that change.** A source that is a single page, such as a company's pricing or careers page, is compared with its last reading. When it changes in earnest (several sentences, or any price), the change is recorded on that company as dated evidence quoting the new text, and the company is scored again. Only short fingerprints of the page are kept, never a copy.",
           "**Why an address is not used.** When none of a contact's addresses will be emailed, the opportunity page shows the address struck through and says why: it bounced, they asked not to be emailed, it is on the do-not-contact list, the verifier could not confirm it, or the provider withheld it.",
           "**The home page's questions, for search engines and assistants.** Every question and answer in the home page's help is now also published as `FAQPage` structured data, word for word, from the same list the page shows.",

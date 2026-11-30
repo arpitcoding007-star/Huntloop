@@ -216,6 +216,7 @@ export const CATS = [
 ["Receive a daily Needs you digest","B","RE","mail.digest"],
 ["Review administrative actions in an activity log","B","-","set.activity"],
 ["Export the activity log as CSV","B","-","suite:live"],
+["Record two-step sign-in changes in the activity log","B","-","suite:live"],
 ["Receive in-app notifications: a bell and an Updates page","B","-","suite:db suite:web"],
 ["Approve joins and accept introductions from a notification","B","-","suite:web"],
 ["Mute notification categories","B","-","suite:web"],

@@ -69,7 +69,9 @@ export type AuditAction =
   | "data.exported"
   | "competitor.added"
   | "competitor.removed"
-  | "icp.proposal_applied";
+  | "icp.proposal_applied"
+  | "security.two_step_enabled"
+  | "security.two_step_removed";
 
 export interface AuditEntry {
   action: AuditAction;

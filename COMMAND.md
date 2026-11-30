@@ -1286,6 +1286,7 @@ Empty states: "Nothing yet" (with examples) for You told us; "Nothing learned ye
 | Element | Action |
 |---|---|
 | **Download CSV** (live, at least one entry) | `GET /{org}/settings/activity/export` (ML-9): admin-only (member or viewer → 403, non-member → 404, no database → 409); `listAuditForExport` reads the whole trail oldest first in pages of 1,000 (the hosted row cap), up to 50,000 rows (`x-huntloop-truncated: true` past that); columns: when (UTC), who, who (user id), what, action code, target type, target id, details (JSON); `toCsv` neutralises formula cells; file `huntloop-{org}-activity-{YYYY-MM-DD}.csv`. The download is recorded as `data.exported` (target `activity_log`) |
+| Two-step entries (ML-33) | **Turned on two-step sign-in** / **Removed a two-step authenticator** (`security.two_step_enabled`, `security.two_step_removed`), recorded by any member for themself in the workspace where they made the change (`two-step-actions.ts`); `meta` carries the factor id and, on removal, how many remain. Sign-ins themselves are not recorded: they belong to no workspace |
 
 ---
 

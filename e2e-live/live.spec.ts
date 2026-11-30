@@ -521,6 +521,13 @@ test("a person turns on two-step sign-in, is asked for a code after the email li
   await signIn(context, me);
   await page.goto(`/${ACME}/dashboard`);
   await expect(page).toHaveURL(new RegExp(`/${ACME}/dashboard$`));
+  /* ML-33: both changes are in the workspace's activity log, as this person. */
+  const logged = await sql<{ action: string; meta: { remaining?: number } }>(
+    `select action, meta from audit_logs where actor_id = $1 and action like 'security.%' order by created_at`,
+    [me.id],
+  );
+  expect(logged.map((l) => l.action)).toEqual(["security.two_step_enabled", "security.two_step_removed"]);
+  expect(logged[1]!.meta.remaining).toBe(0);
   await clean("two-step sign-in");
 });
 

@@ -9,6 +9,9 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **Two-step changes in the activity log.** Turning on two-step sign-in, and
+  removing an authenticator, now appear in the workspace's activity log, so an
+  administrator can see when someone's sign-in protection changed.
 - **Pages that change.** A source that is a single page, such as a company's
   pricing or careers page, is compared with its last reading. When it changes
   in earnest (several sentences, or any price), the change is recorded on
