@@ -51,6 +51,7 @@ import {
   findForbiddenCompetitor,
 } from "../src/tasks/personalize-message.ts";
 import { explainPerformance, type ExplainPerformanceInput } from "../src/tasks/explain-performance.ts";
+import { summarizeCompetitor, type SummarizeCompetitorInput } from "../src/tasks/summarize-competitor.ts";
 import {
   MAX_SIGNALS,
   extractSignals,
@@ -2282,6 +2283,58 @@ console.log("\nexplain_performance — numbers come only from the facts it cites
     "with one fact there is nothing to connect, and nothing is spent",
     () =>
       runTask(explainPerformance, { periodLabel: "x", facts: [input.facts[0]!] }, ctx(scriptedClient(good).client, spyRecorder().recorder)),
+    /fewer than two facts/,
+  );
+}
+
+/* ── summarize_competitor — a battlecard held to the same rules ─────────── */
+
+console.log("\nsummarize_competitor — cited, and numbers come only from the record");
+{
+  const input: SummarizeCompetitorInput = {
+    competitorName: "Rival",
+    facts: [
+      { id: "f1", text: "Deals won where they were present: 3. Deals recorded as lost to them: 2." },
+      { id: "f2", text: "A deal with Beta was lost to them because: cheaper per seat" },
+      { id: "f3", text: "They say they are: The CRM for small teams." },
+    ],
+  };
+  const good = {
+    summary: [{ text: "They pitch themselves at small teams; the record is 3 won and 2 lost.", factIds: ["f1", "f3"] }],
+    talkingPoints: [{ text: "Ask early whether price per seat is the deciding factor.", factIds: ["f2"] }],
+  };
+  {
+    const { client, seen } = scriptedClient(good);
+    const r = await runTask(summarizeCompetitor, input, ctx(client, spyRecorder().recorder));
+    expectEqual("a grounded battlecard passes", r.output.summary.length, 1);
+    expectEqual("and keeps its talking point", r.output.talkingPoints.length, 1);
+    expectEqual(
+      "the schema only offers the ids that were sent",
+      JSON.stringify(seen[0]?.schema).includes('"enum":["f1","f2","f3"]'),
+      true,
+    );
+  }
+  const run = (json: unknown) => () =>
+    runTask(summarizeCompetitor, input, ctx(scriptedClient(json).client, spyRecorder().recorder));
+  await expectThrows(
+    "an invented number is refused",
+    run({ ...good, summary: [{ text: "They win 60% of deals.", factIds: ["f1"] }] }),
+    /states 60/,
+  );
+  await expectThrows(
+    "a sentence that cites nothing is refused",
+    run({ ...good, talkingPoints: [{ text: "Be confident.", factIds: [] }] }),
+    /cites no fact/,
+  );
+  await expectThrows(
+    "a fact id that was not sent is refused",
+    run({ ...good, summary: [{ text: "They are cheaper.", factIds: ["f7"] }] }),
+    /not sent/,
+  );
+  await expectThrows(
+    "with one fact there is nothing to summarise, and nothing is spent",
+    () =>
+      runTask(summarizeCompetitor, { competitorName: "Rival", facts: [input.facts[0]!] }, ctx(scriptedClient(good).client, spyRecorder().recorder)),
     /fewer than two facts/,
   );
 }

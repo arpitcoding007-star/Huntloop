@@ -15,6 +15,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
+          "**A battlecard for each competitor.** On a competitor's page, **Write the battlecard** turns what is on file (your team's notes, deals won and lost where they were present, loss reasons, what they say about themselves) into a short summary and talking points. Every sentence shows what it rests on, and it cannot state a number the record does not contain. Without a model connected it quotes the first two facts as a worked example.",
           "**Who in the buying group you can reach.** An opportunity whose profile has personas lists each one: someone with a verified address, an unverified one, found with no usable address, or nobody found yet.",
           "**Rules from your own corrections.** When you move three or more companies in the same industry the same way (down, or up), Settings → Scoring suggests the rule that would do it for you. Proposing it saves it switched off, so you can preview it before it changes any score. No AI needed.",
           "**How closed deals went, by profile criterion.** Settings → ICP shows, for each industry, region and size in the active profile, how many deals found for it were won and lost, and how many closed deals matched none of them — the wins that came from outside the profile.",

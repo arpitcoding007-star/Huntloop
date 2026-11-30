@@ -1,7 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { CompetitorSummaryNarrative, PerformanceFact } from "@huntloop/ai";
 import { canonicalizeDomain } from "@huntloop/db/identity";
+import { summarizeBattlecard } from "../../../../lib/ai/competitor-battlecard";
+import { battlecardFacts } from "../../../../lib/competitors/battlecard-facts";
+import { getCompetitor } from "../../../../lib/data/competitor-intel";
 import { recordAudit } from "../../../../lib/data/audit";
 import { engineReadiness } from "../../../../lib/data/engine";
 import { canSpend, currentViewer } from "../../../../lib/data/membership";
@@ -204,4 +208,29 @@ export async function deleteCompetitorAction(
     revalidate(org);
     return ok(undefined, "Removed.");
   });
+}
+
+/**
+ * The battlecard summary (`summarize_competitor`).
+ *
+ * The record is reloaded here rather than accepted from the page, so a caller
+ * cannot ask the model to "summarise" facts nobody recorded. Not persisted:
+ * regenerated on demand, like the Performance summary.
+ */
+export async function summarizeCompetitorAction(
+  org: string,
+  id: string,
+): Promise<
+  | { ok: true; source: "live" | "unconfigured"; narrative: CompetitorSummaryNarrative; facts: PerformanceFact[] }
+  | { ok: false; error: string; retryAt?: string | null }
+> {
+  if (!id.startsWith("demo-") && !uuidSchema.safeParse(id).success) {
+    return { ok: false, error: "That competitor could not be found." };
+  }
+  const { data: competitor } = await getCompetitor(org, id);
+  if (!competitor) return { ok: false, error: "That competitor could not be found." };
+  const facts = battlecardFacts(competitor);
+  const outcome = await summarizeBattlecard(org, competitor.name, facts);
+  if (!outcome.ok) return { ok: false, error: outcome.error, retryAt: outcome.retryAt ?? null };
+  return { ok: true, source: outcome.result.source, narrative: outcome.result.narrative, facts };
 }

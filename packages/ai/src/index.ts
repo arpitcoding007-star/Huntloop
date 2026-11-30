@@ -189,6 +189,13 @@ export {
 } from "./tasks/explain-performance.ts";
 
 export {
+  MAX_COMPETITOR_FACTS,
+  summarizeCompetitor,
+  type CompetitorSummaryNarrative,
+  type SummarizeCompetitorInput,
+} from "./tasks/summarize-competitor.ts";
+
+export {
   MAX_HISTORY,
   MAX_QUESTION_CHARS,
   citableClaims,

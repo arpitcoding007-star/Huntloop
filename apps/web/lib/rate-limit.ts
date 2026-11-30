@@ -160,6 +160,8 @@ const LIMITS: Partial<Record<LimitedAction, Limit>> = {
   analyze_performance: { perUser: 6, perOrg: 12, windowSeconds: 3600 },
   /* A summary of figures that change slowly; a handful an hour is plenty. */
   explain_performance: { perUser: 10, perOrg: 30, windowSeconds: 3600 },
+  /* A battlecard summary over a record that changes slowly. */
+  summarize_competitor: { perUser: 10, perOrg: 30, windowSeconds: 3600 },
   /* SEC-002. No model, but an outbound fetch from our addresses, or up to
      30s of document parsing. A person files a few sources an hour. */
   memory_ingest_url: { perUser: 20, perOrg: 60, windowSeconds: 3600 },

@@ -12,6 +12,7 @@ import { canSpend, canWrite, currentViewer } from "../../../../../lib/data/membe
 import { uuidSchema } from "../../../../../lib/validation";
 import { DemoFigures } from "../../DemoFigures";
 import { TIER_LABEL } from "../CompetitorList";
+import { BattlecardSummary } from "./BattlecardSummary";
 import { CompetitorEditor } from "./CompetitorEditor";
 
 const RELATIONSHIP_LABEL: Record<Relationship, string> = {
@@ -77,6 +78,7 @@ export default async function CompetitorPage({
 
       <div className="mt-section grid gap-stack xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-stack">
+          <BattlecardSummary org={org} id={competitor.id} canAsk={canSpend(viewer)} />
           <ProfileCard profile={competitor.profile} researchedAt={competitor.lastResearchedAt} />
 
           <Card>

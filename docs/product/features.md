@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-265 capabilities.
+266 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 226 |
+| Built and tested | 227 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -300,6 +300,7 @@ Where competitors appear.
 | Record where you win and where they win | Built and tested |  |  |
 | Find competitor mentions among prospects | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | See deals won where a competitor was present, beside the deals lost to it | Built and tested |  |  |
+| Write a cited battlecard summary from what is on file about a competitor | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Prospect a competitor’s named customers | Built and tested | AI key (ANTHROPIC_API_KEY); Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
 | Propose competitors found in sources | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Prevent outreach from naming restricted competitors | Built and tested | AI key (ANTHROPIC_API_KEY) |  |

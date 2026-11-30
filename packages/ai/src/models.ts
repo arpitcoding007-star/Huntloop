@@ -46,6 +46,7 @@ export type TaskName =
   | "research_competitor"
   | "draft_icp"
   | "explain_performance"
+  | "summarize_competitor"
   | "workspace_assistant"
   | "cluster_demand"
   | "infer_preferences"
@@ -95,6 +96,9 @@ export const ROUTES: Record<TaskName, Route> = {
      closed list is mid-tier work, and this runs on a screen people open
      weekly, so the cheaper model is the right default. */
   explain_performance: { model: MODELS.sonnet, effort: "medium" },
+  /* The same closed-list summary as explain_performance, over one competitor's
+     record; same parser rules, same tier. */
+  summarize_competitor: { model: MODELS.sonnet, effort: "medium" },
   /* The workspace co-pilot (P4). Answers from tools over the workspace's own
      rows, with citations checked against what the tools returned. Mid-tier by
      default because it is conversational and frequent; nothing it says is

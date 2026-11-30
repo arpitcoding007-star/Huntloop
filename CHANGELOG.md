@@ -9,6 +9,12 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **A battlecard for each competitor.** On a competitor's page, **Write the
+  battlecard** turns what is on file (your team's notes, deals won and lost
+  where they were present, loss reasons, what they say about themselves)
+  into a short summary and talking points. Every sentence shows what it rests
+  on, and it cannot state a number the record does not contain. Without a
+  model connected it quotes the first two facts as a worked example.
 - **Who in the buying group you can reach.** An opportunity whose profile
   has personas lists each one: someone with a verified address, an
   unverified one, found with no usable address, or nobody found yet.

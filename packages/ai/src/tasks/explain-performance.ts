@@ -82,7 +82,7 @@ Rules you must follow:
 );
 
 /** Every run of digits (with decimals and %), as written. */
-function numbersIn(text: string): string[] {
+export function numbersIn(text: string): string[] {
   return (text.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
 }
 
