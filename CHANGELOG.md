@@ -9,6 +9,9 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **The home page's questions, for search engines and assistants.** Every
+  question and answer in the home page's help is now also published as
+  `FAQPage` structured data, word for word, from the same list the page shows.
 - **A scorecard for each data provider.** Operate now shows, per provider
   over the last 30 days, how many calls it answered, what it cost in credits,
   and of the email addresses it supplied, how many were confirmed and how many

@@ -75,13 +75,20 @@ test.describe("crawler routes", () => {
     expect(response.status()).toBe(404);
   });
 
-  test("the home page describes itself in JSON-LD, in its own words (ML-17)", async ({ page }) => {
+  test("the home page describes itself in JSON-LD, in its own words, help questions included (ML-17, ML-32)", async ({ page }) => {
     await page.goto("/");
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(blocks).toHaveLength(1);
-    const graph = (JSON.parse(blocks[0]!) as { "@graph": { "@type": string; description?: string }[] })["@graph"];
-    expect(graph.map((n) => n["@type"])).toEqual(["Organization", "SoftwareApplication"]);
+    const graph = (JSON.parse(blocks[0]!) as { "@graph": { "@type": string; description?: string; mainEntity?: { name: string }[] }[] })["@graph"];
+    expect(graph.map((n) => n["@type"])).toEqual(["Organization", "SoftwareApplication", "FAQPage"]);
     expect(graph[1]!.description).toContain("Know who needs you before you reach out.");
+
+    /* ML-32: every question in the FAQPage is one the page shows under "All". */
+    const asked = graph[2]!.mainEntity!.map((q) => q.name);
+    expect(asked.length).toBeGreaterThan(20);
+    await page.getByRole("group", { name: "Filter by topic" }).getByRole("button", { name: "All", exact: true }).click();
+    const shown = await page.locator(".help details summary").allTextContents();
+    expect(shown.map((s) => s.trim())).toEqual(asked);
   });
 
   test("sitemap.xml is served, not redirected to /login", async ({ request }) => {

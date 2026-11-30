@@ -806,6 +806,8 @@ function check(phase, id, title, ok, sev, detail) {
   const guard = proxySource();
   const machineMissing = [
     home.includes('type="application/ld+json"') ? null : "home page JSON-LD",
+    /* ML-32: the help questions reach the JSON-LD from the list that renders them. */
+    home.includes("homeStructuredData(siteUrl().toString(), helpItems(") ? null : "home page FAQPage from helpItems",
     has("apps/web/app/llms.txt/route.ts") && guard.includes("llms\\\\.txt") ? null : "llms.txt route or its guard exclusion",
     has("apps/web/app/.well-known/security.txt/route.ts") && guard.includes("\\\\.well-known/security\\\\.txt")
       ? null

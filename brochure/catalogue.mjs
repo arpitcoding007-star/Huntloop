@@ -16,7 +16,7 @@ export const CATS = [
 ["Read terms, privacy and acceptable-use pages","P","-","prod:pages","Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding"],
 ["Read any company’s website before signing up","B","A","pub.discover prod:discover","Live page answers “That didn’t work”: the AI key and PUBLIC_RESEARCH_ENABLED are not set"],
 ["Open the site at huntloop.pro without www","L","-","prod:apex"],
-["Describe the site to machines: structured data, llms.txt and security.txt","P","-","prod:machine suite:web","Structured data and llms.txt are live; security.txt answers 404 until the contact email is supplied"],
+["Describe the site to machines: structured data, llms.txt and security.txt","P","-","prod:machine suite:web","Structured data and llms.txt are live; the home page's FAQPage is built and not deployed yet; security.txt answers 404 until the contact email is supplied"],
 ]],
 ["Accounts and Onboarding", "From sign-up to a working workspace", [
 ["Open the sign-in and sign-up pages","L","-","prod:pages acct.login-page"],

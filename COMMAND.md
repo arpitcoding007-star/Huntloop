@@ -262,7 +262,7 @@ Rules: skipped when the person already stated or Huntloop learned the same key; 
 | `/robots.txt`, `/sitemap.xml`, `/humans.txt`, `/opengraph-image`, `/apple-icon` | Machine-readable; public |
 | `/llms.txt` (ML-18) | The public site summarised for AI assistants, built from `USE_CASES` and `APPROACHES` (`lib/machine-readable.ts`); static; outside the guard |
 | `/.well-known/security.txt` (ML-8) | RFC 9116: `Contact` from `IDENTITY.contactEmail`, `Expires` 180 days ahead per request, `Canonical`; **404 until the contact is supplied** in `lib/legal.ts`; outside the guard |
-| JSON-LD on `/` (ML-17) | `<script type="application/ld+json">`: `Organization` and `SoftwareApplication`, the Open Graph description, no price or rating |
+| JSON-LD on `/` (ML-17, ML-32) | `<script type="application/ld+json">`: `Organization` and `SoftwareApplication`, the Open Graph description, no price or rating; and a `FAQPage` with every help question and answer word for word, from the same `helpItems(LIVE)` the help section renders (audit SEO-MACHINE). The `/for/*` pages answer no questions, so they carry none |
 | `/kitchen-sink` | Dev-only component gallery; 404 in production |
 
 ---

@@ -26,9 +26,38 @@ export interface PageRef {
   headline: string;
 }
 
-/** JSON-LD for the home page: the organisation and the product, nothing more. */
-export function homeStructuredData(base: string): Record<string, unknown> {
+/**
+ * JSON-LD for the home page: the organisation, the product and, when given,
+ * the questions the page answers (ML-32).
+ *
+ * The questions are the help section's own, every one of them, word for word
+ * (`_home/help-items.ts`): the page lists them all under "All", so nothing
+ * here is absent from the page. The use-case pages answer no questions, so
+ * they carry none; writing questions for them is a content decision.
+ *
+ * Since August 2023 Google shows FAQ results only for well-known government
+ * and health sites, so this earns no rich result there. It is for the
+ * engines and assistants that still read `FAQPage`.
+ */
+export function homeStructuredData(
+  base: string,
+  questions: readonly { q: string; a: string }[] = [],
+): Record<string, unknown> {
   const url = new URL("/", base).toString();
+  const faq = questions.length
+    ? [
+        {
+          "@type": "FAQPage",
+          "@id": `${url}#faq`,
+          url,
+          mainEntity: questions.map(({ q, a }) => ({
+            "@type": "Question",
+            name: q,
+            acceptedAnswer: { "@type": "Answer", text: a },
+          })),
+        },
+      ]
+    : [];
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -43,6 +72,7 @@ export function homeStructuredData(base: string): Record<string, unknown> {
         description: SITE_DESCRIPTION,
         publisher: { "@id": `${url}#organization` },
       },
+      ...faq,
     ],
   };
 }

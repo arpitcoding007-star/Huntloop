@@ -63,7 +63,7 @@ What anyone can use without an account.
 | Read terms, privacy and acceptable-use pages | Partial |  | Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding |
 | Read any company’s website before signing up | Built and tested | AI key (ANTHROPIC_API_KEY) | Live page answers “That didn’t work”: the AI key and PUBLIC_RESEARCH_ENABLED are not set |
 | Open the site at huntloop.pro without www | Live |  |  |
-| Describe the site to machines: structured data, llms.txt and security.txt | Partial |  | Structured data and llms.txt are live; security.txt answers 404 until the contact email is supplied |
+| Describe the site to machines: structured data, llms.txt and security.txt | Partial |  | Structured data and llms.txt are live; the home page's FAQPage is built and not deployed yet; security.txt answers 404 until the contact email is supplied |
 
 ## Accounts and Onboarding
 

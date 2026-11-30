@@ -46,9 +46,10 @@ export default async function LandingPage() {
 
   return (
     <div className="hm">
-      {/* JSON-LD (ML-17): the organisation and the product, in the page's own
-          words. A data block, never executed, so the CSP nonce is not needed. */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeStructuredData(siteUrl().toString())) }} />
+      {/* JSON-LD (ML-17, ML-32): the organisation, the product and every help
+          question, in the page's own words. A data block, never executed, so
+          the CSP nonce is not needed. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeStructuredData(siteUrl().toString(), helpItems(LIVE))) }} />
       <SnapToProblem />
       <Nav next={next} />
       <main id="main">

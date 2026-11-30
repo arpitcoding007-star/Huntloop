@@ -25,6 +25,35 @@ describe("homeStructuredData", () => {
   });
 });
 
+describe("homeStructuredData with questions (ML-32)", () => {
+  const questions = [
+    { q: "What is Huntloop?", a: "A tool for businesses that sell to businesses." },
+    { q: "Do I need a password?", a: "No." },
+  ];
+
+  it("adds one FAQPage carrying every question and answer, word for word, in order", () => {
+    const graph = (homeStructuredData(BASE, questions) as { "@graph": Array<Record<string, unknown> & { mainEntity?: unknown[] }> })["@graph"];
+    const faq = graph.filter((n) => n["@type"] === "FAQPage");
+    expect(faq).toHaveLength(1);
+    expect(faq[0]!.mainEntity).toEqual(
+      questions.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    );
+  });
+
+  it("adds no FAQPage when there are no questions", () => {
+    expect(JSON.stringify(homeStructuredData(BASE))).not.toContain("FAQPage");
+  });
+
+  it("carries the home page's real help questions, all of them", async () => {
+    const { helpItems } = await import("../app/(marketing)/_home/help-items");
+    const items = helpItems(false);
+    const graph = (homeStructuredData(BASE, items) as { "@graph": Array<Record<string, unknown> & { mainEntity?: unknown[] }> })["@graph"];
+    const faq = graph.find((n) => n["@type"] === "FAQPage")!;
+    expect(faq.mainEntity).toHaveLength(items.length);
+    expect(items.length).toBeGreaterThan(20);
+  });
+});
+
 describe("jsonLdText", () => {
   it("cannot close the script element it sits in", () => {
     expect(jsonLdText({ a: "</script><script>alert(1)</script>" })).not.toContain("</script>");
