@@ -161,7 +161,7 @@ export async function listCompetitors(orgSlug: string): Promise<Loaded<Competito
         if (RELATIONSHIPS.includes(s.relationship)) c[s.relationship as Relationship] += 1;
         counts.set(String(s.competitor_id), c);
       }
-      const wins = winsByCompetitor(((signals.data ?? []) as any[]).map(toSignalRow));
+      const wins = winsByCompetitor(((signals.data ?? []) as unknown[]).map(toSignalRow));
       const lossCounts = new Map<string, number>();
       for (const o of (losses.data ?? []) as any[]) {
         lossCounts.set(String(o.competitor_id), (lossCounts.get(String(o.competitor_id)) ?? 0) + 1);
@@ -326,7 +326,7 @@ export async function getCompetitor(
         positioning: profile?.positioning ?? null,
         signals,
         losses: lossList.length,
-        winList: (winsByCompetitor(((winRes.data ?? []) as any[]).map(toSignalRow)).get(id) ?? []).slice(0, 50),
+        winList: (winsByCompetitor(((winRes.data ?? []) as unknown[]).map(toSignalRow)).get(id) ?? []).slice(0, 50),
         profile,
         companies,
         lossList,
