@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-264 capabilities.
+265 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 225 |
+| Built and tested | 226 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -137,6 +137,7 @@ Finding the right person and a deliverable address.
 | Show LinkedIn profile and phone when a provider supplies them | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
 | Reject guessed and placeholder addresses | Built and tested |  |  |
 | Show why a contact's address is not sent to: bounced, opted out, risky or undeliverable | Built and tested |  |  |
+| See which buying-group personas have someone with a usable address | Built and tested | Data provider keys |  |
 | Fall back to a second provider when the first fails | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
 
 ## Company Research and Intelligence

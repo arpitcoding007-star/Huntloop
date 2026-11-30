@@ -341,6 +341,32 @@ export default async function OpportunityPage({
           <Card flush id="decision-makers" className="scroll-mt-20">
             <CardHeader title="Decision makers" />
             <CardBody>
+              {/* ML-36: the profile's buying group, and which roles have
+                  someone with an address outreach can use. */}
+              {o.personaCoverage.length > 0 && (
+                <div className="mb-4" data-testid="persona-coverage">
+                  <p className="text-caption font-medium text-fg-muted">
+                    Buying group: {o.personaCoverage.filter((p) => p.state === "verified").length} of {o.personaCoverage.length} with a verified address
+                  </p>
+                  <ul className="mt-1.5 space-y-1">
+                    {o.personaCoverage.map((p) => (
+                      <li key={p.persona} data-state={p.state} className="text-caption">
+                        <span className="text-fg">{p.persona}</span>
+                        <span className="text-fg-muted">
+                          {" · "}
+                          {p.state === "verified"
+                            ? `verified address (${p.people.join(", ")})`
+                            : p.state === "unverified"
+                              ? `unverified address (${p.people.join(", ")})`
+                              : p.state === "reached"
+                                ? `found, no usable address (${p.people.join(", ")})`
+                                : "nobody found yet"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {o.buyers.length === 0 ? (
                 /* §78: "no verified decision-maker → state that buyer
                    identification is incomplete." */

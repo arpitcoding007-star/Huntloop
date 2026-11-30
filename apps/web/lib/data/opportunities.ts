@@ -196,7 +196,7 @@ export async function getOpportunity(
       const { data, error } = await db
         .from("opportunities")
         .select(
-          `id, company_id, priority, priority_reason, origin, status, confidence, first_seen_at,
+          `id, company_id, icp_id, priority, priority_reason, origin, status, confidence, first_seen_at,
            owner_id, why_this_company, identified_problem, potential_gap,
            why_now, why_now_written_at, current_approach, potential_use_case, outreach_angle,
            next_step, next_step_due_at, estimated_value_cents,
@@ -204,7 +204,7 @@ export async function getOpportunity(
              employee_count, description,
              company_triggers(trigger_type, event_date, strength, deleted_at),
              people(id, first_name, last_name, title, is_decision_maker,
-               linkedin_url, deleted_at,
+               linkedin_url, deleted_at, persona_id,
                contact_points(kind, value, confidence, verification_status,
                  deleted_at))),
            opportunity_scores(score, explanation, confidence, computed_at,
@@ -225,15 +225,17 @@ export async function getOpportunity(
         .filter((p) => p.deleted_at === null)
         .map((p) => p.id);
 
-      const [evidence, viewerId, fit, context, suppressions] = await Promise.all([
+      const icpId = (data as { icp_id?: string | null }).icp_id ?? null;
+      const [evidence, viewerId, fit, context, suppressions, personas] = await Promise.all([
         evidenceFor(db, orgId, id, (data as { company_id: string }).company_id),
         currentUserId(db),
         contactFitFor(db, orgId, personIds),
         detailContext(db, orgId, id),
         suppressionsFor(db, orgId, row),
+        personasFor(db, orgId, icpId),
       ]);
 
-      return mapDetail(row, evidence, viewerId, fit, context, suppressions);
+      return mapDetail(row, evidence, viewerId, fit, context, suppressions, personas);
     },
     () => {
       const fixture = findOpportunity(id);
@@ -272,6 +274,7 @@ export async function getOpportunity(
         buyers: fixture.buyers.map((b, i) => ({ ...b, skippedEmail: null, id: `${fixture.id}-buyer-${i}` })),
         /* A fixture has one score and no past ones; no invented history. */
         scoreHistory: [],
+        personaCoverage: [],
       };
     },
   );
@@ -312,6 +315,21 @@ async function suppressionsFor(db: TenantClient, orgId: string, row: DetailQuery
     value: String(s.value),
     source: s.source ?? null,
   }));
+}
+
+/** The personas of the opportunity's profile (ML-36), oldest first, as the profile lists them. */
+async function personasFor(db: TenantClient, orgId: string, icpId: string | null): Promise<{ id: string; name: string }[]> {
+  if (!icpId) return [];
+  const { data, error } = await db
+    .from("personas")
+    .select("id, name")
+    .eq("org_id", orgId)
+    .eq("icp_id", icpId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: true })
+    .limit(20);
+  if (error) throw new Error(`getOpportunity personas: ${error.message}`);
+  return ((data ?? []) as { id: string; name: string }[]).map((p) => ({ id: String(p.id), name: String(p.name) }));
 }
 
 async function detailContext(db: TenantClient, orgId: string, opportunityId: string): Promise<DetailContext> {

@@ -111,6 +111,8 @@ export interface OpportunityDetail {
   dimensions: ScoreDimension[];
   /** Every scoring of this opportunity, newest first, with what moved (ML-35). */
   scoreHistory: ScoreChange[];
+  /** The profile's personas and who covers each (ML-36). Empty when the profile has none. */
+  personaCoverage: PersonaCoverage[];
   status: string;
   owner: string | null;
   /**
@@ -296,6 +298,8 @@ export interface DetailQueryRow {
       is_decision_maker: boolean;
       linkedin_url: string | null;
       deleted_at: string | null;
+      /** Set by rank_contacts (0016); absent on rows read without it. */
+      persona_id?: string | null;
       contact_points: {
         kind: string;
         value: string;
@@ -395,6 +399,40 @@ export function latestScore(scores: ScoreRow[]): ScoreRow | undefined {
   return [...scores].sort(
     (a, b) => Date.parse(b.computed_at) - Date.parse(a.computed_at),
   )[0];
+}
+
+/** One persona of the opportunity's profile, and who at the company matches it (ML-36). */
+export interface PersonaCoverage {
+  persona: string;
+  /** verified: someone with a confirmed address; unverified: someone with one outreach would still use; reached: someone, no usable address; none: nobody matched. */
+  state: "verified" | "unverified" | "reached" | "none";
+  people: string[];
+}
+
+/**
+ * Which of the profile's personas this company's people cover (ML-36).
+ * A persona match is `people.persona_id`, set by the ranking job; the state is
+ * the best address among the people who match it, by the same rules the
+ * buyer list uses (a suppressed address is not usable).
+ */
+export function personaCoverage(
+  personas: readonly { id: string; name: string }[],
+  people: DetailQueryRow["companies"]["people"],
+  suppressions: readonly SuppressionRow[] = [],
+): PersonaCoverage[] {
+  const rank = { none: 0, reached: 1, unverified: 2, verified: 3 } as const;
+  return personas.map((p) => {
+    const matched = people.filter((x) => x.deleted_at === null && x.persona_id === p.id);
+    let state: PersonaCoverage["state"] = matched.length ? "reached" : "none";
+    for (const person of matched) {
+      for (const c of person.contact_points) {
+        if (c.deleted_at !== null || c.kind !== "email" || unsendableReason(c.value, null, suppressions) !== null) continue;
+        const s = isVerifiedEmail(c.verification_status) ? "verified" : isSendableEmail(c.value, c.verification_status) ? "unverified" : "reached";
+        if (rank[s] > rank[state]) state = s;
+      }
+    }
+    return { persona: p.name, state, people: matched.map((x) => [x.first_name, x.last_name].filter(Boolean).join(" ") || "Unnamed contact") };
+  });
 }
 
 /** One scoring and what moved since the one before it (ML-35). */
@@ -655,6 +693,7 @@ export function mapDetail(
   fit: ContactFit = new Map(),
   context: DetailContext = NO_CONTEXT(),
   suppressions: readonly SuppressionRow[] = [],
+  personas: readonly { id: string; name: string }[] = [],
 ): OpportunityDetail {
   const score = latestScore(r.opportunity_scores);
   const triggers = liveTriggers(r.companies.company_triggers);
@@ -753,6 +792,7 @@ export function mapDetail(
     confidence: score?.confidence ?? r.confidence ?? "low",
     dimensions: dimensionsOf(score),
     scoreHistory: scoreHistory(r.opportunity_scores),
+    personaCoverage: personaCoverage(personas, r.companies.people, suppressions),
     status: statusLabel(r.status),
     /* No lookup of another user's name: that means reading `auth.users`, which
        the tenant client cannot do and should not. An opportunity owned by a

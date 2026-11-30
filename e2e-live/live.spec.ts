@@ -348,6 +348,34 @@ test("each mailbox shows its last 30 days against the bounce and spam lines (ML-
   await clean("mailbox health");
 });
 
+test("an opportunity shows which of its profile's personas have someone with a usable address (ML-36)", async ({ page, context }) => {
+  const seller2 = await person("personas");
+  const slug = `pers-${stamp}`;
+  const org = await workspace(seller2, slug);
+  await signIn(context, seller2);
+  const [icp] = await sql<{ id: string }>(`insert into icps (org_id, name, is_active, criteria) values ($1, 'Profile', true, '{}') returning id`, [org]);
+  const persona = async (name: string) => (await sql<{ id: string }>(`insert into personas (org_id, icp_id, name) values ($1, $2, $3) returning id`, [org, icp!.id, name]))[0]!.id;
+  const cto = await persona("CTO");
+  const sec = await persona("Security lead");
+  await persona("Finance");
+  const [c] = await sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, $2, 'Persona Co') returning id`, [org, `pers.${stamp}.test`]);
+  const [opp] = await sql<{ id: string }>(`insert into opportunities (org_id, company_id, icp_id, priority, priority_reason) values ($1, $2, $3, 'hot', 'synthetic') returning id`, [org, c!.id, icp!.id]);
+  const human = async (first: string, personaId: string, email: string, status: string) => {
+    const [p] = await sql<{ id: string }>(`insert into people (org_id, company_id, first_name, persona_id) values ($1, $2, $3, $4) returning id`, [org, c!.id, first, personaId]);
+    await sql(`insert into contact_points (org_id, person_id, kind, value, verification_status) values ($1, $2, 'email', $3, $4)`, [org, p!.id, email, status]);
+  };
+  await human("Dana", cto, `dana@pers.${stamp}.test`, "deliverable");
+  await human("Kim", sec, `kim@pers.${stamp}.test`, "risky");
+
+  await page.goto(`/${slug}/opportunities/${opp!.id}`);
+  const coverage = page.getByTestId("persona-coverage");
+  await expect(coverage).toContainText("Buying group: 1 of 3 with a verified address");
+  await expect(coverage.locator('li[data-state="verified"]')).toContainText("CTO · verified address (Dana)");
+  await expect(coverage.locator('li[data-state="reached"]')).toContainText("Security lead · found, no usable address (Kim)");
+  await expect(coverage.locator('li[data-state="none"]')).toContainText("Finance · nobody found yet");
+  await clean("persona coverage");
+});
+
 test("three corrections the same way on one industry suggest a rule, proposed inactive (ML-23)", async ({ page, context }) => {
   const scorer = await person("corrections");
   const slug = `corr-${stamp}`;

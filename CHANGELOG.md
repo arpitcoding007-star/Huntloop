@@ -9,6 +9,9 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **Who in the buying group you can reach.** An opportunity whose profile
+  has personas lists each one: someone with a verified address, an
+  unverified one, found with no usable address, or nobody found yet.
 - **Rules from your own corrections.** When you move three or more companies
   in the same industry the same way (down, or up), Settings → Scoring
   suggests the rule that would do it for you. Proposing it saves it switched

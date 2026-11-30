@@ -9,6 +9,7 @@ import {
   mapDetail,
   mapEvidence,
   mapListRow,
+  personaCoverage,
   scoreHistory,
   withAlsoFits,
   isStale,
@@ -76,6 +77,53 @@ describe("dimensionsOf — §78, an unmeasured dimension is not a zero", () => {
     const dims = dimensionsOf(undefined);
     expect(dims).toHaveLength(8);
     expect(dims.every((d) => d.value === "unknown")).toBe(true);
+  });
+});
+
+describe("personaCoverage — the buying group (ML-36)", () => {
+  const person = (id: string, persona: string | null, points: { value: string; verification_status: string }[] = []) => ({
+    id,
+    first_name: id,
+    last_name: null,
+    title: null,
+    is_decision_maker: false,
+    linkedin_url: null,
+    deleted_at: null,
+    persona_id: persona,
+    contact_points: points.map((p) => ({ kind: "email", confidence: null, deleted_at: null, ...p })),
+  });
+  const personas = [
+    { id: "cto", name: "CTO" },
+    { id: "sec", name: "Security lead" },
+    { id: "ops", name: "Head of Ops" },
+    { id: "fin", name: "Finance" },
+  ];
+
+  it("says, per persona, the best address among the people who match it", () => {
+    const out = personaCoverage(personas, [
+      person("Dana", "cto", [{ value: "dana@a.test", verification_status: "unverified" }]),
+      person("Lee", "cto", [{ value: "lee@a.test", verification_status: "deliverable" }]),
+      person("Kim", "sec", [{ value: "kim@a.test", verification_status: "unverified" }]),
+      person("Ola", "ops", [{ value: "ola@a.test", verification_status: "risky" }]),
+      person("Ann", null, [{ value: "ann@a.test", verification_status: "deliverable" }]),
+    ]);
+    expect(out.map((p) => [p.persona, p.state, p.people])).toEqual([
+      ["CTO", "verified", ["Dana", "Lee"]],
+      ["Security lead", "unverified", ["Kim"]],
+      ["Head of Ops", "reached", ["Ola"]],
+      ["Finance", "none", []],
+    ]);
+  });
+
+  it("does not count a suppressed address as coverage", () => {
+    const [cto] = personaCoverage(personas.slice(0, 1), [person("Lee", "cto", [{ value: "lee@a.test", verification_status: "deliverable" }])], [
+      { kind: "email", value: "lee@a.test", source: "bounce" },
+    ]);
+    expect(cto!.state).toBe("reached");
+  });
+
+  it("is empty when the profile has no personas", () => {
+    expect(personaCoverage([], [person("Lee", "cto")])).toEqual([]);
   });
 });
 
