@@ -1,4 +1,3 @@
-/* eslint-disable */
 // Tiny constructors so chapter files read like an outline.
 // E(id, title, status, needs, fields): status L B P X N F C, or K for a business concept.
 // needs: A AI key · E engine schedule · D data providers · M mailbox · K encryption key · R email sender · X Exchange switch.

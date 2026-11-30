@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { PART1 } from "./part1.mjs";
 import { PART2 } from "./part2.mjs";
 import { PART3 } from "./part3.mjs";

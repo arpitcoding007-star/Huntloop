@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { chromium } from "playwright"; import { pathToFileURL } from "node:url"; import { resolve } from "node:path";
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 900, height: 1200 } });
 await p.goto(pathToFileURL(resolve("encyclopedia/encyclopedia.html")).href); await p.waitForSelector("body[data-ready]", { state: "attached", timeout: 120000 });
