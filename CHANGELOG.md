@@ -9,6 +9,11 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **Results for each step of a campaign.** Under every email step that has
+  gone out: how many were sent, replied, replied warmly, booked a meeting or
+  opted out, credited to the last step sent before the answer. A reply rate
+  appears from ten sends, with its range; below that the step says there are
+  too few sends to tell.
 - **Notifications you can act on.** A join request has Approve and Decline
   on its row, and an Exchange introduction request Accept (which asks once
   more, since it names both sides) and Decline, in the bell and on Updates.

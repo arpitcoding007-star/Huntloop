@@ -1,6 +1,8 @@
 import "server-only";
 import { mailboxDailyCap } from "../mailbox-cap";
+import { stepResults, type StepResult } from "../outreach/step-results";
 import { requireOrgId } from "./org";
+import { paged } from "./performance";
 import { load, type Loaded } from "./source";
 
 /**
@@ -31,6 +33,8 @@ export interface SequenceStep {
   delayHours: number;
   subject: string | null;
   body: string | null;
+  /** What happened after this step was sent (ML-16); null when it never was. */
+  results: StepResult | null;
 }
 
 export interface Sequence {
@@ -80,7 +84,7 @@ export async function getOutreach(orgSlug: string): Promise<Loaded<Outreach>> {
           .from("campaigns")
           .select(
             `id, name, status, autonomy_level, icp_id, product_id, started_at, updated_at,
-             enrollments(id, deleted_at),
+             enrollments(id, opportunity_id, deleted_at),
              sequences(id, name, version, deleted_at,
                sequence_steps(id, position, kind, delay_hours, template, deleted_at))`,
           )
@@ -101,8 +105,9 @@ export async function getOutreach(orgSlug: string): Promise<Loaded<Outreach>> {
       if (campaigns.error) throw new Error(`getOutreach campaigns: ${campaigns.error.message}`);
       if (mailboxes.error) throw new Error(`getOutreach mailboxes: ${mailboxes.error.message}`);
 
+      const results = await loadStepResults(db, orgId, campaigns.data ?? []);
       return {
-        campaigns: (campaigns.data ?? []).map(mapCampaign),
+        campaigns: (campaigns.data ?? []).map((row) => mapCampaign(row, results)),
         mailboxes: (mailboxes.data ?? []).map(mapMailbox),
       };
     },
@@ -110,10 +115,91 @@ export async function getOutreach(orgSlug: string): Promise<Loaded<Outreach>> {
   );
 }
 
+const RESULT_CEILING = 20_000;
+
 /* eslint-disable @typescript-eslint/no-explicit-any --
    Supabase row types for a nested select are generated from a live project's
    schema. Confined to the mappers so the rest of the file is checked. */
-function mapCampaign(row: any): Campaign {
+
+/**
+ * Per-step results (ML-16): what each step's sends led to. The rule that
+ * credits a reply or a meeting to a step lives in `lib/outreach/step-results.ts`;
+ * this only reads the rows. Nothing is read when no campaign has enrolled
+ * anybody, which is every new workspace.
+ */
+async function loadStepResults(db: any, orgId: string, campaignRows: any[]): Promise<Map<string, StepResult>> {
+  const enrollments = campaignRows
+    .flatMap((c) => (Array.isArray(c.enrollments) ? c.enrollments : []))
+    .filter((e: any) => !e.deleted_at)
+    .map((e: any) => ({ id: String(e.id), opportunityId: e.opportunity_id ?? null }));
+  if (enrollments.length === 0) return new Map();
+
+  const [sends, replies, meetings] = await Promise.all([
+    paged(
+      (a, b) =>
+        db
+          .from("messages")
+          .select("enrollment_id, step_id, thread_id, sent_at")
+          .eq("org_id", orgId)
+          .eq("direction", "outbound")
+          .not("enrollment_id", "is", null)
+          .not("sent_at", "is", null)
+          .is("deleted_at", null)
+          .order("sent_at", { ascending: true })
+          .range(a, b),
+      RESULT_CEILING,
+      "sends",
+      "getOutreach",
+    ),
+    paged(
+      (a, b) =>
+        db
+          .from("messages")
+          .select("thread_id, sent_at, created_at, message_events(kind, payload)")
+          .eq("org_id", orgId)
+          .eq("direction", "inbound")
+          .not("thread_id", "is", null)
+          .is("deleted_at", null)
+          .order("created_at", { ascending: true })
+          .range(a, b),
+      RESULT_CEILING,
+      "replies",
+      "getOutreach",
+    ),
+    paged(
+      (a, b) =>
+        db
+          .from("outcomes")
+          .select("opportunity_id, occurred_at")
+          .eq("org_id", orgId)
+          .eq("kind", "meeting")
+          .not("opportunity_id", "is", null)
+          .order("occurred_at", { ascending: true })
+          .range(a, b),
+      RESULT_CEILING,
+      "meetings",
+      "getOutreach",
+    ),
+  ]);
+
+  return stepResults({
+    enrollments,
+    sends: sends.rows.map((r: any) => ({
+      enrollmentId: String(r.enrollment_id),
+      stepId: r.step_id ?? null,
+      threadId: r.thread_id ?? null,
+      sentAt: r.sent_at ?? null,
+    })),
+    replies: replies.rows.map((r: any) => {
+      // The classifier writes one event per inbound message (sync-mailbox.ts); its label is the reply's.
+      const ev = (Array.isArray(r.message_events) ? r.message_events : []).find((e: any) => typeof e?.payload?.label === "string");
+      return { threadId: r.thread_id ?? null, receivedAt: String(r.sent_at ?? r.created_at), label: ev ? String(ev.payload.label) : null };
+    }),
+    meetings: meetings.rows.map((r: any) => ({ opportunityId: String(r.opportunity_id), occurredAt: String(r.occurred_at) })),
+  });
+}
+
+function mapCampaign(row: any, results: Map<string, StepResult> = new Map()): Campaign {
   return {
     id: String(row.id),
     name: String(row.name ?? ""),
@@ -128,25 +214,25 @@ function mapCampaign(row: any): Campaign {
     ).length,
     sequences: (Array.isArray(row.sequences) ? row.sequences : [])
       .filter((s: any) => !s.deleted_at)
-      .map(mapSequence),
+      .map((s: any) => mapSequence(s, results)),
   };
 }
 
-function mapSequence(row: any): Sequence {
+function mapSequence(row: any, results: Map<string, StepResult>): Sequence {
   return {
     id: String(row.id),
     name: String(row.name ?? ""),
     version: Number(row.version ?? 1),
     steps: (Array.isArray(row.sequence_steps) ? row.sequence_steps : [])
       .filter((s: any) => !s.deleted_at)
-      .map(mapStep)
+      .map((s: any) => mapStep(s, results))
       // PostgREST does not order embedded rows, and a sequence rendered out of
       // order is a different sequence. Sorted here rather than trusted.
       .sort((a: SequenceStep, b: SequenceStep) => a.position - b.position),
   };
 }
 
-function mapStep(row: any): SequenceStep {
+function mapStep(row: any, results: Map<string, StepResult>): SequenceStep {
   /* `template` is jsonb, so its shape is a contract this file defines — the
      same arrangement, and the same risk, as `icps.criteria`. Subject and body
      are the two keys anything reads; both degrade to null rather than
@@ -161,6 +247,7 @@ function mapStep(row: any): SequenceStep {
     delayHours: Number(row.delay_hours ?? 0),
     subject: typeof template.subject === "string" ? template.subject : null,
     body: typeof template.body === "string" ? template.body : null,
+    results: results.get(String(row.id)) ?? null,
   };
 }
 
@@ -216,6 +303,7 @@ const DEMO: Outreach = {
               delayHours: 0,
               subject: "The policy layer your agents are missing",
               body: "Saw you shipped an agent that moves funds last month — how are you gating it today?",
+              results: null,
             },
             {
               id: "demo-step-2",
@@ -224,6 +312,7 @@ const DEMO: Outreach = {
               delayHours: 72,
               subject: null,
               body: null,
+              results: null,
             },
             {
               id: "demo-step-3",
@@ -232,6 +321,7 @@ const DEMO: Outreach = {
               delayHours: 0,
               subject: "One more thought",
               body: "Following up with the two questions most teams ask us at this stage.",
+              results: null,
             },
           ],
         },

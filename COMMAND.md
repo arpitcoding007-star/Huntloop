@@ -896,6 +896,7 @@ Tabs under the header: **Campaigns and mailboxes** (this page) · **Outreach log
 | **Add a sequence** name + **Add** | SA `createSequenceAction` (aria-disabled until named) |
 | Sequence **Add step** | Opens new StepEditor |
 | Step row **Edit** | Opens StepEditor for that step |
+| Step results (email steps that were sent, ML-16) | Static line: "{n} sent · {n} replied · {n} positive · {n} meeting(s)[ · {n} opted out]" then "reply rate {p}% (95%: {lo}–{hi}%)" from ten sends, else "too few sends for a rate". A reply, opt-out or meeting is credited to the last step sent before it; out-of-office and bounces are not replies (`lib/outreach/step-results.ts`) |
 
 **StepEditor:** Step type Email/Wait/Condition · Position (read-only) · Delay (hours) · Subject + Body (email only; hint: every personalised claim must cite evidence before it can send) → **Save step** (SA `saveStepAction`) · **Remove this step** ConfirmButton · **Cancel**.
 

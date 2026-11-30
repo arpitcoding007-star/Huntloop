@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-249 capabilities.
+250 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 209 |
+| Built and tested | 210 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -235,6 +235,7 @@ Reaching out with control.
 | Stop a sequence when the recipient replies | Built and tested | Google or Microsoft mailbox sign-in; Engine schedule (CRON_SECRET and a scheduler) |  |
 | Withdraw queued email when a campaign is archived | Built and tested |  |  |
 | Review every touch in the outreach log | Built and tested |  |  |
+| See what each campaign step led to: sent, replied, positive, meetings, opt-outs | Built and tested |  |  |
 
 ## Email and Inbox Management
 

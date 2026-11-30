@@ -138,6 +138,7 @@ export const CATS = [
 ["Stop a sequence when the recipient replies","B","ME","inbox.reply-effects"],
 ["Withdraw queued email when a campaign is archived","B","-","camp.archive"],
 ["Review every touch in the outreach log","B","-","log.page"],
+["See what each campaign step led to: sent, replied, positive, meetings, opt-outs","B","-","suite:live"],
 ]],
 ["Email and Inbox Management", "Approvals, replies and deliverability safeguards", [
 ["Approve, edit, reject or redraft each email","B","A","inbox.approve inbox.edit inbox.reject inbox.redraft"],

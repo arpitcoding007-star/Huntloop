@@ -15,6 +15,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
+          "**Results for each step of a campaign.** Under every email step that has gone out: how many were sent, replied, replied warmly, booked a meeting or opted out, credited to the last step sent before the answer. A reply rate appears from ten sends, with its range; below that the step says there are too few sends to tell.",
           "**Notifications you can act on.** A join request has Approve and Decline on its row, and an Exchange introduction request Accept (which asks once more, since it names both sides) and Decline, in the bell and on Updates. Several updates about one thing (\"New reply\" twice on a thread) collapse under the newest, with \"+ 1 more like this\".",
           "**Settings → You holds every notification setting**: what reaches the bell, the daily digest and assignment email (moved from Settings → General), and Exchange alerts (moved from Exchange → Notifications, which now goes there).",
           "**What's new** (⋯ → What's new): this changelog, in the app.",

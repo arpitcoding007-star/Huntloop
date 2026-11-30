@@ -282,6 +282,40 @@ test("the person approving a draft sees what the send gate and the banned list w
   await clean("approver checks");
 });
 
+test("each sent step shows what its sends led to, credited to the last step before the answer (ML-16)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const [c] = await sql<{ id: string }>(`insert into campaigns (org_id, name, status, autonomy_level) values ($1, 'Steps ${stamp}', 'active', 0) returning id`, [o!.id]);
+  const [s] = await sql<{ id: string }>(`insert into sequences (org_id, campaign_id, name) values ($1, $2, 'Main') returning id`, [o!.id, c!.id]);
+  const [s1] = await sql<{ id: string }>(`insert into sequence_steps (org_id, sequence_id, position, kind, template) values ($1, $2, 0, 'email', '{"subject":"First ${stamp}","body":"x"}') returning id`, [o!.id, s!.id]);
+  const [s2] = await sql<{ id: string }>(`insert into sequence_steps (org_id, sequence_id, position, kind, template) values ($1, $2, 1, 'email', '{"subject":"Second ${stamp}","body":"y"}') returning id`, [o!.id, s!.id]);
+  const opps = await sql<{ id: string }>(`select id from opportunities where org_id = $1 order by id limit 3`, [o!.id]);
+  for (const [i, opp] of opps.entries()) {
+    const [e] = await sql<{ id: string }>(`insert into enrollments (org_id, campaign_id, opportunity_id) values ($1, $2, $3) returning id`, [o!.id, c!.id, opp.id]);
+    const [t] = await sql<{ id: string }>(`insert into threads (org_id, opportunity_id) values ($1, $2) returning id`, [o!.id, opp.id]);
+    const send = (step: string, day: number) =>
+      sql(`insert into messages (org_id, enrollment_id, step_id, thread_id, direction, sent_at, provider_message_id) values ($1, $2, $3, $4, 'outbound', now() - ($5 || ' days')::interval, gen_random_uuid()::text)`, [o!.id, e!.id, step, t!.id, String(day)]);
+    await send(s1!.id, 10);
+    if (i < 2) await send(s2!.id, 6);
+    /* The first enrollment answers warmly after step 2 and books a meeting; the third answers step 1 by being away. */
+    if (i === 0) {
+      const [m] = await sql<{ id: string }>(`insert into messages (org_id, thread_id, direction, sent_at, provider_message_id) values ($1, $2, 'inbound', now() - interval '5 days', gen_random_uuid()::text) returning id`, [o!.id, t!.id]);
+      await sql(`insert into message_events (org_id, message_id, kind, payload) values ($1, $2, 'replied', '{"label":"positive"}')`, [o!.id, m!.id]);
+      await sql(`insert into outcomes (org_id, opportunity_id, kind, occurred_at) values ($1, $2, 'meeting', now() - interval '4 days')`, [o!.id, opp.id]);
+    }
+    if (i === 2) {
+      const [m] = await sql<{ id: string }>(`insert into messages (org_id, thread_id, direction, sent_at, provider_message_id) values ($1, $2, 'inbound', now() - interval '9 days', gen_random_uuid()::text) returning id`, [o!.id, t!.id]);
+      await sql(`insert into message_events (org_id, message_id, kind, payload) values ($1, $2, 'replied', '{"label":"out_of_office"}')`, [o!.id, m!.id]);
+    }
+  }
+  await page.goto(`/${ACME}/outreach`);
+  const lines = page.getByTestId("step-results");
+  await expect(lines.filter({ hasText: "3 sent" })).toHaveText(/3 sent · 0 replied · 0 positive · 0 meetings · too few sends for a rate/);
+  await expect(lines.filter({ hasText: "2 sent" })).toHaveText(/2 sent · 1 replied · 1 positive · 1 meeting · too few sends for a rate/);
+  await sql(`update campaigns set deleted_at = now() where id = $1`, [c!.id]);
+  await clean("step results");
+});
+
 test("an admin downloads the whole activity log as CSV; a member cannot (ML-9)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

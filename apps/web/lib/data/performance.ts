@@ -60,15 +60,17 @@ const LOOKBACK_MS = 180 * 24 * 3600_000;
 const TOUCH_KINDS = ["email_sent", "email_received", "message", "call", "meeting", "connection_request"];
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- paged rows, no generated types (DB-03) */
-async function paged(
+/** Reads past the hosted PostgREST cap of 1,000 rows per answer, up to `ceiling`. Also used by `outreach.ts`. */
+export async function paged(
   query: (from: number, to: number) => PromiseLike<{ data: any[] | null; error: { message: string } | null }>,
   ceiling: number,
   what: string,
+  who = "getPerformance",
 ): Promise<{ rows: any[]; capped: boolean }> {
   const rows: any[] = [];
   for (let from = 0; from < ceiling; from += PAGE) {
     const { data, error } = await query(from, Math.min(from + PAGE, ceiling) - 1);
-    if (error) throw new Error(`getPerformance ${what}: ${error.message}`);
+    if (error) throw new Error(`${who} ${what}: ${error.message}`);
     rows.push(...(data ?? []));
     if (!data || data.length < PAGE) return { rows, capped: false };
   }

@@ -25,6 +25,7 @@ import {
 import { Mail, Plus, Save, Send, Trash2, Unplug } from "lucide-react";
 import type { ProviderId } from "@huntloop/jobs";
 import type { Campaign, Mailbox, Outreach, Sequence, SequenceStep } from "../../../../lib/data/outreach";
+import type { StepResult } from "../../../../lib/outreach/step-results";
 import {
   createSequenceAction,
   deleteCampaignAction,
@@ -502,6 +503,31 @@ function SequenceEditor({
   );
 }
 
+/**
+ * What this step's sends led to (ML-16). Counts always; a rate only from ten
+ * sends, with its interval, because a rate on three sends is a guess wearing a
+ * percent sign. The attribution rule is in `lib/outreach/step-results.ts`.
+ */
+function StepResultsLine({ r }: { r: StepResult }) {
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const parts = [
+    `${r.sent} sent`,
+    `${r.replied} replied`,
+    `${r.positive} positive`,
+    `${r.meetings} ${r.meetings === 1 ? "meeting" : "meetings"}`,
+    ...(r.unsubscribed ? [`${r.unsubscribed} opted out`] : []),
+  ];
+  return (
+    <p className="w-full pl-5 text-caption text-fg-muted" data-testid="step-results">
+      {parts.join(" · ")}
+      {" · "}
+      {r.replyRate !== null && r.interval
+        ? `reply rate ${pct(r.replyRate)} (95%: ${pct(r.interval[0])}–${pct(r.interval[1])})`
+        : "too few sends for a rate"}
+    </p>
+  );
+}
+
 function StepEditor({
   org,
   sequenceId,
@@ -549,6 +575,7 @@ function StepEditor({
             Edit
           </Button>
         )}
+        {step.kind === "email" && step.results && <StepResultsLine r={step.results} />}
       </div>
     );
   }
