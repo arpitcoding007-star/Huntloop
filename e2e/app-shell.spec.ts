@@ -229,6 +229,10 @@ test.describe("accessibility", () => {
 /** On a phone the filters sit behind one "Filters (n)" button (FilterFold); open it. */
 async function openFilters(page: import("@playwright/test").Page) {
   const fold = page.getByRole("button", { name: /^Filters/ });
+  /* Waited for, not sampled: on a slow runner neither the fold (phones) nor
+     the inline group (md and up) had rendered yet, isVisible() said false,
+     and the helper returned without opening anything. */
+  await fold.or(page.getByRole("group", { name: /filter by priority/i })).filter({ visible: true }).first().waitFor();
   if (!(await fold.isVisible())) return;
   /* Retried: a tap before hydration does nothing. */
   await expect(async () => {
