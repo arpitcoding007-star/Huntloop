@@ -22,16 +22,16 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-280 capabilities.
+284 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 237 |
+| Built and tested | 244 |
 | Partial | 10 |
 | Not working | 0 |
 | Not implemented | 0 |
-| Planned | 12 |
+| Planned | 9 |
 | Under consideration | 13 |
 
 ## How to read it
@@ -293,9 +293,13 @@ Assistance that cites its sources.
 | Tell owners and admins when a test reaches a verdict | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Feed what worked and what failed into the next analysis, and block repeats | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Set holdout, sample size, windows, concurrency and auto-revert per workspace | Built and tested |  |  |
-| Test individual writing preferences before applying them | Planned |  | Applied untested today: one person's sample is too small to test |
-| Put a hand-written scoring rule under test | Planned |  |  |
-| Guardrail metrics beyond the primary one (bounces, unsubscribes) | Planned |  |  |
+| Test learned writing habits, pooled across everyone who has them | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Never relearn a habit whose test showed it hurts replies | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Put a hand-written scoring rule under test | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Revert a change that raises bounces, unsubscribes or spam complaints | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Check weekly whether scores still predict replies, and alert on drift | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Flag scores that shift up or down as a whole without replies following | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Pause a kept habit for the people it does not help, and tell them | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Attribute results to sources | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Record the cost of every AI call | Built and tested |  |  |
 | Treat web content as untrusted input | Built and tested |  |  |

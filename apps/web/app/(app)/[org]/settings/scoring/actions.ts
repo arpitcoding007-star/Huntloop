@@ -14,6 +14,8 @@ import {
   type ActionResult,
 } from "../../../../../lib/data/org";
 import { parseForm, scoringRuleSchema, uuidSchema } from "../../../../../lib/validation";
+import { recordAudit } from "../../../../../lib/data/audit";
+import { learningSettings, openExperiments, startRuleTest } from "../../../../../lib/data/experiment-tests";
 
 /**
  * Scoring rules — the write side of `0003`'s table, made evaluable by `0010`.
@@ -613,4 +615,82 @@ function checkPairing(
     };
   }
   return null;
+}
+
+/**
+ * Put a rule under test (0082).
+ *
+ * The rule keeps applying to most companies and is held back from a random,
+ * stable share of them, so whether its segment really converts differently is
+ * measured rather than assumed. The verdict arrives on Learn → Experiments,
+ * where an admin keeps or reverts it, and a rule the data says hurts is
+ * switched off automatically unless the workspace turned that off.
+ *
+ * The same cap as an approved finding: at most `maxConcurrent` workspace
+ * changes under test at once, because two rules acting on the same companies
+ * at the same time cannot be told apart.
+ */
+export async function testRuleAction(org: string, id: string): Promise<ActionResult<undefined>> {
+  const parsed = uuidSchema.safeParse(id);
+  if (!parsed.success) return fail("That rule reference isn't valid.");
+
+  return mutate(org, "testRule", async ({ db, orgId }) => {
+    const userId = await currentUserId(db);
+    const { data: row, error } = await db
+      .from("scoring_rules")
+      .select("id, name, expression, effect, weight, floor_priority, is_active")
+      .eq("id", parsed.data)
+      .eq("org_id", orgId)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (error) return fail(`That rule could not be read: ${error.message}`);
+    if (!row) return fail("That rule no longer exists.");
+    try {
+      validateExpression(row.expression);
+    } catch {
+      return fail("This rule can no longer be read, so it cannot be tested. Edit it first.");
+    }
+
+    const settings = await learningSettings(db, orgId);
+    const open = await openExperiments(db, orgId);
+    if (open === null) return fail("Testing rules needs a database update that has not been applied yet.");
+    if (open >= settings.maxConcurrent) {
+      return fail(
+        `${open} changes are already under test, the most this workspace runs at once. ` +
+          "Wait for one to finish, or raise the limit on Learn → Experiments.",
+      );
+    }
+
+    const started = await startRuleTest(
+      db,
+      orgId,
+      userId,
+      {
+        id: String(row.id),
+        name: String(row.name ?? ""),
+        effect: row.effect,
+        weight: row.weight === null || row.weight === undefined ? null : Number(row.weight),
+        floorPriority: row.floor_priority ?? null,
+        expression: row.expression,
+        isActive: Boolean(row.is_active),
+      },
+      settings,
+    );
+    if (!started.ok) return fail(started.error);
+
+    await recordAudit(db, orgId, {
+      action: "experiment.started",
+      targetType: "scoring_rule",
+      targetId: String(row.id),
+      meta: { holdoutPct: settings.holdoutPct },
+    });
+    revalidatePath(`/${org}/settings/scoring`);
+    revalidatePath(`/${org}/learn`);
+    return ok(
+      undefined,
+      row.is_active
+        ? `Testing. The rule now applies to ${100 - settings.holdoutPct}% of companies and is held back from the rest; the verdict appears on Learn → Experiments.`
+        : "Testing starts when you turn the rule on. Until then it applies to nothing.",
+    );
+  });
 }

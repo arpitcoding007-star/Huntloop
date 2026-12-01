@@ -33,6 +33,7 @@ for (const subject of [
   "mfa-0077",
   "drop-unused-0078-0080",
   "learning-experiments-0081",
+  "learning-loop-0082",
   "pipeline-0011-0017",
   "research-0016-0027",
   "rls-0030-0032",

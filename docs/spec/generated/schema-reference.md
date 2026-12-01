@@ -4,18 +4,18 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 81 migrations
-> (`0001_identity.sql` … `0081_learning_experiments.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 82 migrations
+> (`0001_identity.sql` … `0082_learning_guardrails_drift_habits.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 101 tables · 6 views · 247 public functions · 10 enum types · 178 RLS policies · 358 indexes · 178 triggers.
+**Totals:** 102 tables · 6 views · 254 public functions · 10 enum types · 179 RLS policies · 362 indexes · 180 triggers.
 
-**RLS enabled on:** 101 of 101 tables.
+**RLS enabled on:** 102 of 102 tables.
 
 ## Contents
 
-[`activities`](#activities) · [`ai_decisions`](#ai_decisions) · [`ai_runs`](#ai_runs) · [`attention_snoozes`](#attention_snoozes) · [`audit_logs`](#audit_logs) · [`campaigns`](#campaigns) · [`companies`](#companies) · [`company_competitor_signals`](#company_competitor_signals) · [`company_domains`](#company_domains) · [`company_merges`](#company_merges) · [`company_problems`](#company_problems) · [`company_triggers`](#company_triggers) · [`competitor_evidence`](#competitor_evidence) · [`competitor_profiles`](#competitor_profiles) · [`competitors`](#competitors) · [`contact_fit_scores`](#contact_fit_scores) · [`contact_frequency`](#contact_frequency) · [`contact_points`](#contact_points) · [`contact_send_lanes`](#contact_send_lanes) · [`conversation_messages`](#conversation_messages) · [`conversations`](#conversations) · [`demand_signals`](#demand_signals) · [`demand_state`](#demand_state) · [`demand_themes`](#demand_themes) · [`discovery_queries`](#discovery_queries) · [`discovery_results`](#discovery_results) · [`discovery_runs`](#discovery_runs) · [`enrichment_records`](#enrichment_records) · [`enrollments`](#enrollments) · [`events`](#events) · [`evidence`](#evidence) · [`evidence_citations`](#evidence_citations) · [`exchange_categories`](#exchange_categories) · [`exchange_intake_sessions`](#exchange_intake_sessions) · [`exchange_intros`](#exchange_intros) · [`exchange_matches`](#exchange_matches) · [`exchange_messages`](#exchange_messages) · [`exchange_needs`](#exchange_needs) · [`exchange_notifications`](#exchange_notifications) · [`exchange_offering_evidence`](#exchange_offering_evidence) · [`exchange_offerings`](#exchange_offerings) · [`exchange_outcomes`](#exchange_outcomes) · [`exchange_policy`](#exchange_policy) · [`exchange_provider_profiles`](#exchange_provider_profiles) · [`exchange_reports`](#exchange_reports) · [`exchange_reveal_log`](#exchange_reveal_log) · [`exchange_suspensions`](#exchange_suspensions) · [`experiment_exposures`](#experiment_exposures) · [`external_ids`](#external_ids) · [`hubspot_connections`](#hubspot_connections) · [`human_overrides`](#human_overrides) · [`icp_versions`](#icp_versions) · [`icps`](#icps) · [`invitations`](#invitations) · [`job_executions`](#job_executions) · [`join_requests`](#join_requests) · [`learning_experiments`](#learning_experiments) · [`learning_findings`](#learning_findings) · [`learning_runs`](#learning_runs) · [`mailboxes`](#mailboxes) · [`memberships`](#memberships) · [`memories`](#memories) · [`memory_evidence`](#memory_evidence) · [`merge_candidates`](#merge_candidates) · [`message_events`](#message_events) · [`message_unsubscribe_tokens`](#message_unsubscribe_tokens) · [`messages`](#messages) · [`notification_preferences`](#notification_preferences) · [`notifications`](#notifications) · [`opportunities`](#opportunities) · [`opportunity_scores`](#opportunity_scores) · [`organizations`](#organizations) · [`outcomes`](#outcomes) · [`people`](#people) · [`personas`](#personas) · [`plans`](#plans) · [`platform_pauses`](#platform_pauses) · [`preference_signals`](#preference_signals) · [`preference_state`](#preference_state) · [`products`](#products) · [`profiles`](#profiles) · [`provider_accounts`](#provider_accounts) · [`provider_breakers`](#provider_breakers) · [`provider_cache`](#provider_cache) · [`provider_calls`](#provider_calls) · [`public_research`](#public_research) · [`public_research_attempts`](#public_research_attempts) · [`rate_limits`](#rate_limits) · [`saved_views`](#saved_views) · [`score_recompute_requests`](#score_recompute_requests) · [`scoring_rules`](#scoring_rules) · [`sequence_steps`](#sequence_steps) · [`sequences`](#sequences) · [`source_documents`](#source_documents) · [`source_events`](#source_events) · [`sources`](#sources) · [`subscriptions`](#subscriptions) · [`suppressions`](#suppressions) · [`threads`](#threads) · [`usage_counters`](#usage_counters) · [`user_questions`](#user_questions)
+[`activities`](#activities) · [`ai_decisions`](#ai_decisions) · [`ai_runs`](#ai_runs) · [`attention_snoozes`](#attention_snoozes) · [`audit_logs`](#audit_logs) · [`campaigns`](#campaigns) · [`companies`](#companies) · [`company_competitor_signals`](#company_competitor_signals) · [`company_domains`](#company_domains) · [`company_merges`](#company_merges) · [`company_problems`](#company_problems) · [`company_triggers`](#company_triggers) · [`competitor_evidence`](#competitor_evidence) · [`competitor_profiles`](#competitor_profiles) · [`competitors`](#competitors) · [`contact_fit_scores`](#contact_fit_scores) · [`contact_frequency`](#contact_frequency) · [`contact_points`](#contact_points) · [`contact_send_lanes`](#contact_send_lanes) · [`conversation_messages`](#conversation_messages) · [`conversations`](#conversations) · [`demand_signals`](#demand_signals) · [`demand_state`](#demand_state) · [`demand_themes`](#demand_themes) · [`discovery_queries`](#discovery_queries) · [`discovery_results`](#discovery_results) · [`discovery_runs`](#discovery_runs) · [`enrichment_records`](#enrichment_records) · [`enrollments`](#enrollments) · [`events`](#events) · [`evidence`](#evidence) · [`evidence_citations`](#evidence_citations) · [`exchange_categories`](#exchange_categories) · [`exchange_intake_sessions`](#exchange_intake_sessions) · [`exchange_intros`](#exchange_intros) · [`exchange_matches`](#exchange_matches) · [`exchange_messages`](#exchange_messages) · [`exchange_needs`](#exchange_needs) · [`exchange_notifications`](#exchange_notifications) · [`exchange_offering_evidence`](#exchange_offering_evidence) · [`exchange_offerings`](#exchange_offerings) · [`exchange_outcomes`](#exchange_outcomes) · [`exchange_policy`](#exchange_policy) · [`exchange_provider_profiles`](#exchange_provider_profiles) · [`exchange_reports`](#exchange_reports) · [`exchange_reveal_log`](#exchange_reveal_log) · [`exchange_suspensions`](#exchange_suspensions) · [`experiment_exposures`](#experiment_exposures) · [`external_ids`](#external_ids) · [`hubspot_connections`](#hubspot_connections) · [`human_overrides`](#human_overrides) · [`icp_versions`](#icp_versions) · [`icps`](#icps) · [`invitations`](#invitations) · [`job_executions`](#job_executions) · [`join_requests`](#join_requests) · [`learning_experiments`](#learning_experiments) · [`learning_findings`](#learning_findings) · [`learning_runs`](#learning_runs) · [`mailboxes`](#mailboxes) · [`memberships`](#memberships) · [`memories`](#memories) · [`memory_evidence`](#memory_evidence) · [`merge_candidates`](#merge_candidates) · [`message_events`](#message_events) · [`message_unsubscribe_tokens`](#message_unsubscribe_tokens) · [`messages`](#messages) · [`notification_preferences`](#notification_preferences) · [`notifications`](#notifications) · [`opportunities`](#opportunities) · [`opportunity_scores`](#opportunity_scores) · [`organizations`](#organizations) · [`outcomes`](#outcomes) · [`people`](#people) · [`personas`](#personas) · [`plans`](#plans) · [`platform_pauses`](#platform_pauses) · [`preference_signals`](#preference_signals) · [`preference_state`](#preference_state) · [`products`](#products) · [`profiles`](#profiles) · [`provider_accounts`](#provider_accounts) · [`provider_breakers`](#provider_breakers) · [`provider_cache`](#provider_cache) · [`provider_calls`](#provider_calls) · [`public_research`](#public_research) · [`public_research_attempts`](#public_research_attempts) · [`rate_limits`](#rate_limits) · [`saved_views`](#saved_views) · [`score_health`](#score_health) · [`score_recompute_requests`](#score_recompute_requests) · [`scoring_rules`](#scoring_rules) · [`sequence_steps`](#sequence_steps) · [`sequences`](#sequences) · [`source_documents`](#source_documents) · [`source_events`](#source_events) · [`sources`](#sources) · [`subscriptions`](#subscriptions) · [`suppressions`](#suppressions) · [`threads`](#threads) · [`usage_counters`](#usage_counters) · [`user_questions`](#user_questions)
 
 ---
 
@@ -2146,6 +2146,7 @@ RLS: **enabled**
 | `org_id` | uuid | NOT NULL |  |
 | `arm` | text | NOT NULL |  |
 | `first_exposed_at` | timestamp with time zone | NOT NULL | `now()` |
+| `user_id` | uuid | null |  |
 
 **Constraints**
 
@@ -2153,12 +2154,14 @@ RLS: **enabled**
 - FK `experiment_exposures_experiment_id_fkey` — `FOREIGN KEY (experiment_id) REFERENCES learning_experiments(id) ON DELETE CASCADE`
 - FK `experiment_exposures_opportunity_id_fkey` — `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
 - FK `experiment_exposures_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `experiment_exposures_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL`
 - PK `experiment_exposures_pkey` — `PRIMARY KEY (experiment_id, opportunity_id)`
 
 **Indexes**
 
 - `experiment_exposures_opportunity_fk_idx` — `experiment_exposures USING btree (opportunity_id)`
 - `experiment_exposures_org_idx` — `experiment_exposures USING btree (org_id, experiment_id)`
+- `experiment_exposures_user_idx` — `experiment_exposures USING btree (experiment_id, user_id) WHERE (user_id IS NOT NULL)`
 
 **Policies**
 
@@ -2511,7 +2514,7 @@ RLS: **enabled**
 | `org_id` | uuid | NOT NULL |  |
 | `finding_id` | uuid | null |  |
 | `subject_type` | text | NOT NULL |  |
-| `subject_id` | uuid | NOT NULL |  |
+| `subject_id` | uuid | null |  |
 | `subject_snapshot` | jsonb | NOT NULL | `'{}'::jsonb` |
 | `design` | text | NOT NULL |  |
 | `hypothesis` | text | NOT NULL |  |
@@ -2531,13 +2534,14 @@ RLS: **enabled**
 | `created_by` | uuid | null |  |
 | `created_at` | timestamp with time zone | NOT NULL | `now()` |
 | `updated_at` | timestamp with time zone | NOT NULL | `now()` |
+| `subject_key` | text | null |  |
 
 **Constraints**
 
 - CHECK `learning_experiments_decided` — `CHECK (((status = ANY (ARRAY['kept'::text, 'reverted'::text, 'cancelled'::text])) = (decided_at IS NOT NULL)))`
 - CHECK `learning_experiments_decision_note_check` — `CHECK (((decision_note IS NULL) OR (length(decision_note) <= 600)))`
 - CHECK `learning_experiments_design_check` — `CHECK ((design = ANY (ARRAY['segment'::text, 'ab'::text])))`
-- CHECK `learning_experiments_design_fits` — `CHECK ((((subject_type = 'scoring_rule'::text) AND (design = 'segment'::text)) OR ((subject_type = 'memory'::text) AND (design = 'ab'::text))))`
+- CHECK `learning_experiments_design_fits` — `CHECK ((((subject_type = 'scoring_rule'::text) AND (design = 'segment'::text)) OR ((subject_type = ANY (ARRAY['memory'::text, 'habit'::text])) AND (design = 'ab'::text))))`
 - CHECK `learning_experiments_holdout_pct_check` — `CHECK (((holdout_pct >= 5) AND (holdout_pct <= 50)))`
 - CHECK `learning_experiments_hypothesis_check` — `CHECK (((length(hypothesis) >= 1) AND (length(hypothesis) <= 600)))`
 - CHECK `learning_experiments_max_days_check` — `CHECK (((max_days >= 14) AND (max_days <= 365)))`
@@ -2547,7 +2551,8 @@ RLS: **enabled**
 - CHECK `learning_experiments_predicted_direction_check` — `CHECK ((predicted_direction = ANY (ARRAY['up'::text, 'down'::text])))`
 - CHECK `learning_experiments_started` — `CHECK (((status = ANY (ARRAY['pending'::text, 'cancelled'::text])) OR (started_at IS NOT NULL)))`
 - CHECK `learning_experiments_status_check` — `CHECK ((status = ANY (ARRAY['pending'::text, 'running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text, 'kept'::text, 'reverted'::text, 'cancelled'::text])))`
-- CHECK `learning_experiments_subject_type_check` — `CHECK ((subject_type = ANY (ARRAY['scoring_rule'::text, 'memory'::text])))`
+- CHECK `learning_experiments_subject_named` — `CHECK ( CASE     WHEN (subject_type = 'habit'::text) THEN ((subject_key IS NOT NULL) AND ((length(subject_key) >= 1) AND (length(subject_key) <= 200)) AND (subject_id IS NULL))     ELSE ((subject_id IS NOT NULL) AND (subject_key IS NULL)) END)`
+- CHECK `learning_experiments_subject_type_check` — `CHECK ((subject_type = ANY (ARRAY['scoring_rule'::text, 'memory'::text, 'habit'::text])))`
 - FK `learning_experiments_created_by_fkey` — `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
 - FK `learning_experiments_decided_by_fkey` — `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
 - FK `learning_experiments_finding_id_fkey` — `FOREIGN KEY (finding_id) REFERENCES learning_findings(id) ON DELETE SET NULL`
@@ -2561,6 +2566,7 @@ RLS: **enabled**
 - `learning_experiments_finding_fk_idx` — `learning_experiments USING btree (finding_id)`
 - `learning_experiments_live_idx` — `learning_experiments USING btree (started_at) WHERE (status = ANY (ARRAY['running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text]))`
 - `learning_experiments_one_open` — `UNIQUE learning_experiments USING btree (org_id, subject_type, subject_id) WHERE (status = ANY (ARRAY['pending'::text, 'running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text]))`
+- `learning_experiments_one_open_habit` — `UNIQUE learning_experiments USING btree (org_id, subject_key) WHERE ((subject_type = 'habit'::text) AND (status = ANY (ARRAY['pending'::text, 'running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text])))`
 - `learning_experiments_org_idx` — `learning_experiments USING btree (org_id, status, created_at DESC)`
 
 **Policies**
@@ -2572,6 +2578,7 @@ RLS: **enabled**
 **Triggers**
 
 - `learning_experiments_notify`
+- `learning_experiments_revert_habit`
 - `learning_experiments_same_org`
 - `learning_experiments_touch`
 
@@ -3142,9 +3149,9 @@ RLS: **enabled**
 - CHECK `notifications_body_check` — `CHECK (((body IS NULL) OR (length(body) <= 600)))`
 - CHECK `notifications_category_check` — `CHECK ((category = ANY (ARRAY['for_you'::text, 'replies'::text, 'opportunities'::text, 'team'::text, 'system'::text])))`
 - CHECK `notifications_href_check` — `CHECK ((href ~ '^/'::text))`
-- CHECK `notifications_kind_check` — `CHECK ((kind = ANY (ARRAY['join_requested'::text, 'reply_received'::text, 'hot_opportunity'::text, 'assigned'::text, 'member_joined'::text, 'quota_warning'::text, 'quota_reached'::text, 'experiment_verdict'::text])))`
+- CHECK `notifications_kind_check` — `CHECK ((kind = ANY (ARRAY['join_requested'::text, 'reply_received'::text, 'hot_opportunity'::text, 'assigned'::text, 'member_joined'::text, 'quota_warning'::text, 'quota_reached'::text, 'experiment_verdict'::text, 'score_drift'::text])))`
 - CHECK `notifications_priority_check` — `CHECK ((priority = ANY (ARRAY['action'::text, 'important'::text, 'fyi'::text])))`
-- CHECK `notifications_subject_type_check` — `CHECK (((subject_type IS NULL) OR (subject_type = ANY (ARRAY['join_request'::text, 'thread'::text, 'opportunity'::text, 'membership'::text, 'usage'::text, 'experiment'::text]))))`
+- CHECK `notifications_subject_type_check` — `CHECK (((subject_type IS NULL) OR (subject_type = ANY (ARRAY['join_request'::text, 'thread'::text, 'opportunity'::text, 'membership'::text, 'usage'::text, 'experiment'::text, 'score_health'::text]))))`
 - CHECK `notifications_title_check` — `CHECK (((length(title) >= 1) AND (length(title) <= 300)))`
 - FK `notifications_actor_id_fkey` — `FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL`
 - FK `notifications_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
@@ -3977,6 +3984,43 @@ RLS: **enabled**
 
 - `saved_views_cap`
 
+## score_health
+
+RLS: **enabled**
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `id` | uuid | NOT NULL | `gen_random_uuid()` |
+| `org_id` | uuid | NOT NULL |  |
+| `checked_at` | timestamp with time zone | NOT NULL | `now()` |
+| `status` | text | NOT NULL |  |
+| `auc_recent` | numeric | null |  |
+| `auc_baseline` | numeric | null |  |
+| `p` | numeric | null |  |
+| `details` | jsonb | NOT NULL | `'{}'::jsonb` |
+| `created_at` | timestamp with time zone | NOT NULL | `now()` |
+
+**Constraints**
+
+- CHECK `score_health_auc_baseline_check` — `CHECK (((auc_baseline IS NULL) OR ((auc_baseline >= (0)::numeric) AND (auc_baseline <= (1)::numeric))))`
+- CHECK `score_health_auc_recent_check` — `CHECK (((auc_recent IS NULL) OR ((auc_recent >= (0)::numeric) AND (auc_recent <= (1)::numeric))))`
+- CHECK `score_health_p_check` — `CHECK (((p IS NULL) OR ((p >= (0)::numeric) AND (p <= (1)::numeric))))`
+- CHECK `score_health_status_check` — `CHECK ((status = ANY (ARRAY['healthy'::text, 'insufficient'::text, 'drifted'::text, 'inverted'::text, 'miscalibrated'::text])))`
+- FK `score_health_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `score_health_pkey` — `PRIMARY KEY (id)`
+
+**Indexes**
+
+- `score_health_org_idx` — `score_health USING btree (org_id, checked_at DESC)`
+
+**Policies**
+
+- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+
+**Triggers**
+
+- `score_health_notify`
+
 ## score_recompute_requests
 
 RLS: **enabled**
@@ -4583,9 +4627,13 @@ RLS: **enabled**
 | `exchange_suspended` | `p_org uuid` | boolean | yes |
 | `exchange_withdraw_intro` | `p_intro uuid` | void | yes |
 | `experiment_counts` | `p_experiment uuid, p_as_of timestamp with time zone` | TABLE(arm text, exposed integer, converted integer, pending integer) | yes |
+| `experiment_counts_by_user` | `p_experiment uuid, p_as_of timestamp with time zone` | TABLE(user_id uuid, arm text, exposed integer, converted integer, pending integer) | yes |
+| `experiment_guardrails` | `p_experiment uuid, p_as_of timestamp with time zone` | TABLE(arm text, contacted integer, incidents integer, bounced integer, unsubscribed integer, complained integer) | yes |
+| `experiment_habit_exception` | `p_experiment uuid, p_user uuid, p_reason text` | integer | yes |
 | `experiment_metric_kinds` | `p_metric text` | text[] |  |
 | `experiments_follow_memory` |  | trigger | yes |
 | `experiments_follow_rule` |  | trigger | yes |
+| `experiments_revert_habit` |  | trigger | yes |
 | `export_contact` | `p_org uuid, p_email text` | jsonb | yes |
 | `export_contact_for_org` | `p_org uuid, p_email text` | jsonb | yes |
 | `export_my_learning` | `p_org uuid` | jsonb |  |
@@ -4676,6 +4724,7 @@ RLS: **enabled**
 | `migration_0079_applied` |  | boolean |  |
 | `migration_0080_applied` |  | boolean |  |
 | `migration_0081_applied` |  | boolean |  |
+| `migration_0082_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |
@@ -4686,6 +4735,7 @@ RLS: **enabled**
 | `notify_opportunity` |  | trigger | yes |
 | `notify_quota` |  | trigger | yes |
 | `notify_reply` |  | trigger | yes |
+| `notify_score_drift` |  | trigger | yes |
 | `open_opportunity_count` | `p_org uuid` | bigint | yes |
 | `org_admin_ids` | `p_org uuid` | SETOF uuid | yes |
 | `org_has_hubspot` | `p_org uuid` | boolean | yes |
@@ -4723,6 +4773,7 @@ RLS: **enabled**
 | `retry_job` | `p_org uuid, p_job uuid` | boolean | yes |
 | `saturated_org_ids` |  | SETOF uuid | yes |
 | `saved_views_cap` |  | trigger | yes |
+| `score_calibration` | `p_org uuid, p_from timestamp with time zone, p_to timestamp with time zone, p_observation_days integer, p_as_of timestamp with time zone` | TABLE(score integer, total integer, converted integer) | yes |
 | `settle_provider_credit` | `p_org uuid, p_provider text, p_reserved integer` | void | yes |
 | `stop_outreach_for_deleted_opportunity` |  | trigger |  |
 | `touch_updated_at` |  | trigger |  |

@@ -13,6 +13,24 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "Guardrails on every test. A change that raises bounces, unsubscribes or spam complaints among the people it touches counts as hurting results, whatever its reply rate says, and is switched off automatically like any other change that hurts. Each experiment shows the guardrail beside its result.",
+          "Any scoring rule can now be tested, not only ones an analysis proposed: **Test it** on Settings → Scoring holds the rule back from a random share of companies and reports the verdict on What we've learned → Experiments. Editing a rule's condition or effect while it is under test ends the test.",
+          "The writing habits Huntloop learns from people's edits are tested too, pooled across everyone who has the same habit. A habit that helps is kept without asking anyone; one that hurts replies is paused for everyone who has it, they are told, and it is not learned again.",
+          "A weekly check of whether scores still predict replies, on What we've learned → Do scores still predict replies? When scores rank replies clearly worse than before, or upside down, owners and admins are told once, and the next analysis is asked to look for what changed.",
+          "A habit the pool keeps is still checked person by person. Anyone whose own drafts it clearly does not help has their copy paused and is told; everyone else keeps it.",
+          "The weekly score check also notices when scores move up or down as a whole without replies following, for example more companies scored 70 or above while those reply less often than they did.",
+          "Owners and admins can turn guardrails, habit tests and the drift check on or off under How changes are tested."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.4.0",
     "date": "2026-12-01",
     "sections": [

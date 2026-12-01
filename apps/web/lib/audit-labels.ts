@@ -30,6 +30,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   "integration.connected": "Connected an integration",
   "integration.disconnected": "Disconnected an integration",
   "goals.updated": "Changed the goals",
+  "experiment.started": "Put a scoring rule under test",
   "experiment.kept": "Kept a tested change for everyone",
   "experiment.reverted": "Reverted a tested change",
   "learning_settings.updated": "Changed how learned changes are tested",

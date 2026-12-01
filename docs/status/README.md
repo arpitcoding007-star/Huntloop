@@ -28,7 +28,7 @@ date.
 | Health | `/api/health` answers `ok:false`. No cron secret, AI, data, mailbox, email or monitoring service is configured, and credential encryption is off |
 | Engine | Not running in production. Every scheduled "Engine tick" run fails (see [The heartbeat](../operations/heartbeat.md)) |
 | Tests | `npm run verify` and both Playwright suites pass in CI on every pull request |
-| Learning loop | Built end to end ([The learning loop](../architecture/learning-loop.md)): findings, tested changes with a holdout, daily verdicts, automatic revert, and a ledger the next analysis reads. Validated in simulation against the real schema and handlers. Not yet run on live data: it needs migration 0081, the engine running, and the AI key |
+| Learning loop | Built end to end ([The learning loop](../architecture/learning-loop.md)): findings, tested changes with a holdout, daily verdicts, automatic revert, guardrails on bounces, unsubscribes and spam complaints, tests of hand-written rules and of habits learned from people's edits, a weekly check that scores still predict replies, and a ledger the next analysis reads. Validated in simulation against the real schema and handlers. Not yet run on live data: it needs the engine running and the AI key (migrations 0081 and 0082 apply on push) |
 
 Nothing that depends on an outside service has been seen working against the
 real service: AI output, vendor data, mailbox sending and reply reading are

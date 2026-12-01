@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { FindingProposal } from "@huntloop/ai";
 import { InvalidRuleError, validateRule } from "@huntloop/db/rules";
-import { parseLearningSettings, predictionFor, type LearningSettings } from "@huntloop/db/experiments";
+import { predictionFor, type LearningSettings } from "@huntloop/db/experiments";
 import { z } from "zod";
 import {
   currentUserId,
@@ -15,6 +15,7 @@ import {
 import { uuidSchema } from "../../../../lib/validation";
 import { engineReadiness } from "../../../../lib/data/engine";
 import { recordAudit } from "../../../../lib/data/audit";
+import { learningSettings, openExperiments, type Db as TestDb } from "../../../../lib/data/experiment-tests";
 
 /**
  * Learning — requesting an analysis, and deciding on what it found.
@@ -331,22 +332,7 @@ export async function rejectFindingAction(
 
 /* ── Experiments (0081) ──────────────────────────────────────────────────── */
 
-type Db = Parameters<Parameters<typeof mutate>[2]>[0]["db"];
-
-async function learningSettings(db: Db, orgId: string): Promise<LearningSettings> {
-  const { data } = await db.from("organizations").select("settings").eq("id", orgId).maybeSingle();
-  return parseLearningSettings((data as { settings?: unknown } | null)?.settings);
-}
-
-/** Experiments still collecting or awaiting a decision. Null before 0081. */
-async function openExperiments(db: Db, orgId: string): Promise<number | null> {
-  const { count, error } = await db
-    .from("learning_experiments")
-    .select("id", { count: "exact", head: true })
-    .eq("org_id", orgId)
-    .in("status", ["pending", "running", "supported", "harmful", "inconclusive"]);
-  return error ? null : (count ?? 0);
-}
+type Db = TestDb;
 
 /**
  * The change just applied, as a hypothesis with a prediction. Returns false
@@ -463,7 +449,9 @@ export async function decideExperimentAction(
       if (updateError) return fail(`That decision could not be saved: ${updateError.message}`);
       if (!updated?.length) return fail("Someone else decided this experiment a moment ago.");
 
-      if (decision === "revert") {
+      /* A habit (0082) is paused for everyone by the database when its
+         experiment is reverted: those rows are each person's own. */
+      if (decision === "revert" && experiment.subject_type !== "habit") {
         const { error: undoError } =
           experiment.subject_type === "scoring_rule"
             ? await db
@@ -507,6 +495,9 @@ const settingsSchema = z.object({
   maxDays: z.number().int().min(14).max(365),
   maxConcurrent: z.number().int().min(1).max(10),
   autoRevert: z.boolean(),
+  guardrails: z.boolean(),
+  testHabits: z.boolean(),
+  driftAlerts: z.boolean(),
 });
 
 /**

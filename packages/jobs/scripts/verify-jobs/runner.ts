@@ -312,6 +312,9 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
     enqueued.map((row) => row.job_name).sort(),
     [
       "advance_enrollments",
+      /* 0082: whether scores still predict replies. Daily key; each
+         workspace is checked at most weekly; reads only. */
+      "check_score_drift",
       /* 0063: accepted introductions become opportunities. */
       "create_intro_opportunities",
       /* Retention, added with the compliance jobs. Keyed daily rather than
@@ -375,7 +378,8 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
           row.job_name !== "schedule_demand" &&
           row.job_name !== "schedule_preferences" &&
           row.job_name !== "schedule_matching" &&
-          row.job_name !== "evaluate_experiments",
+          row.job_name !== "evaluate_experiments" &&
+          row.job_name !== "check_score_drift",
       )
       .every((row) => row.idempotency_key === row.job_name),
     JSON.stringify(enqueued.map((row) => row.idempotency_key)),
@@ -385,6 +389,13 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
     enqueued
       .filter((row) => row.job_name === "evaluate_experiments")
       .every((row) => /^evaluate_experiments:\d{4}-\d{2}-\d{2}$/.test(String(row.idempotency_key))),
+    JSON.stringify(enqueued.map((row) => row.idempotency_key)),
+  );
+  expect(
+    "the drift check collapses to one a day — scores mature in weeks",
+    enqueued
+      .filter((row) => row.job_name === "check_score_drift")
+      .every((row) => /^check_score_drift:\d{4}-\d{2}-\d{2}$/.test(String(row.idempotency_key))),
     JSON.stringify(enqueued.map((row) => row.idempotency_key)),
   );
   expect(

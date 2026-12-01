@@ -55,6 +55,7 @@ export type AuditAction =
   | "integration.connected"
   | "integration.disconnected"
   | "goals.updated"
+  | "experiment.started"
   | "experiment.kept"
   | "experiment.reverted"
   | "learning_settings.updated"

@@ -48,6 +48,18 @@ const ARM_LABEL: Record<string, string> = {
   baseline: "Everyone else",
 };
 
+const SUBJECT_LABEL: Record<ExperimentView["subjectType"], string> = {
+  scoring_rule: "Scoring rule",
+  memory: "Writing note",
+  habit: "Personal habit, pooled across everyone who has it",
+};
+
+const ORIGIN_LABEL: Record<ExperimentView["origin"], string> = {
+  finding: "from an analysis",
+  manual: "a person started this test",
+  habit: "learned from edits",
+};
+
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 export function ExperimentsPanel({
@@ -76,8 +88,11 @@ export function ExperimentsPanel({
             <>
               Every change you approve here is tested before it is trusted. It applies to most
               companies and is held back from a random {settings.holdoutPct}%, so its effect is
-              measured rather than assumed. A change that makes results worse is
-              {settings.autoRevert ? " switched off automatically" : " flagged for you to revert"}.
+              measured rather than assumed. A change that makes results worse
+              {settings.guardrails ? ", or raises bounces, unsubscribes or spam complaints," : ""} is
+              {settings.autoRevert ? " switched off automatically" : " flagged for you to revert"}. You can
+              also test a rule you wrote yourself from Settings → Scoring
+              {settings.testHabits ? ", and the writing habits Huntloop learns from people’s edits are tested the same way" : ""}.
             </>
           }
         />
@@ -97,7 +112,7 @@ export function ExperimentsPanel({
             <EmptyState
               icon={FlaskConical}
               title="Nothing is being tested yet"
-              description="When you approve a finding that changes scoring or writing, it starts here as an experiment."
+              description="When you approve a finding that changes scoring or writing, or test a rule from Settings → Scoring, it starts here as an experiment."
             />
           </CardBody>
         </Card>
@@ -164,7 +179,7 @@ function ExperimentCard({ org, experiment: e, canAdmin }: { org: string; experim
           <div className="min-w-0">
             <p className="text-body font-medium text-fg">{e.name}</p>
             <p className="text-caption text-fg-muted">
-              {e.subjectType === "scoring_rule" ? "Scoring rule" : "Writing note"} · predicts {e.metricLabel}{" "}
+              {SUBJECT_LABEL[e.subjectType]} · {ORIGIN_LABEL[e.origin]} · predicts {e.metricLabel}{" "}
               {e.direction === "up" ? "higher" : "lower"} · {e.holdoutPct}% held back
             </p>
           </div>
@@ -208,6 +223,23 @@ function ExperimentCard({ org, experiment: e, canAdmin }: { org: string; experim
               )}{" "}
               Day {e.result.daysRunning} of at most {e.maxDays}.
             </p>
+            {e.result.guardrail && (
+              <p
+                className={
+                  e.result.guardrail.breached
+                    ? "rounded-md border border-danger-border bg-danger-surface px-3 py-2 text-caption text-fg"
+                    : "text-caption text-fg-muted"
+                }
+              >
+                Guardrail · {e.result.guardrail.reason}
+              </p>
+            )}
+            {e.result.exceptions > 0 && (
+              <p className="text-caption text-fg-muted">
+                Paused for {e.result.exceptions === 1 ? "one person" : `${e.result.exceptions} people`} whose own drafts
+                it clearly did not help. They were told; everyone else keeps it.
+              </p>
+            )}
           </div>
         )}
         {e.status === "pending" && (
@@ -256,7 +288,16 @@ function SettingsCard({ org, settings }: { org: string; settings: LearningSettin
     maxDays: settings.maxDays,
     maxConcurrent: settings.maxConcurrent,
     autoRevert: settings.autoRevert,
+    guardrails: settings.guardrails,
+    testHabits: settings.testHabits,
+    driftAlerts: settings.driftAlerts,
   });
+  const toggle = (key: "autoRevert" | "guardrails" | "testHabits" | "driftAlerts", label: string) => (
+    <label className="flex items-center gap-2 text-caption text-fg">
+      <input type="checkbox" checked={values[key]} onChange={(event) => setValues({ ...values, [key]: event.target.checked })} />
+      {label}
+    </label>
+  );
   const [result, setResult] = useState<Result>(null);
   const [pending, start] = useTransition();
   const number = (key: keyof typeof values, label: string, hint: string, min: number, max: number) => (
@@ -288,14 +329,12 @@ function SettingsCard({ org, settings }: { org: string; settings: LearningSettin
           {number("maxDays", "Deadline (days)", "After this, a test with no clear answer is inconclusive.", 14, 365)}
           {number("maxConcurrent", "Tests at once", "More at once makes each result harder to attribute.", 1, 10)}
         </div>
-        <label className="flex items-center gap-2 text-caption text-fg">
-          <input
-            type="checkbox"
-            checked={values.autoRevert}
-            onChange={(event) => setValues({ ...values, autoRevert: event.target.checked })}
-          />
-          Switch a change off automatically when the data shows it hurts results
-        </label>
+        <div className="space-y-2">
+          {toggle("autoRevert", "Switch a change off automatically when the data shows it hurts results")}
+          {toggle("guardrails", "Treat a rise in bounces, unsubscribes or spam complaints as hurting results")}
+          {toggle("testHabits", "Test the writing habits Huntloop learns from each person's edits")}
+          {toggle("driftAlerts", "Check weekly whether scores still predict replies")}
+        </div>
         <Button
           variant="secondary"
           disabled={pending}

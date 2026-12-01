@@ -563,7 +563,14 @@ admins only. A change the data says hurts is reverted automatically, and you
 are notified. **How changes are tested** (admins) sets the holdout, sample
 size, windows, how many tests run at once, and automatic revert →
 `saveLearningSettingsAction`. The next analysis is told what worked and what
-failed, and cannot propose a failed or rejected change again. Full procedure:
+failed, and cannot propose a failed or rejected change again. Since 0082: a
+change that raises bounces, unsubscribes or spam complaints counts as hurting
+(guardrails); any rule on Settings → Scoring can be tested with **Test it**
+(`testRuleAction`), and editing it ends the test; the writing habits learned
+from people's edits are tested once, pooled across everyone who has them, and
+a habit that hurts is paused and not learned again; and **Do scores still
+predict replies?** (`#score-health`) shows the weekly `check_score_drift`,
+which alerts owners and admins when scores stop ranking replies well. Full procedure:
 [The learning loop](docs/architecture/learning-loop.md).
 
 #### Memory · `/[org]/memory` ✅

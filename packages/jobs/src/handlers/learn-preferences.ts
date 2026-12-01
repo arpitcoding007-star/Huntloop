@@ -22,7 +22,9 @@
  */
 import { inferPreferences, MIN_PREFERENCE_SUPPORT, type InferInput } from "@huntloop/ai";
 import { styleCandidates, type StyleSignal } from "@huntloop/db/style";
+import { parseLearningSettings } from "@huntloop/db/experiments";
 import { AiUnavailable, runForOrg } from "../ai.ts";
+import { ensureHabitExperiments, habitTests } from "../experiments.ts";
 import { inChunks } from "../in-chunks.ts";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
@@ -137,13 +139,24 @@ export async function learnPreferencesJob(ctx: JobContext): Promise<JobOutcome> 
     }
   }
 
-  /* 3 · Merged. */
+  /* 3 · Merged. A habit whose pooled test found it hurts replies (0082) is
+     not learned again, for anyone in the workspace. */
+  const tests = await habitTests(scope, now);
   const pendingIds = new Set(pending.map((s) => String(s.id)));
+  const toTest: { key: string; content: string }[] = [];
   let created = 0;
   let reinforced = 0;
+  let blocked = 0;
   for (const c of candidates) {
+    if (tests.blocked.has(c.key)) {
+      blocked++;
+      continue;
+    }
     const existing = memories.find((m) => m.key === c.key);
     if (existing && (existing.deleted_at || existing.status === "rejected" || existing.origin !== "learned")) continue;
+    if (!HIGH_RISK.has(c.category) && (!existing || existing.status === "active")) {
+      toTest.push({ key: c.key, content: c.content });
+    }
 
     const fresh = c.signalIds.some((id) => pendingIds.has(id));
     let memoryId: string | null = existing?.id ?? null;
@@ -201,7 +214,18 @@ export async function learnPreferencesJob(ctx: JobContext): Promise<JobOutcome> 
     .eq("user_id", userId)
     .lt("created_at", new Date(now.getTime() - RETENTION_DAYS * 86_400_000).toISOString());
 
-  return finish({ considered: pending.length, candidates: candidates.length, created, reinforced, inferred });
+  /* 5 · Tested (0082). Each active habit that has never been tested starts a
+     test pooled across everyone it is learned for. */
+  const { data: org } = await scope.organization("settings").maybeSingle();
+  const tested = await ensureHabitExperiments(
+    scope,
+    toTest,
+    tests,
+    parseLearningSettings((org as { settings?: unknown } | null)?.settings),
+    now,
+  );
+
+  return finish({ considered: pending.length, candidates: candidates.length, created, reinforced, inferred, blocked, tested });
 }
 
 /**

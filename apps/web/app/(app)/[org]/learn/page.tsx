@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { canAdmin, canWrite, currentViewer } from "../../../../lib/data/membership";
 import { listExperiments } from "../../../../lib/data/experiments";
 import { ExperimentsPanel } from "./ExperimentsPanel";
+import { scoreHealth } from "../../../../lib/data/score-health";
+import { ScoreHealthCard } from "./ScoreHealthCard";
 import { engineReadiness } from "../../../../lib/data/engine";
 import { getDb } from "../../../../lib/data/source";
 import { listLearningRuns } from "../../../../lib/data/learning";
@@ -36,9 +38,10 @@ export default async function LearnPage({
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data: runs, source }, { data: experiments }] = await Promise.all([
+  const [{ data: runs, source }, { data: experiments }, { data: health }] = await Promise.all([
     listLearningRuns(org),
     listExperiments(org),
+    scoreHealth(org),
   ]);
   /* The same readiness Sources uses: configured is not driven. */
   const db = source === "live" && viewer.kind === "member" ? await getDb() : null;
@@ -74,6 +77,10 @@ export default async function LearnPage({
           settings={experiments.settings}
           canAdmin={source === "live" && canAdmin(viewer)}
         />
+      </div>
+
+      <div className="mt-section">
+        <ScoreHealthCard health={health} enabled={experiments.settings.driftAlerts} />
       </div>
     </div>
   );

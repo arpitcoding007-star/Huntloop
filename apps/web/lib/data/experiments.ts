@@ -25,10 +25,21 @@ export interface ArmView {
   pending: number;
 }
 
+export interface GuardrailView {
+  breached: boolean;
+  reason: string;
+  rateTreatment: number;
+  rateControl: number;
+  arms: { arm: string; contacted: number; incidents: number; bounced: number; unsubscribed: number; complained: number }[];
+}
+
 export interface ExperimentView {
   id: string;
-  subjectType: "scoring_rule" | "memory";
-  subjectId: string;
+  subjectType: "scoring_rule" | "memory" | "habit";
+  /** The rule or note row; null for a habit, which is named by its key. */
+  subjectId: string | null;
+  /** Where the test came from: an approved finding, a person, or a learned habit (0082). */
+  origin: "finding" | "manual" | "habit";
   name: string;
   hypothesis: string;
   metric: ExperimentMetric;
@@ -55,6 +66,10 @@ export interface ExperimentView {
     daysRunning: number;
     arms: ArmView[];
     evaluatedAt: string | null;
+    /** Bounces, unsubscribes and complaints by arm (0082). */
+    guardrail: GuardrailView | null;
+    /** People a kept habit clearly hurt, whose own copy was paused (0082). */
+    exceptions: number;
   } | null;
   createdAt: string;
 }
@@ -73,18 +88,16 @@ export async function listExperiments(orgSlug: string): Promise<Loaded<Experimen
   return load(
     async (db) => {
       const orgId = await requireOrgId(orgSlug, "listExperiments");
-      const [{ data, error }, { data: org }] = await Promise.all([
-        db
-          .from("learning_experiments")
-          .select(
-            "id, subject_type, subject_id, subject_snapshot, hypothesis, metric, predicted_direction, design, " +
-              "holdout_pct, min_per_arm, max_days, status, started_at, decided_at, decided_by, decision_note, result, created_at",
-          )
-          .eq("org_id", orgId)
-          .order("created_at", { ascending: false })
-          .limit(100),
+      const columns =
+        "id, finding_id, subject_type, subject_id, subject_snapshot, hypothesis, metric, predicted_direction, design, " +
+        "holdout_pct, min_per_arm, max_days, status, started_at, decided_at, decided_by, decision_note, result, created_at";
+      const read = (cols: string) =>
+        db.from("learning_experiments").select(cols).eq("org_id", orgId).order("created_at", { ascending: false }).limit(100);
+      const [first, { data: org }] = await Promise.all([
+        read(columns),
         db.from("organizations").select("settings").eq("id", orgId).maybeSingle(),
       ]);
+      const { data, error } = first;
       const settings = parseLearningSettings((org as { settings?: unknown } | null)?.settings);
       if (error) {
         /* Before 0081 there is no ledger; say nothing rather than fail. */
@@ -105,8 +118,9 @@ function mapExperiment(row: any): ExperimentView {
   const r = row.result as Record<string, any> | null;
   return {
     id: String(row.id),
-    subjectType: row.subject_type === "memory" ? "memory" : "scoring_rule",
-    subjectId: String(row.subject_id),
+    subjectType: row.subject_type === "memory" ? "memory" : row.subject_type === "habit" ? "habit" : "scoring_rule",
+    subjectId: row.subject_id ? String(row.subject_id) : null,
+    origin: row.subject_type === "habit" ? "habit" : row.finding_id ? "finding" : "manual",
     name: String(snapshot.name ?? snapshot.content ?? "A learned change"),
     hypothesis: String(row.hypothesis ?? ""),
     metric,
@@ -141,6 +155,25 @@ function mapExperiment(row: any): ExperimentView {
               }))
             : [],
           evaluatedAt: r.evaluatedAt ?? null,
+          exceptions: Array.isArray(r.exceptions) ? r.exceptions.length : 0,
+          guardrail: r.guardrail
+            ? {
+                breached: Boolean(r.guardrail.breached),
+                reason: String(r.guardrail.reason ?? ""),
+                rateTreatment: Number(r.guardrail.rateTreatment ?? 0),
+                rateControl: Number(r.guardrail.rateControl ?? 0),
+                arms: Array.isArray(r.guardrail.arms)
+                  ? r.guardrail.arms.map((a: any) => ({
+                      arm: String(a.arm),
+                      contacted: Number(a.contacted ?? 0),
+                      incidents: Number(a.incidents ?? 0),
+                      bounced: Number(a.bounced ?? 0),
+                      unsubscribed: Number(a.unsubscribed ?? 0),
+                      complained: Number(a.complained ?? 0),
+                    }))
+                  : [],
+              }
+            : null,
         }
       : null,
     createdAt: String(row.created_at ?? ""),
@@ -159,6 +192,7 @@ const DEMO: ExperimentsData = {
       id: "demo-exp-1",
       subjectType: "scoring_rule",
       subjectId: "demo-rule-1",
+      origin: "finding",
       name: "Recently funded fintech",
       hypothesis: 'Companies matching "Recently funded fintech" reach a positive reply more often than companies that do not.',
       metric: "positive",
@@ -189,6 +223,17 @@ const DEMO: ExperimentsData = {
           { arm: "baseline", exposed: 212, converted: 24, pending: 31 },
         ],
         evaluatedAt: day(0),
+        exceptions: 0,
+        guardrail: {
+          breached: false,
+          reason: "Bounces, unsubscribes and complaints: 2.4% (3 of 126) with the change against 2.9% (1 of 35) without. No clear rise.",
+          rateTreatment: 0.024,
+          rateControl: 0.029,
+          arms: [
+            { arm: "treatment", contacted: 126, incidents: 3, bounced: 2, unsubscribed: 1, complained: 0 },
+            { arm: "control", contacted: 35, incidents: 1, bounced: 1, unsubscribed: 0, complained: 0 },
+          ],
+        },
       },
       createdAt: day(66),
     },
@@ -196,6 +241,7 @@ const DEMO: ExperimentsData = {
       id: "demo-exp-2",
       subjectType: "memory",
       subjectId: "demo-memory-1",
+      origin: "finding",
       name: "Open with the trigger, not with us",
       hypothesis: 'Drafts written with "Open with the trigger, not with us" get a higher reply rate than drafts written without it.',
       metric: "reply",
@@ -225,6 +271,8 @@ const DEMO: ExperimentsData = {
           { arm: "control", exposed: 4, converted: 1, pending: 12 },
         ],
         evaluatedAt: day(0),
+        guardrail: null,
+        exceptions: 0,
       },
       createdAt: day(22),
     },
@@ -232,6 +280,7 @@ const DEMO: ExperimentsData = {
       id: "demo-exp-3",
       subjectType: "scoring_rule",
       subjectId: "demo-rule-2",
+      origin: "manual",
       name: "Penalise companies under 20 people",
       hypothesis: 'Companies matching "Penalise companies under 20 people" reach a positive reply less often than companies that do not.',
       metric: "positive",
@@ -262,8 +311,50 @@ const DEMO: ExperimentsData = {
           { arm: "baseline", exposed: 304, converted: 31, pending: 0 },
         ],
         evaluatedAt: day(48),
+        guardrail: null,
+        exceptions: 0,
       },
       createdAt: day(112),
+    },
+    {
+      id: "demo-exp-4",
+      subjectType: "habit",
+      subjectId: null,
+      origin: "habit",
+      name: "Keeps first emails under 90 words",
+      hypothesis:
+        'Drafts that follow the learned habit "Keeps first emails under 90 words" get a higher reply rate than drafts that do not, across everyone it was learned for.',
+      metric: "reply",
+      metricLabel: METRIC_LABEL.reply,
+      direction: "up",
+      design: "ab",
+      holdoutPct: 20,
+      minPerArm: 20,
+      maxDays: 120,
+      status: "kept",
+      startedAt: day(95),
+      decidedAt: day(9),
+      decidedByEngine: true,
+      decisionNote: "Kept automatically: the data supports it. The data supports it: 18.9% (31 of 164) against 7.3% (3 of 41), p = 0.0081.",
+      result: {
+        verdict: "supported",
+        reason: "The data supports it: 18.9% (31 of 164) against 7.3% (3 of 41), p = 0.0081.",
+        rateA: 0.189,
+        rateB: 0.073,
+        difference: 0.116,
+        differenceLow: 0.01,
+        differenceHigh: 0.2,
+        p: 0.0081,
+        daysRunning: 86,
+        arms: [
+          { arm: "treatment", exposed: 164, converted: 31, pending: 0 },
+          { arm: "control", exposed: 41, converted: 3, pending: 0 },
+        ],
+        evaluatedAt: day(9),
+        guardrail: null,
+        exceptions: 1,
+      },
+      createdAt: day(95),
     },
   ],
 };

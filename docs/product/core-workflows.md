@@ -237,7 +237,10 @@ flowchart LR
 Also feeding it: `human_overrides` (`record_override`) captures when a person
 disagrees with the model's priority, and `ai_decisions` carries ratings.
 
-Every approved change is a tested hypothesis (0081). The verdict, kept or
+Every approved change is a tested hypothesis (0081), and so, since 0082, is a
+rule a person chooses to test and every habit learned from people's edits; a
+rise in bounces, unsubscribes or complaints counts against a change, and
+`check_score_drift` checks weekly that scores still predict replies. The verdict, kept or
 reverted, goes into the ledger, and the next analysis is told what worked and
 what failed and cannot propose a failed or rejected change again. The full
 procedure, the statistics and the guardrails are in

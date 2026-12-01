@@ -1,12 +1,16 @@
 /**
- * The engine's side of learning experiments (0081).
+ * The engine's side of learning experiments (0081, 0082).
  *
  *   · `recordRuleExposures` — after a score is written, which arm of each
  *     tested rule the opportunity fell in.
- *   · `memoryHoldout` — before a draft is written, which tested notes this
- *     opportunity is held back from, and the exposures that implies.
- *   · `evaluateExperiments` — the daily sweep: measure, judge, and act on
- *     the verdict (notify, or revert a change that hurts).
+ *   · `memoryHoldout` — before a draft is written, which tested notes and
+ *     habits this opportunity is held back from, and the exposures that
+ *     implies.
+ *   · `ensureHabitExperiments` — a learned habit that has never been tested
+ *     starts a pooled test (0082); one that failed a test is reported as
+ *     blocked so it is not learned again.
+ *   · `evaluateExperiments` — the daily sweep: measure, check the guardrails,
+ *     judge, and act on the verdict (notify, or revert a change that hurts).
  *
  * Every write here is best-effort. A scan or a draft must never fail because
  * the measurement around it could not be recorded; a missing exposure makes
@@ -15,10 +19,14 @@
 import {
   armFor,
   judge,
+  judgeGuardrail,
   parseLearningSettings,
+  predictionFor,
   type ArmCounts,
   type Direction,
   type ExperimentDesign,
+  type GuardrailCounts,
+  type LearningSettings,
 } from "@huntloop/db/experiments";
 import type { RuleTraceEntry, ScoringRule } from "@huntloop/db/rules";
 import { OrgScope } from "./scope.ts";
@@ -53,29 +61,68 @@ export async function recordRuleExposures(
   if (error) console.error(`experiments: rule exposures were not recorded (${error.message})`);
 }
 
+/** What `memoryHoldout` needs to know about each preference a draft would use. */
+export interface GuidanceItem {
+  id: string | null;
+  key: string | null;
+  origin: string;
+  scope: string;
+}
+
 /**
- * Which of these notes are under test, and which this opportunity is held
- * back from. Records the exposure either way.
+ * Which of these notes and habits are under test, and which this opportunity
+ * is held back from. Records the exposure either way.
+ *
+ * A note (0081) is matched by its row. A habit (0082) is matched by its key:
+ * the same habit is a different row for each person, and the test is pooled
+ * across all of them. Only learned, personal copies are held back; a habit a
+ * person stated in their own words always applies.
  */
 export async function memoryHoldout(
   scope: OrgScope,
   opportunityId: string | null,
-  memoryIds: string[],
+  items: GuidanceItem[],
+  /** Whose draft it is. Recorded on a habit's exposure so the pooled test can be read per person. */
+  userId: string | null = null,
 ): Promise<Set<string>> {
   const heldOut = new Set<string>();
-  if (!opportunityId || !memoryIds.length) return heldOut;
-  const { data, error } = await scope
-    .select("learning_experiments", "id, subject_id, holdout_pct")
-    .eq("subject_type", "memory")
-    .in("status", HOLDOUT_STATUSES)
-    .in("subject_id", memoryIds);
-  if (error || !data?.length) return heldOut;
+  if (!opportunityId || !items.length) return heldOut;
+  const memoryIds = items.flatMap((p) => (p.id ? [p.id] : []));
+  const habits = items.filter((p) => p.id && p.key && p.origin === "learned" && p.scope === "user");
+  const habitKeys = [...new Set(habits.map((p) => String(p.key)))];
 
-  const rows = (data as { id: string; subject_id: string; holdout_pct: number }[]).map((e) => {
+  const [notes, pooled] = await Promise.all([
+    memoryIds.length
+      ? scope
+          .select("learning_experiments", "id, subject_id, holdout_pct")
+          .eq("subject_type", "memory")
+          .in("status", HOLDOUT_STATUSES)
+          .in("subject_id", memoryIds)
+      : Promise.resolve({ data: [], error: null }),
+    habitKeys.length
+      ? scope
+          .select("learning_experiments", "id, subject_key, holdout_pct")
+          .eq("subject_type", "habit")
+          .in("status", HOLDOUT_STATUSES)
+          .in("subject_key", habitKeys)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  const rows: { experiment_id: string; opportunity_id: string; arm: string; user_id?: string }[] = [];
+  for (const e of (notes.error ? [] : (notes.data ?? [])) as { id: string; subject_id: string; holdout_pct: number }[]) {
     const arm = armFor(String(e.id), opportunityId, Number(e.holdout_pct));
     if (arm === "control") heldOut.add(String(e.subject_id));
-    return { experiment_id: String(e.id), opportunity_id: opportunityId, arm };
-  });
+    rows.push({ experiment_id: String(e.id), opportunity_id: opportunityId, arm });
+  }
+  for (const e of (pooled.error ? [] : (pooled.data ?? [])) as { id: string; subject_key: string; holdout_pct: number }[]) {
+    const arm = armFor(String(e.id), opportunityId, Number(e.holdout_pct));
+    if (arm === "control") {
+      for (const h of habits) if (h.key === e.subject_key && h.id) heldOut.add(h.id);
+    }
+    rows.push({ experiment_id: String(e.id), opportunity_id: opportunityId, arm, ...(userId ? { user_id: userId } : {}) });
+  }
+  if (!rows.length) return heldOut;
+
   const { error: writeError } = await scope.upsert("experiment_exposures", rows, {
     onConflict: "experiment_id,opportunity_id",
     ignoreDuplicates: true,
@@ -84,16 +131,87 @@ export async function memoryHoldout(
   return heldOut;
 }
 
+/* ── Habits (0082) ───────────────────────────────────────────────────────── */
+
+/** How long a habit that failed its test stays unlearnable. */
+export const HABIT_BLOCK_DAYS = 365;
+
+export interface HabitTests {
+  /** Keys whose test found the habit hurts: not learned again. */
+  blocked: Set<string>;
+  /** Keys with any test, open or decided: not tested twice. */
+  tested: Set<string>;
+}
+
+/** Every habit test this workspace has run. Empty before 0082. */
+export async function habitTests(scope: OrgScope, now: Date): Promise<HabitTests> {
+  const out: HabitTests = { blocked: new Set(), tested: new Set() };
+  const { data, error } = await scope
+    .select("learning_experiments", "subject_key, status, result, decided_at")
+    .eq("subject_type", "habit")
+    .limit(1000);
+  if (error) return out;
+  const since = now.getTime() - HABIT_BLOCK_DAYS * 86_400_000;
+  for (const row of (data ?? []) as { subject_key: string; status: string; result: { verdict?: string } | null; decided_at: string | null }[]) {
+    if (!row.subject_key) continue;
+    if (row.status !== "cancelled") out.tested.add(row.subject_key);
+    const failed = row.status === "harmful" || (row.status === "reverted" && row.result?.verdict === "harmful");
+    if (failed && (!row.decided_at || new Date(row.decided_at).getTime() >= since)) out.blocked.add(row.subject_key);
+  }
+  return out;
+}
+
+/**
+ * Start a pooled test for each active learned habit that has never had one.
+ * Returns how many started. Best-effort: a habit that could not be put under
+ * test keeps applying, as it did before 0082.
+ */
+export async function ensureHabitExperiments(
+  scope: OrgScope,
+  habits: { key: string; content: string }[],
+  tests: HabitTests,
+  settings: LearningSettings,
+  now: Date,
+): Promise<number> {
+  if (!settings.testHabits) return 0;
+  let started = 0;
+  for (const habit of habits) {
+    if (tests.tested.has(habit.key) || tests.blocked.has(habit.key)) continue;
+    const prediction = predictionFor({ type: "habit", content: habit.content });
+    const { error } = await scope.insert("learning_experiments", {
+      subject_type: "habit",
+      subject_key: habit.key,
+      subject_snapshot: { name: habit.content.slice(0, 120), content: habit.content, key: habit.key },
+      design: prediction.design,
+      hypothesis: prediction.hypothesis.slice(0, 600),
+      metric: prediction.metric,
+      predicted_direction: prediction.direction,
+      holdout_pct: settings.holdoutPct,
+      min_per_arm: settings.minPerArm,
+      observation_days: settings.observationDays,
+      max_days: settings.maxDays,
+      status: "running",
+      started_at: now.toISOString(),
+    });
+    /* A unique violation means another run started it a moment ago. */
+    if (!error) started++;
+    else if (error.code !== "23505") console.error(`experiments: habit ${habit.key} was not put under test (${error.message})`);
+    tests.tested.add(habit.key);
+  }
+  return started;
+}
+
 /* ── The daily verdict ───────────────────────────────────────────────────── */
 
-/** Experiments one sweep evaluates. Each is one indexed RPC; none spends. */
+/** Experiments one sweep evaluates. Each is two indexed RPCs; none spends. */
 const MAX_PER_SWEEP = 200;
 
 interface LiveExperiment {
   id: string;
   org_id: string;
-  subject_type: "scoring_rule" | "memory";
-  subject_id: string;
+  subject_type: "scoring_rule" | "memory" | "habit";
+  subject_id: string | null;
+  subject_key: string | null;
   design: ExperimentDesign;
   predicted_direction: Direction;
   min_per_arm: number;
@@ -106,12 +224,21 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
   const db = OrgScope.global();
   const now = ctx.now;
 
-  const { data, error } = await db
+  let { data, error } = await db
     .from("learning_experiments")
-    .select("id, org_id, subject_type, subject_id, design, predicted_direction, min_per_arm, max_days, status, started_at")
+    .select("id, org_id, subject_type, subject_id, subject_key, design, predicted_direction, min_per_arm, max_days, status, started_at")
     .in("status", HOLDOUT_STATUSES)
     .order("evaluated_at", { ascending: true, nullsFirst: true })
     .limit(MAX_PER_SWEEP);
+  if (error && /subject_key/.test(error.message)) {
+    /* Before 0082: the same sweep without habits. */
+    ({ data, error } = (await db
+      .from("learning_experiments")
+      .select("id, org_id, subject_type, subject_id, design, predicted_direction, min_per_arm, max_days, status, started_at")
+      .in("status", HOLDOUT_STATUSES)
+      .order("evaluated_at", { ascending: true, nullsFirst: true })
+      .limit(MAX_PER_SWEEP)) as unknown as { data: typeof data; error: typeof error });
+  }
   if (error) {
     /* A database without 0081 has nothing to evaluate. */
     if (error.code === "42P01" || /learning_experiments/.test(error.message)) return { ok: true, result: { skipped: "no experiments table" } };
@@ -119,7 +246,7 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
   }
 
   const settingsByOrg = new Map<string, ReturnType<typeof parseLearningSettings>>();
-  const tally = { evaluated: 0, supported: 0, harmful: 0, reverted: 0, inconclusive: 0 };
+  const tally = { evaluated: 0, supported: 0, harmful: 0, reverted: 0, inconclusive: 0, guardrail: 0, kept: 0, cancelled: 0, exceptions: 0 };
 
   for (const e of (data ?? []) as LiveExperiment[]) {
     if (!settingsByOrg.has(e.org_id)) {
@@ -127,6 +254,22 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
       settingsByOrg.set(e.org_id, parseLearningSettings(org?.settings));
     }
     const settings = settingsByOrg.get(e.org_id)!;
+    const scope = new OrgScope(e.org_id);
+
+    /* A habit nobody has any more cannot be measured: close it. */
+    if (e.subject_type === "habit" && !(await habitStillLearned(scope, String(e.subject_key)))) {
+      await scope
+        .update("learning_experiments", {
+          status: "cancelled",
+          decided_at: now.toISOString(),
+          decided_by: null,
+          decision_note: "Nobody has this habit any more, so there is nothing left to test.",
+          evaluated_at: now.toISOString(),
+        })
+        .eq("id", e.id);
+      tally.cancelled++;
+      continue;
+    }
 
     const { data: counts, error: countError } = await db.rpc("experiment_counts", {
       p_experiment: e.id,
@@ -137,6 +280,8 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
       continue;
     }
 
+    const terms = { ...settings, minPerArm: e.min_per_arm, maxDays: e.max_days };
+    const startedAt = new Date(e.started_at);
     const judgement = judge({
       design: e.design,
       direction: e.predicted_direction,
@@ -146,15 +291,41 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
         converted: Number(c.converted),
         pending: Number(c.pending),
       })),
-      startedAt: new Date(e.started_at),
+      startedAt,
       now,
-      settings: { ...settings, minPerArm: e.min_per_arm, maxDays: e.max_days },
+      settings: terms,
     });
     tally.evaluated++;
 
+    /* 0082: the guardrails. A change that raises bounces, unsubscribes or
+       complaints is harmful whatever its primary metric says. */
+    let guardrail: ReturnType<typeof judgeGuardrail> | null = null;
+    let guardCounts: GuardrailCounts[] = [];
+    if (settings.guardrails) {
+      const { data: g, error: gError } = await db.rpc("experiment_guardrails", {
+        p_experiment: e.id,
+        p_as_of: now.toISOString(),
+      });
+      if (!gError) {
+        guardCounts = ((g ?? []) as GuardrailCounts[]).map((c) => ({
+          arm: c.arm,
+          contacted: Number(c.contacted),
+          incidents: Number(c.incidents),
+          bounced: Number(c.bounced),
+          unsubscribed: Number(c.unsubscribed),
+          complained: Number(c.complained),
+        }));
+        guardrail = judgeGuardrail({ counts: guardCounts, startedAt, now, settings: terms });
+      }
+    }
+    const breached = Boolean(guardrail?.breached);
+    const verdict = breached ? "harmful" : judgement.verdict;
+    const reason = breached ? guardrail!.reason : judgement.reason;
+    if (breached) tally.guardrail++;
+
     const result = {
-      verdict: judgement.verdict,
-      reason: judgement.reason,
+      verdict,
+      reason,
       compared: judgement.arms,
       arms: counts ?? [],
       rateA: judgement.test.rateA,
@@ -166,19 +337,29 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
       threshold: judgement.threshold,
       daysRunning: judgement.daysRunning,
       evaluatedAt: now.toISOString(),
+      guardrail: guardrail
+        ? {
+            breached,
+            reason: guardrail.reason,
+            rateTreatment: guardrail.test.rateA,
+            rateControl: guardrail.test.rateB,
+            p: guardrail.test.p / 2,
+            arms: guardCounts,
+          }
+        : null,
     };
 
-    const scope = new OrgScope(e.org_id);
     const update: Record<string, unknown> = { result, evaluated_at: now.toISOString() };
 
-    if (judgement.verdict === "harmful" && settings.autoRevert) {
+    if (verdict === "harmful" && settings.autoRevert) {
       /* The guardrail. The experiment is closed first, so the subject's own
-         trigger finds nothing open and does not record a second decision. */
+         trigger finds nothing open and does not record a second decision. A
+         habit's learned copies are paused by 0082's trigger on this update. */
       Object.assign(update, {
         status: "reverted",
         decided_at: now.toISOString(),
         decided_by: null,
-        decision_note: `Reverted automatically. ${judgement.reason}`,
+        decision_note: `Reverted automatically. ${reason}`,
       });
       const { error: closeError } = await scope.update("learning_experiments", update).eq("id", e.id);
       if (closeError) {
@@ -186,24 +367,58 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
         continue;
       }
       if (e.subject_type === "scoring_rule") {
-        await scope.update("scoring_rules", { is_active: false, approved_by: null, approved_at: null }).eq("id", e.subject_id);
-      } else {
-        await scope.update("memories", { status: "paused" }).eq("id", e.subject_id);
+        await scope.update("scoring_rules", { is_active: false, approved_by: null, approved_at: null }).eq("id", String(e.subject_id));
+      } else if (e.subject_type === "memory") {
+        await scope.update("memories", { status: "paused" }).eq("id", String(e.subject_id));
       }
       tally.harmful++;
       tally.reverted++;
       continue;
     }
 
+    /* A habit was already applying before its test, so a test that finds it
+       helps, or finds nothing either way, closes itself: the habit keeps
+       applying to everyone, and nobody is asked to decide something they
+       never chose. */
+    if (e.subject_type === "habit" && (verdict === "supported" || verdict === "inconclusive")) {
+      Object.assign(update, {
+        status: "kept",
+        decided_at: now.toISOString(),
+        decided_by: null,
+        decision_note:
+          verdict === "supported"
+            ? `Kept automatically: the data supports it. ${reason}`
+            : `Kept as it was: no clear difference. ${reason}`,
+      });
+      /* Pooled is not uniform: anyone the habit clearly hurts gets their own
+         copy paused and is told, while everyone else keeps it. Judged with
+         the same test and the same minimum per arm as the pool, so an
+         exception is as well founded as the verdict it carves out of. */
+      const exceptions = await habitExceptions(db, e, terms, startedAt, now);
+      if (exceptions.length) (update.result as Record<string, unknown>).exceptions = exceptions;
+      const { error: keepError } = await scope.update("learning_experiments", update).eq("id", e.id);
+      if (keepError) {
+        console.error(`evaluate_experiments: ${e.id} could not be closed (${keepError.message})`);
+        continue;
+      }
+      tally.kept++;
+      for (const x of exceptions) {
+        const { error: xError } = await db.rpc("experiment_habit_exception", { p_experiment: e.id, p_user: x.userId, p_reason: x.reason });
+        if (xError) console.error(`evaluate_experiments: ${e.id} exception for ${x.userId} was not applied (${xError.message})`);
+        else tally.exceptions++;
+      }
+      continue;
+    }
+
     /* A verdict waiting on a person keeps its status unless the data has
        turned against the change, which always surfaces. */
-    if (judgement.verdict === "harmful") {
+    if (verdict === "harmful") {
       update.status = "harmful";
       tally.harmful++;
-    } else if (e.status === "running" && judgement.verdict === "supported") {
+    } else if (e.status === "running" && verdict === "supported") {
       update.status = "supported";
       tally.supported++;
-    } else if (e.status === "running" && judgement.verdict === "inconclusive") {
+    } else if (e.status === "running" && verdict === "inconclusive") {
       update.status = "inconclusive";
       tally.inconclusive++;
     }
@@ -213,4 +428,45 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
   }
 
   return { ok: true, result: tally };
+}
+
+async function habitStillLearned(scope: OrgScope, key: string): Promise<boolean> {
+  const { data, error } = await scope
+    .select("memories", "id")
+    .eq("key", key)
+    .eq("scope", "user")
+    .eq("origin", "learned")
+    .eq("status", "active")
+    .is("deleted_at", null)
+    .limit(1);
+  /* When unsure, keep testing: closing a live test by mistake loses data. */
+  return error ? true : (data ?? []).length > 0;
+}
+
+/**
+ * The people a kept habit clearly hurts (0082). Each person's own exposures
+ * are judged with the pool's test and terms; only a harmful verdict counts.
+ * Before 0082's per-person counts exist, nobody is an exception.
+ */
+async function habitExceptions(
+  db: ReturnType<typeof OrgScope.global>,
+  e: LiveExperiment,
+  terms: Pick<LearningSettings, "minPerArm" | "maxDays" | "alpha" | "interimAlpha">,
+  startedAt: Date,
+  now: Date,
+): Promise<{ userId: string; reason: string }[]> {
+  const { data, error } = await db.rpc("experiment_counts_by_user", { p_experiment: e.id, p_as_of: now.toISOString() });
+  if (error || !data) return [];
+  const byUser = new Map<string, ArmCounts[]>();
+  for (const row of data as (ArmCounts & { user_id: string })[]) {
+    const list = byUser.get(String(row.user_id)) ?? [];
+    list.push({ arm: row.arm, exposed: Number(row.exposed), converted: Number(row.converted), pending: Number(row.pending) });
+    byUser.set(String(row.user_id), list);
+  }
+  const out: { userId: string; reason: string }[] = [];
+  for (const [userId, counts] of byUser) {
+    const mine = judge({ design: "ab", direction: e.predicted_direction, counts, startedAt, now, settings: terms });
+    if (mine.verdict === "harmful") out.push({ userId, reason: `For your own drafts: ${mine.reason.replace(/^The data contradicts it: /, "")}` });
+  }
+  return out;
 }

@@ -799,13 +799,14 @@ export async function loadGuidance(
      write in the default voice rather than fail to send. */
   const { data: org } = await scope.organization("settings").maybeSingle();
 
-  /* A note under test (0081) is held back from a stable share of
-     opportunities, so its effect on replies can be measured against drafts
-     written without it. */
+  /* A note (0081) or a learned habit (0082) under test is held back from a
+     stable share of opportunities, so its effect on replies can be measured
+     against drafts written without it. */
   const heldOut = await memoryHoldout(
     scope,
     opportunity?.id ? String(opportunity.id) : null,
-    resolved.applied.flatMap((p) => (p.id ? [p.id] : [])),
+    resolved.applied.map((p) => ({ id: p.id, key: p.key, origin: String(p.origin), scope: String(p.scope) })),
+    sender,
   );
   if (heldOut.size) resolved.applied = resolved.applied.filter((p) => !p.id || !heldOut.has(p.id));
 

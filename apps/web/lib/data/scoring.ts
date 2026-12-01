@@ -63,6 +63,12 @@ export interface Rule {
    * screen built to inspect it.
    */
   malformed: string | null;
+  /**
+   * The open experiment on this rule (0081, 0082): it is applying to most
+   * companies and held back from the rest until a verdict. Null when the rule
+   * is not under test.
+   */
+  experiment: { id: string; status: string } | null;
 }
 
 export interface RuleSet {
@@ -88,6 +94,30 @@ export async function listRules(orgSlug: string): Promise<Loaded<RuleSet>> {
       if (error) throw new Error(`listRules: ${error.message}`);
 
       const rules = (data ?? []).map(mapRule);
+
+      /* Which rules are under test. Read separately, so a database without
+         0081 lists rules exactly as before. */
+      if (rules.length) {
+        const { data: open, error: openError } = await db
+          .from("learning_experiments")
+          .select("id, subject_id, status")
+          .eq("org_id", orgId)
+          .eq("subject_type", "scoring_rule")
+          .limit(500)
+          .in("status", ["pending", "running", "supported", "harmful", "inconclusive"]);
+        /* Before 0081 there is no such table, and rules are listed untested. */
+        if (openError && !/learning_experiments/.test(openError.message)) {
+          throw new Error(`listRules: experiments could not be read: ${openError.message}`);
+        }
+        const byRule = new Map(
+          ((open ?? []) as { id: string; subject_id: string; status: string }[]).map((e) => [
+            String(e.subject_id),
+            { id: String(e.id), status: String(e.status) },
+          ]),
+        );
+        for (const rule of rules) rule.experiment = byRule.get(rule.id) ?? null;
+      }
+
       return {
         active: rules.filter((r) => r.isActive),
         proposed: rules.filter((r) => !r.isActive),
@@ -138,6 +168,7 @@ function mapRule(row: any): Rule {
       ? "This rule could not be read, so it is not running."
       : describeRule({ effect, weight, floorPriority, expression }),
     malformed,
+    experiment: null,
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
@@ -168,6 +199,7 @@ const DEMO: RuleSet = {
       createdAt: null,
       summary: "Never consider a company where employee count is at most 9.",
       malformed: null,
+      experiment: null,
     },
     {
       id: "demo-rule-2",
@@ -185,6 +217,7 @@ const DEMO: RuleSet = {
       createdAt: null,
       summary: "Treat a company where event types is “funding” as at least warm.",
       malformed: null,
+      experiment: { id: "demo-exp-1", status: "running" },
     },
   ],
   proposed: [
@@ -204,6 +237,7 @@ const DEMO: RuleSet = {
       createdAt: null,
       summary: "Add 12 points where claims mentions “platform engineer”.",
       malformed: null,
+      experiment: null,
     },
   ],
 };

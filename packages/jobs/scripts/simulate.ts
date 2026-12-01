@@ -381,6 +381,193 @@ console.log("\nThe learning loop, end to end (0081)");
   check("and blocks the failed rule by name and by condition", ledger.blocked.ruleNames.includes("Penalise retail") && ledger.blocked.expressions.length === 1, ledger.blocked);
 }
 
+console.log("\nThe learning loop, finished: guardrails, hand-written rules, habits, drift (0082)");
+{
+  /* The same workspace as above. A rule a person wrote is put under test and
+     raises bounces, so the guardrail reverts it whatever its reply rate says.
+     Two habits are learned from one person's edits and tested pooled: one
+     helps and is kept without asking anybody, one hurts and is paused and
+     never learned again. Then scores are made to stop predicting replies, and
+     the weekly check notices and tells the owner and the next analysis. */
+  const ws = stranger;
+  const org = ws.orgId;
+  const icpId = (await backend.sql<{ id: string }>(`select id from icps where org_id = $1 and is_active limit 1`, [org]))[0]!.id;
+  await backend.sql(`update organizations set settings = coalesce(settings, '{}'::jsonb) || '{"learning":{"holdoutPct":50,"minPerArm":10}}'::jsonb where id = $1`, [org]);
+  const status = async (id: string) => (await backend.sql<{ status: string }>(`select status from learning_experiments where id = $1`, [id]))[0]!.status;
+
+  // 1 · A person tests a rule they wrote, the way Settings → Scoring does: through their own session, with no finding.
+  const rule = await must("rule", ws.db.from("scoring_rules").insert({
+    org_id: org, name: "Boost other", expression: { field: "company.industry", op: "equals", value: "other" },
+    effect: "adjust", weight: 10, origin: "user", is_active: true,
+  }).select("id").single()) as { id: string };
+  const test = await must("test", ws.db.from("learning_experiments").insert({
+    org_id: org, finding_id: null, subject_type: "scoring_rule", subject_id: rule.id,
+    subject_snapshot: { name: "Boost other", effect: "adjust", weight: 10 },
+    design: "segment", hypothesis: "Other converts better.", metric: "positive", predicted_direction: "up",
+    holdout_pct: 50, min_per_arm: 10, observation_days: 30, max_days: 120, status: "running", started_at: new Date().toISOString(),
+  }).select("id").single()) as { id: string };
+
+  process.env.ANTHROPIC_API_KEY = "synthetic";
+  modelAnswer = {
+    companyName: "Prospect", priority: "warm", priorityReason: "Read as warm.", score: 50, scoreConfidence: "medium",
+    explanation: "Fits.", summary: "Summary.", recommendation: "Write to them.", evidence: [],
+    brief: { identifiedProblem: null, currentApproach: null, potentialGap: null, potentialUseCase: null },
+    dimensions: SCORE_DIMENSIONS.map((label) => ({ label, value: 80, note: null })),
+  };
+  const otherCompanies = await backend.sql<{ id: string }>(`select id from companies where org_id = $1 and industry = 'other' order by id`, [org]);
+  for (const c of otherCompanies) {
+    await HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: c.id, icpId }, job: {} as never, now: new Date() } as never);
+  }
+  modelAnswer = null;
+  delete process.env.ANTHROPIC_API_KEY;
+  const testArms = Object.fromEntries((await backend.sql<{ arm: string; n: number }>(`select arm, count(*)::int as n from experiment_exposures where experiment_id = $1 group by arm`, [test.id])).map((r) => [r.arm, r.n]));
+  check("a hand-written rule under test is held back from part of its segment like a learned one", testArms.treatment! >= 10 && testArms.control! >= 10, testArms);
+
+  // Every exposed company is written to; half of the treated ones bounce, none of the held-back ones do.
+  await backend.sql(`update learning_experiments set started_at = now() - interval '60 days' where id = $1`, [test.id]);
+  await backend.sql(`update experiment_exposures set first_exposed_at = now() - interval '40 days' where experiment_id = $1`, [test.id]);
+  const exposed = await backend.sql<{ id: string; arm: string }>(`select opportunity_id as id, arm from experiment_exposures where experiment_id = $1 order by opportunity_id`, [test.id]);
+  let treated = 0;
+  for (const x of exposed) {
+    const [m] = await backend.sql<{ id: string }>(
+      `insert into messages (org_id, opportunity_id, direction, sent_at, provider_message_id) values ($1, $2, 'outbound', now() - interval '38 days', gen_random_uuid()::text) returning id`,
+      [org, x.id],
+    );
+    if (x.arm === "treatment" && treated++ % 2 === 0) {
+      await backend.sql(`insert into message_events (org_id, message_id, kind, occurred_at) values ($1, $2, 'bounced', now() - interval '37 days')`, [org, m!.id]);
+    }
+  }
+
+  // 2 · One person's edits: drafts cut in half and signed off by hand, three times over.
+  const signal = (wordsBefore: number, wordsAfter: number) =>
+    backend.sql(
+      `insert into preference_signals (org_id, user_id, kind, subject_type, subject_id, features)
+       values ($1, $2, 'draft_edited', 'message', gen_random_uuid(), $3::jsonb)`,
+      [org, ws.id, JSON.stringify({ wordsBefore, wordsAfter, signoffBefore: "Best regards", signoffAfter: "Cheers, Sid" })],
+    );
+  for (let i = 0; i < 4; i++) await signal(120, 50);
+  const learned = await HANDLERS.learn_preferences!({ scope: new OrgScope(org), payload: { userId: ws.id }, job: {} as never, now: new Date() } as never);
+  check("the person's edits become habits", learned.ok && Number((learned as unknown as { result: { created: number } }).result.created) >= 2, learned);
+  const habits = await backend.sql<{ id: string; key: string; subject_key: string; status: string }>(
+    `select e.id, e.subject_key as key, e.subject_key, e.status from learning_experiments e where e.org_id = $1 and e.subject_type = 'habit' order by e.subject_key`, [org]);
+  eq("each new habit starts a pooled test", habits.map((h) => [h.key, h.status]), [["email.length", "running"], ["email.signoff", "running"]]);
+  const lengthExp = habits.find((h) => h.key === "email.length")!.id;
+  const signoffExp = habits.find((h) => h.key === "email.signoff")!.id;
+
+  // Drafting reads the person's habits; the engine decides, per opportunity, which are held back.
+  const { memoryHoldout } = await import("../src/experiments.ts");
+  const mine = await backend.sql<{ id: string; key: string }>(`select id, key from memories where org_id = $1 and scope = 'user' and scope_id = $2 and origin = 'learned'`, [org, ws.id]);
+  const items = mine.map((m) => ({ id: m.id, key: m.key, origin: "learned", scope: "user" }));
+  const opps = await backend.sql<{ id: string }>(`select id from opportunities where org_id = $1 order by id`, [org]);
+  let withheld = 0;
+  for (const o of opps) withheld += (await memoryHoldout(new OrgScope(org), o.id, items, ws.id)).size;
+  check("some drafts are written without a habit under test", withheld > 20, withheld);
+
+  /* A colleague learned the same length habit from their own edits, and
+     drafts 40 opportunities of their own with it. It is one pooled test. */
+  const colleague = await backend.addUser(`cleo@${ws.org}.test`);
+  await backend.sql(`insert into memberships (org_id, user_id, role) values ($1, $2, 'member')`, [org, colleague.id]);
+  const [theirCopy] = await backend.sql<{ id: string }>(
+    `insert into memories (org_id, scope, scope_id, key, content, source, origin, status, category)
+     values ($1, 'user', $2, 'email.length', 'Keep emails to about 50 words or fewer.', 'derived', 'learned', 'active', 'writing_style') returning id`,
+    [org, colleague.id],
+  );
+  const theirOpps: { id: string }[] = [];
+  for (let i = 0; i < 40; i++) {
+    const [c] = await backend.sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, $2, $3) returning id`, [org, `cleo-${i}.test`, `Cleo ${i}`]);
+    const [o] = await backend.sql<{ id: string }>(`insert into opportunities (org_id, company_id, priority_reason, owner_id) values ($1, $2, 'Theirs.', $3) returning id`, [org, c!.id, colleague.id]);
+    theirOpps.push(o!);
+    await memoryHoldout(new OrgScope(org), o!.id, [{ id: theirCopy!.id, key: "email.length", origin: "learned", scope: "user" }], colleague.id);
+  }
+
+  // Replies: drafts with the length habit and without the sign-off habit reply; nothing else does.
+  await backend.sql(`update learning_experiments set started_at = now() - interval '110 days' where id in ($1, $2)`, [lengthExp, signoffExp]);
+  await backend.sql(`update experiment_exposures set first_exposed_at = now() - interval '100 days' where experiment_id in ($1, $2)`, [lengthExp, signoffExp]);
+  const armOf = async (exp: string) => new Map((await backend.sql<{ id: string; arm: string }>(`select opportunity_id as id, arm from experiment_exposures where experiment_id = $1`, [exp])).map((r) => [r.id, r.arm]));
+  const [lengthArms, signoffArms] = [await armOf(lengthExp), await armOf(signoffExp)];
+  for (const o of opps) {
+    if (lengthArms.get(o.id) === "treatment" && signoffArms.get(o.id) === "control") {
+      await backend.sql(`insert into outcomes (org_id, opportunity_id, kind, occurred_at) values ($1, $2, 'reply', now() - interval '90 days')`, [org, o.id]);
+    }
+  }
+  /* For the colleague it is the other way round: half their drafts without
+     the habit reply, none with it. */
+  let theirHeld = 0;
+  for (const o of theirOpps) {
+    if (lengthArms.get(o.id) === "control" && theirHeld++ % 2 === 0) {
+      await backend.sql(`insert into outcomes (org_id, opportunity_id, kind, occurred_at) values ($1, $2, 'reply', now() - interval '90 days')`, [org, o.id]);
+    }
+  }
+
+  const evaluated = await HANDLERS.evaluate_experiments!({ scope: OrgScope.global() as never, payload: {}, job: {} as never, now: new Date() } as never);
+  check("the evaluator runs", evaluated.ok, evaluated);
+
+  eq("the rule that raises bounces is reverted by the guardrail", await status(test.id), "reverted");
+  eq("and switched off", (await backend.sql<{ a: boolean }>(`select is_active as a from scoring_rules where id = $1`, [rule.id]))[0]!.a, false);
+  const guard = (await backend.sql<{ r: { guardrail: { breached: boolean; arms: unknown[] } }; n: string }>(`select result as r, decision_note as n from learning_experiments where id = $1`, [test.id]))[0]!;
+  check("the ledger says which guardrail, with the counts", guard.r.guardrail.breached && /raises bounces, unsubscribes or spam complaints/.test(guard.n) && guard.r.guardrail.arms.length === 2, guard);
+
+  eq("the habit that helps is kept without asking anyone", await status(lengthExp), "kept");
+  eq("the habit that hurts is reverted", await status(signoffExp), "reverted");
+  const habitState = Object.fromEntries((await backend.sql<{ key: string; status: string }>(`select key, status from memories where org_id = $1 and scope_id = $2 and origin = 'learned'`, [org, ws.id])).map((r) => [r.key, r.status]));
+  eq("so it is paused for the person, and the helpful one stays on", [habitState["email.length"], habitState["email.signoff"]], ["active", "paused"]);
+  eq("but the colleague it did not help has their own copy paused",
+    (await backend.sql<{ s: string }>(`select status as s from memories where id = $1`, [theirCopy!.id]))[0]!.s, "paused");
+  const exceptions = (await backend.sql<{ x: { userId: string }[] }>(`select result->'exceptions' as x from learning_experiments where id = $1`, [lengthExp]))[0]!.x;
+  eq("the ledger names that one exception", exceptions.map((x) => x.userId), [colleague.id]);
+  eq("and tells them, at their Memory screen",
+    (await backend.sql<{ title: string; href: string }>(`select title, href from notifications where user_id = $1 and subject_id = $2`, [colleague.id, lengthExp])).map((n) => [n.title, n.href]),
+    [["\"Keep emails to about 50 words or fewer.\" helps most people but not you, so it is paused for you.", `/${ws.org}/memory`]]);
+
+  const told = await backend.sql<{ title: string; href: string }>(
+    `select title, href from notifications where org_id = $1 and kind = 'experiment_verdict' and subject_id in ($2, $3, $4) and user_id = $5 order by title`, [org, test.id, lengthExp, signoffExp, ws.id]);
+  eq("the owner hears about the rule; the person hears about their own habit; nobody hears about the kept one", told.map((t) => [t.title.replace(/^.*?(reverted automatically: [^.]*)\..*$/, "$1"), t.href]), [
+    ["reverted automatically: it raised bounces, unsubscribes or spam complaints", `/${ws.org}/learn#experiments`],
+    ["reverted automatically: it made results worse", `/${ws.org}/memory`],
+  ]);
+
+  // The same edits again: the failed habit is not learned back.
+  for (let i = 0; i < 4; i++) await signal(110, 45);
+  const again = await HANDLERS.learn_preferences!({ scope: new OrgScope(org), payload: { userId: ws.id }, job: {} as never, now: new Date() } as never);
+  check("a habit that failed its test is blocked from being learned again", again.ok && Number((again as unknown as { result: { blocked: number } }).result.blocked) >= 1, again);
+  eq("it stays paused, and no second test starts",
+    [(await backend.sql<{ s: string }>(`select status as s from memories where org_id = $1 and scope_id = $2 and key = 'email.signoff'`, [org, ws.id]))[0]!.s,
+     (await backend.sql<{ n: number }>(`select count(*)::int as n from learning_experiments where org_id = $1 and subject_key = 'email.signoff'`, [org]))[0]!.n],
+    ["paused", 1]);
+
+  // 3 · Scores stop predicting replies: the companies that replied are the ones scored lowest.
+  await backend.sql(
+    `update opportunity_scores s set computed_at = now() - interval '50 days',
+       score = case when exists (select 1 from outcomes o where o.opportunity_id = s.opportunity_id and o.kind = 'positive') then 20 else 80 end
+     where s.org_id = $1`, [org]);
+  /* The daily sweep already checked this workspace before the scores were
+     changed; a week passes. */
+  await backend.sql(`delete from score_health where org_id = $1`, [org]);
+  /* Two old "not enough data yet" checks from before there was anything to read. */
+  await backend.sql(`insert into score_health (org_id, status, checked_at) values ($1, 'insufficient', now() - interval '30 days'), ($1, 'insufficient', now() - interval '23 days')`, [org]);
+  /* At most 200 workspaces a day, so the job runs on following days until this one's turn. */
+  let drift: { ok: boolean } = { ok: false };
+  let days = 0;
+  for (; days < 10; days++) {
+    drift = await HANDLERS.check_score_drift!({ scope: OrgScope.global() as never, payload: {}, job: {} as never, now: new Date() } as never);
+    if (!drift.ok || (await backend.sql(`select 1 from score_health where org_id = $1 and checked_at > now() - interval '1 day'`, [org])).length) break;
+  }
+  check("the drift check runs, and reaches every workspace within days", drift.ok && days < 10, { drift, days });
+  const health = (await backend.sql<{ status: string; auc_recent: number }>(`select status, auc_recent::float as auc_recent from score_health where org_id = $1 order by checked_at desc limit 1`, [org]))[0];
+  eq("old \"not enough data\" checks are pruned once a real one exists",
+    (await backend.sql<{ n: number }>(`select count(*)::int as n from score_health where org_id = $1 and status = 'insufficient'`, [org]))[0]!.n, 0);
+  check("and finds scores upside down", health?.status === "inverted" && health.auc_recent < 0.1, health);
+  eq("the owner is told, at the score check",
+    (await backend.sql<{ href: string }>(`select href from notifications where org_id = $1 and kind = 'score_drift'`, [org])).map((n) => n.href), [`/${ws.org}/learn#score-health`]);
+  const { loadLedger } = await import("../src/handlers/analyze-performance.ts");
+  const ledger = await loadLedger({ scope: new OrgScope(org) });
+  check("the next analysis is told, first", /^SCORE DRIFT: Higher scores now convert less/.test(ledger.lines[0] ?? ""), ledger.lines[0]);
+  check("and is not told about personal habits", !ledger.lines.some((l) => /email\.|Cheers/.test(l)), ledger.lines);
+  const rerun = await HANDLERS.check_score_drift!({ scope: OrgScope.global() as never, payload: {}, job: {} as never, now: new Date() } as never);
+  eq("a second check the same week does nothing", (await backend.sql<{ n: number }>(`select count(*)::int as n from score_health where org_id = $1`, [org]))[0]!.n, 1);
+  check("and says it skipped", rerun.ok, rerun);
+}
+
 console.log("\nDeleted workspaces");
 {
   await backend.sql(`insert into organizations (name, slug, deleted_at) values ('Gone', 'gone-sim', now() - interval '90 days')`);

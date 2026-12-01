@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import {
   Badge,
@@ -28,6 +29,7 @@ import {
   recomputeScoresAction,
   saveRuleAction,
   setRuleActiveAction,
+  testRuleAction,
   type RuleInput,
 } from "./actions";
 
@@ -293,6 +295,11 @@ function RuleCard({
           {rule.intent && <Badge variant="neutral">{rule.intent}</Badge>}
           {rule.effect === "veto" && <Badge variant="danger">excludes</Badge>}
           {rule.malformed && <Badge variant="warning">not running</Badge>}
+          {rule.experiment && (
+            <Link href={`/${org}/learn#experiments`} className="no-underline">
+              <Badge variant="info">{rule.experiment.status === "pending" ? "test starts when on" : "under test"}</Badge>
+            </Link>
+          )}
         </div>
 
         <p className="text-ui text-fg-secondary">{rule.summary}</p>
@@ -331,6 +338,23 @@ function RuleCard({
             <Button size="sm" variant="ghost" onClick={onEdit} disabled={pending}>
               Edit
             </Button>
+            {!rule.experiment && !rule.malformed && (
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={FlaskConical}
+                disabled={pending}
+                title="Hold the rule back from a random share of companies and measure whether its segment really converts differently"
+                onClick={() =>
+                  start(async () => {
+                    const res = await testRuleAction(org, rule.id);
+                    onResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
+                  })
+                }
+              >
+                Test it
+              </Button>
+            )}
             <ConfirmButton
               icon={Trash2}
               label={`Remove ${rule.name}`}

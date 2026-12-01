@@ -117,6 +117,9 @@ test.describe("settings", () => {
     // the screen cannot show something the engine will not do.
     await expect(page.getByText(/never consider a company where/i)).toBeVisible();
 
+    /* 0082: a rule under test says so, and links to its result. */
+    await expect(page.getByRole("link", { name: "under test" })).toHaveAttribute("href", `/${ORG}/learn#experiments`);
+
     expect(errors, "the page threw while rendering").toEqual([]);
   });
 });
@@ -170,6 +173,23 @@ test.describe("learn", () => {
     await expect(experiments.getByText(/Reverted automatically on/)).toBeVisible();
     /* Demo data: nothing to decide, so no buttons that could not save. */
     await expect(experiments.getByRole("button", { name: "Keep for everyone" })).toHaveCount(0);
+
+    /* 0082: the guardrail is shown beside the primary result. */
+    await expect(supported.getByText(/^Guardrail · Bounces, unsubscribes and complaints/)).toBeVisible();
+    /* A rule a person put under test is labelled as theirs. */
+    await expect(experiments.getByText(/a person started this test/)).toBeVisible();
+    /* A personal habit is tested pooled, and decided without asking anyone. */
+    const habit = experiments.locator("div").filter({ hasText: "Keeps first emails under 90 words" }).first();
+    await expect(habit.getByText(/Personal habit, pooled across everyone who has it/)).toBeVisible();
+    await expect(habit.getByText(/Kept automatically on/)).toBeVisible();
+    /* …and checked per person: the one it did not help has it paused. */
+    await expect(habit.getByText(/Paused for one person whose own drafts/)).toBeVisible();
+
+    /* Score health sits under the ledger, with its number explained. */
+    const health = page.locator("#score-health");
+    await expect(health.getByRole("heading", { name: "Do scores still predict replies?" })).toBeVisible();
+    await expect(health.getByText("Predicting well")).toBeVisible();
+    await expect(health.getByText(/0\.50 means scores rank replies no better than a coin toss/)).toBeVisible();
 
     expect(errors, "the page threw while rendering").toEqual([]);
   });

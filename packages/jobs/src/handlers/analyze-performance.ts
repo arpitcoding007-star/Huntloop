@@ -40,7 +40,7 @@ import {
   type OutcomeRecord,
   type SourcePerformance,
 } from "@huntloop/ai";
-import { ledgerGuidance, type LedgerEntry } from "@huntloop/db/experiments";
+import { driftGuidance, ledgerGuidance, type DriftStatus, type LedgerEntry } from "@huntloop/db/experiments";
 import { embedded } from "../scope.ts";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import { inChunks } from "../in-chunks.ts";
@@ -784,6 +784,9 @@ export async function loadLedger(
   const yearAgo = new Date(Date.now() - 365 * 86_400_000).toISOString();
   const { data: experiments } = await ctx.scope
     .select("learning_experiments", "subject_snapshot, hypothesis, status, result, decided_at")
+    /* A personal habit (0082) is tested and decided on its own; the
+       workspace analysis neither proposes habits nor needs to be told. */
+    .neq("subject_type", "habit")
     .gte("created_at", yearAgo)
     .order("created_at", { ascending: false })
     .limit(40);
@@ -824,7 +827,19 @@ export async function loadLedger(
     block((row.proposal ?? null) as Record<string, unknown> | null);
   }
 
-  return { lines: ledgerGuidance(entries), blocked };
+  /* 0082: the latest score check, when it found drift in the last month. A
+     database without the table reads nothing and says nothing. */
+  const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const { data: health } = await ctx.scope
+    .select("score_health", "status, details")
+    .neq("status", "insufficient")
+    .gte("checked_at", monthAgo)
+    .order("checked_at", { ascending: false })
+    .limit(1);
+  const latest = ((health ?? []) as { status: DriftStatus; details: { reason?: string } | null }[])[0];
+  const drift = driftGuidance(latest ? { status: latest.status, reason: String(latest.details?.reason ?? "") } : null);
+
+  return { lines: [...drift, ...ledgerGuidance(entries)], blocked };
 }
 
 function daysBetween(from: Date, to: Date): number {

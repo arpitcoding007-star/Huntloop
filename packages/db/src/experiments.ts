@@ -43,6 +43,12 @@ export interface LearningSettings {
   alpha: number;
   /** Stricter threshold for the daily looks before `maxDays`. */
   interimAlpha: number;
+  /** Revert a change that raises bounces, unsubscribes or complaints (0082). */
+  guardrails: boolean;
+  /** Test the habits Huntloop learns from each person's edits (0082). */
+  testHabits: boolean;
+  /** Check whether scores still predict replies, and say when not (0082). */
+  driftAlerts: boolean;
 }
 
 export const LEARNING_DEFAULTS: Readonly<LearningSettings> = Object.freeze({
@@ -54,9 +60,15 @@ export const LEARNING_DEFAULTS: Readonly<LearningSettings> = Object.freeze({
   maxConcurrent: 3,
   alpha: 0.05,
   interimAlpha: 0.01,
+  guardrails: true,
+  testHabits: true,
+  driftAlerts: true,
 });
 
-const BOUNDS: Record<keyof Omit<LearningSettings, "autoRevert">, [number, number]> = {
+type Switch = "autoRevert" | "guardrails" | "testHabits" | "driftAlerts";
+const SWITCHES: readonly Switch[] = ["autoRevert", "guardrails", "testHabits", "driftAlerts"];
+
+const BOUNDS: Record<keyof Omit<LearningSettings, Switch>, [number, number]> = {
   holdoutPct: [5, 50],
   minPerArm: [5, 1000],
   observationDays: [7, 180],
@@ -86,7 +98,9 @@ export function parseLearningSettings(settings: unknown): LearningSettings {
     const bounded = Math.min(hi, Math.max(lo, value));
     out[key] = key === "alpha" || key === "interimAlpha" ? bounded : Math.round(bounded);
   }
-  if (typeof source.autoRevert === "boolean") out.autoRevert = source.autoRevert;
+  for (const key of SWITCHES) {
+    if (typeof source[key] === "boolean") out[key] = source[key] as boolean;
+  }
   if (out.observationDays >= out.maxDays) out.maxDays = Math.min(365, out.observationDays * 2);
   if (out.interimAlpha > out.alpha) out.interimAlpha = out.alpha;
   return out;
@@ -137,8 +151,20 @@ export interface RuleShape {
  * A writing note claims more replies.
  */
 export function predictionFor(
-  subject: { type: "scoring_rule"; rule: RuleShape } | { type: "memory"; content: string },
+  subject:
+    | { type: "scoring_rule"; rule: RuleShape }
+    | { type: "memory"; content: string }
+    | { type: "habit"; content: string },
 ): { design: ExperimentDesign; metric: ExperimentMetric; direction: Direction; hypothesis: string } {
+  if (subject.type === "habit") {
+    const habit = subject.content.length > 200 ? `${subject.content.slice(0, 197)}...` : subject.content;
+    return {
+      design: "ab",
+      metric: "reply",
+      direction: "up",
+      hypothesis: `Drafts that follow the learned habit "${habit}" get a higher reply rate than drafts that do not, across everyone it was learned for.`,
+    };
+  }
   if (subject.type === "memory") {
     const note = subject.content.length > 200 ? `${subject.content.slice(0, 197)}...` : subject.content;
     return {
@@ -281,6 +307,287 @@ export function judge(input: {
   return final
     ? { ...base, verdict: "inconclusive", reason: `No clear difference after ${daysRunning} days: ${rates}, p = ${test.p.toFixed(3)}.` }
     : { ...base, verdict: "collecting", reason: `No clear difference yet: ${rates}.` };
+}
+
+/* ── Guardrails (0082) ───────────────────────────────────────────────────── */
+
+/** Per arm: contacted opportunities, and those with a bounce, unsubscribe or complaint. */
+export interface GuardrailCounts {
+  arm: Arm;
+  contacted: number;
+  incidents: number;
+  bounced: number;
+  unsubscribed: number;
+  complained: number;
+}
+
+export interface GuardrailJudgement {
+  /** True when the change clearly raises incidents. Overrides any primary verdict. */
+  breached: boolean;
+  /** Treatment's incident rate, then control's. */
+  test: ProportionTest;
+  nTreatment: number;
+  nControl: number;
+  threshold: number;
+  reason: string;
+}
+
+/** Below this many incidents with the change, nothing is called a breach. */
+export const MIN_GUARDRAIL_INCIDENTS = 3;
+
+/**
+ * Does the change raise bounces, unsubscribes or spam complaints?
+ *
+ * Always treatment against control, for both designs: the question is what the
+ * change itself does to the people it touches, not how a segment differs from
+ * the rest. One-sided by intent (only a rise is a breach; a fall is welcome),
+ * and judged at the same threshold as the primary metric on the same day, so
+ * repeated daily looks are as conservative here as there.
+ */
+export function judgeGuardrail(input: {
+  counts: GuardrailCounts[];
+  startedAt: Date;
+  now: Date;
+  settings: Pick<LearningSettings, "minPerArm" | "maxDays" | "alpha" | "interimAlpha">;
+}): GuardrailJudgement {
+  const of = (arm: Arm) =>
+    input.counts.find((c) => c.arm === arm) ?? { arm, contacted: 0, incidents: 0, bounced: 0, unsubscribed: 0, complained: 0 };
+  const t = of("treatment");
+  const c = of("control");
+  const test = twoProportionTest(t.incidents, t.contacted, c.incidents, c.contacted);
+  const daysRunning = Math.max(0, Math.floor((input.now.getTime() - input.startedAt.getTime()) / 86_400_000));
+  const threshold = daysRunning >= input.settings.maxDays ? input.settings.alpha : input.settings.interimAlpha;
+  const base = { test, nTreatment: t.contacted, nControl: c.contacted, threshold };
+  const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+  const rates = `${pct(test.rateA)} (${t.incidents} of ${t.contacted}) with the change against ${pct(test.rateB)} (${c.incidents} of ${c.contacted}) without`;
+
+  if (t.contacted < input.settings.minPerArm || c.contacted < input.settings.minPerArm) {
+    return { ...base, breached: false, reason: `Bounces, unsubscribes and complaints: not enough contacted yet to compare (${t.contacted} and ${c.contacted}).` };
+  }
+  /* A one-sided reading of the two-sided test: a rise at half the p-value. */
+  const breached = test.difference > 0 && t.incidents >= MIN_GUARDRAIL_INCIDENTS && test.p / 2 < threshold;
+  return breached
+    ? { ...base, breached, reason: `It raises bounces, unsubscribes or spam complaints: ${rates}, p = ${(test.p / 2).toFixed(4)}.` }
+    : { ...base, breached, reason: `Bounces, unsubscribes and complaints: ${rates}. No clear rise.` };
+}
+
+/* ── Score drift (0082) ──────────────────────────────────────────────────── */
+
+/** One score value and how many opportunities scored it, and converted. */
+export interface ScoreBin {
+  score: number;
+  total: number;
+  converted: number;
+}
+
+export interface Auc {
+  /** Chance that a converter outscored a non-converter (ties count half). */
+  auc: number;
+  positives: number;
+  negatives: number;
+  /** Hanley–McNeil standard error. */
+  se: number;
+}
+
+/**
+ * Area under the ROC curve from a score histogram: how well scores rank the
+ * opportunities that converted above the ones that did not. 0.5 is a coin
+ * toss; 1 is perfect. Exact for integer scores, ties included.
+ */
+export function aucFromBins(bins: ScoreBin[]): Auc {
+  const sorted = [...bins].filter((b) => b.total > 0).sort((a, b) => a.score - b.score);
+  const positives = sorted.reduce((n, b) => n + Math.min(b.converted, b.total), 0);
+  const negatives = sorted.reduce((n, b) => n + b.total - Math.min(b.converted, b.total), 0);
+  if (positives === 0 || negatives === 0) return { auc: 0.5, positives, negatives, se: 0.5 };
+  let negativesBelow = 0;
+  let wins = 0;
+  for (const b of sorted) {
+    const pos = Math.min(b.converted, b.total);
+    const neg = b.total - pos;
+    wins += pos * (negativesBelow + neg / 2);
+    negativesBelow += neg;
+  }
+  const auc = wins / (positives * negatives);
+  const q1 = auc / (2 - auc);
+  const q2 = (2 * auc * auc) / (1 + auc);
+  const variance =
+    (auc * (1 - auc) + (positives - 1) * (q1 - auc * auc) + (negatives - 1) * (q2 - auc * auc)) / (positives * negatives);
+  return { auc, positives, negatives, se: Math.sqrt(Math.max(variance, 0)) };
+}
+
+export type DriftStatus = "healthy" | "insufficient" | "drifted" | "inverted" | "miscalibrated";
+
+/** Converters and non-converters each window needs before it is read. */
+export const MIN_DRIFT_CLASS = 10;
+/** The smallest fall in AUC worth telling anyone about. */
+export const MIN_DRIFT_DROP = 0.05;
+/** A score at or above this counts as "high" for the level check. */
+export const HIGH_SCORE = 70;
+/** The smallest change in the share scored high worth calling a shift. */
+export const MIN_LEVEL_SHIFT = 0.1;
+/** Opportunities each compared group needs in both windows. */
+export const MIN_LEVEL_GROUP = 20;
+
+/** How scores sit as a whole: what share is high, and how each side converts. */
+export interface ScoreLevel {
+  highShare: number;
+  high: { total: number; converted: number };
+  low: { total: number; converted: number };
+}
+
+export function scoreLevel(bins: ScoreBin[]): ScoreLevel {
+  const high = { total: 0, converted: 0 };
+  const low = { total: 0, converted: 0 };
+  for (const b of bins) {
+    const side = b.score >= HIGH_SCORE ? high : low;
+    side.total += b.total;
+    side.converted += Math.min(b.converted, b.total);
+  }
+  const all = high.total + low.total;
+  return { highShare: all ? high.total / all : 0, high, low };
+}
+
+/**
+ * Has the level moved while the ranking held? Two shapes, each needing both
+ * halves, because either half alone is normal:
+ *
+ *   inflated  more opportunities are scored high than before, and high
+ *             scores convert clearly less often than they did;
+ *   deflated  fewer are scored high, and the ones scored below high convert
+ *             clearly more often than they did.
+ *
+ * A better market raises the share scored high and their conversion with it;
+ * that is not a miscalibration, and this does not call it one.
+ */
+export function judgeLevel(
+  recent: ScoreBin[],
+  baseline: ScoreBin[],
+  alpha = 0.05,
+): { shifted: "inflated" | "deflated" | null; recent: ScoreLevel; baseline: ScoreLevel; p: number | null; reason: string | null } {
+  const r = scoreLevel(recent);
+  const b = scoreLevel(baseline);
+  const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
+  const rate = (g: { total: number; converted: number }) => (g.total ? g.converted / g.total : 0);
+  const shift = r.highShare - b.highShare;
+  const share = `${pct(r.highShare)} of opportunities are now scored ${HIGH_SCORE} or more, against ${pct(b.highShare)} before`;
+  if (shift >= MIN_LEVEL_SHIFT && r.high.total >= MIN_LEVEL_GROUP && b.high.total >= MIN_LEVEL_GROUP) {
+    const t = twoProportionTest(b.high.converted, b.high.total, r.high.converted, r.high.total);
+    const p = t.difference > 0 ? t.p / 2 : 1;
+    if (p < alpha) {
+      return {
+        shifted: "inflated",
+        recent: r,
+        baseline: b,
+        p,
+        reason: `Scores run higher without more replies: ${share}, and those convert ${pct(rate(r.high))} of the time against ${pct(rate(b.high))} before.`,
+      };
+    }
+  }
+  if (-shift >= MIN_LEVEL_SHIFT && r.low.total >= MIN_LEVEL_GROUP && b.low.total >= MIN_LEVEL_GROUP) {
+    const t = twoProportionTest(r.low.converted, r.low.total, b.low.converted, b.low.total);
+    const p = t.difference > 0 ? t.p / 2 : 1;
+    if (p < alpha) {
+      return {
+        shifted: "deflated",
+        recent: r,
+        baseline: b,
+        p,
+        reason: `Scores run lower than the replies justify: ${share}, and those scored below ${HIGH_SCORE} convert ${pct(rate(r.low))} of the time against ${pct(rate(b.low))} before.`,
+      };
+    }
+  }
+  return { shifted: null, recent: r, baseline: b, p: null, reason: null };
+}
+
+export interface DriftJudgement {
+  status: DriftStatus;
+  recent: Auc;
+  baseline: Auc;
+  /** One-sided p for "recent ranks worse than baseline"; null when not tested. */
+  p: number | null;
+  reason: string;
+}
+
+/**
+ * Have scores stopped predicting replies?
+ *
+ *   inverted  recent ranking is clearly worse than chance: higher scores
+ *             convert less. Needs no baseline.
+ *   drifted   recent ranking is clearly worse than the baseline window's, by
+ *             at least `MIN_DRIFT_DROP`.
+ *   miscalibrated  the ranking holds, but scores moved up or down as a
+ *             whole and replies did not follow (`judgeLevel`).
+ *   healthy   none of these, with enough data to say so.
+ *   insufficient  too few converters or non-converters in the recent window.
+ */
+export function judgeDrift(input: { recent: ScoreBin[]; baseline: ScoreBin[]; alpha?: number }): DriftJudgement {
+  const alpha = input.alpha ?? 0.05;
+  const recent = aucFromBins(input.recent);
+  const baseline = aucFromBins(input.baseline);
+  const enough = (a: Auc) => a.positives >= MIN_DRIFT_CLASS && a.negatives >= MIN_DRIFT_CLASS;
+  const show = (a: Auc) => `${a.auc.toFixed(2)} (${a.positives} replied, ${a.negatives} did not)`;
+
+  if (!enough(recent)) {
+    return {
+      status: "insufficient",
+      recent,
+      baseline,
+      p: null,
+      reason: `Not enough matured outcomes to check yet: it needs ${MIN_DRIFT_CLASS} opportunities that reached a positive reply and ${MIN_DRIFT_CLASS} that did not; it has ${recent.positives} and ${recent.negatives}.`,
+    };
+  }
+
+  const pInverted = normalCdf((recent.auc - 0.5) / Math.max(recent.se, 1e-9));
+  if (recent.auc < 0.5 && pInverted < alpha) {
+    return {
+      status: "inverted",
+      recent,
+      baseline,
+      p: pInverted,
+      reason: `Higher scores now convert less often than lower ones: ranking quality ${show(recent)}, where 0.50 is a coin toss.`,
+    };
+  }
+
+  if (enough(baseline)) {
+    const drop = baseline.auc - recent.auc;
+    const p = 1 - normalCdf(drop / Math.max(Math.sqrt(recent.se ** 2 + baseline.se ** 2), 1e-9));
+    if (drop >= MIN_DRIFT_DROP && p < alpha) {
+      return {
+        status: "drifted",
+        recent,
+        baseline,
+        p,
+        reason: `Scores rank replies less well than they did: ${show(recent)} recently against ${show(baseline)} before.`,
+      };
+    }
+    const level = judgeLevel(input.recent, input.baseline, alpha);
+    if (level.shifted) {
+      return { status: "miscalibrated", recent, baseline, p: level.p, reason: `${level.reason} Ranking itself holds at ${show(recent)}.` };
+    }
+    return {
+      status: "healthy",
+      recent,
+      baseline,
+      p,
+      reason: `Scores still rank replies about as well as before: ${show(recent)} recently against ${show(baseline)} before.`,
+    };
+  }
+
+  return {
+    status: "healthy",
+    recent,
+    baseline,
+    p: null,
+    reason: `Scores rank replies at ${show(recent)}. There is not yet an earlier period to compare with.`,
+  };
+}
+
+/** What the next analysis is told about score drift, when there is any. */
+export function driftGuidance(check: { status: DriftStatus; reason: string } | null): string[] {
+  if (!check || !["drifted", "inverted", "miscalibrated"].includes(check.status)) return [];
+  return [
+    `SCORE DRIFT: ${check.reason} Look for what changed (a new source, a shifted segment, an outdated profile) and propose findings that address it.`,
+  ];
 }
 
 /* ── Prioritising findings ───────────────────────────────────────────────── */

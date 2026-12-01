@@ -19,8 +19,10 @@ rules follow from that and are load-bearing everywhere in this repo:
 And one property that compounds over time: **it measures its own learning.** Every
 change Huntloop learns from outcomes is approved by a person, tested against a
 held-back group, judged statistically, and kept only if the data agrees. A change that
-hurts is switched off automatically, and the next analysis is told what worked and what
-failed. See [The learning loop](docs/architecture/learning-loop.md). Built and validated
+hurts (including one that raises bounces, unsubscribes or spam complaints) is switched
+off automatically, habits learned from people's edits are tested the same way, a weekly
+check says when scores stop predicting replies, and the next analysis is told what worked
+and what failed. See [The learning loop](docs/architecture/learning-loop.md). Built and validated
 in simulation; not yet run on live customer data.
 
 **New here?** Start with the [master system guide](HUNTLOOP_MASTER_SYSTEM_GUIDE.md): every screen, button and job in plain language, with what is built and what is only planned.

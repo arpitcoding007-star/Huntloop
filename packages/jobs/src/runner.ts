@@ -288,6 +288,9 @@ const SWEEPERS: ReadonlySet<JobName> = new Set<JobName>([
      spends nothing, and its only writes are verdicts and the guardrail's
      revert of a change the data says hurts. Daily (below). */
   "evaluate_experiments",
+  /* 0082: score drift. Cross-tenant for the same reason; checks each
+     workspace at most weekly, reads two aggregates, spends nothing. Daily. */
+  "check_score_drift",
 ]);
 
 /**
@@ -326,7 +329,7 @@ const HOURLY: ReadonlySet<JobName> = new Set<JobName>([
  * is kept, not a deadline for deleting it, and the next day's sweep removes
  * exactly the same rows plus one day's worth.
  */
-const DAILY: ReadonlySet<JobName> = new Set<JobName>(["enforce_retention", "evaluate_experiments"]);
+const DAILY: ReadonlySet<JobName> = new Set<JobName>(["enforce_retention", "evaluate_experiments", "check_score_drift"]);
 
 /**
  * Enqueue the sweepers, once per tick.

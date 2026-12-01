@@ -95,6 +95,8 @@ export type JobName =
   | "profile_company"
   /* 0081: the learning loop's verdicts — measure every live experiment daily. */
   | "evaluate_experiments"
+  /* 0082: whether scores still predict replies — weekly per workspace. */
+  | "check_score_drift"
   /* 0060: Exchange — match open needs against offerings, and keep them current. */
   | "schedule_matching"
   | "match_needs"

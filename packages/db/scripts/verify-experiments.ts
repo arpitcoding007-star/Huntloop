@@ -10,6 +10,13 @@
  */
 import {
   LEARNING_DEFAULTS,
+  MIN_DRIFT_CLASS,
+  aucFromBins,
+  driftGuidance,
+  judgeDrift,
+  judgeLevel,
+  scoreLevel,
+  judgeGuardrail,
   armFor,
   armsCompared,
   bucket,
@@ -22,6 +29,8 @@ import {
   twoProportionTest,
   wilson,
   type ArmCounts,
+  type GuardrailCounts,
+  type ScoreBin,
 } from "../src/experiments.ts";
 import { applyRules, type ScoringRule } from "../src/rules.ts";
 
@@ -175,6 +184,159 @@ console.log("\nRules under test");
   check("a treated company gets the rule", treatment.score === 60 && !treatment.trace[0]?.heldOut, treatment);
   check("a preview with no unit holds nothing back", applyRules([rule("r1", exp)], facts, verdict).score === 60);
   check("a rule with no experiment is never held back", applyRules([rule("r2", null)], facts, verdict, held).score === 60);
+}
+
+console.log("\nSettings switches (0082)");
+{
+  const d = parseLearningSettings({});
+  check("guardrails, habit tests and drift alerts are on by default", d.guardrails && d.testHabits && d.driftAlerts, d);
+  const off = parseLearningSettings({ learning: { guardrails: false, testHabits: false, driftAlerts: false, autoRevert: false } });
+  check("each can be switched off", !off.guardrails && !off.testHabits && !off.driftAlerts && !off.autoRevert, off);
+  const junk = parseLearningSettings({ learning: { guardrails: "no", testHabits: 0 } });
+  check("a non-boolean leaves the default", junk.guardrails && junk.testHabits, junk);
+}
+
+console.log("\nHabit prediction (0082)");
+{
+  const p = predictionFor({ type: "habit", content: "Keeps first emails under 90 words" });
+  check("a habit is an A/B test on reply rate, predicted up", p.design === "ab" && p.metric === "reply" && p.direction === "up", p);
+  check("the hypothesis says it is pooled", /across everyone/.test(p.hypothesis), p.hypothesis);
+  const long = predictionFor({ type: "habit", content: "x".repeat(500) });
+  check("a long habit is shortened in the hypothesis", long.hypothesis.length < 400, long.hypothesis.length);
+}
+
+console.log("\nGuardrails (0082)");
+{
+  const started = new Date("2026-01-01T00:00:00Z");
+  const early = new Date("2026-02-01T00:00:00Z");
+  const late = new Date("2026-06-01T00:00:00Z");
+  const settings = { ...LEARNING_DEFAULTS };
+  const g = (t: [number, number], c: [number, number], now = early) =>
+    judgeGuardrail({
+      counts: [
+        { arm: "treatment", contacted: t[0], incidents: t[1], bounced: t[1], unsubscribed: 0, complained: 0 },
+        { arm: "control", contacted: c[0], incidents: c[1], bounced: c[1], unsubscribed: 0, complained: 0 },
+      ] as GuardrailCounts[],
+      startedAt: started,
+      now,
+      settings,
+    });
+  const few = g([10, 5], [10, 0]);
+  check("below the minimum contacted, nothing is a breach", !few.breached && /not enough contacted/.test(few.reason), few);
+  const rise = g([200, 40], [60, 1]);
+  check("a clear rise in incidents with the change is a breach", rise.breached && /raises bounces/.test(rise.reason), rise);
+  const fall = g([200, 1], [60, 12]);
+  check("a fall is never a breach (one-sided)", !fall.breached, fall);
+  const noise = g([200, 12], [60, 3]);
+  check("similar rates are not a breach", !noise.breached && /No clear rise/.test(noise.reason), noise);
+  const tiny = g([400, 2], [400, 0]);
+  check("fewer than 3 incidents with the change is never a breach", !tiny.breached, tiny);
+  const borderline = g([120, 14], [120, 5], early);
+  const borderlineFinal = g([120, 14], [120, 5], late);
+  check(
+    "an interim look is stricter than the final one",
+    borderline.threshold < borderlineFinal.threshold && !borderline.breached && borderlineFinal.breached,
+    { borderline, borderlineFinal },
+  );
+  const none = judgeGuardrail({ counts: [], startedAt: started, now: early, settings });
+  check("no data at all is no breach", !none.breached, none);
+}
+
+console.log("\nRanking quality (AUC, 0082)");
+{
+  const perfect: ScoreBin[] = [
+    { score: 20, total: 10, converted: 0 },
+    { score: 80, total: 10, converted: 10 },
+  ];
+  check("perfect separation is 1", near(aucFromBins(perfect).auc, 1), aucFromBins(perfect));
+  const reversed: ScoreBin[] = [
+    { score: 20, total: 10, converted: 10 },
+    { score: 80, total: 10, converted: 0 },
+  ];
+  check("perfectly reversed is 0", near(aucFromBins(reversed).auc, 0), aucFromBins(reversed));
+  check("all tied is 0.5", near(aucFromBins([{ score: 50, total: 20, converted: 10 }]).auc, 0.5));
+  /* Against the pairwise definition, by brute force, on a mixed histogram
+     with a repeated score. */
+  const mixed: ScoreBin[] = [
+    { score: 10, total: 30, converted: 2 },
+    { score: 40, total: 25, converted: 5 },
+    { score: 40, total: 5, converted: 1 },
+    { score: 70, total: 20, converted: 8 },
+    { score: 90, total: 6, converted: 4 },
+  ];
+  const units: { s: number; y: boolean }[] = [];
+  for (const b of mixed) for (let i = 0; i < b.total; i++) units.push({ s: b.score, y: i < b.converted });
+  let wins = 0;
+  let pairs = 0;
+  for (const p of units.filter((u) => u.y))
+    for (const n of units.filter((u) => !u.y)) {
+      pairs++;
+      wins += p.s > n.s ? 1 : p.s === n.s ? 0.5 : 0;
+    }
+  const a = aucFromBins(mixed);
+  check("matches the pairwise definition, ties counted half", near(a.auc, wins / pairs, 1e-9), { got: a.auc, want: wins / pairs });
+  check("counts positives and negatives", a.positives === 20 && a.negatives === 66, a);
+  check("has a sensible standard error", a.se > 0 && a.se < 0.2, a.se);
+  check("no converters is reported as a coin toss", aucFromBins([{ score: 1, total: 5, converted: 0 }]).auc === 0.5);
+}
+
+console.log("\nDrift (0082)");
+{
+  /* n per class; converters centred `shift` points above non-converters. */
+  const bins = (n: number, shift: number): ScoreBin[] => {
+    const out: ScoreBin[] = [];
+    for (let i = 0; i < n; i++) {
+      out.push({ score: Math.max(0, Math.min(100, 40 + shift + (i % 20))), total: 1, converted: 1 });
+      out.push({ score: 40 + (i % 20), total: 1, converted: 0 });
+    }
+    return out;
+  };
+  const strong = bins(60, 15);
+  const weak = bins(60, 0);
+  const few = judgeDrift({ recent: bins(MIN_DRIFT_CLASS - 1, 15), baseline: strong });
+  check("too few in the recent window is insufficient", few.status === "insufficient", few);
+  const fine = judgeDrift({ recent: strong, baseline: strong });
+  check("the same ranking as before is healthy", fine.status === "healthy", fine);
+  const drifted = judgeDrift({ recent: weak, baseline: strong });
+  check("a clearly worse ranking than before is drift", drifted.status === "drifted" && /less well/.test(drifted.reason), drifted);
+  const upside = judgeDrift({ recent: bins(60, -15), baseline: [] });
+  check("higher scores converting less is inverted, with no baseline needed", upside.status === "inverted", upside);
+  const noBase = judgeDrift({ recent: strong, baseline: [] });
+  check("without a baseline a good ranking is healthy and says so", noBase.status === "healthy" && /not yet an earlier period/.test(noBase.reason), noBase);
+  check("drift is told to the next analysis", driftGuidance(drifted)[0]?.startsWith("SCORE DRIFT:") === true, driftGuidance(drifted));
+  check("a healthy check tells it nothing", driftGuidance(fine).length === 0 && driftGuidance(null).length === 0);
+}
+
+console.log("\nScore level (0082)");
+{
+  /* Ranking intact in every window: every converter outscores every
+     non-converter within its window. Only the level and the rates move. */
+  const window = (high: [number, number], low: [number, number]): ScoreBin[] => [
+    { score: 85, total: high[0], converted: high[1] },
+    { score: 40, total: low[0], converted: low[1] },
+  ];
+  const level = scoreLevel(window([30, 12], [70, 7]));
+  check("scoreLevel splits at 70", level.highShare === 0.3 && level.high.converted === 12 && level.low.total === 70, level);
+
+  const before = window([30, 15], [70, 7]); // 30% high, converting 50%
+  const inflated = judgeLevel(window([60, 9], [40, 4]), before); // 60% high, converting 15%
+  check("more scored high and high converting clearly less is inflated", inflated.shifted === "inflated" && /run higher without more replies/.test(inflated.reason ?? ""), inflated);
+  const better = judgeLevel(window([60, 33], [40, 4]), before); // more high, converting as well
+  check("more scored high and still converting is a better market, not a shift", better.shifted === null, better);
+  const deflated = judgeLevel(window([5, 3], [95, 30]), window([30, 15], [70, 3])); // fewer high; low converting far more
+  check("fewer scored high and the rest converting clearly more is deflated", deflated.shifted === "deflated" && /run lower/.test(deflated.reason ?? ""), deflated);
+  const small = judgeLevel(window([12, 1], [8, 1]), window([4, 3], [16, 1]));
+  check("groups below the minimum are never called a shift", small.shifted === null, small);
+
+  /* Through judgeDrift: ranking holds, level moved → miscalibrated. */
+  const spread = (bins: ScoreBin[]): ScoreBin[] =>
+    bins.flatMap((b) => [
+      { score: b.score, total: b.total - b.converted, converted: 0 },
+      { score: b.score + 5, total: b.converted, converted: b.converted },
+    ]);
+  const drift = judgeDrift({ recent: spread(window([60, 9], [40, 4])), baseline: spread(before) });
+  check("judgeDrift reports a shifted level as miscalibrated, ranking intact", drift.status === "miscalibrated" && /Ranking itself holds/.test(drift.reason), drift);
+  check("and the next analysis is told", driftGuidance(drift).length === 1);
 }
 
 console.log(failures ? `\nFAIL — ${failures} of ${checks}` : `\nPASS — ${checks}/${checks} checks passed`);
