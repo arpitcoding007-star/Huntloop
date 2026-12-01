@@ -552,8 +552,9 @@ test("Sources says what each source and saved search led to (ML-21)", async ({ p
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
   const name = `Yield feed ${stamp}`;
   const [src] = await sql<{ id: string }>(`insert into sources (org_id, kind, name, url, is_enabled) values ($1, 'news', $2, 'https://yield.example/feed', true) returning id`, [o!.id, name]);
-  /* Three hot opportunities' companies, written about in the window (one twice), and one before it, which must not count. */
-  const hot = await sql<{ id: string; company_id: string }>(`select id, company_id from opportunities where org_id = $1 and priority = 'hot' order by created_at limit 4`, [o!.id]);
+  /* Three hot opportunities' companies, written about in the window (one twice), and one before it, which must not count.
+     Only opportunities no earlier test recorded an outcome on, in a fixed order: rows created together tie on created_at. */
+  const hot = await sql<{ id: string; company_id: string }>(`select id, company_id from opportunities o where org_id = $1 and priority = 'hot' and not exists (select 1 from outcomes x where x.opportunity_id = o.id) order by created_at, id limit 4`, [o!.id]);
   const evidence = (companyId: string, days: number) =>
     sql(
       `insert into evidence (org_id, subject_type, subject_id, claim, kind, confidence, source_id, created_at)
