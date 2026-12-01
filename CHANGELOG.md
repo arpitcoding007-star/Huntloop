@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-12-01
+
 ### Documentation
 - The Product Overview (light and dark) and the Product Encyclopedia are
   rebuilt for release 0.3.1. The encyclopedia, now edition 3 at 126 pages,

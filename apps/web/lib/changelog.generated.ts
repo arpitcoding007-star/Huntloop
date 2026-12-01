@@ -2,8 +2,8 @@
 // audit:site DOC-CHANGELOG fails when this and CHANGELOG.md differ.
 
 /** The current release (MAJOR.MINOR.PATCH), and the day it was cut. */
-export const VERSION = "0.3.1";
-export const RELEASED_ON: string | null = "2026-12-01";
+export const VERSION = "0.3.2";
+export const RELEASED_ON: string | null = null;
 
 export interface ChangelogRelease {
   version: string;
