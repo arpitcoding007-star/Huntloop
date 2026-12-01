@@ -7,4 +7,4 @@ Builds `Huntloop_Product_Encyclopedia.pdf` (light) and `Huntloop_Product_Encyclo
 - `node encyclopedia/check-pdf.mjs` reports pages, internal links, bookmarks and word count.
 - Content lives in `content/part1.mjs` … `part6.mjs` (chapters) and `content/index.mjs` (glossary and index aliases). Diagrams are drawn by `lib.mjs`.
 
-Statuses come from the audit pass 22 catalogue (`brochure/catalogue.mjs`), re-checked against the code at commit 1abc76e and against production on 1 December 2026 (edition 3).
+Statuses come from the audit pass 22 catalogue (`brochure/catalogue.mjs`), re-checked against the code at commit 9696c47 and against production on 1 December 2026 (edition 4).

@@ -48,6 +48,10 @@ ship from.
   longer lists them as planned. The status page, roadmap, feature reference,
   engine reference, master guide, COMMAND.md, README and the home page answer
   on improving over time are updated.
+- The Product Encyclopedia (edition 4) gains entries for experiments,
+  guardrails, testing a rule you wrote, testing learned habits and the score
+  check, with glossary terms and the job figure at forty-two jobs. The Product
+  Overview and the pass 22 results are rebuilt from the updated catalogue.
 
 ### Engineering
 - `check_score_drift` reads every workspace a page at a time and checks at
