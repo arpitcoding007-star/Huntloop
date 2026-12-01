@@ -45,9 +45,9 @@ Tests: `vitest run` — 108 tests across 7 files.
 Ships **TypeScript source**, not a build artifact; `apps/web` transpiles it via
 `transpilePackages`. Exports `tokens.css` and `theme.css` as subpaths.
 
-Twenty components. The ones that carry product meaning rather than generic
+The components that carry product meaning rather than generic
 chrome: `ClaimBadge`, `ScorePill` (and `SCORE_DIMENSIONS`), `PriorityBadge`,
-`EvidenceList`, `Freshness`, `QuotaBar`, `BreakdownList`, `ActionRail`,
+`EvidenceList`, `Freshness`, `QuotaBar`, `BreakdownList`,
 `Sidebar`, `States`.
 
 Tests: `vitest run` — 22 tests, jsdom + Testing Library.

@@ -80,8 +80,6 @@ export type { QuotaBarProps } from "./components/QuotaBar";
 export { BreakdownList } from "./components/BreakdownList";
 export type { BreakdownItem, BreakdownListProps } from "./components/BreakdownList";
 
-export { ActionRail, ActionRailItem } from "./components/ActionRail";
-export type { ActionRailItemProps, ActionRailProps } from "./components/ActionRail";
 
 export {
   Sidebar,

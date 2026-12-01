@@ -1972,7 +1972,7 @@ Every new action is zod-validated (`SEC-VAL`), goes through `mutate()` with the 
 | File | Change |
 |---|---|
 | `packages/ui/src/components/Timeline.tsx` (new) + a `kitchen-sink` example | Accessible ordered-list primitive: an icon per channel, the actor, relative time via `Freshness`, a collapsible body, and quieter styling for system items |
-| `packages/ui/src/components/ActionRail.tsx` | `onDismiss` becomes a **Snooze** menu (later today / tomorrow / next week); a slot for the "why" line; the inline secondary action already exists |
+| `packages/ui/src/components/ActionRail.tsx` | `onDismiss` becomes a **Snooze** menu (later today / tomorrow / next week); a slot for the "why" line; the inline secondary action already exists. *Superseded: the Needs you queue (`NeedsYouList`) took over the rail and its snooze, and `ActionRail` was removed on 1 Dec 2026* |
 | `app/(app)/[org]/dashboard/page.tsx` | The rail renders the top 5 ranked items + "See all N" → `/{org}/needs-you`; the empty state stays honest ("Nothing needs you right now") |
 | `app/(app)/[org]/needs-you/page.tsx` + `NeedsYouQueue.tsx` (new) | Full queue, grouped (Conversations · Follow-ups · New opportunities · Workspace health), with the Mine / Unassigned / Everyone filter, inline actions (Approve / Edit / Reject draft, Reply, Log touch, Set next step, Assign) and snooze |
 | `app/(app)/[org]/OrgShell.tsx` / sidebar config | A "Needs you" nav item under Home showing the attention count (fills the sidebar counts §14.2 notes are never populated) |

@@ -8,6 +8,10 @@ ship from.
 
 ## [Unreleased]
 
+### Engineering
+- The unused `ActionRail` component is removed from the UI package. The Needs
+  you queue replaced the dashboard rail it was built for, snooze included.
+
 ## [0.3.7] — 2026-12-01
 
 ### Engineering

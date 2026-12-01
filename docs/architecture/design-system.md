@@ -249,7 +249,7 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 
 **SidebarQuota, QuotaBar.** Usage against a plan limit. The warning tone starts at 80%.
 
-**EvidenceList, BreakdownList, ActionRail.** Domain lists: claims with their sources, ranked bars, and per-item actions.
+**EvidenceList, BreakdownList.** Domain lists: claims with their sources, and ranked bars.
 
 ### Overlays
 

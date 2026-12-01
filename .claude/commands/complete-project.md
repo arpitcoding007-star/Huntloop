@@ -54,5 +54,5 @@ Each run finishes **one** item that can be done from the code, proves it, and op
 - `SENTRY_DSN` plus a Sentry Crons alert rule; PostHog.
 - Legal facts in `apps/web/lib/legal.ts`; counsel review.
 - Repository visibility and branch protection on `main`; disconnect the failing Vercel project `huntloop`.
-- Decisions: billing, Exchange (EX-1, EX-3, EX-4, EX-6 to EX-10, moderation screen), `WORKSPACE_PURGE_DAYS`, `ActionRail`, the unused database views and `company_gaps`, unused CSS tokens.
+- Decisions: billing, Exchange (EX-1, EX-3, EX-4, EX-6 to EX-10, moderation screen), `WORKSPACE_PURGE_DAYS`, unused CSS tokens.
 - Merging this command's pull requests that add a database migration.
