@@ -8,15 +8,6 @@ ship from.
 
 ## [Unreleased]
 
-## [0.3.5] — 2026-12-01
-
-### Engineering
-- Dead code removed: the old Exchange notices reader and its mark-read action
-  (the Updates feed replaced both on 29 November), an unused plan-limit
-  formatter and an uncalled onboarding `nextStep` helper. Onboarding's data
-  layer now uses the goal and role checks from `lib/onboarding/steps.ts`
-  instead of keeping its own copies.
-
 ### Database
 - Migration 0078 drops four reporting views nothing read: `angle_performance`,
   `persona_performance`, `spend_by_period` and `pipeline_throughput`. The app
@@ -26,6 +17,15 @@ ship from.
   The budget check every provider call makes (`provider_budget_state()`) stays.
 - Migration 0080 drops the `company_gaps` table, which nothing ever wrote or
   read, and redefines `merge_companies` without the step that moved its rows.
+
+## [0.3.5] — 2026-12-01
+
+### Engineering
+- Dead code removed: the old Exchange notices reader and its mark-read action
+  (the Updates feed replaced both on 29 November), an unused plan-limit
+  formatter and an uncalled onboarding `nextStep` helper. Onboarding's data
+  layer now uses the goal and role checks from `lib/onboarding/steps.ts`
+  instead of keeping its own copies.
 
 ## [0.3.4] — 2026-12-01
 
