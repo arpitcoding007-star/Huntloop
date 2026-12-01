@@ -2,6 +2,16 @@ import "server-only";
 import type { FindingKind, FindingProposal } from "@huntloop/ai";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
+import { findingPriority } from "@huntloop/db/experiments";
+
+const priorityOf = (f: LearningFinding) =>
+  findingPriority({
+    kind: f.kind,
+    confidence: f.confidence,
+    supportingCount: f.supportingCount,
+    contradictingCount: f.contradictingCount,
+    hasProposal: Boolean(f.proposal),
+  });
 
 /**
  * Learning runs and their findings — `0010`, and the Learn stage of §4.
@@ -155,6 +165,16 @@ export async function listLearningRuns(orgSlug: string): Promise<Loaded<Learning
         const list = byRun.get(mapped.runId) ?? [];
         list.push(mapped);
         byRun.set(mapped.runId, list);
+      }
+
+      /* Stage 4 of the loop: undecided findings in order of expected value —
+         confidence, support, agreement and how directly approving one changes
+         what the engine does (`findingPriority`). Decided ones follow. */
+      for (const list of byRun.values()) {
+        list.sort((a, b) => {
+          if ((a.status === "pending") !== (b.status === "pending")) return a.status === "pending" ? -1 : 1;
+          return priorityOf(b) - priorityOf(a);
+        });
       }
 
       return (runs as any[]).map((row) => ({

@@ -146,6 +146,7 @@ export {
   MAX_FINDINGS,
   MIN_LEARNING_SIGNALS,
   analyzePerformance,
+  canonicalExpression,
   countSignals,
   type AnalyzeInput,
   type DecisionRecord,

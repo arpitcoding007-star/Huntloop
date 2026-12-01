@@ -283,6 +283,11 @@ const SWEEPERS: ReadonlySet<JobName> = new Set<JobName>([
      the due ones. Every tick so an introduction request reaches the buyer
      within a minute; alerts honour quiet hours, a daily cap and the digest. */
   "send_exchange_notifications",
+  /* 0081: the learning loop's verdicts. Cross-tenant because "which
+     experiments are live" is not a question inside one org; reads counts,
+     spends nothing, and its only writes are verdicts and the guardrail's
+     revert of a change the data says hurts. Daily (below). */
+  "evaluate_experiments",
 ]);
 
 /**
@@ -321,7 +326,7 @@ const HOURLY: ReadonlySet<JobName> = new Set<JobName>([
  * is kept, not a deadline for deleting it, and the next day's sweep removes
  * exactly the same rows plus one day's worth.
  */
-const DAILY: ReadonlySet<JobName> = new Set<JobName>(["enforce_retention"]);
+const DAILY: ReadonlySet<JobName> = new Set<JobName>(["enforce_retention", "evaluate_experiments"]);
 
 /**
  * Enqueue the sweepers, once per tick.

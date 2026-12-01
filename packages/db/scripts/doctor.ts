@@ -148,6 +148,7 @@ const MIGRATIONS: { file: string; probe: string; kind: "table" | "rpc" }[] = [
   { file: "0078_drop_unused_views.sql", probe: "migration_0078_applied", kind: "rpc" },
   { file: "0079_drop_provider_budget_for_org.sql", probe: "migration_0079_applied", kind: "rpc" },
   { file: "0080_drop_company_gaps.sql", probe: "migration_0080_applied", kind: "rpc" },
+  { file: "0081_learning_experiments.sql", probe: "migration_0081_applied", kind: "rpc" },
 ];
 
 /**

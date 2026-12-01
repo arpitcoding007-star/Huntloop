@@ -44,6 +44,8 @@
  * `opportunity_scores.rule_trace` beside the untouched `model_score`.
  */
 
+import { armFor } from "./experiments.ts";
+
 /* ── The row ─────────────────────────────────────────────────────────────── */
 
 export type RuleIntent = "prioritize" | "reject" | "boost" | "penalty";
@@ -80,6 +82,12 @@ export interface ScoringRule {
   basis: string | null;
   origin: "user" | "drafted" | "learned";
   isActive: boolean;
+  /**
+   * The open experiment testing this rule (0081), when there is one. While it
+   * is set, `applyRules` holds the rule back from a stable `holdoutPct` share
+   * of companies so its effect can be measured.
+   */
+  experiment?: { id: string; holdoutPct: number } | null;
 }
 
 /* ── The facts a rule may ask about ──────────────────────────────────────── */
@@ -427,6 +435,14 @@ export interface RuleTraceEntry {
   weight?: number;
   /** The floor imposed, for `floor`. */
   floorPriority?: RulePriority;
+  /** The experiment this rule is under (0081). */
+  experimentId?: string;
+  /**
+   * The rule matched and was held back from this company as the experiment's
+   * control. Its effect was NOT applied; it is in the trace so the verdict can
+   * be explained and so the arm is visible to anyone reading the score.
+   */
+  heldOut?: boolean;
 }
 
 export interface RuleOutcome {
@@ -471,6 +487,11 @@ export function applyRules(
   rules: ScoringRule[],
   facts: RuleFacts,
   verdict: { score: number; priority: RulePriority },
+  /**
+   * The unit experiments assign arms by — the company id. Without it no rule
+   * is held back, which is what a preview on the scoring screen wants.
+   */
+  unitId?: string,
 ): RuleOutcome {
   const trace: RuleTraceEntry[] = [];
   let score = verdict.score;
@@ -492,9 +513,15 @@ export function applyRules(
     }
     if (!fired) continue;
 
+    const tested = rule.experiment ? { experimentId: rule.experiment.id } : {};
+    if (rule.experiment && unitId && armFor(rule.experiment.id, unitId, rule.experiment.holdoutPct) === "control") {
+      trace.push({ ruleId: rule.id, name: rule.name, effect: rule.effect, ...tested, heldOut: true });
+      continue;
+    }
+
     if (rule.effect === "adjust" && rule.weight !== null) {
       score += rule.weight;
-      trace.push({ ruleId: rule.id, name: rule.name, effect: "adjust", weight: rule.weight });
+      trace.push({ ruleId: rule.id, name: rule.name, effect: "adjust", weight: rule.weight, ...tested });
       continue;
     }
 
@@ -504,13 +531,14 @@ export function applyRules(
         name: rule.name,
         effect: "floor",
         floorPriority: rule.floorPriority,
+        ...tested,
       });
       if (rank(rule.floorPriority) < rank(priority)) priority = rule.floorPriority;
       continue;
     }
 
     if (rule.effect === "veto") {
-      trace.push({ ruleId: rule.id, name: rule.name, effect: "veto" });
+      trace.push({ ruleId: rule.id, name: rule.name, effect: "veto", ...tested });
       // First veto wins and is the one named. A second would be equally true
       // and reporting a list of them tells the user nothing more about what to
       // do, which is what a priority reason is for.

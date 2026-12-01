@@ -1073,6 +1073,20 @@ Content: Last 30 days stat cards (Total spend, Cache hit rate, Failed, No outcom
 
 **Empty:** "Nothing analysed yet". Endpoint of the learning loop: inactive rule on Scoring (§10.4) → activated by a human; or a Memory entry (§9.4).
 
+**Experiments** (`#experiments`, 0081). Undecided findings are ordered by `findingPriority`. Accepting a finding with a proposal also creates a `learning_experiments` row (refused with a reason when `maxConcurrent` tests are already open); a rule's experiment is **pending** until the rule is activated on Scoring, a note's starts at once. The success message adds "It is tested against a held-out N% of companies…".
+
+| Element | Shown when | Action |
+|---|---|---|
+| Summary: Need a decision / Collecting / Kept / Reverted | Always | — |
+| "Nothing is being tested yet" | No experiments | — |
+| Experiment card: name, kind, predicted metric and direction, holdout %, status badge, hypothesis | Per experiment | — |
+| Results table: With the change / Held back / Everyone else — measured, converted, rate, still maturing; the verdict sentence, difference and 95% interval, day N of at most M | Once evaluated | — |
+| **Keep for everyone** (`canAdmin`, live data) | running, supported, inconclusive, harmful | SA `decideExperimentAction({decision:"keep"})` → status kept; the holdout ends |
+| **Revert** (`canAdmin`, live data) | the above, and kept | SA `decideExperimentAction({decision:"revert"})` → status reverted; rule deactivated or note paused |
+| **How changes are tested** (`canAdmin`, live data) | Always | Held back %, minimum per group, observation window, deadline, tests at once, automatic revert → SA `saveLearningSettingsAction` ("Saved. New experiments use these terms; running ones keep theirs.") |
+
+Daily, `evaluate_experiments` writes each live experiment's result, moves it to supported / inconclusive / harmful, or (with automatic revert on) reverts a harmful one and switches its rule off or pauses its note. Each verdict notifies owners and admins (`experiment_verdict`, linking here). Procedure and statistics: [docs/architecture/learning-loop.md](docs/architecture/learning-loop.md).
+
 The "tighten-icp" nudge's promise is kept on ICP settings (§10.3): **Suggested from your decisions** proposes additions drawn from the companies this workspace took on, each naming the companies behind it (M-12, fixed).
 
 ### 9.4 Memory `/{org}/memory`

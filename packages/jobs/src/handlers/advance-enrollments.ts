@@ -38,6 +38,7 @@ import {
 } from "@huntloop/ai";
 import { parseOrgProfile, voiceGuidance } from "@huntloop/db/org-profile";
 import { asGuidance, asReference, resolvePreferences } from "@huntloop/db/preferences";
+import { memoryHoldout } from "../experiments.ts";
 import { isSendableEmail, isVerifiedEmail } from "@huntloop/db/contact";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import { pickMailbox } from "../mailbox/index.ts";
@@ -797,6 +798,16 @@ export async function loadGuidance(
      read here rather than passed in because a step that cannot read it should
      write in the default voice rather than fail to send. */
   const { data: org } = await scope.organization("settings").maybeSingle();
+
+  /* A note under test (0081) is held back from a stable share of
+     opportunities, so its effect on replies can be measured against drafts
+     written without it. */
+  const heldOut = await memoryHoldout(
+    scope,
+    opportunity?.id ? String(opportunity.id) : null,
+    resolved.applied.flatMap((p) => (p.id ? [p.id] : [])),
+  );
+  if (heldOut.size) resolved.applied = resolved.applied.filter((p) => !p.id || !heldOut.has(p.id));
 
   const voice = voiceGuidance(parseOrgProfile(org?.settings).voice);
   const memoryIds = resolved.applied.flatMap((p) => (p.id ? [p.id] : []));

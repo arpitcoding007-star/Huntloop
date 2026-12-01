@@ -239,6 +239,7 @@ does not read as though work remains where it does not.
 | `NEXT_PUBLIC_POSTHOG_KEY` | The onboarding funnel emitting anything at all |
 | One query in the SQL editor | `DB-05b` — `select * from cron.job`, the only way to see whether `0006` scheduled |
 | A second seeded org, or a hosted test project | `TEST-02c` — the membership-guard 404 needs an org the user is *not* in |
+| Migration 0081, the engine running, and `ANTHROPIC_API_KEY` | The learning loop on live data: findings, experiments, daily verdicts and automatic revert. Built and validated in simulation ([The learning loop](../docs/architecture/learning-loop.md)); the next steps that need no credential are listed there as planned |
 
 Two rows have now left this table. "A migrated Supabase project with seed data"
 went when the project was connected and `npm run db:seed` made the rows

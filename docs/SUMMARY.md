@@ -42,6 +42,7 @@
 * [Database](architecture/database.md)
 * [Data model](architecture/data-model.md)
 * [The engine: queue, jobs, sweepers](architecture/engine.md)
+* [The learning loop](architecture/learning-loop.md)
 * [AI subsystem](architecture/ai.md)
 * [Data providers](architecture/providers.md)
 * [CRM integration](architecture/crm.md)

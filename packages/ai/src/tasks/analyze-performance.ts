@@ -159,6 +159,18 @@ export interface AnalyzeInput {
   existingRules: { name: string; description: string }[];
   /** House style already on file, for the same reason. */
   existingGuidance: string[];
+  /**
+   * What earlier analyses proposed and what became of it (0081): experiments
+   * with their verdicts, and findings a person rejected. Rendered as lessons
+   * the model must not contradict without new evidence.
+   */
+  ledger?: string[];
+  /**
+   * Proposals that must never come back: rejected, reverted, or under test
+   * now. Enforced in `parse`, because a prompt instruction is a request and
+   * this is a rule.
+   */
+  blocked?: { ruleNames: string[]; expressions: string[]; memories: string[] };
 }
 
 /* ── Output ──────────────────────────────────────────────────────────────── */
@@ -360,6 +372,24 @@ Effects:
 
 A condition on a fact nobody gathers is false, not true, so a rule keyed on
 \`missing\` will fire on every company Huntloop has not finished researching.
+
+## What has been tried before
+
+You are given a ledger of earlier proposals and what became of them. Every
+approved change was tested against a held-out group, so these are measured
+results, not opinions:
+
+  VALIDATED     The data supported it. Build on it; do not propose it again.
+  FAILED        The data contradicted it and it was reverted. Do not propose
+                it or a near copy. If this period's records suggest the
+                opposite, that is a finding worth making.
+  INCONCLUSIVE  No clear answer. Propose it again only with clearly more
+                support than before, and say what changed.
+  UNDER TEST    Running now. Propose nothing that overlaps it until it has a
+                verdict, or the two effects cannot be told apart.
+  REJECTED      A person declined it. Do not propose it again.
+
+A ledger with nothing new to add to is a good reason to return no findings.
 
 ## What you must not do
 
@@ -589,6 +619,9 @@ export const analyzePerformance: LLMTask<AnalyzeInput, PerformanceAnalysis> = {
       "House style already on file — do not restate these:",
       guidance,
       "",
+      "The learning ledger — what was tried before and what it showed:",
+      input.ledger?.length ? input.ledger.map((l) => `  - ${l}`).join("\n") : "  (nothing tested yet)",
+      "",
       "Cite every finding with ids from the records above. An empty findings " +
         "list is a valid answer.",
     ].join("\n");
@@ -725,6 +758,12 @@ export const analyzePerformance: LLMTask<AnalyzeInput, PerformanceAnalysis> = {
 
       const proposal = parseProposal(item.proposal, headline, existingRuleNames);
 
+      /* The ledger, enforced. A proposal that was rejected, failed its test,
+         or is being tested now is dropped here whatever the prompt said: the
+         loop must never spend a person's attention, or an experiment slot, on
+         a change it already has an answer to. */
+      if (proposal && isBlocked(proposal, input.blocked)) continue;
+
       findings.push({
         kind: kind as FindingKind,
         headline,
@@ -828,6 +867,30 @@ function citedFrom(
     if (!out.includes(id)) out.push(id);
   }
   return out;
+}
+
+/** A canonical form of an expression: keys sorted, so field order never hides a repeat. */
+export function canonicalExpression(expression: unknown): string {
+  const sort = (v: unknown): unknown =>
+    Array.isArray(v)
+      ? v.map(sort)
+      : v && typeof v === "object"
+        ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, sort((v as Record<string, unknown>)[k])]))
+        : typeof v === "string"
+          ? v.trim().toLowerCase()
+          : v;
+  return JSON.stringify(sort(expression));
+}
+
+const normal = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+
+function isBlocked(proposal: FindingProposal, blocked: AnalyzeInput["blocked"]): boolean {
+  if (!blocked) return false;
+  if (proposal.type === "memory") return blocked.memories.map(normal).includes(normal(proposal.content));
+  return (
+    blocked.ruleNames.map(normal).includes(normal(proposal.name)) ||
+    blocked.expressions.includes(canonicalExpression(proposal.expression))
+  );
 }
 
 function parseProposal(

@@ -124,6 +124,12 @@ export interface OrgProfile {
   compliance: OrgComplianceSettings;
   followup: OrgFollowupSettings;
   goals: OrgGoals;
+  /**
+   * `settings.learning` (0081), carried through as stored. Parsed and bounded
+   * by `parseLearningSettings`; kept here only so that saving any other
+   * setting does not silently drop it.
+   */
+  learning: Record<string, unknown>;
 }
 
 /**
@@ -144,6 +150,7 @@ export function parseOrgProfile(settings: unknown): OrgProfile {
   const compliance = object(root.compliance);
   const followup = object(root.followup);
   const goals = object(root.goals);
+  const learning = object(root.learning);
 
   const tone = typeof voice.tone === "string" && isOrgTone(voice.tone) ? voice.tone : null;
 
@@ -160,6 +167,7 @@ export function parseOrgProfile(settings: unknown): OrgProfile {
       touchesPerWeek: goal(goals.touchesPerWeek, GOAL_RANGE.touchesPerWeek),
       meetingsPerMonth: goal(goals.meetingsPerMonth, GOAL_RANGE.meetingsPerMonth),
     },
+    learning: { ...learning },
   };
 }
 
@@ -202,6 +210,7 @@ export function serializeOrgProfile(profile: OrgProfile): Record<string, unknown
   if (Object.keys(followup).length) out.followup = followup;
   if (Object.keys(engine).length) out.engine = engine;
   if (Object.keys(compliance).length) out.compliance = compliance;
+  if (Object.keys(profile.learning ?? {}).length) out.learning = profile.learning;
   return out;
 }
 

@@ -32,7 +32,10 @@ Huntloop treats an opportunity as a **claim that has to be evidenced**.
 6. It ranks the **buyers** inside that company by fit, not by seniority alone.
 7. It **drafts and sends** outreach through your own mailbox, at an autonomy
    level you choose, and reads the replies back.
-8. It **learns** from outcomes and proposes scoring rules a human approves.
+8. It **learns** from outcomes and proposes changes a human approves, then
+   **tests** each one against a held-back group and keeps it only if the data
+   agrees. What failed is remembered, so the next round does not repeat it
+   ([The learning loop](../architecture/learning-loop.md)).
 
 ## The unit of the product
 

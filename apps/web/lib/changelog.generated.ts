@@ -13,6 +13,33 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "Every change Huntloop learns is now tested before it is trusted. Approving a finding that adds a scoring rule or a writing note starts an experiment: the change applies to most companies and is held back from a random 20%, and a daily check compares the two groups with a statistical test. You see the hypothesis, the counts and rates per group, the p-value and the interval on What we've learned → Experiments, and decide to keep or revert.",
+          "A learned change that makes results worse is switched off automatically, and owners and admins are told. Workspaces can turn this off.",
+          "The weekly analysis now reads what earlier changes showed: what was validated, what failed, what is under test and what was rejected. It cannot propose a failed or rejected change again.",
+          "Owners and admins can set how changes are tested: the share held back, the minimum sample, the observation window, the deadline, how many tests run at once, and automatic revert."
+        ]
+      },
+      {
+        "title": "Changed",
+        "entries": [
+          "Undecided findings are listed in order of expected value: confidence, support, agreement and how directly approving one changes what Huntloop does."
+        ]
+      },
+      {
+        "title": "UI and UX",
+        "entries": [
+          "The home page explains that approved changes are tested against a held-back group, with a new answer on whether Huntloop improves over time."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.3",
     "date": "2026-12-01",
     "sections": [

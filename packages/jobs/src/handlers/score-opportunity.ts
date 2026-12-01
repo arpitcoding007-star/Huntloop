@@ -51,6 +51,7 @@ import {
   type ScoringRule,
 } from "@huntloop/db/rules";
 import { embedded } from "../scope.ts";
+import { HOLDOUT_STATUSES, recordRuleExposures } from "../experiments.ts";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -177,6 +178,9 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
       await loadCompetitorRelations(ctx, companyId),
     ),
     { score: qualification.score, priority: qualification.priority as RulePriority },
+    /* Experiments (0081) assign arms by company, so a rescore keeps it in the
+       same arm and the opportunity row need not exist yet. */
+    companyId,
   );
 
   /* A veto is a customer policy statement, and the reason has to say so. The
@@ -354,6 +358,8 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
   });
 
   if (scoreError) return { ok: false, error: `score_opportunity: ${scoreError.message}` };
+
+  await recordRuleExposures(scope, rules, ruled.trace, opportunityId);
 
   /* Evidence, including the unknowns. §78: a verdict that lists only what
      supports it is an argument rather than an assessment, and the unknowns are
@@ -562,6 +568,21 @@ async function loadRules(ctx: JobContext, icpId: string): Promise<ScoringRule[]>
     return [];
   }
 
+  /* The open experiment on each rule (0081). Read separately so a database
+     without the table scores exactly as before, with no holdout. */
+  const experiments = new Map<string, { id: string; holdoutPct: number }>();
+  const ids = (data ?? []).map((row: { id: unknown }) => String(row.id));
+  if (ids.length) {
+    const { data: open } = await ctx.scope
+      .select("learning_experiments", "id, subject_id, holdout_pct")
+      .eq("subject_type", "scoring_rule")
+      .in("status", HOLDOUT_STATUSES)
+      .in("subject_id", ids);
+    for (const row of (open ?? []) as { id: string; subject_id: string; holdout_pct: number }[]) {
+      experiments.set(String(row.subject_id), { id: String(row.id), holdoutPct: Number(row.holdout_pct) });
+    }
+  }
+
   const rules: ScoringRule[] = [];
   for (const row of data ?? []) {
     try {
@@ -577,6 +598,7 @@ async function loadRules(ctx: JobContext, icpId: string): Promise<ScoringRule[]>
         basis: row.basis ?? null,
         origin: row.origin ?? "user",
         isActive: true,
+        experiment: experiments.get(String(row.id)) ?? null,
       });
     } catch (e) {
       console.error(

@@ -152,6 +152,27 @@ test.describe("learn", () => {
        screen has to make accepting it feel complete. */
     await expect(page.getByText(/nothing to apply automatically/i).first()).toBeVisible();
   });
+
+  test("every approved change shows what it is being tested against, and the result", async ({ page }) => {
+    const errors = watchForErrors(page);
+    await page.goto(`/${ORG}/learn#experiments`);
+    const experiments = page.locator("#experiments");
+
+    await expect(experiments.getByRole("heading", { name: "Experiments" })).toBeVisible();
+    /* A verdict is only worth acting on if a person can check it: both
+       groups, their counts, and the test's own numbers. */
+    const supported = experiments.locator("article, div").filter({ hasText: "Recently funded fintech" }).first();
+    await expect(supported.getByText("Supported", { exact: true })).toBeVisible();
+    await expect(supported.getByRole("rowheader", { name: "Held back" })).toBeVisible();
+    await expect(supported.getByRole("rowheader", { name: "Everyone else" })).toBeVisible();
+    await expect(supported.getByText(/p = 0\.0011/)).toBeVisible();
+    /* The guardrail's decision is labelled as the engine's, not a person's. */
+    await expect(experiments.getByText(/Reverted automatically on/)).toBeVisible();
+    /* Demo data: nothing to decide, so no buttons that could not save. */
+    await expect(experiments.getByRole("button", { name: "Keep for everyone" })).toHaveCount(0);
+
+    expect(errors, "the page threw while rendering").toEqual([]);
+  });
 });
 
 test.describe("companies", () => {

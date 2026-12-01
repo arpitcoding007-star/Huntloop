@@ -93,6 +93,8 @@ export type JobName =
   | "check_mailbox_domain"
   /* P2-4: facts a company's homepage states about itself, read without a model. */
   | "profile_company"
+  /* 0081: the learning loop's verdicts — measure every live experiment daily. */
+  | "evaluate_experiments"
   /* 0060: Exchange — match open needs against offerings, and keep them current. */
   | "schedule_matching"
   | "match_needs"

@@ -599,7 +599,16 @@ function Learn({ approved, onApprove }: { approved: Approved; onApprove: () => v
       <Li
         end={
           <span className={approved > 1 ? undefined : "mut"}>
-            {approved > 1 ? "Uses your rule when scored" : "Nothing changes yet"}
+            {approved > 1 ? "Held back from 20% to measure it" : "Starts when the rule is on"}
+          </span>
+        }
+      >
+        Test
+      </Li>
+      <Li
+        end={
+          <span className={approved > 1 ? undefined : "mut"}>
+            {approved > 1 ? "Kept only if the data agrees" : "Nothing changes yet"}
           </span>
         }
       >

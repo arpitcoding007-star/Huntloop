@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import type { FindingProposal } from "@huntloop/ai";
 import { InvalidRuleError, validateRule } from "@huntloop/db/rules";
+import { parseLearningSettings, predictionFor, type LearningSettings } from "@huntloop/db/experiments";
+import { z } from "zod";
 import {
   currentUserId,
   fail,
@@ -12,6 +14,7 @@ import {
 } from "../../../../lib/data/org";
 import { uuidSchema } from "../../../../lib/validation";
 import { engineReadiness } from "../../../../lib/data/engine";
+import { recordAudit } from "../../../../lib/data/audit";
 
 /**
  * Learning — requesting an analysis, and deciding on what it found.
@@ -136,6 +139,22 @@ export async function approveFindingAction(
       return ok<Applied>({ applied: null }, "That finding has already been decided.");
     }
 
+    /* 0081: every applied change is tested, and only so many at once — two
+       changes running together on overlapping companies cannot be told apart,
+       so a fourth would make all four unreadable. Checked before anything is
+       claimed, so a refusal leaves the finding exactly as it was. */
+    const applies = Boolean((finding.proposal as FindingProposal | null)?.type);
+    const settings = await learningSettings(db, orgId);
+    if (applies) {
+      const open = await openExperiments(db, orgId);
+      if (open !== null && open >= settings.maxConcurrent) {
+        return fail(
+          `${open} learned changes are already being tested, which is this workspace's limit. ` +
+            "Decide one of them under Experiments first, so each result stays attributable to one change.",
+        );
+      }
+    }
+
     /* PANEL-312: claimed before anything is created. Two people approving at
        once used to create the rule or memory twice and only then find out. A
        failure below gives the claim back. */
@@ -243,19 +262,31 @@ export async function approveFindingAction(
 
     if (markError) return fail(`That finding could not be marked: ${markError.message}`);
 
+    /* 0081: the change becomes a tested hypothesis. A rule's experiment waits
+       for the rule to be activated (the trigger starts it); a note is live
+       the moment it is saved, so its experiment starts now. */
+    let tested = false;
+    if (appliedType && appliedId && proposal) {
+      tested = await startExperiment(db, orgId, userId, parsed.data, appliedType, appliedId, proposal, settings);
+    }
+    const testing = tested
+      ? ` It is tested against a held-out ${settings.holdoutPct}% of companies, and you'll be told when the data says whether it works.`
+      : "";
+
     revalidatePath(`/${org}/learn`);
     if (appliedType === "scoring_rule") {
       revalidatePath(`/${org}/settings/scoring`);
       return ok<Applied>(
         { applied: appliedType },
-        "Approved. The rule is waiting under Settings → Scoring, and is not applying to anything until you activate it there.",
+        "Approved. The rule is waiting under Settings → Scoring, and is not applying to anything until you activate it there." +
+          testing,
       );
     }
     if (appliedType === "memory") {
       revalidatePath(`/${org}/memory`);
       return ok<Applied>(
         { applied: appliedType },
-        "Approved, and added to Memory. Everything Huntloop writes from now on reads it.",
+        "Approved, and added to Memory. Everything Huntloop writes from now on reads it." + testing,
       );
     }
     return ok<Applied>({ applied: null }, "Approved. Nothing to apply — this one was for you to read.");
@@ -296,4 +327,227 @@ export async function rejectFindingAction(
     revalidatePath(`/${org}/learn`);
     return ok(undefined, "Rejected. Nothing was applied.");
   });
+}
+
+/* ── Experiments (0081) ──────────────────────────────────────────────────── */
+
+type Db = Parameters<Parameters<typeof mutate>[2]>[0]["db"];
+
+async function learningSettings(db: Db, orgId: string): Promise<LearningSettings> {
+  const { data } = await db.from("organizations").select("settings").eq("id", orgId).maybeSingle();
+  return parseLearningSettings((data as { settings?: unknown } | null)?.settings);
+}
+
+/** Experiments still collecting or awaiting a decision. Null before 0081. */
+async function openExperiments(db: Db, orgId: string): Promise<number | null> {
+  const { count, error } = await db
+    .from("learning_experiments")
+    .select("id", { count: "exact", head: true })
+    .eq("org_id", orgId)
+    .in("status", ["pending", "running", "supported", "harmful", "inconclusive"]);
+  return error ? null : (count ?? 0);
+}
+
+/**
+ * The change just applied, as a hypothesis with a prediction. Returns false
+ * (and the change stays applied) on a database without 0081, or if the row
+ * cannot be written: an untested change is the pre-0081 behaviour, not a
+ * reason to undo what the person approved.
+ */
+async function startExperiment(
+  db: Db,
+  orgId: string,
+  userId: string | null,
+  findingId: string,
+  subjectType: "scoring_rule" | "memory",
+  subjectId: string,
+  proposal: FindingProposal,
+  settings: LearningSettings,
+): Promise<boolean> {
+  const prediction =
+    proposal.type === "memory"
+      ? predictionFor({ type: "memory", content: proposal.content })
+      : predictionFor({
+          type: "scoring_rule",
+          rule: { name: proposal.name, effect: proposal.effect, weight: proposal.effect === "adjust" ? proposal.weight : null },
+        });
+  const snapshot =
+    proposal.type === "memory"
+      ? { name: proposal.content.slice(0, 120), content: proposal.content }
+      : {
+          name: proposal.name,
+          effect: proposal.effect,
+          weight: proposal.effect === "adjust" ? proposal.weight : null,
+          floorPriority: proposal.effect === "floor" ? proposal.floorPriority : null,
+          expression: proposal.expression,
+          summary: proposal.summary,
+        };
+  const live = subjectType === "memory";
+  const { error } = await db.from("learning_experiments").insert({
+    org_id: orgId,
+    finding_id: findingId,
+    subject_type: subjectType,
+    subject_id: subjectId,
+    subject_snapshot: snapshot,
+    design: prediction.design,
+    hypothesis: prediction.hypothesis.slice(0, 600),
+    metric: prediction.metric,
+    predicted_direction: prediction.direction,
+    holdout_pct: settings.holdoutPct,
+    min_per_arm: settings.minPerArm,
+    observation_days: settings.observationDays,
+    max_days: settings.maxDays,
+    status: live ? "running" : "pending",
+    started_at: live ? new Date().toISOString() : null,
+    created_by: userId,
+  });
+  if (error) console.error(`approveFinding: the experiment was not created (${error.message})`);
+  return !error;
+}
+
+const decisionSchema = z.object({
+  id: uuidSchema,
+  decision: z.enum(["keep", "revert"]),
+  note: z.string().trim().max(600).optional(),
+});
+
+/**
+ * Keep or revert a tested change.
+ *
+ * Keep ends the holdout: the change applies to every company from the next
+ * score or draft. Revert switches the rule off or pauses the note, and the
+ * ledger keeps the result so the next analysis does not propose it again.
+ * Admins only: either answer changes how every company is treated.
+ */
+export async function decideExperimentAction(
+  org: string,
+  input: { id: string; decision: "keep" | "revert"; note?: string },
+): Promise<ActionResult<undefined>> {
+  const parsed = decisionSchema.safeParse(input);
+  if (!parsed.success) return fail("That decision isn't valid.");
+  const { id, decision, note } = parsed.data;
+
+  return mutate(
+    org,
+    "decideExperiment",
+    async ({ db, orgId }) => {
+      const userId = await currentUserId(db);
+      const { data: experiment, error } = await db
+        .from("learning_experiments")
+        .select("id, status, subject_type, subject_id")
+        .eq("id", id)
+        .eq("org_id", orgId)
+        .maybeSingle();
+      if (error) return fail(`That experiment could not be read: ${error.message}`);
+      if (!experiment) return fail("That experiment no longer exists.");
+
+      const status = String(experiment.status);
+      const decidable =
+        decision === "keep"
+          ? ["running", "supported", "inconclusive", "harmful"]
+          : ["running", "supported", "inconclusive", "harmful", "kept"];
+      if (!decidable.includes(status)) return fail("That experiment has already been decided.");
+
+      const { data: updated, error: updateError } = await db
+        .from("learning_experiments")
+        .update({
+          status: decision === "keep" ? "kept" : "reverted",
+          decided_at: new Date().toISOString(),
+          decided_by: userId,
+          decision_note: note || null,
+        })
+        .eq("id", id)
+        .eq("org_id", orgId)
+        .eq("status", status)
+        .select("id");
+      if (updateError) return fail(`That decision could not be saved: ${updateError.message}`);
+      if (!updated?.length) return fail("Someone else decided this experiment a moment ago.");
+
+      if (decision === "revert") {
+        const { error: undoError } =
+          experiment.subject_type === "scoring_rule"
+            ? await db
+                .from("scoring_rules")
+                .update({ is_active: false, approved_by: null, approved_at: null })
+                .eq("id", String(experiment.subject_id))
+                .eq("org_id", orgId)
+            : await db
+                .from("memories")
+                .update({ status: "paused" })
+                .eq("id", String(experiment.subject_id))
+                .eq("org_id", orgId);
+        if (undoError) {
+          return fail(`The decision was saved, but the change could not be switched off: ${undoError.message}`);
+        }
+      }
+      await recordAudit(db, orgId, {
+        action: decision === "keep" ? "experiment.kept" : "experiment.reverted",
+        targetType: "learning_experiment",
+        targetId: id,
+        meta: { from: status, subject: String(experiment.subject_type) },
+      });
+
+      revalidatePath(`/${org}/learn`);
+      revalidatePath(`/${org}/settings/scoring`);
+      return ok(
+        undefined,
+        decision === "keep"
+          ? "Kept. It now applies to every company, and the result stays in the ledger."
+          : "Reverted. It no longer applies, and the next analysis will not propose it again.",
+      );
+    },
+    { minRole: "admin" },
+  );
+}
+
+const settingsSchema = z.object({
+  holdoutPct: z.number().int().min(5).max(50),
+  minPerArm: z.number().int().min(5).max(1000),
+  observationDays: z.number().int().min(7).max(180),
+  maxDays: z.number().int().min(14).max(365),
+  maxConcurrent: z.number().int().min(1).max(10),
+  autoRevert: z.boolean(),
+});
+
+/**
+ * How this workspace tests what it learns. Applies to experiments started
+ * after the change; a running experiment keeps the terms it started with, or
+ * its result would mean nothing.
+ */
+export async function saveLearningSettingsAction(
+  org: string,
+  input: z.infer<typeof settingsSchema>,
+): Promise<ActionResult<undefined>> {
+  const parsed = settingsSchema.safeParse(input);
+  if (!parsed.success) return fail("Those settings are out of range.");
+  if (parsed.data.maxDays <= parsed.data.observationDays) {
+    return fail("The deadline must be longer than the observation window, or nothing could be measured in time.");
+  }
+
+  return mutate(
+    org,
+    "saveLearningSettings",
+    async ({ db, orgId }) => {
+      const { data: current, error: readError } = await db
+        .from("organizations")
+        .select("settings")
+        .eq("id", orgId)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (readError) return fail(`The settings could not be read: ${readError.message}`);
+      const settings = { ...((current?.settings as Record<string, unknown> | null) ?? {}) };
+      settings.learning = { ...((settings.learning as Record<string, unknown> | undefined) ?? {}), ...parsed.data };
+      const { error } = await db.from("organizations").update({ settings }).eq("id", orgId).is("deleted_at", null);
+      if (error) return fail(`The settings could not be saved: ${error.message}`);
+      await recordAudit(db, orgId, {
+        action: "learning_settings.updated",
+        targetType: "organization",
+        targetId: orgId,
+        meta: parsed.data,
+      });
+      revalidatePath(`/${org}/learn`);
+      return ok(undefined, "Saved. New experiments use these terms; running ones keep theirs.");
+    },
+    { minRole: "admin" },
+  );
 }

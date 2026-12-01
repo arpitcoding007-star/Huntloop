@@ -114,7 +114,7 @@ same mechanism as everything else.
 |---|---|---|
 | Every tick | `<name>` | `schedule_scans`, `schedule_syncs`, `schedule_sends`, `advance_enrollments`, `schedule_discovery`, `schedule_recomputes`, `schedule_signal_fetches` |
 | Hourly | `<name>:<YYYY-MM-DDTHH>` | `schedule_learning` |
-| Daily | `<name>:<YYYY-MM-DD>` | `enforce_retention` |
+| Daily | `<name>:<YYYY-MM-DD>` | `enforce_retention`, `evaluate_experiments` |
 
 A missed hour or day costs nothing: being *due* is decided inside the handler
 from the data, not from having been enqueued.
@@ -147,6 +147,7 @@ everything.
 | `schedule_learning` | Whose last analysis was > 6 days ago? | `analyze_performance` |
 | `advance_enrollments` | Which enrollments are due to step? | `send_message` |
 | `enforce_retention` | Is anything past an org's retention window? | — (deletes) |
+| `evaluate_experiments` | Which learning experiments are live? Measure, judge, notify; revert a change that hurts ([The learning loop](learning-loop.md)) | — (writes verdicts) |
 
 ### Per-org work
 

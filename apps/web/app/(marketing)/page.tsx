@@ -223,7 +223,10 @@ function HowItWorks() {
       <div className="f">
         <div className="hd">
           <h2 className="rise">One loop. Intelligence in motion.</h2>
-          <p className="lead">Drag the dot from first clue to first reply. The last stretch waits for you.</p>
+          <p className="lead">
+            Drag the dot from first clue to first reply. The last stretch waits for you, and every change you
+            approve is tested against a held-back group before it is trusted.
+          </p>
         </div>
         <Loop />
       </div>

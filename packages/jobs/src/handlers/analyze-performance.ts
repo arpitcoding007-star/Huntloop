@@ -31,6 +31,7 @@
 import {
   MIN_LEARNING_SIGNALS,
   analyzePerformance as analyzePerformanceTask,
+  canonicalExpression,
   countSignals,
   type AnalyzeInput,
   type CompetitorRecord,
@@ -39,6 +40,7 @@ import {
   type OutcomeRecord,
   type SourcePerformance,
 } from "@huntloop/ai";
+import { ledgerGuidance, type LedgerEntry } from "@huntloop/db/experiments";
 import { embedded } from "../scope.ts";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import { inChunks } from "../in-chunks.ts";
@@ -96,7 +98,7 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
     return { ok: false, error };
   }
 
-  const [outcomes, decisions, existingRules, existingGuidance, competitors, demand] =
+  const [outcomes, decisions, existingRules, existingGuidance, competitors, demand, ledger] =
     await Promise.all([
       loadOutcomes(ctx, windowStart, windowEnd),
       loadDecisions(ctx, windowStart, windowEnd),
@@ -104,6 +106,7 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
       loadGuidance(ctx),
       loadCompetitors(ctx, windowStart, windowEnd),
       loadDemand(ctx),
+      loadLedger(ctx),
     ]);
 
   const signals = countSignals({ outcomes, decisions });
@@ -195,6 +198,8 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
     demand,
     existingRules,
     existingGuidance,
+    ledger: ledger.lines,
+    blocked: ledger.blocked,
   };
 
   let analysis;
@@ -754,6 +759,72 @@ async function loadGuidance(ctx: JobContext): Promise<string[]> {
   return ((data ?? []) as Record<string, unknown>[])
     .map((row) => String(row.content ?? "").trim())
     .filter(Boolean);
+}
+
+/**
+ * The learning ledger (0081): what earlier analyses proposed and what became
+ * of it. Experiments carry a measured verdict; rejected findings carry a
+ * person's "no". Both are lessons the next analysis must not contradict
+ * without new evidence, and the blocked list is enforced in the task's parse.
+ *
+ * A database without 0081 reads only the rejected findings.
+ */
+export async function loadLedger(
+  ctx: Pick<JobContext, "scope">,
+): Promise<{ lines: string[]; blocked: { ruleNames: string[]; expressions: string[]; memories: string[] } }> {
+  const entries: LedgerEntry[] = [];
+  const blocked = { ruleNames: [] as string[], expressions: [] as string[], memories: [] as string[] };
+  const block = (snapshot: Record<string, unknown> | null) => {
+    if (!snapshot) return;
+    if (typeof snapshot.name === "string" && snapshot.name) blocked.ruleNames.push(snapshot.name);
+    if (snapshot.expression) blocked.expressions.push(canonicalExpression(snapshot.expression));
+    if (typeof snapshot.content === "string" && snapshot.content) blocked.memories.push(snapshot.content);
+  };
+
+  const yearAgo = new Date(Date.now() - 365 * 86_400_000).toISOString();
+  const { data: experiments } = await ctx.scope
+    .select("learning_experiments", "subject_snapshot, hypothesis, status, result, decided_at")
+    .gte("created_at", yearAgo)
+    .order("created_at", { ascending: false })
+    .limit(40);
+  for (const row of (experiments ?? []) as Record<string, unknown>[]) {
+    const snapshot = (row.subject_snapshot ?? null) as Record<string, unknown> | null;
+    const status = String(row.status) as LedgerEntry["status"];
+    if (status === "cancelled") continue;
+    const result = (row.result ?? null) as { reason?: string } | null;
+    entries.push({
+      kind: "experiment",
+      subject: String(snapshot?.name ?? snapshot?.content ?? "a learned change"),
+      hypothesis: String(row.hypothesis ?? ""),
+      status,
+      evidence: result?.reason ?? null,
+      decidedAt: (row.decided_at as string | null) ?? null,
+    });
+    /* Validated and kept changes are not blocked by name: they are already
+       in force, and `existingRules` refuses a duplicate on its own. */
+    if (["pending", "running", "harmful", "reverted", "inconclusive", "supported"].includes(status)) block(snapshot);
+  }
+
+  const halfYearAgo = new Date(Date.now() - 180 * 86_400_000).toISOString();
+  const { data: rejected } = await ctx.scope
+    .select("learning_findings", "headline, proposal, decided_at")
+    .eq("status", "rejected")
+    .gte("decided_at", halfYearAgo)
+    .order("decided_at", { ascending: false })
+    .limit(30);
+  for (const row of (rejected ?? []) as Record<string, unknown>[]) {
+    entries.push({
+      kind: "rejected_finding",
+      subject: String(row.headline ?? ""),
+      hypothesis: "",
+      status: "rejected",
+      evidence: null,
+      decidedAt: (row.decided_at as string | null) ?? null,
+    });
+    block((row.proposal ?? null) as Record<string, unknown> | null);
+  }
+
+  return { lines: ledgerGuidance(entries), blocked };
 }
 
 function daysBetween(from: Date, to: Date): number {

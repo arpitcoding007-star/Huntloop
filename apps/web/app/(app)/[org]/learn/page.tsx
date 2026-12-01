@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
-import { canWrite, currentViewer } from "../../../../lib/data/membership";
+import { canAdmin, canWrite, currentViewer } from "../../../../lib/data/membership";
+import { listExperiments } from "../../../../lib/data/experiments";
+import { ExperimentsPanel } from "./ExperimentsPanel";
 import { engineReadiness } from "../../../../lib/data/engine";
 import { getDb } from "../../../../lib/data/source";
 import { listLearningRuns } from "../../../../lib/data/learning";
@@ -34,7 +36,10 @@ export default async function LearnPage({
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const { data: runs, source } = await listLearningRuns(org);
+  const [{ data: runs, source }, { data: experiments }] = await Promise.all([
+    listLearningRuns(org),
+    listExperiments(org),
+  ]);
   /* The same readiness Sources uses: configured is not driven. */
   const db = source === "live" && viewer.kind === "member" ? await getDb() : null;
   const engine = await engineReadiness(db, viewer.kind === "member" ? viewer.orgId : null);
@@ -59,6 +64,15 @@ export default async function LearnPage({
           canWrite={canWrite(viewer)}
           engineRunning={engine.driven}
           engineConfigured={engine.configured}
+        />
+      </div>
+
+      <div className="mt-section">
+        <ExperimentsPanel
+          org={org}
+          experiments={experiments.experiments}
+          settings={experiments.settings}
+          canAdmin={source === "live" && canAdmin(viewer)}
         />
       </div>
     </div>

@@ -260,6 +260,127 @@ console.log("\nScoring and learning against the real schema (pass 22, V-04 and V
   eq("and a quiet one with nothing", perf.filter((p) => p.name === "A quiet feed").map((p) => [p.companiesFound, p.wins]), [[0, 0]]);
 }
 
+console.log("\nThe learning loop, end to end (0081)");
+{
+  /* One workspace, two learned rules, real scoring, real exposures, real
+     outcomes, the real evaluator: a rule the data supports waits for a person,
+     and a rule the data contradicts is switched off by itself. Then the next
+     analysis is told both, and cannot propose the failed one again. */
+  const ws = stranger;
+  const org = ws.orgId;
+  const icpId = (await backend.sql<{ id: string }>(`insert into icps (org_id, name, is_active, criteria) values ($1, 'Profile', true, '{"segments":["Software"]}') returning id`, [org]))[0]!.id;
+  /* 120 opportunities: past the free plan's 50, which would skip the rest. */
+  await backend.sql(`update organizations set plan_id = 'scale' where id = $1`, [org]);
+  const companies: Record<string, string[]> = { fintech: [], retail: [], other: [] };
+  for (const [industry, n] of [["fintech", 40], ["retail", 40], ["other", 40]] as const) {
+    for (let i = 0; i < n; i++) {
+      const [c] = await backend.sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name, industry) values ($1, $2, $3, $4) returning id`, [org, `${industry}-${i}.test`, `${industry} ${i}`, industry]);
+      companies[industry]!.push(c!.id);
+    }
+  }
+
+  // A member approves two findings: each becomes an inactive learned rule with a pending experiment.
+  const learnedRule = async (name: string, industry: string, weight: number) => {
+    const rule = await must("rule", ws.db.from("scoring_rules").insert({
+      org_id: org, name, expression: { field: "company.industry", op: "equals", value: industry },
+      effect: "adjust", weight, origin: "learned", is_active: false,
+    }).select("id").single()) as { id: string };
+    const exp = await must("experiment", ws.db.from("learning_experiments").insert({
+      org_id: org, subject_type: "scoring_rule", subject_id: rule.id,
+      subject_snapshot: { name, effect: "adjust", weight, expression: { field: "company.industry", op: "equals", value: industry } },
+      design: "segment", hypothesis: `${industry} converts ${weight > 0 ? "better" : "worse"}.`, metric: "positive",
+      predicted_direction: weight > 0 ? "up" : "down", holdout_pct: 50, min_per_arm: 10, observation_days: 30, max_days: 120,
+    }).select("id, status").single()) as { id: string; status: string };
+    return { rule: rule.id, exp: exp.id, pending: exp.status };
+  };
+  const boost = await learnedRule("Boost fintech", "fintech", 10);
+  const penalty = await learnedRule("Penalise retail", "retail", -10);
+  eq("an approved change waits, untested, until its rule is switched on", [boost.pending, penalty.pending], ["pending", "pending"]);
+  for (const r of [boost, penalty]) await must("activate", ws.db.from("scoring_rules").update({ is_active: true }).eq("id", r.rule).select("id"));
+  const status = async (id: string) => (await backend.sql<{ status: string }>(`select status from learning_experiments where id = $1`, [id]))[0]!.status;
+  eq("switching it on starts the experiment", [await status(boost.exp), await status(penalty.exp)], ["running", "running"]);
+
+  // Score every company through the real handler.
+  process.env.ANTHROPIC_API_KEY = "synthetic";
+  modelAnswer = {
+    companyName: "Prospect", priority: "warm", priorityReason: "Read as warm.", score: 50, scoreConfidence: "medium",
+    explanation: "Fits.", summary: "Summary.", recommendation: "Write to them.",
+    evidence: [{ claim: "Sells software", kind: "inference", confidence: "medium", sourceUrl: null, excerpt: null }],
+    brief: { identifiedProblem: null, currentApproach: null, potentialGap: null, potentialUseCase: null },
+    dimensions: SCORE_DIMENSIONS.map((label) => ({ label, value: 80, note: null })),
+  };
+  let scored = 0;
+  for (const id of Object.values(companies).flat()) {
+    const r = await HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: id, icpId }, job: {} as never, now: new Date() } as never);
+    if (r.ok) scored++;
+  }
+  modelAnswer = null;
+  delete process.env.ANTHROPIC_API_KEY;
+  eq("every company is scored", scored, 120);
+
+  const arms = async (exp: string) => Object.fromEntries((await backend.sql<{ arm: string; n: number }>(`select arm, count(*)::int as n from experiment_exposures where experiment_id = $1 group by arm`, [exp])).map((r) => [r.arm, r.n]));
+  const boostArms = await arms(boost.exp);
+  check("matching companies are split between the change and the holdout", boostArms.treatment! > 8 && boostArms.control! > 8 && boostArms.treatment! + boostArms.control! === 40, boostArms);
+  eq("and everyone else is the baseline", boostArms.baseline, 80);
+  const scores = await backend.sql<{ arm: string; score: number }>(
+    `select x.arm, s.score from experiment_exposures x join opportunity_scores s on s.opportunity_id = x.opportunity_id
+      where x.experiment_id = $1 and x.arm in ('treatment','control')`, [boost.exp]);
+  check("a treated company carries the rule and a held-back one does not", scores.every((s) => s.score === (s.arm === "treatment" ? 60 : 50)), scores.slice(0, 4));
+  const trace = (await backend.sql<{ t: { heldOut?: boolean; experimentId?: string }[] }>(
+    `select s.rule_trace as t from experiment_exposures x join opportunity_scores s on s.opportunity_id = x.opportunity_id
+      where x.experiment_id = $1 and x.arm = 'control' limit 1`, [boost.exp]))[0]!.t;
+  check("and its score says so: held out, under this experiment", trace.some((e) => e.heldOut && e.experimentId === boost.exp), trace);
+
+  // Time passes. Fintech (held back) converts at 60%, retail (held back) at 60%, everyone else at 10%.
+  await backend.sql(`update learning_experiments set started_at = now() - interval '60 days' where id in ($1, $2)`, [boost.exp, penalty.exp]);
+  await backend.sql(`update experiment_exposures set first_exposed_at = now() - interval '40 days' where experiment_id in ($1, $2)`, [boost.exp, penalty.exp]);
+  const convert = async (exp: string, arm: string, share: number) => {
+    const opps = await backend.sql<{ id: string }>(`select opportunity_id as id from experiment_exposures where experiment_id = $1 and arm = $2 order by opportunity_id`, [exp, arm]);
+    for (const o of opps.slice(0, Math.round(opps.length * share))) {
+      await backend.sql(`insert into outcomes (org_id, opportunity_id, kind, occurred_at) values ($1, $2, 'positive', now() - interval '30 days')`, [org, o.id]);
+    }
+  };
+  await convert(boost.exp, "control", 0.6);
+  await convert(penalty.exp, "control", 0.6);
+  const others = (await backend.sql<{ id: string }>(`select o.id from opportunities o join companies c on c.id = o.company_id where o.org_id = $1 and c.industry = 'other' order by o.id`, [org]));
+  for (const o of others.slice(0, 4)) await backend.sql(`insert into outcomes (org_id, opportunity_id, kind, occurred_at) values ($1, $2, 'positive', now() - interval '30 days')`, [org, o.id]);
+
+  const evaluated = await HANDLERS.evaluate_experiments!({ scope: OrgScope.global() as never, payload: {}, job: {} as never, now: new Date() } as never);
+  check("the evaluator runs", evaluated.ok, evaluated);
+  eq("the change the data supports waits for a person", await status(boost.exp), "supported");
+  eq("the change the data contradicts is reverted by itself", await status(penalty.exp), "reverted");
+  eq("and its rule is off", (await backend.sql<{ a: boolean }>(`select is_active as a from scoring_rules where id = $1`, [penalty.rule]))[0]!.a, false);
+  const supportedResult = (await backend.sql<{ r: { reason: string; p: number } }>(`select result as r from learning_experiments where id = $1`, [boost.exp]))[0]!.r;
+  check("the verdict states its rates and its p-value", /supports it: \d+\.\d% \(\d+ of \d+\) against \d+\.\d% \(\d+ of \d+\), p = 0\.0/.test(supportedResult.reason) && supportedResult.p < 0.01, supportedResult);
+  const told = await backend.sql<{ title: string }>(`select title from notifications where org_id = $1 and kind = 'experiment_verdict' order by title`, [org]);
+  eq("the owner is told about both", told.map((t) => t.title), [
+    "Boost fintech: the data supports it. Keep it?",
+    "Penalise retail was reverted automatically: it made results worse.",
+  ]);
+
+  // A person keeps the supported one: the holdout ends.
+  await must("keep", ws.db.from("learning_experiments").update({ status: "kept", decided_at: new Date().toISOString(), decided_by: ws.id }).eq("id", boost.exp).select("id"));
+  process.env.ANTHROPIC_API_KEY = "synthetic";
+  modelAnswer = {
+    companyName: "Prospect", priority: "warm", priorityReason: "Read as warm.", score: 50, scoreConfidence: "medium",
+    explanation: "Fits.", summary: "Summary.", recommendation: "Write to them.", evidence: [],
+    brief: { identifiedProblem: null, currentApproach: null, potentialGap: null, potentialUseCase: null },
+    dimensions: SCORE_DIMENSIONS.map((label) => ({ label, value: 80, note: null })),
+  };
+  const heldBack = (await backend.sql<{ c: string }>(`select o.company_id as c from experiment_exposures x join opportunities o on o.id = x.opportunity_id where x.experiment_id = $1 and x.arm = 'control' limit 1`, [boost.exp]))[0]!.c;
+  await HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: heldBack, icpId }, job: {} as never, now: new Date() } as never);
+  modelAnswer = null;
+  delete process.env.ANTHROPIC_API_KEY;
+  eq("once kept, a company that was held back gets the rule", (await backend.sql<{ s: number }>(`select s.score as s from opportunity_scores s join opportunities o on o.id = s.opportunity_id where o.company_id = $1 order by s.computed_at desc limit 1`, [heldBack]))[0]!.s, 60);
+
+  // The next analysis reads the ledger.
+  const { loadLedger } = await import("../src/handlers/analyze-performance.ts");
+  const ledger = await loadLedger({ scope: new OrgScope(org) });
+  check("the ledger tells the next analysis what was validated and what failed",
+    ledger.lines.some((l) => /^VALIDATED: "Boost fintech"/.test(l)) && ledger.lines.some((l) => /^FAILED and reverted: "Penalise retail".*contradicts it: \d+\.\d%/.test(l)), ledger.lines);
+  check("and blocks the failed rule by name and by condition", ledger.blocked.ruleNames.includes("Penalise retail") && ledger.blocked.expressions.length === 1, ledger.blocked);
+}
+
 console.log("\nDeleted workspaces");
 {
   await backend.sql(`insert into organizations (name, slug, deleted_at) values ('Gone', 'gone-sim', now() - interval '90 days')`);

@@ -62,6 +62,7 @@ import { draftIcp, type IcpDraftInput } from "../src/tasks/draft-icp.ts";
 import {
   MIN_LEARNING_SIGNALS,
   analyzePerformance,
+  canonicalExpression,
   countSignals,
   type AnalyzeInput,
 } from "../src/tasks/analyze-performance.ts";
@@ -2080,6 +2081,41 @@ console.log("\nanalyze_performance — a proposal is what accepting will actuall
     "a proposal duplicating a rule that already exists is refused",
     () => runTask(analyzePerformance, input, ctx(client, spyRecorder().recorder)),
     /already exists/,
+  );
+}
+{
+  /* 0081: the learning ledger. A proposal that failed its test, was rejected,
+     or is under test now never reaches a person again — by name, by
+     condition (whatever the key order), or by note. */
+  const failed = { field: "company.industry", op: "equals", value: "Retail" };
+  const input = {
+    ...ANALYZE_INPUT,
+    ledger: ['FAILED and reverted: "Penalise retail". Do not propose it or a near copy again.'],
+    blocked: { ruleNames: ["Penalise retail"], expressions: [canonicalExpression(failed)], memories: ["Keep it short."] },
+  };
+  const rule = (name: string, expression: unknown) => ({
+    ...GOOD_FINDING,
+    proposal: { type: "scoring_rule", name, intent: "penalty", effect: "adjust", weight: -10, floorPriority: null, expression },
+  });
+  const { client, seen } = scriptedClient(
+    analysis([
+      rule("penalise RETAIL", { field: "company.industry", op: "equals", value: "fintech" }),
+      rule("A new name for the same thing", { value: "retail", op: "equals", field: "company.industry" }),
+      { ...GOOD_FINDING, kind: "style_guidance", proposal: { type: "memory", key: null, content: "  keep it SHORT. " } },
+      rule("Something genuinely new", { field: "company.industry", op: "equals", value: "healthcare" }),
+    ]),
+  );
+  const result = await runTask(analyzePerformance, input, ctx(client, spyRecorder().recorder));
+  expect(
+    "a proposal the ledger has an answer to is dropped, by name, by condition and by note",
+    result.output.findings.length === 1 &&
+      result.output.findings[0]!.proposal?.type === "scoring_rule" &&
+      result.output.findings[0]!.proposal.name === "Something genuinely new",
+    result.output.findings.map((f) => (f.proposal?.type === "scoring_rule" ? f.proposal.name : String(f.proposal?.type))).join(", "),
+  );
+  expect(
+    "and the model was shown the ledger",
+    JSON.stringify(seen[0] ?? "").includes("FAILED and reverted"),
   );
 }
 {

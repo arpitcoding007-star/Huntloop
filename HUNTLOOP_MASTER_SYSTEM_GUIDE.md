@@ -550,7 +550,21 @@ what happened and what was decided. Read-only.
 **Run an analysis** → `requestAnalysisAction` queues `analyze_performance`.
 Each finding is approved or rejected **one at a time** (`approveFindingAction`
 may add a scoring rule or a memory; `rejectFindingAction` records no).
-Nothing changes scoring without your yes.
+Nothing changes scoring without your yes. Undecided findings are listed in
+order of expected value.
+
+**Experiments** (0081, `#experiments`): every change you approve is tested. It
+applies to most companies and is held back from a random share (20% by
+default), and the daily `evaluate_experiments` job compares the groups.
+Each test shows the hypothesis, the counts and rates per group, the p-value
+and the interval. **Keep for everyone** ends the holdout; **Revert** switches
+the change off (also for one you kept earlier) → `decideExperimentAction`,
+admins only. A change the data says hurts is reverted automatically, and you
+are notified. **How changes are tested** (admins) sets the holdout, sample
+size, windows, how many tests run at once, and automatic revert →
+`saveLearningSettingsAction`. The next analysis is told what worked and what
+failed, and cannot propose a failed or rejected change again. Full procedure:
+[The learning loop](docs/architecture/learning-loop.md).
 
 #### Memory · `/[org]/memory` ✅
 

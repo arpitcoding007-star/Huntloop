@@ -20,7 +20,8 @@
     "./preferences": "./src/preferences.ts",
     "./style": "./src/style.ts",
     "./needs-you": "./src/needs-you.ts",
-    "./pause": "./src/pause.ts"
+    "./pause": "./src/pause.ts",
+    "./experiments": "./src/experiments.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -28,7 +29,7 @@
     "doctor": "node --experimental-strip-types scripts/doctor.ts",
     "migrate": "node --experimental-strip-types scripts/migrate.ts",
     "restore-check": "node --experimental-strip-types scripts/restore-check.ts",
-    "test": "npm run test:migrations && npm run test:migrate && npm run test:security-leads && npm run test:exchange-security && npm run test:rules && npm run test:pure && npm run check:admin-imports && npm run check:schema-reference && npm run check:types",
+    "test": "npm run test:migrations && npm run test:migrate && npm run test:security-leads && npm run test:exchange-security && npm run test:rules && npm run test:experiments && npm run test:pure && npm run check:admin-imports && npm run check:schema-reference && npm run check:types",
     "test:exchange-security": "node --experimental-strip-types scripts/verify-exchange-security.ts",
     "load:exchange": "node --experimental-strip-types scripts/load-exchange.ts",
     "test:migrate": "node --experimental-strip-types scripts/verify-migrate.ts",
@@ -38,7 +39,8 @@
     "test:security-leads": "node --experimental-strip-types scripts/verify-security-leads.ts",
     "check:admin-imports": "node --experimental-strip-types scripts/check-admin-imports.ts",
     "test:rules": "node --experimental-strip-types scripts/verify-rules.ts",
-    "test:pure": "node --experimental-strip-types scripts/verify-pure.ts"
+    "test:pure": "node --experimental-strip-types scripts/verify-pure.ts",
+    "test:experiments": "node --experimental-strip-types scripts/verify-experiments.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

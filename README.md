@@ -16,6 +16,13 @@ rules follow from that and are load-bearing everywhere in this repo:
 3. **Why now.** A strong opportunity has a recent trigger, and old evidence stops
    counting as current.
 
+And one property that compounds over time: **it measures its own learning.** Every
+change Huntloop learns from outcomes is approved by a person, tested against a
+held-back group, judged statistically, and kept only if the data agrees. A change that
+hurts is switched off automatically, and the next analysis is told what worked and what
+failed. See [The learning loop](docs/architecture/learning-loop.md). Built and validated
+in simulation; not yet run on live customer data.
+
 **New here?** Start with the [master system guide](HUNTLOOP_MASTER_SYSTEM_GUIDE.md): every screen, button and job in plain language, with what is built and what is only planned.
 
 ### Documents, in precedence order

@@ -224,13 +224,24 @@ flowchart LR
   D --> E[analyze_performance - Opus]
   E --> F[(learning_runs, learning_findings)]
   F --> G[Learn screen: approve or reject, one at a time]
-  G --> H[draft_scoring_rules writes scoring_rules]
-  H --> I[Engine applies them]
-  I --> J[recompute_scores]
+  G --> H[Rule or note created, with an experiment]
+  H --> I[Engine applies it to most companies, holds it back from a random share]
+  I --> J[evaluate_experiments - daily verdict]
+  J -->|supported or inconclusive| K[A person keeps or reverts]
+  J -->|harmful| L[Reverted automatically]
+  K --> M[(The ledger)]
+  L --> M
+  M --> E
 ```
 
 Also feeding it: `human_overrides` (`record_override`) captures when a person
 disagrees with the model's priority, and `ai_decisions` carries ratings.
+
+Every approved change is a tested hypothesis (0081). The verdict, kept or
+reverted, goes into the ledger, and the next analysis is told what worked and
+what failed and cannot propose a failed or rejected change again. The full
+procedure, the statistics and the guardrails are in
+[The learning loop](../architecture/learning-loop.md).
 
 `schedule_learning` is enqueued **hourly** via an idempotency key carrying the
 hour; being *due* is decided from `learning_runs` inside the handler, so a

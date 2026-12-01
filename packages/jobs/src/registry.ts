@@ -77,6 +77,7 @@ import { schedulePreferences } from "./handlers/schedule-preferences.ts";
 import { learnPreferencesJob } from "./handlers/learn-preferences.ts";
 import { checkMailboxDomain } from "./handlers/check-mailbox-domain.ts";
 import { profileCompany } from "./handlers/profile-company.ts";
+import { evaluateExperiments } from "./experiments.ts";
 
 export const HANDLERS: Record<JobName, JobHandler> = {
   schedule_scans: scheduleScans,
@@ -119,4 +120,5 @@ export const HANDLERS: Record<JobName, JobHandler> = {
   learn_preferences: learnPreferencesJob,
   check_mailbox_domain: (ctx) => checkMailboxDomain(ctx),
   profile_company: (ctx) => profileCompany(ctx),
+  evaluate_experiments: evaluateExperiments,
 };

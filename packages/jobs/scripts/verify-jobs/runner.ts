@@ -317,6 +317,9 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
       /* Retention, added with the compliance jobs. Keyed daily rather than
          per-tick — see `DAILY` in the runner. */
       "enforce_retention",
+      /* 0081: the learning loop's daily verdicts. No spend; its only writes
+         are verdicts and the guardrail's revert of a change that hurts. */
+      "evaluate_experiments",
       /* 0042: demand grouping. Hourly; spends at most once a day per org. */
       "schedule_demand",
       /* Added with `0014`. Listed explicitly rather than derived from
@@ -371,9 +374,17 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
           row.job_name !== "send_digests" &&
           row.job_name !== "schedule_demand" &&
           row.job_name !== "schedule_preferences" &&
-          row.job_name !== "schedule_matching",
+          row.job_name !== "schedule_matching" &&
+          row.job_name !== "evaluate_experiments",
       )
       .every((row) => row.idempotency_key === row.job_name),
+    JSON.stringify(enqueued.map((row) => row.idempotency_key)),
+  );
+  expect(
+    "the experiment verdicts collapse to one a day — exposures mature in days, not minutes",
+    enqueued
+      .filter((row) => row.job_name === "evaluate_experiments")
+      .every((row) => /^evaluate_experiments:\d{4}-\d{2}-\d{2}$/.test(String(row.idempotency_key))),
     JSON.stringify(enqueued.map((row) => row.idempotency_key)),
   );
   expect(

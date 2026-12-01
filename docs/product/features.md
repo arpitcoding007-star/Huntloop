@@ -22,16 +22,16 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-269 capabilities.
+280 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 229 |
+| Built and tested | 237 |
 | Partial | 10 |
 | Not working | 0 |
 | Not implemented | 0 |
-| Planned | 9 |
+| Planned | 12 |
 | Under consideration | 13 |
 
 ## How to read it
@@ -56,7 +56,7 @@ What anyone can use without an account.
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
 | View product and use-case pages | Live |  |  |
-| Browse 43 searchable answers on the home page, grouped by topic | Built and tested |  |  |
+| Browse 44 searchable answers on the home page, grouped by topic | Built and tested |  |  |
 | Watch the home page examples, tiles and loop play by themselves, with pause buttons | Built and tested |  |  |
 | Compare approaches: list tools, AI SDRs, hiring, manual work | Live |  |  |
 | Switch between light, dark and system themes | Live |  |  |
@@ -285,6 +285,17 @@ Assistance that cites its sources.
 | Learn individual writing preferences | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Review, pause, share or forget learned preferences | Built and tested |  |  |
 | Propose findings from outcomes for approval | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Rank findings by expected value before review | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Test every approved change against a held-back group, with a stated prediction | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Judge each test daily with a two-proportion test and confidence intervals | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Switch off a learned change automatically when the data shows it hurts | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Keep or revert a tested change, and roll back a kept one | Built and tested |  |  |
+| Tell owners and admins when a test reaches a verdict | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Feed what worked and what failed into the next analysis, and block repeats | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Set holdout, sample size, windows, concurrency and auto-revert per workspace | Built and tested |  |  |
+| Test individual writing preferences before applying them | Planned |  | Applied untested today: one person's sample is too small to test |
+| Put a hand-written scoring rule under test | Planned |  |  |
+| Guardrail metrics beyond the primary one (bounces, unsubscribes) | Planned |  |  |
 | Attribute results to sources | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Record the cost of every AI call | Built and tested |  |  |
 | Treat web content as untrusted input | Built and tested |  |  |
