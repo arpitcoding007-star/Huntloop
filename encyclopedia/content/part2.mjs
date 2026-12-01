@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { E, H, P, NOTE, UL, T, FIG, RAW } from "./h.mjs";
+import { E, H, P, NOTE, UL, T, FIG, RAW, SHOT } from "./h.mjs";
 import { chain, fan, hub, layers } from "../lib.mjs";
 
 export const PART2 = [
@@ -390,6 +390,7 @@ export const PART2 = [
       x: "“Northwind — Hot — 82 — First finance hire after a Series A; payroll will move in-house.”",
       c: ["score8", "priority", "why-now", "buyers", "stale", "bulk", "pipeline", "agent"],
     }),
+    SHOT("fig-shot-opportunity", "An opportunity", "opp", "The opportunity screen: score, status, the recommended next action, and each section labelled fact, inference or unknown.", 62, { y: -10 }),
     H("sc-score", "The score"),
     E("score8", "The eight-part score", "B", "AE", {
       where: "job score_opportunity · table opportunity_scores",

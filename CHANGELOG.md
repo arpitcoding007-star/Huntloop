@@ -15,6 +15,9 @@ ship from.
 - The Product Overview now pictures a competitor battlecard (on the research
   page) and the public changelog (on the status page), and the status page
   records production as complete through migration 0077.
+- The Product Encyclopedia (now 130 pages) shows seven product screens beside
+  their entries: opportunity, saved views, Needs you, inbox, battlecard,
+  changelog and an Exchange request. Its page footer now reads edition 3.
 
 ## [0.3.2] — 2026-12-01
 

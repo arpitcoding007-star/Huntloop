@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { E, H, P, NOTE, UL, T, FIG, RAW } from "./h.mjs";
+import { E, H, P, NOTE, UL, T, FIG, RAW, SHOT } from "./h.mjs";
 import { chain, fan, hub, layers } from "../lib.mjs";
 
 export const PART4 = [
@@ -184,6 +184,7 @@ export const PART4 = [
       s: "Built; added on 1 December 2026. Without the AI key it quotes the first two facts as a labelled example.",
       c: ["comp-position", "comp-wins", "demo-mode"],
     }),
+    SHOT("fig-shot-battlecard", "A battlecard", "battlecard", "A competitor’s battlecard, marked as inference. Each sentence shows how many facts it rests on; opening it lists them.", 62, { y: -10 }),
     E("comp-restrict", "Restricted competitors are never named in outreach", "B", "A", {
       w: "Email drafts are prevented from naming competitors you have restricted.",
       y: "Naming a competitor in cold email can be unwise or, in some markets, legally risky.",

@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { E, H, P, NOTE, UL, T, FIG, RAW } from "./h.mjs";
+import { E, H, P, NOTE, UL, T, FIG, RAW, SHOT } from "./h.mjs";
 import { chain, fan, ladder, seq } from "../lib.mjs";
 
 export const PART3 = [
@@ -30,6 +30,7 @@ export const PART3 = [
       x: "“Reply from Dana at Northwind — positive — answer within the day.” “Brightside: quiet for 4 business days after your email.”",
       c: ["snooze", "log-activity", "digest", "inbox", "next-step"],
     }),
+    SHOT("fig-shot-needs-you", "Needs you", "needs", "Needs you, grouped by conversation, follow-up and new opportunity, each saying why it appears.", 84, { y: -45 }),
     T(["Kind", "Why it appears"], [
       ["Reply", "Someone answered and is waiting for you"],
       ["Approval", "A draft is waiting for your approval"],
@@ -128,6 +129,7 @@ export const PART3 = [
       s: "Built; added on 1 December 2026 (database change 0075, applied in production).",
       c: ["pipeline", "companies", "bulk"],
     }),
+    SHOT("fig-shot-saved-views", "Saved views on the opportunity list", "opps", "Two saved views above the opportunity list. One click applies a view; the cross deletes it.", 58.5, { y: -26 }),
     E("palette", "The command bar", "B", "", {
       where: "/ or Ctrl+K or ⌘K · lib/palette-actions.ts · lib/page-commands.tsx",
       w: "A box that opens under the top bar, jumps to any screen or record, offers actions for what you type, and passes questions to Ask Huntloop.",
@@ -160,9 +162,10 @@ export const PART3 = [
       l: "The version number on a box, and the list of what changed since the last box.",
       y: "Customers and the team can see what changed and when, and which version is running.",
       h: "Versions follow semantic versioning: MAJOR.MINOR.PATCH. The changelog file in the code is the single source; after the automated checks pass, a release job numbers it, tags it and publishes it. The site footer and the health check report the current version.",
-      s: "Live. Release 0.3.0 and 0.3.1 were published this way on 1 December 2026.",
+      s: "Live. Releases 0.3.0 to 0.3.2 were published this way on 1 December 2026.",
       c: ["whats-new"],
     }),
+    SHOT("fig-shot-changelog", "The public changelog", "changelog", "huntloop.pro/changelog: the current version, then each release with its date and categories.", 50.5, { w: 150, x: -30, y: -17, real: true }),
   ],
 },
 {
@@ -326,6 +329,7 @@ export const PART3 = [
       l: "Your email, but only the sales conversations, with Huntloop’s drafts in a tray to check.",
       c: ["approve", "reply-sync", "reply-classes", "thread-assign"],
     }),
+    SHOT("fig-shot-inbox", "A draft waiting for approval", "inbox", "A drafted email in the inbox, with the evidence it cites. Nothing sends until a person approves.", 61, { y: -81.5 }),
     E("approve", "Approve, edit, redraft or reject", "B", "A", {
       w: "The four actions on a waiting draft.",
       l: "Approve: send it. Edit: change words, then send. Redraft: tell Huntloop what to change and get a new version. Reject: do not send, optionally say why.",

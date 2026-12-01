@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { E, H, P, NOTE, UL, T, FIG, RAW } from "./h.mjs";
+import { E, H, P, NOTE, UL, T, FIG, RAW, SHOT } from "./h.mjs";
 import { chain, fan, hub, layers, ladder, seq } from "../lib.mjs";
 
 export const PART5 = [
@@ -35,6 +35,7 @@ export const PART5 = [
       l: "A wanted advert that only the right suppliers can see, and only as much as the buyer allows.",
       c: ["ex-intake", "ex-visibility", "ex-lifecycle", "ex-categories"],
     }),
+    SHOT("fig-shot-ex-request", "A buyer’s request", "request", "A buyer’s request with its matched supplier, the score and what the buyer asked for.", 53),
     E("ex-intake", "Guided questionnaire (intake)", "B", "XA", {
       where: "intake_classify and intake_turn tasks · packages/ai intake.ts",
       w: "A conversation that asks one question at a time to turn a vague need into a complete request, choosing the category first.",

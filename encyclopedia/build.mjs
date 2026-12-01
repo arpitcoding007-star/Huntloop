@@ -195,6 +195,7 @@ aside{border-left:.6mm solid var(--blue-g);padding:.3mm 0 .3mm 4.5mm;margin:3.5m
 .fig{margin:4mm 0 4mm;padding:3.4mm 4mm 3mm;border:.25mm solid var(--line);border-radius:2mm;background:linear-gradient(180deg,#fff,var(--soft))}
 .figt{font-size:9.4pt;font-weight:600;color:var(--ink);margin-bottom:2.6mm}.figt i{font:500 7pt GeistMono;color:var(--blue);font-style:normal;margin-right:2mm;text-transform:uppercase;letter-spacing:.06em}
 .fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig .crop{position:relative;overflow:hidden;border:.25mm solid var(--line);border-radius:1.6mm;background:#fff}.fig .crop img{position:absolute;display:block;max-width:none}
 figcaption{font-size:7.8pt;color:var(--muted);margin-top:2.2mm;line-height:1.4}
 svg text{font-family:Geist,system-ui,sans-serif}
 /* scenarios */
@@ -246,7 +247,7 @@ const empty=pages.filter(p=>p.querySelector('.fill')&&!p.querySelector('.fill').
 window.__report={figs:[...document.querySelectorAll('figure')].map(f=>f.id+':'+pageOf(f.id)).join(' '),pages:pages.length,empty,unresolved:[...document.querySelectorAll('.pg')].filter(s=>s.textContent==='?').length};
 document.body.dataset.ready=1})()`;
 
-const pageTpl = `<template id="pagetpl"><section class="page"><header class="run"><span class="lock">${mark()}Huntloop</span><span class="rc"></span></header><div class="fill"></div><footer><span>Huntloop Product Encyclopedia &amp; Functional Guide · Edition 2 · November 2026</span><span class="pn"></span></footer></section></template>`;
+const pageTpl = `<template id="pagetpl"><section class="page"><header class="run"><span class="lock">${mark()}Huntloop</span><span class="rc"></span></header><div class="fill"></div><footer><span>Huntloop Product Encyclopedia &amp; Functional Guide · Edition 3 · December 2026</span><span class="pn"></span></footer></section></template>`;
 if (missing.length) { console.error("Unresolved cross-references:", [...new Set(missing)].join(", ")); process.exit(1); }
 
 const root = resolve("encyclopedia");
