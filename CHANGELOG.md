@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.3.7] — 2026-12-01
+
 ### Engineering
 - The in-process test database, PGlite, moves from 0.2 to 0.5.16, which runs
   Postgres 18 instead of 16. Every migration, security and job suite passes
