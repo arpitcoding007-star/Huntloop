@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.3.5] — 2026-12-01
+
 ### Engineering
 - Dead code removed: the old Exchange notices reader and its mark-read action
   (the Updates feed replaced both on 29 November), an unused plan-limit
