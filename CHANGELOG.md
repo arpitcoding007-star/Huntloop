@@ -8,6 +8,11 @@ ship from.
 
 ## [Unreleased]
 
+### Documentation
+- The Product Overview screenshots are retaken against the current build, in
+  both themes. The opportunity list now shows saved views, and the inbox crop
+  shows the whole draft with its buttons.
+
 ## [0.3.2] — 2026-12-01
 
 ### Documentation
