@@ -80,7 +80,6 @@ caller does not yet have. The pattern is consistent:
 | `merge_companies` | `merge_companies_for_org` | A member, checked inside |
 | `bump_icp_version` | `bump_icp_version_for_org` | A member |
 | `erase_contact` | `erase_contact_for_org` | A member |
-| `provider_budget_state` | `provider_budget_for_org` | A member |
 | `backlog_state` | `backlog_state_for_org` | A member |
 | `increment_usage_internal` | `increment_usage` | `service_role` vs. member |
 | `check_quota_internal` | `check_quota` | `service_role` vs. member |

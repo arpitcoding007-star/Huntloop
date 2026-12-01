@@ -163,7 +163,7 @@ flowchart LR
 | Layer | Table / function | Purpose |
 |---|---|---|
 | Cache | `provider_cache`, `prune_provider_cache()` | Per-capability TTL |
-| Budget | `provider_budget_state()`, `provider_budget_for_org()`, `provider_accounts` | Per-org ceiling |
+| Budget | `provider_budget_state()`, `provider_accounts` | Per-org ceiling |
 | Breaker | `provider_breakers` | Opens after repeated failure; refuses rather than hammers |
 | Ledger | `provider_calls`, `record_provider_call()` | Append-only: every call, outcome, credit count and latency |
 

@@ -17,6 +17,16 @@ ship from.
   layer now uses the goal and role checks from `lib/onboarding/steps.ts`
   instead of keeping its own copies.
 
+### Database
+- Migration 0078 drops four reporting views nothing read: `angle_performance`,
+  `persona_performance`, `spend_by_period` and `pipeline_throughput`. The app
+  computes those figures itself, and no data is lost. `discovery_performance`
+  stays, because the Sources page reads it.
+- Migration 0079 drops `provider_budget_for_org()`, a wrapper nothing called.
+  The budget check every provider call makes (`provider_budget_state()`) stays.
+- Migration 0080 drops the `company_gaps` table, which nothing ever wrote or
+  read, and redefines `merge_companies` without the step that moved its rows.
+
 ## [0.3.4] — 2026-12-01
 
 ### Documentation

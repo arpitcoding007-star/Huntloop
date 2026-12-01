@@ -87,7 +87,7 @@ const MIGRATIONS: { file: string; probe: string; kind: "table" | "rpc" }[] = [
   { file: "0015_competitors.sql", probe: "company_competitor_signals", kind: "table" },
   { file: "0016_contacts_scoring_v2.sql", probe: "human_overrides", kind: "table" },
   { file: "0017_outreach_safety.sql", probe: "contact_frequency", kind: "table" },
-  { file: "0018_learning_targets.sql", probe: "persona_performance", kind: "table" },
+  { file: "0018_learning_targets.sql", probe: "discovery_performance", kind: "table" },
   { file: "0019_ops_views.sql", probe: "queue_pressure", kind: "table" },
   { file: "0020_evidence_v2.sql", probe: "flag_contradictions", kind: "rpc" },
   { file: "0022_evidence_dedupe.sql", probe: "evidence_citations", kind: "table" },
@@ -145,6 +145,9 @@ const MIGRATIONS: { file: string; probe: string; kind: "table" | "rpc" }[] = [
   { file: "0075_saved_views.sql", probe: "migration_0075_applied", kind: "rpc" },
   { file: "0076_notification_email.sql", probe: "migration_0076_applied", kind: "rpc" },
   { file: "0077_mfa_enforcement.sql", probe: "migration_0077_applied", kind: "rpc" },
+  { file: "0078_drop_unused_views.sql", probe: "migration_0078_applied", kind: "rpc" },
+  { file: "0079_drop_provider_budget_for_org.sql", probe: "migration_0079_applied", kind: "rpc" },
+  { file: "0080_drop_company_gaps.sql", probe: "migration_0080_applied", kind: "rpc" },
 ];
 
 /**
