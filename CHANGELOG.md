@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-01
+
 Needs database migration **0077**.
 
 ### Security
