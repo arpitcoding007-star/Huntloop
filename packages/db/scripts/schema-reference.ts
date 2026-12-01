@@ -62,7 +62,8 @@ const columns = await q(`
 const constraints = await q(`
   select c.relname as tbl, con.conname as name, con.contype as type, pg_get_constraintdef(con.oid) as def
   from pg_constraint con join pg_class c on c.oid = con.conrelid join pg_namespace n on n.oid = c.relnamespace
-  where n.nspname = 'public' order by c.relname, con.contype, con.conname`);
+  -- Postgres 18 records each NOT NULL as a constraint ('n'); the column table already shows nullability
+  where n.nspname = 'public' and con.contype <> 'n' order by c.relname, con.contype, con.conname`);
 
 const indexes = await q(`
   select tablename as tbl, indexname as name, indexdef as def from pg_indexes

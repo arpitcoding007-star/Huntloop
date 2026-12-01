@@ -8,6 +8,13 @@ ship from.
 
 ## [Unreleased]
 
+### Engineering
+- The in-process test database, PGlite, moves from 0.2 to 0.5.16, which runs
+  Postgres 18 instead of 16. Every migration, security and job suite passes
+  on it unchanged. The schema reference generator now skips the NOT NULL
+  constraints Postgres 18 records separately, since the column tables already
+  show them. 0.6 waits until it has been out for two weeks.
+
 ## [0.3.6] — 2026-12-01
 
 ### Database
