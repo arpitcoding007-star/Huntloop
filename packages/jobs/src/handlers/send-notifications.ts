@@ -1,5 +1,6 @@
 /**
- * `send_notifications` — the product's own email about join requests.
+ * `send_notifications` — the product's own email about join requests, and
+ * the two usage-limit notices (ML-38).
  * A cross-tenant sweeper, every tick, and cheap: two indexed queries that
  * almost always return nothing.
  *
@@ -17,12 +18,24 @@
  * client (`check-admin-imports`). The engine may.
  */
 import { isEmailConfigured, sendEmail } from "../email/resend.ts";
-import { joinApprovedEmail, joinRequestEmail } from "../email/templates.ts";
+import { joinApprovedEmail, joinRequestEmail, quotaEmail } from "../email/templates.ts";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
 const WINDOW_MS = 7 * 24 * 3600_000;
 const MAX_PER_TICK = 25;
+/** The only notices emailed (ML-38): see the sweep at the end. */
+interface QuotaRow {
+  id: string;
+  org_id: string;
+  user_id: string;
+  kind: string;
+  title: string;
+  body: string | null;
+  href: string;
+  organizations: { name: string; deleted_at: string | null } | { name: string; deleted_at: string | null }[] | null;
+}
+const QUOTA_KINDS = ["quota_warning", "quota_reached"];
 
 function siteUrl(path: string): string | null {
   const base = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -110,7 +123,66 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
     approvals++;
   }
 
-  return { ok: true, result: { requests, approvals } };
+  // ── Usage-limit notices (ML-38, 0076) ───────────────────────────────────
+  // Only `quota_warning` and `quota_reached` are emailed: a reached limit
+  // stops the engine for the month, which is worth more than a visit to the
+  // feed. Every other notice stays in-app. notify_quota (0073) already chose
+  // the recipients (owners and admins); here a person who muted "system" or
+  // is no longer an admin of that workspace is skipped. The marker is set
+  // either way, so a notice is handled once.
+  const { data: quotaRows, error: quotaError } = await db
+    .from("notifications")
+    .select("id, org_id, user_id, kind, title, body, href, organizations!inner(name, deleted_at)")
+    .in("kind", QUOTA_KINDS)
+    .is("emailed_at", null)
+    .gte("created_at", since)
+    .order("created_at", { ascending: true })
+    .limit(MAX_PER_TICK);
+  if (quotaError) return { ok: false, error: `send_notifications: ${quotaError.message}` };
+
+  let quota = 0;
+  const quotaList = (quotaRows ?? []) as unknown as QuotaRow[];
+  if (quotaList.length > 0) {
+    const userIds = [...new Set(quotaList.map((r) => String(r.user_id)))];
+    const orgIds = [...new Set(quotaList.map((r) => String(r.org_id)))];
+    const [{ data: profiles }, { data: prefs }, { data: admins }] = await Promise.all([
+      db.from("profiles").select("id, email").in("id", userIds),
+      db.from("notification_preferences").select("org_id, user_id, muted_categories").in("user_id", userIds),
+      db
+        .from("memberships")
+        .select("org_id, user_id")
+        .in("org_id", orgIds)
+        .in("user_id", userIds)
+        .in("role", ["owner", "admin"])
+        .is("deleted_at", null),
+    ]);
+    const emailOf = new Map(((profiles ?? []) as { id: string; email: string | null }[]).map((p) => [String(p.id), p.email]));
+    const muted = new Set(
+      ((prefs ?? []) as { org_id: string; user_id: string; muted_categories: string[] | null }[])
+        .filter((p) => Array.isArray(p.muted_categories) && p.muted_categories.includes("system"))
+        .map((p) => `${p.org_id}:${p.user_id}`),
+    );
+    const isAdmin = new Set(((admins ?? []) as { org_id: string; user_id: string }[]).map((m) => `${m.org_id}:${m.user_id}`));
+
+    for (const row of quotaList) {
+      const key = `${row.org_id}:${row.user_id}`;
+      const org = Array.isArray(row.organizations) ? row.organizations[0] : row.organizations;
+      const to = emailOf.get(String(row.user_id));
+      const url = siteUrl(String(row.href));
+      if (org && !org.deleted_at && to && url && isAdmin.has(key) && !muted.has(key)) {
+        await sendEmail({
+          to,
+          ...quotaEmail({ orgName: String(org.name), title: String(row.title), detail: row.body ?? null, url }),
+          idempotencyKey: `notification:${row.id}`,
+          tags: { kind: String(row.kind) },
+        });
+        quota++;
+      }
+      await db.from("notifications").update({ emailed_at: ctx.now.toISOString() }).eq("id", row.id);
+    }
+  }
+
+  return { ok: true, result: { requests, approvals, quota } };
 }
 
 /* eslint-enable @typescript-eslint/no-explicit-any */

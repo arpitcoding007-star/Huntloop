@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-267 capabilities.
+268 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 7 |
-| Built and tested | 228 |
+| Built and tested | 229 |
 | Partial | 9 |
 | Not working | 0 |
 | Not implemented | 1 |
@@ -459,6 +459,7 @@ Usage and payment.
 | Enforce limits for emails, enrichment and opportunities | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Enforce limits on Exchange requests and introductions | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
 | See usage against each plan limit | Built and tested |  |  |
+| Get an email when a plan limit is four fifths used, and when it is reached (owners and admins) | Built and tested | Engine schedule (CRON_SECRET and a scheduler); Email sender (RESEND_API_KEY, EMAIL_FROM) |  |
 | Pay for a plan | Planned |  | No checkout code exists; billing decision open |
 | Offer supplier plans with an introduction allowance | Planned |  |  |
 

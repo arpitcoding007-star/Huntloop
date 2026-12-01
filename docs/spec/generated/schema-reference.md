@@ -4,12 +4,12 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 75 migrations
-> (`0001_identity.sql` … `0075_saved_views.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 76 migrations
+> (`0001_identity.sql` … `0076_notification_email.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 100 tables · 10 views · 236 public functions · 10 enum types · 176 RLS policies · 348 indexes · 175 triggers.
+**Totals:** 100 tables · 10 views · 237 public functions · 10 enum types · 176 RLS policies · 349 indexes · 175 triggers.
 
 **RLS enabled on:** 100 of 100 tables.
 
@@ -3064,6 +3064,7 @@ RLS: **enabled**
 | `read_at` | timestamp with time zone | null |  |
 | `archived_at` | timestamp with time zone | null |  |
 | `created_at` | timestamp with time zone | NOT NULL | `now()` |
+| `emailed_at` | timestamp with time zone | null |  |
 
 **Constraints**
 
@@ -3084,6 +3085,7 @@ RLS: **enabled**
 
 - `notifications_actor_fk_idx` — `notifications USING btree (actor_id)`
 - `notifications_org_fk_idx` — `notifications USING btree (org_id)`
+- `notifications_quota_unemailed_idx` — `notifications USING btree (created_at) WHERE ((emailed_at IS NULL) AND (kind = ANY (ARRAY['quota_warning'::text, 'quota_reached'::text])))`
 - `notifications_subject_idx` — `notifications USING btree (subject_type, subject_id)`
 - `notifications_unread_idx` — `notifications USING btree (user_id, org_id, priority) WHERE ((read_at IS NULL) AND (archived_at IS NULL))`
 - `notifications_user_idx` — `notifications USING btree (user_id, org_id, created_at DESC)`
@@ -4595,6 +4597,7 @@ RLS: **enabled**
 | `migration_0073_applied` |  | boolean |  |
 | `migration_0074_applied` |  | boolean |  |
 | `migration_0075_applied` |  | boolean |  |
+| `migration_0076_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |

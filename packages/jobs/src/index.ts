@@ -62,6 +62,7 @@ export {
   invitationEmail,
   joinApprovedEmail,
   joinRequestEmail,
+  quotaEmail,
   type RenderedEmail,
 } from "./email/templates.ts";
 export { verifyDigestUnsubscribeToken } from "./email/digest-token.ts";

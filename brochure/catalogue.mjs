@@ -302,6 +302,7 @@ export const CATS = [
 ["Enforce limits for emails, enrichment and opportunities","B","E","suite:jobs"],
 ["Enforce limits on Exchange requests and introductions","B","X","suite:live"],
 ["See usage against each plan limit","B","-","suite:live"],
+["Get an email when a plan limit is four fifths used, and when it is reached (owners and admins)","B","ER","suite:jobs suite:db"],
 ["Pay for a plan","F","","bill.checkout","No checkout code exists; billing decision open"],
 ["Offer supplier plans with an introduction allowance","F","","code:absent"],
 ]],

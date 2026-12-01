@@ -324,3 +324,33 @@ export function exchangeDigestEmail(input: {
     }),
   };
 }
+
+/* ── Usage limits (ML-38) ────────────────────────────────────────────────── */
+
+/**
+ * One of the two usage-limit notices (0073 notify_quota), as email. The title
+ * and detail are the feed's own words, so the email and the bell never
+ * disagree about the numbers.
+ */
+export function quotaEmail(input: {
+  orgName: string;
+  title: string;
+  detail: string | null;
+  url: string;
+}): RenderedEmail {
+  return {
+    subject: `${input.orgName}: ${input.title}`,
+    ...render({
+      heading: input.title,
+      paragraphs: [
+        ...(input.detail ? [input.detail] : []),
+        "Usage resets at the start of each month. Your plan and this month's figures are under Settings.",
+      ],
+      cta: { label: "See usage", href: input.url },
+      footer: [
+        `You receive this because you are an owner or admin of ${input.orgName}.`,
+        "To stop these, turn off System under Settings, You, Notifications.",
+      ],
+    }),
+  };
+}

@@ -201,7 +201,12 @@ for (let i = 0; i < 20; i++) {
   const r = await HANDLERS.send_exchange_notifications!({ scope: OrgScope.global() as never, payload: {}, job: {} as never, now: new Date() });
   if (!r.ok) check("the sender keeps going", false, r);
 }
-const crowdMail = mail.filter((m) => m.to.endsWith("@crowd.test"));
+/* Each crowd workspace also reaches its plan's offering limit, and since
+   ML-38 its owner is emailed that notice too; those are counted apart. */
+const isQuota = (m: { text: string }) => /"kind":"quota_(warning|reached)"/.test(m.text);
+const crowdMail = mail.filter((m) => m.to.endsWith("@crowd.test") && !isQuota(m));
+const crowdQuota = mail.filter((m) => m.to.endsWith("@crowd.test") && isQuota(m));
+check("and a usage-limit email goes out once per notice", new Set(crowdQuota.map((m) => m.to + "|" + m.subject)).size === crowdQuota.length, `${crowdQuota.length} limit emails`);
 check("700 people with something waiting each get one email", crowdMail.length === 700 && new Set(crowdMail.map((m) => m.to)).size === crowdMail.length, `${crowdMail.length} emails, ${new Set(crowdMail.map((m) => m.to)).size} people`);
 
 console.log(String.fromCharCode(10) + "Cold outreach: the checks before a send fail closed");
