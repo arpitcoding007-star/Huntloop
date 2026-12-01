@@ -8,6 +8,11 @@ ship from.
 
 ## [Unreleased]
 
+### Security
+- A development dependency, cross-spawn (used by the linter), is updated to
+  7.1.2 for a critical advisory published on 1 December 2026
+  (GHSA-ghv9-86vm-4v8m). The running site never used it.
+
 ### Documentation
 - The Product Overview screenshots are retaken against the current build, in
   both themes. The opportunity list now shows saved views, and the inbox crop

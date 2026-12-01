@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Security",
+        "entries": [
+          "A development dependency, cross-spawn (used by the linter), is updated to 7.1.2 for a critical advisory published on 1 December 2026 (GHSA-ghv9-86vm-4v8m). The running site never used it."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.1",
     "date": "2026-12-01",
     "sections": [
