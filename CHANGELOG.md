@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.3.4] — 2026-12-01
+
 ### Documentation
 - The Product Encyclopedia now comes in a dark edition too
   (`Huntloop_Product_Encyclopedia_Dark.pdf`), with the dark product screenshots,
