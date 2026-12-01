@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-01
+
 ### Added
 - Guardrails on every test. A change that raises bounces, unsubscribes or spam
   complaints among the people it touches counts as hurting results, whatever
@@ -34,14 +36,6 @@ ship from.
 - Owners and admins can turn guardrails, habit tests and the drift check on
   or off under How changes are tested.
 
-### Database
-- Migration 0082 adds habits as a test subject, whose draft each habit
-  exposure was, `experiment_counts_by_user()`, `experiment_habit_exception()`,
-  `experiment_guardrails()`,
-  `score_calibration()` and `score_health`, ends a rule's test when the rule
-  is edited, pauses a reverted habit for everyone who has it, and adds a
-  `score_drift` notification.
-
 ### Documentation
 - [The learning loop](docs/architecture/learning-loop.md) describes
   guardrails, testing hand-written rules, habit tests and drift checks, and no
@@ -57,6 +51,14 @@ ship from.
 - `check_score_drift` reads every workspace a page at a time and checks at
   most 200 a day, so no workspace is left out on a large deployment. Old
   "not enough data yet" checks are pruned after each new check.
+
+### Database
+- Migration 0082 adds habits as a test subject, whose draft each habit
+  exposure was, `experiment_counts_by_user()`, `experiment_habit_exception()`,
+  `experiment_guardrails()`,
+  `score_calibration()` and `score_health`, ends a rule's test when the rule
+  is edited, pauses a reverted habit for everyone who has it, and adds a
+  `score_drift` notification.
 
 ## [0.4.0] — 2026-12-01
 
