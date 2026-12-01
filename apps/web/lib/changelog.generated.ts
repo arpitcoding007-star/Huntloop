@@ -1,6 +1,10 @@
 // Generated from CHANGELOG.md by scripts/changelog-data.mjs. Do not edit by hand.
 // audit:site DOC-CHANGELOG fails when this and CHANGELOG.md differ.
 
+/** The current release (MAJOR.MINOR.PATCH), and the day it was cut. */
+export const VERSION = "0.2.0";
+export const RELEASED_ON: string | null = "2026-11-26";
+
 export interface ChangelogRelease {
   version: string;
   date: string | null;
@@ -15,6 +19,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
+          "**Versioned releases and a public changelog.** Every deployment that carries a change becomes a numbered release (semantic versioning, MAJOR.MINOR.PATCH) with its date, split into new features, enhancements, UI and UX, performance, security, fixes, deprecations, removals and breaking changes. The new **/changelog** page lists every release, the site footer shows the current version, and `/api/health` reports it. What's new in the app shows the same releases.",
           "**Plan-limit emails.** Owners and admins now get an email, as well as the in-app notice, when a monthly limit is four fifths used and when it is reached. Only these two notices are emailed. Turning off **System** under Settings → You → Notifications stops them. Needs an email sender (`RESEND_API_KEY`, `EMAIL_FROM`); without one nothing is sent (migration 0076).",
           "**Saved views.** On Opportunities and Companies, **Save this view** keeps the current filters (priority, product, search, stale, sort) under a name of your own; one click puts them back. Views are yours alone, up to 20 per screen, and read-only members can keep them too (migration 0075).",
           "**A battlecard for each competitor.** On a competitor's page, **Write the battlecard** turns what is on file (your team's notes, deals won and lost where they were present, loss reasons, what they say about themselves) into a short summary and talking points. Every sentence shows what it rests on, and it cannot state a number the record does not contain. Without a model connected it quotes the first two facts as a worked example.",

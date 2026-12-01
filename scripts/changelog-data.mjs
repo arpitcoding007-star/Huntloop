@@ -55,9 +55,15 @@ export function parseChangelog(md) {
 
 export function renderChangelogModule() {
   const releases = parseChangelog(readFileSync(path.join(root, "CHANGELOG.md"), "utf8"));
+  /* The released version, as package.json carries it (scripts/release.mjs sets both). */
+  const version = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")).version;
+  const latest = releases.find((r) => r.version === version);
   return (
     "// Generated from CHANGELOG.md by scripts/changelog-data.mjs. Do not edit by hand.\n" +
     "// audit:site DOC-CHANGELOG fails when this and CHANGELOG.md differ.\n\n" +
+    "/** The current release (MAJOR.MINOR.PATCH), and the day it was cut. */\n" +
+    `export const VERSION = ${JSON.stringify(version)};\n` +
+    `export const RELEASED_ON: string | null = ${JSON.stringify(latest?.date ?? null)};\n\n` +
     "export interface ChangelogRelease {\n  version: string;\n  date: string | null;\n  sections: { title: string; entries: string[] }[];\n}\n\n" +
     `export const CHANGELOG: readonly ChangelogRelease[] = ${JSON.stringify(releases, null, 2)};\n`
   );

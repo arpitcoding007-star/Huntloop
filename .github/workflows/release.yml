@@ -1,0 +1,84 @@
+name: Release
+
+# Every deployment that carries a recorded change becomes a numbered release.
+#
+# After CI passes on a push to main, scripts/release.mjs turns CHANGELOG.md's
+# [Unreleased] section into the next MAJOR.MINOR.PATCH version (the headings
+# decide the bump; rules in scripts/release-lib.mjs), dates it, sets the
+# version in package.json, and regenerates the data behind /changelog and
+# What's new. This job commits that as "chore(release): vX.Y.Z", tags it,
+# pushes, and opens a GitHub release with the notes. Vercel deploys the
+# release commit, so the site shows the version it is running.
+#
+# Nothing in [Unreleased] → no release. A commit pushed with GITHUB_TOKEN
+# starts no workflow, so the release commit does not release itself again.
+#
+# Run by hand (Actions → Release → Run workflow) to release now; tick
+# "major" for the deliberate step to the next major version (e.g. 1.0.0).
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      major:
+        description: "Release the next major version (e.g. 1.0.0)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # Only after a green CI run on a push (not on a pull request's run).
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Cut the release
+        id: cut
+        run: node scripts/release.mjs --notes "$RUNNER_TEMP/notes.md" ${{ inputs.major && '--major' || '' }}
+
+      - name: Commit, tag and push
+        id: push
+        if: steps.cut.outputs.released == 'true'
+        env:
+          VERSION: ${{ steps.cut.outputs.version }}
+        run: |
+          git config user.name "huntloop-release[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md package.json apps/web/package.json package-lock.json apps/web/lib/changelog.generated.ts
+          git commit -m "chore(release): v$VERSION"
+          git tag -a "v$VERSION" -m "v$VERSION"
+          # If main moved since checkout, that newer push has its own CI run,
+          # and the release after it covers both pushes' entries. Stand down.
+          if ! git push origin HEAD:main; then
+            echo "::warning::main moved during the release; the next CI run on main releases these entries."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git push origin "v$VERSION"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: GitHub release
+        if: steps.push.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.cut.outputs.version }}
+        run: gh release create "v$VERSION" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

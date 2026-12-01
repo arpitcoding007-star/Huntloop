@@ -61,6 +61,7 @@ export const RESERVED_SLUGS = new Set([
   "compare",
   "discover",
   "find",
+  "changelog",
   "privacy",
   "terms",
   "acceptable-use",

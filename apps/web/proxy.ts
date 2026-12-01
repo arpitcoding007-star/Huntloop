@@ -97,6 +97,8 @@ const PUBLIC_PREFIXES = [
   "/privacy",
   "/terms",
   "/acceptable-use",
+  /* The public changelog: release notes for anyone, signed in or not. */
+  "/changelog",
   /* Generated images, which have no file extension and so are not excluded
      by the matcher below. Scrapers fetching the Open Graph card are never
      signed in; before this, every shared link previewed as a login redirect. */
@@ -136,6 +138,7 @@ const PUBLIC_PREFIXES = [
  * report the real failure instead of a maintenance page.
  */
 const SERVED_WHILE_NOT_READY = [
+  "/changelog",
   "/privacy",
   "/terms",
   "/acceptable-use",

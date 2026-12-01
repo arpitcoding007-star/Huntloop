@@ -371,3 +371,13 @@ in one commit.
 - [SETUP.md](../SETUP.md) — first-time setup, including turning the CSP on
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — branching, CI gates, migration rules
 - [audit/BACKLOG.md](../audit/BACKLOG.md) — where DB-02, DB-03 and API-03 came from
+
+## Releases
+
+Every deployment that carries a change becomes a numbered release
+(`MAJOR.MINOR.PATCH`): after CI passes on `main`, the **Release** workflow dates
+CHANGELOG.md's `[Unreleased]` section as the next version, commits and tags it,
+and opens a GitHub release; the site shows it at `/changelog`, in the footer and
+in `/api/health`. Pull before you push, since the workflow adds commits to `main`.
+How to write entries and release by hand:
+[operations/releases.md](operations/releases.md).

@@ -70,6 +70,7 @@
 * [The heartbeat](operations/heartbeat.md)
 * [Migrations](operations/migrations.md)
 * [Restore drill](operations/restore-drill.md)
+* [Releases and the changelog](operations/releases.md)
 * [First live run](operations/first-live-run.md)
 * [Observability](operations/observability.md)
 * [Performance](operations/performance.md)

@@ -56,6 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
     ...(isExchangeEnabled() ? [{ url: url("/find"), changeFrequency: "monthly" as const, priority: 0.8 }] : []),
+    { url: url("/changelog"), changeFrequency: "weekly", priority: 0.4 },
     { url: url("/signup"), changeFrequency: "yearly", priority: 0.8 },
     { url: url("/login"), changeFrequency: "yearly", priority: 0.5 },
   ];

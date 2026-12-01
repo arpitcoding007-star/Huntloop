@@ -73,6 +73,7 @@ export default function robots(): MetadataRoute.Robots {
           "/signup",
           "/for/",
           "/compare/",
+          "/changelog",
           ...(isExchangeEnabled() ? ["/find"] : []),
           /* The legal pages, once they are actually in force. While any fact
              in `lib/legal.ts` is still PENDING they stay out of the index —

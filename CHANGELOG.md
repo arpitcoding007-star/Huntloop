@@ -9,6 +9,13 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **Versioned releases and a public changelog.** Every deployment that carries
+  a change becomes a numbered release (semantic versioning, MAJOR.MINOR.PATCH)
+  with its date, split into new features, enhancements, UI and UX,
+  performance, security, fixes, deprecations, removals and breaking changes.
+  The new **/changelog** page lists every release, the site footer shows the
+  current version, and `/api/health` reports it. What's new in the app shows
+  the same releases.
 - **Plan-limit emails.** Owners and admins now get an email, as well as the
   in-app notice, when a monthly limit is four fifths used and when it is
   reached. Only these two notices are emailed. Turning off **System** under
@@ -323,6 +330,11 @@ ship from.
   as live. The status page and master guide count migration 0072.
 
 ### Engineering
+- Releases are cut by `scripts/release.mjs` after CI passes on `main`
+  (`.github/workflows/release.yml`): it dates `[Unreleased]` as the next
+  version, sets it in `package.json`, regenerates the site's changelog data,
+  then the job commits, tags `vX.Y.Z` and opens a GitHub release. Rules and
+  headings: `docs/operations/releases.md`; `audit:site` DOC-RELEASE checks them.
 - An evaluation for email drafting (`packages/ai/evals/personalize-message`):
   20 reviewed cases run through the real task and graded by its own
   validation, the send gate, house rules and a Claude Sonnet 5.5 judge on

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VERSION } from "../../lib/changelog.generated";
 import type { ReactNode } from "react";
 import { BrandMark, ThemeToggle } from "@huntloop/ui";
 import { MobileNav } from "./MobileNav";
@@ -351,6 +352,9 @@ function Footer() {
         <div className="grid gap-8 border-t border-line-subtle pt-7 text-ui sm:grid-cols-2 md:grid-flow-col md:grid-cols-[minmax(0,1fr)] md:auto-cols-[180px] md:gap-6">
           <div className="flex flex-col items-start gap-4">
             <p className="text-fg-muted">© {new Date().getFullYear()} Huntloop</p>
+            <Link href="/changelog" className={footerLink} data-testid="footer-version">
+              Version {VERSION} · Changelog
+            </Link>
             {/* The header drops its toggle on phones; this one is always there. */}
             <ThemeToggle />
           </div>

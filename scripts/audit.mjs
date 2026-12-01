@@ -1015,6 +1015,30 @@ function check(phase, id, title, ok, sev, detail) {
   );
 }
 
+/* ── Phase 1 — Releases follow semantic versioning (DOC-RELEASE) ── */
+
+{
+  /*
+   * scripts/release.mjs turns [Unreleased] into a version on every
+   * deployment; it can only classify the headings in release-lib.mjs, and
+   * the site shows package.json's version as the current one. This fails
+   * before a push that would make the release job refuse or lie.
+   */
+  const { changelogProblems } = await import("./release-lib.mjs");
+  const problems = changelogProblems(read("CHANGELOG.md") ?? "", JSON.parse(read("package.json") ?? "{}").version);
+  const webVersion = JSON.parse(read("apps/web/package.json") ?? "{}").version;
+  const rootVersion = JSON.parse(read("package.json") ?? "{}").version;
+  if (webVersion !== rootVersion) problems.push(`apps/web/package.json says ${webVersion}, package.json ${rootVersion}`);
+  check(
+    1,
+    "DOC-RELEASE",
+    "CHANGELOG.md can be released: known headings, dated MAJOR.MINOR.PATCH versions, newest first, matching package.json",
+    problems.length === 0,
+    "fail",
+    problems.join("; "),
+  );
+}
+
 /* ── Phase 1 — The feature reference is a view of the catalogue (DOC-FEATURES) ── */
 
 {

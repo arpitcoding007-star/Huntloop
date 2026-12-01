@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { VERSION } from "../../../lib/changelog.generated";
 import { lastSweepSeconds, oldestDueSeconds } from "@huntloop/jobs";
 import { LATEST_MIGRATION, isProductionDeployment, probeSchema, supabaseEnv } from "../../../lib/schema";
 import {
@@ -69,6 +70,7 @@ export async function GET() {
 
   const report = {
     environment: process.env.VERCEL_ENV ?? "local",
+    version: VERSION,
     commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL?.trim() || null,
     database: {
