@@ -943,21 +943,6 @@ export async function saveExchangeNotificationsAction(
   );
 }
 
-/** Mark this person's Exchange updates read. Called when the feed is opened. */
-export async function markExchangeNoticesReadAction(org: string): Promise<ActionResult<undefined>> {
-  if (!isExchangeEnabled()) return fail(CLOSED);
-  return mutate(
-    org,
-    "markExchangeNoticesRead",
-    async ({ db, orgId }) => {
-      const { error } = await db.rpc("exchange_mark_notifications_read", { p_org: orgId });
-      if (error) return fail(error.message);
-      return ok(undefined);
-    },
-    { minRole: "viewer" },
-  );
-}
-
 /* ── Trust and safety (0065) ──────────────────────────────────────────── */
 
 const SUBJECTS = ["need", "offering", "provider", "intro", "message"] as const;

@@ -110,12 +110,6 @@ function parseLimits(value: unknown): PlanLimits {
   };
 }
 
-/** "Unlimited" is a real answer and is not the same as a large number. */
-export function describeLimit(value: number | null): string {
-  if (value === null) return "Unlimited";
-  return value.toLocaleString();
-}
-
 interface PlanRow {
   id: string;
   name: string;

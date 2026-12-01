@@ -17,10 +17,10 @@ import { resolveDataSource } from "./source";
 import { hasOnboardingSchema } from "./onboarding-schema";
 import {
   ONBOARDING_STEPS as STEPS,
-  GOALS as GOAL_VALUES,
   OUTREACH_CHANNELS,
-  USER_ROLES as ROLE_VALUES,
   isBefore as stepIsBefore,
+  isGoal,
+  isUserRole as isRole,
   type Goal,
   type OnboardingStep,
   type OutreachChannel,
@@ -81,14 +81,7 @@ import type { TenantClient } from "@huntloop/db";
  * dragging this `server-only` module into a browser bundle. This file is the
  * writes; that one is the vocabulary they are written in.
  */
-export {
-  ONBOARDING_STEPS,
-  GOALS,
-  USER_ROLES,
-  OUTREACH_CHANNELS,
-  isBefore,
-  nextStep,
-} from "../onboarding/steps";
+export { ONBOARDING_STEPS } from "../onboarding/steps";
 
 export type {
   Goal,
@@ -305,14 +298,6 @@ export async function getSavedGoals(
 
 function isStep(v: unknown): v is OnboardingStep {
   return typeof v === "string" && (STEPS as readonly string[]).includes(v);
-}
-
-function isGoal(v: unknown): v is Goal {
-  return typeof v === "string" && (GOAL_VALUES as readonly string[]).includes(v);
-}
-
-function isRole(v: unknown): v is UserRole {
-  return typeof v === "string" && (ROLE_VALUES as readonly string[]).includes(v);
 }
 
 /* ── Advancing ───────────────────────────────────────────────────────────── */

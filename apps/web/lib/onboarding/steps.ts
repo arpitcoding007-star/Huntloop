@@ -57,11 +57,6 @@ export const VISIBLE_STEPS = [
   { step: "sources", label: "Sources", href: "/welcome/sources" },
 ] as const satisfies readonly { step: OnboardingStep; label: string; href: string }[];
 
-export function nextStep(step: OnboardingStep): OnboardingStep {
-  const i = ONBOARDING_STEPS.indexOf(step);
-  return ONBOARDING_STEPS[Math.min(i + 1, ONBOARDING_STEPS.length - 1)]!;
-}
-
 /** True when `a` comes strictly before `b`. */
 export function isBefore(a: OnboardingStep, b: OnboardingStep): boolean {
   return ONBOARDING_STEPS.indexOf(a) < ONBOARDING_STEPS.indexOf(b);

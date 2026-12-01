@@ -15,6 +15,12 @@ ship from.
   (`Huntloop_Product_Encyclopedia_Dark.pdf`), with the dark product screenshots,
   like the Product Overview.
 
+### Engineering
+- Dead code removed: the old Exchange notices reader and its mark-read action
+  (the Updates feed replaced both on 29 November), an unused plan-limit
+  formatter and an uncalled onboarding `nextStep` helper. Onboarding's data layer now uses the goal and role checks from
+  `lib/onboarding/steps.ts` instead of keeping its own copies.
+
 ## [0.3.3] — 2026-12-01
 
 ### Security

@@ -748,42 +748,6 @@ export async function getExchangePrefs(orgSlug: string): Promise<Loaded<Exchange
   );
 }
 
-export interface ExchangeNotice {
-  id: string;
-  kind: string;
-  title: string;
-  body: string | null;
-  href: string;
-  readAt: string | null;
-  createdAt: string;
-}
-
-/** This person's Exchange updates in this workspace, newest first (DN-78). */
-export async function getExchangeNotices(orgSlug: string): Promise<Loaded<ExchangeNotice[]>> {
-  return load(
-    async (db) => {
-      const orgId = await requireOrgId(orgSlug, "getExchangeNotices");
-      const { data, error } = await db
-        .from("exchange_notifications")
-        .select("id, kind, title, body, href, read_at, created_at")
-        .eq("org_id", orgId)
-        .order("created_at", { ascending: false })
-        .limit(100);
-      if (error) throw new Error(`getExchangeNotices: ${error.message}`);
-      return ((data ?? []) as Row[]).map((r) => ({
-        id: String(r.id),
-        kind: String(r.kind),
-        title: String(r.title),
-        body: str(r.body),
-        href: String(r.href),
-        readAt: str(r.read_at),
-        createdAt: String(r.created_at),
-      }));
-    },
-    () => [],
-  );
-}
-
 /* ── Trust and safety, and market demand (0065) ───────────────────────── */
 
 /** Why this workspace is out of the Exchange, or null when it is not. */
