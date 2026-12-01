@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-01
+
 ### Added
 - **Versioned releases and a public changelog.** Every deployment that carries
   a change becomes a numbered release (semantic versioning, MAJOR.MINOR.PATCH)
@@ -140,6 +142,63 @@ ship from.
   included, so they line up the same way everywhere. The location trail no
   longer squeezes its crumbs to a letter each on a narrow screen.
 - The public site uses the same type sizes as the app.
+- The Needs-you count in the sidebar stays current: it is asked again after
+  each page change, when the window regains focus, and every minute while
+  the tab is visible (never while it is hidden, and backing off to five
+  minutes after errors). It used to show the number from the last full page
+  load. The count ranks the queue without reading the context the cards
+  need. Step 6 of `design/navigation/PLAN.md`.
+- The top bar is 48px instead of 64, and from desktop width its left block
+  is exactly the sidebar's width, so the search field is centred over the
+  page. With the sidebar panel hidden, the workspace switcher becomes the
+  mark alone, over the rail. The sidebar, the ⌘K palette's pages and the
+  audit now read one route registry (`apps/web/lib/navigation/registry.ts`),
+  and `audit:site` NAV-04 fails when a page has no entry. ICP carries its AI
+  badge under Settings as well as Company. First of eight steps in
+  `design/navigation/PLAN.md`.
+- On a touch screen every control is at least 32px: small buttons, icon
+  buttons, segmented controls, tabs, the ask-about chips, the theme toggle
+  and close buttons. Desktop layouts do not move.
+- Checkboxes are rounded everywhere: a 20px box with a 6px radius, a grey
+  hairline when empty, and the brand blue with a white tick when ticked (a
+  dash for "some"). One rule in `tokens.css` paints every native checkbox, so
+  there is no square one left and a new one is correct without a class. The
+  empty box's edge is 3:1 against its ground in both themes (new token
+  `border-line-control`), the table's tap area stays 32px, and `/kitchen-sink`
+  shows every state.
+- The design system is written down and enforced
+  (`docs/architecture/design-system.md`). Type, radius, layer and motion
+  values are named tokens (`text-ui`, `rounded-tile`, `z-(--hl-z-popover)`,
+  `duration-(--hl-duration-fast)`), and every hard-coded one in the app has
+  moved onto them: 887 font sizes, 72 durations, 23 radii, 8 layers. Motion
+  now follows reduced-motion everywhere. `audit:site` fails on a new
+  hard-coded value (DS-01 to DS-05). `/kitchen-sink` opens with the
+  foundations and every button, form, note and navigation state, with a
+  theme switch.
+- Spacing by role: `p-card`, `mt-section`, `space-y-stack`, `gap-grid` and
+  the page gutter are named tokens with their phone and desktop values in
+  one place. The product is tighter: cards inset 12px on a phone and 16px
+  on a desktop (from 16 / 20), pages 16 / 24px (from 16 / 32), sections
+  16 / 24px apart, table rows 40px. Stat cards put their link on the
+  value's line and are about 112px tall on desktop, from 140. Fifteen boxed
+  callouts share the card inset. `audit:site` DS-06 keeps hand-written
+  breakpoint pairs out.
+- Section headings line up with the text inside the cards under them
+  instead of with the cards' borders, on every page and at every width.
+  Stat cards and Needs-you queue cards take the standard card inset so the
+  line holds.
+- Small targets reach WCAG 2.2's 24px: table checkboxes have a 32px tap
+  area, and back links, CSV links and the snooze button a larger hit box.
+- A component's caller now wins over its defaults (`cnOverride`): large
+  buttons keep their 12px radius, icon-only buttons lose the stray padding,
+  and the account menu's initials keep their size.
+- A compact layout for every in-app page, on phones and desktops
+  (`design/compact-redesign/PLAN.md`). Cards built from a header and a body
+  no longer pad twice (text sat 40px in from the border on 63 cards); pages
+  share one set of gutters (16 / 24 / 32px); page titles are 30px (24px on a
+  phone); stat cards sit two to a row on a phone with their links level; the
+  demo notices take one line each. Phone pages are 19% shorter in total, the
+  Command Center by a third.
 
 ### Fixed
 - An address that had bounced or opted out was still shown on an
@@ -234,67 +293,6 @@ ship from.
   Analyze with the address filled in (it never starts a run), "Opportunities
   at …" filters the list to a company, and "Show hot opportunities" and its
   siblings open a priority view. Pages that match still come first.
-
-### Changed
-- The Needs-you count in the sidebar stays current: it is asked again after
-  each page change, when the window regains focus, and every minute while
-  the tab is visible (never while it is hidden, and backing off to five
-  minutes after errors). It used to show the number from the last full page
-  load. The count ranks the queue without reading the context the cards
-  need. Step 6 of `design/navigation/PLAN.md`.
-- The top bar is 48px instead of 64, and from desktop width its left block
-  is exactly the sidebar's width, so the search field is centred over the
-  page. With the sidebar panel hidden, the workspace switcher becomes the
-  mark alone, over the rail. The sidebar, the ⌘K palette's pages and the
-  audit now read one route registry (`apps/web/lib/navigation/registry.ts`),
-  and `audit:site` NAV-04 fails when a page has no entry. ICP carries its AI
-  badge under Settings as well as Company. First of eight steps in
-  `design/navigation/PLAN.md`.
-- On a touch screen every control is at least 32px: small buttons, icon
-  buttons, segmented controls, tabs, the ask-about chips, the theme toggle
-  and close buttons. Desktop layouts do not move.
-- Checkboxes are rounded everywhere: a 20px box with a 6px radius, a grey
-  hairline when empty, and the brand blue with a white tick when ticked (a
-  dash for "some"). One rule in `tokens.css` paints every native checkbox, so
-  there is no square one left and a new one is correct without a class. The
-  empty box's edge is 3:1 against its ground in both themes (new token
-  `border-line-control`), the table's tap area stays 32px, and `/kitchen-sink`
-  shows every state.
-- The design system is written down and enforced
-  (`docs/architecture/design-system.md`). Type, radius, layer and motion
-  values are named tokens (`text-ui`, `rounded-tile`, `z-(--hl-z-popover)`,
-  `duration-(--hl-duration-fast)`), and every hard-coded one in the app has
-  moved onto them: 887 font sizes, 72 durations, 23 radii, 8 layers. Motion
-  now follows reduced-motion everywhere. `audit:site` fails on a new
-  hard-coded value (DS-01 to DS-05). `/kitchen-sink` opens with the
-  foundations and every button, form, note and navigation state, with a
-  theme switch.
-- Spacing by role: `p-card`, `mt-section`, `space-y-stack`, `gap-grid` and
-  the page gutter are named tokens with their phone and desktop values in
-  one place. The product is tighter: cards inset 12px on a phone and 16px
-  on a desktop (from 16 / 20), pages 16 / 24px (from 16 / 32), sections
-  16 / 24px apart, table rows 40px. Stat cards put their link on the
-  value's line and are about 112px tall on desktop, from 140. Fifteen boxed
-  callouts share the card inset. `audit:site` DS-06 keeps hand-written
-  breakpoint pairs out.
-- Section headings line up with the text inside the cards under them
-  instead of with the cards' borders, on every page and at every width.
-  Stat cards and Needs-you queue cards take the standard card inset so the
-  line holds.
-- Small targets reach WCAG 2.2's 24px: table checkboxes have a 32px tap
-  area, and back links, CSV links and the snooze button a larger hit box.
-- A component's caller now wins over its defaults (`cnOverride`): large
-  buttons keep their 12px radius, icon-only buttons lose the stray padding,
-  and the account menu's initials keep their size.
-- A compact layout for every in-app page, on phones and desktops
-  (`design/compact-redesign/PLAN.md`). Cards built from a header and a body
-  no longer pad twice (text sat 40px in from the border on 63 cards); pages
-  share one set of gutters (16 / 24 / 32px); page titles are 30px (24px on a
-  phone); stat cards sit two to a row on a phone with their links level; the
-  demo notices take one line each. Phone pages are 19% shorter in total, the
-  Command Center by a third.
-
-### Fixed
 - The approval screen shows the person approving what the send gate and the
   banned-phrase list find in a draft (an unfilled placeholder, a link to
   somewhere neither side owns, "touch base"…), as advice under **Check
