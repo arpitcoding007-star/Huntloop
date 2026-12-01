@@ -1,5 +1,5 @@
 /* eslint-disable */
-// Builds Huntloop_Product_Encyclopedia.pdf. Usage (repository root): node encyclopedia/build.mjs
+// Builds Huntloop_Product_Encyclopedia.pdf (light) and Huntloop_Product_Encyclopedia_Dark.pdf. Usage (repository root): node encyclopedia/build.mjs [--light|--dark] [--shots]
 // Design follows brochure/build.mjs (Product Overview): Geist, the Huntloop mark, light tokens from packages/ui/src/tokens.css.
 import { chromium } from "playwright";
 import { writeFileSync, mkdirSync, rmSync } from "node:fs";
@@ -247,23 +247,34 @@ const empty=pages.filter(p=>p.querySelector('.fill')&&!p.querySelector('.fill').
 window.__report={figs:[...document.querySelectorAll('figure')].map(f=>f.id+':'+pageOf(f.id)).join(' '),pages:pages.length,empty,unresolved:[...document.querySelectorAll('.pg')].filter(s=>s.textContent==='?').length};
 document.body.dataset.ready=1})()`;
 
+// Dark edition: the Product Overview's dark palette, plus overrides for the few colours written as literals.
+const DARK = `:root{--bg:#111111;--soft:#1a1a19;--line:#2a2a28;--line2:#454542;--ink:#ececea;--ink2:#c3c3bf;--muted:#9a9a96;--blue:#aec2ea;--blue-g:#8aa5dc;--dot:#6e9bff;--pos:#5bbf8e;--mid:#e0a44a;--bad:#ec7a7a;--glyph-ink:#111;--note:#241f16;--note-ink:#ecc98f;--note-line:#e0a44a;--tint:#1b2130;--tint2:#2c3650}
+.fig{background:linear-gradient(180deg,#151515,var(--soft))}.fig .crop{background:var(--bg)}.step .n{background:var(--bg)}
+.fig svg [fill="#fff"]{fill:var(--bg)}.fig svg [fill="#fafafa"]{fill:var(--soft)}
+.wash{background:radial-gradient(130mm 120mm at 88% 92%,rgba(125,151,204,.26),rgba(17,17,17,0) 70%),#111}.ring{color:#2b2f3a}`;
 const pageTpl = `<template id="pagetpl"><section class="page"><header class="run"><span class="lock">${mark()}Huntloop</span><span class="rc"></span></header><div class="fill"></div><footer><span>Huntloop Product Encyclopedia &amp; Functional Guide · Edition 3 · December 2026</span><span class="pn"></span></footer></section></template>`;
 if (missing.length) { console.error("Unresolved cross-references:", [...new Set(missing)].join(", ")); process.exit(1); }
 
 const root = resolve("encyclopedia");
-const file = `${root}/encyclopedia.html`;
-writeFileSync(file, `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Huntloop Product Encyclopedia &amp; Functional Guide</title><style>${CSS}</style></head><body>${cover}${pageTpl}<template id="src">${src.join("\n")}</template><script>${FLOW}</script></body></html>`);
+const only = process.argv.find((a) => a === "--light" || a === "--dark")?.slice(2);
+for (const theme of only ? [only] : ["light", "dark"]) {
+const dark = theme === "dark";
+const file = `${root}/encyclopedia${dark ? "-dark" : ""}.html`;
+const out = `Huntloop_Product_Encyclopedia${dark ? "_Dark" : ""}.pdf`;
+const html = (x) => (dark ? x.replaceAll("-light.png", "-dark.png") : x); // the product screens (brochure/shots) in the matching theme
+writeFileSync(file, `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Huntloop Product Encyclopedia &amp; Functional Guide</title><style>${CSS}${dark ? DARK : ""}</style></head><body>${cover}${pageTpl}<template id="src">${html(src.join("\n"))}</template><script>${FLOW}</script></body></html>`);
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: 1.4 });
 p.on("console", (m) => console.log("[page]", m.text()));
 await p.goto(pathToFileURL(file).href, { waitUntil: "networkidle" });
 await p.waitForSelector("body[data-ready]", { state: "attached", timeout: 120000 });
 await p.waitForTimeout(300);
-console.log(JSON.stringify(await p.evaluate(() => window.__report)));
+console.log(theme, JSON.stringify(await p.evaluate(() => window.__report)));
 if (process.argv.includes("--shots")) {
-  const dir = `${root}/pages`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir);
+  const dir = `${root}/pages${dark ? "-dark" : ""}`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir);
   let i = 0; for (const s of await p.$$(".page")) await s.screenshot({ path: `${dir}/p${String(++i).padStart(3, "0")}.png` });
 }
-await p.pdf({ path: resolve("Huntloop_Product_Encyclopedia.pdf"), preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
+await p.pdf({ path: resolve(out), preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
 await b.close();
-console.log("Wrote Huntloop_Product_Encyclopedia.pdf");
+console.log("Wrote " + out);
+}

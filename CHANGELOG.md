@@ -25,6 +25,9 @@ ship from.
 - The Product Encyclopedia (now 130 pages) shows seven product screens beside
   their entries: opportunity, saved views, Needs you, inbox, battlecard,
   changelog and an Exchange request. Its page footer now reads edition 3.
+- The Product Encyclopedia now comes in a dark edition too
+  (`Huntloop_Product_Encyclopedia_Dark.pdf`), with the dark product screenshots,
+  like the Product Overview.
 
 ## [0.3.2] — 2026-12-01
 
