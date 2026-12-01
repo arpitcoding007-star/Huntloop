@@ -30,6 +30,7 @@ for (const subject of [
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",
+  "mfa-0077",
   "pipeline-0011-0017",
   "research-0016-0027",
   "rls-0030-0032",

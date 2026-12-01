@@ -4,12 +4,12 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 76 migrations
-> (`0001_identity.sql` … `0076_notification_email.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 77 migrations
+> (`0001_identity.sql` … `0077_mfa_enforcement.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 100 tables · 10 views · 237 public functions · 10 enum types · 176 RLS policies · 349 indexes · 175 triggers.
+**Totals:** 100 tables · 10 views · 239 public functions · 10 enum types · 176 RLS policies · 349 indexes · 175 triggers.
 
 **RLS enabled on:** 100 of 100 tables.
 
@@ -4552,6 +4552,7 @@ RLS: **enabled**
 | `merge_companies_for_org` | `p_org uuid, p_winner uuid, p_loser uuid, p_reason text` | uuid | yes |
 | `merge_duplicate_evidence` | `p_org uuid, p_subject_type text, p_subject uuid` | integer | yes |
 | `message_opportunity` | `p_message messages` | uuid | yes |
+| `mfa_satisfied` |  | boolean | yes |
 | `migration_0031_applied` |  | boolean |  |
 | `migration_0032_applied` |  | boolean |  |
 | `migration_0033_applied` |  | boolean |  |
@@ -4598,6 +4599,7 @@ RLS: **enabled**
 | `migration_0074_applied` |  | boolean |  |
 | `migration_0075_applied` |  | boolean |  |
 | `migration_0076_applied` |  | boolean |  |
+| `migration_0077_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |

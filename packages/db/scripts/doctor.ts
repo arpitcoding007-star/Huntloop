@@ -144,6 +144,7 @@ const MIGRATIONS: { file: string; probe: string; kind: "table" | "rpc" }[] = [
   { file: "0074_exchange_notification_read.sql", probe: "migration_0074_applied", kind: "rpc" },
   { file: "0075_saved_views.sql", probe: "migration_0075_applied", kind: "rpc" },
   { file: "0076_notification_email.sql", probe: "migration_0076_applied", kind: "rpc" },
+  { file: "0077_mfa_enforcement.sql", probe: "migration_0077_applied", kind: "rpc" },
 ];
 
 /**

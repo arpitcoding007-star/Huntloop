@@ -28,7 +28,7 @@ convenience that improves the experience of a boundary it does not enforce.
 | XSS | Nonce-based CSP with `strict-dynamic` |
 | Clickjacking | `X-Frame-Options: DENY` + `frame-ancestors 'none'` |
 | Open redirect after login | `lib/safe-next.ts` validates `?next=` |
-| Someone with access to a person's email signs in as them | Two-step sign-in (opt-in authenticator app): the proxy sends a first-step session to `/login/verify` until a code is entered. The database half is ML-2b, below |
+| Someone with access to a person's email signs in as them | Two-step sign-in (opt-in authenticator app): the proxy sends a first-step session to `/login/verify` until a code is entered, and the database refuses that session everything (0077, ML-2b) |
 | A tampered Server Action payload | Zod at the edge, `SEC-VAL` enforced |
 | Unbounded input to make us pay for tokenization | Every string and array is bounded |
 
@@ -196,10 +196,14 @@ An operator can, in the Supabase dashboard (Authentication → Users → the
 person → their factor), after confirming identity some way other than the
 email account that may have been lost or taken.
 
-**What is not enforced yet.** Like the rest of `proxy.ts`, the redirect is
-the convenience layer. A first-step token used directly against the REST API
-is not refused by the database until the membership helpers require `aal2`
-for anyone with a verified factor (ML-2b, a migration).
+**Enforced by the database too (0077, ML-2b).** The redirect is the
+convenience layer; the boundary is `public.mfa_satisfied()`, which
+`user_org_ids()` and `has_org_role()` now require. It is true when the token
+says `aal2`, or when the caller has no verified factor. So a first-step token
+of an enrolled person, used directly against the REST API, reads no workspace
+rows, passes no role gate in any SECURITY DEFINER function, and writes
+nothing. Their own `profiles` row stays readable. The engine (service role) is
+unaffected. Tested in `packages/db/scripts/verify-migrations/mfa-0077.ts`.
 
 ## Known gaps
 
@@ -208,7 +212,6 @@ for anyone with a verified factor (ML-2b, a migration).
 | CSP is report-only | Medium | Deliberate; flip after a quiet week |
 | No load test of the rate limiter | Medium | Proven at the database level only |
 | `audit_logs` covers application actions only | Low | Settings → Activity reads it and exports it as CSV (ML-9); sign-ins live in Supabase Auth's own log |
-| No MFA enforcement in the database (ML-2b) | Medium | Two-step sign-in is enforced by `proxy.ts`; the migration is planned |
 | No SSO / SCIM | Low | Deferred |
 | No automated schema-drift check | Medium | `types.ts` is hand-maintained |
 | Two moderate dev-only advisories (`vitest`) | Low | `npm audit --audit-level=high` is clean |

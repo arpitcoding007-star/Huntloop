@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Security",
+        "entries": [
+          "**Two-step sign-in is enforced by the database.** Someone who has turned on an authenticator app and has only followed the email link can no longer read or change any workspace data, even by calling the API directly with that first-step session. Entering the code restores everything. People without an authenticator are unaffected (migration 0077)."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-01",
     "sections": [

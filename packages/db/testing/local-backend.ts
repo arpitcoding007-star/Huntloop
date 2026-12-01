@@ -162,6 +162,10 @@ export class LocalBackend {
       create table auth.users (id uuid primary key default gen_random_uuid(), email text unique, email_confirmed_at timestamptz default now(),
         raw_user_meta_data jsonb default '{}', created_at timestamptz default now());
       create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+      create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+      /* Mirrors the factors this backend's auth endpoints hold (0077 reads it). */
+      create table auth.mfa_factors (id uuid primary key, user_id uuid not null references auth.users(id) on delete cascade,
+        factor_type text not null default 'totp', status text not null default 'unverified', created_at timestamptz default now());
       create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
       grant usage on schema public, auth to anon, authenticated, service_role;
       alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
@@ -226,7 +230,7 @@ export class LocalBackend {
    * `mfa_verification_failed`,
    * and a verified factor cannot be removed from a first-step session.
    */
-  private factors(method: string, pathname: string, sub: string, aal: string, body: string): Res {
+  private async factors(method: string, pathname: string, sub: string, aal: string, body: string): Promise<Res> {
     const user = this.users.get(sub);
     if (!user) return { status: 401, body: { code: 401, error_code: "no_authorization", msg: "no session" } };
     const input = (body ? JSON.parse(body) : {}) as { friendly_name?: string; factor_type?: string; issuer?: string; challenge_id?: string; code?: string };
@@ -240,6 +244,7 @@ export class LocalBackend {
       const now = new Date().toISOString();
       const factor: Factor = { id: randomUUID(), friendly_name: input.friendly_name ?? "", factor_type: "totp", status: "unverified", secret, created_at: now, updated_at: now };
       user.factors.push(factor);
+      await this.sql(`insert into auth.mfa_factors (id, user_id, status) values ($1, $2, 'unverified')`, [factor.id, user.id]);
       const issuer = encodeURIComponent(input.issuer ?? "test");
       const uri = `otpauth://totp/${issuer}:${encodeURIComponent(user.email)}?secret=${secret}&issuer=${issuer}`;
       const qr = `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="black"/></svg>`;
@@ -261,12 +266,14 @@ export class LocalBackend {
       }
       factor.status = "verified";
       factor.updated_at = new Date().toISOString();
+      await this.sql(`update auth.mfa_factors set status = 'verified' where id = $1`, [factor.id]);
       const access = this.token(user.id, user.email, "aal2");
       return { status: 200, body: { access_token: access, token_type: "bearer", expires_in: 86_400, refresh_token: "none", user: this.authUser(user) } };
     }
     if (method === "DELETE" && !verb) {
       if (factor.status === "verified" && aal !== "aal2") return { status: 422, body: { code: 422, error_code: "insufficient_aal", msg: "AAL2 required to unenroll verified factor" } };
       user.factors = user.factors.filter((f) => f.id !== factor.id);
+      await this.sql(`delete from auth.mfa_factors where id = $1`, [factor.id]);
       return { status: 200, body: { id: factor.id } };
     }
     return { status: 501, body: { message: `not implemented: ${method} ${pathname}` } };
@@ -339,13 +346,13 @@ export class LocalBackend {
       return user ? { status: 200, body: this.authUser(user) } : { status: 401, body: { code: 401, msg: "no session" } };
     }
     if (u.pathname === "/auth/v1/logout") return { status: 204 };
-    if (u.pathname === "/auth/v1/factors" || u.pathname.startsWith("/auth/v1/factors/")) return note(this.factors(method, u.pathname, sub, aal, body));
+    if (u.pathname === "/auth/v1/factors" || u.pathname.startsWith("/auth/v1/factors/")) return note(await this.factors(method, u.pathname, sub, aal, body));
     if (!u.pathname.startsWith("/rest/v1/")) return note({ status: 501, body: { message: `not implemented: ${u.pathname}` } });
     return note(
       await this.exclusive(async () => {
         try {
           await this.db.exec("begin");
-          await this.db.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)`, [sub, JSON.stringify({ sub, role })]);
+          await this.db.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)`, [sub, JSON.stringify({ sub, role, aal: aal || "aal1" })]);
           await this.db.exec(`set local role ${role}`);
           const r = await this.rest(method, u, headers, body);
           await this.db.exec(r.status < 400 ? "commit" : "rollback");
