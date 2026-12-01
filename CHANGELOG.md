@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.3.6] — 2026-12-01
+
 ### Database
 - Migration 0078 drops four reporting views nothing read: `angle_performance`,
   `persona_performance`, `spend_by_period` and `pipeline_throughput`. The app
