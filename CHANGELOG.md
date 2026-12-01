@@ -12,6 +12,9 @@ ship from.
 - The Product Overview screenshots are retaken against the current build, in
   both themes. The opportunity list now shows saved views, and the inbox crop
   shows the whole draft with its buttons.
+- The Product Overview now pictures a competitor battlecard (on the research
+  page) and the public changelog (on the status page), and the status page
+  records production as complete through migration 0077.
 
 ## [0.3.2] — 2026-12-01
 

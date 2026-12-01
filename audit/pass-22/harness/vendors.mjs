@@ -1,7 +1,7 @@
 /* eslint-disable */
 // Vendor simulator. Shapes follow each adapter's own types; state is inspectable at /__state.
 import { createServer } from "node:http";
-const S = { calls: {}, sent: [], mail: [], hubspot: { companies: {}, contacts: {}, deals: {}, assoc: 0 }, inbox: [], outlookSent: [], outlookInbox: [], fail: {}, ai: {}, history: 100 };
+const S = { calls: {}, sent: [], mail: [], hubspot: { companies: {}, contacts: {}, deals: {}, assoc: 0 }, inbox: [], outlookSent: [], outlookInbox: [], fail: {}, ai: {}, canned: {}, history: 100 };
 const ORGS = [["org1","Cloudflare","cloudflare.com"],["org2","Linear","linear.app"],["org3","Vercel","vercel.com"],["org4","Plausible Analytics","plausible.io"],["org5","Basecamp","basecamp.com"]].map(([id,name,d],i)=>({id,name,primary_domain:d,website_url:"https://"+d,short_description:name+" software",industry:"computer software",estimated_num_employees:60+i*40,country:"United States",state:"California",city:"San Francisco",founded_year:2012+i,technology_names:["Postgres","React"],latest_funding_stage:"Series B",total_funding:30000000,latest_funding_round_date:"2026-10-20"}));
 const PEOPLE=(o)=>[{id:o+"-p1",first_name:"Dana",last_name:"Okonkwo",title:"VP Finance",seniority:"vp",departments:["finance"],linkedin_url:"https://linkedin.com/in/dana-"+o},{id:o+"-p2",first_name:"Maria",last_name:"Kovacs",title:"Head of Operations",seniority:"head",departments:["operations"]}];
 // ---- model
@@ -45,6 +45,7 @@ function model(b) {
   const raw = (b.messages ?? []).map((m) => typeof m.content === "string" ? m.content : (m.content ?? []).map((c) => c.text ?? "").join("\n")).join("\n");
   const task = p.dimensions ? "qualify" : p.findings && !p.companyName ? "learn/competitor" : p.companyName && p.findings ? "research" : p.events ? "signals" : p.demand && p.needsHuman ? "classify" : p.rules ? "rules" : p.citedEvidenceIds ? "write" : p.assignments ? "cluster" : Object.keys(p).join("+").slice(0, 60);
   S.ai[task] = (S.ai[task] ?? 0) + 1;
+  if (S.canned[task]) return S.canned[task]; // a fixed answer for one task, set through /__canned (brochure screenshots)
   const ctx = { task };
   if (task === "classify") ctx.reply = /not interested/i.test(raw) ? "negative" : /wrong person|not the right person/i.test(raw) ? "wrong_person" : /out of office/i.test(raw) ? "out_of_office" : "positive";
   const m = raw.match(/https?:\/\/[^\s"'<>)\]]+/); if (task === "qualify") ctx.site = m?.[0];
@@ -64,6 +65,7 @@ createServer((req, res) => {
     const k = req.method + " " + path.replace(/[0-9a-f-]{20,}/g, ":id"); S.calls[k] = (S.calls[k] ?? 0) + 1;
     if (path === "/__state") return json(res, S);
     if (path === "/__inbox") { const m = J(); m.id = "in" + Date.now() + Math.random().toString(36).slice(2, 6); S.inbox.push(m); S.history++; return json(res, { id: m.id }); }
+    if (path === "/__canned") { S.canned = J(); return json(res, {}); }
     if (path === "/__fail") { S.fail = J(); return json(res, {}); }
     for (const [host, code] of Object.entries(S.fail)) if (path.includes(host)) return json(res, { error: "simulated" }, code);
     if (path.endsWith("/v1/messages") && !path.includes("gmail")) {

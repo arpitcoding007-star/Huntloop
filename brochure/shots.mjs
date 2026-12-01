@@ -34,6 +34,14 @@ for (const [i, k] of [[1, "email_sent"], [2, "email_received"]]) await sql(`inse
 // saved views (ML-25), so the list shows them
 await sql(`insert into saved_views(org_id,user_id,page,name,state) values($1,$2,'opportunities','Hot this week','{"priority":"hot"}'),($1,$2,'opportunities','Fintech','{"query":"fintech","scope":"industry"}')`, [o.id, p.id]);
 await sql(`update opportunities set next_step='Send the proposal',next_step_due_at=now() where id=$1`, [ids[3]]);
+// a competitor with the team's notes and a researched profile, and a fixed battlecard answer from the simulated model
+const [cmp] = await sql(`insert into competitors(org_id,name,domain,tier,our_advantage,their_advantage) values($1,'Ashford Ledger','ashfordledger.example','direct','the buyer wants the month-end close done for them, not another tool to run.','the buyer already has an in-house accountant who wants software to run themselves.') returning id`, [o.id]);
+await sql(`insert into competitor_profiles(org_id,competitor_id,positioning,value_prop,target_markets) values($1,$2,'an accounting suite for growing companies','close the books faster with one system','{"finance teams","accounting firms"}')`, [o.id, cmp.id]);
+const line = (text, ...factIds) => ({ text, factIds });
+await fetch("http://127.0.0.1:3196/__canned", { method: "POST", body: JSON.stringify({ "summary+talkingPoints": {
+  summary: [line("Ashford Ledger describes itself as an accounting suite for growing companies, sold to finance teams and accounting firms.", "f4", "f6"), line("Your team wins when the buyer wants the close done for them, and loses when an in-house accountant wants software to run.", "f1", "f2"), line("No deal has yet been won or lost against them, so the record is too thin to draw conclusions from.", "f3")],
+  talkingPoints: [line("Ask who closes the books today. If it is one person, lead with taking the close off their desk.", "f1"), line("If they have an in-house accountant, accept that Ashford suits that model and talk about time saved at month end.", "f2")],
+} }) });
 // exchange
 const buyer = await person(`buyer@by${st}.test`); const [bo] = await sql(`insert into organizations(name,slug,onboarding_step,onboarding_completed_at) values('Fieldnote',$1,'done',now()) returning id`, ["by" + st]); await sql(`insert into memberships(org_id,user_id,role) values($1,$2,'owner')`, [bo.id, buyer.id]);
 const [cat] = await sql(`select id from exchange_categories where slug='accounting-tax'`); await sql(`update exchange_categories set matching_enabled=true where id=$1`, [cat.id]);
@@ -47,5 +55,8 @@ for (const t of ["light", "dark"]) {
   const pg = await c2.newPage();
   const shot = async (who, s, name, path) => { await signIn(c2, who); await c2.addCookies([{ name: "hl-theme", value: t, url: B }]); await pg.goto(`${B}/${s}${path}`, { waitUntil: "networkidle" }); await pg.evaluate((x) => document.documentElement.setAttribute("data-theme", x), t); await pg.waitForTimeout(500); await pg.screenshot({ path: `brochure/shots/${name}-${t}.png` }); };
   await shot(p, slug, "s-opps", "/opportunities"); await shot(p, slug, "s-opp", "/opportunities/" + ids[0]); await shot(p, slug, "s-pipe", "/pipeline"); await shot(p, slug, "s-inbox", "/inbox"); await shot(p, slug, "s-needs", "/needs-you?filter=everyone"); await shot(p, slug, "s-dash", "/dashboard"); await shot(p, slug, "s-supplier", "/exchange/supplier"); await shot(buyer, "by" + st, "s-request", "/exchange/requests/" + n.id);
+  await shot(p, slug, "s-changelog", "/../changelog");
+  await signIn(c2, p); await c2.addCookies([{ name: "hl-theme", value: t, url: B }]); await pg.goto(`${B}/${slug}/competitors/${cmp.id}`, { waitUntil: "networkidle" }); await pg.evaluate((x) => document.documentElement.setAttribute("data-theme", x), t);
+  await pg.getByRole("button", { name: "Write the battlecard" }).click(); await pg.getByText("When they come up").waitFor(); await pg.waitForTimeout(400); await pg.screenshot({ path: `brochure/shots/s-battlecard-${t}.png` });
   await br.close();
 }
