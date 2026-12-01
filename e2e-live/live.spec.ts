@@ -248,7 +248,12 @@ test("a person adds a picture, sees it in the account menu, and removes it (V-18
   await page.goto(`/${ACME}/settings/you`);
   /* A 1×1 PNG: the page must turn it into a 256px JPEG before it is sent. */
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
-  await page.getByLabel(/Choose a picture/).setInputFiles({ name: "me.png", mimeType: "image/png", buffer: png });
+  /* A file chosen before the page hydrates reaches no onChange handler, and
+     CI is slow enough to get there first: choose again until the page has it. */
+  await expect(async () => {
+    await page.getByLabel(/Choose a picture/).setInputFiles({ name: "me.png", mimeType: "image/png", buffer: png });
+    await expect(page.getByRole("button", { name: "Save picture" })).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
   await page.getByRole("button", { name: "Save picture" }).click();
   await expect(page.getByText("Picture saved.")).toBeVisible();
   const stored = (await sql<{ a: string | null }>(`select avatar_url as a from profiles where id = $1`, [viewer.id]))[0]!.a;
