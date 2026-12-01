@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.3.3] — 2026-12-01
+
 ### Security
 - A development dependency, cross-spawn (used by the linter), is updated to
   7.1.2 for a critical advisory published on 1 December 2026
