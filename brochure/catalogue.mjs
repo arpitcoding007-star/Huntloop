@@ -16,13 +16,13 @@ export const CATS = [
 ["Read terms, privacy and acceptable-use pages","P","-","prod:pages","Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding"],
 ["Read any company’s website before signing up","B","A","pub.discover prod:discover","Live page answers “That didn’t work”: the AI key and PUBLIC_RESEARCH_ENABLED are not set"],
 ["Open the site at huntloop.pro without www","L","-","prod:apex"],
-["Describe the site to machines: structured data, llms.txt and security.txt","P","-","prod:machine suite:web","Structured data and llms.txt are live; the home page's FAQPage is built and not deployed yet; security.txt answers 404 until the contact email is supplied"],
+["Describe the site to machines: structured data, llms.txt and security.txt","P","-","prod:machine suite:web","Structured data, the home page's FAQPage and llms.txt are live; security.txt answers 404 until the contact email is supplied"],
 ]],
 ["Accounts and Onboarding", "From sign-up to a working workspace", [
 ["Open the sign-in and sign-up pages","L","-","prod:pages acct.login-page"],
 ["Sign in with an email link, without a password","B","-","prod:auth acct.login-page","Email sign-in is enabled in production; delivery of a link was not tested"],
 ["Sign in with Google","B","-","prod:auth","Disabled in the production authentication settings"],
-["Add a second sign-in step with an authenticator app","B","-","suite:live","The database does not yet refuse a first-step token used directly against its API (ML-2b)"],
+["Add a second sign-in step with an authenticator app, enforced by the database as well as the app","B","-","suite:live suite:db"],
 ["Complete guided setup: role, first job, company, goals, profile, sources, first run","B","A","onb.1-you onb.2-first-job onb.3-company onb.4-goals onb.8-finish"],
 ["Draft product and ideal customer profile from a website","B","A","onb.3-company onb.5-icp"],
 ["Receive AI source recommendations during setup","B","A","onb.6-sources"],
@@ -231,6 +231,7 @@ export const CATS = [
 ["Approve joins and accept introductions from a notification","B","-","suite:web"],
 ["Mute notification categories","B","-","suite:web"],
 ["Read what's new in the product","B","-","suite:web"],
+["See every release by version and date on the public changelog, with the current version in the footer","L","-","prod:changelog"],
 ]],
 ["Third-Party Integrations", "Connected services", [
 ["Connect HubSpot with an encrypted token","B","K","hs.connect"],
@@ -312,7 +313,7 @@ export const CATS = [
 ["Share engine capacity fairly between workspaces","B","E","suite:db"],
 ["Monitor errors and product usage","P","-","prod:health","Sentry and PostHog code is in place; neither is configured"],
 ["Alert when the engine stops","B","E","suite:web","Every tick checks in to a Sentry cron monitor and /api/health reports the last sweep; needs SENTRY_DSN and an alert rule"],
-["Test and document a database restore","N","-","code:absent","No restore has been rehearsed"],
+["Test and document a database restore","P","-","suite:db","The runbook and a read-only check of the restored copy are built; the drill itself has not been run"],
 ]],
 ["Future Capabilities", "Confirmed plans and ideas under review", [
 ["Activate production services and prove one live loop","F","","prod:health"],

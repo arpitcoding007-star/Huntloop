@@ -12,7 +12,7 @@ const legend = `<div class="legend">${[
   ["C", "An idea under review. No code and no commitment."],
 ].map(([k, d]) => `<div>${glyph(k)}<span><b>${STATUS[k]}.</b> ${d}</span></div>`).join("")}</div>`;
 
-const counts = [["Live", 8, "var(--pos)"], ["Built, not live", 207, "var(--blue-g)"], ["Partial", 10, "var(--mid)"], ["Not built", 2, "var(--muted)"], ["Planned", 9, "#9aa3b2"], ["Under consideration", 13, "#d3d8e2"]];
+const counts = [["Live", 8, "var(--pos)"], ["Built, not live", 229, "var(--blue-g)"], ["Partial", 10, "var(--mid)"], ["Not built", 0, "var(--muted)"], ["Planned", 9, "#9aa3b2"], ["Under consideration", 13, "#d3d8e2"]];
 
 export const PART1 = [
 {
@@ -50,13 +50,14 @@ export const PART1 = [
       ["Exchange switch", "A setting that turns on the Huntloop Exchange marketplace, which is built but deliberately off; see [[ch-exchange]]."],
     ], [22, 78]),
     H("read-method", "How this book was checked"),
-    P("Nothing here is taken on trust from older documents. The starting point was the capability catalogue of audit pass 22 (24–26 November 2026), which classified 236 capabilities by running each one; the 13 added since bring the count to 249. Every chapter was then re-checked against the code on branch <b>main</b> at commit <b>ce149e3</b> (30 November 2026): the screens and their buttons, the 40 background jobs, the 20 AI tasks, the 99 database tables and 74 database changes (migrations), and the integrations. Production was probed directly on 28 and 30 November 2026."),
+    P("Nothing here is taken on trust from older documents. The starting point was the capability catalogue of audit pass 22 (24–26 November 2026), which classified 236 capabilities by running each one; the 33 added since bring the count to 269. Every chapter was then re-checked against the code on branch <b>main</b> at commit <b>1abc76e</b>, release 0.3.1 (1 December 2026): the screens and their buttons, the 40 background jobs, the 20 AI tasks, the 99 database tables and 74 database changes (migrations), and the integrations. Production was probed directly on 28 and 30 November 2026."),
     UL([
       "Where the code and an older document disagreed, the code won, and this book says what the code does.",
       "Changes since pass 22 are reflected here and counted as built where they were tested: the website opens without “www”; the command bar; two-step sign-in; the bell and the Updates page; What’s new; plan usage in Settings; the activity-log export; Needs you from the keyboard; the pipeline as a table; send checks shown to the approver; wins in Performance; and machine-readable pages for search engines and AI assistants.",
-      "Counts are given as of 30 November 2026. They will drift as the product changes; the code stays the authority.",
+      "New in edition 3 (1 December 2026): the database enforces two-step sign-in; numbered releases and a public changelog; saved views; plan-limit emails; a cited battlecard for each competitor; deals won where a competitor was present; who in the buying group you can reach; how a score moved; why an address is not sent to; won and lost by profile criterion; rules suggested by your own corrections; results by score dimension; time to the first opportunity; what each source led to; results per sequence step; mailbox health; a watch on changed pages; a scorecard for each data provider; and a restore drill.",
+      "Counts are given as of 1 December 2026. They will drift as the product changes; the code stays the authority.",
     ]),
-    RAW(`<div class="kv"><div><b>249</b><span>capabilities classified</span></div><div><b>8</b><span>live in production</span></div><div><b>207</b><span>built and tested, waiting to be switched on</span></div><div><b>34</b><span>partial, not built, planned or under review</span></div></div>${stackbar(counts)}<div class="sm" style="font-size:7.6pt;color:var(--muted)">${counts.map(([a, n]) => `${a} ${n}`).join(" · ")}. The one item pass 22 found not working, the bare huntloop.pro address, works as of 28 November 2026, so it is counted as live here. Separately, this book marks the engine clock itself as not working, because every scheduled production run fails; pass 22 counted the jobs it drives as built.</div>`),
+    RAW(`<div class="kv"><div><b>269</b><span>capabilities classified</span></div><div><b>8</b><span>live in production</span></div><div><b>229</b><span>built and tested, waiting to be switched on</span></div><div><b>32</b><span>partial, not built, planned or under review</span></div></div>${stackbar(counts)}<div class="sm" style="font-size:7.6pt;color:var(--muted)">${counts.map(([a, n]) => `${a} ${n}`).join(" · ")}. The one item pass 22 found not working, the bare huntloop.pro address, works as of 28 November 2026, so it is counted as live here. Separately, this book marks the engine clock itself as not working, because every scheduled production run fails; pass 22 counted the jobs it drives as built.</div>`),
   ],
 },
 {
@@ -249,7 +250,7 @@ export const PART1 = [
       w: "Three descriptions of the site written for machines: structured data on the home page for search engines, llms.txt for AI assistants, and security.txt, which tells security researchers whom to contact.",
       l: "A label on the box written for machines rather than people.",
       h: "Each may only repeat what the pages already say: no price, rating or review. llms.txt is built from the same lists that draw the use-case and comparison pages, so it cannot name a page that does not exist.",
-      s: "Partial. Structured data and llms.txt answered on 30 November 2026. security.txt answers “not found” until the company’s contact email is supplied, because the file is invalid without one.",
+      s: "Partial. Structured data (including the home page’s questions and answers) and llms.txt are live. security.txt answers “not found” until the company’s contact email is supplied, because the file is invalid without one.",
       c: ["compare"],
     }),
     E("compare", "Compare pages", "L", "", {
@@ -345,7 +346,7 @@ export const PART1 = [
       l: "Like a bank asking for a code from your phone as well as your card.",
       y: "Huntloop holds mailbox and CRM connections. With the email link as the only proof, anyone who could read your email could sign in as you.",
       h: "You name an authenticator, scan the QR code or type the key, and confirm with a code. Each person can keep two, so a spare covers a lost phone; removing one takes a current code. Once one is on, every page that needs a session asks for the code first. A wrong code and too many attempts are told apart. The codes come from the sign-in service itself, so Huntloop never stores the secret.",
-      s: "Built; added on 28 November 2026. The database does not yet refuse a first-step session used directly against its programming interface (finding ML-2b, which needs a migration).",
+      s: "Built; added on 28 November 2026. Since 1 December 2026 (release 0.3.1) the database enforces it too: a first-step session of someone with an authenticator reads and changes nothing, even when used directly against the programming interface. Turning it on or removing an authenticator is recorded in the activity log.",
       c: ["signup", "sso"],
     }),
     E("email-change", "Change your sign-in email", "P", "", {

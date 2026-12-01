@@ -276,6 +276,14 @@ export const PART5 = [
       s: "Built. It is an operator control, not a button in the app.",
       c: ["send", "provider-budget", "ai-tasks"],
     }),
+    E("restore-drill", "Restore drill", "P", "", {
+      where: "docs/operations/restore-drill.md · npm run db:restore-check",
+      w: "Written steps for restoring the database into a throwaway copy, and a read-only check of that copy: the newest change applied, workspace isolation on every table, and no rows crossing workspaces.",
+      l: "A fire drill for the filing cabinet.",
+      y: "A backup nobody has restored is a hope, not a backup.",
+      s: "Partial. The steps and the check are built; the drill itself has not been run.",
+      c: ["rls", "delete-org"],
+    }),
     E("csp", "Content security policy", "P", "", {
       where: "apps/web/lib/csp.ts · /api/csp-report",
       w: "Browser rules that limit which scripts a page may run, to block injected code.",

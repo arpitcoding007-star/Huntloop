@@ -70,6 +70,14 @@ export const PART3 = [
       w: "The people Huntloop identified as worth contacting at the company, with their role and contact details.",
       c: ["rank-contacts", "people"],
     }),
+    E("buying-group", "Who in the buying group you can reach", "B", "", {
+      where: "Opportunity page → Decision makers",
+      w: "For each persona in your profile, whether the company has someone you can email: a verified address, an unverified one, someone found with no usable address, or nobody yet.",
+      l: "A seating plan of the people who decide, with a tick where you have a way in.",
+      y: "Deals are bought by groups. Reaching one person while the others are unknown is how deals stall.",
+      s: "Built; added on 1 December 2026.",
+      c: ["persona", "buyers", "rank-contacts"],
+    }),
     E("deal-value", "Deal value and open pipeline", "B", "", {
       where: "Save value · setDealValueAction",
       w: "An estimated value for each deal, summed into the value of the open pipeline on the Performance screen.",
@@ -111,6 +119,15 @@ export const PART3 = [
       w: "One search box that finds companies, opportunities and people in your workspace.",
       c: ["palette"],
     }),
+    E("saved-views", "Saved views", "B", "", {
+      where: "Opportunities · Companies",
+      w: "Save this view keeps the current filters (priority, product, search, stale and sort) under a name of your own; one click puts them back.",
+      l: "A bookmark for the way you like to look at a list.",
+      y: "People look at the same slice every day: “Hot in fintech”, “stale this quarter”. Rebuilding it each time is friction.",
+      h: "Views are yours alone, up to 20 per screen. Read-only members can keep them too.",
+      s: "Built; added on 1 December 2026 (database change 0075, applied in production).",
+      c: ["pipeline", "companies", "bulk"],
+    }),
     E("palette", "The command bar", "B", "", {
       where: "/ or Ctrl+K or ⌘K · lib/palette-actions.ts · lib/page-commands.tsx",
       w: "A box that opens under the top bar, jumps to any screen or record, offers actions for what you type, and passes questions to Ask Huntloop.",
@@ -136,6 +153,15 @@ export const PART3 = [
       where: "More (⋯) → What’s new · /[org]/whats-new",
       w: "The product’s change log inside the app, newest first, with engineering and documentation notes left out.",
       c: ["notification-centre"],
+    }),
+    E("changelog", "Numbered releases and the public changelog", "L", "", {
+      where: "huntloop.pro/changelog · the site footer · /api/health",
+      w: "Every deployment that carries a change becomes a numbered release with its date, split into new features, improvements, interface changes, performance, security, fixes, deprecations, removals and breaking changes.",
+      l: "The version number on a box, and the list of what changed since the last box.",
+      y: "Customers and the team can see what changed and when, and which version is running.",
+      h: "Versions follow semantic versioning: MAJOR.MINOR.PATCH. The changelog file in the code is the single source; after the automated checks pass, a release job numbers it, tags it and publishes it. The site footer and the health check report the current version.",
+      s: "Live. Release 0.3.0 and 0.3.1 were published this way on 1 December 2026.",
+      c: ["whats-new"],
     }),
   ],
 },
@@ -179,6 +205,14 @@ export const PART3 = [
       w: "The ordered steps of a campaign: emails, waits and conditions, each with a position, delay, subject and body.",
       x: "Step 1: opening email. Step 2: wait 3 days, follow-up. Step 3: wait 6 days, last note.",
       c: ["campaign", "enrollment", "personalize"],
+    }),
+    E("step-results", "Results for each step of a sequence", "B", "", {
+      where: "Outreach → a campaign",
+      w: "Under each sent step, what its emails led to: replies, meetings and opt-outs, each credited to the last step sent before the answer. A reply rate appears once a step has ten sends.",
+      l: "Knowing which of your letters got the reply.",
+      y: "Without it, a three-step sequence is judged as one block, and a weak second email is never found.",
+      s: "Built; added on 1 December 2026.",
+      c: ["sequence", "performance"],
     }),
     E("enrollment", "Enrolment", "B", "E", {
       where: "table enrollments · job advance_enrollments",
@@ -248,6 +282,14 @@ export const PART3 = [
     E("bounce-pause", "Pause a mailbox with a high bounce rate", "B", "E", {
       w: "If too many messages from a mailbox bounce (fail to arrive), sending from it pauses automatically.",
       c: ["deliverability", "verify-email"],
+    }),
+    E("mailbox-health", "Mailbox health", "B", "M", {
+      where: "Outreach → under each connected mailbox",
+      w: "Each connected mailbox’s last 30 days: emails sent, with bounce, opt-out and negative-reply rates, set against the 0.3% spam line Gmail and Yahoo enforce and the usual 2% bounce line. Under ten sends it shows counts and no verdict.",
+      l: "A dashboard light that turns amber before the engine stops.",
+      y: "A mailbox that slides into the spam folder hurts every future email. Seeing the trend early lets a person slow down first.",
+      s: "Built; added on 1 December 2026. Needs a connected mailbox, which production does not have yet.",
+      c: ["bounce-pause", "mailbox", "deliverability"],
     }),
     E("withdraw", "Withdraw queued mail", "B", "", {
       w: "When an enrolment is stopped, a campaign archived or a deal closed, any email already queued is withdrawn and can never send.",

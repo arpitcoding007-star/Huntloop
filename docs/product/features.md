@@ -22,15 +22,15 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-268 capabilities.
+269 capabilities.
 
 | Status | Count |
 |---|---|
-| Live | 7 |
+| Live | 8 |
 | Built and tested | 229 |
-| Partial | 9 |
+| Partial | 10 |
 | Not working | 0 |
-| Not implemented | 1 |
+| Not implemented | 0 |
 | Planned | 9 |
 | Under consideration | 13 |
 
@@ -63,7 +63,7 @@ What anyone can use without an account.
 | Read terms, privacy and acceptable-use pages | Partial |  | Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding |
 | Read any company’s website before signing up | Built and tested | AI key (ANTHROPIC_API_KEY) | Live page answers “That didn’t work”: the AI key and PUBLIC_RESEARCH_ENABLED are not set |
 | Open the site at huntloop.pro without www | Live |  |  |
-| Describe the site to machines: structured data, llms.txt and security.txt | Partial |  | Structured data and llms.txt are live; the home page's FAQPage is built and not deployed yet; security.txt answers 404 until the contact email is supplied |
+| Describe the site to machines: structured data, llms.txt and security.txt | Partial |  | Structured data, the home page's FAQPage and llms.txt are live; security.txt answers 404 until the contact email is supplied |
 
 ## Accounts and Onboarding
 
@@ -74,7 +74,7 @@ From sign-up to a working workspace.
 | Open the sign-in and sign-up pages | Live |  |  |
 | Sign in with an email link, without a password | Built and tested |  | Email sign-in is enabled in production; delivery of a link was not tested |
 | Sign in with Google | Built and tested |  | Disabled in the production authentication settings |
-| Add a second sign-in step with an authenticator app | Built and tested |  | The database does not yet refuse a first-step token used directly against its API (ML-2b) |
+| Add a second sign-in step with an authenticator app, enforced by the database as well as the app | Built and tested |  |  |
 | Complete guided setup: role, first job, company, goals, profile, sources, first run | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Draft product and ideal customer profile from a website | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Receive AI source recommendations during setup | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
@@ -358,6 +358,7 @@ Working together.
 | Approve joins and accept introductions from a notification | Built and tested |  |  |
 | Mute notification categories | Built and tested |  |  |
 | Read what's new in the product | Built and tested |  |  |
+| See every release by version and date on the public changelog, with the current version in the footer | Live |  |  |
 
 ## Third-Party Integrations
 
@@ -474,7 +475,7 @@ Running the service.
 | Share engine capacity fairly between workspaces | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Monitor errors and product usage | Partial |  | Sentry and PostHog code is in place; neither is configured |
 | Alert when the engine stops | Built and tested | Engine schedule (CRON_SECRET and a scheduler) | Every tick checks in to a Sentry cron monitor and /api/health reports the last sweep; needs SENTRY_DSN and an alert rule |
-| Test and document a database restore | Not implemented |  | No restore has been rehearsed |
+| Test and document a database restore | Partial |  | The runbook and a read-only check of the restored copy are built; the drill itself has not been run |
 
 ## Future Capabilities
 

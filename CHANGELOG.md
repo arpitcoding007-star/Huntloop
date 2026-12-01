@@ -8,6 +8,14 @@ ship from.
 
 ## [Unreleased]
 
+### Documentation
+- The Product Overview (light and dark) and the Product Encyclopedia are
+  rebuilt for release 0.3.1. The encyclopedia, now edition 3 at 126 pages,
+  adds 19 entries for the work shipped on 1 December and records two-step
+  sign-in as enforced by the database. The capability catalogue counts 269
+  capabilities and marks the restore drill as partial (runbook and check
+  built, drill not yet run).
+
 ## [0.3.1] — 2026-12-01
 
 Needs database migration **0077**.

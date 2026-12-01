@@ -58,6 +58,15 @@ export const PART2 = [
       l: "Huntloop notices patterns in your choices and suggests updating the wanted poster. You decide.",
       c: ["icp", "not-fit", "findings"],
     }),
+    E("icp-outcomes", "Won and lost by profile criterion", "B", "", {
+      where: "Settings → ICP",
+      w: "Beside each criterion of your profile, how many deals that matched it were won and how many lost, and the wins that came from outside the profile.",
+      l: "A report card for each line of your customer description.",
+      y: "A profile is a guess until results test it. This shows which lines are earning their place.",
+      h: "Counts closed deals per criterion. Small numbers are marked as too few to judge, so one lucky win does not rewrite the profile.",
+      s: "Built; added on 1 December 2026.",
+      c: ["icp", "icp-suggest", "outcomes"],
+    }),
     E("reach", "Market reach estimate", "B", "D", {
       where: "estimateReachAction",
       w: "An estimate of how many companies match your profile, taken from the data provider’s own totals.",
@@ -148,6 +157,14 @@ export const PART2 = [
       l: "A feed is a cleaner, more reliable way to read the same news.",
       c: ["sources"],
     }),
+    E("page-watch", "Notice when a watched page changes", "B", "E", {
+      where: "Sources",
+      w: "A source can be a single web page, such as a competitor’s pricing page. Huntloop checks it on schedule and records when its content changes.",
+      l: "Someone glancing at a noticeboard each morning and telling you when a notice changes.",
+      y: "A price change or a new product line is often the signal; nobody reloads those pages by hand.",
+      s: "Built; added on 1 December 2026. Runs on the engine schedule, which is not yet switched on in production.",
+      c: ["sources", "competitors"],
+    }),
     H("ds-manual", "Adding companies yourself"),
     E("analyze", "Analyze a URL", "B", "A", {
       where: "Hunt → Analyze a URL · /[org]/analyze · qualify_opportunity task",
@@ -220,6 +237,14 @@ export const PART2 = [
       l: "Calling ahead to check someone still lives at the address before posting the letter.",
       y: "Sending to dead addresses (“bounces”) damages your sender reputation; see [[deliverability]].",
       c: ["find-email", "zerobounce", "bounce-pause"],
+    }),
+    E("address-reason", "Why an address is not sent to", "B", "", {
+      where: "Opportunity page → Decision makers",
+      w: "Next to a contact Huntloop will not email, the reason in words: the address bounced, or the verifier rated it risky.",
+      l: "A note saying why a letter was not posted.",
+      y: "Without it, a person sees a contact and cannot tell why no email went out.",
+      s: "Built; added on 1 December 2026.",
+      c: ["verify-email", "people", "send"],
     }),
     E("guessed-address", "Reject guessed and placeholder addresses", "B", "", {
       w: "Huntloop refuses to store made-up addresses such as firstname@company.com patterns or generic ones such as info@ as if they were a person’s real email.",
@@ -389,6 +414,14 @@ export const PART2 = [
       l: "If a teacher did not test you in art, your report says “not assessed”, not “0 out of 10”.",
       c: ["score8"],
     }),
+    E("score-history", "How the score moved", "B", "", {
+      where: "Opportunity page → Score",
+      w: "A list of every scoring of an opportunity: when, the score, and which of the eight parts went up or down.",
+      l: "A temperature chart rather than a single reading.",
+      y: "“Why is this Hot now?” has an answer: the scoring that changed it and the part that moved.",
+      s: "Built; added on 1 December 2026.",
+      c: ["score8", "rescore"],
+    }),
     E("priority", "Priority: Hot, Warm, Watch, Ignore", "B", "AE", {
       w: "A four-level label on every opportunity, with a written reason.",
       l: "Hot: act now. Warm: worth working. Watch: keep an eye on it. Ignore: not worth time today.",
@@ -419,6 +452,15 @@ export const PART2 = [
       w: "Changing an opportunity’s priority yourself, with your reason, while keeping the model’s own score beside it.",
       l: "You are the boss. Huntloop records both opinions and learns from the difference.",
       c: ["priority", "findings", "icp-suggest"],
+    }),
+    E("rules-from-corrections", "Rules suggested by your own corrections", "B", "", {
+      where: "Settings → Scoring",
+      w: "When people move three or more companies in the same industry the same way (say, from Warm down to Watch), Huntloop proposes the scoring rule that would have done it.",
+      l: "A colleague noticing a habit and offering to write it down.",
+      y: "Corrections are knowledge. Without this they are repeated forever instead of taught once.",
+      h: "The rule is created switched off. A person reads it, previews it and decides; nothing changes until they do.",
+      s: "Built; added on 1 December 2026.",
+      c: ["override", "rules", "rule-preview"],
     }),
     E("rescore", "Rescore all", "B", "AE", {
       where: "jobs recompute_scores, schedule_recomputes",
