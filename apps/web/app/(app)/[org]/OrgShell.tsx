@@ -367,7 +367,7 @@ export function OrgShell({
                 title="AI Assistant (⌘J)"
                 className={[
                   "hl-focusable mr-1 inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-tile px-2.5 text-ui font-medium transition-colors duration-(--hl-duration-fast)",
-                  askOpen ? "bg-ai-surface text-ai-text ring-1 ring-ai-border" : "bg-ai-surface text-ai-text hover:ring-1 hover:ring-ai-border",
+                  askOpen ? "bg-brand-surface text-brand-text ring-1 ring-brand-border" : "bg-brand-surface text-brand-text ring-1 ring-brand-border/60 hover:ring-brand-border",
                 ].join(" ")}
               >
                 <Sparkles aria-hidden className="size-3.5" />

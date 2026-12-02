@@ -6,26 +6,26 @@
    disagree, this file is right and the plan is a record of what was
    superseded.
 
-   Both themes are ink and teal (December 2026; Meridian's white paper and
-   electric blue before that, whose type, radius and spacing remain): a
-   near-black or teal-grey ground, one teal, one orange, hairline dividers,
-   thin green score rings. Dashboard semantics from Kima BD OS (stat grid,
-   quota bars).
+   Both themes are Monochrome & Amber (December 2026; Meridian's white
+   paper and electric blue before that, whose type, radius and spacing
+   remain): neutral greys, one amber, hairline dividers, thin green score
+   rings. Light and Dark are designed as a pair: the same layout, type and
+   sizes, with every colour chosen for its own ground rather than inverted.
+   Dashboard semantics from Kima BD OS (stat grid, quota bars).
 
-   ── Teal acts, orange summons ───────────────────────────────────────────
+   ── One accent ──────────────────────────────────────────────────────────
 
-   Teal carries everything the interface wants you to act on: the primary
-   button, the active nav row, a link, a focus ring, a quota bar, the
-   model's output. Orange carries one thing: something is waiting for you
-   (an unread count, the rail's dot). Everything else is greys, so each
-   hue is spent only where it is asked for.
+   Amber carries everything the interface wants you to act on: the primary
+   button, the active nav row, a link, a focus ring, a quota bar, and the
+   count of what is waiting for you. Everything else is greys, so the one
+   warm colour on a screen is where attention is being asked for.
 
    Green is the *success/verified* status and nothing else, so a green chip
    on a screen means a fact was confirmed, not that a button is important.
 
    Semantic split that earns its place, and holds in BOTH themes:
-     teal   = act on this — action, focus, the model's output
-     orange = waiting for you — counts and dots, never a button
+     amber  = act on this — action, focus, what is waiting for you
+     violet = the model's output — AI chips, inference, the assistant
      green  = confirmed: success, and a source-verified FACT
      gray   = UNKNOWN / no evidence on file
 
@@ -33,7 +33,7 @@
    forbids silently promoting an inference to a fact, and the colour a claim
    is painted in is the fastest place that promotion could happen unnoticed.
    A fact is something observed at a source (green, confirmed); an inference
-   is something a model concluded (teal, the model's colour). Neither is
+   is something a model concluded (violet, the model's colour). Neither is
    ever the only carrier — ClaimBadge always writes the word.
 
    ── Theme architecture ──────────────────────────────────────────────────
@@ -255,13 +255,12 @@
   --hl-score-excellent: var(--hl-score-excellent-leaf); /* 90+ */
 
   /* ── Attention — declared per theme ───────────────────────────────────
-     Orange, and it means exactly one thing: *something is waiting for you*.
-     The unread count, the review count, the rail's dot. It is not
-     `--hl-info` (a status, "here is a note") and not green (a confirmed
-     fact). It was the brand blue while there was one accent; a count badge
-     is not a button, and now the colour says so as well as the name.
-     Each theme sets its own value (its orange sits on different grounds),
-     so there is no alias here. Never the only carrier of meaning: every
+     It means exactly one thing: *something is waiting for you*. The unread
+     count, the review count, the rail's dot. It is the brand amber in both
+     themes (two warm hues a shade apart is a distinction nobody can see),
+     kept as its own name because a count badge is not a button and
+     `bg-attention` says why it is coloured. Each theme sets the value with
+     its own ink, so there is no alias here. Never the only carrier of meaning: every
      count states its number, and the rail's dot is paired with a title. */
 
   /* ── Inverted band — theme-invariant ──────────────────────────────────
@@ -273,21 +272,21 @@
      Dark — every band painted the same value as the section it was there to
      punctuate.
 
-     #090D0E rather than #000: pure black switches OLED pixels fully off and
+     #111111 rather than #000: pure black switches OLED pixels fully off and
      the band reads as a hole cut in the page. It is also the canvas Dark
      itself is built on, below — so a band and the dark app agree, and every
      value here mirrors the dark block's ramp. */
-  --hl-band: #090d0e;
-  --hl-band-raised: #141b1d;
-  --hl-band-hover: #1a2325;
-  --hl-band-border: #263032;
-  --hl-band-border-strong: #3d4a4d;
-  --hl-band-text: #f2f4f5;
-  --hl-band-text-secondary: #c3cacd;
-  /* 7.6:1 on --hl-band — the eyebrows and captions in the bands are
+  --hl-band: #111111;
+  --hl-band-raised: #1b1b1b;
+  --hl-band-hover: #222222;
+  --hl-band-border: #2c2c2c;
+  --hl-band-border-strong: #4a4a4a;
+  --hl-band-text: #ededed;
+  --hl-band-text-secondary: #bdbdbd;
+  /* 6.7:1 on --hl-band — the eyebrows and captions in the bands are
      11–13px, so they are held to the small-text floor. */
-  --hl-band-text-muted: #9ca5ab;
-  --hl-band-brand: #a6dcdc;
+  --hl-band-text-muted: #9a9a9a;
+  --hl-band-brand: #f5c77e;
 
   /* The <select> disclosure chevron, as a data URI. Declared here rather
      than in the component so both themes resolve `--hl-text-muted` at paint
@@ -329,34 +328,30 @@
 }
 
 /* ============================================================================
-   Dark — ink and teal (December 2026). A near-black ground with a green-blue
-   cast, one teal for everything you act on, and one orange for the thing
-   that is waiting for you. Designed as its own theme, not as Light
-   inverted: Light lifts with white cards and soft shadows; Dark lifts by
-   *value*, each layer a measured step lighter than the one beneath it,
-   because a shadow on near-black has nowhere left to fall.
+   Dark — Monochrome & Amber (December 2026). True neutral greys, no tint,
+   so the one warm colour on the screen is the one asking for something.
+   Designed beside Light, not as Light inverted: Light lifts with white
+   cards and soft shadows; Dark lifts by *value*, each layer a measured
+   step lighter than the one beneath it, because a shadow on near-black has
+   nowhere left to fall.
 
    ── The layers ────────────────────────────────────────────────────────────
-     #090D0E  base       the page itself, the top bar, marketing bands
-     #0C1112  chrome     the sidebar, drawers: the frame around work
-     #141B1D  elevated   cards, panels, menus, modals: the work itself
-     #1A2325  raised     a card's own hover/inset, a tile, a track
-     #202A2C  pressed    the step past that: pressed secondary buttons
+     #111111  base       the page itself, the top bar, marketing bands
+     #141414  chrome     the sidebar, drawers: the frame around work
+     #1B1B1B  elevated   cards, panels, menus, modals: the work itself
+     #222222  raised     a card's own hover/inset, a tile, a track
+     #292929  pressed    the step past that: pressed secondary buttons
 
-   ── Teal acts, orange summons ─────────────────────────────────────────────
-   Teal #8ACFCF is the brand: the primary button (dark ink on it, 12:1), a
-   link, the focus ring, the active nav row, the model's output. It is light
-   enough that white on it fails, so the primary fill carries near-black
-   text, which is also what makes it read as a lit control, not a hole.
-   On chrome it is a wash: hover 8%, active 16% (≈ #1F3436, the muted teal
-   of the reference), with #A6DCDC text on the active row at 9:1.
+   ── Amber acts ───────────────────────────────────────────────────────────
+   #F2B85C is the brand: the primary button (near-black ink on it, 10:1),
+   a link, the focus ring, the active nav row, a quota bar, and the count
+   of what is waiting for you. It is a light amber, so white on it fails
+   and the fill carries dark ink — which is also what makes it read as a
+   lit control. On chrome it is a wash: active 16% (the warm brown row of
+   the reference), with #F5C77E text at 9:1. Hover is neutral, a 5% white
+   lift, so the pointer does not spend the accent.
 
-   Orange #FF6B24 is attention and nothing else: the unread count, the
-   notification dot, the rail's "something is waiting" mark. Light uses
-   a deeper orange for the same job, so a count means the same in both
-   themes. Its count carries dark ink too (6.8:1); white on that orange
-   is 3:1.
-
+   Violet is the model: AI chips, inference labels, the assistant's tint.
    Every text value below is measured against the lightest ground it can
    land on, not the darkest — see each note.
    ========================================================================= */
@@ -364,90 +359,86 @@
   color-scheme: dark;
 
   /* ── Surfaces ──────────────────────────────────────────────────────── */
-  --hl-canvas: #090d0e;
-  --hl-panel: #0c1112;
-  --hl-surface: #141b1d;
-  --hl-surface-hover: #1a2325;
-  --hl-surface-active: #202a2c;
-  --hl-overlay: rgba(2, 5, 6, 0.7);
+  --hl-canvas: #111111;
+  --hl-panel: #141414;
+  --hl-surface: #1b1b1b;
+  --hl-surface-hover: #222222;
+  --hl-surface-active: #292929;
+  --hl-overlay: rgba(0, 0, 0, 0.66);
 
   /* An input is an inset well: one step *below* the card it sits in, so it
      reads as a place to type rather than another card. */
-  --hl-field: #0f1517;
-  --hl-field-hover: #121a1c;
+  --hl-field: #161616;
+  --hl-field-hover: #1a1a1a;
 
   /* ── Borders ──────────────────────────────────────────────────────────
      Hairlines carry most of Dark's structure. Subtle separates chrome from
      the page; default outlines cards and controls; strong is decoration. */
-  --hl-border-subtle: #1b2426;
-  --hl-border-default: #263032;
-  --hl-border-strong: #3d4a4d;
+  --hl-border-subtle: #222222;
+  --hl-border-default: #2c2c2c;
+  --hl-border-strong: #4a4a4a;
   /* The edge of an unchecked checkbox: WCAG 1.4.11 asks 3:1 for a control's
-     boundary. 3.6:1 on a card, 4.1:1 on the page, 3.1:1 on a row's hover. */
-  --hl-border-control: #6e7b7e;
+     boundary. 3.7:1 on a card, 3.5:1 on a row's hover. */
+  --hl-border-control: #757575;
 
-  /* ── Text — cool neutrals ─────────────────────────────────────────────
-     Muted #9CA5AB: 7.6 on canvas · 6.9 on a card · 5.8 on surface-active.
-     Faint is decoration only (icons, chevrons) — 3.6 on a card. */
-  --hl-text: #f2f4f5;
-  --hl-text-secondary: #c3cacd;
-  --hl-text-muted: #9ca5ab;
-  --hl-text-faint: #6b767b;
-  --hl-text-inverse: #090d0e;
+  /* ── Text — neutral ───────────────────────────────────────────────────
+     Muted #9A9A9A: 6.7 on canvas · 6.1 on a card · 5.2 on surface-active.
+     Faint is decoration only (icons, chevrons) — 3.4 on a card. */
+  --hl-text: #ededed;
+  --hl-text-secondary: #bdbdbd;
+  --hl-text-muted: #9a9a9a;
+  --hl-text-faint: #6e6e6e;
+  --hl-text-inverse: #111111;
 
-  /* ── Brand teal ───────────────────────────────────────────────────────
-     The fill is the reference teal itself; hover steps *up* in value (a lit
-     control brightens), pressed steps down. Ink is near-black: 12.3:1. */
-  --hl-brand-vivid: #8acfcf;
-  --hl-brand: #8acfcf;
-  --hl-brand-hover: #a1dada;
-  --hl-brand-active: #76bdbd;
-  --hl-brand-ink: #061011;
-  --hl-brand-surface: rgba(138, 207, 207, 0.12);
-  --hl-brand-border: rgba(138, 207, 207, 0.3);
-  --hl-brand-text: #a6dcdc;
+  /* ── Brand amber ──────────────────────────────────────────────────────
+     Hover steps *up* in value (a lit control brightens), pressed steps
+     down. Ink is near-black, 10.4:1. */
+  --hl-brand-vivid: #f2b85c;
+  --hl-brand: #f2b85c;
+  --hl-brand-hover: #f6c778;
+  --hl-brand-active: #e5a845;
+  --hl-brand-ink: #1a1204;
+  --hl-brand-surface: rgba(242, 184, 92, 0.12);
+  --hl-brand-border: rgba(242, 184, 92, 0.34);
+  --hl-brand-text: #f5c77e;
 
-  /* ── AI — the same teal as a tint; #A6DCDC on it is ≥ 9:1 ────────────── */
-  --hl-ai: #8acfcf;
-  --hl-ai-surface: rgba(138, 207, 207, 0.12);
-  --hl-ai-border: rgba(138, 207, 207, 0.3);
-  --hl-ai-text: #a6dcdc;
+  /* ── AI — violet, the model's colour; #C4B5FD on a card is 9.3:1 ────── */
+  --hl-ai: #a78bfa;
+  --hl-ai-surface: rgba(167, 139, 250, 0.14);
+  --hl-ai-border: rgba(167, 139, 250, 0.32);
+  --hl-ai-text: #c4b5fd;
 
-  /* ── Attention — orange (see the header) ─────────────────────────────── */
-  --hl-attention: #ff6b24;
-  --hl-attention-hover: #ff8040;
-  --hl-attention-ink: #170a03;
+  /* ── Attention — the brand, as in Light ─────────────────────────────── */
+  --hl-attention: #f2b85c;
+  --hl-attention-hover: #f6c778;
+  --hl-attention-ink: #1a1204;
 
-  /* ── Brand mark ───────────────────────────────────────────────────────
-     The target dot in the Huntloop mark: the orange, so the mark carries
-     both of the theme's colours. 7.4:1 on the canvas. */
-  --hl-mark-dot: #ff6b24;
+  /* ── Brand mark — the target dot. 10:1 on the canvas. */
+  --hl-mark-dot: #f2b85c;
 
   /* ── Status ───────────────────────────────────────────────────────────
-     Each one means something. The fills are the reference values; where a
-     fill is too saturated to read as 11px text, a lighter -text leaf takes
-     the word. All text clears 4.5:1 on its own surface and on a card. */
+     Each one means something. Where a fill is too saturated to read as
+     11px text, a lighter -text leaf takes the word. All text clears 4.5:1
+     on its own surface and on a card. Warning leans orange so it is never
+     mistaken for the brand. */
   --hl-success: #4ade80;
-  --hl-success-surface: #0f2219;
+  --hl-success-surface: #12241a;
   --hl-success-border: #1f4a31;
 
-  --hl-warning: #f5b942;
-  --hl-warning-surface: #251e0f;
-  --hl-warning-border: #574317;
+  --hl-warning: #fb923c;
+  --hl-warning-surface: #2a1c10;
+  --hl-warning-border: #5c3a1a;
 
   --hl-danger: #ef4444;
-  --hl-danger-surface: #2a1313;
+  --hl-danger-surface: #2a1414;
   --hl-danger-border: #5e2424;
 
-  --hl-info: #7fb2f0;
-  --hl-info-surface: #121f2e;
-  --hl-info-border: #2a4566;
+  --hl-info: #60a5fa;
+  --hl-info-surface: #14213a;
+  --hl-info-border: #24406b;
 
-  --hl-score-excellent-leaf: #5fd4c4;  /* 90+, --hl-score-excellent's source */
+  --hl-score-excellent-leaf: #34d399;  /* 90+, --hl-score-excellent's source */
 
-  /* Red at the reference value is 4.6:1 on a card and drops under the floor
-     on its own tint, so danger's word is a lighter red (6.2 on its tint).
-     The rest clear 4.5:1 already and alias back. */
   --hl-danger-text: #f87171;
   --hl-warning-text: var(--hl-warning);
   --hl-success-text: var(--hl-success);
@@ -455,148 +446,143 @@
   --hl-score-excellent-text: var(--hl-score-excellent-leaf);
 
   /* ── Chart ramp ───────────────────────────────────────────────────────
-     Teal first, then orange, then hues chosen to stay separable for the
-     common colour-vision deficiencies. The sixth is the muted teal the
-     reference uses for the bars that are not the highlight. */
-  --hl-chart-1: #8acfcf;
-  --hl-chart-2: #ff8a4c;
-  --hl-chart-3: #f5b942;
+     Amber first, then hues chosen to stay separable for the common
+     colour-vision deficiencies. The sixth is the grey the reference uses
+     for every bar that is not the highlight. */
+  --hl-chart-1: #f2b85c;
+  --hl-chart-2: #a78bfa;
+  --hl-chart-3: #60a5fa;
   --hl-chart-4: #f87171;
-  --hl-chart-5: #b4a0f0;
-  --hl-chart-6: #3f7072;
+  --hl-chart-5: #4ade80;
+  --hl-chart-6: #4f4f4f;
 
   /* ── Elevation ────────────────────────────────────────────────────────
      Value does the lifting in Dark; shadows are kept for things that float
-     free of the layout (menus, modals), where they separate a layer from
-     whatever happens to be under it. */
+     free of the layout (menus, modals). */
   --hl-shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px -6px rgba(0, 0, 0, 0.6);
   --hl-shadow-modal: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px -10px rgba(0, 0, 0, 0.65);
   --hl-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.45);
   --hl-shadow-card: none;
-  --hl-violet-surface: rgba(180, 160, 240, 0.13);
-  --hl-violet-text: #c8b9f2;
-  --hl-tile-neutral: #1c2628;
-  --hl-tile-neutral-text: #c3cacd;
+  --hl-violet-surface: rgba(167, 139, 250, 0.13);
+  --hl-violet-text: #c4b5fd;
+  --hl-tile-neutral: #262626;
+  --hl-tile-neutral-text: #bdbdbd;
 
   /* ── Chrome — top bar and sidebar ─────────────────────────────────────
-     The top bar shares the page's ground so the header reads as part of
-     the page; the sidebar is one step up with a hairline. Wells inside the
-     chrome (search, quota) take the secondary value. Hover and active are
-     the teal wash. */
-  --hl-sidebar: #0c1112;
-  --hl-sidebar-raised: #141b1d;
-  --hl-toolbar: #090d0e;
-  --hl-toolbar-well: #101617;
-  --hl-nav-hover: rgba(138, 207, 207, 0.08);
-  --hl-toolbar-hover: rgba(138, 207, 207, 0.08);
+     The top bar shares the page's ground; the sidebar is one step up with
+     a hairline. Wells inside the chrome (search, quota) take the card
+     value. Hover is a neutral lift; the current page is the amber wash. */
+  --hl-sidebar: #141414;
+  --hl-sidebar-raised: #1b1b1b;
+  --hl-toolbar: #111111;
+  --hl-toolbar-well: #1b1b1b;
+  --hl-nav-hover: rgba(255, 255, 255, 0.05);
+  --hl-toolbar-hover: rgba(255, 255, 255, 0.05);
   /* `--hl-hover` is the one hover for anything clickable that is not a nav
-     row — buttons, menu items, table rows, close controls. Same value as
-     the chrome hover, so a pointer lands on one colour everywhere. Declared
-     per theme (not as a :root alias) so an inverted band resolves its own. */
-  --hl-hover: rgba(138, 207, 207, 0.08);
-  --hl-nav-active: rgba(138, 207, 207, 0.16);
+     row — buttons, menu items, table rows, close controls. Declared per
+     theme (not as a :root alias) so an inverted band resolves its own. */
+  --hl-hover: rgba(255, 255, 255, 0.05);
+  --hl-nav-active: rgba(242, 184, 92, 0.16);
   --hl-nav-active-ring: none;
 
-  /* #9CA5AB is --hl-text-muted. */
-  --hl-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239CA5AB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  /* #9A9A9A is --hl-text-muted. */
+  --hl-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239A9A9A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   --hl-font-display: var(--hl-font-sans);
 }
 
 /* ============================================================================
-   Light — white paper on a teal-grey ground, deep teal, orange.
-   The dark theme's colours brought into daylight: the teal deepened to
-   #0F7373 so it carries white text (5.6:1) and reads as a word on white
-   (brand-text, 7.4:1), the orange deepened to #E8590C so its dot holds 3:1
-   on the sidebar. The greys carry a faint teal cast, so the page and the
-   accent belong to one family rather than a blue-grey with teal on it.
+   Light — Monochrome & Amber, by day. White paper on a warm off-white
+   ground, ink-dark text, and the dark theme's amber deepened to #9A5B0D so
+   it carries white text (5.4:1) and reads as a word on white (#8A5208,
+   6.4:1). The greys are warm, a few degrees toward the amber, so the page
+   and the accent belong together; Dark keeps true neutrals because warmth
+   on near-black reads as brown.
    ========================================================================= */
 [data-theme="light"] {
   color-scheme: light;
 
   /* ── Surfaces ─────────────────────────────────────────────────────────
-     White paper and cards on a #F6F8F8 ground. The page is the ground and
+     White paper and cards on a warm #F7F6F4 ground. The page is the ground and
      everything that floats — cards, menus, modals — is white above it, so
      elevation is carried by the hairline and the shadow rather than by a
      hue. */
-  --hl-canvas: #f6f8f8;      /* the page ground on every light page */
+  --hl-canvas: #f7f6f4;      /* the page ground on every light page */
   --hl-panel: #ffffff;       /* --card */
   --hl-surface: #ffffff;     /* --paper */
-  --hl-surface-hover: #f1f5f5;
-  /* The sunk step. `--hl-text-muted` is 4.94:1 on this; a neutral Badge
+  --hl-surface-hover: #f3f2ef;
+  /* The sunk step. `--hl-text-muted` is 5.1:1 on this; a neutral Badge
      still sets secondary text, which has more room. */
-  --hl-surface-active: #e8eff0;
-  --hl-overlay: rgba(8, 20, 22, 0.42);
+  --hl-surface-active: #eceae6;
+  --hl-overlay: rgba(20, 18, 15, 0.4);
 
   /* The inside of a text input, a step above the sunk value: a
-     placeholder is muted text, 5.3:1 here. */
-  --hl-field: #f3f6f6;
-  --hl-field-hover: #ebf1f1;
+     placeholder is muted text, 5.6:1 here. */
+  --hl-field: #f5f4f1;
+  --hl-field-hover: #eeece8;
 
   /* ── Borders ─────────────────────────────────────────────────────────── */
-  --hl-border-subtle: #e3eaea;  /* sidebar, top bar and card hairline */
-  --hl-border-default: #d6e0e0; /* control borders, the kbd chip */
-  --hl-border-strong: #7e898b;  /* chevrons — decoration */
-  /* The edge of an unchecked checkbox: the same grey, 3.6:1 on white, 3.4:1
-     on the page and 3.1:1 on a hovered row (WCAG 1.4.11 asks 3:1). */
-  --hl-border-control: #7e898b;
+  --hl-border-subtle: #eceae6;  /* sidebar, top bar and card hairline */
+  --hl-border-default: #e2dfda; /* control borders, the kbd chip */
+  --hl-border-strong: #8a8580;  /* chevrons — decoration */
+  /* The edge of an unchecked checkbox: the same grey, 3.7:1 on white and
+     3.3:1 on a hovered row (WCAG 1.4.11 asks 3:1). */
+  --hl-border-control: #8a8580;
 
   /* ── Text ────────────────────────────────────────────────────────────── */
-  --hl-text: #0b1517;           /* headings, numerals, nav labels */
-  --hl-text-secondary: #4a5659; /* descriptions, stat labels */
-  /* 5.8:1 on white · 4.9:1 on the sunk step, the worst text case. */
-  --hl-text-muted: #5c686b;
-  /* 3.6:1 on white, so DECORATION ONLY: inactive nav icons, chevrons,
+  --hl-text: #1f1e1c;           /* headings, numerals, nav labels */
+  --hl-text-secondary: #4f4b46; /* descriptions, stat labels */
+  /* 6.1:1 on white · 5.1:1 on the sunk step, the worst text case. */
+  --hl-text-muted: #66615b;
+  /* 3.7:1 on white, so DECORATION ONLY: inactive nav icons, chevrons,
      dividers. Real text (counts, placeholders, "Unknown") uses
      --hl-text-muted. */
-  --hl-text-faint: #7e898b;
+  --hl-text-faint: #8a8580;
   --hl-text-inverse: #ffffff;
 
-  /* ── Brand teal ───────────────────────────────────────────────────────
-     Split by job, as the blue was:
+  /* ── Brand amber ──────────────────────────────────────────────────────
+     Split by job:
 
-       --hl-brand-vivid  #1A8A8A  graphics only: the active nav icon, dots,
+       --hl-brand-vivid  #C27A1A  graphics only: the active nav icon, dots,
                                   rings, quota fills, the focus ring
-                                  (3.8:1 on the sidebar, 4.2 on white).
-       --hl-brand        #0F7373  every fill that carries white text (5.6).
-       --hl-brand-text   #0D5F60  every teal word (7.4 on white).
+                                  (3.3:1 on the sidebar, 3.5 on white).
+       --hl-brand        #9A5B0D  every fill that carries white text (5.4).
+       --hl-brand-text   #8A5208  every amber word (6.4 on white).
 
      Hover and pressed step darker, so a lit button deepens under a hand. */
-  --hl-brand-vivid: #1a8a8a;
-  --hl-brand: #0f7373;
-  --hl-brand-hover: #0d6565;
-  --hl-brand-active: #0b5858;
+  --hl-brand-vivid: #c27a1a;
+  --hl-brand: #9a5b0d;
+  --hl-brand-hover: #87500b;
+  --hl-brand-active: #764509;
   --hl-brand-ink: #ffffff;
-  --hl-brand-surface: #e3f3f2; /* teal icon tile, selected chip */
-  --hl-brand-border: #b8dedc;
-  /* 6.5:1 on --hl-brand-surface. */
-  --hl-brand-text: #0d5f60;
+  --hl-brand-surface: #fbf0de; /* amber icon tile, selected chip */
+  --hl-brand-border: #f0d5a8;
+  /* 5.7:1 on --hl-brand-surface. */
+  --hl-brand-text: #8a5208;
 
-  /* ── AI — the model's output is the accent, as a tint ────────────────── */
-  --hl-ai: #1a8a8a;
-  --hl-ai-surface: #e0f2f1;
-  --hl-ai-border: #b8dedc;
-  --hl-ai-text: #0b4f50;
+  /* ── AI — violet, the model's colour, as a tint (7.8:1 text) ────────── */
+  --hl-ai: #7c3aed;
+  --hl-ai-surface: #f1ecfd;
+  --hl-ai-border: #dacbfa;
+  --hl-ai-text: #5b21b6;
 
-  /* ── Brand mark — the target dot, in the orange (3.4:1 on the page). */
-  --hl-mark-dot: #e8590c;
+  /* ── Brand mark — the target dot, the vivid amber (3.3:1 on the page). */
+  --hl-mark-dot: #c27a1a;
 
-  /* ── Attention — orange, as in Dark ───────────────────────────────────
-     The count and the "something is waiting" dot. #E8590C rather than the
-     dark theme's #FF6B24, which is 2.9:1 on the sidebar: this is 3.3:1 there
-     as a dot. The count carries dark ink, 5.4:1 (white would be 3.6). */
-  --hl-attention: #e8590c;
-  --hl-attention-hover: #d14f0a;
-  --hl-attention-ink: #1a0a02;
+  /* ── Attention — the brand fill: the count's white is 5.4:1 ─────────── */
+  --hl-attention: #9a5b0d;
+  --hl-attention-hover: #87500b;
+  --hl-attention-ink: #ffffff;
 
   /* ── Status ──────────────────────────────────────────────────────────── */
   --hl-success: #2e9e67;          /* --pos */
   --hl-success-surface: #e5f4ed;  /* green icon tile */
   --hl-success-border: #b0e0c6;
 
-  --hl-warning: #c08a2a;          /* --mid */
-  --hl-warning-surface: #f4ecda;  /* --mid-track */
-  --hl-warning-border: #f0d3a0;
+  /* Warning leans orange so it is never read as the brand. */
+  --hl-warning: #d9730d;          /* --mid */
+  --hl-warning-surface: #fdeedd;  /* --mid-track */
+  --hl-warning-border: #f6cfa4;
 
   --hl-danger: #c22f36;
   --hl-danger-surface: #fdeaea;
@@ -618,7 +604,7 @@
      Dark needs no such split, so the dark block aliases these back to the
      fills. That keeps every consumer writing one token name. */
   --hl-danger-text: #ae1b22;
-  --hl-warning-text: #8f4801;
+  --hl-warning-text: #9a4a06;
   --hl-success-text: #0a6743;
   --hl-info-text: #0e57b1;
   /* 90+ shares the success surface and takes the ramp's own 90+ green as
@@ -627,12 +613,12 @@
   --hl-score-excellent-text: #0b6b50;
 
   /* ── Chart ramp — same order and intent as Dark's ────────────────────── */
-  --hl-chart-1: #1f9a9a;
-  --hl-chart-2: #f2742e;
-  --hl-chart-3: #dca847;
+  --hl-chart-1: #c27a1a;
+  --hl-chart-2: #7c3aed;
+  --hl-chart-3: #2f6fd8;
   --hl-chart-4: #c22f36;
-  --hl-chart-5: #7c3aed;
-  --hl-chart-6: #8a9496;
+  --hl-chart-5: #2e9e67;
+  --hl-chart-6: #d9d5cf;
 
   /* ── Elevation — Meridian --sh-sm / --sh / --sh-lg ───────────────────── */
   --hl-shadow-raised: 0 1px 2px rgba(13, 20, 34, 0.05), 0 2px 6px -2px rgba(13, 20, 34, 0.08);
@@ -645,33 +631,33 @@
      tile is its grey one (Companies known). */
   --hl-violet-surface: #eee8fc;
   --hl-violet-text: #451aaf;
-  --hl-tile-neutral: #eaefef;
-  --hl-tile-neutral-text: #37443f;
+  --hl-tile-neutral: #efedea;
+  --hl-tile-neutral-text: #3d3a36;
   --hl-shadow-popover: 0 1px 2px rgba(10, 11, 12, 0.06), 0 4px 12px -4px rgba(10, 11, 12, 0.1);
   --hl-shadow-modal: 0 1px 2px rgba(10, 11, 12, 0.06), 0 8px 24px -8px rgba(10, 11, 12, 0.14);
 
   /* ── Sidebar — the reference screenshot, light ──────────────────────
-     A flat column a step darker than the page. The active row is a teal
-     tint with teal ink rather than a raised white chip. */
-  --hl-sidebar: #f1f5f5;       /* the column at rest */
+     A near-white column beside the page. The active row is an amber
+     tint with amber ink rather than a raised white chip. */
+  --hl-sidebar: #faf9f7;       /* the column at rest */
   --hl-sidebar-raised: #ffffff;
   /* One hover for all chrome — sidebar rows and top-bar controls alike —
      so both halves of the shell answer a pointer the same way. */
-  --hl-nav-hover: #e5f0ef;
-  --hl-toolbar-hover: #e5f0ef;
-  --hl-hover: #e5f0ef;
+  --hl-nav-hover: #f1efeb;
+  --hl-toolbar-hover: #f1efeb;
+  --hl-hover: #f1efeb;
   /* The top bar sits on the page ground in Light — the frame is drawn by
      its hairline, not a fill — and its search well is one grey step down. */
-  --hl-toolbar: #f6f8f8;
-  --hl-toolbar-well: #ebf1f1;
+  --hl-toolbar: #f7f6f4;
+  --hl-toolbar-well: #efedea;
   /* A step deeper than the hover, so the current page never reads as a row
-     the pointer happens to be resting on. Brand text on it is 6.0:1. */
-  --hl-nav-active: #d5ebea;
+     the pointer happens to be resting on. Brand text on it is 5.2:1. */
+  --hl-nav-active: #f8e6c8;
   --hl-nav-active-ring: none;
 
   /* The chevron has to be re-declared rather than inherited, because the
-     URI bakes the hex in. #5C686B is --hl-text-muted. */
-  --hl-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235C686B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+     URI bakes the hex in. #66615B is --hl-text-muted. */
+  --hl-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2366615B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Headings are set in the UI grotesque in both themes. Light once
      swapped in a serif; an inverted band (`data-theme="dark"` inside a
