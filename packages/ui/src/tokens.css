@@ -507,37 +507,37 @@
      everything that floats — cards, menus, modals — is white above it, so
      elevation is carried by the hairline and the shadow rather than by a
      hue. */
-  --hl-canvas: #f7f6f4;      /* the page ground on every light page */
+  --hl-canvas: #f3f2ef;      /* the page ground on every light page */
   --hl-panel: #ffffff;       /* --card */
   --hl-surface: #ffffff;     /* --paper */
-  --hl-surface-hover: #f3f2ef;
+  --hl-surface-hover: #eeece8;
   /* The sunk step. `--hl-text-muted` is 5.1:1 on this; a neutral Badge
      still sets secondary text, which has more room. */
-  --hl-surface-active: #eceae6;
+  --hl-surface-active: #e6e3de;
   --hl-overlay: rgba(20, 18, 15, 0.4);
 
   /* The inside of a text input, a step above the sunk value: a
      placeholder is muted text, 5.6:1 here. */
-  --hl-field: #f5f4f1;
-  --hl-field-hover: #eeece8;
+  --hl-field: #f8f7f5;
+  --hl-field-hover: #f1efec;
 
   /* ── Borders ─────────────────────────────────────────────────────────── */
-  --hl-border-subtle: #eceae6;  /* sidebar, top bar and card hairline */
-  --hl-border-default: #e2dfda; /* control borders, the kbd chip */
-  --hl-border-strong: #8a8580;  /* chevrons — decoration */
+  --hl-border-subtle: #e3e0db;  /* sidebar, top bar and card hairline */
+  --hl-border-default: #d5d1cb; /* control borders, the kbd chip */
+  --hl-border-strong: #77716b;  /* chevrons — decoration */
   /* The edge of an unchecked checkbox: the same grey, 3.7:1 on white and
      3.3:1 on a hovered row (WCAG 1.4.11 asks 3:1). */
-  --hl-border-control: #8a8580;
+  --hl-border-control: #77716b;
 
   /* ── Text ────────────────────────────────────────────────────────────── */
-  --hl-text: #1f1e1c;           /* headings, numerals, nav labels */
-  --hl-text-secondary: #4f4b46; /* descriptions, stat labels */
+  --hl-text: #191816;           /* headings, numerals, nav labels */
+  --hl-text-secondary: #3f3b37; /* descriptions, stat labels */
   /* 6.1:1 on white · 5.1:1 on the sunk step, the worst text case. */
-  --hl-text-muted: #66615b;
+  --hl-text-muted: #55504a;
   /* 3.7:1 on white, so DECORATION ONLY: inactive nav icons, chevrons,
      dividers. Real text (counts, placeholders, "Unknown") uses
      --hl-text-muted. */
-  --hl-text-faint: #8a8580;
+  --hl-text-faint: #6f6a64;
   --hl-text-inverse: #ffffff;
 
   /* ── Brand amber ──────────────────────────────────────────────────────
@@ -987,4 +987,108 @@ body {
   input[type="checkbox"]::before {
     display: none;
   }
+}
+
+/* ── Colour vision ────────────────────────────────────────────────────────
+   Settings → You → Colour vision sets `data-vision` on <html>. Every status
+   colour is remapped, and priority, scores and badges follow because they
+   alias these. Brand amber and the AI violet keep their hue: each always
+   travels with a word, so neither carries meaning by colour alone.
+
+   Red-green safe (protan, deutan): the Okabe-Ito set. Confirmed is blue,
+   a problem is vermillion, a warning is yellow, "watch" is reddish purple.
+   Blue-yellow safe (tritan): confirmed is teal, a problem magenta-red, a
+   warning deep orange, "watch" slate. Every text value clears 4.5:1 on its
+   own surface. */
+[data-vision="red-green"][data-theme="light"],
+[data-vision="red-green"] [data-theme="light"] {
+  --hl-success: #0072b2;
+  --hl-success-surface: #e6f1f8;
+  --hl-success-border: #b3d4e8;
+  --hl-success-text: #005a8c;
+  --hl-danger: #d55e00;
+  --hl-danger-surface: #fcefe5;
+  --hl-danger-border: #f2c9a8;
+  --hl-danger-text: #a34700;
+  --hl-warning: #b58100;
+  --hl-warning-surface: #fdf5e0;
+  --hl-warning-border: #f0dca0;
+  --hl-warning-text: #7a5800;
+  --hl-info: #b0568b;
+  --hl-info-surface: #f8ecf3;
+  --hl-info-border: #e8c4d8;
+  --hl-info-text: #8e3d6d;
+  --hl-score-excellent-leaf: #005a8c;
+  --hl-score-excellent-text: #005a8c;
+  --hl-chart-4: #d55e00;
+  --hl-chart-5: #0072b2;
+}
+[data-vision="red-green"][data-theme="dark"],
+[data-vision="red-green"] [data-theme="dark"] {
+  --hl-success: #56b4e9;
+  --hl-success-surface: #102230;
+  --hl-success-border: #1f4560;
+  --hl-success-text: #56b4e9;
+  --hl-danger: #f0884a;
+  --hl-danger-surface: #2a1a10;
+  --hl-danger-border: #5c3519;
+  --hl-danger-text: #f5a06a;
+  --hl-warning: #f0e442;
+  --hl-warning-surface: #26240e;
+  --hl-warning-border: #545018;
+  --hl-warning-text: #f0e442;
+  --hl-info: #e08fbf;
+  --hl-info-surface: #2a1622;
+  --hl-info-border: #5a2f48;
+  --hl-info-text: #e9a6cd;
+  --hl-score-excellent-leaf: #56b4e9;
+  --hl-score-excellent-text: #56b4e9;
+  --hl-chart-4: #f0884a;
+  --hl-chart-5: #56b4e9;
+}
+[data-vision="blue-yellow"][data-theme="light"],
+[data-vision="blue-yellow"] [data-theme="light"] {
+  --hl-success: #00796b;
+  --hl-success-surface: #e0f2f0;
+  --hl-success-border: #a7d7d1;
+  --hl-success-text: #00695c;
+  --hl-danger: #c2185b;
+  --hl-danger-surface: #fce4ec;
+  --hl-danger-border: #f4b6cb;
+  --hl-danger-text: #ad1457;
+  --hl-warning: #e65100;
+  --hl-warning-surface: #fff0e5;
+  --hl-warning-border: #ffc9a3;
+  --hl-warning-text: #b33f00;
+  --hl-info: #546e7a;
+  --hl-info-surface: #eceff1;
+  --hl-info-border: #c5d0d5;
+  --hl-info-text: #455a64;
+  --hl-score-excellent-leaf: #00695c;
+  --hl-score-excellent-text: #00695c;
+  --hl-chart-4: #c2185b;
+  --hl-chart-5: #00796b;
+}
+[data-vision="blue-yellow"][data-theme="dark"],
+[data-vision="blue-yellow"] [data-theme="dark"] {
+  --hl-success: #4db6ac;
+  --hl-success-surface: #0f2422;
+  --hl-success-border: #1f4a46;
+  --hl-success-text: #4db6ac;
+  --hl-danger: #f06292;
+  --hl-danger-surface: #2a121c;
+  --hl-danger-border: #5c2438;
+  --hl-danger-text: #f48fb1;
+  --hl-warning: #ff8a50;
+  --hl-warning-surface: #2a180e;
+  --hl-warning-border: #5c341a;
+  --hl-warning-text: #ff8a50;
+  --hl-info: #90a4ae;
+  --hl-info-surface: #1a2023;
+  --hl-info-border: #36444b;
+  --hl-info-text: #90a4ae;
+  --hl-score-excellent-leaf: #4db6ac;
+  --hl-score-excellent-text: #4db6ac;
+  --hl-chart-4: #f06292;
+  --hl-chart-5: #4db6ac;
 }

@@ -7,9 +7,8 @@ import {
   Avatar,
   Menu,
   THEME_OPTIONS,
-  useThemePreference,
+  useThemeChoice,
   type MenuItem,
-  type ThemePreference,
 } from "@huntloop/ui";
 import type { ShellChrome } from "../../../lib/data/chrome";
 import type { ShellAccess } from "./OrgShell";
@@ -52,7 +51,7 @@ export function useAccountMenu({ org, chrome, access, onSignOut }: AccountMenuPr
   items: MenuItem[];
   header: ReactNode;
 } {
-  const [theme, setTheme] = useThemePreference();
+  const [theme, setTheme] = useThemeChoice();
   const account = chrome.account;
   const role = access.role ? access.role[0]!.toUpperCase() + access.role.slice(1) : null;
 
@@ -73,13 +72,11 @@ export function useAccountMenu({ org, chrome, access, onSignOut }: AccountMenuPr
       icon: Palette,
       separated: true,
       choices: {
-        options: THEME_OPTIONS.map(({ value, label, icon }) => ({
-          value,
-          label: value === "system" ? "System" : label,
-          icon,
-        })),
+        /* Light and dark only: the device's theme is the default, and
+           picking it again returns to following the device. */
+        options: THEME_OPTIONS.map(({ value, label, icon }) => ({ value, label, icon })),
         value: theme,
-        onChange: (value) => setTheme(value as ThemePreference),
+        onChange: (value) => setTheme(value === "dark" ? "dark" : "light"),
       },
     },
     account

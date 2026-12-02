@@ -127,8 +127,10 @@ export type { MenuChoice, MenuItem, MenuProps } from "./components/Menu";
 export { ToastProvider, useToast } from "./components/Toast";
 export type { ToastOptions, ToastTone } from "./components/Toast";
 
-export { THEME_OPTIONS, ThemeToggle, useThemePreference } from "./components/ThemeToggle";
+export { THEME_OPTIONS, ThemeToggle, useThemeChoice, useThemePreference } from "./components/ThemeToggle";
 export type { ThemePreference } from "./components/ThemeToggle";
+export { VISION_OPTIONS, useVisionPreference } from "./components/VisionPreference";
+export type { VisionPreference } from "./components/VisionPreference";
 
 /* ── Form primitives ────────────────────────────────────────────────────── */
 

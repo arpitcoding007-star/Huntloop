@@ -88,8 +88,13 @@
   position: fixed;
 }
 
-/* Scrollbars, tuned to the Supabase chrome. */
-* {
-  scrollbar-color: var(--hl-border-strong) transparent;
-  scrollbar-width: thin;
+/* Scrollbars, tuned to the Supabase chrome. In the base layer, so a
+   component's `[scrollbar-width:none]` utility wins: unlayered, this `*`
+   outranked every one of them, and segmented controls and tab strips
+   showed a thick bar under themselves on phones. */
+@layer base {
+  * {
+    scrollbar-color: var(--hl-border-strong) transparent;
+    scrollbar-width: thin;
+  }
 }

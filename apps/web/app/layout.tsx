@@ -6,7 +6,9 @@ import { siteUrl } from "../lib/site-url";
 import "./globals.css";
 import {
   parseThemePreference,
+  parseVisionPreference,
   THEME_COOKIE_NAME,
+  VISION_COOKIE_NAME,
   THEME_INIT_SCRIPT,
   type ThemePreference,
 } from "../lib/theme";
@@ -139,9 +141,10 @@ export default async function RootLayout({
    * resolves it from `matchMedia` before anything else paints. See
    * lib/theme.ts for the full reasoning.
    */
-  const preference: ThemePreference = parseThemePreference(
-    (await cookies()).get(THEME_COOKIE_NAME)?.value,
-  );
+  const jar = await cookies();
+  const preference: ThemePreference = parseThemePreference(jar.get(THEME_COOKIE_NAME)?.value);
+  /* The colour-vision palette (Settings → You), in the first paint too. */
+  const vision = parseVisionPreference(jar.get(VISION_COOKIE_NAME)?.value);
   const resolvedTheme = preference === "system" ? undefined : preference;
 
   /*
@@ -157,6 +160,7 @@ export default async function RootLayout({
       lang="en"
       data-theme={resolvedTheme}
       data-theme-preference={preference}
+      data-vision={vision}
       /*
        * The bootstrap script mutates `data-theme` for the "system" case
        * (and re-applies it, as a no-op, otherwise) before React hydrates —

@@ -9,6 +9,13 @@ export type ThemePreference = "system" | "light" | "dark";
  */
 export const THEME_COOKIE_NAME = "hl-theme";
 
+/** The colour-vision palette (packages/ui VisionPreference). Same reasoning as the theme cookie. */
+export const VISION_COOKIE_NAME = "hl-vision";
+
+export function parseVisionPreference(value: string | undefined): "red-green" | "blue-yellow" | undefined {
+  return value === "red-green" || value === "blue-yellow" ? value : undefined;
+}
+
 export function parseThemePreference(value: string | undefined): ThemePreference {
   return value === "light" || value === "dark" ? value : "system";
 }

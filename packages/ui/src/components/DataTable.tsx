@@ -11,6 +11,8 @@ export interface Column<T> {
   width?: string;
   align?: "left" | "right" | "center";
   sortable?: boolean;
+  /** The name shown above this value on a phone, when `header` is not plain text. */
+  mobileLabel?: string;
   render: (row: T) => ReactNode;
 }
 
@@ -52,6 +54,20 @@ export interface DataTableProps<T> {
  * 40px rows, hairline dividers, sticky header, horizontal scroll contained
  * inside the component (the page body must never scroll sideways).
  */
+/* ── The phone layout ────────────────────────────────────────────────────
+   A 640px table on a 343px screen is a table you scroll sideways one column
+   at a time and never see a whole row of. Below `sm` the same markup is
+   restyled as a stack of cards: the first column is the card's title, the
+   rest sit in two columns under it, each with its header as a small label.
+   One DOM for both layouts, so selection, row actions, sorting state and
+   the tests see exactly one table. */
+const PHONE_CARD =
+  "max-sm:relative max-sm:rounded-lg max-sm:border max-sm:last:border-b max-sm:border-line-subtle max-sm:bg-surface max-sm:p-card max-sm:shadow-card";
+const PHONE_CELL = "max-sm:block max-sm:h-auto max-sm:min-w-0 max-sm:p-0 max-sm:text-left";
+const PHONE_TITLE = "max-sm:col-span-2 max-sm:text-body max-sm:font-medium max-sm:text-fg";
+const PHONE_LABELLED =
+  "max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-micro max-sm:before:font-semibold max-sm:before:tracking-label max-sm:before:text-fg-muted max-sm:before:uppercase max-sm:before:content-[attr(data-label)]";
+
 export function DataTable<T>({
   rows,
   columns,
@@ -111,27 +127,40 @@ export function DataTable<T>({
         // min-width:auto, which lets the 640px table widen its flex/grid
         // parent and scroll the whole page sideways instead of itself.
         "min-w-0 overflow-x-auto rounded-lg border border-line-subtle bg-surface",
+        /* Below `sm` each row is a card of its own (see PHONE_* below), so
+           the frame steps back and nothing scrolls sideways. */
+        "max-sm:overflow-visible max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent",
         "hl-focusable",
         className,
       )}
     >
-      <table className="w-full min-w-[640px] border-collapse text-left">
-        <thead className="sticky top-0 z-(--hl-z-sticky) bg-surface">
-          <tr className="border-b border-line-subtle">
+      <table className="w-full min-w-[640px] border-collapse text-left max-sm:block max-sm:min-w-0">
+        {/* On a phone the column names are hidden (each card labels its own
+            values) but "Select all" stays, as a slim bar above the cards. */}
+        <thead
+          className={cn(
+            "sticky top-0 z-(--hl-z-sticky) bg-surface",
+            selectable ? "max-sm:static max-sm:mb-2 max-sm:block max-sm:bg-transparent" : "max-sm:sr-only",
+          )}
+        >
+          <tr className="border-b border-line-subtle max-sm:flex max-sm:border-0">
             {selectable && (
-              <th scope="col" className="w-9 py-2 pr-1 pl-card sm:w-10">
+              <th scope="col" className="w-9 py-2 pr-1 pl-card sm:w-10 max-sm:flex max-sm:w-auto max-sm:items-center max-sm:gap-1 max-sm:p-0">
                 {/* The label is the tap target: 32px around the 20px box (the
                     rounded checkbox in tokens.css), pulled back with a
                     negative margin so the row height does not move. A bare
                     box was under WCAG 2.2's 24px floor and hard to hit on a
                     phone. */}
-                <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle">
+                <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle max-sm:m-0 max-sm:h-9 max-sm:w-auto max-sm:gap-2 max-sm:px-1">
                   <input
                     type="checkbox"
                     aria-label="Select all rows"
                     checked={allSelected}
                     onChange={toggleAll}
                   />
+                  <span aria-hidden className="text-ui font-normal text-fg-secondary sm:hidden">
+                    Select all
+                  </span>
                 </label>
               </th>
             )}
@@ -153,6 +182,7 @@ export function DataTable<T>({
                     "px-card py-2 text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase",
                     col.align === "right" && "text-right",
                     col.align === "center" && "text-center",
+                    "max-sm:sr-only",
                   )}
                 >
                   {col.sortable ? (
@@ -184,13 +214,13 @@ export function DataTable<T>({
           </tr>
         </thead>
 
-        <tbody>
+        <tbody className="max-sm:flex max-sm:flex-col max-sm:gap-2">
           {loading &&
             Array.from({ length: 5 }).map((_, i) => (
-              <tr key={`sk-${i}`} className="border-b border-line-subtle">
-                {selectable && <td className="pr-1 pl-card" />}
+              <tr key={`sk-${i}`} className={cn("border-b border-line-subtle", PHONE_CARD, "max-sm:block max-sm:space-y-2")}>
+                {selectable && <td className="pr-1 pl-card max-sm:hidden" />}
                 {columns.map((col) => (
-                  <td key={col.key} className="h-10 px-card">
+                  <td key={col.key} className="h-10 px-card max-sm:block max-sm:h-4 max-sm:p-0">
                     <span className="block h-3 w-2/3 animate-pulse rounded-sm bg-surface-active" />
                   </td>
                 ))}
@@ -198,10 +228,10 @@ export function DataTable<T>({
             ))}
 
           {!loading && rows.length === 0 && (
-            <tr>
+            <tr className={cn(PHONE_CARD, "max-sm:block")}>
               <td
                 colSpan={columns.length + (selectable ? 1 : 0)}
-                className="px-4 py-10 text-center sm:py-14"
+                className="px-4 py-10 text-center sm:py-14 max-sm:block max-sm:px-0 max-sm:py-6"
               >
                 {empty ?? (
                   <span className="text-ui text-fg-muted">No results</span>
@@ -216,7 +246,7 @@ export function DataTable<T>({
               const isSelected = selected.has(id);
               return (
                 <tr
-                  key={id}
+                  key={id}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   tabIndex={onRowClick ? 0 : undefined}
                   onKeyDown={
@@ -237,12 +267,17 @@ export function DataTable<T>({
                   }
                   className={cn(
                     "border-b border-line-subtle transition-colors duration-(--hl-duration-fast) last:border-b-0",
+                    PHONE_CARD,
+                    "max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-2.5",
                     isSelected ? "bg-nav-active" : "hover:bg-hover",
                     onRowClick && "hl-focusable-row cursor-pointer",
                   )}
                 >
                   {selectable && (
-                    <td className="pr-1 pl-card" onClick={(e) => e.stopPropagation()}>
+                    <td
+                      className="pr-1 pl-card max-sm:absolute max-sm:top-2 max-sm:right-2 max-sm:p-0"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle">
                         <input
                           type="checkbox"
@@ -254,13 +289,16 @@ export function DataTable<T>({
                       </label>
                     </td>
                   )}
-                  {columns.map((col) => (
+                  {columns.map((col, c) => (
                     <td
-                      key={col.key}
+                      key={col.key}
+                      data-label={col.mobileLabel ?? (typeof col.header === "string" ? col.header : undefined)}
                       className={cn(
                         "h-10 px-card text-ui text-fg-secondary",
                         col.align === "right" && "text-right",
                         col.align === "center" && "text-center",
+                        PHONE_CELL,
+                        c === 0 ? cn(PHONE_TITLE, selectable && "max-sm:pr-9") : PHONE_LABELLED,
                       )}
                     >
                       {col.render(row)}

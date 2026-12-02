@@ -7,6 +7,7 @@ import { DemoFigures } from "../../DemoFigures";
 import Link from "next/link";
 import { TwoStepCard } from "./TwoStepCard";
 import { NotificationsCard } from "./NotificationsCard";
+import { AppearanceCard } from "./AppearanceCard";
 import { NotificationsForm } from "../NotificationsForm";
 import { getNotificationPreferences, supportedTimeZones } from "../../../../../lib/data/notifications";
 import { isEmailConfigured } from "@huntloop/jobs";
@@ -48,6 +49,7 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
         <DemoFigures what="These are example preferences. With a database connected this page shows what Huntloop knows about how you work." />
       )}
       <ProfileForm org={org} profile={profile} live={source === "live"} />
+      <AppearanceCard />
       <TwoStepCard org={org} authenticators={authenticators} live={source === "live"} />
       <NotificationsCard org={org} muted={muted} live={source === "live"} />
       {/* Moved from Settings → General (nav step 8): one person's digest. */}

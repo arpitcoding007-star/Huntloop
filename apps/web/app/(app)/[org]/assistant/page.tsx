@@ -81,7 +81,7 @@ export default async function AssistantPage({
               <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Conversations</h2>
               <Link
                 href={`/${org}/assistant?c=new`}
-                className="hl-focusable rounded-sm text-caption text-brand-text underline-offset-2 hover:underline"
+                className="hl-focusable hl-hit rounded-sm text-caption text-brand-text underline-offset-2 hover:underline"
               >
                 New
               </Link>

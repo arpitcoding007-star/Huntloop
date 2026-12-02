@@ -133,13 +133,13 @@ export function PipelineBoard({
         viewport projects — which is what turns this from a comment into
         something that stays true. It was the mobile project that caught it.
       */}
-      <ScrollRegion label="Pipeline stages" className="relative pb-4">
+      <ScrollRegion label="Pipeline stages" className="relative snap-x snap-mandatory pb-4 max-sm:scroll-px-0">
         <div className="flex min-w-max gap-3">
           {[...STAGES, { key: "closed", label: "Closed" } as const].map((stage) => {
             const cards = columns.get(stage.key) ?? [];
             const value = cards.reduce((s, o) => s + (extras[o.id]?.valueCents ?? 0), 0);
             return (
-              <section key={stage.key} className="w-[260px] shrink-0">
+              <section key={stage.key} className="w-[260px] shrink-0 snap-start max-sm:w-[calc(100vw-3.5rem)]">
                 <header className="flex items-center justify-between px-1 pb-2">
                   <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">
                     {stage.label}
