@@ -20,6 +20,7 @@ import {
 } from "./actions";
 import { slugify } from "../../../../lib/slug";
 import { JoinExisting } from "./JoinExisting";
+import { quickStart } from "../actions";
 import type { DiscoverableWorkspace } from "../../../../lib/data/directory";
 
 /**
@@ -125,6 +126,8 @@ export function CompanyStep({
   const [companyName, setCompanyName] = useState("");
   const [editing, setEditing] = useState<number | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  /* Which button was pressed: the short path, or the full setup. */
+  const [mode, setMode] = useState<"quick" | "detailed">("quick");
   const [, startTransition] = useTransition();
 
   function runResearch(e: React.FormEvent) {
@@ -151,7 +154,8 @@ export function CompanyStep({
     });
   }
 
-  function save() {
+  function save(how: "quick" | "detailed") {
+    setMode(how);
     const result = state.result;
     const slug = state.org ?? org;
     if (!result || !slug) return;
@@ -177,7 +181,14 @@ export function CompanyStep({
         setPhase("review");
         return;
       }
-      router.push(`/welcome/goals?org=${slug}`);
+      if (how === "detailed") {
+        router.push(`/welcome/goals?org=${slug}`);
+        return;
+      }
+      /* The short path (lib/onboarding/quick-start.ts). It always answers with
+         somewhere to go: the first run, or the one screen it could not fill. */
+      const quick = await quickStart(slug);
+      router.push(quick.ok ? quick.data.next : `/welcome/goals?org=${slug}`);
     });
   }
 
@@ -192,7 +203,7 @@ export function CompanyStep({
         <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
           {forClient
             ? "Give us their website and Huntloop will read it — what they sell, who buys it, and what problem it solves. This workspace hunts for their customers, and you can set up another client later."
-            : "Give us your website and Huntloop will read it — what you sell, who buys it, and what problem it solves. You’ll check the result before anything else happens."}
+            : "Give us your website and Huntloop will read it — what you sell, who buys it, and what problem it solves. You’ll check what it read before anything else happens."}
         </p>
 
         {isAgency && (
@@ -427,11 +438,26 @@ export function CompanyStep({
           variant="primary"
           size="lg"
           disabled={phase === "saving"}
-          onClick={save}
+          onClick={() => save("quick")}
         >
-          {phase === "saving" ? "Saving…" : "Looks right — continue"}
+          {phase === "saving" && mode === "quick"
+            ? "Building your profile…"
+            : "Looks right — find my first matches"}
+        </Button>
+        <Button
+          variant="ghost"
+          size="lg"
+          disabled={phase === "saving"}
+          onClick={() => save("detailed")}
+        >
+          {phase === "saving" && mode === "detailed" ? "Saving…" : "Set up in detail instead"}
         </Button>
       </div>
+      <p className="mt-2 max-w-2xl text-caption leading-normal text-fg-muted">
+        Huntloop drafts your ideal customer and picks sources from this, then
+        starts searching. You can check and change every assumption on the
+        results screen or in settings.
+      </p>
     </>
   );
 }

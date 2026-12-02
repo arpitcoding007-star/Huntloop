@@ -38,6 +38,9 @@ import { isExchangeEnabled } from "../../../lib/exchange/flag";
 import { EXCHANGE_JOBS, FIRST_JOB_GOALS, type FirstJob } from "../../../lib/onboarding/steps";
 import { RESERVED_SLUGS, slugify } from "../../../lib/slug";
 import { capture, captureForViewer } from "../../../lib/analytics";
+import { draftToPayload, missingForSearch, QUICK_START_GOALS } from "../../../lib/onboarding/quick-start";
+import { draftIcpAction } from "./icp/actions";
+import { recommendSourcesAction } from "./sources/actions";
 
 /**
  * The onboarding write path.
@@ -447,6 +450,65 @@ export async function saveSources(
     await captureForViewer("onboarding_step_completed", { step: "sources" });
   }
   return result;
+}
+
+/* ── The short hunt path ─────────────────────────────────────────────────── */
+
+/**
+ * After the research is confirmed: assume goals, save the drafted profile and
+ * accept the recommended sources, then go straight to the first run.
+ *
+ * Why, and when it refuses, is in `lib/onboarding/quick-start.ts`. In short:
+ * it never saves something a person would not have been allowed to save, and
+ * it never saves an example in place of a real reading. Any failure is a
+ * hand-off to the screen that step used to have, never an error: the full
+ * path is always one redirect away.
+ *
+ * Model calls are the same ones the full path makes (one draft and one source
+ * recommendation), so taking the short path costs nothing extra.
+ */
+export async function quickStart(org: string): Promise<ActionResult<{ next: string }>> {
+  const slug = parseInput(orgSlugSchema, org, "organisation");
+  if (!slug.ok) return fail(slug.error);
+  const s = slug.value;
+  const detail = (step: "goals" | "icp" | "sources") => ok({ next: `/welcome/${step}?org=${s}` });
+
+  const goals = await saveGoalsStep(s, [...QUICK_START_GOALS], "undecided");
+  if (!goals.ok) return detail("goals");
+
+  /* An example draft (no model configured) or a draft from example research
+     goes to the screen that labels it as one. Saving it silently would make a
+     made-up profile the basis of a real search. */
+  const drafted = await draftIcpAction(s);
+  if (!drafted.result || drafted.result.source !== "live" || drafted.researchWasExample) {
+    return detail("icp");
+  }
+
+  const payload = draftToPayload(drafted.result.draft);
+  if (missingForSearch(payload).length > 0) return detail("icp");
+
+  const icp = await saveIcp(s, payload);
+  if (!icp.ok) return detail("icp");
+
+  /* Sources mirror the sources screen's defaults: every live recommendation
+     accepted. Anything else (no model, a refusal, a rate limit) saves none
+     and the scheduled search runs on the profile alone, which is exactly what
+     the sources screen would have produced after a failed recommendation. */
+  const recommended = await recommendSourcesAction(s);
+  const accepted =
+    recommended.result?.source === "live"
+      ? recommended.result.recommendations.map((r) => ({
+          name: r.name,
+          kind: r.kind,
+          url: r.url,
+          recommendedBy: "system" as const,
+        }))
+      : [];
+  const sources = await saveSources(s, accepted);
+  if (!sources.ok) return detail("sources");
+
+  await captureForViewer("onboarding_step_completed", { step: "quick_start" });
+  return ok({ next: `/welcome/building?org=${s}` });
 }
 
 /* ── Finishing ───────────────────────────────────────────────────────────── */

@@ -8,6 +8,9 @@ import { Button } from "@huntloop/ui";
 import { EXCHANGE_JOBS, FIRST_JOB_OPTIONS, type FirstJob } from "../../../../lib/onboarding/steps";
 import { startFirstJob } from "../actions";
 
+/** The first jobs shown before "More": hunt, research one company, work a list. */
+const PRIMARY_JOBS: readonly FirstJob[] = ["hunt", "research", "import"];
+
 /**
  * The first-job fork (K1). One choice; `research` also takes the address to
  * read, so the person lands on a result rather than on another form.
@@ -31,6 +34,16 @@ export function StartStep({
   const [pending, startTransition] = useTransition();
 
   const ready = job !== null && (job !== "research" || url.trim().length > 0);
+
+  /* Three jobs up front, the rest behind "More". Six equal choices on the
+     second screen made everyone read all six; most people want one of these
+     three. A job carried in from elsewhere (`?job=buy`) opens the full list so
+     the selected option is never hidden. */
+  const options = FIRST_JOB_OPTIONS.filter((o) => exchange || !EXCHANGE_JOBS.includes(o.value));
+  const [showAll, setShowAll] = useState(initialJob !== null && !PRIMARY_JOBS.includes(initialJob));
+  const primary = PRIMARY_JOBS.flatMap((j) => options.filter((o) => o.value === j));
+  const visible = showAll ? [...primary, ...options.filter((o) => !PRIMARY_JOBS.includes(o.value))] : primary;
+  const hidden = options.length - visible.length;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -58,7 +71,7 @@ export function StartStep({
       <fieldset>
         <legend className="sr-only">Your first job</legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          {FIRST_JOB_OPTIONS.filter((o) => exchange || !EXCHANGE_JOBS.includes(o.value)).map((option) => {
+          {visible.map((option) => {
             const selected = job === option.value;
             const label =
               option.value === "hunt" && isAgency ? "Find new customers for a client" : option.label;
@@ -88,6 +101,15 @@ export function StartStep({
             );
           })}
         </div>
+        {hidden > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className="hl-focusable mt-3 rounded-sm text-ui text-brand-text underline underline-offset-2"
+          >
+            More options ({hidden})
+          </button>
+        )}
       </fieldset>
 
       {job === "research" && (

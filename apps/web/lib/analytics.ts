@@ -75,6 +75,8 @@ export type OnboardingStep =
   | "you"
   | "first_job"
   | "company"
+  /** The short hunt path: goals, ICP and sources accepted in one go. */
+  | "quick_start"
   | "goals"
   | "icp"
   | "sources"

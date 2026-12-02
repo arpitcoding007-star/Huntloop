@@ -12,7 +12,9 @@ import {
 } from "@huntloop/ui";
 import { Binoculars, Mail, Upload, Users } from "lucide-react";
 import { listOpportunities } from "../../../../lib/data/opportunities";
-import { getOnboardingState } from "../../../../lib/data/onboarding";
+import { getOnboardingState, getSavedIcpFields } from "../../../../lib/data/onboarding";
+import { listHuntSources } from "../../../../lib/data/hunt-source";
+import { assumptionSentence } from "../../../../lib/onboarding/quick-start";
 import { listRules } from "../../../../lib/data/scoring";
 import { captureForViewer } from "../../../../lib/analytics";
 import { FinishButton } from "./FinishButton";
@@ -49,11 +51,21 @@ export default async function ReviewPage({
 
   await captureForViewer("onboarding_step_viewed", { step: "review" });
 
-  const [{ data: opportunities }, state, { data: rules }] = await Promise.all([
+  const [{ data: opportunities }, state, { data: rules }, icp, { data: sources }] = await Promise.all([
     listOpportunities(org),
     getOnboardingState(org),
     listRules(org),
+    getSavedIcpFields(org),
+    listHuntSources(org),
   ]);
+
+  /* What the search assumed, said once, above the results it shaped. The
+     short path (lib/onboarding/quick-start.ts) accepts the drafted profile
+     and sources without a review screen, so this is where a wrong guess gets
+     caught: before somebody spends a week on leads built from it. Shown on
+     the full path too, where it is simply a summary of what they confirmed. */
+  const assumption = icp ? assumptionSentence(icp) : null;
+  const sourceCount = sources.monitored.length;
 
   /* Three, not all of them. The screen's job is to demonstrate the answer, and
      a wall of twenty-five cards is the dashboard — which is one click away and
@@ -74,6 +86,26 @@ export default async function ReviewPage({
           ? "Judged against the profile you just built. Every score breaks down into the criteria it matched, and every claim names where it was read."
           : "Everything you told us is saved and the search is running on a schedule."}
       </p>
+
+      {assumption && (
+        <div className="mt-5 max-w-2xl rounded-lg border border-line-subtle bg-panel p-4">
+          <p className="text-ui leading-prose text-fg-secondary">
+            <span className="font-medium text-fg">{assumption}</span>{" "}
+            {sourceCount > 0
+              ? `The search also watches ${sourceCount} ${sourceCount === 1 ? "source" : "sources"} Huntloop picked for that profile.`
+              : "The search runs on the profile alone; no extra sources are being watched yet."}{" "}
+            If that&rsquo;s not right, change it and the next search follows.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" href={`/${org}/settings/icp`} linkComponent={Link}>
+              Adjust the profile
+            </Button>
+            <Button size="sm" variant="ghost" href={`/${org}/sources`} linkComponent={Link}>
+              Review sources
+            </Button>
+          </div>
+        </div>
+      )}
 
       {top.length === 0 ? (
         <EmptyState
