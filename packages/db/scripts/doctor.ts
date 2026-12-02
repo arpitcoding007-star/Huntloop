@@ -150,6 +150,11 @@ const MIGRATIONS: { file: string; probe: string; kind: "table" | "rpc" }[] = [
   { file: "0080_drop_company_gaps.sql", probe: "migration_0080_applied", kind: "rpc" },
   { file: "0081_learning_experiments.sql", probe: "migration_0081_applied", kind: "rpc" },
   { file: "0082_learning_guardrails_drift_habits.sql", probe: "migration_0082_applied", kind: "rpc" },
+  { file: "0083_objectives.sql", probe: "migration_0083_applied", kind: "rpc" },
+  { file: "0084_assistant_runs_and_ui_state.sql", probe: "migration_0084_applied", kind: "rpc" },
+  { file: "0085_profile_provenance.sql", probe: "migration_0085_applied", kind: "rpc" },
+  { file: "0086_saved_lists.sql", probe: "migration_0086_applied", kind: "rpc" },
+  { file: "0087_assistant_instructions.sql", probe: "migration_0087_applied", kind: "rpc" },
 ];
 
 /**

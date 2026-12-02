@@ -27,6 +27,11 @@ import { activeNavRoute, hrefFor, trailFor, type SectionId } from "../../../lib/
 import { AccountMenu } from "./AccountMenu";
 import { CreateMenu, MoreMenu, createVerbs } from "./BarMenus";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import { AssistantPanel } from "./AssistantPanel";
+import { UsageChip } from "./UsageChip";
+import { Sparkles } from "lucide-react";
+
+const ASSISTANT_OPEN_KEY = "hl:assistant-open";
 
 const PANEL_KEY = "hl:sidebar-panel";
 
@@ -86,6 +91,41 @@ export function OrgShell({
   /** The jump-to palette. Opened from the top bar's search field; the
       Sidebar still binds ⌘K and supplies the destinations. */
   const [jumpOpen, setJumpOpen] = useState(false);
+  /** The AI Assistant panel (redesign §6.5). Remembered per browser. */
+  const [askOpen, setAskOpen] = useState(false);
+  useEffect(() => {
+    try {
+      /* Reopened only where it docks beside the page; below lg it would cover it. */
+      if (localStorage.getItem(ASSISTANT_OPEN_KEY) === "1" && window.matchMedia("(min-width: 1024px)").matches) setAskOpen(true);
+    } catch {
+      /* starts closed */
+    }
+  }, []);
+  const toggleAsk = (next?: boolean) => {
+    setAskOpen((o) => {
+      const v = next ?? !o;
+      try {
+        localStorage.setItem(ASSISTANT_OPEN_KEY, v ? "1" : "0");
+      } catch {
+        /* not remembered */
+      }
+      return v;
+    });
+  };
+  /* ⌘J / Ctrl+J opens and closes it from anywhere, even inside a field:
+     it is a modifier chord, so it cannot be typed by accident. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        toggleAsk();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  /* The full page is the same conversation; the panel would only repeat it. */
+  const onAssistantPage = pathname.split("/").slice(2).join("/") === "assistant";
 
   // Escape closes the drawer; a nav that can only be dismissed by pointer is
   // a keyboard trap on the one breakpoint where it covers the whole page.
@@ -317,6 +357,23 @@ export function OrgShell({
             {/* The icon strip (PLAN.md §5.10): Create, the bell, More. Then
                 the account menu, which is a person, not a tool. Feedback and
                 Help moved into More. */}
+            <UsageChip org={org} quota={chrome.quota} planLabel={chrome.planLabel} />
+            {!onAssistantPage && (
+              <button
+                type="button"
+                onClick={() => toggleAsk()}
+                aria-pressed={askOpen}
+                aria-keyshortcuts="Meta+J Control+J"
+                title="AI Assistant (⌘J)"
+                className={[
+                  "hl-focusable mr-1 inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-tile px-2.5 text-ui font-medium transition-colors duration-(--hl-duration-fast)",
+                  askOpen ? "bg-ai-surface text-ai-text ring-1 ring-ai-border" : "bg-ai-surface text-ai-text hover:ring-1 hover:ring-ai-border",
+                ].join(" ")}
+              >
+                <Sparkles aria-hidden className="size-3.5" />
+                <span className="max-sm:sr-only">AI Assistant</span>
+              </button>
+            )}
             <div className="flex items-center gap-0.5">
               <CreateMenu org={org} access={access} section={trail?.section?.id} exchange={chrome.exchange} />
             <NotificationBell
@@ -436,6 +493,7 @@ export function OrgShell({
             </button>
           </form>
         </div>
+        <AssistantPanel org={org} open={askOpen && !onAssistantPage} onClose={() => toggleAsk(false)} />
       </div>
     </div>
   );

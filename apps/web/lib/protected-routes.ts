@@ -27,6 +27,7 @@ export const WORKSPACE_SECTIONS = [
   "assistant",
   "companies",
   "competitors",
+  "contacts",
   "dashboard",
   "demand",
   "exchange",

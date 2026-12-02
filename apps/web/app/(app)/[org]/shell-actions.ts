@@ -76,3 +76,19 @@ export async function getContinueAction(org: string): Promise<Suggestion[]> {
     return [];
   }
 }
+
+/**
+ * The top bar's usage popover (redesign, screen 53): every plan limit,
+ * from `listUsage`, which reads the same counters enforcement reads. Asked
+ * when the popover opens, not on every navigation.
+ */
+export async function getUsageAction(
+  org: string,
+): Promise<{ rows: import("../../../lib/data/usage").UsageRow[]; live: boolean } | null> {
+  const slug = parseInput(orgSlugSchema, org, "organisation");
+  if (!slug.ok) return null;
+  if (!(await currentViewer(slug.value))) return null;
+  const { listUsage } = await import("../../../lib/data/usage");
+  const { data, source } = await listUsage(slug.value);
+  return { rows: data, live: source === "live" };
+}

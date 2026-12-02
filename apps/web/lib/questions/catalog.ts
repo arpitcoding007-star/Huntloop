@@ -80,7 +80,7 @@ export const QUESTIONS: readonly Question[] = [
     key: "assistant.format",
     surfaces: ["assistant"],
     ask: "How do you like answers laid out?",
-    why: "Ask Huntloop will answer that way from now on. You can still ask for anything else in the moment.",
+    why: "The AI Assistant will answer that way from now on. You can still ask for anything else in the moment.",
     input: {
       kind: "choice",
       choices: [
@@ -96,7 +96,7 @@ export const QUESTIONS: readonly Question[] = [
     key: "research.focus",
     surfaces: ["analyze"],
     ask: "When you look into a company, what matters most to you?",
-    why: "So Huntloop leads with it — in the opportunity agent and in Ask Huntloop.",
+    why: "So Huntloop leads with it — in the opportunity agent and in the AI Assistant.",
     input: { kind: "text", placeholder: "Recent funding, who they're hiring, and what they use today", maxLength: 300 },
     skipIf: (c) => c.memoryKeys.has("research.focus"),
     writes: {

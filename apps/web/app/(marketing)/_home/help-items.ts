@@ -40,7 +40,7 @@ export function helpItems(live: boolean): HelpItem[] {
     { topic: "Finding companies", q: "What is an ideal customer profile?", a: "A description of the companies you want to sell to: segments, sizes, regions, the events that matter, and who to exclude. You can keep several, linked to different products, and each keeps a version history." },
     { topic: "Finding companies", q: "What if my profile asks for something a data source cannot search?", a: "Huntloop tells you which criteria the source could not apply, instead of silently dropping them." },
     { topic: "Finding companies", q: "Will it flood me with companies?", a: "No. Discovery pauses when your review backlog reaches the limit you set, so it never finds more than your team can work." },
-    { topic: "Finding companies", q: "Can I check one company by hand?", a: "Yes. Analyze a URL reads a single company's website and tells you whether it fits, with the evidence." },
+    { topic: "Finding companies", q: "Can I check one company by hand?", a: "Yes. Research a company reads a single company's website and tells you whether it fits, with the evidence." },
     { topic: "Finding companies", q: "How does it find the right person and their address?", a: "It finds people at the company by role, ranks them against the buyer personas you set, finds a work address and verifies it before use. Guessed and placeholder addresses are refused." },
 
     /* ── Evidence and research ── */

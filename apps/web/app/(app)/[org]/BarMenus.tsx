@@ -41,14 +41,14 @@ interface CreateVerb {
 }
 
 const VERBS: readonly CreateVerb[] = [
-  { label: "Analyze a URL", icon: Globe, path: "/analyze", section: "hunt", gate: "write" },
-  { label: "Add a company", icon: Building2, path: "/companies?new=1", section: "hunt", gate: "write" },
-  { label: "Import a CSV", icon: Upload, path: "/imports", section: "hunt", gate: "write" },
-  { label: "Add a source", icon: Radar, path: "/sources?new=1", section: "company", gate: "write" },
-  { label: "Add a competitor", icon: Swords, path: "/competitors?new=1", section: "company", gate: "write" },
+  { label: "Research a company", icon: Globe, path: "/analyze", section: "discover", gate: "write" },
+  { label: "Add a company", icon: Building2, path: "/companies?new=1", section: "discover", gate: "write" },
+  { label: "Import a list", icon: Upload, path: "/imports", section: "discover", gate: "write" },
+  { label: "Add a source", icon: Radar, path: "/sources?new=1", section: "discover", gate: "write" },
+  { label: "Add a competitor", icon: Swords, path: "/competitors?new=1", section: "learn", gate: "write" },
   { label: "New Exchange request", icon: MessageSquarePlus, path: "/exchange/new", section: "exchange", gate: "exchange" },
-  { label: "Invite a teammate", icon: UserPlus, path: "/team?invite=1", section: "team", gate: "admin" },
-  { label: "Ask Huntloop", icon: MessagesSquare, path: "/assistant", section: "learn", gate: "write" },
+  { label: "Invite a teammate", icon: UserPlus, path: "/team?invite=1", section: "settings", gate: "admin" },
+  { label: "New AI Assistant chat", icon: MessagesSquare, path: "/assistant", section: "learn", gate: "write" },
 ];
 
 /**

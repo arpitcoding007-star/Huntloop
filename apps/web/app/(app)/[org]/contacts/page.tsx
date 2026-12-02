@@ -1,0 +1,136 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Badge, Note, PageHeader } from "@huntloop/ui";
+import { currentViewer } from "../../../../lib/data/membership";
+import { listPeople } from "../../../../lib/data/people";
+import { routeMetadata } from "../../../../lib/navigation/registry";
+import { DemoFigures } from "../DemoFigures";
+
+/**
+ * Contacts → People (redesign, SPEC §5, screen 58): everyone Huntloop has
+ * found or you have added, across every company. Search and the
+ * decision-maker filter are a plain GET form, so a filtered list is a link
+ * you can share. Opening a person goes to their company, where their contact
+ * details and history already live.
+ */
+const EMAIL = {
+  verified: { label: "Verified email", variant: "success" },
+  unverified: { label: "Unverified email", variant: "warning" },
+  none: { label: "No email yet", variant: "neutral" },
+} as const;
+
+export default async function PeoplePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ org: string }>;
+  searchParams: Promise<{ q?: string; dm?: string }>;
+}) {
+  const { org } = await params;
+  const { q = "", dm } = await searchParams;
+  const viewer = await currentViewer(org);
+  if (!viewer) notFound();
+
+  const decisionMakers = dm === "1";
+  const { data, source } = await listPeople(org, { q, decisionMakers });
+  const filtered = Boolean(q.trim()) || decisionMakers;
+
+  return (
+    <div className="hl-page max-w-[1200px]">
+      <PageHeader
+        title="People"
+        description="Everyone found at the companies you're working, with whether Huntloop can reach them."
+      />
+
+      <div className="mt-section space-y-stack">
+        {source !== "live" && (
+          <DemoFigures what="People are read from a connected workspace; this deployment has none, so the list is empty." />
+        )}
+
+        <form method="get" className="flex flex-wrap items-center gap-3" role="search">
+          <label className="block w-full max-w-sm">
+            <span className="sr-only">Search people</span>
+            <input
+              type="search"
+              name="q"
+              defaultValue={q}
+              placeholder="Name or title"
+              className="hl-focusable h-9 w-full rounded-md border border-line bg-field px-3 text-ui text-fg placeholder:text-fg-muted"
+            />
+          </label>
+          <label className="flex items-center gap-2 text-ui text-fg-secondary">
+            <input type="checkbox" name="dm" value="1" defaultChecked={decisionMakers} className="size-4 accent-[var(--color-brand)]" />
+            Decision makers only
+          </label>
+          <button type="submit" className="hl-focusable h-9 rounded-md border border-line px-3 text-ui text-fg hover:bg-hover">
+            Apply
+          </button>
+          {filtered && (
+            <Link href={`/${org}/contacts`} className="hl-focusable rounded-sm text-ui text-brand-text hover:underline">
+              Clear
+            </Link>
+          )}
+        </form>
+
+        {source === "live" && data.rows.length === 0 && (
+          <Note>
+            {filtered
+              ? "Nobody matches. Try a shorter search, or clear the filter."
+              : "No people yet. They are found when you research a company or import a list."}{" "}
+            {!filtered && (
+              <Link href={`/${org}/analyze`} className="text-brand-text hover:underline">
+                Research a company
+              </Link>
+            )}
+          </Note>
+        )}
+
+        {data.rows.length > 0 && (
+          <div className="overflow-x-auto rounded-lg border border-line-subtle bg-surface">
+            <table className="w-full text-left text-ui">
+              <caption className="sr-only">People</caption>
+              <thead className="border-b border-line-subtle text-micro font-semibold tracking-label text-fg-muted uppercase">
+                <tr>
+                  <th scope="col" className="px-4 py-2.5">Name</th>
+                  <th scope="col" className="px-4 py-2.5">Company</th>
+                  <th scope="col" className="px-4 py-2.5">Reach</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line-subtle">
+                {data.rows.map((p) => (
+                  <tr key={p.id} className="hover:bg-hover">
+                    <td className="px-4 py-2.5">
+                      <span className="flex items-center gap-2 font-medium text-fg">
+                        {p.name}
+                        {p.decisionMaker && <Badge variant="brand" size="sm">Decision maker</Badge>}
+                      </span>
+                      {p.title && <span className="block text-caption text-fg-muted">{p.title}</span>}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <Link href={`/${org}/companies/${p.companyId}`} className="hl-focusable rounded-sm text-fg hover:underline">
+                        {p.companyName}
+                      </Link>
+                      {p.companyDomain && <span className="block text-caption text-fg-muted">{p.companyDomain}</span>}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <Badge variant={EMAIL[p.email].variant} size="sm">{EMAIL[p.email].label}</Badge>
+                      {p.hasLinkedIn && <span className="ml-2 text-caption text-fg-muted">LinkedIn</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {data.capped && (
+          <p role="status" className="text-caption text-fg-muted">
+            Showing the first 200. Search to narrow the list.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export const metadata = routeMetadata("contacts");

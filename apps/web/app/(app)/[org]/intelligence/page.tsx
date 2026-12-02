@@ -97,7 +97,7 @@ export default async function IntelligencePage({
               <EmptyState
                 icon={Lightbulb}
                 title="No evidence yet"
-                description="Evidence arrives from a hunt or from Analyze a URL. Each claim carries its kind, its confidence and where it came from."
+                description="Evidence arrives from a hunt or from Research a company. Each claim carries its kind, its confidence and where it came from."
               />
             ) : (
               <EvidenceList items={data.evidence.map(toEvidenceItem)} now={now} />

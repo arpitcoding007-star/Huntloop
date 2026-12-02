@@ -20,8 +20,12 @@ import {
   OUTREACH_CHANNELS,
   isBefore as stepIsBefore,
   isGoal,
+  isObjective,
+  goalsFromObjectives,
+  objectivesFromGoals,
   isUserRole as isRole,
   type Goal,
+  type Objective,
   type OnboardingStep,
   type OutreachChannel,
   type UserRole,
@@ -1277,4 +1281,77 @@ export async function getSavedIcpFields(orgSlug: string): Promise<SavedIcpFields
     departments: list(p.departments),
     excludeTitles: list(p.exclude_titles),
   };
+}
+
+/* ── Objectives (redesign, screens 07–08) ────────────────────────────────── */
+
+/**
+ * "What do you want to do?" — saved, and onboarding finished.
+ *
+ * Three places, one answer:
+ *   · `organizations.settings.objectives`: always written. It exists today,
+ *     so the answer is kept even before 0083 is applied.
+ *   · `profiles.objectives` / `organizations.objectives` (0083): written when
+ *     the columns exist; a missing column is ignored, not reported.
+ *   · `goals` on both (0024 / 0044): the top two loop stages, derived. The
+ *     scheduler reads these.
+ */
+export async function saveObjectivesStep(
+  orgSlug: string,
+  objectives: Objective[],
+): Promise<ActionResult<undefined>> {
+  if (await isDemoMode()) return ok(undefined);
+
+  return mutate(orgSlug, "saveObjectivesStep", async ({ db, orgId }) => {
+    const picked = [...new Set(objectives)];
+    const goals = goalsFromObjectives(picked);
+
+    /* Read before the merge, and stop if it fails: writing {} back would wipe every other setting. */
+    const { data: org, error: readError } = await db.from("organizations").select("settings").eq("id", orgId).maybeSingle();
+    if (readError) return fail(`That could not be saved: ${readError.message}`);
+    const settings = ((org as { settings?: Record<string, unknown> } | null)?.settings ?? {}) as Record<string, unknown>;
+    const { error } = await db
+      .from("organizations")
+      .update({ settings: { ...settings, objectives: picked } })
+      .eq("id", orgId);
+    if (error) return fail(`That could not be saved: ${error.message}`);
+
+    /* 0083's columns. `42703` / `PGRST204` mean the column isn't there yet. */
+    const tolerate = (e: { code?: string; message: string } | null, where: string) => {
+      if (e && e.code !== "42703" && e.code !== "PGRST204") console.error(`saveObjectivesStep(${where}): ${e.message}`);
+    };
+    const { error: orgObj } = await db.from("organizations").update({ objectives: picked } as never).eq("id", orgId);
+    tolerate(orgObj, "org objectives");
+
+    const { data: auth } = await db.auth.getUser();
+    if (auth.user) {
+      const { error: g } = await db.from("profiles").update({ goals }).eq("id", auth.user.id);
+      tolerate(g, "profile goals");
+      const { error: o } = await db.from("profiles").update({ objectives: picked } as never).eq("id", auth.user.id);
+      tolerate(o, "profile objectives");
+    }
+
+    await advance(db, orgId, await currentStep(db, orgId), "done", goals.length ? goals : undefined);
+    revalidatePath(`/${orgSlug}`, "layout");
+    return ok(undefined);
+  });
+}
+
+/**
+ * The objectives behind a workspace, for Home and the Hub. Read from
+ * settings (always written), falling back to the goals people chose before
+ * objectives existed. Never null: an empty list means "not said".
+ */
+export async function getObjectives(orgSlug: string): Promise<Objective[]> {
+  const { db } = await resolveDataSource();
+  if (!db) return ["find_customers", "find_contacts"];
+  const viewer = await currentViewer(orgSlug);
+  if (!viewer || viewer.kind !== "member") return [];
+  const { data, error } = await db.from("organizations").select("settings, goals").eq("id", viewer.orgId).maybeSingle();
+  if (error) throw new Error(`getObjectives: ${error.message}`);
+  const row = (data ?? {}) as { settings?: { objectives?: unknown }; goals?: unknown };
+  const saved = Array.isArray(row.settings?.objectives) ? row.settings!.objectives.filter(isObjective) : [];
+  if (saved.length) return saved;
+  const goals = (Array.isArray(row.goals) ? row.goals : []).filter(isGoal);
+  return objectivesFromGoals(goals);
 }

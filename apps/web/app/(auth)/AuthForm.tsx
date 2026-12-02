@@ -104,7 +104,7 @@ function AuthFormBody({
             href={DEMO_HOME}
             className="hl-focusable rounded-sm text-brand-text underline underline-offset-2"
           >
-            open the Command Center
+            open your workspace
           </Link>
           .
         </p>

@@ -379,7 +379,7 @@ export function OpportunityTable({
                   href={`/${org}/analyze`}
                   linkComponent={Link}
                 >
-                  Analyze a URL
+                  Research a company
                 </Button>
               )}
             </div>
@@ -631,7 +631,7 @@ export function OpportunityTable({
                     href={`/${org}/analyze`}
                     linkComponent={Link}
                   >
-                    Analyze a company URL
+                    Research a company
                   </Button>
                   <Button
                     variant="secondary"

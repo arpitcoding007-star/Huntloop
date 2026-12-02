@@ -19,6 +19,21 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
+          "A two-screen start (`design/redesign/`, approved): **About you** asks name, role, company and an optional website; **What do you want to do?** takes any of eight objectives. The workspace opens straight after, and the website is read in the background. \"No company yet\" gives a personal workspace with nothing blocked.",
+          "**Getting started** on Home: what Huntloop understood from the website (or that it is still reading it), three starting actions in the order of the objectives picked, and milestones up to the first meeting. It can be collapsed or hidden, and hides itself when every milestone is done.",
+          "An **AI Assistant** button in the top bar (⌘J / Ctrl+J) opens the assistant beside any page: docked, resizable and remembered on desktop, a full sheet on phones. It shares its conversations with Learn → AI Assistant, and **Expand** opens the same thread there.",
+          "A usage chip in the top bar shows the opportunities left this month and opens every plan limit.",
+          "New pages: Contacts → People and Saved lists; Learn → Experiments; Learn → AI Assistant → Business knowledge, AI context, Preferences & instructions and Assistant settings; Settings → Overview (with search), Usage & activity, Mailboxes & domains (the daily MX/SPF/DKIM/DMARC check, in plain words) and Sending rules.",
+          "Migrations `0083`–`0087` (objectives, assistant runs and UI state, profile provenance, saved lists, assistant instructions and permissions). Written, **not applied**: `LATEST_MIGRATION` now names `0087`, so a deployment reports a partial schema until they are."
+        ]
+      },
+      {
+        "title": "Changed",
+        "entries": [
+          "The sidebar is seven sections: Home, Discover, Contacts, Outreach, Pipeline, Learn (with an AI Assistant group) and Settings at the foot, grouped Workspace, Outbound, Data and Admin. Hunt, Engage, Company, Team and Operate are gone; every page they held has a place in the new ones.",
+          "Renamed: Command Center → Home, Analyze a URL → Research a company, Imports → Import a list, Sources → Searches & sources, Outreach → Drafts & campaigns, Ask Huntloop → AI Assistant (its pages: Conversations), Product → What you sell, ICP → Who buys it, Members → Team.",
+          "What Huntloop has learned about how you work moved from Settings → You to AI Assistant → Preferences & instructions, and Experiments from What we've learned to their own page. Each has one home.",
+          "`/welcome/start` now redirects to the new start.",
           "Guardrails on every test. A change that raises bounces, unsubscribes or spam complaints among the people it touches counts as hurting results, whatever its reply rate says, and is switched off automatically like any other change that hurts. Each experiment shows the guardrail beside its result.",
           "Any scoring rule can now be tested, not only ones an analysis proposed: **Test it** on Settings → Scoring holds the rule back from a random share of companies and reports the verdict on What we've learned → Experiments. Editing a rule's condition or effect while it is under test ends the test.",
           "The writing habits Huntloop learns from people's edits are tested too, pooled across everyone who has the same habit. A habit that helps is kept without asking anyone; one that hurts replies is paused for everyone who has it, they are told, and it is not learned again.",

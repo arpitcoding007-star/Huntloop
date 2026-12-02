@@ -9,6 +9,7 @@ import {
 import {
   FIRST_JOBS,
   GOALS,
+  OBJECTIVES,
   MAX_GOALS,
   FIRST_RUN_STAGES,
   ONBOARDING_STEPS,
@@ -776,6 +777,27 @@ export const youStepSchema = z.object({
      more. The lower bound is 1 because mononyms exist. */
   fullName: z.string().trim().min(1, "We need something to call you.").max(120),
   role: z.enum(USER_ROLES),
+});
+
+/**
+ * About you (redesign, screens 04–06): step one with the company folded in.
+ * The website is optional, and "No company yet" makes the company name
+ * optional too: a personal workspace is made instead (SPEC §3).
+ */
+export const aboutYouSchema = youStepSchema
+  .extend({
+    companyName: z.string().trim().max(160).optional().default(""),
+    website: z.string().trim().max(2048).optional().default(""),
+    noCompany: z.boolean().default(false),
+  })
+  .refine((v) => v.noCompany || v.companyName.length > 0, {
+    message: "What is your company called? Or tick \"No company yet\".",
+    path: ["companyName"],
+  });
+
+/** "What do you want to do?" (screens 07–08). Empty is allowed: "Skip for now". */
+export const objectivesSchema = z.object({
+  objectives: z.array(z.enum(OBJECTIVES)).max(OBJECTIVES.length),
 });
 
 /** A preference a person states on Settings → You (K2, `0044`). */

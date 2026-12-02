@@ -36,7 +36,7 @@ export const HIGH_RISK_CATEGORIES: readonly PreferenceCategoryValue[] = ["target
 /** The tasks that read preferences, as a person would name them. */
 export const PREFERENCE_TASKS = [
   { value: "personalize_message", label: "Emails Huntloop drafts" },
-  { value: "workspace_assistant", label: "Ask Huntloop" },
+  { value: "workspace_assistant", label: "AI Assistant" },
   { value: "sales_agent", label: "The opportunity agent" },
 ] as const;
 
@@ -63,7 +63,7 @@ export function describeSignal(signal: {
     case "draft_regenerated":
       return signal.note ? `You asked for a redraft: "${signal.note}"` : "You asked for a redraft";
     case "assistant_correction":
-      return signal.note ? `You told Ask Huntloop: "${signal.note}"` : "You corrected Ask Huntloop";
+      return signal.note ? `You told the AI Assistant: "${signal.note}"` : "You corrected the AI Assistant";
     case "score_override":
       return signal.note ? `You disagreed with a score: "${signal.note}"` : "You disagreed with a score";
     case "disqualified":

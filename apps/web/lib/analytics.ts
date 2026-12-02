@@ -53,7 +53,21 @@ export type AnalyticsEvent =
   | "onboarding_step_completed"
   | "onboarding_step_failed"
   | "analysis_requested"
-  | "analysis_refused";
+  | "analysis_refused"
+  /* Redesign (design/redesign/JOURNEYS.md §4). */
+  | "onboarding_skipped"
+  | "workspace_opened"
+  | "research_background_done"
+  | "research_background_failed"
+  | "hub_collapsed"
+  | "hub_dismissed"
+  | "hub_item_clicked"
+  | "starting_action_clicked"
+  | "assistant_opened"
+  | "assistant_expanded"
+  | "assistant_collapsed"
+  | "usage_popover_opened"
+  | "settings_searched";
 
 /**
  * The funnel's steps.
@@ -74,6 +88,10 @@ export type OnboardingStep =
   | "product"
   | "you"
   | "first_job"
+  /** Redesign: name, role and company on one screen. */
+  | "about_you"
+  /** Redesign: the multi-select "What do you want to do?". */
+  | "objectives"
   | "company"
   /** The short hunt path: goals, ICP and sources accepted in one go. */
   | "quick_start"
@@ -96,6 +114,16 @@ export interface AnalyticsProperties {
   job?: "research" | "import" | "explore" | "hunt" | "buy" | "sell";
   /** Wall-clock duration of a step, in milliseconds. */
   durationMs?: number;
+  /** Redesign. A website was given on About you (never the address itself). */
+  hasWebsite?: boolean;
+  noCompany?: boolean;
+  /** How many objectives, and which: our own closed vocabulary, comma-joined. */
+  count?: number;
+  objectives?: string;
+  /** Which starting action, hub milestone or surface: our own ids only. */
+  item?: string;
+  from?: "onboarding" | "panel" | "page" | "topbar" | "shortcut";
+  live?: boolean;
 }
 
 let client: PostHog | null | undefined;

@@ -241,7 +241,7 @@ export function CompanyManager({
               description={
                 query
                   ? "Nothing here matches your search. Clear it to see the whole list."
-                  : "Companies arrive from a hunt, from Analyze a URL, or from an import. You can also add one by hand."
+                  : "Companies arrive from a hunt, from Research a company, or from an import. You can also add one by hand."
               }
             />
           }

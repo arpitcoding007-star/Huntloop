@@ -2,9 +2,9 @@ import { getMyAuthenticators, getMyProfile } from "../../../../../lib/data/profi
 import { ProfileForm } from "./ProfileForm";
 import { notFound } from "next/navigation";
 import { currentViewer } from "../../../../../lib/data/membership";
-import { getLearningTrend, getMyLearning } from "../../../../../lib/data/personal-learning";
+import { getMyLearning } from "../../../../../lib/data/personal-learning";
 import { DemoFigures } from "../../DemoFigures";
-import { YouManager } from "./YouManager";
+import Link from "next/link";
 import { TwoStepCard } from "./TwoStepCard";
 import { NotificationsCard } from "./NotificationsCard";
 import { NotificationsForm } from "../NotificationsForm";
@@ -32,9 +32,8 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
   if (!viewer) notFound();
 
   const exchange = isExchangeEnabled();
-  const [{ data, source }, trend, profile, authenticators, { data: muted }, { data: digest }, exchangePrefs, exchangeCategories] = await Promise.all([
+  const [{ source }, profile, authenticators, { data: muted }, { data: digest }, exchangePrefs, exchangeCategories] = await Promise.all([
     getMyLearning(org),
-    getLearningTrend(org),
     getMyProfile(),
     getMyAuthenticators(),
     getMutedCategories(org),
@@ -74,7 +73,15 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
           />
         </section>
       )}
-      <YouManager org={org} learning={data} trend={trend} live={source === "live"} />
+      {/* What Huntloop has learned about how you work moved to Learn → AI Assistant →
+          Preferences & instructions (redesign, screen 62): the assistant is what uses it. */}
+      <p className="text-caption text-fg-muted">
+        What Huntloop has learned about how you work is in{" "}
+        <Link href={`/${org}/assistant/preferences`} className="text-brand-text hover:underline">
+          AI Assistant → Preferences
+        </Link>
+        .
+      </p>
     </div>
   );
 }

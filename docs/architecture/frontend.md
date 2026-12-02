@@ -21,48 +21,60 @@ Route groups are folder conventions, not URL segments.
 | `(app)` | `/orgs`, `/[org]/*` | The product |
 | — | `/invite/[token]`, `/unsubscribe/[token]`, `/kitchen-sink` | Public, token-scoped or design gallery |
 
-## The 19 product destinations
+## The product destinations
 
 ```mermaid
 flowchart TD
-  subgraph Company
-    P1[Product] 
-    P2[ICP]
-    P3[Sources]
+  H[Home]
+  subgraph Discover
+    D1[Opportunities]
+    D2[Companies]
+    D3[Research a company]
+    D4[Import a list]
+    D5[Searches & sources]
   end
-  subgraph Hunt
-    H1[Command Center]
-    H2[Opportunities]
-    H3[Companies]
-    H4[Analyze a URL]
-    H5[Imports]
+  subgraph Contacts
+    C1[People]
+    C2[Saved lists]
   end
-  subgraph Engage
-    E1[Outreach]
-    E2[Inbox]
-    E3[Pipeline]
+  subgraph Outreach
+    O1[Needs you]
+    O2[Drafts & campaigns]
+    O3[Inbox]
+    O4[Outreach log]
   end
-  subgraph Team
-    T1[Members]
-    T2[Assignments]
-  end
+  P[Pipeline]
   subgraph Learn
-    L1[Analytics]
-    L2[Intelligence]
-    L3[What we have learned]
-    L4[Memory]
+    L1[Performance, Intelligence, Competitors]
+    L2[What we've learned, Experiments, Prospect demand, Memory]
+    subgraph AI Assistant
+      A1[Conversations]
+      A2[Business knowledge]
+      A3[AI context]
+      A4[Preferences & instructions]
+      A5[Assistant settings]
+    end
   end
   subgraph Settings
-    S1[Settings]
-    S2[Engine]
+    S1[Workspace: Overview, General, You, Team, Usage & activity]
+    S2[Outbound: Mailboxes & domains, Sending rules]
+    S3[Data: Scoring, Integrations, Data & privacy]
+    S4[Admin: Engine, AI spend]
   end
 ```
 
-The nav follows the product loop — **Company → Hunt → Engage → Team → Learn** —
-rather than a campaign tool's Leads/Campaigns/Inbox. Three deliberate
-departures: "Leads" is called **Opportunities**, **Sources** is a first-class
-destination rather than a settings sub-page, and **Analyze a URL** gets its own
-entry because "is this actually a good lead?" is a top-level job.
+Seven sections since the redesign (`design/redesign/`, SPEC §5): Home,
+Discover, Contacts, Outreach, Pipeline and Learn in the rail, Settings at the
+foot, and Exchange while its flag is on. `SectionDef.groups` adds group
+headings inside a panel (AI Assistant in Learn; Workspace, Outbound, Data and
+Admin in Settings). A page may sit under a parent whose path is not a prefix
+of its own (Who buys it, `/settings/icp`, under Business knowledge); the trail
+links such a parent by its own path.
+
+The AI Assistant is two surfaces on one system: the top-bar panel
+(`AssistantPanel`, ⌘J) and the pages under Learn → AI Assistant read the same
+conversations through the same server actions and permission checks. Expand
+opens the panel's thread on the full page; nothing is copied between them.
 
 ### The route registry
 

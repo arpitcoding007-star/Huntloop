@@ -38,7 +38,7 @@ export default async function TeamPage({
   return (
     <div className="hl-page max-w-[880px]">
       <PageHeader
-        title="Members"
+        title="Team"
         description={<>Who is in {org}, and what each of them can do.</>}
       />
 

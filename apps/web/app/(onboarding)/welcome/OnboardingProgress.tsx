@@ -47,7 +47,11 @@ export function OnboardingProgress() {
   /* The first-job fork is not one of the five, and only one of its answers
      leads into them — a bar there would be a promise of steps most people
      never see. It has its own way back. */
-  const fork = pathname === "/welcome/start";
+  /* The redesign's two screens (About you, objectives) carry their own
+     "1 of 2" caption; a five-step bar over a two-screen flow would promise
+     steps nobody is asked (SPEC §3). The bar stays for the detailed profile
+     screens, which Discover still links to. */
+  const fork = pathname === "/welcome/start" || pathname === "/welcome" || pathname === "/welcome/objectives";
 
   const current = Math.max(
     0,

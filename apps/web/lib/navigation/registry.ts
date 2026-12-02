@@ -19,16 +19,15 @@
  * every page has an entry here.
  */
 
-/** The stages of the loop, plus Home and Settings. */
+/** The sections of the redesign (SPEC §7.1): the work, plus Home and Settings. */
 export type SectionId =
   | "home"
-  | "hunt"
-  | "engage"
+  | "discover"
+  | "contacts"
+  | "outreach"
+  | "pipeline"
   | "learn"
   | "exchange"
-  | "company"
-  | "team"
-  | "operate"
   | "settings";
 
 /** Lucide icon names. `icons.ts` maps each to its component. */
@@ -74,7 +73,16 @@ export type IconKey =
   | "user-check"
   | "user-round"
   | "users"
-  | "zap";
+  | "zap"
+  | "compass"
+  | "list"
+  | "flask-conical"
+  | "trending-up"
+  | "eye"
+  | "sliders-horizontal"
+  | "settings-2"
+  | "layout-grid"
+  | "mail-check";
 
 /** A deployment flag that hides a route, and any section made of it, entirely. */
 export type FlagKey = "exchange";
@@ -129,6 +137,8 @@ export interface SectionDef {
    * you came from lit.
    */
   items: readonly string[];
+  /** A panel heading that starts at the given item id: `{ ops: "Admin" }`. */
+  groups?: Readonly<Record<string, string>>;
 }
 
 /*
@@ -142,54 +152,68 @@ export interface SectionDef {
  */
 export const ROUTES: readonly RouteDef[] = [
   /* Home is the one destination that is not a stage of the loop: it is the
-     view *of* the loop. As a one-item section it has no panel, so the
-     Command Center gets the full width. */
-  { id: "dashboard", path: "/dashboard", label: "Command Center", section: "home", icon: "zap" },
+     view *of* the loop. As a one-item section it has no panel, so it gets the
+     full width. It grows from starting actions into the Command Center as
+     real data arrives (redesign, SPEC §5). */
+  { id: "dashboard", path: "/dashboard", label: "Home", section: "home", icon: "house" },
   /* The bell's full page (PLAN.md §5.6). No nav row: the bell is its door. */
   { id: "updates", path: "/updates", label: "Updates", section: "home" },
   /* The changelog, from the More menu (D-7). No nav row. */
   { id: "whats-new", path: "/whats-new", label: "What’s new", section: "home" },
 
-  // ── Hunt
-  { id: "opportunities", path: "/opportunities", label: "Opportunities", section: "hunt", icon: "flame" },
-  { id: "opportunities.detail", path: "/opportunities/[id]", label: "Opportunity", section: "hunt", parent: "opportunities" },
-  { id: "companies", path: "/companies", label: "Companies", section: "hunt", icon: "building-2" },
-  { id: "companies.detail", path: "/companies/[id]", label: "Company", section: "hunt", parent: "companies" },
-  /* Its own entry (§17): "is this actually a good lead?" is a top-level job,
-     not a filter on a list. */
-  { id: "analyze", path: "/analyze", label: "Analyze a URL", section: "hunt", icon: "globe" },
-  { id: "imports", path: "/imports", label: "Imports", section: "hunt", icon: "upload" },
+  // ── Discover (was Hunt, plus Sources from Company)
+  { id: "opportunities", path: "/opportunities", label: "Opportunities", section: "discover", icon: "flame" },
+  { id: "opportunities.detail", path: "/opportunities/[id]", label: "Opportunity", section: "discover", parent: "opportunities" },
+  { id: "companies", path: "/companies", label: "Companies", section: "discover", icon: "building-2" },
+  { id: "companies.detail", path: "/companies/[id]", label: "Company", section: "discover", parent: "companies" },
+  /* "Analyze a URL" was an internal name for a user's question. */
+  { id: "analyze", path: "/analyze", label: "Research a company", section: "discover", icon: "globe" },
+  { id: "imports", path: "/imports", label: "Import a list", section: "discover", icon: "upload" },
+  /* Where Discover looks. Promoted to a destination in §10; moved here from
+     Company because it is part of finding, not of describing yourself. */
+  { id: "sources", path: "/sources", label: "Searches & sources", section: "discover", icon: "radar" },
 
-  // ── Engage
-  /* First in Engage because it is the work itself: the ranked queue of
-     replies, drafts, due steps and quiet accounts (0037). The count is the
-     same number the dashboard rail shows. */
-  { id: "needs-you", path: "/needs-you", label: "Needs you", section: "engage", icon: "list-todo", count: "needsYou" },
-  { id: "outreach", path: "/outreach", label: "Outreach", section: "engage", icon: "send" },
+  // ── Contacts (new): the people to reach, across every company
+  { id: "contacts", path: "/contacts", label: "People", section: "contacts", icon: "user-round" },
+  { id: "contacts.lists", path: "/contacts/lists", label: "Saved lists", section: "contacts", icon: "list" },
+
+  // ── Outreach (was Engage, without Pipeline)
+  /* First because it is the work itself: the ranked queue of replies, drafts,
+     due steps and quiet accounts (0037). The same number Home shows. */
+  { id: "needs-you", path: "/needs-you", label: "Needs you", section: "outreach", icon: "list-todo", count: "needsYou" },
+  { id: "outreach", path: "/outreach", label: "Drafts & campaigns", section: "outreach", icon: "send" },
+  /* No count until something counts it. "12" was a fixture. */
+  { id: "inbox", path: "/inbox", label: "Inbox", section: "outreach", icon: "inbox" },
   /* Every reach-out on every channel, with what came of it: a view over the
      activity ledger, not a second store (§8.1b). */
-  { id: "outreach.log", path: "/outreach/log", label: "Outreach log", section: "engage", parent: "outreach", icon: "scroll-text" },
-  /* No count until something counts it. "12" was a fixture, and an unread
-     badge that is always 12 is a notification about nothing: worse than
-     none, because it is the one number a user learns to stop reading. */
-  { id: "inbox", path: "/inbox", label: "Inbox", section: "engage", icon: "inbox" },
-  { id: "pipeline", path: "/pipeline", label: "Pipeline", section: "engage", icon: "kanban-square" },
+  { id: "outreach.log", path: "/outreach/log", label: "Outreach log", section: "outreach", parent: "outreach", icon: "scroll-text" },
 
-  // ── Learn
-  /* M-11: "Analytics" opened a page that only reported model spend.
-     Performance is the outcome analytics the label promised; spend moved to
-     Operate, where it is the engine's running cost. */
+  // ── Pipeline
+  { id: "pipeline", path: "/pipeline", label: "Pipeline", section: "pipeline", icon: "kanban-square" },
+
+  // ── Learn (kept by name, owner 3 Dec; SPEC §7.1, §6.5)
   { id: "performance", path: "/performance", label: "Performance", section: "learn", icon: "bar-chart-3" },
   { id: "performance.report", path: "/performance/report", label: "Performance report", section: "learn", parent: "performance" },
-  /* P4: questions about the workspace, answered from its own records. */
-  { id: "assistant", path: "/assistant", label: "Ask Huntloop", section: "learn", icon: "messages-square", badge: "ai" },
   { id: "intelligence", path: "/intelligence", label: "Intelligence", section: "learn", icon: "lightbulb", badge: "ai" },
-  /* The Learn stage of §4, which had no destination until the analysis
-     behind it existed. */
+  { id: "competitors", path: "/competitors", label: "Competitors", section: "learn", icon: "swords" },
+  { id: "competitors.detail", path: "/competitors/[id]", label: "Competitor", section: "learn", parent: "competitors" },
+  /* The Learn stage of §4. */
   { id: "learn", path: "/learn", label: "What we’ve learned", section: "learn", icon: "graduation-cap", badge: "ai" },
+  /* The tests behind every learned change (0081, 0082), on their own page. */
+  { id: "learn.experiments", path: "/learn/experiments", label: "Experiments", section: "learn", icon: "flask-conical" },
+  { id: "demand", path: "/demand", label: "Prospect demand", section: "learn", icon: "trending-up" },
+  /* Notes the team taught it. One store, read by both assistant surfaces. */
   { id: "memory", path: "/memory", label: "Memory", section: "learn", icon: "brain" },
-  /* P6: what prospects ask for, grouped into a roadmap. */
-  { id: "demand", path: "/demand", label: "Prospect demand", section: "learn", icon: "layers" },
+  /* Learn → AI Assistant. The same system as the top-bar panel (SPEC §6.5):
+     these pages are where it is managed in depth; nothing is stored twice. */
+  { id: "assistant", path: "/assistant", label: "Conversations", section: "learn", icon: "messages-square", badge: "ai" },
+  { id: "assistant.knowledge", path: "/assistant/knowledge", label: "Business knowledge", section: "learn", icon: "building" },
+  { id: "assistant.context", path: "/assistant/context", label: "AI context", section: "learn", icon: "eye" },
+  { id: "assistant.preferences", path: "/assistant/preferences", label: "Preferences & instructions", section: "learn", icon: "sliders-horizontal" },
+  { id: "assistant.settings", path: "/assistant/settings", label: "Assistant settings", section: "learn", icon: "settings-2" },
+  /* Product and ICP are edited from Business knowledge. No nav row. */
+  { id: "settings.product", path: "/settings/product", label: "What you sell", section: "learn", parent: "assistant.knowledge", icon: "package" },
+  { id: "settings.icp", path: "/settings/icp", label: "Who buys it", section: "learn", parent: "assistant.knowledge", icon: "target", badge: "ai" },
 
   // ── Exchange (build plan Phase 2), behind `HUNTLOOP_EXCHANGE`
   { id: "exchange", path: "/exchange", label: "My requests", section: "exchange", icon: "clipboard-list", flag: "exchange" },
@@ -204,70 +228,83 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "exchange.privacy", path: "/exchange/privacy", label: "Privacy", section: "exchange", icon: "lock", flag: "exchange" },
   { id: "exchange.notifications", path: "/exchange/notifications", label: "Notifications", section: "exchange", icon: "settings", flag: "exchange" },
 
-  // ── Company
-  { id: "settings.product", path: "/settings/product", label: "Product", section: "company", icon: "package" },
-  { id: "settings.icp", path: "/settings/icp", label: "ICP", section: "company", icon: "target", badge: "ai" },
-  /* Promoted to a first-class destination (§10): accepting, removing and
-     adding sources is a confirmed requirement, not a settings sub-page. */
-  { id: "sources", path: "/sources", label: "Sources", section: "company", icon: "radar" },
-  { id: "competitors", path: "/competitors", label: "Competitors", section: "company", icon: "swords" },
-  { id: "competitors.detail", path: "/competitors/[id]", label: "Competitor", section: "company", parent: "competitors" },
-
-  // ── Team
-  { id: "team", path: "/team", label: "Members", section: "team", icon: "users" },
-  { id: "team.assignments", path: "/team/assignments", label: "Assignments", section: "team", icon: "user-check" },
-
-  // ── Operate
-  /* `JOB-01`. It answers "why has nothing happened", which is a question
-     asked occasionally and urgently. */
-  { id: "ops", path: "/ops", label: "Engine", section: "operate", icon: "activity" },
-  { id: "analytics", path: "/analytics", label: "AI spend", section: "operate", icon: "coins" },
-
-  // ── Settings
+  // ── Settings (Team and Operate folded in; SPEC §7.1, §7.2)
+  { id: "settings.overview", path: "/settings/overview", label: "Overview", section: "settings", icon: "layout-grid" },
   { id: "settings", path: "/settings", label: "General", section: "settings", icon: "building" },
-  /* K2: one person's preferences and what Huntloop learned about them. */
+  /* K2: one person's profile and notifications. */
   { id: "settings.you", path: "/settings/you", label: "You", section: "settings", icon: "user-round" },
+  { id: "team", path: "/team", label: "Team", section: "settings", icon: "users" },
+  { id: "team.assignments", path: "/team/assignments", label: "Assignments", section: "settings", parent: "team" },
+  { id: "settings.usage", path: "/settings/usage", label: "Usage & activity", section: "settings", icon: "bar-chart-2" },
+  /* Admins only; the page says so to anyone else. Reached from Usage. */
+  { id: "settings.activity", path: "/settings/activity", label: "Activity log", section: "settings", parent: "settings.usage", icon: "history" },
+  { id: "settings.mailboxes", path: "/settings/mailboxes", label: "Mailboxes & domains", section: "settings", icon: "mail-check" },
+  { id: "settings.sending", path: "/settings/sending", label: "Sending rules", section: "settings", icon: "send" },
   { id: "settings.scoring", path: "/settings/scoring", label: "Scoring", section: "settings", icon: "gauge" },
   { id: "settings.integrations", path: "/settings/integrations", label: "Integrations", section: "settings", icon: "plug" },
-  /* Admins only; the page says so to anyone else. */
-  { id: "settings.activity", path: "/settings/activity", label: "Activity log", section: "settings", icon: "history" },
   { id: "settings.privacy", path: "/settings/privacy", label: "Data & privacy", section: "settings", icon: "shield-check" },
+  /* `JOB-01`. It answers "why has nothing happened": admins only. */
+  { id: "ops", path: "/ops", label: "Engine", section: "settings", icon: "activity" },
+  { id: "analytics", path: "/analytics", label: "AI spend", section: "settings", icon: "coins" },
 ];
 
 /*
  * ── Sections ────────────────────────────────────────────────────────────
  *
- * Two levels: the rail carries the stages of the loop, and the panel beside
- * it the pages of whichever stage you are in.
+ * Seven, plus Exchange behind its flag (redesign, SPEC §7.1). The rail
+ * carries the work; the panel beside it the pages of whichever section you
+ * are in, with headings where a section has groups.
  */
 export const SECTIONS: readonly SectionDef[] = [
   { id: "home", label: "Home", icon: "house", placement: "rail", items: ["dashboard"] },
   {
-    id: "hunt",
-    label: "Hunt",
-    description: "Find and qualify the accounts worth pursuing.",
-    icon: "crosshair",
+    id: "discover",
+    label: "Discover",
+    description: "Find the companies worth pursuing.",
+    icon: "compass",
     placement: "rail",
-    items: ["opportunities", "companies", "analyze", "imports"],
+    items: ["opportunities", "companies", "analyze", "imports", "sources"],
   },
   {
-    id: "engage",
-    label: "Engage",
-    description: "Reach out, follow up and move deals forward.",
-    icon: "messages-square",
+    id: "contacts",
+    label: "Contacts",
+    description: "The people to reach at each account.",
+    icon: "users",
     placement: "rail",
-    items: ["needs-you", "outreach", "outreach.log", "inbox", "pipeline"],
+    items: ["contacts", "contacts.lists"],
   },
+  {
+    id: "outreach",
+    label: "Outreach",
+    description: "Draft, approve, send and follow up.",
+    icon: "send",
+    placement: "rail",
+    items: ["needs-you", "outreach", "inbox", "outreach.log"],
+  },
+  { id: "pipeline", label: "Pipeline", icon: "kanban-square", placement: "rail", items: ["pipeline"] },
   {
     id: "learn",
     label: "Learn",
-    description: "What the loop is teaching you.",
-    icon: "sparkles",
+    description: "What the loop is teaching you, and the assistant that uses it.",
+    icon: "lightbulb",
     placement: "rail",
-    items: ["performance", "assistant", "intelligence", "learn", "memory", "demand"],
+    items: [
+      "performance",
+      "intelligence",
+      "competitors",
+      "learn",
+      "learn.experiments",
+      "demand",
+      "memory",
+      "assistant",
+      "assistant.knowledge",
+      "assistant.context",
+      "assistant.preferences",
+      "assistant.settings",
+    ],
+    groups: { assistant: "AI Assistant" },
   },
-  /* Absent, not greyed out, while the flag is off: a section nobody can use
-     yet is a promise the product has not made. */
+  /* Absent, not greyed out, while the flag is off. */
   {
     id: "exchange",
     label: "Exchange",
@@ -284,34 +321,8 @@ export const SECTIONS: readonly SectionDef[] = [
       "exchange.privacy",
     ],
   },
-  {
-    id: "company",
-    label: "Company",
-    description: "What you sell, and who you sell it to.",
-    icon: "building-2",
-    placement: "rail",
-    items: ["settings.product", "settings.icp", "sources", "competitors"],
-  },
-  {
-    id: "team",
-    label: "Team",
-    description: "Who is in this workspace, and who owns what.",
-    icon: "users",
-    placement: "rail",
-    items: ["team", "team.assignments"],
-  },
-  {
-    id: "operate",
-    label: "Operate",
-    description: "Is the engine running, and what is it costing?",
-    icon: "activity",
-    placement: "rail",
-    items: ["ops", "analytics"],
-  },
-  /* At the foot of the rail rather than among the stages: it is where you go
-     to change the loop, not a stage of it. Its panel replaced the tab row the
-     settings pages used to carry, so Product and ICP appear here and under
-     Company. */
+  /* At the foot of the rail: where you change the loop, not a stage of it.
+     Opens on the overview. Admin sits apart, and its pages say so to members. */
   {
     id: "settings",
     label: "Settings",
@@ -319,15 +330,25 @@ export const SECTIONS: readonly SectionDef[] = [
     icon: "settings",
     placement: "foot",
     items: [
+      "settings.overview",
       "settings",
       "settings.you",
-      "settings.product",
-      "settings.icp",
+      "team",
+      "settings.usage",
+      "settings.mailboxes",
+      "settings.sending",
       "settings.scoring",
       "settings.integrations",
-      "settings.activity",
       "settings.privacy",
+      "ops",
+      "analytics",
     ],
+    groups: {
+      settings: "Workspace",
+      "settings.mailboxes": "Outbound",
+      "settings.scoring": "Data",
+      ops: "Admin",
+    },
   },
 ];
 
@@ -419,7 +440,11 @@ export function trailFor(pathname: string, litSection?: SectionId): Trail | unde
   const parts = pathname.split("?")[0]!.split("/").filter(Boolean);
   const org = parts[0];
   const depth = (r: RouteDef) => r.path.split("/").filter(Boolean).length;
-  const hrefOf = (r: RouteDef) => `/${[org, ...parts.slice(1, 1 + depth(r))].join("/")}`;
+  /* A parent without parameters links to its own path: since the redesign a
+     parent need not be a prefix of its child (Who buys it, /settings/icp,
+     sits under Business knowledge, /assistant/knowledge). */
+  const hrefOf = (r: RouteDef) =>
+    r.path.includes("[") ? `/${[org, ...parts.slice(1, 1 + depth(r))].join("/")}` : `/${org}${r.path}`;
 
   const ancestors: Crumb[] = [];
   const seen = new Set<string>([route.id]);
@@ -442,7 +467,7 @@ export function trailFor(pathname: string, litSection?: SectionId): Trail | unde
 
 /**
  * A route's document title before the root layout's "· Huntloop" template:
- * `Opportunities · Hunt`, or `Command Center` on Home. Generated here so the
+ * `Opportunities · Discover`, or `Home` on Home. Generated here so the
  * tab, the nav row and the trail cannot drift apart again (B-5).
  */
 export function documentTitle(id: string): string {

@@ -21,11 +21,11 @@ const PAGES: Record<string, { title: string; description: string }> = {
     description: "How you like to work, and what Huntloop has learned about it. Private to you.",
   },
   "/product": {
-    title: "Product",
+    title: "What you sell",
     description: "What this organisation sells.",
   },
   "/icp": {
-    title: "ICP",
+    title: "Who buys it",
     description: "Who this organisation sells to, and what a good fit looks like.",
   },
   "/scoring": {
@@ -43,6 +43,23 @@ const PAGES: Record<string, { title: string; description: string }> = {
   "/privacy": {
     title: "Data & privacy",
     description: "What is kept, for how long, and how to take it back.",
+  },
+  /* Redesign (SPEC §7.2, screens 54–57). */
+  "/overview": {
+    title: "Overview",
+    description: "How this workspace is set up. Nothing here is needed to start.",
+  },
+  "/usage": {
+    title: "Usage & activity",
+    description: "What this month has used against the plan, and who changed what.",
+  },
+  "/mailboxes": {
+    title: "Mailboxes & domains",
+    description: "Where your mail comes from, and whether inboxes will trust it.",
+  },
+  "/sending": {
+    title: "Sending rules",
+    description: "How and when Huntloop sends for you. Applies to every mailbox.",
   },
 };
 

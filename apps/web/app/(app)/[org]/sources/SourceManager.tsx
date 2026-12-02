@@ -151,7 +151,7 @@ export function SourceManager({
   return (
     <div className="hl-page max-w-[1200px]">
       <PageHeader
-        title="Sources"
+        title="Searches & sources"
         description={<>{monitored.length} monitored · where Huntloop looks for signals</>}
         actions={
           <>

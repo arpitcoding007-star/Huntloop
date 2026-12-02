@@ -63,7 +63,7 @@ export default async function OutreachPage({
   return (
     <div className="hl-page max-w-[1000px]">
       <PageHeader
-        title="Outreach"
+        title="Drafts & campaigns"
         description={<>What would go out, and who approves it first</>}
       />
       <OutreachTabs org={org} current="campaigns" />

@@ -178,7 +178,7 @@ export function YouManager({
                 <PreferenceBody p={p} />
                 {p.category === "targeting" && (
                   <p className="mt-1.5 text-caption text-fg-muted">
-                    Saying yes makes the opportunity agent and Ask Huntloop work this way for you. It
+                    Saying yes makes the opportunity agent and the AI Assistant work this way for you. It
                     doesn&rsquo;t change which companies are found or how they&rsquo;re scored — for that,{" "}
                     <Link href={`/${org}/settings/icp`} className="hl-focusable rounded-sm font-medium text-fg underline decoration-dotted underline-offset-2">
                       add it to the ideal customer profile

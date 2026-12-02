@@ -24,7 +24,7 @@ export function buildNav(ctx: NavContext): { sections: NavSection[]; footerSecti
     label: s.label,
     description: s.description,
     icon: NAV_ICONS[s.icon],
-    items: s.items.flatMap((id) => {
+    items: s.items.flatMap((id, index) => {
       const route = routeById(id);
       if (!route || (route.flag && !ctx.flags[route.flag])) return [];
       if (!route.icon) throw new Error(`Nav route ${id} has no icon`);
@@ -39,6 +39,11 @@ export function buildNav(ctx: NavContext): { sections: NavSection[]; footerSecti
         item.countTone = "attention";
       }
       if (route.unbuilt) item.unbuilt = true;
+      /* The heading in force at this row: the nearest group start at or above it. */
+      const group = s.items
+        .slice(0, index + 1)
+        .reduce<string | undefined>((g, prior) => s.groups?.[prior] ?? g, undefined);
+      if (group) item.group = group;
       return [item];
     }),
   });

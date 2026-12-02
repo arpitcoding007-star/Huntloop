@@ -62,7 +62,9 @@ describe("matchRoute", () => {
 
 describe("activeNavRoute", () => {
   it("lights the route's own row", () => {
-    expect(activeNavRoute("/acme/settings/icp")?.id).toBe("settings.icp");
+    /* Who buys it has no row of its own since the redesign: it lights its parent. */
+    expect(activeNavRoute("/acme/settings/icp")?.id).toBe("assistant.knowledge");
+    expect(activeNavRoute("/acme/settings/mailboxes")?.id).toBe("settings.mailboxes");
     expect(activeNavRoute("/acme/settings")?.id).toBe("settings");
   });
 
@@ -90,37 +92,45 @@ describe("buildNav", () => {
     return { rail: flat(sections), foot: flat(footerSections), sections };
   };
 
-  it("is the sidebar OrgShell used to build by hand", () => {
+  it("is the seven-section sidebar the redesign approved (SPEC §5)", () => {
     expect(rows(true).rail).toEqual([
-      ["home", ["Command Center /acme/dashboard"]],
+      ["home", ["Home /acme/dashboard"]],
       [
-        "hunt",
+        "discover",
         [
           "Opportunities /acme/opportunities",
           "Companies /acme/companies",
-          "Analyze a URL /acme/analyze",
-          "Imports /acme/imports",
+          "Research a company /acme/analyze",
+          "Import a list /acme/imports",
+          "Searches & sources /acme/sources",
         ],
       ],
+      ["contacts", ["People /acme/contacts", "Saved lists /acme/contacts/lists"]],
       [
-        "engage",
+        "outreach",
         [
           "Needs you /acme/needs-you (3)",
-          "Outreach /acme/outreach",
-          "Outreach log /acme/outreach/log",
+          "Drafts & campaigns /acme/outreach",
           "Inbox /acme/inbox",
-          "Pipeline /acme/pipeline",
+          "Outreach log /acme/outreach/log",
         ],
       ],
+      ["pipeline", ["Pipeline /acme/pipeline"]],
       [
         "learn",
         [
           "Performance /acme/performance",
-          "Ask Huntloop /acme/assistant [AI]",
           "Intelligence /acme/intelligence [AI]",
+          "Competitors /acme/competitors",
           "What we’ve learned /acme/learn [AI]",
-          "Memory /acme/memory",
+          "Experiments /acme/learn/experiments",
           "Prospect demand /acme/demand",
+          "Memory /acme/memory",
+          "Conversations /acme/assistant [AI]",
+          "Business knowledge /acme/assistant/knowledge",
+          "AI context /acme/assistant/context",
+          "Preferences & instructions /acme/assistant/preferences",
+          "Assistant settings /acme/assistant/settings",
         ],
       ],
       [
@@ -134,35 +144,34 @@ describe("buildNav", () => {
           "Privacy /acme/exchange/privacy",
         ],
       ],
-      [
-        "company",
-        [
-          "Product /acme/settings/product",
-          "ICP /acme/settings/icp [AI]",
-          "Sources /acme/sources",
-          "Competitors /acme/competitors",
-        ],
-      ],
-      ["team", ["Members /acme/team", "Assignments /acme/team/assignments"]],
-      ["operate", ["Engine /acme/ops", "AI spend /acme/analytics"]],
     ]);
     expect(rows(true).foot).toEqual([
       [
         "settings",
         [
+          "Overview /acme/settings/overview",
           "General /acme/settings",
           "You /acme/settings/you",
-          "Product /acme/settings/product",
-          /* The one difference from the hand-built nav: the badge belongs to
-             the route, so ICP is marked as AI under Settings too. */
-          "ICP /acme/settings/icp [AI]",
+          "Team /acme/team",
+          "Usage & activity /acme/settings/usage",
+          "Mailboxes & domains /acme/settings/mailboxes",
+          "Sending rules /acme/settings/sending",
           "Scoring /acme/settings/scoring",
           "Integrations /acme/settings/integrations",
-          "Activity log /acme/settings/activity",
           "Data & privacy /acme/settings/privacy",
+          "Engine /acme/ops",
+          "AI spend /acme/analytics",
         ],
       ],
     ]);
+  });
+
+  it("heads the AI Assistant pages in Learn, and the Settings groups", () => {
+    const { sections, footerSections } = buildNav({ org: "acme", flags: { exchange: false }, needsYou: 0 });
+    const learn = sections.find((s) => s.id === "learn")!;
+    expect(learn.items.find((i) => i.href.endsWith("/assistant"))?.group).toBe("AI Assistant");
+    const settings = footerSections.find((s) => s.id === "settings")!;
+    expect(settings.items.find((i) => i.href.endsWith("/settings/mailboxes"))?.group).toBe("Outbound");
   });
 
   it("leaves the Exchange out entirely while its flag is off", () => {
@@ -173,7 +182,7 @@ describe("buildNav", () => {
 
   it("marks the Needs-you count as waiting on the person, and drops it when unknown", () => {
     const needs = (n: number | null) =>
-      rows(false, n).sections.find((s) => s.id === "engage")!.items.find((i) => i.href.endsWith("/needs-you"))!;
+      rows(false, n).sections.find((s) => s.id === "outreach")!.items.find((i) => i.href.endsWith("/needs-you"))!;
     expect(needs(4)).toMatchObject({ count: 4, countTone: "attention" });
     expect(needs(0)).toMatchObject({ count: 0 });
     /* Null is "could not be read": no badge, never a false zero (PANEL-106). */
@@ -189,14 +198,14 @@ describe("trailFor (the location trail, PLAN.md §5.3)", () => {
   };
 
   it("gives Home no section, and a top-level page its section only", () => {
-    expect(show("/acme/dashboard")).toEqual(["-", "Command Center /acme/dashboard"]);
-    expect(show("/acme/opportunities")).toEqual(["Hunt", "Opportunities /acme/opportunities"]);
+    expect(show("/acme/dashboard")).toEqual(["-", "Home /acme/dashboard"]);
+    expect(show("/acme/opportunities")).toEqual(["Discover", "Opportunities /acme/opportunities"]);
   });
 
   it("links each page above a child or a record, carrying the record's id up", () => {
-    expect(show("/acme/outreach/log")).toEqual(["Engage", "Outreach /acme/outreach", "Outreach log /acme/outreach/log"]);
+    expect(show("/acme/outreach/log")).toEqual(["Outreach", "Drafts & campaigns /acme/outreach", "Outreach log /acme/outreach/log"]);
     expect(show("/acme/opportunities/alphio-ai")).toEqual([
-      "Hunt",
+      "Discover",
       "Opportunities /acme/opportunities",
       "Opportunity /acme/opportunities/alphio-ai",
     ]);
@@ -208,10 +217,10 @@ describe("trailFor (the location trail, PLAN.md §5.3)", () => {
     ]);
   });
 
-  it("names the section the sidebar lit for a page in two, and ignores one that does not hold it", () => {
-    expect(show("/acme/settings/icp")?.[0]).toBe("Company");
-    expect(show("/acme/settings/icp", "settings")?.[0]).toBe("Settings");
-    expect(show("/acme/opportunities", "settings")?.[0]).toBe("Hunt");
+  it("links a parent that is not a prefix of its child, and ignores a lit section that does not hold the page", () => {
+    expect(show("/acme/settings/icp")).toEqual(["Learn", "Business knowledge /acme/assistant/knowledge", "Who buys it /acme/settings/icp"]);
+    expect(show("/acme/settings/icp", "settings")?.[0]).toBe("Learn");
+    expect(show("/acme/opportunities", "settings")?.[0]).toBe("Discover");
   });
 
   it("knows nothing outside the registry", () => {
@@ -221,8 +230,8 @@ describe("trailFor (the location trail, PLAN.md §5.3)", () => {
 
 describe("documentTitle", () => {
   it("is the page and its section, without repeating a name", () => {
-    expect(documentTitle("opportunities")).toBe("Opportunities · Hunt");
-    expect(documentTitle("dashboard")).toBe("Command Center");
+    expect(documentTitle("opportunities")).toBe("Opportunities · Discover");
+    expect(documentTitle("dashboard")).toBe("Home");
     expect(documentTitle("settings.privacy")).toBe("Data & privacy · Settings");
     expect(() => documentTitle("nope")).toThrow();
   });

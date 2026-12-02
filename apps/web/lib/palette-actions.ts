@@ -89,7 +89,7 @@ export function askAction(org: string, query: string, access: PaletteAccess): Ju
   const q = query.trim().slice(0, MAX_QUERY);
   if (!access.canSpend || !looksLikeQuestion(q)) return null;
   return {
-    label: `Ask Huntloop: “${q}”`,
+    label: `Ask the AI Assistant: “${q}”`,
     href: `/${encodeURIComponent(org)}/assistant?c=new&q=${encodeURIComponent(q)}`,
     group: "Ask",
     icon: MessagesSquare,

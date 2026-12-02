@@ -261,3 +261,68 @@ async function workspaceConversation(
   }
   return null;
 }
+
+/* ── The top-bar panel (redesign, SPEC §6.1, §6.5) ───────────────────────── */
+
+export interface AssistantPanelData {
+  conversations: { id: string; title: string; lastMessageAt: string | null }[];
+  conversationId: string | null;
+  title: string | null;
+  history: import("../../../../lib/data/assistant").AssistantHistoryTurn[];
+  usual: { text: string; days: number }[];
+  userId: string | null;
+  canAsk: boolean;
+  canWrite: boolean;
+  aiConfigured: boolean;
+  live: boolean;
+}
+
+/**
+ * Everything the panel needs, read from the same stores the full page reads
+ * (conversations 0041/0045, the usual questions, the viewer's rights). The
+ * panel and Learn → AI Assistant are two views of one conversation list: no
+ * second store, no second permission check.
+ *
+ * `conversationId` null opens the most recent; "new" opens none.
+ */
+export async function getAssistantPanelAction(
+  org: string,
+  conversationId: string | null,
+): Promise<ActionResult<AssistantPanelData>> {
+  const viewer = await currentViewer(org);
+  if (!viewer) return fail("You don't have access to this workspace.");
+  if (conversationId && conversationId !== "new" && !uuidSchema.safeParse(conversationId).success) {
+    return fail("That conversation isn't one of yours.");
+  }
+  const { listAssistantConversations, getAssistantHistory, getUsualQuestions } = await import(
+    "../../../../lib/data/assistant"
+  );
+  const { isAiConfigured } = await import("@huntloop/ai");
+  const { canWrite } = await import("../../../../lib/data/membership");
+
+  const { data: conversations, source } = await listAssistantConversations(org);
+  const selected =
+    conversationId === "new"
+      ? null
+      : (conversations.find((c) => c.id === conversationId) ?? (conversationId ? null : conversations[0]) ?? null);
+  const { getDb } = await import("../../../../lib/data/source");
+  const db = await getDb();
+  const [{ data: history }, usual, userId] = await Promise.all([
+    getAssistantHistory(org, selected?.id ?? null),
+    getUsualQuestions(org),
+    db ? currentUserId(db) : Promise.resolve(null),
+  ]);
+
+  return ok({
+    conversations: conversations.slice(0, 20).map((c) => ({ id: c.id, title: c.title, lastMessageAt: c.lastMessageAt })),
+    conversationId: selected?.id ?? null,
+    title: selected?.title ?? null,
+    history,
+    usual,
+    userId: userId ?? null,
+    canAsk: canSpend(viewer) && source === "live",
+    canWrite: canWrite(viewer),
+    aiConfigured: isAiConfigured(),
+    live: source === "live",
+  });
+}

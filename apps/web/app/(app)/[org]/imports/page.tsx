@@ -33,7 +33,7 @@ export default async function ImportsPage({
   return (
     <div className="hl-page max-w-[880px]">
       <PageHeader
-        title="Imports"
+        title="Import a list"
         description={<>{companies.length}{" "}
           {companies.length === 1 ? "company" : "companies"} on your list · bring
           your own in from a spreadsheet</>}

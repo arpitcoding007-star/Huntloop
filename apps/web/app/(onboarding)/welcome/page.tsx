@@ -1,10 +1,13 @@
 import { isExchangeEnabled } from "../../../lib/exchange/flag";
 import { redirect } from "next/navigation";
-import { YouForm } from "./YouForm";
+import { AboutYouForm } from "./AboutYouForm";
+import { JoinExisting } from "./company/JoinExisting";
+import { listDiscoverableWorkspaces, type DiscoverableWorkspace } from "../../../lib/data/directory";
+import { rootLabel } from "@huntloop/db/identity";
 import { isUserRole, type UserRole } from "../../../lib/onboarding/steps";
 import { captureForViewer } from "../../../lib/analytics";
 import { resolveDataSource } from "../../../lib/data/source";
-import { listMemberships, stepPath } from "../../../lib/data/destination";
+import { listMemberships } from "../../../lib/data/destination";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 
 /**
@@ -30,7 +33,7 @@ export default async function WelcomePage({
   searchParams: Promise<{ new?: string; d?: string; org?: string; edit?: string; job?: string }>;
 }) {
   const { new: isNew, d, org, edit, job } = await searchParams;
-  await captureForViewer("onboarding_step_viewed", { step: "you" });
+  await captureForViewer("onboarding_step_viewed", { step: "about_you" });
 
   /* Carried from `/discover` via signup, so the company step opens with the
      address the visitor already used. Canonicalised rather than passed
@@ -39,12 +42,13 @@ export default async function WelcomePage({
   const domain = d ? canonicalizeDomain(d) : null;
   /* `?job=buy` comes from /find: somebody who has already said what they need. */
   const buying = job === "buy" && isExchangeEnabled();
-  const carry = (domain ? `&d=${encodeURIComponent(domain)}` : "") + (buying ? "&job=buy" : "");
 
   const { db } = await resolveDataSource();
 
   let initialName = "";
   let initialRole: UserRole | null = null;
+  let emailDomain: string | null = null;
+  let discoverable: DiscoverableWorkspace[] = [];
 
   if (db) {
     const { data: auth } = await db.auth.getUser();
@@ -63,6 +67,9 @@ export default async function WelcomePage({
     initialName =
       typeof profile?.full_name === "string" ? profile.full_name : "";
     initialRole = isUserRole(profile?.role) ? profile.role : null;
+    /* Free-mail domains canonicalise to null (identity.ts), so a gmail address
+       pre-fills nothing rather than "Gmail". */
+    emailDomain = canonicalizeDomain(auth.user.email?.split("@")[1] ?? null);
 
     /* Already answered, and not deliberately starting another workspace? Then
        this screen has nothing to ask. Resume wherever the workspace stopped.
@@ -77,40 +84,46 @@ export default async function WelcomePage({
       const first = memberships?.[0];
       if (first && buying) redirect(`/${first.slug}/exchange/new`);
       if (first) {
-        /* The workspace's own step, not always step two: somebody whose ICP
-           is saved and who types /welcome should not be asked for their
-           website again. "you" is answered (that is how we got here). */
+        /* Unfinished setup resumes on the objectives screen: everything
+           after it is asked inside the workspace now (SPEC §3). */
         redirect(
           first.completedAt || first.step === "done"
             ? `/${first.slug}/dashboard`
-            : first.step === "you" || first.step === "company"
-              ? `/welcome/company?org=${first.slug}${carry}`
-              : stepPath(first.slug, first.step),
+            : `/welcome/objectives?org=${first.slug}`,
         );
       }
-      /* No workspace yet: ask what they want to do first (K1), rather than
-         assuming it is company research. */
-      redirect(carry ? `/welcome/start?${carry.slice(1)}` : "/welcome/start");
+      /* Role saved but no workspace yet (they left after step one under the
+         old flow): stay here and finish About you. */
     }
+    if (!isNew) discoverable = await listDiscoverableWorkspaces();
   }
+
+  const prefillDomain = domain ?? emailDomain;
+  const label = prefillDomain ? rootLabel(prefillDomain) : null;
+  const initialCompany = label ? label.charAt(0).toUpperCase() + label.slice(1) : "";
 
   return (
     <>
-      <h1 className="hl-title text-fg">
-        First — who are you?
-      </h1>
+      <p className="text-caption text-fg-muted">1 of 2</p>
+      <h1 className="hl-title mt-1 text-fg">About you</h1>
       <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
-        Two questions, then you choose what to do first. Huntloop lays itself
-        out around how you work.
+        A few basics, then your workspace opens. Everything else is asked when you need it.
       </p>
 
+      {discoverable.length > 0 && (
+        <div className="mt-6">
+          <JoinExisting workspaces={discoverable} />
+        </div>
+      )}
+
       <div className="mt-6">
-        <YouForm
+        <AboutYouForm
           initialName={initialName}
           initialRole={initialRole}
-          carry={carry}
+          initialCompany={initialCompany}
+          initialWebsite={prefillDomain ?? ""}
+          prefilledFrom={domain ? "discover" : emailDomain ? "email" : null}
           isNew={Boolean(isNew)}
-          job={buying ? "buy" : undefined}
         />
       </div>
     </>

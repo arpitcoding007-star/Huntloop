@@ -62,7 +62,7 @@ export default async function AssistantPage({
   return (
     <div className="hl-page max-w-[1180px]">
       <PageHeader
-        title="Ask Huntloop"
+        title="Conversations"
         description={<>Questions about your pipeline, answered from your own workspace — every answer shows what it rests on</>}
       />
 

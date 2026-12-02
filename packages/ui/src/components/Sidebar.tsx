@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useCallback,
   useEffect,
   useRef,
@@ -51,6 +52,11 @@ export interface NavItem {
    * returns a 404 is not a map, it is a broken app.
    */
   unbuilt?: boolean;
+  /**
+   * A heading this row starts under, in the panel ("Admin", "AI Assistant").
+   * Rendered once, above the first row of each run with the same group.
+   */
+  group?: string;
 }
 
 /**
@@ -296,13 +302,18 @@ export function Sidebar({
                 aria-label={shown.title ?? shown.label}
                 className="relative flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-3 pb-3"
               >
-                {shown.items.map((item) => (
-                  <PanelRow
-                    key={item.href}
-                    item={item}
-                    active={item.href === activeHref && !item.unbuilt}
-                    Link={Link}
-                  />
+                {shown.items.map((item, i) => (
+                  <Fragment key={item.href}>
+                    {item.group && item.group !== shown.items[i - 1]?.group && (
+                      <li
+                        aria-hidden
+                        className="px-2 pt-3 pb-1 text-micro font-semibold tracking-label text-fg-muted uppercase"
+                      >
+                        {item.group}
+                      </li>
+                    )}
+                    <PanelRow item={item} active={item.href === activeHref && !item.unbuilt} Link={Link} />
+                  </Fragment>
                 ))}
               </ul>
               {panelFooter && <div className="shrink-0 px-3 pt-2 pb-3">{panelFooter}</div>}

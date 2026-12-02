@@ -180,7 +180,7 @@ export function Analyzer({
   return (
     <div className="hl-page max-w-[900px]">
       <PageHeader
-        title="Analyze a URL"
+        title="Research a company"
         description={
           <>
             Paste any company&rsquo;s website. Huntloop researches it against{" "}

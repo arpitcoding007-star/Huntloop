@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import { canAdmin, canWrite, currentViewer } from "../../../../lib/data/membership";
+import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { listExperiments } from "../../../../lib/data/experiments";
-import { ExperimentsPanel } from "./ExperimentsPanel";
+import Link from "next/link";
 import { scoreHealth } from "../../../../lib/data/score-health";
 import { ScoreHealthCard } from "./ScoreHealthCard";
 import { engineReadiness } from "../../../../lib/data/engine";
@@ -70,14 +70,11 @@ export default async function LearnPage({
         />
       </div>
 
-      <div className="mt-section">
-        <ExperimentsPanel
-          org={org}
-          experiments={experiments.experiments}
-          settings={experiments.settings}
-          canAdmin={source === "live" && canAdmin(viewer)}
-        />
-      </div>
+      {/* Experiments moved to Learn → Experiments (redesign, SPEC §5). */}
+      <p className="mt-section text-caption text-fg-muted">
+        Tests running on your scoring and messages are in{" "}
+        <Link href={`/${org}/learn/experiments`} className="text-brand-text hover:underline">Experiments</Link>.
+      </p>
 
       <div className="mt-section">
         <ScoreHealthCard health={health} enabled={experiments.settings.driftAlerts} />

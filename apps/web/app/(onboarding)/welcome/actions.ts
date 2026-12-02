@@ -1,6 +1,8 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { after } from "next/server";
+import { research } from "../../../lib/ai/research";
 import { canonicalizeDomain, rootLabel } from "@huntloop/db/identity";
 import { resolveDataSource } from "../../../lib/data/source";
 import { listMemberships, LAST_ORG_COOKIE } from "../../../lib/data/destination";
@@ -9,8 +11,10 @@ import {
   makePersonalWorkspace,
   saveGoalsStep,
   saveIcpStep,
+  saveObjectivesStep,
   saveSourcesStep,
   saveYouStep,
+  saveCompanyStep,
   setOnboardingStep,
   type Goal,
   type IcpStepInput,
@@ -22,7 +26,9 @@ import {
 import type { ActionResult } from "../../../lib/data/org";
 import { fail, ok } from "../../../lib/data/org";
 import {
+  aboutYouSchema,
   firstJobSchema,
+  objectivesSchema,
   goalsStepSchema,
   icpStepSchema,
   onboardingStepSchema,
@@ -35,7 +41,7 @@ import {
 } from "../../../lib/validation";
 import { stepIcp } from "../../../lib/onboarding/icp-step";
 import { isExchangeEnabled } from "../../../lib/exchange/flag";
-import { EXCHANGE_JOBS, FIRST_JOB_GOALS, type FirstJob } from "../../../lib/onboarding/steps";
+import { EXCHANGE_JOBS, EXCHANGE_OBJECTIVES, FIRST_JOB_GOALS, type FirstJob } from "../../../lib/onboarding/steps";
 import { RESERVED_SLUGS, slugify } from "../../../lib/slug";
 import { capture, captureForViewer } from "../../../lib/analytics";
 import { draftToPayload, missingForSearch, QUICK_START_GOALS } from "../../../lib/onboarding/quick-start";
@@ -548,4 +554,127 @@ export async function finishOnboarding(org: string): Promise<ActionResult<undefi
   }
 
   return result;
+}
+
+/* ── Redesign · About you (screens 04–06) ────────────────────────────────── */
+
+export interface AboutYouResult {
+  next: string;
+}
+
+/**
+ * Name, role and the company, on one screen; the workspace opens straight
+ * after the objectives question (SPEC §3).
+ *
+ *   · Website given: the workspace is created from its domain, named what the
+ *     person called their company, and research starts **in the background**
+ *     with `after()`. It is never awaited on screen; Home shows it running and
+ *     then "Here's what I understood".
+ *   · No website, or "No company yet": a personal workspace. Nothing is
+ *     blocked; Discover asks what they sell when it needs it.
+ *
+ * Someone who already belongs to a workspace (invited) is sent to it, as
+ * `saveYou` always did.
+ */
+export async function saveAboutYou(
+  _prev: ActionResult<AboutYouResult> | null,
+  formData: FormData,
+): Promise<ActionResult<AboutYouResult>> {
+  const parsed = parseForm(aboutYouSchema, {
+    fullName: formData.get("fullName"),
+    role: formData.get("role"),
+    companyName: formData.get("companyName") ?? "",
+    website: formData.get("website") ?? "",
+    noCompany: formData.get("noCompany") === "on",
+  });
+  if (!parsed.ok) return fail(parsed.error, parsed.fieldErrors);
+  const { fullName, role, companyName, website, noCompany } = parsed.value;
+
+  const domain = !noCompany && website ? canonicalizeDomain(website) : null;
+  if (!noCompany && website && !domain) {
+    return fail("That doesn't look like a website address.", {
+      website: "Try something like acme.com, or leave it blank.",
+    });
+  }
+
+  const saved = await saveYouStep(fullName, role as UserRole);
+  if (!saved.ok) return saved;
+  await captureForViewer("onboarding_step_completed", { step: "about_you", hasWebsite: Boolean(domain), noCompany });
+
+  const creatingAnother = formData.get("new") === "1";
+  const existing = creatingAnother ? undefined : (await listMemberships())?.[0];
+  if (existing) {
+    const done = Boolean(existing.completedAt) || existing.step === "done";
+    return ok({ next: done ? `/${existing.slug}/dashboard` : `/welcome/objectives?org=${existing.slug}` });
+  }
+
+  let slug: string;
+  if (domain) {
+    const created = await provision({ name: companyName || (rootLabel(domain) ?? domain), domain });
+    if (!created.ok) return created;
+    slug = created.data.slug;
+    const url = website.trim();
+    /* After the response: the person is on the objectives screen while the
+       site is read. A failure is logged and Home offers "Try again". */
+    after(async () => {
+      try {
+        const outcome = await research(slug, url);
+        if (outcome.ok) {
+          await saveCompanyStep(slug, outcome.result.understanding, outcome.result.source === "live");
+          await captureForViewer("research_background_done", { live: outcome.result.source === "live" });
+        } else {
+          await captureForViewer("research_background_failed", { reason: outcome.kind === "rate_limited" ? "rate_limited" : "model_refused" });
+        }
+      } catch (error) {
+        console.error(`background research(${slug}): ${error instanceof Error ? error.message : String(error)}`);
+      }
+    });
+  } else {
+    const person = fullName.trim().split(/\s+/)[0] || null;
+    const created = await provision({
+      name: companyName || (person ? `${person}'s workspace` : "My workspace"),
+      domain: null,
+      slugFrom: companyName || person || "my-workspace",
+    });
+    if (!created.ok) return created;
+    slug = created.data.slug;
+    const made = await makePersonalWorkspace(slug, []);
+    if (!made.ok) return made;
+  }
+
+  const store = await cookies();
+  store.set(LAST_ORG_COOKIE, slug, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+
+  return ok({ next: `/welcome/objectives?org=${slug}` });
+}
+
+/* ── Redesign · Objectives (screens 07–08) ───────────────────────────────── */
+
+/** Saves the objectives (or none: "Skip for now") and opens the workspace. */
+export async function saveObjectivesAction(
+  org: string,
+  objectives: string[],
+): Promise<ActionResult<{ next: string }>> {
+  const slug = parseInput(orgSlugSchema, org, "organisation");
+  if (!slug.ok) return fail(slug.error);
+  const parsed = parseForm(objectivesSchema, { objectives });
+  if (!parsed.ok) return fail(parsed.error);
+
+  const picked = parsed.value.objectives.filter((o) => isExchangeEnabled() || !EXCHANGE_OBJECTIVES.includes(o));
+  const result = await saveObjectivesStep(slug.value, picked);
+  if (!result.ok) return result;
+
+  await captureForViewer(picked.length ? "onboarding_step_completed" : "onboarding_skipped", {
+    step: "objectives",
+    count: picked.length,
+    objectives: picked.join(","),
+  });
+  await captureForViewer("workspace_opened", { from: "onboarding" });
+  return ok({ next: `/${slug.value}/dashboard` });
 }

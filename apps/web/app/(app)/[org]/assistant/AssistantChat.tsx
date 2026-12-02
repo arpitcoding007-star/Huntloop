@@ -65,6 +65,8 @@ export function AssistantChat({
   canWrite,
   aiConfigured,
   initialQuestion = "",
+  onConversation,
+  compact = false,
 }: {
   org: string;
   /** The open conversation, or null for a new one (0045). */
@@ -83,6 +85,13 @@ export function AssistantChat({
   aiConfigured: boolean;
   /** From the command bar's "Ask Huntloop": filled in, not sent. */
   initialQuestion?: string;
+  /**
+   * The top-bar panel hosts this too (SPEC §6.5). It is told about a new
+   * conversation instead of the page address changing under the person.
+   */
+  onConversation?: (id: string) => void;
+  /** Narrow layout for the panel: no title row, tighter spacing. */
+  compact?: boolean;
 }) {
   const router = useRouter();
   const [turns, setTurns] = useState<Turn[]>(() => fromHistory(history));
@@ -114,14 +123,15 @@ export function AssistantChat({
          list. A worked example is not stored, so there is nothing to open. */
       if (!current && res.data.messageId && res.data.conversationId) {
         setCurrent(res.data.conversationId);
-        router.replace(`/${org}/assistant?c=${res.data.conversationId}`);
+        if (onConversation) onConversation(res.data.conversationId);
+        else router.replace(`/${org}/assistant?c=${res.data.conversationId}`);
       }
     });
   };
 
   return (
-    <div className="space-y-4">
-      {(title || focus) && (
+    <div className={compact ? "space-y-3" : "space-y-4"}>
+      {!compact && (title || focus) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             {title && <h2 className="truncate text-lead font-medium text-fg">{title}</h2>}

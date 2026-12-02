@@ -9,6 +9,8 @@ import { getDefaultNeedsYou } from "../../../../lib/data/needs-you";
 import { NeedsYouList } from "../needs-you/NeedsYouList";
 import { getOnboardingState } from "../../../../lib/data/onboarding";
 import { PersonalStartCard } from "./PersonalStartCard";
+import { StartHub } from "./StartHub";
+import { getStartHub } from "../../../../lib/data/start-hub";
 import { LearningNewsCard } from "./LearningNewsCard";
 import { getLearningNews } from "../../../../lib/data/personal-learning";
 import { personalize, type DashboardSection } from "../../../../lib/data/personalization";
@@ -102,7 +104,7 @@ export default async function DashboardPage({
   const { org } = await params;
   /* Debt #13: the window "What changed" counts over, from this browser's last visit. */
   const changesWindow = resolveWindow((await cookies()).get(seenCookieName(org))?.value ?? null, new Date());
-  const [viewer, { data }, onboarding, icpQuality, nudge, learningNews, questionKey, { data: changes }] = await Promise.all([
+  const [viewer, { data }, onboarding, icpQuality, nudge, learningNews, questionKey, { data: changes }, hub] = await Promise.all([
     currentViewer(org),
     getDashboard(org),
     getOnboardingState(org),
@@ -111,6 +113,7 @@ export default async function DashboardPage({
     getLearningNews(org),
     getQuestionFor(org, "dashboard"),
     getChangesSince(org, changesWindow.since),
+    getStartHub(org),
   ]);
 
   /* The layout this person gets. Order and defaults only — never capability;
@@ -471,7 +474,7 @@ export default async function DashboardPage({
         <div className="mb-section">
         <PageHeader
           align="start"
-          title="Command Center"
+          title="Home"
           description={
             <>
               {totalOpportunities === 0
@@ -502,7 +505,7 @@ export default async function DashboardPage({
                 href={`/${org}/analyze`}
                 linkComponent={Link}
               >
-                Analyze a URL
+                Research a company
               </Button>
             )}
             </>
@@ -511,7 +514,7 @@ export default async function DashboardPage({
         <PageCommands
           commands={[
             { label: "Open Needs you", href: `/${org}/needs-you` },
-            { label: "Analyze a URL", href: `/${org}/analyze` },
+            { label: "Research a company", href: `/${org}/analyze` },
             { label: "Review sources", href: `/${org}/sources` },
           ]}
         />
@@ -555,7 +558,7 @@ export default async function DashboardPage({
               className="hl-focusable inline-flex h-8 items-center gap-2 rounded-md border border-line bg-surface px-3 text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
             >
               <Search className="size-3.5" strokeWidth={1.75} />
-              Analyze a company URL →
+              Research a company →
             </Link>
           )}
         </div>
@@ -566,6 +569,10 @@ export default async function DashboardPage({
             a component and cannot take one itself. */}
         {/* A personal workspace (K1) that has not said what it sells yet: what
             it can do now, and the way into the part that needs a company. */}
+        {/* Redesign screens 18–24: research status, starting actions by
+            objective, and milestones. Hides itself once every milestone is done. */}
+        <StartHub org={org} actions={hub.actions} milestones={hub.milestones} research={hub.research} />
+
         <ChangesCard org={org} changes={changes} window={changesWindow} now={now} />
 
         {learningNews && <LearningNewsCard org={org} news={learningNews} />}

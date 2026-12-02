@@ -192,7 +192,92 @@ export function isGoal(v: unknown): v is Goal {
   return typeof v === "string" && (GOALS as readonly string[]).includes(v);
 }
 
+/* ── Objectives (redesign, SPEC §3, screens 07–08, migration 0083) ───────── */
+
+/**
+ * "What do you want to do?" — the one multi-select question onboarding asks
+ * after About you. It replaces the single first job (K1) and the at-most-two
+ * goals, and it only *orders* things: Home's starting actions, the Onboarding
+ * Hub's milestones. It never hides a feature.
+ *
+ * `goals` (capped at two by 0024 / 0044, read by the scheduler) is derived
+ * from it by `goalsFromObjectives`, so the two cannot disagree.
+ */
+export const OBJECTIVES = [
+  "find_customers",
+  "research",
+  "work_list",
+  "find_contacts",
+  "write_outreach",
+  "whats_working",
+  "buy",
+  "sell",
+] as const;
+
+export type Objective = (typeof OBJECTIVES)[number];
+
+/** Offered only while the Exchange is switched on (DN-60). */
+export const EXCHANGE_OBJECTIVES: readonly Objective[] = ["buy", "sell"];
+
+export const OBJECTIVE_OPTIONS: readonly {
+  value: Objective;
+  label: string;
+  description: string;
+  /** Lucide icon name, rendered by the step screen. */
+  icon: string;
+}[] = [
+  { value: "find_customers", label: "Find new customers", description: "Companies that match what you sell, and why now.", icon: "compass" },
+  { value: "research", label: "Research a company", description: "A sourced read on one account in about a minute.", icon: "globe" },
+  { value: "work_list", label: "Work through my list", description: "Upload accounts; Huntloop ranks them and watches for signals.", icon: "upload" },
+  { value: "find_contacts", label: "Find the right contacts", description: "Who to talk to at each company, and how to reach them.", icon: "user-search" },
+  { value: "write_outreach", label: "Write outreach", description: "Drafts grounded in why each company fits. Sending needs a paid plan.", icon: "pen-line" },
+  { value: "whats_working", label: "See what's working", description: "Which triggers and messages actually convert.", icon: "chart-line" },
+  { value: "buy", label: "Find a supplier or partner", description: "Describe what you need; suppliers never see your name until you accept.", icon: "search" },
+  { value: "sell", label: "List what I sell", description: "Add your offerings and see anonymous requests that match.", icon: "store" },
+];
+
+/** The loop stage each objective stands for, where it has one. */
+export const OBJECTIVE_GOALS: Record<Objective, Goal | null> = {
+  find_customers: "discover",
+  research: "qualify",
+  work_list: "qualify",
+  find_contacts: "enrich",
+  write_outreach: "reach_out",
+  whats_working: "learn",
+  buy: null,
+  sell: null,
+};
+
+export function isObjective(v: unknown): v is Objective {
+  return typeof v === "string" && (OBJECTIVES as readonly string[]).includes(v);
+}
+
+/** The first two distinct loop stages, in the order picked. Fits 0024's CHECK. */
+export function goalsFromObjectives(objectives: readonly Objective[]): Goal[] {
+  const out: Goal[] = [];
+  for (const o of objectives) {
+    const g = OBJECTIVE_GOALS[o];
+    if (g && !out.includes(g)) out.push(g);
+    if (out.length === MAX_GOALS) break;
+  }
+  return out;
+}
+
+/** Best-effort reverse, for people who answered before objectives existed. */
+export function objectivesFromGoals(goals: readonly Goal[]): Objective[] {
+  const map: Record<Goal, Objective> = {
+    discover: "find_customers",
+    qualify: "work_list",
+    enrich: "find_contacts",
+    reach_out: "write_outreach",
+    learn: "whats_working",
+  };
+  return goals.map((g) => map[g]);
+}
+
 /* ── The first job (K1, COMMAND.md §16.3-K) ──────────────────────────────── */
+/* Superseded by objectives in the redesign. Kept: `/welcome/start` and links
+   from /find still carry a job, and `startFirstJob` still serves them. */
 
 /**
  * "What do you want to get done first?" — asked straight after step one.
