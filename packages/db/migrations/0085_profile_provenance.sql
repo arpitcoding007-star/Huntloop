@@ -35,6 +35,8 @@ begin
     execute format('alter table public.%I add column if not exists source_ref text', t);
     execute format('alter table public.%I add column if not exists confirmed_by uuid references auth.users(id) on delete set null', t);
     execute format('alter table public.%I add column if not exists confirmed_at timestamptz', t);
+    execute format('create index if not exists %I on public.%I (confirmed_by) where confirmed_by is not null',
+      t || '_confirmed_by_fk_idx', t);
   end loop;
 end $$;
 

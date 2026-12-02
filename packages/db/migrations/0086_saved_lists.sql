@@ -38,6 +38,7 @@ comment on table public.lists is
 create unique index if not exists lists_name_unique
   on public.lists (org_id, lower(name)) where deleted_at is null;
 create index if not exists lists_org_idx on public.lists (org_id, updated_at desc) where deleted_at is null;
+create index if not exists lists_owner_fk_idx on public.lists (owner_id);
 
 create table if not exists public.list_members (
   list_id     uuid not null references public.lists(id) on delete cascade,
@@ -53,6 +54,10 @@ create unique index if not exists list_members_person_unique
   on public.list_members (list_id, person_id) where person_id is not null;
 create unique index if not exists list_members_company_unique
   on public.list_members (list_id, company_id) where company_id is not null;
+create index if not exists list_members_org_idx on public.list_members (org_id, list_id);
+create index if not exists list_members_person_fk_idx on public.list_members (person_id) where person_id is not null;
+create index if not exists list_members_company_fk_idx on public.list_members (company_id) where company_id is not null;
+create index if not exists list_members_added_by_fk_idx on public.list_members (added_by) where added_by is not null;
 
 alter table public.lists enable row level security;
 alter table public.list_members enable row level security;
@@ -94,9 +99,16 @@ begin
   return new;
 end $$;
 
+-- Two triggers: the strict check above runs for every writer, the service
+-- role included; the shared 0047 guard is the one verify-security-leads
+-- looks for, so these references count as guarded like every other.
+drop trigger if exists list_members_workspace_check on public.list_members;
+create trigger list_members_workspace_check before insert or update on public.list_members
+  for each row execute function public.list_members_same_org();
 drop trigger if exists list_members_same_org on public.list_members;
 create trigger list_members_same_org before insert or update on public.list_members
-  for each row execute function public.list_members_same_org();
+  for each row execute function public.enforce_same_org_refs(
+    'list_id', 'lists', 'person_id', 'people', 'company_id', 'companies');
 
 -- Saved views become filter lists of companies. Names are suffixed with the
 -- page when two people used the same name.

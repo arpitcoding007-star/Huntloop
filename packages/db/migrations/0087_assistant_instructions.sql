@@ -34,6 +34,10 @@ comment on table public.assistant_instructions is
 
 create unique index if not exists assistant_instructions_one_per_scope
   on public.assistant_instructions (org_id, coalesce(user_id, '00000000-0000-0000-0000-000000000000'::uuid));
+create index if not exists assistant_instructions_user_fk_idx
+  on public.assistant_instructions (user_id) where user_id is not null;
+create index if not exists assistant_instructions_updated_by_fk_idx
+  on public.assistant_instructions (updated_by) where updated_by is not null;
 
 alter table public.assistant_instructions enable row level security;
 

@@ -158,7 +158,7 @@ test.describe("learn", () => {
 
   test("every approved change shows what it is being tested against, and the result", async ({ page }) => {
     const errors = watchForErrors(page);
-    await page.goto(`/${ORG}/learn#experiments`);
+    await page.goto(`/${ORG}/learn/experiments`);
     const experiments = page.locator("#experiments");
 
     await expect(experiments.getByRole("heading", { name: "Experiments" })).toBeVisible();
@@ -185,7 +185,9 @@ test.describe("learn", () => {
     /* …and checked per person: the one it did not help has it paused. */
     await expect(habit.getByText(/Paused for one person whose own drafts/)).toBeVisible();
 
-    /* Score health sits under the ledger, with its number explained. */
+    /* Score health stayed on "What we've learned" when the ledger moved to
+       its own page (redesign, SPEC §5), with its number explained. */
+    await page.goto(`/${ORG}/learn`);
     const health = page.locator("#score-health");
     await expect(health.getByRole("heading", { name: "Do scores still predict replies?" })).toBeVisible();
     await expect(health.getByText("Predicting well")).toBeVisible();

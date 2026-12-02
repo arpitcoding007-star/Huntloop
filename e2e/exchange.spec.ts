@@ -56,9 +56,13 @@ test("what a visitor says on /find is waiting in the questionnaire, and was neve
 });
 
 test("onboarding offers buying and selling while the Exchange is on", async ({ page }) => {
+  /* The old first-job screen forwards, keeping what /find asked for. */
   await page.goto("/welcome/start?job=buy");
-  await expect(page.getByRole("radio", { name: /Find a product/ })).toBeChecked();
-  await expect(page.getByRole("radio", { name: /List what I sell/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/welcome\?job=buy$/);
+  /* Buying and selling are now two of the objectives (redesign, screen 2 of 2). */
+  await page.goto("/welcome/objectives");
+  await expect(page.getByRole("checkbox", { name: /Find a supplier or partner/ })).toBeAttached();
+  await expect(page.getByRole("checkbox", { name: /List what I sell/ })).toBeAttached();
 });
 
 test("the plain form shows who may see the request before it is saved", async ({ page }) => {

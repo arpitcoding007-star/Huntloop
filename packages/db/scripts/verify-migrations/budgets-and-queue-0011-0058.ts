@@ -207,10 +207,10 @@ console.log("\n0054 — hot-path FK indexes (PERF-302), why-now date (TRUST-301)
   if (idx.rows.length === HOT_PATH.length) ok(`the ${HOT_PATH.length} hot-path FK indexes exist`);
   else fail("the hot-path FK indexes exist", `${idx.rows.length}/${HOT_PATH.length}`);
 
-  /* A ratchet, not an allow-list of 125 names: a new single-column FK with no
+  /* A ratchet, not an allow-list of 123 names: a new single-column FK with no
      index leading on it raises the count and fails here. Index it, or raise
      the ceiling in the same change and say why. */
-  const UNINDEXED_FK_CEILING = 125;
+  const UNINDEXED_FK_CEILING = 123;
   const n = unindexedFkAfterMigrations;
   if (n <= UNINDEXED_FK_CEILING) ok(`unindexed single-column FKs: ${n} (ceiling ${UNINDEXED_FK_CEILING})`);
   else fail("no new FK lands without an index", `${n} > ceiling ${UNINDEXED_FK_CEILING}`);

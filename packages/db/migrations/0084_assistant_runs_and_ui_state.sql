@@ -48,6 +48,14 @@ create index if not exists assistant_runs_owner_idx
   on public.assistant_runs (org_id, user_id, created_at desc);
 create index if not exists assistant_runs_conversation_idx
   on public.assistant_runs (conversation_id) where conversation_id is not null;
+create index if not exists assistant_runs_user_fk_idx on public.assistant_runs (user_id);
+create index if not exists assistant_runs_approved_by_fk_idx
+  on public.assistant_runs (approved_by) where approved_by is not null;
+
+-- A run may only point at a conversation in its own workspace (the 0047 guard).
+drop trigger if exists assistant_runs_same_org on public.assistant_runs;
+create trigger assistant_runs_same_org before insert or update on public.assistant_runs
+  for each row execute function public.enforce_same_org_refs('conversation_id', 'conversations');
 
 alter table public.assistant_runs enable row level security;
 
