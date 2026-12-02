@@ -1,5 +1,5 @@
 ---
-description: Study competitor or reference materials (screenshots, folders, URLs, notes), compare them with each other and with Huntloop as it really is, and write a prioritized product teardown — adopt, adapt, avoid, remove, experiment, invent — under strategy/competitors/
+description: Study competitor or reference materials (screenshots, folders, URLs, notes), compare them with each other and with Huntloop as it really is, and write a prioritized product teardown (adopt, adapt, avoid, remove, experiment, invent) under strategy/competitors/
 argument-hint: "[path | url | 'attached'] ... [--focus onboarding|activation|retention|pricing|ai|all] [--name <slug>]"
 ---
 

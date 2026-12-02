@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Bell, History, LogIn, LogOut, Palette, Plug, Settings, ShieldCheck, UserRound, Users } from "lucide-react";
 import {
@@ -39,17 +40,18 @@ import type { ShellAccess } from "./OrgShell";
  * instead of "Sign out". The avatar shows the workspace's initials, which is
  * the only true thing it can show.
  */
-export function AccountMenu({
-  org,
-  chrome,
-  access,
-  onSignOut,
-}: {
+export interface AccountMenuProps {
   org: string;
   chrome: ShellChrome;
   access: ShellAccess;
   onSignOut: () => void;
-}) {
+}
+
+/** The account menu's header and rows, shared by the avatar and the phone's More menu. */
+export function useAccountMenu({ org, chrome, access, onSignOut }: AccountMenuProps): {
+  items: MenuItem[];
+  header: ReactNode;
+} {
   const [theme, setTheme] = useThemePreference();
   const account = chrome.account;
   const role = access.role ? access.role[0]!.toUpperCase() + access.role.slice(1) : null;
@@ -93,23 +95,37 @@ export function AccountMenu({
       : { label: "Sign in", icon: LogIn, href: "/login", separated: true },
   ];
 
+  const header = (
+    <div className="flex items-center gap-2.5">
+      <Avatar initials={account?.name ?? chrome.orgName} src={account?.avatarUrl} className="size-9 text-caption" />
+      <div className="min-w-0 leading-[1.3]">
+        <p className="truncate text-ui font-semibold text-fg">{account?.name ?? chrome.orgName}</p>
+        <p className="truncate text-caption text-fg-muted">
+          {account ? [account.email, role].filter(Boolean).join(" · ") : "Sample data · nobody signed in"}
+        </p>
+      </div>
+    </div>
+  );
+
+  return { items, header };
+}
+
+/**
+ * The avatar and its menu. On a phone the avatar is not in the bar: the same
+ * header and items open from More (⋯) instead, so the bar keeps room for the
+ * workspace name.
+ */
+export function AccountMenu(props: AccountMenuProps) {
+  const { items, header } = useAccountMenu(props);
+  const account = props.chrome.account;
+  const orgName = props.chrome.orgName;
   return (
     <Menu
       label="Account"
       align="end"
       linkComponent={Link}
       className="w-[264px]"
-      header={
-        <div className="flex items-center gap-2.5">
-          <Avatar initials={account?.name ?? chrome.orgName} src={account?.avatarUrl} className="size-9 text-caption" />
-          <div className="min-w-0 leading-[1.3]">
-            <p className="truncate text-ui font-semibold text-fg">{account?.name ?? chrome.orgName}</p>
-            <p className="truncate text-caption text-fg-muted">
-              {account ? [account.email, role].filter(Boolean).join(" · ") : "Sample data · nobody signed in"}
-            </p>
-          </div>
-        </div>
-      }
+      header={header}
       items={items}
       trigger={(props) => (
         <button
@@ -119,7 +135,7 @@ export function AccountMenu({
           className="hl-focusable hl-hit group flex shrink-0 items-center rounded-full transition-shadow duration-(--hl-duration-fast) aria-expanded:shadow-[0_0_0_3px_var(--hl-brand-surface)]"
         >
           <Avatar
-            initials={account?.name ?? chrome.orgName}
+            initials={account?.name ?? orgName}
             src={account?.avatarUrl}
             className="size-7 text-micro transition-[filter] duration-(--hl-duration-fast) group-hover:brightness-[0.96]"
           />

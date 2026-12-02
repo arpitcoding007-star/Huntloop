@@ -76,8 +76,8 @@ export async function cancelJobAction(
         ? ok(undefined, "Cancelled. It will not run.")
         : ok(
             undefined,
-            "That job is already running or finished, so it was not cancelled — " +
-              "stopping it now would not stop the work it has already started.",
+            "That job is already running or finished, so it was not cancelled. " +
+              "Stopping it now would not stop the work it has already started.",
           );
     },
     { minRole: "admin" },

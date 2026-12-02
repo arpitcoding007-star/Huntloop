@@ -21,7 +21,7 @@ that is not documented in `.env.example`. The reverse is not checked.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project | Demo mode |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser + request-path client | Demo mode |
 | `SUPABASE_SECRET_KEY` | **Server only.** Bypasses RLS; used exclusively by `packages/db/src/admin.ts` | The engine cannot run |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, Open Graph, robots, sitemap, CRM back-links | Falls back to the per-deployment Vercel host, or `localhost:3100` — and gets published that way |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, Open Graph, robots, sitemap, CRM back-links | Falls back to the per-deployment Vercel host, or `localhost:3100`, and gets published that way |
 | `CRON_SECRET` | The heartbeat's bearer token | `/api/jobs/tick` returns **503**; nothing runs on a timer |
 
 {% hint style="danger" %}
@@ -44,7 +44,7 @@ Supabase renamed them. Set the current names.
 Separate from the two keys above and the **only** one that can `CREATE TABLE`.
 The keys talk to Supabase's web API, which reads and writes rows and cannot
 change the schema. Without it, migrations must be pasted into the SQL editor by
-hand. It is also what `EXPLAIN ANALYZE` needs — PostgREST will not return a
+hand. It is also what `EXPLAIN ANALYZE` needs. PostgREST will not return a
 query plan.
 
 Use the **Transaction pooler** connection string for serverless.
@@ -53,14 +53,14 @@ Use the **Transaction pooler** connection string for serverless.
 
 | Variable | Purpose |
 |---|---|
-| `ANTHROPIC_API_KEY` | All 12 tasks. Without it each screen shows a worked example **labelled as one** — not a refusal, and nothing is charged |
+| `ANTHROPIC_API_KEY` | All 12 tasks. Without it each screen shows a worked example **labelled as one**, not a refusal, and nothing is charged |
 
 ## Data providers
 
 | Variable | Vendor | Capabilities |
 |---|---|---|
 | `APOLLO_API_KEY` | Apollo | `company.search`, `company.enrich`, `person.search`, `person.match`, `company.signals` |
-| `ENRICHMENT_API_KEY` | Hunter | `person.match` — wins over Apollo when both are set |
+| `ENRICHMENT_API_KEY` | Hunter | `person.match`: wins over Apollo when both are set |
 | `EMAIL_VERIFICATION_API_KEY` | ZeroBounce | `email.verify` |
 
 {% hint style="warning" %}
@@ -85,7 +85,7 @@ openssl rand -hex 32
 **Rotating `MAILBOX_ENCRYPTION_KEY` makes every connected mailbox and CRM need
 reconnecting.**
 
-HubSpot has **no env var** — each org pastes its own private-app token, which is
+HubSpot has **no env var**. Each org pastes its own private-app token, which is
 stored encrypted.
 
 ## Jobs
@@ -103,7 +103,7 @@ stored encrypted.
 
 {% hint style="info" %}
 Leave CSP report-only until that report stream has been quiet for a week. A
-wrong CSP does not fail loudly — it blocks one script on one route and the page
+wrong CSP does not fail loudly. It blocks one script on one route and the page
 half-works, which is why this has a switch at all.
 {% endhint %}
 
@@ -111,15 +111,15 @@ half-works, which is why this has a switch at all.
 
 {% hint style="danger" %}
 This puts an **Opus call with web fetching behind an unauthenticated
-endpoint** — the single most expensive misconfiguration available in this
+endpoint**: the single most expensive misconfiguration available in this
 codebase.
 {% endhint %}
 
 | Variable | Purpose |
 |---|---|
-| `PUBLIC_RESEARCH_ENABLED` | Off unless **exactly** `"true"`. Leaving it off is a supported state, not a degraded one — `/discover` says "create a free account and we'll read yours right away" and the funnel continues |
-| `PUBLIC_RESEARCH_DAILY_LIMIT` | The whole endpoint's ceiling for a rolling 24 hours. Default 200. **This is the control that actually bounds the bill** — a per-IP window is also enforced (5/hour) and a distributed script defeats that trivially. `0` switches the endpoint off entirely |
-| `PUBLIC_RESEARCH_SALT` | Salt for the per-source rate-limit hash. Visitor addresses are hashed rather than stored; an `inet` column would be personal data about people who never became customers. Optional — unset weakens the anonymity, never the rate limiting |
+| `PUBLIC_RESEARCH_ENABLED` | Off unless **exactly** `"true"`. Leaving it off is a supported state, not a degraded one. `/discover` says "create a free account and we'll read yours right away" and the funnel continues |
+| `PUBLIC_RESEARCH_DAILY_LIMIT` | The whole endpoint's ceiling for a rolling 24 hours. Default 200. **This is the control that actually bounds the bill**. A per-IP window is also enforced (5/hour) and a distributed script defeats that trivially. `0` switches the endpoint off entirely |
+| `PUBLIC_RESEARCH_SALT` | Salt for the per-source rate-limit hash. Visitor addresses are hashed rather than stored; an `inet` column would be personal data about people who never became customers. Optional: unset weakens the anonymity, never the rate limiting |
 
 ## Observability
 
@@ -137,7 +137,7 @@ in CI.
 
 | Variable | Purpose |
 |---|---|
-| `NEXT_PUBLIC_FEEDBACK_URL` | Topbar Feedback link. Deliberately empty — the control is only rendered when it has somewhere to go |
+| `NEXT_PUBLIC_FEEDBACK_URL` | Topbar Feedback link. Deliberately empty. The control is only rendered when it has somewhere to go |
 | `NEXT_PUBLIC_HELP_URL` | Topbar Help button, same rule |
 
 ## Set by the platform

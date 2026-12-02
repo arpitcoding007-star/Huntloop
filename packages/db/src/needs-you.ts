@@ -243,7 +243,7 @@ function describe(c: AttentionCandidate, now: Date, quietAfter: number) {
       const overdue = Number.isFinite(due) && due < now.getTime() - DAY_MS;
       const days = wholeDays(c.at, now);
       return {
-        why: `Your next step${c.nextStep ? ` — "${c.nextStep}"` : ""} ${
+        why: `Your next step${c.nextStep ? ` ("${c.nextStep}")` : ""} ${
           overdue ? `was due ${agoLabel(days)} ago` : "is due today"
         }.`,
         actionLabel: "Open",
@@ -287,7 +287,7 @@ function describe(c: AttentionCandidate, now: Date, quietAfter: number) {
     case "demand-shipped":
       return {
         why: `They asked for ${c.detail ? `“${c.detail}”` : "something"}, which is now marked shipped${
-          c.stage === "lost" || c.stage === "archived" ? " — and the deal was closed without it" : ""
+          c.stage === "lost" || c.stage === "archived" ? ", and the deal was closed without it" : ""
         }. Worth telling them.`,
         actionLabel: "Reopen the conversation",
         label: "Now shipped",

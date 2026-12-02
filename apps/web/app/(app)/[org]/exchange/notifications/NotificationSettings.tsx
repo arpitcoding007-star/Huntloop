@@ -9,7 +9,7 @@ type Result = { ok: true; message?: string } | { ok: false; error: string } | nu
 
 const ALERTS: { value: ExchangePrefs["alerts"]; label: string; detail: string }[] = [
   { value: "digest", label: "Daily digest", detail: "New matching requests in one email a day, at your digest hour." },
-  { value: "instant", label: "Instant for hot requests", detail: "Requests from buyers ready to buy now, as they arrive — at most five a day. The rest go in the digest." },
+  { value: "instant", label: "Instant for hot requests", detail: "Requests from buyers ready to buy now, as they arrive, at most five a day. The rest go in the digest." },
   { value: "off", label: "Off", detail: "No alert emails. Matching requests still appear on your supplier profile and under Updates." },
 ];
 

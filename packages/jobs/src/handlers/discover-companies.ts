@@ -134,7 +134,7 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
         return {
           ok: false,
           permanent: true,
-          error: `discover_companies: the ICP could not be read — ${e instanceof Error ? e.message : String(e)}`,
+          error: `discover_companies: the ICP could not be read: ${e instanceof Error ? e.message : String(e)}`,
         };
       }
     }
@@ -366,7 +366,7 @@ async function openRun(scope: OrgScope, queryId: string, runId: string | null): 
 
   if (error) {
     if (error.code === "23505") return adoptAbandonedRun(scope, queryId);
-    throw new Error(`discover_companies: could not open a run — ${error.message}`);
+    throw new Error(`discover_companies: could not open a run: ${error.message}`);
   }
 
   return (data as OpenRun) ?? null;
@@ -386,7 +386,7 @@ async function adoptAbandonedRun(scope: OrgScope, queryId: string): Promise<Open
     .eq("query_id", queryId)
     .in("status", ["queued", "running"])
     .maybeSingle();
-  if (error) throw new Error(`discover_companies: could not read the open run — ${error.message}`);
+  if (error) throw new Error(`discover_companies: could not read the open run: ${error.message}`);
   const row = open as (OpenRun & { updated_at: string }) | null;
   if (!row || Date.now() - new Date(row.updated_at).getTime() < ABANDONED_RUN_MS) return null;
 
@@ -398,7 +398,7 @@ async function adoptAbandonedRun(scope: OrgScope, queryId: string): Promise<Open
     .eq("updated_at", row.updated_at)
     .select("id")
     .maybeSingle();
-  if (claimError) throw new Error(`discover_companies: could not adopt the open run — ${claimError.message}`);
+  if (claimError) throw new Error(`discover_companies: could not adopt the open run: ${claimError.message}`);
   if (!claimed) return null;
   const { updated_at: _stamp, ...run } = row;
   return run;

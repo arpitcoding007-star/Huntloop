@@ -215,7 +215,7 @@ test.describe("inbox", () => {
     await page.goto(`/${ORG}/inbox`);
 
     await page.getByRole("button", { name: /^reply$/i }).first().click();
-    await page.getByLabel(/your reply/i).fill("Thursday works — I will send an invite.");
+    await page.getByLabel(/your reply/i).fill("Thursday works: I will send an invite.");
     await page.getByRole("button", { name: /queue reply/i }).click();
 
     // Scoped to a paragraph: Next renders its own empty `role="alert"` route

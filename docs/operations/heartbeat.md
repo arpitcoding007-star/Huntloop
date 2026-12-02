@@ -67,7 +67,7 @@ members who may spend. Everything else in the table waits for the clock.
 
 Pick one.
 
-### A — GitHub Actions (committed; a stopgap)
+### A: GitHub Actions (committed; a stopgap)
 
 `.github/workflows/tick.yml` runs every five minutes and calls the tick the way
 Vercel Cron did: `GET /api/jobs/tick` with `Authorization: Bearer $CRON_SECRET`.
@@ -84,7 +84,7 @@ queue cannot keep up (see [Why a daily tick is not a slow engine](#why-a-daily-t
 so use this only until Inngest or Vercel Cron is set up. It can also be run by hand
 (`workflow_dispatch`).
 
-### B — Inngest (recommended; free; keeps a run history)
+### B: Inngest (recommended; free; keeps a run history)
 
 Set **both** `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`, and
 `NEXT_PUBLIC_SITE_URL`. Then sync the app in the Inngest dashboard at
@@ -100,7 +100,7 @@ Inngest, and that within five minutes a run appears in its history whose
 output is the tick report (jobs claimed, completed, failed).
 {% endhint %}
 
-Inngest keeps a run history, retries the invocation itself, and can be paused —
+Inngest keeps a run history, retries the invocation itself, and can be paused, which is
 worth having once the engine is spending money on a customer's behalf. A plain
 cron is one timer with no memory: a dropped invocation simply did not happen,
 and nothing anywhere records that it did not.
@@ -123,7 +123,7 @@ One without the other is a half-wired integration that fails at the first
 invocation, so the app treats either-alone as **not configured** and the route
 returns 404.
 
-### C — Vercel Cron (paid plans only)
+### C: Vercel Cron (paid plans only)
 
 Put a `crons` block back in `apps/web/vercel.json` and retire `tick.yml`:
 
@@ -142,7 +142,7 @@ cron jobs. A deployment that does not deploy is worse than any scheduling
 problem, which is why it was removed.
 {% endhint %}
 
-### D — Any external scheduler
+### D: Any external scheduler
 
 `/api/jobs/tick` is an ordinary HTTP endpoint with a bearer token. A cron box
 or an uptime pinger works as well as GitHub Actions.
@@ -228,7 +228,7 @@ That is accurate: the engine is not keeping a five-minute heartbeat. It is
 one more reason to move to Inngest.
 {% endhint %}
 
-In the product, `/[org]/ops` — the **Engine** screen — shows job and provider
+In the product, `/[org]/ops`, the **Engine** screen, shows job and provider
 health and offers retry and cancel. The Sources screen shows the last tick time
 and states plainly when nothing is reading sources on a timer.
 

@@ -156,7 +156,7 @@ export function YouManager({
               size="sm"
               icon={RotateCcw}
               label="Reset what it learned"
-              confirmLabel="Reset — keep what I told it"
+              confirmLabel="Reset: keep what I told it"
               disabled={!live}
               pending={pending}
               onConfirm={() => run(() => resetLearnedAction(org))}
@@ -179,7 +179,7 @@ export function YouManager({
                 {p.category === "targeting" && (
                   <p className="mt-1.5 text-caption text-fg-muted">
                     Saying yes makes the opportunity agent and the AI Assistant work this way for you. It
-                    doesn&rsquo;t change which companies are found or how they&rsquo;re scored — for that,{" "}
+                    doesn&rsquo;t change which companies are found or how they&rsquo;re scored. For that,{" "}
                     <Link href={`/${org}/settings/icp`} className="hl-focusable rounded-sm font-medium text-fg underline decoration-dotted underline-offset-2">
                       add it to the ideal customer profile
                     </Link>
@@ -223,7 +223,7 @@ export function YouManager({
         )}
         {stated.length === 0 ? (
           <EmptyState className="mt-3" title="Nothing yet"
-            description={'Tell Huntloop how you like things done — "Sign off as Alex", "Bullet points, not paragraphs", "I sell to hospitals in the EU".'} />
+            description={'Tell Huntloop how you like things done, like "Sign off as Alex", "Bullet points, not paragraphs", "I sell to hospitals in the EU".'} />
         ) : (
           <ul className="mt-3 space-y-2">
             {stated.map((p) => (
@@ -242,7 +242,7 @@ export function YouManager({
           hint="Each one cites what you did. Correct one and it becomes something you told us." />
         {learned.length === 0 ? (
           <EmptyState className="mt-3" title="Nothing learned yet"
-            description="Once you've edited, rejected or redrafted a few things the same way, what Huntloop concluded shows up here — with the examples it came from." />
+            description="Once you've edited, rejected or redrafted a few things the same way, what Huntloop concluded shows up here, with the examples it came from." />
         ) : (
           <ul className="mt-3 space-y-2">
             {learned.map((p) => (
@@ -282,7 +282,7 @@ export function YouManager({
       {trend && (
         <section aria-labelledby="you-trend">
           <SectionHeading id="you-trend" title="Is it working?"
-            hint="How much you change Huntloop's drafts before approving them — it should fall as Huntloop learns how you write." />
+            hint="How much you change Huntloop's drafts before approving them. It should fall as Huntloop learns how you write." />
           <StatGrid className="mt-3" columns={4}>
             <StatCard
               label="Changed per draft, last 30 days"
@@ -330,7 +330,7 @@ export function YouManager({
 }
 
 function percent(value: number | null): string {
-  return value === null ? "—" : `${Math.round(value * 100)}%`;
+  return value === null ? "–" : `${Math.round(value * 100)}%`;
 }
 
 function SectionHeading({ id, title, hint }: { id: string; title: string; hint: string }) {
@@ -360,7 +360,7 @@ function PreferenceBody({ p }: { p: PersonalPreference }) {
         {p.category && <span>{CATEGORY_LABELS[p.category as PreferenceCategoryValue]}</span>}
         <span>· {tasks}</span>
         {p.status === "paused" && <Badge size="sm" variant="warning">Paused</Badge>}
-        {p.fading && <Badge size="sm" variant="warning">Fading — not seen lately, no longer applied</Badge>}
+        {p.fading && <Badge size="sm" variant="warning">Fading: not seen lately, no longer applied</Badge>}
         {p.sharedAt && <Badge size="sm" variant="brand">Shared</Badge>}
       </div>
       {p.evidence.length > 0 && (

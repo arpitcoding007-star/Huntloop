@@ -297,7 +297,7 @@ export default async function OpportunityPage({
           <Card flush>
             <CardHeader
               title="Outreach angle"
-              description="What to say — and what the evidence will not support."
+              description="What to say, and what the evidence will not support."
             />
             <CardBody className="space-y-3">
               {/* PANEL-103: the angle is model prose, so it carries the
@@ -318,7 +318,7 @@ export default async function OpportunityPage({
               {o.evidence.some((e) => e.kind === "unknown") && (
                 <div className="rounded-md border border-warning-border bg-warning-surface px-3 py-2.5">
                   <p className="text-caption leading-normal text-warning-text">
-                    Do not assert these — they are not established:
+                    Do not assert these. They are not established:
                   </p>
                   <ul className="mt-1.5 space-y-1">
                     {o.evidence

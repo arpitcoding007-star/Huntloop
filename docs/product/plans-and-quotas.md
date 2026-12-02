@@ -16,7 +16,7 @@ description: The plan catalogue, the five metered quotas, which two are actually
 
 Plans live in the `plans` table, seeded by `0007`. The pricing page reads the
 **same rows** that `usage_limit()` reads when it decides whether to refuse a
-call — so a negotiated limit changed in the database shows on the site, and the
+call: so a negotiated limit changed in the database shows on the site, and the
 page cannot disagree with the product.
 
 | Plan | Price / mo | `opportunities` | `ai_runs` | `emails` | `enrich` | `seats` |
@@ -25,7 +25,7 @@ page cannot disagree with the product.
 | Growth | $99 | 1,000 | 3,000 | 5,000 | 1,000 | 10 |
 | Scale | $299 | 10,000 | 20,000 | 50,000 | 10,000 | 50 |
 
-`NULL` in a limit means **unlimited** — a real answer, and not the same as
+`NULL` in a limit means **unlimited**: a real answer, and not the same as
 zero. `plans_read` grants `using (true)` so an anonymous visitor can price the
 product without a session. With no database at all, the literals from `0007`'s
 own `INSERT` stand in.
@@ -40,14 +40,14 @@ them wrong.
 | Question | How **fast** | How **much** |
 | Window | Fixed, resets hourly | Calendar month |
 | Purpose | Stop a loop costing money | Enforce the plan |
-| Refusal is | Temporary — retry later | Not temporary — upgrade |
+| Refusal is | Temporary: retry later | Not temporary: upgrade |
 
 {% hint style="warning" %}
 A rate-limit message ("try again in 40 minutes") shown for an exhausted plan
 quota is a lie that costs a sale. The two produce different copy on purpose.
 {% endhint %}
 
-## Enforcement — the honest table
+## Enforcement: the honest table
 
 ```mermaid
 flowchart LR
@@ -64,8 +64,8 @@ flowchart LR
 
 | Metric | Displayed | Counted | **Checked** |
 |---|---|---|---|
-| `seats` | yes | yes | **yes** — `inviteMemberAction` |
-| `ai_runs` | yes | yes | **yes** — both the request path and the engine path |
+| `seats` | yes | yes | **yes**: `inviteMemberAction` |
+| `ai_runs` | yes | yes | **yes**: both the request path and the engine path |
 | `enrich` | yes | yes | only inside `enrich_person`, which nothing enqueues |
 | `emails` | yes | yes (`send_message` increments) | **no** |
 | `opportunities` | yes | no | **no** |
@@ -82,14 +82,14 @@ paid for a plan and cannot use it because a `SELECT` timed out.
 an action. It is a reading, not a reservation: between a check and a use, a
 second request can take the last unit.
 
-Metering **always increments, including when the answer is no** — the same
+Metering **always increments, including when the answer is no**, the same
 reasoning as `consume_rate_limit`. A counter that stops counting once over
 limit hides the overage exactly when somebody needs to see it.
 
 Who may meter is narrow. The engine meters everything, through
 `increment_usage_internal`, which only the service role can call. A signed-in
-session meters exactly one thing — one delivered AI run, via `increment_usage`
-from `countAiRun` — and only as a member or above. Since `0047` that function
+session meters exactly one thing: one delivered AI run, via `increment_usage`
+from `countAiRun`: and only as a member or above. Since `0047` that function
 refuses any other metric or amount: a session that could add an arbitrary
 amount could lock its whole workspace out until the month ended, and no
 tenant role can reset a counter.
@@ -102,7 +102,7 @@ tenant role can reset a counter.
 `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and
 `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` are declared in `.env.example` and read by
 **zero lines of code**. The `subscriptions` table has existed since `0001` and
-is referenced by no application code — `lib/data/directory.ts` says so in a
+is referenced by no application code. `lib/data/directory.ts` says so in a
 comment: *"Because there is no billing."*
 {% endhint %}
 
@@ -113,7 +113,7 @@ cannot sell, is not ready to take money. This is
 defensible; the current state is not, because the pricing page implies a
 purchase is possible.
 
-## Provider credits — a separate ledger
+## Provider credits: a separate ledger
 
 Plan quotas meter Huntloop's own product. **Vendor credits are metered
 separately** and in a different place:

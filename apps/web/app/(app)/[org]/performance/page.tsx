@@ -54,8 +54,8 @@ import { routeMetadata } from "../../../../lib/navigation/registry";
  * where replies come from, then why deals end, then what it cost.
  */
 
-const pct = (r: number | null) => (r === null ? "—" : `${Math.round(r * 100)}%`);
-const days = (d: number | null) => (d === null ? "—" : d < 1 ? "<1 day" : `${Math.round(d * 10) / 10} days`);
+const pct = (r: number | null) => (r === null ? "–" : `${Math.round(r * 100)}%`);
+const days = (d: number | null) => (d === null ? "–" : d < 1 ? "<1 day" : `${Math.round(d * 10) / 10} days`);
 
 function delta(now: number, before: number): string | undefined {
   if (now === before) return before === 0 ? undefined : "same as before";
@@ -306,7 +306,7 @@ export default async function PerformancePage({
           <CardBody className="space-y-4">
             {p.reasons.lost.length + p.reasons.disqualified.length === 0 ? (
               <p className="text-ui text-fg-muted">
-                No deal was lost or ruled out in this period — or none was given a reason. Reasons are
+                No deal was lost or ruled out in this period, or none was given a reason. Reasons are
                 asked for when a deal moves to Lost and when it is marked not a fit.
               </p>
             ) : (
@@ -368,11 +368,11 @@ export default async function PerformancePage({
             <Row label="Provider credits" value={String(p.cost.providerCredits)} />
             <Row
               label="Model spend per qualified opportunity"
-              value={p.cost.perQualifiedCents === null ? "—" : `$${(p.cost.perQualifiedCents / 100).toFixed(2)}`}
+              value={p.cost.perQualifiedCents === null ? "–" : `$${(p.cost.perQualifiedCents / 100).toFixed(2)}`}
             />
             <Row
               label="Model spend per meeting"
-              value={p.cost.perMeetingCents === null ? "—" : `$${(p.cost.perMeetingCents / 100).toFixed(2)}`}
+              value={p.cost.perMeetingCents === null ? "–" : `$${(p.cost.perMeetingCents / 100).toFixed(2)}`}
             />
             <p className="pt-1 text-caption text-fg-muted">
               Credits are not converted to money: the price per credit is set by your provider

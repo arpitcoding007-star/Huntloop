@@ -244,7 +244,7 @@ const DEMO: MyLearning = {
   learningPaused: false,
   preferences: [
     {
-      id: "demo-pref-1", content: "Sign off as \"Alex\" — no title, no phone number.", key: "outreach.signoff",
+      id: "demo-pref-1", content: "Sign off as \"Alex\", with no title and no phone number.", key: "outreach.signoff",
       category: "writing_style", origin: "stated", status: "active", risk: "low", appliesTo: ["personalize_message"],
       support: 0, contradicts: 0, confidence: 1, fading: false, lastReinforcedAt: null, lastAppliedAt: null,
       createdAt: null, sharedAt: null, evidence: [],

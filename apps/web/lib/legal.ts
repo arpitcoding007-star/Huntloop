@@ -157,7 +157,7 @@ export const PROCESSORS: Processor[] = [
   {
     name: "PostHog",
     purpose: "Product analytics, limited to the onboarding funnel",
-    data: "An opaque user id, an opaque workspace id, which onboarding step, how long it took, and why something was refused. No email addresses, no company names, no URLs you pasted, no ICP text — the property set is a closed type",
+    data: "An opaque user id, an opaque workspace id, which onboarding step, how long it took, and why something was refused. No email addresses, no company names, no URLs you pasted, no ICP text. The property set is a closed type",
     evidence: "apps/web/lib/analytics.ts",
     when: "optional",
   },
@@ -246,7 +246,7 @@ export const COOKIES: CookieRow[] = [
   {
     name: "__Host-hl_mailbox_oauth",
     purpose: "A one-time value that stops a forged mailbox-connection callback",
-    duration: "Minutes — deleted as soon as the connection completes",
+    duration: "Minutes: deleted as soon as the connection completes",
   },
 ];
 
@@ -264,5 +264,5 @@ export const PROSPECT_FIELDS: string[] = [
   "Business email address, with the provider's own confidence in it",
   "Business phone number, where a provider returned one",
   "Public evidence about their employer, each item stored with the URL it was read from",
-  "Inferences Huntloop drew — a fit score and a reason — each labelled as an inference rather than as a fact",
+  "Inferences Huntloop drew, a fit score and a reason, each labelled as an inference rather than as a fact",
 ];

@@ -331,7 +331,7 @@ const DEMO: HuntSources = {
       status: "degraded",
       failureCount: 2,
       lastScannedAt: null,
-      lastError: "Rate limited — backing off, partial results this cycle.",
+      lastError: "Rate limited: backing off, partial results this cycle.",
       evidenceCount: 0,
       documentCount: 0,
       scanIntervalMinutes: 1440,

@@ -30,7 +30,7 @@ describe("safeNextPath", () => {
     expect(safeNextPath("")).toBe("/");
   });
 
-  it("rejects absolute URLs — the open redirect itself", () => {
+  it("rejects absolute URLs. The open redirect itself", () => {
     expect(safeNextPath("https://evil.example")).toBe("/");
     expect(safeNextPath("http://evil.example/path")).toBe("/");
     // Scheme-bearing values that are not http(s) are no better.
@@ -38,7 +38,7 @@ describe("safeNextPath", () => {
     expect(safeNextPath("data:text/html,<script>alert(1)</script>")).toBe("/");
   });
 
-  it("rejects protocol-relative URLs — the clause people leave out", () => {
+  it("rejects protocol-relative URLs. The clause people leave out", () => {
     // A browser reads this as "same scheme, that host". It is a path only by
     // appearance, and it is the bypass that survives a naive startsWith("/").
     expect(safeNextPath("//evil.example")).toBe("/");

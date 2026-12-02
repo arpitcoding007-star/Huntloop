@@ -109,7 +109,7 @@ export async function updateCompetitorAction(
     return ok(
       undefined,
       v.prospectCustomers
-        ? "Saved. Customers they name on their own site will be researched after the next research run — never contacted automatically."
+        ? "Saved. Customers they name on their own site will be researched after the next research run, never contacted automatically."
         : "Saved.",
     );
   });
@@ -168,7 +168,7 @@ export async function requestCompetitorResearchAction(
       .maybeSingle();
     if (!row) return fail("That competitor is no longer on your list.");
     if (row.status === "dismissed") return fail("That competitor is dismissed. Restore it first.");
-    if (!row.domain) return fail("Add their website first — research reads their own site.");
+    if (!row.domain) return fail("Add their website first. Research reads their own site.");
 
     const engine = await engineReadiness(db, orgId);
     if (!engine.driven) {

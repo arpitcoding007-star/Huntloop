@@ -39,7 +39,7 @@ flowchart LR
 `/[org]/ops`, in the nav as **Engine**, under Settings.
 
 It sits under Settings rather than being a top-level destination because it
-answers *"why has nothing happened"* — a question asked occasionally and
+answers *"why has nothing happened"*. A question asked occasionally and
 urgently, not a workflow of its own.
 
 | Shows | Actions |
@@ -77,7 +77,7 @@ Optional; a no-op with no DSN, which is the normal state locally and in CI.
 Configured in `instrumentation.ts`, `instrumentation-client.ts`,
 `sentry.server.config.ts`, `sentry.edge.config.ts`.
 
-* **Session Replay is deliberately off**, and not merely unconfigured — a replay
+* **Session Replay is deliberately off**, and not merely unconfigured, a replay
   of the opportunity page records a named prospect's research. It is not in the
   bundle at all.
 * Source maps upload only when `SENTRY_ORG`, `SENTRY_PROJECT` **and**
@@ -105,7 +105,7 @@ No email addresses, no company names, no pasted URLs, no ICP text. See
 
 {% hint style="warning" %}
 `audit_logs` is **write-only**. `recordAudit()` writes; nothing in the product
-reads. It is forensic-only — queryable in SQL, invisible in the app.
+reads. It is forensic-only: queryable in SQL, invisible in the app.
 
 Either build a read surface or accept it as forensic-only, but do not assume an
 admin can answer "who changed this" without a SQL client.

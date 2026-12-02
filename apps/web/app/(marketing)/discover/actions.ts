@@ -169,7 +169,7 @@ export async function discoverAction(input: string): Promise<DiscoverState> {
         domain,
         error:
           "The model declined to read that site. That's an answer about the " +
-          "request rather than an outage — try a different address.",
+          "request rather than an outage. Try a different address.",
       };
     }
     return {

@@ -42,12 +42,12 @@ export function WhatItCanSee({
           <Link href={`/${org}/settings/you`} className="hl-focusable rounded-sm underline underline-offset-2">
             {visibility.yourPreferences} of your preferences
           </Link>{" "}
-          — how you like answers, never cited as facts
+          : how you like answers, never cited as facts
         </li>
       </ul>
       <p className="mt-2 text-caption leading-normal text-fg-muted">
         Nothing outside this workspace, and nothing a colleague keeps private. It learns: correct an answer
-        (&ldquo;shorter&rdquo;, &ldquo;as bullets&rdquo;, &ldquo;from now on…&rdquo;) and it adapts — review what
+        (&ldquo;shorter&rdquo;, &ldquo;as bullets&rdquo;, &ldquo;from now on…&rdquo;) and it adapts, review what
         it learned under Settings → You.
       </p>
     </section>

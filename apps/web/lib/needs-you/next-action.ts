@@ -68,13 +68,13 @@ function dueLabel(dueAt: string, now: Date): string {
 
 /** The pre-activity rule: what the verdict alone supports. */
 export function legacyRecommendation(priority: Priority, hasBuyer: boolean, hasTrigger: boolean): string {
-  if (priority === "ignore") return "No action — this one is out of scope.";
-  if (priority === "watch") return "Keep monitoring — no reason to contact today.";
+  if (priority === "ignore") return "No action. This one is out of scope.";
+  if (priority === "watch") return "Keep monitoring. No reason to contact today.";
   if (!hasBuyer) return "Identify a decision maker before reaching out.";
   if (priority !== "hot") return "Research the current approach before contacting.";
   return hasTrigger
     ? "Reach out now, while the trigger is fresh."
-    : "Reach out — the fit is strong, though no dated trigger is on file yet.";
+    : "Reach out: the fit is strong, though no dated trigger is on file yet.";
 }
 
 export function nextAction(input: NextActionInput): NextAction {
@@ -107,7 +107,7 @@ export function nextAction(input: NextActionInput): NextAction {
       };
     }
     return {
-      text: dueAt ? `Next: ${text} — due ${dueLabel(dueAt, now)}.` : `Next: ${text}`,
+      text: dueAt ? `Next: ${text}, due ${dueLabel(dueAt, now)}.` : `Next: ${text}`,
       inputs: [dueAt ? `Next step due ${dueLabel(dueAt, now)}` : "Next step set, no due date"],
       tone: "info",
     };

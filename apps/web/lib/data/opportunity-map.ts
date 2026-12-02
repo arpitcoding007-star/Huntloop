@@ -613,7 +613,7 @@ export function mapListRow(
     alsoFits: [],
     company: r.companies.name,
     domain: r.companies.canonical_domain,
-    industry: r.companies.industry ?? "—",
+    industry: r.companies.industry ?? "–",
     priority: r.priority,
     priorityReason: r.priority_reason,
     statedNeed: r.origin === "exchange",
@@ -782,7 +782,7 @@ export function mapDetail(
     industry: r.companies.industry ?? "Industry unknown",
     location: r.companies.region ?? "Location unknown",
     employees:
-      r.companies.employee_count === null ? "—" : String(r.companies.employee_count),
+      r.companies.employee_count === null ? "–" : String(r.companies.employee_count),
     priority: r.priority,
     priorityReason: r.priority_reason,
     statedNeed: r.origin === "exchange",

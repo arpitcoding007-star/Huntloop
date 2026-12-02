@@ -43,7 +43,7 @@ export function LegalPage({
         <div className="mt-6 rounded-md border border-warning-border bg-warning-surface p-4">
           <p className="flex items-center gap-2 text-ui font-medium text-warning-text">
             <AlertTriangle className="size-4 shrink-0" strokeWidth={1.75} />
-            Draft — not in force
+            Draft: not in force
           </p>
           <p className="mt-2 text-ui leading-prose text-fg-secondary">
             Everything below describing what the software does is accurate and
@@ -84,7 +84,7 @@ export function Pending({ what, why }: { what: string; why: string }) {
   return (
     <span className="inline-flex flex-col gap-0.5 rounded-sm border border-dashed border-warning-border bg-warning-surface px-2 py-1 align-top">
       <span className="font-mono text-micro font-medium tracking-[0.04em] text-warning-text uppercase">
-        Requires legal review — {what}
+        Requires legal review: {what}
       </span>
       <span className="text-caption leading-normal text-fg-muted">{why}</span>
     </span>

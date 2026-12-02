@@ -45,7 +45,7 @@ export function SetupCard({ state }: { state: OnboardingState }) {
     state.hasIcp &&
       state.sourceCount === 0 && {
         label: "Sources to watch",
-        why: "Optional — discovery still works, but we won't catch news about the companies it finds.",
+        why: "Optional: discovery still works, but we won't catch news about the companies it finds.",
         href: `/welcome/sources?org=${state.orgSlug}`,
       },
   ].filter((m): m is { label: string; why: string; href: string } => Boolean(m));
@@ -86,7 +86,7 @@ export function SetupCard({ state }: { state: OnboardingState }) {
                     >
                       {m.label}
                     </Link>
-                    <span className="text-fg-muted"> — {m.why}</span>
+                    <span className="text-fg-muted"> – {m.why}</span>
                   </span>
                 </li>
               ))}

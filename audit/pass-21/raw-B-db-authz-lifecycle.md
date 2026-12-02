@@ -1,4 +1,4 @@
-# Pass 21 — Raw B: DB + AuthZ + Data lifecycle
+# Pass 21: Raw B: DB + AuthZ + Data lifecycle
 
 Branch `feat/pass-21-loop` @ `dab37db`. Read-only. Evidence comes from reading the migrations (I checked the latest definition of every function and policy cited here) and from scratch PGlite probes. The probes applied all 69 migrations to an in-memory PGlite and impersonated users as role `authenticated` with `request.jwt.claim.sub`. The probe scripts are in the session scratchpad and are not committed. Nothing touched a real database. No secrets were read.
 
@@ -227,7 +227,7 @@ Branch `feat/pass-21-loop` @ `dab37db`. Read-only. Evidence comes from reading t
 
 | Entity.column | States | Transitions / who | DB-enforced? | Stuck-state recovery |
 |---|---|---|---|---|
-| job_executions.status | queued → running → succeeded/failed/cancelled | runner (service) | CHECK on the value set only | `requeue_stalled_jobs` (0008:340), 10 min — OK |
+| job_executions.status | queued → running → succeeded/failed/cancelled | runner (service) | CHECK on the value set only | `requeue_stalled_jobs` (0008:340), 10 min, OK |
 | discovery_runs.status | queued, running, succeeded, partial, failed, refused | handler + `finish_discovery_run` | CHECK only | **None** (DB-003) |
 | score_recompute_requests.status | pending → running → done/failed/cancelled | claim fn; member may cancel (0023:95) | yes (no INSERT policy; cancel-only UPDATE) | A user can cancel. No automatic reclaim of a stale `running` |
 | learning_runs.status | requested, running, ready, insufficient, failed | analyze-performance | partial unique (0010:270) | The handler resumes by runId. No reaper (UNVERIFIED) |
@@ -235,11 +235,11 @@ Branch `feat/pass-21-loop` @ `dab37db`. Read-only. Evidence comes from reading t
 | enrollments.status | active, paused, parked, stopped | engine/session | CHECK only; firewall triggers | stopped by delete_org / firewall |
 | exchange_intros.state | requested → accepted/declined/withdrawn/stale; accepted → closed/stale | SECURITY DEFINER RPCs only (no write policy) | yes: functions check the current state, plus a CHECK tying decided_at to state | `exchange_expire` (0066:729) |
 | exchange_needs.status | draft, open, paused, fulfilled, expired, withdrawn | a member may set any value by UPDATE | value set only; no transition rules (for example withdrawn → open is allowed; reopening re-dates confirmation) | `exchange_expire` |
-| exchange_offerings.status | draft, active, paused | member | value set only | — (not closed on org delete: DB-001) |
-| exchange_reports.state | open → actioned/dismissed | platform only (deny-all RLS) | yes | — |
+| exchange_offerings.status | draft, active, paused | member | value set only | – (not closed on org delete: DB-001) |
+| exchange_reports.state | open → actioned/dismissed | platform only (deny-all RLS) | yes | – |
 | invitations | pending → accepted / revoked / expired | admin; invitee through the RPC | yes (RPC predicates + partial unique) | expiry by time |
-| join_requests.status | pending → approved/declined | admin | invoker function + RLS | — |
-| memberships (role, deleted_at) | live ↔ removed; role changes | admin; owner for the owner role | partial: owner guard, but no last-owner rule (DB-004) | — |
+| join_requests.status | pending → approved/declined | admin | invoker function + RLS | – |
+| memberships (role, deleted_at) | live ↔ removed; role changes | admin; owner for the owner role | partial: owner guard, but no last-owner rule (DB-004) | – |
 | organizations.deleted_at | live → soft-deleted | owner | yes (owner check) | **No purge** (DB-002) |
 
 ## Invariants
@@ -250,13 +250,13 @@ Branch `feat/pass-21-loop` @ `dab37db`. Read-only. Evidence comes from reading t
 | A deleted org's Exchange listings are not public | nowhere | select another org's offering after delete_organization (DB-001) |
 | A deleted workspace is eventually removed | nowhere (privacy page claim) | purge test (DB-002) |
 | A live org has ≥1 live owner | app only (team/actions.ts) | sole owner soft-deletes own row via REST (DB-004) |
-| Only an owner can make an owner | guard_membership_owner (0047) — except when there are 0 owners | admin self-promotes after the owner leaves (DB-004) |
+| Only an owner can make an owner | guard_membership_owner (0047): except when there are 0 owners | admin self-promotes after the owner leaves (DB-004) |
 | Erasure removes all identifiers for the person | partial, erase_contact (0037) | phone/LinkedIn/thread participants survive (DB-005) |
 | Retention applies to every configured org | enforce-retention, capped at 50 | 120-org sweep (DB-006) |
 | One live discovery run per query, and it terminates | unique index (0014:188); termination is not enforced | stale running run blocks claim (DB-003) |
 | A provider domain belongs to its verified owner | partial unique on any claim | squat probe (DB-007) |
 | The mailbox send cap is admin-controlled and bounded | not enforced | member sets daily_limit = 1e6 (DB-008) |
-| A sent message is immutable | guard_message_integrity (0051) | — (holds) |
-| Invite is single-use, email-bound and confirmed | accept_invitation (0047:743) | — (holds) |
-| Every table has RLS; every SECURITY DEFINER function pins search_path | migrations | — (holds; checked in the catalog) |
-| An offering or evidence row's org follows its provider/offering | triggers 0060:253, 0062:47 | — (holds) |
+| A sent message is immutable | guard_message_integrity (0051) | – (holds) |
+| Invite is single-use, email-bound and confirmed | accept_invitation (0047:743) | – (holds) |
+| Every table has RLS; every SECURITY DEFINER function pins search_path | migrations | – (holds; checked in the catalog) |
+| An offering or evidence row's org follows its provider/offering | triggers 0060:253, 0062:47 | – (holds) |

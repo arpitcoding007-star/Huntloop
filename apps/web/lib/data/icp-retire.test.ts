@@ -83,7 +83,7 @@ beforeEach(() => {
   followMock.mockResolvedValue({ searching: true });
 });
 
-describe("deleteIcpAction — PANEL-401", () => {
+describe("deleteIcpAction: PANEL-401", () => {
   it("removes an inactive ICP and stops its searches", async () => {
     responses["select:icps"] = [{ data: { id: ICP, is_active: false }, error: null }];
 
@@ -117,7 +117,7 @@ describe("deleteIcpAction — PANEL-401", () => {
   });
 });
 
-describe("activateIcpAction — PANEL-401", () => {
+describe("activateIcpAction: PANEL-401", () => {
   it("stops every other profile's search, even when this one describes none", async () => {
     responses["select:icps"] = [{ data: { id: ICP }, error: null }];
     responses["update:icps"] = [

@@ -89,7 +89,7 @@ export async function setMemberRoleAction(
         const remaining = await countOwners(db, orgId);
         if (remaining <= 1) {
           return fail(
-            "This is the last owner. Promote somebody else to owner first — an organisation with none cannot change its own settings or membership again.",
+            "This is the last owner. Promote somebody else to owner first. An organisation with none cannot change its own settings or membership again.",
           );
         }
       }
@@ -494,7 +494,7 @@ export async function inviteMemberAction(
           ? `Invitation emailed to ${email}. The link is below too, if you'd rather send it yourself.`
           : isEmailConfigured()
             ? `Invitation created for ${email}, but the email could not be sent. Send them the link below.`
-            : `Invitation created for ${email}. Send them the link below — this deployment has no email service connected.`,
+            : `Invitation created for ${email}. Send them the link below. This deployment has no email service connected.`,
       );
     },
     { minRole: "admin" },

@@ -37,7 +37,7 @@ export function LearningNewsCard({ org, news }: { org: string; news: LearningNew
       {news.proposed > 0 && (
         <p className="mt-1.5 text-ui text-fg">
           {news.proposed === 1 ? "One suggestion about" : `${news.proposed} suggestions about`} who to go after{" "}
-          {news.proposed === 1 ? "is" : "are"} waiting for your yes — nothing changes until you answer.
+          {news.proposed === 1 ? "is" : "are"} waiting for your yes. Nothing changes until you answer.
         </p>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -26,13 +26,13 @@ describe("nextAction", () => {
   });
 
   it("keeps the four legacy cases exactly", () => {
-    expect(legacyRecommendation("ignore", true, true)).toBe("No action — this one is out of scope.");
-    expect(legacyRecommendation("watch", true, true)).toBe("Keep monitoring — no reason to contact today.");
+    expect(legacyRecommendation("ignore", true, true)).toBe("No action. This one is out of scope.");
+    expect(legacyRecommendation("watch", true, true)).toBe("Keep monitoring. No reason to contact today.");
     expect(legacyRecommendation("warm", true, true)).toBe(
       "Research the current approach before contacting.",
     );
     expect(legacyRecommendation("hot", true, false)).toBe(
-      "Reach out — the fit is strong, though no dated trigger is on file yet.",
+      "Reach out: the fit is strong, though no dated trigger is on file yet.",
     );
   });
 
@@ -56,7 +56,7 @@ describe("nextAction", () => {
         lastTouch: { direction: "inbound", channel: "email", at: "2026-10-06T10:00:00Z" },
       }),
     );
-    expect(r.text).toBe("Next: Send the security brief — due 9 Oct.");
+    expect(r.text).toBe("Next: Send the security brief, due 9 Oct.");
   });
 
   it("flags an overdue next step", () => {

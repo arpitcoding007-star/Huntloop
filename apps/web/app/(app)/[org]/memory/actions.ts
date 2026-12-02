@@ -58,7 +58,7 @@ export async function saveMemoryAction(
   if (isOrgScope && scopeId) {
     return fail("An organisation-wide memory has no subject.", {
       scopeId:
-        "Leave this empty — organisation scope means the org itself, so there is nothing to point at.",
+        "Leave this empty. Organisation scope means the org itself, so there is nothing to point at.",
     });
   }
   if (!isOrgScope && !scopeId) {

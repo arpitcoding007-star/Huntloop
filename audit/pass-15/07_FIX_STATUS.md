@@ -1,4 +1,4 @@
-# Pass 15 — fix status
+# Pass 15: fix status
 
 Fixed in the same session, uncommitted. Verified with `npm run verify` (all green: web 284, ai 238, providers 20, db migrations 371, migrator 9, security leads 59, rules 150, jobs 417, crm 81, ui 42, site audit, build, bundle) and Playwright (316 passed, 4 skipped). Not run against a real database or vendor.
 
@@ -43,6 +43,6 @@ Fixed in the same session, uncommitted. Verified with `npm run verify` (all gree
 | TEST-001 | Fixed (follow-up) | `lib/data/merge-actions.test.ts` (8 cases) |
 | DEBT-003 | Triaged | Every cast is an untyped row or shared client surface, with its reason beside it; `audit.mjs` DEBT-003 caps the count at 104 |
 | DEBT-001 | Kept by design | Toast is mounted at the root on purpose (layout comment); ActionRail is a design-brief component, tree-shaken |
-| PROD-001 | **Open — outside the repo** | Vercel apex certificate or `NEXT_PUBLIC_SITE_URL`; env vars; apply 0048, 0049 and 0050 |
+| PROD-001 | **Open: outside the repo** | Vercel apex certificate or `NEXT_PUBLIC_SITE_URL`; env vars; apply 0048, 0049 and 0050 |
 | CRM-002/003/005, MAP-003, PERF-001 | Open | CRM needs a live HubSpot portal; MAP-003 needs a design decision; PERF-001 is covered by `[org]/loading.tsx` for every org page |
 | DEBT-002, env aliases | Withdrawn | Proxy blocks kitchen-sink in production; aliases already documented |

@@ -1,4 +1,4 @@
-# Pass 21 — raw D: Jobs, Outreach, Money
+# Pass 21: raw D: Jobs, Outreach, Money
 
 Commit `dab37db`, branch `feat/pass-21-loop`. Read-only audit. No provider calls, no sends.
 Offline run: `npm test -w @huntloop/jobs` → verify-jobs + simulation, **PASS 35/35, exit 0** (no test covers the defects below).
@@ -7,7 +7,7 @@ Labels: CONFIRMED = proven by reading code paths end to end (or test); LIKELY = 
 
 ---
 
-## Highs I tried to disprove first (held up — not findings)
+## Highs I tried to disprove first (held up: not findings)
 
 | Claim checked | Verdict | Evidence |
 |---|---|---|
@@ -38,7 +38,7 @@ Labels: CONFIRMED = proven by reading code paths end to end (or test); LIKELY = 
   - `retrySend` excludes `send_attempted_at is not null`, so the UI offers no way out.
 - **Impact:** You get this state whenever an invocation is killed mid-send (JOB-202) or the post-send record write fails (`send-message.ts:551-563`, which also writes no `error`). After that, each tick adds one more failed `send_message` row for each stuck message, forever. The inbox shows the message as approved and pending, not "delivery unknown", so no one checks the Sent folder. Stuck rows are the oldest in their org's lane, so each one also takes a permanent slot in that org's 50-row `due_sends_fair` window. An org with 50 of them sends nothing more.
 - **Root cause:** The "delivery unknown" outcome is recorded only on the job row. The sweeper treats `error is null` as "still sendable".
-- **Fix (smallest):** In the `send_attempted_at` branch (and the `recordError` branch), write `messages.error = 'Delivery unknown — check the Sent folder…'` with the service role (the 0051 guard only blocks sessions). Add `and m.send_attempted_at is null` to both `due_sends_fair` CTEs (new migration) and to the fallback query in `schedule-sends.ts:51-60`.
+- **Fix (smallest):** In the `send_attempted_at` branch (and the `recordError` branch), write `messages.error = 'Delivery unknown: check the Sent folder…'` with the service role (the 0051 guard only blocks sessions). Add `and m.send_attempted_at is null` to both `due_sends_fair` CTEs (new migration) and to the fallback query in `schedule-sends.ts:51-60`.
 - **Acceptance:** A message with `send_attempted_at` set and `sent_at` null is enqueued at most once. Its `error` reads "Delivery unknown". It drops out of `due_sends_fair`.
 - **Test to add:** verify-jobs: run the `send_attempted_at` case and assert an `update:messages` with `error` matching /Delivery unknown/. verify-migrations: such a row is not returned by `due_sends_fair`.
 - **Effort:** S

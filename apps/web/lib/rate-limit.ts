@@ -275,7 +275,7 @@ async function consumeOne(
     if (isMissingLimiterSchema(error)) {
       Sentry.captureMessage(
         "Rate limiting is unenforceable: consume_rate_limit() is missing. " +
-          "Apply packages/db/migrations/0005_rate_limits.sql — see SETUP.md " +
+          "Apply packages/db/migrations/0005_rate_limits.sql. See SETUP.md " +
           "step 3. Refusing model calls until then.",
         "error",
       );
@@ -342,7 +342,7 @@ export function rateLimitMessage(decision: RateLimitDecision): string {
     // Says nothing about why. The cause is a deployment misconfiguration, and
     // "this server has an AI key but no database" is a map of what to attack.
     return (
-      "This feature is temporarily unavailable. The team has been notified — " +
+      "This feature is temporarily unavailable. The team has been notified, and " +
       "nothing you did caused this."
     );
   }

@@ -644,7 +644,7 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
     const refused = isDefiniteRefusal(reason);
     await scope
       .update("messages", {
-        error: (refused ? reason : `Delivery unknown — check the Sent folder. ${reason}`).slice(0, 2000),
+        error: (refused ? reason : `Delivery unknown. Check the Sent folder. ${reason}`).slice(0, 2000),
         ...(refused ? { send_attempted_at: null } : {}),
       })
       .eq("id", messageId);
@@ -1069,7 +1069,7 @@ function absolute(token: unknown, prefix: string): string | null {
  * required element when handed null is the bug this file just fixed.
  */
 function withFooter(body: string, url: string | null, postalAddress: string | null): string {
-  const parts = [body, "\n\n—"];
+  const parts = [body, "\n\n--"];
   if (postalAddress) parts.push(`\n${postalAddress}`);
   if (url) parts.push(`\nIf you'd rather not hear from us: ${url}`);
   return parts.join("");

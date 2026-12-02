@@ -1,6 +1,6 @@
 # The Huntloop audit program
 
-A repeatable, phased review of the whole product — not a checklist someone runs
+A repeatable, phased review of the whole product, not a checklist someone runs
 once before a launch and never again.
 
 | File | What it is |
@@ -10,7 +10,7 @@ once before a launch and never again.
 | [BACKLOG.md](BACKLOG.md) | Every finding as a task: priority, effort, dependencies |
 | [ROADMAP.md](ROADMAP.md) | Those tasks sequenced into releases |
 | Earlier passes | Passes 11 to 14, the September full-system audit, `VERIFICATION.md`, `UX-REVIEW.md` and `AGENT-REACH.md` were archived on 26 Nov 2026. They are in Git at the `pre-cleanup` tag; their finding IDs stay in [BACKLOG.md](BACKLOG.md) |
-| [pass-15/](pass-15/00_SUMMARY.md) | The fifteenth pass (2026-11-01, `8021d3f` + working tree): production origin fails TLS, removed and merged companies kept emailing, merge dropped evidence, and the two free evidence sources overclaimed — fixed in the same session, see `07_FIX_STATUS.md` |
+| [pass-15/](pass-15/00_SUMMARY.md) | The fifteenth pass (2026-11-01, `8021d3f` + working tree): production origin fails TLS, removed and merged companies kept emailing, merge dropped evidence, and the two free evidence sources overclaimed: fixed in the same session, see `07_FIX_STATUS.md` |
 | Passes 16 and 17 | Archived on 26 Nov 2026 (in Git at the `pre-cleanup` tag). Later passes cite their finding IDs where they were still open |
 | [pass-20/](pass-20/00_SUMMARY.md) | The twentieth pass (2026-11-20, `32b0c6f`): dashboard and panel wiring. 59 findings (0 Critical, 9 High). Outreach stalls on two common paths (parked enrollments, stranded approved mail), inference reaches the UI labelled as fact, two loaders select missing columns and swallow the error, and a deleted ICP keeps its paid search running |
 | [pass-22/](pass-22/README.md) | The twenty-second pass (2026-11-24): independent end-to-end verification of all documented capabilities on an isolated stack, plus production probes. found 3 not working, 12 partial, 5 not implemented (1, 8 and 2 after the fixes); production runs no engine, AI, data or email |
@@ -34,7 +34,7 @@ So the program splits in two, and the split is the whole design:
 - **Requires judgement** → `FINDINGS.md`, owned by a person. Is the visual
   hierarchy right? Is the ICP model correct? Is this the right order to build
   in? A script that scored these would be inventing a measurement it never
-  made — which is precisely the failure [§7](../README.md) exists to prevent,
+  made: which is precisely the failure [§7](../README.md) exists to prevent,
   turned against ourselves.
 
 When a finding moves from the second category to the first, that is progress
@@ -46,11 +46,11 @@ This is a **single-tenant SaaS product behind authentication**, not a content
 website. Two phases therefore mean something different here than the generic
 names suggest, and pretending otherwise would generate busywork:
 
-- **Phase 8 (SEO)** — Technical SEO applies (crawler policy, canonical URLs,
+- **Phase 8 (SEO)**: Technical SEO applies (crawler policy, canonical URLs,
   metadata, indexability). *Content* SEO largely does not: there is no public
   content surface today. The honest finding is that the marketing site does not
   exist, not that its keyword density is poor.
-- **Phase 10 (Analytics & growth)** — There is no analytics implementation to
+- **Phase 10 (Analytics & growth)**: There is no analytics implementation to
   audit. The finding is the absence, and the deliverable is a measurement plan,
   not a review of dashboards that were never built.
 
@@ -62,7 +62,7 @@ and the one that makes it a program rather than an event:
 ```
 1. Audit          Read the code. Run the tools. Record what is, not what
                   the plan says should be.
-2. Identify       Write findings with evidence — file:line, command output,
+2. Identify       Write findings with evidence: file:line, command output,
                   a reproduction. A finding with no evidence is an opinion.
 3. Prioritize     Severity × reach × cost-to-fix. See the scale below.
 4. Task           One task per finding, with effort and dependencies.
@@ -89,7 +89,7 @@ Medium that takes a week, when both are queued behind nothing.
 
 ---
 
-## Phase 1 — Repository & infrastructure
+## Phase 1: Repository & infrastructure
 
 **Structure.** Folder layout · unused files and dependencies · duplicate code ·
 architecture · coding standards · naming conventions · environment
@@ -101,7 +101,7 @@ deployment configuration · CI/CD · containerization · build optimization.
 *Automated:* `REPO-01` Node floor consistency · `REPO-02` undocumented env vars
 · `REPO-CI-*` the four CI gates.
 
-## Phase 2 — Frontend
+## Phase 2: Frontend
 
 **UI.** Layout consistency · typography · spacing scale · color system ·
 responsive behaviour · design consistency · component reuse · dark mode ·
@@ -112,7 +112,7 @@ readability · interaction design · accessibility · mobile · desktop.
 
 *Automated:* `UX-404` / `UX-ERR` / `UX-GERR` route-level boundaries exist.
 
-## Phase 3 — Features
+## Phase 3: Features
 
 **Authentication.** Login · registration · password reset · session management ·
 authorization · role-based access.
@@ -124,7 +124,7 @@ becomes a task.
 *Automated:* `NAV-01` no nav item links to a nonexistent route ·
 `FEAT-FIXTURE` no screen still renders fixtures.
 
-## Phase 4 — Backend
+## Phase 4: Backend
 
 **API.** Architecture · consistency · request validation · response handling ·
 error handling · versioning · rate limiting.
@@ -132,7 +132,7 @@ error handling · versioning · rate limiting.
 **Database.** Schema · relationships · indexing · migrations · query
 optimization · data integrity · backups.
 
-## Phase 5 — Security
+## Phase 5: Security
 
 **Authentication.** Password hashing · session security · token handling · JWT
 validation · cookie flags.
@@ -147,12 +147,12 @@ upload · secret management · environment variable exposure.
 `SEC-ADMIN` no service-role client in `apps/` · `SEC-SPEND` every model-calling
 path resolves its org · `SEC-VAL` runtime validation on action inputs.
 
-> `SEC-ADMIN` is checked twice on purpose — here and in
-> `packages/db/scripts/check-admin-imports.ts` — because plan D2 rates
+> `SEC-ADMIN` is checked twice on purpose, here and in
+> `packages/db/scripts/check-admin-imports.ts`: because plan D2 rates
 > cross-tenant leakage as the one Critical risk with no recovery. Two cheap
 > checks on the highest-severity risk is not redundancy worth trimming.
 
-## Phase 6 — Performance
+## Phase 6: Performance
 
 **Frontend.** Bundle size · lazy loading · code splitting · assets · images ·
 fonts · caching.
@@ -162,29 +162,29 @@ strategy.
 
 *Automated:* `PERF-01` internal links use the router rather than full reloads.
 
-## Phase 7 — Accessibility
+## Phase 7: Accessibility
 
 Keyboard navigation · screen readers · semantic HTML · ARIA · color contrast ·
 focus indicators · form labelling · accessibility at every breakpoint.
 
 Contrast is measured, not eyeballed: every foreground token is checked against
-all five surface tokens. See the note in `packages/ui/src/tokens.css` — the
+all five surface tokens. See the note in `packages/ui/src/tokens.css`, the
 muted-text token was moved after measurement showed the documented ratio was
 wrong.
 
-## Phase 8 — SEO
+## Phase 8: SEO
 
 **Technical.** Metadata · structured data · sitemap · robots · canonical URLs ·
 Open Graph · Twitter cards.
 
 **Content.** Heading hierarchy · keywords · internal linking · URL structure ·
-indexability. *(See the scope note above — mostly N/A until a public surface
+indexability. *(See the scope note above. Mostly N/A until a public surface
 exists.)*
 
 *Automated:* `SEO-ROBOTS` · `SEO-SITEMAP` · `SEO-BASE` · `SEO-OG` ·
 `SEO-MW` (crawler routes are not behind the auth guard) · `SEO-ICON`.
 
-## Phase 9 — Testing
+## Phase 9: Testing
 
 **Automated.** Unit · integration · end-to-end · API · security.
 
@@ -193,7 +193,7 @@ exists.)*
 *Automated:* `TEST-*` per-workspace test scripts · `TEST-E2E` a browser suite
 exists.
 
-## Phase 10 — Analytics & growth
+## Phase 10: Analytics & growth
 
 **Analytics.** Event tracking · funnels · user journeys · retention ·
 conversion.
@@ -226,5 +226,5 @@ Two rules learned from writing the existing ones:
    highest-severity risk is worse than no check, because it teaches people to
    skim past it.
 2. **Assert the value, not the file.** `SEC-CSP` originally passed because
-   `next.config.ts` contained the string `script-src` — inside a comment
+   `next.config.ts` contained the string `script-src`, inside a comment
    explaining why there isn't one yet. It now parses the header value.

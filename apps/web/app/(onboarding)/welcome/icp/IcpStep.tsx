@@ -446,7 +446,7 @@ export function IcpStep({
       {saved && !state.result ? (
         <div className="mt-1.5 flex max-w-2xl flex-wrap items-start gap-3">
           <p className="max-w-lg flex-1 text-body leading-prose text-fg-muted">
-            Your saved profile. Change anything that&rsquo;s wrong — this decides
+            Your saved profile. Change anything that&rsquo;s wrong, because this decides
             what counts as a good opportunity.
           </p>
           <Button variant="ghost" size="sm" onClick={() => void run()}>
@@ -455,7 +455,7 @@ export function IcpStep({
         </div>
       ) : (
         <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
-          Drafted from your website — every line says which sentence it came from.
+          Drafted from your website. Every line says which sentence it came from.
           Correct anything that&rsquo;s wrong. This decides what counts as a good
           opportunity.
         </p>
@@ -467,7 +467,7 @@ export function IcpStep({
           className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
         >
           <span className="font-medium text-warning-text">No model is connected.</span>{" "}
-          This is a worked example showing the shape of an answer — no model
+          This is a worked example showing the shape of an answer. No model
           drafted it for your business. Add{" "}
           <span className="font-mono text-caption text-fg">ANTHROPIC_API_KEY</span> to{" "}
           <span className="font-mono text-caption text-fg">apps/web/.env.local</span> to
@@ -483,7 +483,7 @@ export function IcpStep({
           className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
         >
           This was drafted from a worked example rather than a real reading of
-          your site — the research step ran without a model connected. Go back
+          your site: the research step ran without a model connected. Go back
           and re-run it for a profile grounded in your own pages.
         </p>
       )}
@@ -549,7 +549,7 @@ export function IcpStep({
               basis={basisOf("triggers")}
               confidence={confidenceOf("triggers")}
               placeholder="e.g. Raised funding in the last 90 days"
-              hint="Events that happen at a point in time — not standing characteristics."
+              hint="Events that happen at a point in time, not standing characteristics."
             />
           </CardBody>
         </Card>
@@ -806,7 +806,7 @@ function ReachBar({ reach, pending }: { reach: ReachState | null; pending: boole
           {reach.unmapped.slice(0, 4).map((u) => (
             <li key={u.field} className="text-caption leading-normal text-fg-muted">
               <span className="text-fg-secondary">{u.values.slice(0, 2).join(", ")}</span>
-              {u.values.length > 2 && ` +${u.values.length - 2}`} — {u.reason}
+              {u.values.length > 2 && ` +${u.values.length - 2}`} – {u.reason}
               {u.handledElsewhere && (
                 <span className="text-fg-secondary"> {u.handledElsewhere}</span>
               )}
@@ -819,13 +819,13 @@ function ReachBar({ reach, pending }: { reach: ReachState | null; pending: boole
           is still free rather than a week later from an empty pipeline. */}
       {reach?.total !== null && reach?.total !== undefined && reach.total > 50_000 && (
         <p className="mt-2 text-caption leading-normal text-warning-text">
-          That&rsquo;s very broad — Huntloop will surface a lot that isn&rsquo;t
+          That&rsquo;s very broad. Huntloop will surface a lot that isn&rsquo;t
           a fit. Adding an industry or a size band narrows it sharply.
         </p>
       )}
       {reach?.total !== null && reach?.total !== undefined && reach.total > 0 && reach.total < 50 && (
         <p className="mt-2 text-caption leading-normal text-fg-muted">
-          That&rsquo;s a small, precise market. Fine for account-based selling —
+          That&rsquo;s a small, precise market. Fine for account-based selling, though
           you may also want to import your target list directly.
         </p>
       )}

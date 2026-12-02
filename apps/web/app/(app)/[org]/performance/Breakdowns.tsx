@@ -24,7 +24,7 @@ const TABS: { key: BreakdownKey; label: string }[] = [
   { key: "product", label: "Product" },
 ];
 
-const pct = (r: number | null) => (r === null ? "—" : `${Math.round(r * 100)}%`);
+const pct = (r: number | null) => (r === null ? "–" : `${Math.round(r * 100)}%`);
 
 export function Breakdowns({
   org,

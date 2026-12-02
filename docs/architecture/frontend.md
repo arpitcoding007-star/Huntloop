@@ -19,7 +19,7 @@ Route groups are folder conventions, not URL segments.
 | `(auth)` | `/login`, `/signup` | Magic link + Google |
 | `(onboarding)` | `/welcome/*` | Seven-step setup |
 | `(app)` | `/orgs`, `/[org]/*` | The product |
-| — | `/invite/[token]`, `/unsubscribe/[token]`, `/kitchen-sink` | Public, token-scoped or design gallery |
+| – | `/invite/[token]`, `/unsubscribe/[token]`, `/kitchen-sink` | Public, token-scoped or design gallery |
 
 ## The product destinations
 
@@ -95,7 +95,7 @@ read it. Icons are names, mapped to Lucide components in
 The registry and `Sidebar` support an `unbuilt` flag that renders an item as a **label rather
 than a link**. For most of the project's life two thirds of the nav pointed at
 404s. The rule is: the flag comes off in the same commit that adds the page.
-All 19 have had it removed, so no item carries it today — **keep the flag and
+All 19 have had it removed, so no item carries it today. **Keep the flag and
 the rule**, because `NAV-01` in `scripts/audit.mjs` fails the build for a nav
 item pointing at a route that does not exist, which makes "add the label, not
 the link" the cheaper option rather than a discipline to remember.
@@ -139,7 +139,7 @@ stateDiagram-v2
   live: connected and migrated
 ```
 
-`no-schema` is a **normal step in setup**, not a crash — you get keys before you
+`no-schema` is a **normal step in setup**, not a crash. You get keys before you
 get tables. It used to surface as a 404 on every page, which reads as "the app
 is broken" rather than "you have one command left to run".
 
@@ -148,11 +148,11 @@ Two different banners, and the difference is the point:
 | Component | Answers | Quiet when |
 |---|---|---|
 | `DataSourceBanner` | "Is this deployment connected to a database?" | `source === "live"` |
-| `DemoFigures` | "Are *this screen's* figures invented?" | Never — a screen renders it or does not |
+| `DemoFigures` | "Are *this screen's* figures invented?" | Never: a screen renders it or does not |
 
 `DemoFigures` has no quiet state on purpose. A screen renders it while its
 numbers do not come from the database, and stops on the commit that wires it
-up — a change a reviewer can see, unlike a banner that silently stops
+up: a change a reviewer can see, unlike a banner that silently stops
 appearing. The `FEAT-DEMO` audit check fails the build if a `/[org]` screen
 does neither.
 
@@ -179,7 +179,7 @@ inventing a fact.
 {% hint style="info" %}
 This is **not** an authorization check. RLS is the authorization check.
 Everything here decides what to *render*. Hiding a button is a courtesy, not a
-control — the moment it is treated as a control, someone will move a policy out
+control: the moment it is treated as a control, someone will move a policy out
 of Postgres to match.
 {% endhint %}
 
@@ -196,7 +196,7 @@ Formerly `middleware.ts`; Next 16 deprecated that name. Three jobs, in order:
    on a navigation.
 2. **Bounce anonymous visitors off `/[org]/*`.** A convenience, not the boundary.
 3. **Mint the per-request CSP nonce**, and put it on the *request* headers as
-   well as the response — that is how Next learns it and stamps it onto its own
+   well as the response. That is how Next learns it and stamps it onto its own
    inline bootstrap scripts.
 
 Public prefixes, each for a stated reason:
@@ -204,7 +204,7 @@ Public prefixes, each for a stated reason:
 `/unsubscribe`, `/api/unsubscribe`, `/discover`, `/for`, `/compare`.
 
 When Supabase is unconfigured, or the schema is not applied, the guard passes
-everything through — otherwise demo mode would be unreachable.
+everything through: otherwise demo mode would be unreachable.
 
 ## Theming
 
@@ -214,26 +214,26 @@ and rendered into `data-theme` server-side for a flash-free first paint. Only
 resolves from `matchMedia` before any content paints and keeps following the OS
 live via a `change` listener.
 
-Light is **not an inversion of Dark** — it derives from the reference report
+Light is **not an inversion of Dark**. It derives from the reference report
 screenshots (warm paper canvas, white cards, rust/amber flag accent). See
 [Design system](design-system.md).
 
 ## Accessibility
 
-* A skip link is the **first focusable element in the document** — every
+* A skip link is the **first focusable element in the document**, every
   authenticated page renders ~17 nav items before `<main>`.
 * The mobile drawer closes on `Escape`; a nav dismissible only by pointer is a
   keyboard trap on the one breakpoint where it covers the page.
 * `DataTable` rows without `onRowClick` are **not focusable**, because they do
   nothing.
-* Nothing is communicated by colour alone — priority ships with the word and a
+* Nothing is communicated by colour alone. Priority ships with the word and a
   dot shape.
 * `eslint-plugin-jsx-a11y` runs in CI; 90 Playwright tests cover focus order and
   responsive behaviour on desktop and mobile viewports.
 
 ## Performance
 
-* Internal links use `next/link` — enforced by `PERF-01`.
+* Internal links use `next/link`, enforced by `PERF-01`.
 * `npm run audit:bundle` budgets the **shared client chunks** after a build and
   fails CI if they grow.
 * PostHog is server-side (`posthog-node`) rather than the ~50 kB browser SDK.

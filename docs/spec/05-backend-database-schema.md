@@ -1,5 +1,5 @@
 ---
-description: Backend / Database / Data Schema — the complete data architecture of Huntloop (79 tables), ownership and access rules, lifecycle, and the inconsistencies found.
+description: Backend / Database / Data Schema. The complete data architecture of Huntloop (79 tables), ownership and access rules, lifecycle, and the inconsistencies found.
 ---
 
 # 5 · Backend / Database / Data Schema
@@ -38,11 +38,11 @@ description: Backend / Database / Data Schema — the complete data architecture
 | Keys | `id uuid primary key default gen_random_uuid()` | Composite PKs: `attention_snoozes`, `demand_state`, `notification_preferences`, `memory_evidence`, `preference_state` |
 | Tenancy | Every tenant row has `org_id uuid not null references organizations(id) on delete cascade` | Four tables above |
 | Timestamps | `created_at`, `updated_at` (`touch_updated_at` trigger) on mutable tables | Append-only tables have no `updated_at`: `audit_logs`, `human_overrides`, `provider_calls`, `rate_limits`, `preference_signals`, `evidence_citations`, `icp_versions`, `memory_evidence`, `discovery_results`, `company_merges`, `competitor_evidence`, `contact_fit_scores` |
-| Soft delete | `deleted_at timestamptz` on **31 tables** (`activities, campaigns, companies, company_gaps, company_problems, company_triggers, competitors, contact_points, conversations, discovery_queries, enrollments, evidence, icps, learning_runs, mailboxes, memberships, memories, messages, opportunities, organizations, people, personas, products, provider_accounts, scoring_rules, sequence_steps, sequences, sources, subscriptions, threads`) | **No RLS policy filters on `deleted_at`** — hiding deleted rows is application-side (S-06). Hard deletes happen in erasure, account/workspace deletion, and prune functions |
+| Soft delete | `deleted_at timestamptz` on **31 tables** (`activities, campaigns, companies, company_gaps, company_problems, company_triggers, competitors, contact_points, conversations, discovery_queries, enrollments, evidence, icps, learning_runs, mailboxes, memberships, memories, messages, opportunities, organizations, people, personas, products, provider_accounts, scoring_rules, sequence_steps, sequences, sources, subscriptions, threads`) | **No RLS policy filters on `deleted_at`**: hiding deleted rows is application-side (S-06). Hard deletes happen in erasure, account/workspace deletion, and prune functions |
 | Vocabularies | `text` + `CHECK (x = ANY (ARRAY[…]))` rather than Postgres enums, except the 10 above | Six status columns have **no** CHECK (S-02) |
 | Money | integer cents (`cost_cents numeric(…)` for AI; `value_cents bigint`; `estimated_value_cents bigint` + 3-letter currency CHECK) | Provider credits are not money (tracked as `credits int`) |
 | JSON | `jsonb` for criteria, payloads, traces, settings | `plans.limits` and `organizations.settings` are unvalidated shapes (S-03) |
-| Polymorphic refs | `*_type` + `*_id` with **no FK** | `evidence`, `ai_runs`, `ai_decisions`, `enrichment_records`, `external_ids`, `human_overrides`, `provider_calls`, `activities (ref_type/ref_id)`, `demand_signals (source_type/id)` — S-05 |
+| Polymorphic refs | `*_type` + `*_id` with **no FK** | `evidence`, `ai_runs`, `ai_decisions`, `enrichment_records`, `external_ids`, `human_overrides`, `provider_calls`, `activities (ref_type/ref_id)`, `demand_signals (source_type/id)`, S-05 |
 | Identity of users | `auth.users(id)` (Supabase) mirrored to `public.profiles` by trigger `handle_new_user` | `profiles` is a projection; `auth.users` wins |
 | Naming | snake_case plural tables; `*_at` timestamps; `*_by` actor ids; `is_*` booleans | |
 | RLS pattern | `tenant_read` = `org_id IN (select user_org_ids())`; `tenant_write` = `has_org_role(org_id,'member')` (admin on org-level tables) | Personal tables key on `user_id = auth.uid()` |
@@ -52,7 +52,7 @@ description: Backend / Database / Data Schema — the complete data architecture
 
 Legend: **Own** = who creates/owns the rows · **Acc** = effective access (R = read by members, W = write by member+, A = admin+, E = engine/service-role only, P = personal to `user_id`). Column lists are abridged to what matters; see the generated reference for all.
 
-### 3.1 Identity, tenancy, plans, accounting — `T-100`
+### 3.1 Identity, tenancy, plans, accounting: `T-100`
 
 | Table | Purpose | Key columns | Own / Acc | Lifecycle |
 |---|---|---|---|---|
@@ -69,7 +69,7 @@ Legend: **Own** = who creates/owns the rows · **Acc** = effective access (R = r
 | `notification_preferences` | Digest on/off, hour, timezone | PK (org,user) | P | |
 | `attention_snoozes` | Per-user Needs-you snoozes | PK (org,user,item_key), `snoozed_until` ≤ 30 d | P | |
 
-### 3.2 Product definition, discovery, scoring configuration — `T-200`
+### 3.2 Product definition, discovery, scoring configuration: `T-200`
 
 | Table | Purpose | Key columns / rules | Acc |
 |---|---|---|---|
@@ -85,15 +85,15 @@ Legend: **Own** = who creates/owns the rows · **Acc** = effective access (R = r
 | `score_recompute_requests` | "Rescore all" with cursor | `reason`, `status` (5), `cursor`, counts | R; member may cancel |
 | `provider_accounts` | Per-org capability→vendor choice, budget | UNIQUE(org,capability), `monthly_credit_limit`, `credential_status` | **A** |
 
-### 3.3 Companies, people, contactability — `T-300`
+### 3.3 Companies, people, contactability: `T-300`
 
 | Table | Purpose | Key columns / rules |
 |---|---|---|
-| `companies` | One row per domain per org | UNIQUE(org, `canonical_domain`) (**not** partial on `deleted_at`, S-07), `name`, firmographics, `tech_stack[]`, `funding jsonb`, `leadership jsonb`, `discovered_via`, `parent_company_id`, `merged_into_id`, request/last-checked markers (`research_requested_at`, `last_enriched_at`, `last_signal_checked_at`). Policies: insert/select/update (no delete policy — soft delete is an UPDATE) |
+| `companies` | One row per domain per org | UNIQUE(org, `canonical_domain`) (**not** partial on `deleted_at`, S-07), `name`, firmographics, `tech_stack[]`, `funding jsonb`, `leadership jsonb`, `discovered_via`, `parent_company_id`, `merged_into_id`, request/last-checked markers (`research_requested_at`, `last_enriched_at`, `last_signal_checked_at`). Policies: insert/select/update (no delete policy. Soft delete is an UPDATE) |
 | `company_domains` | Alternate domains | UNIQUE(org,domain), `kind`, `asserted_by` |
 | `external_ids` | Provider ids → entity | UNIQUE(org,provider,provider_id), polymorphic `entity_id` |
-| `merge_candidates` | Proposed duplicates | UNIQUE(org,a,b), `matched_on` (5), `status` pending/merged/rejected — **never written (resolver unreachable)** |
-| `company_merges` | Audit of merges | `winner_id`, `loser_id`, `moved jsonb`, `method`, `reverted_at` — **never read or written by the app** |
+| `merge_candidates` | Proposed duplicates | UNIQUE(org,a,b), `matched_on` (5), `status` pending/merged/rejected, **never written (resolver unreachable)** |
+| `company_merges` | Audit of merges | `winner_id`, `loser_id`, `moved jsonb`, `method`, `reverted_at`, **never read or written by the app** |
 | `people` | Contacts | `company_id`, `title`, `seniority_rank`, `is_decision_maker`, `employment_status`, `last_verified_at`, `persona_id` |
 | `contact_points` | Email/phone/LinkedIn | UNIQUE(org,kind,value), `verification_status`, `confidence`, `provider` |
 | `enrichment_records` | Append-only provider answers | `entity_type/id`, `provider`, `field`, `value`, `cost_cents`, `raw` |
@@ -101,12 +101,12 @@ Legend: **Own** = who creates/owns the rows · **Acc** = effective access (R = r
 | `contact_frequency` | Cadence counters per address | UNIQUE(org,email), `sends_30d`, `last_sent_at`, `last_reply_at` (maintained by SQL only) |
 | `suppressions` | Do-not-contact | `kind email / domain`, `value`, `value_hash`, `is_erasure_residue` |
 
-### 3.4 Evidence and intelligence — `T-400`
+### 3.4 Evidence and intelligence: `T-400`
 
 | Table | Purpose | Key rules |
 |---|---|---|
 | `evidence` | **One row per claim** (the epistemic core) | `kind claim_kind`; CHECKs `evidence_fact_needs_source`, `evidence_unknown_has_no_confidence`; `subject_type ∈ company / opportunity / contact / signal / competitor` + `subject_id` (no FK); `source_id?`, `source_url`, `excerpt`, `event_date`, `observed_at`, `superseded_by→evidence`, `reliability`, `field`, `contradicted`, `claim_hash`, `live_source_key`; soft delete |
-| `evidence_citations` | Extra citations of one claim | Read policy only — **no code references** (S-01) |
+| `evidence_citations` | Extra citations of one claim | Read policy only. **No code references** (S-01) |
 | `source_documents` | Fetched pages | UNIQUE(org,content_hash), `url_hash` |
 | `source_events` | Normalised events (§33) | `event_type`, `kind claim_kind`, `company_id?` |
 | `company_triggers` | Why-now triggers | `trigger_type`, `event_date`, `strength` CHECK; soft delete |
@@ -116,7 +116,7 @@ Legend: **Own** = who creates/owns the rows · **Acc** = effective access (R = r
 | `competitor_evidence` | Join: profile field → evidence | UNIQUE(org,competitor,evidence,field) |
 | `company_competitor_signals` | Prospect↔competitor relationship | UNIQUE(org,company,competitor,relationship); `relationship` check (uses/evaluating/former/partner/mentions) |
 
-### 3.5 Opportunities, decisions, history — `T-500`
+### 3.5 Opportunities, decisions, history: `T-500`
 
 | Table | Purpose | Key rules |
 |---|---|---|
@@ -127,7 +127,7 @@ Legend: **Own** = who creates/owns the rows · **Acc** = effective access (R = r
 | `outcomes` | What happened | `kind reply / positive / meeting / proposal / won / lost / disqualified`, `value_cents`, `reason`, `reason_category`, `competitor_id`, `recorded_by` |
 | `activities` | **Append-only relationship ledger** | `kind` (17), `channel` (7), `direction` (3), `actor_type`, `origin trigger / manual / backfill`, `ref_type/ref_id` (idempotent projection), `product_feedback`; CHECKs `manual_shape`, `has_subject`, `ref_pair`; manual rows insertable/updatable by author; system rows projected by triggers `project_*_activity` |
 
-### 3.6 Outreach — `T-600`
+### 3.6 Outreach: `T-600`
 
 | Table | Purpose | Key rules |
 |---|---|---|
@@ -137,9 +137,9 @@ Legend: **Own** = who creates/owns the rows · **Acc** = effective access (R = r
 | `enrollments` | Opportunity in campaign | UNIQUE(org,campaign,opportunity); `status` (**no CHECK**), `current_step`, `next_action_at`, `parked_reason`, `redraft_note` (≤ length CHECK), `mailbox_id` |
 | `threads` | Email conversations | `status` (**no CHECK**; open/snoozed/closed), `classification` (reply label), `assignee_id`, `provider_thread_id`, `participants[]` |
 | `messages` | Drafts, sent, inbound | `direction`, bodies, **`evidence_ids uuid[]`** (claims a draft may rest on), `ai_generated`, `approved_by`, `scheduled_at`, `sent_at` + `provider_message_id` (**CHECK `messages_sent_has_provider_id`**), unsubscribe token in `message_unsubscribe_tokens` since `0047`, edit trail (`edited_by/at`, `original_subject/body_text`), reject trail, `applied_memory_ids[]` |
-| `message_events` | delivered/bounced/replied/… | `kind` (8; includes `opened`,`clicked` — no tracking implemented, S-04) |
+| `message_events` | delivered/bounced/replied/… | `kind` (8; includes `opened`,`clicked`. No tracking implemented, S-04) |
 
-### 3.7 Memory, learning, assistant — `T-700`
+### 3.7 Memory, learning, assistant: `T-700`
 
 | Table | Purpose | Key rules |
 |---|---|---|
@@ -152,10 +152,10 @@ Legend: **Own** = who creates/owns the rows · **Acc** = effective access (R = r
 | `learning_findings` | Proposals | `kind` (10), closed citation arrays (opportunities, companies, sources, people, queries, competitors, themes), `proposal jsonb`, `status pending / approved / rejected`, `applied_type/id`; CHECK `decision` ties status to decider |
 | `conversations` / `conversation_messages` | Agent & assistant chats | `scope opportunity / workspace` with CHECK `scope_subject`; `product_id?`; UNIQUE(org,opportunity,user); messages hold `citations jsonb`, `actions jsonb`, `applied_memory_ids[]`; **owner-only RLS** |
 
-### 3.8 Demand — `T-800`
+### 3.8 Demand: `T-800`
 `demand_signals` (statement per source; UNIQUE(org,source_type,source_id,statement)), `demand_themes` (status proposed/open/planned/shipped/wont/rejected/merged; origin model|user), `demand_state` (one row per org; grouping request/last-run).
 
-### 3.9 Engine, providers, misc — `T-900`
+### 3.9 Engine, providers, misc: `T-900`
 
 | Table | Purpose | Notes |
 |---|---|---|
@@ -268,27 +268,27 @@ Cascade behaviour: deleting an `organizations` row cascades to all tenant tables
 | Opportunities & scores | Engine (`score_opportunity`) or Analyze | New score row per computation; human overrides recorded | Archive (status) / soft delete |
 | Activities | Triggers (system) + users (manual) | Append-only (manual rows editable by author, soft-deletable) | Retained; text redacted on contact erasure |
 | Messages | Engine drafts / sync / users | Edit keeps original; approve → send | Retained; bodies redacted on erasure |
-| Jobs | Engine/users | attempts/status | Not pruned automatically (no retention on `job_executions`/`ai_runs`/`provider_calls`/`audit_logs`) — S-08 |
-| Rate limits, provider cache, public research | Engine | — | pg_cron / purge functions |
+| Jobs | Engine/users | attempts/status | Not pruned automatically (no retention on `job_executions`/`ai_runs`/`provider_calls`/`audit_logs`), S-08 |
+| Rate limits, provider cache, public research | Engine | – | pg_cron / purge functions |
 | Personal learning data | The person's own actions | Pause/reset/forget/export | Signals kept 180 days; reset deletes; deleted with account |
 | Audit logs | `recordAudit` | Append-only | Retained |
 
 ## 7 · Existing schema vs required changes
 
-### 7.1 Inconsistencies and gaps found (S-nn) — no change has been made
+### 7.1 Inconsistencies and gaps found (S-nn): no change has been made
 
 | ID | Finding | Evidence | Severity | Required change (if confirmed) |
 |---|---|---|---|---|
 | S-01 | **Tables with no reader or no writer:** `company_merges` (never touched by app), `evidence_citations` (no code), `subscriptions` (no code), `events` (one writer, no reader); `merge_candidates` is written only by an unreachable handler | grep of `apps/` and `packages/` | Medium | Wire or drop (DEC-07/DEC-03); do not leave "decorative" tables |
 | S-02 | **Status columns with no CHECK:** `mailboxes.status`, `campaigns.status`, `enrollments.status`, `threads.status`, `ai_runs.status`, `job_executions.status`, `subscriptions.status` | `0004`; constraint lists | Medium | Add CHECKs matching the values code writes (needs an inventory of values; additive but must not reject existing rows) |
 | S-03 | **Quota fail-open:** `organizations.plan_id` is nullable (default `'free'`); `plans.limits` is unvalidated JSON; `usage_limit()` returns NULL for an absent key and NULL means unlimited | `0007`; `lib/data/plans.ts` comments | Medium | `NOT NULL` on `plan_id`; CHECK that `limits` has the five keys |
-| S-04 | **Vocabulary wider than implementation:** `mailboxes.provider='smtp'` (no adapter — only `gmail.ts`, `outlook.ts`), `message_events.kind` `opened`/`clicked` (appear only as TypeScript union members in `lib/data/inbox.ts`; nothing emits them) | CHECKs vs `packages/jobs/src/mailbox/*` | Low | Narrow or document as reserved |
-| S-05 | **Polymorphic references without FK** (list in §2) — orphans possible if a subject is hard-deleted | schema | Low–Medium | Accept (documented) or add deferred integrity checks in tests |
+| S-04 | **Vocabulary wider than implementation:** `mailboxes.provider='smtp'` (no adapter, only `gmail.ts`, `outlook.ts`), `message_events.kind` `opened`/`clicked` (appear only as TypeScript union members in `lib/data/inbox.ts`; nothing emits them) | CHECKs vs `packages/jobs/src/mailbox/*` | Low | Narrow or document as reserved |
+| S-05 | **Polymorphic references without FK** (list in §2). Orphans possible if a subject is hard-deleted | schema | Low–Medium | Accept (documented) or add deferred integrity checks in tests |
 | S-06 | **Soft-deleted rows remain visible to any member through PostgREST/RLS**; hiding relies on every query adding `deleted_at IS NULL`. Exports and any new loader that forgets the filter will leak "removed" records | 0 of 140 policies reference `deleted_at` | Medium | Add `deleted_at IS NULL` to `tenant_read` for soft-deleted tables, or views; verify with the isolation suite |
-| S-07 | **Unique keys include soft-deleted rows:** `companies (org_id, canonical_domain)` is not partial, and `deleteCompanyAction` is a soft delete → **re-adding a removed company's domain fails** with "already on your list… the existing one is the one to edit", while the list hides it. *Derived from reading the code and constraint; not reproduced in a browser* | `companies/actions.ts`; constraint `companies_org_id_canonical_domain_key` | Medium (probably BROKEN) | Restore-on-re-add, or partial unique index `WHERE deleted_at IS NULL` (affects merge/identity logic — design needed) |
+| S-07 | **Unique keys include soft-deleted rows:** `companies (org_id, canonical_domain)` is not partial, and `deleteCompanyAction` is a soft delete → **re-adding a removed company's domain fails** with "already on your list… the existing one is the one to edit", while the list hides it. *Derived from reading the code and constraint; not reproduced in a browser* | `companies/actions.ts`; constraint `companies_org_id_canonical_domain_key` | Medium (probably BROKEN) | Restore-on-re-add, or partial unique index `WHERE deleted_at IS NULL` (affects merge/identity logic, design needed) |
 | S-08 | **No retention** on `job_executions`, `ai_runs`, `provider_calls`, `audit_logs`, `message_events`, `events`, `source_events`, `source_documents`; unbounded growth | no prune functions beyond rate limits/provider cache/public research | Low now, Medium at scale | Define retention per table |
-| S-09 | **Ownership not tied to membership:** `opportunities.owner_id`, `threads.assignee_id`, `approved_by` reference `auth.users`, not `memberships`; a removed member can remain an owner | FKs | Low | App check exists in `assignOpportunityAction`? (not verified) — add DB guard or a cleanup on member removal |
-| S-10 | **Schema gate sentinel lags code:** `LATEST_TABLE` is a *single* table — `hubspot_connections` (0028) on `main` though `main` needs through 0039; `user_questions` (0044) on the branch though 0045 is needed. A partially migrated database can pass the gate | `apps/web/lib/schema.ts` | Medium | Probe per-migration RPCs (`migration_00NN_applied`) as `db:doctor` already does |
+| S-09 | **Ownership not tied to membership:** `opportunities.owner_id`, `threads.assignee_id`, `approved_by` reference `auth.users`, not `memberships`; a removed member can remain an owner | FKs | Low | App check exists in `assignOpportunityAction`? (not verified). Add DB guard or a cleanup on member removal |
+| S-10 | **Schema gate sentinel lags code:** `LATEST_TABLE` is a *single* table. `hubspot_connections` (0028) on `main` though `main` needs through 0039; `user_questions` (0044) on the branch though 0045 is needed. A partially migrated database can pass the gate | `apps/web/lib/schema.ts` | Medium | Probe per-migration RPCs (`migration_00NN_applied`) as `db:doctor` already does |
 | S-11 | **Weak default salt:** `public_research.ip_hash` uses `PUBLIC_RESEARCH_SALT ?? "huntloop-public-research"`; an unset salt makes IPv4 hashes brute-forceable if the table leaks (service-role-only table) | `packages/jobs/src/public-research.ts:225` | Low | Require the env var when the feature is on |
 | S-12 | **Duplicate bundle file** `COMBINED-0024-0027.sql` sits beside numbered migrations (verified equal to the four by the test) | migrations dir | Low | **Resolved:** the file was deleted in the November cleanup; `migrate.ts` applies the numbered files |
 | S-13 | **Migrations applied by hand**, no ledger table in the database (only `migration_00NN_applied` probe RPCs from 0031) | `db:doctor` | Medium | Adopt a migration ledger/tool (REC-04) |
@@ -300,14 +300,14 @@ Cascade behaviour: deleting an `organizations` row cascades to all tenant tables
 | ID | Need | Evidence | Status |
 |---|---|---|---|
 | MIS-01 | Billing: payment method, invoices, webhook event log, entitlement history | `subscriptions` only | MISSING |
-| — | Notification inbox | PRD §11 | MISSING (not required unless DEC) |
-| — | Migration ledger | S-13 | MISSING |
-| — | API keys / webhooks-out for tenants | none specified | N/A |
-| — | MFA/SSO factors | provided by Supabase Auth if enabled | UNCLEAR |
-| — | Backups metadata | platform-level | UNCLEAR |
+| – | Notification inbox | PRD §11 | MISSING (not required unless DEC) |
+| – | Migration ledger | S-13 | MISSING |
+| – | API keys / webhooks-out for tenants | none specified | N/A |
+| – | MFA/SSO factors | provided by Supabase Auth if enabled | UNCLEAR |
+| – | Backups metadata | platform-level | UNCLEAR |
 
 ### 7.3 Deprecated / superseded structures
-`organizations.settings -> 'voice' -> 'competitors'` (free-text competitor names) predates `competitors`; still read by the message writer as "don't claim to be a tool they use" — PARTIALLY superseded (COMMAND §10.1 still edits it). `conversations_workspace_idx` (one workspace conversation per person) dropped in `0045`. `COMBINED-0024-0027.sql` is a convenience bundle. `docs/architecture/data-model.md` is out of date.
+`organizations.settings -> 'voice' -> 'competitors'` (free-text competitor names) predates `competitors`; still read by the message writer as "don't claim to be a tool they use". PARTIALLY superseded (COMMAND §10.1 still edits it). `conversations_workspace_idx` (one workspace conversation per person) dropped in `0045`. `COMBINED-0024-0027.sql` is a convenience bundle. `docs/architecture/data-model.md` is out of date.
 
 ### 7.4 Potential security issues (database layer)
 
@@ -317,8 +317,8 @@ Cascade behaviour: deleting an `organizations` row cascades to all tenant tables
 | S-11 | default salt | Low | above |
 | S-16 | **71 SECURITY DEFINER functions** bypass RLS by design; each must authorise its caller internally. All pin `search_path`; the isolation suite exercises many, but a full per-function authorisation review was **not** performed here | Medium (review gap) | REC-13 |
 | S-17 | Message bodies and prospect PII are stored in clear text at the application layer (platform disk encryption only); mailbox/CRM tokens are app-encrypted | Info | Acceptable if documented in the privacy notice (DEF-08) |
-| S-18 | `plans_read USING (true)` is intentional public price data | Info | — |
-| S-19 | Members (not only admins) can write most tenant tables, including `scoring_rules`, `sources`, `campaigns` — consistent with "member = operator" but broader than the admin-only org tables | Info | Confirm (DEC-15) |
+| S-18 | `plans_read USING (true)` is intentional public price data | Info | – |
+| S-19 | Members (not only admins) can write most tenant tables, including `scoring_rules`, `sources`, `campaigns`. Consistent with "member = operator" but broader than the admin-only org tables | Info | Confirm (DEC-15) |
 
 ### 7.5 Migration requirements before the code can be trusted in production
 
@@ -328,7 +328,7 @@ Cascade behaviour: deleting an `organizations` row cascades to all tenant tables
 | Ordering | `0044` before the first sign-in on the new code (new RPC `export_my_learning`, `user_questions`); `0045` drops an index and adds `conversations.product_id` (code tolerates absence by dropping focus) |
 | Process | Apply in a single transaction via the generated `pending-migrations.sql` (gitignored), by someone with `DATABASE_URL` |
 | Gate | Bump `LATEST_TABLE` in the same change that adds a migration (currently inconsistent, S-10) |
-| Rollback | None provided — migrations are forward-only; take a backup/PITR point first (MIS-03) |
+| Rollback | None provided: migrations are forward-only; take a backup/PITR point first (MIS-03) |
 
 ## 8 · Sensitive-data handling
 
@@ -346,5 +346,5 @@ Cascade behaviour: deleting an `organizations` row cascades to all tenant tables
 
 `audit_logs` for member/invitation/settings/privacy actions (coverage not enumerated); `activities` for relationship history (ledger, trigger-projected, idempotent on `(org, ref_type, ref_id, kind)`); `icp_versions` for profile history; `opportunity_scores` for scoring history with provenance; `ai_runs` + `provider_calls` for spend; `human_overrides` + `outcomes` for learning labels; `evidence.superseded_by` for claim history. No generic row-version history exists.
 
-## 10 · Recommendations (RECOMMENDED — not requirements)
+## 10 · Recommendations (RECOMMENDED: not requirements)
 REC-04 (migration ledger), REC-10 (CI drift check against the generated reference), REC-13 (definer-function authorisation review), plus fixes for S-02/S-03/S-06/S-07/S-10/S-11 once the owner confirms them (see Gap Report).

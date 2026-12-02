@@ -1,4 +1,4 @@
-# Pass 20 — findings
+# Pass 20: findings
 
 **Counts: Critical 0 · High 9 · Medium 31 · Low 19 (59).** Commit `32b0c6f`.
 
@@ -15,7 +15,7 @@ Findings are grouped under six root causes (RC-1…RC-6, defined in [00_SUMMARY.
 
 ## High
 
-### [High] PANEL-301 — Starting or resuming a campaign never restarts its enrollments (RC-1)
+### [High] PANEL-301: Starting or resuming a campaign never restarts its enrollments (RC-1)
 - Confidence: CONFIRMED. I re-read it in Phase 3. No trigger or code anywhere sets `parked` back to `active` on a campaign change; the only un-park is the per-row Resume at `outreach/actions.ts:379`.
 - Where:
   - `packages/jobs/src/handlers/advance-enrollments.ts:146-149`
@@ -28,14 +28,14 @@ Findings are grouped under six root causes (RC-1…RC-6, defined in [00_SUMMARY.
     return "stopped";
   }
   ```
-- Repro / trace: Create a campaign (it starts as `draft`) → enrol opportunities (the enrol message says "Nothing sends while the campaign is draft — start it from Outreach") → the next tick parks every enrollment → start the campaign → nothing is ever drafted again. Pause and then resume does the same.
+- Repro / trace: Create a campaign (it starts as `draft`) → enrol opportunities (the enrol message says "Nothing sends while the campaign is draft. Start it from Outreach") → the next tick parks every enrollment → start the campaign → nothing is ever drafted again. Pause and then resume does the same.
 - Impact: The documented order (create, enrol, start) yields zero drafts and zero sends. The Reach Out stage looks running and is not. The only workaround is per-row Resume in a list capped at 200.
 - Root cause: The parent state ("campaign not running") is written onto child rows, and nothing reverses it.
 - Fix: Hold instead of park: push `next_action_at` forward and leave `status='active'`. Or, when `saveCampaignAction` moves a campaign to `active`, re-activate the enrollments whose `parked_reason='The campaign is not running.'`.
-- Effort: S · Depends on: — · Mechanizable: yes. Jobs test: enrol into a draft, tick, activate, tick, then expect a draft message.
+- Effort: S · Depends on, · Mechanizable: yes. Jobs test: enrol into a draft, tick, activate, tick, then expect a draft message.
 - Status vs last pass: New
 
-### [High] PANEL-302 — Approved mail refused once is stranded forever, while the copy says it will send later (RC-1)
+### [High] PANEL-302: Approved mail refused once is stranded forever, while the copy says it will send later (RC-1)
 - Confidence: CONFIRMED. In Phase 3, both sweep paths filter on `m.error is null` (`0056:136,149`; `schedule-sends.ts:57`). The only writer that clears `error` is the success path (`send-message.ts:534`).
 - Where: `packages/jobs/src/handlers/send-message.ts:174-180` (cadence/cap through `can_contact`), `:289-296` (email quota), and the unsubscribe-URL and postal-address refusals. `apps/web/app/(app)/[org]/inbox/actions.ts:282` (approve refuses once `scheduled_at` is set).
 - Evidence:
@@ -50,7 +50,7 @@ Findings are grouped under six root causes (RC-1…RC-6, defined in [00_SUMMARY.
 - Effort: S · Mechanizable: yes. Test: every non-permanent refusal leaves `error` null.
 - Status vs last pass: New
 
-### [High] PANEL-201 — Phrase-match competitor links and model paraphrases are shown as facts (RC-3)
+### [High] PANEL-201: Phrase-match competitor links and model paraphrases are shown as facts (RC-3)
 - Confidence: CONFIRMED
 - Where:
   - Writer: `packages/jobs/src/handlers/resolve-competitor-mentions.ts:271-272`
@@ -69,7 +69,7 @@ Findings are grouped under six root causes (RC-1…RC-6, defined in [00_SUMMARY.
 - Effort: S · Mechanizable: yes. Lint: `<ClaimBadge kind="fact"` with a literal kind fails.
 - Status vs last pass: New
 
-### [High] PANEL-103 — "Why now" and the outreach angle reach the action queue without an inference label or date (RC-3)
+### [High] PANEL-103: "Why now" and the outreach angle reach the action queue without an inference label or date (RC-3)
 - Confidence: CONFIRMED
 - Where: `apps/web/app/(app)/[org]/needs-you/NeedsYouList.tsx:187-191` (also the dashboard rail); `lib/data/needs-you.ts:139,151`; `opportunities/[id]/page.tsx:298` (outreach angle as a bare `<p>`)
 - Evidence: `<dt>Why now</dt><dd …>{item.context.whyNow}</dd>`. There is no `ClaimBadge` and no `why_now_written_at`. The detail page uses `Prose inferred writtenAt=…` for the same field.
@@ -79,7 +79,7 @@ Findings are grouped under six root causes (RC-1…RC-6, defined in [00_SUMMARY.
 - Effort: S · Mechanizable: partly. Test: every `why_now`/`outreach_angle` render site has a badge.
 - Status vs last pass: New. TRUST-301 is fixed on the detail page only.
 
-### [High] PANEL-101 — The opportunity Agent saves the canned example as a real, cited answer (RC-2)
+### [High] PANEL-101: The opportunity Agent saves the canned example as a real, cited answer (RC-2)
 - Confidence: CONFIRMED. In Phase 3, `lib/ai/agent.ts:84-89` returns `{ ok: true, source: "unconfigured", answer: example(input) }`, and `opportunities/[id]/actions.ts:174-176` uses `outcome.result.answer` without checking `source`.
 - Where: `apps/web/app/(app)/[org]/opportunities/[id]/actions.ts:174-190`
 - Evidence: `if (!outcome.ok) return fail(outcome.error); const answer = outcome.result.answer;`. Compare `refreshWhyNowAction` in the same file, which has `if (result.source !== "live") return fail(...)`.
@@ -90,7 +90,7 @@ Findings are grouped under six root causes (RC-1…RC-6, defined in [00_SUMMARY.
 - Effort: S · Mechanizable: yes. Grep or lint: every caller that persists AI output branches on `result.source` (it would also catch PANEL-406).
 - Status vs last pass: New
 
-### [High] PANEL-102 — Contact fit on the opportunity page selects a column that does not exist; ordering by fit is dead on live data (RC-4)
+### [High] PANEL-102: Contact fit on the opportunity page selects a column that does not exist; ordering by fit is dead on live data (RC-4)
 - Confidence: CONFIRMED. In Phase 3, `contact_fit_scores` (0016:94-140) has `reason`, not `explanation`.
 - Where: `apps/web/lib/data/opportunities.ts:353-363`; `opportunity-map.ts:603-604`; `opportunities/[id]/page.tsx:312-324`
 - Evidence:
@@ -106,7 +106,7 @@ Findings are grouped under six root causes (RC-1…RC-6, defined in [00_SUMMARY.
 - Effort: S · Mechanizable: yes. A CI check that parses `.from(t).select("…")` literals against `schema-reference.md` (the subagent's scratch checker found this and PANEL-115).
 - Status vs last pass: New
 
-### [High] PANEL-202 — Analyze "Save" blindly upserts, overwriting company provenance and the human-set priority (RC-5)
+### [High] PANEL-202: Analyze "Save" blindly upserts, overwriting company provenance and the human-set priority (RC-5)
 - Confidence: CONFIRMED (code). Attaching to a removed company is LIKELY; saving a domain whose company was soft-deleted would settle it.
 - Where: `apps/web/app/(app)/[org]/analyze/actions.ts:196-231`
 - Evidence:
@@ -121,7 +121,7 @@ Findings are grouped under six root causes (RC-1…RC-6, defined in [00_SUMMARY.
 - Effort: M · Mechanizable: yes. Test: saving over a `competitor:` company leaves `discovered_via` unchanged.
 - Status vs last pass: New
 
-### [High] PANEL-203 — CSV import fails outright if any row's domain was ever removed or merged (RC-5)
+### [High] PANEL-203: CSV import fails outright if any row's domain was ever removed or merged (RC-5)
 - Confidence: CONFIRMED. In Phase 3, `unique (org_id, canonical_domain)` is not partial (`0003:44`), and the pre-read filters `.is("deleted_at", null)` (`imports/actions.ts:171`).
 - Where: `apps/web/app/(app)/[org]/imports/actions.ts:166-197`
 - Evidence: The pre-read skips removed rows, `toInsert` then includes them, the insert hits 23505, and the action returns `The companies could not be imported: duplicate key…`. No row from the file lands. `saveCompanyAction` handles this case (`companies/actions.ts:87-117`); the importer does not.
@@ -131,7 +131,7 @@ Findings are grouped under six root causes (RC-1…RC-6, defined in [00_SUMMARY.
 - Effort: S · Mechanizable: yes. Test: import over a soft-deleted domain.
 - Status vs last pass: New
 
-### [High] PANEL-401 — Deleting (or emptily replacing) the active ICP leaves its paid discovery search running daily (RC-1)
+### [High] PANEL-401: Deleting (or emptily replacing) the active ICP leaves its paid discovery search running daily (RC-1)
 - Confidence: CONFIRMED. In Phase 3, `deleteIcpAction` (`settings/icp/actions.ts:297-314`) only soft-deletes the ICP. `claim_due_discovery_queries` (`0038:20-40`) filters `is_enabled` and `deleted_at` on the query and never joins `icps`. No trigger in any migration disables a query when its ICP is removed.
 - Where: the above, plus `packages/jobs/src/first-run.ts:133-139,160-170,216,253` (`retireSuperseded` runs only after a new non-empty query is built) and `discover-companies.ts:121-127` (a missing ICP means no exclusions are applied).
 - Repro / trace: (a) Activate an ICP B that has only a name. B's translation is empty, so A's query is never retired, while the UI says "Discovery and scoring now follow it." Removing A, which the UI allows once it is inactive, leaves A's query running. (b) `deleteIcpAction` has no server-side "not active" check, so the active ICP can be deleted directly.
@@ -154,14 +154,14 @@ Findings are grouped under six root causes (RC-1…RC-6, defined in [00_SUMMARY.
 | PANEL-305 | Redraft on a non-active enrollment deletes the draft, and no new draft ever comes | CONFIRMED | `inbox/actions.ts:520-552` | The enrollment update has no status guard, the message is soft-deleted, and `due_enrollments_fair` requires `active`. The UI says "appears within a few minutes" | Require an active enrollment and a non-zero row count before deleting | S | RC-1 |
 | PANEL-306 | The assistant reads the *oldest* 40 and 60 turns, so recent context and answers drop off after about 30 exchanges | CONFIRMED | `assistant/actions.ts:66-72`; `lib/data/assistant.ts:91-97` | `.order("created_at",{ascending:true}).limit(40)`. The question and answer share a `created_at`, so their order is undefined | Order descending, limit, then reverse; add a tiebreaker | S | RC-4 |
 | PANEL-307 | AI reply classification is shown as a bare badge and cannot be corrected, though it drives suppression, sequence stops, opportunity status and learning | CONFIRMED | `InboxView.tsx:226-227`; `sync-mailbox.ts:262-290,395-412` | The confidence sits in `message_events.payload` and is never shown. No relabel action | AI badge plus confidence; a "Wrong label" action that reverses the side-effects | M | RC-3 |
-| PANEL-308 | Any member can raise a campaign to autonomous sending, and nothing is audited | CONFIRMED | `outreach/actions.ts:42-90` (default `minRole`) | `autonomy_level` "decides whether messages leave without a human reading them" | Require admin for autonomy ≥2; `recordAudit('campaign.autonomy_changed')` | S | — |
-| PANEL-310 | "Run analysis" waits up to an hour while the copy says "next engine tick" | CONFIRMED | `packages/jobs/src/runner.ts:285-290` (`HOURLY` set); `learn/actions.ts` | Requested runs are picked up only by the hourly `schedule_learning` | Use a non-hourly sweeper for requests, or fix the copy | S | — |
+| PANEL-308 | Any member can raise a campaign to autonomous sending, and nothing is audited | CONFIRMED | `outreach/actions.ts:42-90` (default `minRole`) | `autonomy_level` "decides whether messages leave without a human reading them" | Require admin for autonomy ≥2; `recordAudit('campaign.autonomy_changed')` | S | – |
+| PANEL-310 | "Run analysis" waits up to an hour while the copy says "next engine tick" | CONFIRMED | `packages/jobs/src/runner.ts:285-290` (`HOURLY` set); `learn/actions.ts` | Requested runs are picked up only by the hourly `schedule_learning` | Use a non-hourly sweeper for requests, or fix the copy | S | – |
 | PANEL-311 | The inbox loads every thread with every message and event, unbounded | LIKELY (settle with PostgREST `max_rows`) | `lib/data/inbox.ts:76-89` | No `.limit` or `.range`. PERF-301's indexes fixed the join cost, not the payload size | Page by `last_message_at`; cap embeds; show "N of M" | M | RC-4 |
 | PANEL-205 | `company_gaps` is read and rendered on every company and opportunity view, but nothing writes it | CONFIRMED | `lib/data/company-intel.ts:79-85`; `BriefSections.tsx:168-170` | grep finds `company_gaps` only in that loader and in migrations | Emit gaps from `research_company`, or drop them from the loader and the copy | M | RC-6 |
 | PANEL-206 | `resolve_entity` runs only after `discover_companies`, so Merge review never sees duplicates from CSV, manual entry, scan, Analyze or competitor customers | CONFIRMED | `discover-companies.ts:298-303` (the only producer) | Debt #1 is wired for one creation path of six | Add a sweeper for companies with no resolve run | M | RC-6 |
 | PANEL-207 | "Seen in N sources" counts distinct URLs, not sources | CONFIRMED | `0022_evidence_dedupe.sql:100-103`; `EvidenceList.tsx:112-113` | A summary and the full article from one feed count as 2 sources | Count distinct `coalesce(source_id, host(url))` | S | RC-3 |
 | PANEL-208 | Unbounded reads silently truncate at PostgREST `max_rows`: Companies list, per-source evidence and document counts, Demand weights, import person dedupe | LIKELY (settle with `max_rows`) | `lib/data/company.ts:53-58`; `hunt-source.ts:117-123,151-155`; `demand.ts:53,69-75`; `imports/actions.ts:282-289` | No `.limit`, `.range` or `head:true` counts | Paginate; count with `head:true` or an RPC | M | RC-4 |
-| PANEL-209 | CSV files of 1–2 MB fail with an opaque framework error, though the form promises 2 MB | LIKELY (post a 1.5 MB CSV) | `lib/validation.ts:328`; `next.config.ts` (no `serverActions.bodySizeLimit`) | Next's default body limit for server actions is 1 MB | Set `bodySizeLimit: '2mb'`, or cap at 1 MB on the client | S | — |
+| PANEL-209 | CSV files of 1–2 MB fail with an opaque framework error, though the form promises 2 MB | LIKELY (post a 1.5 MB CSV) | `lib/validation.ts:328`; `next.config.ts` (no `serverActions.bodySizeLimit`) | Next's default body limit for server actions is 1 MB | Set `bodySizeLimit: '2mb'`, or cap at 1 MB on the client | S | – |
 | PANEL-210 | The Competitors list counts removed companies and words inferences as fact ("12 prospects use them"), disagreeing with the detail page | CONFIRMED | `lib/data/competitor-intel.ts:131-136` vs `:266-268`; `CompetitorList.tsx:174-177` | No company `deleted_at` filter on the list | Filter on an inner join; reword or badge | S | RC-3 |
 | PANEL-211 | `scan_source` attaches evidence to removed or merged-away companies | CONFIRMED (code) | `scan-source.ts:284-286,306-308` | Looks up by `canonical_domain` with no `deleted_at` filter and no `merged_into_id` follow | Follow `merged_into_id`; skip or restore removed rows | S | RC-5 |
 | PANEL-212 | Intelligence evidence rows don't say which company they are about | CONFIRMED | `lib/data/intelligence.ts:80-82` (doesn't select `subject_id`) | "Raised a Series B" with no subject | Select `subject_id`, resolve names, link | S | RC-3 |
@@ -170,13 +170,13 @@ Findings are grouped under six root causes (RC-1…RC-6, defined in [00_SUMMARY.
 | PANEL-404 | The Activity log misses most of what its empty state promises (settings, mailboxes, HubSpot, exports) | CONFIRMED | `settings/activity/page.tsx`; `lib/audit-labels.ts:20-40` | `recordAudit` is called only from team, competitors, outreach and sources. Labels such as `mailbox.connected` and `data.exported` have no emitter | Call `recordAudit` in the admin, settings and integration actions | S | RC-6 |
 | PANEL-405 | The Ops board swallows read errors and shows "Nothing has failed" | CONFIRMED | `lib/data/ops.ts:96-168` | `(dead.data ?? [])`; `.error` is never checked | Return an `unreadable` flag per section | S | RC-4 |
 | PANEL-406 | With no AI key, "Draft from my ICP" saves template rules into the live database as `origin:'drafted'` | CONFIRMED | `lib/ai/rules.ts:62-67`; `settings/scoring/actions.ts:115-140` | `source:"unconfigured"` is ignored | Refuse to persist when unconfigured | S | RC-2 |
-| PANEL-104 | "What changed" (debt #13) resets on any refresh or action, so it vanishes once the user interacts | CONFIRMED | `dashboard/MarkSeen.tsx:15`; `dashboard/page.tsx:101` | The cookie is written on every mount, and actions revalidate the layout | Write it on `pagehide`, or keep a `prev` cookie for the session | S | — |
-| PANEL-105 | "Hunt now" (debt #2) promises results when the engine isn't driven or discovery is paused, and queues a full rescore on every click | CONFIRMED (code) | `dashboard/actions.ts:28-37`; `lib/data/engine.ts:300` | `askResearchAction` checks `engineReadiness`; `huntNowAction` doesn't | Check `engineReadiness` and `backlogState` first; no recompute | S | — |
+| PANEL-104 | "What changed" (debt #13) resets on any refresh or action, so it vanishes once the user interacts | CONFIRMED | `dashboard/MarkSeen.tsx:15`; `dashboard/page.tsx:101` | The cookie is written on every mount, and actions revalidate the layout | Write it on `pagehide`, or keep a `prev` cookie for the session | S | – |
+| PANEL-105 | "Hunt now" (debt #2) promises results when the engine isn't driven or discovery is paused, and queues a full rescore on every click | CONFIRMED (code) | `dashboard/actions.ts:28-37`; `lib/data/engine.ts:300` | `askResearchAction` checks `engineReadiness`; `huntNowAction` doesn't | Check `engineReadiness` and `backlogState` first; no recompute | S | – |
 | PANEL-106 | Needs-you, the dashboard and the shell badge treat query errors as "nothing" | CONFIRMED | `packages/db/src/needs-you.ts:464-736`; `lib/data/dashboard.ts:168`; `lib/data/chrome.ts:26` | 11 queries with no `.error` check; `.catch(() => 0)` | Surface errors on the core queries | S | RC-4 |
-| PANEL-107 | The Agent panel shows each exchange twice after asking | LIKELY (not run live) | `opportunities/[id]/AgentPanel.tsx:76`; `actions.ts:208` | `[...history, ...added]` plus a revalidated `history` | Reset `added` when `history` changes | S | — |
+| PANEL-107 | The Agent panel shows each exchange twice after asking | LIKELY (not run live) | `opportunities/[id]/AgentPanel.tsx:76`; `actions.ts:208` | `[...history, ...added]` plus a revalidated `history` | Reset `added` when `history` changes | S | – |
 | PANEL-108 | The Opportunities list caps at 500, and its notice says filtering reaches the rest, which it can't (filters run in the browser) | CONFIRMED | `opportunities/page.tsx:85-86`; `lib/data/opportunities.ts:93-122` | The loader takes no filter params | Server-side filters, or honest copy | M | RC-4 |
-| PANEL-109 | Pipeline loads every opportunity unbounded; extras are capped at 2000 with no order | LIKELY | `lib/data/team.ts:113-122`; `lib/data/pipeline.ts:26-31` | — | Bound it, count it, and say when it's truncated | S | RC-4 |
-| PANEL-110 | "Work it out again" (why-now) and the Agent ignore company-level evidence, which is where triggers live | LIKELY | `opportunities/[id]/actions.ts:81,379` (`subject_type='opportunity'` only) | Signal writers store `subject_type='company'` (`scan-source.ts:336`, `fetch-company-signals.ts:115,225`, and others) | Reuse `evidenceFor` (both subjects) | S | — |
+| PANEL-109 | Pipeline loads every opportunity unbounded; extras are capped at 2000 with no order | LIKELY | `lib/data/team.ts:113-122`; `lib/data/pipeline.ts:26-31` | – | Bound it, count it, and say when it's truncated | S | RC-4 |
+| PANEL-110 | "Work it out again" (why-now) and the Agent ignore company-level evidence, which is where triggers live | LIKELY | `opportunities/[id]/actions.ts:81,379` (`subject_type='opportunity'` only) | Signal writers store `subject_type='company'` (`scan-source.ts:336`, `fetch-company-signals.ts:115,225`, and others) | Reuse `evidenceFor` (both subjects) | S | – |
 | PANEL-115 | Settings → You "Is it working?" selects `messages.approved_at`, which doesn't exist, so it always reports 0 on live data | CONFIRMED | `lib/data/personal-learning.ts:367-373,382` | `approved_at` exists only on `scoring_rules` (`0010:71`); the drafts error isn't checked | Use `sent_at`, or add the column | S | RC-4 |
 
 ## Low

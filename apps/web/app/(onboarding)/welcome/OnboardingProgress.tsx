@@ -189,7 +189,7 @@ export function OnboardingProgress() {
               href={`/${encodeURIComponent(org)}/dashboard`}
               className="hl-focusable ml-auto inline-flex items-center gap-1 rounded-sm text-fg-muted hover:text-fg"
             >
-              Finish later — open workspace
+              Finish later and open workspace
               <ArrowRight className="size-3.5" strokeWidth={1.75} />
             </Link>
           )}

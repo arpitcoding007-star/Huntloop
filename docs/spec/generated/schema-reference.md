@@ -49,40 +49,40 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `activities_actor_type_check` — `CHECK ((actor_type = ANY (ARRAY['user'::text, 'system'::text, 'contact'::text])))`
-- CHECK `activities_body_check` — `CHECK (((body IS NULL) OR (length(body) <= 10000)))`
-- CHECK `activities_body_is_manual` — `CHECK (((body IS NULL) OR (origin = 'manual'::text)))`
-- CHECK `activities_channel_check` — `CHECK ((channel = ANY (ARRAY['email'::text, 'linkedin'::text, 'phone'::text, 'meeting'::text, 'chat'::text, 'other'::text, 'system'::text])))`
-- CHECK `activities_direction_check` — `CHECK ((direction = ANY (ARRAY['outbound'::text, 'inbound'::text, 'internal'::text])))`
-- CHECK `activities_has_subject` — `CHECK (((opportunity_id IS NOT NULL) OR (company_id IS NOT NULL)))`
-- CHECK `activities_kind_check` — `CHECK ((kind = ANY (ARRAY['discovered'::text, 'email_sent'::text, 'email_received'::text, 'email_bounced'::text, 'email_complained'::text, 'email_unsubscribed'::text, 'draft_rejected'::text, 'stage_changed'::text, 'priority_changed'::text, 'owner_changed'::text, 'override_recorded'::text, 'outcome_recorded'::text, 'note'::text, 'call'::text, 'meeting'::text, 'message'::text, 'connection_request'::text])))`
-- CHECK `activities_manual_shape` — `CHECK (((origin <> 'manual'::text) OR ((actor_id IS NOT NULL) AND (actor_type = 'user'::text) AND (kind = ANY (ARRAY['note'::text, 'call'::text, 'meeting'::text, 'message'::text, 'connection_request'::text])))))`
-- CHECK `activities_origin_check` — `CHECK ((origin = ANY (ARRAY['trigger'::text, 'manual'::text, 'backfill'::text])))`
-- CHECK `activities_ref_pair` — `CHECK (((ref_type IS NULL) = (ref_id IS NULL)))`
-- CHECK `activities_ref_type_check` — `CHECK (((ref_type IS NULL) OR (ref_type = ANY (ARRAY['opportunity'::text, 'message'::text, 'message_event'::text, 'outcome'::text, 'human_override'::text]))))`
-- CHECK `activities_summary_check` — `CHECK (((length(summary) >= 1) AND (length(summary) <= 500)))`
-- FK `activities_actor_id_fkey` — `FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `activities_company_id_fkey` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
-- FK `activities_opportunity_id_fkey` — `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
-- FK `activities_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `activities_person_id_fkey` — `FOREIGN KEY (person_id) REFERENCES people(id) ON DELETE SET NULL`
-- PK `activities_pkey` — `PRIMARY KEY (id)`
+- CHECK `activities_actor_type_check`: `CHECK ((actor_type = ANY (ARRAY['user'::text, 'system'::text, 'contact'::text])))`
+- CHECK `activities_body_check`: `CHECK (((body IS NULL) OR (length(body) <= 10000)))`
+- CHECK `activities_body_is_manual`: `CHECK (((body IS NULL) OR (origin = 'manual'::text)))`
+- CHECK `activities_channel_check`: `CHECK ((channel = ANY (ARRAY['email'::text, 'linkedin'::text, 'phone'::text, 'meeting'::text, 'chat'::text, 'other'::text, 'system'::text])))`
+- CHECK `activities_direction_check`: `CHECK ((direction = ANY (ARRAY['outbound'::text, 'inbound'::text, 'internal'::text])))`
+- CHECK `activities_has_subject`: `CHECK (((opportunity_id IS NOT NULL) OR (company_id IS NOT NULL)))`
+- CHECK `activities_kind_check`: `CHECK ((kind = ANY (ARRAY['discovered'::text, 'email_sent'::text, 'email_received'::text, 'email_bounced'::text, 'email_complained'::text, 'email_unsubscribed'::text, 'draft_rejected'::text, 'stage_changed'::text, 'priority_changed'::text, 'owner_changed'::text, 'override_recorded'::text, 'outcome_recorded'::text, 'note'::text, 'call'::text, 'meeting'::text, 'message'::text, 'connection_request'::text])))`
+- CHECK `activities_manual_shape`: `CHECK (((origin <> 'manual'::text) OR ((actor_id IS NOT NULL) AND (actor_type = 'user'::text) AND (kind = ANY (ARRAY['note'::text, 'call'::text, 'meeting'::text, 'message'::text, 'connection_request'::text])))))`
+- CHECK `activities_origin_check`: `CHECK ((origin = ANY (ARRAY['trigger'::text, 'manual'::text, 'backfill'::text])))`
+- CHECK `activities_ref_pair`: `CHECK (((ref_type IS NULL) = (ref_id IS NULL)))`
+- CHECK `activities_ref_type_check`: `CHECK (((ref_type IS NULL) OR (ref_type = ANY (ARRAY['opportunity'::text, 'message'::text, 'message_event'::text, 'outcome'::text, 'human_override'::text]))))`
+- CHECK `activities_summary_check`: `CHECK (((length(summary) >= 1) AND (length(summary) <= 500)))`
+- FK `activities_actor_id_fkey`: `FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `activities_company_id_fkey`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
+- FK `activities_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
+- FK `activities_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `activities_person_id_fkey`: `FOREIGN KEY (person_id) REFERENCES people(id) ON DELETE SET NULL`
+- PK `activities_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `activities_company_fk_idx` — `activities USING btree (company_id)`
-- `activities_company_idx` — `activities USING btree (org_id, company_id, occurred_at DESC) WHERE (deleted_at IS NULL)`
-- `activities_kind_idx` — `activities USING btree (org_id, kind, occurred_at DESC) WHERE (deleted_at IS NULL)`
-- `activities_opportunity_fk_idx` — `activities USING btree (opportunity_id)`
-- `activities_opportunity_idx` — `activities USING btree (org_id, opportunity_id, occurred_at DESC) WHERE (deleted_at IS NULL)`
-- `activities_person_idx` — `activities USING btree (org_id, person_id) WHERE (person_id IS NOT NULL)`
-- `activities_projection_key` — `UNIQUE activities USING btree (org_id, ref_type, ref_id, kind) WHERE (ref_id IS NOT NULL)`
+- `activities_company_fk_idx`: `activities USING btree (company_id)`
+- `activities_company_idx`: `activities USING btree (org_id, company_id, occurred_at DESC) WHERE (deleted_at IS NULL)`
+- `activities_kind_idx`: `activities USING btree (org_id, kind, occurred_at DESC) WHERE (deleted_at IS NULL)`
+- `activities_opportunity_fk_idx`: `activities USING btree (opportunity_id)`
+- `activities_opportunity_idx`: `activities USING btree (org_id, opportunity_id, occurred_at DESC) WHERE (deleted_at IS NULL)`
+- `activities_person_idx`: `activities USING btree (org_id, person_id) WHERE (person_id IS NOT NULL)`
+- `activities_projection_key`: `UNIQUE activities USING btree (org_id, ref_type, ref_id, kind) WHERE (ref_id IS NOT NULL)`
 
 **Policies**
 
-- `activities_insert_manual` — INSERT WITH CHECK `(has_org_role(org_id, 'member'::org_role) AND (origin = 'manual'::text) AND (actor_id = auth.uid()))`
-- `activities_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `activities_update_manual` — UPDATE USING `((origin = 'manual'::text) AND has_org_role(org_id, 'member'::org_role) AND ((actor_id = auth.uid()) OR has_org_role(org_id, 'admin'::org_role)))` WITH CHECK `((origin = 'manual'::text) AND has_org_role(org_id, 'member'::org_role) AND ((actor_id = auth.uid()) OR has_org_role(org_id, 'admin'::org_role)))`
+- `activities_insert_manual`: INSERT WITH CHECK `(has_org_role(org_id, 'member'::org_role) AND (origin = 'manual'::text) AND (actor_id = auth.uid()))`
+- `activities_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `activities_update_manual`: UPDATE USING `((origin = 'manual'::text) AND has_org_role(org_id, 'member'::org_role) AND ((actor_id = auth.uid()) OR has_org_role(org_id, 'admin'::org_role)))` WITH CHECK `((origin = 'manual'::text) AND has_org_role(org_id, 'member'::org_role) AND ((actor_id = auth.uid()) OR has_org_role(org_id, 'admin'::org_role)))`
 
 **Triggers**
 
@@ -118,22 +118,22 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `ai_decisions_quality_rating_check` — `CHECK ((quality_rating = ANY (ARRAY['excellent'::text, 'good'::text, 'average'::text, 'poor'::text])))`
-- FK `ai_decisions_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `ai_decisions_overridden_by_fkey` — `FOREIGN KEY (overridden_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `ai_decisions_rated_by_fkey` — `FOREIGN KEY (rated_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `ai_decisions_run_id_fkey` — `FOREIGN KEY (run_id) REFERENCES ai_runs(id) ON DELETE SET NULL`
-- PK `ai_decisions_pkey` — `PRIMARY KEY (id)`
+- CHECK `ai_decisions_quality_rating_check`: `CHECK ((quality_rating = ANY (ARRAY['excellent'::text, 'good'::text, 'average'::text, 'poor'::text])))`
+- FK `ai_decisions_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `ai_decisions_overridden_by_fkey`: `FOREIGN KEY (overridden_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `ai_decisions_rated_by_fkey`: `FOREIGN KEY (rated_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `ai_decisions_run_id_fkey`: `FOREIGN KEY (run_id) REFERENCES ai_runs(id) ON DELETE SET NULL`
+- PK `ai_decisions_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `ai_decisions_entity_idx` — `ai_decisions USING btree (org_id, entity_type, entity_id, created_at DESC)`
-- `ai_decisions_rated_idx` — `ai_decisions USING btree (org_id, decision_type, rated_at DESC) WHERE (quality_rating IS NOT NULL)`
+- `ai_decisions_entity_idx`: `ai_decisions USING btree (org_id, entity_type, entity_id, created_at DESC)`
+- `ai_decisions_rated_idx`: `ai_decisions USING btree (org_id, decision_type, rated_at DESC) WHERE (quality_rating IS NOT NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -166,19 +166,19 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `ai_runs_status_check` — `CHECK ((status = ANY (ARRAY['started'::text, 'succeeded'::text, 'failed'::text])))`
-- FK `ai_runs_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `ai_runs_pkey` — `PRIMARY KEY (id)`
+- CHECK `ai_runs_status_check`: `CHECK ((status = ANY (ARRAY['started'::text, 'succeeded'::text, 'failed'::text])))`
+- FK `ai_runs_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `ai_runs_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `ai_runs_cost_idx` — `ai_runs USING btree (org_id, task, created_at DESC)`
-- `ai_runs_dedupe_idx` — `ai_runs USING btree (org_id, task, input_hash)`
+- `ai_runs_cost_idx`: `ai_runs USING btree (org_id, task, created_at DESC)`
+- `ai_runs_dedupe_idx`: `ai_runs USING btree (org_id, task, input_hash)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -199,23 +199,23 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `assistant_instructions_body_check` — `CHECK (((length(btrim(body)) >= 1) AND (length(btrim(body)) <= 2000)))`
-- FK `assistant_instructions_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `assistant_instructions_updated_by_fkey` — `FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `assistant_instructions_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `assistant_instructions_pkey` — `PRIMARY KEY (id)`
+- CHECK `assistant_instructions_body_check`: `CHECK (((length(btrim(body)) >= 1) AND (length(btrim(body)) <= 2000)))`
+- FK `assistant_instructions_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `assistant_instructions_updated_by_fkey`: `FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `assistant_instructions_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `assistant_instructions_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `assistant_instructions_one_per_scope` — `UNIQUE assistant_instructions USING btree (org_id, COALESCE(user_id, '00000000-0000-0000-0000-000000000000'::uuid))`
-- `assistant_instructions_updated_by_fk_idx` — `assistant_instructions USING btree (updated_by) WHERE (updated_by IS NOT NULL)`
-- `assistant_instructions_user_fk_idx` — `assistant_instructions USING btree (user_id) WHERE (user_id IS NOT NULL)`
+- `assistant_instructions_one_per_scope`: `UNIQUE assistant_instructions USING btree (org_id, COALESCE(user_id, '00000000-0000-0000-0000-000000000000'::uuid))`
+- `assistant_instructions_updated_by_fk_idx`: `assistant_instructions USING btree (updated_by) WHERE (updated_by IS NOT NULL)`
+- `assistant_instructions_user_fk_idx`: `assistant_instructions USING btree (user_id) WHERE (user_id IS NOT NULL)`
 
 **Policies**
 
-- `assistant_instructions_read` — SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND ((user_id IS NULL) OR (user_id = auth.uid())))`
-- `assistant_instructions_write_own` — ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
-- `assistant_instructions_write_workspace` — ALL USING `((user_id IS NULL) AND has_org_role(org_id, 'admin'::org_role))` WITH CHECK `((user_id IS NULL) AND has_org_role(org_id, 'admin'::org_role))`
+- `assistant_instructions_read`: SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND ((user_id IS NULL) OR (user_id = auth.uid())))`
+- `assistant_instructions_write_own`: ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `assistant_instructions_write_workspace`: ALL USING `((user_id IS NULL) AND has_org_role(org_id, 'admin'::org_role))` WITH CHECK `((user_id IS NULL) AND has_org_role(org_id, 'admin'::org_role))`
 
 ## assistant_runs
 
@@ -241,30 +241,30 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `assistant_runs_cap_check` — `CHECK (((cap IS NULL) OR (cap >= 0)))`
-- CHECK `assistant_runs_check` — `CHECK ((((status = ANY (ARRAY['approved'::text, 'running'::text, 'done'::text])) = (approved_at IS NOT NULL)) OR (status = ANY (ARRAY['failed'::text, 'cancelled'::text]))))`
-- CHECK `assistant_runs_estimate_check` — `CHECK ((jsonb_typeof(estimate) = 'object'::text))`
-- CHECK `assistant_runs_input_check` — `CHECK (((jsonb_typeof(input) = 'object'::text) AND (pg_column_size(input) <= 8192)))`
-- CHECK `assistant_runs_status_check` — `CHECK ((status = ANY (ARRAY['proposed'::text, 'approved'::text, 'declined'::text, 'running'::text, 'done'::text, 'failed'::text, 'cancelled'::text])))`
-- CHECK `assistant_runs_tool_check` — `CHECK (((length(tool) >= 1) AND (length(tool) <= 64)))`
-- FK `assistant_runs_approved_by_fkey` — `FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `assistant_runs_conversation_id_fkey` — `FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE SET NULL`
-- FK `assistant_runs_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `assistant_runs_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `assistant_runs_pkey` — `PRIMARY KEY (id)`
+- CHECK `assistant_runs_cap_check`: `CHECK (((cap IS NULL) OR (cap >= 0)))`
+- CHECK `assistant_runs_check`: `CHECK ((((status = ANY (ARRAY['approved'::text, 'running'::text, 'done'::text])) = (approved_at IS NOT NULL)) OR (status = ANY (ARRAY['failed'::text, 'cancelled'::text]))))`
+- CHECK `assistant_runs_estimate_check`: `CHECK ((jsonb_typeof(estimate) = 'object'::text))`
+- CHECK `assistant_runs_input_check`: `CHECK (((jsonb_typeof(input) = 'object'::text) AND (pg_column_size(input) <= 8192)))`
+- CHECK `assistant_runs_status_check`: `CHECK ((status = ANY (ARRAY['proposed'::text, 'approved'::text, 'declined'::text, 'running'::text, 'done'::text, 'failed'::text, 'cancelled'::text])))`
+- CHECK `assistant_runs_tool_check`: `CHECK (((length(tool) >= 1) AND (length(tool) <= 64)))`
+- FK `assistant_runs_approved_by_fkey`: `FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `assistant_runs_conversation_id_fkey`: `FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE SET NULL`
+- FK `assistant_runs_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `assistant_runs_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `assistant_runs_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `assistant_runs_approved_by_fk_idx` — `assistant_runs USING btree (approved_by) WHERE (approved_by IS NOT NULL)`
-- `assistant_runs_conversation_idx` — `assistant_runs USING btree (conversation_id) WHERE (conversation_id IS NOT NULL)`
-- `assistant_runs_owner_idx` — `assistant_runs USING btree (org_id, user_id, created_at DESC)`
-- `assistant_runs_user_fk_idx` — `assistant_runs USING btree (user_id)`
+- `assistant_runs_approved_by_fk_idx`: `assistant_runs USING btree (approved_by) WHERE (approved_by IS NOT NULL)`
+- `assistant_runs_conversation_idx`: `assistant_runs USING btree (conversation_id) WHERE (conversation_id IS NOT NULL)`
+- `assistant_runs_owner_idx`: `assistant_runs USING btree (org_id, user_id, created_at DESC)`
+- `assistant_runs_user_fk_idx`: `assistant_runs USING btree (user_id)`
 
 **Policies**
 
-- `assistant_runs_own_insert` — INSERT WITH CHECK `((user_id = auth.uid()) AND has_org_role(org_id, 'member'::org_role))`
-- `assistant_runs_own_read` — SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
-- `assistant_runs_own_update` — UPDATE USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `assistant_runs_own_insert`: INSERT WITH CHECK `((user_id = auth.uid()) AND has_org_role(org_id, 'member'::org_role))`
+- `assistant_runs_own_read`: SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `assistant_runs_own_update`: UPDATE USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 
 **Triggers**
 
@@ -284,14 +284,14 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `attention_snoozes_item_key_check` — `CHECK (((length(item_key) >= 3) AND (length(item_key) <= 200)))`
-- FK `attention_snoozes_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `attention_snoozes_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `attention_snoozes_pkey` — `PRIMARY KEY (org_id, user_id, item_key)`
+- CHECK `attention_snoozes_item_key_check`: `CHECK (((length(item_key) >= 3) AND (length(item_key) <= 200)))`
+- FK `attention_snoozes_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `attention_snoozes_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `attention_snoozes_pkey`: `PRIMARY KEY (org_id, user_id, item_key)`
 
 **Policies**
 
-- `snoozes_own` — ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND has_org_role(org_id, 'viewer'::org_role))`
+- `snoozes_own`: ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND has_org_role(org_id, 'viewer'::org_role))`
 
 ## audit_logs
 
@@ -311,17 +311,17 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `audit_logs_actor_id_fkey` — `FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `audit_logs_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `audit_logs_pkey` — `PRIMARY KEY (id)`
+- FK `audit_logs_actor_id_fkey`: `FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `audit_logs_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `audit_logs_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `audit_logs_org_idx` — `audit_logs USING btree (org_id, created_at DESC)`
+- `audit_logs_org_idx`: `audit_logs USING btree (org_id, created_at DESC)`
 
 **Policies**
 
-- `audit_read` — SELECT USING `has_org_role(org_id, 'admin'::org_role)`
+- `audit_read`: SELECT USING `has_org_role(org_id, 'admin'::org_role)`
 
 ## campaigns
 
@@ -345,17 +345,17 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `campaigns_autonomy_level_check` — `CHECK (((autonomy_level >= 0) AND (autonomy_level <= 5)))`
-- CHECK `campaigns_status_check` — `CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'paused'::text, 'archived'::text])))`
-- FK `campaigns_icp_id_fkey` — `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
-- FK `campaigns_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `campaigns_product_id_fkey` — `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL`
-- PK `campaigns_pkey` — `PRIMARY KEY (id)`
+- CHECK `campaigns_autonomy_level_check`: `CHECK (((autonomy_level >= 0) AND (autonomy_level <= 5)))`
+- CHECK `campaigns_status_check`: `CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'paused'::text, 'archived'::text])))`
+- FK `campaigns_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
+- FK `campaigns_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `campaigns_product_id_fkey`: `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL`
+- PK `campaigns_pkey`: `PRIMARY KEY (id)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -401,31 +401,31 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `companies_not_own_merge_target` — `CHECK (((merged_into_id IS NULL) OR (merged_into_id <> id)))`
-- CHECK `companies_not_own_parent` — `CHECK (((parent_company_id IS NULL) OR (parent_company_id <> id)))`
-- CHECK `companies_origin_check` — `CHECK ((origin = ANY (ARRAY['engine'::text, 'import'::text, 'exchange'::text])))`
-- CHECK `companies_relationship_kind_check` — `CHECK (((relationship_kind IS NULL) OR (relationship_kind = ANY (ARRAY['subsidiary'::text, 'division'::text, 'brand'::text, 'acquired'::text]))))`
-- FK `companies_discovery_run_id_fkey` — `FOREIGN KEY (discovery_run_id) REFERENCES discovery_runs(id) ON DELETE SET NULL`
-- FK `companies_merged_into_id_fkey` — `FOREIGN KEY (merged_into_id) REFERENCES companies(id) ON DELETE SET NULL`
-- FK `companies_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `companies_parent_company_id_fkey` — `FOREIGN KEY (parent_company_id) REFERENCES companies(id) ON DELETE SET NULL`
-- PK `companies_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `companies_org_id_canonical_domain_key` — `UNIQUE (org_id, canonical_domain)`
+- CHECK `companies_not_own_merge_target`: `CHECK (((merged_into_id IS NULL) OR (merged_into_id <> id)))`
+- CHECK `companies_not_own_parent`: `CHECK (((parent_company_id IS NULL) OR (parent_company_id <> id)))`
+- CHECK `companies_origin_check`: `CHECK ((origin = ANY (ARRAY['engine'::text, 'import'::text, 'exchange'::text])))`
+- CHECK `companies_relationship_kind_check`: `CHECK (((relationship_kind IS NULL) OR (relationship_kind = ANY (ARRAY['subsidiary'::text, 'division'::text, 'brand'::text, 'acquired'::text]))))`
+- FK `companies_discovery_run_id_fkey`: `FOREIGN KEY (discovery_run_id) REFERENCES discovery_runs(id) ON DELETE SET NULL`
+- FK `companies_merged_into_id_fkey`: `FOREIGN KEY (merged_into_id) REFERENCES companies(id) ON DELETE SET NULL`
+- FK `companies_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `companies_parent_company_id_fkey`: `FOREIGN KEY (parent_company_id) REFERENCES companies(id) ON DELETE SET NULL`
+- PK `companies_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `companies_org_id_canonical_domain_key`: `UNIQUE (org_id, canonical_domain)`
 
 **Indexes**
 
-- `companies_discovery_run_idx` — `companies USING btree (org_id, discovery_run_id) WHERE (discovery_run_id IS NOT NULL)`
-- `companies_exchange_origin_idx` — `companies USING btree (org_id) WHERE (origin = 'exchange'::text)`
-- `companies_parent_idx` — `companies USING btree (org_id, parent_company_id) WHERE (parent_company_id IS NOT NULL)`
-- `companies_research_asked_idx` — `companies USING btree (research_asked_at) WHERE ((research_asked_at IS NOT NULL) AND (deleted_at IS NULL))`
-- `companies_signal_stale_idx` — `companies USING btree (last_signal_checked_at) WHERE (deleted_at IS NULL)`
-- `companies_unresearched_idx` — `companies USING btree (research_requested_at NULLS FIRST) WHERE ((last_researched_at IS NULL) AND (deleted_at IS NULL))`
+- `companies_discovery_run_idx`: `companies USING btree (org_id, discovery_run_id) WHERE (discovery_run_id IS NOT NULL)`
+- `companies_exchange_origin_idx`: `companies USING btree (org_id) WHERE (origin = 'exchange'::text)`
+- `companies_parent_idx`: `companies USING btree (org_id, parent_company_id) WHERE (parent_company_id IS NOT NULL)`
+- `companies_research_asked_idx`: `companies USING btree (research_asked_at) WHERE ((research_asked_at IS NOT NULL) AND (deleted_at IS NULL))`
+- `companies_signal_stale_idx`: `companies USING btree (last_signal_checked_at) WHERE (deleted_at IS NULL)`
+- `companies_unresearched_idx`: `companies USING btree (research_requested_at NULLS FIRST) WHERE ((last_researched_at IS NULL) AND (deleted_at IS NULL))`
 
 **Policies**
 
-- `tenant_insert` — INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_update` — UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_update`: UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -458,23 +458,23 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `company_competitor_signals_relationship_check` — `CHECK ((relationship = ANY (ARRAY['uses'::text, 'evaluating'::text, 'mentions'::text, 'former'::text, 'partner'::text])))`
-- FK `company_competitor_signals_company_id_fkey` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
-- FK `company_competitor_signals_competitor_id_fkey` — `FOREIGN KEY (competitor_id) REFERENCES competitors(id) ON DELETE CASCADE`
-- FK `company_competitor_signals_evidence_id_fkey` — `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE SET NULL`
-- FK `company_competitor_signals_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `company_competitor_signals_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `company_competitor_signals_org_id_company_id_competitor_id__key` — `UNIQUE (org_id, company_id, competitor_id, relationship)`
+- CHECK `company_competitor_signals_relationship_check`: `CHECK ((relationship = ANY (ARRAY['uses'::text, 'evaluating'::text, 'mentions'::text, 'former'::text, 'partner'::text])))`
+- FK `company_competitor_signals_company_id_fkey`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
+- FK `company_competitor_signals_competitor_id_fkey`: `FOREIGN KEY (competitor_id) REFERENCES competitors(id) ON DELETE CASCADE`
+- FK `company_competitor_signals_evidence_id_fkey`: `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE SET NULL`
+- FK `company_competitor_signals_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `company_competitor_signals_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `company_competitor_signals_org_id_company_id_competitor_id__key`: `UNIQUE (org_id, company_id, competitor_id, relationship)`
 
 **Indexes**
 
-- `company_competitor_signals_company_idx` — `company_competitor_signals USING btree (org_id, company_id)`
-- `company_competitor_signals_competitor_idx` — `company_competitor_signals USING btree (org_id, competitor_id, observed_at DESC)`
+- `company_competitor_signals_company_idx`: `company_competitor_signals USING btree (org_id, company_id)`
+- `company_competitor_signals_competitor_idx`: `company_competitor_signals USING btree (org_id, competitor_id, observed_at DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -501,23 +501,23 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `company_domains_domain_check` — `CHECK (((domain = lower(domain)) AND (domain !~ '[/\s]'::text) AND (domain !~~ '%:%'::text) AND (domain ~~ '%.%'::text)))`
-- CHECK `company_domains_kind_check` — `CHECK ((kind = ANY (ARRAY['primary'::text, 'alternate'::text, 'redirect'::text, 'former'::text, 'acquired'::text])))`
-- FK `company_domains_company_id_fkey` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
-- FK `company_domains_evidence_id_fkey` — `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE SET NULL`
-- FK `company_domains_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `company_domains_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `company_domains_org_id_domain_key` — `UNIQUE (org_id, domain)`
+- CHECK `company_domains_domain_check`: `CHECK (((domain = lower(domain)) AND (domain !~ '[/\s]'::text) AND (domain !~~ '%:%'::text) AND (domain ~~ '%.%'::text)))`
+- CHECK `company_domains_kind_check`: `CHECK ((kind = ANY (ARRAY['primary'::text, 'alternate'::text, 'redirect'::text, 'former'::text, 'acquired'::text])))`
+- FK `company_domains_company_id_fkey`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
+- FK `company_domains_evidence_id_fkey`: `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE SET NULL`
+- FK `company_domains_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `company_domains_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `company_domains_org_id_domain_key`: `UNIQUE (org_id, domain)`
 
 **Indexes**
 
-- `company_domains_company_idx` — `company_domains USING btree (org_id, company_id)`
-- `company_domains_one_primary` — `UNIQUE company_domains USING btree (org_id, company_id) WHERE (kind = 'primary'::text)`
+- `company_domains_company_idx`: `company_domains USING btree (org_id, company_id)`
+- `company_domains_one_primary`: `UNIQUE company_domains USING btree (org_id, company_id) WHERE (kind = 'primary'::text)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -546,23 +546,23 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `company_merges_method_check` — `CHECK ((method = ANY (ARRAY['manual'::text, 'auto'::text])))`
-- FK `company_merges_loser_id_fkey` — `FOREIGN KEY (loser_id) REFERENCES companies(id) ON DELETE SET NULL`
-- FK `company_merges_merged_by_fkey` — `FOREIGN KEY (merged_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `company_merges_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `company_merges_reverted_by_fkey` — `FOREIGN KEY (reverted_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `company_merges_winner_id_fkey` — `FOREIGN KEY (winner_id) REFERENCES companies(id) ON DELETE CASCADE`
-- PK `company_merges_pkey` — `PRIMARY KEY (id)`
+- CHECK `company_merges_method_check`: `CHECK ((method = ANY (ARRAY['manual'::text, 'auto'::text])))`
+- FK `company_merges_loser_id_fkey`: `FOREIGN KEY (loser_id) REFERENCES companies(id) ON DELETE SET NULL`
+- FK `company_merges_merged_by_fkey`: `FOREIGN KEY (merged_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `company_merges_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `company_merges_reverted_by_fkey`: `FOREIGN KEY (reverted_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `company_merges_winner_id_fkey`: `FOREIGN KEY (winner_id) REFERENCES companies(id) ON DELETE CASCADE`
+- PK `company_merges_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `company_merges_loser_idx` — `company_merges USING btree (org_id, loser_id)`
-- `company_merges_org_idx` — `company_merges USING btree (org_id, merged_at DESC)`
+- `company_merges_loser_idx`: `company_merges USING btree (org_id, loser_id)`
+- `company_merges_org_idx`: `company_merges USING btree (org_id, merged_at DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -586,16 +586,16 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `company_problems_severity_check` — `CHECK (((severity >= 0) AND (severity <= 100)))`
-- FK `company_problems_company_id_fkey` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
-- FK `company_problems_evidence_id_fkey` — `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE SET NULL`
-- FK `company_problems_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `company_problems_pkey` — `PRIMARY KEY (id)`
+- CHECK `company_problems_severity_check`: `CHECK (((severity >= 0) AND (severity <= 100)))`
+- FK `company_problems_company_id_fkey`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
+- FK `company_problems_evidence_id_fkey`: `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE SET NULL`
+- FK `company_problems_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `company_problems_pkey`: `PRIMARY KEY (id)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -621,21 +621,21 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `company_triggers_strength_check` — `CHECK (((strength >= 0) AND (strength <= 100)))`
-- FK `company_triggers_company_id_fkey` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
-- FK `company_triggers_evidence_id_fkey` — `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE SET NULL`
-- FK `company_triggers_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `company_triggers_pkey` — `PRIMARY KEY (id)`
+- CHECK `company_triggers_strength_check`: `CHECK (((strength >= 0) AND (strength <= 100)))`
+- FK `company_triggers_company_id_fkey`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
+- FK `company_triggers_evidence_id_fkey`: `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE SET NULL`
+- FK `company_triggers_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `company_triggers_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `company_triggers_company_fk_idx` — `company_triggers USING btree (company_id)`
-- `company_triggers_recent_idx` — `company_triggers USING btree (org_id, company_id, event_date DESC) WHERE (deleted_at IS NULL)`
+- `company_triggers_company_fk_idx`: `company_triggers USING btree (company_id)`
+- `company_triggers_recent_idx`: `company_triggers USING btree (org_id, company_id, event_date DESC) WHERE (deleted_at IS NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -657,20 +657,20 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `competitor_evidence_competitor_id_fkey` — `FOREIGN KEY (competitor_id) REFERENCES competitors(id) ON DELETE CASCADE`
-- FK `competitor_evidence_evidence_id_fkey` — `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE CASCADE`
-- FK `competitor_evidence_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `competitor_evidence_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `competitor_evidence_org_id_competitor_id_evidence_id_field_key` — `UNIQUE (org_id, competitor_id, evidence_id, field)`
+- FK `competitor_evidence_competitor_id_fkey`: `FOREIGN KEY (competitor_id) REFERENCES competitors(id) ON DELETE CASCADE`
+- FK `competitor_evidence_evidence_id_fkey`: `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE CASCADE`
+- FK `competitor_evidence_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `competitor_evidence_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `competitor_evidence_org_id_competitor_id_evidence_id_field_key`: `UNIQUE (org_id, competitor_id, evidence_id, field)`
 
 **Indexes**
 
-- `competitor_evidence_competitor_idx` — `competitor_evidence USING btree (org_id, competitor_id, created_at DESC)`
+- `competitor_evidence_competitor_idx`: `competitor_evidence USING btree (org_id, competitor_id, created_at DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -704,16 +704,16 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `competitor_profiles_ai_run_id_fkey` — `FOREIGN KEY (ai_run_id) REFERENCES ai_runs(id) ON DELETE SET NULL`
-- FK `competitor_profiles_competitor_id_fkey` — `FOREIGN KEY (competitor_id) REFERENCES competitors(id) ON DELETE CASCADE`
-- FK `competitor_profiles_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `competitor_profiles_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `competitor_profiles_org_id_competitor_id_key` — `UNIQUE (org_id, competitor_id)`
+- FK `competitor_profiles_ai_run_id_fkey`: `FOREIGN KEY (ai_run_id) REFERENCES ai_runs(id) ON DELETE SET NULL`
+- FK `competitor_profiles_competitor_id_fkey`: `FOREIGN KEY (competitor_id) REFERENCES competitors(id) ON DELETE CASCADE`
+- FK `competitor_profiles_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `competitor_profiles_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `competitor_profiles_org_id_competitor_id_key`: `UNIQUE (org_id, competitor_id)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -751,29 +751,29 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `competitors_origin_check` — `CHECK ((origin = ANY (ARRAY['user'::text, 'onboarding'::text, 'discovered'::text, 'mention'::text])))`
-- CHECK `competitors_provenance_known` — `CHECK ((provenance = ANY (ARRAY['stated'::text, 'researched'::text, 'learned'::text, 'assumed'::text])))`
-- CHECK `competitors_status_check` — `CHECK ((status = ANY (ARRAY['proposed'::text, 'active'::text, 'dismissed'::text])))`
-- CHECK `competitors_tier_check` — `CHECK (((tier IS NULL) OR (tier = ANY (ARRAY['direct'::text, 'adjacent'::text, 'incumbent'::text, 'diy'::text]))))`
-- FK `competitors_company_id_fkey` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL`
-- FK `competitors_confirmed_by_fkey` — `FOREIGN KEY (confirmed_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `competitors_created_by_fkey` — `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `competitors_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `competitors_pkey` — `PRIMARY KEY (id)`
+- CHECK `competitors_origin_check`: `CHECK ((origin = ANY (ARRAY['user'::text, 'onboarding'::text, 'discovered'::text, 'mention'::text])))`
+- CHECK `competitors_provenance_known`: `CHECK ((provenance = ANY (ARRAY['stated'::text, 'researched'::text, 'learned'::text, 'assumed'::text])))`
+- CHECK `competitors_status_check`: `CHECK ((status = ANY (ARRAY['proposed'::text, 'active'::text, 'dismissed'::text])))`
+- CHECK `competitors_tier_check`: `CHECK (((tier IS NULL) OR (tier = ANY (ARRAY['direct'::text, 'adjacent'::text, 'incumbent'::text, 'diy'::text]))))`
+- FK `competitors_company_id_fkey`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL`
+- FK `competitors_confirmed_by_fkey`: `FOREIGN KEY (confirmed_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `competitors_created_by_fkey`: `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `competitors_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `competitors_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `competitors_confirmed_by_fk_idx` — `competitors USING btree (confirmed_by) WHERE (confirmed_by IS NOT NULL)`
-- `competitors_domain_idx` — `UNIQUE competitors USING btree (org_id, domain) WHERE ((domain IS NOT NULL) AND (deleted_at IS NULL))`
-- `competitors_name_idx` — `UNIQUE competitors USING btree (org_id, lower(name)) WHERE (deleted_at IS NULL)`
-- `competitors_prospect_idx` — `competitors USING btree (org_id) WHERE (prospect_customers AND (deleted_at IS NULL) AND (status = 'active'::text))`
-- `competitors_research_requested_idx` — `competitors USING btree (research_requested_at) WHERE ((research_requested_at IS NOT NULL) AND (deleted_at IS NULL))`
-- `competitors_status_idx` — `competitors USING btree (org_id, status) WHERE (deleted_at IS NULL)`
+- `competitors_confirmed_by_fk_idx`: `competitors USING btree (confirmed_by) WHERE (confirmed_by IS NOT NULL)`
+- `competitors_domain_idx`: `UNIQUE competitors USING btree (org_id, domain) WHERE ((domain IS NOT NULL) AND (deleted_at IS NULL))`
+- `competitors_name_idx`: `UNIQUE competitors USING btree (org_id, lower(name)) WHERE (deleted_at IS NULL)`
+- `competitors_prospect_idx`: `competitors USING btree (org_id) WHERE (prospect_customers AND (deleted_at IS NULL) AND (status = 'active'::text))`
+- `competitors_research_requested_idx`: `competitors USING btree (research_requested_at) WHERE ((research_requested_at IS NOT NULL) AND (deleted_at IS NULL))`
+- `competitors_status_idx`: `competitors USING btree (org_id, status) WHERE (deleted_at IS NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -804,24 +804,24 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `contact_fit_scores_base_score_check` — `CHECK (((base_score IS NULL) OR ((base_score >= 0) AND (base_score <= 100))))`
-- CHECK `contact_fit_scores_score_check` — `CHECK (((score >= 0) AND (score <= 100)))`
-- FK `contact_fit_scores_icp_id_fkey` — `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
-- FK `contact_fit_scores_icp_version_id_fkey` — `FOREIGN KEY (icp_version_id) REFERENCES icp_versions(id) ON DELETE SET NULL`
-- FK `contact_fit_scores_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `contact_fit_scores_person_id_fkey` — `FOREIGN KEY (person_id) REFERENCES people(id) ON DELETE CASCADE`
-- FK `contact_fit_scores_persona_id_fkey` — `FOREIGN KEY (persona_id) REFERENCES personas(id) ON DELETE SET NULL`
-- PK `contact_fit_scores_pkey` — `PRIMARY KEY (id)`
+- CHECK `contact_fit_scores_base_score_check`: `CHECK (((base_score IS NULL) OR ((base_score >= 0) AND (base_score <= 100))))`
+- CHECK `contact_fit_scores_score_check`: `CHECK (((score >= 0) AND (score <= 100)))`
+- FK `contact_fit_scores_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
+- FK `contact_fit_scores_icp_version_id_fkey`: `FOREIGN KEY (icp_version_id) REFERENCES icp_versions(id) ON DELETE SET NULL`
+- FK `contact_fit_scores_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `contact_fit_scores_person_id_fkey`: `FOREIGN KEY (person_id) REFERENCES people(id) ON DELETE CASCADE`
+- FK `contact_fit_scores_persona_id_fkey`: `FOREIGN KEY (persona_id) REFERENCES personas(id) ON DELETE SET NULL`
+- PK `contact_fit_scores_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `contact_fit_current_idx` — `contact_fit_scores USING btree (org_id, person_id, computed_at DESC)`
-- `contact_fit_ranking_idx` — `contact_fit_scores USING btree (org_id, icp_id, score DESC, computed_at DESC)`
+- `contact_fit_current_idx`: `contact_fit_scores USING btree (org_id, person_id, computed_at DESC)`
+- `contact_fit_ranking_idx`: `contact_fit_scores USING btree (org_id, icp_id, score DESC, computed_at DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -846,20 +846,20 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `contact_frequency_sends_30d_check` — `CHECK ((sends_30d >= 0))`
-- CHECK `contact_frequency_sends_total_check` — `CHECK ((sends_total >= 0))`
-- FK `contact_frequency_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `contact_frequency_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `contact_frequency_org_id_email_key` — `UNIQUE (org_id, email)`
+- CHECK `contact_frequency_sends_30d_check`: `CHECK ((sends_30d >= 0))`
+- CHECK `contact_frequency_sends_total_check`: `CHECK ((sends_total >= 0))`
+- FK `contact_frequency_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `contact_frequency_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `contact_frequency_org_id_email_key`: `UNIQUE (org_id, email)`
 
 **Indexes**
 
-- `contact_frequency_recent_idx` — `contact_frequency USING btree (org_id, last_sent_at DESC)`
+- `contact_frequency_recent_idx`: `contact_frequency USING btree (org_id, last_sent_at DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -886,22 +886,22 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `contact_points_kind_check` — `CHECK ((kind = ANY (ARRAY['email'::text, 'phone'::text, 'linkedin'::text])))`
-- CHECK `contact_points_verification_status_check` — `CHECK (((verification_status IS NULL) OR (verification_status = ANY (ARRAY['unverified'::text, 'provider_verified'::text, 'deliverable'::text, 'risky'::text, 'undeliverable'::text, 'unknown'::text]))))`
-- FK `contact_points_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `contact_points_person_id_fkey` — `FOREIGN KEY (person_id) REFERENCES people(id) ON DELETE CASCADE`
-- PK `contact_points_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `contact_points_org_id_kind_value_key` — `UNIQUE (org_id, kind, value)`
+- CHECK `contact_points_kind_check`: `CHECK ((kind = ANY (ARRAY['email'::text, 'phone'::text, 'linkedin'::text])))`
+- CHECK `contact_points_verification_status_check`: `CHECK (((verification_status IS NULL) OR (verification_status = ANY (ARRAY['unverified'::text, 'provider_verified'::text, 'deliverable'::text, 'risky'::text, 'undeliverable'::text, 'unknown'::text]))))`
+- FK `contact_points_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `contact_points_person_id_fkey`: `FOREIGN KEY (person_id) REFERENCES people(id) ON DELETE CASCADE`
+- PK `contact_points_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `contact_points_org_id_kind_value_key`: `UNIQUE (org_id, kind, value)`
 
 **Indexes**
 
-- `contact_points_person_fk_idx` — `contact_points USING btree (person_id)`
-- `contact_points_person_idx` — `contact_points USING btree (org_id, person_id) WHERE (deleted_at IS NULL)`
+- `contact_points_person_fk_idx`: `contact_points USING btree (person_id)`
+- `contact_points_person_idx`: `contact_points USING btree (org_id, person_id) WHERE (deleted_at IS NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -922,12 +922,12 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `contact_send_lanes_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `contact_send_lanes_pkey` — `PRIMARY KEY (org_id, address)`
+- FK `contact_send_lanes_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `contact_send_lanes_pkey`: `PRIMARY KEY (org_id, address)`
 
 **Policies**
 
-- `no_session_access` — ALL USING `false` WITH CHECK `false`
+- `no_session_access`: ALL USING `false` WITH CHECK `false`
 
 ## conversation_messages
 
@@ -950,19 +950,19 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `conversation_messages_role_check` — `CHECK ((role = ANY (ARRAY['user'::text, 'assistant'::text, 'system'::text])))`
-- FK `conversation_messages_conversation_id_fkey` — `FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE`
-- FK `conversation_messages_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `conversation_messages_pkey` — `PRIMARY KEY (id)`
+- CHECK `conversation_messages_role_check`: `CHECK ((role = ANY (ARRAY['user'::text, 'assistant'::text, 'system'::text])))`
+- FK `conversation_messages_conversation_id_fkey`: `FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE`
+- FK `conversation_messages_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `conversation_messages_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `conversation_messages_conversation_fk_idx` — `conversation_messages USING btree (conversation_id)`
-- `conversation_messages_idx` — `conversation_messages USING btree (org_id, conversation_id, created_at)`
+- `conversation_messages_conversation_fk_idx`: `conversation_messages USING btree (conversation_id)`
+- `conversation_messages_idx`: `conversation_messages USING btree (org_id, conversation_id, created_at)`
 
 **Policies**
 
-- `conversation_messages_owner` — ALL USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND (conversation_id IN ( SELECT conversations.id    FROM conversations   WHERE (conversations.user_id = auth.uid()))))` WITH CHECK `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND (conversation_id IN ( SELECT conversations.id    FROM conversations   WHERE (conversations.user_id = auth.uid()))))`
+- `conversation_messages_owner`: ALL USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND (conversation_id IN ( SELECT conversations.id    FROM conversations   WHERE (conversations.user_id = auth.uid()))))` WITH CHECK `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND (conversation_id IN ( SELECT conversations.id    FROM conversations   WHERE (conversations.user_id = auth.uid()))))`
 
 **Triggers**
 
@@ -989,22 +989,22 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `conversations_scope_check` — `CHECK ((scope = ANY (ARRAY['opportunity'::text, 'workspace'::text])))`
-- CHECK `conversations_scope_subject` — `CHECK (((scope = 'opportunity'::text) = (opportunity_id IS NOT NULL)))`
-- FK `conversations_opportunity_id_fkey` — `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
-- FK `conversations_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `conversations_product_id_fkey` — `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL`
-- FK `conversations_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `conversations_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `conversations_org_id_opportunity_id_user_id_key` — `UNIQUE (org_id, opportunity_id, user_id)`
+- CHECK `conversations_scope_check`: `CHECK ((scope = ANY (ARRAY['opportunity'::text, 'workspace'::text])))`
+- CHECK `conversations_scope_subject`: `CHECK (((scope = 'opportunity'::text) = (opportunity_id IS NOT NULL)))`
+- FK `conversations_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
+- FK `conversations_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `conversations_product_id_fkey`: `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL`
+- FK `conversations_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `conversations_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `conversations_org_id_opportunity_id_user_id_key`: `UNIQUE (org_id, opportunity_id, user_id)`
 
 **Indexes**
 
-- `conversations_workspace_recent_idx` — `conversations USING btree (org_id, user_id, last_message_at DESC NULLS LAST) WHERE ((scope = 'workspace'::text) AND (deleted_at IS NULL))`
+- `conversations_workspace_recent_idx`: `conversations USING btree (org_id, user_id, last_message_at DESC NULLS LAST) WHERE ((scope = 'workspace'::text) AND (deleted_at IS NULL))`
 
 **Policies**
 
-- `conversation_owner` — ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `conversation_owner`: ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 
 **Triggers**
 
@@ -1033,26 +1033,26 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `demand_signals_kind_check` — `CHECK ((kind = ANY (ARRAY['request'::text, 'objection'::text, 'blocker'::text])))`
-- CHECK `demand_signals_source_type_check` — `CHECK ((source_type = ANY (ARRAY['reply'::text, 'outcome'::text, 'note'::text])))`
-- CHECK `demand_signals_statement_check` — `CHECK (((length(statement) >= 1) AND (length(statement) <= 500)))`
-- FK `demand_signals_company_id_fkey` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL`
-- FK `demand_signals_opportunity_id_fkey` — `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE SET NULL`
-- FK `demand_signals_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `demand_signals_theme_id_fkey` — `FOREIGN KEY (theme_id) REFERENCES demand_themes(id) ON DELETE SET NULL`
-- PK `demand_signals_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `demand_signals_org_id_source_type_source_id_statement_key` — `UNIQUE (org_id, source_type, source_id, statement)`
+- CHECK `demand_signals_kind_check`: `CHECK ((kind = ANY (ARRAY['request'::text, 'objection'::text, 'blocker'::text])))`
+- CHECK `demand_signals_source_type_check`: `CHECK ((source_type = ANY (ARRAY['reply'::text, 'outcome'::text, 'note'::text])))`
+- CHECK `demand_signals_statement_check`: `CHECK (((length(statement) >= 1) AND (length(statement) <= 500)))`
+- FK `demand_signals_company_id_fkey`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL`
+- FK `demand_signals_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE SET NULL`
+- FK `demand_signals_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `demand_signals_theme_id_fkey`: `FOREIGN KEY (theme_id) REFERENCES demand_themes(id) ON DELETE SET NULL`
+- PK `demand_signals_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `demand_signals_org_id_source_type_source_id_statement_key`: `UNIQUE (org_id, source_type, source_id, statement)`
 
 **Indexes**
 
-- `demand_signals_opportunity_idx` — `demand_signals USING btree (org_id, opportunity_id) WHERE (opportunity_id IS NOT NULL)`
-- `demand_signals_theme_idx` — `demand_signals USING btree (org_id, theme_id)`
-- `demand_signals_unclustered_idx` — `demand_signals USING btree (org_id, created_at) WHERE ((clustered_at IS NULL) AND (theme_id IS NULL))`
+- `demand_signals_opportunity_idx`: `demand_signals USING btree (org_id, opportunity_id) WHERE (opportunity_id IS NOT NULL)`
+- `demand_signals_theme_idx`: `demand_signals USING btree (org_id, theme_id)`
+- `demand_signals_unclustered_idx`: `demand_signals USING btree (org_id, created_at) WHERE ((clustered_at IS NULL) AND (theme_id IS NULL))`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -1071,13 +1071,13 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `demand_state_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `demand_state_pkey` — `PRIMARY KEY (org_id)`
+- FK `demand_state_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `demand_state_pkey`: `PRIMARY KEY (org_id)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -1105,24 +1105,24 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `demand_themes_description_check` — `CHECK (((description IS NULL) OR (length(description) <= 1000)))`
-- CHECK `demand_themes_kind_check` — `CHECK ((kind = ANY (ARRAY['request'::text, 'objection'::text, 'blocker'::text])))`
-- CHECK `demand_themes_origin_check` — `CHECK ((origin = ANY (ARRAY['model'::text, 'user'::text])))`
-- CHECK `demand_themes_status_check` — `CHECK ((status = ANY (ARRAY['proposed'::text, 'open'::text, 'planned'::text, 'shipped'::text, 'wont'::text, 'rejected'::text, 'merged'::text])))`
-- CHECK `demand_themes_title_check` — `CHECK (((length(title) >= 1) AND (length(title) <= 160)))`
-- FK `demand_themes_decided_by_fkey` — `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `demand_themes_merged_into_fkey` — `FOREIGN KEY (merged_into) REFERENCES demand_themes(id) ON DELETE SET NULL`
-- FK `demand_themes_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `demand_themes_pkey` — `PRIMARY KEY (id)`
+- CHECK `demand_themes_description_check`: `CHECK (((description IS NULL) OR (length(description) <= 1000)))`
+- CHECK `demand_themes_kind_check`: `CHECK ((kind = ANY (ARRAY['request'::text, 'objection'::text, 'blocker'::text])))`
+- CHECK `demand_themes_origin_check`: `CHECK ((origin = ANY (ARRAY['model'::text, 'user'::text])))`
+- CHECK `demand_themes_status_check`: `CHECK ((status = ANY (ARRAY['proposed'::text, 'open'::text, 'planned'::text, 'shipped'::text, 'wont'::text, 'rejected'::text, 'merged'::text])))`
+- CHECK `demand_themes_title_check`: `CHECK (((length(title) >= 1) AND (length(title) <= 160)))`
+- FK `demand_themes_decided_by_fkey`: `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `demand_themes_merged_into_fkey`: `FOREIGN KEY (merged_into) REFERENCES demand_themes(id) ON DELETE SET NULL`
+- FK `demand_themes_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `demand_themes_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `demand_themes_org_idx` — `demand_themes USING btree (org_id, status, updated_at DESC)`
+- `demand_themes_org_idx`: `demand_themes USING btree (org_id, status, updated_at DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -1156,25 +1156,25 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `discovery_queries_credit_budget_check` — `CHECK ((credit_budget >= 0))`
-- CHECK `discovery_queries_interval_minutes_check` — `CHECK (((interval_minutes IS NULL) OR (interval_minutes >= 60)))`
-- CHECK `discovery_queries_max_pages_check` — `CHECK (((max_pages >= 1) AND (max_pages <= 100)))`
-- FK `discovery_queries_created_by_fkey` — `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `discovery_queries_icp_id_fkey` — `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
-- FK `discovery_queries_icp_version_id_fkey` — `FOREIGN KEY (icp_version_id) REFERENCES icp_versions(id) ON DELETE SET NULL`
-- FK `discovery_queries_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `discovery_queries_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `discovery_queries_org_id_filters_hash_key` — `UNIQUE (org_id, filters_hash)`
+- CHECK `discovery_queries_credit_budget_check`: `CHECK ((credit_budget >= 0))`
+- CHECK `discovery_queries_interval_minutes_check`: `CHECK (((interval_minutes IS NULL) OR (interval_minutes >= 60)))`
+- CHECK `discovery_queries_max_pages_check`: `CHECK (((max_pages >= 1) AND (max_pages <= 100)))`
+- FK `discovery_queries_created_by_fkey`: `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `discovery_queries_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
+- FK `discovery_queries_icp_version_id_fkey`: `FOREIGN KEY (icp_version_id) REFERENCES icp_versions(id) ON DELETE SET NULL`
+- FK `discovery_queries_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `discovery_queries_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `discovery_queries_org_id_filters_hash_key`: `UNIQUE (org_id, filters_hash)`
 
 **Indexes**
 
-- `discovery_queries_due_idx` — `discovery_queries USING btree (next_run_at) WHERE ((is_enabled = true) AND (deleted_at IS NULL))`
-- `discovery_queries_saved_idx` — `discovery_queries USING btree (org_id, updated_at DESC) WHERE ((is_saved = true) AND (deleted_at IS NULL))`
+- `discovery_queries_due_idx`: `discovery_queries USING btree (next_run_at) WHERE ((is_enabled = true) AND (deleted_at IS NULL))`
+- `discovery_queries_saved_idx`: `discovery_queries USING btree (org_id, updated_at DESC) WHERE ((is_saved = true) AND (deleted_at IS NULL))`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -1204,25 +1204,25 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `discovery_results_outcome_check` — `CHECK ((outcome = ANY (ARRAY['new'::text, 'matched'::text, 'excluded'::text, 'suppressed'::text, 'invalid'::text])))`
-- CHECK `discovery_results_rank_check` — `CHECK (((rank IS NULL) OR (rank >= 0)))`
-- FK `discovery_results_company_id_fkey` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL`
-- FK `discovery_results_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `discovery_results_query_id_fkey` — `FOREIGN KEY (query_id) REFERENCES discovery_queries(id) ON DELETE SET NULL`
-- FK `discovery_results_run_id_fkey` — `FOREIGN KEY (run_id) REFERENCES discovery_runs(id) ON DELETE CASCADE`
-- PK `discovery_results_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `discovery_results_run_id_provider_provider_id_key` — `UNIQUE (run_id, provider, provider_id)`
+- CHECK `discovery_results_outcome_check`: `CHECK ((outcome = ANY (ARRAY['new'::text, 'matched'::text, 'excluded'::text, 'suppressed'::text, 'invalid'::text])))`
+- CHECK `discovery_results_rank_check`: `CHECK (((rank IS NULL) OR (rank >= 0)))`
+- FK `discovery_results_company_id_fkey`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL`
+- FK `discovery_results_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `discovery_results_query_id_fkey`: `FOREIGN KEY (query_id) REFERENCES discovery_queries(id) ON DELETE SET NULL`
+- FK `discovery_results_run_id_fkey`: `FOREIGN KEY (run_id) REFERENCES discovery_runs(id) ON DELETE CASCADE`
+- PK `discovery_results_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `discovery_results_run_id_provider_provider_id_key`: `UNIQUE (run_id, provider, provider_id)`
 
 **Indexes**
 
-- `discovery_results_company_idx` — `discovery_results USING btree (org_id, company_id) WHERE (company_id IS NOT NULL)`
-- `discovery_results_run_idx` — `discovery_results USING btree (run_id, rank)`
-- `discovery_results_seen_idx` — `discovery_results USING btree (org_id, provider, provider_id)`
+- `discovery_results_company_idx`: `discovery_results USING btree (org_id, company_id) WHERE (company_id IS NOT NULL)`
+- `discovery_results_run_idx`: `discovery_results USING btree (run_id, rank)`
+- `discovery_results_seen_idx`: `discovery_results USING btree (org_id, provider, provider_id)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -1260,34 +1260,34 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `discovery_runs_channel_check` — `CHECK ((channel = ANY (ARRAY['provider'::text, 'source'::text, 'import'::text])))`
-- CHECK `discovery_runs_channel_target` — `CHECK ((((channel = 'provider'::text) AND (query_id IS NOT NULL) AND (source_id IS NULL)) OR ((channel = 'source'::text) AND (source_id IS NOT NULL)) OR (channel = 'import'::text)))`
-- CHECK `discovery_runs_companies_matched_check` — `CHECK ((companies_matched >= 0))`
-- CHECK `discovery_runs_companies_new_check` — `CHECK ((companies_new >= 0))`
-- CHECK `discovery_runs_credits_spent_check` — `CHECK ((credits_spent >= 0))`
-- CHECK `discovery_runs_pages_fetched_check` — `CHECK ((pages_fetched >= 0))`
-- CHECK `discovery_runs_results_excluded_check` — `CHECK ((results_excluded >= 0))`
-- CHECK `discovery_runs_results_returned_check` — `CHECK ((results_returned >= 0))`
-- CHECK `discovery_runs_status_check` — `CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'succeeded'::text, 'partial'::text, 'failed'::text, 'refused'::text])))`
-- CHECK `discovery_runs_stop_reason_check` — `CHECK (((stop_reason IS NULL) OR (stop_reason = ANY (ARRAY['exhausted'::text, 'page_cap'::text, 'credit_budget'::text, 'org_budget'::text, 'breaker_open'::text, 'no_provider'::text, 'provider_error'::text, 'timeout'::text, 'cancelled'::text]))))`
-- CHECK `discovery_runs_total_available_check` — `CHECK (((total_available IS NULL) OR (total_available >= 0)))`
-- CHECK `discovery_runs_trigger_check` — `CHECK ((trigger = ANY (ARRAY['manual'::text, 'scheduled'::text, 'onboarding'::text])))`
-- FK `discovery_runs_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `discovery_runs_query_id_fkey` — `FOREIGN KEY (query_id) REFERENCES discovery_queries(id) ON DELETE SET NULL`
-- FK `discovery_runs_requested_by_fkey` — `FOREIGN KEY (requested_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `discovery_runs_source_id_fkey` — `FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE SET NULL`
-- PK `discovery_runs_pkey` — `PRIMARY KEY (id)`
+- CHECK `discovery_runs_channel_check`: `CHECK ((channel = ANY (ARRAY['provider'::text, 'source'::text, 'import'::text])))`
+- CHECK `discovery_runs_channel_target`: `CHECK ((((channel = 'provider'::text) AND (query_id IS NOT NULL) AND (source_id IS NULL)) OR ((channel = 'source'::text) AND (source_id IS NOT NULL)) OR (channel = 'import'::text)))`
+- CHECK `discovery_runs_companies_matched_check`: `CHECK ((companies_matched >= 0))`
+- CHECK `discovery_runs_companies_new_check`: `CHECK ((companies_new >= 0))`
+- CHECK `discovery_runs_credits_spent_check`: `CHECK ((credits_spent >= 0))`
+- CHECK `discovery_runs_pages_fetched_check`: `CHECK ((pages_fetched >= 0))`
+- CHECK `discovery_runs_results_excluded_check`: `CHECK ((results_excluded >= 0))`
+- CHECK `discovery_runs_results_returned_check`: `CHECK ((results_returned >= 0))`
+- CHECK `discovery_runs_status_check`: `CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'succeeded'::text, 'partial'::text, 'failed'::text, 'refused'::text])))`
+- CHECK `discovery_runs_stop_reason_check`: `CHECK (((stop_reason IS NULL) OR (stop_reason = ANY (ARRAY['exhausted'::text, 'page_cap'::text, 'credit_budget'::text, 'org_budget'::text, 'breaker_open'::text, 'no_provider'::text, 'provider_error'::text, 'timeout'::text, 'cancelled'::text]))))`
+- CHECK `discovery_runs_total_available_check`: `CHECK (((total_available IS NULL) OR (total_available >= 0)))`
+- CHECK `discovery_runs_trigger_check`: `CHECK ((trigger = ANY (ARRAY['manual'::text, 'scheduled'::text, 'onboarding'::text])))`
+- FK `discovery_runs_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `discovery_runs_query_id_fkey`: `FOREIGN KEY (query_id) REFERENCES discovery_queries(id) ON DELETE SET NULL`
+- FK `discovery_runs_requested_by_fkey`: `FOREIGN KEY (requested_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `discovery_runs_source_id_fkey`: `FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE SET NULL`
+- PK `discovery_runs_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `discovery_runs_one_open_per_query` — `UNIQUE discovery_runs USING btree (query_id) WHERE ((status = ANY (ARRAY['queued'::text, 'running'::text])) AND (query_id IS NOT NULL))`
-- `discovery_runs_query_idx` — `discovery_runs USING btree (org_id, query_id, created_at DESC)`
-- `discovery_runs_recent_idx` — `discovery_runs USING btree (org_id, created_at DESC)`
+- `discovery_runs_one_open_per_query`: `UNIQUE discovery_runs USING btree (query_id) WHERE ((status = ANY (ARRAY['queued'::text, 'running'::text])) AND (query_id IS NOT NULL))`
+- `discovery_runs_query_idx`: `discovery_runs USING btree (org_id, query_id, created_at DESC)`
+- `discovery_runs_recent_idx`: `discovery_runs USING btree (org_id, created_at DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -1316,17 +1316,17 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `enrichment_records_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `enrichment_records_pkey` — `PRIMARY KEY (id)`
+- FK `enrichment_records_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `enrichment_records_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `enrichment_entity_idx` — `enrichment_records USING btree (org_id, entity_type, entity_id, field, fetched_at DESC)`
+- `enrichment_entity_idx`: `enrichment_records USING btree (org_id, entity_type, entity_id, field, fetched_at DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -1356,26 +1356,26 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `enrollments_redraft_note_check` — `CHECK (((redraft_note IS NULL) OR (length(redraft_note) <= 500)))`
-- CHECK `enrollments_status_check` — `CHECK ((status = ANY (ARRAY['active'::text, 'paused'::text, 'parked'::text, 'stopped'::text])))`
-- FK `enrollments_campaign_id_fkey` — `FOREIGN KEY (campaign_id) REFERENCES campaigns(id) ON DELETE CASCADE`
-- FK `enrollments_mailbox_id_fkey` — `FOREIGN KEY (mailbox_id) REFERENCES mailboxes(id) ON DELETE SET NULL`
-- FK `enrollments_opportunity_id_fkey` — `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
-- FK `enrollments_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `enrollments_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `enrollments_org_id_campaign_id_opportunity_id_key` — `UNIQUE (org_id, campaign_id, opportunity_id)`
+- CHECK `enrollments_redraft_note_check`: `CHECK (((redraft_note IS NULL) OR (length(redraft_note) <= 500)))`
+- CHECK `enrollments_status_check`: `CHECK ((status = ANY (ARRAY['active'::text, 'paused'::text, 'parked'::text, 'stopped'::text])))`
+- FK `enrollments_campaign_id_fkey`: `FOREIGN KEY (campaign_id) REFERENCES campaigns(id) ON DELETE CASCADE`
+- FK `enrollments_mailbox_id_fkey`: `FOREIGN KEY (mailbox_id) REFERENCES mailboxes(id) ON DELETE SET NULL`
+- FK `enrollments_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
+- FK `enrollments_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `enrollments_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `enrollments_org_id_campaign_id_opportunity_id_key`: `UNIQUE (org_id, campaign_id, opportunity_id)`
 
 **Indexes**
 
-- `enrollments_campaign_fk_idx` — `enrollments USING btree (campaign_id)`
-- `enrollments_due_idx` — `enrollments USING btree (org_id, next_action_at) WHERE (status = 'active'::text)`
-- `enrollments_opportunity_fk_idx` — `enrollments USING btree (opportunity_id)`
+- `enrollments_campaign_fk_idx`: `enrollments USING btree (campaign_id)`
+- `enrollments_due_idx`: `enrollments USING btree (org_id, next_action_at) WHERE (status = 'active'::text)`
+- `enrollments_opportunity_fk_idx`: `enrollments USING btree (opportunity_id)`
 
 **Policies**
 
-- `tenant_insert` — INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_update` — UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_update`: UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -1400,18 +1400,18 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `events_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `events_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL`
-- PK `events_pkey` — `PRIMARY KEY (id)`
+- FK `events_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `events_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL`
+- PK `events_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `events_idx` — `events USING btree (org_id, name, occurred_at DESC)`
+- `events_idx`: `events USING btree (org_id, name, occurred_at DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -1447,28 +1447,28 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `evidence_fact_needs_source` — `CHECK (((kind <> 'fact'::claim_kind) OR (source_url IS NOT NULL)))`
-- CHECK `evidence_reliability_check` — `CHECK (((reliability IS NULL) OR (reliability = ANY (ARRAY['first_party'::text, 'provider_attested'::text, 'press'::text, 'user_asserted'::text, 'inferred'::text]))))`
-- CHECK `evidence_subject_type_check` — `CHECK ((subject_type = ANY (ARRAY['company'::text, 'opportunity'::text, 'contact'::text, 'signal'::text, 'competitor'::text])))`
-- CHECK `evidence_unknown_has_no_confidence` — `CHECK (((kind <> 'unknown'::claim_kind) OR (confidence IS NULL)))`
-- FK `evidence_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `evidence_source_id_fkey` — `FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE SET NULL`
-- FK `evidence_superseded_by_fkey` — `FOREIGN KEY (superseded_by) REFERENCES evidence(id) ON DELETE SET NULL`
-- PK `evidence_pkey` — `PRIMARY KEY (id)`
+- CHECK `evidence_fact_needs_source`: `CHECK (((kind <> 'fact'::claim_kind) OR (source_url IS NOT NULL)))`
+- CHECK `evidence_reliability_check`: `CHECK (((reliability IS NULL) OR (reliability = ANY (ARRAY['first_party'::text, 'provider_attested'::text, 'press'::text, 'user_asserted'::text, 'inferred'::text]))))`
+- CHECK `evidence_subject_type_check`: `CHECK ((subject_type = ANY (ARRAY['company'::text, 'opportunity'::text, 'contact'::text, 'signal'::text, 'competitor'::text])))`
+- CHECK `evidence_unknown_has_no_confidence`: `CHECK (((kind <> 'unknown'::claim_kind) OR (confidence IS NULL)))`
+- FK `evidence_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `evidence_source_id_fkey`: `FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE SET NULL`
+- FK `evidence_superseded_by_fkey`: `FOREIGN KEY (superseded_by) REFERENCES evidence(id) ON DELETE SET NULL`
+- PK `evidence_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `evidence_claim_hash_idx` — `evidence USING btree (org_id, subject_type, subject_id, claim_hash) WHERE (deleted_at IS NULL)`
-- `evidence_competitor_idx` — `evidence USING btree (org_id, subject_id, observed_at DESC) WHERE ((subject_type = 'competitor'::text) AND (deleted_at IS NULL))`
-- `evidence_field_idx` — `evidence USING btree (org_id, subject_type, subject_id, field) WHERE ((field IS NOT NULL) AND (deleted_at IS NULL))`
-- `evidence_live_source_key_uidx` — `UNIQUE evidence USING btree (org_id, subject_type, subject_id, field, live_source_key)`
-- `evidence_one_per_source_field` — `UNIQUE evidence USING btree (org_id, subject_type, subject_id, field, COALESCE((source_id)::text, ''::text), COALESCE(source_url, ''::text)) WHERE ((field IS NOT NULL) AND (deleted_at IS NULL))`
-- `evidence_subject_idx` — `evidence USING btree (org_id, subject_type, subject_id, event_date DESC) WHERE ((deleted_at IS NULL) AND (superseded_by IS NULL))`
+- `evidence_claim_hash_idx`: `evidence USING btree (org_id, subject_type, subject_id, claim_hash) WHERE (deleted_at IS NULL)`
+- `evidence_competitor_idx`: `evidence USING btree (org_id, subject_id, observed_at DESC) WHERE ((subject_type = 'competitor'::text) AND (deleted_at IS NULL))`
+- `evidence_field_idx`: `evidence USING btree (org_id, subject_type, subject_id, field) WHERE ((field IS NOT NULL) AND (deleted_at IS NULL))`
+- `evidence_live_source_key_uidx`: `UNIQUE evidence USING btree (org_id, subject_type, subject_id, field, live_source_key)`
+- `evidence_one_per_source_field`: `UNIQUE evidence USING btree (org_id, subject_type, subject_id, field, COALESCE((source_id)::text, ''::text), COALESCE(source_url, ''::text)) WHERE ((field IS NOT NULL) AND (deleted_at IS NULL))`
+- `evidence_subject_idx`: `evidence USING btree (org_id, subject_type, subject_id, event_date DESC) WHERE ((deleted_at IS NULL) AND (superseded_by IS NULL))`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -1492,19 +1492,19 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `evidence_citations_evidence_id_fkey` — `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE CASCADE`
-- FK `evidence_citations_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `evidence_citations_source_id_fkey` — `FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE SET NULL`
-- PK `evidence_citations_pkey` — `PRIMARY KEY (id)`
+- FK `evidence_citations_evidence_id_fkey`: `FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE CASCADE`
+- FK `evidence_citations_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `evidence_citations_source_id_fkey`: `FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE SET NULL`
+- PK `evidence_citations_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `evidence_citations_evidence_idx` — `evidence_citations USING btree (org_id, evidence_id, observed_at DESC)`
-- `evidence_citations_unique_source` — `UNIQUE evidence_citations USING btree (org_id, evidence_id, COALESCE((source_id)::text, ''::text), COALESCE(source_url, ''::text))`
+- `evidence_citations_evidence_idx`: `evidence_citations USING btree (org_id, evidence_id, observed_at DESC)`
+- `evidence_citations_unique_source`: `UNIQUE evidence_citations USING btree (org_id, evidence_id, COALESCE((source_id)::text, ''::text), COALESCE(source_url, ''::text))`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 ## exchange_categories
 
@@ -1528,22 +1528,22 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_categories_attributes_check` — `CHECK ((jsonb_typeof(attributes) = 'array'::text))`
-- CHECK `exchange_categories_check` — `CHECK (((parent_id IS NULL) OR (parent_id <> id)))`
-- CHECK `exchange_categories_kind_check` — `CHECK ((kind = ANY (ARRAY['goods'::text, 'services'::text, 'both'::text])))`
-- CHECK `exchange_categories_name_check` — `CHECK (((length(name) >= 1) AND (length(name) <= 120)))`
-- CHECK `exchange_categories_slug_check` — `CHECK ((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text))`
-- FK `exchange_categories_parent_id_fkey` — `FOREIGN KEY (parent_id) REFERENCES exchange_categories(id) ON DELETE RESTRICT`
-- PK `exchange_categories_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `exchange_categories_slug_key` — `UNIQUE (slug)`
+- CHECK `exchange_categories_attributes_check`: `CHECK ((jsonb_typeof(attributes) = 'array'::text))`
+- CHECK `exchange_categories_check`: `CHECK (((parent_id IS NULL) OR (parent_id <> id)))`
+- CHECK `exchange_categories_kind_check`: `CHECK ((kind = ANY (ARRAY['goods'::text, 'services'::text, 'both'::text])))`
+- CHECK `exchange_categories_name_check`: `CHECK (((length(name) >= 1) AND (length(name) <= 120)))`
+- CHECK `exchange_categories_slug_check`: `CHECK ((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text))`
+- FK `exchange_categories_parent_id_fkey`: `FOREIGN KEY (parent_id) REFERENCES exchange_categories(id) ON DELETE RESTRICT`
+- PK `exchange_categories_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `exchange_categories_slug_key`: `UNIQUE (slug)`
 
 **Indexes**
 
-- `exchange_categories_parent_idx` — `exchange_categories USING btree (parent_id, sort)`
+- `exchange_categories_parent_idx`: `exchange_categories USING btree (parent_id, sort)`
 
 **Policies**
 
-- `exchange_categories_read` — SELECT USING `active`
+- `exchange_categories_read`: SELECT USING `active`
 
 **Triggers**
 
@@ -1572,29 +1572,29 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_intake_sessions_direction_check` — `CHECK ((direction = ANY (ARRAY['buy'::text, 'sell'::text, 'partner'::text])))`
-- CHECK `exchange_intake_sessions_requirement_check` — `CHECK ((jsonb_typeof(requirement) = 'object'::text))`
-- CHECK `exchange_intake_sessions_status_check` — `CHECK ((status = ANY (ARRAY['active'::text, 'completed'::text, 'abandoned'::text])))`
-- CHECK `exchange_intake_sessions_transcript_check` — `CHECK ((jsonb_typeof(transcript) = 'array'::text))`
-- CHECK `exchange_intake_sessions_turns_check` — `CHECK (((turns >= 0) AND (turns <= 50)))`
-- FK `exchange_intake_sessions_category_id_fkey` — `FOREIGN KEY (category_id) REFERENCES exchange_categories(id) ON DELETE SET NULL`
-- FK `exchange_intake_sessions_need_id_fkey` — `FOREIGN KEY (need_id) REFERENCES exchange_needs(id) ON DELETE SET NULL`
-- FK `exchange_intake_sessions_offering_id_fkey` — `FOREIGN KEY (offering_id) REFERENCES exchange_offerings(id) ON DELETE SET NULL`
-- FK `exchange_intake_sessions_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `exchange_intake_sessions_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `exchange_intake_sessions_pkey` — `PRIMARY KEY (id)`
+- CHECK `exchange_intake_sessions_direction_check`: `CHECK ((direction = ANY (ARRAY['buy'::text, 'sell'::text, 'partner'::text])))`
+- CHECK `exchange_intake_sessions_requirement_check`: `CHECK ((jsonb_typeof(requirement) = 'object'::text))`
+- CHECK `exchange_intake_sessions_status_check`: `CHECK ((status = ANY (ARRAY['active'::text, 'completed'::text, 'abandoned'::text])))`
+- CHECK `exchange_intake_sessions_transcript_check`: `CHECK ((jsonb_typeof(transcript) = 'array'::text))`
+- CHECK `exchange_intake_sessions_turns_check`: `CHECK (((turns >= 0) AND (turns <= 50)))`
+- FK `exchange_intake_sessions_category_id_fkey`: `FOREIGN KEY (category_id) REFERENCES exchange_categories(id) ON DELETE SET NULL`
+- FK `exchange_intake_sessions_need_id_fkey`: `FOREIGN KEY (need_id) REFERENCES exchange_needs(id) ON DELETE SET NULL`
+- FK `exchange_intake_sessions_offering_id_fkey`: `FOREIGN KEY (offering_id) REFERENCES exchange_offerings(id) ON DELETE SET NULL`
+- FK `exchange_intake_sessions_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `exchange_intake_sessions_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `exchange_intake_sessions_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `exchange_intake_sessions_category_fk_idx` — `exchange_intake_sessions USING btree (category_id)`
-- `exchange_intake_sessions_need_fk_idx` — `exchange_intake_sessions USING btree (need_id)`
-- `exchange_intake_sessions_offering_fk_idx` — `exchange_intake_sessions USING btree (offering_id)`
-- `exchange_intake_sessions_org_fk_idx` — `exchange_intake_sessions USING btree (org_id)`
-- `exchange_intake_sessions_user_idx` — `exchange_intake_sessions USING btree (user_id, updated_at DESC)`
+- `exchange_intake_sessions_category_fk_idx`: `exchange_intake_sessions USING btree (category_id)`
+- `exchange_intake_sessions_need_fk_idx`: `exchange_intake_sessions USING btree (need_id)`
+- `exchange_intake_sessions_offering_fk_idx`: `exchange_intake_sessions USING btree (offering_id)`
+- `exchange_intake_sessions_org_fk_idx`: `exchange_intake_sessions USING btree (org_id)`
+- `exchange_intake_sessions_user_idx`: `exchange_intake_sessions USING btree (user_id, updated_at DESC)`
 
 **Policies**
 
-- `exchange_intake_sessions_own` — ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND has_org_role(org_id, 'member'::org_role))`
+- `exchange_intake_sessions_own`: ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND has_org_role(org_id, 'member'::org_role))`
 
 **Triggers**
 
@@ -1630,37 +1630,37 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_intros_check` — `CHECK ((buyer_org_id <> provider_org_id))`
-- CHECK `exchange_intros_check1` — `CHECK ((((state = ANY (ARRAY['accepted'::text, 'declined'::text])) = (decided_at IS NOT NULL)) OR (state = ANY (ARRAY['closed'::text, 'stale'::text, 'withdrawn'::text]))))`
-- CHECK `exchange_intros_contact_check` — `CHECK (((contact IS NULL) OR (jsonb_typeof(contact) = 'object'::text)))`
-- CHECK `exchange_intros_direction_check` — `CHECK ((direction = ANY (ARRAY['buyer'::text, 'provider'::text])))`
-- CHECK `exchange_intros_message_check` — `CHECK (((message IS NULL) OR (length(message) <= 1000)))`
-- CHECK `exchange_intros_state_check` — `CHECK ((state = ANY (ARRAY['requested'::text, 'accepted'::text, 'declined'::text, 'withdrawn'::text, 'closed'::text, 'stale'::text])))`
-- FK `exchange_intros_buyer_org_id_fkey` — `FOREIGN KEY (buyer_org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `exchange_intros_decided_by_fkey` — `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `exchange_intros_match_id_fkey` — `FOREIGN KEY (match_id) REFERENCES exchange_matches(id) ON DELETE SET NULL`
-- FK `exchange_intros_need_id_fkey` — `FOREIGN KEY (need_id) REFERENCES exchange_needs(id) ON DELETE CASCADE`
-- FK `exchange_intros_offering_id_fkey` — `FOREIGN KEY (offering_id) REFERENCES exchange_offerings(id) ON DELETE CASCADE`
-- FK `exchange_intros_opportunity_id_fkey` — `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE SET NULL`
-- FK `exchange_intros_provider_org_id_fkey` — `FOREIGN KEY (provider_org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `exchange_intros_requested_by_fkey` — `FOREIGN KEY (requested_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- PK `exchange_intros_pkey` — `PRIMARY KEY (id)`
+- CHECK `exchange_intros_check`: `CHECK ((buyer_org_id <> provider_org_id))`
+- CHECK `exchange_intros_check1`: `CHECK ((((state = ANY (ARRAY['accepted'::text, 'declined'::text])) = (decided_at IS NOT NULL)) OR (state = ANY (ARRAY['closed'::text, 'stale'::text, 'withdrawn'::text]))))`
+- CHECK `exchange_intros_contact_check`: `CHECK (((contact IS NULL) OR (jsonb_typeof(contact) = 'object'::text)))`
+- CHECK `exchange_intros_direction_check`: `CHECK ((direction = ANY (ARRAY['buyer'::text, 'provider'::text])))`
+- CHECK `exchange_intros_message_check`: `CHECK (((message IS NULL) OR (length(message) <= 1000)))`
+- CHECK `exchange_intros_state_check`: `CHECK ((state = ANY (ARRAY['requested'::text, 'accepted'::text, 'declined'::text, 'withdrawn'::text, 'closed'::text, 'stale'::text])))`
+- FK `exchange_intros_buyer_org_id_fkey`: `FOREIGN KEY (buyer_org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `exchange_intros_decided_by_fkey`: `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `exchange_intros_match_id_fkey`: `FOREIGN KEY (match_id) REFERENCES exchange_matches(id) ON DELETE SET NULL`
+- FK `exchange_intros_need_id_fkey`: `FOREIGN KEY (need_id) REFERENCES exchange_needs(id) ON DELETE CASCADE`
+- FK `exchange_intros_offering_id_fkey`: `FOREIGN KEY (offering_id) REFERENCES exchange_offerings(id) ON DELETE CASCADE`
+- FK `exchange_intros_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE SET NULL`
+- FK `exchange_intros_provider_org_id_fkey`: `FOREIGN KEY (provider_org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `exchange_intros_requested_by_fkey`: `FOREIGN KEY (requested_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- PK `exchange_intros_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `exchange_intros_buyer_idx` — `exchange_intros USING btree (buyer_org_id, last_activity_at DESC)`
-- `exchange_intros_decided_by_fk_idx` — `exchange_intros USING btree (decided_by)`
-- `exchange_intros_match_fk_idx` — `exchange_intros USING btree (match_id)`
-- `exchange_intros_need_fk_idx` — `exchange_intros USING btree (need_id)`
-- `exchange_intros_offering_fk_idx` — `exchange_intros USING btree (offering_id)`
-- `exchange_intros_one_live` — `UNIQUE exchange_intros USING btree (need_id, offering_id) WHERE (state = ANY (ARRAY['requested'::text, 'accepted'::text]))`
-- `exchange_intros_opportunity_fk_idx` — `exchange_intros USING btree (opportunity_id)`
-- `exchange_intros_provider_idx` — `exchange_intros USING btree (provider_org_id, last_activity_at DESC)`
-- `exchange_intros_requested_by_fk_idx` — `exchange_intros USING btree (requested_by)`
+- `exchange_intros_buyer_idx`: `exchange_intros USING btree (buyer_org_id, last_activity_at DESC)`
+- `exchange_intros_decided_by_fk_idx`: `exchange_intros USING btree (decided_by)`
+- `exchange_intros_match_fk_idx`: `exchange_intros USING btree (match_id)`
+- `exchange_intros_need_fk_idx`: `exchange_intros USING btree (need_id)`
+- `exchange_intros_offering_fk_idx`: `exchange_intros USING btree (offering_id)`
+- `exchange_intros_one_live`: `UNIQUE exchange_intros USING btree (need_id, offering_id) WHERE (state = ANY (ARRAY['requested'::text, 'accepted'::text]))`
+- `exchange_intros_opportunity_fk_idx`: `exchange_intros USING btree (opportunity_id)`
+- `exchange_intros_provider_idx`: `exchange_intros USING btree (provider_org_id, last_activity_at DESC)`
+- `exchange_intros_requested_by_fk_idx`: `exchange_intros USING btree (requested_by)`
 
 **Policies**
 
-- `exchange_intros_read` — SELECT USING `(buyer_org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `exchange_intros_read`: SELECT USING `(buyer_org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -1691,27 +1691,27 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_matches_buyer_state_check` — `CHECK ((buyer_state = ANY (ARRAY['new'::text, 'shortlisted'::text, 'dismissed'::text])))`
-- CHECK `exchange_matches_cited_check` — `CHECK ((jsonb_typeof(cited) = 'array'::text))`
-- CHECK `exchange_matches_dimensions_check` — `CHECK ((jsonb_typeof(dimensions) = 'object'::text))`
-- CHECK `exchange_matches_explained_check` — `CHECK (((explained IS NULL) OR (jsonb_typeof(explained) = 'object'::text)))`
-- CHECK `exchange_matches_score_check` — `CHECK (((score IS NULL) OR ((score >= 0) AND (score <= 100))))`
-- FK `exchange_matches_need_id_fkey` — `FOREIGN KEY (need_id) REFERENCES exchange_needs(id) ON DELETE CASCADE`
-- FK `exchange_matches_offering_id_fkey` — `FOREIGN KEY (offering_id) REFERENCES exchange_offerings(id) ON DELETE CASCADE`
-- FK `exchange_matches_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `exchange_matches_provider_org_id_fkey` — `FOREIGN KEY (provider_org_id) REFERENCES organizations(id) ON DELETE SET NULL`
-- PK `exchange_matches_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `exchange_matches_need_id_offering_id_key` — `UNIQUE (need_id, offering_id)`
+- CHECK `exchange_matches_buyer_state_check`: `CHECK ((buyer_state = ANY (ARRAY['new'::text, 'shortlisted'::text, 'dismissed'::text])))`
+- CHECK `exchange_matches_cited_check`: `CHECK ((jsonb_typeof(cited) = 'array'::text))`
+- CHECK `exchange_matches_dimensions_check`: `CHECK ((jsonb_typeof(dimensions) = 'object'::text))`
+- CHECK `exchange_matches_explained_check`: `CHECK (((explained IS NULL) OR (jsonb_typeof(explained) = 'object'::text)))`
+- CHECK `exchange_matches_score_check`: `CHECK (((score IS NULL) OR ((score >= 0) AND (score <= 100))))`
+- FK `exchange_matches_need_id_fkey`: `FOREIGN KEY (need_id) REFERENCES exchange_needs(id) ON DELETE CASCADE`
+- FK `exchange_matches_offering_id_fkey`: `FOREIGN KEY (offering_id) REFERENCES exchange_offerings(id) ON DELETE CASCADE`
+- FK `exchange_matches_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `exchange_matches_provider_org_id_fkey`: `FOREIGN KEY (provider_org_id) REFERENCES organizations(id) ON DELETE SET NULL`
+- PK `exchange_matches_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `exchange_matches_need_id_offering_id_key`: `UNIQUE (need_id, offering_id)`
 
 **Indexes**
 
-- `exchange_matches_offering_idx` — `exchange_matches USING btree (offering_id)`
-- `exchange_matches_org_idx` — `exchange_matches USING btree (org_id, need_id, score DESC NULLS LAST)`
-- `exchange_matches_provider_org_fk_idx` — `exchange_matches USING btree (provider_org_id)`
+- `exchange_matches_offering_idx`: `exchange_matches USING btree (offering_id)`
+- `exchange_matches_org_idx`: `exchange_matches USING btree (org_id, need_id, score DESC NULLS LAST)`
+- `exchange_matches_provider_org_fk_idx`: `exchange_matches USING btree (provider_org_id)`
 
 **Policies**
 
-- `exchange_matches_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `exchange_matches_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -1734,22 +1734,22 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_messages_body_check` — `CHECK (((length(body) >= 1) AND (length(body) <= 4000)))`
-- CHECK `exchange_messages_sender_side_check` — `CHECK ((sender_side = ANY (ARRAY['buyer'::text, 'provider'::text])))`
-- FK `exchange_messages_intro_id_fkey` — `FOREIGN KEY (intro_id) REFERENCES exchange_intros(id) ON DELETE CASCADE`
-- FK `exchange_messages_sender_org_id_fkey` — `FOREIGN KEY (sender_org_id) REFERENCES organizations(id) ON DELETE SET NULL`
-- FK `exchange_messages_sender_user_id_fkey` — `FOREIGN KEY (sender_user_id) REFERENCES auth.users(id) ON DELETE SET NULL`
-- PK `exchange_messages_pkey` — `PRIMARY KEY (id)`
+- CHECK `exchange_messages_body_check`: `CHECK (((length(body) >= 1) AND (length(body) <= 4000)))`
+- CHECK `exchange_messages_sender_side_check`: `CHECK ((sender_side = ANY (ARRAY['buyer'::text, 'provider'::text])))`
+- FK `exchange_messages_intro_id_fkey`: `FOREIGN KEY (intro_id) REFERENCES exchange_intros(id) ON DELETE CASCADE`
+- FK `exchange_messages_sender_org_id_fkey`: `FOREIGN KEY (sender_org_id) REFERENCES organizations(id) ON DELETE SET NULL`
+- FK `exchange_messages_sender_user_id_fkey`: `FOREIGN KEY (sender_user_id) REFERENCES auth.users(id) ON DELETE SET NULL`
+- PK `exchange_messages_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `exchange_messages_intro_idx` — `exchange_messages USING btree (intro_id, created_at)`
-- `exchange_messages_sender_org_fk_idx` — `exchange_messages USING btree (sender_org_id)`
-- `exchange_messages_sender_user_fk_idx` — `exchange_messages USING btree (sender_user_id)`
+- `exchange_messages_intro_idx`: `exchange_messages USING btree (intro_id, created_at)`
+- `exchange_messages_sender_org_fk_idx`: `exchange_messages USING btree (sender_org_id)`
+- `exchange_messages_sender_user_fk_idx`: `exchange_messages USING btree (sender_user_id)`
 
 **Policies**
 
-- `exchange_messages_read` — SELECT USING `exchange_is_intro_party(intro_id)`
+- `exchange_messages_read`: SELECT USING `exchange_is_intro_party(intro_id)`
 
 **Triggers**
 
@@ -1791,42 +1791,42 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_needs_budget_max_check` — `CHECK (((budget_max IS NULL) OR (budget_max >= (0)::numeric)))`
-- CHECK `exchange_needs_budget_min_check` — `CHECK (((budget_min IS NULL) OR (budget_min >= (0)::numeric)))`
-- CHECK `exchange_needs_check` — `CHECK (((budget_min IS NULL) OR (budget_max IS NULL) OR (budget_min <= budget_max)))`
-- CHECK `exchange_needs_check1` — `CHECK ((((budget_min IS NULL) AND (budget_max IS NULL)) OR (currency IS NOT NULL)))`
-- CHECK `exchange_needs_country_check` — `CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text)))`
-- CHECK `exchange_needs_currency_check` — `CHECK (((currency IS NULL) OR (currency ~ '^[A-Z]{3}$'::text)))`
-- CHECK `exchange_needs_deliver_to_check` — `CHECK (((deliver_to IS NULL) OR (length(deliver_to) <= 200)))`
-- CHECK `exchange_needs_intent_band_check` — `CHECK (((intent_band IS NULL) OR (intent_band = ANY (ARRAY['hot'::text, 'warm'::text, 'cool'::text]))))`
-- CHECK `exchange_needs_intent_dimensions_check` — `CHECK ((jsonb_typeof(intent_dimensions) = 'object'::text))`
-- CHECK `exchange_needs_kind_check` — `CHECK ((kind = ANY (ARRAY['buy'::text, 'partner'::text])))`
-- CHECK `exchange_needs_quantity_check` — `CHECK (((quantity IS NULL) OR (quantity > (0)::numeric)))`
-- CHECK `exchange_needs_region_check` — `CHECK (((region IS NULL) OR (length(region) <= 120)))`
-- CHECK `exchange_needs_requirement_check` — `CHECK ((jsonb_typeof(requirement) = 'object'::text))`
-- CHECK `exchange_needs_status_check` — `CHECK ((status = ANY (ARRAY['draft'::text, 'open'::text, 'paused'::text, 'fulfilled'::text, 'expired'::text, 'withdrawn'::text])))`
-- CHECK `exchange_needs_summary_check` — `CHECK (((length(summary) >= 1) AND (length(summary) <= 500)))`
-- CHECK `exchange_needs_timeline_check` — `CHECK (((timeline IS NULL) OR (timeline = ANY (ARRAY['this_month'::text, 'this_quarter'::text, 'later'::text, 'exploring'::text]))))`
-- CHECK `exchange_needs_unit_check` — `CHECK (((unit IS NULL) OR (length(unit) <= 40)))`
-- CHECK `exchange_needs_urgency_inferred_check` — `CHECK (((urgency_inferred IS NULL) OR (urgency_inferred = ANY (ARRAY['high'::text, 'medium'::text, 'low'::text]))))`
-- CHECK `exchange_needs_visibility_check` — `CHECK (((visibility >= 0) AND (visibility <= 3)))`
-- FK `exchange_needs_category_id_fkey` — `FOREIGN KEY (category_id) REFERENCES exchange_categories(id) ON DELETE SET NULL`
-- FK `exchange_needs_created_by_fkey` — `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `exchange_needs_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `exchange_needs_pkey` — `PRIMARY KEY (id)`
+- CHECK `exchange_needs_budget_max_check`: `CHECK (((budget_max IS NULL) OR (budget_max >= (0)::numeric)))`
+- CHECK `exchange_needs_budget_min_check`: `CHECK (((budget_min IS NULL) OR (budget_min >= (0)::numeric)))`
+- CHECK `exchange_needs_check`: `CHECK (((budget_min IS NULL) OR (budget_max IS NULL) OR (budget_min <= budget_max)))`
+- CHECK `exchange_needs_check1`: `CHECK ((((budget_min IS NULL) AND (budget_max IS NULL)) OR (currency IS NOT NULL)))`
+- CHECK `exchange_needs_country_check`: `CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text)))`
+- CHECK `exchange_needs_currency_check`: `CHECK (((currency IS NULL) OR (currency ~ '^[A-Z]{3}$'::text)))`
+- CHECK `exchange_needs_deliver_to_check`: `CHECK (((deliver_to IS NULL) OR (length(deliver_to) <= 200)))`
+- CHECK `exchange_needs_intent_band_check`: `CHECK (((intent_band IS NULL) OR (intent_band = ANY (ARRAY['hot'::text, 'warm'::text, 'cool'::text]))))`
+- CHECK `exchange_needs_intent_dimensions_check`: `CHECK ((jsonb_typeof(intent_dimensions) = 'object'::text))`
+- CHECK `exchange_needs_kind_check`: `CHECK ((kind = ANY (ARRAY['buy'::text, 'partner'::text])))`
+- CHECK `exchange_needs_quantity_check`: `CHECK (((quantity IS NULL) OR (quantity > (0)::numeric)))`
+- CHECK `exchange_needs_region_check`: `CHECK (((region IS NULL) OR (length(region) <= 120)))`
+- CHECK `exchange_needs_requirement_check`: `CHECK ((jsonb_typeof(requirement) = 'object'::text))`
+- CHECK `exchange_needs_status_check`: `CHECK ((status = ANY (ARRAY['draft'::text, 'open'::text, 'paused'::text, 'fulfilled'::text, 'expired'::text, 'withdrawn'::text])))`
+- CHECK `exchange_needs_summary_check`: `CHECK (((length(summary) >= 1) AND (length(summary) <= 500)))`
+- CHECK `exchange_needs_timeline_check`: `CHECK (((timeline IS NULL) OR (timeline = ANY (ARRAY['this_month'::text, 'this_quarter'::text, 'later'::text, 'exploring'::text]))))`
+- CHECK `exchange_needs_unit_check`: `CHECK (((unit IS NULL) OR (length(unit) <= 40)))`
+- CHECK `exchange_needs_urgency_inferred_check`: `CHECK (((urgency_inferred IS NULL) OR (urgency_inferred = ANY (ARRAY['high'::text, 'medium'::text, 'low'::text]))))`
+- CHECK `exchange_needs_visibility_check`: `CHECK (((visibility >= 0) AND (visibility <= 3)))`
+- FK `exchange_needs_category_id_fkey`: `FOREIGN KEY (category_id) REFERENCES exchange_categories(id) ON DELETE SET NULL`
+- FK `exchange_needs_created_by_fkey`: `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `exchange_needs_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `exchange_needs_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `exchange_needs_created_by_fk_idx` — `exchange_needs USING btree (created_by)`
-- `exchange_needs_open_idx` — `exchange_needs USING btree (category_id, country) WHERE ((status = 'open'::text) AND (deleted_at IS NULL))`
-- `exchange_needs_org_idx` — `exchange_needs USING btree (org_id, created_at DESC) WHERE (deleted_at IS NULL)`
-- `exchange_needs_search_idx` — `exchange_needs USING gin (search)`
+- `exchange_needs_created_by_fk_idx`: `exchange_needs USING btree (created_by)`
+- `exchange_needs_open_idx`: `exchange_needs USING btree (category_id, country) WHERE ((status = 'open'::text) AND (deleted_at IS NULL))`
+- `exchange_needs_org_idx`: `exchange_needs USING btree (org_id, created_at DESC) WHERE (deleted_at IS NULL)`
+- `exchange_needs_search_idx`: `exchange_needs USING gin (search)`
 
 **Policies**
 
-- `exchange_needs_insert` — INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
-- `exchange_needs_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `exchange_needs_update` — UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `exchange_needs_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `exchange_needs_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `exchange_needs_update`: UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -1862,31 +1862,31 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_notifications_body_check` — `CHECK (((body IS NULL) OR (length(body) <= 600)))`
-- CHECK `exchange_notifications_channel_check` — `CHECK ((channel = ANY (ARRAY['instant'::text, 'digest'::text, 'none'::text])))`
-- CHECK `exchange_notifications_href_check` — `CHECK ((href ~ '^/'::text))`
-- CHECK `exchange_notifications_kind_check` — `CHECK ((kind = ANY (ARRAY['match_alert'::text, 'intro_requested'::text, 'intro_accepted'::text, 'intro_declined'::text, 'new_message'::text, 'reconfirm'::text])))`
-- CHECK `exchange_notifications_title_check` — `CHECK (((length(title) >= 1) AND (length(title) <= 300)))`
-- FK `exchange_notifications_intro_id_fkey` — `FOREIGN KEY (intro_id) REFERENCES exchange_intros(id) ON DELETE CASCADE`
-- FK `exchange_notifications_match_id_fkey` — `FOREIGN KEY (match_id) REFERENCES exchange_matches(id) ON DELETE CASCADE`
-- FK `exchange_notifications_need_id_fkey` — `FOREIGN KEY (need_id) REFERENCES exchange_needs(id) ON DELETE CASCADE`
-- FK `exchange_notifications_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `exchange_notifications_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `exchange_notifications_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `exchange_notifications_dedupe_key_key` — `UNIQUE (dedupe_key)`
+- CHECK `exchange_notifications_body_check`: `CHECK (((body IS NULL) OR (length(body) <= 600)))`
+- CHECK `exchange_notifications_channel_check`: `CHECK ((channel = ANY (ARRAY['instant'::text, 'digest'::text, 'none'::text])))`
+- CHECK `exchange_notifications_href_check`: `CHECK ((href ~ '^/'::text))`
+- CHECK `exchange_notifications_kind_check`: `CHECK ((kind = ANY (ARRAY['match_alert'::text, 'intro_requested'::text, 'intro_accepted'::text, 'intro_declined'::text, 'new_message'::text, 'reconfirm'::text])))`
+- CHECK `exchange_notifications_title_check`: `CHECK (((length(title) >= 1) AND (length(title) <= 300)))`
+- FK `exchange_notifications_intro_id_fkey`: `FOREIGN KEY (intro_id) REFERENCES exchange_intros(id) ON DELETE CASCADE`
+- FK `exchange_notifications_match_id_fkey`: `FOREIGN KEY (match_id) REFERENCES exchange_matches(id) ON DELETE CASCADE`
+- FK `exchange_notifications_need_id_fkey`: `FOREIGN KEY (need_id) REFERENCES exchange_needs(id) ON DELETE CASCADE`
+- FK `exchange_notifications_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `exchange_notifications_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `exchange_notifications_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `exchange_notifications_dedupe_key_key`: `UNIQUE (dedupe_key)`
 
 **Indexes**
 
-- `exchange_notifications_intro_fk_idx` — `exchange_notifications USING btree (intro_id)`
-- `exchange_notifications_match_fk_idx` — `exchange_notifications USING btree (match_id)`
-- `exchange_notifications_need_fk_idx` — `exchange_notifications USING btree (need_id)`
-- `exchange_notifications_org_fk_idx` — `exchange_notifications USING btree (org_id)`
-- `exchange_notifications_unsent_idx` — `exchange_notifications USING btree (channel, created_at) WHERE (email_sent_at IS NULL)`
-- `exchange_notifications_user_idx` — `exchange_notifications USING btree (user_id, created_at DESC)`
+- `exchange_notifications_intro_fk_idx`: `exchange_notifications USING btree (intro_id)`
+- `exchange_notifications_match_fk_idx`: `exchange_notifications USING btree (match_id)`
+- `exchange_notifications_need_fk_idx`: `exchange_notifications USING btree (need_id)`
+- `exchange_notifications_org_fk_idx`: `exchange_notifications USING btree (org_id)`
+- `exchange_notifications_unsent_idx`: `exchange_notifications USING btree (channel, created_at) WHERE (email_sent_at IS NULL)`
+- `exchange_notifications_user_idx`: `exchange_notifications USING btree (user_id, created_at DESC)`
 
 **Policies**
 
-- `exchange_notifications_own` — SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `exchange_notifications_own`: SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 
 **Triggers**
 
@@ -1911,27 +1911,27 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_offering_evidence_check` — `CHECK (((kind <> 'fact'::text) OR (source_url IS NOT NULL)))`
-- CHECK `exchange_offering_evidence_claim_check` — `CHECK (((length(claim) >= 1) AND (length(claim) <= 500)))`
-- CHECK `exchange_offering_evidence_kind_check` — `CHECK ((kind = ANY (ARRAY['fact'::text, 'inference'::text, 'unknown'::text])))`
-- CHECK `exchange_offering_evidence_source_title_check` — `CHECK (((source_title IS NULL) OR (length(source_title) <= 200)))`
-- CHECK `exchange_offering_evidence_source_url_check` — `CHECK (((source_url IS NULL) OR ((source_url ~ '^https?://'::text) AND (length(source_url) <= 2048))))`
-- FK `exchange_offering_evidence_created_by_fkey` — `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `exchange_offering_evidence_offering_id_fkey` — `FOREIGN KEY (offering_id) REFERENCES exchange_offerings(id) ON DELETE CASCADE`
-- FK `exchange_offering_evidence_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `exchange_offering_evidence_pkey` — `PRIMARY KEY (id)`
+- CHECK `exchange_offering_evidence_check`: `CHECK (((kind <> 'fact'::text) OR (source_url IS NOT NULL)))`
+- CHECK `exchange_offering_evidence_claim_check`: `CHECK (((length(claim) >= 1) AND (length(claim) <= 500)))`
+- CHECK `exchange_offering_evidence_kind_check`: `CHECK ((kind = ANY (ARRAY['fact'::text, 'inference'::text, 'unknown'::text])))`
+- CHECK `exchange_offering_evidence_source_title_check`: `CHECK (((source_title IS NULL) OR (length(source_title) <= 200)))`
+- CHECK `exchange_offering_evidence_source_url_check`: `CHECK (((source_url IS NULL) OR ((source_url ~ '^https?://'::text) AND (length(source_url) <= 2048))))`
+- FK `exchange_offering_evidence_created_by_fkey`: `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `exchange_offering_evidence_offering_id_fkey`: `FOREIGN KEY (offering_id) REFERENCES exchange_offerings(id) ON DELETE CASCADE`
+- FK `exchange_offering_evidence_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `exchange_offering_evidence_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `exchange_offering_evidence_created_by_fk_idx` — `exchange_offering_evidence USING btree (created_by)`
-- `exchange_offering_evidence_offering_idx` — `exchange_offering_evidence USING btree (offering_id)`
-- `exchange_offering_evidence_org_fk_idx` — `exchange_offering_evidence USING btree (org_id)`
+- `exchange_offering_evidence_created_by_fk_idx`: `exchange_offering_evidence USING btree (created_by)`
+- `exchange_offering_evidence_offering_idx`: `exchange_offering_evidence USING btree (offering_id)`
+- `exchange_offering_evidence_org_fk_idx`: `exchange_offering_evidence USING btree (org_id)`
 
 **Policies**
 
-- `exchange_offering_evidence_delete` — DELETE USING `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))`
-- `exchange_offering_evidence_insert` — INSERT WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))`
-- `exchange_offering_evidence_read` — SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) OR (EXISTS ( SELECT 1    FROM exchange_offerings o   WHERE ((o.id = exchange_offering_evidence.offering_id) AND (o.status = 'active'::text) AND (o.deleted_at IS NULL)))))`
+- `exchange_offering_evidence_delete`: DELETE USING `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))`
+- `exchange_offering_evidence_insert`: INSERT WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))`
+- `exchange_offering_evidence_read`: SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) OR (EXISTS ( SELECT 1    FROM exchange_offerings o   WHERE ((o.id = exchange_offering_evidence.offering_id) AND (o.status = 'active'::text) AND (o.deleted_at IS NULL)))))`
 
 **Triggers**
 
@@ -1970,39 +1970,39 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_offerings_attributes_check` — `CHECK ((jsonb_typeof(attributes) = 'object'::text))`
-- CHECK `exchange_offerings_availability_check` — `CHECK (((availability IS NULL) OR (availability = ANY (ARRAY['in_stock'::text, 'made_to_order'::text, 'available'::text, 'limited'::text, 'unavailable'::text]))))`
-- CHECK `exchange_offerings_capacity_check` — `CHECK (((capacity IS NULL) OR (length(capacity) <= 200)))`
-- CHECK `exchange_offerings_check` — `CHECK (((price_from IS NULL) OR (price_to IS NULL) OR (price_from <= price_to)))`
-- CHECK `exchange_offerings_check1` — `CHECK ((((price_from IS NULL) AND (price_to IS NULL)) OR (currency IS NOT NULL)))`
-- CHECK `exchange_offerings_check2` — `CHECK (((availability IS NULL) OR (availability_as_of IS NOT NULL)))`
-- CHECK `exchange_offerings_currency_check` — `CHECK (((currency IS NULL) OR (currency ~ '^[A-Z]{3}$'::text)))`
-- CHECK `exchange_offerings_moq_check` — `CHECK (((moq IS NULL) OR (moq > (0)::numeric)))`
-- CHECK `exchange_offerings_price_from_check` — `CHECK (((price_from IS NULL) OR (price_from >= (0)::numeric)))`
-- CHECK `exchange_offerings_price_model_check` — `CHECK (((price_model IS NULL) OR (price_model = ANY (ARRAY['fixed'::text, 'range'::text, 'quote'::text, 'subscription'::text, 'hourly'::text]))))`
-- CHECK `exchange_offerings_price_to_check` — `CHECK (((price_to IS NULL) OR (price_to >= (0)::numeric)))`
-- CHECK `exchange_offerings_serves_countries_check` — `CHECK ((array_position(serves_countries, NULL::text) IS NULL))`
-- CHECK `exchange_offerings_status_check` — `CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'paused'::text])))`
-- CHECK `exchange_offerings_title_check` — `CHECK (((length(title) >= 1) AND (length(title) <= 200)))`
-- FK `exchange_offerings_category_id_fkey` — `FOREIGN KEY (category_id) REFERENCES exchange_categories(id) ON DELETE SET NULL`
-- FK `exchange_offerings_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `exchange_offerings_product_id_fkey` — `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL`
-- FK `exchange_offerings_provider_id_fkey` — `FOREIGN KEY (provider_id) REFERENCES exchange_provider_profiles(id) ON DELETE CASCADE`
-- PK `exchange_offerings_pkey` — `PRIMARY KEY (id)`
+- CHECK `exchange_offerings_attributes_check`: `CHECK ((jsonb_typeof(attributes) = 'object'::text))`
+- CHECK `exchange_offerings_availability_check`: `CHECK (((availability IS NULL) OR (availability = ANY (ARRAY['in_stock'::text, 'made_to_order'::text, 'available'::text, 'limited'::text, 'unavailable'::text]))))`
+- CHECK `exchange_offerings_capacity_check`: `CHECK (((capacity IS NULL) OR (length(capacity) <= 200)))`
+- CHECK `exchange_offerings_check`: `CHECK (((price_from IS NULL) OR (price_to IS NULL) OR (price_from <= price_to)))`
+- CHECK `exchange_offerings_check1`: `CHECK ((((price_from IS NULL) AND (price_to IS NULL)) OR (currency IS NOT NULL)))`
+- CHECK `exchange_offerings_check2`: `CHECK (((availability IS NULL) OR (availability_as_of IS NOT NULL)))`
+- CHECK `exchange_offerings_currency_check`: `CHECK (((currency IS NULL) OR (currency ~ '^[A-Z]{3}$'::text)))`
+- CHECK `exchange_offerings_moq_check`: `CHECK (((moq IS NULL) OR (moq > (0)::numeric)))`
+- CHECK `exchange_offerings_price_from_check`: `CHECK (((price_from IS NULL) OR (price_from >= (0)::numeric)))`
+- CHECK `exchange_offerings_price_model_check`: `CHECK (((price_model IS NULL) OR (price_model = ANY (ARRAY['fixed'::text, 'range'::text, 'quote'::text, 'subscription'::text, 'hourly'::text]))))`
+- CHECK `exchange_offerings_price_to_check`: `CHECK (((price_to IS NULL) OR (price_to >= (0)::numeric)))`
+- CHECK `exchange_offerings_serves_countries_check`: `CHECK ((array_position(serves_countries, NULL::text) IS NULL))`
+- CHECK `exchange_offerings_status_check`: `CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'paused'::text])))`
+- CHECK `exchange_offerings_title_check`: `CHECK (((length(title) >= 1) AND (length(title) <= 200)))`
+- FK `exchange_offerings_category_id_fkey`: `FOREIGN KEY (category_id) REFERENCES exchange_categories(id) ON DELETE SET NULL`
+- FK `exchange_offerings_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `exchange_offerings_product_id_fkey`: `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL`
+- FK `exchange_offerings_provider_id_fkey`: `FOREIGN KEY (provider_id) REFERENCES exchange_provider_profiles(id) ON DELETE CASCADE`
+- PK `exchange_offerings_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `exchange_offerings_match_idx` — `exchange_offerings USING btree (category_id) WHERE ((status = 'active'::text) AND (deleted_at IS NULL))`
-- `exchange_offerings_org_idx` — `exchange_offerings USING btree (org_id) WHERE (org_id IS NOT NULL)`
-- `exchange_offerings_product_fk_idx` — `exchange_offerings USING btree (product_id)`
-- `exchange_offerings_provider_idx` — `exchange_offerings USING btree (provider_id)`
-- `exchange_offerings_search_idx` — `exchange_offerings USING gin (search)`
+- `exchange_offerings_match_idx`: `exchange_offerings USING btree (category_id) WHERE ((status = 'active'::text) AND (deleted_at IS NULL))`
+- `exchange_offerings_org_idx`: `exchange_offerings USING btree (org_id) WHERE (org_id IS NOT NULL)`
+- `exchange_offerings_product_fk_idx`: `exchange_offerings USING btree (product_id)`
+- `exchange_offerings_provider_idx`: `exchange_offerings USING btree (provider_id)`
+- `exchange_offerings_search_idx`: `exchange_offerings USING gin (search)`
 
 **Policies**
 
-- `exchange_offerings_insert` — INSERT WITH CHECK `(EXISTS ( SELECT 1    FROM exchange_provider_profiles p   WHERE ((p.id = exchange_offerings.provider_id) AND (p.org_id IS NOT NULL) AND has_org_role(p.org_id, 'member'::org_role))))`
-- `exchange_offerings_read` — SELECT USING `(((status = 'active'::text) AND (deleted_at IS NULL)) OR (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
-- `exchange_offerings_update` — UPDATE USING `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))` WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))`
+- `exchange_offerings_insert`: INSERT WITH CHECK `(EXISTS ( SELECT 1    FROM exchange_provider_profiles p   WHERE ((p.id = exchange_offerings.provider_id) AND (p.org_id IS NOT NULL) AND has_org_role(p.org_id, 'member'::org_role))))`
+- `exchange_offerings_read`: SELECT USING `(((status = 'active'::text) AND (deleted_at IS NULL)) OR (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `exchange_offerings_update`: UPDATE USING `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))` WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))`
 
 **Triggers**
 
@@ -2028,23 +2028,23 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_outcomes_outcome_check` — `CHECK ((outcome = ANY (ARRAY['won'::text, 'lost'::text, 'no_decision'::text, 'not_a_fit'::text])))`
-- CHECK `exchange_outcomes_reason_check` — `CHECK (((reason IS NULL) OR (length(reason) <= 500)))`
-- CHECK `exchange_outcomes_side_check` — `CHECK ((side = ANY (ARRAY['buyer'::text, 'provider'::text])))`
-- FK `exchange_outcomes_intro_id_fkey` — `FOREIGN KEY (intro_id) REFERENCES exchange_intros(id) ON DELETE CASCADE`
-- FK `exchange_outcomes_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `exchange_outcomes_reported_by_fkey` — `FOREIGN KEY (reported_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- PK `exchange_outcomes_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `exchange_outcomes_intro_id_side_key` — `UNIQUE (intro_id, side)`
+- CHECK `exchange_outcomes_outcome_check`: `CHECK ((outcome = ANY (ARRAY['won'::text, 'lost'::text, 'no_decision'::text, 'not_a_fit'::text])))`
+- CHECK `exchange_outcomes_reason_check`: `CHECK (((reason IS NULL) OR (length(reason) <= 500)))`
+- CHECK `exchange_outcomes_side_check`: `CHECK ((side = ANY (ARRAY['buyer'::text, 'provider'::text])))`
+- FK `exchange_outcomes_intro_id_fkey`: `FOREIGN KEY (intro_id) REFERENCES exchange_intros(id) ON DELETE CASCADE`
+- FK `exchange_outcomes_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `exchange_outcomes_reported_by_fkey`: `FOREIGN KEY (reported_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- PK `exchange_outcomes_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `exchange_outcomes_intro_id_side_key`: `UNIQUE (intro_id, side)`
 
 **Indexes**
 
-- `exchange_outcomes_org_fk_idx` — `exchange_outcomes USING btree (org_id)`
-- `exchange_outcomes_reported_by_fk_idx` — `exchange_outcomes USING btree (reported_by)`
+- `exchange_outcomes_org_fk_idx`: `exchange_outcomes USING btree (org_id)`
+- `exchange_outcomes_reported_by_fk_idx`: `exchange_outcomes USING btree (reported_by)`
 
 **Policies**
 
-- `exchange_outcomes_read` — SELECT USING `exchange_is_intro_party(intro_id)`
+- `exchange_outcomes_read`: SELECT USING `exchange_is_intro_party(intro_id)`
 
 ## exchange_policy
 
@@ -2059,12 +2059,12 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_policy_id_check` — `CHECK (id)`
-- PK `exchange_policy_pkey` — `PRIMARY KEY (id)`
+- CHECK `exchange_policy_id_check`: `CHECK (id)`
+- PK `exchange_policy_pkey`: `PRIMARY KEY (id)`
 
 **Policies**
 
-- `no_session_access` — ALL USING `false` WITH CHECK `false`
+- `no_session_access`: ALL USING `false` WITH CHECK `false`
 
 **Triggers**
 
@@ -2092,25 +2092,25 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_provider_profiles_check` — `CHECK (((org_id IS NULL) = (claimed_at IS NULL)))`
-- CHECK `exchange_provider_profiles_country_check` — `CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text)))`
-- CHECK `exchange_provider_profiles_domain_check` — `CHECK (((domain IS NULL) OR (domain ~ '^[a-z0-9.-]+\.[a-z]{2,}$'::text)))`
-- CHECK `exchange_provider_profiles_kind_check` — `CHECK ((kind = ANY (ARRAY['company'::text, 'individual'::text])))`
-- CHECK `exchange_provider_profiles_name_check` — `CHECK (((length(name) >= 1) AND (length(name) <= 200)))`
-- CHECK `exchange_provider_profiles_source_check` — `CHECK ((source = ANY (ARRAY['claimed'::text, 'public'::text])))`
-- FK `exchange_provider_profiles_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `exchange_provider_profiles_pkey` — `PRIMARY KEY (id)`
+- CHECK `exchange_provider_profiles_check`: `CHECK (((org_id IS NULL) = (claimed_at IS NULL)))`
+- CHECK `exchange_provider_profiles_country_check`: `CHECK (((country IS NULL) OR (country ~ '^[A-Z]{2}$'::text)))`
+- CHECK `exchange_provider_profiles_domain_check`: `CHECK (((domain IS NULL) OR (domain ~ '^[a-z0-9.-]+\.[a-z]{2,}$'::text)))`
+- CHECK `exchange_provider_profiles_kind_check`: `CHECK ((kind = ANY (ARRAY['company'::text, 'individual'::text])))`
+- CHECK `exchange_provider_profiles_name_check`: `CHECK (((length(name) >= 1) AND (length(name) <= 200)))`
+- CHECK `exchange_provider_profiles_source_check`: `CHECK ((source = ANY (ARRAY['claimed'::text, 'public'::text])))`
+- FK `exchange_provider_profiles_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `exchange_provider_profiles_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `exchange_provider_profiles_domain_key` — `UNIQUE exchange_provider_profiles USING btree (domain) WHERE ((domain IS NOT NULL) AND (deleted_at IS NULL))`
-- `exchange_provider_profiles_org_idx` — `exchange_provider_profiles USING btree (org_id) WHERE (org_id IS NOT NULL)`
+- `exchange_provider_profiles_domain_key`: `UNIQUE exchange_provider_profiles USING btree (domain) WHERE ((domain IS NOT NULL) AND (deleted_at IS NULL))`
+- `exchange_provider_profiles_org_idx`: `exchange_provider_profiles USING btree (org_id) WHERE (org_id IS NOT NULL)`
 
 **Policies**
 
-- `exchange_provider_profiles_insert` — INSERT WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))`
-- `exchange_provider_profiles_read` — SELECT USING `(deleted_at IS NULL)`
-- `exchange_provider_profiles_update` — UPDATE USING `((org_id IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))` WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))`
+- `exchange_provider_profiles_insert`: INSERT WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))`
+- `exchange_provider_profiles_read`: SELECT USING `(deleted_at IS NULL)`
+- `exchange_provider_profiles_update`: UPDATE USING `((org_id IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))` WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))`
 
 **Triggers**
 
@@ -2139,27 +2139,27 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_reports_detail_check` — `CHECK (((detail IS NULL) OR (length(detail) <= 1000)))`
-- CHECK `exchange_reports_reason_check` — `CHECK ((reason = ANY (ARRAY['spam'::text, 'fake_buyer'::text, 'misrepresentation'::text, 'prohibited'::text, 'harassment'::text, 'privacy'::text, 'other'::text])))`
-- CHECK `exchange_reports_resolution_check` — `CHECK (((resolution IS NULL) OR (length(resolution) <= 1000)))`
-- CHECK `exchange_reports_state_check` — `CHECK ((state = ANY (ARRAY['open'::text, 'actioned'::text, 'dismissed'::text])))`
-- CHECK `exchange_reports_subject_type_check` — `CHECK ((subject_type = ANY (ARRAY['need'::text, 'offering'::text, 'provider'::text, 'intro'::text, 'message'::text])))`
-- FK `exchange_reports_reporter_org_id_fkey` — `FOREIGN KEY (reporter_org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `exchange_reports_reporter_user_id_fkey` — `FOREIGN KEY (reporter_user_id) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `exchange_reports_subject_org_id_fkey` — `FOREIGN KEY (subject_org_id) REFERENCES organizations(id) ON DELETE SET NULL`
-- PK `exchange_reports_pkey` — `PRIMARY KEY (id)`
+- CHECK `exchange_reports_detail_check`: `CHECK (((detail IS NULL) OR (length(detail) <= 1000)))`
+- CHECK `exchange_reports_reason_check`: `CHECK ((reason = ANY (ARRAY['spam'::text, 'fake_buyer'::text, 'misrepresentation'::text, 'prohibited'::text, 'harassment'::text, 'privacy'::text, 'other'::text])))`
+- CHECK `exchange_reports_resolution_check`: `CHECK (((resolution IS NULL) OR (length(resolution) <= 1000)))`
+- CHECK `exchange_reports_state_check`: `CHECK ((state = ANY (ARRAY['open'::text, 'actioned'::text, 'dismissed'::text])))`
+- CHECK `exchange_reports_subject_type_check`: `CHECK ((subject_type = ANY (ARRAY['need'::text, 'offering'::text, 'provider'::text, 'intro'::text, 'message'::text])))`
+- FK `exchange_reports_reporter_org_id_fkey`: `FOREIGN KEY (reporter_org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `exchange_reports_reporter_user_id_fkey`: `FOREIGN KEY (reporter_user_id) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `exchange_reports_subject_org_id_fkey`: `FOREIGN KEY (subject_org_id) REFERENCES organizations(id) ON DELETE SET NULL`
+- PK `exchange_reports_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `exchange_reports_one_open` — `UNIQUE exchange_reports USING btree (reporter_org_id, subject_type, subject_id) WHERE (state = 'open'::text)`
-- `exchange_reports_queue_idx` — `exchange_reports USING btree (state, created_at)`
-- `exchange_reports_reporter_org_idx` — `exchange_reports USING btree (reporter_org_id, created_at DESC)`
-- `exchange_reports_reporter_user_fk_idx` — `exchange_reports USING btree (reporter_user_id)`
-- `exchange_reports_subject_org_fk_idx` — `exchange_reports USING btree (subject_org_id)`
+- `exchange_reports_one_open`: `UNIQUE exchange_reports USING btree (reporter_org_id, subject_type, subject_id) WHERE (state = 'open'::text)`
+- `exchange_reports_queue_idx`: `exchange_reports USING btree (state, created_at)`
+- `exchange_reports_reporter_org_idx`: `exchange_reports USING btree (reporter_org_id, created_at DESC)`
+- `exchange_reports_reporter_user_fk_idx`: `exchange_reports USING btree (reporter_user_id)`
+- `exchange_reports_subject_org_fk_idx`: `exchange_reports USING btree (subject_org_id)`
 
 **Policies**
 
-- `no_session_access` — ALL USING `false` WITH CHECK `false`
+- `no_session_access`: ALL USING `false` WITH CHECK `false`
 
 ## exchange_reveal_log
 
@@ -2181,23 +2181,23 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_reveal_log_level_check` — `CHECK (((level >= 1) AND (level <= 3)))`
-- CHECK `exchange_reveal_log_views_check` — `CHECK ((views > 0))`
-- CHECK `exchange_reveal_log_what_check` — `CHECK ((what = ANY (ARRAY['card'::text, 'intro'::text])))`
-- FK `exchange_reveal_log_need_id_fkey` — `FOREIGN KEY (need_id) REFERENCES exchange_needs(id) ON DELETE CASCADE`
-- FK `exchange_reveal_log_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `exchange_reveal_log_viewer_org_id_fkey` — `FOREIGN KEY (viewer_org_id) REFERENCES organizations(id) ON DELETE SET NULL`
-- PK `exchange_reveal_log_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `exchange_reveal_log_need_id_viewer_org_id_what_day_key` — `UNIQUE (need_id, viewer_org_id, what, day)`
+- CHECK `exchange_reveal_log_level_check`: `CHECK (((level >= 1) AND (level <= 3)))`
+- CHECK `exchange_reveal_log_views_check`: `CHECK ((views > 0))`
+- CHECK `exchange_reveal_log_what_check`: `CHECK ((what = ANY (ARRAY['card'::text, 'intro'::text])))`
+- FK `exchange_reveal_log_need_id_fkey`: `FOREIGN KEY (need_id) REFERENCES exchange_needs(id) ON DELETE CASCADE`
+- FK `exchange_reveal_log_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `exchange_reveal_log_viewer_org_id_fkey`: `FOREIGN KEY (viewer_org_id) REFERENCES organizations(id) ON DELETE SET NULL`
+- PK `exchange_reveal_log_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `exchange_reveal_log_need_id_viewer_org_id_what_day_key`: `UNIQUE (need_id, viewer_org_id, what, day)`
 
 **Indexes**
 
-- `exchange_reveal_log_org_idx` — `exchange_reveal_log USING btree (org_id, last_seen_at DESC)`
-- `exchange_reveal_log_viewer_fk_idx` — `exchange_reveal_log USING btree (viewer_org_id)`
+- `exchange_reveal_log_org_idx`: `exchange_reveal_log USING btree (org_id, last_seen_at DESC)`
+- `exchange_reveal_log_viewer_fk_idx`: `exchange_reveal_log USING btree (viewer_org_id)`
 
 **Policies**
 
-- `exchange_reveal_log_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `exchange_reveal_log_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 ## exchange_suspensions
 
@@ -2214,19 +2214,19 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `exchange_suspensions_reason_check` — `CHECK ((length(TRIM(BOTH FROM reason)) > 0))`
-- FK `exchange_suspensions_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `exchange_suspensions_report_id_fkey` — `FOREIGN KEY (report_id) REFERENCES exchange_reports(id) ON DELETE SET NULL`
-- PK `exchange_suspensions_pkey` — `PRIMARY KEY (id)`
+- CHECK `exchange_suspensions_reason_check`: `CHECK ((length(TRIM(BOTH FROM reason)) > 0))`
+- FK `exchange_suspensions_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `exchange_suspensions_report_id_fkey`: `FOREIGN KEY (report_id) REFERENCES exchange_reports(id) ON DELETE SET NULL`
+- PK `exchange_suspensions_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `exchange_suspensions_one_live` — `UNIQUE exchange_suspensions USING btree (org_id) WHERE (lifted_at IS NULL)`
-- `exchange_suspensions_report_fk_idx` — `exchange_suspensions USING btree (report_id)`
+- `exchange_suspensions_one_live`: `UNIQUE exchange_suspensions USING btree (org_id) WHERE (lifted_at IS NULL)`
+- `exchange_suspensions_report_fk_idx`: `exchange_suspensions USING btree (report_id)`
 
 **Policies**
 
-- `no_session_access` — ALL USING `false` WITH CHECK `false`
+- `no_session_access`: ALL USING `false` WITH CHECK `false`
 
 ## experiment_exposures
 
@@ -2243,22 +2243,22 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `experiment_exposures_arm_check` — `CHECK ((arm = ANY (ARRAY['treatment'::text, 'control'::text, 'baseline'::text])))`
-- FK `experiment_exposures_experiment_id_fkey` — `FOREIGN KEY (experiment_id) REFERENCES learning_experiments(id) ON DELETE CASCADE`
-- FK `experiment_exposures_opportunity_id_fkey` — `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
-- FK `experiment_exposures_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `experiment_exposures_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL`
-- PK `experiment_exposures_pkey` — `PRIMARY KEY (experiment_id, opportunity_id)`
+- CHECK `experiment_exposures_arm_check`: `CHECK ((arm = ANY (ARRAY['treatment'::text, 'control'::text, 'baseline'::text])))`
+- FK `experiment_exposures_experiment_id_fkey`: `FOREIGN KEY (experiment_id) REFERENCES learning_experiments(id) ON DELETE CASCADE`
+- FK `experiment_exposures_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
+- FK `experiment_exposures_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `experiment_exposures_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL`
+- PK `experiment_exposures_pkey`: `PRIMARY KEY (experiment_id, opportunity_id)`
 
 **Indexes**
 
-- `experiment_exposures_opportunity_fk_idx` — `experiment_exposures USING btree (opportunity_id)`
-- `experiment_exposures_org_idx` — `experiment_exposures USING btree (org_id, experiment_id)`
-- `experiment_exposures_user_idx` — `experiment_exposures USING btree (experiment_id, user_id) WHERE (user_id IS NOT NULL)`
+- `experiment_exposures_opportunity_fk_idx`: `experiment_exposures USING btree (opportunity_id)`
+- `experiment_exposures_org_idx`: `experiment_exposures USING btree (org_id, experiment_id)`
+- `experiment_exposures_user_idx`: `experiment_exposures USING btree (experiment_id, user_id) WHERE (user_id IS NOT NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 ## external_ids
 
@@ -2280,19 +2280,19 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `external_ids_entity_type_check` — `CHECK ((entity_type = ANY (ARRAY['company'::text, 'person'::text, 'competitor'::text, 'opportunity'::text])))`
-- FK `external_ids_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `external_ids_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `external_ids_org_id_provider_provider_id_key` — `UNIQUE (org_id, provider, provider_id)`
+- CHECK `external_ids_entity_type_check`: `CHECK ((entity_type = ANY (ARRAY['company'::text, 'person'::text, 'competitor'::text, 'opportunity'::text])))`
+- FK `external_ids_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `external_ids_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `external_ids_org_id_provider_provider_id_key`: `UNIQUE (org_id, provider, provider_id)`
 
 **Indexes**
 
-- `external_ids_entity_idx` — `external_ids USING btree (org_id, entity_type, entity_id)`
+- `external_ids_entity_idx`: `external_ids USING btree (org_id, entity_type, entity_id)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -2318,15 +2318,15 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `hubspot_connections_connected_by_fkey` — `FOREIGN KEY (connected_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `hubspot_connections_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `hubspot_connections_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `hubspot_connections_org_id_key` — `UNIQUE (org_id)`
+- FK `hubspot_connections_connected_by_fkey`: `FOREIGN KEY (connected_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `hubspot_connections_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `hubspot_connections_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `hubspot_connections_org_id_key`: `UNIQUE (org_id)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `has_org_role(org_id, 'admin'::org_role)`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
+- `tenant_read`: SELECT USING `has_org_role(org_id, 'admin'::org_role)`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
 
 **Triggers**
 
@@ -2354,24 +2354,24 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `human_overrides_entity_type_check` — `CHECK ((entity_type = ANY (ARRAY['opportunity'::text, 'person'::text, 'company'::text])))`
-- CHECK `human_overrides_subject_check` — `CHECK ((subject = ANY (ARRAY['opportunity_priority'::text, 'opportunity_score'::text, 'primary_contact'::text, 'contact_fit'::text, 'company_excluded'::text])))`
-- FK `human_overrides_actor_id_fkey` — `FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `human_overrides_consumed_by_fkey` — `FOREIGN KEY (consumed_by) REFERENCES learning_runs(id) ON DELETE SET NULL`
-- FK `human_overrides_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `human_overrides_score_id_fkey` — `FOREIGN KEY (score_id) REFERENCES opportunity_scores(id) ON DELETE SET NULL`
-- PK `human_overrides_pkey` — `PRIMARY KEY (id)`
+- CHECK `human_overrides_entity_type_check`: `CHECK ((entity_type = ANY (ARRAY['opportunity'::text, 'person'::text, 'company'::text])))`
+- CHECK `human_overrides_subject_check`: `CHECK ((subject = ANY (ARRAY['opportunity_priority'::text, 'opportunity_score'::text, 'primary_contact'::text, 'contact_fit'::text, 'company_excluded'::text])))`
+- FK `human_overrides_actor_id_fkey`: `FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `human_overrides_consumed_by_fkey`: `FOREIGN KEY (consumed_by) REFERENCES learning_runs(id) ON DELETE SET NULL`
+- FK `human_overrides_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `human_overrides_score_id_fkey`: `FOREIGN KEY (score_id) REFERENCES opportunity_scores(id) ON DELETE SET NULL`
+- PK `human_overrides_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `human_overrides_entity_idx` — `human_overrides USING btree (org_id, entity_type, entity_id, created_at DESC)`
-- `human_overrides_org_idx` — `human_overrides USING btree (org_id, created_at DESC)`
-- `human_overrides_unconsumed_idx` — `human_overrides USING btree (org_id, created_at) WHERE (consumed_at IS NULL)`
+- `human_overrides_entity_idx`: `human_overrides USING btree (org_id, entity_type, entity_id, created_at DESC)`
+- `human_overrides_org_idx`: `human_overrides USING btree (org_id, created_at DESC)`
+- `human_overrides_unconsumed_idx`: `human_overrides USING btree (org_id, created_at) WHERE (consumed_at IS NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -2399,21 +2399,21 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `icp_versions_quality_check` — `CHECK (((quality IS NULL) OR ((quality >= 0) AND (quality <= 100))))`
-- CHECK `icp_versions_version_check` — `CHECK ((version >= 1))`
-- FK `icp_versions_created_by_fkey` — `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `icp_versions_icp_id_fkey` — `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE CASCADE`
-- FK `icp_versions_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `icp_versions_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `icp_versions_org_id_icp_id_version_key` — `UNIQUE (org_id, icp_id, version)`
+- CHECK `icp_versions_quality_check`: `CHECK (((quality IS NULL) OR ((quality >= 0) AND (quality <= 100))))`
+- CHECK `icp_versions_version_check`: `CHECK ((version >= 1))`
+- FK `icp_versions_created_by_fkey`: `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `icp_versions_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE CASCADE`
+- FK `icp_versions_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `icp_versions_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `icp_versions_org_id_icp_id_version_key`: `UNIQUE (org_id, icp_id, version)`
 
 **Indexes**
 
-- `icp_versions_recent_idx` — `icp_versions USING btree (org_id, icp_id, version DESC)`
+- `icp_versions_recent_idx`: `icp_versions USING btree (org_id, icp_id, version DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 ## icps
 
@@ -2444,29 +2444,29 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `icps_addressable_estimate_check` — `CHECK (((addressable_estimate IS NULL) OR (addressable_estimate >= 0)))`
-- CHECK `icps_addressable_source_check` — `CHECK (((addressable_source IS NULL) OR (addressable_source = ANY (ARRAY['provider'::text, 'manual'::text]))))`
-- CHECK `icps_criteria_is_object` — `CHECK ((jsonb_typeof(criteria) = 'object'::text))`
-- CHECK `icps_criteria_known_keys` — `CHECK (jsonb_keys_within(criteria, ARRAY['segments'::text, 'sizes'::text, 'regions'::text, 'triggers'::text, 'industries'::text, 'employeeRange'::text, 'revenueBands'::text, 'technologies'::text, 'businessModels'::text, 'painPoints'::text, 'useCases'::text, 'buyingSignals'::text, 'keywords'::text, 'exampleCompanies'::text, 'notes'::text]))`
-- CHECK `icps_negative_is_object` — `CHECK ((jsonb_typeof(negative_criteria) = 'object'::text))`
-- CHECK `icps_negative_known_keys` — `CHECK (jsonb_keys_within(negative_criteria, ARRAY['exclusions'::text, 'industries'::text, 'regions'::text, 'sizes'::text, 'technologies'::text, 'businessModels'::text, 'employeeRange'::text, 'keywords'::text, 'domains'::text, 'signals'::text, 'notes'::text]))`
-- CHECK `icps_provenance_known` — `CHECK ((provenance = ANY (ARRAY['stated'::text, 'researched'::text, 'learned'::text, 'assumed'::text])))`
-- CHECK `icps_quality_score_check` — `CHECK (((quality_score IS NULL) OR ((quality_score >= 0) AND (quality_score <= 100))))`
-- FK `icps_confirmed_by_fkey` — `FOREIGN KEY (confirmed_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `icps_current_version_id_fkey` — `FOREIGN KEY (current_version_id) REFERENCES icp_versions(id) ON DELETE SET NULL`
-- FK `icps_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `icps_product_id_fkey` — `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL`
-- PK `icps_pkey` — `PRIMARY KEY (id)`
+- CHECK `icps_addressable_estimate_check`: `CHECK (((addressable_estimate IS NULL) OR (addressable_estimate >= 0)))`
+- CHECK `icps_addressable_source_check`: `CHECK (((addressable_source IS NULL) OR (addressable_source = ANY (ARRAY['provider'::text, 'manual'::text]))))`
+- CHECK `icps_criteria_is_object`: `CHECK ((jsonb_typeof(criteria) = 'object'::text))`
+- CHECK `icps_criteria_known_keys`: `CHECK (jsonb_keys_within(criteria, ARRAY['segments'::text, 'sizes'::text, 'regions'::text, 'triggers'::text, 'industries'::text, 'employeeRange'::text, 'revenueBands'::text, 'technologies'::text, 'businessModels'::text, 'painPoints'::text, 'useCases'::text, 'buyingSignals'::text, 'keywords'::text, 'exampleCompanies'::text, 'notes'::text]))`
+- CHECK `icps_negative_is_object`: `CHECK ((jsonb_typeof(negative_criteria) = 'object'::text))`
+- CHECK `icps_negative_known_keys`: `CHECK (jsonb_keys_within(negative_criteria, ARRAY['exclusions'::text, 'industries'::text, 'regions'::text, 'sizes'::text, 'technologies'::text, 'businessModels'::text, 'employeeRange'::text, 'keywords'::text, 'domains'::text, 'signals'::text, 'notes'::text]))`
+- CHECK `icps_provenance_known`: `CHECK ((provenance = ANY (ARRAY['stated'::text, 'researched'::text, 'learned'::text, 'assumed'::text])))`
+- CHECK `icps_quality_score_check`: `CHECK (((quality_score IS NULL) OR ((quality_score >= 0) AND (quality_score <= 100))))`
+- FK `icps_confirmed_by_fkey`: `FOREIGN KEY (confirmed_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `icps_current_version_id_fkey`: `FOREIGN KEY (current_version_id) REFERENCES icp_versions(id) ON DELETE SET NULL`
+- FK `icps_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `icps_product_id_fkey`: `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL`
+- PK `icps_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `icps_confirmed_by_fk_idx` — `icps USING btree (confirmed_by) WHERE (confirmed_by IS NOT NULL)`
-- `icps_org_active_idx` — `icps USING btree (org_id) WHERE (is_active AND (deleted_at IS NULL))`
+- `icps_confirmed_by_fk_idx`: `icps USING btree (confirmed_by) WHERE (confirmed_by IS NOT NULL)`
+- `icps_org_active_idx`: `icps USING btree (org_id) WHERE (is_active AND (deleted_at IS NULL))`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -2496,19 +2496,19 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `invitations_accepted_by_fkey` — `FOREIGN KEY (accepted_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `invitations_invited_by_fkey` — `FOREIGN KEY (invited_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `invitations_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `invitations_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `invitations_token_key` — `UNIQUE (token)`
+- FK `invitations_accepted_by_fkey`: `FOREIGN KEY (accepted_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `invitations_invited_by_fkey`: `FOREIGN KEY (invited_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `invitations_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `invitations_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `invitations_token_key`: `UNIQUE (token)`
 
 **Indexes**
 
-- `invitations_pending_idx` — `UNIQUE invitations USING btree (org_id, lower(email)) WHERE ((accepted_at IS NULL) AND (revoked_at IS NULL))`
+- `invitations_pending_idx`: `UNIQUE invitations USING btree (org_id, lower(email)) WHERE ((accepted_at IS NULL) AND (revoked_at IS NULL))`
 
 **Policies**
 
-- `invitation_admin` — ALL USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
+- `invitation_admin`: ALL USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
 
 **Triggers**
 
@@ -2541,21 +2541,21 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `job_executions_status_check` — `CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'succeeded'::text, 'failed'::text, 'cancelled'::text])))`
-- FK `job_executions_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `job_executions_pkey` — `PRIMARY KEY (id)`
+- CHECK `job_executions_status_check`: `CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'succeeded'::text, 'failed'::text, 'cancelled'::text])))`
+- FK `job_executions_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `job_executions_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `job_executions_due_idx` — `job_executions USING btree (run_at) WHERE (status = 'queued'::text)`
-- `job_executions_due_org_idx` — `job_executions USING btree (org_id, run_at) WHERE (status = 'queued'::text)`
-- `job_executions_idempotency_idx` — `UNIQUE job_executions USING btree (job_name, idempotency_key, org_id) NULLS NOT DISTINCT WHERE ((idempotency_key IS NOT NULL) AND (status = ANY (ARRAY['queued'::text, 'running'::text])))`
-- `job_executions_idx` — `job_executions USING btree (org_id, job_name, created_at DESC)`
-- `job_executions_name_key_idx` — `job_executions USING btree (job_name, idempotency_key) WHERE (idempotency_key IS NOT NULL)`
+- `job_executions_due_idx`: `job_executions USING btree (run_at) WHERE (status = 'queued'::text)`
+- `job_executions_due_org_idx`: `job_executions USING btree (org_id, run_at) WHERE (status = 'queued'::text)`
+- `job_executions_idempotency_idx`: `UNIQUE job_executions USING btree (job_name, idempotency_key, org_id) NULLS NOT DISTINCT WHERE ((idempotency_key IS NOT NULL) AND (status = ANY (ARRAY['queued'::text, 'running'::text])))`
+- `job_executions_idx`: `job_executions USING btree (org_id, job_name, created_at DESC)`
+- `job_executions_name_key_idx`: `job_executions USING btree (job_name, idempotency_key) WHERE (idempotency_key IS NOT NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -2582,22 +2582,22 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `join_requests_status_check` — `CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'declined'::text])))`
-- FK `join_requests_decided_by_fkey` — `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `join_requests_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `join_requests_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `join_requests_pkey` — `PRIMARY KEY (id)`
+- CHECK `join_requests_status_check`: `CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'declined'::text])))`
+- FK `join_requests_decided_by_fkey`: `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `join_requests_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `join_requests_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `join_requests_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `join_requests_approved_unnotified_idx` — `join_requests USING btree (decided_at) WHERE ((requester_notified_at IS NULL) AND (status = 'approved'::text))`
-- `join_requests_org_idx` — `join_requests USING btree (org_id) WHERE (status = 'pending'::text)`
-- `join_requests_pending_idx` — `UNIQUE join_requests USING btree (org_id, user_id) WHERE (status = 'pending'::text)`
-- `join_requests_unnotified_idx` — `join_requests USING btree (created_at) WHERE ((admins_notified_at IS NULL) AND (status = 'pending'::text))`
+- `join_requests_approved_unnotified_idx`: `join_requests USING btree (decided_at) WHERE ((requester_notified_at IS NULL) AND (status = 'approved'::text))`
+- `join_requests_org_idx`: `join_requests USING btree (org_id) WHERE (status = 'pending'::text)`
+- `join_requests_pending_idx`: `UNIQUE join_requests USING btree (org_id, user_id) WHERE (status = 'pending'::text)`
+- `join_requests_unnotified_idx`: `join_requests USING btree (created_at) WHERE ((admins_notified_at IS NULL) AND (status = 'pending'::text))`
 
 **Policies**
 
-- `join_request_admin` — ALL USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
+- `join_request_admin`: ALL USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
 
 **Triggers**
 
@@ -2638,42 +2638,42 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `learning_experiments_decided` — `CHECK (((status = ANY (ARRAY['kept'::text, 'reverted'::text, 'cancelled'::text])) = (decided_at IS NOT NULL)))`
-- CHECK `learning_experiments_decision_note_check` — `CHECK (((decision_note IS NULL) OR (length(decision_note) <= 600)))`
-- CHECK `learning_experiments_design_check` — `CHECK ((design = ANY (ARRAY['segment'::text, 'ab'::text])))`
-- CHECK `learning_experiments_design_fits` — `CHECK ((((subject_type = 'scoring_rule'::text) AND (design = 'segment'::text)) OR ((subject_type = ANY (ARRAY['memory'::text, 'habit'::text])) AND (design = 'ab'::text))))`
-- CHECK `learning_experiments_holdout_pct_check` — `CHECK (((holdout_pct >= 5) AND (holdout_pct <= 50)))`
-- CHECK `learning_experiments_hypothesis_check` — `CHECK (((length(hypothesis) >= 1) AND (length(hypothesis) <= 600)))`
-- CHECK `learning_experiments_max_days_check` — `CHECK (((max_days >= 14) AND (max_days <= 365)))`
-- CHECK `learning_experiments_metric_check` — `CHECK ((metric = ANY (ARRAY['reply'::text, 'positive'::text, 'meeting'::text, 'won'::text])))`
-- CHECK `learning_experiments_min_per_arm_check` — `CHECK (((min_per_arm >= 5) AND (min_per_arm <= 1000)))`
-- CHECK `learning_experiments_observation_days_check` — `CHECK (((observation_days >= 7) AND (observation_days <= 180)))`
-- CHECK `learning_experiments_predicted_direction_check` — `CHECK ((predicted_direction = ANY (ARRAY['up'::text, 'down'::text])))`
-- CHECK `learning_experiments_started` — `CHECK (((status = ANY (ARRAY['pending'::text, 'cancelled'::text])) OR (started_at IS NOT NULL)))`
-- CHECK `learning_experiments_status_check` — `CHECK ((status = ANY (ARRAY['pending'::text, 'running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text, 'kept'::text, 'reverted'::text, 'cancelled'::text])))`
-- CHECK `learning_experiments_subject_named` — `CHECK ( CASE     WHEN (subject_type = 'habit'::text) THEN ((subject_key IS NOT NULL) AND ((length(subject_key) >= 1) AND (length(subject_key) <= 200)) AND (subject_id IS NULL))     ELSE ((subject_id IS NOT NULL) AND (subject_key IS NULL)) END)`
-- CHECK `learning_experiments_subject_type_check` — `CHECK ((subject_type = ANY (ARRAY['scoring_rule'::text, 'memory'::text, 'habit'::text])))`
-- FK `learning_experiments_created_by_fkey` — `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `learning_experiments_decided_by_fkey` — `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `learning_experiments_finding_id_fkey` — `FOREIGN KEY (finding_id) REFERENCES learning_findings(id) ON DELETE SET NULL`
-- FK `learning_experiments_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `learning_experiments_pkey` — `PRIMARY KEY (id)`
+- CHECK `learning_experiments_decided`: `CHECK (((status = ANY (ARRAY['kept'::text, 'reverted'::text, 'cancelled'::text])) = (decided_at IS NOT NULL)))`
+- CHECK `learning_experiments_decision_note_check`: `CHECK (((decision_note IS NULL) OR (length(decision_note) <= 600)))`
+- CHECK `learning_experiments_design_check`: `CHECK ((design = ANY (ARRAY['segment'::text, 'ab'::text])))`
+- CHECK `learning_experiments_design_fits`: `CHECK ((((subject_type = 'scoring_rule'::text) AND (design = 'segment'::text)) OR ((subject_type = ANY (ARRAY['memory'::text, 'habit'::text])) AND (design = 'ab'::text))))`
+- CHECK `learning_experiments_holdout_pct_check`: `CHECK (((holdout_pct >= 5) AND (holdout_pct <= 50)))`
+- CHECK `learning_experiments_hypothesis_check`: `CHECK (((length(hypothesis) >= 1) AND (length(hypothesis) <= 600)))`
+- CHECK `learning_experiments_max_days_check`: `CHECK (((max_days >= 14) AND (max_days <= 365)))`
+- CHECK `learning_experiments_metric_check`: `CHECK ((metric = ANY (ARRAY['reply'::text, 'positive'::text, 'meeting'::text, 'won'::text])))`
+- CHECK `learning_experiments_min_per_arm_check`: `CHECK (((min_per_arm >= 5) AND (min_per_arm <= 1000)))`
+- CHECK `learning_experiments_observation_days_check`: `CHECK (((observation_days >= 7) AND (observation_days <= 180)))`
+- CHECK `learning_experiments_predicted_direction_check`: `CHECK ((predicted_direction = ANY (ARRAY['up'::text, 'down'::text])))`
+- CHECK `learning_experiments_started`: `CHECK (((status = ANY (ARRAY['pending'::text, 'cancelled'::text])) OR (started_at IS NOT NULL)))`
+- CHECK `learning_experiments_status_check`: `CHECK ((status = ANY (ARRAY['pending'::text, 'running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text, 'kept'::text, 'reverted'::text, 'cancelled'::text])))`
+- CHECK `learning_experiments_subject_named`: `CHECK ( CASE     WHEN (subject_type = 'habit'::text) THEN ((subject_key IS NOT NULL) AND ((length(subject_key) >= 1) AND (length(subject_key) <= 200)) AND (subject_id IS NULL))     ELSE ((subject_id IS NOT NULL) AND (subject_key IS NULL)) END)`
+- CHECK `learning_experiments_subject_type_check`: `CHECK ((subject_type = ANY (ARRAY['scoring_rule'::text, 'memory'::text, 'habit'::text])))`
+- FK `learning_experiments_created_by_fkey`: `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `learning_experiments_decided_by_fkey`: `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `learning_experiments_finding_id_fkey`: `FOREIGN KEY (finding_id) REFERENCES learning_findings(id) ON DELETE SET NULL`
+- FK `learning_experiments_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `learning_experiments_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `learning_experiments_created_by_fk_idx` — `learning_experiments USING btree (created_by)`
-- `learning_experiments_decided_by_fk_idx` — `learning_experiments USING btree (decided_by)`
-- `learning_experiments_finding_fk_idx` — `learning_experiments USING btree (finding_id)`
-- `learning_experiments_live_idx` — `learning_experiments USING btree (started_at) WHERE (status = ANY (ARRAY['running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text]))`
-- `learning_experiments_one_open` — `UNIQUE learning_experiments USING btree (org_id, subject_type, subject_id) WHERE (status = ANY (ARRAY['pending'::text, 'running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text]))`
-- `learning_experiments_one_open_habit` — `UNIQUE learning_experiments USING btree (org_id, subject_key) WHERE ((subject_type = 'habit'::text) AND (status = ANY (ARRAY['pending'::text, 'running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text])))`
-- `learning_experiments_org_idx` — `learning_experiments USING btree (org_id, status, created_at DESC)`
+- `learning_experiments_created_by_fk_idx`: `learning_experiments USING btree (created_by)`
+- `learning_experiments_decided_by_fk_idx`: `learning_experiments USING btree (decided_by)`
+- `learning_experiments_finding_fk_idx`: `learning_experiments USING btree (finding_id)`
+- `learning_experiments_live_idx`: `learning_experiments USING btree (started_at) WHERE (status = ANY (ARRAY['running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text]))`
+- `learning_experiments_one_open`: `UNIQUE learning_experiments USING btree (org_id, subject_type, subject_id) WHERE (status = ANY (ARRAY['pending'::text, 'running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text]))`
+- `learning_experiments_one_open_habit`: `UNIQUE learning_experiments USING btree (org_id, subject_key) WHERE ((subject_type = 'habit'::text) AND (status = ANY (ARRAY['pending'::text, 'running'::text, 'supported'::text, 'harmful'::text, 'inconclusive'::text])))`
+- `learning_experiments_org_idx`: `learning_experiments USING btree (org_id, status, created_at DESC)`
 
 **Policies**
 
-- `admin_update` — UPDATE USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
-- `tenant_insert` — INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `admin_update`: UPDATE USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
+- `tenant_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -2716,24 +2716,24 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `learning_findings_applied_type_check` — `CHECK (((applied_type IS NULL) OR (applied_type = ANY (ARRAY['scoring_rule'::text, 'memory'::text, 'discovery_query'::text, 'persona'::text, 'icp'::text]))))`
-- CHECK `learning_findings_decision` — `CHECK (((status = 'pending'::text) = (decided_at IS NULL)))`
-- CHECK `learning_findings_kind_check` — `CHECK ((kind = ANY (ARRAY['source_performance'::text, 'scoring_adjustment'::text, 'style_guidance'::text, 'icp_refinement'::text, 'discovery_query'::text, 'persona_fit'::text, 'outreach_angle'::text, 'contact_selection'::text, 'competitive_positioning'::text, 'product_demand'::text])))`
-- CHECK `learning_findings_status_check` — `CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])))`
-- FK `learning_findings_decided_by_fkey` — `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `learning_findings_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `learning_findings_run_id_fkey` — `FOREIGN KEY (run_id) REFERENCES learning_runs(id) ON DELETE CASCADE`
-- PK `learning_findings_pkey` — `PRIMARY KEY (id)`
+- CHECK `learning_findings_applied_type_check`: `CHECK (((applied_type IS NULL) OR (applied_type = ANY (ARRAY['scoring_rule'::text, 'memory'::text, 'discovery_query'::text, 'persona'::text, 'icp'::text]))))`
+- CHECK `learning_findings_decision`: `CHECK (((status = 'pending'::text) = (decided_at IS NULL)))`
+- CHECK `learning_findings_kind_check`: `CHECK ((kind = ANY (ARRAY['source_performance'::text, 'scoring_adjustment'::text, 'style_guidance'::text, 'icp_refinement'::text, 'discovery_query'::text, 'persona_fit'::text, 'outreach_angle'::text, 'contact_selection'::text, 'competitive_positioning'::text, 'product_demand'::text])))`
+- CHECK `learning_findings_status_check`: `CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])))`
+- FK `learning_findings_decided_by_fkey`: `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `learning_findings_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `learning_findings_run_id_fkey`: `FOREIGN KEY (run_id) REFERENCES learning_runs(id) ON DELETE CASCADE`
+- PK `learning_findings_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `learning_findings_pending_idx` — `learning_findings USING btree (org_id, status, created_at DESC) WHERE (status = 'pending'::text)`
-- `learning_findings_run_idx` — `learning_findings USING btree (org_id, run_id, status)`
+- `learning_findings_pending_idx`: `learning_findings USING btree (org_id, status, created_at DESC) WHERE (status = 'pending'::text)`
+- `learning_findings_run_idx`: `learning_findings USING btree (org_id, run_id, status)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -2767,24 +2767,24 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `learning_runs_status_check` — `CHECK ((status = ANY (ARRAY['requested'::text, 'running'::text, 'ready'::text, 'insufficient'::text, 'failed'::text])))`
-- CHECK `learning_runs_trigger_check` — `CHECK ((trigger = ANY (ARRAY['manual'::text, 'scheduled'::text])))`
-- CHECK `learning_runs_window` — `CHECK ((window_end > window_start))`
-- FK `learning_runs_ai_run_id_fkey` — `FOREIGN KEY (ai_run_id) REFERENCES ai_runs(id) ON DELETE SET NULL`
-- FK `learning_runs_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `learning_runs_triggered_by_fkey` — `FOREIGN KEY (triggered_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- PK `learning_runs_pkey` — `PRIMARY KEY (id)`
+- CHECK `learning_runs_status_check`: `CHECK ((status = ANY (ARRAY['requested'::text, 'running'::text, 'ready'::text, 'insufficient'::text, 'failed'::text])))`
+- CHECK `learning_runs_trigger_check`: `CHECK ((trigger = ANY (ARRAY['manual'::text, 'scheduled'::text])))`
+- CHECK `learning_runs_window`: `CHECK ((window_end > window_start))`
+- FK `learning_runs_ai_run_id_fkey`: `FOREIGN KEY (ai_run_id) REFERENCES ai_runs(id) ON DELETE SET NULL`
+- FK `learning_runs_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `learning_runs_triggered_by_fkey`: `FOREIGN KEY (triggered_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- PK `learning_runs_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `learning_runs_one_open_per_org` — `UNIQUE learning_runs USING btree (org_id) WHERE ((status = ANY (ARRAY['requested'::text, 'running'::text])) AND (deleted_at IS NULL))`
-- `learning_runs_recent_idx` — `learning_runs USING btree (org_id, created_at DESC) WHERE (deleted_at IS NULL)`
-- `learning_runs_requested_idx` — `learning_runs USING btree (created_at) WHERE ((status = 'requested'::text) AND (deleted_at IS NULL))`
+- `learning_runs_one_open_per_org`: `UNIQUE learning_runs USING btree (org_id) WHERE ((status = ANY (ARRAY['requested'::text, 'running'::text])) AND (deleted_at IS NULL))`
+- `learning_runs_recent_idx`: `learning_runs USING btree (org_id, created_at DESC) WHERE (deleted_at IS NULL)`
+- `learning_runs_requested_idx`: `learning_runs USING btree (created_at) WHERE ((status = 'requested'::text) AND (deleted_at IS NULL))`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -2806,27 +2806,27 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `list_members_check` — `CHECK (((person_id IS NULL) <> (company_id IS NULL)))`
-- FK `list_members_added_by_fkey` — `FOREIGN KEY (added_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `list_members_company_id_fkey` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
-- FK `list_members_list_id_fkey` — `FOREIGN KEY (list_id) REFERENCES lists(id) ON DELETE CASCADE`
-- FK `list_members_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `list_members_person_id_fkey` — `FOREIGN KEY (person_id) REFERENCES people(id) ON DELETE CASCADE`
+- CHECK `list_members_check`: `CHECK (((person_id IS NULL) <> (company_id IS NULL)))`
+- FK `list_members_added_by_fkey`: `FOREIGN KEY (added_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `list_members_company_id_fkey`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
+- FK `list_members_list_id_fkey`: `FOREIGN KEY (list_id) REFERENCES lists(id) ON DELETE CASCADE`
+- FK `list_members_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `list_members_person_id_fkey`: `FOREIGN KEY (person_id) REFERENCES people(id) ON DELETE CASCADE`
 
 **Indexes**
 
-- `list_members_added_by_fk_idx` — `list_members USING btree (added_by) WHERE (added_by IS NOT NULL)`
-- `list_members_company_fk_idx` — `list_members USING btree (company_id) WHERE (company_id IS NOT NULL)`
-- `list_members_company_unique` — `UNIQUE list_members USING btree (list_id, company_id) WHERE (company_id IS NOT NULL)`
-- `list_members_org_idx` — `list_members USING btree (org_id, list_id)`
-- `list_members_person_fk_idx` — `list_members USING btree (person_id) WHERE (person_id IS NOT NULL)`
-- `list_members_person_unique` — `UNIQUE list_members USING btree (list_id, person_id) WHERE (person_id IS NOT NULL)`
+- `list_members_added_by_fk_idx`: `list_members USING btree (added_by) WHERE (added_by IS NOT NULL)`
+- `list_members_company_fk_idx`: `list_members USING btree (company_id) WHERE (company_id IS NOT NULL)`
+- `list_members_company_unique`: `UNIQUE list_members USING btree (list_id, company_id) WHERE (company_id IS NOT NULL)`
+- `list_members_org_idx`: `list_members USING btree (org_id, list_id)`
+- `list_members_person_fk_idx`: `list_members USING btree (person_id) WHERE (person_id IS NOT NULL)`
+- `list_members_person_unique`: `UNIQUE list_members USING btree (list_id, person_id) WHERE (person_id IS NOT NULL)`
 
 **Policies**
 
-- `list_members_member_delete` — DELETE USING `has_org_role(org_id, 'member'::org_role)`
-- `list_members_member_write` — INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
-- `list_members_tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `list_members_member_delete`: DELETE USING `has_org_role(org_id, 'member'::org_role)`
+- `list_members_member_write`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `list_members_tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -2853,27 +2853,27 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `lists_check` — `CHECK (((kind = 'filter'::text) OR (filter = '{}'::jsonb)))`
-- CHECK `lists_entity_check` — `CHECK ((entity = ANY (ARRAY['people'::text, 'companies'::text])))`
-- CHECK `lists_filter_check` — `CHECK (((jsonb_typeof(filter) = 'object'::text) AND (pg_column_size(filter) <= 4096)))`
-- CHECK `lists_kind_check` — `CHECK ((kind = ANY (ARRAY['static'::text, 'filter'::text])))`
-- CHECK `lists_name_check` — `CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 80)))`
-- CHECK `lists_source_check` — `CHECK (((source IS NULL) OR (source = ANY (ARRAY['import'::text, 'saved_view'::text, 'assistant'::text, 'manual'::text, 'inbox'::text]))))`
-- FK `lists_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `lists_owner_id_fkey` — `FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `lists_pkey` — `PRIMARY KEY (id)`
+- CHECK `lists_check`: `CHECK (((kind = 'filter'::text) OR (filter = '{}'::jsonb)))`
+- CHECK `lists_entity_check`: `CHECK ((entity = ANY (ARRAY['people'::text, 'companies'::text])))`
+- CHECK `lists_filter_check`: `CHECK (((jsonb_typeof(filter) = 'object'::text) AND (pg_column_size(filter) <= 4096)))`
+- CHECK `lists_kind_check`: `CHECK ((kind = ANY (ARRAY['static'::text, 'filter'::text])))`
+- CHECK `lists_name_check`: `CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 80)))`
+- CHECK `lists_source_check`: `CHECK (((source IS NULL) OR (source = ANY (ARRAY['import'::text, 'saved_view'::text, 'assistant'::text, 'manual'::text, 'inbox'::text]))))`
+- FK `lists_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `lists_owner_id_fkey`: `FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `lists_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `lists_name_unique` — `UNIQUE lists USING btree (org_id, lower(name)) WHERE (deleted_at IS NULL)`
-- `lists_org_idx` — `lists USING btree (org_id, updated_at DESC) WHERE (deleted_at IS NULL)`
-- `lists_owner_fk_idx` — `lists USING btree (owner_id)`
+- `lists_name_unique`: `UNIQUE lists USING btree (org_id, lower(name)) WHERE (deleted_at IS NULL)`
+- `lists_org_idx`: `lists USING btree (org_id, updated_at DESC) WHERE (deleted_at IS NULL)`
+- `lists_owner_fk_idx`: `lists USING btree (owner_id)`
 
 **Policies**
 
-- `lists_member_insert` — INSERT WITH CHECK `((owner_id = auth.uid()) AND has_org_role(org_id, 'member'::org_role))`
-- `lists_owner_update` — UPDATE USING `((owner_id = auth.uid()) OR has_org_role(org_id, 'admin'::org_role))` WITH CHECK `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `lists_tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `lists_member_insert`: INSERT WITH CHECK `((owner_id = auth.uid()) AND has_org_role(org_id, 'member'::org_role))`
+- `lists_owner_update`: UPDATE USING `((owner_id = auth.uid()) OR has_org_role(org_id, 'admin'::org_role))` WITH CHECK `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `lists_tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 ## mailboxes
 
@@ -2909,21 +2909,21 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `mailboxes_daily_limit_range` — `CHECK (((daily_limit >= 1) AND (daily_limit <= 500)))`
-- CHECK `mailboxes_domain_status_check` — `CHECK ((domain_status = ANY (ARRAY['pass'::text, 'warn'::text, 'fail'::text])))`
-- CHECK `mailboxes_health_score_check` — `CHECK (((health_score >= 0) AND (health_score <= 100)))`
-- CHECK `mailboxes_provider_check` — `CHECK ((provider = ANY (ARRAY['gmail'::text, 'outlook'::text, 'smtp'::text])))`
-- CHECK `mailboxes_status_check` — `CHECK ((status = ANY (ARRAY['connected'::text, 'disconnected'::text])))`
-- FK `mailboxes_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `mailboxes_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `mailboxes_org_id_email_key` — `UNIQUE (org_id, email)`
+- CHECK `mailboxes_daily_limit_range`: `CHECK (((daily_limit >= 1) AND (daily_limit <= 500)))`
+- CHECK `mailboxes_domain_status_check`: `CHECK ((domain_status = ANY (ARRAY['pass'::text, 'warn'::text, 'fail'::text])))`
+- CHECK `mailboxes_health_score_check`: `CHECK (((health_score >= 0) AND (health_score <= 100)))`
+- CHECK `mailboxes_provider_check`: `CHECK ((provider = ANY (ARRAY['gmail'::text, 'outlook'::text, 'smtp'::text])))`
+- CHECK `mailboxes_status_check`: `CHECK ((status = ANY (ARRAY['connected'::text, 'disconnected'::text])))`
+- FK `mailboxes_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `mailboxes_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `mailboxes_org_id_email_key`: `UNIQUE (org_id, email)`
 
 **Policies**
 
-- `mailboxes_delete` — DELETE USING `has_org_role(org_id, 'admin'::org_role)`
-- `mailboxes_insert` — INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
-- `mailboxes_update` — UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `mailboxes_delete`: DELETE USING `has_org_role(org_id, 'admin'::org_role)`
+- `mailboxes_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `mailboxes_update`: UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -2947,20 +2947,20 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `memberships_invited_by_fkey` — `FOREIGN KEY (invited_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `memberships_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `memberships_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `memberships_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `memberships_org_id_user_id_key` — `UNIQUE (org_id, user_id)`
+- FK `memberships_invited_by_fkey`: `FOREIGN KEY (invited_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `memberships_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `memberships_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `memberships_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `memberships_org_id_user_id_key`: `UNIQUE (org_id, user_id)`
 
 **Indexes**
 
-- `memberships_user_idx` — `memberships USING btree (user_id, org_id)`
+- `memberships_user_idx`: `memberships USING btree (user_id, org_id)`
 
 **Policies**
 
-- `membership_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `membership_write` — ALL USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
+- `membership_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `membership_write`: ALL USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
 
 **Triggers**
 
@@ -3008,32 +3008,32 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `memories_category_check` — `CHECK (((category IS NULL) OR (category = ANY (ARRAY['writing_style'::text, 'output_format'::text, 'research'::text, 'targeting'::text, 'workflow'::text, 'context'::text, 'interface'::text]))))`
-- CHECK `memories_contradicts_check` — `CHECK ((contradicts >= 0))`
-- CHECK `memories_kind_check` — `CHECK ((kind = ANY (ARRAY['durable'::text, 'conversational'::text])))`
-- CHECK `memories_origin_check` — `CHECK ((origin = ANY (ARRAY['stated'::text, 'learned'::text, 'promoted'::text])))`
-- CHECK `memories_risk_check` — `CHECK ((risk = ANY (ARRAY['low'::text, 'high'::text])))`
-- CHECK `memories_scope_id_presence` — `CHECK (((scope = 'organization'::memory_scope) = (scope_id IS NULL)))`
-- CHECK `memories_shared_is_personal` — `CHECK (((shared_at IS NULL) OR (scope = 'user'::memory_scope)))`
-- CHECK `memories_source_check` — `CHECK ((source = ANY (ARRAY['user'::text, 'derived'::text])))`
-- CHECK `memories_source_type_check` — `CHECK ((source_type = ANY (ARRAY['text'::text, 'url'::text, 'file'::text, 'image'::text])))`
-- CHECK `memories_status_check` — `CHECK ((status = ANY (ARRAY['proposed'::text, 'active'::text, 'paused'::text, 'rejected'::text])))`
-- CHECK `memories_support_check` — `CHECK ((support >= 0))`
-- FK `memories_created_by_fkey` — `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `memories_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `memories_promoted_from_fkey` — `FOREIGN KEY (promoted_from) REFERENCES memories(id) ON DELETE SET NULL`
-- PK `memories_pkey` — `PRIMARY KEY (id)`
+- CHECK `memories_category_check`: `CHECK (((category IS NULL) OR (category = ANY (ARRAY['writing_style'::text, 'output_format'::text, 'research'::text, 'targeting'::text, 'workflow'::text, 'context'::text, 'interface'::text]))))`
+- CHECK `memories_contradicts_check`: `CHECK ((contradicts >= 0))`
+- CHECK `memories_kind_check`: `CHECK ((kind = ANY (ARRAY['durable'::text, 'conversational'::text])))`
+- CHECK `memories_origin_check`: `CHECK ((origin = ANY (ARRAY['stated'::text, 'learned'::text, 'promoted'::text])))`
+- CHECK `memories_risk_check`: `CHECK ((risk = ANY (ARRAY['low'::text, 'high'::text])))`
+- CHECK `memories_scope_id_presence`: `CHECK (((scope = 'organization'::memory_scope) = (scope_id IS NULL)))`
+- CHECK `memories_shared_is_personal`: `CHECK (((shared_at IS NULL) OR (scope = 'user'::memory_scope)))`
+- CHECK `memories_source_check`: `CHECK ((source = ANY (ARRAY['user'::text, 'derived'::text])))`
+- CHECK `memories_source_type_check`: `CHECK ((source_type = ANY (ARRAY['text'::text, 'url'::text, 'file'::text, 'image'::text])))`
+- CHECK `memories_status_check`: `CHECK ((status = ANY (ARRAY['proposed'::text, 'active'::text, 'paused'::text, 'rejected'::text])))`
+- CHECK `memories_support_check`: `CHECK ((support >= 0))`
+- FK `memories_created_by_fkey`: `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `memories_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `memories_promoted_from_fkey`: `FOREIGN KEY (promoted_from) REFERENCES memories(id) ON DELETE SET NULL`
+- PK `memories_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `memories_retrieval_idx` — `memories USING btree (org_id, scope, scope_id) WHERE ((deleted_at IS NULL) AND (status = 'active'::text))`
-- `memories_tags_idx` — `memories USING gin (tags) WHERE (deleted_at IS NULL)`
+- `memories_retrieval_idx`: `memories USING btree (org_id, scope, scope_id) WHERE ((deleted_at IS NULL) AND (status = 'active'::text))`
+- `memories_tags_idx`: `memories USING gin (tags) WHERE (deleted_at IS NULL)`
 
 **Policies**
 
-- `memories_read` — SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND ((scope <> 'user'::memory_scope) OR (scope_id = auth.uid()) OR ((shared_at IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))))`
-- `memories_write_own` — ALL USING `((scope = 'user'::memory_scope) AND (scope_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((scope = 'user'::memory_scope) AND (scope_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
-- `memories_write_shared` — ALL USING `((scope <> 'user'::memory_scope) AND has_org_role(org_id, 'member'::org_role))` WITH CHECK `((scope <> 'user'::memory_scope) AND has_org_role(org_id, 'member'::org_role))`
+- `memories_read`: SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND ((scope <> 'user'::memory_scope) OR (scope_id = auth.uid()) OR ((shared_at IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))))`
+- `memories_write_own`: ALL USING `((scope = 'user'::memory_scope) AND (scope_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((scope = 'user'::memory_scope) AND (scope_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `memories_write_shared`: ALL USING `((scope <> 'user'::memory_scope) AND has_org_role(org_id, 'member'::org_role))` WITH CHECK `((scope <> 'user'::memory_scope) AND has_org_role(org_id, 'member'::org_role))`
 
 **Triggers**
 
@@ -3056,16 +3056,16 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `memory_evidence_memory_id_fkey` — `FOREIGN KEY (memory_id) REFERENCES memories(id) ON DELETE CASCADE`
-- FK `memory_evidence_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `memory_evidence_signal_id_fkey` — `FOREIGN KEY (signal_id) REFERENCES preference_signals(id) ON DELETE CASCADE`
-- FK `memory_evidence_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `memory_evidence_pkey` — `PRIMARY KEY (memory_id, signal_id)`
+- FK `memory_evidence_memory_id_fkey`: `FOREIGN KEY (memory_id) REFERENCES memories(id) ON DELETE CASCADE`
+- FK `memory_evidence_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `memory_evidence_signal_id_fkey`: `FOREIGN KEY (signal_id) REFERENCES preference_signals(id) ON DELETE CASCADE`
+- FK `memory_evidence_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `memory_evidence_pkey`: `PRIMARY KEY (memory_id, signal_id)`
 
 **Policies**
 
-- `memory_evidence_delete` — DELETE USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
-- `memory_evidence_own` — SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `memory_evidence_delete`: DELETE USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `memory_evidence_own`: SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 
 ## merge_candidates
 
@@ -3088,24 +3088,24 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `merge_candidates_distinct` — `CHECK ((company_a_id <> company_b_id))`
-- CHECK `merge_candidates_matched_on_check` — `CHECK ((matched_on = ANY (ARRAY['provider_id'::text, 'domain'::text, 'redirect'::text, 'normalized_name'::text, 'name_and_country'::text])))`
-- CHECK `merge_candidates_status_check` — `CHECK ((status = ANY (ARRAY['pending'::text, 'merged'::text, 'rejected'::text])))`
-- FK `merge_candidates_company_a_id_fkey` — `FOREIGN KEY (company_a_id) REFERENCES companies(id) ON DELETE CASCADE`
-- FK `merge_candidates_company_b_id_fkey` — `FOREIGN KEY (company_b_id) REFERENCES companies(id) ON DELETE CASCADE`
-- FK `merge_candidates_decided_by_fkey` — `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `merge_candidates_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `merge_candidates_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `merge_candidates_org_id_company_a_id_company_b_id_key` — `UNIQUE (org_id, company_a_id, company_b_id)`
+- CHECK `merge_candidates_distinct`: `CHECK ((company_a_id <> company_b_id))`
+- CHECK `merge_candidates_matched_on_check`: `CHECK ((matched_on = ANY (ARRAY['provider_id'::text, 'domain'::text, 'redirect'::text, 'normalized_name'::text, 'name_and_country'::text])))`
+- CHECK `merge_candidates_status_check`: `CHECK ((status = ANY (ARRAY['pending'::text, 'merged'::text, 'rejected'::text])))`
+- FK `merge_candidates_company_a_id_fkey`: `FOREIGN KEY (company_a_id) REFERENCES companies(id) ON DELETE CASCADE`
+- FK `merge_candidates_company_b_id_fkey`: `FOREIGN KEY (company_b_id) REFERENCES companies(id) ON DELETE CASCADE`
+- FK `merge_candidates_decided_by_fkey`: `FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `merge_candidates_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `merge_candidates_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `merge_candidates_org_id_company_a_id_company_b_id_key`: `UNIQUE (org_id, company_a_id, company_b_id)`
 
 **Indexes**
 
-- `merge_candidates_pending_idx` — `merge_candidates USING btree (org_id, created_at DESC) WHERE (status = 'pending'::text)`
+- `merge_candidates_pending_idx`: `merge_candidates USING btree (org_id, created_at DESC) WHERE (status = 'pending'::text)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -3129,19 +3129,19 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `message_events_kind_check` — `CHECK ((kind = ANY (ARRAY['delivered'::text, 'bounced'::text, 'opened'::text, 'clicked'::text, 'replied'::text, 'complained'::text, 'unsubscribed'::text, 'failed'::text])))`
-- FK `message_events_message_id_fkey` — `FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE`
-- FK `message_events_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `message_events_pkey` — `PRIMARY KEY (id)`
+- CHECK `message_events_kind_check`: `CHECK ((kind = ANY (ARRAY['delivered'::text, 'bounced'::text, 'opened'::text, 'clicked'::text, 'replied'::text, 'complained'::text, 'unsubscribed'::text, 'failed'::text])))`
+- FK `message_events_message_id_fkey`: `FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE`
+- FK `message_events_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `message_events_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `message_events_lookup_idx` — `message_events USING btree (org_id, message_id, kind)`
-- `message_events_message_idx` — `message_events USING btree (message_id)`
+- `message_events_lookup_idx`: `message_events USING btree (org_id, message_id, kind)`
+- `message_events_message_idx`: `message_events USING btree (message_id)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -3161,14 +3161,14 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `message_unsubscribe_tokens_message_id_fkey` — `FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE`
-- FK `message_unsubscribe_tokens_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `message_unsubscribe_tokens_pkey` — `PRIMARY KEY (message_id)`
-- UNIQUE `message_unsubscribe_tokens_token_key` — `UNIQUE (token)`
+- FK `message_unsubscribe_tokens_message_id_fkey`: `FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE`
+- FK `message_unsubscribe_tokens_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `message_unsubscribe_tokens_pkey`: `PRIMARY KEY (message_id)`
+- UNIQUE `message_unsubscribe_tokens_token_key`: `UNIQUE (token)`
 
 **Policies**
 
-- `no_session_access` — ALL USING `false` WITH CHECK `false`
+- `no_session_access`: ALL USING `false` WITH CHECK `false`
 
 ## messages
 
@@ -3217,39 +3217,39 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `messages_direction_check` — `CHECK ((direction = ANY (ARRAY['outbound'::text, 'inbound'::text])))`
-- CHECK `messages_rejection_reason_check` — `CHECK (((rejection_reason IS NULL) OR (length(rejection_reason) <= 500)))`
-- CHECK `messages_sent_has_provider_id` — `CHECK (((direction <> 'outbound'::text) OR (sent_at IS NULL) OR (provider_message_id IS NOT NULL)))`
-- FK `messages_approved_by_fkey` — `FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `messages_contact_fit_id_fkey` — `FOREIGN KEY (contact_fit_id) REFERENCES contact_fit_scores(id) ON DELETE SET NULL`
-- FK `messages_edited_by_fkey` — `FOREIGN KEY (edited_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `messages_enrollment_id_fkey` — `FOREIGN KEY (enrollment_id) REFERENCES enrollments(id) ON DELETE SET NULL`
-- FK `messages_mailbox_id_fkey` — `FOREIGN KEY (mailbox_id) REFERENCES mailboxes(id) ON DELETE SET NULL`
-- FK `messages_opportunity_id_fkey` — `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE SET NULL`
-- FK `messages_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `messages_rejected_by_fkey` — `FOREIGN KEY (rejected_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `messages_step_id_fkey` — `FOREIGN KEY (step_id) REFERENCES sequence_steps(id) ON DELETE SET NULL`
-- FK `messages_thread_id_fkey` — `FOREIGN KEY (thread_id) REFERENCES threads(id) ON DELETE SET NULL`
-- PK `messages_pkey` — `PRIMARY KEY (id)`
+- CHECK `messages_direction_check`: `CHECK ((direction = ANY (ARRAY['outbound'::text, 'inbound'::text])))`
+- CHECK `messages_rejection_reason_check`: `CHECK (((rejection_reason IS NULL) OR (length(rejection_reason) <= 500)))`
+- CHECK `messages_sent_has_provider_id`: `CHECK (((direction <> 'outbound'::text) OR (sent_at IS NULL) OR (provider_message_id IS NOT NULL)))`
+- FK `messages_approved_by_fkey`: `FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `messages_contact_fit_id_fkey`: `FOREIGN KEY (contact_fit_id) REFERENCES contact_fit_scores(id) ON DELETE SET NULL`
+- FK `messages_edited_by_fkey`: `FOREIGN KEY (edited_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `messages_enrollment_id_fkey`: `FOREIGN KEY (enrollment_id) REFERENCES enrollments(id) ON DELETE SET NULL`
+- FK `messages_mailbox_id_fkey`: `FOREIGN KEY (mailbox_id) REFERENCES mailboxes(id) ON DELETE SET NULL`
+- FK `messages_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE SET NULL`
+- FK `messages_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `messages_rejected_by_fkey`: `FOREIGN KEY (rejected_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `messages_step_id_fkey`: `FOREIGN KEY (step_id) REFERENCES sequence_steps(id) ON DELETE SET NULL`
+- FK `messages_thread_id_fkey`: `FOREIGN KEY (thread_id) REFERENCES threads(id) ON DELETE SET NULL`
+- PK `messages_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `messages_angle_idx` — `messages USING btree (org_id, outreach_angle, sent_at DESC) WHERE ((outreach_angle IS NOT NULL) AND (sent_at IS NOT NULL))`
-- `messages_awaiting_approval_idx` — `messages USING btree (org_id, created_at DESC) WHERE ((direction = 'outbound'::text) AND (sent_at IS NULL) AND (scheduled_at IS NULL) AND (deleted_at IS NULL))`
-- `messages_one_per_enrollment_step` — `UNIQUE messages USING btree (enrollment_id, step_id) WHERE ((direction = 'outbound'::text) AND (enrollment_id IS NOT NULL) AND (step_id IS NOT NULL) AND (deleted_at IS NULL))`
-- `messages_opportunity_fk_idx` — `messages USING btree (opportunity_id)`
-- `messages_opportunity_idx` — `messages USING btree (org_id, opportunity_id, created_at DESC) WHERE (opportunity_id IS NOT NULL)`
-- `messages_scheduled_idx` — `messages USING btree (scheduled_at) WHERE ((direction = 'outbound'::text) AND (sent_at IS NULL) AND (deleted_at IS NULL))`
-- `messages_sendable_idx` — `messages USING btree (scheduled_at) WHERE ((direction = 'outbound'::text) AND (sent_at IS NULL) AND (error IS NULL) AND (deleted_at IS NULL))`
-- `messages_step_fk_idx` — `messages USING btree (step_id)`
-- `messages_thread_created_idx` — `messages USING btree (thread_id, created_at)`
-- `messages_thread_idx` — `messages USING btree (org_id, thread_id, created_at)`
+- `messages_angle_idx`: `messages USING btree (org_id, outreach_angle, sent_at DESC) WHERE ((outreach_angle IS NOT NULL) AND (sent_at IS NOT NULL))`
+- `messages_awaiting_approval_idx`: `messages USING btree (org_id, created_at DESC) WHERE ((direction = 'outbound'::text) AND (sent_at IS NULL) AND (scheduled_at IS NULL) AND (deleted_at IS NULL))`
+- `messages_one_per_enrollment_step`: `UNIQUE messages USING btree (enrollment_id, step_id) WHERE ((direction = 'outbound'::text) AND (enrollment_id IS NOT NULL) AND (step_id IS NOT NULL) AND (deleted_at IS NULL))`
+- `messages_opportunity_fk_idx`: `messages USING btree (opportunity_id)`
+- `messages_opportunity_idx`: `messages USING btree (org_id, opportunity_id, created_at DESC) WHERE (opportunity_id IS NOT NULL)`
+- `messages_scheduled_idx`: `messages USING btree (scheduled_at) WHERE ((direction = 'outbound'::text) AND (sent_at IS NULL) AND (deleted_at IS NULL))`
+- `messages_sendable_idx`: `messages USING btree (scheduled_at) WHERE ((direction = 'outbound'::text) AND (sent_at IS NULL) AND (error IS NULL) AND (deleted_at IS NULL))`
+- `messages_step_fk_idx`: `messages USING btree (step_id)`
+- `messages_thread_created_idx`: `messages USING btree (thread_id, created_at)`
+- `messages_thread_idx`: `messages USING btree (org_id, thread_id, created_at)`
 
 **Policies**
 
-- `tenant_insert` — INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_update` — UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_update`: UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -3286,18 +3286,18 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `notification_preferences_digest_hour_check` — `CHECK (((digest_hour >= 0) AND (digest_hour <= 23)))`
-- CHECK `notification_preferences_exchange_alerts_check` — `CHECK ((exchange_alerts = ANY (ARRAY['off'::text, 'digest'::text, 'instant'::text])))`
-- CHECK `notification_preferences_quiet_end_hour_check` — `CHECK (((quiet_end_hour IS NULL) OR ((quiet_end_hour >= 0) AND (quiet_end_hour <= 23))))`
-- CHECK `notification_preferences_quiet_start_hour_check` — `CHECK (((quiet_start_hour IS NULL) OR ((quiet_start_hour >= 0) AND (quiet_start_hour <= 23))))`
-- CHECK `notification_preferences_timezone_check` — `CHECK (((length(timezone) >= 1) AND (length(timezone) <= 64)))`
-- FK `notification_preferences_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `notification_preferences_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `notification_preferences_pkey` — `PRIMARY KEY (org_id, user_id)`
+- CHECK `notification_preferences_digest_hour_check`: `CHECK (((digest_hour >= 0) AND (digest_hour <= 23)))`
+- CHECK `notification_preferences_exchange_alerts_check`: `CHECK ((exchange_alerts = ANY (ARRAY['off'::text, 'digest'::text, 'instant'::text])))`
+- CHECK `notification_preferences_quiet_end_hour_check`: `CHECK (((quiet_end_hour IS NULL) OR ((quiet_end_hour >= 0) AND (quiet_end_hour <= 23))))`
+- CHECK `notification_preferences_quiet_start_hour_check`: `CHECK (((quiet_start_hour IS NULL) OR ((quiet_start_hour >= 0) AND (quiet_start_hour <= 23))))`
+- CHECK `notification_preferences_timezone_check`: `CHECK (((length(timezone) >= 1) AND (length(timezone) <= 64)))`
+- FK `notification_preferences_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `notification_preferences_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `notification_preferences_pkey`: `PRIMARY KEY (org_id, user_id)`
 
 **Policies**
 
-- `notification_preferences_own` — ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND has_org_role(org_id, 'viewer'::org_role))`
+- `notification_preferences_own`: ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND has_org_role(org_id, 'viewer'::org_role))`
 
 **Triggers**
 
@@ -3330,31 +3330,31 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `notifications_body_check` — `CHECK (((body IS NULL) OR (length(body) <= 600)))`
-- CHECK `notifications_category_check` — `CHECK ((category = ANY (ARRAY['for_you'::text, 'replies'::text, 'opportunities'::text, 'team'::text, 'system'::text])))`
-- CHECK `notifications_href_check` — `CHECK ((href ~ '^/'::text))`
-- CHECK `notifications_kind_check` — `CHECK ((kind = ANY (ARRAY['join_requested'::text, 'reply_received'::text, 'hot_opportunity'::text, 'assigned'::text, 'member_joined'::text, 'quota_warning'::text, 'quota_reached'::text, 'experiment_verdict'::text, 'score_drift'::text])))`
-- CHECK `notifications_priority_check` — `CHECK ((priority = ANY (ARRAY['action'::text, 'important'::text, 'fyi'::text])))`
-- CHECK `notifications_subject_type_check` — `CHECK (((subject_type IS NULL) OR (subject_type = ANY (ARRAY['join_request'::text, 'thread'::text, 'opportunity'::text, 'membership'::text, 'usage'::text, 'experiment'::text, 'score_health'::text]))))`
-- CHECK `notifications_title_check` — `CHECK (((length(title) >= 1) AND (length(title) <= 300)))`
-- FK `notifications_actor_id_fkey` — `FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `notifications_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `notifications_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `notifications_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `notifications_dedupe_key_key` — `UNIQUE (dedupe_key)`
+- CHECK `notifications_body_check`: `CHECK (((body IS NULL) OR (length(body) <= 600)))`
+- CHECK `notifications_category_check`: `CHECK ((category = ANY (ARRAY['for_you'::text, 'replies'::text, 'opportunities'::text, 'team'::text, 'system'::text])))`
+- CHECK `notifications_href_check`: `CHECK ((href ~ '^/'::text))`
+- CHECK `notifications_kind_check`: `CHECK ((kind = ANY (ARRAY['join_requested'::text, 'reply_received'::text, 'hot_opportunity'::text, 'assigned'::text, 'member_joined'::text, 'quota_warning'::text, 'quota_reached'::text, 'experiment_verdict'::text, 'score_drift'::text])))`
+- CHECK `notifications_priority_check`: `CHECK ((priority = ANY (ARRAY['action'::text, 'important'::text, 'fyi'::text])))`
+- CHECK `notifications_subject_type_check`: `CHECK (((subject_type IS NULL) OR (subject_type = ANY (ARRAY['join_request'::text, 'thread'::text, 'opportunity'::text, 'membership'::text, 'usage'::text, 'experiment'::text, 'score_health'::text]))))`
+- CHECK `notifications_title_check`: `CHECK (((length(title) >= 1) AND (length(title) <= 300)))`
+- FK `notifications_actor_id_fkey`: `FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `notifications_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `notifications_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `notifications_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `notifications_dedupe_key_key`: `UNIQUE (dedupe_key)`
 
 **Indexes**
 
-- `notifications_actor_fk_idx` — `notifications USING btree (actor_id)`
-- `notifications_org_fk_idx` — `notifications USING btree (org_id)`
-- `notifications_quota_unemailed_idx` — `notifications USING btree (created_at) WHERE ((emailed_at IS NULL) AND (kind = ANY (ARRAY['quota_warning'::text, 'quota_reached'::text])))`
-- `notifications_subject_idx` — `notifications USING btree (subject_type, subject_id)`
-- `notifications_unread_idx` — `notifications USING btree (user_id, org_id, priority) WHERE ((read_at IS NULL) AND (archived_at IS NULL))`
-- `notifications_user_idx` — `notifications USING btree (user_id, org_id, created_at DESC)`
+- `notifications_actor_fk_idx`: `notifications USING btree (actor_id)`
+- `notifications_org_fk_idx`: `notifications USING btree (org_id)`
+- `notifications_quota_unemailed_idx`: `notifications USING btree (created_at) WHERE ((emailed_at IS NULL) AND (kind = ANY (ARRAY['quota_warning'::text, 'quota_reached'::text])))`
+- `notifications_subject_idx`: `notifications USING btree (subject_type, subject_id)`
+- `notifications_unread_idx`: `notifications USING btree (user_id, org_id, priority) WHERE ((read_at IS NULL) AND (archived_at IS NULL))`
+- `notifications_user_idx`: `notifications USING btree (user_id, org_id, created_at DESC)`
 
 **Policies**
 
-- `notifications_own` — SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `notifications_own`: SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 
 ## opportunities
 
@@ -3402,36 +3402,36 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `opportunities_contact_selected_by_check` — `CHECK ((contact_selected_by = ANY (ARRAY['system'::text, 'user'::text])))`
-- CHECK `opportunities_estimated_value_cents_check` — `CHECK (((estimated_value_cents IS NULL) OR ((estimated_value_cents >= 0) AND (estimated_value_cents <= '100000000000'::bigint))))`
-- CHECK `opportunities_estimated_value_currency_check` — `CHECK ((estimated_value_currency ~ '^[A-Z]{3}$'::text))`
-- CHECK `opportunities_next_step_check` — `CHECK (((next_step IS NULL) OR ((length(next_step) >= 1) AND (length(next_step) <= 280))))`
-- CHECK `opportunities_origin_check` — `CHECK ((origin = ANY (ARRAY['engine'::text, 'import'::text, 'exchange'::text])))`
-- CHECK `opportunities_priority_set_by_check` — `CHECK ((priority_set_by = ANY (ARRAY['system'::text, 'user'::text])))`
-- FK `opportunities_company_id_fkey` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
-- FK `opportunities_icp_id_fkey` — `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
-- FK `opportunities_next_step_set_by_fkey` — `FOREIGN KEY (next_step_set_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `opportunities_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `opportunities_owner_id_fkey` — `FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `opportunities_primary_person_id_fkey` — `FOREIGN KEY (primary_person_id) REFERENCES people(id) ON DELETE SET NULL`
-- PK `opportunities_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `opportunities_org_id_company_id_icp_id_key` — `UNIQUE NULLS NOT DISTINCT (org_id, company_id, icp_id)`
+- CHECK `opportunities_contact_selected_by_check`: `CHECK ((contact_selected_by = ANY (ARRAY['system'::text, 'user'::text])))`
+- CHECK `opportunities_estimated_value_cents_check`: `CHECK (((estimated_value_cents IS NULL) OR ((estimated_value_cents >= 0) AND (estimated_value_cents <= '100000000000'::bigint))))`
+- CHECK `opportunities_estimated_value_currency_check`: `CHECK ((estimated_value_currency ~ '^[A-Z]{3}$'::text))`
+- CHECK `opportunities_next_step_check`: `CHECK (((next_step IS NULL) OR ((length(next_step) >= 1) AND (length(next_step) <= 280))))`
+- CHECK `opportunities_origin_check`: `CHECK ((origin = ANY (ARRAY['engine'::text, 'import'::text, 'exchange'::text])))`
+- CHECK `opportunities_priority_set_by_check`: `CHECK ((priority_set_by = ANY (ARRAY['system'::text, 'user'::text])))`
+- FK `opportunities_company_id_fkey`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
+- FK `opportunities_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
+- FK `opportunities_next_step_set_by_fkey`: `FOREIGN KEY (next_step_set_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `opportunities_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `opportunities_owner_id_fkey`: `FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `opportunities_primary_person_id_fkey`: `FOREIGN KEY (primary_person_id) REFERENCES people(id) ON DELETE SET NULL`
+- PK `opportunities_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `opportunities_org_id_company_id_icp_id_key`: `UNIQUE NULLS NOT DISTINCT (org_id, company_id, icp_id)`
 
 **Indexes**
 
-- `opportunities_company_fk_idx` — `opportunities USING btree (company_id)`
-- `opportunities_contacts_unsought_idx` — `opportunities USING btree (org_id, priority) WHERE ((contacts_sought_at IS NULL) AND (deleted_at IS NULL))`
-- `opportunities_crm_sync_requested_idx` — `opportunities USING btree (crm_sync_requested_at) WHERE ((crm_sync_requested_at IS NOT NULL) AND (deleted_at IS NULL))`
-- `opportunities_exchange_origin_idx` — `opportunities USING btree (org_id) WHERE (origin = 'exchange'::text)`
-- `opportunities_next_step_due_idx` — `opportunities USING btree (org_id, next_step_due_at) WHERE ((next_step_due_at IS NOT NULL) AND (deleted_at IS NULL))`
-- `opportunities_owner_idx` — `opportunities USING btree (org_id, owner_id, status) WHERE (deleted_at IS NULL)`
-- `opportunities_priority_idx` — `opportunities USING btree (org_id, priority, first_seen_at DESC) WHERE (deleted_at IS NULL)`
+- `opportunities_company_fk_idx`: `opportunities USING btree (company_id)`
+- `opportunities_contacts_unsought_idx`: `opportunities USING btree (org_id, priority) WHERE ((contacts_sought_at IS NULL) AND (deleted_at IS NULL))`
+- `opportunities_crm_sync_requested_idx`: `opportunities USING btree (crm_sync_requested_at) WHERE ((crm_sync_requested_at IS NOT NULL) AND (deleted_at IS NULL))`
+- `opportunities_exchange_origin_idx`: `opportunities USING btree (org_id) WHERE (origin = 'exchange'::text)`
+- `opportunities_next_step_due_idx`: `opportunities USING btree (org_id, next_step_due_at) WHERE ((next_step_due_at IS NOT NULL) AND (deleted_at IS NULL))`
+- `opportunities_owner_idx`: `opportunities USING btree (org_id, owner_id, status) WHERE (deleted_at IS NULL)`
+- `opportunities_priority_idx`: `opportunities USING btree (org_id, priority, first_seen_at DESC) WHERE (deleted_at IS NULL)`
 
 **Policies**
 
-- `tenant_insert` — INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_update` — UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_update`: UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -3477,33 +3477,33 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `opportunity_scores_buying_likelihood_check` — `CHECK (((buying_likelihood >= 0) AND (buying_likelihood <= 100)))`
-- CHECK `opportunity_scores_computed_reason_check` — `CHECK (((computed_reason IS NULL) OR (computed_reason = ANY (ARRAY['initial'::text, 'new_evidence'::text, 'rule_change'::text, 'icp_change'::text, 'manual'::text, 'scheduled'::text]))))`
-- CHECK `opportunity_scores_decision_maker_accessibility_check` — `CHECK (((decision_maker_accessibility >= 0) AND (decision_maker_accessibility <= 100)))`
-- CHECK `opportunity_scores_evidence_strength_check` — `CHECK (((evidence_strength >= 0) AND (evidence_strength <= 100)))`
-- CHECK `opportunity_scores_icp_fit_check` — `CHECK (((icp_fit >= 0) AND (icp_fit <= 100)))`
-- CHECK `opportunity_scores_model_score_check` — `CHECK (((model_score >= 0) AND (model_score <= 100)))`
-- CHECK `opportunity_scores_problem_severity_check` — `CHECK (((problem_severity >= 0) AND (problem_severity <= 100)))`
-- CHECK `opportunity_scores_product_relevance_check` — `CHECK (((product_relevance >= 0) AND (product_relevance <= 100)))`
-- CHECK `opportunity_scores_score_check` — `CHECK (((score >= 0) AND (score <= 100)))`
-- CHECK `opportunity_scores_trigger_freshness_check` — `CHECK (((trigger_freshness >= 0) AND (trigger_freshness <= 100)))`
-- CHECK `opportunity_scores_trigger_strength_check` — `CHECK (((trigger_strength >= 0) AND (trigger_strength <= 100)))`
-- FK `opportunity_scores_icp_version_id_fkey` — `FOREIGN KEY (icp_version_id) REFERENCES icp_versions(id) ON DELETE SET NULL`
-- FK `opportunity_scores_opportunity_id_fkey` — `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
-- FK `opportunity_scores_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `opportunity_scores_pkey` — `PRIMARY KEY (id)`
+- CHECK `opportunity_scores_buying_likelihood_check`: `CHECK (((buying_likelihood >= 0) AND (buying_likelihood <= 100)))`
+- CHECK `opportunity_scores_computed_reason_check`: `CHECK (((computed_reason IS NULL) OR (computed_reason = ANY (ARRAY['initial'::text, 'new_evidence'::text, 'rule_change'::text, 'icp_change'::text, 'manual'::text, 'scheduled'::text]))))`
+- CHECK `opportunity_scores_decision_maker_accessibility_check`: `CHECK (((decision_maker_accessibility >= 0) AND (decision_maker_accessibility <= 100)))`
+- CHECK `opportunity_scores_evidence_strength_check`: `CHECK (((evidence_strength >= 0) AND (evidence_strength <= 100)))`
+- CHECK `opportunity_scores_icp_fit_check`: `CHECK (((icp_fit >= 0) AND (icp_fit <= 100)))`
+- CHECK `opportunity_scores_model_score_check`: `CHECK (((model_score >= 0) AND (model_score <= 100)))`
+- CHECK `opportunity_scores_problem_severity_check`: `CHECK (((problem_severity >= 0) AND (problem_severity <= 100)))`
+- CHECK `opportunity_scores_product_relevance_check`: `CHECK (((product_relevance >= 0) AND (product_relevance <= 100)))`
+- CHECK `opportunity_scores_score_check`: `CHECK (((score >= 0) AND (score <= 100)))`
+- CHECK `opportunity_scores_trigger_freshness_check`: `CHECK (((trigger_freshness >= 0) AND (trigger_freshness <= 100)))`
+- CHECK `opportunity_scores_trigger_strength_check`: `CHECK (((trigger_strength >= 0) AND (trigger_strength <= 100)))`
+- FK `opportunity_scores_icp_version_id_fkey`: `FOREIGN KEY (icp_version_id) REFERENCES icp_versions(id) ON DELETE SET NULL`
+- FK `opportunity_scores_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
+- FK `opportunity_scores_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `opportunity_scores_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `opportunity_scores_current_idx` — `opportunity_scores USING btree (org_id, opportunity_id, computed_at DESC)`
-- `opportunity_scores_drift_idx` — `opportunity_scores USING btree (org_id, model_version, computed_at DESC)`
-- `opportunity_scores_opportunity_fk_idx` — `opportunity_scores USING btree (opportunity_id)`
-- `opportunity_scores_prompt_drift_idx` — `opportunity_scores USING btree (org_id, prompt_version, computed_at DESC) WHERE (prompt_version IS NOT NULL)`
+- `opportunity_scores_current_idx`: `opportunity_scores USING btree (org_id, opportunity_id, computed_at DESC)`
+- `opportunity_scores_drift_idx`: `opportunity_scores USING btree (org_id, model_version, computed_at DESC)`
+- `opportunity_scores_opportunity_fk_idx`: `opportunity_scores USING btree (opportunity_id)`
+- `opportunity_scores_prompt_drift_idx`: `opportunity_scores USING btree (org_id, prompt_version, computed_at DESC) WHERE (prompt_version IS NOT NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -3542,30 +3542,30 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `organizations_assistant_permissions_shape` — `CHECK (((jsonb_typeof(assistant_permissions) = 'object'::text) AND (pg_column_size(assistant_permissions) <= 1024)))`
-- CHECK `organizations_contact_retention_days_check` — `CHECK (((contact_retention_days IS NULL) OR (contact_retention_days >= 30)))`
-- CHECK `organizations_goals_known` — `CHECK (((cardinality(goals) <= 2) AND (goals <@ ARRAY['discover'::text, 'qualify'::text, 'enrich'::text, 'reach_out'::text, 'learn'::text])))`
-- CHECK `organizations_max_contacts_per_company_check` — `CHECK ((max_contacts_per_company >= 1))`
-- CHECK `organizations_max_sends_per_contact_30d_check` — `CHECK ((max_sends_per_contact_30d >= 0))`
-- CHECK `organizations_max_sends_per_day_check` — `CHECK (((max_sends_per_day IS NULL) OR (max_sends_per_day >= 0)))`
-- CHECK `organizations_min_days_between_contacts_check` — `CHECK ((min_days_between_contacts >= 0))`
-- CHECK `organizations_objectives_known` — `CHECK (((cardinality(objectives) <= 8) AND (objectives <@ ARRAY['find_customers'::text, 'research'::text, 'work_list'::text, 'find_contacts'::text, 'write_outreach'::text, 'whats_working'::text, 'buy'::text, 'sell'::text])))`
-- CHECK `organizations_onboarding_step_check` — `CHECK ((onboarding_step = ANY (ARRAY['you'::text, 'company'::text, 'goals'::text, 'icp'::text, 'sources'::text, 'building'::text, 'review'::text, 'done'::text])))`
-- CHECK `organizations_purpose_check` — `CHECK ((purpose = ANY (ARRAY['seller'::text, 'buyer'::text, 'both'::text])))`
-- CHECK `organizations_workspace_kind_check` — `CHECK ((workspace_kind = ANY (ARRAY['company'::text, 'personal'::text])))`
-- FK `organizations_plan_fk` — `FOREIGN KEY (plan_id) REFERENCES plans(id)`
-- PK `organizations_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `organizations_slug_key` — `UNIQUE (slug)`
+- CHECK `organizations_assistant_permissions_shape`: `CHECK (((jsonb_typeof(assistant_permissions) = 'object'::text) AND (pg_column_size(assistant_permissions) <= 1024)))`
+- CHECK `organizations_contact_retention_days_check`: `CHECK (((contact_retention_days IS NULL) OR (contact_retention_days >= 30)))`
+- CHECK `organizations_goals_known`: `CHECK (((cardinality(goals) <= 2) AND (goals <@ ARRAY['discover'::text, 'qualify'::text, 'enrich'::text, 'reach_out'::text, 'learn'::text])))`
+- CHECK `organizations_max_contacts_per_company_check`: `CHECK ((max_contacts_per_company >= 1))`
+- CHECK `organizations_max_sends_per_contact_30d_check`: `CHECK ((max_sends_per_contact_30d >= 0))`
+- CHECK `organizations_max_sends_per_day_check`: `CHECK (((max_sends_per_day IS NULL) OR (max_sends_per_day >= 0)))`
+- CHECK `organizations_min_days_between_contacts_check`: `CHECK ((min_days_between_contacts >= 0))`
+- CHECK `organizations_objectives_known`: `CHECK (((cardinality(objectives) <= 8) AND (objectives <@ ARRAY['find_customers'::text, 'research'::text, 'work_list'::text, 'find_contacts'::text, 'write_outreach'::text, 'whats_working'::text, 'buy'::text, 'sell'::text])))`
+- CHECK `organizations_onboarding_step_check`: `CHECK ((onboarding_step = ANY (ARRAY['you'::text, 'company'::text, 'goals'::text, 'icp'::text, 'sources'::text, 'building'::text, 'review'::text, 'done'::text])))`
+- CHECK `organizations_purpose_check`: `CHECK ((purpose = ANY (ARRAY['seller'::text, 'buyer'::text, 'both'::text])))`
+- CHECK `organizations_workspace_kind_check`: `CHECK ((workspace_kind = ANY (ARRAY['company'::text, 'personal'::text])))`
+- FK `organizations_plan_fk`: `FOREIGN KEY (plan_id) REFERENCES plans(id)`
+- PK `organizations_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `organizations_slug_key`: `UNIQUE (slug)`
 
 **Indexes**
 
-- `organizations_domain_idx` — `organizations USING btree (primary_domain) WHERE ((primary_domain IS NOT NULL) AND is_discoverable AND (deleted_at IS NULL))`
-- `organizations_onboarding_idx` — `organizations USING btree (onboarding_step) WHERE (onboarding_completed_at IS NULL)`
+- `organizations_domain_idx`: `organizations USING btree (primary_domain) WHERE ((primary_domain IS NOT NULL) AND is_discoverable AND (deleted_at IS NULL))`
+- `organizations_onboarding_idx`: `organizations USING btree (onboarding_step) WHERE (onboarding_completed_at IS NULL)`
 
 **Policies**
 
-- `org_read` — SELECT USING `(id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `org_write` — UPDATE USING `has_org_role(id, 'admin'::org_role)` WITH CHECK `has_org_role(id, 'admin'::org_role)`
+- `org_read`: SELECT USING `(id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `org_write`: UPDATE USING `has_org_role(id, 'admin'::org_role)` WITH CHECK `has_org_role(id, 'admin'::org_role)`
 
 **Triggers**
 
@@ -3597,28 +3597,28 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `outcomes_kind_check` — `CHECK ((kind = ANY (ARRAY['reply'::text, 'positive'::text, 'meeting'::text, 'proposal'::text, 'won'::text, 'lost'::text, 'disqualified'::text])))`
-- CHECK `outcomes_reason_category_check` — `CHECK (((reason_category IS NULL) OR (reason_category = ANY (ARRAY['no_need'::text, 'no_budget'::text, 'timing'::text, 'chose_competitor'::text, 'missing_capability'::text, 'no_response'::text, 'not_a_fit'::text, 'wrong_contact'::text, 'other'::text]))))`
-- CHECK `outcomes_reason_length` — `CHECK (((reason IS NULL) OR (length(reason) <= 1000)))`
-- FK `outcomes_campaign_id_fkey` — `FOREIGN KEY (campaign_id) REFERENCES campaigns(id) ON DELETE SET NULL`
-- FK `outcomes_competitor_id_fkey` — `FOREIGN KEY (competitor_id) REFERENCES competitors(id) ON DELETE SET NULL`
-- FK `outcomes_opportunity_id_fkey` — `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE SET NULL`
-- FK `outcomes_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `outcomes_person_id_fkey` — `FOREIGN KEY (person_id) REFERENCES people(id) ON DELETE SET NULL`
-- FK `outcomes_recorded_by_fkey` — `FOREIGN KEY (recorded_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `outcomes_score_id_fkey` — `FOREIGN KEY (score_id) REFERENCES opportunity_scores(id) ON DELETE SET NULL`
-- PK `outcomes_pkey` — `PRIMARY KEY (id)`
+- CHECK `outcomes_kind_check`: `CHECK ((kind = ANY (ARRAY['reply'::text, 'positive'::text, 'meeting'::text, 'proposal'::text, 'won'::text, 'lost'::text, 'disqualified'::text])))`
+- CHECK `outcomes_reason_category_check`: `CHECK (((reason_category IS NULL) OR (reason_category = ANY (ARRAY['no_need'::text, 'no_budget'::text, 'timing'::text, 'chose_competitor'::text, 'missing_capability'::text, 'no_response'::text, 'not_a_fit'::text, 'wrong_contact'::text, 'other'::text]))))`
+- CHECK `outcomes_reason_length`: `CHECK (((reason IS NULL) OR (length(reason) <= 1000)))`
+- FK `outcomes_campaign_id_fkey`: `FOREIGN KEY (campaign_id) REFERENCES campaigns(id) ON DELETE SET NULL`
+- FK `outcomes_competitor_id_fkey`: `FOREIGN KEY (competitor_id) REFERENCES competitors(id) ON DELETE SET NULL`
+- FK `outcomes_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE SET NULL`
+- FK `outcomes_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `outcomes_person_id_fkey`: `FOREIGN KEY (person_id) REFERENCES people(id) ON DELETE SET NULL`
+- FK `outcomes_recorded_by_fkey`: `FOREIGN KEY (recorded_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `outcomes_score_id_fkey`: `FOREIGN KEY (score_id) REFERENCES opportunity_scores(id) ON DELETE SET NULL`
+- PK `outcomes_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `outcomes_learning_idx` — `outcomes USING btree (org_id, kind, occurred_at DESC)`
-- `outcomes_opportunity_fk_idx` — `outcomes USING btree (opportunity_id)`
-- `outcomes_score_idx` — `outcomes USING btree (org_id, score_id) WHERE (score_id IS NOT NULL)`
+- `outcomes_learning_idx`: `outcomes USING btree (org_id, kind, occurred_at DESC)`
+- `outcomes_opportunity_fk_idx`: `outcomes USING btree (opportunity_id)`
+- `outcomes_score_idx`: `outcomes USING btree (org_id, score_id) WHERE (score_id IS NOT NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -3657,26 +3657,26 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `people_employment_status_check` — `CHECK ((employment_status = ANY (ARRAY['current'::text, 'departed'::text, 'unknown'::text])))`
-- CHECK `people_origin_check` — `CHECK ((origin = ANY (ARRAY['engine'::text, 'import'::text, 'exchange'::text])))`
-- CHECK `people_seniority_rank_check` — `CHECK (((seniority_rank IS NULL) OR ((seniority_rank >= 0) AND (seniority_rank <= 100))))`
-- FK `people_company_id_fkey` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
-- FK `people_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `people_persona_id_fkey` — `FOREIGN KEY (persona_id) REFERENCES personas(id) ON DELETE SET NULL`
-- PK `people_pkey` — `PRIMARY KEY (id)`
+- CHECK `people_employment_status_check`: `CHECK ((employment_status = ANY (ARRAY['current'::text, 'departed'::text, 'unknown'::text])))`
+- CHECK `people_origin_check`: `CHECK ((origin = ANY (ARRAY['engine'::text, 'import'::text, 'exchange'::text])))`
+- CHECK `people_seniority_rank_check`: `CHECK (((seniority_rank IS NULL) OR ((seniority_rank >= 0) AND (seniority_rank <= 100))))`
+- FK `people_company_id_fkey`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
+- FK `people_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `people_persona_id_fkey`: `FOREIGN KEY (persona_id) REFERENCES personas(id) ON DELETE SET NULL`
+- PK `people_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `people_company_fk_idx` — `people USING btree (company_id)`
-- `people_company_idx` — `people USING btree (org_id, company_id)`
-- `people_company_rank_idx` — `people USING btree (org_id, company_id, seniority_rank DESC) WHERE (deleted_at IS NULL)`
-- `people_exchange_origin_idx` — `people USING btree (org_id) WHERE (origin = 'exchange'::text)`
+- `people_company_fk_idx`: `people USING btree (company_id)`
+- `people_company_idx`: `people USING btree (org_id, company_id)`
+- `people_company_rank_idx`: `people USING btree (org_id, company_id, seniority_rank DESC) WHERE (deleted_at IS NULL)`
+- `people_exchange_origin_idx`: `people USING btree (org_id) WHERE (origin = 'exchange'::text)`
 
 **Policies**
 
-- `tenant_insert` — INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_update` — UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_update`: UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -3707,19 +3707,19 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `personas_priority_check` — `CHECK ((priority >= 1))`
-- FK `personas_icp_id_fkey` — `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE CASCADE`
-- FK `personas_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `personas_pkey` — `PRIMARY KEY (id)`
+- CHECK `personas_priority_check`: `CHECK ((priority >= 1))`
+- FK `personas_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE CASCADE`
+- FK `personas_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `personas_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `personas_icp_idx` — `personas USING btree (org_id, icp_id, priority) WHERE (deleted_at IS NULL)`
+- `personas_icp_idx`: `personas USING btree (org_id, icp_id, priority) WHERE (deleted_at IS NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -3740,11 +3740,11 @@ RLS: **enabled**
 
 **Constraints**
 
-- PK `plans_pkey` — `PRIMARY KEY (id)`
+- PK `plans_pkey`: `PRIMARY KEY (id)`
 
 **Policies**
 
-- `plans_read` — SELECT USING `true`
+- `plans_read`: SELECT USING `true`
 
 ## platform_pauses
 
@@ -3761,18 +3761,18 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `platform_pauses_reason_check` — `CHECK ((length(TRIM(BOTH FROM reason)) > 0))`
-- CHECK `platform_pauses_scope_check` — `CHECK ((scope = ANY (ARRAY['sends'::text, 'ai'::text, 'providers'::text])))`
-- FK `platform_pauses_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `platform_pauses_pkey` — `PRIMARY KEY (id)`
+- CHECK `platform_pauses_reason_check`: `CHECK ((length(TRIM(BOTH FROM reason)) > 0))`
+- CHECK `platform_pauses_scope_check`: `CHECK ((scope = ANY (ARRAY['sends'::text, 'ai'::text, 'providers'::text])))`
+- FK `platform_pauses_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `platform_pauses_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `platform_pauses_live_idx` — `platform_pauses USING btree (scope, org_id) WHERE (lifted_at IS NULL)`
+- `platform_pauses_live_idx`: `platform_pauses USING btree (scope, org_id) WHERE (lifted_at IS NULL)`
 
 **Policies**
 
-- `no_session_access` — ALL USING `false` WITH CHECK `false`
+- `no_session_access`: ALL USING `false` WITH CHECK `false`
 
 ## preference_signals
 
@@ -3793,22 +3793,22 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `preference_signals_kind_check` — `CHECK ((kind = ANY (ARRAY['draft_edited'::text, 'draft_rejected'::text, 'draft_regenerated'::text, 'assistant_correction'::text, 'score_override'::text, 'disqualified'::text, 'question_answered'::text, 'applied_dismissed'::text, 'task_instruction'::text])))`
-- CHECK `preference_signals_note_check` — `CHECK (((note IS NULL) OR (length(note) <= 1000)))`
-- FK `preference_signals_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `preference_signals_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `preference_signals_pkey` — `PRIMARY KEY (id)`
+- CHECK `preference_signals_kind_check`: `CHECK ((kind = ANY (ARRAY['draft_edited'::text, 'draft_rejected'::text, 'draft_regenerated'::text, 'assistant_correction'::text, 'score_override'::text, 'disqualified'::text, 'question_answered'::text, 'applied_dismissed'::text, 'task_instruction'::text])))`
+- CHECK `preference_signals_note_check`: `CHECK (((note IS NULL) OR (length(note) <= 1000)))`
+- FK `preference_signals_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `preference_signals_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `preference_signals_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `preference_signals_pending_idx` — `preference_signals USING btree (org_id, user_id) WHERE (learned_at IS NULL)`
-- `preference_signals_user_idx` — `preference_signals USING btree (org_id, user_id, created_at DESC)`
+- `preference_signals_pending_idx`: `preference_signals USING btree (org_id, user_id) WHERE (learned_at IS NULL)`
+- `preference_signals_user_idx`: `preference_signals USING btree (org_id, user_id, created_at DESC)`
 
 **Policies**
 
-- `preference_signals_delete` — DELETE USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
-- `preference_signals_insert` — INSERT WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
-- `preference_signals_own` — SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `preference_signals_delete`: DELETE USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `preference_signals_insert`: INSERT WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `preference_signals_own`: SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 
 ## preference_state
 
@@ -3824,13 +3824,13 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `preference_state_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `preference_state_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `preference_state_pkey` — `PRIMARY KEY (org_id, user_id)`
+- FK `preference_state_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `preference_state_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `preference_state_pkey`: `PRIMARY KEY (org_id, user_id)`
 
 **Policies**
 
-- `preference_state_own` — ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `preference_state_own`: ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 
 ## products
 
@@ -3858,20 +3858,20 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `products_provenance_known` — `CHECK ((provenance = ANY (ARRAY['stated'::text, 'researched'::text, 'learned'::text, 'assumed'::text])))`
-- CHECK `products_research_is_object` — `CHECK (((research IS NULL) OR (jsonb_typeof(research) = 'object'::text)))`
-- FK `products_confirmed_by_fkey` — `FOREIGN KEY (confirmed_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `products_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `products_pkey` — `PRIMARY KEY (id)`
+- CHECK `products_provenance_known`: `CHECK ((provenance = ANY (ARRAY['stated'::text, 'researched'::text, 'learned'::text, 'assumed'::text])))`
+- CHECK `products_research_is_object`: `CHECK (((research IS NULL) OR (jsonb_typeof(research) = 'object'::text)))`
+- FK `products_confirmed_by_fkey`: `FOREIGN KEY (confirmed_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `products_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `products_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `products_confirmed_by_fk_idx` — `products USING btree (confirmed_by) WHERE (confirmed_by IS NOT NULL)`
+- `products_confirmed_by_fk_idx`: `products USING btree (confirmed_by) WHERE (confirmed_by IS NOT NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -3898,18 +3898,18 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `profiles_avatar_url_bounded` — `CHECK (avatar_url_allowed(avatar_url))`
-- CHECK `profiles_goals_known` — `CHECK (((cardinality(goals) <= 2) AND (goals <@ ARRAY['discover'::text, 'qualify'::text, 'enrich'::text, 'reach_out'::text, 'learn'::text])))`
-- CHECK `profiles_objectives_known` — `CHECK (((cardinality(objectives) <= 8) AND (objectives <@ ARRAY['find_customers'::text, 'research'::text, 'work_list'::text, 'find_contacts'::text, 'write_outreach'::text, 'whats_working'::text, 'buy'::text, 'sell'::text])))`
-- CHECK `profiles_role_check` — `CHECK (((role IS NULL) OR (role = ANY (ARRAY['founder'::text, 'sales'::text, 'sdr'::text, 'gtm_generalist'::text, 'revops'::text, 'marketing'::text, 'agency'::text]))))`
-- CHECK `profiles_ui_small` — `CHECK (((jsonb_typeof(ui) = 'object'::text) AND (pg_column_size(ui) <= 4096)))`
-- FK `profiles_id_fkey` — `FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `profiles_pkey` — `PRIMARY KEY (id)`
+- CHECK `profiles_avatar_url_bounded`: `CHECK (avatar_url_allowed(avatar_url))`
+- CHECK `profiles_goals_known`: `CHECK (((cardinality(goals) <= 2) AND (goals <@ ARRAY['discover'::text, 'qualify'::text, 'enrich'::text, 'reach_out'::text, 'learn'::text])))`
+- CHECK `profiles_objectives_known`: `CHECK (((cardinality(objectives) <= 8) AND (objectives <@ ARRAY['find_customers'::text, 'research'::text, 'work_list'::text, 'find_contacts'::text, 'write_outreach'::text, 'whats_working'::text, 'buy'::text, 'sell'::text])))`
+- CHECK `profiles_role_check`: `CHECK (((role IS NULL) OR (role = ANY (ARRAY['founder'::text, 'sales'::text, 'sdr'::text, 'gtm_generalist'::text, 'revops'::text, 'marketing'::text, 'agency'::text]))))`
+- CHECK `profiles_ui_small`: `CHECK (((jsonb_typeof(ui) = 'object'::text) AND (pg_column_size(ui) <= 4096)))`
+- FK `profiles_id_fkey`: `FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `profiles_pkey`: `PRIMARY KEY (id)`
 
 **Policies**
 
-- `profile_read` — SELECT USING `((id = auth.uid()) OR (id IN ( SELECT co_member_ids() AS co_member_ids)))`
-- `profile_self_write` — UPDATE USING `(id = auth.uid())` WITH CHECK `(id = auth.uid())`
+- `profile_read`: SELECT USING `((id = auth.uid()) OR (id IN ( SELECT co_member_ids() AS co_member_ids)))`
+- `profile_self_write`: UPDATE USING `(id = auth.uid())` WITH CHECK `(id = auth.uid())`
 
 **Triggers**
 
@@ -3937,17 +3937,17 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `provider_accounts_capability_check` — `CHECK ((capability = ANY (ARRAY['company.search'::text, 'company.enrich'::text, 'person.search'::text, 'person.match'::text, 'email.verify'::text])))`
-- CHECK `provider_accounts_credential_status_check` — `CHECK ((credential_status = ANY (ARRAY['unverified'::text, 'valid'::text, 'invalid'::text])))`
-- CHECK `provider_accounts_monthly_credit_limit_check` — `CHECK (((monthly_credit_limit IS NULL) OR (monthly_credit_limit >= 0)))`
-- FK `provider_accounts_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `provider_accounts_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `provider_accounts_org_id_capability_key` — `UNIQUE (org_id, capability)`
+- CHECK `provider_accounts_capability_check`: `CHECK ((capability = ANY (ARRAY['company.search'::text, 'company.enrich'::text, 'person.search'::text, 'person.match'::text, 'email.verify'::text])))`
+- CHECK `provider_accounts_credential_status_check`: `CHECK ((credential_status = ANY (ARRAY['unverified'::text, 'valid'::text, 'invalid'::text])))`
+- CHECK `provider_accounts_monthly_credit_limit_check`: `CHECK (((monthly_credit_limit IS NULL) OR (monthly_credit_limit >= 0)))`
+- FK `provider_accounts_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `provider_accounts_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `provider_accounts_org_id_capability_key`: `UNIQUE (org_id, capability)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
 
 **Triggers**
 
@@ -3972,14 +3972,14 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `provider_breakers_consecutive_failures_check` — `CHECK ((consecutive_failures >= 0))`
-- FK `provider_breakers_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `provider_breakers_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `provider_breakers_org_id_provider_key` — `UNIQUE (org_id, provider)`
+- CHECK `provider_breakers_consecutive_failures_check`: `CHECK ((consecutive_failures >= 0))`
+- FK `provider_breakers_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `provider_breakers_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `provider_breakers_org_id_provider_key`: `UNIQUE (org_id, provider)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -4005,17 +4005,17 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `provider_cache_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `provider_cache_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `provider_cache_org_id_request_hash_key` — `UNIQUE (org_id, request_hash)`
+- FK `provider_cache_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `provider_cache_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `provider_cache_org_id_request_hash_key`: `UNIQUE (org_id, request_hash)`
 
 **Indexes**
 
-- `provider_cache_expiry_idx` — `provider_cache USING btree (expires_at)`
+- `provider_cache_expiry_idx`: `provider_cache USING btree (expires_at)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -4044,22 +4044,22 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `provider_calls_attempts_check` — `CHECK ((attempts >= 1))`
-- CHECK `provider_calls_credits_check` — `CHECK ((credits >= 0))`
-- CHECK `provider_calls_latency_ms_check` — `CHECK (((latency_ms IS NULL) OR (latency_ms >= 0)))`
-- CHECK `provider_calls_outcome_check` — `CHECK ((outcome = ANY (ARRAY['ok'::text, 'cache_hit'::text, 'partial'::text, 'empty'::text, 'rate_limited'::text, 'failed'::text, 'refused'::text])))`
-- FK `provider_calls_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `provider_calls_pkey` — `PRIMARY KEY (id)`
+- CHECK `provider_calls_attempts_check`: `CHECK ((attempts >= 1))`
+- CHECK `provider_calls_credits_check`: `CHECK ((credits >= 0))`
+- CHECK `provider_calls_latency_ms_check`: `CHECK (((latency_ms IS NULL) OR (latency_ms >= 0)))`
+- CHECK `provider_calls_outcome_check`: `CHECK ((outcome = ANY (ARRAY['ok'::text, 'cache_hit'::text, 'partial'::text, 'empty'::text, 'rate_limited'::text, 'failed'::text, 'refused'::text])))`
+- FK `provider_calls_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `provider_calls_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `provider_calls_failures_idx` — `provider_calls USING btree (org_id, provider, created_at DESC) WHERE (outcome = ANY (ARRAY['failed'::text, 'rate_limited'::text]))`
-- `provider_calls_hash_idx` — `provider_calls USING btree (org_id, request_hash, created_at DESC)`
-- `provider_calls_org_time_idx` — `provider_calls USING btree (org_id, created_at DESC)`
+- `provider_calls_failures_idx`: `provider_calls USING btree (org_id, provider, created_at DESC) WHERE (outcome = ANY (ARRAY['failed'::text, 'rate_limited'::text]))`
+- `provider_calls_hash_idx`: `provider_calls USING btree (org_id, request_hash, created_at DESC)`
+- `provider_calls_org_time_idx`: `provider_calls USING btree (org_id, created_at DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 ## public_research
 
@@ -4082,17 +4082,17 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `public_research_claim_is_whole` — `CHECK (((claimed_by IS NULL) = (claimed_at IS NULL)))`
-- CHECK `public_research_request_count_check` — `CHECK ((request_count >= 0))`
-- FK `public_research_claimed_by_fkey` — `FOREIGN KEY (claimed_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `public_research_claimed_org_id_fkey` — `FOREIGN KEY (claimed_org_id) REFERENCES organizations(id) ON DELETE SET NULL`
-- PK `public_research_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `public_research_canonical_domain_key` — `UNIQUE (canonical_domain)`
+- CHECK `public_research_claim_is_whole`: `CHECK (((claimed_by IS NULL) = (claimed_at IS NULL)))`
+- CHECK `public_research_request_count_check`: `CHECK ((request_count >= 0))`
+- FK `public_research_claimed_by_fkey`: `FOREIGN KEY (claimed_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `public_research_claimed_org_id_fkey`: `FOREIGN KEY (claimed_org_id) REFERENCES organizations(id) ON DELETE SET NULL`
+- PK `public_research_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `public_research_canonical_domain_key`: `UNIQUE (canonical_domain)`
 
 **Indexes**
 
-- `public_research_expiry_idx` — `public_research USING btree (expires_at)`
-- `public_research_unclaimed_idx` — `public_research USING btree (canonical_domain) WHERE (claimed_by IS NULL)`
+- `public_research_expiry_idx`: `public_research USING btree (expires_at)`
+- `public_research_unclaimed_idx`: `public_research USING btree (canonical_domain) WHERE (claimed_by IS NULL)`
 
 **Triggers**
 
@@ -4110,12 +4110,12 @@ RLS: **enabled**
 
 **Constraints**
 
-- PK `public_research_attempts_pkey` — `PRIMARY KEY (id)`
+- PK `public_research_attempts_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `public_research_attempts_ip_idx` — `public_research_attempts USING btree (ip_hash, created_at)`
-- `public_research_attempts_time_idx` — `public_research_attempts USING btree (created_at)`
+- `public_research_attempts_ip_idx`: `public_research_attempts USING btree (ip_hash, created_at)`
+- `public_research_attempts_time_idx`: `public_research_attempts USING btree (created_at)`
 
 ## rate_limits
 
@@ -4133,20 +4133,20 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `rate_limits_count_nonneg` — `CHECK ((count >= 0))`
-- FK `rate_limits_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `rate_limits_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `rate_limits_pkey` — `PRIMARY KEY (id)`
+- CHECK `rate_limits_count_nonneg`: `CHECK ((count >= 0))`
+- FK `rate_limits_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `rate_limits_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `rate_limits_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `rate_limits_org_window_idx` — `UNIQUE rate_limits USING btree (org_id, action, window_start) WHERE (user_id IS NULL)`
-- `rate_limits_user_window_idx` — `UNIQUE rate_limits USING btree (org_id, user_id, action, window_start) WHERE (user_id IS NOT NULL)`
-- `rate_limits_window_idx` — `rate_limits USING btree (window_start)`
+- `rate_limits_org_window_idx`: `UNIQUE rate_limits USING btree (org_id, action, window_start) WHERE (user_id IS NULL)`
+- `rate_limits_user_window_idx`: `UNIQUE rate_limits USING btree (org_id, user_id, action, window_start) WHERE (user_id IS NOT NULL)`
+- `rate_limits_window_idx`: `rate_limits USING btree (window_start)`
 
 **Policies**
 
-- `rate_limit_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `rate_limit_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 ## saved_views
 
@@ -4164,23 +4164,23 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `saved_views_name_check` — `CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 60)))`
-- CHECK `saved_views_page_check` — `CHECK ((page = ANY (ARRAY['opportunities'::text, 'companies'::text])))`
-- CHECK `saved_views_state_check` — `CHECK (((jsonb_typeof(state) = 'object'::text) AND (pg_column_size(state) <= 2048)))`
-- FK `saved_views_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `saved_views_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `saved_views_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `saved_views_user_id_org_id_page_name_key` — `UNIQUE (user_id, org_id, page, name)`
+- CHECK `saved_views_name_check`: `CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 60)))`
+- CHECK `saved_views_page_check`: `CHECK ((page = ANY (ARRAY['opportunities'::text, 'companies'::text])))`
+- CHECK `saved_views_state_check`: `CHECK (((jsonb_typeof(state) = 'object'::text) AND (pg_column_size(state) <= 2048)))`
+- FK `saved_views_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `saved_views_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `saved_views_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `saved_views_user_id_org_id_page_name_key`: `UNIQUE (user_id, org_id, page, name)`
 
 **Indexes**
 
-- `saved_views_org_fk_idx` — `saved_views USING btree (org_id)`
+- `saved_views_org_fk_idx`: `saved_views USING btree (org_id)`
 
 **Policies**
 
-- `saved_views_own_delete` — DELETE USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
-- `saved_views_own_insert` — INSERT WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
-- `saved_views_own_read` — SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `saved_views_own_delete`: DELETE USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `saved_views_own_insert`: INSERT WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `saved_views_own_read`: SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 
 **Triggers**
 
@@ -4204,20 +4204,20 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `score_health_auc_baseline_check` — `CHECK (((auc_baseline IS NULL) OR ((auc_baseline >= (0)::numeric) AND (auc_baseline <= (1)::numeric))))`
-- CHECK `score_health_auc_recent_check` — `CHECK (((auc_recent IS NULL) OR ((auc_recent >= (0)::numeric) AND (auc_recent <= (1)::numeric))))`
-- CHECK `score_health_p_check` — `CHECK (((p IS NULL) OR ((p >= (0)::numeric) AND (p <= (1)::numeric))))`
-- CHECK `score_health_status_check` — `CHECK ((status = ANY (ARRAY['healthy'::text, 'insufficient'::text, 'drifted'::text, 'inverted'::text, 'miscalibrated'::text])))`
-- FK `score_health_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `score_health_pkey` — `PRIMARY KEY (id)`
+- CHECK `score_health_auc_baseline_check`: `CHECK (((auc_baseline IS NULL) OR ((auc_baseline >= (0)::numeric) AND (auc_baseline <= (1)::numeric))))`
+- CHECK `score_health_auc_recent_check`: `CHECK (((auc_recent IS NULL) OR ((auc_recent >= (0)::numeric) AND (auc_recent <= (1)::numeric))))`
+- CHECK `score_health_p_check`: `CHECK (((p IS NULL) OR ((p >= (0)::numeric) AND (p <= (1)::numeric))))`
+- CHECK `score_health_status_check`: `CHECK ((status = ANY (ARRAY['healthy'::text, 'insufficient'::text, 'drifted'::text, 'inverted'::text, 'miscalibrated'::text])))`
+- FK `score_health_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `score_health_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `score_health_org_idx` — `score_health USING btree (org_id, checked_at DESC)`
+- `score_health_org_idx`: `score_health USING btree (org_id, checked_at DESC)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -4247,22 +4247,22 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `score_recompute_requests_reason_check` — `CHECK ((reason = ANY (ARRAY['rule_change'::text, 'icp_change'::text, 'manual'::text])))`
-- CHECK `score_recompute_requests_status_check` — `CHECK ((status = ANY (ARRAY['pending'::text, 'running'::text, 'done'::text, 'failed'::text, 'cancelled'::text])))`
-- FK `score_recompute_requests_icp_id_fkey` — `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE CASCADE`
-- FK `score_recompute_requests_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `score_recompute_requests_requested_by_fkey` — `FOREIGN KEY (requested_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- PK `score_recompute_requests_pkey` — `PRIMARY KEY (id)`
+- CHECK `score_recompute_requests_reason_check`: `CHECK ((reason = ANY (ARRAY['rule_change'::text, 'icp_change'::text, 'manual'::text])))`
+- CHECK `score_recompute_requests_status_check`: `CHECK ((status = ANY (ARRAY['pending'::text, 'running'::text, 'done'::text, 'failed'::text, 'cancelled'::text])))`
+- FK `score_recompute_requests_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE CASCADE`
+- FK `score_recompute_requests_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `score_recompute_requests_requested_by_fkey`: `FOREIGN KEY (requested_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- PK `score_recompute_requests_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `score_recompute_live_idx` — `UNIQUE score_recompute_requests USING btree (org_id, COALESCE((icp_id)::text, ''::text)) WHERE (status = ANY (ARRAY['pending'::text, 'running'::text]))`
-- `score_recompute_recent_idx` — `score_recompute_requests USING btree (org_id, requested_at DESC)`
+- `score_recompute_live_idx`: `UNIQUE score_recompute_requests USING btree (org_id, COALESCE((icp_id)::text, ''::text)) WHERE (status = ANY (ARRAY['pending'::text, 'running'::text]))`
+- `score_recompute_recent_idx`: `score_recompute_requests USING btree (org_id, requested_at DESC)`
 
 **Policies**
 
-- `tenant_cancel` — UPDATE USING `(has_org_role(org_id, 'member'::org_role) AND (status = ANY (ARRAY['pending'::text, 'running'::text])))` WITH CHECK `(has_org_role(org_id, 'member'::org_role) AND (status = 'cancelled'::text))`
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_cancel`: UPDATE USING `(has_org_role(org_id, 'member'::org_role) AND (status = ANY (ARRAY['pending'::text, 'running'::text])))` WITH CHECK `(has_org_role(org_id, 'member'::org_role) AND (status = 'cancelled'::text))`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -4297,22 +4297,22 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `scoring_rules_effect_arguments` — `CHECK ((((effect = 'floor'::rule_effect) AND (floor_priority IS NOT NULL) AND (weight IS NULL)) OR ((effect = 'adjust'::rule_effect) AND (floor_priority IS NULL) AND (weight IS NOT NULL)) OR ((effect = 'veto'::rule_effect) AND (floor_priority IS NULL) AND (weight IS NULL))))`
-- CHECK `scoring_rules_origin_check` — `CHECK ((origin = ANY (ARRAY['user'::text, 'drafted'::text, 'learned'::text])))`
-- CHECK `scoring_rules_weight_bounded` — `CHECK (((weight IS NULL) OR ((weight >= ('-40'::integer)::numeric) AND (weight <= (40)::numeric))))`
-- FK `scoring_rules_approved_by_fkey` — `FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `scoring_rules_icp_id_fkey` — `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE CASCADE`
-- FK `scoring_rules_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `scoring_rules_pkey` — `PRIMARY KEY (id)`
+- CHECK `scoring_rules_effect_arguments`: `CHECK ((((effect = 'floor'::rule_effect) AND (floor_priority IS NOT NULL) AND (weight IS NULL)) OR ((effect = 'adjust'::rule_effect) AND (floor_priority IS NULL) AND (weight IS NOT NULL)) OR ((effect = 'veto'::rule_effect) AND (floor_priority IS NULL) AND (weight IS NULL))))`
+- CHECK `scoring_rules_origin_check`: `CHECK ((origin = ANY (ARRAY['user'::text, 'drafted'::text, 'learned'::text])))`
+- CHECK `scoring_rules_weight_bounded`: `CHECK (((weight IS NULL) OR ((weight >= ('-40'::integer)::numeric) AND (weight <= (40)::numeric))))`
+- FK `scoring_rules_approved_by_fkey`: `FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `scoring_rules_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE CASCADE`
+- FK `scoring_rules_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `scoring_rules_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `scoring_rules_active_idx` — `scoring_rules USING btree (org_id, icp_id) WHERE ((is_active = true) AND (deleted_at IS NULL))`
+- `scoring_rules_active_idx`: `scoring_rules USING btree (org_id, icp_id) WHERE ((is_active = true) AND (deleted_at IS NULL))`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -4340,20 +4340,20 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `sequence_steps_kind_check` — `CHECK ((kind = ANY (ARRAY['email'::text, 'wait'::text, 'condition'::text])))`
-- FK `sequence_steps_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `sequence_steps_sequence_id_fkey` — `FOREIGN KEY (sequence_id) REFERENCES sequences(id) ON DELETE CASCADE`
-- PK `sequence_steps_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `sequence_steps_org_id_sequence_id_position_key` — `UNIQUE (org_id, sequence_id, "position")`
+- CHECK `sequence_steps_kind_check`: `CHECK ((kind = ANY (ARRAY['email'::text, 'wait'::text, 'condition'::text])))`
+- FK `sequence_steps_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `sequence_steps_sequence_id_fkey`: `FOREIGN KEY (sequence_id) REFERENCES sequences(id) ON DELETE CASCADE`
+- PK `sequence_steps_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `sequence_steps_org_id_sequence_id_position_key`: `UNIQUE (org_id, sequence_id, "position")`
 
 **Indexes**
 
-- `sequence_steps_sequence_fk_idx` — `sequence_steps USING btree (sequence_id)`
+- `sequence_steps_sequence_fk_idx`: `sequence_steps USING btree (sequence_id)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -4377,14 +4377,14 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `sequences_campaign_id_fkey` — `FOREIGN KEY (campaign_id) REFERENCES campaigns(id) ON DELETE CASCADE`
-- FK `sequences_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `sequences_pkey` — `PRIMARY KEY (id)`
+- FK `sequences_campaign_id_fkey`: `FOREIGN KEY (campaign_id) REFERENCES campaigns(id) ON DELETE CASCADE`
+- FK `sequences_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `sequences_pkey`: `PRIMARY KEY (id)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -4413,19 +4413,19 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `source_documents_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `source_documents_source_id_fkey` — `FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE CASCADE`
-- PK `source_documents_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `source_documents_org_id_content_hash_key` — `UNIQUE (org_id, content_hash)`
+- FK `source_documents_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `source_documents_source_id_fkey`: `FOREIGN KEY (source_id) REFERENCES sources(id) ON DELETE CASCADE`
+- PK `source_documents_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `source_documents_org_id_content_hash_key`: `UNIQUE (org_id, content_hash)`
 
 **Indexes**
 
-- `source_documents_url_idx` — `UNIQUE source_documents USING btree (org_id, url_hash) WHERE (url_hash IS NOT NULL)`
+- `source_documents_url_idx`: `UNIQUE source_documents USING btree (org_id, url_hash) WHERE (url_hash IS NOT NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -4454,21 +4454,21 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `source_events_company_fk` — `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
-- FK `source_events_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `source_events_source_document_id_fkey` — `FOREIGN KEY (source_document_id) REFERENCES source_documents(id) ON DELETE CASCADE`
-- PK `source_events_pkey` — `PRIMARY KEY (id)`
+- FK `source_events_company_fk`: `FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE`
+- FK `source_events_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `source_events_source_document_id_fkey`: `FOREIGN KEY (source_document_id) REFERENCES source_documents(id) ON DELETE CASCADE`
+- PK `source_events_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `source_events_company_fk_idx` — `source_events USING btree (company_id)`
-- `source_events_company_idx` — `source_events USING btree (org_id, company_id, event_date DESC)`
-- `source_events_document_fk_idx` — `source_events USING btree (source_document_id)`
+- `source_events_company_fk_idx`: `source_events USING btree (company_id)`
+- `source_events_company_idx`: `source_events USING btree (org_id, company_id, event_date DESC)`
+- `source_events_document_fk_idx`: `source_events USING btree (source_document_id)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -4503,21 +4503,21 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `sources_recommended_by_check` — `CHECK ((recommended_by = ANY (ARRAY['system'::text, 'user'::text])))`
-- CHECK `sources_scan_interval_minutes_check` — `CHECK ((scan_interval_minutes >= 5))`
-- FK `sources_icp_id_fkey` — `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
-- FK `sources_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `sources_pkey` — `PRIMARY KEY (id)`
+- CHECK `sources_recommended_by_check`: `CHECK ((recommended_by = ANY (ARRAY['system'::text, 'user'::text])))`
+- CHECK `sources_scan_interval_minutes_check`: `CHECK ((scan_interval_minutes >= 5))`
+- FK `sources_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
+- FK `sources_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `sources_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `sources_due_idx` — `sources USING btree (next_scan_at) WHERE (is_enabled AND (deleted_at IS NULL))`
-- `sources_org_status_idx` — `sources USING btree (org_id, status) WHERE is_enabled`
+- `sources_due_idx`: `sources USING btree (next_scan_at) WHERE (is_enabled AND (deleted_at IS NULL))`
+- `sources_org_status_idx`: `sources USING btree (org_id, status) WHERE is_enabled`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -4541,13 +4541,13 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `subscriptions_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `subscriptions_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `subscriptions_stripe_sub_id_key` — `UNIQUE (stripe_sub_id)`
+- FK `subscriptions_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `subscriptions_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `subscriptions_stripe_sub_id_key`: `UNIQUE (stripe_sub_id)`
 
 **Policies**
 
-- `subscription_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `subscription_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -4572,19 +4572,19 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `suppressions_kind_check` — `CHECK ((kind = ANY (ARRAY['email'::text, 'domain'::text])))`
-- FK `suppressions_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `suppressions_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `suppressions_org_id_kind_value_key` — `UNIQUE (org_id, kind, value)`
+- CHECK `suppressions_kind_check`: `CHECK ((kind = ANY (ARRAY['email'::text, 'domain'::text])))`
+- FK `suppressions_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `suppressions_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `suppressions_org_id_kind_value_key`: `UNIQUE (org_id, kind, value)`
 
 **Indexes**
 
-- `suppressions_hash_idx` — `suppressions USING btree (org_id, value_hash) WHERE (value_hash IS NOT NULL)`
+- `suppressions_hash_idx`: `suppressions USING btree (org_id, value_hash) WHERE (value_hash IS NOT NULL)`
 
 **Policies**
 
-- `tenant_insert` — INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -4613,24 +4613,24 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `threads_classification_check` — `CHECK (((classification IS NULL) OR (classification = ANY (ARRAY['positive'::text, 'neutral'::text, 'negative'::text, 'unsubscribe'::text, 'out_of_office'::text, 'bounce'::text, 'wrong_person'::text]))))`
-- CHECK `threads_status_check` — `CHECK ((status = ANY (ARRAY['open'::text, 'snoozed'::text, 'closed'::text])))`
-- FK `threads_assignee_id_fkey` — `FOREIGN KEY (assignee_id) REFERENCES auth.users(id) ON DELETE SET NULL`
-- FK `threads_mailbox_id_fkey` — `FOREIGN KEY (mailbox_id) REFERENCES mailboxes(id) ON DELETE SET NULL`
-- FK `threads_opportunity_id_fkey` — `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE SET NULL`
-- FK `threads_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `threads_pkey` — `PRIMARY KEY (id)`
+- CHECK `threads_classification_check`: `CHECK (((classification IS NULL) OR (classification = ANY (ARRAY['positive'::text, 'neutral'::text, 'negative'::text, 'unsubscribe'::text, 'out_of_office'::text, 'bounce'::text, 'wrong_person'::text]))))`
+- CHECK `threads_status_check`: `CHECK ((status = ANY (ARRAY['open'::text, 'snoozed'::text, 'closed'::text])))`
+- FK `threads_assignee_id_fkey`: `FOREIGN KEY (assignee_id) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `threads_mailbox_id_fkey`: `FOREIGN KEY (mailbox_id) REFERENCES mailboxes(id) ON DELETE SET NULL`
+- FK `threads_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE SET NULL`
+- FK `threads_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `threads_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
-- `threads_opportunity_fk_idx` — `threads USING btree (opportunity_id)`
-- `threads_org_last_message_idx` — `threads USING btree (org_id, last_message_at DESC NULLS LAST) WHERE (deleted_at IS NULL)`
-- `threads_provider_idx` — `UNIQUE threads USING btree (org_id, mailbox_id, provider_thread_id) WHERE (provider_thread_id IS NOT NULL)`
+- `threads_opportunity_fk_idx`: `threads USING btree (opportunity_id)`
+- `threads_org_last_message_idx`: `threads USING btree (org_id, last_message_at DESC NULLS LAST) WHERE (deleted_at IS NULL)`
+- `threads_provider_idx`: `UNIQUE threads USING btree (org_id, mailbox_id, provider_thread_id) WHERE (provider_thread_id IS NOT NULL)`
 
 **Policies**
 
-- `tenant_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
-- `tenant_write` — ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
@@ -4654,13 +4654,13 @@ RLS: **enabled**
 
 **Constraints**
 
-- FK `usage_counters_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- PK `usage_counters_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `usage_counters_org_id_period_metric_key` — `UNIQUE (org_id, period, metric)`
+- FK `usage_counters_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `usage_counters_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `usage_counters_org_id_period_metric_key`: `UNIQUE (org_id, period, metric)`
 
 **Policies**
 
-- `usage_read` — SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `usage_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
 
@@ -4687,17 +4687,17 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `user_questions_question_key_check` — `CHECK ((question_key ~ '^[a-z][a-z0-9_.]{1,80}$'::text))`
-- CHECK `user_questions_status_check` — `CHECK ((status = ANY (ARRAY['asked'::text, 'answered'::text, 'dismissed'::text, 'snoozed'::text])))`
-- FK `user_questions_memory_id_fkey` — `FOREIGN KEY (memory_id) REFERENCES memories(id) ON DELETE SET NULL`
-- FK `user_questions_org_id_fkey` — `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
-- FK `user_questions_user_id_fkey` — `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
-- PK `user_questions_pkey` — `PRIMARY KEY (id)`
-- UNIQUE `user_questions_org_id_user_id_question_key_key` — `UNIQUE (org_id, user_id, question_key)`
+- CHECK `user_questions_question_key_check`: `CHECK ((question_key ~ '^[a-z][a-z0-9_.]{1,80}$'::text))`
+- CHECK `user_questions_status_check`: `CHECK ((status = ANY (ARRAY['asked'::text, 'answered'::text, 'dismissed'::text, 'snoozed'::text])))`
+- FK `user_questions_memory_id_fkey`: `FOREIGN KEY (memory_id) REFERENCES memories(id) ON DELETE SET NULL`
+- FK `user_questions_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `user_questions_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `user_questions_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `user_questions_org_id_user_id_question_key_key`: `UNIQUE (org_id, user_id, question_key)`
 
 **Policies**
 
-- `user_questions_own` — ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `user_questions_own`: ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 
 **Triggers**
 

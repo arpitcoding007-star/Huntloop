@@ -1,4 +1,4 @@
-# Pass 20 — summary: is every panel connected?
+# Pass 20: summary: is every panel connected?
 
 Commit `32b0c6f` (branch `feat/pass-19-debt`, clean tree), 20 Nov 2026. Scope: the dashboard and every panel under `apps/web/app/(app)/[org]/`, traced from button to table to engine and back. **59 findings: 0 Critical · 9 High · 31 Medium · 19 Low.** Full list: [03_FINDINGS.md](03_FINDINGS.md).
 
@@ -29,8 +29,8 @@ About 95 panel features were traced ([02_FEATURES.md](02_FEATURES.md)):
 
 | Status | Count | Features |
 |---|---|---|
-| Working | ≈55 | — |
-| Partial | ≈30 | — |
+| Working | ≈55 | – |
+| Partial | ≈30 | – |
 | Broken | 6 | Agent; contact fit; Analyze save on existing rows; campaign start → enrollments; ICP delete/activate; You trend |
 | Dead or missing | 4 | `company_gaps`; unsnooze; discovered feeds; billing (by decision) |
 
@@ -124,13 +124,13 @@ Keep the shape. Add three invariants at the seams:
 ## TOP 10 TO FIX FIRST
 | # | Problem | Evidence | Impact | Depends on | Action |
 |---|---|---|---|---|---|
-| 1 | Enrollments parked by a draft or paused campaign never restart | `advance-enrollments.ts:146-149` | Zero sends in the default flow | — | Hold instead of park, or un-park on activate |
-| 2 | Refused approved mail is stranded | `send-message.ts:289-296`; `0056:136` | Approved mail never sends | — | `defer()` for quota, cadence and postal; a "Send again" action |
-| 3 | A deleted or replaced ICP keeps paying for discovery | `0038:20-40`; `icp/actions.ts:297` | Provider spend on a dead profile | — | Join `icps` in the claim |
-| 4 | Canned Agent answer saved as real | `[id]/actions.ts:174-176` | Invented advice stored with a citation | — | `source !== "live"` refusal |
-| 5 | Competitor phrase match shown as Fact | `BriefSections.tsx:118` | Seller acts on a string match | — | Select and render `claim_kind` |
-| 6 | Why-now in Needs-you unlabelled and undated | `NeedsYouList.tsx:187-191` | Stale inference read as fact | — | Badge and date |
-| 7 | Contact fit selects a missing column | `opportunities.ts:358` | "Who first" dead on live data | — | `reason`; plus the select checker (#10) |
-| 8 | Analyze Save overwrites provenance and priority | `analyze/actions.ts:196-231` | Corrupt attribution, lost human verdict | — | Resolve, then update |
-| 9 | CSV import fails after any removal | `imports/actions.ts:166-197` | Import unusable | — | Unfiltered pre-read and restore |
-| 10 | No CI check that `.select()` columns exist | PANEL-102, 115 | The next schema drift ships silently | — | Add to `audit.mjs` (see 06_PLAN) |
+| 1 | Enrollments parked by a draft or paused campaign never restart | `advance-enrollments.ts:146-149` | Zero sends in the default flow | – | Hold instead of park, or un-park on activate |
+| 2 | Refused approved mail is stranded | `send-message.ts:289-296`; `0056:136` | Approved mail never sends | – | `defer()` for quota, cadence and postal; a "Send again" action |
+| 3 | A deleted or replaced ICP keeps paying for discovery | `0038:20-40`; `icp/actions.ts:297` | Provider spend on a dead profile | – | Join `icps` in the claim |
+| 4 | Canned Agent answer saved as real | `[id]/actions.ts:174-176` | Invented advice stored with a citation | – | `source !== "live"` refusal |
+| 5 | Competitor phrase match shown as Fact | `BriefSections.tsx:118` | Seller acts on a string match | – | Select and render `claim_kind` |
+| 6 | Why-now in Needs-you unlabelled and undated | `NeedsYouList.tsx:187-191` | Stale inference read as fact | – | Badge and date |
+| 7 | Contact fit selects a missing column | `opportunities.ts:358` | "Who first" dead on live data | – | `reason`; plus the select checker (#10) |
+| 8 | Analyze Save overwrites provenance and priority | `analyze/actions.ts:196-231` | Corrupt attribution, lost human verdict | – | Resolve, then update |
+| 9 | CSV import fails after any removal | `imports/actions.ts:166-197` | Import unusable | – | Unfiltered pre-read and restore |
+| 10 | No CI check that `.select()` columns exist | PANEL-102, 115 | The next schema drift ships silently | – | Add to `audit.mjs` (see 06_PLAN) |

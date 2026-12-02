@@ -145,7 +145,7 @@ function Pace({
         <div className={ahead ? "h-full bg-success" : "h-full bg-warning"} style={{ width: `${width}%` }} />
       </div>
       <p className="mt-1 text-caption text-fg-muted">
-        {ahead ? "On pace" : "Behind pace"} — about {expected} by now for an even pace.
+        {ahead ? "On pace" : "Behind pace"}: about {expected} by now for an even pace.
       </p>
     </div>
   );

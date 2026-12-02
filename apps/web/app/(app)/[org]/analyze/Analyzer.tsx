@@ -184,7 +184,7 @@ export function Analyzer({
         description={
           <>
             Paste any company&rsquo;s website. Huntloop researches it against{" "}
-            {org}&rsquo;s ICP and tells you whether it is worth contacting —{" "}
+            {org}&rsquo;s ICP and tells you whether it is worth contacting,{" "}
             <span className="text-fg-secondary">including when it isn&rsquo;t.</span>
           </>
         }
@@ -257,7 +257,7 @@ export function Analyzer({
               className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
             >
               <span className="font-medium text-warning-text">No model is connected.</span>{" "}
-              This is a worked example, not an assessment — nothing fetched{" "}
+              This is a worked example, not an assessment. Nothing was fetched from{" "}
               <span className="font-mono text-caption text-fg">{q.canonicalDomain}</span>, and
               it can&rsquo;t be saved. Real verdicts appear once this deployment has an AI
               model configured.
@@ -316,7 +316,7 @@ export function Analyzer({
             <Card flush>
               <CardHeader
                 title="Why now"
-                description="Whether there's a reason to contact them today — or not."
+                description="Whether there's a reason to contact them today, or not."
                 actions={
                   timing === null && (
                     <Button
@@ -333,7 +333,7 @@ export function Analyzer({
               <CardBody>
                 {timing === null && (
                   <p className="text-ui leading-prose text-fg-muted">
-                    Not checked yet. This reasons over the evidence above — it
+                    Not checked yet. This reasons over the evidence above and
                     fetches nothing new, so it can only tell you what the
                     evidence already supports.
                   </p>
@@ -401,7 +401,7 @@ export function Analyzer({
           <Card flush>
             <CardHeader
               title="Evidence"
-              description="What this verdict rests on — and what it doesn't."
+              description="What this verdict rests on, and what it doesn't."
             />
             <CardBody>
               <EvidenceList items={toEvidence(q)} />
@@ -417,7 +417,7 @@ export function Analyzer({
             <span className="font-mono text-micro text-fg-secondary">
               {result?.readDomains.join(", ")}
             </span>
-            . No news, funding, hiring or social sources were consulted — those
+            . No news, funding, hiring or social sources were consulted; those
             arrive with scheduled scanning. A trigger that was never published on
             their own site is one this verdict does not know about, which is why{" "}
             <em>trigger freshness</em> is often unknown here.

@@ -106,7 +106,7 @@ test.describe("navigation", () => {
     const survived = await page.evaluate(
       () => (window as unknown as { __noReload?: boolean }).__noReload === true,
     );
-    expect(survived, "the document reloaded — this navigation is not client-side").toBe(
+    expect(survived, "the document reloaded. This navigation is not client-side").toBe(
       true,
     );
   });
@@ -284,7 +284,7 @@ test.describe("the mobile drawer", () => {
   // device descriptor, so this stays correct if the projects are renamed.
   test.skip(({ isMobile }) => !isMobile, "only meaningful below the lg breakpoint");
 
-  test("Escape closes it — a pointer-only dismissal is a keyboard trap", async ({
+  test("Escape closes it. A pointer-only dismissal is a keyboard trap", async ({
     page,
   }) => {
     await page.goto(`/${ORG}/dashboard`);

@@ -1,5 +1,5 @@
 ---
-description: App Flow — the page-to-page and interaction-to-outcome map for Huntloop, with global behaviour contracts so no interaction is ambiguous.
+description: App Flow. The page-to-page and interaction-to-outcome map for Huntloop, with global behaviour contracts so no interaction is ambiguous.
 ---
 
 # 3 · App Flow / User Flow
@@ -18,15 +18,15 @@ modal, branch, message and endpoint, screen by screen (≈ 1,200 lines of intera
 the normative detail layer and is **not duplicated here**. This document adds what COMMAND.md does
 not give in one place:
 
-1. §1 — **global behaviour contracts** (unauthenticated, unauthorized, loading, failure, missing-data, demo) so each route needs only its exceptions;
-2. §2 — the **gate and destination logic** every journey passes through;
-3. §3 — the **route inventory** (R-nn) with who may see it and what it leads to;
-4. §4 — the **journeys / flows** (FL-nn) as diagrams;
-5. §5 — an **interaction → outcome catalogue** naming the exact Server Action / endpoint, data changed, success and failure result;
-6. §6 — the **reachability matrix**; §7 — **recovery paths**; §8 — **known flow defects**; §9 — **drift found in COMMAND.md**.
+1. §1. **Global behaviour contracts** (unauthenticated, unauthorized, loading, failure, missing-data, demo) so each route needs only its exceptions;
+2. §2. The **gate and destination logic** every journey passes through;
+3. §3. The **route inventory** (R-nn) with who may see it and what it leads to;
+4. §4. The **journeys / flows** (FL-nn) as diagrams;
+5. §5. An **interaction → outcome catalogue** naming the exact Server Action / endpoint, data changed, success and failure result;
+6. §6. The **reachability matrix**; §7. **Recovery paths**; §8. **Known flow defects**; §9. **Drift found in COMMAND.md**.
 
-Spot-checks of COMMAND.md against code for this pack found five drifts (§9) — plus one internal contradiction
-about Resend/change-address in the sign-in state — none affecting interaction mechanics; they have been corrected in COMMAND.md
+Spot-checks of COMMAND.md against code for this pack found five drifts (§9), plus one internal contradiction
+about Resend/change-address in the sign-in state. None affecting interaction mechanics; they have been corrected in COMMAND.md
 except the release-state claims (CON-01/CON-11), which wait on DEC-01. Code on the as-of date wins over both.
 
 Notation: `{org}` = workspace slug · **SA** = Next.js Server Action · **RSC** = server render ·
@@ -48,7 +48,7 @@ These apply to **every** route and interaction unless a row in §3/§5 says othe
 | Signed in, **not a member** of `{org}` | **404** (not 403; no existence leak) | `[org]/layout.tsx` |
 | Signed in **viewer** | Page renders; every write control is hidden, disabled with a Note, or `aria-disabled` with a tooltip giving the reason. If it reached an action anyway: *"Your role is read-only, so this change was not saved."* | `mutate`, `canWrite` |
 | Member trying admin-only control | Hidden/disabled with "Only an owner or an admin can…"; action refuses with the same sentence | `mutate(minRole)` |
-| Session expired mid-action | Action returns *"Your session expired. Sign in again."* / *"You are no longer signed in."* — **no automatic redirect**; user must navigate | action results |
+| Session expired mid-action | Action returns *"Your session expired. Sign in again."* / *"You are no longer signed in."*. **No automatic redirect**; user must navigate | action results |
 | Demo mode (no Supabase env or no schema), non-production | Fixture data; `DataSourceBanner` on every workspace page; `DemoFigures` on lists; privacy/destructive controls disabled; `/orgs` → `/demo/dashboard` | `lib/demo.ts` |
 | Production with DB missing/partial | **503** plain page for every path except `/` and `SERVED_WHILE_NOT_READY` | `proxy.ts` |
 | `/kitchen-sink`, `/dev/onboarded` in production | 404 | `HIDDEN_IN_PRODUCTION` |
@@ -60,7 +60,7 @@ These apply to **every** route and interaction unless a row in §3/§5 says othe
 | Route segment | `[org]/loading.tsx` skeleton (title + 6 rows); `opportunities/loading.tsx`; `welcome/loading.tsx` |
 | Button action | Label changes while pending ("Saving…", "Sending…", "Starting…"); control is disabled |
 | AI waits | Named skeleton ("Researching…", "Counting matching companies…", "Reading {url}…"); no cancel |
-| Background work | Not streamed; the user is told when it will happen ("on the next engine run") — **which is only true if the engine is driven** (DEF-01) |
+| Background work | Not streamed; the user is told when it will happen ("on the next engine run"), **which is only true if the engine is driven** (DEF-01) |
 
 ### 1.3 Failure
 
@@ -68,8 +68,8 @@ These apply to **every** route and interaction unless a row in §3/§5 says othe
 |---|---|
 | Validation | Field error under the field; `role=alert` for general errors |
 | Rate limit (AI/provider) | `RateLimited` block with the absolute time to retry; **no retry button** |
-| Plan quota | Plain sentence naming the metric and limit ("waiting changes nothing") — deliberately different copy from rate limits |
-| Model/provider unavailable | Worked-example label (AI) or typed refusal sentence (providers) — never a fabricated result |
+| Plan quota | Plain sentence naming the metric and limit ("waiting changes nothing"). Deliberately different copy from rate limits |
+| Model/provider unavailable | Worked-example label (AI) or typed refusal sentence (providers), never a fabricated result |
 | Server render throws | `[org]/error.tsx` inside the shell: *"This screen failed to load. Nothing was changed."* + reference digest + **Try again** (`reset()`) + **Go to the home page** |
 | Root/layout throws | `app/error.tsx` / `global-error.tsx` |
 | Unexpected action exception | Surfaced as a message; Sentry capture (if configured) |
@@ -77,7 +77,7 @@ These apply to **every** route and interaction unless a row in §3/§5 says othe
 ### 1.4 Success and destructive confirmation
 
 - Success: inline `FormMessage` next to the control; panels that unmount on success hand their message to the parent (so it is not lost). Toasts are **not** used by any product screen.
-- Destructive: **ConfirmButton** — first click arms (danger style + live-region text), second within 4 s confirms; Esc/blur/timeout disarm. Exceptions: Sources *Remove* (single click + **Undo**), Sources *Dismiss recommendation* (single click, no undo), Privacy erase/delete (type-to-confirm).
+- Destructive: **ConfirmButton**. First click arms (danger style + live-region text), second within 4 s confirms; Esc/blur/timeout disarm. Exceptions: Sources *Remove* (single click + **Undo**), Sources *Dismiss recommendation* (single click, no undo), Privacy erase/delete (type-to-confirm).
 
 ### 1.5 Missing data
 
@@ -87,7 +87,7 @@ omitted rather than shown as zero when "zero" would be a claim (e.g. reach count
 
 ### 1.6 Global affordances on every workspace page
 
-Skip link · top bar (workspace menu, location trail, command bar ⌘K/Ctrl K or `/` — pages, records,
+Skip link · top bar (workspace menu, location trail, command bar ⌘K/Ctrl K or `/`, pages, records,
 commands and Ask Huntloop; Create `+` (writers), the bell (notifications, `/updates`), More `⋯`,
 account menu) · sidebar rail/panel (or drawer < `lg`) · `SetupCard` while onboarding is
 incomplete · `DataSourceBanner` when not live · single-key shortcuts (`/ ? [ ] c`, can be turned off).
@@ -146,7 +146,7 @@ Columns: **Auth** (Pub = public, Sess = session, Mem = workspace member, Adm = a
 | R-02 | `/discover?d=` | Pub (redirects signed-in) | main | Anonymous company read | `/signup?d=`, `/login`, `/` | Flag `PUBLIC_RESEARCH_ENABLED`; free-mail refused; cached/ rate-limited/ over-budget/ no-model variants; `noindex` | §2.3 |
 | R-03 | `/for/{useCase}` ×4 | Pub | main | Use-case page | DomainInput, `NavActions` | Other slugs 404 (`dynamicParams=false`) | §2.4 |
 | R-04 | `/compare/{approach}` ×4 | Pub | main | Comparison page | same | `hiring-an-sdr`, `doing-it-manually` reachable only from other compare pages/sitemap | §2.4 |
-| R-05–07 | `/privacy`, `/terms`, `/acceptable-use` | Pub | main | Legal | `/` | "Draft — not in force" until `legalIsComplete()`; `noindex`; unlinked | §2.5 |
+| R-05–07 | `/privacy`, `/terms`, `/acceptable-use` | Pub | main | Legal | `/` | "Draft: not in force" until `legalIsComplete()`; `noindex`; unlinked | §2.5 |
 | R-08 | `/login` | Pub | main | Magic-link sign-in | email → `/auth/callback` | Not configured → note + demo link; `?error=` codes explained; Resend / change address | §3.1 |
 | R-09 | `/signup` | Pub | main | Magic-link sign-up | same | `?d=` → "Keep going" variant; `?next=` precedence; agreement line only if legal complete | §3.2 |
 | R-10 | `/auth/callback` | Pub | main | Code exchange | `next` or `resolveDestination` | Failures → `/login?error=` | §3.3 |
@@ -168,7 +168,7 @@ Columns: **Auth** (Pub = public, Sess = session, Mem = workspace member, Adm = a
 | R-21 | `/welcome/building` | main | Six first-run stages | `/welcome/review?org=` (auto 900 ms after success) | *Skip*, *Adjust my profile*, *Import my own list* |
 | R-22 | `/welcome/review` | main | Top 3 + proposed rules | `/{org}/dashboard` (finish) | Connect a mailbox → `/{org}/outreach`; Import; Invite |
 
-Cross-cutting: progress dots, "Finish later — open workspace", resumable via `organizations.onboarding_step`; see COMMAND §4.
+Cross-cutting: progress dots, "Finish later. Open workspace", resumable via `organizations.onboarding_step`; see COMMAND §4.
 
 ### 3.3 Workspace (`/{org}/…`; all **Mem**; `canWrite` for writes)
 
@@ -189,24 +189,24 @@ Cross-cutting: progress dots, "Finish later — open workspace", resumable via `
 | R-35 | `performance` | main | Funnel/insights/CSV | opportunity, analytics, report | Summary: `canSpend`; Goals: admin |
 | R-36 | `performance/report` | **local** | Printable share report | back to performance | read; always light theme |
 | R-37 | `assistant` | **PR#2** | Ask Huntloop | cited records, memory, settings/you | viewers may ask (personal) |
-| R-38 | `intelligence` | main | Evidence/triggers/decisions (read-only) | — | read |
+| R-38 | `intelligence` | main | Evidence/triggers/decisions (read-only) | – | read |
 | R-39 | `learn` | main | Findings | opportunity, company, sources, competitor, demand, scoring, memory | Run/Accept/Decline: `canWrite` |
 | R-40 | `memory` | main | Workspace knowledge | external sources | `canWrite` |
-| R-41 | `demand` | **PR#2** | Themes | — | `canWrite` |
-| R-42 | `settings` | main | Org settings, voice/limits | — | admin |
+| R-41 | `demand` | **PR#2** | Themes | – | `canWrite` |
+| R-42 | `settings` | main | Org settings, voice/limits | – | admin |
 | R-43 | `settings/you` | **local** | Personal preferences | `/settings/icp` (targeting proposals) | all roles (own data); promote: admin |
 | R-44 | `settings/product` | main (cards **local**) | Products | `/opportunities?product=`, `/settings/icp` | `canWrite` |
-| R-45 | `settings/icp` | main | ICP, personas, preview | — | `canWrite` |
-| R-46 | `settings/scoring` | main | Rules | — | `canWrite` |
-| R-47 | `settings/integrations` | main | HubSpot | — | admin |
+| R-45 | `settings/icp` | main | ICP, personas, preview | – | `canWrite` |
+| R-46 | `settings/scoring` | main | Rules | – | `canWrite` |
+| R-47 | `settings/integrations` | main | HubSpot | – | admin |
 | R-48 | `settings/privacy` | main | Subject requests, exports, deletes | `/orgs`, `/login` | admin; delete workspace owner |
 | R-49 | `sources` | main | Sources | `/opportunities`, `/settings` | `canWrite` |
 | R-50 | `competitors` | **PR#2** | Competitors | detail | `canWrite` |
 | R-51 | `competitors/{id}` | **PR#2** | Profile, positioning, research | list | `canWrite` |
-| R-52 | `team` | main | Members/invites/join requests | — | admin |
+| R-52 | `team` | main | Members/invites/join requests | – | admin |
 | R-53 | `team/assignments` | main | Ownership | opportunity | owner select: `canWrite` |
-| R-54 | `ops` | main | Engine | — | retry/cancel admin |
-| R-55 | `analytics` | main | AI spend (read-only) | — | read |
+| R-54 | `ops` | main | Engine | – | retry/cancel admin |
+| R-55 | `analytics` | main | AI spend (read-only) | – | read |
 
 ### 3.4 Machine endpoints and assets
 
@@ -222,7 +222,7 @@ Cross-cutting: progress dots, "Finish later — open workspace", resumable via `
 | R-64 | `/api/notifications/unsubscribe` | digest email | signed token |
 | R-65 | `/{org}/performance/export` | Performance | CSV |
 | R-66 | `/robots.txt`, `/sitemap.xml`, `/opengraph-image`, `/apple-icon`, `/icon.svg` | crawlers | static/generated |
-| R-67 | `not-found`, `error`, `global-error`, 503 | — | see §1.3 |
+| R-67 | `not-found`, `error`, `global-error`, 503 | – | see §1.3 |
 | R-68 | `/kitchen-sink` | dev | component gallery (404 in prod) |
 | R-69 | `/dev/onboarded` | dev | jump into the onboarded workspace (404 in prod) |
 
@@ -270,7 +270,7 @@ flowchart LR
 Data written per step: `profiles` (name, role) → `organizations`+`memberships` via `create_organization` RPC, `products`, `icps`/`icp_versions`, `sources`, `discovery_queries`, first-run jobs/opportunities, `organizations.onboarding_step` advancing; `completed_at` on finish; cookie `huntloop.org`.
 Failure: each stage degrades independently; a failed stage does not stop the next; a failed finish shows its note (M-06 fixed).
 
-### FL-04 · First-job (personal) entry — local
+### FL-04 · First-job (personal) entry: local
 
 `/welcome/start` → `startFirstJob({job,url})` → workspace "{First name}'s workspace" at `/{firstname}` (suffix on collision; reused if existing) → `makePersonalWorkspace` (`workspace_kind='personal'`, `profiles.goals`, step `done`) → cookie → `/{org}/analyze?url=&run=1` (runs once, then `router.replace`) | `/imports` | `/dashboard`. Dashboard **PersonalStartCard** offers *Find customers for me* → `/welcome/company?org=` which converts the workspace to a company one on save.
 
@@ -364,7 +364,7 @@ Owner: type slug → `deleteOrganizationAction` → `/orgs` (→ `/welcome` if n
 
 Ops shows dead letters with verbatim error → admin **Retry once** (`retryJobAction`) or **Cancel** (`cancelJobAction`); undriven engine shows "Nothing is running the queue"; Sources/Learn disable *Scan now*/*Run an analysis* with the reason.
 
-### FL-19 · Billing — **MISSING**
+### FL-19 · Billing: **MISSING**
 No flow exists. Pricing buttons: Free → `/signup`; paid plans → `mailto:` (if contact email set) or inert "Not available yet"; "There is no checkout yet." is stated on the page.
 
 ---
@@ -381,8 +381,8 @@ Unauthenticated and unauthorized outcomes follow §1.1 unless stated. All SA nam
 | Email me a sign-in link | R-08 | `sendMagicLink(mode=login)` | Supabase OTP | "Check your email…" (enumeration-safe) | invalid email inline; provider error generic | Pub |
 | Create account | R-09 | `sendMagicLink(mode=signup)` | Supabase user on first click | same | same | Pub |
 | Continue with Google | R-08/09 | `signInWithGoogle` | OAuth | callback | `?error=oauth` | env flag |
-| Resend / Use a different address | check-email state | `sendMagicLink` / local state | — | new link / form | rate-limited by Supabase | Pub |
-| Sign out | account menu | `POST /auth/signout` | session | 303 `/login` | — | Sess |
+| Resend / Use a different address | check-email state | `sendMagicLink` / local state | – | new link / form | rate-limited by Supabase | Pub |
+| Sign out | account menu | `POST /auth/signout` | session | 303 `/login` | – | Sess |
 | Ask to join | R-17 | `requestJoinAction` | `join_requests` | "✓ Asked" | inline error | Sess |
 | Accept invitation | R-13 | `acceptInvitationAction` → `accept_invitation` | `memberships`, invitation accepted | dashboard / welcome | expired/not valid/different address | Sess |
 
@@ -393,7 +393,7 @@ Unauthenticated and unauthorized outcomes follow §1.1 unless stated. All SA nam
 | Continue (You) | R-15 | `saveYou` | `profiles` | next per membership | field errors | Sess |
 | Research it / Continue (first job) | R-16 | `startFirstJob` | org (personal), membership, goals, cookie | route per job | "doesn't look like a website address" | Sess |
 | Research my company | R-17 | `researchCompanyAction` → `createWorkspace` (RPC) + `research()` | `organizations`, `memberships`, `public_research` claimed | review phase | `RateLimited` / ErrorState | Sess |
-| Looks right — continue | R-17 | `saveCompanyAction(org, understanding, liveSeal)` | `products`, evidence, `onboarding_step` | → goals | message, stays | Sess |
+| Looks right: continue | R-17 | `saveCompanyAction(org, understanding, liveSeal)` | `products`, evidence, `onboarding_step` | → goals | message, stays | Sess |
 | Continue (Goals) | R-18 | `saveGoals` | `organizations.goals`, channel | → ICP | inline | Sess |
 | (auto) draft ICP / Try again | R-19 | `draftIcpAction` | none until save | ready | RateLimited / "We couldn't draft your profile" | Sess |
 | (auto, 900 ms) reach bar | R-19 | `estimateReachAction` | none | count or "no provider connected" | error line | Sess |
@@ -402,7 +402,7 @@ Unauthenticated and unauthorized outcomes follow §1.1 unless stated. All SA nam
 | (auto) recommend sources | R-20 | `recommendSourcesAction` | none | list | RateLimited/Error; *Carry on without sources* | Sess |
 | Start hunting | R-20 | `saveSources` | `sources` | → building | inline | Sess |
 | (auto) stages | R-21 | `runStageAction(org, stage)` ×6, then `advanceStep` | companies, opportunities, scores, contacts, rules | → review | stage ⚠ failed, next continues | Sess |
-| Skip — I'll wait in the workspace | R-21 | `continueInBackgroundAction` | marks the saved search due (`followActiveIcp runNow`), sets step `review` | → `/{org}/dashboard`; says when nothing runs the engine | — | Sess |
+| Skip: I'll wait in the workspace | R-21 | `continueInBackgroundAction` | marks the saved search due (`followActiveIcp runNow`), sets step `review` | → `/{org}/dashboard`; says when nothing runs the engine | – | Sess |
 | Take me to my workspace | R-22 | `finishOnboarding` | `onboarding_completed_at`, cookie | `/{org}/dashboard` | note shown (M-06 fixed) | Sess |
 
 ### 5.3 Hunt
@@ -415,14 +415,14 @@ Unauthenticated and unauthorized outcomes follow §1.1 unless stated. All SA nam
 | Save as an opportunity | R-29 | `saveQualificationAction` | companies, opportunities, scores, evidence | "Saved" + Open it | refused if worked example / ignore | write |
 | Import N companies | R-30 | `importCsvAction` | companies, people, contact_points | "What happened" card | no rows / no domain column / over 1,000 | write |
 | Add / Save company | R-27 | `saveCompanyAction` | `companies` | row appears, message above list | duplicate domain / field errors | write |
-| Remove company | R-27 | `deleteCompanyAction` (soft) | `companies.deleted_at` | removed | — | write |
+| Remove company | R-27 | `deleteCompanyAction` (soft) | `companies.deleted_at` | removed | – | write |
 | Archive N | R-25 | `archiveOpportunitiesAction` | status → archived (pre-contact only), next step cleared | "Archived n. m … left as they were." | ≤ 200 | write |
 | Add N to campaign | R-25/26 | `enrollOpportunitiesAction` | `enrollments` | "{n} enrolled" | campaign gone / no email step / batch too large | write |
-| Assign / Owned by | R-26/53 | `assignOpportunityAction` | `opportunities.owner_id`, status | message | — | write |
+| Assign / Owned by | R-26/53 | `assignOpportunityAction` | `opportunities.owner_id`, status | message | – | write |
 | Disagree → Record my correction | R-26 | `overridePriorityAction` | `opportunities.priority`, `human_overrides`, signal | updated band | "already {band}" no-op | write |
-| Not a fit → Mark not a fit | R-26 | `disqualifyAction` | `outcomes`, status archived | stops sequences | — | write |
+| Not a fit → Mark not a fit | R-26 | `disqualifyAction` | `outcomes`, status archived | stops sequences | – | write |
 | Log it | R-26/24/32 | `logActivityAction` | `activities` (+ outcomes), stage forward-only | "Logged. Moved to {stage}." | date range/field errors | write |
-| Remove (own manual activity) | R-26 | `deleteActivityAction` | soft delete | row gone | — | write |
+| Remove (own manual activity) | R-26 | `deleteActivityAction` | soft delete | row gone | – | write |
 | Save next step / Done / Clear | R-26 | `setNextStepAction` / `clearNextStepAction` | `opportunities.next_step*` (+ note on Done) | message | ≤ 280 chars | write |
 | Set deal value | R-26 | `setDealValueAction` | `estimated_value_cents` | shown in pipeline & performance | validation | write |
 | Research this | R-26 | `askResearchAction` | request column | queued | engine undriven → refused/ pending | write |
@@ -434,21 +434,21 @@ Unauthenticated and unauthorized outcomes follow §1.1 unless stated. All SA nam
 | Action | From | Backend | Data | Success | Failure | Role |
 |---|---|---|---|---|---|---|
 | Snooze | R-23/24 | `snoozeAttentionAction` | `attention_snoozes` | hidden; "comes back on its own" | demo: "no database connected" | viewer ok |
-| Bring snoozed back | R-24 | `clearSnoozesAction` | deletes own snoozes | items return | — | viewer ok |
+| Bring snoozed back | R-24 | `clearSnoozesAction` | deletes own snoozes | items return | – | viewer ok |
 | Create / Save / Archive campaign | R-31 | `saveCampaignAction` / `deleteCampaignAction` | `campaigns` | cards | name/field errors | write |
 | Add sequence / step / remove step | R-31 | `createSequenceAction` / `saveStepAction` / `deleteStepAction` | `sequences`, `sequence_steps` | listed | validation | write |
-| Show who's enrolled / resume / stop | R-31 | `listEnrollmentsAction` / `setEnrollmentStatusAction` | `enrollments` | list/state | — | write |
+| Show who's enrolled / resume / stop | R-31 | `listEnrollmentsAction` / `setEnrollmentStatusAction` | `enrollments` | list/state | – | write |
 | Connect Gmail/Outlook | R-31 | `GET /api/mailboxes/{p}/start` | cookie → consent | FL-10 | `?mailbox_error=` reasons | write |
-| Disconnect mailbox | R-31 | `disconnectMailboxAction` | tokens wiped, mailbox disabled | row updated | — | write |
-| Thread status / Who handles | R-33 | `setThreadStatusAction` / `assignThreadAction` | `threads` | "Moved to {status}" | — | write |
+| Disconnect mailbox | R-31 | `disconnectMailboxAction` | tokens wiped, mailbox disabled | row updated | – | write |
+| Thread status / Who handles | R-33 | `setThreadStatusAction` / `assignThreadAction` | `threads` | "Moved to {status}" | – | write |
 | Queue reply | R-33 | `replyToThreadAction` | outbound `messages` queued | "Queued" | no inbound yet → disabled | write |
 | Approve | R-33 | `approveMessageAction` | `messages.approved_*` | "Queued to send" | no recipient → disabled | write |
-| Edit → Save changes | R-33 | `editDraftAction` | message (+ original preserved), `draft_edited` signal | "Saved. It still waits for your approval." | — | write |
+| Edit → Save changes | R-33 | `editDraftAction` | message (+ original preserved), `draft_edited` signal | "Saved. It still waits for your approval." | – | write |
 | Redraft | R-33 | `redraftAction` | `enrollments.redraft_note`, draft withdrawn | "Redrafting… within a few minutes" | refused without `0044` | write |
-| Reject draft | R-33 | `rejectDraftAction` | soft delete + reason; enrollment parked | "Its sequence is paused" | — | write |
-| Stage select | R-34 | `setOpportunityStatusAction` | `opportunities.status` (+ `outcomes` if lost with reason) | card moves | — | write |
+| Reject draft | R-33 | `rejectDraftAction` | soft delete + reason; enrollment parked | "Its sequence is paused" | – | write |
+| Stage select | R-34 | `setOpportunityStatusAction` | `opportunities.status` (+ `outcomes` if lost with reason) | card moves | – | write |
 | Mark lost | R-34 | `setOpportunityStatusAction` with reason | `outcomes(kind=lost,reason,competitor)` | column Closed | Skip / Cancel | write |
-| Got a reply | R-32 | `logActivityAction` (inbound) | `activities`, outcome reply, stage replied, sequences stop | row reads Replied | — | write |
+| Got a reply | R-32 | `logActivityAction` (inbound) | `activities`, outcome reply, stage replied, sequences stop | row reads Replied | – | write |
 
 ### 5.5 Learn and company settings
 
@@ -458,37 +458,37 @@ Unauthenticated and unauthorized outcomes follow §1.1 unless stated. All SA nam
 | Set goals | R-35 | `saveGoalsAction` | `organizations.settings.goals` | pace markers | validation | admin |
 | CSV | R-35 | `GET /{org}/performance/export` | none | file | non-member 404 | member |
 | Run an analysis | R-39 | `requestAnalysisAction` | `learning_runs` (requested) | "Queued…" | disabled if running / engine undriven | write |
-| Accept / Decline finding | R-39 | `approveFindingAction` / `rejectFindingAction` | inactive `scoring_rules` or `memories`; finding decided | link to Scoring/Memory | — | write |
+| Accept / Decline finding | R-39 | `approveFindingAction` / `rejectFindingAction` | inactive `scoring_rules` or `memories`; finding decided | link to Scoring/Memory | – | write |
 | Store it (ingest) | R-40 | `ingestMemoryAction` (+ `/api/memory/extract`) | `memories` | listed | unreadable/scanned PDF → "Paste the text" | write |
 | Add / Edit / Remove memory | R-40 | `saveMemoryAction` / `deleteMemoryAction` | `memories` | listed / "agent will stop using it" | personal memory about colleague refused | write |
 | Ask (assistant) | R-37 | `askAssistantAction` | `conversations`, `conversation_messages`, `ai_runs` | answer + Based on | no key → worked example | viewer ok |
-| Delete conversation | R-37 | `deleteConversationAction` | soft delete | `?c=new` | — | viewer ok |
-| Group new statements / Accept / Rename / Merge / New theme / Add to theme | R-41 | `requestGroupingAction` / `setThemeStatusAction` / `renameThemeAction` / `mergeThemeAction` / `createThemeAction` / `assignStatementAction` | `demand_*` | themes update | — | write |
+| Delete conversation | R-37 | `deleteConversationAction` | soft delete | `?c=new` | – | viewer ok |
+| Group new statements / Accept / Rename / Merge / New theme / Add to theme | R-41 | `requestGroupingAction` / `setThemeStatusAction` / `renameThemeAction` / `mergeThemeAction` / `createThemeAction` / `assignStatementAction` | `demand_*` | themes update | – | write |
 | Add competitor / Accept / Dismiss / Save positioning / Research / Delete | R-50/51 | `addCompetitorAction` / `setCompetitorStatusAction` / `updateCompetitorAction` / `requestCompetitorResearchAction` / `deleteCompetitorAction` | `competitors` | status | research refused when nothing drives the engine | write |
 | Save changes / Create product / Draft it / Remove | R-44 | `saveProductAction` / `draftProductFromWebsiteAction` / `deleteProductAction` | `products` | "Product saved." | no key → worked example | write |
-| Save / Make active / Remove ICP; Add persona | R-45 | `saveIcpAction` / `activateIcpAction` / `deleteIcpAction` / `savePersonaAction` / `deletePersonaAction` | `icps`, `icp_versions`, `personas`; rebuild search + rescore on active change | message | — | write |
-| Apply ICP proposal | R-45 | `applyIcpProposalAction` | additions to ICP from decisions | applied | — | write |
+| Save / Make active / Remove ICP; Add persona | R-45 | `saveIcpAction` / `activateIcpAction` / `deleteIcpAction` / `savePersonaAction` / `deletePersonaAction` | `icps`, `icp_versions`, `personas`; rebuild search + rescore on active change | message | – | write |
+| Apply ICP proposal | R-45 | `applyIcpProposalAction` | additions to ICP from decisions | applied | – | write |
 | Write / Draft / Turn on / Test / Remove rule; Rescore all | R-46 | `saveRuleAction` / `draftRulesAction` / `setRuleActiveAction` / `previewRuleAction` / `deleteRuleAction` / `recomputeScoresAction` | `scoring_rules`, `score_recompute_requests` | "Starting…" | "A rescore is already running…" | write |
 | Add source / Pause / Remove (Undo) / Interval / Scan now / Suggest | R-49 | `saveSourceAction` / `setSourceEnabledAction` / `deleteSourceAction` + `restoreSourceAction` / `setScanIntervalAction` / `scanSourceNowAction` / `suggestSourcesAction` | `sources`, jobs | messages | Scan now disabled when engine undriven | write |
 | Save organisation / voice & limits | R-42 | `saveOrgSettingsAction` / `saveOrgProfileAction` | `organizations`, settings | "saved" | field errors | admin |
 | Connect / Disconnect HubSpot | R-47 | `connectHubspotAction` / `disconnectHubspotAction` | `hubspot_connections` (token encrypted) | "HubSpot connected." | encryption key missing | admin |
 | Export / Erase contact | R-48 | `exportContactAction` / `eraseContactAction` | download / redaction | "Downloaded {file}." | address mismatch | admin |
 | Export workspace / Delete workspace / Delete account | R-48 | `exportOrganizationAction` / `deleteOrganizationAction` / `deleteOwnAccountAction` | download / cascade | reload to `/orgs` / `/login` | sole owner refusal | admin / owner / self |
-| Notification preference | settings | `saveNotificationPreferencesAction` | `notification_preferences` | saved | — | self |
+| Notification preference | settings | `saveNotificationPreferencesAction` | `notification_preferences` | saved | – | self |
 | Role / Remove member / Invite / Resend / Revoke / Approve / Decline | R-52 | `setMemberRoleAction` / `removeMemberAction` / `inviteMemberAction` / `resendInvitationAction` / `revokeInvitationAction` / `approveJoinAction` / `declineJoinAction` | `memberships`, `invitations`, `join_requests` | row updates | last-owner & owner-grant refusals; seat quota | admin |
 | Retry once / Cancel | R-54 | `retryJobAction` / `cancelJobAction` | `job_executions` | queued/cancelled | "no longer failed" | admin |
-| Pause/Resume learning, Export, Reset | R-43 | `setLearningPausedAction` / `exportMyLearningAction` / `resetLearnedAction` | `profiles.learning_paused`, signals, memories | per action | — | self |
+| Pause/Resume learning, Export, Reset | R-43 | `setLearningPausedAction` / `exportMyLearningAction` / `resetLearnedAction` | `profiles.learning_paused`, signals, memories | per action | – | self |
 | Yes do this / No / Pause / Forget / Share / Promote / Add preference | R-43 | `setPreferenceStatusAction` / `forgetPreferenceAction` / `sharePreferenceAction` / `promotePreferenceAction` / `savePreferenceAction` | `memories` | updated | promote needs admin | self/admin |
-| Not here / Stop using it | Inbox, Assistant | `dismissAppliedAction` / `setPreferenceStatusAction` | contradiction + signal / paused | disclosure updates | — | self |
-| Got it (learning card) | R-23 | `acknowledgeLearningAction` | `preference_state.reviewed_at` | card hides | — | self |
-| Answer / Not now / Don't ask again | QuestionCard | `answerQuestionAction` / `declineQuestionAction` | `user_questions`, preference | "Thanks — Huntloop will work that way…" | — | self |
+| Not here / Stop using it | Inbox, Assistant | `dismissAppliedAction` / `setPreferenceStatusAction` | contradiction + signal / paused | disclosure updates | – | self |
+| Got it (learning card) | R-23 | `acknowledgeLearningAction` | `preference_state.reviewed_at` | card hides | – | self |
+| Answer / Not now / Don't ask again | QuestionCard | `answerQuestionAction` / `declineQuestionAction` | `user_questions`, preference | "Thanks: Huntloop will work that way…" | – | self |
 | Unsubscribe me | R-14 | `unsubscribeAction` → `record_unsubscribe` | `suppressions` | confirmation | invalid link | Pub |
 
 ---
 
 ## 6 · Reachability
 
-Every nav destination has a route (audit `NAV-01`); `scripts/audit.mjs NAV-02/03` forbid placeholder hrefs and dead buttons. The full "reached from → leads to" matrix is COMMAND.md §15.1 (covers all 33 workspace pages). Orphans: **none** — except that `/companies/{id}` is reachable only through company names on Companies, and `/hiring-an-sdr`, `/doing-it-manually` compare pages are linked only from sibling compare pages and the sitemap.
+Every nav destination has a route (audit `NAV-01`); `scripts/audit.mjs NAV-02/03` forbid placeholder hrefs and dead buttons. The full "reached from → leads to" matrix is COMMAND.md §15.1 (covers all 33 workspace pages). Orphans: **none**. Except that `/companies/{id}` is reachable only through company names on Companies, and `/hiring-an-sdr`, `/doing-it-manually` compare pages are linked only from sibling compare pages and the sitemap.
 
 ## 7 · Recovery paths
 
@@ -515,9 +515,9 @@ COMMAND.md §14.1 reports **no open FLOW MISMATCHes**. Verified for this pack:
 | DEF-01 | FL-09/11/12/14/18 | Every "next engine run" promise is false in production: nothing calls `/api/jobs/tick` | BROKEN (prod) |
 | DEF-04 | FL-11 | Dedup never runs while discovery does | PARTIALLY EXISTS |
 | DEF-05 | FL-11/12 | `enrich_person` has no producer. It is the **only** caller of Hunter email-finding (`person.match`) and ZeroBounce verification (`email.verify`), so `ENRICHMENT_API_KEY` and `EMAIL_VERIFICATION_API_KEY` currently have no effect. Contacts still arrive via `rank_contacts` (Apollo `person.search`) with provider-reported verification only | PARTIALLY EXISTS |
-| — | FL-02 | After session expiry, actions fail with a message but do not redirect | UNCLEAR whether acceptable (DEC-12) |
-| — | FL-07 | Archived pre-contact opportunities have no one-click restore | MISSING (low) |
-| — | FL-17 | Account deletion is a full reload with no cooling-off or export prompt | UNCLEAR |
+| – | FL-02 | After session expiry, actions fail with a message but do not redirect | UNCLEAR whether acceptable (DEC-12) |
+| – | FL-07 | Archived pre-contact opportunities have no one-click restore | MISSING (low) |
+| – | FL-17 | Account deletion is a full reload with no cooling-off or export prompt | UNCLEAR |
 
 ## 9 · Drift found in COMMAND.md (spot-check)
 
@@ -525,7 +525,7 @@ COMMAND.md §14.1 reports **no open FLOW MISMATCHes**. Verified for this pack:
 |---|---|---|---|
 | 1 | Header/§16.0/§16.8: 0.1.0 "on `main`"; "applied to production" | `main` = `14cf749`; 0.1.0 is on an unpushed local branch; prod runs `14cf749` | CON-01, CON-11 |
 | 2 | §0.1 protected sections list omits `assistant`, `competitors`, `demand`, `needs-you`, `performance` | `lib/protected-routes.ts WORKSPACE_SECTIONS` has 21 sections incl. those | CON-05 |
-| 3 | §11.1 "**No email is sent** — the admin must deliver the link" | `inviteMemberAction` calls `emailInvitation` → Resend when configured (always returns the copyable link) | CON-04 |
+| 3 | §11.1 "**No email is sent**. The admin must deliver the link" | `inviteMemberAction` calls `emailInvitation` → Resend when configured (always returns the copyable link) | CON-04 |
 | 4 | §16.7 decision 1: "Huntloop sends no product email today" | Resend integration implemented (`0040`) | CON-04 |
 | 5 | §3 intro: Google button "not rendered (temporarily hidden)" | Rendered when `NEXT_PUBLIC_AUTH_GOOGLE === "true"` (§14.2 of the same file agrees with code) | CON-06 |
-| 6 | §1.1.3 "No item uses `unbuilt` today" ✔ | verified | — |
+| 6 | §1.1.3 "No item uses `unbuilt` today" ✔ | verified | – |

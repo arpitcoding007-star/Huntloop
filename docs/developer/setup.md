@@ -14,7 +14,7 @@ description: From a clean checkout to a running app, in three tiers of configura
   their test suites through `node --experimental-strip-types`, which lands
   there. It is pinned in the root `engines` field, and `REPO-01` in the audit
   script fails if the README and `package.json` disagree.
-* Git. No Docker, no local Postgres — the migration suite runs on PGlite
+* Git. No Docker, no local Postgres. The migration suite runs on PGlite
   in-process.
 
 ## Zero-config: demo mode
@@ -29,7 +29,7 @@ npm run dev
 
 With no credentials, every screen runs on fixtures, `DataSourceBanner` says the
 deployment is unconfigured, and `DemoFigures` marks each screen whose numbers
-are illustrative. The whole UI is reachable without anyone's login — this is
+are illustrative. The whole UI is reachable without anyone's login, this is
 also how the Playwright suite runs in CI.
 
 ## Tier 2: a real database
@@ -59,7 +59,7 @@ npm run db:seed -- --reset
 {% hint style="warning" %}
 Run `db:doctor`, not the app's own probe. The probe checks one table and will
 happily report a project missing the rate-limit migration as fully migrated.
-That is not hypothetical — it is a state this repo's configured project was
+That is not hypothetical. It is a state this repo's configured project was
 found in. See [Migrations](../operations/migrations.md).
 {% endhint %}
 
@@ -76,7 +76,7 @@ Add these only when you want to exercise the thing they unlock.
 | `APOLLO_API_KEY` | Discovery, enrichment, signals, reach count | Discovery finds nothing; the reach counter says "cannot count" rather than "0" |
 | `EMAIL_VERIFICATION_API_KEY` | ZeroBounce | Every address stays `unverified` |
 | `MAILBOX_ENCRYPTION_KEY` | Mailbox **and** CRM connections | Connecting either is refused rather than storing plain text |
-| `CRON_SECRET` | The engine heartbeat | `/api/jobs/tick` returns **503** — nothing runs on a timer |
+| `CRON_SECRET` | The engine heartbeat | `/api/jobs/tick` returns **503**. Nothing runs on a timer |
 
 ```bash
 openssl rand -hex 32     # MAILBOX_ENCRYPTION_KEY and CRON_SECRET
@@ -95,7 +95,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3100/api/jobs/tick
 It returns a `TickReport`: what it claimed, what succeeded, what failed, and
 whether the deadline stopped it early. Each call sweeps **and** ticks.
 
-To loop it locally, any scheduler works — `/api/jobs/tick` is an ordinary
+To loop it locally, any scheduler works. `/api/jobs/tick` is an ordinary
 endpoint with a bearer token.
 
 ## Verifying a change
@@ -121,7 +121,7 @@ npx playwright test  # 90 browser tests, desktop and mobile
 `npm test` includes the cross-tenant isolation suite, which runs as a
 **non-superuser** role so RLS genuinely applies. **Run it before every merge.**
 It also fails the build if anything under `apps/` imports the service-role
-client — the one thing that can turn the tenant boundary back into a matter of
+client: the one thing that can turn the tenant boundary back into a matter of
 discipline.
 {% endhint %}
 
@@ -140,9 +140,9 @@ discipline.
 
 ```
 apps/web/app/(app)/[org]/<feature>/
-  page.tsx        Server Component — reads lib/data, decides what to render
-  actions.ts      "use server" — validate, mutate, audit, revalidate
-  <Feature>.tsx   Client Component — the interactive part
+  page.tsx        Server Component: reads lib/data, decides what to render
+  actions.ts      "use server": validate, mutate, audit, revalidate
+  <Feature>.tsx   Client Component: the interactive part
 
 apps/web/lib/data/<domain>.ts    Every read for that domain. Returns Loaded<T>.
 apps/web/lib/validation.ts       A Zod schema for every action input
@@ -152,6 +152,6 @@ packages/jobs/src/handlers/      One file per job
 
 ## Related
 
-* [Code conventions](conventions.md) — read this before the first PR
+* [Code conventions](conventions.md): read this before the first PR
 * [Testing](testing.md)
 * [Troubleshooting](troubleshooting.md)

@@ -13,7 +13,7 @@ export const PART6 = [
       ["9:10 · First run", "The [[first-run]] searches Apollo, enriches 40 companies, researches them and scores them. Twelve come back Hot or Warm."],
       ["9:20 · One opportunity", "Northwind is Hot, 82. [[why-now|Why now]]: “Raised £4m on 3 Nov 2026; advertised its first Finance Manager on 12 Nov.” Every fact links to its source; the current payroll provider is marked unknown."],
       ["9:30 · Outreach", "She connects Gmail, Huntloop checks her domain, and she adds Northwind’s Head of Finance to a campaign at autonomy 0. A draft appears in the [[inbox]], citing the hiring post. She shortens it and approves."],
-      ["Thursday · Reply", "Dana replies “Interesting — can we talk next week?”. It is classified positive, the sequence stops, and it tops [[needs-you|Needs you]]. Priya books a call and logs it; the deal moves to Meeting."],
+      ["Thursday · Reply", "Dana replies “Interesting. Can we talk next week?”. It is classified positive, the sequence stops, and it tops [[needs-you|Needs you]]. Priya books a call and logs it; the deal moves to Meeting."],
       ["Next Monday · Learning", "[[activation|Is the loop working?]] shows all five steps done in eight days. Huntloop proposes a finding: funding signals under 30 days old replied twice as often. She approves it."],
     ], "Today in production this stops at step 3: the AI and data keys and the engine clock are not yet set, so the first run reports “not configured” for each stage."),
     H("sc-agency", "An agency team"),

@@ -214,7 +214,7 @@ test.describe("accessibility", () => {
 
       expect(
         violations.flatMap((v) =>
-          v.nodes.map((n) => `${n.target.join(" ")} — ${n.failureSummary ?? v.help}`),
+          v.nodes.map((n) => `${n.target.join(" ")} – ${n.failureSummary ?? v.help}`),
         ),
       ).toEqual([]);
     });

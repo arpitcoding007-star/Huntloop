@@ -1,4 +1,4 @@
-# Pass 15 — feature inventory
+# Pass 15: feature inventory
 
 Statuses describe the code as audited (before fixes). "Working" means traced end to end and covered by tests against fakes; nothing is proven against live vendors.
 
@@ -21,4 +21,4 @@ Statuses describe the code as audited (before fixes). "Working" means traced end
 | Learning & analytics | Working | `analyze_performance`, `/performance` | E2E demo |
 | Erasure | Working (direct action); job Dead | `settings/privacy/actions.ts` | COMP-001 |
 | Migrations in deploy | Partial | `migrate.yml` | OPS-101 |
-| Billing | Missing | — | AUDIT.md B-15 |
+| Billing | Missing | – | AUDIT.md B-15 |

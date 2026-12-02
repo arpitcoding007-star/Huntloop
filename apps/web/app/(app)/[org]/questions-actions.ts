@@ -84,7 +84,7 @@ export async function answerQuestionAction(
 
       await recordSignal(db, orgId, { kind: "question_answered", subjectType: "question", note: q.key });
       revalidatePath(`/${org}`, "layout");
-      return ok(undefined, preference ? "Thanks — Huntloop will work that way for you. Change it any time under Settings → You." : "Thanks — noted.");
+      return ok(undefined, preference ? "Thanks, Huntloop will work that way for you. Change it any time under Settings → You." : "Thanks, noted.");
     },
     PERSONAL,
   );

@@ -152,7 +152,7 @@ export function cutRelease(md, currentVersion, date, options = {}) {
   const version = bumpVersion(currentVersion, level ?? "major", options);
   const merged = mergeSections(sections);
   const released =
-    `## [${version}] — ${date}\n\n` +
+    `## [${version}] – ${date}\n\n` +
     (intro ? `${intro}\n\n` : "") +
     merged.map((s) => `### ${s.title}\n${s.entries.join("\n")}\n`).join("\n") +
     "\n";
@@ -173,7 +173,7 @@ export function changelogProblems(md, packageVersion) {
       problems.push(`[Unreleased] has a heading the release cannot classify: "${s.title}" (use one of: ${CATEGORIES.map((c) => c.title).join(", ")})`);
     }
   }
-  const versions = [...md.replace(/\r\n/g, "\n").matchAll(/^## \[([^\]]+)\](?:\s*[—-]\s*(\S+))?/gm)]
+  const versions = [...md.replace(/\r\n/g, "\n").matchAll(/^## \[([^\]]+)\](?:\s*[—–-]\s*(\S+))?/gm)]
     .map((m) => ({ version: m[1], date: m[2] ?? null }))
     .filter((r) => r.version !== "Unreleased");
   for (const r of versions) {

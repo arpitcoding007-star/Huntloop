@@ -42,7 +42,7 @@ Automatically, on every deployment that carries a change:
 
 1. A push to `main` runs CI.
 2. When CI passes, `.github/workflows/release.yml` runs `scripts/release.mjs`:
-   - `[Unreleased]` becomes `## [X.Y.Z] — YYYY-MM-DD` (UTC), with repeated
+   - `[Unreleased]` becomes `## [X.Y.Z] – YYYY-MM-DD` (UTC), with repeated
      headings merged in the order above, and a new empty `[Unreleased]`;
    - the version is set in `package.json`, `apps/web/package.json` and
      `package-lock.json`;

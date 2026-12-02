@@ -430,7 +430,7 @@ export const metadata = {
   /* `absolute`: the root layout's template appends "· Huntloop", which on the
      one page whose title already opens with the name read "Huntloop — … ·
      Huntloop" in every tab and search result. */
-  title: { absolute: "Huntloop — know who needs you before you reach out" },
+  title: { absolute: "Huntloop: know who needs you before you reach out" },
   description:
     "Huntloop finds the companies with a reason to hear from you, shows the evidence, and drafts the first message.",
   alternates: { canonical: "/" },

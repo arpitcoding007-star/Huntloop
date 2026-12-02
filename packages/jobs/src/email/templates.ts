@@ -117,11 +117,11 @@ ${block.footer.map((f) => `<p style="font-size:12px;line-height:1.5;color:${C.mu
     "",
     ...block.paragraphs,
     ...(block.list?.length
-      ? ["", ...block.list.map((i) => `- ${i.title}${i.detail ? ` — ${i.detail}` : ""}${i.href ? `\n  ${i.href}` : ""}`)]
+      ? ["", ...block.list.map((i) => `- ${i.title}${i.detail ? ` – ${i.detail}` : ""}${i.href ? `\n  ${i.href}` : ""}`)]
       : []),
     ...(block.cta ? ["", `${block.cta.label}: ${block.cta.href}`] : []),
     "",
-    "—",
+    "–",
     ...block.footer,
   ].join("\n");
 
@@ -152,7 +152,7 @@ export function invitationEmail(input: {
       cta: { label: "Accept the invitation", href: input.url },
       footer: [
         `The link works once and expires ${expires}. It only works for this email address.`,
-        "If you weren't expecting this, you can ignore it — nothing happens unless you accept.",
+        "If you weren't expecting this, you can ignore it. Nothing happens unless you accept.",
       ],
     }),
   };

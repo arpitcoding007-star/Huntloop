@@ -238,7 +238,7 @@ export async function suggestSourcesAction(
     if (fresh.length === 0) {
       return ok(
         { added: 0, metered, aiConfigured: source === "live" },
-        "Nothing new — every source it suggested is already on your list.",
+        "Nothing new. Every source it suggested is already on your list.",
       );
     }
 
@@ -327,7 +327,7 @@ export async function scanSourceNowAction(
               "this workspace, so a queued scan would sit in the queue. Connect " +
               "Inngest, or point a scheduler at it."
           : "Nothing is running the scanner on this deployment. Set CRON_SECRET in " +
-              "the project's environment variables — the schedule at " +
+              "the project's environment variables, the schedule at " +
               "/api/jobs/tick refuses every request without it, so a queued scan " +
               "would never be picked up.",
       );

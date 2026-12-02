@@ -77,7 +77,7 @@ export const APPROACHES: readonly Approach[] = [
       "Both start from filters. The difference is what happens after the query returns.",
     strengths: {
       heading: "What a list tool is genuinely better at",
-      body: "Coverage and speed. A mature data provider has more companies, more contacts and more attributes than anything built on top of one, and it returns ten thousand rows in a second. If what you need is the raw set — for a market map, an addressable-market number, a territory split — that is the right tool and Huntloop is a slower, more opinionated way to get it.",
+      body: "Coverage and speed. A mature data provider has more companies, more contacts and more attributes than anything built on top of one, and it returns ten thousand rows in a second. If what you need is the raw set (for a market map, an addressable-market number, a territory split) that is the right tool and Huntloop is a slower, more opinionated way to get it.",
     },
     rows: [
       {
@@ -91,7 +91,7 @@ export const APPROACHES: readonly Approach[] = [
         other:
           "Sort by a firmographic field, or export and decide elsewhere. Timing is not something a filter can express.",
         huntloop:
-          "A trigger with the date it happened, kept separate from the date we saw it — so a six-month-old round is not presented as news.",
+          "A trigger with the date it happened, kept separate from the date we saw it, so a six-month-old round is not presented as news.",
       },
       {
         question: "What happens when the list is wrong?",
@@ -133,7 +133,7 @@ export const APPROACHES: readonly Approach[] = [
         other:
           "The email goes out. You find out from the reply, or from nothing at all.",
         huntloop:
-          "You see the claim, its label — fact, inference or unknown — and the page it came from, when you approve a message. Sent unattended, a message gets an automatic content check instead.",
+          "You see the claim, its label (fact, inference or unknown) and the page it came from, when you approve a message. Sent unattended, a message gets an automatic content check instead.",
       },
       {
         question: "Whose reputation is spending?",
@@ -167,14 +167,14 @@ export const APPROACHES: readonly Approach[] = [
       {
         question: "Who builds the list?",
         other:
-          "Often the SDR — commonly a third to a half of the week, which is an expensive researcher who also does outreach.",
+          "Often the SDR. Commonly a third to a half of the week, which is an expensive researcher who also does outreach.",
         huntloop: "Huntloop, continuously, from a profile the team can read and argue with.",
       },
       {
         question: "What happens to what they learned when they leave?",
         other: "Most of it leaves too.",
         huntloop:
-          "It is in the profile, the rules and the recorded overrides — versioned, so a score from March is still comparable.",
+          "It is in the profile, the rules and the recorded overrides. Versioned, so a score from March is still comparable.",
       },
       {
         question: "How long until it is producing?",
@@ -189,7 +189,7 @@ export const APPROACHES: readonly Approach[] = [
       },
     ],
     chooseOther:
-      "If what you are short of is *conversations* rather than *candidates* — you already know who to talk to and nobody has time to talk to them — hire the person. Huntloop makes a good SDR faster; it does not replace one.",
+      "If what you are short of is *conversations* rather than *candidates*, you already know who to talk to and nobody has time to talk to them, hire the person. Huntloop makes a good SDR faster; it does not replace one.",
   },
   {
     slug: "doing-it-manually",
@@ -228,7 +228,7 @@ export const APPROACHES: readonly Approach[] = [
       },
     ],
     chooseOther:
-      "If you have not closed ten customers yet, do it by hand. You are still learning who your buyer is, and a profile drafted before you know that is a guess Huntloop will faithfully act on. Come back when the pattern is real — the product will tell you as much on the ICP screen.",
+      "If you have not closed ten customers yet, do it by hand. You are still learning who your buyer is, and a profile drafted before you know that is a guess Huntloop will faithfully act on. Come back when the pattern is real. The product will tell you as much on the ICP screen.",
   },
 ];
 

@@ -72,7 +72,7 @@ async function pdfText(bytes: Uint8Array): Promise<string> {
   try {
     if (pdf.numPages > MAX_PDF_PAGES) {
       throw new UnreadableDocument(
-        `That PDF has ${pdf.numPages} pages. Memory reads up to ${MAX_PDF_PAGES} — save the part that matters as its own file.`,
+        `That PDF has ${pdf.numPages} pages. Memory reads up to ${MAX_PDF_PAGES}. Save the part that matters as its own file.`,
       );
     }
     /* One page at a time, rather than every page at once, so a long document

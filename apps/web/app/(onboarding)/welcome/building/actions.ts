@@ -126,7 +126,7 @@ async function runRulesStage(org: string): Promise<ScreenStageResult> {
       drafted > 0
         ? `Drafted ${drafted} scoring rule${drafted === 1 ? "" : "s"} from your triggers. ` +
           `None is active until you read it.`
-        : "Your profile is too thin to propose a specific rule yet — add a trigger or two and try from Settings → Scoring.",
+        : "Your profile is too thin to propose a specific rule yet. Add a trigger or two and try from Settings → Scoring.",
     count: drafted,
   };
 }

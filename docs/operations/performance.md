@@ -12,14 +12,14 @@ description: The budgets that exist, the work that has been done, and what has n
 npm run audit:bundle     # after a build
 ```
 
-**Budget: 275 kB gzipped**, measured at 244.6 kB — about 12% of headroom. Fails
+**Budget: 275 kB gzipped**, measured at 244.6 kB, about 12% of headroom. Fails
 CI when exceeded.
 
 ### Why this exists
 
 Adding Sentry took shared First Load JS from 103 kB to 185 kB. Tree-shaking
 recovered 49 kB of that, and **nobody would have known without measuring.** A
-bundle grows the way a room gets untidy — never in one noticeable step.
+bundle grows the way a room gets untidy, never in one noticeable step.
 
 The Next 16 upgrade made it urgent: `next build` no longer prints a First Load
 JS column at all, so the number that used to be visible on every build is now
@@ -27,13 +27,13 @@ visible on no build.
 
 ### What is measured, and what is deliberately not
 
-**Measured:** `rootMainFiles` + `polyfillFiles` from the build manifest — the
+**Measured:** `rootMainFiles` + `polyfillFiles` from the build manifest, the
 chunks loaded on **every** route, by **every** visitor, before anything
 page-specific.
 
 | Excluded | Why |
 |---|---|
-| The proxy bundle | `NEXT_PUBLIC_*` variables are inlined at build time, so with the empty credentials CI builds with, the bundler proves the Supabase branch in `proxy.ts` is dead and drops it — **125 kB in CI against 154 kB in production.** A budget reading that number would police a bundle nobody ships |
+| The proxy bundle | `NEXT_PUBLIC_*` variables are inlined at build time, so with the empty credentials CI builds with, the bundler proves the Supabase branch in `proxy.ts` is dead and drops it. **125 kB in CI against 154 kB in production.** A budget reading that number would police a bundle nobody ships |
 | Per-route chunks | They vary with what a page imports, and a budget that fires when someone adds a screen teaches people to raise the budget |
 
 Gzipped, not raw: raw is 787 kB where gzip is 245 kB, and gzip is the more
@@ -45,11 +45,11 @@ conservative of the two available units.
 |---|---|
 | PostHog server-side (`posthog-node`) rather than `posthog-js` | ~50 kB |
 | Sentry Session Replay never added to the integration list | ~49 kB (measured against an older SDK; zero today, because the code is not in the module graph at all) |
-| `bundleSizeOptimizations` kept even though it currently changes nothing | Insurance — the condition it guards is one line in another file |
+| `bundleSizeOptimizations` kept even though it currently changes nothing | Insurance: the condition it guards is one line in another file |
 
 {% hint style="info" %}
 The Sentry tree-shaking config is documented in `next.config.ts` with the
-**measurement that showed it changes nothing today** — two clean builds, `.next`
+**measurement that showed it changes nothing today**: two clean builds, `.next`
 deleted between them, 1013.9 kB of client chunks either way. It is kept because
 it costs nothing and the day someone adds `Sentry.replayIntegration()` it starts
 mattering again. That is the house style: record the measurement, not the
@@ -72,7 +72,7 @@ Two changes: functions moved to `syd1`, and the public plans are read without a 
 | Provider registry memoised per process | A serverless instance handles many jobs; three adapters per job is pointless |
 | Per-capability provider cache | 24 h to 90 d; a cache hit costs zero credits |
 | `contact_frequency` denormalised | The alternative is a four-table aggregate on the hottest path in the system |
-| Prompt caching | The biggest AI cost lever — see [Observability](observability.md#the-analytics-screen) |
+| Prompt caching | The biggest AI cost lever. See [Observability](observability.md#the-analytics-screen) |
 
 ## Engine performance
 
@@ -90,7 +90,7 @@ Two changes: functions moved to `syd1`, and the public plans are read without a 
 
 ## Database indexes
 
-Every migration adds the indexes its own access patterns need — partial indexes
+Every migration adds the indexes its own access patterns need, partial indexes
 for "due" and "pending" queries (`sources_due_idx`, `job_executions_due_idx`,
 `enrollments_due_idx`, `merge_candidates_pending_idx`,
 `discovery_queries_due_idx`, `learning_findings_pending_idx`,
@@ -110,7 +110,7 @@ rules and prompt version.
 | **No CSV import benchmark** | `/imports` is untested at volume |
 {% endhint %}
 
-The first of these to fix is query plans — it needs one environment variable,
+The first of these to fix is query plans. It needs one environment variable,
 and everything else in this list is easier once it exists.
 
 ## Related

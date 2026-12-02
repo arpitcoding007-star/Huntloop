@@ -207,7 +207,7 @@ A small panel docked bottom-left above the account area on desktop, and a sheet 
 
   | # | Milestone | Done when | Value line shown |
   |---|---|---|---|
-  | 1 | Account ready | Membership exists | — |
+  | 1 | Account ready | Membership exists | – |
   | 2 | Huntloop understands your business | Business profile confirmed, or research done | "Scores are measured against this" |
   | 3 | First companies worth pursuing | `firstOpportunityAt` | "See who fits, and why now" |
   | 4 | First contact found | A contact with a verified email exists | "Reach the right person" |
@@ -327,7 +327,7 @@ The owner asked (3 Dec) to keep **Learn** in the sidebar and add an **AI Assista
 | **Outreach** | Drafts & campaigns, Inbox, Log (tab) | Engage → Outreach, Inbox, Outreach log |
 | **Pipeline** | Board / Table | Engage → Pipeline |
 | **Learn** | Performance, Intelligence (market + competitors), What we've learned, Experiments (**new** page over the rule and habit tests of 0081–0082), Prospect demand, Memory · **AI Assistant**: Conversations (full page), Business knowledge (Product + ICP), AI context, Preferences & instructions, Assistant settings | Learn + Company → Product, ICP, Competitors |
-| **Exchange** | Unchanged, behind its flag | — |
+| **Exchange** | Unchanged, behind its flag | – |
 | **Settings** | Overview (with search) · **Workspace**: General, You (profile, notifications), Team, Usage & activity · **Outbound**: Mailboxes & domains, Sending rules · **Data**: Scoring, Integrations, Data & privacy · **Admin**: Engine, AI spend | Settings + Team + Operate |
 
 * **The AI Assistant** is both the top-bar panel and Learn → AI Assistant (§6.5). `/assistant` stays as the full-page route.

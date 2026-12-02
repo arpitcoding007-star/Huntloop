@@ -47,10 +47,10 @@ const WORD: Record<Priority, string> = {
 
 /** Spelled out for the accessible name — "WATCH" alone is ambiguous read aloud. */
 const MEANING: Record<Priority, string> = {
-  hot: "Hot — strong fit, strong pain, strong recent trigger",
-  warm: "Warm — good fit, reasonable pain, weaker trigger",
-  watch: "Watch — possible fit, insufficient evidence so far",
-  ignore: "Ignore — poor fit",
+  hot: "Hot: strong fit, strong pain, strong recent trigger",
+  warm: "Warm: good fit, reasonable pain, weaker trigger",
+  watch: "Watch: possible fit, insufficient evidence so far",
+  ignore: "Ignore: poor fit",
 };
 
 export function PriorityBadge({

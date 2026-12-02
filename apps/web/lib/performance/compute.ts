@@ -290,7 +290,7 @@ export function median(values: number[]): number | null {
   return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
 }
 
-const pct = (r: number | null) => (r === null ? "—" : `${Math.round(r * 100)}%`);
+const pct = (r: number | null) => (r === null ? "–" : `${Math.round(r * 100)}%`);
 const within = (iso: string, w: PerfWindow) => {
   const t = Date.parse(iso);
   return t >= w.from.getTime() && t < w.to.getTime();

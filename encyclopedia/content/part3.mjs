@@ -27,7 +27,7 @@ export const PART3 = [
       y: "A seller’s hardest question is “what should I do next?”. Answering it well is worth more than any feature.",
       u: "Every seller, several times a day. The sidebar shows the count.",
       h: "Items come in four groups (conversations, follow-ups, opportunities, workspace) and thirteen kinds, listed below. Ranking uses fixed rules over facts you can see, not an AI model, so it can always explain itself and costs nothing. You can switch between your own work and the team’s, snooze items, or log a touch. From the keyboard, j and k (or the arrow keys) move through the queue, Enter follows an item’s action and s snoozes it; the keys act only when an item itself has focus, so typing is never taken over. The daily digest email uses exactly the same ranking.",
-      x: "“Reply from Dana at Northwind — positive — answer within the day.” “Brightside: quiet for 4 business days after your email.”",
+      x: "“Reply from Dana at Northwind, positive, answer within the day.” “Brightside: quiet for 4 business days after your email.”",
       c: ["snooze", "log-activity", "digest", "inbox", "next-step"],
     }),
     SHOT("fig-shot-needs-you", "Needs you", "needs", "Needs you, grouped by conversation, follow-up and new opportunity, each saying why it appears.", 84, { y: -45 }),
@@ -60,7 +60,7 @@ export const PART3 = [
     E("next-step", "Next steps with due dates", "B", "", {
       where: "Set next step · Edit · Done · Clear",
       w: "A single next action on an opportunity, with a due date, that resurfaces in Needs you when due. A follow-up reminder period can be set in General settings.",
-      x: "“Send pricing to Dana — due Friday.”",
+      x: "“Send pricing to Dana, due Friday.”",
       c: ["needs-you", "log-activity"],
     }),
     E("timeline", "Activity timeline", "B", "", {

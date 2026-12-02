@@ -1,4 +1,4 @@
-# Pass 15 — summary
+# Pass 15: summary
 
 **Commit audited:** `main` @ `8021d3f` + uncommitted working tree (2026-11-01). Production serves `8021d3f`; nothing from this session is deployed.
 
@@ -12,9 +12,9 @@ Browser → Vercel (Next.js, `proxy.ts` guard + CSP) → Server Components/Actio
 See 02_FEATURES.md. Working in code and tests: discovery, scoring, sequences and the send safety chain, reply handling, approvals, analytics. Partial: hiring signals, site facts, merge review, company removal, enrichment, CRM. Dead: `purge_contact_data` (by design; erasure runs through `erase_contact_for_org`). Missing: billing, legal facts, signed-in E2E.
 
 ## D–G. Counts
-- **Critical 0** — no cross-tenant path, leaked secret or auth bypass found. The new merge actions are org-checked twice (action + `merge_companies_for_org`).
-- **High 11** — production origin (PROD-001); removed/merged companies keep emailing (SEC-101); merge loses evidence (FLOW-102); evidence overclaims from the two free signal sources added this session (TRUST-101, TRUST-102/103); `enrich_person` outside the budget (PROV-003, regressed); failed reply classification (AI-009); warm-up cap churn (DB-101); approval can't release a gated message (OUT-011); research facts accept any URL (AI-002b); model links in unreviewed email (AI-007, mostly mitigated).
-- **Medium 25**, **Low 14** — see 03_FINDINGS.md.
+- **Critical 0**: no cross-tenant path, leaked secret or auth bypass found. The new merge actions are org-checked twice (action + `merge_companies_for_org`).
+- **High 11**: production origin (PROD-001); removed/merged companies keep emailing (SEC-101); merge loses evidence (FLOW-102); evidence overclaims from the two free signal sources added this session (TRUST-101, TRUST-102/103); `enrich_person` outside the budget (PROV-003, regressed); failed reply classification (AI-009); warm-up cap churn (DB-101); approval can't release a gated message (OUT-011); research facts accept any URL (AI-002b); model links in unreviewed email (AI-007, mostly mitigated).
+- **Medium 25**, **Low 14**. See 03_FINDINGS.md.
 
 ## H. Missing systems
 Billing; signed-in/real-DB E2E; live vendor verification; erasure intake UI beyond the direct action; provider budget reservation.
@@ -52,19 +52,19 @@ The current one. Close the soft-delete propagation in the database (triggers, no
 - **Performance:** fine at current scale; missing route skeletons and pruning.
 - **UX:** coherent design system; destructive merge lacked a confirm.
 - **Integrations:** shapes unverified live (Apollo, HubSpot).
-- **Production readiness:** not ready — origin TLS, no driver, no keys, 0048 unapplied.
+- **Production readiness:** not ready: origin TLS, no driver, no keys, 0048 unapplied.
 - **Maintainability:** high; very well commented and tested.
 
 ## TOP 10 TO FIX FIRST
 | # | Problem | Evidence | Impact | Depends on | Action |
 |---|---|---|---|---|---|
-| 1 | Removed/merged companies keep emailing | SEC-101 | Email without consent | — | DB trigger + guards |
-| 2 | Merge drops evidence | FLOW-102 | Survivor under-evidenced | — | Move evidence in merge |
+| 1 | Removed/merged companies keep emailing | SEC-101 | Email without consent | – | DB trigger + guards |
+| 2 | Merge drops evidence | FLOW-102 | Survivor under-evidenced | – | Move evidence in merge |
 | 3 | Production origin fails TLS | PROD-001 | Links unusable | Vercel access | Certificate or site URL |
-| 4 | Site facts overclaim | TRUST-101 | Guesses as facts | — | Tighten detectors |
-| 5 | Job-board postings overclaim and never expire | TRUST-102/103 | Stale/foreign hiring signals | — | Ownership check, expiry |
-| 6 | `enrich_person` outside budget | PROV-003 | Unmetered spend | — | Unwire until routed via providers |
-| 7 | Classification failure keeps sequence | AI-009 | Follow-up after a reply | — | Stop on failure |
-| 8 | Approval can't release gated message | OUT-011 | Sends stuck | — | Gate only unapproved |
+| 4 | Site facts overclaim | TRUST-101 | Guesses as facts | – | Tighten detectors |
+| 5 | Job-board postings overclaim and never expire | TRUST-102/103 | Stale/foreign hiring signals | – | Ownership check, expiry |
+| 6 | `enrich_person` outside budget | PROV-003 | Unmetered spend | – | Unwire until routed via providers |
+| 7 | Classification failure keeps sequence | AI-009 | Follow-up after a reply | – | Stop on failure |
+| 8 | Approval can't release gated message | OUT-011 | Sends stuck | – | Gate only unapproved |
 | 9 | Warm-up cap churn | DB-101 | Queue churn | 0048 | Defer to midnight |
-| 10 | Research facts accept any URL | AI-002b | Invented sources as facts | — | Domain check |
+| 10 | Research facts accept any URL | AI-002b | Invented sources as facts | – | Domain check |

@@ -73,7 +73,7 @@ export function PipelineTable({
       sortable: true,
       render: (o) => {
         const cents = extras[o.id]?.valueCents;
-        return cents ? <span className="hl-tabular">{Math.round(cents / 100).toLocaleString("en-US")}</span> : <span className="text-fg-faint">—</span>;
+        return cents ? <span className="hl-tabular">{Math.round(cents / 100).toLocaleString("en-US")}</span> : <span className="text-fg-faint">–</span>;
       },
     },
     {
@@ -82,7 +82,7 @@ export function PipelineTable({
       sortable: true,
       render: (o) => {
         const x = extras[o.id];
-        if (!x?.nextStep) return <span className="text-fg-faint">—</span>;
+        if (!x?.nextStep) return <span className="text-fg-faint">–</span>;
         return (
           <span>
             {x.nextStep}

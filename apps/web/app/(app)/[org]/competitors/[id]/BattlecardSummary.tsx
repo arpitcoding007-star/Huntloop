@@ -54,8 +54,8 @@ export function BattlecardSummary({ org, id, canAsk }: { org: string; id: string
 
       {!result && !error && (
         <p className="mt-1.5 text-caption text-fg-muted">
-          A model reads what is on this page — your team&apos;s notes, the deals won and lost, and what they
-          say about themselves — and writes what to know before a call. It cannot add a number.
+          A model reads what is on this page (your team&apos;s notes, the deals won and lost, and what they
+          say about themselves) and writes what to know before a call. It cannot add a number.
         </p>
       )}
       {error && <FormMessage result={{ ok: false, error }} className="mt-2" />}

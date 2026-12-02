@@ -11,7 +11,7 @@ description: The controls that stop Huntloop being a spam cannon, and where each
 {% hint style="info" %}
 **Every control here is enforced at the database, not in the sending handler.**
 A rule that lives in one code path is a rule the second code path does not
-have — and there are already three ways a message gets sent
+have: and there are already three ways a message gets sent
 (`advance_enrollments`, `schedule_sends`, a manual reply).
 {% endhint %}
 
@@ -19,7 +19,7 @@ have — and there are already three ways a message gets sent
 
 The per-mailbox cap answers *"how much may this mailbox send"*, which is a
 deliverability question. Nothing answered *"how often may we contact this
-**person**"* — and with three campaigns and two sequences, nothing prevented one
+**person**"*: and with three campaigns and two sequences, nothing prevented one
 contact receiving three unrelated emails on a Tuesday.
 
 That is not a compliance edge case. It is the ordinary behaviour of an
@@ -34,7 +34,7 @@ already behaving reasonably and a hard stop for one who is not**.
 |---|---|---|
 | `min_days_between_contacts` | 2 | Minimum days between two outbound messages to one address, across every campaign |
 | `max_sends_per_contact_30d` | 6 | Maximum messages to one address in a rolling 30 days |
-| `max_contacts_per_company` | 3 | Maximum people at one company with an open sequence — stops the "email nine people at once" pattern, which is the fastest route to a domain block |
+| `max_contacts_per_company` | 3 | Maximum people at one company with an open sequence. Stops the "email nine people at once" pattern, which is the fastest route to a domain block |
 | `max_sends_per_day` | `NULL` | Org-wide daily ceiling above the per-mailbox caps. `NULL` keeps the pre-existing behaviour |
 
 ## `can_contact()`
@@ -71,7 +71,7 @@ for exactly the window in which a sequence sends again.
 
 | Guarantee | Mechanism |
 |---|---|
-| A send that did not happen cannot be recorded as sent | `messages_sent_has_provider_id` — a `CHECK` |
+| A send that did not happen cannot be recorded as sent | `messages_sent_has_provider_id`: a `CHECK` |
 | The same message is never sent twice | Idempotent send; `sent_at` is the proof |
 | A mailbox cannot exceed its daily allowance | `claim_mailbox_send()` claims atomically |
 | A message cannot send at autonomy 0–1 without approval | `send_message` refuses it outright |
@@ -82,7 +82,7 @@ for exactly the window in which a sequence sends again.
 Every message carries `List-Unsubscribe` and
 `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, plus a footer link.
 
-* **`POST` acts immediately** — the one-click POST comes from the mail client,
+* **`POST` acts immediately**: the one-click POST comes from the mail client,
   which is an explicit user action.
 * **`GET` does not act.** Mail clients and security scanners prefetch links; a
   GET that unsubscribed would remove people who never clicked anything.
@@ -92,11 +92,11 @@ Every message carries `List-Unsubscribe` and
 {% hint style="danger" %}
 Gmail and Yahoo **require** working one-click unsubscribe from bulk senders. A
 dead unsubscribe link converts somebody who wanted to leave quietly into
-somebody pressing "report spam" — charged to the sending domain and to every
+somebody pressing "report spam". Charged to the sending domain and to every
 other campaign running from it.
 {% endhint %}
 
-## Erasure — and the trap
+## Erasure: and the trap
 
 `erase_contact()` / `erase_contact_for_org()` answer *"delete everything you
 have about me"*.
@@ -104,7 +104,7 @@ have about me"*.
 {% hint style="warning" %}
 **The naive implementation deletes the suppression too, which makes the person
 contactable again.** `0017` is most careful about exactly this. The suppression
-survives erasure — it is the record that they asked not to be contacted, not
+survives erasure. It is the record that they asked not to be contacted, not
 data *about* them in the sense the request means.
 {% endhint %}
 
@@ -115,7 +115,7 @@ its wrapper and service-role otherwise.
 
 ## Retention
 
-`contact_retention_days` — per org, **`NULL` by default**.
+`contact_retention_days`: per org, **`NULL` by default**.
 
 {% hint style="info" %}
 `NULL` means "keep indefinitely", and that is the honest default. Silently
@@ -156,7 +156,7 @@ campaign *create* action does not accept an autonomy level at all.
 
 ## What Huntloop deliberately does not do
 
-* **No shared sending infrastructure.** Bring your own mailbox — the
+* **No shared sending infrastructure.** Bring your own mailbox, the
   deliverability consequences land on the sender who chose to send.
 * **No deliverability tooling** (warm-up, rotation, seed lists).
 * **No website visitor identification.** Not modelled; a GDPR review would come
@@ -165,4 +165,4 @@ campaign *create* action does not accept an autonomy level at all.
 ## Related
 
 * [Privacy and data handling](privacy.md)
-* [Core workflows — outreach](../product/core-workflows.md#5-outreach)
+* [Core workflows: outreach](../product/core-workflows.md#5-outreach)

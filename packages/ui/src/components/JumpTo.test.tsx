@@ -165,7 +165,7 @@ describe("the sidebar's ⌘K palette", () => {
     },
   ];
 
-  it("binds nothing without a palette to open — the NAV-03 rule", () => {
+  it("binds nothing without a palette to open, the NAV-03 rule", () => {
     render(<Sidebar sections={sections} activeHref="" />);
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     expect(screen.queryByRole("option")).toBeNull();

@@ -59,7 +59,7 @@ table, so the answers can be imported later.
 | 8 | Your role | Founder / Ops / Finance / Engineering / Other | `buyer_profiles.role` |
 | 9 | Work email | Email | used only for the intro |
 | 10 | **May we introduce you to up to 3 providers that fit?** | Yes, I'll choose which / Yes, any that fit / No, just send me a shortlist | visibility level 3 / 3 / 1 |
-| — | Privacy line | Text | "We use your answers only to find providers for you. We never share your name or email with a provider until you say yes to that provider. Reply 'delete' at any time and we'll remove your answers." |
+| – | Privacy line | Text | "We use your answers only to find providers for you. We never share your name or email with a provider until you say yes to that provider. Reply 'delete' at any time and we'll remove your answers." |
 
 Question 10 is the most important field. It is the consent model from spec §5,
 tested with real people.

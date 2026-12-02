@@ -48,7 +48,7 @@ export default function AcceptableUsePage() {
           </li>
           <li>
             Misrepresent who you are, who you work for, or why you are
-            writing — including false sender names, misleading subject lines
+            writing: including false sender names, misleading subject lines
             and fabricated prior relationships.
           </li>
           <li>
@@ -70,7 +70,7 @@ export default function AcceptableUsePage() {
         <ul className="ml-5 list-disc space-y-1.5">
           <li>
             Upload personal data you have no lawful basis to process, or
-            special-category data — health, religion, politics, sexual
+            special-category data: health, religion, politics, sexual
             orientation, union membership, biometrics. Huntloop is not built
             for it and asking it to hold such data breaches this policy.
           </li>
@@ -99,7 +99,7 @@ export default function AcceptableUsePage() {
           </li>
           <li>
             Attempt to reach another workspace&rsquo;s data, or test for the
-            ability to. If you believe you have found a way, tell us — see
+            ability to. If you believe you have found a way, tell us. See
             below.
           </li>
           <li>
@@ -118,8 +118,8 @@ export default function AcceptableUsePage() {
         <p>
           We may suspend sending, suspend an account, or terminate it,
           depending on severity and whether it is repeated. Where sending is
-          the problem, we will normally stop sending first and talk second —
-          a deliverability complaint affects every other customer sending from
+          the problem, we will normally stop sending first and talk second.
+          A deliverability complaint affects every other customer sending from
           the same infrastructure, so it cannot wait for a conversation.
         </p>
       </Section>

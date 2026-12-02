@@ -63,7 +63,7 @@ export function NotificationsForm({
           <span>
             Daily “Needs you” summary
             <span className="mt-0.5 block text-caption text-fg-muted">
-              The top of your queue — replies waiting, drafts to approve, follow-ups due. Only on
+              The top of your queue: replies waiting, drafts to approve, follow-ups due. Only on
               days something needs you.
             </span>
           </span>

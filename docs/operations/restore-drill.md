@@ -37,7 +37,7 @@ DATABASE_URL="postgres://…production…" npm run db:restore-check
 
 Keep the `count` lines. They are what the restored copy is compared with.
 The `must` lines should all say `ok`; if one does not, that is a finding about
-production, not about the drill — stop and fix it first.
+production, not about the drill. Stop and fix it first.
 
 ## 2. Restore into the throwaway project
 
@@ -58,12 +58,12 @@ It checks, and exits 1 if any fails:
 | `schema-latest` | The backup predates the newest migration. Apply the missing ones in order (`npm run migrate --workspace @huntloop/db` with `DATABASE_URL` set to the copy), then re-run |
 | `rls-on` | A tenant table came back without row-level security: every member could read every workspace |
 | `views-invoker` | A view runs as its owner, not the caller, and so ignores row-level security |
-| `same-org:*` | A row's parent belongs to another workspace — data crossed tenants |
+| `same-org:*` | A row's parent belongs to another workspace, data crossed tenants |
 | `orphan-memberships` | A membership points at a workspace that is not there |
 
 Then compare the `count` lines with step 1. Fewer rows than production had
 at the recovery point is a failed restore, however green the checks are.
-Rows created after the recovery point are expected to be missing — that gap
+Rows created after the recovery point are expected to be missing, that gap
 is the recovery point objective, made visible.
 
 ## 4. Prove isolation on the copy

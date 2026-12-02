@@ -38,7 +38,7 @@ const BASE = "https://api.hubapi.com";
  */
 const DEAL_PROPERTIES = [
   { name: "huntloop_score", label: "Huntloop score", type: "number", fieldType: "number" },
-  { name: "huntloop_why_now", label: "Huntloop — why now", type: "string", fieldType: "textarea" },
+  { name: "huntloop_why_now", label: "Huntloop: why now", type: "string", fieldType: "textarea" },
   { name: "huntloop_evidence_url", label: "Huntloop opportunity", type: "string", fieldType: "text" },
 ] as const;
 

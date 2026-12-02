@@ -11,7 +11,7 @@ guards, and its current gaps.
 
 ***
 
-## 1. Discovery — finding companies
+## 1. Discovery: finding companies
 
 **Three ways in, one destination.**
 
@@ -32,7 +32,7 @@ flowchart LR
 ### Provider search
 
 `discover_companies` translates the ICP into provider filters
-(`packages/db/src/discovery.ts` — criteria that cannot be mapped are *reported*,
+(`packages/db/src/discovery.ts`: criteria that cannot be mapped are *reported*,
 not dropped), pages through the provider, and writes `discovery_results` and
 `companies`.
 
@@ -99,7 +99,7 @@ flowchart TD
 * `enrich_company` **fills blanks only** and writes sourced evidence for each
   field. It does not overwrite what a human or a more trusted source supplied.
 * `contact_points` carry a confidence and a verification status.
-  ZeroBounce's eight statuses map **conservatively** — a score is kept and
+  ZeroBounce's eight statuses map **conservatively**. A score is kept and
   attributed but never promoted to "verified".
 * Entity resolution, merge candidates, merge execution and person enrichment
   are **complete, tested and inert**: nothing enqueues them.
@@ -107,7 +107,7 @@ flowchart TD
 
 ***
 
-## 3. Signals — why now
+## 3. Signals: why now
 
 | Signal type | Source | Status |
 |---|---|---|
@@ -115,9 +115,9 @@ flowchart TD
 | Source-derived triggers | `scan_source` then `extract_signals` | Built, cron-gated |
 | Funding | `company.enrich` funding fields | Built |
 | Competitor mentions | `resolve_competitor_mentions` | Built |
-| Job change | — | Not modelled |
-| Intent data (Bombora-style) | — | Not modelled |
-| Website visitor ID | — | Not modelled (GDPR review first) |
+| Job change | – | Not modelled |
+| Intent data (Bombora-style) | – | Not modelled |
+| Website visitor ID | – | Not modelled (GDPR review first) |
 
 Signals land as `company_triggers` rows with timestamps, and as `evidence`.
 Freshness decays, and `explain_why_now` (Opus) turns the recent ones into the
@@ -159,8 +159,8 @@ or a rule changes underneath existing scores (`0023`: `request_score_recompute`,
 `claim_due_recomputes`, `advance_recompute`, `fail_recompute`).
 
 {% hint style="info" %}
-**Known product gap.** Three independent ranked signals exist — `priority`,
-`opportunity_scores.score`, and `contact_fit_scores.score` — and nothing
+**Known product gap.** Three independent ranked signals exist, `priority`,
+`opportunity_scores.score`, and `contact_fit_scores.score`, and nothing
 composes them into a single "who next, why, and what do I do".
 {% endhint %}
 
@@ -199,11 +199,11 @@ deliberately **no way to enrol and raise autonomy in one call**.
 
 Safety, all enforced in Postgres (`0017`):
 
-* `can_contact()` — suppression list and per-contact cadence caps
-* `record_contact_send()` / `record_contact_reply()` — rolled *after* the
+* `can_contact()`: suppression list and per-contact cadence caps
+* `record_contact_send()` / `record_contact_reply()`, rolled *after* the
   provider accepted, never before
-* `claim_mailbox_send()` — per-mailbox daily allowance claimed atomically
-* `is_suppressed()`, `record_unsubscribe()` — unsubscribe is a public route
+* `claim_mailbox_send()`: per-mailbox daily allowance claimed atomically
+* `is_suppressed()`, `record_unsubscribe()`: unsubscribe is a public route
 
 Sending is idempotent; `messages.sent_at` is the proof.
 
@@ -252,13 +252,13 @@ missed hour costs nothing.
 
 {% hint style="info" %}
 The loop is complete in code. What it lacks is **outcome volume**, which is
-gated on the heartbeat and on discovery having a trigger — not on more code.
+gated on the heartbeat and on discovery having a trigger, not on more code.
 {% endhint %}
 
 ***
 
 ## Related
 
-* [The engine](../architecture/engine.md) — the queue and runner underneath all of this
-* [Feature reference](features.md) — status per capability
+* [The engine](../architecture/engine.md): the queue and runner underneath all of this
+* [Feature reference](features.md): status per capability
 * [AI subsystem](../architecture/ai.md)

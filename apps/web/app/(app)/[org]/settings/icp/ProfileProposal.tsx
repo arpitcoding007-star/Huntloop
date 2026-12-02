@@ -54,7 +54,7 @@ export function ProfileProposal({
         title="Suggested from your decisions"
         description={`From ${proposal.basis.accepted} companies you took on${
           proposal.basis.declined ? ` and ${proposal.basis.declined} you marked not a fit` : ""
-        }. Counted, not guessed — each line names the companies behind it.`}
+        }. Counted, not guessed. Each line names the companies behind it.`}
       />
       <CardBody className="space-y-4">
         {proposal.items.length === 0 ? (

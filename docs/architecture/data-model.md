@@ -1,5 +1,5 @@
 ---
-description: Every entity — who creates it, who reads it, how it lives and dies.
+description: Every entity, who creates it, who reads it, how it lives and dies.
 ---
 
 # Data model
@@ -76,12 +76,12 @@ erDiagram
 | **AI run** | `ai_runs` | `runTask` | `/analytics` | cost + latency, recorded before the call |
 | **Job** | `job_executions` | `enqueue()` | runner, `/ops` | claim / retry / backoff; at-least-once |
 | **Discovery** | `discovery_queries`, `discovery_runs`, `discovery_results` | onboarding, `schedule_discovery` | `/companies` | resumable via `page_cursor` |
-| **Rate limit** | `rate_limits` | `consume_rate_limit()` | — | read-only to tenants; no write policy |
+| **Rate limit** | `rate_limits` | `consume_rate_limit()` | – | read-only to tenants; no write policy |
 | **Public research** | `public_research` | `/discover` (anonymous) | `claim_research()` | expires; visitor addresses hashed |
 | **Audit** | `audit_logs` | `lib/data/audit.ts` | **nothing** | write-only today |
 | **Plans / usage** | `plans`, `usage_counters`, `subscriptions` | `0007` seed, `increment_usage` | pricing page, usage screen | `subscriptions` is unused |
 
-## Evidence — the epistemic core
+## Evidence: the epistemic core
 
 ```mermaid
 flowchart LR
@@ -99,9 +99,9 @@ flowchart LR
 
 | Column group | Purpose |
 |---|---|
-| `subject_type`, `subject_id` | What the claim is about — a company, a person, a competitor (`0021` widened this) |
+| `subject_type`, `subject_id` | What the claim is about. A company, a person, a competitor (`0021` widened this) |
 | `field` | Which attribute (`0020`) |
-| `claim_kind` | `fact` / `inference` / `unknown` — a `CHECK` forbids a fact with no source |
+| `claim_kind` | `fact` / `inference` / `unknown`. A `CHECK` forbids a fact with no source |
 | `confidence` | Graded, never invented |
 | `claim_hash` | Deduplication (`0022`); `merge_duplicate_evidence()` collapses repeats |
 | source columns | Where it came from, and when |
@@ -128,7 +128,7 @@ produced by the same rules version and the same prompt version.
 
 | Pair | Verdict |
 |---|---|
-| **lead vs. contact** | No conflict. There is no `leads` table. `people` + `contact_points` is the only contact model — and "lead" must not be introduced, because it would duplicate `opportunities`. |
+| **lead vs. contact** | No conflict. There is no `leads` table. `people` + `contact_points` is the only contact model, and "lead" must not be introduced, because it would duplicate `opportunities`. |
 | **company vs. account** | Only `companies` exists. "Account" appears in prose only. **One word: company.** |
 | **lead vs. opportunity** | `opportunities` is the unit; an opportunity is `(company × icp)`. |
 | **source vs. signal** | Genuinely distinct: a `source` is a monitored *place*, a `company_triggers` row is an *event* extracted from one. |

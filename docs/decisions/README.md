@@ -55,7 +55,7 @@ slice of Inngest's SDK protocol the route needs (sync and a signed call, in
 
 `tick()` is also how a test or an operator **drains** the queue, and a drain
 that keeps adding work never finishes. The cost is that every driver must
-remember to sweep — which is why the requirement is stated loudly in
+remember to sweep, which is why the requirement is stated loudly in
 `runner.ts`.
 
 ### ✅ No general REST API
@@ -77,7 +77,7 @@ RLS cannot. `SEC-ADMIN` and `check-admin-imports.ts` keep it true.
 ### ✅ 404, not 403, for a non-member
 
 "That organization exists, but you may not see it" tells anyone who can guess a
-slug which companies are customers. Applied consistently — `/api/jobs/tick` and
+slug which companies are customers. Applied consistently, `/api/jobs/tick` and
 `/api/inngest` do the same.
 
 ### ✅ The AI package never reaches a database client
@@ -94,7 +94,7 @@ make it a second path around RLS.
 **Rejected:** a `leads` table.
 
 An opportunity is `(company × icp)`, scored and evidenced. "Lead" would
-duplicate it with weaker semantics. Enforced in the vocabulary — the nav says
+duplicate it with weaker semantics. Enforced in the vocabulary, the nav says
 Opportunities, and there is no `leads` table.
 
 ### ✅ Eight named dimensions, no weights column
@@ -106,12 +106,12 @@ presenting it as "the model's arithmetic" would break the product's own central
 rule against presenting the unverified as established.
 
 The reference system this is a second draft of shipped exactly that failure in
-the other direction: six rule types, signed weights, a whole taxonomy — and the
+the other direction: six rule types, signed weights, a whole taxonomy, and the
 weight was never once used in arithmetic.
 
 `packages/db/src/rules.ts`
 
-### ✅ A rule may adjust, veto or floor — never touch a dimension
+### ✅ A rule may adjust, veto or floor: never touch a dimension
 
 Three effects, all visible, all recorded in `rule_trace` beside the untouched
 `model_score`.
@@ -142,7 +142,7 @@ create action does not accept a level at all.
 
 **Rejected:** two-way sync.
 
-A rep's stage change is a real, citable fact — recorded with its source, not
+A rep's stage change is a real, citable fact: recorded with its source, not
 silently promoted into overwriting a status Huntloop's own scoring engine owns.
 Revisiting this is [open decision #2](#open-decisions).
 
@@ -195,7 +195,7 @@ conversation with customers first.
 
 **Rejected:** enforcing immediately.
 
-A wrong CSP does not fail loudly — it blocks one script on one route and the
+A wrong CSP does not fail loudly. It blocks one script on one route and the
 page half-works. `CSP_ENFORCE=true` after a quiet week.
 
 ### ✅ Cache before budget in the provider pipeline
@@ -224,18 +224,18 @@ that has to agree with the first.
 time.
 
 **Why:** sniffing was right for one optional capability with two vendors. It
-does not survive six capabilities across three — there is no shape of a single
+does not survive six capabilities across three. There is no shape of a single
 key that expresses "Apollo for search, Hunter for email finding, ZeroBounce for
 verification". And `verifyCredentials()` is a *stronger* guarantee: it catches
 an expired key, a revoked key, and a key for the right vendor on the wrong
 account, none of which sniffing could see.
 
-`.env.example` still carries the old argument — see
+`.env.example` still carries the old argument. See
 [Documentation vs. code](../status/README.md).
 
 ### 🔄 The cron: committed → removed → committed again
 
-1. `*/5 * * * *` in `apps/web/vercel.json` — **failed to deploy** on a Hobby
+1. `*/5 * * * *` in `apps/web/vercel.json`. **Failed to deploy** on a Hobby
    account.
 2. Removed rather than slowed to daily, because a daily tick is not a slow
    engine but a stalled one, and a committed daily cron reads as a working
@@ -253,7 +253,7 @@ comments are the reason it is readable.
 
 ### 🔄 Sentry tree-shaking: `webpack()` → `bundleSizeOptimizations`
 
-Next 16 builds with Turbopack, which never calls `webpack()` — so the old block
+Next 16 builds with Turbopack, which never calls `webpack()`, so the old block
 became dead code that still read as live. The replacement was **measured and
 found to change nothing today**, and kept anyway, because the condition it
 guards is one line in another file.
@@ -272,7 +272,7 @@ These need a person, not an engineer.
 | 4 | **GDPR lawful basis** for enrichment and outreach in target geographies | Needs counsel. Affects whether EU prospecting is viable at all |
 | 5 | **Default retention periods** per org | The SQL exists; the numbers are a policy choice |
 | 6 | **Hobby vs. Pro Vercel** | Determines whether the engine can beat once a minute or once a day |
-| 7 | **The five orphaned tables** — wire them or drop them | A schema carrying tables nobody reads teaches that tables are decorative |
+| 7 | **The five orphaned tables**: wire them or drop them | A schema carrying tables nobody reads teaches that tables are decorative |
 | 8 | **[EX-1](exchange.md#ex-1--buyer-side-brand-and-domain) Exchange buyer brand:** same brand, separate brand on one app, or a separate app | Decides routing and auth before any buyer page exists |
 | 9 | **[EX-2](exchange.md#ex-2--launch-region-and-currency) Exchange launch region:** India-first or global | Decides the privacy notice, currency columns and hosting |
 | 10 | **[EX-3](exchange.md#ex-3--can-non-customers-claim-a-provider-profile) Non-customer provider profiles:** free claims or customers only | Decides whether supply exists at launch |
@@ -294,5 +294,5 @@ different, rather than assuming the first one was careless.
 ## Related
 
 * [Vision and principles](../product/vision-and-principles.md)
-* [Technical debt](../status/README.md) — the "not debt, deliberate" list
+* [Technical debt](../status/README.md): the "not debt, deliberate" list
 * [Documentation vs. code](../status/README.md)

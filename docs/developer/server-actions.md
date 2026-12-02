@@ -6,7 +6,7 @@ description: All 71 server actions, grouped by surface, with the role each one r
 
 > **Layer:** Developer · **Audience:** engineering
 
-Every write in the product. All follow the same contract — see
+Every write in the product. All follow the same contract. See
 [Backend and server actions](../architecture/backend.md).
 
 ```ts
@@ -19,7 +19,7 @@ type ActionResult<T = undefined> =
 {% hint style="warning" %}
 These are **public POST endpoints**. Next exposes an id for each to the
 browser. Every one validates its input against a Zod schema in
-`apps/web/lib/validation.ts` — `SEC-VAL` fails the build otherwise.
+`apps/web/lib/validation.ts`: `SEC-VAL` fails the build otherwise.
 {% endhint %}
 
 ## Role requirements
@@ -35,14 +35,14 @@ browser. Every one validates its input against a Zod schema in
 
 ***
 
-## Auth — `app/(auth)/actions.ts`
+## Auth: `app/(auth)/actions.ts`
 
 | Action | Notes |
 |---|---|
 | `sendMagicLink` | Rate-limited by Supabase's own sign-in limits |
 | `signInWithGoogle` | Present and working; currently hidden in the UI |
 
-## Onboarding — `app/(onboarding)/welcome/`
+## Onboarding: `app/(onboarding)/welcome/`
 
 | Action | File | Notes |
 |---|---|---|
@@ -53,7 +53,7 @@ browser. Every one validates its input against a Zod schema in
 | `saveSources` | `actions.ts` | |
 | `advanceStep` | `actions.ts` | `advance_onboarding()` |
 | `finishOnboarding` | `actions.ts` | |
-| `researchCompanyAction` | `company/actions.ts` | **Spends** — Opus + web fetch |
+| `researchCompanyAction` | `company/actions.ts` | **Spends**: Opus + web fetch |
 | `saveCompanyAction` | `company/actions.ts` | |
 | `requestJoinAction` | `company/actions.ts` | `request_to_join()` |
 | `draftIcpAction` | `icp/actions.ts` | **Spends** |
@@ -77,13 +77,13 @@ browser. Every one validates its input against a Zod schema in
 | `savePersonaAction` / `deletePersonaAction` | `settings/icp/actions.ts` | write |
 | `previewLookAlikesAction` | `settings/icp/actions.ts` | spend |
 | `saveOrgSettingsAction` | `settings/actions.ts` | **admin** |
-| `saveOrgProfileAction` | `settings/actions.ts` | **admin** — tone of voice |
+| `saveOrgProfileAction` | `settings/actions.ts` | **admin**: tone of voice |
 
 ## Sources
 
 | Action | Notes |
 |---|---|
-| `saveSourceAction` | A *pending recommendation* is `is_enabled = false` — one column, not a new concept |
+| `saveSourceAction` | A *pending recommendation* is `is_enabled = false`: one column, not a new concept |
 | `setSourceEnabledAction` | Accept or pause |
 | `deleteSourceAction` / `restoreSourceAction` | Soft delete, with a real undo |
 | `suggestSourcesAction` | **Spends** |
@@ -94,13 +94,13 @@ browser. Every one validates its input against a Zod schema in
 
 | Action | File | Notes |
 |---|---|---|
-| `analyzeUrlAction` | `analyze/actions.ts` | **Spends** — rate limit → budget → `qualify_opportunity` |
+| `analyzeUrlAction` | `analyze/actions.ts` | **Spends**: rate limit → budget → `qualify_opportunity` |
 | `whyNowAction` | `analyze/actions.ts` | **Spends** |
 | `saveQualificationAction` | `analyze/actions.ts` | Turns an analysis into a real opportunity |
 | `saveCompanyAction` / `deleteCompanyAction` | `companies/actions.ts` | |
 | `importCsvAction` | `imports/actions.ts` | |
 | `enrollOpportunitiesAction` | `opportunities/actions.ts` | Enrols; **never sends**, at any autonomy level |
-| `askAgentAction` | `opportunities/[id]/actions.ts` | **Spends** — `sales_agent` |
+| `askAgentAction` | `opportunities/[id]/actions.ts` | **Spends**: `sales_agent` |
 | `overridePriorityAction` | `opportunities/[id]/actions.ts` | `record_override()` |
 
 ## Engage
@@ -111,9 +111,9 @@ browser. Every one validates its input against a Zod schema in
 | `createSequenceAction` · `saveStepAction` · `deleteStepAction` | `outreach/actions.ts` |
 | `setThreadStatusAction` · `assignThreadAction` | `inbox/actions.ts` |
 | `replyToThreadAction` | `inbox/actions.ts` |
-| `approveMessageAction` | `inbox/actions.ts` — the autonomy 0–1 gate |
+| `approveMessageAction` | `inbox/actions.ts`: the autonomy 0–1 gate |
 | `setOpportunityStatusAction` | `pipeline/actions.ts` |
-| `unsubscribeAction` | `unsubscribe/[token]/actions.ts` — **no session required** |
+| `unsubscribeAction` | `unsubscribe/[token]/actions.ts`, **no session required** |
 
 {% hint style="info" %}
 `saveCampaignAction` accepts `autonomyLevel`, but the *create* path does not.
@@ -125,13 +125,13 @@ produce a campaign that sends without a human ever choosing that.
 
 | Action | Role |
 |---|---|
-| `inviteMemberAction` | **admin** — enforces the `seats` quota |
+| `inviteMemberAction` | **admin**: enforces the `seats` quota |
 | `revokeInvitationAction` | **admin** |
 | `setMemberRoleAction` | **admin** |
 | `removeMemberAction` | **admin** |
 | `approveJoinAction` / `declineJoinAction` | **admin** |
 | `assignOpportunityAction` | write |
-| `acceptInvitationAction` | `invite/[token]/actions.ts` — the invitee, not a member yet |
+| `acceptInvitationAction` | `invite/[token]/actions.ts`: the invitee, not a member yet |
 
 ## Learn
 
@@ -140,7 +140,7 @@ produce a campaign that sends without a human ever choosing that.
 | `requestAnalysisAction` | Enqueues `analyze_performance` via `lib/data/engine.ts` |
 | `approveFindingAction` / `rejectFindingAction` | One finding at a time, by design |
 | `saveMemoryAction` · `deleteMemoryAction` · `ingestMemoryAction` | `/memory` |
-| `draftRulesAction` | **Spends** — `draft_scoring_rules` |
+| `draftRulesAction` | **Spends**: `draft_scoring_rules` |
 | `saveRuleAction` · `setRuleActiveAction` · `deleteRuleAction` | |
 | `previewRuleAction` | Dry-runs a rule before anyone activates it |
 | `recomputeScoresAction` | `request_score_recompute()` |
@@ -164,7 +164,7 @@ produce a campaign that sends without a human ever choosing that.
 5. If it spends money, go through `lib/ai/*` (which carries the three gates) or
    `lib/data/engine.ts` (which owns the queue seam). **Never import the queue or
    the admin client directly from an action.**
-6. `npm run audit:site` — `SEC-VAL`, `SEC-SPEND`, `SEC-QUOTA`, `SEC-RATELIMIT`
+6. `npm run audit:site`: `SEC-VAL`, `SEC-SPEND`, `SEC-QUOTA`, `SEC-RATELIMIT`
    and `NAV-03` all gate on this.
 
 ## Related

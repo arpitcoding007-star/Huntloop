@@ -68,7 +68,7 @@ export async function draftProductFromWebsiteAction(
     },
     outcome.result.source === "live"
       ? "Drafted from the website. Check it, then create the product."
-      : "No model is connected, so this is a worked example — replace it before saving.",
+      : "No model is connected, so this is a worked example. Replace it before saving.",
   );
 }
 

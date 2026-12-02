@@ -121,7 +121,7 @@ export async function draftRulesAction(
          information about the profile, not about the run. */
       return ok(
         { drafted: 0, source: outcome.result.source },
-        "Nothing specific enough to propose. Add more detail to the ICP — segments, sizes, triggers — and try again.",
+        "Nothing specific enough to propose. Add more detail to the ICP (segments, sizes, triggers) and try again.",
       );
     }
 
@@ -262,7 +262,7 @@ export async function saveRuleAction(
         { id: value.id },
         saved.is_active
           ? "Rule saved. It is on, so the change applies the next time a company " +
-              "is scored — use Rescore all to apply it to opportunities you already have."
+              "is scored. Use Rescore all to apply it to opportunities you already have."
           : "Rule saved. It is off, so nothing changes until you turn it on.",
       );
     }
@@ -321,8 +321,8 @@ export async function setRuleActiveAction(
     return ok(
       undefined,
       active
-        ? "Rule activated. It applies from the next time a company is scored — " +
-          "use Rescore all to apply it to opportunities you already have."
+        ? "Rule activated. It applies from the next time a company is scored. " +
+          "Use Rescore all to apply it to opportunities you already have."
         : "Rule deactivated. Existing scores are unchanged.",
     );
   });

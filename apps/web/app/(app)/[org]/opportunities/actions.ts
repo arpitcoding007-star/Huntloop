@@ -107,8 +107,8 @@ export async function enrollOpportunitiesAction(
      deliberate selection and well below a request that would time out. */
   if (ids.length > MAX_PER_CALL) {
     return fail(
-      `That is ${ids.length} opportunities in one go. Add up to ${MAX_PER_CALL} at a time — ` +
-        `the campaign will still be there for the rest.`,
+      `That is ${ids.length} opportunities in one go. Add up to ${MAX_PER_CALL} at a time. ` +
+        `The campaign will still be there for the rest.`,
     );
   }
 
@@ -252,6 +252,6 @@ function describe(enrolled: number, alreadyIn: number, name: string, status: str
   const next =
     status === "active"
       ? ". The first step is due on the next run."
-      : `. Nothing sends while the campaign is ${status} — start it from Outreach.`;
+      : `. Nothing sends while the campaign is ${status}. Start it from Outreach.`;
   return `${added}${overlap}${next}`;
 }

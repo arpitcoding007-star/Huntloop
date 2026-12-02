@@ -63,7 +63,7 @@ export default async function AssistantPage({
     <div className="hl-page max-w-[1180px]">
       <PageHeader
         title="Conversations"
-        description={<>Questions about your pipeline, answered from your own workspace — every answer shows what it rests on</>}
+        description={<>Questions about your pipeline, answered from your own workspace. Every answer shows what it rests on</>}
       />
 
       {source !== "live" && (

@@ -115,7 +115,7 @@ export default async function AnalyticsPage({
             tone="brand"
             hint={
               spend.truncated
-                ? `At least ${spend.runCount.toLocaleString()} runs — more than this screen reads, so the total is a floor`
+                ? `At least ${spend.runCount.toLocaleString()} runs: more than this screen reads, so the total is a floor`
                 : `${spend.runCount.toLocaleString()} run${spend.runCount === 1 ? "" : "s"}`
             }
           />
@@ -123,7 +123,7 @@ export default async function AnalyticsPage({
             label="Cache hit rate"
             value={
               spend.cacheHitRate === null
-                ? "—"
+                ? "–"
                 : `${Math.round(spend.cacheHitRate * 100)}%`
             }
             icon={Gauge}

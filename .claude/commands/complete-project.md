@@ -1,5 +1,5 @@
 ---
-description: Finish the next piece of Huntloop that code alone can finish — one item per run, verified, as a pull request. Built to run under /loop until only owner actions remain.
+description: Finish the next piece of Huntloop that code alone can finish. One item per run, verified, as a pull request. Built to run under /loop until only owner actions remain.
 argument-hint: "[item id to force | status]"
 ---
 
@@ -35,17 +35,17 @@ Each run finishes **one** item that can be done from the code, proves it, and op
 9. **Log** it in the tracker.
 10. **When the queue has nothing code-side left:** write the final report (done, waiting on the owner to merge, owner actions) and stop the loop with `ScheduleWakeup` `stop: true`.
 
-## Queue (seed — keep the tracker as the live copy)
+## Queue (seed: keep the tracker as the live copy)
 
 | # | Item | Depends on | Notes |
 |---|---|---|---|
 | 1 | Tag `v0.2.0` and publish a GitHub release with the Light and Dark brochure PDFs attached | PR #30 merged | Tag the merge commit on `origin/main`. The **one** exception to "no tags": it was asked for. Title "Huntloop 0.2.0", body from the CHANGELOG section |
-| 2 | Remove the three unused `eslint-disable` directives (`audit/pass-22/harness/g.mjs`, `brochure/catalogue.mjs`, `brochure/content.mjs`) | — | Lint must report 0 warnings |
-| 3 | Refresh stale documents: `COMMAND.md` header date, the master guide's migration count (it should say 71), mark `docs/spec` 01–07 historical | — | Check each first; wave 4 may have done some |
-| 4 | Command palette (UX-15): ⌘K / Ctrl+K over Jump-to search plus the verbs with no screen of their own | — | Keyboard and screen-reader accessible; Playwright desktop and mobile; update `COMMAND.md` |
-| 5 | Profile picture upload (V-18 remainder) on Settings → You, via Supabase Storage with RLS on the bucket | — | Migration needed; size and type limits; no EXIF kept |
-| 6 | Split `packages/db/scripts/verify-migrations.ts` and `packages/jobs/scripts/verify-jobs.ts` by subject, keeping every check | — | Check count before and after must match |
-| 7 | Remove the unused `TTL` export in `packages/providers/src/cache.ts` if still unread | — | |
+| 2 | Remove the three unused `eslint-disable` directives (`audit/pass-22/harness/g.mjs`, `brochure/catalogue.mjs`, `brochure/content.mjs`) | – | Lint must report 0 warnings |
+| 3 | Refresh stale documents: `COMMAND.md` header date, the master guide's migration count (it should say 71), mark `docs/spec` 01–07 historical | – | Check each first; wave 4 may have done some |
+| 4 | Command palette (UX-15): ⌘K / Ctrl+K over Jump-to search plus the verbs with no screen of their own | – | Keyboard and screen-reader accessible; Playwright desktop and mobile; update `COMMAND.md` |
+| 5 | Profile picture upload (V-18 remainder) on Settings → You, via Supabase Storage with RLS on the bucket | – | Migration needed; size and type limits; no EXIF kept |
+| 6 | Split `packages/db/scripts/verify-migrations.ts` and `packages/jobs/scripts/verify-jobs.ts` by subject, keeping every check | – | Check count before and after must match |
+| 7 | Remove the unused `TTL` export in `packages/providers/src/cache.ts` if still unread | – | |
 
 ## Owner (report, never do)
 

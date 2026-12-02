@@ -28,7 +28,7 @@ import { BRAND_MARK_DOT_R, BRAND_MARK_PATH, BRAND_MARK_STROKE } from "@huntloop/
  */
 export const runtime = "edge";
 export const alt =
-  "Huntloop — know who needs you before you reach out. Every score shows its working.";
+  "Huntloop: know who needs you before you reach out. Every score shows its working.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

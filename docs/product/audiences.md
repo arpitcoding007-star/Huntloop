@@ -14,7 +14,7 @@ Command Center and pick a default opportunity filter.
 **Personalisation reorders; it never removes.** A role that hides a feature
 produces a support ticket reading "where did X go", and it silently locks out
 somebody who picked the wrong option in onboarding. Every dashboard section is
-present for every role — only the order and the default filter change.
+present for every role, only the order and the default filter change.
 {% endhint %}
 
 ## The seven modelled roles
@@ -32,7 +32,7 @@ present for every role — only the order and the default filter change.
 ## The five goals
 
 Asked at onboarding, at most **two** per workspace. The answer's only job is to
-rank the dashboard — it grants no capability and removes none.
+rank the dashboard. It grants no capability and removes none.
 
 | Goal | Stage | Promise |
 |---|---|---|
@@ -44,7 +44,7 @@ rank the dashboard — it grants no capability and removes none.
 
 ## The two entry motions
 
-This matters more than it looks — it is the difference between two products.
+This matters more than it looks. It is the difference between two products.
 
 ```mermaid
 flowchart TD
@@ -55,8 +55,8 @@ flowchart TD
   D --> E
 ```
 
-Both motions land on the same object. `qualify` is the lower-risk entry — it
-needs no data-provider key — and is the one that works on a deployment with
+Both motions land on the same object. `qualify` is the lower-risk entry, it
+needs no data-provider key, and is the one that works on a deployment with
 only an Anthropic key configured.
 
 ## The outreach channel question

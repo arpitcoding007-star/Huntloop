@@ -55,7 +55,7 @@ export function ScoreHealthCard({ health, enabled }: { health: ScoreHealth; enab
                   <div className="rounded-md border border-border px-3 py-2">
                     <dt className="text-fg-muted">Before</dt>
                     <dd className="text-title tabular-nums text-fg">
-                      {latest.aucBaseline === null ? "—" : latest.aucBaseline.toFixed(2)}
+                      {latest.aucBaseline === null ? "–" : latest.aucBaseline.toFixed(2)}
                     </dd>
                   </div>
                 </dl>

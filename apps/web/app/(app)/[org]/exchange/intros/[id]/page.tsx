@@ -160,7 +160,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
                   <Link href={`/${org}/opportunities/${intro.opportunityId}`} className="hl-focusable text-brand underline">
                     Open the opportunity
                   </Link>
-                  <span className="text-fg-muted"> — a stated need, kept out of every campaign.</span>
+                  <span className="text-fg-muted">: a stated need, kept out of every campaign.</span>
                 </p>
               )}
             </Card>
@@ -175,7 +175,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
                     <li key={o.side}>
                       <span className="text-fg-muted">{o.side === intro.side ? "You" : buyer ? "Supplier" : "Buyer"}:</span>{" "}
                       <span className="text-fg">{OUTCOME_LABEL[o.outcome] ?? o.outcome}</span>
-                      {o.reason ? <span className="text-fg-muted"> — {o.reason}</span> : null}
+                      {o.reason ? <span className="text-fg-muted"> – {o.reason}</span> : null}
                     </li>
                   ))}
                 </ul>

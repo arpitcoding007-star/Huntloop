@@ -16,7 +16,7 @@ const BANDS = ["high", "middle", "low", "unknown"] as const;
 const HEAD = { high: "67–100", middle: "34–66", low: "0–33", unknown: "Unknown" };
 
 function cell(s: Segment | undefined) {
-  if (!s) return <span className="text-fg-muted">—</span>;
+  if (!s) return <span className="text-fg-muted">–</span>;
   const rate = s.contacted >= MIN_SEGMENT && s.replyRate !== null ? `${Math.round(s.replyRate * 100)}% · ` : "";
   return (
     <span className="hl-tabular">

@@ -200,7 +200,7 @@ export function SourcesStep({ org }: { org: string }) {
           <RateLimited
             className="mt-6 max-w-2xl"
             retryAt={state.rateLimited.retryAt ?? undefined}
-            description="Nothing was saved. You can add your own sources below, or carry on — discovery works from your profile either way."
+            description="Nothing was saved. You can add your own sources below, or carry on. Discovery works from your profile either way."
           />
         ) : (
           <ErrorState
@@ -242,7 +242,7 @@ export function SourcesStep({ org }: { org: string }) {
           className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
         >
           <span className="font-medium text-warning-text">No model is connected.</span>{" "}
-          These are worked examples showing the shape of an answer — no model
+          These are worked examples showing the shape of an answer. No model
           chose them for your business. Add{" "}
           <span className="font-mono text-caption text-fg">ANTHROPIC_API_KEY</span> to{" "}
           <span className="font-mono text-caption text-fg">apps/web/.env.local</span> to
@@ -268,7 +268,7 @@ export function SourcesStep({ org }: { org: string }) {
               // give anyone. Saying so beats an empty card.
               <p className="text-ui leading-prose text-fg-muted">
                 Nothing specific enough to recommend from this profile yet. Add
-                your own sources below, or go back and add a buying trigger —
+                your own sources below, or go back and add a buying trigger, since
                 triggers are what make a source worth watching.
               </p>
             ) : (
@@ -400,7 +400,7 @@ export function SourcesStep({ org }: { org: string }) {
              a workspace with a searchable profile has a full pipeline without
              a single feed. Saying what is lost is more useful than refusing. */
           <span className="text-ui text-fg-muted">
-            No sources — we&rsquo;ll still find companies from your profile, but
+            No sources: we&rsquo;ll still find companies from your profile, but
             we won&rsquo;t catch news about them. You can add sources any time.
           </span>
         ) : (

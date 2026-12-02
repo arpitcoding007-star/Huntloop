@@ -56,7 +56,7 @@ export default async function SignupPage({
           <>
             We&rsquo;ve already read{" "}
             <span className="font-mono text-fg-secondary">{domain}</span>. Create
-            an account and we&rsquo;ll pick up from there — you won&rsquo;t
+            an account and we&rsquo;ll pick up from there, so you won&rsquo;t
             retype anything.
           </>
         ) : buying ? (

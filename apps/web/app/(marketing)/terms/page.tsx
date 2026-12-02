@@ -109,7 +109,7 @@ export default function TermsPage() {
           <li>
             You are responsible for having a lawful basis to contact the people
             you contact, and for complying with the marketing law of their
-            jurisdiction as well as your own. Rules differ — consent is
+            jurisdiction as well as your own. Rules differ: consent is
             required in some places where legitimate interest suffices in
             others.
           </li>
@@ -141,8 +141,8 @@ export default function TermsPage() {
           in the Privacy Policy.
         </p>
         <p>
-          Where your workspace contains personal data about third parties —
-          which it will — you are the controller and we are your processor.
+          Where your workspace contains personal data about third parties
+          (which it will), you are the controller and we are your processor.
         </p>
         <p>
           Huntloop&rsquo;s software, design and documentation remain ours.

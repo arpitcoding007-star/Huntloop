@@ -54,8 +54,15 @@ export function PageHeader({ title, badges, description, meta, align = "end", ac
       </div>
       {/* `min-w-0 max-w-full`: a flex item's minimum is its content, so a wide
           control here (Performance's period switcher) pushed the header past a
-          375px screen instead of scrolling in its own frame. */}
-      {actions && <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{actions}</div>}
+          375px screen instead of scrolling in its own frame.
+          On a phone the actions are one full-width row under the title: icon
+          buttons keep their size and the primary takes the rest, so the row
+          ends on the page's edge instead of wrapping wherever it runs out. */}
+      {actions && (
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 max-sm:w-full max-sm:[&_[data-variant=primary]]:flex-1">
+          {actions}
+        </div>
+      )}
     </header>
   );
 }

@@ -373,7 +373,7 @@ function CompanyForm({
           <Field
             label="Domain"
             required
-            hint="The company's own domain. Paste a URL if that is easier — it is reduced to the host."
+            hint="The company's own domain. Paste a URL if that is easier. It is reduced to the host."
             error={fieldErrors.domain}
           >
             {(a) => (

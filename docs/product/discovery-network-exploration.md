@@ -296,7 +296,7 @@ The design choices that keep it reliable and cheap:
 > **User:** Find suppliers. We need 200 NVIDIA chipsets.
 > **HuntLoop:** Got it: 200 units. NVIDIA makes several. Which one? *[H200 / H100 datacentre GPU] [RTX consumer/workstation card] [Jetson module] [Not sure. I'll describe the use]*
 > **User:** H200, PCIe version.
-> **HuntLoop:** Three quick ones: **deliver to** *[Frankfurt — from your profile] [Elsewhere]*, **condition** *[New only] [New or refurbished]*, **decide by** *[This month] [This quarter] [Later] [Just exploring]*
+> **HuntLoop:** Three quick ones: **deliver to** *[Frankfurt, from your profile] [Elsewhere]*, **condition** *[New only] [New or refurbished]*, **decide by** *[This month] [This quarter] [Later] [Just exploring]*
 > **User:** Frankfurt, new only, this quarter.
 > **HuntLoop:** Any must-haves? Many buyers at this quantity require an **authorised NVIDIA partner** and an export-compliance check. *[Authorised only] [Any reputable supplier] [Skip]*
 > **User:** Authorised only.
@@ -323,7 +323,7 @@ and Amazon already work well. HuntLoop should **not** try to compete there in ea
 > **User:** Bookkeeping and GST, remote fine.
 > **HuntLoop:** Monthly budget? *[Under ₹10k] [₹10–25k] [₹25k+] [Not sure]*
 > **User:** Not sure.
-> **HuntLoop:** No problem. Most firms quote ₹8–20k for this scope *(inference — shown as a guide, not a fact)*. Start date? *[ASAP] [Next month] [Just exploring]*
+> **HuntLoop:** No problem. Most firms quote ₹8–20k for this scope *(inference: shown as a guide, not a fact)*. Start date? *[ASAP] [Next month] [Just exploring]*
 
 **(4) Seller reversing the flow: "find me customers"**
 

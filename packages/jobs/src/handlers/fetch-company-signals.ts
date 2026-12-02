@@ -116,11 +116,11 @@ export async function fetchCompanySignals(ctx: JobContext): Promise<JobOutcome> 
   const observedAt = new Date().toISOString();
   const rows = postings.map((signal) => {
     const where = signal.location ? ` (${signal.location})` : "";
-    const dept = signal.department ? `${signal.department} — ` : "";
+    const dept = signal.department ? `${signal.department} – ` : "";
     return {
       subject_type: "company",
       subject_id: companyId,
-      claim: `Posted a job — ${dept}${signal.title}${where} — according to ${result.meta.provider}.`,
+      claim: `Posted a job (${dept}${signal.title}${where}), according to ${result.meta.provider}.`,
       /* A posting with a real URL is a fact with somewhere to check it; one
          without degrades to inference rather than being written as a fact
          with no citation — the same rule `enrich_company` applies to a
@@ -224,14 +224,14 @@ export async function boardSignals(
     for (const p of parseAtsPostings(board.kind, parsed).slice(0, 50)) {
       if (!postingOnBoardHost(board.kind, p.url)) continue;
       const where = p.location ? ` (${p.location})` : "";
-      const dept = p.department ? `${p.department} — ` : "";
+      const dept = p.department ? `${p.department} – ` : "";
       const field = `hiring_signal:${board.kind}:${p.id}`;
       fields.add(field);
       rows.push({
         subject_type: "company",
         subject_id: companyId,
         claim: own
-          ? `Posted a job — ${dept}${p.title}${where} — on its own ${board.kind} job board.`
+          ? `Posted a job (${dept}${p.title}${where}) on its own ${board.kind} job board.`
           : `Its website links to a ${board.kind} job board ("${board.slug}") listing ${dept}${p.title}${where}.`,
         kind: own ? "fact" : "inference",
         confidence: own ? "high" : "low",

@@ -155,7 +155,7 @@ export function SourceManager({
         description={<>{monitored.length} monitored · where Huntloop looks for signals</>}
         actions={
           <>
-            <div className="flex items-center gap-2">
+            <div className="contents">
               {/* The scanner exists now, and this either starts it or says why it
                   cannot. Every source is brought forward at once rather than one
                   at a time: the person pressing this wants a hunt, not a source. */}
@@ -199,7 +199,7 @@ export function SourceManager({
                     variant="secondary"
                     pending={
                       engineRunning
-                        ? "CRON_SECRET is set, so /api/jobs/tick would accept a caller — but nothing has called it and no job has ever run here. A queued scan would sit in the queue. Connect Inngest, or point a scheduler at it."
+                        ? "CRON_SECRET is set, so /api/jobs/tick would accept a caller, but nothing has called it and no job has ever run here. A queued scan would sit in the queue. Connect Inngest, or point a scheduler at it."
                         : "Nothing is running the scanner on this deployment. CRON_SECRET is not set, so /api/jobs/tick refuses every request and a queued scan would never be picked up."
                     }
                   >
@@ -241,7 +241,7 @@ export function SourceManager({
               <p className="mt-0.5 text-caption text-fg-secondary">
                 <code className="font-mono">CRON_SECRET</code> is set, so{" "}
                 <code className="font-mono">/api/jobs/tick</code> would accept a
-                caller — but nothing has called it, and no job has ever run for
+                caller: but nothing has called it, and no job has ever run for
                 this workspace. Setting the secret makes the endpoint reachable;
                 it does not schedule anything. Connect Inngest, or point a
                 scheduler at it.
@@ -315,7 +315,7 @@ export function SourceManager({
             <CardBody>
               <p className="text-ui text-fg-muted">
                 Nothing is being monitored. Add a source, or accept one of the
-                suggestions below — until then a hunt has nowhere to look.
+                suggestions below: until then a hunt has nowhere to look.
               </p>
             </CardBody>
           ) : (
@@ -695,7 +695,7 @@ function SourceForm({
     <Card>
       <CardHeader
         title="Add a source"
-        description="Something you want read on every hunt. It is enabled straight away — you asked for it, so there is nothing to accept."
+        description="Something you want read on every hunt. It is enabled straight away. You asked for it, so there is nothing to accept."
       />
       <CardBody className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">

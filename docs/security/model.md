@@ -8,8 +8,8 @@ description: Every boundary, where it is enforced, and what the mechanism is tha
 
 ## The one-sentence version
 
-**The tenant boundary is Row Level Security in Postgres.** Everything else —
-the middleware guard, the role-based UI, the org layout's 404 — is a
+**The tenant boundary is Row Level Security in Postgres.** Everything else
+(the middleware guard, the role-based UI, the org layout's 404) is a
 convenience that improves the experience of a boundary it does not enforce.
 
 ## Threat model
@@ -53,13 +53,13 @@ design. See [Tenancy and permissions](tenancy-and-permissions.md).
 and `npm test` fails the build otherwise:
 
 ```
-PASS — 212 files in apps/ and 128 in packages/ scanned;
+PASS: 212 files in apps/ and 128 in packages/ scanned;
        the service-role client is confined to 5 named files
 ```
 
 Inside the engine, the substitute boundary is `OrgScope`, which **refuses to be
-constructed without an org id**. Sweepers — the only jobs allowed to run with
-`org_id = null` — are a closed set in `runner.ts`, and are given the **nil
+constructed without an org id**. Sweepers. The only jobs allowed to run with
+`org_id = null`. Are a closed set in `runner.ts`, and are given the **nil
 UUID** as their scope, so a sweeper that ever did read through its scope would
 read nothing rather than everything.
 
@@ -72,7 +72,7 @@ script-src 'nonce-<per request>' 'strict-dynamic'
 A nonce, not a static header, because Next injects inline bootstrap scripts
 into every document. A static policy has two bad options: `'unsafe-inline'`,
 which permits every inline script including an injected one and so certifies
-nothing; or hashes, which change on every build. A nonce is the third option —
+nothing; or hashes, which change on every build. A nonce is the third option:
 a fresh 16-byte value per response, attached to the scripts we emitted and to
 no others. `'strict-dynamic'` then trusts what those scripts load, which is
 what lets the policy survive Next's chunk loading without a URL allow-list that
@@ -81,7 +81,7 @@ goes stale.
 `crypto.getRandomValues`, not `Math.random` or a UUID: a nonce whose next value
 can be predicted from previous ones is not a nonce.
 
-The nonce is set on the **request** headers as well as the response — that is
+The nonce is set on the **request** headers as well as the response, that is
 how Next learns it.
 
 ### Report-only by default
@@ -104,14 +104,14 @@ Applied to every route in `next.config.ts`:
 
 | Header | Value | Reason |
 |---|---|---|
-| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` | `preload` omitted on purpose — submitting to the preload list is close to irreversible and is a decision for whoever owns the apex domain |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` | `preload` omitted on purpose. Submitting to the preload list is close to irreversible and is a decision for whoever owns the apex domain |
 | `X-Content-Type-Options` | `nosniff` | |
 | `X-Frame-Options` | `DENY` | The app has approve/send actions behind single clicks |
 | `Content-Security-Policy` | `frame-ancestors 'none'` | Duplicated here because the proxy matcher excludes static assets |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Org slugs and opportunity ids are in the path, and outbound links point at **prospect websites** |
 | `Permissions-Policy` | camera, microphone, geolocation, interest-cohort all `()` | Denying up front means a future dependency cannot quietly start asking |
 
-`poweredByHeader: false` — the version header names the framework and its major
+`poweredByHeader: false`. The version header names the framework and its major
 version to anyone who asks, buys nothing, and shortens the list of exploits
 worth trying.
 
@@ -125,7 +125,7 @@ Three independent controls, because they fail differently.
 | Plan quota | Per org, calendar month | `usage_counters` + `check_quota` |
 | Provider budget | Per org, per vendor | `provider_accounts` + `provider_budget_state()` |
 
-`rate_limits` grants **read only** to tenants — there is no write policy, and
+`rate_limits` grants **read only** to tenants. There is no write policy, and
 `SEC-RATELIMIT-RLS` checks that. The counter can only be moved by the
 `SECURITY DEFINER` function, which is the only thing standing between a
 stranger and another org's quota.
@@ -137,7 +137,7 @@ fetching. Four controls:
 
 1. **Off** unless `PUBLIC_RESEARCH_ENABLED` is exactly `"true"`.
 2. A **hard rolling-24-hour cap** (`PUBLIC_RESEARCH_DAILY_LIMIT`, default 200).
-   This is the control that actually bounds the bill — a distributed script
+   This is the control that actually bounds the bill, a distributed script
    defeats a per-IP window trivially; nothing defeats a hard daily cap.
 3. A per-source window of 5/hour.
 4. Source addresses are **hashed with a salt**, never stored. An `inet` column
@@ -156,7 +156,7 @@ fetch and extract; they do not send, delete, or spend.
 
 `packages/jobs/src/fetch.ts` resolves the host and refuses private addresses
 before the request. This is why `/api/jobs/tick` must run on the **Node**
-runtime — the guard reaches `node:dns` and `node:net`, neither of which exists
+runtime: the guard reaches `node:dns` and `node:net`, neither of which exists
 on Edge.
 
 ## Stored credentials
@@ -170,7 +170,7 @@ on Edge.
 Authenticated encryption matters more than confidentiality here: a token is
 about to be presented to Google, and a corrupted one should fail loudly on our
 side rather than as a mysterious 401 on theirs. A random 12-byte IV per
-encryption — reusing an IV under GCM is not a weakness, it is a break.
+encryption: reusing an IV under GCM is not a weakness, it is a break.
 
 Connecting is **refused** when the key is unset, rather than storing plain text.
 

@@ -471,10 +471,10 @@ test("Settings → ICP shows won and lost per criterion, and the wins from outsi
 
   await page.goto(`/${slug}/settings/icp`);
   const table = page.getByTestId("criterion-outcomes");
-  /* Cells read won, lost, rate: "11—" is 1 won, 1 lost, no rate under ten deals. */
-  await expect(table.getByRole("row", { name: /Industry · Fintech/ })).toContainText("11—");
-  await expect(table.getByRole("row", { name: /Region · Germany/ })).toContainText("10—");
-  await expect(table.getByRole("row", { name: /Outside the profile/ })).toContainText("10—");
+  /* Cells read won, lost, rate: "11–" is 1 won, 1 lost, no rate under ten deals. */
+  await expect(table.getByRole("row", { name: /Industry · Fintech/ })).toContainText("11–");
+  await expect(table.getByRole("row", { name: /Region · Germany/ })).toContainText("10–");
+  await expect(table.getByRole("row", { name: /Outside the profile/ })).toContainText("10–");
   await expect(page.getByText("3 won or lost deals found for Fintech EU.", { exact: false })).toBeVisible();
   await clean("criterion outcomes");
 });

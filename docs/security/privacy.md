@@ -12,7 +12,7 @@ obligations differ for each.
 | Group | Data | Basis |
 |---|---|---|
 | **Customers** (users) | Email, name, role, goals | Contract |
-| **Customers' prospects** (people at target companies) | Name, title, work email, phone, company | Requires a lawful-basis assessment — **unresolved** |
+| **Customers' prospects** (people at target companies) | Name, title, work email, phone, company | Requires a lawful-basis assessment, **unresolved** |
 | **Anonymous visitors** | A salted hash of the request source | Legitimate interest (rate limiting) |
 
 ## Personal data inventory
@@ -36,7 +36,7 @@ obligations differ for each.
 
 * **No raw IP addresses.** The anonymous research endpoint hashes the request
   source with `PUBLIC_RESEARCH_SALT`. The question being answered is "is one
-  source hammering us", which a hash answers exactly as well — and an `inet`
+  source hammering us", which a hash answers exactly as well, and an `inet`
   column would be personal data about people who never became customers. The
   salt also makes hashes non-comparable across deployments.
 * **No guessed email addresses.** With no contact provider, `enrich_person`
@@ -66,7 +66,7 @@ deliberate edit rather than an autocomplete.
 {% hint style="info" %}
 **Never sent:** email addresses, company names, URLs a user pasted, ICP text.
 Those are the customer's commercial data and their prospects' identities.
-`distinctId` is the Supabase user id — already an opaque UUID.
+`distinctId` is the Supabase user id. Already an opaque UUID.
 {% endhint %}
 
 The reporting step vocabulary is deliberately **not** the product's onboarding
@@ -101,7 +101,7 @@ place.**
 |---|---|---|
 | Access | `export_contact()` | ✅ SQL exists, no UI |
 | Erasure | `erase_contact()` / `erase_contact_for_org()` | ✅ SQL exists, admin-gated |
-| Erasure at scale | `purge_contact_data` job | 🔴 **Never enqueued — unreachable** |
+| Erasure at scale | `purge_contact_data` job | 🔴 **Never enqueued, unreachable** |
 | Objection to contact | `/unsubscribe/[token]` | ✅ Public, one-click, RFC 8058 |
 | Retention | `contact_retention_days` + `enforce_retention` | 🟡 Cron-gated |
 
@@ -120,7 +120,7 @@ not data *about* them in the sense the request means.
 
 ## Retention default
 
-`contact_retention_days` is `NULL` — keep indefinitely. Silently deleting a
+`contact_retention_days` is `NULL`, keep indefinitely. Silently deleting a
 customer's prospect database because the product picked 365 would be worse than
 not having the feature. Minimum accepted value is 30 days.
 
@@ -128,7 +128,7 @@ not having the feature. Minimum accepted value is 30 days.
 
 | # | Question | Why it cannot wait |
 |---|---|---|
-| 1 | **Lawful basis** for processing enriched personal data — GDPR Art. 6(1)(f) legitimate-interest assessment | Affects whether EU prospecting is viable at all |
+| 1 | **Lawful basis** for processing enriched personal data, GDPR Art. 6(1)(f) legitimate-interest assessment | Affects whether EU prospecting is viable at all |
 | 2 | CAN-SPAM / PECR content and sender-identification requirements | Unsubscribe and suppression are implemented; *content* rules are policy |
 | 3 | DPAs with every sub-processor above | Required before a customer's data is processed |
 | 4 | Privacy policy and a data-subject-request procedure | The erasure job exists; there is no intake |

@@ -90,7 +90,7 @@ export function ScoringRules({
         <p className="mt-1 max-w-[60ch] text-ui text-fg-muted">
           Huntloop qualifies every company against your profile and gives it a
           score. These are the things you know that a qualification cannot work
-          out on its own — who you never sell to, what always deserves a look.
+          out on its own, who you never sell to, what always deserves a look.
           They run after the model, and what each one did is recorded on the
           score.
         </p>
@@ -715,7 +715,7 @@ function RuleForm({
 
         <p className="text-caption text-fg-muted">
           Testing runs this against your 50 most recently scored opportunities
-          using company facts only — it cannot check conditions about observed
+          using company facts only. It cannot check conditions about observed
           evidence or signals, so a rule using those will report no matches here
           and may still fire in the engine.
         </p>

@@ -19,9 +19,9 @@ import { routeMetadata } from "../../../../../lib/navigation/registry";
  * period and scope, and competitors are the workspace's accepted ones.
  */
 
-const pct = (r: number | null) => (r === null ? "—" : `${Math.round(r * 100)}%`);
+const pct = (r: number | null) => (r === null ? "–" : `${Math.round(r * 100)}%`);
 const money = (cents: number) => `$${Math.round(cents / 100).toLocaleString("en-US")}`;
-const days = (d: number | null) => (d === null ? "—" : d < 1 ? "<1 day" : `${Math.round(d * 10) / 10} days`);
+const days = (d: number | null) => (d === null ? "–" : d < 1 ? "<1 day" : `${Math.round(d * 10) / 10} days`);
 
 export default async function PerformanceReportPage({
   params,
@@ -80,7 +80,7 @@ export default async function PerformanceReportPage({
         </p>
         {source !== "live" && (
           <p className="mt-2 text-caption text-warning-text">
-            Example data — this deployment has no database connected. Nothing here describes a real company.
+            Example data. This deployment has no database connected. Nothing here describes a real company.
           </p>
         )}
         {data.partial && <p className="mt-2 text-caption text-warning-text">{data.partial}</p>}
@@ -179,11 +179,11 @@ export default async function PerformanceReportPage({
             head={["Competitor", "Tier", "Prospects using them", "Evaluating", "Deals lost to them", "Our advantage"]}
             rows={active.map((c) => [
               c.name,
-              c.tier ?? "—",
+              c.tier ?? "–",
               c.signals.uses,
               c.signals.evaluating,
               c.losses,
-              c.ourAdvantage ?? "—",
+              c.ourAdvantage ?? "–",
             ])}
           />
         )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -10,13 +10,12 @@ import {
   Home,
   Keyboard,
   KeyRound,
-
+  Megaphone,
   MessageSquare,
   MessageSquarePlus,
   MessagesSquare,
   Plus,
   Radar,
-  Sparkles,
   Swords,
   Upload,
   UserPlus,
@@ -147,8 +146,18 @@ export function CreateMenu({
  * menu now answers only who you are, which workspace, how it looks, and
  * leaving.
  */
-export function MoreMenu({ org }: { org: string }) {
+export interface PhoneMenuExtras {
+  /** Who is signed in: the account menu's header. */
+  header: ReactNode;
+  /** The bar's own controls that a phone has no room for: AI Assistant, Create. */
+  lead: MenuItem[];
+  /** The account menu's rows, sign out last. */
+  account: MenuItem[];
+}
+
+export function MoreMenu({ org, phone }: { org: string; phone?: PhoneMenuExtras }) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const isPhone = usePhone();
   const helpHref = process.env.NEXT_PUBLIC_HELP_URL;
   const feedbackHref = process.env.NEXT_PUBLIC_FEEDBACK_URL;
   const touchOnly = useTouchOnly();
@@ -172,9 +181,23 @@ export function MoreMenu({ org }: { org: string }) {
         ]),
     ...(feedbackHref ? [{ label: "Send feedback", icon: MessageSquare, href: feedbackHref, external: true }] : []),
     /* The public site renders for signed-in visitors too, with a way back. */
-    { label: "What’s new", icon: Sparkles, href: `/${org}/whats-new`, separated: true },
+    { label: "What’s new", icon: Megaphone, href: `/${org}/whats-new`, separated: true },
     { label: "Huntloop home page", icon: Home, href: "/" },
   ];
+
+  /* On a phone the bar is the menu button, the workspace, search, the bell
+     and this. Everything else that lives in the bar on a wider screen is
+     here, in the order a person reaches for it: the bar's own tools, then
+     their account and the workspace, then help, then leaving. */
+  const phoneMode = Boolean(phone && isPhone);
+  const shown: MenuItem[] = phoneMode && phone
+    ? [
+        ...phone.lead,
+        ...phone.account.slice(0, -1).map((item, i) => (i === 0 && phone.lead.length ? { ...item, separated: true } : item)),
+        ...items.map((item, i) => (i === 0 ? { ...item, separated: true } : item)),
+        ...phone.account.slice(-1),
+      ]
+    : items;
 
   return (
     <>
@@ -182,8 +205,9 @@ export function MoreMenu({ org }: { org: string }) {
         label="More"
         align="end"
         linkComponent={Link}
-        className="w-60"
-        items={items}
+        className={phoneMode ? "w-[264px]" : "w-60"}
+        header={phoneMode ? phone?.header : undefined}
+        items={shown}
         trigger={(props) => (
           <Tooltip label="More" align="end">
             <button type="button" {...props} aria-label="More" className={STRIP_BUTTON}>
@@ -194,6 +218,22 @@ export function MoreMenu({ org }: { org: string }) {
       />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </>
+  );
+}
+
+/**
+ * True below Tailwind's `sm` (640px), where the bar hides everything but
+ * the essentials. False on the server and on first render, so the two agree.
+ */
+function usePhone(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia("(max-width: 639.98px)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(max-width: 639.98px)").matches,
+    () => false,
   );
 }
 

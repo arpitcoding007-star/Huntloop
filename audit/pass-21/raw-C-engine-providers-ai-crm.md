@@ -1,4 +1,4 @@
-# Pass 21 — Raw C: Engine · Providers · AI · CRM
+# Pass 21: Raw C: Engine · Providers · AI · CRM
 
 Branch `feat/pass-21-loop` @ `dab37db`. Read-only. No network or provider calls were made.
 

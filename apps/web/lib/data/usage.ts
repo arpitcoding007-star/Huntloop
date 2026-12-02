@@ -81,7 +81,7 @@ export function quotaMessage(metric: UsageMetric, quota: Quota): string {
   return (
     `Your plan includes ${quota.limit?.toLocaleString() ?? "unlimited"} ${noun} a month, ` +
     `and this organisation has used ${quota.used.toLocaleString()}. ` +
-    `This is a plan limit rather than a temporary one — it resets at the start of ` +
+    `This is a plan limit rather than a temporary one. It resets at the start of ` +
     `next month. To change the plan, contact support.`
   );
 }

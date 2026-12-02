@@ -1,5 +1,5 @@
 ---
-description: How schema changes are written, applied and verified — and the biggest operational risk in the project.
+description: How schema changes are written, applied and verified, and the biggest operational risk in the project.
 ---
 
 # Migrations
@@ -9,7 +9,7 @@ description: How schema changes are written, applied and verified — and the bi
 {% hint style="danger" %}
 **Migrations are applied to hosted projects by hand, in the Supabase SQL
 editor.** There is no automated step, no `schema_migrations` ledger, and
-therefore no fact of the matter about what has run — only a belief.
+therefore no fact of the matter about what has run, only a belief.
 
 This is the **largest operational risk in the project.** Automating it is the
 highest-value infrastructure work available.
@@ -68,7 +68,7 @@ code is 1 when anything is missing, so it can gate a deploy script.
 
 ## Why `db:doctor` exists
 
-The app's own probe checks **one table** — `organizations` — which is the right
+The app's own probe checks **one table**, `organizations`, which is the right
 check for "is this a fresh project or a migrated one?" and the **wrong** check
 for "is the schema complete".
 
@@ -85,7 +85,7 @@ writes rows and **cannot change the schema**. `DATABASE_URL` is the only
 credential that can `CREATE TABLE`.
 
 Setting it would allow scripted migrations. It is also what `EXPLAIN ANALYZE`
-needs — PostgREST will not return a query plan, so query-plan work cannot start
+needs: PostgREST will not return a query plan, so query-plan work cannot start
 until it is set.
 
 Use the **Transaction pooler** connection string for serverless.
@@ -97,7 +97,7 @@ npm run db:seed
 npm run db:seed -- --reset
 ```
 
-A development tool, not a fixture loader — the unit suites run against PGlite
+A development tool, not a fixture loader. The unit suites run against PGlite
 and stay self-contained.
 
 It runs on the **service-role client, which bypasses RLS entirely**, so being
@@ -108,7 +108,7 @@ reaching another tenant. Keep it idempotent and keep it scoped.
 **Add rows that exercise a state the interface must distinguish, not rows that
 look impressive.** The seed's third company has no buyer and three unmeasured
 score dimensions precisely because a dataset where every column is populated
-proves nothing about the `NULL` path — which is the one that ships.
+proves nothing about the `NULL` path, which is the one that ships.
 {% endhint %}
 
 ## Schema drift
@@ -134,7 +134,7 @@ will tell you.
 
 ## The 28 migrations
 
-See [Database — migration history](../architecture/database.md#migration-history)
+See [Database: migration history](../architecture/database.md#migration-history)
 for what each one added.
 
 ## Related

@@ -129,7 +129,7 @@ export function InboxView({
               message that did not reach anybody.
             </p>
             <p className="mt-0.5 text-caption text-fg-secondary">
-              A bounce or a complaint is not a silent outcome — the address may
+              A bounce or a complaint is not a silent outcome: the address may
               be wrong, or the mailbox may be in trouble. Treat these as unsent.
             </p>
           </div>
@@ -520,7 +520,7 @@ function ReplyBox({
             value={body}
             rows={4}
             disabled={pending}
-            placeholder="Written by you, and sent as you — not drafted by Huntloop."
+            placeholder="Written by you, and sent as you, not drafted by Huntloop."
             onChange={(e) => setBody(e.target.value)}
           />
         )}

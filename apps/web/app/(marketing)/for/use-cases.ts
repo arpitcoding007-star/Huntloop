@@ -66,7 +66,7 @@ export const USE_CASES: readonly UseCase[] = [
     fit: [
       {
         heading: "It starts from your own site",
-        body: "You give Huntloop your website. It reads what you sell, who buys it and what problem it solves, then drafts the customer profile that follows — and shows you which sentence each line came from, so you can correct it rather than accept it.",
+        body: "You give Huntloop your website. It reads what you sell, who buys it and what problem it solves, then drafts the customer profile that follows, and shows you which sentence each line came from, so you can correct it rather than accept it.",
       },
       {
         heading: "It leads with why now",
@@ -84,7 +84,7 @@ export const USE_CASES: readonly UseCase[] = [
       { label: "Never a fit", value: "The deals you regret taking" },
     ],
     caveat:
-      "If you have not closed anyone yet, the profile is a hypothesis rather than a pattern. Huntloop will say so — an ICP drafted from a site with no customers behind it comes back thin, and thin is the honest answer.",
+      "If you have not closed anyone yet, the profile is a hypothesis rather than a pattern. Huntloop will say so. An ICP drafted from a site with no customers behind it comes back thin, and thin is the honest answer.",
   },
   {
     slug: "outbound-teams",
@@ -95,7 +95,7 @@ export const USE_CASES: readonly UseCase[] = [
       "Start the day with a ranked queue where every entry already answers why this company and why now.",
     problem: {
       heading: "List building is not the job",
-      body: "An SDR spending half their week in a data tool is an expensive researcher who also does outreach. The research is the part a system can do — what it cannot do is the judgement about whether the research is any good, which is why most automated lists get worked once and abandoned.",
+      body: "An SDR spending half their week in a data tool is an expensive researcher who also does outreach. The research is the part a system can do. What it cannot do is the judgement about whether the research is any good, which is why most automated lists get worked once and abandoned.",
     },
     fit: [
       {
@@ -104,7 +104,7 @@ export const USE_CASES: readonly UseCase[] = [
       },
       {
         heading: "The queue is the dashboard",
-        body: "An SDR's workspace opens on today's outreach queue — who is ready to reach, and what to say — rather than on a pipeline summary written for their manager.",
+        body: "An SDR's workspace opens on today's outreach queue (who is ready to reach, and what to say) rather than on a pipeline summary written for their manager.",
       },
       {
         heading: "Disagreement is an input",
@@ -113,7 +113,7 @@ export const USE_CASES: readonly UseCase[] = [
     ],
     profile: [
       { label: "Segments", value: "Where your best-performing sequences already land" },
-      { label: "Job titles", value: "Specific enough to search — 'Head of Platform', not 'decision maker'" },
+      { label: "Job titles", value: "Specific enough to search: 'Head of Platform', not 'decision maker'" },
       { label: "Triggers", value: "The events that made your last five meetings happen" },
       { label: "Exclusions", value: "The titles that look right and never convert" },
     ],
@@ -138,7 +138,7 @@ export const USE_CASES: readonly UseCase[] = [
       },
       {
         heading: "Setup asks whose company it is",
-        body: "Tell Huntloop you are an agency and the research step asks whether this workspace is for a client or for you — because a profile drafted from your own site would hunt for companies that want an agency, which is not the job.",
+        body: "Tell Huntloop you are an agency and the research step asks whether this workspace is for a client or for you, because a profile drafted from your own site would hunt for companies that want an agency, which is not the job.",
       },
       {
         heading: "Costs attributed per client",
@@ -152,7 +152,7 @@ export const USE_CASES: readonly UseCase[] = [
       { label: "Voice", value: "Set per workspace, so drafts sound like the client" },
     ],
     caveat:
-      "There is no consolidated invoice. The workspace switcher shows what each client used this month — opportunities, AI runs, enrichments — so you can bill it on, but Huntloop will not produce one bill across ten clients. If that is what you need, tell us and it moves up the list.",
+      "There is no consolidated invoice. The workspace switcher shows what each client used this month (opportunities, AI runs, enrichments) so you can bill it on, but Huntloop will not produce one bill across ten clients. If that is what you need, tell us and it moves up the list.",
   },
   {
     slug: "account-based",
@@ -163,7 +163,7 @@ export const USE_CASES: readonly UseCase[] = [
       "Huntloop watches every account you name and surfaces the week one becomes reachable, instead of you checking.",
     problem: {
       heading: "The list is not the hard part",
-      body: "You already know the two hundred companies. What you cannot do is read all of their news, job boards and filings every week — so timing becomes luck, and the account you had been nursing for a year signs with somebody who happened to email in the right month.",
+      body: "You already know the two hundred companies. What you cannot do is read all of their news, job boards and filings every week, so timing becomes luck, and the account you had been nursing for a year signs with somebody who happened to email in the right month.",
     },
     fit: [
       {
@@ -172,7 +172,7 @@ export const USE_CASES: readonly UseCase[] = [
       },
       {
         heading: "It knows when something happened, separately from when it saw it",
-        body: "A six-month-old funding round found yesterday is still six months old. Most tools store one date and present stale news as a fresh trigger — which is how an account-based team learns to distrust alerts.",
+        body: "A six-month-old funding round found yesterday is still six months old. Most tools store one date and present stale news as a fresh trigger, which is how an account-based team learns to distrust alerts.",
       },
       {
         heading: "Discovery is optional",
@@ -186,7 +186,7 @@ export const USE_CASES: readonly UseCase[] = [
       { label: "Discovery", value: "Off, if the list is the whole market" },
     ],
     caveat:
-      "Huntloop cannot see inside an account. Everything it reports is public — news, hiring, filings, releases — so it complements whatever you know from relationships rather than replacing it.",
+      "Huntloop cannot see inside an account. Everything it reports is public (news, hiring, filings, releases) so it complements whatever you know from relationships rather than replacing it.",
   },
 ];
 

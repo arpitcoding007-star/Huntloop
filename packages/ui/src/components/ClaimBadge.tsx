@@ -33,9 +33,9 @@ const STYLES: Record<ClaimKind, string> = {
 };
 
 const MEANING: Record<ClaimKind, string> = {
-  fact: "Fact — observed at a cited source",
-  inference: "Inference — concluded by a model, not directly observed",
-  unknown: "Unknown — not established by the evidence on file",
+  fact: "Fact: observed at a cited source",
+  inference: "Inference: concluded by a model, not directly observed",
+  unknown: "Unknown: not established by the evidence on file",
 };
 
 export function ClaimBadge({

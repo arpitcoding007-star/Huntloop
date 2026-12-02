@@ -1,4 +1,4 @@
-# HuntLoop — Master Product, Technical & Engineering Context
+# HuntLoop: Master Product, Technical & Engineering Context
 ## Single Source of Truth for Continued Development
 
 **Document status:** Product/architecture context specification  
@@ -2491,7 +2491,7 @@ The architecture should support Web2 and Web3.
 
 Because the full vision is extremely large, development should be staged.
 
-## Phase 1 — Intelligence Core
+## Phase 1: Intelligence Core
 
 Build:
 
@@ -2527,7 +2527,7 @@ Goal:
 
 ---
 
-## Phase 2 — AI Sales Workspace
+## Phase 2: AI Sales Workspace
 
 Add:
 
@@ -2548,7 +2548,7 @@ Goal:
 
 ---
 
-## Phase 3 — Execution
+## Phase 3: Execution
 
 Add:
 
@@ -2565,7 +2565,7 @@ Goal:
 
 ---
 
-## Phase 4 — Team Operating System
+## Phase 4: Team Operating System
 
 Add:
 
@@ -2582,7 +2582,7 @@ Goal:
 
 ---
 
-## Phase 5 — Learning System
+## Phase 5: Learning System
 
 Connect:
 
@@ -2968,43 +2968,43 @@ When continuing development:
 
 # 77. Important Business Logic Principles
 
-## Principle 1 — Evidence First
+## Principle 1: Evidence First
 
 Important claims should have supporting evidence.
 
-## Principle 2 — Signal First
+## Principle 2: Signal First
 
 Recent events should receive meaningful priority.
 
-## Principle 3 — Why Now
+## Principle 3: Why Now
 
 Every strong opportunity should have a reason it matters now.
 
-## Principle 4 — Explainability
+## Principle 4: Explainability
 
 Scores and recommendations should be explainable.
 
-## Principle 5 — High Precision
+## Principle 5: High Precision
 
 Prefer fewer excellent opportunities.
 
-## Principle 6 — Fact vs Inference
+## Principle 6: Fact vs Inference
 
 Never silently convert inference into fact.
 
-## Principle 7 — User Control
+## Principle 7: User Control
 
 Users should be able to review/edit ICPs and sources.
 
-## Principle 8 — Continuous Learning
+## Principle 8: Continuous Learning
 
 Outcomes should improve future recommendations.
 
-## Principle 9 — Contextual AI
+## Principle 9: Contextual AI
 
 AI must understand the specific company, user, organization and interaction history.
 
-## Principle 10 — Intelligence Before Automation
+## Principle 10: Intelligence Before Automation
 
 Automation should execute intelligence, not replace it.
 

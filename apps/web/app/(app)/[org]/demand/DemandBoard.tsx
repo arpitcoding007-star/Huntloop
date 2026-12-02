@@ -95,7 +95,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
 
       {proposed.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-ui font-medium text-fg">Proposed — accept, merge or dismiss</h2>
+          <h2 className="text-ui font-medium text-fg">Proposed: accept, merge or dismiss</h2>
           {proposed.map((t) => (
             <ThemeCard key={t.id} org={org} theme={t} others={live} canWrite={canWrite} onResult={setResult} />
           ))}
@@ -170,7 +170,7 @@ function Statement({ org, s }: { org: string; s: DemandStatement }) {
       {s.paraphrased ? s.statement : <>“{s.statement}”</>}
       <span className="text-caption text-fg-muted">
         {" "}
-        — {s.paraphrased ? "paraphrased from " : ""}
+        – {s.paraphrased ? "paraphrased from " : ""}
         {s.company ?? "a prospect"}, {SOURCE_LABEL[s.sourceType]}
         {s.opportunityId && (
           <>

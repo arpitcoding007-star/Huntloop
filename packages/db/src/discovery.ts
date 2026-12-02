@@ -290,7 +290,7 @@ export function describeFilters(filters: DiscoveryFilters): string {
   if (filters.locations.length) parts.push(`located in ${list(filters.locations)}`);
   if (filters.revenueBands.length) parts.push(`with revenue ${list(filters.revenueBands)}`);
 
-  if (!parts.length) return "Every company the provider knows about — no filters are set.";
+  if (!parts.length) return "Every company the provider knows about. No filters are set.";
 
   const excluded = filters.excludeDomains.length
     ? `, excluding ${filters.excludeDomains.length} domain${filters.excludeDomains.length === 1 ? "" : "s"}`

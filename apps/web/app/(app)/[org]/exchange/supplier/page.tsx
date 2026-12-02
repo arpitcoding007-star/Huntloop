@@ -28,7 +28,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ org: 
     <div className="hl-page max-w-[1100px]">
       <PageHeader
         title="Supplier profile"
-        description={<>What you sell on the Exchange. Buyers&apos; requests are matched against your active offerings — buyers stay anonymous unless they choose otherwise.</>}
+        description={<>What you sell on the Exchange. Buyers&apos; requests are matched against your active offerings. Buyers stay anonymous unless they choose otherwise.</>}
       />
 
       <div className="mt-section space-y-stack">

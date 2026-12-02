@@ -236,7 +236,7 @@ export function voiceGuidance(voice: OrgVoice): string[] {
   if (voice.competitors.length) {
     lines.push(
       `This company competes with ${list(voice.competitors)}. Do not claim to be ` +
-        `better than any of them — that is a claim about a product you have no ` +
+        `better than any of them. That is a claim about a product you have no ` +
         `evidence for. Naming one is fine where the recipient plainly uses it.`,
     );
   }

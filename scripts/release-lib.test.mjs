@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bumpVersion, changelogProblems, cutRelease, levelFor } from "./release-lib.mjs";
 
-const doc = (unreleased, rest = "## [0.2.0] — 2026-11-26\n\n### Added\n- Old thing.\n") =>
+const doc = (unreleased, rest = "## [0.2.0] – 2026-11-26\n\n### Added\n- Old thing.\n") =>
   `# Changelog\n\nIntro.\n\n## [Unreleased]\n\n${unreleased}\n${rest}`;
 
 test("semantic versioning: the highest heading decides the bump", () => {
@@ -26,14 +26,14 @@ test("a release dates the section, merges repeated headings in a fixed order, an
   const r = cutRelease(md, "0.2.0", "2026-12-01");
   assert.equal(r.version, "0.3.0");
   assert.equal(r.level, "minor");
-  assert.match(r.markdown, /## \[Unreleased\]\n\n## \[0\.3\.0\] — 2026-12-01\n\n### Added\n- \*\*Feature\.\*\* Two\n {2}lines\.\n\n### Fixed\n- Bug one\.\n- Bug two\.\n\n## \[0\.2\.0\]/);
+  assert.match(r.markdown, /## \[Unreleased\]\n\n## \[0\.3\.0\] – 2026-12-01\n\n### Added\n- \*\*Feature\.\*\* Two\n {2}lines\.\n\n### Fixed\n- Bug one\.\n- Bug two\.\n\n## \[0\.2\.0\]/);
   assert.deepEqual(changelogProblems(r.markdown, "0.3.0"), []);
 });
 
 test("an intro paragraph under Unreleased stays with its release", () => {
   const r = cutRelease(doc("Needs migration 0077.\n\n### Security\n- Hardened.\n"), "0.3.0", "2026-12-02");
   assert.equal(r.version, "0.3.1");
-  assert.match(r.markdown, /## \[0\.3\.1\] — 2026-12-02\n\nNeeds migration 0077\.\n\n### Security/);
+  assert.match(r.markdown, /## \[0\.3\.1\] – 2026-12-02\n\nNeeds migration 0077\.\n\n### Security/);
 });
 
 test("nothing recorded, nothing released", () => {
@@ -47,7 +47,7 @@ test("a heading the release cannot classify is refused, and reported by the audi
 });
 
 test("the audit catches an out-of-order release, a missing date and a stale package version", () => {
-  const md = doc("", "## [0.1.0] — 2026-10-08\n\n## [0.2.0]\n\n");
+  const md = doc("", "## [0.1.0] – 2026-10-08\n\n## [0.2.0]\n\n");
   const problems = changelogProblems(md, "0.0.9").join("\n");
   assert.match(problems, /not newest first/);
   assert.match(problems, /\[0\.2\.0\] has no YYYY-MM-DD date/);

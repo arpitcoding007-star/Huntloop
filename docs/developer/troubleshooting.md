@@ -1,5 +1,5 @@
 ---
-description: Symptoms, causes and fixes — in the order you are likely to hit them.
+description: Symptoms, causes and fixes, in the order you are likely to hit them.
 ---
 
 # Troubleshooting
@@ -26,7 +26,7 @@ flowchart TD
 | Check | How |
 |---|---|
 | Is the secret set? | The route returns **503** with an explanatory body when it is not |
-| Is a clock calling it? | `curl -H "Authorization: Bearer $CRON_SECRET" <url>/api/jobs/tick` — if that works by hand, the problem is the schedule |
+| Is a clock calling it? | `curl -H "Authorization: Bearer $CRON_SECRET" <url>/api/jobs/tick`, if that works by hand, the problem is the schedule |
 | Is it sweeping? | Every driver must call `sweep()`. Both shipped routes do. A custom driver that calls `tick()` only will process what it is handed and notice nothing |
 | Is the job reachable at all? | `enrich_person`, `resolve_entity`, `purge_contact_data` and `sync_hubspot` have **no caller** |
 
@@ -37,7 +37,7 @@ retry and cancel.
 
 Expected, currently. The only callers of `discover_companies` are
 `first-run.ts` (inside the onboarding request) and the `schedule_discovery`
-sweeper. With no cron, discovery runs exactly once per workspace — during
+sweeper. With no cron, discovery runs exactly once per workspace, during
 onboarding. See [The heartbeat](../operations/heartbeat.md).
 
 ## "Everything is demo data"
@@ -50,7 +50,7 @@ Three states, and the banner tells you which:
 | Migrations not applied | Credentials work, tables missing | Apply the migrations, then `npm run db:doctor` |
 | *(no banner, but `DemoFigures` on a screen)* | That screen's loader fell back | Usually the same cause |
 
-The schema probe is **cached per worker** — restart the dev server after
+The schema probe is **cached per worker**. Restart the dev server after
 applying migrations.
 
 ## "`db:doctor` disagrees with the app"
@@ -66,7 +66,7 @@ npm run db:doctor
 ## "0 companies match my ICP"
 
 Read the `stop_reason` on the discovery run. `discover_companies` is built so
-that **a failed search never looks like an empty market** — `succeeded` is only
+that **a failed search never looks like an empty market**, `succeeded` is only
 reachable when the provider answered and there was nothing left to read.
 
 Common stop reasons: `no_provider` (no `APOLLO_API_KEY`),
@@ -80,7 +80,7 @@ Correct behaviour with no company-search provider. *"We cannot count"* and
 ## "Connecting a mailbox / HubSpot is refused"
 
 `MAILBOX_ENCRYPTION_KEY` is unset. The refusal happens **before** the OAuth
-redirect, on purpose — discovering it at the callback would mean throwing away
+redirect, on purpose. Discovering it at the callback would mean throwing away
 a grant the user has already given.
 
 ```bash
@@ -89,7 +89,7 @@ openssl rand -hex 32
 
 ## "AI screens show a worked example"
 
-No `ANTHROPIC_API_KEY`. That is not a refusal and nothing is charged — the
+No `ANTHROPIC_API_KEY`. That is not a refusal and nothing is charged, the
 example is **labelled as one**. Add the key and the tasks run for the first
 time.
 
@@ -99,16 +99,16 @@ Three different refusals, with three different messages:
 
 | Message shape | Gate | What to do |
 |---|---|---|
-| "Try again in N minutes" | Rate limit — how *fast* | Wait |
-| "You have used X of Y this month" | Plan quota — how *much* | Upgrade |
+| "Try again in N minutes" | Rate limit: how *fast* | Wait |
+| "You have used X of Y this month" | Plan quota: how *much* | Upgrade |
 | "Could not resolve the organisation" | `SEC-SPEND` | A bug, or a demo-mode path |
 
 If you see a rate-limit message where a quota message belongs, that is a
-regression — the two are deliberately distinct copy.
+regression: the two are deliberately distinct copy.
 
 ## "A page half-works and the console shows a CSP error"
 
-Expected while `CSP_ENFORCE` is unset — the policy is report-only and nothing
+Expected while `CSP_ENFORCE` is unset. The policy is report-only and nothing
 is blocked, so this is a *report*, not a break. Violations go to
 `/api/csp-report` and on to Sentry.
 
@@ -117,7 +117,7 @@ reports, and fix the directive. A wrong CSP does not fail loudly.
 
 ## "The unsubscribe link does nothing"
 
-`GET` is inert by design — it redirects to a page with a button. Only the
+`GET` is inert by design. It redirects to a page with a button. Only the
 `POST` acts, because mail clients and security scanners prefetch links and a
 GET that unsubscribed would remove people who never clicked anything.
 
@@ -126,7 +126,7 @@ GET that unsubscribed would remove people who never clicked anything.
 | Symptom | Cause |
 |---|---|
 | `--experimental-strip-types` unrecognised | Node < 22.6 |
-| Build fails in CI but not locally | CI builds with **empty** Supabase credentials — something started reading the database at build time |
+| Build fails in CI but not locally | CI builds with **empty** Supabase credentials. Something started reading the database at build time |
 | Playwright passes locally, fails in CI | The empty-string env overrides in `playwright.config.ts` are load-bearing; a real `.env.local` would otherwise change what is tested |
 | Sentry warns about source maps | `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` must **all** be set, or upload is skipped |
 | Vercel build succeeds but the app is broken | Root Directory is not `apps/web`. See [Deployment](../operations/deployment.md) |

@@ -429,7 +429,7 @@ export const orgSettingsSchema = z.object({
   postalAddress: z
     .string()
     .trim()
-    .max(500, "That address is too long — 500 characters is the limit.")
+    .max(500, "That address is too long. 500 characters is the limit.")
     .nullable()
     .refine(
       (v) => v === null || v === "" || v.length >= MIN_POSTAL_ADDRESS_LENGTH,
@@ -603,7 +603,7 @@ export const draftEditSchema = z.object({
 export const redraftNoteSchema = z
   .string()
   .trim()
-  .min(1, "Say what to change — for example, \"shorter, and lead with the hiring news\".")
+  .min(1, "Say what to change, for example, \"shorter, and lead with the hiring news\".")
   .max(500, "Keep the note under 500 characters.");
 
 export const rejectionReasonSchema = z
@@ -807,7 +807,7 @@ export const personalPreferenceSchema = z.object({
     .string()
     .trim()
     .min(1, "Say what Huntloop should do.")
-    .max(1000, "Keep it to a few sentences — a preference is read into every prompt it applies to."),
+    .max(1000, "Keep it to a few sentences. A preference is read into every prompt it applies to."),
   category: z.enum(PREFERENCE_CATEGORY_VALUES),
   /* Empty means every task that reads preferences. */
   appliesTo: z.array(z.enum(PREFERENCE_TASK_VALUES)).max(PREFERENCE_TASK_VALUES.length).default([]),
@@ -852,7 +852,7 @@ export const goalsStepSchema = z.object({
   goals: z
     .array(z.enum(GOALS))
     .min(1, "Pick at least one, so we know what to lead with.")
-    .max(MAX_GOALS, `Pick at most ${MAX_GOALS} — more than that isn't a priority.`),
+    .max(MAX_GOALS, `Pick at most ${MAX_GOALS}. More than that isn't a priority.`),
   channel: z.enum(OUTREACH_CHANNELS),
 });
 

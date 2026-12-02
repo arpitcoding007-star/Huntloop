@@ -210,7 +210,7 @@ function ProfileCard({
         <CardHeader title="What they say about themselves" />
         <CardBody>
           <p className="text-ui text-fg-muted">
-            Not researched yet. Add their website and press Research — Huntloop reads their own
+            Not researched yet. Add their website and press Research. Huntloop reads their own
             pages and records each finding with the page it came from.
           </p>
         </CardBody>

@@ -242,7 +242,7 @@ grid-template-columns: var(--hl-shell-side) minmax(0,1fr) auto minmax(max-conten
 * **Two sections.** A page in two sections (Product and ICP are under Company and Settings) shows whichever section the sidebar has lit. This is the Sidebar's existing sticky rule, now exposed through the shell context.
 * **Overflow.** Each crumb is at most 200px and truncates with an ellipsis. When the trail still doesn't fit (a container query on the trail), middle crumbs collapse into a `…` button that opens a menu of them. The current crumb is last to truncate. Record names are middle-truncated at 32 characters with the full name in a tooltip.
 * **Phones.** Below `md` the trail becomes one control: `‹ Parent` (a 32px ghost link, `hl-hit`) on child and record pages, and nothing on top-level pages, where the switcher shows instead.
-* **Document title.** `{Current} · {Section} · {Workspace} — Huntloop`, generated from the same registry. This replaces the 45 hand-written `metadata` exports; record pages supply their name.
+* **Document title.** `{Current} · {Section} · {Workspace} · Huntloop`, generated from the same registry. This replaces the 45 hand-written `metadata` exports; record pages supply their name.
 
 ### 5.4 Command bar (the ⌘K surface)
 
@@ -631,12 +631,12 @@ The order is: Exchange suspension (danger), then `DataSourceBanner` (demo / no s
 | Workspace switcher | ✓ | ✓ | ✓ | ✓ | Shows the demo workspace; menu links to sign-up |
 | Trail | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Command bar: pages, records | ✓ | ✓ | ✓ | ✓ | ✓ (fixtures) |
-| Command bar: write commands | ✓ | ✓ | ✓ | — | — |
-| Command bar: spend verbs, Ask | ✓ (`canSpend`) | ✓ | ✓ if `canSpend` | — | — |
+| Command bar: write commands | ✓ | ✓ | ✓ | – | – |
+| Command bar: spend verbs, Ask | ✓ (`canSpend`) | ✓ | ✓ if `canSpend` | – | – |
 | Create | ✓ | ✓ | ✓ (no Invite) | hidden | hidden |
 | Bell | ✓ | ✓ | ✓ | ✓ | hidden |
-| Team and System categories (join requests, engine) | ✓ | ✓ | — | — | — |
-| Account menu: Members, Activity log | ✓ | ✓ | — | — | — |
+| Team and System categories (join requests, engine) | ✓ | ✓ | – | – | – |
+| Account menu: Members, Activity log | ✓ | ✓ | – | – | – |
 
 * **Exchange flag off.** The Exchange category, the Exchange Create item and Exchange commands are **absent**, as the section is today.
 * **Exchange suspension.** The Exchange category shows the suspension as one System row, and intro actions are absent.
@@ -853,13 +853,13 @@ Each PR is branched from `origin/main`, passes `verify` and End-to-end, and is c
 
 | # | PR | Contents | Depends on |
 |---|---|---|---|
-| 1 | **Registry and bar geometry** | The route registry. The Sidebar and palette built from it. The `TopBar` slots API. `--hl-topbar-h` at 48. The left block tracks the sidebar (B-1). NAV-04. No new features. | — |
+| 1 | **Registry and bar geometry** | The route registry. The Sidebar and palette built from it. The `TopBar` slots API. `--hl-topbar-h` at 48. The left block tracks the sidebar (B-1). NAV-04. No new features. | – |
 | 2 | **Location** | `Breadcrumbs`, condensed title, `‹ Parent` on phones, generated document titles. Removes back links (R-3) and eyebrows (R-1, R-2). Renames (B-3) and NAV-05. | 1 |
 | 3 | **PageHeader and PageToolbar** | The two components (roadmap item 1). All ~45 pages migrated. Sticky toolbar. Filters folded on phones. Outreach tabs (R-6). Prev/next on record pages. | 2 |
 | 4 | **Command bar** | Suggestions (Continue, Recent, On this page, Create, Go to), `useCommands`, scopes and prefixes, Ask Huntloop (`?q=`), role filtering (B-4), anchored entry, `/` and `g` chords, the shortcut setting, `Tooltip`, and the `?` dialog generated from the registry. | 3 |
 | 5 | **Switcher, icon strip, Create, account menu** | The workspace menu (M-3), `IconStrip` with the `⋯` More menu (§5.10), the Create menu with `?new=1` / `?invite=1`, account menu regrouping (R-4, R-7), drawer header, and bar variants for `/orgs`, `/welcome` and `/invite` (M-10). | 1 |
 | 6 | **Live counts** | `getShellCounts`, the count-only Needs-you path with its measurement, the polling rules (M-6). | 1 |
-| 7 | **Notifications: schema and writers** | ⚠ **Migration, so it waits for the owner** (D-4). `notifications` table, the Exchange rows moved, the compatibility view, writers for every kind in §5.6, Inbox unread (M-12). | — |
+| 7 | **Notifications: schema and writers** | ⚠ **Migration, so it waits for the owner** (D-4). `notifications` table, the Exchange rows moved, the compatibility view, writers for every kind in §5.6, Inbox unread (M-12). | – |
 | 8 | **Notifications: UI** | Bell, popover, `/updates`, the Exchange merges and redirects (R-5), Settings → You → Notifications, inline actions, live announcements. | 6, 7 |
 
 PRs 1, 5, 6 and 7 are independent of each other after PR 1 and can run in parallel; 2 → 3 → 4 are sequential; 8 needs 6 and 7. Expect `CHANGELOG.md` and `COMMAND.md` conflicts between siblings, resolved when each merges (the same pattern as the current open PRs).
@@ -886,7 +886,7 @@ PRs 1, 5, 6 and 7 are independent of each other after PR 1 and can run in parall
 
 12. Every in-app route renders a trail from the registry. Record pages show the record's name. The current crumb has `aria-current="page"`.
 13. The condensed crumb appears within one frame of the `h1` leaving the viewport and disappears when it returns; under reduced motion, without animation.
-14. Every `<title>` follows `{Current} · {Section} · {Workspace} — Huntloop`.
+14. Every `<title>` follows `{Current} · {Section} · {Workspace} · Huntloop`.
 
 ### Command bar
 

@@ -1,12 +1,12 @@
-# COMMAND.md — Huntloop Website Interaction Map
+# COMMAND.md: Huntloop Website Interaction Map
 
 > **Living document.** This is the single source of truth for every interactive element and user flow in the Huntloop web app (`apps/web`) and its shared UI kit (`packages/ui`). It documents **what the code implements today**, not what it should do. Any divergence is flagged `⚠️ FLOW MISMATCH` and collected in [§14](#14-unresolved-or-broken-flows).
 >
-> **Maintenance rule:** any change that adds, removes, renames, or rewires an interactive element, route, redirect, server action, or state must update this file in the same commit — the affected entry, every flow that links to it, and §14 if a mismatch is fixed or introduced.
+> **Maintenance rule:** any change that adds, removes, renames, or rewires an interactive element, route, redirect, server action, or state must update this file in the same commit. The affected entry, every flow that links to it, and §14 if a mismatch is fixed or introduced.
 >
 > **Out of date in places (checked 26 Nov 2026).** The last full sync below predates migrations 0048 to 0071, including the whole Exchange. Entries for screens added since may be missing. Production now runs the schema through `0071`. For current status read [docs/status](docs/status/README.md); for screen-by-screen behaviour of newer features read [HUNTLOOP_MASTER_SYSTEM_GUIDE.md](HUNTLOOP_MASTER_SYSTEM_GUIDE.md) and `audit/pass-22/RESULTS.md`.
 >
-> Last full sync: **2026-10-12** on `feat/personal-learning` — release **0.1.0** (P0–P6 of §16, §16.3-K, §16.3-L L1–L12) plus the unreleased work in [CHANGELOG.md](CHANGELOG.md), including the 2026-10-11 security audit's fixes. Migrations through `0047`; production has through `0045`, and `0046`–`0047` are not applied there yet.
+> Last full sync: **2026-10-12** on `feat/personal-learning`. Release **0.1.0** (P0–P6 of §16, §16.3-K, §16.3-L L1–L12) plus the unreleased work in [CHANGELOG.md](CHANGELOG.md), including the 2026-10-11 security audit's fixes. Migrations through `0047`; production has through `0045`, and `0046`–`0047` are not applied there yet.
 >
 > **Roadmap:** [§16](#16-product-roadmap) holds the product roadmap (added 2026-10-06). It is the only part of this file that describes **planned** behaviour; when a §16 item ships, document it in §0–§15 and mark it Shipped in §16 in the same commit.
 
@@ -54,11 +54,11 @@ flowchart TD
   P -- no --> E{"Supabase env set?"}
   E -- no --> NR1{"Production AND path is not '/' AND not in SERVED_WHILE_NOT_READY?"}
   NR1 -- yes --> U503["503 'Huntloop is temporarily unavailable'<br/>link: Back to the home page"]
-  NR1 -- no --> PASS["Pass through — demo mode"]
+  NR1 -- no --> PASS["Pass through: demo mode"]
   E -- yes --> S{"Schema probe"}
   S -- none --> NR1
   S -- "partial + production" --> U503
-  S -- "complete, or partial outside production" --> A["supabase.auth.getUser — refresh session cookies"]
+  S -- "complete, or partial outside production" --> A["supabase.auth.getUser: refresh session cookies"]
   A --> G{"No user AND path not public AND path is not '/'"}
   G -- no --> T{"Signed in, path not public and not '/', a verified authenticator, session still aal1?"}
   T -- no --> PASS2["Pass + CSP nonce"]
@@ -104,7 +104,7 @@ Used by the auth callback, `/dev/onboarded`, the landing page CTAs (`continueTar
 | `/discover` | Renders | Redirects to `destination.path` | Renders |
 | `/login`, `/signup` | Form | Form (no redirect for signed-in users) | Supabase env missing: "Supabase is not configured" note with demo link. Env set but schema missing: normal form |
 | `/{org}/*` | 307 → `/login?next=` | Membership check → page or 404 | Fixture data, banner |
-| Account menu | — | Account & privacy + Sign out | "Sample data · nobody signed in" + Sign in |
+| Account menu | – | Account & privacy + Sign out | "Sample data · nobody signed in" + Sign in |
 
 ### 0.5 Roles & permissions (as enforced in UI)
 
@@ -114,9 +114,9 @@ Roles: **owner › admin › member › viewer** (see §11.1). `currentViewer(or
 
 ## 1. Global navigation & shared components
 
-### 1.1 Workspace shell (`app/(app)/[org]/OrgShell.tsx`) — present on every `/{org}/*` page
+### 1.1 Workspace shell (`app/(app)/[org]/OrgShell.tsx`): present on every `/{org}/*` page
 
-Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of sections + 240px **panel** of the selected section's pages. Sections, pages and their order come from the route registry (`apps/web/lib/navigation/registry.ts`) · **`<main id="main">`** (only scroller) · hidden sign-out form. **Print:** top bar and sidebar are hidden and the fixed-height scroll container becomes normal flow (`print:` classes), so a page prints in full — used by the share report (§9.1c).
+Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of sections + 240px **panel** of the selected section's pages. Sections, pages and their order come from the route registry (`apps/web/lib/navigation/registry.ts`) · **`<main id="main">`** (only scroller) · hidden sign-out form. **Print:** top bar and sidebar are hidden and the fixed-height scroll container becomes normal flow (`print:` classes), so a page prints in full. Used by the share report (§9.1c).
 
 #### 1.1.1 Skip link
 - **Element:** "Skip to content" anchor, first focusable element, visible only on keyboard focus.
@@ -143,19 +143,19 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 | Rail | Panel? | Panel items → route |
 |---|---|---|
 | **Home** | No (single item) | Command Center → `/{org}/dashboard` |
-| **Hunt** | Yes — "Find and qualify the accounts worth pursuing." | Opportunities → `/{org}/opportunities` · Companies → `/{org}/companies` · Analyze a URL → `/{org}/analyze` · Imports → `/{org}/imports` |
-| **Engage** | Yes — "Reach out, follow up and move deals forward." | **Needs you** (count) → `/{org}/needs-you` · Outreach → `/{org}/outreach` · Outreach log → `/{org}/outreach/log` (§8.1b) · Inbox → `/{org}/inbox` · Pipeline → `/{org}/pipeline` |
-| **Learn** | Yes — "What the loop is teaching you." | Performance → `/{org}/performance` · Ask Huntloop [AI] → `/{org}/assistant` · Intelligence [AI] → `/{org}/intelligence` · What we've learned [AI] → `/{org}/learn` · Memory → `/{org}/memory` · Prospect demand → `/{org}/demand` |
-| **Exchange** (only with `HUNTLOOP_EXCHANGE=on`) | Yes — "Say what you need, and see who can supply it." | My requests → `/{org}/exchange` · New request → `/exchange/new` · Introductions → `/exchange/intros` · Supplier profile → `/exchange/supplier` · Market demand → `/exchange/market` · Privacy → `/exchange/privacy` · Notifications → `/exchange/notifications` (§11B) |
-| **Company** | Yes — "What you sell, and who you sell it to." | Product → `/{org}/settings/product` · ICP [AI] → `/{org}/settings/icp` · Sources → `/{org}/sources` · Competitors → `/{org}/competitors` |
+| **Hunt** | Yes: "Find and qualify the accounts worth pursuing." | Opportunities → `/{org}/opportunities` · Companies → `/{org}/companies` · Analyze a URL → `/{org}/analyze` · Imports → `/{org}/imports` |
+| **Engage** | Yes: "Reach out, follow up and move deals forward." | **Needs you** (count) → `/{org}/needs-you` · Outreach → `/{org}/outreach` · Outreach log → `/{org}/outreach/log` (§8.1b) · Inbox → `/{org}/inbox` · Pipeline → `/{org}/pipeline` |
+| **Learn** | Yes: "What the loop is teaching you." | Performance → `/{org}/performance` · Ask Huntloop [AI] → `/{org}/assistant` · Intelligence [AI] → `/{org}/intelligence` · What we've learned [AI] → `/{org}/learn` · Memory → `/{org}/memory` · Prospect demand → `/{org}/demand` |
+| **Exchange** (only with `HUNTLOOP_EXCHANGE=on`) | Yes: "Say what you need, and see who can supply it." | My requests → `/{org}/exchange` · New request → `/exchange/new` · Introductions → `/exchange/intros` · Supplier profile → `/exchange/supplier` · Market demand → `/exchange/market` · Privacy → `/exchange/privacy` · Notifications → `/exchange/notifications` (§11B) |
+| **Company** | Yes: "What you sell, and who you sell it to." | Product → `/{org}/settings/product` · ICP [AI] → `/{org}/settings/icp` · Sources → `/{org}/sources` · Competitors → `/{org}/competitors` |
 | **Team** | Yes | Members → `/{org}/team` · Assignments → `/{org}/team/assignments` |
-| **Operate** | Yes — "Is the engine running, and what is it costing?" | Engine → `/{org}/ops` · AI spend → `/{org}/analytics` |
-| **Settings** (rail footer) | Yes — "How this workspace is set up." | General → `/{org}/settings` · **You** → `/{org}/settings/you` (§10.8) · Product · ICP [AI] · Scoring → `/{org}/settings/scoring` · Integrations → `/{org}/settings/integrations` · Activity log → `/{org}/settings/activity` · Data & privacy → `/{org}/settings/privacy` |
+| **Operate** | Yes: "Is the engine running, and what is it costing?" | Engine → `/{org}/ops` · AI spend → `/{org}/analytics` |
+| **Settings** (rail footer) | Yes: "How this workspace is set up." | General → `/{org}/settings` · **You** → `/{org}/settings/you` (§10.8) · Product · ICP [AI] · Scoring → `/{org}/settings/scoring` · Integrations → `/{org}/settings/integrations` · Activity log → `/{org}/settings/activity` · Data & privacy → `/{org}/settings/privacy` |
 
 - **Active state:** the route's own row, or its nearest ancestor's through the registry's `parent` chain (detail pages light their list page; `/settings/icp` never also lights `/settings`). Product/ICP appear under both Company and Settings; the section you came from stays lit.
-- **Panel footer:** `SidebarQuota` meter (`chrome.quota` label, used / limit) — omitted when plan unlimited/unknown. Not interactive.
+- **Panel footer:** `SidebarQuota` meter (`chrome.quota` label, used / limit). Omitted when plan unlimited/unknown. Not interactive.
 - **Rail footer: Hide/Show sidebar** (`SidebarCollapseButton`, ≥ lg only) → toggles panel; persisted in `localStorage["hl:sidebar-panel"]` (`hidden`/`shown`). Storage failure → toggles but not remembered.
-- **Attention dot** on a rail icon appears when any item has `count > 0` with `countTone: "attention"`. **Needs you** sets it from `chrome.needsYou` — the number of ranked items in this person's default view (`getDefaultNeedsYou`, request-cached and shared with the dashboard rail, so the two always agree). A failure to count costs the badge, never the shell.
+- **Attention dot** on a rail icon appears when any item has `count > 0` with `countTone: "attention"`. **Needs you** sets it from `chrome.needsYou`. The number of ranked items in this person's default view (`getDefaultNeedsYou`, request-cached and shared with the dashboard rail, so the two always agree). A failure to count costs the badge, never the shell.
 - **`unbuilt` flag:** renders an item as non-link "Soon" label. **No item uses it today** (every destination exists; `scripts/audit.mjs NAV-01` fails the build for a nav href without a route, and `NAV-04` for a page without a registry entry).
 
 #### 1.1.4 Mobile drawer (`< lg`)
@@ -165,9 +165,9 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 
 #### 1.1.5 Jump-to palette (`packages/ui JumpTo`, opened by top-bar search, ⌘K/Ctrl K, or `/` when not typing)
 - **Opens** 8px under the bar (`Modal placement="top"`). **Scope chips** All · Pages · Commands · Records; **Tab** / Shift+Tab cycles them. **Prefixes:** `>` commands and actions · `#` companies and opportunities · `@` people.
-- **On this page:** commands the current page registered (`usePageCommands` / `<PageCommands>`, `lib/page-commands.tsx`): opportunity — Ask about {company}, Set next step, Add to campaign, Not a fit (each **moves focus** to the page's own control; nothing sends or spends from here); Command Center — Open Needs you, Analyze a URL, Review sources; Needs you — Show my / unassigned / everyone's work; Pipeline — Show the board / table. Shown before typing (after Continue and Recent) and ranked after pages once typing.
+- **On this page:** commands the current page registered (`usePageCommands` / `<PageCommands>`, `lib/page-commands.tsx`): opportunity. Ask about {company}, Set next step, Add to campaign, Not a fit (each **moves focus** to the page's own control; nothing sends or spends from here); Command Center. Open Needs you, Analyze a URL, Review sources; Needs you. Show my / unassigned / everyone's work; Pipeline. Show the board / table. Shown before typing (after Continue and Recent) and ranked after pages once typing.
 - **Before typing (nav step 4):** **Continue** (top 3 Needs-you items, `getContinueAction`, asked on open) · **Recent** (last 5 pages and records opened here, this device: `localStorage hl:recent:{org}`) · **Create** (the Create verbs this role may use; none for viewers or demo) · **Go to** (every page). Empty groups are left out; a page in Recent is not repeated under Go to.
-- **Ask Huntloop: "{query}"** — last row when the query has 3+ words or ends in "?", for roles that can spend → `/{org}/assistant?c=new&q={query}` (question filled in, not sent). A query ending in "?" gets no "Opportunities at …" row.
+- **Ask Huntloop: "{query}"**: last row when the query has 3+ words or ends in "?", for roles that can spend → `/{org}/assistant?c=new&q={query}` (question filled in, not sent). A query ending in "?" gets no "Opportunities at …" row.
 - **Role filtering (B-4):** "Analyze {domain}" is offered only to roles that can spend.
 - **States:** "Searching…" only after 300ms; a failed record search says "Record search is unavailable. Pages and commands still work."
 - **Element:** modal "Jump to" with a combobox "Search pages and records" and a listbox of every nav destination (deduped by href; group = section label). From two characters, after the matching pages: **actions** (group "Action", `apps/web/lib/palette-actions.ts`, UX-15), then matching opportunities, companies and people (SA `searchRecordsAction`, the reader's own permissions).
@@ -195,7 +195,7 @@ Layout: **Top bar** (full width, 48px) · **Sidebar** = 76px **rail** of section
 #### 1.1.7 Keyboard shortcuts modal & global hotkeys
 - **Single-key shortcuts** (`/`, `?`, `[`, `]`) can be turned off in More (⋯) → "Turn off single-key shortcuts" (WCAG 2.1.4; per browser, `localStorage hl:single-keys`). ⌘K always works.
 - **Open:** More menu (⋯) item, or `?` anywhere not typing in an input/textarea/select/contenteditable.
-- **Content (read-only list):** ⌘K/Ctrl K — search or jump · `/` — command bar · `?` — show shortcuts · `[` `]` — previous / next record from a list · `c` — open Create · ↑ ↓ — move through menus/results · Enter — open highlighted result · Esc — close menu/dialog/drawer.
+- **Content (read-only list):** ⌘K/Ctrl K, search or jump · `/`, command bar · `?`, show shortcuts · `[` `]`, previous / next record from a list · `c`, open Create · ↑ ↓, move through menus/results · Enter, open highlighted result · Esc, close menu/dialog/drawer.
 - **Close:** ✕, Esc, backdrop click. **Endpoint:** modal closed.
 
 #### 1.1.8 Banners injected by the org layout (every `/{org}/*` page)
@@ -214,10 +214,10 @@ Card disappears once `completedAt` set, step `done`, or nothing is missing.
 
 #### 1.1.9 Workspace error & loading boundaries
 - **Loading:** `[org]/loading.tsx` skeleton (title + 6 rows) for every section; `opportunities/loading.tsx` overrides.
-- **Error:** `[org]/error.tsx` — shell stays up; `ErrorState` "This screen failed to load. Nothing was changed." + `Reference: {digest}` + **Try again** (`reset()` re-renders the segment) + **Go to the home page** (→ `/`). Error sent to Sentry.
+- **Error:** `[org]/error.tsx`: shell stays up; `ErrorState` "This screen failed to load. Nothing was changed." + `Reference: {digest}` + **Try again** (`reset()` re-renders the segment) + **Go to the home page** (→ `/`). Error sent to Sentry.
 
 #### 1.1.10 Just-in-time questions (`QuestionCard`, K4, `0044`)
-One question at most per screen, picked by `nextQuestion` (`lib/questions/planner.ts`) from the typed catalog (`lib/questions/catalog.ts`) — never invented by a model. Loader `getQuestionFor(org, surface)` reads only the caller's `user_questions` and memory keys.
+One question at most per screen, picked by `nextQuestion` (`lib/questions/planner.ts`) from the typed catalog (`lib/questions/catalog.ts`), never invented by a model. Loader `getQuestionFor(org, surface)` reads only the caller's `user_questions` and memory keys.
 
 | Surface | Shown when | Questions (in order, first not yet known) |
 |---|---|---|
@@ -230,10 +230,10 @@ Rules: skipped when the person already stated or Huntloop learned the same key; 
 
 | Element | Action |
 |---|---|
-| Choice buttons / text + **Save** | SA `answerQuestionAction` (`app/(app)/[org]/questions-actions.ts`): validated against the catalog; becomes a **stated** personal preference in the catalog's words (a "whatever" choice stores nothing); `user_questions` → answered; `question_answered` signal → "Thanks — Huntloop will work that way for you. Change it any time under Settings → You." |
+| Choice buttons / text + **Save** | SA `answerQuestionAction` (`app/(app)/[org]/questions-actions.ts`): validated against the catalog; becomes a **stated** personal preference in the catalog's words (a "whatever" choice stores nothing); `user_questions` → answered; `question_answered` signal → "Thanks. Huntloop will work that way for you. Change it any time under Settings → You." |
 | **Not now** / **Don't ask again** | SA `declineQuestionAction` → snoozed (7 days) / dismissed; the card disappears |
 
-### 1.2 Shared UI primitives (`packages/ui`) — behaviour contracts used everywhere
+### 1.2 Shared UI primitives (`packages/ui`): behaviour contracts used everywhere
 
 | Primitive | Interaction contract |
 |---|---|
@@ -242,7 +242,7 @@ Rules: skipped when the person already stated or Huntloop learned the same key; 
 | **Confirmed** (undo banner) | Success strip with optional **Undo** button ("Undoing…" while pending). Only offered where a restore action exists |
 | **Modal** | Native `<dialog>`; focus trapped; Esc and backdrop click close (unless `dismissible=false`); ✕ button |
 | **Menu** | Trigger toggles; ↑/↓/Home/End; Enter selects; Esc closes + refocuses trigger; outside pointerdown closes; `choices` rows are inline radio sets |
-| **Toast** | Provider mounted in root layout (success/info auto-dismiss 5 s; danger persists until ✕), but **no product screen calls `useToast`** today — outcomes use inline `FormMessage` instead (only `/kitchen-sink` demos it) |
+| **Toast** | Provider mounted in root layout (success/info auto-dismiss 5 s; danger persists until ✕), but **no product screen calls `useToast`** today. Outcomes use inline `FormMessage` instead (only `/kitchen-sink` demos it) |
 | **ThemeToggle** | 3-way System/Light/Dark segmented control; writes theme cookie; used on public pages, `/orgs`, onboarding, auth |
 | **HoverPanel** (ScorePill / PriorityBadge explanations) | Opens on hover/focus; Esc, outside click, blur close; keyboard reachable |
 | **DataTable** | Optional checkbox column (select row / select all); sortable headers toggle desc⇄asc; `empty` slot rendered when no rows |
@@ -350,7 +350,7 @@ Static table: list tools, conventional CRM, Huntloop. No plans or prices on the 
 - Sub-copy: "No card. No account. Just your domain." vs "No card. Create a free account and we'll read your site first."
 - Only the **landing page** passes the real `canResearch`; the other three call sites use the default `true`.
 
-### 2.3 `/discover?d=` — anonymous company read (`app/(marketing)/discover`)
+### 2.3 `/discover?d=`: anonymous company read (`app/(marketing)/discover`)
 
 ```mermaid
 flowchart TD
@@ -369,7 +369,7 @@ flowchart TD
   E -- "model refused / failed" --> ERR
 ```
 
-- **What is read:** only `https://{domain}/`, built from the domain the reading is cached under — never the visitor's own path, query or fragment, and never a host the key does not name (`www.www.…`). The reading is served to every later visitor and claimed at sign-up by that company, so the key alone decides it.
+- **What is read:** only `https://{domain}/`, built from the domain the reading is cached under, never the visitor's own path, query or fragment, and never a host the key does not name (`www.www.…`). The reading is served to every later visitor and claimed at sign-up by that company, so the key alone decides it.
 - **Limits:** each paid lookup is reserved before the model is called (`reserve_public_research`, `0047`): 5 per source per hour, `PUBLIC_RESEARCH_DAILY_LIMIT` (default 200) across all sources per day. A lookup that fails after starting still counts. If the reservation cannot be made at all, the lookup is refused ("We can't read sites without an account just now…") rather than run unmetered. Expired readings are swept daily (pg_cron `purge-expired-research`).
 
 **Header:** logo → `/` · ThemeToggle · **Sign in** → `/login`.
@@ -397,7 +397,7 @@ flowchart TD
 
 ### 2.5 Legal pages `/privacy`, `/terms`, `/acceptable-use` (`LegalPage`)
 - **Elements:** Huntloop mark + wordmark → `/` · ThemeToggle · `/terms` body links to `/privacy` and `/acceptable-use`.
-- **Branch:** until every fact in `lib/legal.ts` is supplied, a "Draft — not in force" warning is shown, the pages are `noindex`, and they are **not linked** from the landing footer, pricing section, or sign-up form.
+- **Branch:** until every fact in `lib/legal.ts` is supplied, a "Draft, not in force" warning is shown, the pages are `noindex`, and they are **not linked** from the landing footer, pricing section, or sign-up form.
 
 ### 2.6 503 "temporarily unavailable" page (production, DB not ready)
 Plain HTML from `proxy.ts`; single link **Back to the home page** → `/`. Served for every path except `/` and `SERVED_WHILE_NOT_READY`.
@@ -408,14 +408,14 @@ Plain HTML from `proxy.ts`; single link **Back to the home page** → `/`. Serve
 
 Magic-link (email OTP) is the default. Google OAuth exists (`signInWithGoogle`); its button is rendered only when `NEXT_PUBLIC_AUTH_GOOGLE=true` (and Supabase's Google provider is enabled).
 
-### 3.1 `/login` — Sign in
+### 3.1 `/login`: Sign in
 **Reached from:** landing/nav "Sign in", `/discover` header, footer, proxy guard (`/login?next=/path`), sign-out (303), auth callback errors, account menu (demo "Sign in"), `/welcome` when session missing (`/login?next=/welcome`).
 
 | Element | Action → Result |
 |---|---|
 | Logo (lg) | → `/` |
 | ThemeToggle (top-right) | Theme |
-| **Work email** input (required, type=email) | — |
+| **Work email** input (required, type=email) | – |
 | **Email me a sign-in link** | SA `sendMagicLink` (`app/(auth)/actions.ts`) with `mode=login`, `shouldCreateUser: false`, `emailRedirectTo=/auth/callback?next={safeNext}`. Button "Sending…" while pending |
 | "No account? **Create one**" | → `/signup` (drops `next`) |
 
@@ -426,7 +426,7 @@ Magic-link (email OTP) is the default. Google OAuth exists (`signInWithGoogle`);
 - **Success** → form replaced by "Check your email … If an account can be created or found for {email}, a sign-in link is on its way. It expires in an hour." (enumeration-safe; the state offers **Resend** and **Use a different address**).
 - Signed-in users visiting `/login` still see the form (no redirect).
 
-### 3.2 `/signup` — Create account
+### 3.2 `/signup`: Create account
 Same `AuthForm` with `mode=signup` (`shouldCreateUser: true`), button **Create account**.
 - **`?d={domain}` variant** (from `/discover` or DomainInput with research off): title "Keep going", copy "We've already read {domain}…"; default `next` becomes `/welcome?d={domain}` so the domain survives the email round-trip.
 - **`?next=`** (e.g. invite: proxy sends anonymous `/invite/*` visitors to `/signup?next=/invite/{token}`) takes precedence.
@@ -445,7 +445,7 @@ flowchart LR
   D -- yes --> N["redirect to next path"]
   D -- no --> R["resolveDestination: /demo/dashboard · /welcome · /orgs · /{org}/dashboard"]
 ```
-**First-time user** (no memberships) → `/welcome` (onboarding). **Returning single-workspace** → `/{org}/dashboard` (even if setup unfinished — SetupCard explains). **Multi-workspace** → `/orgs`.
+**First-time user** (no memberships) → `/welcome` (onboarding). **Returning single-workspace** → `/{org}/dashboard` (even if setup unfinished, SetupCard explains). **Multi-workspace** → `/orgs`.
 
 ### 3.5 Second step `/login/verify?next=` (ML-2)
 **Reached from:** the proxy guard, for a signed-in person with a verified authenticator whose session is still first-step (`aal1`). Public (under `/login`), so it decides for itself: no database → `/login`; signed out → `/login?next=`; nothing to ask (no authenticator, or already `aal2`) → `next`.
@@ -491,11 +491,11 @@ flowchart LR
 |---|---|
 | Step dots 1–5 | Link (with `?org=`) when done or ≤ furthest-reached (furthest tracked in `sessionStorage["huntloop.onboarding.furthest.{org}"]`); plain text otherwise; current step has `aria-current=step` |
 | ← Back to {previous step} | Link to previous step (on building/review → Sources) |
-| Finish later — open workspace → | Only when `?org=` present → `/{org}/dashboard` (progress already saved) |
+| Finish later. Open workspace → | Only when `?org=` present → `/{org}/dashboard` (progress already saved) |
 
 Steps 3–7 **require `?org=`**; without it the page redirects to `/welcome/company`.
 
-### 4.1 Step 1 — "First — who are you?" `/welcome`
+### 4.1 Step 1, "First, who are you?" `/welcome`
 **Server branches (before render):**
 - No session (DB configured) → `/login?next=/welcome`.
 - Profile already has a role **and** no `?new`, `?org` or `?edit` → forward: first membership done → `/{slug}/dashboard`; at you/company → `/welcome/company?org={slug}` (+`&d=`); else → `stepPath`; no membership → `/welcome/start` (+`?d=`). `?edit=1` (the start screen's "Back to You") shows the form instead.
@@ -504,24 +504,24 @@ Steps 3–7 **require `?org=`**; without it the page redirects to `/welcome/comp
 | Element | Action |
 |---|---|
 | Your name (required, autofocus if empty) | Hint "From your account…" when prefilled |
-| "What do you do?" — 7 role radio cards (Founder or CEO, Founder-led sales/GTM, Sales/AE, SDR/BDR, RevOps/Growth, Marketing, Agency or consultant) | Selects role (drives dashboard layout & agency copy later) |
+| "What do you do?". 7 role radio cards (Founder or CEO, Founder-led sales/GTM, Sales/AE, SDR/BDR, RevOps/Growth, Marketing, Agency or consultant) | Selects role (drives dashboard layout & agency copy later) |
 | **Continue** (disabled until name + role) | SA `saveYou` → `profiles` updated → returns `next`: existing membership done → `/{slug}/dashboard`; existing unfinished → `/welcome/company?org={slug}`; none → `/welcome/start` (`/welcome/start?new=1` when `?new=1`). Client appends `d` carry and `router.push` |
 
 Branches: field errors under each field; general error `role=alert`; "Saving…".
 
-### 4.1b First job — "What do you want to get done first?" `/welcome/start[?new][&d]`
+### 4.1b First job: "What do you want to get done first?" `/welcome/start[?new][&d]`
 **Server branches:** no session → `/login?next=/welcome`; profile has no role → `/welcome`; a membership exists and no `?new` → forwarded as `/welcome` would. No progress bar (it is a fork, not a step).
 
 | Element | Action |
 |---|---|
 | 4 radio cards: **Research a company or account** · **Work through a list I already have** · **Look around first** · **Find new customers for my company** ("…for a client" when role = agency) | Selects the job |
 | **Which company?** (shown for Research; prefilled from `?d`) | Website, required for Research |
-| **Research it** / **Continue** (disabled until a job, and a URL for Research) | SA `startFirstJob({job, url})` (`welcome/actions.ts`). **hunt** → `/welcome/company` (+`?d=`). Otherwise: `provision` a workspace named "{First name}'s workspace" at `/{firstname}` (suffix on collision; reused if it already exists) → `makePersonalWorkspace` (sets `workspace_kind = 'personal'`, writes `profiles.goals` — research/import → qualify, explore → learn — and advances to `done`) → sets the `huntloop.org` cookie → **research** `/{org}/analyze?url={url}&run=1` · **import** `/{org}/imports` · **explore** `/{org}/dashboard` |
+| **Research it** / **Continue** (disabled until a job, and a URL for Research) | SA `startFirstJob({job, url})` (`welcome/actions.ts`). **hunt** → `/welcome/company` (+`?d=`). Otherwise: `provision` a workspace named "{First name}'s workspace" at `/{firstname}` (suffix on collision; reused if it already exists) → `makePersonalWorkspace` (sets `workspace_kind = 'personal'`, writes `profiles.goals` (research/import → qualify, explore → learn) and advances to `done`) → sets the `huntloop.org` cookie → **research** `/{org}/analyze?url={url}&run=1` · **import** `/{org}/imports` · **explore** `/{org}/dashboard` |
 | ← **Back to You** | `/welcome?edit=1` |
 
 Branches: an address that is not a website → "That doesn't look like a website address." under the field; other failures `role=alert`; "Opening…" while pending.
 
-### 4.2 Step 2 — "What does your company sell?" `/welcome/company[?org][&d]`
+### 4.2 Step 2: "What does your company sell?" `/welcome/company[?org][&d]`
 Phases: **input → researching → review → saving**.
 
 **Input phase**
@@ -529,9 +529,9 @@ Phases: **input → researching → review → saving**.
 |---|---|---|
 | "Who is this workspace for?" toggle: **A client** / **My own agency** | Role = agency | Switches copy ("What does your client sell?", "Research this client") |
 | **JoinExisting** panel "Your company already has a workspace(s)" | No `?org` and the `discoverable_workspaces` RPC returns matches (workspaces sharing the user's company domain) | Per workspace: **Ask to join** → SA `requestJoinAction(orgId)` → button becomes "✓ Asked" + note "An admin will see the request…". Error → inline. **Endpoint:** pending join request visible to that workspace's admins on `/team` (§11.1) |
-| Website input (required, autofocus; prefilled from `?d`) | Always | — |
+| Website input (required, autofocus; prefilled from `?d`) | Always | – |
 | **Research my company / Research this client** | Always | SA `researchCompanyAction(url, org)`: if no `org` → `createWorkspace(url)` (`create_organization` RPC; slug from domain; idempotent for same base slug) → reuse anonymous `/discover` reading if same domain (`claimResearch`) else run `research()` |
-| "Your workspace will be /{slug} — this can't be changed later." | No `?org` | Live slug preview |
+| "Your workspace will be /{slug}. This can't be changed later." | No `?org` | Live slug preview |
 
 **Branches:** rate-limited → `RateLimited` block; error → ErrorState "That didn't work"; both return to input phase. Researching phase: "Reading {url}…" skeleton (no cancel).
 
@@ -543,18 +543,18 @@ Phases: **input → researching → review → saving**.
 | Each finding: **Edit** | Opens textarea (autofocus); on change the finding becomes a user-asserted `fact`; blur closes |
 | Fact source URL | External link, new tab |
 | Worked-example warning | Shown when no model configured |
-| **Looks right — continue** | SA `saveCompanyAction(slug, understanding, liveSeal)` (live flag verified by HMAC seal) → `router.push(/welcome/goals?org={slug})`. Error → message, stays on review |
+| **Looks right: continue** | SA `saveCompanyAction(slug, understanding, liveSeal)` (live flag verified by HMAC seal) → `router.push(/welcome/goals?org={slug})`. Error → message, stays on review |
 
-### 4.3 Step 3 — "What do you want Huntloop to do?" `/welcome/goals?org=`
+### 4.3 Step 3: "What do you want Huntloop to do?" `/welcome/goals?org=`
 | Element | Action |
 |---|---|
-| 5 goal toggle cards (Discover / Qualify / Enrich / Reach out / Learn), max 2 — a third selection drops the oldest | `aria-pressed` toggles; counter "n/2" |
+| 5 goal toggle cards (Discover / Qualify / Enrich / Reach out / Learn), max 2. A third selection drops the oldest | `aria-pressed` toggles; counter "n/2" |
 | "How do you want to reach people?" 4 radios: My work email / LinkedIn, or by hand / Export to my CRM or sequencer / Not sure yet | Selects channel |
 | **Continue** (disabled until ≥1 goal and a channel) | SA `saveGoals` → `router.push(/welcome/icp?org=)`; error inline |
 
 Goals and channel drive dashboard section order, lead sentence and first-action suggestion (§6), and the Review screen's secondary CTA (§4.7).
 
-### 4.4 Step 4 — "Who should we hunt for?" `/welcome/icp?org=`
+### 4.4 Step 4: "Who should we hunt for?" `/welcome/icp?org=`
 On mount runs SA `draftIcpAction(org)` once (from stored research).
 
 | Phase | Elements & actions |
@@ -582,7 +582,7 @@ On mount runs SA `draftIcpAction(org)` once (from stored research).
 | *Continue anyway (dev)* | Dev builds only; same save, bypasses client gate |
 | Badge "Editable later in Settings → ICP" | Static |
 
-### 4.5 Step 5 — "Where should we look?" `/welcome/sources?org=`
+### 4.5 Step 5: "Where should we look?" `/welcome/sources?org=`
 On mount runs SA `recommendSourcesAction(org)` once.
 
 | Phase | Elements |
@@ -592,14 +592,14 @@ On mount runs SA `recommendSourcesAction(org)` once.
 | **error** | RateLimited or ErrorState + **Try again**; **Carry on without sources** → saves custom list only |
 | **ready** | Recommended list: each source shows kind badge, why, "Because you said:", external link, toggle **On ✓ / Add +** (`n/m on` counter). "Your own": URL input + **Add**, chips with ✕ remove. |
 
-**Start hunting** → SA `saveSources` (accepted system + user sources) → `router.push(/welcome/building?org=)`. Copy under the button states either "No sources — we'll still find companies…" or "{n} sources will be monitored."
+**Start hunting** → SA `saveSources` (accepted system + user sources) → `router.push(/welcome/building?org=)`. Copy under the button states either "No sources. We'll still find companies…" or "{n} sources will be monitored."
 
 ### 4.6 Building `/welcome/building?org=`
 Client runs SA `runStageAction(org, stage)` sequentially for **discover → enrich → score → contacts → explain → rules**; each row shows waiting / running (spinner) / done ✓ / skipped ⊖ / failed ⚠ + detail. A failed stage does not stop the next. After the loop: SA `advanceStep(org, "review")`.
 
 | Element | Action |
 |---|---|
-| **Skip — I'll wait in the workspace** (while running) | → `/welcome/review?org=` |
+| **Skip: I'll wait in the workspace** (while running) | → `/welcome/review?org=` |
 | **See what we found** (after finish) | → `/welcome/review?org=` |
 | Auto-advance | If anything was discovered/scored → `/welcome/review` after 900 ms |
 | Nothing-found panel: **Adjust my profile** | → `/welcome/icp?org=` |
@@ -611,7 +611,7 @@ Client runs SA `runStageAction(org, stage)` sequentially for **discover → enri
 | Top 3 opportunity cards: Priority badge + ScorePill (hover explanations), Why now, Why a fit, fact/inference counts, **See the working** | ≥1 opportunity | → `/{org}/opportunities/{id}` (§7.1.2) |
 | EmptyState "Nothing has cleared the bar yet" + **Review my profile** / **Import my own list** | 0 opportunities | → `/{org}/settings/icp` / `/{org}/imports` |
 | "We also drafted N scoring rules…" + **Read the proposed rules** | Proposed rules exist | → `/{org}/settings/scoring` (§10.4) |
-| **Take me to my workspace** | Always | SA `finishOnboarding` → sets `completed_at`, writes `huntloop.org` cookie → `router.push(/{org}/dashboard)` — **onboarding endpoint** |
+| **Take me to my workspace** | Always | SA `finishOnboarding` → sets `completed_at`, writes `huntloop.org` cookie → `router.push(/{org}/dashboard)`, **onboarding endpoint** |
 | **Connect a mailbox** | goals include reach_out | → `/{org}/settings` |
 | **Import my accounts** | goals include qualify (not reach_out) | → `/{org}/imports` |
 | **Invite a teammate** | neither | → `/{org}/team` |
@@ -626,7 +626,7 @@ Client runs SA `runStageAction(org, stage)` sequentially for **discover → enri
 
 | Element | Action |
 |---|---|
-| Logo (not a link here) · ThemeToggle | — |
+| Logo (not a link here) · ThemeToggle | – |
 | Per workspace card: initial, name, role badge, "Last used" (cookie match), "Setup unfinished", `/slug`, this-month usage ("N opportunities · N AI runs · …" or "Nothing used this month") | Static |
 | **Finish setup** (unfinished only) | → `stepPath(slug, step)` |
 | **Open** | → `/{slug}/dashboard` |
@@ -646,7 +646,7 @@ The product changelog, newest first, from `CHANGELOG.md` through `apps/web/lib/c
 
 ## 6. Home: Command Center `/{org}/dashboard`
 
-**Reached from:** Home rail, auth callback, `/orgs` Open, onboarding finish, "Finish later — open workspace", `continueTarget`, jump-to.
+**Reached from:** Home rail, auth callback, `/orgs` Open, onboarding finish, "Finish later. Open workspace", `continueTarget`, jump-to.
 
 Section **order and lead sentence are personalised** (`lib/data/personalization.ts`):
 
@@ -678,26 +678,26 @@ The **first chosen goal** then moves its section to the top and replaces the lea
 | "Analyze a company URL →" | Always | → `/{org}/analyze` |
 
 ### 6.3 Personalised sections
-Section order and the lead sentence follow the person's role and **goals — the person's own (`profiles.goals`, `0044`) when set, the workspace's otherwise** (`getOnboardingState`).
+Section order and the lead sentence follow the person's role and **goals. The person's own (`profiles.goals`, `0044`) when set, the workspace's otherwise** (`getOnboardingState`).
 
-**QuestionCard** (§1.1.10, surface `dashboard`) — when the LearningNewsCard is not showing.
+**QuestionCard** (§1.1.10, surface `dashboard`), when the LearningNewsCard is not showing.
 
-**LearningNewsCard** "Huntloop noticed how you work" — when learned preferences were created since the person last pressed **Got it** (`preference_state.reviewed_at`), or proposals are waiting: lists up to three, **Review or undo** → `/{org}/settings/you`, **Got it** → SA `acknowledgeLearningAction` (hides it until something new is learned; proposals keep it visible).
+**LearningNewsCard** "Huntloop noticed how you work", when learned preferences were created since the person last pressed **Got it** (`preference_state.reviewed_at`), or proposals are waiting: lists up to three, **Review or undo** → `/{org}/settings/you`, **Got it** → SA `acknowledgeLearningAction` (hides it until something new is learned; proposals keep it visible).
 
-**PersonalStartCard** "Your workspace is ready" — only for a personal workspace (`workspace_kind = 'personal'`) with no active ICP, above the sections: **Research a company** → `/{org}/analyze` · **Import a list** → `/{org}/imports` · **Find customers for me** → `/welcome/company?org={org}` (the company steps of §4.2–§4.7 on the existing workspace; saving the company step renames it and sets `workspace_kind = 'company'`).
+**PersonalStartCard** "Your workspace is ready", only for a personal workspace (`workspace_kind = 'personal'`) with no active ICP, above the sections: **Research a company** → `/{org}/analyze` · **Import a list** → `/{org}/imports` · **Find customers for me** → `/welcome/company?org={org}` (the company steps of §4.2–§4.7 on the existing workspace; saving the company step renames it and sets `workspace_kind = 'company'`).
 
 | Section | Elements → Destination |
 |---|---|
 | **counts** (Priority) | StatCards Hot / Warm / Watch / Ignore, each ending **Open the list →** → `/{org}/opportunities?priority=hot\|warm\|watch\|ignore` (pre-filters the table, §7.1) |
 | **whyNow** | Per untriaged opportunity: **company name** → `/{org}/opportunities/{id}`; PriorityBadge & ScorePill (hover panels); **Evidence (n)** disclosure → EvidenceList (source links) or "Nothing is attributed…". **Empty:** "Nothing is waiting for a verdict" + first-action button (below) |
 | **loop** (Loop this week / Outcomes) | Whole card is the link; its last line names where it goes ("Open opportunities →", "Open inbox →", …): Discovered → `/opportunities` · Researched → `/companies` · Contacted → `/outreach` · Replied → `/inbox` · Meetings → `/pipeline` · Won → `/pipeline` · Companies known → `/companies` |
-| **capacity** | QuotaBars (mailbox sending capacity) — only when mailboxes exist; static |
-| **signals** | "Signals by type", "Source performance" breakdowns — static; empty copy when none |
+| **capacity** | QuotaBars (mailbox sending capacity), only when mailboxes exist; static |
+| **signals** | "Signals by type", "Source performance" breakdowns. Static; empty copy when none |
 
 **First action** (whyNow empty state), first matching rule wins: goal reach_out → **Connect a mailbox** (`/{org}/settings`, see M-04) · goal qualify → **Import your accounts** (`/{org}/imports`) · goal learn or role RevOps → **Tune your scoring rules** (`/{org}/settings/scoring`) · role agency → **Set up another client** (`/welcome?new=1`, see M-02) · otherwise → **Add a source to watch** (`/{org}/sources`).
 
 ### 6.4 Nudges (one at most, below sections)
-- **LearningNudge** (wins when present; `lib/data/nudges.ts`): kinds `rejection-streak` ("You've overruled N of our verdicts" → **Review what we got wrong**), `first-reply` ("Something worked" → **See what worked**), `tighten-icp` ("You've taken on N companies" → **Tighten my profile**) — all → `/{org}/learn`. ✕ **Dismiss** → hidden, `localStorage["huntloop.nudge.{org}.{kind}"]=dismissed`.
+- **LearningNudge** (wins when present; `lib/data/nudges.ts`): kinds `rejection-streak` ("You've overruled N of our verdicts" → **Review what we got wrong**), `first-reply` ("Something worked" → **See what worked**), `tighten-icp` ("You've taken on N companies" → **Tighten my profile**), all → `/{org}/learn`. ✕ **Dismiss** → hidden, `localStorage["huntloop.nudge.{org}.{kind}"]=dismissed`.
 - **IcpQualityCard** ("Your customer profile is N% complete" + suggestions): **Sharpen my profile** → `/{org}/settings/icp`; ✕ dismiss → `localStorage["huntloop.icp-nudge.{org}.{score}"]` (re-appears if the score changes).
 
 ### 6.5 "Needs you" rail (only when items exist; first on narrow screens, right column ≥1440px)
@@ -709,10 +709,10 @@ The top 5 items of the ranked queue (§6.6), in this person's **default ownershi
 | Badge (Positive reply / Reply / Wrong person / Approve / Due today / Overdue / Gone quiet / Hot / No next step / Learning / Discovery paused / Sources / Freshness) + priority | Static |
 | Title (company, or thread subject / workspace subject) | Static |
 | "Why" sentence written by the ranker from the facts (ages, channel, classification, next-step text) | Static |
-| **Why now** · **Reach** lines — only on items about reaching someone (Follow-ups and New opportunities groups with an opportunity) | Why now = the opportunity's `why_now`, one line (full text on hover). Reach = a decision maker at the company, else anyone named there (`lib/needs-you/context.ts pickBuyer`); none → **No contact yet — find one** → `/{org}/opportunities/{id}#decision-makers`. Read after ranking, one bounded query for up to 150 items; a failed read renders the item without the lines |
+| **Why now** · **Reach** lines, only on items about reaching someone (Follow-ups and New opportunities groups with an opportunity) | Why now = the opportunity's `why_now`, one line (full text on hover). Reach = a decision maker at the company, else anyone named there (`lib/needs-you/context.ts pickBuyer`); none → **No contact yet. Find one** → `/{org}/opportunities/{id}#decision-makers`. Read after ranking, one bounded query for up to 150 items; a failed read renders the item without the lines |
 | Primary button (Reply / Log your reply / Find the right person / Review draft / Open / Follow up / Set next step / Review / Triage / Open sources) | Link → the item's `href` (email reply → `/{org}/inbox#thread-{id}`; draft → `/{org}/inbox#thread-{id}` or `#draft-{id}`; opportunity items → `/{org}/opportunities/{id}`; learning → `/learn`; sources → `/sources`; discovery paused / stale → `/opportunities`) |
-| **Log touch** (`canWrite`, items with the Why now/Reach lines) | Inline form: Channel (LinkedIn / Email / Phone / Other) · What happened (I reached out / They replied) · Note (optional) → **Log it** → SA `logActivityAction` (§7.1.2, kind `call` for phone, `message` otherwise) — same forward-only stage moves and reply outcome as the opportunity page; revalidates Needs you, the dashboard and the outreach log, so a resolved item leaves the queue. Message "{company}: Logged. Moved to contacted." · **Cancel** |
-| **Draft** (`canWrite`, same items) | → `/{org}/opportunities/{id}?ask=write#ask` — the opportunity's AgentPanel with "What should I write?" in the box, **not sent** (no spend on navigation) |
+| **Log touch** (`canWrite`, items with the Why now/Reach lines) | Inline form: Channel (LinkedIn / Email / Phone / Other) · What happened (I reached out / They replied) · Note (optional) → **Log it** → SA `logActivityAction` (§7.1.2, kind `call` for phone, `message` otherwise). Same forward-only stage moves and reply outcome as the opportunity page; revalidates Needs you, the dashboard and the outreach log, so a resolved item leaves the queue. Message "{company}: Logged. Moved to contacted." · **Cancel** |
+| **Draft** (`canWrite`, same items) | → `/{org}/opportunities/{id}?ask=write#ask`: the opportunity's AgentPanel with "What should I write?" in the box, **not sent** (no spend on navigation) |
 | ⏰ **Snooze** menu: Later today (+4h) / Tomorrow morning (09:00 local) / Next week (Monday 09:00) | SA `snoozeAttentionAction` (`needs-you/actions.ts`) → upserts `attention_snoozes` (per user, max 30 days) → item hidden; message "Snoozed. It comes back on its own." Demo → "no database connected". Viewers may snooze (personal preference; not via `mutate`) |
 
 ### 6.6 Needs you `/{org}/needs-you[?filter=mine|unassigned|everyone]`
@@ -735,9 +735,9 @@ Ranked by `lib/needs-you/rank.ts` (pure, unit-tested): base weight per kind × p
 
 | Element | Action |
 |---|---|
-| **Reached out today** strip (above the groups) | Outbound touches this person made today (UTC day) and this week (Monday-first UTC), from `activities` with `actor_id` = viewer — the same count Performance → Your pace uses (`getReachOutProgress`). With a weekly goal (Performance → Set goals, `settings.goals.touchesPerWeek`): "{n} of {ceil(weekly/5)}" + meter, "Today's goal met" when reached, "{n} of {weekly} this week". No goal: counts only; owner/admin also see **Set a goal** → `/{org}/performance#goals`. Demo: 0, no goal |
+| **Reached out today** strip (above the groups) | Outbound touches this person made today (UTC day) and this week (Monday-first UTC), from `activities` with `actor_id` = viewer. The same count Performance → Your pace uses (`getReachOutProgress`). With a weekly goal (Performance → Set goals, `settings.goals.touchesPerWeek`): "{n} of {ceil(weekly/5)}" + meter, "Today's goal met" when reached, "{n} of {weekly} this week". No goal: counts only; owner/admin also see **Set a goal** → `/{org}/performance#goals`. Demo: 0, no goal |
 | Filter links **Mine / Unassigned / Everyone** | `?filter=` (link, shareable); default from role. Workspace items always shown |
-| Keyboard triage (ML-24; this page only, not the rail) — hint "Keyboard: Tab to the list, then j and k move between items, Enter opens one, s snoozes it." when more than one item | Roving tabindex: one card is in the tab order (the first, or the last focused). With a card focused (not its buttons or forms, so typing is safe; WCAG 2.1.4 "active only on focus"): **j**/**↓** next, **k**/**↑** previous, **Home**/**End**, **Enter** follows the card's action link (`[data-primary] a[href]`), **s** opens its Snooze menu. Cards carry `aria-keyshortcuts` |
+| Keyboard triage (ML-24; this page only, not the rail). Hint "Keyboard: Tab to the list, then j and k move between items, Enter opens one, s snoozes it." when more than one item | Roving tabindex: one card is in the tab order (the first, or the last focused). With a card focused (not its buttons or forms, so typing is safe; WCAG 2.1.4 "active only on focus"): **j**/**↓** next, **k**/**↑** previous, **Home**/**End**, **Enter** follows the card's action link (`[data-primary] a[href]`), **s** opens its Snooze menu. Cards carry `aria-keyshortcuts` |
 | Groups: Conversations · Follow-ups · New opportunities · Workspace health (count each) | Item cards as §6.5 |
 | Empty | "Nothing needs you right now" (Mine: suggests switching to Everyone) |
 | "{n} items are snoozed…" + **Bring them back now** | SA `clearSnoozesAction` → deletes this person's snoozes |
@@ -760,14 +760,14 @@ No dismiss control is wired (`onDismiss` not passed).
 #### 7.1.1 List `/{org}/opportunities[?priority=hot|warm|watch|ignore][&company=Name][&product={id}|none]`
 **Reached from:** Hunt rail, dashboard priority cards (pre-filtered), "awaiting your review" chip, "Discovered" loop card, Companies "{n} open" link (`?company=`), detail page "← All opportunities", action rail (stale scores), jump-to.
 
-Server: `listOpportunities` (capped at `LIST_LIMIT`; notice "Showing the N highest-priority opportunities…" when hit; each row carries its profile and, through `icps.product_id`, its product — a removed product counts as none; `withAlsoFits` cross-references rows of the same company) + `listCampaignTargets`; `canWrite` from viewer.
+Server: `listOpportunities` (capped at `LIST_LIMIT`; notice "Showing the N highest-priority opportunities…" when hit; each row carries its profile and, through `icps.product_id`, its product. A removed product counts as none; `withAlsoFits` cross-references rows of the same company) + `listCampaignTargets`; `canWrite` from viewer.
 
 | Element | Action → Result |
 |---|---|
 | **Analyze a URL** (header, `canWrite`) | → `/{org}/analyze` |
-| **Product** select ("All products (n)" · each product (n) · "No product (n)") — only when the rows carry ≥ 2 products, or 1 product plus unbound rows | Client filter; URL `?product=` via `history.replaceState`; an id no row carries is ignored. Priority chip counts follow it. Each company cell then also reads "For {product}" |
+| **Product** select ("All products (n)" · each product (n) · "No product (n)"), only when the rows carry ≥ 2 products, or 1 product plus unbound rows | Client filter; URL `?product=` via `history.replaceState`; an id no row carries is ignored. Priority chip counts follow it. Each company cell then also reads "For {product}" |
 | Search / selection bar | Sticky (`PageToolbar`); with rows ticked it shows "{n} selected" with **Add to campaign** and **Clear** |
-| Filters row (product select, priority chips, Stale) — below md behind one **Filters (n)** button (`FilterFold`), n = filters set | Opens the row in place |
+| Filters row (product select, priority chips, Stale). Below md behind one **Filters (n)** button (`FilterFold`), n = filters set | Opens the row in place |
 | Priority chips All / Hot / Warm / Watch / Ignore (with counts) | Client filter; URL `?priority=` updated via `history.replaceState` (no navigation) |
 | FilterBar scope (Company / Domain / Industry) + search | Client filter. `?company=` pre-fills search |
 | Refresh (FilterBar right) | `router.refresh()` |
@@ -782,7 +782,7 @@ Server: `listOpportunities` (capped at `LIST_LIMIT`; notice "Showing the N highe
 | PriorityBadge / ScorePill | Hover/focus panels with reason, dimensions, confidence |
 
 **EnrollPanel** (inline, not modal):
-Campaign `<select>` (non-sendable campaigns disabled "— no email step yet") → autonomy/status explainer → **Add {n} to campaign** (SA `enrollOpportunitiesAction`, max per call enforced, skips already-enrolled; revalidates `/opportunities` and `/outreach`) · **Cancel**.
+Campaign `<select>` (non-sendable campaigns disabled ". No email step yet") → autonomy/status explainer → **Add {n} to campaign** (SA `enrollOpportunitiesAction`, max per call enforced, skips already-enrolled; revalidates `/opportunities` and `/outreach`) · **Cancel**.
 Branches: none selected / no campaign → tooltip reasons; errors ("That campaign no longer exists.", "…has no email step yet…", batch too large) shown in panel; success → panel closes and selection clears.
 
 On success the panel closes and the "{n} enrolled" confirmation shows under the filters (M-07 fixed).
@@ -798,10 +798,10 @@ On success the panel closes and the "{n} enrolled" confirmation shows under the 
 | **Stated need** badge (also on list rows) | `origin = 'exchange'`: created from an accepted introduction (§11B.4). Not interactive |
 | Company domain link | External `https://{domain}` (new tab) |
 | PriorityBadge / ScorePill / status badge | Hover explanations |
-| **How the score moved** (ML-35) | Two or more scorings in `opportunity_scores`: newest eight, newest first — score, change against the previous (+/−, none when equal), "Scored {age}", and the dimensions that changed ("Trigger strength unknown → 80"; unmeasured reads unknown, never 0). The oldest reads "First scored". `scoreHistory` in `lib/data/opportunity-map.ts`. Demo fixtures have one score, so no card |
+| **How the score moved** (ML-35) | Two or more scorings in `opportunity_scores`: newest eight, newest first. Score, change against the previous (+/−, none when equal), "Scored {age}", and the dimensions that changed ("Trigger strength unknown → 80"; unmeasured reads unknown, never 0). The oldest reads "First scored". `scoreHistory` in `lib/data/opportunity-map.ts`. Demo fixtures have one score, so no card |
 | **Assign / Owned by {name}** (`canWrite`) | Toggles Assign panel: Owner `<select>` (Unassigned + members; "You") → on change SA `assignOpportunityAction` (`team/actions.ts`; emails the new owner, unless it is you, when email is configured) → message, panel closes |
 | **Add to campaign** (`canWrite`) | Toggles Enrol panel: campaign select + **Add** (SA `enrollOpportunitiesAction(org, id, [id])`) + **Cancel**. No campaigns → tooltip explainer. **Off when the company was met through the Exchange**, on this opportunity or another of its opportunities (0066), with a tooltip. A list selection holding one is refused, naming the company; running sequences at it stop when the introduction is accepted |
-| **Disagree** (`canWrite`) | Toggles panel: Priority select (Hot/Warm/Watch/Ignore) + "Why (optional)" + **Record my correction** (disabled until band changes; SA `overridePriorityAction` — updates priority and stores the correction for learning; with a reason it is also the person's `score_override` signal (K3 — raw material for a *proposed* targeting preference); "already {band}" no-op message) + **Cancel** |
+| **Disagree** (`canWrite`) | Toggles panel: Priority select (Hot/Warm/Watch/Ignore) + "Why (optional)" + **Record my correction** (disabled until band changes; SA `overridePriorityAction`. Updates priority and stores the correction for learning; with a reason it is also the person's `score_override` signal (K3. Raw material for a *proposed* targeting preference); "already {band}" no-op message) + **Cancel** |
 | **Not a fit** (`canWrite`, not won/lost/archived) | Toggles panel: **Why** select (Not our customer profile / No need / No budget / Already uses a competitor / Needs something we do not offer / Wrong time / Something else) + detail ("What do they need?" for missing capability) + **Mark not a fit** (danger) / **Cancel** → SA `disqualifyAction` (`activity-actions.ts`): `outcomes` kind `disqualified` with reason + recorded_by; band → Ignore via `record_override`; status → `archived`; next step cleared. Active sequences stop on their next run ("closed as not a fit") |
 | **Push to HubSpot** (`canWrite` and HubSpot connected) | SA `requestCrmPushAction` → queues a push job ("Queuing…"); error "HubSpot isn't connected. An admin can connect it under Settings → Integrations." |
 | Read-only viewers | See a badge "Owned by X / Unassigned" instead of all controls |
@@ -810,7 +810,7 @@ On success the panel closes and the "{n} enrolled" confirmation shows under the 
 | Evidence list items | Source links (external) |
 | Decision makers: email chip | `mailto:` (only verified addresses shown); LinkedIn icon → external profile |
 | Decision makers: **Buying group** (ML-36; the opportunity's profile has personas) | "Buying group: {n} of {m} with a verified address", then each persona: verified address / unverified address / found, no usable address (with the people matched, `people.persona_id` from rank_contacts) / nobody found yet. A suppressed address does not count. `personaCoverage` in `lib/data/opportunity-map.ts` |
-| Decision makers: address not sent to (ML-15) | When no usable address exists: the address struck through, "· not sent to", and the reason below — bounced, asked not to be emailed, on the do-not-contact list (address or domain, from `suppressions`), undeliverable, risky (catch-all or known complainer; the verifier's own word is not stored), or "Address withheld" for a provider placeholder. A suppressed address is never shown as a `mailto:` whatever its status. Rule: `unsendableReason` in `packages/db/src/contact.ts` |
+| Decision makers: address not sent to (ML-15) | When no usable address exists: the address struck through, "· not sent to", and the reason below. Bounced, asked not to be emailed, on the do-not-contact list (address or domain, from `suppressions`), undeliverable, risky (catch-all or known complainer; the verifier's own word is not stored), or "Address withheld" for a provider placeholder. A suppressed address is never shown as a `mailto:` whatever its status. Rule: `unsendableReason` in `packages/db/src/contact.ts` |
 | Decision makers empty | "Buyer identification incomplete" |
 | **AgentPanel "Ask about {company}"** | See below |
 
@@ -827,11 +827,11 @@ Assign / Enrol / Disagree / Not a fit are one exclusive panel state (opening one
 **Activity card** (`ActivityPanel.tsx`; first in the main column once the stage is past qualified, otherwise after Outreach angle). Timeline from `lib/data/activity.ts getTimeline` (50 newest; 0037 ledger): icon per kind/channel, summary, actor (You / name / "They" / Huntloop), freshness, detail (email subject linking to `/inbox#thread-{id}`; loss reason and competitor; override reason; "Reconstructed from a recorded outcome"), body for manual rows; system rows rendered quieter. Footer notes: "Showing the 50 most recent", "Stage changes are recorded from {date}…".
 | Element | Action |
 |---|---|
-| **Log activity** (`canWrite`) | Inline form: What (Message / Call / Meeting / Connection request / Note) · Channel (LinkedIn / Email outside Huntloop / Chat / Other — messages) · Who started it (We reached out / They replied or reached out — messages & calls) · With (optional person at the company) · When (datetime, ≤ now, ≤ 2 years back) · Summary (optional, auto-written) · Notes · Then (optional next step + due) → **Log it** → SA `logActivityAction`: inserts a manual `activities` row; **moves stage forward only** — meeting → `meeting` (+ outcome meeting once), inbound → `replied` (+ outcome reply once; stops sequences), outbound → `contacted`; sets the next step if given. Message "Logged. Moved to {stage}. Next step set." |
+| **Log activity** (`canWrite`) | Inline form: What (Message / Call / Meeting / Connection request / Note) · Channel (LinkedIn / Email outside Huntloop / Chat / Other, messages) · Who started it (We reached out / They replied or reached out, messages & calls) · With (optional person at the company) · When (datetime, ≤ now, ≤ 2 years back) · Summary (optional, auto-written) · Notes · Then (optional next step + due) → **Log it** → SA `logActivityAction`: inserts a manual `activities` row; **moves stage forward only**. Meeting → `meeting` (+ outcome meeting once), inbound → `replied` (+ outcome reply once; stops sequences), outbound → `contacted`; sets the next step if given. Message "Logged. Moved to {stage}. Next step set." |
 | **Remove** (own manual rows) | SA `deleteActivityAction` → soft delete |
 
 **AgentPanel** (per-user conversation, persisted):
-- `?ask=write` (from Needs you **Draft**) puts "What should I write?" in the textarea on arrival — not sent.
+- `?ask=write` (from Needs you **Draft**) puts "What should I write?" in the textarea on arrival, not sent.
 - Suggested prompt chips (What should I write? · What should I not claim? · What do we actually know? · Prepare me for a meeting · Give me a different angle · Is this still a good opportunity?) → **fill the textarea only** (do not send).
 - Textarea + **Send** (icon) → SA `askAgentAction` → appends user + Huntloop turns; "Not established" box lists unresolved items; each answer has **Based on (n)** disclosure listing cited claims. Read-only role → Send aria-disabled "Your role is read-only…". Errors → FormMessage, draft kept.
 - Endpoint: answer rendered and saved to the conversation (reloads show history).
@@ -848,11 +848,11 @@ Assign / Enrol / Disagree / Not a fit are one exclusive panel state (opening one
 | ✏ Edit {name} (`canWrite`) | Toggles CompanyForm for that row |
 
 **CompanyForm:** Name\*, Domain\* (URL reduced to host), Website, Industry, Country, Region, People (blank = unknown), Business model, What they do → **Add company / Save changes** (SA `saveCompanyAction`; duplicate-domain and field errors inline; revalidates) · **Cancel** · **Remove {name}** ConfirmButton ("Remove it", soft delete via `deleteCompanyAction`).
-Success closes the form and the message shows above the list (M-07 fixed); the row appears/updates. Hand-added companies with no research are researched and scored by the engine (≤5 per tick, once a day — migration 0036).
+Success closes the form and the message shows above the list (M-07 fixed); the row appears/updates. Hand-added companies with no research are researched and scored by the engine (≤5 per tick, once a day, migration 0036).
 **Empty:** "No companies yet" / "No company matches that" (no action button). Rows are not clickable (no company detail page exists).
 
 ### 7.2.1 Company detail `/{org}/companies/{id}`
-**Reached from:** company names on Companies (§7.2). One company across every profile it fits: **Opportunities** (each a company × profile pair → opportunity detail) and **Not qualified yet**; **History** — one timeline across all its opportunities; the opportunity brief sections computed for the company; **People on file** (LinkedIn links); **Funding and leadership**.
+**Reached from:** company names on Companies (§7.2). One company across every profile it fits: **Opportunities** (each a company × profile pair → opportunity detail) and **Not qualified yet**; **History**. One timeline across all its opportunities; the opportunity brief sections computed for the company; **People on file** (LinkedIn links); **Funding and leadership**.
 
 ### 7.3 Analyze a URL `/{org}/analyze[?url=][&run=1]`
 **QuestionCard** under the heading (§1.1.10, surface `analyze`). **`?url=`** prefills the input; **`&run=1`** (from the first-job screen, §4.1b) starts the analysis once on load and then `router.replace`s the address without `run`, so a refresh does not spend a second run.
@@ -912,7 +912,7 @@ Tabs under the header: **Campaigns and mailboxes** (this page) · **Outreach log
 | **New campaign** (`canWrite`) | Inline CampaignForm (name only; created as draft, autonomy 0) → **Create campaign** (SA `saveCampaignAction`) / **Cancel** |
 | Empty | "No campaigns yet" explainer |
 | Campaign card **Edit** | Swaps card for CampaignForm: Name\*, **Autonomy** 0 Draft only … 5 Autonomous (hint explains each), **Status** draft/active/paused/archived → **Save campaign** / **Cancel** / **Archive {name}** ConfirmButton ("Archive it" → `deleteCampaignAction`: "Campaign archived and removed from the list.") |
-| Card badges | status, autonomy, "Nobody enrolled"/"{n} enrolled" — not links |
+| Card badges | status, autonomy, "Nobody enrolled"/"{n} enrolled", not links |
 | **Add a sequence** name + **Add** | SA `createSequenceAction` (aria-disabled until named) |
 | Sequence **Add step** | Opens new StepEditor |
 | Step row **Edit** | Opens StepEditor for that step |
@@ -920,14 +920,14 @@ Tabs under the header: **Campaigns and mailboxes** (this page) · **Outreach log
 
 **StepEditor:** Step type Email/Wait/Condition · Position (read-only) · Delay (hours) · Subject + Body (email only; hint: every personalised claim must cite evidence before it can send) → **Save step** (SA `saveStepAction`) · **Remove this step** ConfirmButton · **Cancel**.
 
-Enrolment happens from Opportunities (§7.1), not here. There is no enrolled-contacts list, draft queue, or send button on this page — drafts appear in the **Inbox** for approval (§8.2).
+Enrolment happens from Opportunities (§7.1), not here. There is no enrolled-contacts list, draft queue, or send button on this page. Drafts appear in the **Inbox** for approval (§8.2).
 
 #### Mailboxes
 | Element | Shown when | Action |
 |---|---|---|
 | **Connect Gmail** / **Connect Outlook** | `canWrite`, live DB, provider credentials, encryption key | Link → `GET /api/mailboxes/{provider}/start?org=` (see flow below) |
 | **Connect a mailbox** (aria-disabled + reason) | Any prerequisite missing | Tooltip: no DB / no OAuth credentials / `MAILBOX_ENCRYPTION_KEY` unset |
-| Mailbox rows | Connected mailboxes | Email, provider, status, warm-up stage, "Sent today" quota bar — **no disconnect control** |
+| Mailbox rows | Connected mailboxes | Email, provider, status, warm-up stage, "Sent today" quota bar, **no disconnect control** |
 | Mailbox health (ML-11) | Under each mailbox | Last 30 days: sent, bounced %, opted out %, negative replies %, reported spam % only when a complaint was ever recorded; badge **Within limits** / **Bounces at 2% or more** / **Over the 0.3% spam line** / **Too few sends to judge** (under 10 sends: counts only). "Nothing sent in the last 30 days." when idle. Rules: `lib/outreach/mailbox-health.ts`; sending itself pauses above 5% bounces in 14 days (`bounceHealth`) |
 
 ```mermaid
@@ -948,7 +948,7 @@ sequenceDiagram
 ### 8.1b Outreach log `/{org}/outreach/log[?days=7|30|90][&channel=email|linkedin|phone|chat|other][&person=me|{userId}][&outcome=replied|waiting|no-response]`
 **Reached from:** Engage rail "Outreach log", the Outreach tabs, jump-to. A view over the activity ledger (`lib/data/outreach-log.ts`), not a separate store. Demo → DemoFigures and the empty state (fixtures have no touches).
 
-Rows: outbound touches with an opportunity — `email_sent`, `message`, `call`, `connection_request` — in the window, newest first, at most 500 ("Showing the newest 500…" when hit). **Outcome** per touch (`lib/outreach-log/outcome.ts`, pure, tested): **Replied** = any inbound touch on that opportunity after it, any channel · **No response** = none, and the workspace's quiet period (Settings → follow-up, default 4 business days) has passed · **Waiting** = otherwise. Outcomes are derived, never typed in.
+Rows: outbound touches with an opportunity (`email_sent`, `message`, `call`, `connection_request`) in the window, newest first, at most 500 ("Showing the newest 500…" when hit). **Outcome** per touch (`lib/outreach-log/outcome.ts`, pure, tested): **Replied** = any inbound touch on that opportunity after it, any channel · **No response** = none, and the workspace's quiet period (Settings → follow-up, default 4 business days) has passed · **Waiting** = otherwise. Outcomes are derived, never typed in.
 
 | Element | Action |
 |---|---|
@@ -958,7 +958,7 @@ Rows: outbound touches with an opportunity — `email_sent`, `message`, `call`, 
 | Account cell (company + contact when the touch names one) | → `/{org}/opportunities/{id}` |
 | What cell (activity summary) | Emails: → `/{org}/inbox#thread-{id}`; others static |
 | By | You / member name / "Huntloop" (no actor: sent by a sequence) |
-| **Got a reply** (`canWrite`, outcome not Replied) | SA `logActivityAction` inbound on the touch's channel (phone → call) — stage → replied, reply outcome, sequences stop; the log revalidates and the row reads Replied. Message "{company}: Logged. Moved to replied." |
+| **Got a reply** (`canWrite`, outcome not Replied) | SA `logActivityAction` inbound on the touch's channel (phone → call). Stage → replied, reply outcome, sequences stop; the log revalidates and the row reads Replied. Message "{company}: Logged. Moved to replied." |
 | Empty | "No reach-outs in this period" / "No reach-outs match these filters" + **Open Needs you** → `/{org}/needs-you` |
 
 ### 8.2 Inbox `/{org}/inbox`
@@ -974,19 +974,19 @@ Rows: outbound touches with an opportunity — `email_sent`, `message`, `call`, 
 | Message **Approve** (outbound, unsent, unscheduled, `canWrite`) | SA `approveMessageAction` → "Approved. It is sent on the next run." → badge becomes "Queued to send" |
 | Badges | Received/Sent, "Drafted by Huntloop", evidence count / "No evidence cited", latest event (delivered…complained), "Awaiting approval"/"Queued to send" |
 
-**Approval queue** "Waiting for your approval · N" (every outbound draft, unsent and unapproved, threaded or not — `listDrafts`; first emails have no thread until sent, so before 0037 they appeared nowhere). Per `DraftCard` (anchor `#draft-{id}`): Drafted by Huntloop · evidence badge · "Edited by a person" · "Awaiting approval" · To {address} at {company → opportunity} · campaign. **Check before you approve** (warning Note, ML-4) when `Draft.checks` is not empty: `approverWarnings` (`lib/inbox/draft-checks.ts`) runs the send gate (`checkContent` from `packages/jobs/src/gate.ts`: empty subject or body, over 5,000 characters, unfilled placeholder, HTML, a link or address outside the organisation's product sites, its connected mailboxes and the recipient's domain) and the banned-phrase list on the draft as it stands; advice only, Approve stays enabled; recomputed after **Save** (the inbox revalidates).
+**Approval queue** "Waiting for your approval · N" (every outbound draft, unsent and unapproved, threaded or not. `listDrafts`; first emails have no thread until sent, so before 0037 they appeared nowhere). Per `DraftCard` (anchor `#draft-{id}`): Drafted by Huntloop · evidence badge · "Edited by a person" · "Awaiting approval" · To {address} at {company → opportunity} · campaign. **Check before you approve** (warning Note, ML-4) when `Draft.checks` is not empty: `approverWarnings` (`lib/inbox/draft-checks.ts`) runs the send gate (`checkContent` from `packages/jobs/src/gate.ts`: empty subject or body, over 5,000 characters, unfilled placeholder, HTML, a link or address outside the organisation's product sites, its connected mailboxes and the recipient's domain) and the banned-phrase list on the draft as it stands; advice only, Approve stays enabled; recomputed after **Save** (the inbox revalidates).
 | Element | Action |
 |---|---|
 | **Approve** | SA `approveMessageAction` (as before); disabled with reason when no recipient |
-| **Edit** → Subject / Body → **Save changes** / **Cancel** | SA `editDraftAction` (subject one line — "A subject is one line." — and ≤ 200 characters): keeps recipient/step/evidence; stores the AI original once (`original_subject`/`original_body_text`), `edited_by/at`; stays unapproved — "Saved. It still waits for your approval." An AI draft's edit is also measured (`editFeatures`: words, greeting, sign-off, bullets, exclamation marks, deleted phrases) into a `draft_edited` signal (K3) |
+| **Edit** → Subject / Body → **Save changes** / **Cancel** | SA `editDraftAction` (subject one line, "A subject is one line.", and ≤ 200 characters): keeps recipient/step/evidence; stores the AI original once (`original_subject`/`original_body_text`), `edited_by/at`; stays unapproved, "Saved. It still waits for your approval." An AI draft's edit is also measured (`editFeatures`: words, greeting, sign-off, bullets, exclamation marks, deleted phrases) into a `draft_edited` signal (K3) |
 | **QuestionCard** above the queue (§1.1.10, surface `inbox`) | Only while drafts are waiting |
 | **Redraft with a note** (AI drafts in a campaign) → What should change? → **Redraft** / **Cancel** | SA `redraftAction`: puts the enrollment back on the draft's step with `enrollments.redraft_note`, withdraws the draft, records a `draft_regenerated` signal → "Redrafting with your note. The new draft appears here within a few minutes." The engine's next tick writes the step again with the note as a **task-only instruction** (highest precedence, never a memory) and clears it. Without `0044`: refused with a sentence, nothing withdrawn |
-| **Written with N preferences** (disclosure; shown when the draft recorded `applied_memory_ids`, `0044`) | Lists each preference the writer was given: the viewer's own ("Yours" / "Learned about you") with **Not here** (SA `dismissAppliedAction` — one contradiction + an `applied_dismissed` signal) and **Stop using it** (SA `setPreferenceStatusAction` → paused); workspace ones labelled "Workspace"; the sender's private ones counted only ("N of the sender's personal preferences — private to them"); **Manage your preferences** → `/{org}/settings/you`. Drafts are written with the sender's preferences: the opportunity owner, or a one-person workspace's member (`loadGuidance`) |
-| **Reject** → Why (optional) → **Reject draft** / **Cancel** | SA `rejectDraftAction` (an AI draft's rejection is also a `draft_rejected` signal, with the reason): soft-deletes with `rejected_by/at/reason` (timeline: "Draft rejected"); parks its enrollment — "Rejected. Its sequence is paused so nothing follows up on it." |
+| **Written with N preferences** (disclosure; shown when the draft recorded `applied_memory_ids`, `0044`) | Lists each preference the writer was given: the viewer's own ("Yours" / "Learned about you") with **Not here** (SA `dismissAppliedAction`. One contradiction + an `applied_dismissed` signal) and **Stop using it** (SA `setPreferenceStatusAction` → paused); workspace ones labelled "Workspace"; the sender's private ones counted only ("N of the sender's personal preferences. Private to them"); **Manage your preferences** → `/{org}/settings/you`. Drafts are written with the sender's preferences: the opportunity owner, or a one-person workspace's member (`loadGuidance`) |
+| **Reject** → Why (optional) → **Reject draft** / **Cancel** | SA `rejectDraftAction` (an AI draft's rejection is also a `draft_rejected` signal, with the reason): soft-deletes with `rejected_by/at/reason` (timeline: "Draft rejected"); parks its enrollment, "Rejected. Its sequence is paused so nothing follows up on it." |
 
 Threads: card anchor `#thread-{id}`; **{company} ↗** link → `/{org}/opportunities/{id}` when attached; **Who handles** select (Nobody + members; shown when > 1 member) → SA `assignThreadAction`; an unapproved draft inside a thread shows **Review in the approval queue** (→ `#draft-{id}`) instead of its own Approve. Figures now include "Waiting for approval". Replies a person queues record them as `approved_by` (attribution on the timeline).
 
-**Empty:** "Nothing here yet — Replies to your outreach arrive here…" (only when there are no threads **and** no drafts).
+**Empty:** "Nothing here yet. Replies to your outreach arrive here…" (only when there are no threads **and** no drafts).
 
 ### 8.3 Pipeline `/{org}/pipeline`
 **Reached from:** Engage rail, dashboard Meetings/Won cards. Horizontal board scrolls within its own region. **View:** Board · Table tabs (`?view=table`). The table (`PipelineTable.tsx`) lists Company (link) · Priority · Stage · Owner · Value · Next step, sortable by company, stage, owner, value and next step; its order feeds the opportunity's previous / next.
@@ -1001,11 +1001,11 @@ Columns: Discovered · Researching · Qualified · Assigned · Contacted · Repl
 | Deal value (when entered, `0040`) | Static "$25,000" beside the badges |
 | **Last touch** line | "Reached out / They replied · {channel} · {n} days ago", or "None yet" (newest touch in the last 365 days; `lib/data/pipeline.ts getPipelineExtras`) |
 | **Next** line (when a next step is set) | Step text + "due in {n} days" / "due today" / "overdue {n} days" (warning colour) |
-| **Sequence** line (active enrollment with email steps) | "{sent}/{total} emails sent" — sent outbound messages of the enrollment against the email steps of the campaign's newest sequence |
-| **Stage** select (`canWrite`) — all 11 statuses | SA `setOpportunityStatusAction` → "Moved to {stage}." and card moves column after revalidation. Lost / not a fit **with a reason** also records a `disqualified` signal for the person (K3) |
-| Choosing **lost** | Does not move yet: inline "Why was {company} lost?" — Reason (They stopped responding / Chose a competitor / No budget / Wrong time / No real need / Needed something we do not offer / Not a fit after all / Never reached the right person / Something else) · To whom (competitor picker, when "Chose a competitor" and competitors exist) · Detail → **Mark lost** (reason saved on the `outcomes` row; timeline "Lost · {reason}") / **Skip** (moves without a reason) / **Cancel** (stays put) |
+| **Sequence** line (active enrollment with email steps) | "{sent}/{total} emails sent". Sent outbound messages of the enrollment against the email steps of the campaign's newest sequence |
+| **Stage** select (`canWrite`), all 11 statuses | SA `setOpportunityStatusAction` → "Moved to {stage}." and card moves column after revalidation. Lost / not a fit **with a reason** also records a `disqualified` signal for the person (K3) |
+| Choosing **lost** | Does not move yet: inline "Why was {company} lost?". Reason (They stopped responding / Chose a competitor / No budget / Wrong time / No real need / Needed something we do not offer / Not a fit after all / Never reached the right person / Something else) · To whom (competitor picker, when "Chose a competitor" and competitors exist) · Detail → **Mark lost** (reason saved on the `outcomes` row; timeline "Lost · {reason}") / **Skip** (moves without a reason) / **Cancel** (stays put) |
 
-Column headers show the count and, when any card in the column has a value, the column's value total. The page subtitle adds "{$} open pipeline from {n} of {m} open deals with a value" when any open deal has one — values are typed by people, never estimated. Demo: no extras (fixtures have no touches, steps or values).
+Column headers show the count and, when any card in the column has a value, the column's value total. The page subtitle adds "{$} open pipeline from {n} of {m} open deals with a value" when any open deal has one: values are typed by people, never estimated. Demo: no extras (fixtures have no touches, steps or values).
 
 No drag-and-drop.
 
@@ -1018,17 +1018,17 @@ No drag-and-drop.
 
 | Element | Action |
 |---|---|
-| **Me / Everyone** | `?scope=`; default **Me** for roles whose personalisation `defaultFilter` is `assigned` (SDR, AE — the same rule as Needs you's Mine), Everyone otherwise. Me = only opportunities the viewer owns, and only the touches and outcomes on them; a line says so with **See everyone**. Model spend and Your pace are unaffected. The narrative and CSV use the same scope |
+| **Me / Everyone** | `?scope=`; default **Me** for roles whose personalisation `defaultFilter` is `assigned` (SDR, AE. The same rule as Needs you's Mine), Everyone otherwise. Me = only opportunities the viewer owns, and only the touches and outcomes on them; a line says so with **See everyone**. Model spend and Your pace are unaffected. The narrative and CSV use the same scope |
 | Period links (Last 7 / 30 / 90 days, This month, Last month) | `?period=` (scope kept); the previous window is the same length, immediately before |
 | **Share report →** | → `/{org}/performance/report?period=&scope=` (§9.1c) |
-| **Is the loop working?** (activation card, `org_activation` 0054) | Five steps with their first date and day; from ML-19 also "First opportunity {N minutes / hours / days} after the workspace was created." — the earliest opportunity row of any priority, removed ones included, read beside the view (`describeDuration` in `lib/data/activation.ts`); absent before the first one. Demo: 18 minutes |
+| **Is the loop working?** (activation card, `org_activation` 0054) | Five steps with their first date and day; from ML-19 also "First opportunity {N minutes / hours / days} after the workspace was created.". The earliest opportunity row of any priority, removed ones included, read beside the view (`describeDuration` in `lib/data/activation.ts`); absent before the first one. Demo: 18 minutes |
 | **What the data says** | Insight cards: a segment called better/worse only when its 95% Wilson interval does not overlap the rest (≥ 10 each side); reply-rate change only when a two-proportion test clears 1.96 (≥ 30 each side); volume change ≥ 50%; dominant loss reason (≥ 5 closed, ≥ 40% share; missing capability called out); stalled deals. Each shows its basis; segment insights link to the breakdown. Small samples → "Not enough outreach in this period to compare…" |
 | **Summary** → **Summarise this period** / **Write it again** (`canSpend`) | SA `explainPerformanceAction` → recomputes the figures server-side, builds the closed fact list (`lib/performance/facts.ts`) and runs `explain_performance` (Sonnet; every sentence cites fact ids; any number not in its cited facts is rejected). Rendered with an INFERENCE badge; each sentence expands to its sources; suggestions listed separately. No key → worked example quoting the top two facts. Rate-limited, spend-guarded, not persisted |
 | Funnel stat cards (Found, Qualified, First contacted, First replied, Positive replies, Meetings, Won) with change vs previous; **CSV** | CSV → `GET /{org}/performance/export?period=&table=funnel` |
 | Reply rate / Meeting rate / Time to an answer cards | Cohort = companies whose first outbound touch (any channel) fell in the period; replies and meetings counted after that touch, up to now; medians in days |
 | **Pipeline value** card | Open pipeline (sum of entered deal values on opportunities not won/lost/archived, "{n} of {m} open deals have a value") and Won in this period (by won-outcome date, "{n} won · {k} with a value"); empty hint points to Deal value on the opportunity. `pipelineValue` in `compute.ts`, tested |
-| **Where replies come from** — tabs First channel / Source / Trigger / Priority / Owner / **Product** (only when a product exists among the cohort; product through the opportunity's profile, else "No product"); **CSV** (`table=segments`, includes the product split) | Table: contacted, replied, reply rate with 95% range, meetings, **won** (ML-22: a `won` outcome after the first outbound touch, as for meetings; a win recorded before first contact is not counted); a row expands to up to 25 company links → opportunity detail. The CSV `segments` table carries `won` too |
-| **Results by score dimension** (ML-22b; shown once a contacted company has a measured dimension) | Rows: the eight dimensions; columns: the latest score's band — 67–100 / 34–66 / 0–33 / Unknown (thirds: the dimensions have no cut points of their own). Cell: the period's cohort in that band — reply rate (from 10 companies), "{replied} of {contacted} replied · {won} won". No verdict drawn. `dimensionBand` and `dimensions` in `lib/performance/compute.ts`; scores read newest first, 20,000 at most |
+| **Where replies come from**: tabs First channel / Source / Trigger / Priority / Owner / **Product** (only when a product exists among the cohort; product through the opportunity's profile, else "No product"); **CSV** (`table=segments`, includes the product split) | Table: contacted, replied, reply rate with 95% range, meetings, **won** (ML-22: a `won` outcome after the first outbound touch, as for meetings; a win recorded before first contact is not counted); a row expands to up to 25 company links → opportunity detail. The CSV `segments` table carries `won` too |
+| **Results by score dimension** (ML-22b; shown once a contacted company has a measured dimension) | Rows: the eight dimensions; columns: the latest score's band. 67–100 / 34–66 / 0–33 / Unknown (thirds: the dimensions have no cut points of their own). Cell: the period's cohort in that band. Reply rate (from 10 companies), "{replied} of {contacted} replied · {won} won". No verdict drawn. `dimensionBand` and `dimensions` in `lib/performance/compute.ts`; scores read newest first, 20,000 at most |
 | **Why deals ended** (+ CSV `table=reasons`) | Lost / Not a fit / Lost to (competitor) tallies for the period |
 | **Your pace** | Outbound touches you made this week and meetings on accounts you own this month, against workspace goals with an even-pace marker. Owner/admin: **Set goals / Edit goals** → Touches per week, Meetings per month → SA `saveGoalsAction` (`settings.goals`) |
 | **Stalled deals** | Meeting/proposal with no activity ≥ 14 days → opportunity links |
@@ -1043,7 +1043,7 @@ CSV export (`performance/export/route.ts`): member check (404 otherwise); `&scop
 | Element | Action |
 |---|---|
 | **← Back to Performance** | → `/{org}/performance?period=&scope=` (hidden when printed) |
-| **Print or save as PDF** | `window.print()` — the browser's dialog, where Save as PDF is a destination (hidden when printed) |
+| **Print or save as PDF** | `window.print()`: the browser's dialog, where Save as PDF is a destination (hidden when printed) |
 | Sections | Header (workspace, period and dates, scope, generated date, demo/partial warnings) · What the data says · Funnel (this vs previous period, rates, median time to reply) · Pipeline value · Where replies come from (first channel; product when any) · Why deals ended · Stalled deals · Competitors (accepted ones: tier, prospects using / evaluating with evidence, deals lost to them, our advantage) · What it cost |
 
 ### 9.1b AI spend `/{org}/analytics` (Operate rail)
@@ -1051,7 +1051,7 @@ CSV export (`performance/export/route.ts`): member check (404 otherwise); `&scop
 Content: Last 30 days stat cards (Total spend, Cache hit rate, Failed, No outcome = stranded runs), "Spend by task" and "Spend by model" breakdowns, **Runs** DataTable (status badges Succeeded/Failed/No outcome). Empty: "No model calls yet". No links, filters or exports.
 
 ### 9.2 Intelligence `/{org}/intelligence`
-**Read-only.** Figures (Facts · Inferences · Open questions · Triggers); **Evidence** (EvidenceList with source links; empty "No evidence yet — Evidence arrives from a hunt or from Analyze a URL…"); **Triggers** (with "Happened" freshness); **Decisions and overrides** (with "Overruled by a human" badge). Demo → DemoFigures. No actions.
+**Read-only.** Figures (Facts · Inferences · Open questions · Triggers); **Evidence** (EvidenceList with source links; empty "No evidence yet. Evidence arrives from a hunt or from Analyze a URL…"); **Triggers** (with "Happened" freshness); **Decisions and overrides** (with "Overruled by a human" badge). Demo → DemoFigures. No actions.
 
 ### 9.3 What we’ve learned `/{org}/learn`
 **Reached from:** Learn rail, all three dashboard LearningNudges, opportunity-detail rejection-streak nudge.
@@ -1062,12 +1062,12 @@ Content: Last 30 days stat cards (Total spend, Cache hit rate, Failed, No outcom
 | **Run an analysis** (`canWrite`) | Always for writers | SA `requestAnalysisAction(org, 90)` → queued run. Disabled while a run is requested/running or the engine is not driven; the action refuses in that state too. Caption: "Looks at the last 90 days." / "One is already running…" |
 | Run section header | Per run | Date, outcomes/overrides/ratings considered, "scheduled" |
 | Run states | requested / running / insufficient / failed / ready-with-no-findings | Status copy ("Queued. It starts on the next engine tick." etc.) |
-| Finding card: kind badge (Sources/Scoring/Outreach/Profile/Competitors/Demand), inference badge, headline, detail, recommendation, support counts | Per finding | — |
+| Finding card: kind badge (Sources/Scoring/Outreach/Profile/Competitors/Demand), inference badge, headline, detail, recommendation, support counts | Per finding | – |
 | "Based on" citation links | Citation has href | → `/{org}/opportunities/{id}`, `/{org}/companies/{id}`, `/{org}/sources`, `/{org}/competitors/{id}` or `/{org}/demand` |
-| What an analysis reads | — | Outcomes, overrides and ratings in the window; sources; accepted competitors (losses in the window, prospects using / evaluating / leaving them, whether positioning is written); accepted demand themes (statements, deals that asked, how many were lost) — `0043`. Competitor and demand findings cite those records by id |
+| What an analysis reads | – | Outcomes, overrides and ratings in the window; sources; accepted competitors (losses in the window, prospects using / evaluating / leaving them, whether positioning is written); accepted demand themes (statements, deals that asked, how many were lost), `0043`. Competitor and demand findings cite those records by id |
 | Proposal box | Finding has a proposal | "Accepting adds this to Memory" or "Accepting creates this rule, inactive" |
-| **Accept** (`canWrite`, pending finding) | — | SA `approveFindingAction` → creates inactive scoring rule **or** memory note (or just records agreement) → card shows "Approved" + link |
-| **Decline** | — | SA `rejectFindingAction` → "Rejected. Nothing was applied." |
+| **Accept** (`canWrite`, pending finding) | – | SA `approveFindingAction` → creates inactive scoring rule **or** memory note (or just records agreement) → card shows "Approved" + link |
+| **Decline** | – | SA `rejectFindingAction` → "Rejected. Nothing was applied." |
 | "waiting under Settings → Scoring" link | Approved rule | → `/{org}/settings/scoring` (rule must still be activated there) |
 | "Memory" link | Approved memory | → `/{org}/memory` |
 
@@ -1077,14 +1077,14 @@ Content: Last 30 days stat cards (Total spend, Cache hit rate, Failed, No outcom
 
 | Element | Shown when | Action |
 |---|---|---|
-| Summary: Need a decision / Collecting / Kept / Reverted | Always | — |
-| "Nothing is being tested yet" | No experiments | — |
-| Experiment card: name, kind, predicted metric and direction, holdout %, status badge, hypothesis | Per experiment | — |
-| Results table: With the change / Held back / Everyone else — measured, converted, rate, still maturing; the verdict sentence, difference and 95% interval, day N of at most M | Once evaluated | — |
+| Summary: Need a decision / Collecting / Kept / Reverted | Always | – |
+| "Nothing is being tested yet" | No experiments | – |
+| Experiment card: name, kind, predicted metric and direction, holdout %, status badge, hypothesis | Per experiment | – |
+| Results table: With the change / Held back / Everyone else. Measured, converted, rate, still maturing; the verdict sentence, difference and 95% interval, day N of at most M | Once evaluated | – |
 | **Keep for everyone** (`canAdmin`, live data) | running, supported, inconclusive, harmful | SA `decideExperimentAction({decision:"keep"})` → status kept; the holdout ends |
 | **Revert** (`canAdmin`, live data) | the above, and kept | SA `decideExperimentAction({decision:"revert"})` → status reverted; rule deactivated or note paused |
-| Guardrail line: bounces, unsubscribes and complaints with the change against held back (0082) | Once evaluated | — |
-| Origin in the card's kind line: from an analysis / a person started this test / learned from edits (0082) | Per experiment | — |
+| Guardrail line: bounces, unsubscribes and complaints with the change against held back (0082) | Once evaluated | – |
+| Origin in the card's kind line: from an analysis / a person started this test / learned from edits (0082) | Per experiment | – |
 | **How changes are tested** (`canAdmin`, live data) | Always | Held back %, minimum per group, observation window, deadline, tests at once, automatic revert, guardrails, habit tests, weekly drift check → SA `saveLearningSettingsAction` ("Saved. New experiments use these terms; running ones keep theirs.") |
 | **Do scores still predict replies?** (`#score-health`, 0082) | Always | Latest check's status badge, ranking quality recent and before, the sentence; read-only |
 
@@ -1098,13 +1098,13 @@ The "tighten-icp" nudge's promise is kept on ICP settings (§10.3): **Suggested 
 | Element | Action |
 |---|---|
 | Figures You wrote / Huntloop concluded | Static |
-| **Add a document** (`canWrite`) | IngestForm: toggle **From a link** / **From a file** · Address (URL) *or* File — PDF, Word (.docx), .txt/.md/.csv, ≤ 4 MB. Text files are read in the browser; PDF/DOCX are posted to `POST /api/memory/extract` (writers only; type judged by magic bytes, not the declared type; zip-bomb bounded; stores nothing), which returns their text. A scanned PDF with no text layer is refused with "Paste the text instead". A PDF is measured before it is read and refused, with a sentence saying what to do, when its compressed streams expand past 64 MB, when it is password-protected or uses LZW compression (neither can be measured), when it has more than 500 pages, or when reading it passes 20 s (the route's `maxDuration` is 30 s). What is stored from a link or a file reaches the message writer as **reference material** — what the sender's pages say — never as house style, which the writer ranks above its own rules. The text appears in an editable **What will be stored** box ("Reading {file}…" while extracting) · Label · Tags (comma) → **Store it** (SA `ingestMemoryAction`, "Reading…"; disabled until URL/text) · **Cancel** |
-| **Add a memory** (`canWrite`) | MemoryForm: **Who this applies to** (organization / team / user / account / opportunity, with help text) · **Subject** (filterable picker of companies / opportunities, required for non-org scopes; for **user** the only choice is yourself — a personal memory is private to its person, admins included (`0044`), and `saveMemoryAction` refuses one written for a colleague with "A personal memory can only be about you."; `team` is offered only on a memory that already has it) · Label · **What to remember**\* → **Add memory** (SA `saveMemoryAction`) · **Cancel** |
+| **Add a document** (`canWrite`) | IngestForm: toggle **From a link** / **From a file** · Address (URL) *or* File: PDF, Word (.docx), .txt/.md/.csv, ≤ 4 MB. Text files are read in the browser; PDF/DOCX are posted to `POST /api/memory/extract` (writers only; type judged by magic bytes, not the declared type; zip-bomb bounded; stores nothing), which returns their text. A scanned PDF with no text layer is refused with "Paste the text instead". A PDF is measured before it is read and refused, with a sentence saying what to do, when its compressed streams expand past 64 MB, when it is password-protected or uses LZW compression (neither can be measured), when it has more than 500 pages, or when reading it passes 20 s (the route's `maxDuration` is 30 s). What is stored from a link or a file reaches the message writer as **reference material**, what the sender's pages say, never as house style, which the writer ranks above its own rules. The text appears in an editable **What will be stored** box ("Reading {file}…" while extracting) · Label · Tags (comma) → **Store it** (SA `ingestMemoryAction`, "Reading…"; disabled until URL/text) · **Cancel** |
+| **Add a memory** (`canWrite`) | MemoryForm: **Who this applies to** (organization / team / user / account / opportunity, with help text) · **Subject** (filterable picker of companies / opportunities, required for non-org scopes; for **user** the only choice is yourself. A personal memory is private to its person, admins included (`0044`), and `saveMemoryAction` refuses one written for a colleague with "A personal memory can only be about you."; `team` is offered only on a memory that already has it) · Label · **What to remember**\* → **Add memory** (SA `saveMemoryAction`) · **Cancel** |
 | Memory card **Edit** (user-written only) | Swaps to MemoryForm → **Save memory** |
 | **Remove this memory** ConfirmButton | SA `deleteMemoryAction` → "Memory removed. The agent will stop using it." |
 | Source link on card | External, new tab |
 
-Personal memories are not listed here at all — they live on Settings → You (§10.8), linked from the line under the figures; the scope picker offers **user** only on an existing user-scoped memory. Memories in status proposed / paused / rejected, and learned ones that have faded, are not applied to any prompt (`resolvePreferences`). "What Huntloop worked out" (derived memories): removable, **not editable**. Empty: "Nothing remembered yet". Scoped memory cards show their subject by name ("Removed or not loaded" when it is gone).
+Personal memories are not listed here at all. They live on Settings → You (§10.8), linked from the line under the figures; the scope picker offers **user** only on an existing user-scoped memory. Memories in status proposed / paused / rejected, and learned ones that have faded, are not applied to any prompt (`resolvePreferences`). "What Huntloop worked out" (derived memories): removable, **not editable**. Empty: "Nothing remembered yet". Scoped memory cards show their subject by name ("Removed or not loaded" when it is gone).
 
 ### 9.5 Ask Huntloop `/{org}/assistant[?c={conversationId}|new]`
 **Reached from:** Learn rail "Ask Huntloop" [AI], jump-to. The workspace co-pilot (§16.3-G). **Several saved conversations per person** (`0045`); `?c=` opens one, `?c=new` starts one, neither opens the most recent; an id that is not yours opens an empty new conversation. Layout ≥ lg: Conversations list and What it can see on the left, the conversation on the right; phones: list, conversation, then What it can see.
@@ -1114,7 +1114,7 @@ Personal memories are not listed here at all — they live on Settings → You (
 | **Conversations** list (newest first, ≤ 50; title = first question, product focus and last-answer date) · **New** | → `?c={id}` / `?c=new` |
 | **Focus** select (new conversation only, when the workspace has ≥ 2 products) | "The whole workspace" or one product → stored on the conversation (`conversations.product_id`). A focused conversation's pipeline, queue and opportunity records are only those found through the product's profiles; a first record tells the model performance, competitors, rules and sources stay workspace-wide. Badge "Focus: {product}" on the conversation |
 | **What it can see** panel | Plain list of what `workspace-context.ts` reads (queue and pipeline, hot/warm and named opportunities, last 30 days, competitors/rules/sources), **{n} notes the team taught it** → `/{org}/memory`, **{n} of your preferences** → `/{org}/settings/you` (counted with `applicableMemories`, the same selector the assistant uses), the focus when set, and that it learns from corrections |
-| **Your question** ("Ask about your pipeline…") → send | SA `askAssistantAction(org, question, { conversationId, productId })` — continues the open conversation, or creates one (title from the question, optional focus; before `0045` the one-per-person index makes it join the existing conversation, and a missing `product_id` column drops the focus) → first stored answer of a new conversation replaces the URL with `?c={id}` → `workspace_assistant` answers from this workspace's own records only (`lib/ai/workspace-context.ts`); the conversation is personal (RLS, `0041`). A follow-up that corrects the last answer ("shorter", "as bullets", "from now on…" — `isCorrection`) is recorded as an `assistant_correction` signal (K3). The asker's own preferences (§10.8) are passed as *how this person likes answers* — style only, never citable; workspace memories stay citable records (K2) |
+| **Your question** ("Ask about your pipeline…") → send | SA `askAssistantAction(org, question, { conversationId, productId })`. Continues the open conversation, or creates one (title from the question, optional focus; before `0045` the one-per-person index makes it join the existing conversation, and a missing `product_id` column drops the focus) → first stored answer of a new conversation replaces the URL with `?c={id}` → `workspace_assistant` answers from this workspace's own records only (`lib/ai/workspace-context.ts`); the conversation is personal (RLS, `0041`). A follow-up that corrects the last answer ("shorter", "as bullets", "from now on…". `isCorrection`) is recorded as an `assistant_correction` signal (K3). The asker's own preferences (§10.8) are passed as *how this person likes answers*. Style only, never citable; workspace memories stay citable records (K2) |
 | Answer: **Based on** citations | Each cited record links to its page; with nothing on file the answer says **Not in your records** |
 | Proposed actions (set a next step, remember something) | Nothing happens until pressed → SA `setNextStepAction` / `savePreferenceAction` (remember → your own private preference, category "About you", listed under Settings → You) |
 | **QuestionCard** above the conversation (§1.1.10, surface `assistant`) | Once the conversation has turns |
@@ -1131,11 +1131,11 @@ Statements come from three producers: `classify_reply` (objections and requests 
 | Element | Action |
 |---|---|
 | **Group new statements** / "Grouping requested" (`canWrite`) | SA `requestGroupingAction` → `schedule_demand` (hourly) enqueues `cluster_demand`, which proposes themes citing statements |
-| **Themes** — status (Proposed · Open · Planned · Shipped · Won't do · Dismissed · Merged), kind (Request / Objection / Blocker), statements with source ("from a reply / a closed deal / a note") | — |
+| **Themes**: status (Proposed · Open · Planned · Shipped · Won't do · Dismissed · Merged), kind (Request / Objection / Blocker), statements with source ("from a reply / a closed deal / a note") | – |
 | Proposed theme: **Accept** / dismiss; status changes (Open → Planned → Shipped / Won't do) | SA `setThemeStatusAction`. **Shipped** puts the lost and stalled deals that asked for it into Needs you ("Now shipped", 30 days) |
 | Rename · **Merge into…** | SA `renameThemeAction` · `mergeThemeAction` |
 | New theme (Theme name, Kind) | SA `createThemeAction` (origin `user`) |
-| **Not grouped yet** — statement **Add to theme…** | SA `assignStatementAction` |
+| **Not grouped yet**: statement **Add to theme…** | SA `assignStatementAction` |
 | Empty | "No themes yet" |
 
 ---
@@ -1152,7 +1152,7 @@ All `/{org}/settings/*` pages share `settings/layout.tsx`: eyebrow "Settings" + 
 **Card "Organisation"** (editable by owner/admin only; others see Note "Only an owner or an admin can rename the organisation…" and disabled fields, no Save):
 | Element | Action |
 |---|---|
-| Name\* | — |
+| Name\* | – |
 | Address `/{slug}` | Read-only ("Fixed…") |
 | Postal address | Required before sending (added to every email footer) |
 | Contact retention (days, 30–3650, blank = keep everything) | Warning note appears when a value is entered |
@@ -1161,9 +1161,9 @@ All `/{org}/settings/*` pages share `settings/layout.tsx`: eyebrow "Settings" + 
 **Card "Voice and limits"** (owner/admin):
 | Element | Action |
 |---|---|
-| Tone select (No preference / Direct / Warm / Formal / Technical / Plain) | — |
-| Competitors (one per line) · Where you sell (one per line) | — |
-| Backlog limit (blank = 250, 0 = no limit) | — |
+| Tone select (No preference / Direct / Warm / Formal / Technical / Plain) | – |
+| Competitors (one per line) · Where you sell (one per line) | – |
+| Backlog limit (blank = 250, 0 = no limit) | – |
 | Follow-up reminder (business days, 1–20, blank = 4) | When an unanswered touch shows as "Gone quiet" in Needs you (`settings.followup.quietAfterBusinessDays`) |
 | **Save** | SA `saveOrgProfileAction` |
 
@@ -1182,18 +1182,18 @@ Fields: Name\*, Website, What it does, Value propositions (one per line), Proof 
 | "Your ICPs" list: row button (name, Active badge, vN) | > 1 ICP | Selects that ICP into the form |
 | **Make active** | Row not active, `canWrite` | SA `activateIcpAction` → "This is now the active ICP…" → rebuilds discovery search (`followActiveIcp runNow`) and requests rescore; inline error on row |
 | **Remove {name}** ConfirmButton | Row not active | SA `deleteIcpAction` (soft) |
-| ICP form: Name\*, Product select (or "Not tied to a product"), Segments, Company sizes, Regions, Buying triggers, Companies that are obviously right, Not a fit (all one-per-line text) | Always | — |
+| ICP form: Name\*, Product select (or "Not tied to a product"), Segments, Company sizes, Regions, Buying triggers, Companies that are obviously right, Not a fit (all one-per-line text) | Always | – |
 | **Preview what these add** | `canWrite`, ≥1 example domain | SA `previewLookAlikesAction` → LookAlikeResult; editing examples clears it |
 | "Also on this profile" | ICP has onboarding-only fields (industries, technologies, personas' titles…) | Read-only list; preserved on save |
 | **Save changes** / **Create ICP** | `canWrite` | SA `saveIcpAction`. Saving the **active** ICP rebuilds its discovery search and requests a rescore. First ICP in an org is created active |
 | Cancel | Creating while others exist | Back to selected ICP |
 | **Add another ICP** | `canWrite`, not creating | Blank form (new ICPs are created inactive) |
 | **SearchPreview** "What this searches for" | A saved discovery search exists | Read-only: provider filters vs. qualification-only criteria, "Paused" badge |
-| **How closed deals went, by criterion** (ML-20) | Live, an active ICP with industries, regions or a size, and at least one won/lost opportunity found for it | Read-only table: each industry and region (name substring, as exclusions match) and the size range (employee count), won · lost · win rate from 10 deals; last row **Outside the profile** — closed deals matching none. Free-text segments are not compared, and the description says so. Only this ICP's opportunities (`icp_id`), 2,000 newest. `lib/icp/outcomes.ts`, `lib/data/icp-outcomes.ts` |
+| **How closed deals went, by criterion** (ML-20) | Live, an active ICP with industries, regions or a size, and at least one won/lost opportunity found for it | Read-only table: each industry and region (name substring, as exclusions match) and the size range (employee count), won · lost · win rate from 10 deals; last row **Outside the profile**. Closed deals matching none. Free-text segments are not compared, and the description says so. Only this ICP's opportunities (`icp_id`), 2,000 newest. `lib/icp/outcomes.ts`, `lib/data/icp-outcomes.ts` |
 
 **Personas** (only for a saved, selected ICP): **Add persona** → PersonaForm (Persona\*, Title patterns, Seniority, Pain points) → **Add persona / Save persona** (SA `savePersonaAction`) · **Remove this persona** ConfirmButton · Cancel. Empty: "No personas yet…".
 
-Note the free-text Company sizes / Regions here vs. fixed option chips in onboarding (§4.4) — values typed here may not match the provider's size bands.
+Note the free-text Company sizes / Regions here vs. fixed option chips in onboarding (§4.4). Values typed here may not match the provider's size bands.
 
 ### 10.4 Scoring `/{org}/settings/scoring`
 **Reached from:** Settings panel, onboarding review "Read the proposed rules", Learn (approved rule link), dashboard first action (learn goal).
@@ -1202,14 +1202,14 @@ Note the free-text Company sizes / Regions here vs. fixed option chips in onboar
 |---|---|
 | **Write a rule** (`canWrite`) | Opens RuleForm (new) |
 | **Draft from my ICP** | SA `draftRulesAction` → proposed (inactive) rules appear under "Waiting for you" ("Drafting…") |
-| **Suggested by your corrections** (ML-23; live, when a pattern exists) | Three or more priority corrections (`human_overrides`, last 180 days, 500 newest) on companies of one industry, all down or all up, and no rule already naming it: card with the rule it implies — down: adjust −15 ("Lower {industry} companies"), up: floor at the most-chosen priority — and why. **Propose this rule** (`canWrite`) → SA `proposeRuleFromCorrectionsAction`: recomputes the suggestion server-side, saves it inactive (`origin` learned) into Waiting for you → "Proposed, not active…"; refused if it no longer holds. `lib/scoring/override-patterns.ts`, `lib/data/rule-suggestions.ts` |
+| **Suggested by your corrections** (ML-23; live, when a pattern exists) | Three or more priority corrections (`human_overrides`, last 180 days, 500 newest) on companies of one industry, all down or all up, and no rule already naming it: card with the rule it implies, down: adjust −15 ("Lower {industry} companies"), up: floor at the most-chosen priority, and why. **Propose this rule** (`canWrite`) → SA `proposeRuleFromCorrectionsAction`: recomputes the suggestion server-side, saves it inactive (`origin` learned) into Waiting for you → "Proposed, not active…"; refused if it no longer holds. `lib/scoring/override-patterns.ts`, `lib/data/rule-suggestions.ts` |
 | **Rescore all opportunities** | SA `recomputeScoresAction` ("Starting…"); refuses a second concurrent rescore ("A rescore is already running…") |
 | Section **Waiting for you** (proposed) / **Running** (active) | Rule cards; empty states "Nothing waiting" / "No rules are running" |
 | Rule card **Turn on / Turn off** | SA `setRuleActiveAction` (disabled for malformed rules, which show a "not running" badge + warning) |
 | Rule card **Edit** | Swaps card for RuleForm |
 | **Remove {name}** ConfirmButton | SA `deleteRuleAction` → "Rule removed." |
 
-**RuleForm:** Name\* · **When** (Headcount, Industry, Country, Region, Business model, What they say they do, Technology, Company name, Domain, Something Huntloop observed, Kind of signal seen, The qualifier's score/priority) · **Test** (is exactly / mentions / is at least / is at most / is known / is not known) · Value (hidden for known/not known) — or, for multi-condition rules, a read-only condition summary · **Then** (Adjust the score / Treat it as at least… / Never consider it) · Points (−40…40) or At least (Hot/Warm/Watch) · Group under (screen label only) · Why → **Save** (SA `saveRuleAction`) · **Test it** (SA `previewRuleAction` against the 50 most recently scored opportunities; company facts only) · **Cancel**.
+**RuleForm:** Name\* · **When** (Headcount, Industry, Country, Region, Business model, What they say they do, Technology, Company name, Domain, Something Huntloop observed, Kind of signal seen, The qualifier's score/priority) · **Test** (is exactly / mentions / is at least / is at most / is known / is not known) · Value (hidden for known/not known), or, for multi-condition rules, a read-only condition summary · **Then** (Adjust the score / Treat it as at least… / Never consider it) · Points (−40…40) or At least (Hot/Warm/Watch) · Group under (screen label only) · Why → **Save** (SA `saveRuleAction`) · **Test it** (SA `previewRuleAction` against the 50 most recently scored opportunities; company facts only) · **Cancel**.
 
 ### 10.5 Sources `/{org}/sources` (Company section of the nav)
 **Reached from:** Company rail "Sources", dashboard header "Sources", dashboard first action (default), action rail "sources are failing", opportunities empty state "Review sources", Learn citations, jump-to.
@@ -1223,18 +1223,18 @@ Note the free-text Company sizes / Regions here vs. fixed option chips in onboar
 
 **Banners:** "Nothing is reading these sources on a timer." (engine not driven) · "{n} of {m} sources are not returning full results." (degraded/unavailable) · "Discovery is paused: {n} opportunities are waiting for review, which is at your backlog limit of {cap}…" with **triage them** (→ `/opportunities`) and **Settings** links (when `backlog_state_for_org` is saturated; since 0038 the cap pauses paid discovery as well as scans, without costing a query its turn).
 
-**Review backlog by profile** (when ≥ 2 profiles have opportunities waiting): "Review backlog {open} of {cap}: {profile} {n} · … The limit is shared by every profile." — the rows `open_opportunity_count` counts (before review, not Ignore), grouped by profile (`backlogByProfile`).
+**Review backlog by profile** (when ≥ 2 profiles have opportunities waiting): "Review backlog {open} of {cap}: {profile} {n} · … The limit is shared by every profile.". The rows `open_opportunity_count` counts (before review, not Ignore), grouped by profile (`backlogByProfile`).
 
 **Monitored list** (empty: "Nothing is being monitored…"): name, kind, "Scanned {age}"/"Never scanned", documents/evidence counts, last error, status dot (Healthy/Degraded/Unavailable).
 | Row control (`canWrite`) | Action |
 |---|---|
 | Scan interval select (15 min / Hourly / 6 h / Daily / Weekly) | SA `setScanIntervalAction` → "Saved. It takes effect after the next scan." |
 | ⏸ Pause {name} | SA `setSourceEnabledAction(false)` → source moves to "Recommended" with badge "Paused by you" |
-| 🗑 Remove {name} (single click) | SA `deleteSourceAction` → **Confirmed** banner "{name} removed." + **Undo** (SA `restoreSourceAction`) — the only undo in the app |
+| 🗑 Remove {name} (single click) | SA `deleteSourceAction` → **Confirmed** banner "{name} removed." + **Undo** (SA `restoreSourceAction`). The only undo in the app |
 
-**Led to (ML-21):** under each monitored source with any, "Led to {n} companies · {n} qualified · {n} meetings · {n} won" — the companies its evidence was about in the last 90 days, their live opportunities, hot/warm as qualified, and `outcomes` meeting/won; a company two sources wrote about counts for both, which a note under the list says (`lib/sources/yield.ts`, `yieldsFor` in `lib/data/hunt-source.ts`). **Saved searches** (when any): name, companies · qualified · meetings · last run, from `discovery_performance` (0018), all time, most qualified first, 50 at most.
+**Led to (ML-21):** under each monitored source with any, "Led to {n} companies · {n} qualified · {n} meetings · {n} won". The companies its evidence was about in the last 90 days, their live opportunities, hot/warm as qualified, and `outcomes` meeting/won; a company two sources wrote about counts for both, which a note under the list says (`lib/sources/yield.ts`, `yieldsFor` in `lib/data/hunt-source.ts`). **Saved searches** (when any): name, companies · qualified · meetings · last run, from `discovery_performance` (0018), all time, most qualified first, 50 at most.
 
-**A page that changes (ML-12):** a source that is one web page (not a feed) keeps a fingerprint of its sentences in `sources.config.page_print` (hashes, never the text). On the next scan a material change — at least 3 sentences added or removed, or any added sentence that reads like a price — on the domain of a live company becomes dated evidence on that company (kind fact, the page as source, the first new sentence as excerpt: "The pricing page changed between {date} and {date}: …"), and the company is rescored. Not a trigger: whether it counts toward why now is a scoring decision. The first scan only stores the fingerprint. `packages/jobs/src/page-change.ts`.
+**A page that changes (ML-12):** a source that is one web page (not a feed) keeps a fingerprint of its sentences in `sources.config.page_print` (hashes, never the text). On the next scan a material change (at least 3 sentences added or removed, or any added sentence that reads like a price) on the domain of a live company becomes dated evidence on that company (kind fact, the page as source, the first new sentence as excerpt: "The pricing page changed between {date} and {date}: …"), and the company is rescored. Not a trigger: whether it counts toward why now is a scoring decision. The first scan only stores the fingerprint. `packages/jobs/src/page-change.ts`.
 
 **Recommended for your ICP** ("Suggested, not enabled"):
 | Element | Action |
@@ -1250,9 +1250,9 @@ Empty: "No suggestions waiting…".
 | Element | Action |
 |---|---|
 | **Add a competitor** (Name, Website, How directly) | SA `addCompetitorAction` (origin `user`) |
-| **Proposed** — "Named in what your sources said about prospects. Nothing counts until you accept it." | Accept / dismiss → SA `setCompetitorStatusAction` |
+| **Proposed**: "Named in what your sources said about prospects. Nothing counts until you accept it." | Accept / dismiss → SA `setCompetitorStatusAction` |
 | **Your competitors** rows (Not researched · Research queued · Prospecting their customers · Not sure yet) | → detail page |
-| Detail: Name, Website, How directly they compete; **Your positioning** — Where we win / Where they win (person-owned; research never writes them) | SA `updateCompetitorAction` |
+| Detail: Name, Website, How directly they compete; **Your positioning**, Where we win / Where they win (person-owned; research never writes them) | SA `updateCompetitorAction` |
 | Detail: **Research** | SA `requestCompetitorResearchAction` → request column (`0039`) → `research_competitor`; refused when nothing drives the engine |
 | Detail: delete | SA `deleteCompetitorAction` |
 | Detail: **Deals won where they were present** (ML-27b) | Won opportunities at companies with an evidence-backed signal about this competitor (uses, evaluating, left, mentioned), each once, from up to 2,000 evidenced signals; links to the opportunity; "None yet." The list row adds "{n} won where they were present" before "{n} deals lost to them". "Present", not "beat": `lib/competitors/wins.ts` |
@@ -1263,7 +1263,7 @@ Empty: "No suggestions waiting…".
 | State | Elements |
 |---|---|
 | Not connected, owner/admin | Private app token (password field) → **Connect HubSpot** (SA `connectHubspotAction`, disabled until token) → "HubSpot connected." |
-| Connected | "Connected — portal {id}", "Last synced …" / "Not synced yet — use Push to HubSpot on any opportunity.", last error; **Disconnect HubSpot** ConfirmButton ("Disconnect it" → `disconnectHubspotAction`) |
+| Connected | "Connected (portal {id}", "Last synced …" / "Not synced yet) use Push to HubSpot on any opportunity.", last error; **Disconnect HubSpot** ConfirmButton ("Disconnect it" → `disconnectHubspotAction`) |
 | Non-admin | Note "Only an owner or an admin can connect or disconnect HubSpot…" |
 
 Endpoint: connected → "Push to HubSpot" appears on every opportunity detail (§7.1.2). Mailboxes are **not** here (they are on Outreach §8.1).
@@ -1276,7 +1276,7 @@ Endpoint: connected → "Push to HubSpot" appears on every opportunity detail (�
 | **Requests from people in your database**: Email address → **Export everything held** | SA `exportContactAction` → browser downloads JSON (`Downloaded {file}.`) |
 | Retype the address → **Erase permanently** (danger, enabled only when both addresses match) | SA `eraseContactAction` → contact points/person deleted, bodies redacted (mail **to and from** the person, and any AI original kept beside an edited draft), hand-written activities about the person lose their text, suppression hash kept; fields cleared |
 | Retention sentence "Organisation" link | → `/{org}/settings` |
-| **Your own data** → **Export this workspace** | SA `exportOrganizationAction` → JSON download (includes the activity ledger in full since 0037; colleagues' personal preferences are private and excluded since 0044 — each person exports their own from §10.8) |
+| **Your own data** → **Export this workspace** | SA `exportOrganizationAction` → JSON download (includes the activity ledger in full since 0037; colleagues' personal preferences are private and excluded since 0044. Each person exports their own from §10.8) |
 | **Delete this workspace** (owner only): type `{org}` → **Delete workspace** | SA `deleteOrganizationAction` → full reload to `/orgs` (→ `/welcome` if no workspaces left, dashboard if one) |
 | **Delete your account**: type "delete my account" → **Delete my account** | SA `deleteOwnAccountAction` (refused if sole owner of a live workspace, naming it) → full reload to `/login` |
 
@@ -1291,17 +1291,17 @@ Endpoint: connected → "Push to HubSpot" appears on every opportunity detail (�
 | **Two-step sign-in** card (`#two-step`, ML-2). Off: **Name this authenticator** (default "Phone") + **Set up an authenticator app**. Setting up: QR code, the key as text for typing in, **Code from the app** + **Turn on two-step sign-in** / **Cancel** ("Nothing changes until the code matches."). On: each authenticator with its date and **Remove…** → **Current code** + **Remove** / **Keep**; **Name for the spare** + **Add a spare** while fewer than two | SAs in `two-step-actions.ts`, all `minRole: "viewer"`, nothing stored in Huntloop's tables: `startAuthenticatorAction` (clears an unconfirmed set-up, refuses a third or a duplicate name, `mfa.enroll` totp with issuer "Huntloop") → `confirmAuthenticatorAction` (`mfa.challengeAndVerify`; also raises this session to `aal2`) → "Two-step sign-in is on. Next time you sign in, Huntloop asks for a code after the email link." · `removeAuthenticatorAction` (a current code from any of yours, then `mfa.unenroll`) → "Authenticator removed." / "Two-step sign-in is off. Signing in needs only the email link again." Loader `getMyAuthenticators` (`lib/data/profile.ts`). Demo: controls disabled |
 | **Pause learning** / **Resume learning** | SA `setLearningPausedAction` → `profiles.learning_paused`; while paused `recordSignal` writes nothing; what exists still applies |
 | **Export** | SA `exportMyLearningAction` → RPC `export_my_learning` → JSON download (your memories, signals, questions) |
-| **Reset what it learned** (ConfirmButton "Reset — keep what I told it") | SA `resetLearnedAction` → soft-deletes your learned memories, deletes your signals |
-| **Waiting for you** (proposed, high-risk — e.g. targeting; a targeting item says yes changes the agent and Ask Huntloop only, with a link to **add it to the ideal customer profile** → `/{org}/settings/icp` for discovery and scoring) → **Yes, do this** / **No** | SA `setPreferenceStatusAction` → active (counts as reinforcement) / rejected (never proposed again) |
-| **You told us** — stated and adopted items; **Add a preference** → form: What should Huntloop do?* · What it's about (category) · Use it for (Emails Huntloop drafts / Ask Huntloop / The opportunity agent; none = everything) → **Save** | SA `savePreferenceAction` (user scope, `origin='stated'`, `risk` from category) |
-| **Learned from how you work** — each with "Learned · N examples", category, tasks, Paused / Fading / Shared badges, and **Why Huntloop thinks this** (the cited signals, newest first) | — |
+| **Reset what it learned** (ConfirmButton "Reset. Keep what I told it") | SA `resetLearnedAction` → soft-deletes your learned memories, deletes your signals |
+| **Waiting for you** (proposed, high-risk, e.g. targeting; a targeting item says yes changes the agent and Ask Huntloop only, with a link to **add it to the ideal customer profile** → `/{org}/settings/icp` for discovery and scoring) → **Yes, do this** / **No** | SA `setPreferenceStatusAction` → active (counts as reinforcement) / rejected (never proposed again) |
+| **You told us**: stated and adopted items; **Add a preference** → form: What should Huntloop do?* · What it's about (category) · Use it for (Emails Huntloop drafts / Ask Huntloop / The opportunity agent; none = everything) → **Save** | SA `savePreferenceAction` (user scope, `origin='stated'`, `risk` from category) |
+| **Learned from how you work**: each with "Learned · N examples", category, tasks, Paused / Fading / Shared badges, and **Why Huntloop thinks this** (the cited signals, newest first) | – |
 | Per item: **Edit** / **Correct** | Opens the form; saving a learned item turns it into a stated one (Note says so) |
 | Per item: **Pause** / **Turn back on** | SA `setPreferenceStatusAction` |
 | Per item: **Share with workspace** / **Stop sharing** | SA `sharePreferenceAction` → `shared_at`; makes it readable to admins only |
 | Per item (admins): **Make it workspace policy** | SA `promotePreferenceAction` → organisation-scope copy, `origin='promoted'`, `promoted_from`; appears in Memory |
 | Per item: **Forget** (ConfirmButton) | SA `forgetPreferenceAction`: stated → soft-deleted; learned → kept as rejected so it is not learned again; evidence links deleted |
 | **Shared by teammates** (admins; hides anything already adopted) → **Make it workspace policy** | SA `promotePreferenceAction` |
-| **Is it working?** (K6) — StatCards | **Changed per draft, last 30 days** (average `changeRatio` between the AI original and what you approved; 0% for drafts approved unedited) vs the 30 days before · **Drafts you approved** (n edited first) · **Learned and in use** · **Questions answered** (+ "Not here" count). Loader `getLearningTrend` |
+| **Is it working?** (K6), StatCards | **Changed per draft, last 30 days** (average `changeRatio` between the AI original and what you approved; 0% for drafts approved unedited) vs the 30 days before · **Drafts you approved** (n edited first) · **Learned and in use** · **Questions answered** (+ "Not here" count). Loader `getLearningTrend` |
 | **Workspace policy** (read-only) | Active organisation memories; "Adopted from a teammate" / "Learned" badges. "Where one of yours says otherwise, yours wins for you" |
 
 Empty states: "Nothing yet" (with examples) for You told us; "Nothing learned yet" for Learned.
@@ -1323,16 +1323,16 @@ Empty states: "Nothing yet" (with examples) for You told us; "Nothing learned ye
 
 | Element | Shown when | Action |
 |---|---|---|
-| **Asking to join** card: email, "Asked {age}", **Decline** / **Approve** | Admin and pending join requests exist (from §4.2 JoinExisting) | SA `declineJoinAction` / `approveJoinAction` (`approve_join_request` RPC → membership as **member** — also for a removed owner or admin coming back, `0047`; un-deleting an owner row directly needs an owner); row disappears; inline error on failure |
+| **Asking to join** card: email, "Asked {age}", **Decline** / **Approve** | Admin and pending join requests exist (from §4.2 JoinExisting) | SA `declineJoinAction` / `approveJoinAction` (`approve_join_request` RPC → membership as **member**. Also for a removed owner or admin coming back, `0047`; un-deleting an owner row directly needs an owner); row disappears; inline error on failure |
 | **Invite** (header) | Admin | Toggles InviteForm |
-| InviteForm: Email address\* · Role (admin / member / viewer) → **Create invitation** / **Cancel** | — | SA `inviteMemberAction` → success panel with the invite URL + **Copy** ("Copied"). The invitation is **emailed through Resend when `RESEND_API_KEY` and `EMAIL_FROM` are set** (`emailInvitation` in `team/actions.ts`); the link is always shown for copying either way (expires 14 days, bound to that address) |
+| InviteForm: Email address\* · Role (admin / member / viewer) → **Create invitation** / **Cancel** | – | SA `inviteMemberAction` → success panel with the invite URL + **Copy** ("Copied"). The invitation is **emailed through Resend when `RESEND_API_KEY` and `EMAIL_FROM` are set** (`emailInvitation` in `team/actions.ts`); the link is always shown for copying either way (expires 14 days, bound to that address) |
 | Member row role select (owner/admin/member/viewer) | Admin | SA `setMemberRoleAction`. Refusals: "Only an owner can grant, change or remove the owner role." · "This is the last owner. Promote somebody else to owner first…" (row shows a "Last owner" badge) |
 | Member role badge | Non-admin | Static |
 | **Remove {name}** ConfirmButton (armed label "Remove {name}?") | Admin | SA `removeMemberAction` → "Member removed." |
 | **Pending invitations** rows: email, role, Expired, "Invited {age} by {name}", **Revoke** ConfirmButton ("Revoke it") | Admin (list is admin-scoped) | SA `revokeInvitationAction` → "Invitation revoked. That link no longer works." |
 | "What each role may do" | Always | Static reference |
 
-A pending invitation's link cannot be re-displayed after the success panel is dismissed — only revoked and re-issued (usability gap, §14 notes).
+A pending invitation's link cannot be re-displayed after the success panel is dismissed, only revoked and re-issued (usability gap, §14 notes).
 
 ### 11.2 Assignments `/{org}/team/assignments`
 Figures Unassigned · Assigned · Yours. Two lists: **Nobody is working on these** and **Assigned** (empty: "Nothing is assigned yet").
@@ -1438,7 +1438,7 @@ flowchart TD
   L["Invite link (copied by an admin, §11.1)"] --> P{"Signed in?"}
   P -- "no (proxy)" --> SU["/signup?next=/invite/token"]
   SU --> ML["Magic link → /auth/callback → back to /invite/token"]
-  P -- yes --> PG["'You have been invited' — signed in as {email}"]
+  P -- yes --> PG["'You have been invited': signed in as {email}"]
   PG --> A["Accept invitation → SA acceptInvitationAction (accept_invitation RPC)"]
   A -- error --> E["Inline RPC message: expired / not valid / different address / address not confirmed"]
   A -- "ok, profile has role" --> D["/{slug}/dashboard"]
@@ -1468,7 +1468,7 @@ flowchart TD
 | Integration | Where it surfaces | Configured by |
 |---|---|---|
 | Supabase Auth (magic link email) | §3 | `NEXT_PUBLIC_SUPABASE_URL`, `…PUBLISHABLE_KEY` |
-| Anthropic model (research, ICP draft, sources, qualification, why-now, agent, learning) | Onboarding, Analyze, `/discover`, AgentPanel, Learn | `ANTHROPIC_API_KEY` — absent ⇒ labelled "worked example" everywhere, never saved as live |
+| Anthropic model (research, ICP draft, sources, qualification, why-now, agent, learning) | Onboarding, Analyze, `/discover`, AgentPanel, Learn | `ANTHROPIC_API_KEY`: absent ⇒ labelled "worked example" everywhere, never saved as live |
 | Company search / enrichment / email verification (Apollo etc.) | Reach bar, discovery, contacts | `APOLLO_API_KEY`, `ENRICHMENT_API_KEY`, `EMAIL_VERIFICATION_API_KEY` |
 | Google / Microsoft OAuth mail | Outreach mailboxes | `GOOGLE_*`, `MICROSOFT_*`, `MAILBOX_ENCRYPTION_KEY` |
 | HubSpot (private app token) | Integrations, "Push to HubSpot" | Admin-entered token |
@@ -1485,7 +1485,7 @@ flowchart TD
 
 | Situation | What the user sees | Where it ends |
 |---|---|---|
-| Unknown URL (any user) | `app/not-found.tsx`: "Not found — There is nothing at this address." + **Go to the home page** | `/` |
+| Unknown URL (any user) | `app/not-found.tsx`: "Not found. There is nothing at this address." + **Go to the home page** | `/` |
 | Anonymous on unknown non-protected path | Same 404 (never a login wall) | `/` |
 | Anonymous on protected path | 307 → `/login?next=path` (invites → `/signup?next=`) | After sign-in → `next` |
 | Signed-in non-member on `/{org}/*` | 404 (no org-existence leak) | `/` |
@@ -1493,14 +1493,14 @@ flowchart TD
 | Root/layout throws | `app/error.tsx` / `global-error.tsx`: reference digest + retry button | Retry |
 | Production DB not ready | Plain 503 page, "Back to the home page" | `/` |
 | Demo mode (no Supabase / no schema) | Yellow DataSourceBanner on every workspace page; DemoFigures on list pages; destructive/privacy controls disabled; mailbox connect refused; `/orgs` → `/demo/dashboard` | Fixtures only |
-| Model not configured | "No model is connected / worked example" notices in onboarding, Analyze, `/discover`; results not storable as live | — |
+| Model not configured | "No model is connected / worked example" notices in onboarding, Analyze, `/discover`; results not storable as live | – |
 | Rate limited (AI) | `RateLimited` block with absolute retry time (no retry button) | Wait |
-| Read-only role (viewer) | Controls hidden, disabled with Note, or aria-disabled with tooltip explaining why; Analyze shows PermissionDenied | — |
-| Engine not scheduled | Warnings on Sources, Learn, Engine; "Scan now"/"Run an analysis" disabled with reasons | — |
+| Read-only role (viewer) | Controls hidden, disabled with Note, or aria-disabled with tooltip explaining why; Analyze shows PermissionDenied | – |
+| Engine not scheduled | Warnings on Sources, Learn, Engine; "Scan now"/"Run an analysis" disabled with reasons | – |
 | Session expired mid-action | Server actions return "Your session expired. Sign in again." / "You are no longer signed in." | Manual navigation to `/login` |
 | Magic link expired/used | Silent redirect to `/login?error=…` (M-01) | Login form |
-| Long lists | Opportunities capped at `LIST_LIMIT` with a status notice; Imports capped at 1,000 rows | — |
-| Destructive actions | ConfirmButton double-click (4 s window) everywhere except: Sources remove (single click + Undo), Privacy erase/delete (type-to-confirm), Recommended source "Dismiss" (single click, no undo) | — |
+| Long lists | Opportunities capped at `LIST_LIMIT` with a status notice; Imports capped at 1,000 rows | – |
+| Destructive actions | ConfirmButton double-click (4 s window) everywhere except: Sources remove (single click + Undo), Privacy erase/delete (type-to-confirm), Recommended source "Dismiss" (single click, no undo) | – |
 
 ---
 
@@ -1510,14 +1510,14 @@ flowchart TD
 
 | ID | Where | Current behaviour | Expected behaviour | Fix needed |
 |---|---|---|---|---|
-| — | — | **No open mismatches.** | — | — |
+| – | – | **No open mismatches.** | – | – |
 
-Fixed and removed from the register: **M-01** (login explains each `?error=` code), **M-02** (`/welcome?new=1` creates a new workspace), **M-03** (the workspace last opened is remembered), **M-04** ("Connect a mailbox" → Outreach), **M-05** (Skip marks the saved search due and opens the workspace, saying when nothing runs the engine), **M-06** (a finish failure is shown, not lost to navigation), **M-08** (re-research reuses the session's workspace), **M-09** (Goals and ICP steps reload saved answers), **M-10** (every DomainInput honours `publicResearchEnabled()`), **M-12** (ICP proposal from decisions), **M-13** (a created ICP is selected for editing), **M-14** (an active ICP created in Settings builds its search), **M-15** (editing a live rule says it stays live), **M-16** (invite sign-out is a POST form). **M-17** — on opportunity detail, opening Assign or Add to campaign left an open Disagree panel open (`OpportunityActions.tsx`); the panels are now one exclusive state. **M-07** — success messages lived inside panels that unmount on success (Opportunities EnrollPanel, Companies CompanyForm, Sources SourceForm); each now hands its message to the parent, which shows it after the panel closes. **M-11** — "Analytics" opened a model-spend page; Learn now has **Performance** (outcome analytics) and spend moved to Operate as **AI spend**.
+Fixed and removed from the register: **M-01** (login explains each `?error=` code), **M-02** (`/welcome?new=1` creates a new workspace), **M-03** (the workspace last opened is remembered), **M-04** ("Connect a mailbox" → Outreach), **M-05** (Skip marks the saved search due and opens the workspace, saying when nothing runs the engine), **M-06** (a finish failure is shown, not lost to navigation), **M-08** (re-research reuses the session's workspace), **M-09** (Goals and ICP steps reload saved answers), **M-10** (every DomainInput honours `publicResearchEnabled()`), **M-12** (ICP proposal from decisions), **M-13** (a created ICP is selected for editing), **M-14** (an active ICP created in Settings builds its search), **M-15** (editing a live rule says it stays live), **M-16** (invite sign-out is a POST form). **M-17**, on opportunity detail, opening Assign or Add to campaign left an open Disagree panel open (`OpportunityActions.tsx`); the panels are now one exclusive state. **M-07**. Success messages lived inside panels that unmount on success (Opportunities EnrollPanel, Companies CompanyForm, Sources SourceForm); each now hands its message to the parent, which shows it after the panel closes. **M-11**. "Analytics" opened a model-spend page; Learn now has **Performance** (outcome analytics) and spend moved to Operate as **AI spend**.
 
 ### 14.2 Gaps & dead ends (not mismatches, but undefined or incomplete flows)
 
 - **Inbox:** an edited draft's added sentences are not re-checked against evidence; the **Edited by a person** badge says so.
-- **Needs you:** snoozes are personal and time-boxed (≤ 30 days); there is deliberately no permanent dismiss — an item that is still true comes back.
+- **Needs you:** snoozes are personal and time-boxed (≤ 30 days); there is deliberately no permanent dismiss. An item that is still true comes back.
 - **Billing:** no checkout anywhere (stated explicitly on the pricing section).
 - **Google OAuth sign-in** is implemented and shown only when `NEXT_PUBLIC_AUTH_GOOGLE=true`.
 
@@ -1543,7 +1543,7 @@ Closed since the last sync (verified in code): "Check your email" has **Resend**
 | `/{org}/companies` | Hunt rail, dashboard | `/companies/{id}`, `/opportunities?company=` |
 | `/{org}/companies/{id}` | Companies (name link) | Opportunity detail, external LinkedIn |
 | `/{org}/analyze` | Hunt rail, dashboard, opportunities | Detail ("Open it") |
-| `/{org}/imports` | Hunt rail, onboarding building/review, dashboard first action | — (companies appear on `/companies`) |
+| `/{org}/imports` | Hunt rail, onboarding building/review, dashboard first action | – (companies appear on `/companies`) |
 | `/{org}/outreach` | Engage rail, dashboard, OAuth return, outreach log | Google/Microsoft consent (external), outreach log |
 | `/{org}/outreach/log` | Engage rail, Outreach header | Opportunity detail, inbox threads, outreach, needs you (empty state) |
 | `/{org}/needs-you` | Engage rail (count), dashboard rail header, outreach log (empty) | Inbox threads/drafts, opportunity detail (incl. `?ask=write#ask`, `#decision-makers`), learn, sources, opportunities, performance (`#goals`, Set a goal) |
@@ -1551,18 +1551,18 @@ Closed since the last sync (verified in code): "Check your email" has **Resend**
 | `/{org}/pipeline` | Engage rail, dashboard | Detail |
 | `/{org}/performance` | Learn rail, Needs you (Set a goal) | Opportunity detail (segment drill-down, stalled), `/analytics`, CSV export, share report |
 | `/{org}/performance/report` | Performance Share report | Performance; browser print |
-| `/{org}/analytics` | Operate rail, Performance | — |
-| `/{org}/intelligence` | Learn rail | — |
+| `/{org}/analytics` | Operate rail, Performance | – |
+| `/{org}/intelligence` | Learn rail | – |
 | `/{org}/learn` | Learn rail, nudges | Detail, sources, settings/scoring, memory |
 | `/{org}/memory` | Learn rail, learn, Ask Huntloop (proposed memory) | External source URLs |
 | `/{org}/assistant` | Learn rail | Cited records (opportunity, company and other detail pages), its own conversations (`?c=`), memory, settings/you |
-| `/{org}/demand` | Learn rail | — (shipped themes surface in Needs you) |
-| `/{org}/settings` | Settings rail, account menu, privacy links, "Connect a mailbox" (M-04) | — |
+| `/{org}/demand` | Learn rail | – (shipped themes surface in Needs you) |
+| `/{org}/settings` | Settings rail, account menu, privacy links, "Connect a mailbox" (M-04) | – |
 | `/{org}/settings/product` → `/opportunities?product=`, `/settings/icp` · `/icp` · `/scoring` · `/integrations` · `/privacy` | Settings/Company rails, account menu (integrations, privacy), nudges, review | `/orgs` (workspace deleted), `/login` (account deleted), `/settings` |
-| `/{org}/sources` | Company rail, dashboard, action rail, learn | — |
+| `/{org}/sources` | Company rail, dashboard, action rail, learn | – |
 | `/{org}/competitors` · `/competitors/{id}` | Company rail | Detail, back to list |
 | `/{org}/team` · `/team/assignments` | Team rail, review "Invite a teammate" | Detail (assignments) |
-| `/{org}/ops` | Operate rail | — |
+| `/{org}/ops` | Operate rail | – |
 | `/{org}/exchange` and `/exchange/*` (§11B, flag) | Exchange rail, Exchange emails, Stated need evidence | Requests, introductions, supplier profile, opportunity detail |
 | `/invite/{token}` | Out-of-band link | `/signup?next=`, `/{slug}/dashboard`, `/welcome` |
 | `/unsubscribe/{token}` | Email footer / one-click API GET | Terminal confirmation |
@@ -1601,10 +1601,10 @@ flowchart LR
 | Jump-to palette | Top-bar search button, ⌘K/Ctrl K |
 | Keyboard shortcuts modal | Account menu item, `?` key |
 | Mobile nav drawer | ☰ button; closed by scrim, Esc, navigation, jump |
-| Enroll-in-campaign panel | Opportunities list (bulk) and opportunity detail (single) — same server action |
+| Enroll-in-campaign panel | Opportunities list (bulk) and opportunity detail (single), same server action |
 | Look-alike preview (`LookAlikeResult`) | Onboarding ICP step and Settings → ICP |
 | LearningNudge | Dashboard (all kinds) and opportunity detail (rejection-streak only), shared dismissal key |
-| Assign owner | Opportunity detail and Team → Assignments — same `assignOpportunityAction` |
+| Assign owner | Opportunity detail and Team → Assignments, same `assignOpportunityAction` |
 
 
 ---
@@ -1613,7 +1613,7 @@ flowchart LR
 
 > **Status of this section:** a plan, not current behaviour. Nothing in §16 exists in the code yet unless its status column says so. Sections §0–§15 remain the record of what the app does **today**; when a roadmap item ships, its behaviour is documented in the relevant §0–§15 entry in the same commit, and its row here moves to **Shipped** with the commit hash.
 >
-> **Origin:** produced 2026-10-06 from (a) a benchmark of Kima BD OS (`kimacrm.xyz`, a single-company internal BD tool) and (b) an inspection of this repository at `main` @ `2bc4196` — schema `0001`–`0036`, `packages/{ai,jobs,db,crm,providers,ui}`, `apps/web`, the master context, `audit/ROADMAP.md` and `audit/BACKLOG.md`. The request that commissioned it called the product "TruChat"; every capability it listed (Gmail/Outlook, warm-up, autonomy levels, HubSpot, scoring rules, failed-job retry) is Huntloop's, so this plan is for Huntloop.
+> **Origin:** produced 2026-10-06 from (a) a benchmark of Kima BD OS (`kimacrm.xyz`, a single-company internal BD tool) and (b) an inspection of this repository at `main` @ `2bc4196`. Schema `0001`–`0036`, `packages/{ai,jobs,db,crm,providers,ui}`, `apps/web`, the master context, `audit/ROADMAP.md` and `audit/BACKLOG.md`. The request that commissioned it called the product "TruChat"; every capability it listed (Gmail/Outlook, warm-up, autonomy levels, HubSpot, scoring rules, failed-job retry) is Huntloop's, so this plan is for Huntloop.
 >
 > **Relationship to other plans:** `audit/ROADMAP.md` (R0–R6) is the engineering-hardening roadmap and is complete except provisioning items. The master context §68 phases describe the original product vision. This section is the next product roadmap and is consistent with both: it mostly finishes what master context §26–§30, §46–§47 and §64–§65 already asked for, using data the schema already collects.
 >
@@ -1623,15 +1623,15 @@ flowchart LR
 
 `Planned` · `In progress` · `Shipped (<hash>)` · `Deferred` · `Rejected`.
 
-**Current status (2026-10-08):** everything below, §16.3-K and §16.3-L is on `main` as release **0.1.0**, and migrations `0040`–`0045` are applied to production. *(History as of 2026-10-06:)* P0-1, P0-2, P0-3 and all of P1 are **Shipped** on branch `feat/daily-loop-roadmap` (migration `0037_daily_loop.sql`; behaviour documented in §1.1.3, §6.5–6.6, §7.1.2, §8.2, §8.3, §10.1, §10.7, §14). P0-4 (M-11), **P2** and **P2B** are **Shipped** too (migration `0038_discovery_backpressure.sql`; §9.1, §9.1b, §10.5, §11.3). **P3** (competitors, brief sections, deal value, notifications, Memory scope picker — `0039`, `0040`; §7.1.2, §9.4, §10.5b), **P4** (Ask Huntloop — `0041`; §9.5), **P5** (product list, company page; §10.2, §7.2.1) and **P6** (prospect demand — `0042`; §9.6 — PDF/DOCX Memory ingest; §9.4 — and learning over competitors and demand — `0043`; §9.3) are **implemented on branch `feat/p3-p6-roadmap` (PR #2, commit `7c16a64`), not yet merged or deployed; migrations `0040`–`0043` are not yet applied to production**. Defects found on the way are recorded in §16.8.
+**Current status (2026-10-08):** everything below, §16.3-K and §16.3-L is on `main` as release **0.1.0**, and migrations `0040`–`0045` are applied to production. *(History as of 2026-10-06:)* P0-1, P0-2, P0-3 and all of P1 are **Shipped** on branch `feat/daily-loop-roadmap` (migration `0037_daily_loop.sql`; behaviour documented in §1.1.3, §6.5–6.6, §7.1.2, §8.2, §8.3, §10.1, §10.7, §14). P0-4 (M-11), **P2** and **P2B** are **Shipped** too (migration `0038_discovery_backpressure.sql`; §9.1, §9.1b, §10.5, §11.3). **P3** (competitors, brief sections, deal value, notifications, Memory scope picker. `0039`, `0040`; §7.1.2, §9.4, §10.5b), **P4** (Ask Huntloop. `0041`; §9.5), **P5** (product list, company page; §10.2, §7.2.1) and **P6** (prospect demand. `0042`; §9.6. PDF/DOCX Memory ingest; §9.4, and learning over competitors and demand, `0043`; §9.3) are **implemented on branch `feat/p3-p6-roadmap` (PR #2, commit `7c16a64`), not yet merged or deployed; migrations `0040`–`0043` are not yet applied to production**. Defects found on the way are recorded in §16.8.
 
-### 16.1 Diagnosis — what the audit actually found
+### 16.1 Diagnosis: what the audit actually found
 
 The most important finding is not a missing feature. **Huntloop already collects most of the data a better product needs, and shows almost none of it.** The engine and schema run several releases ahead of the UI.
 
 | # | Finding | Evidence in the code | Consequence for the user |
 |---|---|---|---|
-| D1 | Performance views exist and nothing reads them | `angle_performance`, `discovery_performance`, `persona_performance` (`0018`); `pipeline_throughput`, `spend_by_period`, `provider_health` (`0019`) — zero references in `apps/web` | "Analytics" shows AI spend only (M-11). The user cannot tell which sources, searches, personas or angles produce meetings |
+| D1 | Performance views exist and nothing reads them | `angle_performance`, `discovery_performance`, `persona_performance` (`0018`); `pipeline_throughput`, `spend_by_period`, `provider_health` (`0019`). Zero references in `apps/web` | "Analytics" shows AI spend only (M-11). The user cannot tell which sources, searches, personas or angles produce meetings |
 | D2 | Competitor intelligence is fully modelled, partly computed, and completely invisible | `competitors`, `competitor_profiles`, `competitor_evidence`, `company_competitor_signals` (`0015`, `0021`); `resolve_competitor_mentions` is enqueued whenever a scan adds evidence about a company (`scan-source.ts:382`); **nothing enqueues `research_competitor`** (an orphaned handler, the same class of defect as MAP-001); no screen, prompt or scoring rule reads competitor signals | Huntloop may already know a prospect uses a competitor and never tells the salesperson, the message writer or the agent |
 | D3 | No relationship history | Activity exists only in fragments: `messages` (email), `message_events`, `outcomes` (one row per kind), `human_overrides`, `opportunities.status` (no history), `conversations` (agent). No table records a stage change, a LinkedIn message, a call or a note | The opportunity page has no "what has happened" section (master context §47 asks for Outreach, Conversation History, Activities). Time-in-stage and channel reporting are impossible |
 | D4 | Email is the only channel Huntloop can see | `contact_points.kind` allows `linkedin`, but there is no activity model; Inbox is email-only | Founder-led sales happens largely on LinkedIn and calls. That work is invisible to the pipeline, the learning loop and "Needs you" |
@@ -1686,7 +1686,7 @@ The most important finding is not a missing feature. **Huntloop already collects
 
 Each area: current state → Kima insight (the underlying problem only) → Huntloop solution → why it is better → what it needs. Complexity: **S** ≤ 3 days · **M** ≤ 2 weeks · **L** ≤ 4 weeks · **XL** > 4 weeks. These assume one engineer and exclude review; treat them as a floor.
 
-#### A. Relationship activity ledger (foundation) — Phase 1 · **L** · worth building: **yes, it enables everything else**
+#### A. Relationship activity ledger (foundation): Phase 1 · **L** · worth building: **yes, it enables everything else**
 
 - **Current:** fragments (D3). Stage changes leave no history; non-email touches cannot be recorded.
 - **Kima insight:** a BD person needs every touch on every channel in one place, marked replied or no response, to know what to do next and what works. Kima does this with free-text "reachout" records disconnected from its pipeline.
@@ -1696,7 +1696,7 @@ Each area: current state → Kima insight (the underlying problem only) → Hunt
 - **Architecture:** a read-model ledger, not a second source of truth. `messages` stays authoritative for email and `activities.ref_type` / `ref_id` points at it. Trigger functions are `security definer`, exception-isolated, and idempotent on `(org_id, ref_type, ref_id, kind)`.
 - **Outcome:** "what has happened with this account" is answered on one screen, for every channel.
 
-#### B. "Needs you" → an intelligent daily action queue — Phase 1 · **M** · worth building: **yes, highest user value**
+#### B. "Needs you" → an intelligent daily action queue: Phase 1 · **M** · worth building: **yes, highest user value**
 
 - **Current:** four derived counts linking to list pages (D5). No follow-ups, next steps, snooze or ownership filter.
 - **Kima insight:** BD work is a queue (replies to answer, follow-ups due, hot leads to act on) worked top-down each morning. Kima splits it across "Today's Plan", a floating overdue panel and a dashboard, and the pieces disagree with each other.
@@ -1715,7 +1715,7 @@ Each area: current state → Kima insight (the underlying problem only) → Hunt
 - **Architecture:** a pure ranking module (`needs-you-rank.ts`, unit tested) fed by a bounded loader. It replaces `dashboard.ts attentionItems`. No new jobs.
 - **Outcome:** the user opens Huntloop and knows the next five things to do, and why.
 
-#### C. Opportunity page as a decision brief — Phase 1 (timeline, next step) and Phase 3 (intelligence) · **M + M** · worth building: **yes**
+#### C. Opportunity page as a decision brief: Phase 1 (timeline, next step) and Phase 3 (intelligence) · **M + M** · worth building: **yes**
 
 - **Current:** strong evidence discipline (§7.1.2), but no history, no competitor context, `company_problems` / `company_gaps` unread, and a recommendation that ignores state (D6, D8).
 - **Kima insight:** a salesperson wants one page that answers who they are, what to sell them, why now, what they use today, what could be displaced, and what to do next. Kima's lead page answers most of these in long AI prose with weak provenance.
@@ -1733,7 +1733,7 @@ Each area: current state → Kima insight (the underlying problem only) → Hunt
 - **Why better:** every section is sourced, computed or labelled unknown; the page is a research to-do list as well as a selling one; history and next step sit beside the evidence.
 - **Dependencies:** A, B (next step), D (competitor data). **Data:** existing tables + activities. **Architecture:** `getOpportunity` gains bounded sub-queries; `recommendedAction` moves to a pure, tested module.
 
-#### D. Competitor intelligence that changes discovery and outreach — Phase 3 · **L** · worth building: **yes, distinctive and mostly built**
+#### D. Competitor intelligence that changes discovery and outreach: Phase 3 · **L** · worth building: **yes, distinctive and mostly built**
 
 - **Current:** D2. Schema, a profile research task and a deterministic mention resolver exist; there is no UI, `research_competitor` is never enqueued, and nothing consumes the signals.
 - **Kima insight:** per product: who competes, their weakness, our edge, and *their customers as prospects*. Kima's weaknesses and edges are unsourced AI text.
@@ -1747,7 +1747,7 @@ Each area: current state → Kima insight (the underlying problem only) → Hunt
 - **Why better:** sourced or silent. A competitor weakness Huntloop cannot cite is not shown, and signals change scoring and copy instead of sitting on a reference page.
 - **Dependencies:** A (loss reasons), C. **Data:** all existing tables; new `competitors.research_requested_at` and `competitors.prospect_customers`. **Architecture:** no new AI task; two prompt-input extensions with closed citation sets; one sweeper branch.
 
-#### E. Performance intelligence that explains, not just displays — Phase 2 · **L** · worth building: **yes**
+#### E. Performance intelligence that explains, not just displays: Phase 2 · **L** · worth building: **yes**
 
 - **Current:** D1. Analytics = AI spend (M-11).
 - **Kima insight:** BD people report upward monthly and need funnel rates, time to reply, channel mix, goals and exports. Kima shows these as separate dashboards plus an AI summary.
@@ -1763,14 +1763,14 @@ Each area: current state → Kima insight (the underlying problem only) → Hunt
 - **Why better:** explanations are statistically honest and traceable to the rows behind them; spend and outcomes share one view; learning findings link from the metric that motivated them.
 - **Dependencies:** A for stage timing and channels. A first slice can ship on existing views before the ledger has accrued history. **Data:** existing views + ledger; new optional `opportunities.estimated_value_cents` for pipeline value. **Architecture:** aggregates as `security_invoker` views or RPCs (PostgREST has no group-by), indexed on `(org_id, kind, occurred_at)`.
 
-#### F. Review capacity and intake quotas — Phase 2B · **S–M** · worth building: **yes, protects spend**
+#### F. Review capacity and intake quotas: Phase 2B · **S–M** · worth building: **yes, protects spend**
 
 - **Current:** D12. Credit budgets bound cost per run; nothing bounds attention.
 - **Kima insight:** "the agent pauses when the queue is full". Discovery should stop when nobody can review its output.
 - **Huntloop solution:** a workspace **review capacity** setting (max untriaged HOT + WARM, default 50). When it is exceeded, `schedule_discovery` skips the org and records why, and Sources and Needs you show "Discovery paused: N waiting for review" with Triage / Raise limit. An optional per-ICP daily intake cap. The Sources screen gains **yield** (evidence → opportunities → meetings per source, from `discovery_performance` and evidence attribution), and suggests pausing a source whose yield is still zero after N scans, filed as a `source_performance` learning finding for a person to accept. Ops gains a provider-health card from the existing `provider_health` view.
 - **Dependencies:** none. **Architecture:** one guard in `schedule-discovery.ts` and one settings field.
 
-#### G. Workspace co-pilot grounded in Huntloop's own data — Phase 4 · **L–XL** · worth building: **yes, after A–E exist**
+#### G. Workspace co-pilot grounded in Huntloop's own data: Phase 4 · **L–XL** · worth building: **yes, after A–E exist**
 
 - **Current:** `AgentPanel` per opportunity with schema-constrained citations, and no memory or history in its context (D9). `conversations` is unique per `(org, opportunity, user)`.
 - **Kima insight:** "Where am I losing deals? What should I focus on today?" Users want to ask the pipeline questions in plain language. Kima's co-pilot "learns from corrections" by writing memories directly.
@@ -1784,7 +1784,7 @@ Each area: current state → Kima insight (the underlying problem only) → Hunt
 - **Why better:** answers trace to rows; it cannot invent a number, a claim or a memory; it acts only through approval paths. Voice is not needed, because browser dictation covers it.
 - **Dependencies:** A, B, C, D, E. It is only as good as the read models it can call. **Architecture:** the first tool-using task in `packages/ai`; closed-set citation validation generalised from `citableClaims`.
 
-#### H. Multi-product without hard-coding — Phase 5 · **L** · worth building: **conditional, build when a customer needs it**
+#### H. Multi-product without hard-coding: Phase 5 · **L** · worth building: **conditional, build when a customer needs it**
 
 - **Current:** D10.
 - **Kima insight:** a company selling several products needs each lead matched to the right product(s), with "also fits" visible. Kima hard-codes its products into navigation.
@@ -1793,20 +1793,20 @@ Each area: current state → Kima insight (the underlying problem only) → Hunt
 - **Why better:** no per-product UI sprawl: one company, several opportunities, one relationship timeline at company level.
 - **Dependencies:** A (company-level timeline), E (product breakdowns). **Architecture:** changes to `activateIcpAction`, `followActiveIcp`, ICP loading in `score-opportunity.ts`, `first-run.ts` and Product settings. A company page (a §14.2 gap) becomes the hub for companies with several opportunities.
 
-#### I. Product-demand intelligence — Phase 6 · **M–L** · worth building: **yes, once A has captured reasons for a few months**
+#### I. Product-demand intelligence: Phase 6 · **M–L** · worth building: **yes, once A has captured reasons for a few months**
 
 - **Current:** no capture (D7). `classify_reply` returns a label and summary only.
 - **Kima insight:** what prospects say is missing, clustered and ranked by volume at risk, should drive the product roadmap. Kima's backlog was empty, because capture is the hard part.
 - **Huntloop solution:** capture ships in Phase 1: loss and disqualification reasons with a category, "missing capability" text, the competitor lost to, and notes taggable as product feedback. Phase 6 adds: reply classification extended to extract objections and requests as **inferences citing the message**; a clustering job proposing **demand themes** (statement; kind: objection, request or blocker; linked activities, outcomes and messages; opportunities affected; pipeline value at stake); a person accepts, merges or rejects themes and sets their status (open / planned / shipped / won't). **When a theme is marked shipped, Needs you surfaces the lost and stalled opportunities that asked for it.** Kima never closes that loop.
 - **Dependencies:** A (reasons, notes), E (value). **Data:** new `demand_themes` and `demand_signals`.
 
-#### J. Learning and memory extensions — spread across Phases 3, 4 and 6 · **M** · worth building: **yes, incrementally**
+#### J. Learning and memory extensions: spread across Phases 3, 4 and 6 · **M** · worth building: **yes, incrementally**
 
 - **Current:** accept / decline findings with closed citations (strong); Memory ingest of URL, PDF, .docx, .txt, .md and .csv, reviewed before saving; a named subject picker for non-org scopes (§9.4).
 - **Kima insight:** teaching the agent should accept whatever the user has (PDFs, decks, screenshots, call notes), and conversations should yield durable knowledge.
-- **Huntloop solution:** a scope picker instead of raw UUIDs (Phase 3); server-side PDF / DOCX text extraction with size caps (Phase 6); learning targets extended to competitors and demand (Phase 6, **done** — `0043`); "propose memory" from the co-pilot (Phase 4). Screenshots / vision deferred until users ask.
+- **Huntloop solution:** a scope picker instead of raw UUIDs (Phase 3); server-side PDF / DOCX text extraction with size caps (Phase 6); learning targets extended to competitors and demand (Phase 6, **done**. `0043`); "propose memory" from the co-pilot (Phase 4). Screenshots / vision deferred until users ask.
 
-#### K. Personal mode, adaptive onboarding and the learning layer — phases K0–K6 · **L–XL** · worth building: **yes**
+#### K. Personal mode, adaptive onboarding and the learning layer: phases K0–K6 · **L–XL** · worth building: **yes**
 
 Full plan: [`docs/product/personalization-plan.md`](docs/product/personalization-plan.md). Branch `feat/personal-learning`, migration `0044_personal_learning.sql`.
 
@@ -1818,9 +1818,9 @@ Full plan: [`docs/product/personalization-plan.md`](docs/product/personalization
 | **K0** Foundations | `0044`: personal memories private to their subject (RLS), `memories.origin / category / risk / status / applies_to / support / contradicts / shared_at / promoted_from`, `preference_signals`, `memory_evidence`, `preference_state`, `user_questions`, `profiles.goals / learning_paused`, `organizations.workspace_kind`, `messages` and `conversation_messages.applied_memory_ids`, workspace export without colleagues' personal memories, `export_my_learning`. `resolvePreferences` (`packages/db/src/preferences.ts`) is the one selector; `applicableMemories` is a view of it. Drafts now read the **sender's** preferences (opportunity owner, or a one-person workspace's member) and record which memories they were written with | **Shipped** (this branch) |
 | **K1** Individual entry | "What do you want to get done first?" after You (§4.1b); personal workspace without a website; Analyze `?url=&run=1` (§7.3); dashboard PersonalStartCard and personal goals (§6.3); a personal workspace becomes a company one through the company step. Feature-level prompts for what a feature still needs arrive with K4's question planner | **Shipped** (this branch) |
 | **K2** Settings → You | §10.8: You told us / Learned / Waiting for you / Shared by teammates / Workspace policy; correct, pause, forget, share, promote; pause learning; reset; export. "Written with" on drafts (§8.2) and answers (§9.5); the assistant reads the asker's preferences; `recordSignal` (`lib/data/signals.ts`) is the single, pause-aware signal writer | **Shipped** (this branch) |
-| **K3** Learn from corrections | Signals: draft edited (measured), rejected, **redraft with a note** (§8.2), assistant corrections (§9.5), score overrides and ruled-out companies with a reason. Hourly sweeper `schedule_preferences` → `learn_preferences` per person: `styleCandidates` (`packages/db/src/style.ts`, counted, ≥ 3 examples on ≥ 2 drafts) + `infer_preferences` (Sonnet, only for new typed notes, ≥ 3 cited); merged by key — stated and declined items are never overwritten; style applies itself, targeting is proposed; evidence linked; signals kept 180 days. Dashboard LearningNewsCard (§6.3). Decay and contradiction from K0's `confidenceOf` | **Shipped** (this branch) |
+| **K3** Learn from corrections | Signals: draft edited (measured), rejected, **redraft with a note** (§8.2), assistant corrections (§9.5), score overrides and ruled-out companies with a reason. Hourly sweeper `schedule_preferences` → `learn_preferences` per person: `styleCandidates` (`packages/db/src/style.ts`, counted, ≥ 3 examples on ≥ 2 drafts) + `infer_preferences` (Sonnet, only for new typed notes, ≥ 3 cited); merged by key. Stated and declined items are never overwritten; style applies itself, targeting is proposed; evidence linked; signals kept 180 days. Dashboard LearningNewsCard (§6.3). Decay and contradiction from K0's `confidenceOf` | **Shipped** (this branch) |
 | **K4** Just-in-time questions | §1.1.10: six typed questions on Dashboard, Inbox, Ask Huntloop and Analyze; `nextQuestion` (1 per screen, 3 handled per day, snooze 7 days, never repeats, skips what is known); answers become stated preferences in the catalog's words | **Shipped** (this branch) |
-| **K5** Broader learning | **Shipped:** recurring questions as "Your usual questions" (§9.5); targeting proposals from overrides and losses (K3) with the ICP link (§10.8); answer format from corrections and the question (K3/K4). **Deferred:** learning research focus from which companies are analysed, and recurring-task digests — both need usage tracking the product does not do today (§16.6 rejects time tracking); revisit with an explicit opt-in | **Partly shipped** (this branch) |
+| **K5** Broader learning | **Shipped:** recurring questions as "Your usual questions" (§9.5); targeting proposals from overrides and losses (K3) with the ICP link (§10.8); answer format from corrections and the question (K3/K4). **Deferred:** learning research focus from which companies are analysed, and recurring-task digests. Both need usage tracking the product does not do today (§16.6 rejects time tracking); revisit with an explicit opt-in | **Partly shipped** (this branch) |
 | **K6** Measurement | "Is it working?" on Settings → You (§10.8): change per approved draft this 30 days vs the previous 30, drafts edited, learned items in use, questions answered, "Not here" count. `changeRatio` in `packages/db/src/style.ts` | **Shipped** (this branch) |
 
 #### L. Follow-ups from the second Kima review (2026-10-07) · **S–M each** · worth building: **yes, the daily loop first**
@@ -1831,16 +1831,16 @@ Screens from the same tool as §16.1 were checked item by item against the code.
 |---|---|---|
 | L1 | Opportunities: product filter and **Also fits** chips (§7.1.1) | **Shipped** (`37ebb22`) |
 | L2 | Needs you: "Reached out today" against the daily share of the weekly goal; inline **Log touch** and **Draft** (§6.5–6.6) | **Shipped** (`37ebb22`) |
-| L3 | Needs you items: one-line why-now and who to reach, or "No contact yet — find one" (§6.5) | **Shipped** (`37ebb22`) |
+| L3 | Needs you items: one-line why-now and who to reach, or "No contact yet, find one" (§6.5) | **Shipped** (`37ebb22`) |
 | L4 | Outreach log: every touch across channels, filter by channel / person / outcome, derived outcomes, one-click **Got a reply** (§8.1b). A hand-set "No response" was not built: the outcome is derived from the quiet period so it cannot disagree with the ledger | **Shipped** (`37ebb22`) |
 | L5 | Products as readable cards (what it does, who it is for, open opportunities each) and "Draft from a website" for a new product, reusing onboarding's research step (§10.2) | **Shipped** (`37ebb22`) |
-| L6 | Ask Huntloop: a "What it can see" panel (records, your preferences, workspace notes — no vanity counts) and a line saying it learns from corrections (§9.5) | **Shipped** (`37ebb22`) |
+| L6 | Ask Huntloop: a "What it can see" panel (records, your preferences, workspace notes. No vanity counts) and a line saying it learns from corrections (§9.5) | **Shipped** (`37ebb22`) |
 | L7 | Performance: by-product breakdown and a "Me" default by role (§9.1) | **Shipped** (`37ebb22`) |
 | L8 | Pipeline cards: last touch, next step due, sequence progress (§8.3) | **Shipped** (`37ebb22`) |
-| L9 | One print-friendly "Share report" view of Performance and competitors (browser save-as-PDF) — not a reports menu (§9.1c) | **Shipped** (`37ebb22`) |
+| L9 | One print-friendly "Share report" view of Performance and competitors (browser save-as-PDF), not a reports menu (§9.1c) | **Shipped** (`37ebb22`) |
 | L10 | Several saved Ask Huntloop conversations; optional product focus (§9.5, migration `0045`) | **Shipped** (`37ebb22`) |
 | L11 | Bulk "archive stale" opportunities (§7.1.1); plus the review backlog by profile on Sources (§10.5) | **Shipped** (`37ebb22`) |
-| L12 | Pipeline value from entered deal values — Performance card, share report, Pipeline columns (§9.1, §8.3) | **Shipped** (`37ebb22`) |
+| L12 | Pipeline value from entered deal values: Performance card, share report, Pipeline columns (§9.1, §8.3) | **Shipped** (`37ebb22`) |
 
 ### 16.4 Phases
 
@@ -1848,10 +1848,10 @@ Ordered by user value × business value ÷ (dependency depth + regression risk),
 
 | Phase | Name | Contents | Complexity | Depends on | Regression risk |
 |---|---|---|---|---|---|
-| **P0** | Prerequisites and quick wins | P0-1 Inbox draft **Edit** and **Reject** · P0-2 thread → opportunity link, wire `assignThreadAction` · P0-3 fix M-07 (success messages lost when a panel closes) · P0-4 fix M-11 (rename to "AI spend", move to Operate) | S–M (≈ 1 week) | — | Low |
+| **P0** | Prerequisites and quick wins | P0-1 Inbox draft **Edit** and **Reject** · P0-2 thread → opportunity link, wire `assignThreadAction` · P0-3 fix M-07 (success messages lost when a panel closes) · P0-4 fix M-11 (rename to "AI spend", move to Operate) | S–M (≈ 1 week) | – | Low |
 | **P1** | The daily loop | A activity ledger · B Needs you queue · C timeline + next step + state-aware recommendation · loss and disqualification reasons · manual multi-channel logging | L (≈ 3 weeks) | P0 | **Medium** (triggers on send / sync tables) |
 | **P2** | Performance intelligence | E: funnel, breakdowns, cost per outcome, honest insights, goals, CSV, team view | L (≈ 3 weeks) | P1 for timing and channel; a first slice can start on existing views | Low (read-only) |
-| **P2B** | Review capacity | F | S–M | — (runs in parallel with P2) | Low–Medium (discovery scheduler) |
+| **P2B** | Review capacity | F | S–M | – (runs in parallel with P2) | Low–Medium (discovery scheduler) |
 | **P3** | Intelligence depth | D competitors · C brief sections · agent context upgrade · Memory scope picker | L (≈ 3–4 weeks) | P1 | Medium (prompt inputs) |
 | **P4** | Workspace co-pilot | G | L–XL | P1–P3 | Medium (new AI surface, cost) |
 | **P5** | Multi-product | H + company page | L | P1, P2 | **High** (the engine's ICP model) |
@@ -1859,7 +1859,7 @@ Ordered by user value × business value ÷ (dependency depth + regression risk),
 
 **Why this order.** P1 builds the event spine that P2, P3's win/loss, P4's grounding and P6's raw material all read, and it delivers the biggest immediate user value (knowing what to do next) with no AI cost or AI risk. P2 is next because it is read-only and fixes the product's most visible broken promise (M-11). Competitors (P3) come before the co-pilot because they are mostly built and because the co-pilot is only as good as the read models it can call. Multi-product (P5) is the riskiest engine change with the narrowest audience, so it waits for a customer who needs it. Demand intelligence (P6) needs months of captured reasons, so its capture ships in P1 and its analysis later.
 
-### 16.5 Phase 1 — deep technical mapping (with its P0 prerequisites)
+### 16.5 Phase 1: deep technical mapping (with its P0 prerequisites)
 
 #### 16.5.1 Scope
 
@@ -1867,7 +1867,7 @@ Ordered by user value × business value ÷ (dependency depth + regression risk),
 
 **Out (later phases):** reporting screens, competitor UI, AI changes, multi-product, demand clustering, HubSpot activity sync, a task system beyond one next step per opportunity, and LinkedIn automation of any kind (manual logging only, see §16.6).
 
-#### 16.5.2 Schema — migration `0037_activity_ledger.sql`
+#### 16.5.2 Schema: migration `0037_activity_ledger.sql`
 
 ```sql
 -- Sketch. The final SQL follows the house style of 0015 / 0034 (comments state the why).
@@ -2071,7 +2071,7 @@ Design language: existing tokens; the `Card`, `Badge`, `ClaimBadge`, `Freshness`
 
 ### 16.7 Open decisions for the owner
 
-1. **Transactional email.** *Decided (migration `0040`): Resend* — invitations, join-request notices, approvals and the daily digest are sent when `RESEND_API_KEY` and `EMAIL_FROM` are configured (not configured in production as of 2026-10-08). Originally: Huntloop sent no product email (invites were a copied link). A daily Needs you digest and goal reminders would need it. The provider is a business choice; P1 and P2 are designed to work without it.
+1. **Transactional email.** *Decided (migration `0040`): Resend*. Invitations, join-request notices, approvals and the daily digest are sent when `RESEND_API_KEY` and `EMAIL_FROM` are configured (not configured in production as of 2026-10-08). Originally: Huntloop sent no product email (invites were a copied link). A daily Needs you digest and goal reminders would need it. The provider is a business choice; P1 and P2 are designed to work without it.
 2. **LinkedIn capture.** Manual logging only (recommended for P1), or later a browser extension that records touches the user makes (never automates)?
 3. **Deal value.** Should opportunities carry an optional estimated value (needed for pipeline value and demand "value at stake")? Recommended: yes, optional, in P2.
 4. **Multi-product timing.** Build P5 now, or wait for a paying customer with more than one product? Recommended: wait.
@@ -2090,15 +2090,15 @@ Design language: existing tokens; the `Card`, `Badge`, `ClaimBadge`, `Freshness`
 | 2026-10-12 | **Security audit fixes** (run-1 of 2026-10-11, all thirteen leads), migration **`0047_security_leads.sql`**: organisation plan/trial/deletion columns guarded; session metering limited to one AI run; same-workspace check on 90 tenant references; join approval and owner un-delete; provider ceiling clamped to the plan; unsubscribe tokens moved to `message_unsubscribe_tokens`; activity authorship frozen; `/discover` reads only the cached domain's front page and reserves each lookup; invitations need a confirmed address. In code: one-line mail headers, reference material kept out of house style, bounded PDF reading. The schema gate now probes `message_unsubscribe_tokens`. User-visible changes recorded in §2.3, §7.4, the Inbox edit row, Memory's **Add a document**, the join-request row and §12.1. Production needs `0046`–`0047`. |
 | 2026-10-08 | **Release 0.1.0** to `main` (P3–P6, K0–K6, L1–L12); migrations `0040`–`0045` applied to production; the schema gate now probes `user_questions` (0044). [CHANGELOG.md](CHANGELOG.md) started. |
 | 2026-10-07 | **L5–L12 shipped on `feat/personal-learning`** with migration **`0045_assistant_conversations.sql`** (drops 0041's one-conversation-per-person index, adds `conversations.product_id`): product cards and draft-from-website, What it can see, saved and product-focused assistant conversations, Performance Me/Everyone + product split + pipeline value, share report with print styles for the shell, pipeline card facts and column values, Stale view with bulk archive, review backlog by profile on Sources. Production needs `0040`–`0045` before this deploys. |
-| 2026-10-07 | **§16.3-L added; L1–L4 shipped on `feat/personal-learning`** (no migration): product filter and Also fits on Opportunities, Needs you why-now/reach lines with inline Log touch and Draft, Reached out today, Outreach log. Found on the way: §10.2 still described the pre-P5 single-product form — corrected. |
+| 2026-10-07 | **§16.3-L added; L1–L4 shipped on `feat/personal-learning`** (no migration): product filter and Also fits on Opportunities, Needs you why-now/reach lines with inline Log touch and Draft, Reached out today, Outreach log. Found on the way: §10.2 still described the pre-P5 single-product form, corrected. |
 | 2026-10-07 | **K5 (partly) and K6 shipped on `feat/personal-learning`**: usual questions in Ask Huntloop, targeting proposals link to the ICP, "Is it working?" on Settings → You. Research-focus learning and recurring-task digests deferred (need usage tracking). |
 | 2026-10-07 | **K4 shipped on `feat/personal-learning`**: just-in-time questions (§1.1.10). |
-| 2026-10-07 | **K3 shipped on `feat/personal-learning`**: signals from edits, rejections, redrafts, corrections, overrides and losses; the per-person learner; Redraft with a note; I-noticed card. Found on the way: K0's draft insert named `applied_memory_ids` unconditionally, which would have failed every draft on a database without `0044` — the insert now retries without it. |
-| 2026-10-07 | **K2 shipped on `feat/personal-learning`**: Settings → You (§10.8), Written-with on drafts and assistant answers, assistant reads the asker's preferences, Memory shows only workspace knowledge. Found on the way: the assistant presented a person's own memories to the model as "a note the team taught Huntloop" — now passed as answer preferences. |
+| 2026-10-07 | **K3 shipped on `feat/personal-learning`**: signals from edits, rejections, redrafts, corrections, overrides and losses; the per-person learner; Redraft with a note; I-noticed card. Found on the way: K0's draft insert named `applied_memory_ids` unconditionally, which would have failed every draft on a database without `0044`. The insert now retries without it. |
+| 2026-10-07 | **K2 shipped on `feat/personal-learning`**: Settings → You (§10.8), Written-with on drafts and assistant answers, assistant reads the asker's preferences, Memory shows only workspace knowledge. Found on the way: the assistant presented a person's own memories to the model as "a note the team taught Huntloop". Now passed as answer preferences. |
 | 2026-10-07 | **K1 shipped on `feat/personal-learning`**: first-job fork `/welcome/start` (§4.1b), personal workspaces, Analyze `?url=&run=1` (§7.3), PersonalStartCard and personal goals (§6.3). Nobody is sent to company research by default any more. |
-| 2026-10-07 | **§16.3-K added; K0 shipped on `feat/personal-learning`** (`0044`). Found on the way: user-scoped memories were readable *and editable* by every member under `0004`'s generic tenant policy, and `export_organization` handed an admin every colleague's personal memories — both fixed. Drafts ignored the sender's own preferences (`loadGuidance` read organisation scope only) — fixed. Draft edits were stored with the AI original (`0037`) and nothing learned from them — K3. |
+| 2026-10-07 | **§16.3-K added; K0 shipped on `feat/personal-learning`** (`0044`). Found on the way: user-scoped memories were readable *and editable* by every member under `0004`'s generic tenant policy, and `export_organization` handed an admin every colleague's personal memories, both fixed. Drafts ignored the sender's own preferences (`loadGuidance` read organisation scope only), fixed. Draft edits were stored with the AI original (`0037`) and nothing learned from them, K3. |
 | 2026-10-06 | §16 created from the Kima benchmark and a full repository inspection. All items Planned. |
 | 2026-10-06 | **§16.3-J complete**: `analyze_performance` reads accepted competitors and demand themes and can conclude `competitive_positioning` and `product_demand` findings citing them by id (`0043`); Learn links company, competitor and theme citations. §14.2 re-verified against the code and trimmed to the four gaps that remain. |
-| 2026-10-06 | **P3–P6 implemented** (migrations `0039`–`0042`): competitors and their research, brief sections and deal value, notifications and digests, Ask Huntloop, product list and company page, prospect demand, PDF/DOCX Memory ingest. Every remaining FLOW MISMATCH (M-01…M-16) fixed. Found on the way: `0042`'s erasure trigger read `new.subject` on `activities` rows (PL/pgSQL resolves every field an `and` chain names), so `erase_contact` failed for anyone with a manual activity — split into nested `if`s. |
+| 2026-10-06 | **P3–P6 implemented** (migrations `0039`–`0042`): competitors and their research, brief sections and deal value, notifications and digests, Ask Huntloop, product list and company page, prospect demand, PDF/DOCX Memory ingest. Every remaining FLOW MISMATCH (M-01…M-16) fixed. Found on the way: `0042`'s erasure trigger read `new.subject` on `activities` rows (PL/pgSQL resolves every field an `and` chain names), so `erase_contact` failed for anyone with a manual activity. Split into nested `if`s. |
 | 2026-10-06 | **P2 + P2B shipped**: Performance (cohort funnel, Wilson/z-tested insights, breakdowns with drill-down, loss reasons, goals and pace, stalled deals, cost per outcome, CSV, grounded `explain_performance` narrative); M-11 fixed; paid discovery honours the backlog cap (0038); provider health on Engine; discovery pause shown on Sources and in Needs you. |
-| 2026-10-06 | **P0 (1–3) and P1 shipped.** Found and fixed on the way: (1) at autonomy 0–1, first-step drafts had no thread until sent, so the Inbox (threads only) never showed them while the dashboard counted them — the approval queue was unreachable; (2) sequences drafted the next step on top of an unapproved draft, so follow-ups to unsent emails piled up — `advance_enrollments` now holds an enrollment while a draft awaits approval, sets `messages.opportunity_id` on drafts, and stops sequences on opportunities closed as not a fit; (3) `erase_contact` redacted mail *to* a person but not their own replies — now both. The opportunity brief goes two-column at xl instead of lg (at 1024px its main column was ~240px). |
+| 2026-10-06 | **P0 (1–3) and P1 shipped.** Found and fixed on the way: (1) at autonomy 0–1, first-step drafts had no thread until sent, so the Inbox (threads only) never showed them while the dashboard counted them. The approval queue was unreachable; (2) sequences drafted the next step on top of an unapproved draft, so follow-ups to unsent emails piled up. `advance_enrollments` now holds an enrollment while a draft awaits approval, sets `messages.opportunity_id` on drafts, and stops sequences on opportunities closed as not a fit; (3) `erase_contact` redacted mail *to* a person but not their own replies, now both. The opportunity brief goes two-column at xl instead of lg (at 1024px its main column was ~240px). |

@@ -129,7 +129,7 @@ export function IntroDecision({ org, introId }: { org: string; introId: string }
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="primary" icon={Check} disabled={pending} onClick={() => act(() => decideIntroAction(org, introId, true))}>
-          Accept — show who I am
+          Accept: show who I am
         </Button>
         <Button size="sm" variant="ghost" icon={X} disabled={pending} onClick={() => act(() => decideIntroAction(org, introId, false))}>
           Decline

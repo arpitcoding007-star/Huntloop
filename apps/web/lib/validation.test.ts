@@ -74,7 +74,7 @@ describe("orgSlugSchema", () => {
 });
 
 describe("urlInputSchema", () => {
-  it("stays loose about shape — normalizeUrl owns that", () => {
+  it("stays loose about shape, normalizeUrl owns that", () => {
     // People type a bare domain, and rejecting it here would break the thing
     // normalizeUrl exists to handle.
     expect(urlInputSchema.safeParse("acme.co").success).toBe(true);
@@ -87,7 +87,7 @@ describe("urlInputSchema", () => {
   });
 });
 
-describe("whyNowRequestSchema — the cost bound", () => {
+describe("whyNowRequestSchema: the cost bound", () => {
   const claim = {
     claim: "Closed a $12M Series A.",
     kind: "fact" as const,

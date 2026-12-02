@@ -1,4 +1,4 @@
-# Pass 15 — system map
+# Pass 15: system map
 
 ```mermaid
 flowchart LR

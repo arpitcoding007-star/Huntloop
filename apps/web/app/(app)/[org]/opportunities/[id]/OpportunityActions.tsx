@@ -109,7 +109,7 @@ export function OpportunityActions({
         onClick={() => toggle("enrol")}
         pending={
           statedNeed
-            ? "This buyer came through the Exchange. Reply in the introduction instead — they never go into a campaign."
+            ? "This buyer came through the Exchange. Reply in the introduction instead. They never go into a campaign."
             : campaigns.length === 0
               ? "There are no campaigns to add this to yet. Create one under Outreach."
               : undefined
@@ -284,7 +284,7 @@ function Enrol({
               {campaigns.map((c) => (
                 <option key={c.id} value={c.id} disabled={!c.sendable}>
                   {c.name} · {c.status} · autonomy {c.autonomyLevel}
-                  {c.sendable ? "" : " — no email step yet"}
+                  {c.sendable ? "" : " · no email step yet"}
                 </option>
               ))}
             </Select>
@@ -489,7 +489,7 @@ function NotAFit({
         label={category === "missing_capability" ? "What do they need?" : "Detail (optional)"}
         hint={
           category === "missing_capability"
-            ? "Recorded as product feedback. Be specific — it is counted across deals."
+            ? "Recorded as product feedback. Be specific. It is counted across deals."
             : "A sentence is enough."
         }
       >

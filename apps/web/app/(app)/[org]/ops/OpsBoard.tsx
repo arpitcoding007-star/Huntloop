@@ -76,7 +76,7 @@ export function OpsBoard({
         description={
           <>
             Every piece of work this product does is a job. This is what is
-            waiting, what is running, and what has been given up on — which is the
+            waiting, what is running, and what has been given up on, which is the
             list that explains why something you expected has not happened.
           </>
         }
@@ -157,7 +157,7 @@ export function OpsBoard({
           <section>
             <SectionLabel>Given up on</SectionLabel>
             <p className="mt-2 max-w-[70ch] text-caption text-fg-muted">
-              These used every attempt they had. Nothing will retry them on its own — that is what
+              These used every attempt they had. Nothing will retry them on its own; that is what
               being here means. Retrying grants exactly one more attempt, not a fresh three.
             </p>
 
@@ -242,7 +242,7 @@ export function OpsBoard({
                         </td>
                         <td className="py-2 pr-3 text-right tabular-nums text-fg">{row.jobs}</td>
                         <td className="py-2 pr-3 text-fg-muted">
-                          {row.status === "queued" ? describeBacklog(row.oldestDueSeconds) : "—"}
+                          {row.status === "queued" ? describeBacklog(row.oldestDueSeconds) : "–"}
                         </td>
                       </tr>
                     ))

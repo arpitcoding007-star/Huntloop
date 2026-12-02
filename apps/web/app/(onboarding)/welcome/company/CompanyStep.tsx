@@ -202,8 +202,8 @@ export function CompanyStep({
         </h1>
         <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
           {forClient
-            ? "Give us their website and Huntloop will read it — what they sell, who buys it, and what problem it solves. This workspace hunts for their customers, and you can set up another client later."
-            : "Give us your website and Huntloop will read it — what you sell, who buys it, and what problem it solves. You’ll check what it read before anything else happens."}
+            ? "Give us their website and Huntloop will read what they sell, who buys it, and what problem it solves. This workspace hunts for their customers, and you can set up another client later."
+            : "Give us your website and Huntloop will read what you sell, who buys it, and what problem it solves. You’ll check what it read before anything else happens."}
         </p>
 
         {isAgency && (
@@ -293,7 +293,7 @@ export function CompanyStep({
             <p className="mt-2 text-caption text-fg-muted">
               Your workspace will be{" "}
               <span className="font-mono text-fg-secondary">/{preview}</span>
-              {" — this can't be changed later."}
+              {". This can't be changed later."}
             </p>
           )}
         </form>
@@ -324,8 +324,8 @@ export function CompanyStep({
         Here&rsquo;s what we understood
       </h1>
       <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
-        Fix anything that&rsquo;s wrong. Everything after this — your ideal
-        customer, your sources, every opportunity — is built on it.
+        Fix anything that&rsquo;s wrong. Everything after this is built on
+        it: your ideal customer, your sources, every opportunity.
       </p>
 
       {/* The screen never lets a worked example pass for a real reading. */}
@@ -335,7 +335,7 @@ export function CompanyStep({
           className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
         >
           <span className="font-medium text-warning-text">No model is connected.</span>{" "}
-          These are worked examples, not a reading of your site — nothing fetched{" "}
+          These are worked examples, not a reading of your site. Nothing was fetched from{" "}
           {url || "your website"}. Add{" "}
           <span className="font-mono text-caption text-fg">ANTHROPIC_API_KEY</span> to{" "}
           <span className="font-mono text-caption text-fg">apps/web/.env.local</span> to
@@ -442,7 +442,7 @@ export function CompanyStep({
         >
           {phase === "saving" && mode === "quick"
             ? "Building your profile…"
-            : "Looks right — find my first matches"}
+            : "Looks right: find my first matches"}
         </Button>
         <Button
           variant="ghost"

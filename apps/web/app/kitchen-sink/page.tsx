@@ -154,7 +154,7 @@ const OPPORTUNITIES: Opportunity[] = [
     title: "Director of Partnerships",
     priority: "warm",
     priorityReason:
-      "They replied and asked for pricing — intent is evidenced, even though the fit is only fair.",
+      "They replied and asked for pricing. Intent is evidenced, even though the fit is only fair.",
     score: 64,
     scoreWhy:
       "Right title and region, and an inbound pricing question. Healthcare procurement cycles are long, and no budget signal is on file.",
@@ -170,7 +170,7 @@ const OPPORTUNITIES: Opportunity[] = [
       { label: "Decision-maker accessibility", value: "unknown" },
     ],
     status: "replied",
-    signal: "Replied — asked for pricing",
+    signal: "Replied: asked for pricing",
     aiScored: true,
   },
   {
@@ -184,7 +184,7 @@ const OPPORTUNITIES: Opportunity[] = [
       "Plausible fit on tech stack alone. A website rebuild is not evidence of a problem we solve.",
     score: 52,
     scoreWhy:
-      "Founder-led company under 10 employees — below the ICP headcount floor, and the only signal is a website rebuild.",
+      "Founder-led company under 10 employees. Below the ICP headcount floor, and the only signal is a website rebuild.",
     confidence: "low",
     dimensions: [
       { label: "ICP fit", value: 41 },
@@ -224,7 +224,7 @@ const OPPORTUNITIES: Opportunity[] = [
       { label: "Decision-maker accessibility", value: "unknown" },
     ],
     status: "rejected",
-    signal: "—",
+    signal: "–",
     aiScored: true,
   },
 ];
@@ -347,7 +347,7 @@ export default function KitchenSink() {
       <Foundations />
 
       <div id="overview" className="mt-6 scroll-mt-6 border-t border-line-subtle pt-6 sm:mt-8 sm:pt-8">
-      <p className="hl-label mb-3">In context — the product components on a sample Command Center</p>
+      <p className="hl-label mb-3">In context: the product components on a sample Command Center</p>
       {/* ── Page header (Kima's Command Center chrome) ─────────────────── */}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -360,7 +360,7 @@ export default function KitchenSink() {
             </Badge>
           </div>
           <p className="mt-1 text-ui text-fg-muted">
-            Tuesday, August 11, 2026 · 14 sources monitored · autonomy L2 —
+            Tuesday, August 11, 2026 · 14 sources monitored · autonomy L2:
             Huntloop recommends, you approve
           </p>
         </div>
@@ -515,7 +515,7 @@ export default function KitchenSink() {
           <Card flush>
             <CardHeader
               title="Priority"
-              description="HOT / WARM / WATCH / IGNORE — hover for the reason behind the verdict."
+              description="HOT / WARM / WATCH / IGNORE. Hover for the reason behind the verdict."
             />
             <CardBody className="flex flex-wrap items-center gap-3">
               <PriorityBadge
@@ -536,7 +536,7 @@ export default function KitchenSink() {
               <PriorityBadge
                 priority="ignore"
                 size="md"
-                reason="Wrong segment — sells to consumers, not institutions."
+                reason="Wrong segment: sells to consumers, not institutions."
               />
             </CardBody>
           </Card>
@@ -556,7 +556,7 @@ export default function KitchenSink() {
           <Card flush>
             <CardHeader
               title="Freshness"
-              description="Presentation of signal age. Not the scoring decay curve — that is undefined."
+              description="Presentation of signal age. Not the scoring decay curve, which is undefined."
             />
             <CardBody className="flex flex-col gap-2">
               <Freshness date="2026-08-10" now={DEMO_NOW} label="Triggered" />
@@ -569,7 +569,7 @@ export default function KitchenSink() {
           <Card flush>
             <CardHeader
               title="Evidence"
-              description="Source, excerpt, event date, observed date, confidence — §52 in full."
+              description="Source, excerpt, event date, observed date, confidence, §52 in full."
             />
             <CardBody>
               <EvidenceList
@@ -636,7 +636,7 @@ export default function KitchenSink() {
         <Card flush>
           <CardHeader
             title="Buttons"
-            description="32px default, 10px radius; only the primary carries a shadow. A control either acts — or says why it can't."
+            description="32px default, 10px radius; only the primary carries a shadow. A control either acts, or says why it can't."
           />
           <CardBody className="flex flex-wrap items-center gap-2">
             <Button variant="primary">Primary</Button>
@@ -677,7 +677,7 @@ export default function KitchenSink() {
             description="Eight named dimensions (master context §51), never one opaque number. NULL is never drawn as 0."
           />
           <CardBody className="flex flex-wrap items-center gap-4">
-            <ScorePill score={null} explanation="Not scored yet — there is no evidence on file to score from." />
+            <ScorePill score={null} explanation="Not scored yet. There is no evidence on file to score from." />
             <ScoreRing score={82} label="Score 82" />
             <ScoreRing score={61} label="Score 61" />
             <ScoreRing score={null} />
@@ -685,7 +685,7 @@ export default function KitchenSink() {
               <ScorePill
                 key={s}
                 score={s}
-                explanation="Demo score — hover or focus for the dimension breakdown behind it."
+                explanation="Demo score: hover or focus for the dimension breakdown behind it."
                 confidence={s >= 78 ? "high" : s >= 52 ? "medium" : "low"}
                 dimensions={[
                   { label: "ICP fit", value: Math.min(100, s + 6) },
@@ -793,7 +793,7 @@ function OverlaysAndFeedback() {
         <Card flush>
           <CardHeader
             title="Notes"
-            description="An inline notice beside content that is there — not a state standing in for content that is not."
+            description="An inline notice beside content that is there, not a state standing in for content that is not."
           />
           <CardBody className="flex flex-col gap-2.5">
             <Note>
@@ -818,7 +818,7 @@ function OverlaysAndFeedback() {
         <Card flush>
           <CardHeader
             title="Quota bars"
-            description="The fill is a graphic — vivid blue until the meter is nearly spent, then amber, then red with the word."
+            description="The fill is a graphic. Vivid blue until the meter is nearly spent, then amber, then red with the word."
           />
           <CardBody>
             <QuotaBarGroup>
@@ -832,7 +832,7 @@ function OverlaysAndFeedback() {
         <Card flush>
           <CardHeader
             title="Modal, menu, toast"
-            description="Dismissal, focus and announcement — the three things these get wrong when hand-rolled."
+            description="Dismissal, focus and announcement. The three things these get wrong when hand-rolled."
           />
           <CardBody className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" onClick={() => setModalOpen(true)}>

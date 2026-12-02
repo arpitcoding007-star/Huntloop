@@ -207,7 +207,7 @@ export default async function DashboardPage({
               href={`/${org}/opportunities?priority=ignore`}
               linkLabel="Open the list"
               linkComponent={Link}
-              hint="Poor fit — kept, not deleted"
+              hint="Poor fit: kept, not deleted"
               aiGenerated
             />
           </StatGrid>
@@ -489,12 +489,13 @@ export default async function DashboardPage({
           }
           actions={
             <>
-            <RefreshButton />
+            <RefreshButton variant="secondary" />
             <Button
               icon={Database}
               variant="secondary"
               href={`/${org}/sources`}
               linkComponent={Link}
+              className="max-sm:w-8 max-sm:px-0"
             >
               <span className="max-sm:sr-only">Sources</span>
             </Button>

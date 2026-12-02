@@ -11,16 +11,16 @@ description: How the system is put together, the dependency rules that hold it t
 | Layer | Choice | Notes |
 |---|---|---|
 | Frontend | Next.js 16, App Router, Turbopack, React 19, TypeScript, Tailwind v4 | Server Components by default |
-| Backend | Server Actions + a handful of route handlers | No general REST API — [a decision](../decisions/README.md) |
+| Backend | Server Actions + a handful of route handlers | No general REST API, [a decision](../decisions/README.md) |
 | Database | Supabase Postgres, tenant isolation by RLS | 28 migrations, 69 tables, 63 functions |
-| Queue | `job_executions` — a Postgres table | Not a hosted queue — [a decision](../decisions/README.md) |
+| Queue | `job_executions`: a Postgres table | Not a hosted queue, [a decision](../decisions/README.md) |
 | Jobs driver | Vercel Cron, or Inngest, or any scheduler | `/api/jobs/tick` |
-| AI | Anthropic Claude — Opus 5, Sonnet 5, Haiku 4.5 | 12 routed tasks |
+| AI | Anthropic Claude: Opus 5, Sonnet 5, Haiku 4.5 | 12 routed tasks |
 | Data providers | Apollo, Hunter, ZeroBounce behind one seam | Capability-routed |
 | CRM | HubSpot | Single vendor, by design |
 | Errors | Sentry | Optional; no-op without a DSN |
 | Analytics | PostHog, server-side only | Optional |
-| Billing | — | Not implemented |
+| Billing | – | Not implemented |
 
 ## The whole system on one page
 
@@ -94,7 +94,7 @@ flowchart LR
 | Auth | The caller's own session | Service role |
 | RLS | Applies | Bypassed |
 | Boundary | Postgres | `OrgScope`, which cannot be constructed without an org id |
-| Enforced by | — | `SEC-ADMIN` audit check + `check-admin-imports.ts` |
+| Enforced by | – | `SEC-ADMIN` audit check + `check-admin-imports.ts` |
 
 `npm test` fails the build if anything under `apps/` imports the service-role
 client. The last run reported: *"212 files in apps/ and 128 in packages/
@@ -118,22 +118,22 @@ flowchart TD
 Three rules:
 
 1. **`packages/ai` never reaches a database client.** It imports exactly one
-   thing from `packages/db` — the pure `@huntloop/db/rules` subpath, which has
-   no client, no `server-only`, and no I/O — so `draft_scoring_rules` and
+   thing from `packages/db`: the pure `@huntloop/db/rules` subpath, which has
+   no client, no `server-only`, and no I/O, so `draft_scoring_rules` and
    `analyze_performance` can be compiled against the real rule grammar. Any
    other import would make the AI package a second path around RLS.
    {% hint style="info" %}
    Several in-repo comments still say `packages/ai` "does not import
    `@huntloop/db`" at all. That was true when written and is now imprecise; the
-   subpath import arrived with `0010`'s rule work. The property that matters —
-   no client — still holds. Recorded in
+   subpath import arrived with `0010`'s rule work. The property that matters
+   (no client) still holds. Recorded in
    [Documentation vs. code](../status/README.md).
    {% endhint %}
 2. **Nothing outside `packages/providers/src/adapters/` may know a vendor
    exists.** The `PRV-CHK` audit check fails the build if the string `apollo`
    appears in an import path or a type name outside that directory. The test of
    whether it worked: deleting `adapters/apollo.ts` should break the build in
-   exactly one place — the registry.
+   exactly one place, the registry.
 3. **`apps/` never imports the admin client.** See above.
 
 ## Where each boundary lives
@@ -143,8 +143,8 @@ Three rules:
 | Tenant isolation | Postgres RLS | `proxy.ts` (a convenience), the UI |
 | Authorization | `has_org_role()` in RLS policies | Hiding buttons (a courtesy) |
 | Spend rate | `consume_rate_limit()` in Postgres | Application memory |
-| Spend total | `check_quota` / `check_quota_internal` | — |
-| Vendor spend | `provider_budget_state()`, breakers, ledger | — |
+| Spend total | `check_quota` / `check_quota_internal` | – |
+| Vendor spend | `provider_budget_state()`, breakers, ledger | – |
 | Claim epistemics | `CHECK` on `evidence`, `claims.ts`, `ClaimBadge` | Convention |
 | Job exclusivity | `for update skip locked` in `claim_job_executions` | Application locks |
 
@@ -203,7 +203,7 @@ See [The heartbeat](../operations/heartbeat.md).
   *invocations*, not within one.
 * **The tick route runs on Node, not Edge**, because the SSRF guard reaches
   `node:dns` and `node:net`.
-* **`proxy.ts`, not `middleware.ts`** — Next 16 deprecated the old name.
+* **`proxy.ts`, not `middleware.ts`**: Next 16 deprecated the old name.
 
 ## Related
 

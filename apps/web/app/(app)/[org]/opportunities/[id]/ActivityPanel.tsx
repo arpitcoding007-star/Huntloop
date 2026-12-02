@@ -394,7 +394,7 @@ function LogActivityForm({
         </Field>
       </div>
 
-      <Field label="Summary (optional)" hint="Left blank, it is written for you — e.g. “Message sent on LinkedIn”." error={errors.summary}>
+      <Field label="Summary (optional)" hint="Left blank, it is written for you, e.g. “Message sent on LinkedIn”." error={errors.summary}>
         {(field) => (
           <Input {...field} value={summary} maxLength={200} disabled={pending} onChange={(e) => setSummary(e.target.value)} />
         )}

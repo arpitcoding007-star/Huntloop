@@ -129,7 +129,7 @@ export async function qualify(
         ok: false,
         error:
           "The model declined to assess that site. That is an answer about " +
-          "the request, not an outage — try a different URL.",
+          "the request, not an outage. Try a different URL.",
       };
     }
     return {

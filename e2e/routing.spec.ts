@@ -198,7 +198,7 @@ test.describe("unsubscribe", () => {
     await expect(page.getByRole("button", { name: /unsubscribe me/i })).toBeVisible();
   });
 
-  test("arriving does not unsubscribe anybody — only the button does", async ({
+  test("arriving does not unsubscribe anybody, only the button does", async ({
     page,
   }) => {
     // Mail clients and security gateways prefetch links in messages. A GET

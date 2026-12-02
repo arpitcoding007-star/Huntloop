@@ -27,11 +27,11 @@ Every claim the system makes carries its kind.
 | Layer | Mechanism |
 |---|---|
 | Database | `evidence.claim_kind` is a `claim_kind` enum; a fact cannot exist without a source (`0002`, asserted by `verify-migrations.ts`) |
-| AI | `packages/ai/src/claims.ts` — `assertValidClaim` throws `ClaimValidationError`; a violation fails the run and is written to `ai_runs.error` |
+| AI | `packages/ai/src/claims.ts`: `assertValidClaim` throws `ClaimValidationError`; a violation fails the run and is written to `ai_runs.error` |
 | UI | `ClaimBadge` in `packages/ui`; the palette itself carries the distinction (`tokens.css`) |
 
 **Why the colour matters.** Colour is the fastest place an inference can
-quietly become a fact. Nothing in the UI is communicated by colour alone —
+quietly become a fact. Nothing in the UI is communicated by colour alone:
 priority always ships with the word and a dot shape as well.
 
 ## 2. Scores are explainable
@@ -45,7 +45,7 @@ Eight named dimensions, each rendered:
 **There is no weights column.** The combination rule is deliberately *not
 defined*, because inventing one and presenting it as "the model's arithmetic"
 would be rule 1 broken against ourselves. A dimension that could not be
-measured is stored `NULL` and rendered **UNKNOWN** — never `0`, because zero is
+measured is stored `NULL` and rendered **UNKNOWN**, never `0`, because zero is
 a measurement and unknown is not.
 
 Scoring rules (`packages/db/src/rules.ts`) may adjust the single overall score,
@@ -65,9 +65,9 @@ as current.
 Several subsystems can refuse, and a refusal is never dressed up as an answer:
 
 * `qualify_opportunity` must be willing to return `IGNORE`.
-* A provider call can return `refused` with a reason — `no_provider`,
+* A provider call can return `refused` with a reason, `no_provider`,
   `credentials_invalid`, `budget_exhausted`, `breaker_open`,
-  `capability_unsupported` — and the discovery UI shows which.
+  `capability_unsupported`: and the discovery UI shows which.
 * With no company-search provider the reach counter says *"no company-search
   provider is connected"* rather than showing `0`. "We cannot count" and
   "there are none" are opposite statements.
@@ -82,7 +82,7 @@ Three data states, not two:
 | State | Meaning |
 |---|---|
 | `live` | Supabase connected and migrated |
-| `unconfigured` | No credentials — running on fixtures |
+| `unconfigured` | No credentials: running on fixtures |
 | `no-schema` | Credentials work, migrations not applied |
 
 `DataSourceBanner` announces anything that is not `live`. `DemoFigures`
@@ -102,7 +102,7 @@ See [Security model](../security/model.md).
 ## 7. An affordance that fails is a product bug
 
 A button a viewer can click and that Postgres then refuses teaches people not
-to trust the interface — and they cannot tell "I am not allowed" from "this is
+to trust the interface, and they cannot tell "I am not allowed" from "this is
 broken". `lib/data/membership.ts` exists so screens can decide what to
 *render*; the `NAV-03` audit check requires that every button either acts,
 navigates, submits, or says why it cannot.

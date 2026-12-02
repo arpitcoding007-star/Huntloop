@@ -122,7 +122,7 @@ describe("rank", () => {
     expect(rank(candidates, options({ filter: "everyone" }))).toHaveLength(4);
   });
 
-  it("keeps one item per opportunity — its strongest", () => {
+  it("keeps one item per opportunity, its strongest", () => {
     const ranked = rank(
       [
         item({ kind: "late-stage", key: "late-stage:a", opportunityId: "a", stage: "meeting" }),

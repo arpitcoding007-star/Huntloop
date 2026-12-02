@@ -63,7 +63,7 @@ Status key:
 
 | ID | Status | Note |
 |---|---|---|
-| API-002 duplicate mailbox audit row | **Fixed** | — |
+| API-002 duplicate mailbox audit row | **Fixed** | – |
 | FLOW-003 login drops the query | **Fixed** | `safeNextPath` validates the whole value |
 | FLOW-004 Exchange resubmit duplicates | **Fixed (typecheck)** | A completed session returns the request it already filed |
 | PRV-002 429 retried in-call | **Fixed** | Left to the queue's backoff. Test updated |
@@ -73,7 +73,7 @@ Status key:
 | SEC-005 `.next*` build output committable | **Fixed** | `.gitignore` |
 | SEC-006 SSRF ranges | **Fixed (typecheck)** | Teredo, local NAT64, 192.88.99/24 |
 | SEC-007 recipient in logs | **Fixed (typecheck)** | Addresses masked |
-| PROD-003 empty site URL becomes localhost | **Fixed (typecheck)** | — |
+| PROD-003 empty site URL becomes localhost | **Fixed (typecheck)** | – |
 | PERF-002 unbounded memories | **Fixed (typecheck)** | `.limit(500)` |
 | DB-009 Exchange mail to removed members and deleted orgs | **Fixed (typecheck)** | Filtered by live membership and live org |
 | AI-001 cache-read price, served model not recorded | **Open** | The price claim is not verified against the current price list |

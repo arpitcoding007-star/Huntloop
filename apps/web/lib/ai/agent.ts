@@ -136,7 +136,7 @@ function example(input: AgentInput): AgentAnswer {
         "here I could base an answer on. Analyzing their URL, or letting a scan " +
         "run, is what gives this conversation something to work from.",
       citedClaims: [],
-      unresolved: ["Everything — no evidence is on file for this opportunity."],
+      unresolved: ["Everything. No evidence is on file for this opportunity."],
       confidence: null,
     };
   }

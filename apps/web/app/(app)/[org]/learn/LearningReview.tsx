@@ -141,7 +141,7 @@ export function LearningReview({
             <EmptyState
               icon={Lightbulb}
               title="Nothing analysed yet"
-              description="Once you've recorded a handful of outcomes on opportunities — replies, meetings, wins, losses — Huntloop can look for what the ones that worked had in common."
+              description="Once you've recorded a handful of outcomes on opportunities (replies, meetings, wins, losses) Huntloop can look for what the ones that worked had in common."
             />
           </CardBody>
         </Card>
@@ -360,7 +360,7 @@ function FindingCard({
 
         {!finding.proposal && !decided && (
           <p className="text-caption text-fg-muted">
-            Nothing to apply automatically — accepting this just records that
+            Nothing to apply automatically. Accepting this just records that
             you read it and agreed.
           </p>
         )}

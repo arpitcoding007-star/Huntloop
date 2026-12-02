@@ -199,8 +199,8 @@ export default async function DiscoverPage({
                   </h2>
                   <p className="mt-1.5 text-ui leading-prose text-fg-secondary">
                     From this reading, Huntloop drafts your ideal customer
-                    profile — segments, size, geography, and the buying triggers
-                    worth watching — then searches for companies that match it
+                    profile: segments, size, geography, and the buying triggers
+                    worth watching: then searches for companies that match it
                     and tells you how many there are. That part needs an account,
                     because it costs real provider credits and has to be stored
                     somewhere that belongs to you.

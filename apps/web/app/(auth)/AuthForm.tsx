@@ -99,7 +99,7 @@ function AuthFormBody({
           )}
         </p>
         <p className="mt-3 text-fg-secondary">
-          Until then the app runs on demo data —{" "}
+          Until then the app runs on demo data, so you can{" "}
           <Link
             href={DEMO_HOME}
             className="hl-focusable rounded-sm text-brand-text underline underline-offset-2"

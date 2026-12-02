@@ -22,7 +22,7 @@ plain `.sql` files in `packages/db/migrations/`, numbered and applied in order.
 | Primary key | `uuid`, `default gen_random_uuid()` |
 | Tenancy | Every tenant table carries `org_id uuid not null references organizations(id) on delete cascade` |
 | Timestamps | `created_at`, `updated_at` (`touch_updated_at` trigger), `deleted_at` for soft delete |
-| Extensions | None required — `gen_random_uuid()` is Postgres core since 13 |
+| Extensions | None required: `gen_random_uuid()` is Postgres core since 13 |
 | Comments | Every table and non-obvious function carries a `comment on`, citing the spec section it implements |
 | Enums | Declared as Postgres types, mirrored in TypeScript, and cross-checked by tests |
 
@@ -71,7 +71,7 @@ end and revisit every policy deliberately.
 
 ### `SECURITY DEFINER` and the `_for_org` pattern
 
-Some operations legitimately need to bypass RLS — a merge that rewrites rows
+Some operations legitimately need to bypass RLS. A merge that rewrites rows
 across several tables, an invitation acceptance that writes a membership the
 caller does not yet have. The pattern is consistent:
 
@@ -178,7 +178,7 @@ risk in the project.
 {% endhint %}
 
 `npm run db:doctor` exists because of it. A half-applied schema does not
-announce itself — the app's own probe checks one table and will happily report
+announce itself: the app's own probe checks one table and will happily report
 a project missing the rate-limit migration as fully migrated. That is not
 hypothetical; it is the state this repo's configured project was once found in.
 
@@ -197,14 +197,14 @@ See [Migrations](../operations/migrations.md) for the operational procedure.
 
 ## What the test suite proves
 
-`npm test` runs all 28 migrations against **PGlite** — Postgres in-process, no
-server and no Docker — and asserts **236 checks**, including:
+`npm test` runs all 28 migrations against **PGlite**, Postgres in-process, no
+server and no Docker, and asserts **236 checks**, including:
 
 * A fact cannot exist without a source.
 * An unmeasured score dimension stays `NULL` rather than becoming `0`.
 * A scoped memory cannot be subject-less.
 * Two rules with the same effect and different `intent` behave identically.
-* **Org A cannot read or write org B** — run as a non-superuser role, so RLS
+* **Org A cannot read or write org B**: run as a non-superuser role, so RLS
   genuinely applies.
 
 {% hint style="info" %}
@@ -221,6 +221,6 @@ no automated drift check in CI.
 
 ## Related
 
-* [Data model](data-model.md) — entity by entity
+* [Data model](data-model.md): entity by entity
 * [Migrations](../operations/migrations.md)
 * [Tenancy and permissions](../security/tenancy-and-permissions.md)

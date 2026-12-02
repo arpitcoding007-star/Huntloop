@@ -381,8 +381,8 @@ function OfferingForm({
         <Field label="Status">
           {(p) => (
             <Select {...p} name="status" defaultValue={offering?.status ?? "draft"}>
-              <option value="draft">Draft — not matched</option>
-              <option value="active">Listed — matched with buyers</option>
+              <option value="draft">Draft: not matched</option>
+              <option value="active">Listed: matched with buyers</option>
               <option value="paused">Paused</option>
             </Select>
           )}
@@ -436,7 +436,7 @@ function EvidenceEditor({
     <div className="mt-3 border-t border-line-subtle pt-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-caption font-semibold text-fg-muted">
-          Evidence {evidence.length ? `(${evidence.length})` : "— none yet"}
+          Evidence {evidence.length ? `(${evidence.length})` : "(none yet)"}
         </p>
         {canEdit && !adding && (
           <Button size="sm" variant="ghost" icon={Plus} onClick={() => setAdding(true)}>

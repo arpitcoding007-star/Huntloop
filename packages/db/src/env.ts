@@ -12,7 +12,7 @@ function required(name: string, value: string | undefined): string {
   if (!value) {
     throw new Error(
       `Missing environment variable ${name}. Copy .env.example to ` +
-        `apps/web/.env.local and fill it in — see README "Local development".`,
+        `apps/web/.env.local and fill it in. See README "Local development".`,
     );
   }
   return value;

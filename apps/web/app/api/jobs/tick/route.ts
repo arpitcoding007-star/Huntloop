@@ -53,7 +53,7 @@ async function run(request: NextRequest) {
         error:
           "CRON_SECRET is not set on this deployment, so the job runner cannot " +
           "authenticate its caller and refuses to run. Set it in the project's " +
-          "environment variables — Vercel Cron then sends it automatically.",
+          "environment variables: Vercel Cron then sends it automatically.",
       },
       { status: 503 },
     );

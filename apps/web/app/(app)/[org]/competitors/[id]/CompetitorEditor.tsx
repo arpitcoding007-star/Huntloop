@@ -90,7 +90,7 @@ export function CompetitorEditor({
             </Button>
           )}
           {!competitor.domain && (
-            <p className="text-caption text-fg-muted">Add their website below first — research reads their own site.</p>
+            <p className="text-caption text-fg-muted">Add their website below first. Research reads their own site.</p>
           )}
           {competitor.prospected > 0 && (
             <p className="text-caption text-fg-muted">

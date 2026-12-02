@@ -136,7 +136,7 @@ export function OrgSettingsForm({
           <Field
             label="Contact retention"
             error={fieldErrors.contactRetentionDays}
-            hint="Days to keep contact details for people you have never messaged. Leave empty to keep everything — nothing is deleted until you set a window. Minimum 30 days."
+            hint="Days to keep contact details for people you have never messaged. Leave empty to keep everything. Nothing is deleted until you set a window. Minimum 30 days."
           >
             {(a) => (
               <Input

@@ -1,4 +1,4 @@
-# Setup — the bits only you can do
+# Setup: the bits only you can do
 
 Everything in here needs a human: a password, a click in someone else's
 dashboard, or a decision. Nothing in this file can be done from code.
@@ -19,21 +19,21 @@ npm run db:doctor
 
 | Step | State |
 |---|---|
-| 1 · Which project | **Done.** `hnoycsbdddpmsivtmrws`, and it holds nothing but Huntloop — see the note in step 1 |
+| 1 · Which project | **Done.** `hnoycsbdddpmsivtmrws`, and it holds nothing but Huntloop. See the note in step 1 |
 | 2 · Keys in `.env.local` | **Three of five.** URL, publishable and secret keys are set. `DATABASE_URL` and `ANTHROPIC_API_KEY` are empty |
-| 3 · Create the tables | **Behind: 0001–0010 applied, 0011–0029 not** (checked 2026-09-28 with `db:doctor`). Run `npm run db:doctor -- --bundle` and paste `packages/db/pending-migrations.sql` into the SQL editor — one transaction. Also still to check: `select * from cron.job` |
+| 3 · Create the tables | **Behind: 0001–0010 applied, 0011–0029 not** (checked 2026-09-28 with `db:doctor`). Run `npm run db:doctor -- --bundle` and paste `packages/db/pending-migrations.sql` into the SQL editor, one transaction. Also still to check: `select * from cron.job` |
 | 4 · Check it worked | **Done.** No orange banner; the app reads real rows |
-| 5 · Make a login work | **An account exists for `arpitcoding007@gmail.com`**, created by the seed. Sign in with a magic link — no password was ever set |
-| 6 · Set up your organisation | **Done by the seed**, not by hand — `acme`, with three worked opportunities |
+| 5 · Make a login work | **An account exists for `arpitcoding007@gmail.com`**, created by the seed. Sign in with a magic link. No password was ever set |
+| 6 · Set up your organisation | **Done by the seed**, not by hand: `acme`, with three worked opportunities |
 | 7 · CI | Runs on push. Branch protection still needs a repo admin |
-| 8 · Enforce the CSP | Not started — needs a Sentry DSN first |
+| 8 · Enforce the CSP | Not started: needs a Sentry DSN first |
 
 **Step 3 is behind again.** Nineteen migrations were written after it was
-last applied — onboarding, the workspace directory, CRM, data rights and the
+last applied: onboarding, the workspace directory, CRM, data rights and the
 discovery engine all read tables that do not exist on the live project yet,
 and each of those screens fails or falls back until the bundle above is run.
 After that, what is left is an **`ANTHROPIC_API_KEY`** (step 2). Without one, nothing refuses and
-nothing is charged — each AI screen shows a worked example *labelled as one*,
+nothing is charged. Each AI screen shows a worked example *labelled as one*,
 because `isAiConfigured()` is checked before anything is spent or counted.
 That labelling is the §7 rule applied to ourselves: an app with no key must say
 it has no key, not invent a company profile.
@@ -43,7 +43,7 @@ counters step 3 just created.
 
 ---
 
-## Production — one chain, and how to check it
+## Production: one chain, and how to check it
 
 The intended chain is **GitHub `main` → one Vercel project → Supabase
 `hnoycsbdddpmsivtmrws` → integrations → `https://huntloop.pro`** (the move from `seefluence.com` is complete).
@@ -66,7 +66,7 @@ What the code now guarantees about production (`VERCEL_ENV=production`):
 - **`/kitchen-sink` is 404.**
 - **`GET /api/health`** reports the commit, the database state
   (`unconfigured` / `none` / `partial` / `complete`) and which integrations
-  have keys — booleans only, never values — and `jobs.queue`
+  have keys (booleans only, never values) and `jobs.queue`
   (`ok` / `stalled` / `unknown` / `unchecked`): `stalled` when a due job has
   waited over 15 minutes. 200 when the core chain works and the queue is
   moving, 503 when it does not. Point an uptime monitor at it: it is the
@@ -75,7 +75,7 @@ What the code now guarantees about production (`VERCEL_ENV=production`):
   `--i-know-this-is-production`.
 
 The job heartbeat is `.github/workflows/tick.yml`. It needs, on the GitHub
-repository (owner account — collaborators cannot set secrets):
+repository (owner account. Collaborators cannot set secrets):
 
 ```bash
 gh secret set CRON_SECRET -R arpitcoding007-star/Huntloop
@@ -98,14 +98,14 @@ npm run verify
 ```
 
 That runs six things: types, lint, tests, the audit, the build, and the bundle
-budget. It should end without errors. If it doesn't, stop and say so — don't
+budget. It should end without errors. If it doesn't, stop and say so, don't
 carry on top of a broken build.
 
 ---
 
-## Step 1 — Decide which Supabase project to use
+## Step 1: Decide which Supabase project to use
 
-**Done — but read this once, because it was the riskiest step in the file.**
+**Done: but read this once, because it was the riskiest step in the file.**
 
 Your `apps/web/.env.local` points at project `hnoycsbdddpmsivtmrws`.
 
@@ -116,7 +116,7 @@ undo.
 
 **It is not.** The project was inspected before anything was written to it, and
 every table in it belongs to Huntloop. If you ever point this repo at a
-different project, do that check again first — `npm run db:doctor` lists what
+different project, do that check again first. `npm run db:doctor` lists what
 is there.
 
 <details>
@@ -124,19 +124,19 @@ is there.
 
 Go to [supabase.com/dashboard](https://supabase.com/dashboard) → **New
 project**. Name it `huntloop-dev`. Choose a region near you. Save the database
-password somewhere safe — you cannot see it again later. Then redo steps 2, 3
+password somewhere safe. You cannot see it again later. Then redo steps 2, 3
 and 6 against it.
 
 </details>
 
 ---
 
-## Step 2 — Copy four values into `.env.local`
+## Step 2: Copy four values into `.env.local`
 
 **Partly done.** Three of the four are already in `apps/web/.env.local`:
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and
 `SUPABASE_SECRET_KEY`. **`DATABASE_URL` is the one still missing**, and it is
-the one that lets a command line create tables — which is why step 3 is still a
+the one that lets a command line create tables, which is why step 3 is still a
 copy-and-paste job.
 
 In the Supabase dashboard for the project you chose:
@@ -167,7 +167,7 @@ The file lives at `apps/web/.env.local`.
 ### And one more, for the AI
 
 Huntloop's research runs on Claude. Without a key, the screens that use a model
-work but show a labelled worked example instead of a real answer — they never
+work but show a labelled worked example instead of a real answer, they never
 pretend otherwise.
 
 1. Go to [console.anthropic.com](https://console.anthropic.com) → **API keys**
@@ -176,21 +176,21 @@ pretend otherwise.
 
 > **This one costs money**, unlike the Supabase keys on a free project.
 > Researching one company is a few cents. There is no budget cap in the code
-> yet — that is on the plan and not built — so treat the key as spendable and
+> yet, that is on the plan and not built, so treat the key as spendable and
 > don't put it on a shared machine.
 
 The same warning applies: never paste it anywhere.
 
 ---
 
-## Step 3 — Create the tables
+## Step 3: Create the tables
 
 > **Not done. `0007`, `0008`, `0009` and `0010` have never been applied to the
 > live project.**
 >
 > This section said "all five are applied" for most of this project's life, and
 > it was true when written. It stopped being true four migrations ago and
-> nobody noticed, because `db:doctor` was itself hard-coded to five files — so
+> nobody noticed, because `db:doctor` was itself hard-coded to five files, so
 > it printed *All 5 migrations applied* against a database missing half its
 > schema. A green tick asserting something nobody had checked, which is exactly
 > the failure this tool exists to catch in others.
@@ -223,7 +223,7 @@ arbitrary:
 | File | What it adds | What does not work without it |
 |---|---|---|
 | `0007` | `profiles`, `invitations`, usage counters and quota functions | Inviting a teammate; every quota check falls back to unlimited |
-| `0008` | Engine columns, the claimable job queue, unsubscribe and suppression | The whole background engine — `claim_job_executions` does not exist, so the tick claims nothing |
+| `0008` | Engine columns, the claimable job queue, unsubscribe and suppression | The whole background engine. `claim_job_executions` does not exist, so the tick claims nothing |
 | `0009` | Service-role halves of the accounting functions | The engine cannot meter itself: it has no session, so the public functions refuse it |
 | `0010` | Scoring-rule effects, learning runs and findings, the backlog cap | Scoring rules, the Learn screen, and memory ingestion |
 
@@ -236,7 +236,7 @@ alone and does not extend to the four above.
 > **`0005` is not optional.** It creates the counters that cap how many AI
 > calls an organisation can make per hour, and the `consume_rate_limit()`
 > function the app calls before every model call. Without it, a deployment
-> *with an AI key* **refuses those calls** rather than making them uncapped —
+> *with an AI key* **refuses those calls** rather than making them uncapped:
 > each one is a real, paid model call, and a spend cap that isn't there is not
 > a cap. Without a key it never gets that far; see step 2.
 
@@ -244,7 +244,7 @@ alone and does not extend to the four above.
 > Run `0003` first and it fails, because the thing it references isn't there
 > yet. `0006` needs `prune_rate_limits()`, which `0005` creates.
 
-**One extra check after `0006` — still outstanding.** Run this in the SQL
+**One extra check after `0006`. Still outstanding.** Run this in the SQL
 editor:
 
 ```sql
@@ -252,7 +252,7 @@ select * from cron.job;
 ```
 
 You should see a job named `prune-rate-limits`. That half of `0006` has never
-been exercised by any test — the test database has no `pg_cron` — and it cannot
+been exercised by any test, the test database has no `pg_cron`, and it cannot
 be checked from the command line either: `cron.job` is not reachable through
 PostgREST, which is why `db:doctor` prints `[?]` against `0006` rather than
 `[ok]`. This is the only place it gets confirmed. If the list is empty, `0006`
@@ -261,12 +261,12 @@ forever.
 
 **If a step fails:** stop. Don't run the next one. Copy the red error message
 and send it over. Half-applied migrations are much easier to fix immediately
-than after another has run on top — which is exactly the state this project was
+than after another has run on top, which is exactly the state this project was
 found in, and what `npm run db:doctor` now exists to catch.
 
 ---
 
-## Step 4 — Check it worked
+## Step 4: Check it worked
 
 **Already true**, but here is the test.
 
@@ -281,8 +281,8 @@ Open <http://localhost:3100/acme/opportunities>.
 **Before Step 3** there was an orange bar at the top saying *"Supabase is
 connected, but the migrations haven't been applied yet."*
 
-**Now** that bar is gone and you should see three companies — Alphio AI,
-Northwind Logistics, Cormorant Health — with priorities, scores and trigger
+**Now** that bar is gone and you should see three companies, Alphio AI,
+Northwind Logistics, Cormorant Health, with priorities, scores and trigger
 ages. Those are real rows, put there by `npm run db:seed`.
 
 > The app deliberately tells you when it's showing pretend data. It will never
@@ -295,7 +295,7 @@ ages. Those are real rows, put there by `npm run db:seed`.
 
 ---
 
-## Step 4b — The seeded data, and how to remove it
+## Step 4b: The seeded data, and how to remove it
 
 `npm run db:seed` writes one organisation (`acme`) with three worked
 opportunities, chosen to exercise the states the interface has to tell apart:
@@ -313,16 +313,16 @@ It touches nothing outside the organisation it names. `--reset` deletes that
 organisation and lets the database's cascades remove the rest; it leaves the
 login account alone, because that may be a real account.
 
-**It is demonstration data, and it is not labelled as such inside the app** —
+**It is demonstration data, and it is not labelled as such inside the app**: 
 those rows look exactly like real ones, because that is what makes them useful
 for checking the screens. Run `--reset` before you put real customers in.
 
 ---
 
-## Step 5 — Make a login work
+## Step 5: Make a login work
 
 **An account already exists for `arpitcoding007@gmail.com`.** The seed created
-it, marked the address confirmed, and made it the **owner** of `acme` — that
+it, marked the address confirmed, and made it the **owner** of `acme`, that
 membership is what lets you see the seeded opportunities at all, because
 without one the app answers 404 for every page under `/acme`.
 
@@ -335,7 +335,7 @@ design. To sign in:
 
 If you would rather that account did not exist, delete it under
 **Authentication → Users** in the Supabase dashboard and sign up normally
-below. `npm run db:seed -- --reset` does *not* remove it — deleting someone's
+below. `npm run db:seed -- --reset` does *not* remove it, deleting someone's
 login is not something a seed script should decide.
 
 To create any other account:
@@ -361,11 +361,11 @@ missing, go to **Authentication → Providers** in the dashboard and confirm
    shows you on that same Providers page
 4. Paste the Client ID and Secret back into Supabase and save
 
-### Sign-in rate limits — check these before going live
+### Sign-in rate limits: check these before going live
 
 Sending a magic link is an unauthenticated action that causes an email to be
 sent, so it needs a limit. **Supabase already enforces one**, which is why
-there is no code for this in the repo — a second limiter in the app would
+there is no code for this in the repo. A second limiter in the app would
 duplicate it and do a worse job, because a serverless function cannot reliably
 identify the caller's IP.
 
@@ -381,40 +381,40 @@ Defaults worth knowing:
 Adjust under **Authentication → Rate Limits**.
 
 > **The one that will bite you.** The built-in email sender's limit of 2 per
-> hour is unusable for real signups, so you will move to custom SMTP — and at
+> hour is unusable for real signups, so you will move to custom SMTP, and at
 > that moment the email cap becomes *yours* to set. Set it deliberately when
 > you do. The protection does not disappear loudly; it disappears by becoming
 > whatever your SMTP provider's ceiling happens to be.
 
 ---
 
-## Step 6 — Set up your organisation
+## Step 6: Set up your organisation
 
 **Already done for `acme`, by the seed.** This step is how you would make a
-real one — and worth walking through once, because it is the flow your future
+real one: and worth walking through once, because it is the flow your future
 users see.
 
 Signing up creates a *user*. It does not create a *company* for that user to
 belong to. Go to <http://localhost:3100/welcome> and follow the four steps:
 
-1. **Organisation** — type a name. Watch the URL preview underneath; that
+1. **Organisation**: type a name. Watch the URL preview underneath; that
    becomes your web address and can't be changed afterwards.
-2. **Your company** — paste your website. Huntloop shows what it understood.
+2. **Your company**: paste your website. Huntloop shows what it understood.
    Fix anything wrong; everything later is built on this.
-3. **Ideal customer** — who to hunt for, what makes them ready to buy, and who
+3. **Ideal customer**: who to hunt for, what makes them ready to buy, and who
    is never a fit. All editable.
-4. **Sources** — where to look. Remove any you don't want, add your own.
+4. **Sources**: where to look. Remove any you don't want, add your own.
 
 That's it. You land on the Command Center.
 
 > **No SQL needed.** Earlier versions of this guide asked you to paste a query
-> here; the sign-up screen now does it, running as *you* — so the same security
+> here; the sign-up screen now does it, running as *you*, so the same security
 > rules that protect everything else apply to it too.
 
 > **Nothing in steps 2–4 is saved yet.** The choices aren't written to the
 > database; step 1 is the only one that is, once the migrations are applied.
-> Step 2 now has a real brain if you added an AI key — a model actually reads
-> your site — but the result lives only in the page you're looking at.
+> Step 2 now has a real brain if you added an AI key. A model actually reads
+> your site: but the result lives only in the page you're looking at.
 
 > **Why a 404 and not "access denied"** if you visit an org you're not in: if
 > the app said *"that organisation exists but you can't see it"*, anyone could
@@ -422,23 +422,23 @@ That's it. You land on the Command Center.
 
 ---
 
-## Step 7 — Turn on CI (optional but worth it)
+## Step 7: Turn on CI (optional but worth it)
 
 There's a file at `.github/workflows/ci.yml` that runs all the checks whenever
 you push code.
 
 It works automatically **if** your code is on GitHub. If it isn't yet:
 
-1. Make an empty repository on GitHub — **private**
+1. Make an empty repository on GitHub, **private**
 2. Follow the "push an existing repository" commands GitHub shows you
-3. Push. Then look at the **Actions** tab — you should see the checks running
+3. Push. Then look at the **Actions** tab. You should see the checks running
 
 No secrets or setup needed. The tests use a pretend database that runs inside
 the test itself.
 
 ---
 
-## Step 8 — Turn the Content-Security-Policy on (after a week, not today)
+## Step 8: Turn the Content-Security-Policy on (after a week, not today)
 
 The app already sends a full CSP with a per-request nonce. It ships in
 **observation mode**: violations are reported and nothing is blocked. That is
@@ -449,7 +449,7 @@ renders perfectly, and nothing responds to a click. So it watches first.
 
 **Where the reports go.** Browsers POST them to `/api/csp-report`, which
 forwards them to Sentry as warnings tagged `csp_directive`. No Sentry DSN means
-no reports — set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` first or this step
+no reports. Set `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` first or this step
 proves nothing.
 
 **When to flip it.** After roughly a week of real use with no reports you did
@@ -459,7 +459,7 @@ not expect. Then set, in your hosting environment:
 CSP_ENFORCE=true
 ```
 
-**Before you flip it,** run the browser suite against an enforcing build — this
+**Before you flip it,** run the browser suite against an enforcing build, this
 is the rehearsal, and it is the same check CI runs in observation mode:
 
 ```bash
@@ -469,7 +469,7 @@ CSP_ENFORCE=true npx playwright test e2e/csp.spec.ts
 That suite asserts the things a static reading cannot: that the nonce reaches
 Next's inline hydration scripts, that a real page renders with no violation,
 and that the app still hydrates under the policy. It has already caught two
-failures that looked fine on paper — statically prerendered pages cannot carry
+failures that looked fine on paper. Statically prerendered pages cannot carry
 a per-request nonce (which is why `app/layout.tsx` sets `force-dynamic`), and
 `upgrade-insecure-requests` is ignored in report-only mode and warns about it
 on every page load.

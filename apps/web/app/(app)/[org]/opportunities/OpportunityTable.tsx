@@ -371,18 +371,16 @@ export function OpportunityTable({
                 "Analyze a URL" is a real destination and is now a link to it. It
                 was a primary button with no handler on the screen a salesperson
                 spends the most time on. */}
-            <div className="flex items-center gap-2">
-              {canWrite && (
-                <Button
-                  icon={Plus}
-                  variant="primary"
-                  href={`/${org}/analyze`}
-                  linkComponent={Link}
-                >
-                  Research a company
-                </Button>
-              )}
-            </div>
+            {canWrite && (
+              <Button
+                icon={Plus}
+                variant="primary"
+                href={`/${org}/analyze`}
+                linkComponent={Link}
+              >
+                Research a company
+              </Button>
+            )}
           </>
         }
       />
@@ -508,7 +506,7 @@ export function OpportunityTable({
       {staleOnly && (
         <p className="mt-3 text-caption text-fg-muted">
           Found {STALE_AFTER_DAYS}+ days ago, never contacted, and no trigger in the last 90 days.
-          Select them and archive to clear the backlog — archiving records no reason and teaches the
+          Select them and archive to clear the backlog. Archiving records no reason and teaches the
           learning loop nothing. Discovery that paused for a full backlog resumes on its next run.
         </p>
       )}
@@ -708,7 +706,7 @@ function EnrollPanel({
               {campaigns.map((c) => (
                 <option key={c.id} value={c.id} disabled={!c.sendable}>
                   {c.name} · {c.status} · autonomy {c.autonomyLevel}
-                  {c.sendable ? "" : " — no email step yet"}
+                  {c.sendable ? "" : " · no email step yet"}
                 </option>
               ))}
             </Select>

@@ -321,7 +321,7 @@ function ItemCard({
                 </>
               ) : opportunityHref ? (
                 <Link href={`${opportunityHref}#decision-makers`} className="hl-focusable rounded-sm underline underline-offset-2">
-                  No contact yet — find one
+                  No contact yet, find one
                 </Link>
               ) : (
                 "No contact yet"

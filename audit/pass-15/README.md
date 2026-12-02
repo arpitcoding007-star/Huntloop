@@ -1,4 +1,4 @@
-# Pass 15 — index
+# Pass 15: index
 
 **Date** 2026-11-01 · **Commit audited** `8021d3f` (main) + uncommitted working tree · **Command** `/audit full`
 

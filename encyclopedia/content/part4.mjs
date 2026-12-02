@@ -272,7 +272,7 @@ export const PART4 = [
       where: "Learn → Performance · /[org]/performance",
       w: "The results screen: the funnel with comparison against the previous period, reply rate, meeting rate, time to an answer, pipeline value, why deals ended, stalled deals, pace against goals, where replies come from, and what it cost.",
       l: "Your sales report card, calculated, not estimated.",
-      h: "A rate with nothing to divide by shows “—”, not 0%. Results break down by priority, channel, source, trigger, owner and product, counting replies, meetings and wins. “Me / Everyone” switches between your work and the team’s.",
+      h: "A rate with nothing to divide by shows “–”, not 0%. Results break down by priority, channel, source, trigger, owner and product, counting replies, meetings and wins. “Me / Everyone” switches between your work and the team’s.",
       c: ["activation", "goals", "perf-summary", "perf-export", "share-report", "attribution"],
     }),
     E("activation", "Is the loop working? (activation)", "B", "", {

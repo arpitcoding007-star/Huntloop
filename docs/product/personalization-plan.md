@@ -1,6 +1,6 @@
-# Personal mode, adaptive onboarding and the learning layer — implementation plan
+# Personal mode, adaptive onboarding and the learning layer: implementation plan
 
-Status: **Implemented on branch `feat/personal-learning`** (2026-10-07) — K0–K4 and K6 shipped, K5 partly (research-focus learning and recurring-task digests deferred). The live record, with every screen and action, is COMMAND.md §16.3-K, §1.1.10, §10.8.
+Status: **Implemented on branch `feat/personal-learning`** (2026-10-07). K0–K4 and K6 shipped, K5 partly (research-focus learning and recurring-task digests deferred). The live record, with every screen and action, is COMMAND.md §16.3-K, §1.1.10, §10.8.
 
 ## 1. Goal
 
@@ -54,7 +54,7 @@ Deliberately **not** included: inferring sensitive attributes (age, gender, heal
 | **This task only** | The request payload (draft request, assistant turn, analyze run). **Never written to `memories`** | Ends with the task | "Make this one formal, it's a CFO" |
 | **Long-term** | Stated or learned, `status = 'active'` | Persistent | Any of the first two once confirmed |
 
-A "this task only" instruction gets a **Remember this** button that promotes it to stated. Repeating the same task-only instruction 3 times creates a learned *proposal* ("You've asked for formal tone with CFOs three times — always do that?").
+A "this task only" instruction gets a **Remember this** button that promotes it to stated. Repeating the same task-only instruction 3 times creates a learned *proposal* ("You've asked for formal tone with CFOs three times, always do that?").
 
 ## 5. Data model changes
 
@@ -145,7 +145,7 @@ A **typed catalog** in `apps/web/lib/questions/catalog.ts`, not free model gener
   unlocks: ['personalize_message'], writesTo: { category: 'writing_style', appliesTo: ['personalize_message'] } }
 ```
 
-`nextQuestion(ctx, surface)` returns at most one question for the current surface. It respects the budget (1 per screen, 3 per day by default), `user_questions` state and `skipIf`. A model may **rephrase** a question with context ("You're writing to a hospital — should I mention HIPAA?") but cannot invent new keys. This keeps it testable and prevents question spam.
+`nextQuestion(ctx, surface)` returns at most one question for the current surface. It respects the budget (1 per screen, 3 per day by default), `user_questions` state and `skipIf`. A model may **rephrase** a question with context ("You're writing to a hospital. Should I mention HIPAA?") but cannot invent new keys. This keeps it testable and prevents question spam.
 
 Surfaces: onboarding (task-first), first draft review, first ICP edit, Analyze a URL, Ask Huntloop, an empty dashboard. Answers are written as `stated` memories.
 
@@ -192,7 +192,7 @@ On each AI output, a "Written with ▸" disclosure lists applied items with **Do
 | **K2 Control center** | `/settings/you`; "Written with" disclosure on drafts and assistant answers; Remember this / Don't use this; pause learning | M | Low | Yes: people can already state preferences |
 | **K3 Learn from corrections** | Signal capture for draft edit/reject/regenerate and assistant corrections; deterministic style learner; `infer_preferences` task; reinforcement, contradiction, decay; "I noticed…" notices | L | Medium (AI output quality, cost) | Yes: the self-learning promise |
 | **K4 Just-in-time questions** | Catalog, planner, budget, surfaces; onboarding questions moved into the catalog | M | Low | Yes |
-| **K5 Broader learning** | Research patterns (what they analyse, which fields they open), output formats, filters/sorts as defaults, recurring tasks ("You check new hot opportunities every Monday — put them in your digest?"), high-risk proposals for targeting from overrides | L | Medium | Yes |
+| **K5 Broader learning** | Research patterns (what they analyse, which fields they open), output formats, filters/sorts as defaults, recurring tasks ("You check new hot opportunities every Monday. Put them in your digest?"), high-risk proposals for targeting from overrides | L | Medium | Yes |
 | **K6 Measurement** (runs from K0) | Per-user edit-distance trend, regenerate rate, undo rate, questions/day, time-to-first-value; eval set for `infer_preferences` in `packages/ai/scripts/verify-tasks.ts` | S–M | Low | Proves it |
 
 Order: **K0 → K1 → K2 → K3 → K4 → K5**, with K6 instrumented from K0. K2 comes before K3 deliberately: people must be able to see and undo what is learned before anything learns automatically.

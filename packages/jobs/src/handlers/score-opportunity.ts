@@ -602,7 +602,7 @@ async function loadRules(ctx: JobContext, icpId: string): Promise<ScoringRule[]>
       });
     } catch (e) {
       console.error(
-        `score_opportunity: rule ${row.id} was skipped — ` +
+        `score_opportunity: rule ${row.id} was skipped: ` +
           `${e instanceof Error ? e.message : String(e)}`,
       );
     }

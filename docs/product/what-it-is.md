@@ -1,5 +1,5 @@
 ---
-description: The product in one page — what it does, why it exists, what makes it different.
+description: The product in one page. What it does, why it exists, what makes it different.
 ---
 
 # What Huntloop is
@@ -9,7 +9,7 @@ description: The product in one page — what it does, why it exists, what makes
 ## The problem
 
 A B2B seller's day has two hard parts, and prospecting tools mostly solve the
-easy one. Finding companies that *match a filter* is a solved commodity —
+easy one. Finding companies that *match a filter* is a solved commodity:
 Apollo, ZoomInfo and a dozen others sell lists. What is not solved is knowing
 **which of those companies is worth a message today, and what to say in it.**
 
@@ -23,10 +23,10 @@ Huntloop treats an opportunity as a **claim that has to be evidenced**.
 
 1. It learns your **product** and your **ideal customer profile** from your own
    website and your edits.
-2. It **discovers** companies — from a provider search built out of the ICP,
+2. It **discovers** companies, from a provider search built out of the ICP,
    from monitored **sources** (feeds, sites), and from CSV import.
 3. It **enriches** them, recording every field with where it came from.
-4. It watches for **triggers** — hiring, funding, launches, what a source said.
+4. It watches for **triggers**: hiring, funding, launches, what a source said.
 5. It **qualifies** each company against your ICP with a model, producing eight
    named score dimensions, a priority, and a "why now" that cites evidence.
 6. It ranks the **buyers** inside that company by fit, not by seniority alone.
@@ -71,13 +71,13 @@ trail of evidence rows that each say whether they are a **fact**, an
 * **Not a CRM.** It pushes to HubSpot; it does not replace one.
 * **Not an email-sending service.** You connect your own Gmail or Outlook
   mailbox. There is no shared sending infrastructure and no deliverability
-  tooling — [deliberately](../decisions/README.md).
+  tooling: [deliberately](../decisions/README.md).
 * **Not a data vendor.** Providers are pluggable behind a seam
   (`packages/providers`); Huntloop owns the judgement, not the raw data.
 * **Not a lead database.** There is no `leads` table and there will not be one.
 
 ## Related
 
-* [Vision and principles](vision-and-principles.md) — the rules and why they exist
-* [Core workflows](core-workflows.md) — how the loop actually runs
-* [Feature reference](features.md) — the complete capability table with status
+* [Vision and principles](vision-and-principles.md): the rules and why they exist
+* [Core workflows](core-workflows.md): how the loop actually runs
+* [Feature reference](features.md): the complete capability table with status

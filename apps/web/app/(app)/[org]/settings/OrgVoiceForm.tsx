@@ -43,11 +43,11 @@ import { saveOrgProfileAction } from "./actions";
  * field states the default and states what zero means.
  */
 const TONE_LABEL: Record<OrgTone, string> = {
-  direct: "Direct — get to the point in the first sentence",
-  warm: "Warm — interested, without flattery",
-  formal: "Formal — full sentences, no contractions",
-  technical: "Technical — concrete about mechanism, no marketing",
-  plain: "Plain — no jargon, nothing that needs explaining",
+  direct: "Direct: get to the point in the first sentence",
+  warm: "Warm: interested, without flattery",
+  formal: "Formal: full sentences, no contractions",
+  technical: "Technical: concrete about mechanism, no marketing",
+  plain: "Plain: no jargon, nothing that needs explaining",
 };
 
 export function OrgVoiceForm({
@@ -134,7 +134,7 @@ export function OrgVoiceForm({
 
         <Field
           label="Competitors"
-          hint="One per line. Given as context so a message does not claim to beat one without evidence — not a list of words to avoid."
+          hint="One per line. Given as context so a message does not claim to beat one without evidence, not a list of words to avoid."
           error={fieldErrors.competitors}
         >
           {(a) => (
@@ -151,7 +151,7 @@ export function OrgVoiceForm({
 
         <Field
           label="Where you sell"
-          hint="One per line. Used for spelling and date conventions, not as a filter — who you sell to is the ICP's job."
+          hint="One per line. Used for spelling and date conventions, not as a filter. Who you sell to is the ICP's job."
           error={fieldErrors.targetRegions}
         >
           {(a) => (

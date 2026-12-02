@@ -1,5 +1,5 @@
 ---
-description: The Huntloop design system — tokens, layout, components, patterns, accessibility, and the rules every new screen follows.
+description: The Huntloop design system. Tokens, layout, components, patterns, accessibility, and the rules every new screen follows.
 ---
 
 # Design system
@@ -125,7 +125,7 @@ Inside a component, use the plain scale: 4 to 8px between an icon and its label,
 | `rounded-callout` | 12 | Notes, large buttons |
 | `rounded-lg` | 16 | Cards, panels |
 | `rounded-xl` | 24 | Modals, drawers |
-| `rounded-full` | — | Badges, avatars, dots |
+| `rounded-full` | – | Badges, avatars, dots |
 
 Nested corners are concentric: a child's radius is the parent's radius minus the padding between them.
 

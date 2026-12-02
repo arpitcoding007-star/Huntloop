@@ -300,12 +300,12 @@ flowchart LR
 |---|---|---|---|
 | 1 | `/welcome` "First, who are you?" | Pick your kind of work. **Continue**. | `saveYou` saves it to your profile. |
 | 2 | `/welcome/start` "What do you want to get done first?" | Pick one. **Continue**. | Remembered for ordering your home screen. A personal workspace may be created for you (`startFirstJob`). |
-| 3 | `/welcome/company` | Type your website → **Research my company**. Check what it read → **Looks right — continue**, or **Start over**. If your colleagues already have a workspace on your company's domain, you can **Ask to join** instead. | `researchCompanyAction` creates the workspace (`create_organization`), reads your site with AI, and drafts your product. A workspace is offered for joining only if one of its owners or admins has a confirmed email at that domain (SEC-302). |
+| 3 | `/welcome/company` | Type your website → **Research my company**. Check what it read → **Looks right: continue**, or **Start over**. If your colleagues already have a workspace on your company's domain, you can **Ask to join** instead. | `researchCompanyAction` creates the workspace (`create_organization`), reads your site with AI, and drafts your product. A workspace is offered for joining only if one of its owners or admins has a confirmed email at that domain (SEC-302). |
 | 4 | `/welcome/goals` "What do you want Huntloop to do?" | Choose goals. **Continue**. | Saved on the workspace. |
 | 5 | `/welcome/icp` "Who should we hunt for?" | Huntloop drafts your **ideal customer profile** from your site: who they are, what makes them ready to buy, who to reach, who is never a fit. Edit any field, **Add** items, **Preview what these add**, **Redraft from my website**, or **Build it myself**. **Continue to sources**. | `draftIcpAction` (AI), `estimateReachAction` and `previewLookAlikesAction` (a provider call, limited per day). Saved to `icps`. |
 | 6 | `/welcome/sources` "Where should we look?" | Huntloop recommends sources. Keep them, **Add your own source**, or **Carry on without sources**. **Start hunting**. | `recommendSourcesAction` (AI). Saved to `sources`. |
-| 7 | `/welcome/building` "Building your workspace…" | Watch five stages run (each shows Running, Done, Skipped or Failed), or **Skip — open my workspace**. | `runStageAction` runs discovery, enrichment, research, scoring and why-now. Each stage can fail on its own without stopping the others. **Continue in background** hands the rest to the engine. |
-| — | `/welcome/review` | See what cleared the bar. **Take me to my workspace**, or jump to **Connect a mailbox**, **Import my accounts**, **Invite a teammate**, **Read the proposed rules**. | `finishOnboarding` marks onboarding complete. |
+| 7 | `/welcome/building` "Building your workspace…" | Watch five stages run (each shows Running, Done, Skipped or Failed), or **Skip. Open my workspace**. | `runStageAction` runs discovery, enrichment, research, scoring and why-now. Each stage can fail on its own without stopping the others. **Continue in background** hands the rest to the engine. |
+| – | `/welcome/review` | See what cleared the bar. **Take me to my workspace**, or jump to **Connect a mailbox**, **Import my accounts**, **Invite a teammate**, **Read the proposed rules**. | `finishOnboarding` marks onboarding complete. |
 
 **When something fails:** each AI step shows "We couldn't draft your profile"
 (or similar) with the reason. "The model refused" and "AI is not configured"
@@ -525,7 +525,7 @@ created, first hot or warm opportunity, first email sent, first reply, first
 meeting), each with the date it first happened and the day since sign-up. The
 next step is highlighted with what to do and a **Go there** link. Below it,
 the last 30 days: sent, replies, reply rate, the share of AI drafts rejected,
-and meetings. A rate with nothing to divide by shows "—", not 0%. The badge
+and meetings. A rate with nothing to divide by shows ", ", not 0%. The badge
 reads **Activated** once the first email went out within 7 days of sign-up.
 It is the whole workspace, whatever "Me / Everyone" is set to. Reads the
 `org_activation` view (`getActivation`).
@@ -907,7 +907,7 @@ and what changed afterwards: [docs/status](docs/status/README.md).
 
 | # | Blocker | Who |
 |---|---|---|
-| 1 | ~~Apply migrations 0048 → 0056 to production~~ Done: production runs every migration through 0074, and the Migrate database workflow applies new ones on push | — |
+| 1 | ~~Apply migrations 0048 → 0056 to production~~ Done: production runs every migration through 0074, and the Migrate database workflow applies new ones on push | – |
 | 2 | One live run with real keys (Anthropic, Apollo, Hunter, ZeroBounce, Gmail/Graph, HubSpot) | Owner |
 | 3 | Set `CRON_SECRET` (Vercel and GitHub) and `HUNTLOOP_URL` = `https://huntloop.pro` (the `www` host redirects, which the tick treats as a failure), then move the tick to Inngest. See [The heartbeat](docs/operations/heartbeat.md) | Owner |
 | 4 | Seven legal facts for the legal pages (`LEGAL-01`) | Owner / counsel |

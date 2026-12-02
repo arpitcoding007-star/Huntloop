@@ -83,7 +83,7 @@ export function ProductList({
                         </span>
                       )}
                       <span className="mt-1.5 line-clamp-2 block text-caption leading-normal text-fg-secondary">
-                        {p.description || "No description yet — what it does is what every fit is judged against."}
+                        {p.description || "No description yet. What it does is what every fit is judged against."}
                       </span>
                     </button>
                     <dl className="mt-2 space-y-0.5 text-caption">

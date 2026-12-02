@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
     if (!text) {
       return refuse(
         kind === "pdf"
-          ? "That PDF has no text layer — it is probably scanned images. Paste the text instead."
+          ? "That PDF has no text layer. It is probably scanned images. Paste the text instead."
           : "That Word file has no text in it.",
       );
     }

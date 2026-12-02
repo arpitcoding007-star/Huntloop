@@ -336,7 +336,7 @@ function CampaignCard({
     <Card>
       <CardHeader
         title={campaign.name}
-        description={`${autonomy.label} — ${autonomy.what}`}
+        description={`${autonomy.label} – ${autonomy.what}`}
         actions={
           canWrite ? (
             <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
@@ -817,7 +817,7 @@ function CampaignForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               disabled={!canWrite || pending}
-              placeholder="Agent infrastructure — Q3"
+              placeholder="Agent infrastructure: Q3"
             />
           )}
         </Field>
@@ -838,7 +838,7 @@ function CampaignForm({
                 >
                   {AUTONOMY.map((l) => (
                     <option key={l.level} value={l.level}>
-                      {l.level} — {l.label}
+                      {l.level} – {l.label}
                     </option>
                   ))}
                 </Select>
@@ -963,7 +963,7 @@ function EnrollmentList({
             <>
               {parked > 0 && (
                 <p className="border-b border-line-subtle bg-warning-surface px-3 py-2 text-caption text-warning-text">
-                  {parked} waiting for a person — each says why.
+                  {parked} waiting for a person. Each says why.
                 </p>
               )}
               <List>

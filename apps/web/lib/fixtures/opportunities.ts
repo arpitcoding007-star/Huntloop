@@ -78,7 +78,7 @@ export const OPPORTUNITIES: OpportunityFixture[] = [
       "Strong ICP fit, a problem stated in the founder's own words, and a funding trigger three days old.",
     score: 91,
     scoreExplanation:
-      "Series A closed this week, and the launch post names custody permissions as an open problem — the exact gap the product closes.",
+      "Series A closed this week, and the launch post names custody permissions as an open problem. The exact gap the product closes.",
     confidence: "medium",
     dimensions: [
       { label: "ICP fit", value: 94 },
@@ -171,7 +171,7 @@ export const OPPORTUNITIES: OpportunityFixture[] = [
         observedAt: "2026-08-09",
       },
       {
-        claim: "Which wallet architecture they use today — MPC, multisig, or other.",
+        claim: "Which wallet architecture they use today: MPC, multisig, or other.",
         kind: "unknown",
       },
       {
@@ -180,9 +180,9 @@ export const OPPORTUNITIES: OpportunityFixture[] = [
       },
     ],
     triggers: [
-      { type: "Funding — Series A", date: "2026-08-08", strength: 90 },
+      { type: "Funding: Series A", date: "2026-08-08", strength: 90 },
       { type: "Product launch", date: "2026-08-08", strength: 72 },
-      { type: "Hiring — 2 backend engineers", date: "2026-07-30", strength: 54 },
+      { type: "Hiring: 2 backend engineers", date: "2026-07-30", strength: 54 },
     ],
   },
   {
@@ -214,7 +214,7 @@ export const OPPORTUNITIES: OpportunityFixture[] = [
     trigger: "Hiring 2 integration engineers",
     triggerDate: "2026-08-01",
     whyThisCompany:
-      "Their own job spec describes maintaining 40+ carrier integrations by hand — the work this product automates.",
+      "Their own job spec describes maintaining 40+ carrier integrations by hand. The work this product automates.",
     whatTheyDo:
       "Freight forwarding across European road and sea routes, with a partner network that each expose their own booking and tracking APIs.",
     identifiedProblem:
@@ -223,7 +223,7 @@ export const OPPORTUNITIES: OpportunityFixture[] = [
       "No integration platform in evidence. The hiring signal suggests headcount is the current answer.",
     currentApproach: "In-house, maintained by hand across 40+ carriers.",
     whyNow:
-      "They are hiring for the problem right now, which means budget exists — but as headcount, not software. That is a competing spend, and it closes once the roles are filled.",
+      "They are hiring for the problem right now, which means budget exists, but as headcount, not software. That is a competing spend, and it closes once the roles are filled.",
     potentialUseCase:
       "Replace hand-maintained carrier adapters with a managed integration layer, freeing the two roles for routing work.",
     outreachAngle:
@@ -271,7 +271,7 @@ export const OPPORTUNITIES: OpportunityFixture[] = [
       { claim: "Who owns the integration budget.", kind: "unknown" },
     ],
     triggers: [
-      { type: "Hiring — integration engineers", date: "2026-08-01", strength: 54 },
+      { type: "Hiring: integration engineers", date: "2026-08-01", strength: 54 },
     ],
   },
   {
@@ -318,8 +318,8 @@ export const OPPORTUNITIES: OpportunityFixture[] = [
       "There is no why-now. The approval was in April and nothing has followed it. Contacting today would be contacting on a stale signal.",
     potentialUseCase: "Not established.",
     outreachAngle:
-      "None recommended yet. Wait for a second signal — a hiring post, a launch, or a public statement of the problem.",
-    recommendedAction: "Keep monitoring — no reason to contact today",
+      "None recommended yet. Wait for a second signal: a hiring post, a launch, or a public statement of the problem.",
+    recommendedAction: "Keep monitoring. No reason to contact today",
     buyers: [],
     evidence: [
       {

@@ -74,7 +74,7 @@ export function SpendTable({
       width: "96px",
       align: "right",
       render: (run) => (
-        <span className="hl-tabular text-fg">{formatMoney[run.id] ?? "—"}</span>
+        <span className="hl-tabular text-fg">{formatMoney[run.id] ?? "–"}</span>
       ),
     },
     {
@@ -98,7 +98,7 @@ export function SpendTable({
       align: "right",
       render: (run) => (
         <span className="hl-tabular text-caption text-fg-muted">
-          {run.latencyMs === null ? "—" : `${(run.latencyMs / 1000).toFixed(1)}s`}
+          {run.latencyMs === null ? "–" : `${(run.latencyMs / 1000).toFixed(1)}s`}
         </span>
       ),
     },

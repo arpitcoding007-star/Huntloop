@@ -637,7 +637,7 @@ export async function reconfirmNeedAction(org: string, needId: string): Promise<
     if (error) return fail(`That could not be confirmed: ${error.message}`);
     if (!data) return fail("That request can no longer be reopened.");
     revalidate(org);
-    return ok(undefined, "Confirmed — suppliers see it as current.");
+    return ok(undefined, "Confirmed: suppliers see it as current.");
   });
 }
 
@@ -876,7 +876,7 @@ export async function reportOutcomeAction(
     const { error } = await db.rpc("exchange_report_outcome", { p_intro: id.data, p_outcome: o, p_reason: r.data || null });
     if (error) return fail(error.message);
     revalidateIntros(org, id.data);
-    return ok(undefined, "Outcome recorded. Thank you — it is how matching learns.");
+    return ok(undefined, "Outcome recorded. Thank you, it is how matching learns.");
   });
 }
 

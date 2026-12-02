@@ -38,7 +38,7 @@ export default async function InvitePage({
         <p className="text-ui text-fg-secondary">
           This deployment is running on demo data, so there are no
           organisations to join. Connect Supabase and run the migrations
-          first — see SETUP.md.
+          first. See SETUP.md.
         </p>
       </Shell>
     );
@@ -61,7 +61,7 @@ export default async function InvitePage({
       <p className="text-ui text-fg-secondary">
         You are signed in as{" "}
         <span className="font-medium text-fg">{data.user.email}</span>. An
-        invitation can only be accepted by the address it was sent to — if that
+        invitation can only be accepted by the address it was sent to. If that
         is not this one,{" "}
         {/* A form, because sign-out is POST-only; a link answered 405 (M-16). */}
         <form method="post" action="/auth/signout" className="inline">

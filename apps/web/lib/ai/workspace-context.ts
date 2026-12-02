@@ -185,7 +185,7 @@ export async function gatherWorkspaceRecords(
   records.push({
     ref: "pipeline:stages",
     type: "pipeline",
-    title: focus ? `Pipeline by stage — ${focus.name}` : "Pipeline by stage",
+    title: focus ? `Pipeline by stage: ${focus.name}` : "Pipeline by stage",
     facts: [
       ...[...byStage].map(
         ([stage, s]) => `${stage}: ${s.count}${s.value ? `, $${Math.round(s.value / 100).toLocaleString()} recorded value` : ""}`,

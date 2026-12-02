@@ -76,7 +76,7 @@ export async function GET(
       origin,
       "/",
       "That mailbox connection could not be matched to a request from this browser. " +
-        "It may have taken too long — start it again from Outreach.",
+        "It may have taken too long. Start it again from Outreach.",
     );
   }
 

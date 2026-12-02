@@ -62,8 +62,8 @@ export function FitCard({ org, intel }: { org: string; intel: CompanyIntel }) {
                         ? `Matches “${row.actual}”, which your profile lists as not a fit.`
                         : "Matches nothing on your not-a-fit list."
                       : row.actual
-                        ? `${row.actual} — wanted ${row.wanted.slice(0, 4).join(", ")}`
-                        : `Not on file — wanted ${row.wanted.slice(0, 4).join(", ")}`}
+                        ? `${row.actual}, wanted ${row.wanted.slice(0, 4).join(", ")}`
+                        : `Not on file, wanted ${row.wanted.slice(0, 4).join(", ")}`}
                   </span>
                   <Badge variant={status === "match" ? "success" : status === "miss" ? (exclusion ? "danger" : "warning") : "neutral"}>
                     {exclusion ? (status === "miss" ? "Excluded" : "Clear") : STATUS_LABEL[status]}
@@ -214,7 +214,7 @@ export function RaiseConfidenceCard({
       <CardHeader title="What would raise confidence" />
       <CardBody className="space-y-3">
         {items.length === 0 ? (
-          <p className="text-ui text-fg-muted">Nothing outstanding — every criterion and dimension is established.</p>
+          <p className="text-ui text-fg-muted">Nothing outstanding. Every criterion and dimension is established.</p>
         ) : (
           <ul className="space-y-1">
             {items.map((item) => (

@@ -1,5 +1,5 @@
 ---
-description: The vendor seam — six capabilities, three adapters, and the four layers that stop a surprise invoice.
+description: The vendor seam. Six capabilities, three adapters, and the four layers that stop a surprise invoice.
 ---
 
 # Data providers
@@ -15,10 +15,10 @@ Every type in `contract.ts` is Huntloop-shaped. An adapter turns a vendor's
 response into those types and those types into a vendor's request; a caller's
 job is never to know which vendor answered.
 
-`PRV-CHK` in `scripts/audit.mjs` enforces it mechanically — the string
+`PRV-CHK` in `scripts/audit.mjs` enforces it mechanically, the string
 `"apollo"` may not appear in an import path or a type name outside the adapters
 directory. **The test of whether this worked:** deleting `adapters/apollo.ts`
-should break the build in exactly one place — the registry.
+should break the build in exactly one place, the registry.
 {% endhint %}
 
 ## Six capabilities
@@ -34,7 +34,7 @@ not.
 | `person.search` | 7 d | |
 | `person.match` | 30 d | An address is stable while the person is in the role |
 | `email.verify` | 90 d | A mailbox that accepts mail today almost certainly will in three months |
-| `company.signals` | 48 h | The opposite end from `company.enrich`, deliberately — a hiring signal is only useful while it is current |
+| `company.signals` | 48 h | The opposite end from `company.enrich`, deliberately. A hiring signal is only useful while it is current |
 
 ## Three adapters
 
@@ -54,20 +54,20 @@ An earlier design **sniffed the vendor from the shape of the key** rather than
 using a second env var, to avoid "a live deployment sending Hunter's key to
 Apollo's endpoint and reporting *no results* rather than *wrong
 credentials*". That reasoning was right for one optional capability with two
-vendors. It does not survive six capabilities across three vendors — there is
+vendors. It does not survive six capabilities across three vendors, there is
 no shape of a single key that expresses "Apollo for search, Hunter for email
 finding, ZeroBounce for verification".
 
 So explicit variables came back, and the failure they were avoiding is
 addressed **directly**: `verifyCredentials()` is called at configuration time,
 and a key that does not work says *"wrong credentials"*. That is a stronger
-guarantee than sniffing gave — it catches an expired key, a revoked key, and a
+guarantee than sniffing gave. It catches an expired key, a revoked key, and a
 key for the right vendor on the wrong account, none of which sniffing could see.
 
 {% hint style="warning" %}
 `.env.example` still carries the *old* argument ("There is deliberately no
 `ENRICHMENT_PROVIDER` variable… the vendor is chosen from the shape of the
-key"). That comment is **outdated** — the registry routes `ENRICHMENT_API_KEY`
+key"). That comment is **outdated**. The registry routes `ENRICHMENT_API_KEY`
 to Hunter unconditionally. Recorded in
 [Documentation vs. code](../status/README.md).
 {% endhint %}
@@ -75,7 +75,7 @@ to Hunter unconditionally. Recorded in
 ## The call pipeline
 
 The order **is** the design, which is why it is one function and not five
-composable middlewares — a composition mechanism would let somebody change the
+composable middlewares: a composition mechanism would let somebody change the
 order without noticing.
 
 ```mermaid
@@ -113,7 +113,7 @@ a third attempt eight seconds after the first is past almost every transient
 failure while still inside a job's own deadline.
 
 The retry policy is uniform precisely because `call.ts` never sees a URL, a
-header or a JSON body — only an adapter method and a promise.
+header or a JSON body, only an adapter method and a promise.
 
 ## Seven outcomes, and why none can be collapsed
 
@@ -125,7 +125,7 @@ budget, the breaker and the health view all read that column.
 | `ok` | The provider answered |
 | `cache_hit` | Served from cache; zero credits |
 | `partial` | The provider returned fewer rows than asked **because it hit a limit** |
-| `empty` | The provider has nothing — a complete answer |
+| `empty` | The provider has nothing, a complete answer |
 | `rate_limited` | Retryable |
 | `failed` | Not retryable within this call |
 | `refused` | Never made; carries a `RefusalReason` |
@@ -176,7 +176,7 @@ Apollo credits, as the adapter declares them:
 | Organization search | 1 |
 | Organization enrich | 1 |
 | People search | 1 |
-| **Person match (reveal)** | **2** — a contact point is the expensive part |
+| **Person match (reveal)** | **2**: a contact point is the expensive part |
 | Job postings | 1 |
 
 {% hint style="warning" %}
@@ -190,7 +190,7 @@ relying on the budget arithmetic.
 Every field on `ProviderCompany` is nullable except the two that make it an
 entity at all. A provider that has a name and nothing else has still told us
 something; a type that demanded an industry would force an adapter to **invent
-one** — the epistemic rule broken inside a type definition.
+one**: the epistemic rule broken inside a type definition.
 
 Domains are canonicalised by the adapter (`packages/db/src/identity.ts`) and
 set to `null` when unusable.
@@ -203,6 +203,6 @@ if Apollo refuses `company.enrich`, nothing tries a second vendor. Listed in
 
 ## Related
 
-* [CRM integration](crm.md) — deliberately *not* shaped like this
+* [CRM integration](crm.md): deliberately *not* shaped like this
 * [Plans, quotas and billing](../product/plans-and-quotas.md)
 * [Environment variables](../developer/environment-variables.md)

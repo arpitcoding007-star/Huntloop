@@ -322,7 +322,7 @@ export function validateRule(
   }
 
   if (rule.effect === "veto" && (rule.weight !== null || rule.floorPriority !== null)) {
-    throw new InvalidRuleError("A veto takes no weight and no floor — it excludes.");
+    throw new InvalidRuleError("A veto takes no weight and no floor, it excludes.");
   }
 }
 

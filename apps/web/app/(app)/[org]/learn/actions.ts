@@ -290,7 +290,7 @@ export async function approveFindingAction(
         "Approved, and added to Memory. Everything Huntloop writes from now on reads it." + testing,
       );
     }
-    return ok<Applied>({ applied: null }, "Approved. Nothing to apply — this one was for you to read.");
+    return ok<Applied>({ applied: null }, "Approved. Nothing to apply. This one was for you to read.");
   });
 }
 

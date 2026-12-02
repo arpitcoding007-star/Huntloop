@@ -283,7 +283,7 @@ export async function getPerformance(
           now,
         ),
         partial: capped.length
-          ? `Figures are based on the most recent ${capped.join(", ")} only — this workspace has more than one screen reads at once.`
+          ? `Figures are based on the most recent ${capped.join(", ")} only. This workspace has more than one screen reads at once.`
           : null,
       };
     },

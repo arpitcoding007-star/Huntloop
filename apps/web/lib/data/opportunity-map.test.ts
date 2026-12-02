@@ -51,7 +51,7 @@ const score = (over: Partial<ScoreRow> = {}): ScoreRow => ({
   ...over,
 });
 
-describe("dimensionsOf — §78, an unmeasured dimension is not a zero", () => {
+describe("dimensionsOf: §78, an unmeasured dimension is not a zero", () => {
   it("renders a NULL dimension as 'unknown', never as 0", () => {
     const dims = dimensionsOf(
       score({ buying_likelihood: null, decision_maker_accessibility: null }),
@@ -80,7 +80,7 @@ describe("dimensionsOf — §78, an unmeasured dimension is not a zero", () => {
   });
 });
 
-describe("personaCoverage — the buying group (ML-36)", () => {
+describe("personaCoverage: the buying group (ML-36)", () => {
   const person = (id: string, persona: string | null, points: { value: string; verification_status: string }[] = []) => ({
     id,
     first_name: id,
@@ -127,7 +127,7 @@ describe("personaCoverage — the buying group (ML-36)", () => {
   });
 });
 
-describe("scoreHistory — how the score moved (ML-35)", () => {
+describe("scoreHistory: how the score moved (ML-35)", () => {
   it("lists every scoring newest first, with the change and the dimensions that moved", () => {
     const h = scoreHistory([
       score({ computed_at: "2026-08-03T00:00:00Z", score: 82, trigger_strength: 80 }),
@@ -157,7 +157,7 @@ describe("scoreHistory — how the score moved (ML-35)", () => {
   });
 });
 
-describe("latestScore — §58 keeps history rather than clobbering", () => {
+describe("latestScore: §58 keeps history rather than clobbering", () => {
   it("picks the newest by computed_at, not the first returned", () => {
     const rows = [
       score({ score: 10, computed_at: "2026-01-01T00:00:00Z" }),
@@ -181,7 +181,7 @@ describe("latestScore — §58 keeps history rather than clobbering", () => {
   });
 });
 
-describe("liveTriggers — soft deletes under an embedded select", () => {
+describe("liveTriggers: soft deletes under an embedded select", () => {
   const t = (type: string, date: string, deleted: string | null = null) => ({
     trigger_type: type,
     event_date: date,
@@ -209,7 +209,7 @@ describe("liveTriggers — soft deletes under an embedded select", () => {
   });
 });
 
-describe("isUuid — a URL segment meets a uuid column", () => {
+describe("isUuid: a URL segment meets a uuid column", () => {
   it("accepts a real uuid", () => {
     expect(isUuid("b08fc3ca-83d8-4d99-afc8-c2fd949d81fe")).toBe(true);
     expect(isUuid("B08FC3CA-83D8-4D99-AFC8-C2FD949D81FE")).toBe(true);
@@ -248,7 +248,7 @@ describe("statusLabel", () => {
   });
 });
 
-describe("recommendedAction — derived from what is on the page", () => {
+describe("recommendedAction: derived from what is on the page", () => {
   it("does not recommend contacting a watch-listed company", () => {
     expect(recommendedAction("watch", true)).toMatch(/monitoring/i);
     expect(recommendedAction("watch", false)).toMatch(/monitoring/i);
@@ -269,7 +269,7 @@ describe("recommendedAction — derived from what is on the page", () => {
   });
 });
 
-describe("byPriorityThenScore — the verdict orders the list, not the score", () => {
+describe("byPriorityThenScore: the verdict orders the list, not the score", () => {
   it("puts a low-scoring hot above a high-scoring warm", () => {
     // §78: a strong trigger must not lift a poor-fit company. If this ever
     // sorts by score first, that rule is gone from the primary screen.
@@ -740,7 +740,7 @@ describe("mapDetail", () => {
     expect(mapped.buyers.every((b) => b.fitScore === null)).toBe(true);
   });
 
-  it("names no colleague — an owner is 'You' or nobody in particular", () => {
+  it("names no colleague. An owner is 'You' or nobody in particular", () => {
     // Resolving another member's name means reading auth.users, which the
     // tenant client cannot do and should not: it would expose an org's user
     // directory to every member.
@@ -774,14 +774,14 @@ describe("mapDetail", () => {
 
     expect(mapped.industry).toBe("Industry unknown");
     expect(mapped.location).toBe("Location unknown");
-    expect(mapped.employees).toBe("—");
+    expect(mapped.employees).toBe("–");
     // Null, not a placeholder string: the page renders its own "not
     // established" and marks the section UNKNOWN.
     expect(mapped.whatTheyDo).toBeNull();
   });
 });
 
-describe("TRUST-005 — a missing trigger is absent, not old", () => {
+describe("TRUST-005: a missing trigger is absent, not old", () => {
   it("never calls a trigger fresh when none is on file", () => {
     expect(recommendedAction("hot", true, false)).not.toMatch(/fresh/i);
     expect(recommendedAction("hot", true, true)).toMatch(/fresh/i);

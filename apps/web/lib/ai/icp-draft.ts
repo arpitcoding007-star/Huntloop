@@ -87,7 +87,7 @@ export async function draft(
         ok: false,
         error:
           "The model declined to draft a profile from that research. That is " +
-          "an answer about the request, not an outage — you can build the " +
+          "an answer about the request, not an outage. You can build the " +
           "profile yourself below.",
       };
     }

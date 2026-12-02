@@ -315,7 +315,7 @@ export async function saveQualificationAction(
       live.every((k) => incoming.has(k))
     ) {
       revalidatePath(`/${org}/opportunities`);
-      return ok({ opportunityId }, "Already saved — nothing has changed since.");
+      return ok({ opportunityId }, "Already saved. Nothing has changed since.");
     }
 
     const { error: scoreError } = await db.from("opportunity_scores").insert({

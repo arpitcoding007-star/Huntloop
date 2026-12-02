@@ -101,7 +101,7 @@ export async function research(
         ok: false,
         error:
           "The model declined to research that site. That is an answer about " +
-          "the request, not an outage — try a different URL.",
+          "the request, not an outage. Try a different URL.",
       };
     }
     return {

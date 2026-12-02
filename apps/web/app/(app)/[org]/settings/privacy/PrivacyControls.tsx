@@ -167,7 +167,7 @@ function AboutPeople({
           <p className="text-caption leading-prose text-fg-secondary">
             Contact points, enrichment records and the person row are deleted;
             message bodies are redacted. The suppression record is deliberately
-            kept as a one-way hash of the address — without it, erasing someone
+            kept as a one-way hash of the address. Without it, erasing someone
             would make them contactable again, which is the opposite of what
             they asked for.
           </p>
@@ -269,7 +269,7 @@ function AboutWorkspace({
         <p className="text-caption leading-prose text-fg-muted">
           Companies, opportunities, your ICPs, products and memories in full.
           Evidence, messages, people and AI run records are counted rather than
-          included because they are large — the export says so itself, and any
+          included because they are large: the export says so itself, and any
           of them can be produced separately on request.
         </p>
         <FormMessage result={result} />
@@ -344,7 +344,7 @@ function DangerZone({ org, canOwn, live }: { org: string; canOwn: boolean; live:
           <p className="text-caption leading-prose text-fg-secondary">
             Removes your sign-in and your membership of every workspace. If you
             are the only owner of a workspace that still exists, this is refused
-            and says which one — delete it or make somebody else an owner first.
+            and says which one. Delete it or make somebody else an owner first.
           </p>
           <Field label="Type “delete my account” to confirm" error={fieldErrors.confirmation}>
             {(a) => (

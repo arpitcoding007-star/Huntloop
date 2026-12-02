@@ -1,4 +1,4 @@
-# Pass 21 — raw E: Security, Prod, Perf, Tests, Debt
+# Pass 21: raw E: Security, Prod, Perf, Tests, Debt
 
 Branch `feat/pass-21-loop` @ `dab37db`. Read-only. One production GET (`/api/health`).
 No build/verify run (concurrent run in progress). `npm audit --omit=dev`: 0 vulnerabilities.
@@ -236,4 +236,4 @@ It does not:
 | `DATABASE_URL`, `MIGRATIONS_BASELINE` | GitHub Actions (migrate) | `migrate.yml` fails red. |
 | GitHub `CRON_SECRET` (secret), `HUNTLOOP_URL` and `ENGINE_DRIVER` (variables) | GitHub Actions (tick) | `tick.yml` fails red. |
 | Platform: `VERCEL_ENV`, `NEXT_PUBLIC_VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA`, `VERCEL_REGION`, `VERCEL_PROJECT_PRODUCTION_URL`, `NODE_ENV`, `CI` | Auto | `VERCEL_ENV` decides production gating. |
-| Stale: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (in `.env.example`, unused); `UNSUBSCRIBE_SECRET` (set in `simulate.ts`, unread) | — | — |
+| Stale: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (in `.env.example`, unused); `UNSUBSCRIBE_SECRET` (set in `simulate.ts`, unread) | – | – |

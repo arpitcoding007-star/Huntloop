@@ -85,7 +85,7 @@ describe("an unbuilt destination", () => {
      */
     renderSidebar();
 
-    expect(screen.getByTitle(/companies — not built yet/i)).toBeTruthy();
+    expect(screen.getByTitle(/companies: not built yet/i)).toBeTruthy();
   });
 
   it("leaves built destinations alone", () => {

@@ -48,7 +48,7 @@ const MEMORY_SCOPES: readonly MemoryScope[] = [
 ];
 
 const SCOPE_HELP: Record<MemoryScope, string> = {
-  organization: "Everyone in this organisation. Takes no subject — it is about the org itself.",
+  organization: "Everyone in this organisation. Takes no subject. It is about the org itself.",
   team: "One team. Needs the team it belongs to.",
   user: "Just you. Private: nobody else can read it, admins included.",
   account: "One company. Retrieved whenever that company is in play.",
@@ -106,7 +106,7 @@ export function MemoryManager({
 
       <p className="text-ui text-fg-muted">
         This is the workspace&rsquo;s knowledge, shared by everyone in it. How <em>you</em> like
-        to work — and what Huntloop learned about it — is private, under{" "}
+        to work, and what Huntloop learned about it, is private, under{" "}
         <Link href={`/${org}/settings/you`} className="hl-focusable rounded-sm font-medium text-fg underline decoration-dotted underline-offset-2 hover:text-brand-text">
           Settings → You
         </Link>
@@ -169,7 +169,7 @@ export function MemoryManager({
                 <EmptyState
                   icon={Brain}
                   title="Nothing remembered yet"
-                  description="Standing instructions — how you write, what never to say, which segments to leave alone. Everything Huntloop drafts is written against these."
+                  description="Standing instructions: how you write, what never to say, which segments to leave alone. Everything Huntloop drafts is written against these."
                 />
               </CardBody>
             </Card>
@@ -206,7 +206,7 @@ export function MemoryManager({
           <SectionLabel>What Huntloop worked out</SectionLabel>
           <p className="mt-2 text-caption text-fg-muted">
             Conclusions the product drew from what happened, not things you
-            said. They can be removed but not rewritten — a conclusion edited in
+            said. They can be removed but not rewritten. A conclusion edited in
             place stops being traceable to what produced it.
           </p>
           <div className="mt-3 space-y-3">
@@ -399,7 +399,7 @@ function IngestForm({
     <Card>
       <CardHeader
         title="Add a document"
-        description="A page or a document becomes organisation context — read by every qualification and every message Huntloop writes from now on."
+        description="A page or a document becomes organisation context, read by every qualification and every message Huntloop writes from now on."
       />
       <CardBody className="space-y-5">
         <div className="flex flex-wrap items-center gap-2">
@@ -445,7 +445,7 @@ function IngestForm({
             <Field
               label="File"
               required
-              hint="PDF, Word (.docx), text or markdown, up to 4 MB. Only the text is kept — the file itself is not stored."
+              hint="PDF, Word (.docx), text or markdown, up to 4 MB. Only the text is kept. The file itself is not stored."
               error={fieldErrors.text}
             >
               {(a) => (

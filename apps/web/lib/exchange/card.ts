@@ -95,7 +95,7 @@ export function previewCard(
     { label: "Timeline", value: fields.timeline ?? "Unknown" },
   ];
   if (level >= 3) {
-    rows.push({ label: "Your words", value: fields.summary || "—" });
+    rows.push({ label: "Your words", value: fields.summary || "–" });
     if (fields.mustHaves) rows.push({ label: "Must-haves", value: fields.mustHaves });
   }
   return {
@@ -103,7 +103,7 @@ export function previewCard(
     rows,
     note:
       level >= 3
-        ? "Matched suppliers see this card, including your own words — check them for names or phone numbers. Never your name or workspace until you accept an introduction."
+        ? "Matched suppliers see this card, including your own words. Check them for names or phone numbers. Never your name or workspace until you accept an introduction."
         : "Matched suppliers see only these bands. Never your name, workspace, exact amounts or your own words.",
   };
 }

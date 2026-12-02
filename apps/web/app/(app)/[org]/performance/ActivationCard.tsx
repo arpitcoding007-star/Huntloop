@@ -11,7 +11,7 @@ import type { ActivationSummary } from "../../../../lib/data/activation";
  * reply rate was not measured, which is different from a reply rate of 0%.
  */
 
-const pct = (r: number | null) => (r === null ? "—" : `${Math.round(r * 100)}%`);
+const pct = (r: number | null) => (r === null ? "–" : `${Math.round(r * 100)}%`);
 const date = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 

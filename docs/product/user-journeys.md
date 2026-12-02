@@ -12,20 +12,20 @@ that is called out.
 
 ***
 
-## Journey 1 — Anonymous visitor to first opportunity
+## Journey 1: Anonymous visitor to first opportunity
 
 This is the funnel the landing page was built around: a domain box before a
 signup wall.
 
 ```mermaid
 flowchart TD
-  A["/ landing page — domain input"] --> B{PUBLIC_RESEARCH_ENABLED?}
-  B -->|true| C["/discover — Opus reads the site, no account"]
+  A["/ landing page: domain input"] --> B{PUBLIC_RESEARCH_ENABLED?}
+  B -->|true| C["/discover: Opus reads the site, no account"]
   B -->|false| D["'Create a free account and we'll read yours'"]
   C --> E["/signup"]
   D --> E
   E --> F["Magic link or Google"]
-  F --> G["/welcome — onboarding"]
+  F --> G["/welcome: onboarding"]
   G --> H["/[org]/dashboard"]
 ```
 
@@ -38,7 +38,7 @@ flowchart TD
 
 {% hint style="danger" %}
 `PUBLIC_RESEARCH_ENABLED` puts an **Opus call with web fetching behind an
-unauthenticated endpoint** — the single most expensive misconfiguration in the
+unauthenticated endpoint**: the single most expensive misconfiguration in the
 codebase. It is off unless the value is exactly `"true"`, and it is bounded by
 a hard rolling-24-hour cap (`PUBLIC_RESEARCH_DAILY_LIMIT`, default 200) as well
 as a 5/hour per-source window. Visitor addresses are hashed with
@@ -47,7 +47,7 @@ as a 5/hour per-source window. Visitor addresses are hashed with
 
 ***
 
-## Journey 2 — Onboarding
+## Journey 2: Onboarding
 
 Seven stored steps, five of which the user is asked to *do*. The current step
 lives on `organizations` (`0024`), so onboarding is resumable across devices.
@@ -65,7 +65,7 @@ flowchart LR
 | `icp` | `draft_icp` proposes, the user edits, look-alike preview and reach estimate run live | `icp/`, `draftIcpAction`, `estimateReachAction`, `previewLookAlikesAction` |
 | `sources` | `recommend_sources` proposes feeds/sites to monitor | `sources/`, `recommendSourcesAction` |
 | `building` | **First run.** Five stages, one HTTP request each | `building/`, `packages/jobs/src/first-run.ts` |
-| `review` | The payoff screen — first companies with scores and evidence | `review/`, `finishOnboarding` |
+| `review` | The payoff screen. First companies with scores and evidence | `review/`, `finishOnboarding` |
 
 ### The first-run stages
 
@@ -78,7 +78,7 @@ workspace is still correctly configured. `skipped` is a first-class outcome
 alongside `done` and `failed`.
 
 {% hint style="info" %}
-First run drives the job handlers **directly**, not through the queue —
+First run drives the job handlers **directly**, not through the queue:
 `tick()` claims work for every tenant and in queue order, so it could neither
 guarantee this user's work runs nor report which stage it is at. The handlers
 are the same objects the runner calls, so there is exactly one implementation
@@ -87,7 +87,7 @@ of discovery.
 
 ***
 
-## Journey 3 — The daily loop (the intended steady state)
+## Journey 3: The daily loop (the intended steady state)
 
 ```mermaid
 sequenceDiagram
@@ -101,38 +101,38 @@ sequenceDiagram
   Q-->>Q: scan_source → extract_signals → score_opportunity
   Q-->>Q: schedule_signal_fetches → fetch_company_signals
   Q-->>Q: sync_mailbox → classify_reply → outcome
-  U->>U: Command Center — what changed, what is hot
-  U->>U: Opportunity detail — evidence, buyers, why now
+  U->>U: Command Center: what changed, what is hot
+  U->>U: Opportunity detail: evidence, buyers, why now
   U->>U: Approve a drafted message
   Q-->>Q: schedule_sends → send_message
 ```
 
 **This journey is gated on a clock.** See
-[The heartbeat](../operations/heartbeat.md) — the sweepers are the only thing
+[The heartbeat](../operations/heartbeat.md): the sweepers are the only thing
 that puts periodic work into the queue, and nothing calls them without a cron.
 
 ***
 
-## Journey 4 — Analyze one URL
+## Journey 4: Analyze one URL
 
 The fastest path to value, and the one that needs no provider key.
 
-1. `/[org]/analyze` — paste a company URL.
+1. `/[org]/analyze`: paste a company URL.
 2. `analyzeUrlAction` → rate limit → AI budget → `qualify_opportunity` (Opus).
 3. Eight dimensions, a priority with a reason, cited evidence.
 4. `whyNowAction` → `explain_why_now`.
-5. `saveQualificationAction` — writes a real company and opportunity.
+5. `saveQualificationAction`: writes a real company and opportunity.
 
 That last step is the edge that turns four screens into a loop: an analysis the
 user keeps becomes an opportunity the rest of the product operates on.
 
 ***
 
-## Journey 5 — Engage
+## Journey 5: Engage
 
 ```mermaid
 flowchart TD
-  A[Opportunity list — select] --> B[enrollOpportunitiesAction]
+  A[Opportunity list: select] --> B[enrollOpportunitiesAction]
   B --> C[enrollments row, next_action_at]
   C --> D[advance_enrollments sweeper]
   D --> E[personalize_message → messages row]
@@ -148,15 +148,15 @@ flowchart TD
 
 Guards on the send path, all of them in the database:
 
-* `can_contact()` — suppression list and cadence caps (`0017`)
-* `claim_mailbox_send()` — per-mailbox daily allowance, claimed atomically
+* `can_contact()`: suppression list and cadence caps (`0017`)
+* `claim_mailbox_send()`: per-mailbox daily allowance, claimed atomically
 * `messages.sent_at` is the proof of send; the send is idempotent
-* Unsubscribe is a **public** route — requiring an account to stop being
+* Unsubscribe is a **public** route. Requiring an account to stop being
   emailed is not something this product may do
 
 ***
 
-## Journey 6 — Team
+## Journey 6: Team
 
 | Step | Code |
 |---|---|
@@ -170,6 +170,6 @@ Guards on the send path, all of them in the database:
 
 ## Related
 
-* [Core workflows](core-workflows.md) — the same ground, organised by subsystem
+* [Core workflows](core-workflows.md): the same ground, organised by subsystem
 * [The engine](../architecture/engine.md)
 * [Feature reference](features.md)

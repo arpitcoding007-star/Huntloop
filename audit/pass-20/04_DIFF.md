@@ -11,9 +11,9 @@ This pass covers the panels only. Earlier findings outside the panels (providers
 | ANL-301 activation measure | Fixed (view and card). The reply figures are wrong → PANEL-313 | 0054:78-128 |
 | A11Y-301 | Fixed | e2e a11y passes on every `/demo/*` route (388 passed) |
 | TRUST-301 why-now date | Fixed on the opportunity page. **Still open** on Needs-you and the dashboard rail → PANEL-103 | `NeedsYouList.tsx:187-191` |
-| FLOW-301, UX-301, PERF-302, JOB-202/301 | Fixed (per pass-18 status; not re-audited) | — |
-| SEC-302, PROV-301, SEO-301/302, TEST-301 | Not in scope | — |
-| Pass-16 Critical: stop/archive does not stop queued mail | Fixed at send time (`send-message.ts:781-850`). The inbox still shows it as queued → PANEL-303 | — |
+| FLOW-301, UX-301, PERF-302, JOB-202/301 | Fixed (per pass-18 status; not re-audited) | – |
+| SEC-302, PROV-301, SEO-301/302, TEST-301 | Not in scope | – |
+| Pass-16 Critical: stop/archive does not stop queued mail | Fixed at send time (`send-message.ts:781-850`). The inbox still shows it as queued → PANEL-303 | – |
 
 ## Pass 18/19 debt items the panels depend on
 

@@ -161,7 +161,7 @@ export async function saveCampaignAction(
     revalidatePath(`/${org}/outreach`);
     return ok(
       { id: String(data.id) },
-      "Campaign created as a draft at autonomy 0 — nothing sends until you say so.",
+      "Campaign created as a draft at autonomy 0. Nothing sends until you say so.",
     );
   });
 }

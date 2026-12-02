@@ -1,4 +1,4 @@
-# Pass 15 — plan
+# Pass 15: plan
 
 ## Order
 - **P0** (consent and data integrity): SEC-101, FLOW-102, OUT-011, AI-009.

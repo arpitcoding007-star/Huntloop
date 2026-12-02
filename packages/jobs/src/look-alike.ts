@@ -113,7 +113,7 @@ export async function expandWithLookAlikes(
       ...base,
       skipped:
         "None of the example companies is a domain we can look up. Enter them " +
-        "as addresses — stripe.com rather than Stripe — and we can use them.",
+        "as addresses, stripe.com rather than Stripe, and we can use them.",
     };
   }
 

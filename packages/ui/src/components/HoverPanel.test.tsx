@@ -53,7 +53,7 @@ describe("HoverPanel", () => {
     expect(screen.getByRole("tooltip")).toBeTruthy();
   });
 
-  it("pins on click — the state a touch device can reach at all", () => {
+  it("pins on click. The state a touch device can reach at all", () => {
     // The bug: with no hover, the panel opened on whatever synthetic mouse
     // event the browser emitted and closed on the next touch anywhere.
     renderPanel();

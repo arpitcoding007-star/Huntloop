@@ -48,9 +48,9 @@ const SECTIONS = [
 ] as const;
 
 const TYPE: [string, string, string][] = [
-  ["text-micro", "11", "Badges, table headers — the floor"],
+  ["text-micro", "11", "Badges, table headers, the floor"],
   ["text-caption", "12", "Metadata, hints, timestamps"],
-  ["text-ui", "13", "Controls, rows, descriptions — the workhorse"],
+  ["text-ui", "13", "Controls, rows, descriptions, the workhorse"],
   ["text-body", "14", "Reading text, form fields"],
   ["text-lead", "15", "A page's introductory line"],
   ["text-subhead", "16", "Card and item titles"],
@@ -192,7 +192,7 @@ export function Foundations() {
         </p>
 
         <Card className="mt-3">
-          <CardHeader title="Spacing" description="4px base. Steps in use: 1, 2, 3, 4, 5, 6, 8 — gutters 16 / 24 / 32." />
+          <CardHeader title="Spacing" description="4px base. Steps in use: 1, 2, 3, 4, 5, 6, 8. Gutters 16 / 24 / 32." />
           <CardBody>
             <ul className="flex flex-wrap items-end gap-4">
               {SPACING.map((s) => (
@@ -323,7 +323,7 @@ export function Foundations() {
               <Button variant="primary" disabled>
                 Disabled
               </Button>
-              <Button variant="secondary" pending="Nothing to send yet — add a draft first.">
+              <Button variant="secondary" pending="Nothing to send yet. Add a draft first.">
                 Pending, with a reason
               </Button>
               <Button variant="secondary" disabled>
@@ -384,7 +384,7 @@ export function Foundations() {
                 <CheckboxGroupDemo />
                 <div className="space-y-2">
                   <p className="text-caption text-fg-muted">
-                    In a table row (hover wash, 32px tap target around the box) — hover and press Tab to see the hover
+                    In a table row (hover wash, 32px tap target around the box). Hover and press Tab to see the hover
                     step and the focus ring.
                   </p>
                   <div className="flex items-center rounded-md bg-hover px-card py-1">

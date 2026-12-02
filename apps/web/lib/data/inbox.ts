@@ -210,7 +210,7 @@ const DEMO: Thread[] = [
         direction: "outbound",
         subject: "The policy layer your agents are missing",
         bodyText:
-          "Saw you shipped an agent that moves funds last month — how are you gating it today?",
+          "Saw you shipped an agent that moves funds last month. How are you gating it today?",
         aiGenerated: true,
         evidenceCount: 2,
         sentAt: "2026-08-10T09:00:00Z",
@@ -239,7 +239,7 @@ const DEMO: Thread[] = [
         direction: "outbound",
         subject: "Re: The policy layer your agents are missing",
         bodyText:
-          "A policy layer that sits in front of the call rather than inside it — happy to walk through how that changes the audit trail.",
+          "A policy layer that sits in front of the call rather than inside it. Happy to walk through how that changes the audit trail.",
         aiGenerated: true,
         evidenceCount: 1,
         sentAt: null,
@@ -401,7 +401,7 @@ const DEMO_DRAFTS: Draft[] = [
     id: "demo-message-3",
     subject: "Re: The policy layer your agents are missing",
     bodyText:
-      "A policy layer that sits in front of the call rather than inside it — happy to walk through how that changes the audit trail.",
+      "A policy layer that sits in front of the call rather than inside it. Happy to walk through how that changes the audit trail.",
     toEmail: "dana@alphio.ai",
     aiGenerated: true,
     evidenceCount: 1,
@@ -409,7 +409,7 @@ const DEMO_DRAFTS: Draft[] = [
     edited: false,
     opportunityId: null,
     company: "Alphio AI",
-    campaign: "Agent governance — founders",
+    campaign: "Agent governance: founders",
     blocked: null,
     checks: [],
   },

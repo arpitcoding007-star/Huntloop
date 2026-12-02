@@ -112,7 +112,7 @@ export default async function ReviewPage({
           className="mt-6 max-w-2xl"
           icon={Binoculars}
           title="Nothing has cleared the bar yet"
-          description="That is usually one of three things: no company-search provider is connected, the profile needs a criterion a search can act on, or the qualification bar is genuinely high. None of them means anything is broken — your profile is saved and the scheduled search keeps looking."
+          description="That is usually one of three things: no company-search provider is connected, the profile needs a criterion a search can act on, or the qualification bar is genuinely high. None of them means anything is broken. Your profile is saved and the scheduled search keeps looking."
           action={
             <div className="flex flex-wrap gap-2">
               <Button
@@ -219,7 +219,7 @@ export default async function ReviewPage({
               We also drafted {rules.proposed.length} scoring{" "}
               {rules.proposed.length === 1 ? "rule" : "rules"} from your triggers.
             </span>{" "}
-            None of them is active — each one would run against every company
+            None of them is active. Each one would run against every company
             from then on, so they wait until you have read them.
           </p>
           <div className="mt-3">

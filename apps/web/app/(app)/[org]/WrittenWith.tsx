@@ -71,7 +71,7 @@ export function WrittenWith({
         ))}
         {data.hidden > 0 && (
           <li className="text-fg-muted">
-            {data.hidden} of the sender&rsquo;s personal {data.hidden === 1 ? "preference" : "preferences"} —
+            {data.hidden} of the sender&rsquo;s personal {data.hidden === 1 ? "preference" : "preferences"} –
             private to them.
           </li>
         )}

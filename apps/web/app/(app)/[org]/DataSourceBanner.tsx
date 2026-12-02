@@ -38,7 +38,7 @@ export function DataSourceBanner({ source }: { source: DataSource }) {
         {noSchema ? (
           <>
             Supabase is connected, but the migrations haven&rsquo;t been applied
-            yet — so there are no tables to read. Run them from{" "}
+            yet: so there are no tables to read. Run them from{" "}
             <span className="font-mono text-micro text-fg">
               packages/db/migrations
             </span>{" "}

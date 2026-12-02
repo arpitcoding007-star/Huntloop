@@ -207,7 +207,7 @@ export async function previewLookAlikesAction(
 
   if (!v.exampleCompanies?.length) {
     return fail(
-      "Add a company or two first — as domains, like stripe.com — and we'll " +
+      "Add a company or two first (as domains, like stripe.com) and we'll " +
         "read them and show you what they'd change.",
     );
   }

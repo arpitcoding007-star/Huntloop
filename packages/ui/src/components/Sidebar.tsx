@@ -402,7 +402,7 @@ function RailItem({
     return (
       <li>
         <span
-          title={`${section.label} — not built yet`}
+          title={`${section.label}: not built yet`}
           aria-disabled="true"
           className={cn(shared, "cursor-default opacity-60")}
         >
@@ -486,7 +486,7 @@ function PanelRow({
     return (
       <li>
         <span
-          title={`${item.label} — not built yet`}
+          title={`${item.label}: not built yet`}
           aria-disabled="true"
           className={cn(shared, "cursor-default text-fg-muted/70")}
         >

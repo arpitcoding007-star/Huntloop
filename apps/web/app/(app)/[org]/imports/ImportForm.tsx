@@ -330,7 +330,7 @@ function Result({ summary }: { summary: ImportSummary }) {
         title="What happened"
         /* An importer that reports "300 imported" when 300 already existed has
            told the user nothing. These are separate numbers for that reason. */
-        description="Existing companies were left as they were — an import does not overwrite what research found."
+        description="Existing companies were left as they were. An import does not overwrite what research found."
       />
       <CardBody>
         <Figures>

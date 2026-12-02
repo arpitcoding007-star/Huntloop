@@ -33,7 +33,7 @@ export function CriterionOutcomes({ view }: { view: IcpOutcomesView }) {
                   </th>
                   <td className="hl-tabular py-2 pr-3 text-fg">{r.won}</td>
                   <td className="hl-tabular py-2 pr-3 text-fg">{r.lost}</td>
-                  <td className="hl-tabular py-2 pr-3 text-fg-muted">{r.winRate === null ? "—" : `${Math.round(r.winRate * 100)}%`}</td>
+                  <td className="hl-tabular py-2 pr-3 text-fg-muted">{r.winRate === null ? "–" : `${Math.round(r.winRate * 100)}%`}</td>
                 </tr>
               ))}
             </tbody>

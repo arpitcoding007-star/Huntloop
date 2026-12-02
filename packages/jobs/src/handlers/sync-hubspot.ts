@@ -154,7 +154,7 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
     }
 
     const dealInput = {
-      name: `${co.name} — Huntloop opportunity`,
+      name: `${co.name}: Huntloop opportunity`,
       score,
       whyNow: opportunity.why_now ?? "Not yet researched.",
       evidenceUrl,

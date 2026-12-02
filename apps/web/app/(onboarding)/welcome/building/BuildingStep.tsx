@@ -195,7 +195,7 @@ export function BuildingStep({
             The reasons are next to each step above. Most often it is one of
             two things: no company-search provider is connected yet, or the
             profile needs a segment or industry that a search can act on.
-            Nothing is broken and nothing is lost — your profile is saved, and
+            Nothing is broken and nothing is lost. Your profile is saved, and
             the search keeps running on a schedule.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -240,7 +240,7 @@ export function BuildingStep({
               router.push(`/${org}/dashboard`);
             }}
           >
-            {leaving ? "Opening…" : "Skip — open my workspace"}
+            {leaving ? "Opening…" : "Skip and open my workspace"}
           </Button>
         )}
         {!finished && (

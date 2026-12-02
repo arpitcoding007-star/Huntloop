@@ -203,7 +203,7 @@ export async function enrichCompanyJob(ctx: JobContext): Promise<JobOutcome> {
       claims.map(([field, claim]) => ({
         subject_type: "company",
         subject_id: companyId,
-        claim: `${claim} — according to ${result.meta.provider}.`,
+        claim: `${claim}, according to ${result.meta.provider}.`,
         kind: recordUrl ? "fact" : "inference",
         confidence: "medium",
         reliability: "provider_attested",

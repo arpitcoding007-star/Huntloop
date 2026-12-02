@@ -117,7 +117,7 @@ async function withFallback<T>(
           cachedAt: null,
           error:
             `The ${adapter.name} credentials for this organisation were rejected the ` +
-            `last time they were checked. Fix the key rather than retrying — a bad ` +
+            `last time they were checked. Fix the key rather than retrying; a bad ` +
             `key produces no results, not an error, in every call that follows.`,
           refusal: "credentials_invalid",
         });

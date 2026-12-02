@@ -104,7 +104,7 @@ export function JoinExisting({
           {requested.length > 0 && (
             <p role="status" className="mt-3 text-caption leading-normal text-fg-muted">
               An admin will see the request. You can carry on setting up your own
-              workspace below in the meantime — nothing is waiting on them.
+              workspace below in the meantime. Nothing is waiting on them.
             </p>
           )}
 

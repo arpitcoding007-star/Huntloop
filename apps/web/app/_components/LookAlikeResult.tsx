@@ -53,7 +53,7 @@ export function LookAlikeResult({ preview }: { preview: LookAlikePreview }) {
           {preview.notDomains.length === 1
             ? "This is not a domain, so it was not looked up"
             : "These are not domains, so they were not looked up"}
-          : {preview.notDomains.join(", ")}. Enter them as addresses —
+          : {preview.notDomains.join(", ")}. Enter them as addresses, like
           stripe.com rather than Stripe.
         </p>
       )}

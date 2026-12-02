@@ -1,4 +1,4 @@
-# Pass 15 — findings
+# Pass 15: findings
 
 Audited: `main` @ `8021d3f` plus this session's uncommitted working tree (2026-11-01). Method: five parallel read-only reviewers, a runtime demo walk, read-only production GETs, then Phase 3 re-checks of every High (two re-traced by hand: FLOW-102 against `merge_companies` in `0012_entity_identity.sql`, and SEC-101 against `advance-enrollments.ts:62-151`).
 
@@ -10,41 +10,41 @@ Findings that share a root cause are grouped under one heading, with every place
 
 ## High
 
-### [High] PROD-001 — Production's canonical origin fails TLS; the engine has no driver and no keys
+### [High] PROD-001: Production's canonical origin fails TLS; the engine has no driver and no keys
 - Confidence: CONFIRMED (read-only GETs, see R_RUNTIME.md)
 - Where: `https://huntloop.pro` (apex) → `SEC_E_WRONG_PRINCIPAL`; `https://www.huntloop.pro/api/health` → 503, `siteUrl: https://huntloop.pro`, `cronSecret:false`, `credentialEncryption:false`, every integration false
 - Impact: every absolute link the app builds (magic-link redirect, OAuth callbacks, unsubscribe and one-click links) points at an origin browsers reject. Nothing runs or sends.
 - Root cause: domain cutover half done; apex has no certificate; env not set.
 - Fix (config, outside the repo): attach a certificate to the apex in Vercel (or set `NEXT_PUBLIC_SITE_URL=https://www.huntloop.pro`); set `CRON_SECRET`, `MAILBOX_ENCRYPTION_KEY`, provider keys, and `HUNTLOOP_URL` in GitHub.
-- Effort S · Depends on: Vercel/DNS access · Mechanizable: yes — a strict-TLS curl of `siteUrl` in the health check
+- Effort S · Depends on: Vercel/DNS access · Mechanizable: yes. A strict-TLS curl of `siteUrl` in the health check
 - Status: Still open (AUDIT.md B-01/B-02), worse than the domain doc records
 
-### [High] SEC-101 / FLOW-101 — Removing or merging a company does not stop its outreach
+### [High] SEC-101 / FLOW-101: Removing or merging a company does not stop its outreach
 - Confidence: CONFIRMED (code trace; not run against a live DB)
 - Where: `apps/web/app/(app)/[org]/companies/actions.ts` `deleteCompanyAction` (sets `companies.deleted_at` only); `0012` `merge_companies` (soft-deletes the colliding loser opportunity); `packages/jobs/src/handlers/advance-enrollments.ts:62-70,120-151` (filters `enrollments.status='active'`, checks `opportunity.status`, never `opportunities.deleted_at` or the company); `send-message.ts` (checks `messages.deleted_at` only); `lib/data/dashboard.ts:202-219` and `lib/data/opportunities.ts:202` (no company filter)
 - Repro: enrol an opportunity → remove its company (or merge it so its opportunity collides) → the enrollment stays active and the next step is drafted and sent.
-- Impact: email to a company the user removed — the "email without consent" class. Removed companies still appear on the dashboard and detail URL.
+- Impact: email to a company the user removed. The "email without consent" class. Removed companies still appear on the dashboard and detail URL.
 - Root cause: soft delete is applied to one row and nothing propagates to enrollments or queued messages.
 - Fix: a database trigger: when an opportunity is soft-deleted, stop its active enrollments and unschedule its unsent messages; delete-company soft-deletes its opportunities; backstop guards in `advance_enrollments` and `send_message`; company filter on the dashboard and detail loaders.
-- Effort S–M · Mechanizable: yes — migration test: deleting an opportunity leaves no active enrollment
+- Effort S–M · Mechanizable: yes. Migration test: deleting an opportunity leaves no active enrollment
 - Status: New (extends this session's hide-removed-companies work)
 
-### [High] FLOW-102 — Merging companies leaves the loser's evidence behind
+### [High] FLOW-102: Merging companies leaves the loser's evidence behind
 - Confidence: CONFIRMED (`merge_companies` in `0012` moves domains, external ids, people, problems, gaps, triggers, source events and opportunities; no statement touches `evidence`)
 - Impact: the survivor loses all enrichment, research, hiring and site evidence of the merged-away row; the evidence panel and scorer read by `subject_id`. The merge-review UI says "moves everything onto it". Same for automatic `high` merges in `resolve_entity`.
 - Fix: move `evidence` (subject_type `company`) to the winner on merge, dropping rows that would collide on `evidence_live_source_key_uidx`.
-- Effort M · Mechanizable: yes — migration test
+- Effort M · Mechanizable: yes, migration test
 - Status: New
 
-### [High] TRUST-101 — Homepage detectors store weak signals as first-party facts
+### [High] TRUST-101: Homepage detectors store weak signals as first-party facts
 - Confidence: CONFIRMED (regexes in `packages/jobs/src/handlers/profile-company.ts:24-40`)
 - Evidence: `calendly` matches any hyperlink to calendly.com; `stripe` claims "Takes payments" from `js.stripe.com/v3` (also loaded for fraud detection); `shopify` claims "Sells through a Shopify store" from CDN assets; `wordpress` matches any `/wp-content/` URL; no check that the final URL is still the company's domain.
 - Impact: guesses written as `fact / high / first_party`, counted in fact badges and fed to the qualifier.
 - Fix: embed-only patterns for Calendly; reword Stripe/Shopify to what was observed; final-host check; `inference` for ambiguous detectors.
-- Effort S · Mechanizable: yes — fixture test per detector
+- Effort S · Mechanizable: yes. Fixture test per detector
 - Status: New (P2-4 this session)
 
-### [High] TRUST-102 / TRUST-103 / PROV-016 — Job-board postings: ownership unchecked, never expire, wrong timestamp
+### [High] TRUST-102 / TRUST-103 / PROV-016: Job-board postings: ownership unchecked, never expire, wrong timestamp
 - Confidence: CONFIRMED (code) / LIKELY (ownership)
 - Where: `packages/jobs/src/ats.ts:35-45`; `fetch-company-signals.ts` `boardSignals` and the Apollo path
 - Evidence: any board linked from `/careers`, `/jobs` or `/` is written as "on its own … job board", `fact / high / first_party`; `observed_at` is set to the posting date; postings no longer listed are never removed.
@@ -53,23 +53,23 @@ Findings that share a root cause are grouped under one heading, with every place
 - Effort S–M · Mechanizable: yes
 - Status: New (P2-5 this session)
 
-### [High] PROV-003 — `enrich_person` is now wired and bypasses the provider seam
+### [High] PROV-003: `enrich_person` is now wired and bypasses the provider seam
 - Confidence: CONFIRMED
 - Where: `rank-contacts.ts` (new enqueue); `enrich-person.ts:30`; `packages/jobs/src/providers.ts` (raw `fetch` to Apollo, Hunter, ZeroBounce)
 - Impact: paid lookups with no cache, budget, breaker or ledger; invisible to spend screens; vendor chosen by key shape.
 - Fix: stop enqueuing until it goes through `@huntloop/providers`, or route it through `callProvider`.
-- Effort S (unwire) / M (rewire) · Mechanizable: yes — no `fetch(` to vendor hosts outside `packages/providers`
+- Effort S (unwire) / M (rewire) · Mechanizable: yes. No `fetch(` to vendor hosts outside `packages/providers`
 - Status: Regressed (pass-14 PROV-003 left it deliberately unwired)
 
-### [High] AI-009 — A failed reply classification never stops the sequence
+### [High] AI-009: A failed reply classification never stops the sequence
 - Confidence: CONFIRMED (code)
 - Where: `packages/jobs/src/handlers/sync-mailbox.ts:107-125` (non-`AiUnavailable` errors swallowed, cursor advanced); enrollments stopped only in `applyClassification`
-- Impact: one timeout or refusal leaves a human reply unclassified for good. Partly mitigated by this session's send-time check (`repliedSinceLastSend`), which holds any step to an address that wrote back — but only for the same address.
+- Impact: one timeout or refusal leaves a human reply unclassified for good. Partly mitigated by this session's send-time check (`repliedSinceLastSend`), which holds any step to an address that wrote back, but only for the same address.
 - Fix: when classification fails for any reason and the reply is on a thread with an opportunity, stop its active enrollments with the reason.
-- Effort S · Mechanizable: yes — scripted client that throws
+- Effort S · Mechanizable: yes. Scripted client that throws
 - Status: New
 
-### [High] DB-101 / OUT-010 — Warm-up cap hit fails the send and churns the queue
+### [High] DB-101 / OUT-010: Warm-up cap hit fails the send and churns the queue
 - Confidence: CONFIRMED (code; needs 0048 applied)
 - Where: `send-message.ts` claim failure returns a retryable error; `mailbox/index.ts` `pickMailbox` ranks by raw `daily_limit - sent_today`
 - Impact: a warming mailbox is picked over a warm one, the send fails three times, `schedule_sends` re-enqueues it every tick; "sent tomorrow" is untrue.
@@ -77,17 +77,17 @@ Findings that share a root cause are grouped under one heading, with every place
 - Effort S · Mechanizable: yes
 - Status: New (0048 this session)
 
-### [High] AI-007 — Model-written links reach unreviewed email at autonomy ≥ 2
+### [High] AI-007: Model-written links reach unreviewed email at autonomy ≥ 2
 - Confidence: LIKELY → **mitigated this session**: the pre-send gate (`packages/jobs/src/gate.ts`) rejects links outside the sender's, recipient's and org's domains and unfilled placeholders at autonomy ≥ 2. Email addresses and phone numbers are not checked.
 - Fix remaining: add foreign email-address detection to the gate.
 - Status: Still open (pass-14 AI-007), partly fixed
 
-### [High] AI-002b — `research_company` facts accept any source URL
+### [High] AI-002b: `research_company` facts accept any source URL
 - Confidence: CONFIRMED (`claims.ts:76-82` requires only a non-empty `sourceUrl`; only `qualify_opportunity` checks the domain)
 - Fix: apply qualify's domain check to research facts.
 - Effort S · Status: Still open (pass-14 AI-002, research half)
 
-### [High] OUT-011 — A person's approval cannot release a message held by the content gate
+### [High] OUT-011: A person's approval cannot release a message held by the content gate
 - Confidence: CONFIRMED (code)
 - Where: `send-message.ts` step 3g runs on autonomy ≥ 2 regardless of `approved_by`
 - Impact: false positives loop forever; the reasons are cleared on approve.
@@ -112,7 +112,7 @@ Findings that share a root cause are grouped under one heading, with every place
 | FLOW-106 | Identity resolution and site profiling only for discovery-created companies | `scan-source.ts`, imports, manual add, analyze | Enqueue on every create path (follow-up) |
 | UX-001 / FLOW-107 | Merge is one click, no confirm, no undo | `MergeReview.tsx:60-82` | Explicit confirm step naming what moves |
 | UX-002 | Merge panel shows "0 pairs"; 50-row cap unexplained; removed sides filtered client-side | `MergeReview.tsx`, `merge-candidates.ts` | Hide when empty, note cap |
-| TEST-001 | Merge actions untested; panel invisible to E2E | — | Action tests with a fake db |
+| TEST-001 | Merge actions untested; panel invisible to E2E | – | Action tests with a fake db |
 | AI-010 | Failed model runs record no tokens or cost | `task.ts:98`, `runs.ts` | Carry usage on errors (follow-up) |
 | AI-011 | `web_fetch` has no `max_content_tokens`; continuations re-bill context | `client.ts:86-92` | Set `max_content_tokens`, lower `max_uses` |
 | AI-012 | `extract_signals` trusts the model's `companyDomain` | `extract-signals.ts:299` | Require the domain label in the document text |
@@ -123,7 +123,7 @@ Findings that share a root cause are grouped under one heading, with every place
 | PERF-001 | 3 `loading.tsx` for 54 pages | `apps/web/app` | Add route skeletons (follow-up) |
 | OUT-013 | `can_contact` → `record_contact_send` not atomic; parallel lanes | `send-message.ts` | Per-address lock (follow-up) |
 | TRUST-008 | Unscored shown as 0 | `opportunity-map.ts:478,639` | Still open from pass 14 |
-| MAP-003 | No writer for `competitors` from discovery | — | Still open from pass 14 |
+| MAP-003 | No writer for `competitors` from discovery | – | Still open from pass 14 |
 | DB-103 | UI shows `daily_limit`, not the warm-up cap | `dashboard.ts:314`, `outreach.ts:90` | Read the cap |
 
 ## Low

@@ -188,7 +188,7 @@ export function IntakeFlow({ org, categories }: { org: string; categories: Excha
                 disabled={pending}
                 onClick={() => run(() => answerIntakeAction(org, { sessionId: state.sessionId!, skip: true }))}
               >
-                Skip — leave unknown
+                Skip: leave unknown
               </Button>
               <Button type="button" variant="ghost" disabled={pending} onClick={() => setState({ ...state, ready: true })}>
                 Review now
@@ -262,7 +262,7 @@ function CategorySelect({
 function kindBadge(field: KnownField | undefined, edited: boolean) {
   if (edited) return <Badge variant="success">You said</Badge>;
   if (!field || field.value === null) return <Badge variant="neutral">Unknown</Badge>;
-  if (field.kind === "inference") return <Badge variant="ai">Suggested — confirm</Badge>;
+  if (field.kind === "inference") return <Badge variant="ai">Suggested: confirm</Badge>;
   return <Badge variant="success">You said</Badge>;
 }
 

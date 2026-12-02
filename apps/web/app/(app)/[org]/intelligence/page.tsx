@@ -113,7 +113,7 @@ export default async function IntelligencePage({
             <CardBody>
               <p className="text-ui text-fg-muted">
                 No triggers recorded. A trigger is the event that makes now the
-                moment — funding, a hire, a launch.
+                moment: funding, a hire, a launch.
               </p>
             </CardBody>
           ) : (

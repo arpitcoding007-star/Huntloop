@@ -1,4 +1,4 @@
-# First live run — one real loop, end to end
+# First live run: one real loop, end to end
 
 Every test in this repository runs against fakes we wrote. This runbook is the
 first time the engine meets the real database, the real vendors and a real
@@ -63,7 +63,7 @@ Set a low monthly credit limit on Apollo for this run.
 npm run live-check
 ```
 
-Free: proves each key is accepted. Then, once, the paid version — one small
+Free: proves each key is accepted. Then, once, the paid version, one small
 call per vendor, a few cents:
 
 ```bash
@@ -72,7 +72,7 @@ npm run live-check -- --spend
 
 **This is the step most likely to fail**, and that is the point of it: the
 Apollo request shape has never been seen by the real API. A `FAIL` here is a
-code fix, not a key problem — bring the output back.
+code fix, not a key problem. Bring the output back.
 
 ## 3 · Run the app and the engine
 
@@ -93,7 +93,7 @@ while true; do curl -s -H "Authorization: Bearer $CRON_SECRET" http://localhost:
 2. **Settings → Integrations:** connect a Gmail account you own. A new mailbox
    warms up (10 sends on day one), and its domain is checked within a tick.
 3. **Profiles:** create one narrow ICP.
-4. **Discovery:** run it. Watch `/ops` — companies appear, then research and
+4. **Discovery:** run it. Watch `/ops`: companies appear, then research and
    scores.
 5. **Opportunities:** open one. Check the evidence links go where they say.
 6. **Outreach:** the app has no recipient override, so make the recipient you.

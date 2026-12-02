@@ -8,7 +8,7 @@ ship from.
 
 ## [Unreleased]
 
-## [0.5.0] — 2026-12-01
+## [0.5.0] – 2026-12-01
 
 ### Added
 - A two-screen start (`design/redesign/`, approved): **About you** asks name,
@@ -98,7 +98,7 @@ ship from.
   is edited, pauses a reverted habit for everyone who has it, and adds a
   `score_drift` notification.
 
-## [0.4.0] — 2026-12-01
+## [0.4.0] – 2026-12-01
 
 ### Added
 - Every change Huntloop learns is now tested before it is trusted. Approving a
@@ -144,7 +144,7 @@ ship from.
   experiment's state in step with its rule or note, and an `experiment_verdict`
   notification.
 
-## [0.3.7] — 2026-12-01
+## [0.3.7] – 2026-12-01
 
 ### Engineering
 - The in-process test database, PGlite, moves from 0.2 to 0.5.16, which runs
@@ -153,7 +153,7 @@ ship from.
   constraints Postgres 18 records separately, since the column tables already
   show them. 0.6 waits until it has been out for two weeks.
 
-## [0.3.6] — 2026-12-01
+## [0.3.6] – 2026-12-01
 
 ### Database
 - Migration 0078 drops four reporting views nothing read: `angle_performance`,
@@ -165,7 +165,7 @@ ship from.
 - Migration 0080 drops the `company_gaps` table, which nothing ever wrote or
   read, and redefines `merge_companies` without the step that moved its rows.
 
-## [0.3.5] — 2026-12-01
+## [0.3.5] – 2026-12-01
 
 ### Engineering
 - Dead code removed: the old Exchange notices reader and its mark-read action
@@ -174,14 +174,14 @@ ship from.
   layer now uses the goal and role checks from `lib/onboarding/steps.ts`
   instead of keeping its own copies.
 
-## [0.3.4] — 2026-12-01
+## [0.3.4] – 2026-12-01
 
 ### Documentation
 - The Product Encyclopedia now comes in a dark edition too
   (`Huntloop_Product_Encyclopedia_Dark.pdf`), with the dark product screenshots,
   like the Product Overview.
 
-## [0.3.3] — 2026-12-01
+## [0.3.3] – 2026-12-01
 
 ### Security
 - A development dependency, cross-spawn (used by the linter), is updated to
@@ -199,7 +199,7 @@ ship from.
   their entries: opportunity, saved views, Needs you, inbox, battlecard,
   changelog and an Exchange request. Its page footer now reads edition 3.
 
-## [0.3.2] — 2026-12-01
+## [0.3.2] – 2026-12-01
 
 ### Documentation
 - The Product Overview (light and dark) and the Product Encyclopedia are
@@ -209,7 +209,7 @@ ship from.
   capabilities and marks the restore drill as partial (runbook and check
   built, drill not yet run).
 
-## [0.3.1] — 2026-12-01
+## [0.3.1] – 2026-12-01
 
 Needs database migration **0077**.
 
@@ -220,7 +220,7 @@ Needs database migration **0077**.
   that first-step session. Entering the code restores everything. People
   without an authenticator are unaffected (migration 0077).
 
-## [0.3.0] — 2026-12-01
+## [0.3.0] – 2026-12-01
 
 ### Added
 - **Versioned releases and a public changelog.** Every deployment that carries
@@ -254,7 +254,7 @@ Needs database migration **0077**.
   off, so you can preview it before it changes any score. No AI needed.
 - **How closed deals went, by profile criterion.** Settings → ICP shows, for
   each industry, region and size in the active profile, how many deals found
-  for it were won and lost, and how many closed deals matched none of them —
+  for it were won and lost, and how many closed deals matched none of them:
   the wins that came from outside the profile.
 - **Results by score dimension.** Performance shows, for each of the eight
   score dimensions, how the period's contacted companies did when that
@@ -558,7 +558,7 @@ Needs database migration **0077**.
   `packages/db/scripts/verify-migrations/` (the same 771 checks, in the same
   order).
 
-## [0.2.0] — 2026-11-26
+## [0.2.0] – 2026-11-26
 
 Everything since `v0.1.0`. Needs database migrations **0046–0071**, all
 applied to production; the Migrate database workflow now applies new ones on
@@ -599,7 +599,7 @@ push.
 - Functions run in Sydney, beside the database.
 - The home page keeps the public plans for five minutes.
 
-### Pass 22 gaps — needs migration **0071**
+### Pass 22 gaps: needs migration **0071**
 - Jump-to finds companies, opportunities and people.
 - Settings → You edits your name, kind of work and sign-in email.
 - Assignment emails can be turned off per person.
@@ -621,21 +621,21 @@ push.
   `mailer-daemon`/`postmaster` is recognised by rule before any model call, so
   it suppresses the address even with no API key or an exhausted quota.
 - A sequence step is not sent when the recipient has written back since the
-  last email and that reply has not been answered — classified or not. An
+  last email and that reply has not been answered, classified or not. An
   out-of-office does not count; a reply sent from the inbox is never held.
 - Campaigns at autonomy 2+ only email verified addresses.
 - A mailbox stops sending when more than 5% of its last 14 days' sends bounced
   (from 10 sends), with the reason on the mailbox.
-- At autonomy 2+ a draft is checked before it leaves — unfilled placeholders,
+- At autonomy 2+ a draft is checked before it leaves, unfilled placeholders,
   empty subject or body, oversized body, active HTML, and links outside the
-  sender's, recipient's and organisation's own domains — and goes back for
+  sender's, recipient's and organisation's own domains, and goes back for
   approval with the reasons if it fails.
 - The tick report includes `oldestDueSeconds`, and the GitHub heartbeat goes
   red when a due job has waited more than 15 minutes.
 - A held sequence step (reply pending, or failed the pre-send check) goes
   back to the approval queue; approving it clears the hold.
 
-### Outreach readiness — needs migration **0048**
+### Outreach readiness: needs migration **0048**
 - New mailboxes warm up: 10 sends on day one, +5 a day, up to the mailbox's
   limit, enforced in `claim_mailbox_send`. Existing mailboxes are unaffected.
 - `check_mailbox_domain` reads MX, SPF, DMARC and DKIM daily for each
@@ -645,7 +645,7 @@ push.
 - Waiting sends use `messages.not_before` instead of failing, so they never
   exhaust their retries or block the send sweep.
 
-### Spend and send races — needs migration **0050**
+### Spend and send races: needs migration **0050**
 - A provider call reserves its credit in the same statement that checks the
   budget, so parallel lanes can no longer each spend the last credit.
 - One message per recipient address is in flight at a time; a second one
@@ -695,7 +695,7 @@ push.
 
 ### Security
 - Dependencies patched: `npm audit` reports 0 vulnerabilities (was 3 critical,
-  4 high, 2 moderate). `next` 16.4.0 — the previous version was inside the
+  4 high, 2 moderate). `next` 16.4.0. The previous version was inside the
   range of a critical remote-code-execution advisory in `next/og`, which the
   Open Graph card and the Apple touch icon use. Also `undici` 8.11.2,
   `sharp` 0.35.5, and `vitest` 4.1.11 for the test suites.
@@ -773,11 +773,11 @@ push.
   fails if a later migration adds a reference between tenant tables without
   the same-workspace check.
 
-## [0.1.0] — 2026-10-08
+## [0.1.0] – 2026-10-08
 
 The first versioned release. Everything below shipped after `14cf749` (the
-last commit on `main` before it), and needs database migrations **0040–0045**
-— applied to production on 2026-10-08.
+last commit on `main` before it), and needs database migrations **0040–0045**,
+which were applied to production on 2026-10-08.
 
 ### Added
 
@@ -807,7 +807,7 @@ last commit on `main` before it), and needs database migrations **0040–0045**
 **Personal mode and the learning layer (§16.3-K, K0–K6)**
 - Start from a task instead of company research (`/welcome/start`), personal
   workspaces, and Analyze `?url=&run=1`.
-- **Settings → You**: what Huntloop was told and learned about how you work —
+- **Settings → You**: what Huntloop was told and learned about how you work:
   correct, pause, forget, share, export; "Written with" on drafts and answers.
 - Learning from edits, rejections, redrafts with a note, assistant
   corrections, score overrides and losses; style applies itself with undo,
@@ -847,16 +847,16 @@ last commit on `main` before it), and needs database migrations **0040–0045**
 ### Database
 Apply in order; each is additive and the bundle runs as one transaction
 (`npm run db:doctor -- --bundle`):
-- `0040_brief_value_notifications.sql` — brief sections, deal value,
+- `0040_brief_value_notifications.sql`: brief sections, deal value,
   notification preferences.
-- `0041_workspace_assistant.sql` — workspace-scoped assistant conversations,
+- `0041_workspace_assistant.sql`: workspace-scoped assistant conversations,
   citations and proposed actions.
-- `0042_demand_intelligence.sql` — demand themes and signals.
-- `0043_learning_competitors_demand.sql` — learning over competitors and
+- `0042_demand_intelligence.sql`: demand themes and signals.
+- `0043_learning_competitors_demand.sql`: learning over competitors and
   demand.
-- `0044_personal_learning.sql` — private personal memories, preference
+- `0044_personal_learning.sql`: private personal memories, preference
   signals, questions, applied-memory tracking, personal export.
-- `0045_assistant_conversations.sql` — several assistant conversations per
+- `0045_assistant_conversations.sql`: several assistant conversations per
   person (drops 0041's one-per-person index) and `conversations.product_id`.
 
 [Unreleased]: https://github.com/arpitcoding007-star/Huntloop/compare/v0.2.0...HEAD

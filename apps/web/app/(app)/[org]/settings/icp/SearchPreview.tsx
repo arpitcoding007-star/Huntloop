@@ -85,7 +85,7 @@ export function SearchPreview({ preview }: { preview: DiscoveryPreview | null })
                     {criterion.values.slice(0, 3).join(", ")}
                   </span>
                   {criterion.values.length > 3 && ` +${criterion.values.length - 3}`}
-                  {" — "}
+                  {" – "}
                   {criterion.reason}
                   {criterion.handledElsewhere && (
                     <span className="text-fg-secondary"> {criterion.handledElsewhere}</span>

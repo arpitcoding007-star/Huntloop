@@ -110,7 +110,7 @@ export function ConfirmButton({
         region instead of relying on the label change alone.
       */}
       <span className="sr-only" role="status">
-        {armed ? `${label} — press again to confirm, or press Escape to cancel.` : ""}
+        {armed ? `${label}. Press again to confirm, or press Escape to cancel.` : ""}
       </span>
       <Button
         size={size}

@@ -28,7 +28,7 @@ export default async function DemandPage({
     <div className="hl-page max-w-[1100px]">
       <PageHeader
         title="Prospect demand"
-        description={<>Needs, objections and blockers from replies, lost deals and notes — grouped, so the roadmap follows the pipeline</>}
+        description={<>Needs, objections and blockers from replies, lost deals and notes: grouped, so the roadmap follows the pipeline</>}
       />
 
       {source !== "live" && (

@@ -109,7 +109,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "**A battlecard for each competitor.** On a competitor's page, **Write the battlecard** turns what is on file (your team's notes, deals won and lost where they were present, loss reasons, what they say about themselves) into a short summary and talking points. Every sentence shows what it rests on, and it cannot state a number the record does not contain. Without a model connected it quotes the first two facts as a worked example.",
           "**Who in the buying group you can reach.** An opportunity whose profile has personas lists each one: someone with a verified address, an unverified one, found with no usable address, or nobody found yet.",
           "**Rules from your own corrections.** When you move three or more companies in the same industry the same way (down, or up), Settings → Scoring suggests the rule that would do it for you. Proposing it saves it switched off, so you can preview it before it changes any score. No AI needed.",
-          "**How closed deals went, by profile criterion.** Settings → ICP shows, for each industry, region and size in the active profile, how many deals found for it were won and lost, and how many closed deals matched none of them — the wins that came from outside the profile.",
+          "**How closed deals went, by profile criterion.** Settings → ICP shows, for each industry, region and size in the active profile, how many deals found for it were won and lost, and how many closed deals matched none of them: the wins that came from outside the profile.",
           "**Results by score dimension.** Performance shows, for each of the eight score dimensions, how the period's contacted companies did when that dimension was high, middle, low or unknown: replies and wins, with a rate once there are ten companies. It tells you which parts of the score line up with results.",
           "**Wins beside losses, per competitor.** A competitor's page now lists the deals you won at companies known to use, evaluate, have left or mention it, next to the deals lost to it, and the competitor list counts both.",
           "**What each source led to.** On Sources, every source that produced something now says what came of it over the last 90 days: companies, qualified opportunities, meetings and wins. Saved searches get the same line, so a source or search that never leads anywhere is easy to spot.",
@@ -225,7 +225,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         ]
       },
       {
-        "title": "Pass 22 gaps — needs migration **0071**",
+        "title": "Pass 22 gaps: needs migration **0071**",
         "entries": [
           "Jump-to finds companies, opportunities and people.",
           "Settings → You edits your name, kind of work and sign-in email.",
@@ -249,16 +249,16 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         "title": "Outreach safety",
         "entries": [
           "An opt-out (\"remove me\", \"stop emailing me\", a bare \"STOP\") or a bounce from `mailer-daemon`/`postmaster` is recognised by rule before any model call, so it suppresses the address even with no API key or an exhausted quota.",
-          "A sequence step is not sent when the recipient has written back since the last email and that reply has not been answered — classified or not. An out-of-office does not count; a reply sent from the inbox is never held.",
+          "A sequence step is not sent when the recipient has written back since the last email and that reply has not been answered, classified or not. An out-of-office does not count; a reply sent from the inbox is never held.",
           "Campaigns at autonomy 2+ only email verified addresses.",
           "A mailbox stops sending when more than 5% of its last 14 days' sends bounced (from 10 sends), with the reason on the mailbox.",
-          "At autonomy 2+ a draft is checked before it leaves — unfilled placeholders, empty subject or body, oversized body, active HTML, and links outside the sender's, recipient's and organisation's own domains — and goes back for approval with the reasons if it fails.",
+          "At autonomy 2+ a draft is checked before it leaves, unfilled placeholders, empty subject or body, oversized body, active HTML, and links outside the sender's, recipient's and organisation's own domains, and goes back for approval with the reasons if it fails.",
           "The tick report includes `oldestDueSeconds`, and the GitHub heartbeat goes red when a due job has waited more than 15 minutes.",
           "A held sequence step (reply pending, or failed the pre-send check) goes back to the approval queue; approving it clears the hold."
         ]
       },
       {
-        "title": "Outreach readiness — needs migration **0048**",
+        "title": "Outreach readiness: needs migration **0048**",
         "entries": [
           "New mailboxes warm up: 10 sends on day one, +5 a day, up to the mailbox's limit, enforced in `claim_mailbox_send`. Existing mailboxes are unaffected.",
           "`check_mailbox_domain` reads MX, SPF, DMARC and DKIM daily for each connected mailbox. A domain with no MX or SPF sends no cold email.",
@@ -267,7 +267,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         ]
       },
       {
-        "title": "Spend and send races — needs migration **0050**",
+        "title": "Spend and send races: needs migration **0050**",
         "entries": [
           "A provider call reserves its credit in the same statement that checks the budget, so parallel lanes can no longer each spend the last credit.",
           "One message per recipient address is in flight at a time; a second one waits 15 minutes instead of sending alongside it.",
@@ -312,7 +312,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Security",
         "entries": [
-          "Dependencies patched: `npm audit` reports 0 vulnerabilities (was 3 critical, 4 high, 2 moderate). `next` 16.4.0 — the previous version was inside the range of a critical remote-code-execution advisory in `next/og`, which the Open Graph card and the Apple touch icon use. Also `undici` 8.11.2, `sharp` 0.35.5, and `vitest` 4.1.11 for the test suites.",
+          "Dependencies patched: `npm audit` reports 0 vulnerabilities (was 3 critical, 4 high, 2 moderate). `next` 16.4.0. The previous version was inside the range of a critical remote-code-execution advisory in `next/og`, which the Open Graph card and the Apple touch icon use. Also `undici` 8.11.2, `sharp` 0.35.5, and `vitest` 4.1.11 for the test suites.",
           "`0046`: signed-in and anonymous sessions can no longer call `usage_limit`, which returned any workspace's plan limits to anyone holding its id.",
           "The anonymous-research IP hash no longer falls back to a salt published in the repository; without `PUBLIC_RESEARCH_SALT` it derives one from the deployment's Supabase secret.",
           "The 2026-10-11 security audit's thirteen leads are closed (`0047` for the database half). Seven of them had been reproduced locally first: - A workspace admin can no longer change its own plan, trial or deletion date directly. Deleting a workspace still goes through the owner-only flow. - Usage can no longer be inflated from a session: a member meters one AI run at a time, viewers meter nothing, and every other metric is the engine's. A single call used to be able to lock a workspace out until the month ended. - A record can no longer point at another workspace's record (an opportunity at another workspace's company, an enrollment at its opportunity, and 88 more references). The engine follows these links with no tenant filter, so a planted one leaked the other workspace's data. - Approving a join request from a removed owner brings them back as a member, not as an owner. Un-deleting an owner now needs an owner. - An admin's provider credit limit can only lower the plan's ceiling, not raise it. - Unsubscribe tokens moved to a table no signed-in role can read, so a viewer (or a removed member) can no longer use them to suppress contacts and stop sequences. Links already sent keep working, and opening one again records no second event. - Nobody, admins included, can change who wrote a logged note, call or meeting. - Mail headers: a line break in a subject, recipient or In-Reply-To can no longer add a header (such as a Bcc). Drafted, replied and edited subjects are one line, a recipient must be one valid address or the message is not sent, and an imported CSV cell that is not a valid address is not stored as one. - Pages and documents added to Memory reach the message writer as reference material, not as house style, which the writer ranks above its own rules. - `/discover` researches only the front page of the domain it caches under (never the visitor's own path, query or a `www.www.` host), and reserves each paid lookup before the model is called, so failed, concurrent and refreshed lookups count against the limits. Expired readings are now swept daily. - Accepting an invitation needs a confirmed email address. - PDFs added to Memory are measured before they are read: one whose compressed streams expand past 64 MB, a password-protected one, or one with more than 500 pages is refused with a message saying what to do."
@@ -351,7 +351,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "Pipeline cards: last touch, next step and when it is due, sequence progress, deal value; column value totals.",
           "Sources: the review backlog split by customer profile.",
           "Start from a task instead of company research (`/welcome/start`), personal workspaces, and Analyze `?url=&run=1`.",
-          "**Settings → You**: what Huntloop was told and learned about how you work — correct, pause, forget, share, export; \"Written with\" on drafts and answers.",
+          "**Settings → You**: what Huntloop was told and learned about how you work: correct, pause, forget, share, export; \"Written with\" on drafts and answers.",
           "Learning from edits, rejections, redrafts with a note, assistant corrections, score overrides and losses; style applies itself with undo, targeting is only proposed.",
           "Just-in-time questions on the dashboard, Inbox, Ask Huntloop and Analyze; \"Your usual questions\"; \"Is it working?\" measurement.",
           "Competitors and their research; opportunity brief sections and deal value; notifications and digests.",

@@ -1,5 +1,5 @@
 ---
-description: Evidence-based, read-only end-to-end audit of HuntLoop — code, data, providers, AI, security, prod, UX — written as a new pass in audit/
+description: Evidence-based, read-only end-to-end audit of HuntLoop (code, data, providers, AI, security, prod, UX) written as a new pass in audit/
 argument-hint: "[full | area ...] [--since <git-ref>] [--no-runtime]"
 ---
 
@@ -153,7 +153,7 @@ Finish with a **short chat message**: the audited commit, the 3–5 most importa
 ## Finding schema
 
 ```
-### [SEV] AREA-NNN — short title
+### [SEV] AREA-NNN: short title
 - Confidence: CONFIRMED | LIKELY | UNVERIFIED (what would verify it)
 - Where: path:line, route, table/migration, job
 - Evidence: what you saw or ran (quote ≤5 lines of code/output; never secrets)

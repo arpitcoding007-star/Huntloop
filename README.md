@@ -29,21 +29,21 @@ in simulation; not yet run on live customer data.
 
 ### Documents, in precedence order
 
-1. **[HuntLoop — Master Product, Technical & Engineering Context.md](HuntLoop%20-%20Master%20Product,%20Technical%20&%20Engineering%20Context.md)** — governing product intent. What the product *is*.
-2. [Project_Creation.md](Project_Creation.md) — execution spec: phases, cost model, UI states, API shape. Authoritative where it does not contradict the above.
+1. **[HuntLoop - Master Product, Technical & Engineering Context.md](HuntLoop%20-%20Master%20Product,%20Technical%20&%20Engineering%20Context.md)**: governing product intent. What the product *is*.
+2. [Project_Creation.md](Project_Creation.md): execution spec: phases, cost model, UI states, API shape. Authoritative where it does not contradict the above.
 
 The code always outranks both on the question of what exists. A requirement
 described in a document is not evidence that it is implemented.
 
 What is built today: every destination in the sidebar. All **nineteen** read
 through `apps/web/lib/data/*`, so each one is either showing rows from your
-database or rendering `DemoFigures` to say it is not — there is no third state
+database or rendering `DemoFigures` to say it is not. There is no third state
 where invented numbers are presented as real. Nothing is marked "Soon";
 `NAV-01` fails the build if a nav item points at a route that does not exist.
 
 What is *not* built is the part that needs something outside the app: nothing
 scans a source until a clock calls `/api/jobs/tick`, and there is no payment
-path at all. Sending and inviting **do** work — `send_message` drives the
+path at all. Sending and inviting **do** work, `send_message` drives the
 Gmail and Outlook adapters, and `inviteMemberAction` enforces the seat quota.
 See [audit/BACKLOG.md](audit/BACKLOG.md).
 
@@ -52,38 +52,38 @@ See [audit/BACKLOG.md](audit/BACKLOG.md).
 | Layer | Choice |
 |---|---|
 | Frontend | Next.js 16 (App Router, Turbopack), TypeScript, Tailwind v4 |
-| Backend | Supabase — Postgres + Auth + Storage, tenant isolation via RLS |
+| Backend | Supabase: Postgres + Auth + Storage, tenant isolation via RLS |
 | Jobs | Durable queue in Postgres, driven by `/api/jobs/tick` |
 | AI | Claude (Anthropic) |
 
 ## Layout
 
 ```
-apps/web            Next.js app — marketing + product + admin
+apps/web            Next.js app: marketing + product + admin
 packages/ui         Design system: tokens + components
 packages/db         Migrations, RLS policies, Supabase clients
 ```
 
 The design system's color and chrome derive from Supabase; the dashboard
 information architecture derives from Kima BD OS. Tokens are canonical in
-`packages/ui/src/tokens.css` — see [Design system](docs/architecture/design-system.md).
+`packages/ui/src/tokens.css`. See [Design system](docs/architecture/design-system.md).
 
 Semantic rule:
 
-- **green** — system state, primary action, and a **source-verified fact**
-- **violet** — a model produced this, which includes every **inference**
-- **gray** — **unknown**: nothing on file
+- **green**: system state, primary action, and a **source-verified fact**
+- **violet**: a model produced this, which includes every **inference**
+- **gray**: **unknown**: nothing on file
 
 The epistemic half of that rule is not decoration. Colour is the fastest place an
 inference could quietly become a fact, so the palette carries the distinction too.
 
 Priority (`HOT` / `WARM` / `WATCH` / `IGNORE`) is a fifth, ranked scale that aliases
-existing hues. It always ships with the word and a dot shape as well as the colour —
+existing hues. It always ships with the word and a dot shape as well as the colour, so
 nothing in this UI is communicated by colour alone.
 
 ## Local development
 
-Requires Node 22.12+ — the version in `package.json`'s `engines` field. The
+Requires Node 22.12+. The version in `package.json`'s `engines` field. The
 floor is 22.12 because Sentry 11 supports Node 22 only from 22.12, and it is
 above 20 because `packages/ai` and `packages/db` run their test suites through
 `node --experimental-strip-types`, which lands in 22.6.
@@ -106,8 +106,8 @@ npm run build       # production build
 npm test
 ```
 
-`npm test` runs the migrations against a real Postgres — PGlite, in-process, so
-no server or Docker is needed — and asserts the rules the schema is supposed to
+`npm test` runs the migrations against a real Postgres, PGlite, in-process, so
+no server or Docker is needed, and asserts the rules the schema is supposed to
 enforce: a fact cannot exist without a source, an unmeasured score dimension
 stays NULL rather than becoming 0, a scoped memory cannot be subject-less, and
 **org A cannot read or write org B**. That last one runs as a non-superuser role
@@ -123,7 +123,7 @@ request are in [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Connecting Supabase
 
 The app runs on demo data until Supabase is connected and migrated. Follow
-[SETUP.md](SETUP.md) — it covers the steps that need a human: choosing a
+[SETUP.md](SETUP.md): it covers the steps that need a human: choosing a
 project, copying keys, running the migrations, and creating your first login.
 
 Three commands do the parts that don't:
@@ -135,7 +135,7 @@ npm run db:seed -- --reset
 ```
 
 `db:doctor` exists because migrations are applied by hand, one file at a time,
-and a half-applied schema does not announce itself — the app's own probe checks
+and a half-applied schema does not announce itself. The app's own probe checks
 one table and will happily report a project missing the rate-limit migration as
 fully migrated. It is not hypothetical; it is the state this repo's configured
 project was found in.
@@ -171,15 +171,15 @@ Four things have never run, and it is worth knowing which:
 An earlier design, UX, privacy and compliance audit of the whole repository
 (`PROJECT_AUDIT.md`, archived at the `pre-cleanup` tag) reviewed the promises. The engineering came out well; the gap it found
 is that the product's public promises were ahead of its deployment. Most of
-that is now closed — retention and erasure have controls, the quotas the
+that is now closed: retention and erasure have controls, the quotas the
 pricing page names are enforced, an email cannot leave without an unsubscribe
-link and a postal address — but one thing is not, and cannot be from inside
+link and a postal address, but one thing is not, and cannot be from inside
 this repository:
 
 **The legal pages are drafts.** `/privacy`, `/terms` and `/acceptable-use`
 exist and everything in them about what the software does is accurate and
-checked. Seven facts only the business can supply — entity name, registered
-address, jurisdiction, contact addresses, the lawful basis for prospect data —
+checked. Seven facts only the business can supply (entity name, registered
+address, jurisdiction, contact addresses, the lawful basis for prospect data)
 are marked `REQUIRES LEGAL REVIEW` rather than guessed. Until they are filled
 in, `apps/web/lib/legal.ts` keeps the pages out of the index and out of the
 footer, and `LEGAL-02` fails the build if that stops being true. Fill in
@@ -204,15 +204,15 @@ This is an npm-workspaces monorepo, so the defaults do not work:
 |---|---|
 | Framework Preset | **Next.js** (not "Other") |
 | Root Directory | **`apps/web`** (not `./`) |
-| Install Command | leave default — Vercel installs from the workspace root |
+| Install Command | leave default: Vercel installs from the workspace root |
 
 Add every variable from `.env.example` under Project → Settings →
 Environment Variables. `SUPABASE_SECRET_KEY` must never carry the
 `NEXT_PUBLIC_` prefix.
 
 Set `NEXT_PUBLIC_SITE_URL` to the production origin. Without it, canonical and
-Open Graph URLs fall back to the per-deployment Vercel host — or to
-`localhost:3100` — and get published that way. See `apps/web/lib/site-url.ts`.
+Open Graph URLs fall back to the per-deployment Vercel host, or to
+`localhost:3100`: and get published that way. See `apps/web/lib/site-url.ts`.
 
 ### The heartbeat
 
@@ -220,7 +220,7 @@ Something has to call `/api/jobs/tick` on a schedule. Nothing in the
 engine runs without it: the sweepers that notice an overdue source, a due
 send, an unread reply or a stale signal are all enqueued by that endpoint, so
 a deployment without the cron is one that processes whatever it is handed and
-never notices anything — an engine that looks healthy in every log line and
+never notices anything. An engine that looks healthy in every log line and
 does nothing.
 
 Today the clock is `.github/workflows/tick.yml`, which calls the endpoint
@@ -228,7 +228,7 @@ every five minutes. `apps/web/vercel.json` has no `crons` block, because
 Vercel's Hobby plan allows one run a day. The workflow needs:
 
 - **`CRON_SECRET`**, set on the Vercel project and as a GitHub secret. The
-  route refuses to run without it rather than skipping the check — see the
+  route refuses to run without it rather than skipping the check. See the
   reasoning in `api/jobs/tick/route.ts`.
 - **`HUNTLOOP_URL`**, a GitHub variable holding the production origin
   (`https://huntloop.pro`; the `www` host redirects and fails).
@@ -241,6 +241,6 @@ paid Vercel plan's cron. The steps are in
 
 ## Credits
 
-Created and designed by **Chandra Mani Sharma** — the product thinking,
+Created and designed by **Chandra Mani Sharma**, the product thinking,
 design, architecture and connecting of the overall Huntloop system, including
 the Huntloop mark. Third-party licences are in [NOTICE](NOTICE).

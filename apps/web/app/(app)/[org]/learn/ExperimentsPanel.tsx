@@ -207,7 +207,7 @@ function ExperimentCard({ org, experiment: e, canAdmin }: { org: string; experim
                     <th scope="row" className="py-1 text-left font-normal text-fg">{ARM_LABEL[a.arm] ?? a.arm}</th>
                     <td className="py-1 text-right tabular-nums">{a.exposed}</td>
                     <td className="py-1 text-right tabular-nums">{a.converted}</td>
-                    <td className="py-1 text-right tabular-nums">{a.exposed ? pct(a.converted / a.exposed) : "—"}</td>
+                    <td className="py-1 text-right tabular-nums">{a.exposed ? pct(a.converted / a.exposed) : "–"}</td>
                     <td className="py-1 text-right tabular-nums text-fg-muted">{a.pending}</td>
                   </tr>
                 ))}

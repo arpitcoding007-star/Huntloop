@@ -14,7 +14,7 @@ client, a browser reporting a violation, an OAuth provider.
 |---|---|---|---|
 | `/api/jobs/tick` | GET, POST | `Authorization: Bearer $CRON_SECRET` | No |
 | `/api/inngest` | PUT, POST, GET | POST: HMAC signature (`x-inngest-signature`). PUT (sync) and GET: none, by the Inngest protocol | No |
-| `/api/csp-report` | POST | None — by necessity | Yes |
+| `/api/csp-report` | POST | None: by necessity | Yes |
 | `/api/unsubscribe/[token]` | GET, POST | The token itself | Yes |
 | `/api/mailboxes/[provider]/start` | GET | Session + `canWrite` | No |
 | `/api/mailboxes/[provider]/callback` | GET | OAuth `state` cookie | No |
@@ -25,7 +25,7 @@ client, a browser reporting a violation, an OAuth provider.
 
 ***
 
-## `/api/jobs/tick` — the heartbeat
+## `/api/jobs/tick`: the heartbeat
 
 ```bash
 curl -H "Authorization: Bearer $CRON_SECRET" \
@@ -53,14 +53,14 @@ curl -H "Authorization: Bearer $CRON_SECRET" \
 
 | Code | Means |
 |---|---|
-| `503` | `CRON_SECRET` is not set. The route **refuses to run** rather than skipping the check — the alternative is a deployment that looks like it is working and is wide open, which is the worse failure because nothing about it looks wrong |
+| `503` | `CRON_SECRET` is not set. The route **refuses to run** rather than skipping the check. The alternative is a deployment that looks like it is working and is wide open, which is the worse failure because nothing about it looks wrong |
 | `404` | Wrong or missing bearer token. Not `401`: a 401 confirms the endpoint exists and is worth guessing at |
-| `200` | The **tick** succeeded — even if a job inside it failed |
+| `200` | The **tick** succeeded, even if a job inside it failed |
 
 {% hint style="info" %}
 **Why 200 on a job failure.** A cron platform reads the status code to decide
 whether to alert, and a 500 for "one source's feed timed out" trains people to
-ignore the alert — which is worse than no alert. Job failures are in the body
+ignore the alert, which is worse than no alert. Job failures are in the body
 and in `job_executions.error`, which is where a failure that needs a human is
 actually looked for.
 {% endhint %}
@@ -73,7 +73,7 @@ through timing; the fix is four lines.
 ## `/api/inngest`
 
 Same `sweep()` + `tick()`, different driver. Returns **404** when
-`INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` are not both set — *not* "200,
+`INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` are not both set, *not* "200,
 feature disabled", which is how a scheduler ends up reporting green for a week
 of ticks that never ran.
 
@@ -81,15 +81,15 @@ There is no Inngest SDK dependency. The route implements the three parts of
 Inngest's SDK protocol it needs (`apps/web/lib/inngest.ts`, tested in
 `inngest.test.ts`):
 
-* **PUT** — sync. Registers one cron function (`*/5 * * * *`) with
+* **PUT**: sync. Registers one cron function (`*/5 * * * *`) with
   `POST https://api.inngest.com/fn/register`, authenticated by the hashed
   signing key. The callback URL comes from `NEXT_PUBLIC_SITE_URL`, never from
   the request. `INNGEST_API_BASE_URL` overrides the API origin.
-* **POST** — the call. `t=<unix>&s=<hex>`, where `s` is HMAC-SHA256 over the
+* **POST**: the call. `t=<unix>&s=<hex>`, where `s` is HMAC-SHA256 over the
   body then the timestamp, keyed by the signing key without its
   `signkey-<env>-` prefix. Five-minute window. A bad signature is a 500 with
   `X-Inngest-No-Retry: true`; a failed tick is a 500 that Inngest retries.
-* **GET** — a short description, no data.
+* **GET**: a short description, no data.
 
 Before 19 Nov 2026 the route had no PUT and computed the signature in the
 wrong order with the wrong key bytes, so Inngest could neither sync nor call
@@ -101,7 +101,7 @@ it. **Not yet run against a live Inngest account.** See
 ## `/api/csp-report`
 
 Unauthenticated by necessity: a violation report is sent by the browser before,
-and often instead of, anything the user did — frequently for a visitor with no
+and often instead of, anything the user did. Frequently for a visitor with no
 session, sometimes for a page that failed before any session could be read.
 Behind the route guard it would be answered with a 307 to `/login` and the
 report stream would be silently empty, which is the entire point of shipping
@@ -110,7 +110,7 @@ the policy report-only first.
 It is written on the assumption that it will be found and abused:
 
 * The body is **size-capped before it is parsed**.
-* Only a **fixed set of fields** is read, each truncated — the body is
+* Only a **fixed set of fields** is read, each truncated, the body is
   attacker-controlled and the destination is the alerting channel engineers
   read at 3am.
 * Reports are **fingerprinted by directive + blocked-URI**, so one
@@ -126,17 +126,17 @@ Sentry's own quota bounds.
 
 ## `/api/unsubscribe/[token]`
 
-RFC 8058 one-click unsubscribe — the address in the `List-Unsubscribe` header.
+RFC 8058 one-click unsubscribe. The address in the `List-Unsubscribe` header.
 
 | Method | Behaviour |
 |---|---|
-| `POST` | Acts immediately. The one-click POST comes from the **mail client**, not a person — Gmail shows its own Unsubscribe button and sends `List-Unsubscribe=One-Click` when pressed. That is an explicit action |
+| `POST` | Acts immediately. The one-click POST comes from the **mail client**, not a person. Gmail shows its own Unsubscribe button and sends `List-Unsubscribe=One-Click` when pressed. That is an explicit action |
 | `GET` | **Does not act.** Redirects to a page with a button, which posts |
 
 {% hint style="danger" %}
 **Why GET is inert.** Mail clients and security scanners prefetch links in
 messages. A GET that unsubscribed would quietly remove people who never clicked
-anything — a mutation on a safe method, punished by exactly the software trying
+anything: a mutation on a safe method, punished by exactly the software trying
 to protect the recipient.
 {% endhint %}
 
@@ -157,7 +157,7 @@ every other campaign running from it.
 
 **Every refusal happens at `start`, never at `callback`.** By the time the
 callback runs, the user has read a consent screen, granted access to their
-mail, and been redirected back — and the only honest thing left to do would be
+mail, and been redirected back, and the only honest thing left to do would be
 to throw the grant away and ask them to do it again. So the two conditions that
 make the flow pointless are checked before the redirect:
 
@@ -187,8 +187,8 @@ Supabase's auth-code exchange and sign-out. `/auth/*` is a public prefix in
 
 ## Writes that are not routes
 
-Everything else is a **Server Action**. Those are still public POST endpoints —
-Next generates an id for each one and exposes it to the browser — so each one
+Everything else is a **Server Action**. Those are still public POST endpoints.
+Next generates an id for each one and exposes it to the browser, so each one
 validates its input with Zod at the edge. See
 [Server actions](server-actions.md).
 

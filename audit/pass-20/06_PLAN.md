@@ -1,25 +1,25 @@
-# Pass 20 — fix order, mechanizable checks, do-not-change
+# Pass 20: fix order, mechanizable checks, do-not-change
 
 Fixes are ordered by consequence: whether outreach sends, provider spend, trust in what's shown, data integrity, and then UX.
 
-## P0 — the loop does not close, or money is spent for nothing
+## P0: the loop does not close, or money is spent for nothing
 | Order | Finding | Why first | Depends on |
 |---|---|---|---|
-| 1 | PANEL-301: enrollments are never un-parked | The default flow sends nothing | — |
-| 2 | PANEL-302: refused approved mail is stranded | Approved mail never sends | — |
+| 1 | PANEL-301: enrollments are never un-parked | The default flow sends nothing | – |
+| 2 | PANEL-302: refused approved mail is stranded | Approved mail never sends | – |
 | 3 | PANEL-303: inbox reads `error` | Makes 1–2 visible, and verifiable by the user | 2 |
-| 4 | PANEL-401: a dead ICP's searches keep running | Unbounded provider spend | — |
+| 4 | PANEL-401: a dead ICP's searches keep running | Unbounded provider spend | – |
 
-## P1 — what is shown as true is not
+## P1: what is shown as true is not
 | Order | Finding | Depends on |
 |---|---|---|
-| 5 | PANEL-101 and PANEL-406: refuse to persist `source !== "live"` (fix the wrappers once) | — |
-| 6 | PANEL-201, 103, 210, 207, 212: carry `claim_kind`, `confidence` and the written date to the UI | — |
-| 7 | PANEL-102, 115: correct the columns. Then add check C1 below so this class can't recur | — |
-| 8 | PANEL-202, 203, 211: resolve-then-write for `companies` (one shared helper) | — |
-| 9 | PANEL-313: activation reply figures from `outcomes` | — |
+| 5 | PANEL-101 and PANEL-406: refuse to persist `source !== "live"` (fix the wrappers once) | – |
+| 6 | PANEL-201, 103, 210, 207, 212: carry `claim_kind`, `confidence` and the written date to the UI | – |
+| 7 | PANEL-102, 115: correct the columns. Then add check C1 below so this class can't recur | – |
+| 8 | PANEL-202, 203, 211: resolve-then-write for `companies` (one shared helper) | – |
+| 9 | PANEL-313: activation reply figures from `outcomes` | – |
 
-## P2 — reliability and honest UI
+## P2: reliability and honest UI
 - PANEL-304, 305, 309: parent-state checks in approve and redraft, and a resume path. Depends on 1.
 - PANEL-106, 405: surface loader errors.
 - PANEL-204, 108, 109, 208, 311, 306: real counts and pagination.
@@ -30,7 +30,7 @@ Fixes are ordered by consequence: whether outreach sends, provider spend, trust 
 - PANEL-307: correcting reply labels.
 - PANEL-310, 209, 107, 110.
 
-## P3 — cleanup
+## P3: cleanup
 All Lows: PANEL-111…117, 213…217, 312, 314, 407…411.
 
 ## Checks for `scripts/audit.mjs` and CI (how these findings stay closed)

@@ -88,7 +88,7 @@ beforeEach(() => {
   responses = {};
 });
 
-describe("saveCampaignAction — PANEL-308", () => {
+describe("saveCampaignAction: PANEL-308", () => {
   const raise = async (as: "member" | "admin") => {
     role = as;
     responses["select:campaigns"] = { data: { started_at: "x", status: "active", autonomy_level: 1 } as never, error: null };
@@ -109,7 +109,7 @@ describe("saveCampaignAction — PANEL-308", () => {
   });
 });
 
-describe("saveCampaignAction — PANEL-301", () => {
+describe("saveCampaignAction: PANEL-301", () => {
   it("starting a campaign releases the enrollments parked because it was not running", async () => {
     responses["select:campaigns"] = { data: { started_at: null }, error: null };
     responses["update:enrollments"] = { data: [{ id: "e1" }, { id: "e2" }], error: null };
@@ -161,7 +161,7 @@ describe("saveCampaignAction — PANEL-301", () => {
   });
 });
 
-describe("retrySendAction — PANEL-302", () => {
+describe("retrySendAction: PANEL-302", () => {
   it("clears the reason and the wait, and keeps the approval", async () => {
     responses["update:messages"] = { data: { id: MESSAGE }, error: null };
 

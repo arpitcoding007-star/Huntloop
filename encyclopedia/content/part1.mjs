@@ -430,7 +430,7 @@ export const PART1 = [
       c: ["personal-ws", "command-center"],
     }),
     E("onb-company", "Your company (step 3)", "B", "A", {
-      w: "You type your website and press Research my company; Huntloop creates the workspace, reads your site with AI and drafts your product description. You confirm with “Looks right — continue” or start over.",
+      w: "You type your website and press Research my company; Huntloop creates the workspace, reads your site with AI and drafts your product description. You confirm with “Looks right. Continue” or start over.",
       l: "Huntloop introduces itself to your business by reading your own website.",
       x: "Priya types priya-payroll.com; Huntloop drafts “Payroll software for UK startups with 10–200 staff” with three value propositions.",
       c: ["product", "join-request", "research"],

@@ -1,5 +1,5 @@
 ---
-description: How writes happen — the Server Action contract, validation, the mutate helper, and why there is no REST API.
+description: How writes happen. The Server Action contract, validation, the mutate helper, and why there is no REST API.
 ---
 
 # Backend and server actions
@@ -44,7 +44,7 @@ flowchart LR
 
 {% hint style="danger" %}
 **Server Actions are public POST endpoints.** Next generates an id for each one
-and exposes it to the browser, so anyone can call them with anything — and
+and exposes it to the browser, so anyone can call them with anything, and
 TypeScript is erased at runtime, so the parameter types on
 `analyzeUrlAction(org: string, url: string)` are documentation, not a check.
 {% endhint %}
@@ -61,7 +61,7 @@ Two rules for what goes in that file:
 2. **Bound every string and array.** An unbounded field on a public endpoint is
    a way to make Huntloop pay to tokenize a megabyte of someone else's text.
 
-Enum members are **derived**, never retyped — `PRIORITIES`, `CLAIM_KINDS`,
+Enum members are **derived**, never retyped, `PRIORITIES`, `CLAIM_KINDS`,
 `CONFIDENCES`, `SCORE_DIMENSIONS` come from `@huntloop/ai`, `ORG_TONES` from
 `@huntloop/db/org-profile`, the onboarding vocabularies from
 `lib/onboarding/steps.ts`. A hand-copied union drifts *silently*: the schema
@@ -79,7 +79,7 @@ One shape for every action, so forms share their pending / error / success
 rendering. `fieldErrors` exists because a form that says only "invalid" makes
 the user hunt for which of nine fields it meant.
 
-### 3. `mutate()` — the common preamble
+### 3. `mutate()`: the common preamble
 
 `apps/web/lib/data/org.ts` wraps every write:
 
@@ -91,7 +91,7 @@ the user hunt for which of nine fields it meant.
 | `minRole: "admin"` satisfied? | Names the caller's actual role |
 
 This is a **courtesy layer**. If it were deleted, RLS would still refuse the
-write — the difference is whether the user gets a sentence or a Postgres error.
+write: the difference is whether the user gets a sentence or a Postgres error.
 
 ### 4. Audit and revalidate
 
@@ -99,7 +99,7 @@ write — the difference is whether the user gets a sentence or a Postgres error
 refreshes the affected route.
 
 {% hint style="warning" %}
-`audit_logs` is currently **write-only** — nothing in the product reads it. It
+`audit_logs` is currently **write-only**. Nothing in the product reads it. It
 is forensic-only until a read surface exists. See
 [Technical debt](../status/README.md).
 {% endhint %}
@@ -110,7 +110,7 @@ Reads never go through `mutate`. They go through `lib/data/*` loaders, which
 return `Loaded<T>` and carry the data source with them. See
 [Frontend](frontend.md#the-data-loading-contract).
 
-`requireOrgId(orgSlug, caller)` throws rather than returning null — by the time
+`requireOrgId(orgSlug, caller)` throws rather than returning null, by the time
 a loader runs, the org layout has already 404'd a non-member, so a missing
 membership here is a bug, not a user state.
 
@@ -142,6 +142,6 @@ keeps `SEC-ADMIN` true.
 
 ## Related
 
-* [Server actions reference](../developer/server-actions.md) — the full list
+* [Server actions reference](../developer/server-actions.md): the full list
 * [HTTP endpoints](../developer/http-endpoints.md)
 * [Security model](../security/model.md)

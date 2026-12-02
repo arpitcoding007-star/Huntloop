@@ -133,7 +133,7 @@ export function TopBarSearch({
       aria-label="Search or jump to"
       aria-haspopup="dialog"
       aria-keyshortcuts="Meta+K Control+K"
-      className="hl-focusable flex size-8 shrink-0 items-center justify-center gap-2.5 rounded-md border border-transparent bg-toolbar-well text-ui text-fg-muted transition-colors duration-(--hl-duration-fast) ease-out-hl hover:border-line hover:bg-toolbar-hover hover:text-fg-secondary md:w-[clamp(15rem,34vw,32.5rem)] md:justify-start md:px-3"
+      className="hl-focusable flex size-8 shrink-0 items-center justify-center gap-2.5 rounded-md border border-transparent bg-toolbar-well text-ui text-fg-muted transition-colors duration-(--hl-duration-fast) ease-out-hl hover:border-line hover:bg-toolbar-hover hover:text-fg-secondary max-md:size-7 max-md:rounded-tile max-md:bg-transparent max-md:hover:border-transparent max-md:hover:bg-nav-hover max-md:pointer-coarse:size-8 md:w-[clamp(15rem,34vw,32.5rem)] md:justify-start md:px-3"
     >
       <Search className="size-4 shrink-0 text-fg" strokeWidth={1.75} />
       <span className="hidden flex-1 truncate text-left md:inline">Search or jump to…</span>

@@ -1,7 +1,7 @@
 /**
  * Generates docs/spec/generated/schema-reference.md from the migrations.
  *
- * Applies every NNNN_*.sql migration to an in-memory Postgres (PGlite — the
+ * Applies every NNNN_*.sql migration to an in-memory Postgres (PGlite, the
  * same harness `verify-migrations.ts` uses) and introspects the result, so the
  * reference reflects what the migrations actually build rather than what a
  * document says they build. Read-only with respect to the repository apart
@@ -10,7 +10,7 @@
  *   node --experimental-strip-types packages/db/scripts/schema-reference.ts
  *
  * With `--check` it writes nothing and exits 1 when the committed file no
- * longer matches the migrations — the CI half (`check:schema-reference` in
+ * longer matches the migrations. This is the CI half (`check:schema-reference` in
  * packages/db, part of its `test`), so a migration that changes the schema has
  * to regenerate the reference in the same change.
  */
@@ -138,18 +138,18 @@ for (const t of base) {
   const cons = conBy.get(name) ?? [];
   if (cons.length) {
     out.push(`\n**Constraints**\n`);
-    for (const k of cons) out.push(`- ${CT[String(k.type)] ?? k.type} \`${k.name}\` — \`${esc(k.def)}\``);
+    for (const k of cons) out.push(`- ${CT[String(k.type)] ?? k.type} \`${k.name}\`: \`${esc(k.def)}\``);
   }
   const ix = (idxBy.get(name) ?? []).filter((i) => !cons.some((k) => k.name === i.name));
   if (ix.length) {
     out.push(`\n**Indexes**\n`);
-    for (const i of ix) out.push(`- \`${i.name}\` — \`${esc(i.def).replace(/^CREATE (UNIQUE )?INDEX \S+ ON public\./, (m, u) => (u ? "UNIQUE " : "") + "")}\``);
+    for (const i of ix) out.push(`- \`${i.name}\`: \`${esc(i.def).replace(/^CREATE (UNIQUE )?INDEX \S+ ON public\./, (m, u) => (u ? "UNIQUE " : "") + "")}\``);
   }
   const pol = polBy.get(name) ?? [];
   if (pol.length) {
     out.push(`\n**Policies**\n`);
     for (const p of pol) {
-      out.push(`- \`${p.name}\` — ${p.cmd}${p.qual ? ` USING \`${esc(p.qual)}\`` : ""}${p.with_check ? ` WITH CHECK \`${esc(p.with_check)}\`` : ""}`);
+      out.push(`- \`${p.name}\`: ${p.cmd}${p.qual ? ` USING \`${esc(p.qual)}\`` : ""}${p.with_check ? ` WITH CHECK \`${esc(p.with_check)}\`` : ""}`);
     }
   }
   const tr = trgBy.get(name) ?? [];
@@ -163,7 +163,7 @@ for (const t of base) {
 out.push(`## Views\n`);
 for (const v of views) out.push(`- \`${v.name}\`${v.kind === "m" ? " (materialized)" : ""}`);
 out.push(`\n## Enum types\n`);
-out.push(enums.length ? enums.map((e) => `- \`${e.name}\`: ${e.labels}`).join("\n") : "_None — the schema uses CHECK constraints on text columns instead of Postgres enums._");
+out.push(enums.length ? enums.map((e) => `- \`${e.name}\`: ${e.labels}`).join("\n") : "_None. The schema uses CHECK constraints on text columns instead of Postgres enums._");
 out.push(`\n## Functions (public schema)\n\n| Function | Arguments | Returns | SECURITY DEFINER |\n|---|---|---|---|`);
 for (const f of functions) out.push(`| \`${f.name}\` | ${esc(f.args) ? "`" + esc(f.args) + "`" : ""} | ${esc(f.result)} | ${f.definer ? "yes" : ""} |`);
 out.push("");

@@ -1,6 +1,6 @@
 ---
 description: >-
-  The single source of truth for Huntloop — product, architecture, operations
+  The single source of truth for Huntloop, product, architecture, operations
   and current build status, written from the code rather than from the plans.
 ---
 
@@ -59,7 +59,7 @@ disagree.
 
 {% hint style="warning" %}
 <!-- SPEC-PACK-POINTER -->
-**The numbers below are from 2026-09-16 and are stale.** Current verified state (2026-10-08): 45 migrations · 79 tables · 98 functions · 34 job handlers (3 unreachable) · 16 AI tasks · 33 workspace pages · 1,480 passing assertions · 44 audit checks (1 warning). The accurate, cross-referenced description of the product — PRD, TRD, App Flow, Design Brief, Schema, Implementation Plan and a Gap Report — is the **[Product Specification Pack](spec/README.md)**.
+**The numbers below are from 2026-09-16 and are stale.** Current verified state (2026-10-08): 45 migrations · 79 tables · 98 functions · 34 job handlers (3 unreachable) · 16 AI tasks · 33 workspace pages · 1,480 passing assertions · 44 audit checks (1 warning). The accurate, cross-referenced description of the product (PRD, TRD, App Flow, Design Brief, Schema, Implementation Plan and a Gap Report) is the **[Product Specification Pack](spec/README.md)**.
 {% endhint %}
 
 ## Status at a glance
@@ -73,7 +73,7 @@ suites, not by reading the plans.
 |---|---|
 | Nav destinations built | **19 / 19** |
 | Migrations | 28 · 69 tables · 63 functions |
-| Job handlers | 26 (4 of them have no caller — see below) |
+| Job handlers | 26 (4 of them have no caller. See below) |
 | AI tasks | 12, none yet verified against the live Anthropic API |
 | Test assertions | 1,024 passing (`npm test`) + 90 browser tests |
 | Repository audit checks | 40 passing, 0 failing, 0 warning |
@@ -90,9 +90,9 @@ and [The heartbeat](operations/heartbeat.md).
 
 This book is written in three layers, and the layer is stated on each page.
 
-* **Internal** — architecture, database, operations, audits, technical debt.
-* **Developer** — setup, endpoints, server actions, testing, conventions.
-* **Product** — what the product does, for whom, and how the workflows run.
+* **Internal**: architecture, database, operations, audits, technical debt.
+* **Developer**: setup, endpoints, server actions, testing, conventions.
+* **Product**: what the product does, for whom, and how the workflows run.
 
 No page in this book contains a secret, a key, a token, or a live credential.
 Real values live only in `.env.local` and in the deployment platform.

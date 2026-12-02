@@ -377,7 +377,7 @@ export async function stageDiscover(orgId: string): Promise<StageResult> {
   const lookAlike = query.lookAlike;
   const expansion =
     lookAlike && lookAlike.added.length > 0
-      ? ` Widened from ${lookAlike.resolved.join(", ")} — added ${lookAlike.added.join("; ")}.`
+      ? ` Widened from ${lookAlike.resolved.join(", ")}, adding ${lookAlike.added.join("; ")}.`
       : lookAlike?.skipped
         ? ` ${lookAlike.skipped}`
         : "";
@@ -388,7 +388,7 @@ export async function stageDiscover(orgId: string): Promise<StageResult> {
     detail:
       (created > 0
         ? `Found ${created} matching ${created === 1 ? "company" : "companies"}.`
-        : "The search ran and returned nothing new — every match is already in your workspace.") +
+        : "The search ran and returned nothing new. Every match is already in your workspace.") +
       expansion,
     count: created,
   };

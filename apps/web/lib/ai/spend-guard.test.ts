@@ -60,7 +60,7 @@ const dbResolvingNothing = {
 
 const runTask = vi.fn(() => {
   throw new Error(
-    "runTask was called after the org could not be resolved — this is SEC-01",
+    "runTask was called after the org could not be resolved, this is SEC-01",
   );
 });
 

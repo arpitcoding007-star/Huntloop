@@ -1,5 +1,5 @@
 ---
-description: Design Brief / Design System — reproducible visual and interaction rules for Huntloop, taken from the implemented tokens and components.
+description: Design Brief / Design System. Reproducible visual and interaction rules for Huntloop, taken from the implemented tokens and components.
 ---
 
 # 4 · Design Brief / Design System
@@ -24,7 +24,7 @@ description: Design Brief / Design System — reproducible visual and interactio
 
 | Item | Implementation |
 |---|---|
-| Name | **Huntloop** (domain in production: `seefluence.com` — see DEC-14) |
+| Name | **Huntloop** (domain in production: `seefluence.com`. See DEC-14) |
 | Mark | A stroked **spiral loop with a centre dot**, 32×32 viewBox, round caps; geometry in `packages/ui/src/brand.ts` (`BRAND_MARK_PATH`, stroke 3.4, dot r 2.8), rendered by `BrandMark` and by the edge image routes (`opengraph-image`, `apple-icon`). Designed by Chandra Mani Sharma. Favicon `app/icon.svg`. |
 | Meaning of the mark | A loop (Discover → … → Learn) closing on a target (the opportunity). |
 | Voice | Plain, specific, non-hyped. UI copy states *why* something is unavailable ("There is no checkout yet.", "Nothing is running the queue") rather than hiding it. Refusals are results. (Convention observed in COMMAND.md copy; not machine-enforced.) |
@@ -34,8 +34,8 @@ description: Design Brief / Design System — reproducible visual and interactio
 
 | Principle (as used in code comments) | What it means in this implementation |
 |---|---|
-| **"Meridian"** — the visual direction | Pure-white paper in light, one electric blue accent, hairline dividers, **thin** score rings, a very large tightly-tracked headline per marketing section dropping straight to 13–14 px body. Not skeuomorphic; almost no shadow in-app (faint `shadow-card` in light; `none` in dark). |
-| **One accent** | Blue — and only blue — marks "act on this": primary button, active-nav accents, links, focus ring, counts, quota fills. Greys carry everything else. |
+| **"Meridian"**: the visual direction | Pure-white paper in light, one electric blue accent, hairline dividers, **thin** score rings, a very large tightly-tracked headline per marketing section dropping straight to 13–14 px body. Not skeuomorphic; almost no shadow in-app (faint `shadow-card` in light; `none` in dark). |
+| **One accent** | Blue, and only blue, marks "act on this": primary button, active-nav accents, links, focus ring, counts, quota fills. Greys carry everything else. |
 | **Epistemic colour** | blue = act / model output (`--hl-ai*` is a blue tint) · **green = confirmed** (success, source-verified FACT) · **grey = UNKNOWN** · priority has its own ranked scale. Colour is never the only carrier: priority ships with a word and a dot; counts state their number. |
 | **Contrast over pixel-exactness** | Any design colour failing WCAG AA *as text* keeps its value for decoration (icons, rings, borders) while text steps up the same ramp (e.g. muted `#62656d`, not the comp's lighter grey). `#2F6BFF` fails under white text (4.49:1), so **fills use `#1F58F0`** (5.65:1) and `#2F6BFF` is graphics-only. Never loosen `e2e/a11y.spec.ts` instead. |
 | **Honesty of state** | Demo, unconfigured and worked-example states are always labelled (banner, `DemoFigures`, "worked example"). Unknown renders as UNKNOWN, never 0. |
@@ -43,7 +43,7 @@ description: Design Brief / Design System — reproducible visual and interactio
 | **A control either acts or says why it can't** | `pending="reason"` → `aria-disabled` + `title`. |
 | **Restraint with confirmation** | Destructive = two-step ConfirmButton (4 s), except where Undo exists. |
 
-What the vague words mean here: **"clean"** = ≤ 1 hue per screen, 1 px hairline borders, 16/24 px radii, no gradients; **"premium"** = large tight display type + generous section spacing on marketing, never decorative chrome in-app; **"modern"** = system-adaptive theme, native `<dialog>`, `text-wrap: balance`, tabular numerals. Do not use these words as requirements — use the rules in this document.
+What the vague words mean here: **"clean"** = ≤ 1 hue per screen, 1 px hairline borders, 16/24 px radii, no gradients; **"premium"** = large tight display type + generous section spacing on marketing, never decorative chrome in-app; **"modern"** = system-adaptive theme, native `<dialog>`, `text-wrap: balance`, tabular numerals. Do not use these words as requirements. Use the rules in this document.
 
 ## 3 · Colour system
 
@@ -117,7 +117,7 @@ Score ramp (`ScorePill`): 0–39 danger · 40–69 warning · 70–89 success ·
 `#4FC4A8` (dark); pill = band ink on band tint, no outline. **ScoreRing** is a thin circle (40-unit
 viewBox, r 16, stroke 3; sizes 34/38 px) on a hairline track: **green ≥ 75, amber below**
 (`SCORE_RING_THRESHOLD = 75`). An unmeasured score is a dashed **UNKNOWN** pill or a dashed ring
-with "?" — never 0; an unmeasured dimension is shown as **UNKNOWN**, not as a band.
+with "?": never 0; an unmeasured dimension is shown as **UNKNOWN**, not as a band.
 
 ### 3.4 Charts
 `--hl-chart-1…6`: light `#447AFE #33B2A5 #DCA847 #C22F36 #7C3AED #8A8D94`; dark `#8AA5DC #5FB8AA #E0A44A #EC7A7A #B09AE0 #939390`. Charts in-product are simple stat cards / bars / tables; there is no charting library.
@@ -167,13 +167,13 @@ All in `packages/ui`; behaviour contracts are COMMAND.md §1.2.
 
 | Component | Visual rule |
 |---|---|
-| **Button** | Variants `primary` (brand fill, white ink, `shadow-raised`), `secondary` (surface + `line` border, **no shadow**; hover → `hover` wash + `brand-border`), `ghost` (transparent, `fg` ink; hover nav wash), `danger` (danger tint; hover fills danger with inverse ink), `destructive` (solid danger fill, inverse ink, 600 — the armed ConfirmButton only). Medium = 32 px, 13 px text, radius 10; xl 46 px radius 12. `pending="reason"` → `aria-disabled`, 50% opacity, `title`; the reason may also be written under the control as a `Note tone="quiet"`. Optional leading icon. `href` renders an anchor with identical styling. |
+| **Button** | Variants `primary` (brand fill, white ink, `shadow-raised`), `secondary` (surface + `line` border, **no shadow**; hover → `hover` wash + `brand-border`), `ghost` (transparent, `fg` ink; hover nav wash), `danger` (danger tint; hover fills danger with inverse ink), `destructive` (solid danger fill, inverse ink, 600. The armed ConfirmButton only). Medium = 32 px, 13 px text, radius 10; xl 46 px radius 12. `pending="reason"` → `aria-disabled`, 50% opacity, `title`; the reason may also be written under the control as a `Note tone="quiet"`. Optional leading icon. `href` renders an anchor with identical styling. |
 | **Input / Select / Textarea / Field** | 40 px, `bg-field`, 1 px `line`, radius 10, 14 px text, muted placeholder; hover `line-strong`; focus `bg-surface` + focus ring; invalid → `danger-border`; label 11 px caps **600** muted (required `*` in danger); hint 12 px muted; error 12 px `danger-text` `role=alert`. Select uses an SVG chevron token. |
 | **Badge** | 7 variants `neutral, brand, ai, success, warning, danger, info`; **pill**, 12 px / 500 (`sm` 11 px), **sentence case** (first letter capitalised, so raw status values read "Active"), optional 6 px dot in the variant's fill; `ai` is borderless tint + word; neutral = `surface-hover` + `line`. |
 | **ClaimBadge** | Pill, 10.5 px (`md` 11 px) / 600 / +0.08em, CAPITALS, always the word: FACT = success surface/border/text · INFERENCE = AI tint, borderless · UNKNOWN = `surface-hover` + `line` + secondary text. Optional "· confidence" in regular weight. |
 | **PriorityBadge / ScorePill / ScoreRing** | §3.3; hover/focus opens a **HoverPanel** with reason, dimensions, confidence (Esc/blur/outside closes). |
 | **Card** | `bg-surface`, 1 px `line-subtle`, radius 16, `shadow-card`, padding 20; header row with title + action. |
-| **StatCard** | Eyebrow label (`.hl-label`) with an optional 28 px tone tile at the right; 32/36 px 600 tabular metric; one 12 px line — a hint, and/or the destination as a brand-text link (`linkLabel`, e.g. "Open inbox →") when the card is a link. Padding 18, radius 16. |
+| **StatCard** | Eyebrow label (`.hl-label`) with an optional 28 px tone tile at the right; 32/36 px 600 tabular metric; one 12 px line. A hint, and/or the destination as a brand-text link (`linkLabel`, e.g. "Open inbox →") when the card is a link. Padding 18, radius 16. |
 | **DataTable** | Optional checkbox column; sortable headers (desc⇄asc); row height 44; `empty` slot; scrolls inside a `ScrollRegion`. |
 | **FilterBar** | Scope select + search; selection count and actions replace/extend right side. |
 | **EmptyState / ErrorState / RateLimited / Note** | States: radius 16 frame, 44 px tile (brand tint for neutral; danger/warning tints), 16 px / 600 title, 13/18 secondary sentence, actions centred. `Note` (inline, radius 12, 13/18, 16 px icon, `<strong>` lead): `neutral` = white with hairline, secondary ink; `quiet` = `bg-field`, no outline, radius 10 (the "why this can't act" line); `info/success/warning/danger` = tinted. |
@@ -184,7 +184,7 @@ All in `packages/ui`; behaviour contracts are COMMAND.md §1.2.
 | **Confirmed** | Success strip with optional Undo. |
 | **EvidenceList** | Claims separated by hairlines (not boxed): kind chip + "Happened {age}" on one line, claim at 14/20 (UNKNOWN claims in secondary ink), excerpt, then the source as a brand-text link with ↗ (new tab, `noopener`) and the observed date. |
 | **Freshness** | Age → band label (“Happened 3d ago”). |
-| **QuotaBar / SidebarQuota** | Stacked: 12 px label left, "used / limit" tabular right, then a **5 px** bar — fill `brand-vivid`, amber ≥ 80 %, red + "Full" badge at the cap. |
+| **QuotaBar / SidebarQuota** | Stacked: 12 px label left, "used / limit" tabular right, then a **5 px** bar. Fill `brand-vivid`, amber ≥ 80 %, red + "Full" badge at the cap. |
 | **BreakdownList** | Rows with bar proportion + count. |
 | **ActionRail** | Right-rail list of attention items (counts + links). |
 | **JumpTo** | ⌘K/Ctrl K palette: combobox + listbox of nav destinations; wrap-around arrows; no-result copy. |
@@ -203,8 +203,8 @@ meter. Print: top bar and sidebar hidden; scroll container flattened.
 ### 8.2 Page anatomy
 `.hl-heading` title (+ lead sentence in `fg-secondary`) → action cluster right-aligned → optional
 banners/notes → content cards (16 px radius, 20 px padding, 16–24 px gaps). Lists are DataTables
-with a FilterBar above; detail pages use a two-column brief from `xl` (single column below —
-at 1024 px the main column was ~240 px). Needs-you rail is first on narrow screens and the right
+with a FilterBar above; detail pages use a two-column brief from `xl` (single column below that,
+since at 1024 px the main column was ~240 px). Needs-you rail is first on narrow screens and the right
 column ≥ 1440 px.
 
 ## 9 · Responsive behaviour
@@ -217,7 +217,7 @@ column ≥ 1440 px.
 | ≥ 1280 px (`xl`) | Opportunity brief two-column |
 | ≥ 1440 px | Dashboard "Needs you" right column |
 | Print | Share report light theme only (`data-theme="light"`) |
-Tested viewports: Desktop Chrome and **Pixel 7** (Playwright). Tablet (768–1023) is covered only by the generic `lg` rule — no dedicated tablet design (UNCLEAR whether needed).
+Tested viewports: Desktop Chrome and **Pixel 7** (Playwright). Tablet (768–1023) is covered only by the generic `lg` rule. No dedicated tablet design (UNCLEAR whether needed).
 
 ## 10 · Themes
 System / Light / Dark; cookie `hl-theme` (1 year); controls on public pages, `/orgs`, onboarding, auth, and the account menu stay in sync. Light is the default reference; Dark follows §3. Marketing inverted bands are theme-invariant `#111`. The Share report forces light. `data-theme` is not set for `system` on first paint (browser decides via `color-scheme`).
@@ -272,7 +272,7 @@ and MIS-15 (reference boards 05 and 06 not supplied).
 ## 15 · Design reference boards (October 2026)
 
 The owner supplied a **Product design reference v0.1** (October 2026): a cover and four boards, each
-as a PDF and as an HTML export — **00 Cover**, **01 Logo system / usage**, **02 Colour**, **03 Type &
+as a PDF and as an HTML export. **00 Cover**, **01 Logo system / usage**, **02 Colour**, **03 Type &
 layout**, **04 Components**. The cover's index also lists **05 Product screens** and **06 Flows &
 architecture**; those two were **not supplied** (MIS-15), so screens were reviewed against boards
 01–04 and §12 of this brief. The HTML exports were read for exact values; the PDFs could not be
@@ -323,7 +323,7 @@ logo was not changed** (`BRAND_MARK_PATH`, stroke 3.4, dot r 2.8).
 | Favicon, apple-icon, OG image | Mark only | `app/icon.svg`, `app/apple-icon.tsx`, `app/opengraph-image.tsx` |
 | Product email header | Mark + wordmark | `packages/jobs/src/email/templates.ts` + `app/email-mark.png` |
 | Share report (print) | Mark + wordmark, light | `performance/report` |
-| Unsubscribe page | — | **Deliberately unbranded**: the visitor received a customer's email, not one from Huntloop |
+| Unsubscribe page | – | **Deliberately unbranded**: the visitor received a customer's email, not one from Huntloop |
 
 Rules carried by every placement: clearspace ≥ 2 dot-diameters; minimum 16 px (24 px beside the
 wordmark); dot `#2F6BFF` on light, `#6E9BFF` on dark, white on brand blue; never redrawn, rotated,

@@ -1,5 +1,5 @@
 ---
-description: Product Requirements Document — what Huntloop is, who it serves, and every feature with its true implementation status.
+description: Product Requirements Document. What Huntloop is, who it serves, and every feature with its true implementation status.
 ---
 
 # 1 · Product Requirements Document (PRD)
@@ -21,7 +21,7 @@ description: Product Requirements Document — what Huntloop is, who it serves, 
 >
 > | Code | Meaning |
 > |---|---|
-> | **main** | On `main`/`origin/main` @ `14cf749` — what production serves. Migrations through `0039`. |
+> | **main** | On `main`/`origin/main` @ `14cf749`, what production serves. Migrations through `0039`. |
 > | **PR#2** | On `feat/p3-p6-roadmap` (pushed; GitHub PR #2 open, unmerged). Migrations `0040`–`0043`. |
 > | **local** | Only on local branch `feat/personal-learning` (never pushed). Migrations `0044`–`0045`. Includes everything in PR#2. |
 
@@ -57,7 +57,7 @@ Gmail/Outlook), a data vendor, or a lead database (`docs/product/what-it-is.md`)
 |---|---|
 | **Problem** | Filter-matching lists are a commodity. The unsolved problem is knowing *which* matching company deserves a message *today* and what to say, with sources a person can check. Generic sequences have marginal reply rates. |
 | **Purpose** | Turn a company's own website + a short profile into a continuously refreshed, ranked, *evidenced* queue of accounts; draft grounded outreach; and learn from outcomes. |
-| **Value proposition** | (1) Every claim is labelled **fact / inference / unknown** and a fact must have a source. (2) Scores are eight named dimensions — no hidden arithmetic; unmeasured = UNKNOWN, never 0. (3) A *why-now* trigger with freshness. (4) A human-controlled **autonomy ladder** (0–5) for sending. (5) Cost control before the first vendor call. (6) A learning loop that **proposes** and never silently applies. |
+| **Value proposition** | (1) Every claim is labelled **fact / inference / unknown** and a fact must have a source. (2) Scores are eight named dimensions. No hidden arithmetic; unmeasured = UNKNOWN, never 0. (3) A *why-now* trigger with freshness. (4) A human-controlled **autonomy ladder** (0–5) for sending. (5) Cost control before the first vendor call. (6) A learning loop that **proposes** and never silently applies. |
 
 Evidence: `docs/product/vision-and-principles.md`; enforced in `packages/db/migrations/0002`, `0003`,
 `packages/ai/src/claims.ts`, `packages/ui/src/components/ClaimBadge.tsx`.
@@ -120,11 +120,11 @@ Derived from `docs/product/*` and Master Context §85 (CONFIRMED items only):
 
 | Goal | Evidence | Status |
 |---|---|---|
-| Paid SaaS with tiered plans (Free $0 / Growth $99 / Scale $299 per month; five metered limits) | `plans` seed in `0007`; pricing section reads the same rows | PARTIALLY EXISTS — **display and enforcement only; no checkout** (MIS-01) |
-| Enterprise/Team/Professional packaging as in Master Context §56 (Core/Professional/Team/Enterprise) | Master Context | **UNCLEAR** — code has 3 plans with different names; final packaging is "UNKNOWN" per Master Context §87 (DEC-03) |
+| Paid SaaS with tiered plans (Free $0 / Growth $99 / Scale $299 per month; five metered limits) | `plans` seed in `0007`; pricing section reads the same rows | PARTIALLY EXISTS: **display and enforcement only; no checkout** (MIS-01) |
+| Enterprise/Team/Professional packaging as in Master Context §56 (Core/Professional/Team/Enterprise) | Master Context | **UNCLEAR**: code has 3 plans with different names; final packaging is "UNKNOWN" per Master Context §87 (DEC-03) |
 | Funnel: domain-first anonymous read → signup → onboarding | `0025`, `/discover` | EXISTS, **off by default** (`PUBLIC_RESEARCH_ENABLED`) |
-| Revenue / activation / retention targets | none in repository | **UNCLEAR** — no goals defined; PostHog events exist (`onboarding_step_*`) but PostHog is unconfigured in prod |
-| Compliance posture (GDPR Art. 14 notice, CAN-SPAM identification) | `lib/legal.ts`, `0017`, `0029` | PARTIALLY EXISTS — mechanisms built; **legal identity facts PENDING** (`LEGAL-01` warning) |
+| Revenue / activation / retention targets | none in repository | **UNCLEAR**: no goals defined; PostHog events exist (`onboarding_step_*`) but PostHog is unconfigured in prod |
+| Compliance posture (GDPR Art. 14 notice, CAN-SPAM identification) | `lib/legal.ts`, `0017`, `0029` | PARTIALLY EXISTS: mechanisms built; **legal identity facts PENDING** (`LEGAL-01` warning) |
 
 ## 4 · Core use cases
 
@@ -157,7 +157,7 @@ Derived from `docs/product/*` and Master Context §85 (CONFIRMED items only):
 | P-4 | **A refusal is a result.** "No provider connected" ≠ "0 matches"; no guessed emails. | provider contract; reach counter |
 | P-5 | **No invented numbers.** Demo/unconfigured states are announced. | `DataSourceBanner`, `DemoFigures`, audit `FEAT-DEMO` |
 | P-6 | **Tenancy lives in Postgres RLS**; UI gating is convenience. | 140 policies; `check-admin-imports` |
-| P-7 | **An affordance that fails is a bug** — controls act or say why they can't. | audit `NAV-03` |
+| P-7 | **An affordance that fails is a bug**: controls act or say why they can't. | audit `NAV-03` |
 | P-8 | **Cost control precedes the first call.** | cache → budget → breaker → ledger; `ai_runs` |
 | P-9 | **Nothing durable is created by AI without a human accept** (memory, rule, ICP, competitor, theme). | `COMMAND.md` §16.2 |
 | P-10 | **Low-risk learned preferences apply (labelled, undoable); high-risk ones are only proposed.** | `0044`, `resolvePreferences` |
@@ -179,7 +179,7 @@ provider keys, no cron secret, no mailbox OAuth, no Sentry/PostHog; Resend is no
 | F-06 | Command Center (role/goal-ordered dashboard) | EXISTS | main | Live (empty data) | `dashboard/page.tsx`, `lib/data/dashboard.ts` |
 | F-07 | **Needs you** ranked daily queue (+ snooze, Log touch, Draft, goals strip) | EXISTS | main; reach lines/Log touch/Draft/goal strip **local** | Live (no data) | `needs-you/*`, `lib/needs-you/*`, `0037` |
 | F-08 | Opportunities list + detail (brief, evidence, buyers, timeline, next step, Disagree, Not a fit, Assign, enrol, AgentPanel) | EXISTS | main; brief sections/deal value **PR#2**; product filter/Also fits/Stale-archive **local** | Live | `opportunities/*`, `0003`, `0037`, `0040` |
-| F-09 | Companies list + company page | list main; page **PR#2** | — | Live (list) | `companies/*` |
+| F-09 | Companies list + company page | list main; page **PR#2** | – | Live (list) | `companies/*` |
 | F-10 | Analyze a URL (+ `?url&run=1`) | EXISTS | main; auto-run **local** | Needs AI key | `analyze/*` |
 | F-11 | CSV import → research → score | EXISTS | main | Live; engine must run to qualify | `imports/*`, `0036` |
 | F-12 | ICP-driven discovery (provider search), **Hunt now**, reach counter, look-alikes | EXISTS | main | **Inert**: no Apollo key, no engine | `settings/icp`, `0013`, `0014`, `discover_companies` |
@@ -191,26 +191,26 @@ provider keys, no cron secret, no mailbox OAuth, no Sentry/PostHog; Resend is no
 | F-18 | Outreach log (all channels, derived outcomes, Got a reply) | EXISTS | **local** | Not deployed | `outreach/log/*`, `0037` |
 | F-19 | Inbox: threads, approval queue, edit/redraft/reject, reply | EXISTS | main | Live (empty) | `inbox/*` |
 | F-20 | Pipeline board (11 statuses; lost-reason capture; card facts/values) | EXISTS | main; card facts/values **local** | Live | `pipeline/*` |
-| F-21 | Performance (funnel, insights, breakdowns, goals, CSV), Share report, AI spend | Performance/AI spend main; report **local**; product split/Me **local** | — | Live (empty) | `performance/*`, `analytics/*`, `lib/performance/compute.ts` |
+| F-21 | Performance (funnel, insights, breakdowns, goals, CSV), Share report, AI spend | Performance/AI spend main; report **local**; product split/Me **local** | – | Live (empty) | `performance/*`, `analytics/*`, `lib/performance/compute.ts` |
 | F-22 | Intelligence (read-only evidence, triggers, decisions) | EXISTS | main | Live | `intelligence/page.tsx` |
 | F-23 | Learn: analysis runs, findings, accept/decline | EXISTS | main; competitor/demand findings **PR#2** | Needs AI + engine | `learn/*`, `0010`, `0018`, `0043` |
 | F-24 | Memory: org/team/account/opportunity notes, URL/PDF/DOCX ingest | EXISTS | main; scope picker/PDF-DOCX **PR#2** | Live | `memory/*`, `/api/memory/extract` |
 | F-25 | Ask Huntloop (workspace co-pilot, saved conversations, focus) | EXISTS | **PR#2**; conversations list/focus **local** | Not deployed; needs AI key | `assistant/*`, `0041`, `0045` |
 | F-26 | Prospect demand themes | EXISTS | **PR#2** | Not deployed | `demand/*`, `0042` |
 | F-27 | Personal learning layer: Settings → You, signals, just-in-time questions, Written-with, Is-it-working | EXISTS | **local** | Not deployed | `settings/you/*`, `lib/learning/*`, `lib/questions/*`, `0044` |
-| F-28 | HubSpot push (private-app token; encrypted) | PARTIALLY — pushes company/contact/deal and reads back one field (deal stage); no webhooks, no general two-way sync, no OAuth | main | Needs `MAILBOX_ENCRYPTION_KEY` (absent) | `settings/integrations`, `packages/crm`, `0028` |
+| F-28 | HubSpot push (private-app token; encrypted) | PARTIALLY: pushes company/contact/deal and reads back one field (deal stage); no webhooks, no general two-way sync, no OAuth | main | Needs `MAILBOX_ENCRYPTION_KEY` (absent) | `settings/integrations`, `packages/crm`, `0028` |
 | F-29 | Data & privacy: contact export/erase, workspace export, delete workspace/account, retention | EXISTS | main; export excludes colleagues' personal prefs **local** | Live | `settings/privacy/*`, `0017`, `0029`, `0044` |
 | F-30 | Engine (Operate): dead letters, retry/cancel, job table, provider health | EXISTS | main | Shows "nothing is running the queue" | `ops/*`, `0019` |
 | F-31 | Product email (Resend): invitations, join-request notices, approvals, daily digest, notification preferences | EXISTS | **PR#2** | Not deployed; no `RESEND_API_KEY` | `packages/jobs/src/email/*`, `send-notifications`, `send-digests`, `0040` |
-| F-32 | Plans, quotas and metering | PARTIALLY — catalogue, counters, enforcement exist; **no payment path** | main | Free plan only possible | `plans`, `usage_counters`, `lib/data/usage.ts` |
+| F-32 | Plans, quotas and metering | PARTIALLY: catalogue, counters, enforcement exist; **no payment path** | main | Free plan only possible | `plans`, `usage_counters`, `lib/data/usage.ts` |
 | F-33 | Public unsubscribe (page + RFC 8058 one-click) | EXISTS | main | Live | `unsubscribe/*`, `api/unsubscribe/*` |
 | F-34 | App shell: sidebar, top bar, Jump-to (pages only), shortcuts, account menu, theme | EXISTS | main | Live | `OrgShell.tsx`, `packages/ui` |
-| F-35 | Duplicate-company detection and merge | **PARTIALLY EXISTS / dormant** — SQL + handler built, **no trigger, no UI** | main | Inert | `0012`, `resolve-entity.ts` (DEF-04) |
-| F-36 | Email finding and verification (`enrich_person` → Hunter `person.match`, ZeroBounce `email.verify`) | **PARTIALLY EXISTS / dormant** — handler built, **no producer**; it is the only caller of those two adapters | main | Inert | `enrich-person.ts` (DEF-05); contacts still arrive via `rank_contacts` (Apollo) with provider-reported verification only |
-| F-37 | Legal pages (Privacy, Terms, Acceptable use) | PARTIALLY — text written; identity facts PENDING; unlinked + noindex until complete | main | Draft, hidden | `lib/legal.ts`, `LEGAL-01` |
-| F-38 | Billing / checkout / invoices | **MISSING** | — | — | zero references to `STRIPE_*` in code (MIS-01) |
-| F-39 | Record-level search | **MISSING** — Jump-to indexes nav pages only | — | — | `COMMAND.md` §1.1.5 (MIS-02) |
-| F-40 | SSO / SCIM / MFA | **MISSING** (PLANNED in Master Context §86 as "recommended") | — | — | none in code (MIS-05) |
+| F-35 | Duplicate-company detection and merge | **PARTIALLY EXISTS / dormant**: SQL + handler built, **no trigger, no UI** | main | Inert | `0012`, `resolve-entity.ts` (DEF-04) |
+| F-36 | Email finding and verification (`enrich_person` → Hunter `person.match`, ZeroBounce `email.verify`) | **PARTIALLY EXISTS / dormant**: handler built, **no producer**; it is the only caller of those two adapters | main | Inert | `enrich-person.ts` (DEF-05); contacts still arrive via `rank_contacts` (Apollo) with provider-reported verification only |
+| F-37 | Legal pages (Privacy, Terms, Acceptable use) | PARTIALLY: text written; identity facts PENDING; unlinked + noindex until complete | main | Draft, hidden | `lib/legal.ts`, `LEGAL-01` |
+| F-38 | Billing / checkout / invoices | **MISSING** | – | – | zero references to `STRIPE_*` in code (MIS-01) |
+| F-39 | Record-level search | **MISSING**: Jump-to indexes nav pages only | – | – | `COMMAND.md` §1.1.5 (MIS-02) |
+| F-40 | SSO / SCIM / MFA | **MISSING** (PLANNED in Master Context §86 as "recommended") | – | – | none in code (MIS-05) |
 
 ## 7 · Feature specifications
 
@@ -261,7 +261,7 @@ Each entry states the *required behaviour*. Bracketed refs point to the element-
 Verdict card (priority, score pill, summary, recommendation, evidence) → **Check timing** (why-now) → **Save as an opportunity** (live seal required) → **Open it**. Without a model key the result is labelled a worked example and cannot be saved.
 
 ### F-11 Imports [COMMAND §7.4]
-Paste or choose `.csv`; live client preview; ≤ 1,000 rows; needs a domain column; existing companies are never overwritten; CSV cells beginning `= + - @` are neutralised on export. After import the engine researches and scores new companies (≤ 5 per tick, once a day — `0036`).
+Paste or choose `.csv`; live client preview; ≤ 1,000 rows; needs a domain column; existing companies are never overwritten; CSV cells beginning `= + - @` are neutralised on export. After import the engine researches and scores new companies (≤ 5 per tick, once a day, `0036`).
 
 ### F-12 / F-13 Discovery and sources [COMMAND §6.1, §10.3, §10.5]
 - Active ICP → saved discovery search (provider filters vs. qualification-only criteria shown in **SearchPreview**). **Hunt now** requests an immediate run (rate-limited).
@@ -363,8 +363,8 @@ Validated by Zod 4 schemas (`lib/validation.ts`) at the Server Action boundary; 
 | Channel | What | Status |
 |---|---|---|
 | Inline `FormMessage` / `Confirmed` | Outcome of every action | EXISTS (the pattern in use) |
-| Toast component | `packages/ui/Toast` mounted in root layout | EXISTS as a component, **used only in `/kitchen-sink`** — no product screen calls `useToast` |
-| In-app notification centre | — | MISSING (attention is expressed by the Needs-you count and rail dot only) |
+| Toast component | `packages/ui/Toast` mounted in root layout | EXISTS as a component, **used only in `/kitchen-sink`**. No product screen calls `useToast` |
+| In-app notification centre | – | MISSING (attention is expressed by the Needs-you count and rail dot only) |
 | Email via Resend: invitation, join-request notice to admins, join approved, daily **Needs you** digest | per-user `notification_preferences`; signed one-click off link `/api/notifications/unsubscribe` | EXISTS in PR#2; **inert without `RESEND_API_KEY` + `EMAIL_FROM`** |
 | Supabase Auth email (magic link) | sent by Supabase, not this app | EXISTS; Supabase's built-in limit applies unless custom SMTP is set (documented in `.env.example`) |
 | Prospect outreach | sent from the customer's own mailbox, never via Resend | EXISTS |
@@ -386,14 +386,14 @@ System-wide patterns (`packages/ui/States.tsx`, `loading.tsx`, `error.tsx`):
 
 ## 13 · Authentication, account and permission-dependent behaviour
 
-### 13.1 Authentication behaviour — see F-02 and App Flow §2.
+### 13.1 Authentication behaviour: see F-02 and App Flow §2.
 
 ### 13.2 Account behaviour
 
 - Account = Supabase `auth.users` row mirrored to `profiles` (name, role, goals, `learning_paused`).
 - A user may belong to many workspaces; each membership has one role.
 - **Delete my account** requires typing "delete my account"; refused if the user is the sole owner of a live workspace (names it).
-- There is no profile-edit screen for email or avatar (UNCLEAR whether intended — `profiles.avatar_url` exists, referenced by no UI code).
+- There is no profile-edit screen for email or avatar (UNCLEAR whether intended: `profiles.avatar_url` exists, referenced by no UI code).
 
 ### 13.3 Role matrix (UI helpers `canWrite/canSpend/canAdmin/canOwn`; RLS is the boundary)
 
@@ -442,7 +442,7 @@ Server enforcement: 16 `mutate` call sites pass `minRole: "admin"`, 1 passes `"o
 | BR-26 | Just-in-time questions: ≤ 1 per screen, ≤ 3 handled/day, snooze 7 days, never repeat | `lib/questions/planner.ts` |
 | BR-27 | Anonymous research runs only if `PUBLIC_RESEARCH_ENABLED === "true"`; it is rate-limited and budgeted | `0025`, env |
 | BR-28 | Legal pages are unindexed and unlinked until every `lib/legal.ts` fact is supplied | `LEGAL-LINK` audit |
-| BR-29 | Free plan includes **0 emails** (outreach cannot send on Free) | `plans` seed — see DEC-03 |
+| BR-29 | Free plan includes **0 emails** (outreach cannot send on Free) | `plans` seed. See DEC-03 |
 | BR-30 | Stored third-party credentials are encrypted at the application layer; connecting is refused without the key | `crypto.ts`, `MAILBOX_ENCRYPTION_KEY` |
 
 ## 15 · Settings and preferences
@@ -468,9 +468,9 @@ Server enforcement: 16 `mutate` call sites pass `minRole: "admin"`, 1 passes `"o
 | Gmail, Outlook | Customer mailbox send/sync | OAuth app creds + encryption key | EXISTS in code; unverified live |
 | HubSpot | Push opportunity | Private-app token (encrypted) | PARTIALLY EXISTS |
 | Resend | Product email | `RESEND_API_KEY`, `EMAIL_FROM` | EXISTS in code (PR#2); unconfigured |
-| Inngest | Optional engine driver | `INNGEST_*` | PARTIALLY — route exists; "not a real driver" per prior audit; unverified |
+| Inngest | Optional engine driver | `INNGEST_*` | PARTIALLY: route exists; "not a real driver" per prior audit; unverified |
 | Sentry, PostHog | Errors, product analytics | DSN/key | EXISTS in code; **unconfigured in prod** |
-| Stripe | Billing | `STRIPE_*` | **MISSING** — variables documented, never read |
+| Stripe | Billing | `STRIPE_*` | **MISSING**: variables documented, never read |
 
 ## 17 · Important edge cases
 
@@ -482,7 +482,7 @@ Server enforcement: 16 `mutate` call sites pass `minRole: "admin"`, 1 passes `"o
 - **A killed worker mid-send**: send claimed before provider call; recorded sends require provider id.
 - **Same company, two products**: two opportunities; "Also fits" chips; company-level contact caps still apply (design intent in COMMAND §16.3-H; cross-campaign cap tests are **UNCLEAR**).
 - **Erasure**: hand-written activities about the person lose their text; demand statements from them are deleted.
-- **Viewer clicks a write control**: never reaches Postgres — rendered disabled with the reason.
+- **Viewer clicks a write control**: never reaches Postgres. Rendered disabled with the reason.
 - **Session expiry mid-action**: actions return "Your session expired. Sign in again."; no automatic redirect.
 - **Free-mail address on `/discover`**: refused.
 - **Duplicate-domain company**: refused with an inline error.
@@ -494,9 +494,9 @@ Server enforcement: 16 `mutate` call sites pass `minRole: "admin"`, 1 passes `"o
 3. No checkout; the Growth/Scale cards say "Talk to us" or are inert (MIS-01).
 4. No record search; no in-app notification centre; no drag-and-drop pipeline.
 5. Duplicate detection is built but never triggered; no merge review screen (DEF-04).
-6. No profile/email edit screen (`profiles.avatar_url` exists but no UI reads or writes it); no MFA/SSO. (Mailbox **Disconnect** does exist — `disconnectMailboxAction`.)
+6. No profile/email edit screen (`profiles.avatar_url` exists but no UI reads or writes it); no MFA/SSO. (Mailbox **Disconnect** does exist, `disconnectMailboxAction`.)
 7. Legal pages are drafts; outreach compliance text depends on facts the owner has not supplied (DEF-08).
-8. English only; no localisation framework (UNCLEAR whether required — DEC-12).
+8. English only; no localisation framework (UNCLEAR whether required, DEC-12).
 9. Web3-specific signals/packs described in Master Context are not implemented.
 10. ~~The dependency tree carried known advisories and CI on `main` was red (DEF-16).~~ Resolved in the working tree on 2026-10-09 (0 advisories); `main` turns green when the patch lands there.
 
@@ -506,16 +506,16 @@ Server enforcement: 16 `mutate` call sites pass `minRole: "admin"`, 1 passes `"o
 
 | Item | Class | Status |
 |---|---|---|
-| Social/public-source research (Reddit, X, GitHub, etc.) as signal sources | CONFIRMED direction | PARTIALLY — `source_kind` includes `social`, `github`, `community`; adapters are feed/page based; no per-network integration verified |
+| Social/public-source research (Reddit, X, GitHub, etc.) as signal sources | CONFIRMED direction | PARTIALLY: `source_kind` includes `social`, `github`, `community`; adapters are feed/page based; no per-network integration verified |
 | Web3 signal pack | CONFIRMED audience | MISSING |
-| CRM capabilities inside Huntloop ("should have CRM capabilities") | CONFIRMED | PARTIALLY — pipeline, activity ledger, owner assignment; HubSpot push; not a full CRM (and `what-it-is.md` says "Not a CRM") → **contradiction** CON-12 / DEC-13 |
+| CRM capabilities inside Huntloop ("should have CRM capabilities") | CONFIRMED | PARTIALLY: pipeline, activity ledger, owner assignment; HubSpot push; not a full CRM (and `what-it-is.md` says "Not a CRM") → **contradiction** CON-12 / DEC-13 |
 | Global (cross-tenant) learning | HuntLoop-level learning §802 | MISSING and, per `memories` comment, deliberately excluded ("nothing global-scoped lives here") |
 | AI coaching | RECOMMENDED | MISSING |
 | Search/indexing layer, vector database | RECOMMENDED | MISSING (no vector store; Postgres only) |
 | SSO/SCIM, fine-grained RBAC | RECOMMENDED | MISSING (4 fixed roles) |
 | Detailed observability | RECOMMENDED | PARTIAL (Sentry/PostHog wired, unconfigured) |
 
-## 20 · Recommendations (RECOMMENDED — not requirements)
+## 20 · Recommendations (RECOMMENDED: not requirements)
 
 Held in the Gap Report's register [REC-01 … REC-14](07-specification-gap-report.md#9--recommendations-register).
 Product-facing ones: REC-06 (record search), REC-08 (surface the Toast or delete it), REC-10 (decide the

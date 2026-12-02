@@ -342,7 +342,7 @@ const DEMO: Outreach = {
   campaigns: [
     {
       id: "demo-campaign-1",
-      name: "Agent infrastructure — Q3",
+      name: "Agent infrastructure: Q3",
       status: "draft",
       autonomyLevel: 0,
       icpId: null,
@@ -362,7 +362,7 @@ const DEMO: Outreach = {
               kind: "email",
               delayHours: 0,
               subject: "The policy layer your agents are missing",
-              body: "Saw you shipped an agent that moves funds last month — how are you gating it today?",
+              body: "Saw you shipped an agent that moves funds last month. How are you gating it today?",
               results: null,
             },
             {

@@ -1,5 +1,5 @@
 ---
-description: Implementation Plan — a dependency-ordered roadmap for the remaining work on Huntloop, derived from the gaps in the other five specification documents.
+description: Implementation Plan. A dependency-ordered roadmap for the remaining work on Huntloop, derived from the gaps in the other five specification documents.
 ---
 
 # 6 · Implementation Plan
@@ -62,8 +62,8 @@ only**: *Architecture* (P-A) and *Design system* (P-D).
 | **P-10** Test, CI/CD & docs | Make regressions loud | CD migration step + post-deploy smoke; signed-in e2e on a seeded DB; schema-reference drift check; docs book reconciled | P-3 | CI fails on drift; `docs/status/*` regenerated or retired; COMMAND.md drifts fixed | **PLANNED** |
 | **P-11** Observability & recovery | Know when it breaks; be able to restore | Uptime probe on `/api/health`; alert routes; log drain; **restore rehearsal**; cost alerts | P-2, P-5 | A restore from backup is performed and timed; an induced failure alerts a human | **PLANNED** |
 | **P-12** Launch & post-launch | Controlled exposure and learning | Staged rollout, runbook, weekly review of cost/engine/CSP | P-10, P-11 | Launch checklist (§4) all green | **PLANNED** |
-| **P-A** Architecture | Monorepo, boundaries, queue, RLS | — | — | Boundary checks pass | **EXISTS** (maintenance only) |
-| **P-D** Design system | Tokens, 29 components, themes | — | — | a11y/e2e pass in both themes | **EXISTS** (maintenance; fix CON-07 text) |
+| **P-A** Architecture | Monorepo, boundaries, queue, RLS | – | – | Boundary checks pass | **EXISTS** (maintenance only) |
+| **P-D** Design system | Tokens, 29 components, themes | – | – | a11y/e2e pass in both themes | **EXISTS** (maintenance; fix CON-07 text) |
 
 ## 2 · Prioritisation rationale
 
@@ -97,11 +97,11 @@ only**: *Architecture* (P-A) and *Design system* (P-D).
 | | |
 |---|---|
 | **Objective** | `main` contains exactly what is documented and deployed |
-| **Build** | **First (done 2026-10-09, uncommitted):** `npm audit fix` (non-major) — `next` ≥ 16.3.8, `undici`, `sharp`, `source-map-js`, `brace-expansion`, `fast-uri` — then `npm run verify` and `npx playwright test`; dev-only `vitest` major bump as a separate change. **Then** per DEC-01: push `feat/personal-learning`, merge PR #2 and the branch (they are stacked; 11 commits), tag on remote or retag; correct `COMMAND.md` header/§16.0/§16.8 and `CHANGELOG.md` dates to the real merge; retire duplicate Vercel projects (DEC-06) |
+| **Build** | **First (done 2026-10-09, uncommitted):** `npm audit fix` (non-major) (`next` ≥ 16.3.8, `undici`, `sharp`, `source-map-js`, `brace-expansion`, `fast-uri`) then `npm run verify` and `npx playwright test`; dev-only `vitest` major bump as a separate change. **Then** per DEC-01: push `feat/personal-learning`, merge PR #2 and the branch (they are stacked; 11 commits), tag on remote or retag; correct `COMMAND.md` header/§16.0/§16.8 and `CHANGELOG.md` dates to the real merge; retire duplicate Vercel projects (DEC-06) |
 | **Dependencies** | P-0; **migrations 0040–0045 must be confirmed applied to production before the merge deploys** (code probes `user_questions`) |
 | **Deliverables** | Merged `main`; remote tag; Vercel shows one Git-connected project building `main` |
 | **Files/areas** | git, `CHANGELOG.md`, `COMMAND.md` header, `.github/workflows/*`, Vercel settings |
-| **DB** | none (apply 0040–0045 first if absent — **outward-facing, owner-run**) |
+| **DB** | none (apply 0040–0045 first if absent, **outward-facing, owner-run**) |
 | **Tests** | CI green on the merge; `/api/health` shows the new commit and `schema: complete` |
 | **Acceptance / DoD** | `git rev-parse origin/main` = release commit; docs say so; no failing Vercel project |
 | **Risks** | Deploying code before its migrations → proxy 503 on app routes (the gate exists for this); merge conflicts between the two stacked branches (low: linear stack) |
@@ -110,14 +110,14 @@ only**: *Architecture* (P-A) and *Design system* (P-D).
 | | |
 |---|---|
 | **Objective** | Production can run jobs, call a model, search providers, connect mailboxes, send product email |
-| **Build** | Provision env in this order (each unlocks the next verification): `CRON_SECRET` + driver (DEC-02) → `ANTHROPIC_API_KEY` → `MAILBOX_ENCRYPTION_KEY` (generate once; never rotate casually) → `APOLLO_API_KEY` → Google/Microsoft OAuth apps (redirect URIs `/api/mailboxes/{gmail,outlook}/callback`) → `RESEND_API_KEY`+`EMAIL_FROM` (after P-6 DNS) → `SENTRY_*`, PostHog. Driver options: (a) GitHub Actions `tick.yml` — set repo secret `CRON_SECRET` and variable `HUNTLOOP_URL`; (b) Vercel Cron on a plan that allows sub-daily and add the `crons` block; (c) Inngest keys |
+| **Build** | Provision env in this order (each unlocks the next verification): `CRON_SECRET` + driver (DEC-02) → `ANTHROPIC_API_KEY` → `MAILBOX_ENCRYPTION_KEY` (generate once; never rotate casually) → `APOLLO_API_KEY` → Google/Microsoft OAuth apps (redirect URIs `/api/mailboxes/{gmail,outlook}/callback`) → `RESEND_API_KEY`+`EMAIL_FROM` (after P-6 DNS) → `SENTRY_*`, PostHog. Driver options: (a) GitHub Actions `tick.yml`. Set repo secret `CRON_SECRET` and variable `HUNTLOOP_URL`; (b) Vercel Cron on a plan that allows sub-daily and add the `crons` block; (c) Inngest keys |
 | **Dependencies** | P-1; DEC-02; vendor accounts |
 | **Deliverables** | `/api/health`: `ok:true`, `cronSecret:true`, integrations true as provisioned; a recorded tick |
 | **Files/areas** | Vercel env, `.github/workflows/tick.yml` or `apps/web/vercel.json`, `docs/operations/heartbeat.md` |
 | **DB/API/UI** | none |
 | **Tests** | Call `/api/jobs/tick` manually once (expect JSON report, not 503/404); Engine page shows last tick |
 | **Acceptance / DoD** | Within 10 minutes of provisioning, `job_executions` shows sweeper rows succeeding; Sources "Scan now" enabled |
-| **Risks** | Spend: discovery and AI run on real credits — set `monthly_credit_limit`, backlog cap, plan limits first; GitHub cron lag/60-day pause (mitigate: P-11 uptime probe on last-tick age) |
+| **Risks** | Spend: discovery and AI run on real credits. Set `monthly_credit_limit`, backlog cap, plan limits first; GitHub cron lag/60-day pause (mitigate: P-11 uptime probe on last-tick age) |
 
 ### P-3 · Live verification
 | | |
@@ -127,10 +127,10 @@ only**: *Architecture* (P-A) and *Design system* (P-D).
 | **Dependencies** | P-2 |
 | **Deliverables** | Dated pass/fail table in the Gap Report; any failure → `DEF-nn` |
 | **Files/areas** | `scripts/` (new smoke script, optional), docs |
-| **DB** | seeded test workspace only; `db:seed` refuses production by design — create via UI |
+| **DB** | seeded test workspace only; `db:seed` refuses production by design, create via UI |
 | **Tests** | This phase *is* the test |
 | **Acceptance / DoD** | Each of 8 integrations has a recorded result; zero unexplained failures |
-| **Risks** | Real mail to real people — use own addresses only; provider cost — enforce caps |
+| **Risks** | Real mail to real people. Use own addresses only; provider cost, enforce caps |
 
 ### P-4 · Data-integrity migrations (additive)
 | | |
@@ -166,7 +166,7 @@ only**: *Architecture* (P-A) and *Design system* (P-D).
 | **Deliverables** | Filled `lib/legal.ts`; DNS records; `LEGAL-01` green |
 | **Tests** | `scripts/audit.mjs` LEGAL-01/02/03; manual: unsubscribe & erase flows |
 | **Acceptance / DoD** | Legal pages linked from footer/pricing/signup, indexable; mail from `EMAIL_FROM` passes DMARC alignment |
-| **Risks** | Publishing invented legal facts — the code deliberately refuses to render unknowns |
+| **Risks** | Publishing invented legal facts. The code deliberately refuses to render unknowns |
 
 ### P-7 · Dormant capability (needs DEC-07, DEC-08)
 | | |
@@ -182,14 +182,14 @@ only**: *Architecture* (P-A) and *Design system* (P-D).
 ### P-8 · Product gaps (UI)
 | Item | Acceptance |
 |---|---|
-| Record search (MIS-02) — *only if owner wants (DEC)* | ⌘K finds companies/opportunities by name/domain within RLS; no new data leaves tenant |
+| Record search (MIS-02), *only if owner wants (DEC)* | ⌘K finds companies/opportunities by name/domain within RLS; no new data leaves tenant |
 | Re-add / restore removed company (S-07) | Re-adding a removed domain restores or replaces it with a clear message |
 | Toast: adopt or delete (REC-08) | `useToast` used consistently or component removed; kitchen-sink updated |
 | Session expiry UX | Expired session on an action redirects to `/login?next=` with a message (DEC-12) |
 | Restore archived opportunity | One-click *Restore* from list/detail (low) |
 | Tablet pass | 768–1023 px reviewed; e2e project added |
 | In-app notification centre (MIS-12) | Only if email digests prove insufficient |
-Dependencies: P-4. Files: `apps/web/app/(app)/[org]/*`, `packages/ui`. Risks: scope creep — each item independent.
+Dependencies: P-4. Files: `apps/web/app/(app)/[org]/*`, `packages/ui`. Risks: scope creep, each item independent.
 
 ### P-9 · Billing (conditional; needs DEC-03)
 | | |
@@ -215,13 +215,13 @@ Dependencies: P-4. Files: `apps/web/app/(app)/[org]/*`, `packages/ui`. Risks: sc
 | | |
 |---|---|
 | **Objective** | Know and recover |
-| **Build** | Uptime probe (alert if `/api/health` non-200 **or** last tick age > N min — GitHub cron can lag/pause); Sentry alert rules; log drain; AI/provider spend alert thresholds from `ai_runs`/`provider_calls`; Supabase backup/PITR configuration confirmed; **restore rehearsal** with timing; runbook update (`docs/OPERATIONS.md` DB-02 still "not yet verified") |
+| **Build** | Uptime probe (alert if `/api/health` non-200 **or** last tick age > N min. GitHub cron can lag/pause); Sentry alert rules; log drain; AI/provider spend alert thresholds from `ai_runs`/`provider_calls`; Supabase backup/PITR configuration confirmed; **restore rehearsal** with timing; runbook update (`docs/OPERATIONS.md` DB-02 still "not yet verified") |
 | **Dependencies** | P-2, P-5 |
 | **Acceptance / DoD** | Induced failure pages a human; restore completed to a scratch project within a stated RTO |
 | **Risks** | Alert fatigue |
 
 ### P-12 · Launch and post-launch
-Launch checklist: P-1…P-6 and P-10/P-11 green; capped pilot workspaces; weekly review of engine health, AI/provider spend, CSP reports, dead letters, quota usage; measure activation (`onboarding_step_*` events once PostHog is on). Roll back = revert deploy (migrations are forward-only, so rollback of code must remain schema-compatible — keep additive).
+Launch checklist: P-1…P-6 and P-10/P-11 green; capped pilot workspaces; weekly review of engine health, AI/provider spend, CSP reports, dead letters, quota usage; measure activation (`onboarding_step_*` events once PostHog is on). Roll back = revert deploy (migrations are forward-only, so rollback of code must remain schema-compatible, keep additive).
 
 ## 4 · Launch checklist (derived)
 
@@ -242,7 +242,7 @@ Launch checklist: P-1…P-6 and P-10/P-11 green; capped pilot workspaces; weekly
 | DEF-01 engine undriven | PRD §18, TRD §13, Flow §8 | P-2 |
 | DEF-02 no live vendor call observed | PRD §16, TRD §8.3 | P-3 |
 | DEF-03 prod behind branches | PRD §18 | P-1 |
-| DEF-16 vulnerable dependencies / red CI — **resolved 2026-10-09** | TRD §16, §23 | P-1 |
+| DEF-16 vulnerable dependencies / red CI, **resolved 2026-10-09** | TRD §16, §23 | P-1 |
 | DEF-04/05/06 unreachable handlers | PRD F-35/36, TRD §8.2, Flow §8 | P-7 |
 | DEF-07 unread schema objects | Schema S-01 | P-7 |
 | DEF-08 legal pending | PRD F-37, TRD §17 | P-6 |

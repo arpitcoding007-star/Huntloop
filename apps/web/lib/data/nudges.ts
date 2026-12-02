@@ -148,7 +148,7 @@ export async function getNudge(orgSlug: string): Promise<Nudge | null> {
       title: "Something worked",
       body:
         "You've had a reply. The trigger and the message behind it are the " +
-        "most useful thing this workspace knows — worth locking in before the " +
+        "most useful thing this workspace knows. Worth locking in before the " +
         "next hundred companies are judged without it.",
       action: { label: "See what worked", href: `/${orgSlug}/learn` },
     };

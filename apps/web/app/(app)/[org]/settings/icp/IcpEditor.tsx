@@ -410,7 +410,7 @@ function IcpForm({
 
         <Field
           label="Companies that are obviously right"
-          hint="Dream accounts or existing customers, as domains — stripe.com, not Stripe. Huntloop reads them and widens the search to match what they have in common."
+          hint="Dream accounts or existing customers, as domains (stripe.com, not Stripe). Huntloop reads them and widens the search to match what they have in common."
           error={fieldErrors.exampleCompanies}
         >
           {(a) => (
@@ -493,7 +493,7 @@ function IcpForm({
             <p className="mt-1 text-caption leading-normal text-fg-muted">
               Drafted from your website when the profile was created. This
               screen has no field for them and does not change them when you
-              save — they are still scored against.
+              save. They are still scored against.
             </p>
             <ul className="mt-2 space-y-1">
               {icp.alsoOnProfile.map((entry) => (

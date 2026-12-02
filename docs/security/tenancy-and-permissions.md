@@ -59,7 +59,7 @@ flowchart TD
 
 "That organization exists, but you may not see it" tells anyone who can guess a
 slug which companies are Huntloop customers. A 404 tells them nothing and costs
-a legitimate user nothing — a legitimate user is a member.
+a legitimate user nothing. A legitimate user is a member.
 
 The same reasoning is used by `/api/jobs/tick` (404 on a bad bearer token) and
 by `/api/inngest` (404 when unconfigured).
@@ -77,7 +77,7 @@ create policy thing_write on things for all
   with check (public.has_org_role(org_id, 'member'));
 ```
 
-`user_org_ids()` is **the single definition of the tenant boundary** — every
+`user_org_ids()` is **the single definition of the tenant boundary**, every
 `tenant_isolation` policy calls it and nothing else. Both helpers are
 `SECURITY DEFINER`, `stable`, with an explicit `search_path`.
 
@@ -117,14 +117,14 @@ not allowed" from "this is broken", and learns not to trust the interface.
 A third state. Before the migrations are applied there is no `memberships`
 table, so there is no role. Treating that as `viewer` would make the whole app
 appear read-only during setup; treating it as `owner` would invent a fact.
-Naming it lets each call site decide — and every one chooses "show the
+Naming it lets each call site decide, and every one chooses "show the
 controls", because there is no real data behind them and the banner already
 says so.
 
 ### Unknown enum values fail safe
 
 If the column carries a value outside the known set, the enum changed and this
-file did not. It falls back to `viewer` — the least privileged reading.
+file did not. It falls back to `viewer`. The least privileged reading.
 
 ## Joining an organisation
 
@@ -143,7 +143,7 @@ flowchart LR
   I --> J
 ```
 
-Both are `SECURITY DEFINER` — they must write a membership the caller does not
+Both are `SECURITY DEFINER`. They must write a membership the caller does not
 yet have. `inviteMemberAction` enforces the `seats` quota; it is one of only two
 plan limits actually enforced.
 
@@ -153,7 +153,7 @@ plan limits actually enforced.
 `recordAudit()` is called from mutations.
 
 {% hint style="warning" %}
-**Nothing reads `audit_logs`.** It is forensic-only — queryable in SQL, absent
+**Nothing reads `audit_logs`.** It is forensic-only: queryable in SQL, absent
 from the product. Either build a read surface or accept it as forensic, but do
 not assume an admin can see it today.
 {% endhint %}

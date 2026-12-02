@@ -119,7 +119,7 @@ export function ProductForm({
     <Card>
       <CardHeader
         title={product ? "Your product" : "Describe your product"}
-        description="Everything downstream is judged against this — the ICP, what counts as a fit, and every why-now."
+        description="Everything downstream is judged against this. The ICP, what counts as a fit, and every why-now."
         actions={
           canWrite && product ? (
             <ConfirmButton
@@ -234,7 +234,7 @@ export function ProductForm({
 
         <Field
           label="Proof points"
-          hint="Customers, numbers, results — one per line. Outreach cites these rather than inventing them."
+          hint="Customers, numbers, results, one per line. Outreach cites these rather than inventing them."
           error={fieldErrors.proofPoints}
         >
           {(a) => (

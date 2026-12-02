@@ -24,12 +24,12 @@ import {
 import type { ShellChrome } from "../../../lib/data/chrome";
 import { buildNav } from "../../../lib/navigation/nav";
 import { activeNavRoute, hrefFor, trailFor, type SectionId } from "../../../lib/navigation/registry";
-import { AccountMenu } from "./AccountMenu";
+import { AccountMenu, useAccountMenu } from "./AccountMenu";
 import { CreateMenu, MoreMenu, createVerbs } from "./BarMenus";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import { AssistantPanel } from "./AssistantPanel";
 import { UsageChip } from "./UsageChip";
-import { Sparkles } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 
 const ASSISTANT_OPEN_KEY = "hl:assistant-open";
 
@@ -272,6 +272,11 @@ export function OrgShell({
     setNavOpen(false);
   }
 
+  /* One account menu, opened from the avatar on wider screens and from
+     More on a phone. */
+  const accountProps = { org, chrome, access, onSignOut: () => signOutForm.current?.requestSubmit() };
+  const account = useAccountMenu(accountProps);
+
   return (
     /*
       One scroller, not two. The shell is exactly one viewport tall and only
@@ -358,6 +363,9 @@ export function OrgShell({
                 the account menu, which is a person, not a tool. Feedback and
                 Help moved into More. */}
             <UsageChip org={org} quota={chrome.quota} planLabel={chrome.planLabel} />
+            {/* Below `sm` the bar is ☰, the workspace, search, the bell and
+                More: the assistant, Create and the account menu open from
+                More instead (`phoneExtras`), so nothing is squeezed. */}
             {!onAssistantPage && (
               <button
                 type="button"
@@ -366,7 +374,7 @@ export function OrgShell({
                 aria-keyshortcuts="Meta+J Control+J"
                 title="AI Assistant (⌘J)"
                 className={[
-                  "hl-focusable mr-1 inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-tile px-2.5 text-ui font-medium transition-colors duration-(--hl-duration-fast)",
+                  "hl-focusable mr-1 inline-flex h-7 max-sm:hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-tile px-2.5 text-ui font-medium transition-colors duration-(--hl-duration-fast)",
                   askOpen ? "bg-brand-surface text-brand-text ring-1 ring-brand-border" : "bg-brand-surface text-brand-text ring-1 ring-brand-border/60 hover:ring-brand-border",
                 ].join(" ")}
               >
@@ -375,7 +383,9 @@ export function OrgShell({
               </button>
             )}
             <div className="flex items-center gap-0.5">
-              <CreateMenu org={org} access={access} section={trail?.section?.id} exchange={chrome.exchange} />
+              <div className="contents max-sm:hidden">
+                <CreateMenu org={org} access={access} section={trail?.section?.id} exchange={chrome.exchange} />
+              </div>
             <NotificationBell
               org={org}
               counts={counts.unread}
@@ -384,15 +394,26 @@ export function OrgShell({
               canAdmin={access.admin && !access.demo}
               onChanged={refreshCounts}
             />
-              <MoreMenu org={org} />
+              <MoreMenu
+                org={org}
+                phone={{
+                  header: account.header,
+                  account: account.items,
+                  lead: [
+                    ...(onAssistantPage
+                      ? []
+                      : [{ label: "AI Assistant", icon: Sparkles, onSelect: () => toggleAsk(true) }]),
+                    ...(createVerbs(org, access, trail?.section?.id, chrome.exchange).length
+                      ? [{ label: "Create…", icon: Plus, onSelect: () => setJumpOpen(true) }]
+                      : []),
+                  ],
+                }}
+              />
             </div>
             <NotificationAnnouncer action={counts.unread?.action ?? null} />
-            <AccountMenu
-              org={org}
-              chrome={chrome}
-              access={access}
-              onSignOut={() => signOutForm.current?.requestSubmit()}
-            />
+            <div className="contents max-sm:hidden">
+              <AccountMenu {...accountProps} />
+            </div>
           </>
         }
       />

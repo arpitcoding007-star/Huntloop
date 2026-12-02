@@ -18,6 +18,8 @@ export function HuntNowButton({ org }: { org: string }) {
         icon={Radar}
         variant="secondary"
         size="md"
+        className="max-sm:w-8 max-sm:px-0"
+        title="Hunt now"
         disabled={pending}
         onClick={() =>
           start(async () => {
@@ -26,7 +28,7 @@ export function HuntNowButton({ org }: { org: string }) {
           })
         }
       >
-        {pending ? "Starting…" : "Hunt now"}
+        <span className="max-sm:sr-only">{pending ? "Starting…" : "Hunt now"}</span>
       </Button>
       {result && <FormMessage result={result} className="basis-full" />}
     </>

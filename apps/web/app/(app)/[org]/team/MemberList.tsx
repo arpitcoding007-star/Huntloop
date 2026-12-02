@@ -138,7 +138,7 @@ export function MemberList({
         <Card flush>
           <CardHeader
             title="Pending invitations"
-            description="Nothing is emailed automatically — each of these is a link somebody has to be sent."
+            description="Nothing is emailed automatically. Each of these is a link somebody has to be sent."
           />
           <CardBody>
             <List>
@@ -265,7 +265,7 @@ function InviteForm({
       <p className="mt-3 text-caption text-fg-muted">
         {emailConfigured
           ? "We email them the link. It only works for the address you type here, whoever ends up holding it."
-          : "This creates a link. No email service is connected, so you send it yourself — the link only works for the address you type here, whoever ends up holding it."}
+          : "This creates a link. No email service is connected, so you send it yourself. The link only works for the address you type here, whoever ends up holding it."}
       </p>
     </form>
   );
@@ -293,7 +293,7 @@ function IssuedLink({ url, email, emailed = false }: { url: string; email: strin
         ) : (
           <>
             Invitation for <span className="font-medium">{email}</span>. Send them
-            this link — it expires in 14 days and works only for that address.
+            this link. It expires in 14 days and works only for that address.
           </>
         )}
       </p>

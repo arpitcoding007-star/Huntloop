@@ -57,7 +57,7 @@ export default async function SourcesPage({
         <Note tone="warning">
           Discovery is paused: {backlog.openCount} opportunities are waiting for review, which is
           at your backlog limit of {backlog.cap}. Scans and searches resume on their own once some
-          are worked —{" "}
+          are worked:{" "}
           <Link href={`/${org}/opportunities`} className="underline underline-offset-2">
             triage them
           </Link>{" "}

@@ -375,7 +375,7 @@ const DEMO: LearningRun[] = [
         detail:
           "The regulatory filings feed has produced 0 companies since it was added. Every other source has produced at least four.",
         recommendation:
-          "This looks like a configuration problem rather than a quality one — check the URL before removing it.",
+          "This looks like a configuration problem rather than a quality one. Check the URL before removing it.",
         confidence: "high",
         supportingCount: 1,
         contradictingCount: 0,

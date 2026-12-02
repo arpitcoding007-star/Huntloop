@@ -8,7 +8,7 @@ description: The 12 tasks, model routing, the validation boundary, prompt-inject
 
 `packages/ai` holds twelve tasks and one runner. The package's own rule:
 **nothing here decides whether a model may be called.** Callers ask
-`isAiConfigured()` and choose what to show when it is false — "no key" is a
+`isAiConfigured()` and choose what to show when it is false. "No key" is a
 normal deployment state, and the honest answer to it is a screen that says so,
 not a fabricated result.
 
@@ -29,13 +29,13 @@ interface LLMTask<TInput, TOutput> {
 
 A task owns four things: its prompt, its output schema, how it renders an
 input, and how it validates what came back. `runTask` owns everything that must
-happen identically every time and that nobody should be free to skip — routing,
+happen identically every time and that nobody should be free to skip, routing,
 the pre-call `ai_runs` row, timing, cost, and the validation boundary.
 
 **Derived schemas** exist for tasks whose *valid* output depends on what was
 asked: `recommend_sources` constrains its `basis` field to the ICP elements
 actually sent, so the model cannot justify a recommendation with a criterion
-the user never wrote. `parse` re-checks it anyway — the schema turns a failed
+the user never wrote. `parse` re-checks it anyway. The schema turns a failed
 run into an impossible one, which is the difference between catching the error
 and paying for it.
 
@@ -45,13 +45,13 @@ and paying for it.
 |---|---|---|---|
 | `research_company` | Opus 5 | high | Multi-source synthesis whose quality propagates into every later step |
 | `research_competitor` | Opus 5 | high | Output becomes sentences a seller repeats about a company not present to correct them |
-| `draft_icp` | Opus 5 | high | This is *policy*, not an answer about one company. High effort buys protection against the generic answer — "Series A to C, 50–500 employees, North America" is never obviously wrong enough to reject |
+| `draft_icp` | Opus 5 | high | This is *policy*, not an answer about one company. High effort buys protection against the generic answer. "Series A to C, 50–500 employees, North America" is never obviously wrong enough to reject |
 | `draft_scoring_rules` | Opus 5 | high | Writes executable policy; a plausible-but-wrong proposal is more expensive than a wrong answer about one opportunity |
 | `qualify_opportunity` | Opus 5 | high | Decides where money goes, and must be willing to return `IGNORE` |
 | `analyze_performance` | Opus 5 | high | Drives rule proposals |
 | `recommend_sources` | Opus 5 | medium | |
 | `explain_why_now` | Opus 5 | medium | |
-| `personalize_message` | Opus 5 | medium | The customer-visible artifact — a bad opener burns the prospect permanently |
+| `personalize_message` | Opus 5 | medium | The customer-visible artifact. A bad opener burns the prospect permanently |
 | `sales_agent` | Opus 5 | medium | |
 | `extract_signals` | Haiku 4.5 | medium | Deterministic extraction into a normalised event |
 | `classify_reply` | Haiku 4.5 | low | Short input, fixed label set, high volume |
@@ -72,8 +72,8 @@ const CAPABILITIES = {
 ```
 
 These differences are **400 errors, not degradations**. Encoding them means a
-future routing change — moving `extract_signals` to a different model to save
-money — cannot silently produce a request shape that model has never accepted.
+future routing change. Moving `extract_signals` to a different model to save
+money: cannot silently produce a request shape that model has never accepted.
 
 ## The validation boundary
 
@@ -95,7 +95,7 @@ version attributable.
 `claims.ts` enforces the epistemic rules:
 
 * `CLAIM_KINDS` = `fact` | `inference` | `unknown`
-* `CONFIDENCES` — graded, never invented
+* `CONFIDENCES`: graded, never invented
 * `assertValidClaim` / `assertValidClaims` throw `ClaimValidationError`
 
 `qualify_opportunity` additionally requires **all eight dimensions, unknowns
@@ -135,7 +135,7 @@ has a row; a run that was never recorded is a run nobody can attribute.
 | Column group | Contents |
 |---|---|
 | Identity | org, task, model, `prompt_version`, `input_hash` |
-| Entity | `entity_type`, `entity_id` — what the run was about |
+| Entity | `entity_type`, `entity_id`: what the run was about |
 | Result | token usage, `cost_cents`, `latency_ms`, `error` |
 
 ### Pricing
@@ -181,8 +181,8 @@ Each gate is verified by a check in `scripts/audit.mjs`: `SEC-SPEND`,
 
 ### Why `ai_runs` is written through the tenant client
 
-Cost rows are **tenant data** — they say which companies an org researched and
-when — so they go through RLS like everything else. One consequence worth
+Cost rows are **tenant data**. They say which companies an org researched and
+when: so they go through RLS like everything else. One consequence worth
 stating: if the policy is wrong, cost accounting breaks *loudly* on the next
 call instead of quietly writing rows nobody can read.
 

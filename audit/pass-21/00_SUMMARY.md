@@ -27,10 +27,10 @@ All of those are fixed on this branch except the items marked Open. Nothing has 
 
 | Severity | Found | Fixed | Open | External / rejected |
 |---|---|---|---|---|
-| P0 | 0 | — | — | — |
+| P0 | 0 | – | – | – |
 | P1 | 9 | 8 (DB-002 in part) | 1 part (org purge job) | 1 (PROD-001) |
 | P2 | 24 | 20 | 2 (JOB-203, rest of PERF-001) | 2 (SEC-001 external, PROD-002 rejected in part) |
-| P3 | 19 | 15 | 4 | — |
+| P3 | 19 | 15 | 4 | – |
 
 ## Blockers that need you
 

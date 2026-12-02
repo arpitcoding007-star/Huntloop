@@ -83,7 +83,7 @@ function example(input: AssistantInput): AssistantAnswer {
   }
   return {
     answer:
-      "No model is connected, so this is not an answer to your question — it is the top of your queue, which is where most days start: " +
+      "No model is connected, so this is not an answer to your question. It is the top of your queue, which is where most days start: " +
       needs.map((n) => n.title).join("; ") +
       ".",
     citations: needs.map((n) => n.ref),

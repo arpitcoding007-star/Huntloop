@@ -68,8 +68,8 @@ export const QUESTIONS: readonly Question[] = [
     input: {
       kind: "choice",
       choices: [
-        { value: "short", label: "Short — under 80 words", preference: "Keep emails under 80 words." },
-        { value: "medium", label: "Medium — 80 to 150 words", preference: "Keep emails between 80 and 150 words." },
+        { value: "short", label: "Short: under 80 words", preference: "Keep emails under 80 words." },
+        { value: "medium", label: "Medium: 80 to 150 words", preference: "Keep emails between 80 and 150 words." },
         { value: "any", label: "Whatever the message needs", preference: null },
       ],
     },
@@ -96,7 +96,7 @@ export const QUESTIONS: readonly Question[] = [
     key: "research.focus",
     surfaces: ["analyze"],
     ask: "When you look into a company, what matters most to you?",
-    why: "So Huntloop leads with it — in the opportunity agent and in the AI Assistant.",
+    why: "So Huntloop leads with it, in the opportunity agent and in the AI Assistant.",
     input: { kind: "text", placeholder: "Recent funding, who they're hiring, and what they use today", maxLength: 300 },
     skipIf: (c) => c.memoryKeys.has("research.focus"),
     writes: {
@@ -109,7 +109,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     key: "context.offer",
     surfaces: ["dashboard"],
-    ask: "In a sentence, what do you sell — or what are you working on?",
+    ask: "In a sentence, what do you sell, or what are you working on?",
     why: "Huntloop hasn't been told yet. It uses this to judge what matters in research and answers, without setting up a full profile.",
     input: { kind: "text", placeholder: "Payroll software for restaurants in the UK", maxLength: 300 },
     skipIf: (c) => c.hasProduct || c.memoryKeys.has("context.offer"),

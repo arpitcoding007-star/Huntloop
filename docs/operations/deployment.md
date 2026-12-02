@@ -1,5 +1,5 @@
 ---
-description: Deploying to Vercel — the settings that are not defaults, and the ones that silently break the app.
+description: Deploying to Vercel. The settings that are not defaults, and the ones that silently break the app.
 ---
 
 # Deployment
@@ -12,8 +12,8 @@ This is an npm-workspaces monorepo, so **the defaults do not work**.
 
 | Setting | Value | If wrong |
 |---|---|---|
-| Framework Preset | **Next.js** — not "Other" | No Next.js build pipeline |
-| Root Directory | **`apps/web`** — not `./` | The build fails, or `vercel.json` is silently ignored |
+| Framework Preset | **Next.js**: not "Other" | No Next.js build pipeline |
+| Root Directory | **`apps/web`**: not `./` | The build fails, or `vercel.json` is silently ignored |
 | Install Command | **leave default** | Pinning `npm install` makes it run inside `apps/web`, and the `@huntloop/*` workspaces resolve only from the repository root |
 | Build Command | leave default | |
 
@@ -26,7 +26,7 @@ that currently works.
 ### Why `vercel.json` lives in `apps/web/`, not the root
 
 Vercel reads `vercel.json` from the **configured Root Directory**. At the
-repository root it is silently ignored — and a cron config that is silently
+repository root it is silently ignored, and a cron config that is silently
 ignored is the exact failure this paragraph exists to prevent.
 
 ### Why there is no root-level build redirect
@@ -55,8 +55,8 @@ with that prefix is compiled into the browser bundle.
 {% endhint %}
 
 Set `NEXT_PUBLIC_SITE_URL` to the production origin. Without it, canonical and
-Open Graph URLs fall back to the per-deployment Vercel host — or to
-`localhost:3100` — **and get published that way**.
+Open Graph URLs fall back to the per-deployment Vercel host, or to
+`localhost:3100`: **and get published that way**.
 
 ## Deployment checklist
 
@@ -75,7 +75,7 @@ flowchart TD
 |---|---|---|
 | 1 | Project settings | The build succeeds |
 | 2 | Environment variables | `/api/jobs/tick` does not return 503 |
-| 3 | Migrations, all 28, in order, by hand | — |
+| 3 | Migrations, all 28, in order, by hand | – |
 | 4 | `npm run db:doctor` | It lists no missing migration |
 | 5 | Deploy | The app loads with **no** `DataSourceBanner` |
 | 6 | Cron plan | See [The heartbeat](heartbeat.md) |
@@ -91,9 +91,9 @@ working engine in every log line. Check for `succeeded`.
 
 This account has historically had two projects pointed at this repository. One
 (`huntloop-web`) serves the app; the other (`huntloop`) is rooted at `./` and
-has **never built**. Either repoint it at `apps/web` — which gives two
+has **never built**. Either repoint it at `apps/web`, which gives two
 production projects deploying the same commit to two URLs, worth wanting only
-if one is a staging target — or delete it.
+if one is a staging target, or delete it.
 
 Details in [the operations runbook](../OPERATIONS.md) (OPS-03).
 
@@ -103,7 +103,7 @@ Details in [the operations runbook](../OPERATIONS.md) (OPS-03).
 |---|---|
 | Supabase credentials | The whole app runs on fixtures, and says so |
 | Migrations | Credentials work; every screen is `no-schema` and says so |
-| `CRON_SECRET` | `/api/jobs/tick` returns 503 — **nothing runs on a timer** |
+| `CRON_SECRET` | `/api/jobs/tick` returns 503. **Nothing runs on a timer** |
 | A clock | The endpoint would accept a caller; none exists. Nothing runs |
 | `ANTHROPIC_API_KEY` | AI screens show a worked example, labelled as one |
 | `APOLLO_API_KEY` | Discovery finds nothing; the reach counter says "cannot count" |
@@ -116,14 +116,14 @@ That is the design.
 ## Rollback
 
 Vercel's instant rollback works for the application. It does **not** roll back
-migrations — the schema is append-only and a rollback to an older deploy runs
+migrations: the schema is append-only and a rollback to an older deploy runs
 older code against a newer schema. Every migration is written to be additive
 for this reason, but it is a property to preserve, not one to rely on blindly.
 
 ## CI
 
 `.github/workflows/ci.yml` gates every pull request with two parallel jobs.
-Nothing deploys from CI — Vercel deploys on push. See
+Nothing deploys from CI. Vercel deploys on push. See
 [Testing](../developer/testing.md#ci).
 
 ## Related

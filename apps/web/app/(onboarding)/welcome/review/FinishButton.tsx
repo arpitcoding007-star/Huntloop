@@ -42,7 +42,7 @@ export function FinishButton({ org }: { org: string }) {
             const result = await finishOnboarding(org);
             if (!result.ok) {
               setNote(
-                "Your workspace is ready — we just couldn't tick setup off, so " +
+                "Your workspace is ready. We just couldn't tick setup off, so " +
                   "you may be offered it again. Try once more, or open it anyway.",
               );
               return;

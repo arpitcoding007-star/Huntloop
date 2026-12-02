@@ -53,7 +53,7 @@ export class EncryptionUnavailable extends Error {
   constructor() {
     super(
       "MAILBOX_ENCRYPTION_KEY is not set, so credentials belonging to a customer " +
-        "— a mailbox token, a CRM token — cannot be stored. It must be 32 bytes, " +
+        "(a mailbox token, a CRM token) cannot be stored. It must be 32 bytes, " +
         "hex-encoded: generate one with `openssl rand -hex 32`. Without it, " +
         "connecting is refused rather than storing a token in plain text.",
     );

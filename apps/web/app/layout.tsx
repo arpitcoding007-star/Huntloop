@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     template: "%s · Huntloop",
   },
   description:
-    "AI-powered closed-loop outbound growth engine — discover, qualify, enrich, reach out, track, learn, improve.",
+    "AI-powered closed-loop outbound growth engine: discover, qualify, enrich, reach out, track, learn, improve.",
   applicationName: "Huntloop",
   /* Authorship, in the document head rather than the interface: emitted as
      <meta name="author"> and <meta name="creator">, and restated with more

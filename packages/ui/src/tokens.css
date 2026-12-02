@@ -551,8 +551,8 @@
 
      Hover and pressed step darker, so a lit button deepens under a hand. */
   --hl-brand-vivid: #c27a1a;
-  --hl-brand: #9a5b0d;
-  --hl-brand-hover: #87500b;
+  --hl-brand: #a8640f;
+  --hl-brand-hover: #9a5b0d;
   --hl-brand-active: #764509;
   --hl-brand-ink: #ffffff;
   --hl-brand-surface: #fbf0de; /* amber icon tile, selected chip */
@@ -570,8 +570,8 @@
   --hl-mark-dot: #c27a1a;
 
   /* ── Attention — the brand fill: the count's white is 5.4:1 ─────────── */
-  --hl-attention: #9a5b0d;
-  --hl-attention-hover: #87500b;
+  --hl-attention: #a8640f;
+  --hl-attention-hover: #9a5b0d;
   --hl-attention-ink: #ffffff;
 
   /* ── Status ──────────────────────────────────────────────────────────── */

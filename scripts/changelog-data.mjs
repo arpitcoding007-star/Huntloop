@@ -21,7 +21,7 @@ export function parseChangelog(md) {
   let section = null;
   let entry = null;
   for (const line of md.replace(/\r\n/g, "\n").split("\n")) {
-    const r = line.match(/^## \[([^\]]+)\](?:\s*[—-]\s*(\S+))?/);
+    const r = line.match(/^## \[([^\]]+)\](?:\s*[—–-]\s*(\S+))?/);
     if (r) {
       release = { version: r[1], date: r[2] ?? null, sections: [] };
       releases.push(release);

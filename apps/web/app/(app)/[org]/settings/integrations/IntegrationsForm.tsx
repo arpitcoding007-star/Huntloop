@@ -83,7 +83,7 @@ export function IntegrationsForm({
       <CardBody className="space-y-5">
         {!canAdmin && (
           <Note>
-            Only an owner or an admin can connect or disconnect HubSpot — the
+            Only an owner or an admin can connect or disconnect HubSpot, because the
             token this stores reaches your live CRM.
           </Note>
         )}
@@ -91,12 +91,12 @@ export function IntegrationsForm({
         {connection.connected ? (
           <div className="space-y-2 text-ui text-fg-secondary">
             <p>
-              Connected{connection.hubId ? ` — portal ${connection.hubId}` : ""}.
+              Connected{connection.hubId ? ` to portal ${connection.hubId}` : ""}.
             </p>
             <p>
               {connection.lastSyncedAt
                 ? `Last synced ${new Date(connection.lastSyncedAt).toLocaleString()}.`
-                : "Not synced yet — use Push to HubSpot on any opportunity."}
+                : "Not synced yet. Use Push to HubSpot on any opportunity."}
             </p>
             {connection.lastSyncError && (
               <p className="text-danger">Last attempt failed: {connection.lastSyncError}</p>

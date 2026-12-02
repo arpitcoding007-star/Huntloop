@@ -85,8 +85,8 @@ export default function PrivacyPolicyPage() {
         </ul>
         <p>
           <strong className="font-medium text-fg">Where it came from.</strong>{" "}
-          Business data providers — Apollo, and where a customer enables them
-          Hunter and ZeroBounce — and publicly available pages such as company
+          Business data providers (Apollo, plus Hunter and ZeroBounce where a
+          customer enables them) and publicly available pages such as company
           websites, news coverage, job listings and public filings. Every
           factual claim is stored with the address of the page it was read
           from, and the software cannot save one without it. Anything Huntloop
@@ -99,7 +99,7 @@ export default function PrivacyPolicyPage() {
           </strong>{" "}
           The Huntloop customer who added you to their workspace is the
           controller of that data. Huntloop is their processor. If you want your
-          data removed, you can ask either of us — if you ask us, we will
+          data removed, you can ask either of us. If you ask us, we will
           identify the customer and pass the request on.
         </p>
         <p>
@@ -131,7 +131,7 @@ export default function PrivacyPolicyPage() {
       <Section title="If you are a Huntloop user">
         <p>
           We hold your email address, your name if you give one, your role in
-          each workspace, and what you configure and write — your ideal
+          each workspace, and what you configure and write: your ideal
           customer profile, product descriptions, scoring rules, notes and
           message drafts. There are no passwords, because Huntloop does not use
           them: you sign in with a one-time link or with Google.
@@ -198,7 +198,7 @@ export default function PrivacyPolicyPage() {
         <p>
           Huntloop sets four cookies and all four are strictly necessary. There
           is no analytics cookie, no advertising cookie and no third-party
-          storage on your device — our product analytics runs entirely on the
+          storage on your device. Our product analytics runs entirely on the
           server and our error monitoring sets nothing. This is why you are not
           being shown a consent banner: there is nothing to consent to.
         </p>
@@ -239,7 +239,7 @@ export default function PrivacyPolicyPage() {
           Contact details for prospects have a retention window each customer
           sets for their own workspace, with a minimum of 30 days. Where one is
           set, details for people who have never been messaged are deleted
-          automatically once they pass it. Where none is set, they are kept —
+          automatically once they pass it. Where none is set, they are kept;
           we do not pick a period on a customer&rsquo;s behalf and start
           deleting their data.
         </p>

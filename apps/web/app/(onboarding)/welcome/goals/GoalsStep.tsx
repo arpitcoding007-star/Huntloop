@@ -87,7 +87,7 @@ export function GoalsStep({
       </h1>
       <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
         Pick one or two. This decides what your workspace leads with and which
-        work runs on a schedule — not what you&rsquo;re allowed to use.
+        work runs on a schedule, not what you&rsquo;re allowed to use.
       </p>
 
       <div className="mt-6 max-w-2xl">

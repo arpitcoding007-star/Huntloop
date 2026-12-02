@@ -1,4 +1,4 @@
-# Pass 20 — dashboard and panel wiring audit
+# Pass 20: dashboard and panel wiring audit
 
 - **Commit audited:** `32b0c6f5f4727e30eac755882f711df59c043a6c`, branch `feat/pass-19-debt`, clean working tree, 20 Nov 2026.
 - **Numbering:** pass 18 is `docs/status/pass-18-status.md`, and pass 19 is the debt work on this branch, so this is pass 20.
