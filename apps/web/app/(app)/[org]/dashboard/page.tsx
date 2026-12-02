@@ -467,11 +467,12 @@ export default async function DashboardPage({
           attention.length > 0 ? "min-[1440px]:grid-cols-[minmax(0,1fr)_320px]" : "",
         ].join(" ")}
       >
-      {/* ── Main column ─────────────────────────────────────────────── */}
-      <div className="min-w-0">
-        {/* The title and its chips are one group, a section gap above the
-            first card (the chips used to sit flush on it). */}
-        <div className="mb-section">
+      {/* ── Title ─────────────────────────────────────────────────────────
+          The title and its chips are one group, spanning both columns, and
+          always first: stacked, the rail follows it rather than sitting
+          above the page's own name. The grid's gap is the space under it. */}
+      <div className="order-[-2] min-w-0 min-[1440px]:col-span-full">
+        <div>
         <PageHeader
           align="start"
           title="Home"
@@ -563,6 +564,10 @@ export default async function DashboardPage({
           )}
         </div>
         </div>
+      </div>
+
+      {/* ── Main column ─────────────────────────────────────────────── */}
+      <div className="min-w-0">
 
         {/* Ordered by role and goal — see the record above. The fragment
             carries the key, because a section is a JSX expression rather than
@@ -637,7 +642,9 @@ export default async function DashboardPage({
           A queue of things needing a person, reachable only by scrolling past
           everything that does not, is a queue nobody works.
 
-          So it comes first when the layout is stacked and returns to the
+          So it comes straight after the title when the layout is stacked
+          (never above it: a page that opens on a queue before saying what
+          page it is reads as misplaced) and returns to the
           right-hand column when there is room for one. `order` rather than a
           second copy of the markup: two rails in the DOM would be two rails
           for a screen reader, and the one that is visually hidden is the one
@@ -652,7 +659,7 @@ export default async function DashboardPage({
              width, and the rail's one-line "why now" rows (truncated, so
              nowrap) made that the full sentence — the whole page scrolled
              sideways below 1440px. */
-          className="order-first flex min-w-0 flex-col gap-3 min-[1440px]:order-none"
+          className="order-[-1] flex min-w-0 flex-col gap-3 min-[1440px]:order-none"
         >
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="needs-you-rail" className="hl-label">

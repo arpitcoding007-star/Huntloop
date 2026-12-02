@@ -167,7 +167,7 @@ export function StartHub({
                       aria-hidden
                       className={[
                         "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
-                        m.done ? "border-success bg-success text-white" : "border-line-strong",
+                        m.done ? "border-success-border bg-success-surface text-success-text" : "border-line-strong",
                       ].join(" ")}
                     >
                       {m.done && <Check className="size-3" strokeWidth={3} />}

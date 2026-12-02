@@ -112,14 +112,25 @@ export function NeedsYouList({
 
   if (!grouped) {
     return (
+      /* Sized by the room it actually has (a container, not the window):
+         the AI panel docked beside the page takes 400px of it. */
+      <div className={compact ? "@container" : undefined}>
       <div
         className={
-          /* The dashboard rail: one column beside the page at 1440px and up;
-             two side by side when it stacks above the page, where one card
-             per row stretched each "Reply" across 700px. Same `grid-cols-1`
-             reasoning as the grouped list below. */
+          /* The dashboard rail: one column beside the page at 1440px and up.
+             Stacked under the title: three across when they fit, else two,
+             and an odd card out spans the row, so there is never a hole
+             beside the last one. Each card is as tall as what it says
+             (`items-start`): stretched to the tallest in its row, a one-line
+             item was mostly empty card. Same `grid-cols-1` reasoning as the
+             grouped list below. */
           compact
-            ? "grid grid-cols-1 gap-2 md:grid-cols-2 min-[1440px]:grid-cols-1"
+            ? [
+                "grid grid-cols-1 items-start gap-2",
+                "@min-[600px]:grid-cols-2 @min-[600px]:[&>article:last-of-type:nth-of-type(odd)]:col-span-2",
+                "@min-[920px]:grid-cols-3 @min-[920px]:[&>article:last-of-type:nth-of-type(odd)]:col-span-1",
+                "min-[1440px]:grid-cols-1! min-[1440px]:[&>article]:col-span-1!",
+              ].join(" ")
             : "flex flex-col gap-2"
         }
       >
@@ -127,6 +138,7 @@ export function NeedsYouList({
         {visible.map((item) => (
           <ItemCard key={item.key} org={org} item={item} canWrite={canWrite} compact={compact} onSnoozed={onSnoozed} onLogged={setResult} />
         ))}
+      </div>
       </div>
     );
   }
@@ -159,7 +171,7 @@ export function NeedsYouList({
                 column: a card's one-line "why now" is truncated, so nowrap, and
                 an auto column grew to fit it — the page scrolled sideways on a
                 phone. */}
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-2 md:grid-cols-2">
               {inGroup.map((item) => (
                 <ItemCard
                   key={item.key}

@@ -289,7 +289,7 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
               {x.label}
             </button>
           ))}
-          <span className="ml-auto hidden text-micro text-fg-faint sm:inline">Tab to change · &gt; commands · # companies · @ people</span>
+          <span className="ml-auto hidden min-w-0 truncate pl-2 text-micro whitespace-nowrap text-fg-faint sm:block">Tab to switch · &gt; commands · # companies · @ people</span>
         </div>
 
         {results.length ? (

@@ -180,7 +180,7 @@ export function NotificationBell({
             </Link>
           )}
 
-          <div role="tablist" aria-label="Category" className="flex gap-1 overflow-x-auto border-b border-line-subtle px-3 py-2">
+          <div role="tablist" aria-label="Category" className="flex flex-wrap gap-1 border-b border-line-subtle px-3 py-2">
             {[{ id: "all" as const, label: "All" }, ...categories].map((c) => (
               <button
                 key={c.id}
