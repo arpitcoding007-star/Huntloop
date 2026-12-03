@@ -202,7 +202,7 @@
 
   /* ── Hand-offs: a port on each facing card edge, drawn on the border
      itself (a short, thicker run of it), never across it. Ports already
-     passed this round are amber; from the open card a packet crosses the gap
+     passed this round are blue; from the open card a packet crosses the gap
      to the next. `.a` is where a hand-off leaves, `.b` where it arrives. ── */
   .jn {
     position: relative;
@@ -2160,7 +2160,7 @@
   }
 }
 
-/* The hand-off itself (owner, 3 Dec 2026): an amber chevron that crosses the
+/* The hand-off itself (owner, 3 Dec 2026): a blue chevron that crosses the
    gap from one card's port to the next, pointing the way the loop runs. It
    travels only inside the gap, clear of both borders. */
 .hm .bx {

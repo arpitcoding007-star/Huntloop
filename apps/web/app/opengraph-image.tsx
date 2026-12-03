@@ -33,7 +33,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /* Dark theme's leaves from packages/ui/src/tokens.css (the colour board's
-   neutral ladder, Monochrome & Amber). Satori has no access to the stylesheet, so these are
+   neutral ladder, Monochrome & Blue). Satori has no access to the stylesheet, so these are
    copies; they are the only copies in the codebase and they are here because
    the alternative is no card. The two AI values are the theme's 16% / 32%
    washes of the violet #A78BFA, flattened onto the canvas. */
@@ -49,8 +49,8 @@ const FACT_BORDER = "#1f4a31";
 const AI_TEXT = "#c4b5fd";
 const AI_SURFACE = "#26222f";
 const AI_BORDER = "#41385c";
-/* The target on dark: the brand amber, --hl-mark-dot. */
-const MARK_DOT = "#f2b85c";
+/* The target on dark: the brand blue, --hl-mark-dot. */
+const MARK_DOT = "#6e9bff";
 
 export default function OpengraphImage() {
   return new ImageResponse(

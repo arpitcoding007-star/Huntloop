@@ -639,7 +639,7 @@ export const SCENES: FC<SceneProps>[] = [Discover, Research, Qualify, Contacts, 
 
 /*
  * A closed card's glyph: its scene drawn in a few hairlines, so a closed card
- * still says what happens inside. `.ac` marks the accent, amber once the
+ * still says what happens inside. `.ac` marks the accent, blue once the
  * stage has run in this round.
  */
 /* `x`: where the drawing starts, so every glyph sits on the text's left edge. */

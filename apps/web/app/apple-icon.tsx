@@ -6,7 +6,7 @@ import { BRAND_MARK_DOT_R, BRAND_MARK_PATH, BRAND_MARK_STROKE } from "@huntloop/
  * Safari screenshots the page for a home-screen shortcut.
  *
  * The dark app icon from the logo board (01 — "App icon"): the approved
- * mark, as supplied, on the #111111 canvas — loop #ECECEA, target #F2B85C (--hl-mark-dot, dark),
+ * mark, as supplied, on the #111111 canvas — loop #ECECEA, target #6E9BFF (--hl-mark-dot, dark),
  * the mark at 64% of the tile. iOS rounds the corners itself, so the tile
  * is square. Literals, as in `app/icon.svg` — the image renderer has no
  * stylesheet to resolve tokens against.
@@ -36,7 +36,7 @@ export default function AppleIcon() {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="16" cy="16" r={BRAND_MARK_DOT_R} fill="#f2b85c" />
+          <circle cx="16" cy="16" r={BRAND_MARK_DOT_R} fill="#6e9bff" />
         </svg>
       </div>
     ),

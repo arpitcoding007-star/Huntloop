@@ -65,7 +65,7 @@ type Flow = { ids: Wire[]; n: number };
 
 /**
  * A hand-off between two cards: a port on each facing edge, drawn on the
- * border itself. Ports the loop has passed through this round are amber, so
+ * border itself. Ports the loop has passed through this round are blue, so
  * the route lights up like a circuit; from the open card a packet keeps
  * crossing to the next one, and at each hand-off a brighter one makes the trip.
  */

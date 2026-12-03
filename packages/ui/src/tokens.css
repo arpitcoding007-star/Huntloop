@@ -6,35 +6,35 @@
    disagree, this file is right and the plan is a record of what was
    superseded.
 
-   Both themes are Monochrome & Amber (December 2026; Meridian's white
-   paper and electric blue before that, whose type, radius and spacing
-   remain): neutral greys, one amber, hairline dividers, thin green score
-   rings. Light and Dark are designed as a pair: the same layout, type and
+   Both themes are Monochrome & Blue: Meridian's electric blue back as the
+   one brand colour (owner, 3 Dec 2026, after a short run of amber and a
+   day of teal), on neutral greys, with hairline dividers and thin green
+   score rings. Light and Dark are designed as a pair: the same layout, type and
    sizes, with every colour chosen for its own ground rather than inverted.
    Dashboard semantics from Kima BD OS (stat grid, quota bars).
 
    ── One accent ──────────────────────────────────────────────────────────
 
-   Amber carries everything the interface wants you to act on: the primary
+   Blue carries everything the interface wants you to act on: the primary
    button, the active nav row, a link, a focus ring, a quota bar, and the
    count of what is waiting for you. Everything else is greys, so the one
-   warm colour on a screen is where attention is being asked for.
+   colour on a screen is where attention is being asked for.
 
    Green is the *success/verified* status and nothing else, so a green chip
    on a screen means a fact was confirmed, not that a button is important.
 
    Semantic split that earns its place, and holds in BOTH themes:
-     amber  = act on this — action, focus, what is waiting for you
+     blue   = act on this — action, focus, what is waiting for you
      violet = the model's output — AI chips, inference, the assistant
      green  = confirmed: success, and a source-verified FACT
      gray   = UNKNOWN / no evidence on file
 
-   ── The amber budget (December 2026 audit) ──────────────────────────────
-   Amber and the warning orange sit 3–10° apart in hue, in both themes. That
-   is the price of a warm brand, and it is paid in *usage*, not by moving a
-   hue the owner chose:
-     · amber appears only where the reader can act, or is being asked to;
-     · a control that cannot act loses the amber (Button's disabled state
+   ── The accent budget (December 2026 audit) ─────────────────────────────
+   Written when the brand was amber, a few degrees from the warning orange;
+   the rules still hold for blue, because one accent only means something
+   while it is spent sparingly:
+     · blue appears only where the reader can act, or is being asked to;
+     · a control that cannot act loses the blue (Button's disabled state
        is a neutral fill, not a faded brand);
      · a notice about the data itself (demo data, illustrative figures) is
        neutral: it is a fact about the screen, not a warning;
@@ -272,8 +272,8 @@
 
   /* ── Attention — declared per theme ───────────────────────────────────
      It means exactly one thing: *something is waiting for you*. The unread
-     count, the review count, the rail's dot. It is the brand amber in both
-     themes (two warm hues a shade apart is a distinction nobody can see),
+     count, the review count, the rail's dot. It is the brand blue in both
+     themes (two blues a shade apart is a distinction nobody can see),
      kept as its own name because a count badge is not a button and
      `bg-attention` says why it is coloured. Each theme sets the value with
      its own ink, so there is no alias here. Never the only carrier of meaning: every
@@ -302,7 +302,7 @@
   /* 6.7:1 on --hl-band — the eyebrows and captions in the bands are
      11–13px, so they are held to the small-text floor. */
   --hl-band-text-muted: #9a9a9a;
-  --hl-band-brand: #f5c77e;
+  --hl-band-brand: #aec2ea;
 
   /* The <select> disclosure chevron, as a data URI. Declared here rather
      than in the component so both themes resolve `--hl-text-muted` at paint
@@ -344,8 +344,8 @@
 }
 
 /* ============================================================================
-   Dark — Monochrome & Amber (December 2026). True neutral greys, no tint,
-   so the one warm colour on the screen is the one asking for something.
+   Dark — Monochrome & Blue (December 2026). True neutral greys, no tint,
+   so the one colour on the screen is the one asking for something.
    Designed beside Light, not as Light inverted: Light lifts with white
    cards and soft shadows; Dark lifts by *value*, each layer a measured
    step lighter than the one beneath it, because a shadow on near-black has
@@ -358,14 +358,13 @@
      #222222  raised     a card's own hover/inset, a tile, a track
      #292929  pressed    the step past that: pressed secondary buttons
 
-   ── Amber acts ───────────────────────────────────────────────────────────
-   #F2B85C is the brand: the primary button (near-black ink on it, 10:1),
-   a link, the focus ring, the active nav row, a quota bar, and the count
-   of what is waiting for you. It is a light amber, so white on it fails
-   and the fill carries dark ink — which is also what makes it read as a
-   lit control. On chrome it is a wash: active 16% (the warm brown row of
-   the reference), with #F5C77E text at 9:1. Hover is neutral, a 5% white
-   lift, so the pointer does not spend the accent.
+   ── Blue acts ────────────────────────────────────────────────────────────
+   The brand is the Meridian blue again (owner, 3 Dec 2026, after amber and
+   a day of teal): #3F63BD fills carry white ink (5.6:1) — the primary
+   button, the count of what is waiting for you — and #8AA5DC draws the
+   graphics: the focus ring, rings, dots, quota bars. Words take #AEC2EA.
+   On chrome it is a wash: the active nav row at 22%. Hover is neutral, a
+   5% white lift, so the pointer does not spend the accent.
 
    Violet is the model: AI chips, inference labels, the assistant's tint.
    Every text value below is measured against the lightest ground it can
@@ -418,17 +417,16 @@
   --hl-text-faint: #6e6e6e;
   --hl-text-inverse: #111111;
 
-  /* ── Brand amber ──────────────────────────────────────────────────────
-     Hover steps *up* in value (a lit control brightens), pressed steps
-     down. Ink is near-black, 10.4:1. */
-  --hl-brand-vivid: #f2b85c;
-  --hl-brand: #f2b85c;
-  --hl-brand-hover: #f6c778;
-  --hl-brand-active: #e5a845;
-  --hl-brand-ink: #1a1204;
-  --hl-brand-surface: rgba(242, 184, 92, 0.12);
-  --hl-brand-border: rgba(242, 184, 92, 0.34);
-  --hl-brand-text: #f5c77e;
+  /* ── Brand blue ───────────────────────────────────────────────────────
+     A fill darkens under a hand; white ink, 5.6:1 at rest. */
+  --hl-brand-vivid: #8aa5dc;
+  --hl-brand: #3f63bd;
+  --hl-brand-hover: color-mix(in srgb, #3f63bd 86%, #111111);
+  --hl-brand-active: color-mix(in srgb, #3f63bd 76%, #111111);
+  --hl-brand-ink: #ffffff;
+  --hl-brand-surface: rgba(125, 151, 204, 0.16);
+  --hl-brand-border: rgba(125, 151, 204, 0.32);
+  --hl-brand-text: #aec2ea;
 
   /* ── AI — violet, the model's colour; #C4B5FD on a card is 9.3:1 ────── */
   --hl-ai: #a78bfa;
@@ -437,12 +435,12 @@
   --hl-ai-text: #c4b5fd;
 
   /* ── Attention — the brand, as in Light ─────────────────────────────── */
-  --hl-attention: #f2b85c;
-  --hl-attention-hover: #f6c778;
-  --hl-attention-ink: #1a1204;
+  --hl-attention: #3f63bd;
+  --hl-attention-hover: color-mix(in srgb, #3f63bd 86%, #111111);
+  --hl-attention-ink: #ffffff;
 
-  /* ── Brand mark — the target dot. 10:1 on the canvas. */
-  --hl-mark-dot: #f2b85c;
+  /* ── Brand mark — the target dot. */
+  --hl-mark-dot: #6e9bff;
 
   /* ── Status ───────────────────────────────────────────────────────────
      Each one means something. Where a fill is too saturated to read as
@@ -474,12 +472,12 @@
   --hl-score-excellent-text: var(--hl-score-excellent-leaf);
 
   /* ── Chart ramp ───────────────────────────────────────────────────────
-     Amber first, then hues chosen to stay separable for the common
+     Blue first, then hues chosen to stay separable for the common
      colour-vision deficiencies. The sixth is the grey the reference uses
      for every bar that is not the highlight. */
-  --hl-chart-1: #f2b85c;
+  --hl-chart-1: #8aa5dc;
   --hl-chart-2: #a78bfa;
-  --hl-chart-3: #60a5fa;
+  --hl-chart-3: #e0a44a;
   --hl-chart-4: #f87171;
   --hl-chart-5: #4ade80;
   --hl-chart-6: #4f4f4f;
@@ -499,7 +497,7 @@
   /* ── Chrome — top bar and sidebar ─────────────────────────────────────
      The top bar shares the page's ground; the sidebar is one step up with
      a hairline. Wells inside the chrome (search, quota) take the card
-     value. Hover is a neutral lift; the current page is the amber wash. */
+     value. Hover is a neutral lift; the current page is the blue wash. */
   --hl-sidebar: #141414;
   --hl-sidebar-raised: #1b1b1b;
   --hl-toolbar: #111111;
@@ -510,7 +508,7 @@
      row — buttons, menu items, table rows, close controls. Declared per
      theme (not as a :root alias) so an inverted band resolves its own. */
   --hl-hover: rgba(255, 255, 255, 0.05);
-  --hl-nav-active: rgba(242, 184, 92, 0.16);
+  --hl-nav-active: rgba(125, 151, 204, 0.22);
   --hl-nav-active-ring: none;
 
   /* #9A9A9A is --hl-text-muted. */
@@ -520,12 +518,11 @@
 }
 
 /* ============================================================================
-   Light — Monochrome & Amber, by day. White paper on a warm off-white
-   ground, ink-dark text, and a bright gold fill, #E6A43E, that carries
-   near-black ink (8.6:1). Graphics take a deeper #B07A22 (3.7:1 on white)
-   and words deeper still (#7D5519, 6.6:1). The greys are warm, a few degrees toward the amber, so the page
-   and the accent belong together; Dark keeps true neutrals because warmth
-   on near-black reads as brown.
+   Light — Monochrome & Blue, by day. White paper on a warm off-white
+   ground, ink-dark text, and the Meridian blue: #1F58F0 fills with white
+   ink (5.65:1), #2F6BFF graphics, #1D4FC0 words on the blue tint. The greys
+   are a few degrees warm, as they were beside amber; Dark keeps true
+   neutrals.
    ========================================================================= */
 [data-theme="light"] {
   color-scheme: light;
@@ -578,28 +575,26 @@
   --hl-text-faint: #6f6a64;
   --hl-text-inverse: #ffffff;
 
-  /* ── Brand amber ──────────────────────────────────────────────────────
-     The fill is #E6A43E (owner, 3 Dec 2026). It is only 2.2:1 on white,
-     too faint for a ring or a focus outline (WCAG 1.4.11 asks 3:1), so
-     the gold is split by job:
+  /* ── Brand blue ───────────────────────────────────────────────────────
+     The Meridian blue (owner, 3 Dec 2026). White on #2F6BFF measures
+     4.4988:1, which axe truncates to 4.49 and fails, so the value is split
+     by job:
 
-       --hl-brand        #E6A43E  every fill. It carries near-black ink
-                                  (8.6:1), as Dark's amber does.
-       --hl-brand-vivid  #B07A22  graphics: the active nav icon, dots, rings,
-                                  quota fills, the focus ring (3.7:1 on
-                                  white, 3.5 on the sidebar).
-       --hl-brand-text   #7D5519  every amber word (6.6 on white).
+       --hl-brand-vivid  #2F6BFF  graphics only: the active nav icon, dots,
+                                  rings, quota fills, the focus ring.
+       --hl-brand        #1F58F0  every fill that carries white text and
+                                  every blue word on a light ground (5.65).
+       --hl-brand-text   #1D4FC0  words on the blue tint (4.95:1).
 
-     With dark ink a lit button brightens under a hand, as in Dark. */
-  --hl-brand-vivid: #b07a22;
-  --hl-brand: #e6a43e;
-  --hl-brand-hover: #eeb252;  /* ink 9.8:1 */
-  --hl-brand-active: #d9973a; /* ink 7.5:1 */
-  --hl-brand-ink: #1a1204;
-  --hl-brand-surface: #fcf1de; /* amber icon tile, selected chip */
-  --hl-brand-border: #f5d9a8;
-  /* 5.9:1 on --hl-brand-surface. */
-  --hl-brand-text: #7d5519;
+     A fill darkens under a hand, mixing in the ink. */
+  --hl-brand-vivid: #2f6bff;
+  --hl-brand: #1f58f0;
+  --hl-brand-hover: color-mix(in srgb, #1f58f0 86%, #0a0b0c);
+  --hl-brand-active: color-mix(in srgb, #1f58f0 76%, #0a0b0c);
+  --hl-brand-ink: #ffffff;
+  --hl-brand-surface: #e7eefc; /* blue icon tile, selected chip */
+  --hl-brand-border: #c6d7fb;
+  --hl-brand-text: #1d4fc0;
 
   /* ── AI — violet, the model's colour, as a tint (7.8:1 text) ────────── */
   --hl-ai: #7c3aed;
@@ -607,13 +602,13 @@
   --hl-ai-border: #dacbfa;
   --hl-ai-text: #5b21b6;
 
-  /* ── Brand mark — the target dot, the graphics gold (3.7:1 on white). */
-  --hl-mark-dot: #b07a22;
+  /* ── Brand mark — the target dot, the graphics blue. */
+  --hl-mark-dot: #2f6bff;
 
-  /* ── Attention — the brand fill: the count's dark ink is 8.6:1 ──────── */
-  --hl-attention: #e6a43e;
-  --hl-attention-hover: #eeb252;
-  --hl-attention-ink: #1a1204;
+  /* ── Attention — the brand fill: white ink, 5.65:1 ─────────────────── */
+  --hl-attention: #1f58f0;
+  --hl-attention-hover: color-mix(in srgb, #1f58f0 86%, #0a0b0c);
+  --hl-attention-ink: #ffffff;
 
   /* ── Status ──────────────────────────────────────────────────────────── */
   --hl-success: #2e9e67;          /* --pos */
@@ -654,9 +649,9 @@
   --hl-score-excellent-text: #0b6b50;
 
   /* ── Chart ramp — same order and intent as Dark's ────────────────────── */
-  --hl-chart-1: #b07a22;
+  --hl-chart-1: #447afe;
   --hl-chart-2: #7c3aed;
-  --hl-chart-3: #2f6fd8;
+  --hl-chart-3: #dca847;
   --hl-chart-4: #c22f36;
   --hl-chart-5: #2e9e67;
   --hl-chart-6: #d9d5cf;
@@ -678,8 +673,8 @@
   --hl-shadow-modal: 0 1px 2px rgba(10, 11, 12, 0.06), 0 8px 24px -8px rgba(10, 11, 12, 0.14);
 
   /* ── Sidebar — the reference screenshot, light ──────────────────────
-     A near-white column beside the page. The active row is an amber
-     tint with amber ink rather than a raised white chip. */
+     A near-white column beside the page. The active row is a blue
+     tint with blue ink rather than a raised white chip. */
   --hl-sidebar: #faf9f7;       /* the column at rest */
   --hl-sidebar-raised: #ffffff;
   /* One hover for all chrome — sidebar rows and top-bar controls alike —
@@ -693,7 +688,7 @@
   --hl-toolbar-well: #efedea;
   /* A step deeper than the hover, so the current page never reads as a row
      the pointer happens to be resting on. Brand text on it is 5.2:1. */
-  --hl-nav-active: #f9e4c2;
+  --hl-nav-active: #dce6fa;
   --hl-nav-active-ring: none;
 
   /* The chevron has to be re-declared rather than inherited, because the
@@ -1033,7 +1028,7 @@ body {
 /* ── Colour vision ────────────────────────────────────────────────────────
    Settings → You → Colour vision sets `data-vision` on <html>. Every status
    colour is remapped, and priority, scores and badges follow because they
-   alias these. Brand amber and the AI violet keep their hue: each always
+   alias these. Brand blue and the AI violet keep their hue: each always
    travels with a word, so neither carries meaning by colour alone.
 
    Red-green safe (protan, deutan): the Okabe-Ito set. Confirmed is blue,

@@ -29,9 +29,9 @@ const C = {
   secondary: "#3F3B37",
   muted: "#55504A",
   line: "#E3E0DB",
-  // The product fill, the light gold #E6A43E; it carries near-black ink (8.6:1).
-  brand: "#E6A43E",
-  brandInk: "#1A1204",
+  // The product fill, the Meridian blue #1F58F0; it carries white ink (5.65:1).
+  brand: "#1F58F0",
+  brandInk: "#FFFFFF",
   canvas: "#F3F2EF",
 };
 
