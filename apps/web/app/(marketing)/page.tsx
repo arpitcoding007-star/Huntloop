@@ -4,11 +4,10 @@ import { Dial } from "./_home/Dial";
 import { FindReasons } from "./_home/FindReasons";
 import { Help } from "./_home/Help";
 import { helpItems } from "./_home/help-items";
-import { Bento } from "./_home/Bento";
+import { Loop } from "./_home/Loop";
 import { SnapToProblem } from "./_home/SnapToProblem";
 import { Tiles } from "./_home/Tiles";
 import "./_home/home.css";
-import "./_home/bento.css";
 import { homeStructuredData, jsonLdText } from "../../lib/machine-readable";
 import { siteUrl } from "../../lib/site-url";
 import { continueTarget, resolveVisitorDestination, type ContinueTarget } from "../../lib/data/destination";
@@ -159,11 +158,11 @@ function HowItWorks() {
           <p className="eye">How it works</p>
           <h2 className="rise">One loop. Intelligence in motion.</h2>
           <p className="lead">
-            One company, from first clue to first reply. Each stage plays in turn, or pick one. The last stage
-            waits for you, and every change you approve is tested against a held-back group before it is trusted.
+            Drag the dot from first clue to first reply. The last stretch waits for you, and every change you
+            approve is tested against a held-back group before it is trusted.
           </p>
         </div>
-        <Bento />
+        <Loop />
       </div>
     </section>
   );
