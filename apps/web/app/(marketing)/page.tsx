@@ -4,10 +4,12 @@ import { Dial } from "./_home/Dial";
 import { FindReasons } from "./_home/FindReasons";
 import { Help } from "./_home/Help";
 import { helpItems } from "./_home/help-items";
-import { Loop } from "./_home/Loop";
+import { Bento } from "./_home/Bento";
 import { SnapToProblem } from "./_home/SnapToProblem";
 import { Tiles } from "./_home/Tiles";
 import "./_home/home.css";
+import "./_home/bento.css";
+import "./_home/features.css";
 import { homeStructuredData, jsonLdText } from "../../lib/machine-readable";
 import { siteUrl } from "../../lib/site-url";
 import { continueTarget, resolveVisitorDestination, type ContinueTarget } from "../../lib/data/destination";
@@ -114,7 +116,6 @@ function Problem() {
     <section id="problem">
       <div className="f w-full">
         <div className="hd">
-          <p className="eye">The problem</p>
           <h2>Finding companies is easy. Knowing who actually needs you is not.</h2>
           <p className="lead">
             A list gives you names, no timing and no reasons. Huntloop keeps the companies with a dated reason
@@ -134,7 +135,6 @@ function Features() {
     <section className="sc alt" id="features">
       <div className="f">
         <div className="hd">
-          <p className="eye">What you get</p>
           <h2 className="rise">Less guessing. More control.</h2>
         </div>
         <Tiles
@@ -155,14 +155,13 @@ function HowItWorks() {
     <section className="sc" id="how">
       <div className="f">
         <div className="hd">
-          <p className="eye">How it works</p>
           <h2 className="rise">One loop. Intelligence in motion.</h2>
           <p className="lead">
-            Drag the dot from first clue to first reply. The last stretch waits for you, and every change you
-            approve is tested against a held-back group before it is trusted.
+            One company, from first clue to first reply. Each stage plays in turn, or pick one. The last stage
+            waits for you, and every change you approve is tested against a held-back group before it is trusted.
           </p>
         </div>
-        <Loop />
+        <Bento />
       </div>
     </section>
   );
@@ -184,7 +183,6 @@ function Compare() {
     <section className="sc alt" id="compare">
       <div className="f">
         <div className="hd">
-          <p className="eye">Compared</p>
           <h2 className="rise">Three ways to find customers.</h2>
           <p className="lead">The difference is the reason: who to contact, why now, and what you can say.</p>
         </div>
@@ -221,7 +219,6 @@ function Faq() {
         items={helpItems(LIVE)}
         intro={
           <>
-            <p className="eye">Questions</p>
             <h2 className="rise">Fair questions.</h2>
             <p className="lead mt-4">How Huntloop works, what it will and will not do, and what is switched on today.</p>
           </>

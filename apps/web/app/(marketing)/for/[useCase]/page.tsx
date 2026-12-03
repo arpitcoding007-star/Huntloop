@@ -44,11 +44,7 @@ export default async function UseCasePage({
 
   return (
     <SitePage next={continueTarget(destination)}>
-        {/* The eyebrow, as on the home page's sections, rather than a badge:
-            a badge is a status, and this is a title. */}
-        <p className="hl-label">{useCase.label}</p>
-
-        <h1 className="hl-display mt-3 text-fg">
+        <h1 className="hl-display text-fg">
           {useCase.headline}
         </h1>
         <p className="mt-4 max-w-xl text-subhead leading-prose text-fg-secondary">
@@ -147,7 +143,7 @@ export default async function UseCasePage({
         </section>
 
         <nav aria-label="Other use cases" className="mt-14 border-t border-line-subtle pt-6">
-          <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+          <p className="text-ui font-medium text-fg-secondary">
             Also for
           </p>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">

@@ -125,10 +125,10 @@ test("a benefit plays only while the mouse rests on it", async ({ page }) => {
 
 test("the loop walks itself to the approval and never approves", async ({ page }) => {
   const loop = page.locator("#how");
-  await loop.locator(".loopg").scrollIntoViewIfNeeded();
-  const stage = loop.locator(".panh b");
+  await loop.locator(".bx").scrollIntoViewIfNeeded();
+  const stage = loop.getByTestId("loop-stage");
   await expect(stage).toHaveText("Discover");
-  /* First step after the idle wait from load (6s), on the 2s interval. */
+  /* Discover's own clock (7s) runs only while the section is on screen. */
   await expect(stage).toHaveText("Research", { timeout: 10000 });
   await loop.getByRole("button", { name: "Pause the loop" }).click();
   await page.waitForTimeout(4500);

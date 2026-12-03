@@ -124,22 +124,6 @@ html:has(.hm) {
     background: var(--hl-site-band);
     border-block: 1px solid var(--hl-border-subtle);
   }
-  /* The eyebrow over each section heading: the in-app `hl-label`, so the
-     site and the product title their groups the same way. Muted, never
-     amber (the amber budget). Spans the heading row in a two-column `.hd`. */
-  .eye {
-    grid-column: 1 / -1;
-    margin-bottom: -8px;
-    font-size: var(--hl-text-label);
-    font-weight: 600;
-    line-height: 1.45;
-    letter-spacing: var(--hl-tracking-label);
-    text-transform: uppercase;
-    color: var(--hl-text-muted);
-  }
-  .faq .eye {
-    margin-bottom: 12px;
-  }
   .hd {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
@@ -748,158 +732,6 @@ html:has(.hm) {
     background: var(--hl-surface);
   }
 
-  /* ── 4 · The loop ── */
-  .loopg {
-    display: grid;
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 56px;
-  }
-  .orbit {
-    display: block;
-    width: 100%;
-    max-width: 660px;
-    margin: -24px auto;
-    overflow: visible;
-    touch-action: pan-y;
-    user-select: none;
-  }
-  .orbit .lb {
-    fill: var(--hl-text-muted);
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    transition: fill 0.3s;
-  }
-  .orbit .nd {
-    cursor: pointer;
-    outline: none;
-  }
-  .orbit .nd .c {
-    fill: var(--hl-surface-active);
-    stroke: var(--hl-border-default);
-    stroke-width: 1.5;
-    transition: fill 0.3s, stroke 0.3s;
-  }
-  .orbit .nd .ico {
-    color: var(--hl-text-muted);
-    transition: color 0.3s;
-  }
-  .orbit .nd.done .c {
-    fill: var(--hl-brand);
-    stroke: var(--hl-brand);
-  }
-  .orbit .nd.done .ico {
-    color: var(--hl-brand-ink);
-  }
-  /* The stage on screen is the strongest mark in either theme: near white on
-     dark, near black on light. The section follows the site theme (owner,
-     1 Dec 2026), so no colour here is fixed. */
-  .orbit .nd.on .c {
-    fill: var(--hl-text);
-    stroke: var(--hl-text);
-  }
-  .orbit .nd.on .ico {
-    color: var(--hl-panel);
-  }
-  .orbit .nd.on .lb,
-  .orbit .nd.done .lb,
-  .orbit .nd:hover .lb {
-    fill: var(--hl-text);
-  }
-  .orbit .nd:focus-visible .c {
-    stroke: var(--hl-brand-vivid);
-    stroke-width: 4;
-  }
-  .orbit .halo {
-    fill: none;
-    stroke: var(--hl-brand-vivid);
-    opacity: 0;
-  }
-  .orbit .trav {
-    cursor: grab;
-  }
-  .pan {
-    display: flex;
-    flex-direction: column;
-    min-height: 452px;
-  }
-  .panh {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 17px 22px;
-    border-bottom: 1px solid var(--hl-border-default);
-    font-size: 14.5px;
-  }
-  .panb {
-    position: relative;
-    flex: 1;
-    padding: 24px 22px;
-  }
-  .panb[data-moved] > div > * {
-    animation: hm-in 0.5s var(--hl-ease-out) backwards;
-  }
-  .panb > div > :nth-child(2) {
-    animation-delay: 0.09s;
-  }
-  .panb > div > :nth-child(3) {
-    animation-delay: 0.18s;
-  }
-  .panb > div > :nth-child(4) {
-    animation-delay: 0.27s;
-  }
-  .panb > div > :nth-child(n + 5) {
-    animation-delay: 0.36s;
-  }
-  .panf {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px 12px 22px;
-    border-top: 1px solid var(--hl-border-default);
-  }
-  .li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 11px 0;
-    border-top: 1px solid var(--hl-border-default);
-    font-size: 15px;
-  }
-  h3 + .li {
-    border-top: 0;
-  }
-  .li small {
-    display: block;
-    color: var(--hl-text-muted);
-    font-size: 13px;
-  }
-  mark {
-    border-bottom: 2px solid var(--hl-success);
-    background: linear-gradient(var(--hl-success-surface), var(--hl-success-surface)) no-repeat 0 / 100% 100%;
-    color: var(--hl-success-text);
-    animation: hm-sweep 0.7s var(--hl-ease-out) backwards 0.3s;
-  }
-  .prgs {
-    display: flex;
-    flex: 1;
-    gap: 5px;
-    max-width: 150px;
-  }
-  .prgs i {
-    flex: 1;
-    height: 4px;
-    border-radius: 9px;
-    background: var(--hl-surface-active);
-    transition: background 0.3s;
-  }
-  .prgs .on {
-    background: var(--hl-brand-vivid);
-  }
-
   /* ── 5 · Pricing ── */
   .plans {
     display: grid;
@@ -1151,7 +983,6 @@ html:has(.hm) {
 
   @media (max-width: 1020px) {
     .hd,
-    .loopg,
     .faq {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1241,12 +1072,6 @@ html:has(.hm) {
     .eb {
       grid-template-columns: 118px 1fr 62px;
       gap: 10px;
-    }
-    .orbit {
-      margin-block: -10px;
-    }
-    .orbit .lb {
-      font-size: 31px;
     }
     .plans > div {
       border-top: 1px solid var(--hl-border-default);

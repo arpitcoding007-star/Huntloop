@@ -40,9 +40,7 @@ export default async function ComparePage({
 
   return (
     <SitePage next={continueTarget(destination)}>
-        <p className="hl-label">Compared to {approach.labelInSentence}</p>
-
-        <h1 className="hl-display mt-3 text-fg">
+        <h1 className="hl-display text-fg">
           {approach.headline}
         </h1>
         <p className="mt-4 max-w-xl text-subhead leading-prose text-fg-secondary">
@@ -132,7 +130,7 @@ export default async function ComparePage({
         </section>
 
         <nav aria-label="More" className="mt-14 border-t border-line-subtle pt-6">
-          <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+          <p className="text-ui font-medium text-fg-secondary">
             Also compared to
           </p>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
@@ -148,7 +146,7 @@ export default async function ComparePage({
             ))}
           </ul>
 
-          <p className="mt-5 text-micro font-semibold tracking-label text-fg-muted uppercase">
+          <p className="mt-5 text-ui font-medium text-fg-secondary">
             Or by what you do
           </p>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
