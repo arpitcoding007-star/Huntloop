@@ -52,7 +52,8 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "**Sign out signs out.** It used to end every session on every device, and when Supabase could not be reached it kept this browser signed in while showing the sign-in page. It now ends this session only and always deletes the session cookies.",
           "Session cookies are HttpOnly: page scripts can no longer read them.",
           "Changing your email no longer reveals whether the new address already has an account.",
-          "Deleting your account signs this browser out, and the \"only owner\" refusal reads plainly."
+          "Deleting your account signs this browser out, and the \"only owner\" refusal reads plainly.",
+          "**Two-step sign-in covers account deletion.** Migration `0088`: deleting your account, moving a workspace's setup step and writing to its audit trail now need the second step from anyone who has an authenticator, as everything else has since `0077`."
         ]
       }
     ]

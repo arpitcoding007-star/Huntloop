@@ -71,6 +71,10 @@ ship from.
   an account.
 - Deleting your account signs this browser out, and the "only owner" refusal
   reads plainly.
+- **Two-step sign-in covers account deletion.** Migration `0088`: deleting
+  your account, moving a workspace's setup step and writing to its audit
+  trail now need the second step from anyone who has an authenticator, as
+  everything else has since `0077`.
 
 ## [0.5.0] – 2026-12-01
 

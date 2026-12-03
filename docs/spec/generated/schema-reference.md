@@ -4,12 +4,12 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 87 migrations
-> (`0001_identity.sql` … `0087_assistant_instructions.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 88 migrations
+> (`0001_identity.sql` … `0088_mfa_remaining_gates.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 106 tables · 6 views · 260 public functions · 10 enum types · 191 RLS policies · 384 indexes · 183 triggers.
+**Totals:** 106 tables · 6 views · 261 public functions · 10 enum types · 191 RLS policies · 384 indexes · 183 triggers.
 
 **RLS enabled on:** 106 of 106 tables.
 
@@ -4933,6 +4933,7 @@ RLS: **enabled**
 | `migration_0085_applied` |  | boolean |  |
 | `migration_0086_applied` |  | boolean |  |
 | `migration_0087_applied` |  | boolean |  |
+| `migration_0088_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |
