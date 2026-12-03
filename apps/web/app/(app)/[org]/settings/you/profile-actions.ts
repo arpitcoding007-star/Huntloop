@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
+import { headers } from "next/headers";
 import { siteUrl } from "../../../../../lib/site-url";
+import { authOrigin } from "../../../../../lib/buyer-host";
+import { emailChangeOutcome } from "../../../../../lib/sign-in-outcome";
 import { cleanAvatarDataUrl } from "../../../../../lib/avatar";
 import { parseForm, youStepSchema } from "../../../../../lib/validation";
 
@@ -84,12 +87,21 @@ export async function changeEmailAction(org: string, input: unknown): Promise<Ac
       const { data: auth } = await db.auth.getUser();
       if (!auth.user) return fail("Your session expired. Sign in again.");
       if (auth.user.email?.toLowerCase() === parsed.value.email) return fail("That is already your address.");
-      const { error } = await db.auth.updateUser(
-        { email: parsed.value.email },
-        { emailRedirectTo: new URL("/auth/callback", siteUrl()).toString() },
+      /* The host the person is on (A16): cookies are per host, so a buyer-host
+         user confirms on the buyer host, as sign-in already does. */
+      const callback = new URL("/auth/callback", authOrigin((await headers()).get("host"), siteUrl()));
+      const { error } = await db.auth.updateUser({ email: parsed.value.email }, { emailRedirectTo: callback.toString() });
+      /* Never Supabase's text (pass 23, A6): for an address that already has an
+         account it says so, which made this form a way to check whether
+         anybody is a Huntloop customer. That case reads as a success, worded
+         so it stays true. The code is logged. */
+      if (error) console.error("[auth] email change refused", error.code ?? "unknown", error.status ?? "");
+      const outcome = emailChangeOutcome(error);
+      if (outcome !== "sent") return fail(outcome);
+      return ok(
+        undefined,
+        `Check ${parsed.value.email}. If that address can be used, your account changes to it once you follow the link we sent.`,
       );
-      if (error) return fail(`The change could not be started: ${error.message}`);
-      return ok(undefined, `Check your email. Your address changes to ${parsed.value.email} once you confirm it.`);
     },
     OWN,
   );

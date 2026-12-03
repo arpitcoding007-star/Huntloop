@@ -10,6 +10,8 @@ import { SIGN_IN_MESSAGES, signInOutcome } from "../../lib/sign-in-outcome";
 import { siteUrl } from "../../lib/site-url";
 import type { AuthFormState, SecondStepState } from "./auth-state";
 import { totpCodeSchema, verifiedAuthenticators } from "../../lib/two-step";
+import { emailLinkParams } from "../../lib/auth-callback";
+import { landingPath } from "../../lib/data/landing";
 
 /**
  * Sign-in, moved off the client.
@@ -177,4 +179,27 @@ export async function verifySecondStep(_previous: SecondStepState, formData: For
       ? "Too many codes were tried. Wait a minute, then enter the code showing now."
       : "That code didn’t match. Codes change every 30 seconds; enter the one showing now.",
   };
+}
+
+/**
+ * Redeems a token-hash email link (pass 23, A1/A2), from the confirm page's
+ * button. A POST on purpose: mail scanners fetch links but do not submit
+ * forms, so the token is spent by the person and not by their mail filter.
+ * And unlike the PKCE `code`, a token hash needs nothing from the browser
+ * that asked for it, so the link works on a phone, in a mail app's own
+ * browser, or in another browser profile.
+ */
+export async function confirmEmailLink(formData: FormData): Promise<void> {
+  const link = emailLinkParams(formData.get("token_hash"), formData.get("type"));
+  if (!link) redirect("/login?error=missing_code");
+  const next = safeNextPath(typeof formData.get("next") === "string" ? String(formData.get("next")) : null);
+
+  const supabase = await client();
+  const { error } = await supabase.auth.verifyOtp({ token_hash: link.tokenHash, type: link.type });
+  if (error) {
+    // The code only, as everywhere here.
+    console.error("[auth] email link refused", error.code ?? "unknown", error.status ?? "");
+    redirect("/login?error=invalid_link");
+  }
+  redirect(await landingPath(supabase, next));
 }

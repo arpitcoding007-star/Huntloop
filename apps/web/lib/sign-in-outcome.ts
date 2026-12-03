@@ -35,3 +35,20 @@ export const SIGN_IN_MESSAGES: Record<Exclude<SignInOutcome, "sent">, string> = 
   busy: "Too many sign-in emails were asked for. Wait a few minutes and try again.",
   unavailable: "We couldn’t send the email. The address may be fine, so try again in a few minutes.",
 };
+
+/**
+ * Changing the address on Settings → You (pass 23, A6).
+ *
+ * `"sent"` covers success *and* an address that already belongs to an
+ * account: telling those apart is the enumeration oracle again, this time for
+ * anyone who has signed up. The success copy is worded to stay true in both
+ * cases. Every other refusal is a fixed sentence, never Supabase's text.
+ */
+export function emailChangeOutcome(error: { code?: string; status?: number } | null): "sent" | string {
+  if (!error) return "sent";
+  const code = error.code ?? "";
+  if (code === "email_exists" || code === "user_already_exists") return "sent";
+  if (LIMITS.includes(code) || error.status === 429) return "Too many emails were asked for. Wait a few minutes and try again.";
+  if (REFUSED_ADDRESS.includes(code) || code === "email_address_not_authorized") return "That address can’t be used. Check it and try again.";
+  return "The change could not be started. Try again in a few minutes.";
+}

@@ -42,11 +42,35 @@ ship from.
   objective tick named colours that do not exist, so they were drawn in the
   text colour (a dark tick on dark amber in light mode).
 - "On" in Assistant settings was too faint to read in light mode (3.4:1).
+- A failed sign-in says what happened: an expired link, a link opened in a
+  different browser, and a cancelled Google sign-in each have their own
+  message instead of "the link was cut off when it was copied".
+- Somebody with two-step sign-in now lands in the workspace they last used
+  (or the workspace picker) after entering their code, not always their
+  oldest workspace.
 
 ### Added
 - `Well`, the tinted box inside a card, in `@huntloop/ui` and the gallery.
 - `audit:site` DS-07 fails the build on a colour utility that names no token,
   and DS-08 on Tailwind's default palette.
+- **Sign-in links that work anywhere.** Emailed links can now open a "Sign
+  in" page that works in any browser or device and is not used up by mail
+  filters that open every link. It takes effect once the three Supabase email
+  templates are changed (SETUP.md, Step 5); until then links behave as before.
+- `/login` and `/signup` tell somebody already signed in who they are signed
+  in as, with **Continue** and **Use another account**, instead of a blank
+  form.
+
+### Security
+- **Sign out signs out.** It used to end every session on every device, and
+  when Supabase could not be reached it kept this browser signed in while
+  showing the sign-in page. It now ends this session only and always deletes
+  the session cookies.
+- Session cookies are HttpOnly: page scripts can no longer read them.
+- Changing your email no longer reveals whether the new address already has
+  an account.
+- Deleting your account signs this browser out, and the "only owner" refusal
+  reads plainly.
 
 ## [0.5.0] – 2026-12-01
 

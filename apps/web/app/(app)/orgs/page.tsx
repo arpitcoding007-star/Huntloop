@@ -7,6 +7,7 @@ import { Plus } from "lucide-react";
 import {
   LAST_ORG_COOKIE,
   listMemberships,
+  resolveDestination,
   stepPath,
 } from "../../../lib/data/destination";
 import { listWorkspaceUsage } from "../../../lib/data/directory";
@@ -39,7 +40,18 @@ import { DEMO_HOME } from "../../../lib/demo";
  * removed from an org would otherwise be sent to a 404 by their own cookie
  * forever.
  */
-export default async function OrgsPage() {
+export default async function OrgsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  /* `?continue=1` (pass 23, A8): "take me wherever I belong". The sign-in
+     landing sends a first-step session to the second step with this as its
+     destination, because only after the code can the database say which
+     workspaces the person has. The resolver then honours the remembered
+     workspace and the buyer home, as a sign-in without the second step does. */
+  if ((await searchParams).continue === "1") redirect((await resolveDestination()).path);
+
   const memberships = await listMemberships();
 
   // No database. There is nothing to choose between, and the demo workspace is

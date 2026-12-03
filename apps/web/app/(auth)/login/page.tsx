@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Note } from "@huntloop/ui";
 import { AuthForm } from "../AuthForm";
+import { SignedInNotice } from "../SignedInNotice";
 
 /**
  * What `auth/callback` and `signInWithGoogle` mean by each `?error=` code.
@@ -19,6 +20,16 @@ const ERRORS: Record<string, { title: string; body: string }> = {
   oauth: {
     title: "Google sign-in didn’t finish",
     body: "Try again, or enter your email and we’ll send you a sign-in link instead.",
+  },
+  /* Pass 23, A7: the PKCE verifier is a cookie of the browser that asked. */
+  other_device: {
+    title: "That link was opened in a different browser",
+    body: "Open it in the browser you asked for it from, or enter your email here for a new link that works in this one.",
+  },
+  /* A cancelled Google sign-in, or a provider error with no more to say. */
+  incomplete: {
+    title: "Sign-in didn’t finish",
+    body: "Nothing was changed. Try again, or enter your email and we’ll send you a sign-in link.",
   },
 };
 
@@ -57,6 +68,7 @@ export default async function LoginPage({
         </Note>
       )}
 
+      <SignedInNotice next={next} page="/login" />
       <AuthForm mode="login" next={next} />
 
       <p className="mt-6 text-ui text-fg-muted">

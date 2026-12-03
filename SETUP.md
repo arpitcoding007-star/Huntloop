@@ -361,6 +361,47 @@ missing, go to **Authentication → Providers** in the dashboard and confirm
    shows you on that same Providers page
 4. Paste the Client ID and Secret back into Supabase and save
 
+### URL configuration and email templates: check these before going live
+
+**Redirect URLs.** Under **Authentication → URL Configuration**, set **Site
+URL** to the production origin and add every address a sign-in can come back
+to under **Redirect URLs**:
+
+| Add | Why |
+|---|---|
+| `https://<production domain>/auth/callback` | Production |
+| `https://<buyer domain>/auth/callback` | Only if `HUNTLOOP_BUYER_HOST` is set: cookies are per host, so its sign-ins come back to it |
+| `https://*-<your team>.vercel.app/auth/callback` | Preview deployments |
+| `http://localhost:3100/auth/callback` | Development |
+
+A redirect address that is missing from this list fails *silently*: Supabase
+sends the person to the Site URL instead, the code is never exchanged, and
+they are simply not signed in, with no error anywhere.
+
+**Email templates** (pass 23, A1/A2). Under **Authentication → Emails**,
+change the link in three templates so that it ends at Huntloop's confirm page
+instead of spending the token on Supabase's side:
+
+| Template | Link |
+|---|---|
+| Magic link | `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email` |
+| Confirm signup | `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email` |
+| Change email address | `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email_change` |
+
+`{{ .RedirectTo }}` is the `/auth/callback?next=…` address the app asked for,
+so the `&` is right. The default `{{ .ConfirmationURL }}` link has two faults
+this fixes. It only works in the browser that asked for it (the PKCE
+verifier is a cookie there), so a link opened on a phone or in a mail app's
+own browser fails. And it is spent by a GET, so the corporate mail filters
+that open every link in a message (Microsoft Defender Safe Links, Mimecast)
+use it up before the person clicks. The new link opens `/login/confirm`, where
+a **Sign in** button redeems it, in any browser. Until the templates change,
+the old links keep working exactly as before.
+
+The emails say a link lasts an hour. That is **Email OTP Expiration** under
+**Authentication → Providers → Email** (3600 seconds by default). Keep the
+two in step.
+
 ### Sign-in rate limits: check these before going live
 
 Sending a magic link is an unauthenticated action that causes an email to be

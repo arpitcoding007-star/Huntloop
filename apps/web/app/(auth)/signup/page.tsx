@@ -1,6 +1,7 @@
 import { isExchangeEnabled } from "../../../lib/exchange/flag";
 import Link from "next/link";
 import { AuthForm } from "../AuthForm";
+import { SignedInNotice } from "../SignedInNotice";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { legalIsComplete } from "../../../lib/legal";
 
@@ -69,6 +70,7 @@ export default async function SignupPage({
         )}
       </p>
 
+      <SignedInNotice next={next} page="/signup" />
       <AuthForm mode="signup" next={next} />
 
       {/*

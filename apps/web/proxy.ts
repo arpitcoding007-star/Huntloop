@@ -317,6 +317,10 @@ export async function proxy(request: NextRequest) {
   let response = proceed();
 
   const supabase = createServerClient(url, key, {
+    /* HttpOnly, as `SESSION_COOKIE_OPTIONS` in packages/db/src/server.ts
+       (pass 23, A12): a refresh here rewrites the cookies, and must not
+       write them back readable. */
+    cookieOptions: { httpOnly: true, sameSite: "lax", path: "/" },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (all: { name: string; value: string; options?: CookieOptions }[]) => {

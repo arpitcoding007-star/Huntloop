@@ -217,10 +217,16 @@ export async function deleteOwnAccountAction(
     return fail(
       /sole owner/i.test(message)
         ? `You are the ${message}`
-        : `That account could not be deleted: ${message}`,
+        : /at least one owner/i.test(message)
+          ? /* The last-owner trigger answers before the function's own check. */
+            "You are the only owner of a workspace. Delete the workspace, or make somebody else an owner, first."
+          : `That account could not be deleted: ${message}`,
     );
   }
 
+  /* The account is gone, but this browser still holds its cookies (pass 23,
+     A15). A sign-out for a deleted user counts as done, and clears them. */
+  await db.auth.signOut({ scope: "local" });
   return ok(undefined, "Account deleted.");
 }
 

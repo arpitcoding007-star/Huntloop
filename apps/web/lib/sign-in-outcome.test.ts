@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { signInOutcome } from "./sign-in-outcome";
+import { emailChangeOutcome, signInOutcome } from "./sign-in-outcome";
 
 describe("signInOutcome", () => {
   it("answers alike on sign-in whether or not the account exists", () => {
@@ -21,5 +21,20 @@ describe("signInOutcome", () => {
 
   it("blames the address only when the address is at fault", () => {
     expect(signInOutcome({ code: "email_address_invalid", status: 400 }, "login")).toBe("invalid");
+  });
+});
+
+describe("emailChangeOutcome", () => {
+  it("answers an address that already has an account as it answers a success", () => {
+    expect(emailChangeOutcome(null)).toBe("sent");
+    expect(emailChangeOutcome({ code: "email_exists", status: 422 })).toBe("sent");
+  });
+
+  it("never repeats the provider's text", () => {
+    for (const code of ["over_email_send_rate_limit", "email_address_invalid", "unexpected_failure"]) {
+      const outcome = emailChangeOutcome({ code });
+      expect(outcome).not.toBe("sent");
+      expect(outcome).not.toContain(code);
+    }
   });
 });

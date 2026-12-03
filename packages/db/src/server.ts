@@ -20,8 +20,21 @@ export interface CookieStore {
   ): void;
 }
 
+/**
+ * The session cookies are HttpOnly (pass 23, A12).
+ *
+ * `@supabase/ssr` leaves them readable by page scripts so that a browser
+ * client can use them. Huntloop has none: sign-in, the second step and every
+ * read and write run on the server. Readable, they offered any injected
+ * script a refresh token good for as long as the token chain lives, and
+ * bought nothing. `apps/web/proxy.ts` sets the same, because it writes
+ * these cookies too and a refresh there would otherwise drop the flag.
+ */
+export const SESSION_COOKIE_OPTIONS = { httpOnly: true, sameSite: "lax", path: "/" } as const;
+
 export function createTenantClient(cookies: CookieStore) {
   return createServerClient(supabaseUrl(), supabasePublishableKey(), {
+    cookieOptions: SESSION_COOKIE_OPTIONS,
     cookies: {
       getAll: () => cookies.getAll(),
       setAll: (all: { name: string; value: string; options?: CookieOptions }[]) => {
