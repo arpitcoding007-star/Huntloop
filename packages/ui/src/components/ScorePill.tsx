@@ -252,7 +252,7 @@ export function ScorePill({
                   <span
                     className="hl-tabular shrink-0 font-medium"
                     style={{
-                      color: f.impact >= 0 ? "var(--hl-brand)" : "var(--hl-danger)",
+                      color: f.impact >= 0 ? "var(--hl-brand-text)" : "var(--hl-danger-text)",
                     }}
                   >
                     {f.impact >= 0 ? "+" : ""}

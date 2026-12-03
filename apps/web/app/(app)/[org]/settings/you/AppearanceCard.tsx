@@ -64,7 +64,7 @@ export function AppearanceCard() {
                   className={[
                     "flex min-h-11 cursor-pointer flex-col gap-2 rounded-callout border p-3 transition-colors duration-(--hl-duration-fast)",
                     "has-[:focus-visible]:shadow-[0_0_0_2px_var(--hl-brand-vivid)]",
-                    checked ? "border-brand bg-brand-surface" : "border-line hover:bg-hover",
+                    checked ? "border-brand-vivid bg-brand-surface" : "border-line hover:bg-hover",
                   ].join(" ")}
                 >
                   <span className="flex items-center gap-2">
@@ -75,7 +75,7 @@ export function AppearanceCard() {
                       checked={checked}
                       disabled={vision === null}
                       onChange={() => setVision(option.value)}
-                      className="size-4 accent-[var(--hl-brand)]"
+                      className="size-4 accent-[var(--hl-brand-vivid)]"
                     />
                     <span className="text-ui font-medium text-fg">{option.label}</span>
                   </span>

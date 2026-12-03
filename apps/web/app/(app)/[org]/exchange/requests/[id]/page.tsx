@@ -92,7 +92,7 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
                 Matched suppliers
               </h2>
               {need.matchList.filter((m) => m.state === "shortlisted").length >= 2 && (
-                <Link href={`/${org}/exchange/requests/${need.id}/compare`} className="hl-focusable text-ui text-brand underline">
+                <Link href={`/${org}/exchange/requests/${need.id}/compare`} className="hl-focusable text-ui text-brand-text underline">
                   Compare shortlisted
                 </Link>
               )}

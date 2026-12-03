@@ -771,7 +771,7 @@ function ReachBar({ reach, pending }: { reach: ReachState | null; pending: boole
   return (
     <div className="mt-4 max-w-2xl rounded-lg border border-line-subtle bg-panel px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-2">
-        <Sparkles aria-hidden className="size-4 text-brand" strokeWidth={1.75} />
+        <Sparkles aria-hidden className="size-4 text-brand-vivid" strokeWidth={1.75} />
         {pending ? (
           <span className="text-ui text-fg-muted">Counting matching companies…</span>
         ) : reach?.total !== null && reach?.total !== undefined ? (

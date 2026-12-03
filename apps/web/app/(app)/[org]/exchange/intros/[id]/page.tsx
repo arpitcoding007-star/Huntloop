@@ -139,7 +139,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
                   {intro.contact.email && (
                     <>
                       {" · "}
-                      <a href={`mailto:${intro.contact.email}`} className="hl-focusable text-brand underline">
+                      <a href={`mailto:${intro.contact.email}`} className="hl-focusable text-brand-text underline">
                         {intro.contact.email}
                       </a>
                     </>
@@ -157,7 +157,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
               )}
               {!buyer && intro.opportunityId && (
                 <p className="mt-3 text-caption">
-                  <Link href={`/${org}/opportunities/${intro.opportunityId}`} className="hl-focusable text-brand underline">
+                  <Link href={`/${org}/opportunities/${intro.opportunityId}`} className="hl-focusable text-brand-text underline">
                     Open the opportunity
                   </Link>
                   <span className="text-fg-muted">: a stated need, kept out of every campaign.</span>

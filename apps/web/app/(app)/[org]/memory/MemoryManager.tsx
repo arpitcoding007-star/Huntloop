@@ -310,7 +310,7 @@ function MemoryCard({
                 href={memory.sourceUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="hl-focusable rounded text-brand underline underline-offset-2"
+                className="hl-focusable rounded text-brand-text underline underline-offset-2"
               >
                 {memory.sourceLabel ?? memory.sourceUrl}
               </a>

@@ -451,7 +451,7 @@ function EvidenceEditor({
               <Badge variant={e.kind === "fact" ? "success" : "neutral"}>{e.kind === "fact" ? "Published" : "Your claim"}</Badge>
               <span className="text-fg">{e.claim}</span>
               {e.sourceUrl && (
-                <a href={e.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="hl-focusable text-brand underline">
+                <a href={e.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="hl-focusable text-brand-text underline">
                   {e.sourceTitle ?? "source"}
                 </a>
               )}

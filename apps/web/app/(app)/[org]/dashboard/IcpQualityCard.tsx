@@ -66,7 +66,7 @@ export function IcpQualityCard({
             why it is green. Icon and colour were saying different things
             about the same number, in a system whose whole point is that a
             fact and an inference never look alike. */}
-        <Gauge aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.75} />
+        <Gauge aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-vivid" strokeWidth={1.75} />
 
         <div className="min-w-0 flex-1 basis-56">
           <h2 id="icp-nudge-heading" className="text-ui font-semibold text-fg">

@@ -719,14 +719,14 @@ html:has(.hm) {
   input[type="range"]::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 9px;
-    background: linear-gradient(90deg, var(--hl-brand) var(--v, 50%), var(--hl-surface-active) 0);
+    background: linear-gradient(90deg, var(--hl-brand-vivid) var(--v, 50%), var(--hl-surface-active) 0);
   }
   input[type="range"]::-webkit-slider-thumb {
     width: 22px;
     height: 22px;
     margin-top: -8px;
     appearance: none;
-    border: 6px solid var(--hl-brand);
+    border: 6px solid var(--hl-brand-vivid);
     border-radius: 99px;
     background: var(--hl-surface);
   }
@@ -738,12 +738,12 @@ html:has(.hm) {
   input[type="range"]::-moz-range-progress {
     height: 6px;
     border-radius: 9px;
-    background: var(--hl-brand);
+    background: var(--hl-brand-vivid);
   }
   input[type="range"]::-moz-range-thumb {
     width: 12px;
     height: 12px;
-    border: 6px solid var(--hl-brand);
+    border: 6px solid var(--hl-brand-vivid);
     border-radius: 99px;
     background: var(--hl-surface);
   }

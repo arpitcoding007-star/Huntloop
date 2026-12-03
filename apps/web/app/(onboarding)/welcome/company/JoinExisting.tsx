@@ -48,7 +48,7 @@ export function JoinExisting({
       className="mt-6 max-w-lg rounded-md border border-brand-border bg-brand-surface/30 p-4"
     >
       <div className="flex items-start gap-3">
-        <Building2 aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.75} />
+        <Building2 aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-vivid" strokeWidth={1.75} />
         <div className="min-w-0 flex-1">
           <h2 id="join-existing-heading" className="text-body font-semibold text-fg">
             {workspaces.length === 1

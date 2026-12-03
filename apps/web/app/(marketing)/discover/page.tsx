@@ -192,7 +192,7 @@ export default async function DiscoverPage({
                 exist as if it does. */}
             <div className="mt-6 rounded-md border border-brand-border bg-brand-surface/30 p-5">
               <div className="flex items-start gap-3">
-                <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.75} />
+                <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-vivid" strokeWidth={1.75} />
                 <div className="min-w-0">
                   <h2 className="text-lead font-semibold text-fg">
                     Next: who you should be selling to

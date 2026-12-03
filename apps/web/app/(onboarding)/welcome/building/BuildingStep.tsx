@@ -262,7 +262,7 @@ function StageIcon({ status }: { status: Status }) {
       return (
         <Loader2
           aria-label="Running"
-          className={`${base} animate-spin text-brand`}
+          className={`${base} animate-spin text-brand-vivid`}
           strokeWidth={1.75}
         />
       );

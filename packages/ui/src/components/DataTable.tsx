@@ -246,7 +246,7 @@ export function DataTable<T>({
               const isSelected = selected.has(id);
               return (
                 <tr
-                  key={id}
+                  key={id}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   tabIndex={onRowClick ? 0 : undefined}
                   onKeyDown={
@@ -274,7 +274,7 @@ export function DataTable<T>({
                   )}
                 >
                   {selectable && (
-                    <td
+                    <td
                       className="pr-1 pl-card max-sm:absolute max-sm:top-2 max-sm:right-2 max-sm:p-0"
                       onClick={(e) => e.stopPropagation()}
                     >
@@ -284,14 +284,14 @@ export function DataTable<T>({
                           aria-label={`Select row ${id}`}
                           checked={isSelected}
                           onChange={() => toggleRow(id)}
-                          className="hl-focusable size-4 cursor-pointer accent-[var(--hl-brand)]"
+                          className="hl-focusable size-4 cursor-pointer accent-[var(--hl-brand-vivid)]"
                         />
                       </label>
                     </td>
                   )}
                   {columns.map((col, c) => (
                     <td
-                      key={col.key}
+                      key={col.key}
                       data-label={col.mobileLabel ?? (typeof col.header === "string" ? col.header : undefined)}
                       className={cn(
                         "h-10 px-card text-ui text-fg-secondary",

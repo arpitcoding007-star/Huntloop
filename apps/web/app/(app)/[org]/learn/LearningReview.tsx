@@ -336,7 +336,7 @@ function FindingCard({
                 <Link
                   key={c.id}
                   href={c.href}
-                  className="hl-focusable rounded text-caption text-brand underline underline-offset-2"
+                  className="hl-focusable rounded text-caption text-brand-text underline underline-offset-2"
                 >
                   {c.label}
                 </Link>
@@ -371,7 +371,7 @@ function FindingCard({
             A rule was created and is{" "}
             <Link
               href={`/${org}/settings/scoring`}
-              className="hl-focusable rounded text-brand underline underline-offset-2"
+              className="hl-focusable rounded text-brand-text underline underline-offset-2"
             >
               waiting under Settings → Scoring
             </Link>
@@ -383,7 +383,7 @@ function FindingCard({
             Added to{" "}
             <Link
               href={`/${org}/memory`}
-              className="hl-focusable rounded text-brand underline underline-offset-2"
+              className="hl-focusable rounded text-brand-text underline underline-offset-2"
             >
               Memory
             </Link>

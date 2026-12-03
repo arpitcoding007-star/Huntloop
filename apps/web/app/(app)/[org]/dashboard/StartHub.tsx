@@ -145,7 +145,7 @@ export function StartHub({
                       href={a.href}
                       className={[
                         "hl-focusable block h-full rounded-md border px-3 py-2.5 transition-colors duration-(--hl-duration-fast)",
-                        i === 0 ? "border-brand-border bg-brand-surface hover:border-brand" : "border-line hover:border-brand-border hover:bg-hover",
+                        i === 0 ? "border-brand-border bg-brand-surface hover:border-brand-vivid" : "border-line hover:border-brand-border hover:bg-hover",
                       ].join(" ")}
                     >
                       <span className={["block text-ui font-medium", i === 0 ? "text-brand-text" : "text-fg"].join(" ")}>{a.label}</span>

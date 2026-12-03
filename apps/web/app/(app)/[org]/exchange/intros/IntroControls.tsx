@@ -299,7 +299,7 @@ export function IntroLink({ org, introId, state, side }: { org: string; introId:
   return (
     <span className="inline-flex items-center gap-2">
       <IntroStateBadge state={state} side={side} />
-      <Link href={`/${org}/exchange/intros/${introId}`} className="hl-focusable text-caption text-brand underline">
+      <Link href={`/${org}/exchange/intros/${introId}`} className="hl-focusable text-caption text-brand-text underline">
         Open
       </Link>
     </span>
