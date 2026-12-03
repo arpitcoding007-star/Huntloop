@@ -11,7 +11,7 @@ const play = { every: EVERY, onHover: true };
 
 /**
  * Five benefits, each a small thing to try. A tile shows itself only while a
- * mouse rests on it (owner, 3 Dec 2026): it steps at once, then every few
+ * mouse rests on it (owner, 3 Dec 2026): it steps after a beat, then every few
  * seconds, and stops when the mouse leaves. Nothing moves by itself, so no
  * pause control is needed (WCAG 2.2.2).
  */

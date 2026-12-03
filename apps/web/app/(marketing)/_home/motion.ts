@@ -6,6 +6,9 @@ export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 /** How long a hand keeps autoplay away after its last touch. */
 export const IDLE_MS = 6000;
 
+/** How long a resting mouse waits before a hover demo takes its first step. */
+const HOVER_BEAT_MS = 500;
+
 /**
  * Plays a demo by itself and still answers a hand at once (owner, 30 Nov and
  * 1 Dec 2026). `step` runs every `every` ms while the element is on screen,
@@ -18,7 +21,7 @@ export const IDLE_MS = 6000;
  * line every few seconds by something nobody touched.
  *
  * `onHover` (owner, 3 Dec 2026): play only while a mouse rests on the
- * element, stepping once as it arrives, instead of whenever it is on screen.
+ * element, stepping a beat after it arrives, instead of whenever on screen.
  * Touch screens have no hover, so there the demo moves only when pressed.
  */
 export function useAutoplay(
@@ -40,7 +43,10 @@ export function useAutoplay(
     if (!el || paused || reducedMotion()) return;
     let visible = false;
     let hover = false;
-    let touched = 0;
+    /* `performance.now()` counts from page load, so 0 would read as a touch
+       at load and hold autoplay for its first IDLE_MS. On a schedule that is
+       a gentle start; under a hand it would ignore the first hover. */
+    let touched = onHover ? -Infinity : 0;
     const touch = () => {
       touched = performance.now();
       setLive("polite");
@@ -49,21 +55,31 @@ export function useAutoplay(
       setLive("off");
       latest.current();
     };
+    /* The first step waits a beat after the mouse arrives, so a hand that
+       came to press something presses before the demo moves under it. */
+    let hoverStart: ReturnType<typeof setTimeout> | undefined;
     let hoverTimer: ReturnType<typeof setInterval> | undefined;
+    const stopHover = () => {
+      clearTimeout(hoverStart);
+      clearInterval(hoverTimer);
+    };
+    const hoverTick = () => {
+      if (document.hidden || performance.now() - touched < IDLE_MS) return;
+      run();
+    };
     const enter = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       hover = true;
       if (!onHover) return;
-      clearInterval(hoverTimer);
-      if (performance.now() - touched >= IDLE_MS) run();
-      hoverTimer = setInterval(() => {
-        if (document.hidden || performance.now() - touched < IDLE_MS) return;
-        run();
-      }, every);
+      stopHover();
+      hoverStart = setTimeout(() => {
+        hoverTick();
+        hoverTimer = setInterval(hoverTick, every);
+      }, HOVER_BEAT_MS);
     };
     const leave = () => {
       hover = false;
-      clearInterval(hoverTimer);
+      stopHover();
     };
     el.addEventListener("pointerdown", touch);
     el.addEventListener("keydown", touch);
@@ -82,7 +98,7 @@ export function useAutoplay(
     return () => {
       clearTimeout(start);
       clearInterval(timer);
-      clearInterval(hoverTimer);
+      stopHover();
       seen.disconnect();
       el.removeEventListener("pointerdown", touch);
       el.removeEventListener("keydown", touch);

@@ -113,7 +113,7 @@ test("a benefit plays only while the mouse rests on it", async ({ page }) => {
   /* On screen but untouched: it holds still. */
   await page.waitForTimeout(3000);
   await expect(scores.getByRole("img", { name: "Score 92" })).toBeVisible();
-  /* A resting mouse steps it at once, then every 2s. */
+  /* A resting mouse steps it after half a second, then every 2s. */
   await scores.getByRole("heading").hover();
   await expect(scores.getByRole("img", { name: "Score 71" })).toBeVisible({ timeout: 1500 });
   /* Leaving stops it. */
@@ -128,8 +128,8 @@ test("the loop walks itself to the approval and never approves", async ({ page }
   await loop.locator(".loopg").scrollIntoViewIfNeeded();
   const stage = loop.locator(".panh b");
   await expect(stage).toHaveText("Discover");
-  /* One stage per 2s while on screen. */
-  await expect(stage).toHaveText("Research", { timeout: 5000 });
+  /* First step after the idle wait from load (6s), on the 2s interval. */
+  await expect(stage).toHaveText("Research", { timeout: 10000 });
   await loop.getByRole("button", { name: "Pause the loop" }).click();
   await page.waitForTimeout(4500);
   await expect(stage).toHaveText("Research");
