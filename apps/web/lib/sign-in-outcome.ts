@@ -7,7 +7,7 @@
  * does. Sign-up creates the account it is asked for, so a limit there reveals
  * nothing and is reported.
  */
-export type SignInOutcome = "sent" | "invalid" | "busy" | "unavailable";
+export type SignInOutcome = "sent" | "invalid" | "busy" | "unavailable" | "captcha";
 
 const LIMITS = ["over_email_send_rate_limit", "over_request_rate_limit"];
 const REFUSED_ADDRESS = ["email_address_invalid", "validation_failed"];
@@ -18,6 +18,10 @@ export function signInOutcome(
 ): SignInOutcome {
   if (!error) return "sent";
   const code = error.code ?? "";
+
+  /* The bot check failed or was missing (A11). Checked before any account is
+     looked up, so saying so reveals nothing. */
+  if (code === "captcha_failed") return "captcha";
 
   // No such account. The screen it lands on offers to create one.
   if (mode === "login" && code === "otp_disabled") return "sent";
@@ -34,6 +38,7 @@ export const SIGN_IN_MESSAGES: Record<Exclude<SignInOutcome, "sent">, string> = 
   invalid: "That address can’t be used. Check it and try again.",
   busy: "Too many sign-in emails were asked for. Wait a few minutes and try again.",
   unavailable: "We couldn’t send the email. The address may be fine, so try again in a few minutes.",
+  captcha: "The check that you’re not a bot didn’t finish. Wait for it to tick, then try again.",
 };
 
 /**

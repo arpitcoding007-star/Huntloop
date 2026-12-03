@@ -7,6 +7,7 @@ import { Button, Note } from "@huntloop/ui";
 import { sendMagicLink, signInWithGoogle } from "./actions";
 import { initialAuthState } from "./auth-state";
 import { DEMO_HOME } from "../../lib/demo";
+import { Turnstile } from "./Turnstile";
 
 /**
  * Login / signup form.
@@ -151,6 +152,8 @@ function AuthFormBody({
             <input type="hidden" name="mode" value={mode} />
             <input type="hidden" name="next" value={next} />
             <input type="hidden" name="email" value={state.email} />
+            {/* Its own challenge: the first form's token was spent. */}
+            <Turnstile resetKey={state} />
             <ResendButton />
           </form>
           <Button type="button" variant="ghost" size="sm" onClick={onReset}>
@@ -187,6 +190,9 @@ function AuthFormBody({
             className="hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
           />
         </div>
+
+        {/* Reset after each answer: a token works once. */}
+        <Turnstile resetKey={state} />
 
         <SubmitButton
           label={mode === "signup" ? "Create account" : "Email me a sign-in link"}

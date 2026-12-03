@@ -6,6 +6,7 @@ import { getMyLearning } from "../../../../../lib/data/personal-learning";
 import { DemoFigures } from "../../DemoFigures";
 import Link from "next/link";
 import { TwoStepCard } from "./TwoStepCard";
+import { SessionsCard } from "./SessionsCard";
 import { NotificationsCard } from "./NotificationsCard";
 import { AppearanceCard } from "./AppearanceCard";
 import { NotificationsForm } from "../NotificationsForm";
@@ -51,6 +52,7 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
       <ProfileForm org={org} profile={profile} live={source === "live"} />
       <AppearanceCard />
       <TwoStepCard org={org} authenticators={authenticators} live={source === "live"} />
+      <SessionsCard org={org} live={source === "live"} />
       <NotificationsCard org={org} muted={muted} live={source === "live"} />
       {/* Moved from Settings → General (nav step 8): one person's digest. */}
       <NotificationsForm

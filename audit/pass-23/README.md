@@ -170,8 +170,11 @@ The only paths are a spare authenticator or emailing an operator (`verify/page.t
 | A10, A17 | Documented (Redirect URLs, the buyer host, OTP expiry) | `SETUP.md` Step 5 |
 | A12 | Fixed: `httpOnly: true` in `createTenantClient` and the proxy. `browser.ts` is still in the package but imported by nothing | `packages/db/src/server.ts`, `proxy.ts` |
 | A15 | Fixed: deletion signs this browser out, and the last-owner trigger's refusal reads plainly | `settings/privacy/actions.ts` |
-| A20 | Partly: `auth-callback.test.ts`, `sign-out.test.ts`, `emailChangeOutcome` tests. Still no route-level or Playwright journey | — |
-| A11, A13, A14, A18 | Open: CAPTCHA, session timeouts and "sign out other devices", a lost-authenticator runbook, the proxy's per-request `getUser()` | Owner/dashboard decisions |
+| A20 | Fixed at route level: `lib/auth-routes.test.ts` runs both route handlers through every branch (callback failures, safe/unsafe next, token-hash forward; sign-out scope, cookie deletion on a server refusal, invite/another-account returns). A browser journey against a real Supabase is still not automated | `lib/auth-routes.test.ts`, `auth-callback.test.ts`, `sign-out.test.ts` |
+| A11 | **Code done; owner switches it on**: Turnstile on both forms (and the resend form), token passed as `captchaToken`, `captcha_failed` explained, CSP opened only while the key is set | `app/(auth)/Turnstile.tsx`, `lib/csp.ts`, docs/operations/accounts.md |
+| A13 | Fixed in the app: **Sign out of other devices** (Settings → You, audited as `security.signed_out_elsewhere`). Timeouts are a dashboard setting; recommended values in the runbook | `settings/you/SessionsCard.tsx`, `session-actions.ts` |
+| A14 | Runbook written: out-of-band identity check, factor and session removal, record-keeping | docs/operations/accounts.md |
+| A18 | Fixed: the proxy calls `getUser()` only when an `sb-*-auth-token` cookie is present | `proxy.ts`, `hasSessionCookie` in `lib/sign-out.ts` |
 
 ## 5. Recommended order (as written before the fixes)
 

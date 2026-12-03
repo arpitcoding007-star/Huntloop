@@ -70,6 +70,13 @@ export function buildCsp(nonce: string): CspResult {
    */
   const connect = new Set(["'self'"]);
 
+  /* Cloudflare Turnstile on the sign-in forms (pass 23, A11), only when a
+     site key is configured. Its script is added by our own nonced script and
+     so passes `'strict-dynamic'`; the challenge itself runs in a frame and
+     calls home, which is what these two entries allow. */
+  const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ? ["https://challenges.cloudflare.com"] : [];
+  for (const origin of turnstile) connect.add(origin);
+
   const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (supabase) {
     try {
@@ -147,7 +154,7 @@ export function buildCsp(nonce: string): CspResult {
     // what this one cannot.
     "frame-ancestors": ["'none'"],
 
-    "frame-src": ["'none'"],
+    "frame-src": turnstile.length ? turnstile : ["'none'"],
   };
 
   const parts = Object.entries(directives).map(

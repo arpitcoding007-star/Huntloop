@@ -5,6 +5,7 @@ import { siteUrl } from "./lib/site-url";
 import { buildCsp, createNonce } from "./lib/csp";
 import { isProtectedRoute, workspaceSlug } from "./lib/protected-routes";
 import { needsSecondStep, SECOND_STEP_PATH } from "./lib/two-step";
+import { hasSessionCookie } from "./lib/sign-out";
 
 /** Mirrors `LAST_ORG_COOKIE` in lib/data/destination.ts, which is server-only. */
 const LAST_ORG_COOKIE = "huntloop.org";
@@ -339,9 +340,12 @@ export async function proxy(request: NextRequest) {
   // getUser(), not getSession(): getSession reads the cookie without verifying
   // it against the auth server, so a forged cookie would satisfy it. This is
   // the one call in the file that must not be "optimised" into the cheaper one.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  /* Only asked when there is a session cookie to verify (pass 23, A18). With
+     none, the answer is "nobody" and the round trip bought nothing but
+     latency for every anonymous page view. */
+  const user = hasSessionCookie(request.cookies.getAll().map((c) => c.name))
+    ? (await supabase.auth.getUser()).data.user
+    : null;
 
   /* `/find` exactly: an older workspace may be called `find`. */
   const isPublic = matches(path, PUBLIC_PREFIXES) || path === "/find";

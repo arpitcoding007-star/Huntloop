@@ -402,6 +402,12 @@ The emails say a link lasts an hour. That is **Email OTP Expiration** under
 **Authentication → Providers → Email** (3600 seconds by default). Keep the
 two in step.
 
+**Bot check and session lifetime.** Turning on Cloudflare Turnstile for
+sign-up and sign-in (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` plus a dashboard
+switch, which go together), the recommended session timeouts, and what to do
+for somebody who lost their authenticator are in
+[docs/operations/accounts.md](docs/operations/accounts.md).
+
 ### Sign-in rate limits: check these before going live
 
 Sending a magic link is an unauthenticated action that causes an email to be

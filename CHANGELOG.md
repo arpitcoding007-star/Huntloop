@@ -9,6 +9,8 @@ ship from.
 ## [Unreleased]
 
 ### Changed
+- Anonymous page views no longer ask the auth server who is signed in when the
+  request carries no session cookie.
 - **One public site.** The use-case, comparison, find, changelog and legal
   pages now share the home page's header and footer: the same links, the
   same "Create a workspace" button, and a footer on every page (four had
@@ -60,6 +62,8 @@ ship from.
 - `/login` and `/signup` tell somebody already signed in who they are signed
   in as, with **Continue** and **Use another account**, instead of a blank
   form.
+- **Sign out of other devices** on Settings → You ends every session except
+  the one you are using.
 
 ### Security
 - **Sign out signs out.** It used to end every session on every device, and
@@ -75,6 +79,9 @@ ship from.
   your account, moving a workspace's setup step and writing to its audit
   trail now need the second step from anyone who has an authenticator, as
   everything else has since `0077`.
+- An optional bot check (Cloudflare Turnstile) on sign-in and sign-up, on
+  once `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set together with Supabase's
+  CAPTCHA protection (docs/operations/accounts.md).
 
 ## [0.5.0] – 2026-12-01
 

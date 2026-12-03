@@ -85,11 +85,15 @@ export async function sendMagicLink(
   const callback = new URL("/auth/callback", authOrigin((await headers()).get("host"), siteUrl()));
   callback.searchParams.set("next", next);
 
+  /* The Turnstile token, when the form carried one (pass 23, A11). Supabase
+     checks it only once CAPTCHA protection is on in the dashboard. */
+  const captcha = formData.get("cf-turnstile-response");
   const { error } = await supabase.auth.signInWithOtp({
     email: email.value,
     options: {
       emailRedirectTo: callback.toString(),
       shouldCreateUser: mode.value === "signup",
+      ...(typeof captcha === "string" && captcha ? { captchaToken: captcha } : {}),
     },
   });
 

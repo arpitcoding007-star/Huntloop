@@ -77,6 +77,7 @@
 * [Performance](operations/performance.md)
 * [Kill switch](operations/kill-switch.md)
 * [Exchange moderation](operations/exchange-moderation.md)
+* [Accounts: sign-in protection and lost authenticators](operations/accounts.md)
 * [Operations runbook](OPERATIONS.md)
 
 ## Decisions and history

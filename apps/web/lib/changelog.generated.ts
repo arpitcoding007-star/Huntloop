@@ -19,6 +19,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Changed",
         "entries": [
+          "Anonymous page views no longer ask the auth server who is signed in when the request carries no session cookie.",
           "**One public site.** The use-case, comparison, find, changelog and legal pages now share the home page's header and footer: the same links, the same \"Create a workspace\" button, and a footer on every page (four had none). The home page's sections each open with a small title, its alternating bands are visible in dark mode, and it closes on a centred call to action under the mark.",
           "The \"See what Huntloop finds\" button is always ready. It used to look switched off until a website was typed; it now says what it needs if the box is empty or not a website.",
           "\"Where Huntloop is the wrong tool\", \"When to choose a list tool instead\" and \"What to expect\" are plain notes rather than orange warnings.",
@@ -43,7 +44,8 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "`Well`, the tinted box inside a card, in `@huntloop/ui` and the gallery.",
           "`audit:site` DS-07 fails the build on a colour utility that names no token, and DS-08 on Tailwind's default palette.",
           "**Sign-in links that work anywhere.** Emailed links can now open a \"Sign in\" page that works in any browser or device and is not used up by mail filters that open every link. It takes effect once the three Supabase email templates are changed (SETUP.md, Step 5); until then links behave as before.",
-          "`/login` and `/signup` tell somebody already signed in who they are signed in as, with **Continue** and **Use another account**, instead of a blank form."
+          "`/login` and `/signup` tell somebody already signed in who they are signed in as, with **Continue** and **Use another account**, instead of a blank form.",
+          "**Sign out of other devices** on Settings → You ends every session except the one you are using."
         ]
       },
       {
@@ -53,7 +55,8 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "Session cookies are HttpOnly: page scripts can no longer read them.",
           "Changing your email no longer reveals whether the new address already has an account.",
           "Deleting your account signs this browser out, and the \"only owner\" refusal reads plainly.",
-          "**Two-step sign-in covers account deletion.** Migration `0088`: deleting your account, moving a workspace's setup step and writing to its audit trail now need the second step from anyone who has an authenticator, as everything else has since `0077`."
+          "**Two-step sign-in covers account deletion.** Migration `0088`: deleting your account, moving a workspace's setup step and writing to its audit trail now need the second step from anyone who has an authenticator, as everything else has since `0077`.",
+          "An optional bot check (Cloudflare Turnstile) on sign-in and sign-up, on once `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set together with Supabase's CAPTCHA protection (docs/operations/accounts.md)."
         ]
       }
     ]

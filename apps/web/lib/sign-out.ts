@@ -13,3 +13,14 @@
 export function signOutCookies(names: readonly string[]): string[] {
   return names.filter((n) => n === "huntloop.org" || /^sb-.+-auth-token(?:-code-verifier)?(?:\.\d+)?$/.test(n));
 }
+
+/**
+ * Whether the request carries a Supabase session at all (pass 23, A18): the
+ * token cookie or one of its chunks. Without one, `getUser()` can only
+ * answer "nobody", so the proxy skips the network call to the auth server
+ * that it used to make for every anonymous visitor to every public page.
+ * The PKCE verifier alone is not a session.
+ */
+export function hasSessionCookie(names: readonly string[]): boolean {
+  return names.some((n) => /^sb-.+-auth-token(?:\.\d+)?$/.test(n));
+}

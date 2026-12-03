@@ -51,6 +51,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   "icp.proposal_applied": "Applied an ICP proposal",
   "security.two_step_enabled": "Turned on two-step sign-in",
   "security.two_step_removed": "Removed a two-step authenticator",
+  "security.signed_out_elsewhere": "Signed out of their other devices",
 };
 
 /**

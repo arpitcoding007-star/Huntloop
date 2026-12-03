@@ -38,3 +38,10 @@ describe("emailChangeOutcome", () => {
     }
   });
 });
+
+describe("signInOutcome — the bot check (A11)", () => {
+  it("says the check did not finish, on either form, since no account was looked up", () => {
+    expect(signInOutcome({ code: "captcha_failed", status: 400 }, "login")).toBe("captcha");
+    expect(signInOutcome({ code: "captcha_failed", status: 400 }, "signup")).toBe("captcha");
+  });
+});
