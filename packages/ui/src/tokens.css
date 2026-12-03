@@ -29,6 +29,22 @@
      green  = confirmed: success, and a source-verified FACT
      gray   = UNKNOWN / no evidence on file
 
+   ── The amber budget (December 2026 audit) ──────────────────────────────
+   Amber and the warning orange sit 3–10° apart in hue, in both themes. That
+   is the price of a warm brand, and it is paid in *usage*, not by moving a
+   hue the owner chose:
+     · amber appears only where the reader can act, or is being asked to;
+     · a control that cannot act loses the amber (Button's disabled state
+       is a neutral fill, not a faded brand);
+     · a notice about the data itself (demo data, illustrative figures) is
+       neutral: it is a fact about the screen, not a warning;
+     · warning is for a state that is degraded or about to be, and always
+       carries its triangle and a word, so it never relies on its hue;
+     · hover and pressed are neutral (`--hl-hover`, `--hl-surface-active`):
+       a pointer passing over a control does not spend the accent.
+   Audited before this rule, the dark Learn screen had four warm-brown areas
+   above the fold and only one of them was something to do.
+
    The epistemic clause is not a second meaning bolted on: master context §7
    forbids silently promoting an inference to a fact, and the colour a claim
    is painted in is the fastest place that promotion could happen unnoticed.
@@ -370,6 +386,11 @@
      reads as a place to type rather than another card. */
   --hl-field: #161616;
   --hl-field-hover: #1a1a1a;
+  /* A well is the opposite move to a field: a tinted box *inside* a card
+     that groups a few facts (a figure pair, a sequence step, a danger zone).
+     In Dark it steps up from the card, because a darker box on #1B1B1B
+     reads as a hole. Muted text on it is 5.7:1. */
+  --hl-well: #212121;
 
   /* ── Borders ──────────────────────────────────────────────────────────
      Hairlines carry most of Dark's structure. Subtle separates chrome from
@@ -503,7 +524,7 @@
   color-scheme: light;
 
   /* ── Surfaces ─────────────────────────────────────────────────────────
-     White paper and cards on a warm #F7F6F4 ground. The page is the ground and
+     White paper and cards on a warm #F3F2EF ground. The page is the ground and
      everything that floats — cards, menus, modals — is white above it, so
      elevation is carried by the hairline and the shadow rather than by a
      hue. */
@@ -520,6 +541,11 @@
      placeholder is muted text, 5.6:1 here. */
   --hl-field: #f8f7f5;
   --hl-field-hover: #f1efec;
+  /* The tinted box inside a white card (see Dark's note). It is the page
+     ground's value, so a well reads as a window onto the page rather than a
+     second card; muted text on it is 7.1:1. Only ever inside a card: on the
+     ground itself it would vanish. */
+  --hl-well: #f4f2ef;
 
   /* ── Borders ─────────────────────────────────────────────────────────── */
   --hl-border-subtle: #e3e0db;  /* sidebar, top bar and card hairline */
@@ -656,8 +682,8 @@
   --hl-nav-active-ring: none;
 
   /* The chevron has to be re-declared rather than inherited, because the
-     URI bakes the hex in. #66615B is --hl-text-muted. */
-  --hl-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2366615B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+     URI bakes the hex in. #55504A is --hl-text-muted. */
+  --hl-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2355504A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Headings are set in the UI grotesque in both themes. Light once
      swapped in a serif; an inverted band (`data-theme="dark"` inside a

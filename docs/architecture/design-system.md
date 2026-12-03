@@ -10,13 +10,13 @@ This is the reference every screen and component follows. Where code and this pa
 
 * **Code.** `packages/ui`: tokens in `src/tokens.css`, the Tailwind mapping in `src/theme.css`, components in `src/components/`. App-wide utilities are in `apps/web/app/globals.css`.
 * **Gallery.** `/kitchen-sink` (no login) shows every component in every state.
-* **Enforcement.** `npm run audit:site` fails the build on the hard-coded values this page forbids (`DS-01`…`DS-05`). Lint enforces the accessibility rules, and the end-to-end suite runs axe on every screen at phone and desktop width.
+* **Enforcement.** `npm run audit:site` fails the build on the hard-coded values this page forbids (`DS-01`…`DS-08`), including a colour utility that names no token (`DS-07`) and Tailwind's default palette (`DS-08`). Lint enforces the accessibility rules, and the end-to-end suite runs axe on every screen at phone and desktop width.
 
 ## Principles
 
-Linear's precision, Attio's information architecture and Notion's simplicity, applied to Huntloop's own brand: the mark, Geist, one blue.
+Linear's precision, Attio's information architecture and Notion's simplicity, applied to Huntloop's own brand: the mark, Geist, neutral greys and one amber (Monochrome & Amber, December 2026).
 
-1. **One accent.** Blue means "act on this", or that the model produced it. Green means confirmed. Grey means unknown. Nothing else is coloured for decoration.
+1. **One accent.** Amber means "act on this" or "this is waiting for you". Violet means a model produced it. Green means confirmed. Grey means unknown. Nothing else is coloured for decoration. See [The amber budget](#the-amber-budget).
 2. **Never colour alone.** Every state that matters also carries a word or a shape: a priority is a dot plus a word, a claim is a badge plus a word.
 3. **Density by subtraction.** Text stays 13–14px. Compactness comes from removing doubled and oversized spacing, never from shrinking what people read.
 4. **Inline before overlay.** A control acts where it is. Edits open in place, confirmations arm in place, and panels expand under the thing they act on. A modal is reserved for the two cases in [Overlays](#overlays).
@@ -43,8 +43,9 @@ Semantic names only. A component never names a hex value.
 |---|---|---|
 | Ground | `bg-canvas` | The page |
 | Chrome | `bg-panel`, `bg-sidebar`, `bg-toolbar` | Top bar, sidebar, drawers |
-| Surface | `bg-surface`, `bg-surface-hover`, `bg-surface-active` | Cards, menus, modals; their hover and pressed states |
+| Surface | `bg-surface`, `bg-surface-hover`, `bg-surface-active` | Cards, menus, modals; their hover and pressed states. `surface-active` is also the disabled primary's fill |
 | Field | `bg-field`, `bg-field-hover` | The inside of an input, one step below its card |
+| Well | `bg-well` (via `Well`) | A tinted box inside a card. Never on the page ground |
 | Text | `text-fg`, `text-fg-secondary`, `text-fg-muted` | Headings and values; descriptions; metadata (≥ 4.5:1 everywhere) |
 | Decoration | `text-fg-faint` | Icons and chevrons only, **never text** (2.7:1) |
 | Lines | `border-line-subtle`, `border-line`, `border-line-strong`, `border-line-control` | Card hairlines; control borders; decoration; the edge of a checkbox (3:1) |
@@ -56,7 +57,36 @@ Semantic names only. A component never names a hex value.
 
 **The epistemic rule.** A fact (observed at a source) is green, an inference (concluded by a model) is blue, and unknown is grey. `ClaimBadge` always writes the word. Never present an inference in fact colours.
 
-**Contrast.** Every text token is measured against the lightest ground it can sit on; the measurements are in comments in `tokens.css`. In light mode, status *fills* are graphic values (about 3:1), so status *text* always uses the `-text` leaf.
+**Contrast.** Every text token is measured against the lightest ground it can sit on; the measurements are in comments in `tokens.css`. In light mode, status *fills* are graphic values (about 3:1), so status *text* always uses the `-text` leaf (`text-success-text`, never `text-success`).
+
+### The amber budget
+
+Amber is warm, and so is the warning orange: in both themes they sit 3 to 10 degrees apart in hue. That is the price of a warm brand. It is paid in usage, not by moving a hue the owner chose, and the rules are:
+
+| Where | Amber? | Why |
+|---|---|---|
+| The one primary action, a link, the focus ring, the current nav row, a count of what is waiting | Yes | The reader can act, or is being asked to |
+| A disabled or `pending` primary button | No: `surface-active` fill, muted label, full opacity | It is not asking for anything. Faded amber read as a brown smear on dark |
+| Hover and pressed on secondary and ghost buttons | No: `hover`, then `surface-active` | A pointer passing over a control does not spend the accent |
+| A notice about the data (Demo data, Illustrative figures) | No: neutral `Note` or the panel band | A fact about the screen, not a warning. Painting it orange trained people to skip real warnings |
+| A degraded state (the engine is not running, a partial import) | Warning orange, always with the triangle and a word | Its meaning never rests on a hue next to the brand's |
+
+Before this rule the dark Learn screen had four warm-brown areas above the fold, and only one of them was something to do.
+
+### Two themes, designed as a pair
+
+Neither theme is the other inverted. They share layout, type, sizes, radii and meaning; each colour is chosen for its own ground.
+
+| | Light | Dark |
+|---|---|---|
+| Ground and elevation | Warm off-white ground (`#F3F2EF`), white cards lifted by a hairline and a soft shadow | True neutral near-black (`#111`), cards lifted by value, one step each (`#1B1B1B`, `#212121`); shadows only on things that float |
+| Greys | Warm, a few degrees toward the amber, so page and accent belong together | Neutral, because warmth on near-black reads as brown |
+| Amber | Deep (`#A8640F`) so it carries white text (5.4:1); words in `#8A5208` (6.4:1) | Light (`#F2B85C`) carrying near-black ink (10.4:1); hover brightens, as a lit control does |
+| Status | Fills are graphics (about 3:1); words use the darker `-text` leaf | Fills are light enough to be words themselves |
+| A well | The ground's value inside a white card: a window onto the page | One step *up* from the card: a darker box on `#1B1B1B` reads as a hole |
+| Text | Ink `#191816`, muted `#55504A` (6.1:1 on white) | `#EDEDED`, muted `#9A9A9A` (6.1:1 on a card) |
+
+Both are checked at 375 and 1440 for contrast, nesting and overflow; see [Accessibility](#accessibility-wcag-22-aa).
 
 ## Typography
 
@@ -129,7 +159,7 @@ Inside a component, use the plain scale: 4 to 8px between an icon and its label,
 
 Nested corners are concentric: a child's radius is the parent's radius minus the padding between them.
 
-**Elevation.** Light mode lifts with a hairline plus a shadow: `shadow-card` at rest, `shadow-raised` on hover, `shadow-popover` for menus, `shadow-modal` for dialogs. Dark mode lifts by surface value (canvas `#111` → chrome `#151515` → surface `#20201F`), and shadows apply only to things that float.
+**Elevation.** Light mode lifts with a hairline plus a shadow: `shadow-card` at rest, `shadow-raised` on hover, `shadow-popover` for menus, `shadow-modal` for dialogs. Dark mode lifts by surface value (canvas `#111` → chrome `#141414` → surface `#1B1B1B` → well and hover `#212121`/`#222`), and shadows apply only to things that float.
 
 | Layer | Token | Use |
 |---|---|---|
@@ -200,7 +230,9 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 * A card built from `CardHeader` + `CardBody` takes its inset from those parts. A card with its own markup pads itself. A card mixing both stays padded, and its header drops its own inset.
 * `flush` is for tables and lists that own their row insets, which use `px-card`.
 * `CardHeader` actions wrap under the title on a phone.
-* One level of card only. Inside a card, use a `Note`, a divider or a tinted well, never another card. An `EmptyState` inside a card drops its own frame automatically.
+* One level of card only. Inside a card, use a `Note`, a divider or a `Well`, never another card and never a hand-built bordered box. An `EmptyState` inside a card drops its own frame automatically.
+
+**Well.** A tinted box inside a card: `bg-well`, no border, the compact inset, the control radius (concentric with the card). `tone="danger"` for a destructive zone in a settings card. Use it for figure pairs, sequence steps, a persona block, a message in a thread. Selectable rows inside a card are wells too, with `bg-brand-surface` when selected. A well only ever sits inside a card: on the page ground it is the ground's own value and vanishes. Choice tiles that are controls (Getting started, the colour-vision picker, onboarding objectives) keep their border, because the border is the control's edge.
 
 **StatCard / StatGrid.**
 * `StatGrid` puts two cards to a row on a phone and three or four from `lg`, with a `gap-grid` gap. An odd last card spans the row.
@@ -225,7 +257,7 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 * `ScorePill` opens its explanation in a `HoverPanel`, which works on tap as well as hover.
 * `Freshness` shows age and marks it stale past the window.
 
-**Note.** An inline callout: `neutral`, `quiet`, `info`, `success`, `warning` or `danger`. It always carries an icon and text, and uses `role="status"`. This is the in-page alert; banners are only for the shell (`DataSourceBanner`).
+**Note.** An inline callout: `neutral`, `quiet`, `info`, `success`, `warning` or `danger`. It always carries an icon and text, and uses `role="status"`. This is the in-page alert; banners are only for the shell (`DataSourceBanner`). Pick the tone by what happened, not by how much it should be noticed: a fact about the data (demo data, illustrative figures, read-only) is `neutral` with its own icon and a `<strong>` lead; `warning` is only for a degraded state. Never hand-build a callout: `DemoFigures` and Learn's engine notice both were, each with its own padding.
 
 **EmptyState, ErrorState, LoadingSkeleton, PermissionDenied, RateLimited, Confirmed.**
 * Every list and panel renders all of its states.
@@ -309,7 +341,7 @@ Acceptance criteria for every screen:
 
 ## Rules for new code
 
-1. Use tokens only: no hex colour, `text-[Npx]`, `duration-[Nms]`, `z-N`, `rounded-[Npx]` or hand-written page gutters. `audit:site` `DS-01`…`DS-05` fails the build. Arbitrary values remain for one-off geometry (a chart's height, a 340px side column).
+1. Use tokens only: no hex colour, `text-[Npx]`, `duration-[Nms]`, `z-N`, `rounded-[Npx]` or hand-written page gutters. `audit:site` `DS-01`…`DS-08` fails the build. Arbitrary values remain for one-off geometry (a chart's height, a 340px side column).
 2. Before writing markup, look for a component that already does the job. Add a variant before a copy. Six private `Figure` components and three hand-built segmented controls were the result of skipping this.
 3. When a component sets a default the caller may override, build its classes with `cnOverride`, not `cn`.
 4. Put a new component in `/kitchen-sink` in every state, and give it a test for the behaviour that isn't visual.
@@ -322,6 +354,12 @@ Acceptance criteria for every screen:
 * **`/kitchen-sink`** may show values outside the scales to demonstrate them.
 
 ## Roadmap
+
+Done (December 2026), the visual audit of every route in both themes at 375 and 1440:
+* the amber budget: neutral disabled primary, neutral hover and press, neutral data notices (shell banner and `DemoFigures`);
+* `Well` and `bg-well`, with twenty-odd card-in-card boxes moved onto it (Learn, Experiments, Inbox, the assistant thread, Outreach steps, ICP, Usage, Two-step, You, Privacy, Performance's milestones);
+* three colour utilities that named no token and painted in the text colour (`border-border`, `border-line-soft`, `text-fg-on-brand`) fixed, and `DS-07` / `DS-08` to keep them out;
+* one contrast failure (a success fill used as text in Assistant settings) moved to its `-text` leaf.
 
 Done (November 2026):
 * compact layout (`design/compact-redesign/PLAN.md`);

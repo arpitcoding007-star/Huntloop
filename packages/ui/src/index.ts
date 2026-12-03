@@ -61,6 +61,8 @@ export type {
   RateLimitedProps,
 } from "./components/States";
 
+export { Well } from "./components/Well";
+export type { WellProps, WellTone } from "./components/Well";
 export { Note } from "./components/Note";
 export type { NoteProps, NoteTone } from "./components/Note";
 

@@ -25,10 +25,14 @@ export function DataSourceBanner({ source }: { source: DataSource }) {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-warning-border bg-warning-surface px-gutter py-1.5"
+      /* Neutral, on the chrome's panel value with a hairline: a fact about
+         the deployment, not a warning (the amber budget, tokens.css). As an
+         orange band it sat directly under the amber AI Assistant button and
+         the amber count, three warm things in the first 80px. */
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line-subtle bg-panel px-gutter py-1.5"
     >
-      <Icon className="size-3.5 shrink-0 text-warning-text" strokeWidth={1.75} />
-      <span className="text-caption font-medium text-warning-text">Demo data.</span>
+      <Icon className="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.75} />
+      <span className="text-caption font-semibold text-fg">Demo data.</span>
       {/* The short form on a phone, where the full sentence took three lines
           of the first screen on every page. */}
       <span className="text-caption text-fg-secondary sm:hidden">

@@ -25,13 +25,13 @@ export function escapeHtml(value: string): string {
 /* The light theme's leaves (packages/ui/src/tokens.css, colour board 02),
    restated because an email client reads no stylesheet. */
 const C = {
-  text: "#0D1422",
-  secondary: "#525969",
-  muted: "#62656D",
-  line: "#E9EDF0",
-  // The product fill, #1F58F0: passes AA under white text (see the design tokens).
-  brand: "#1F58F0",
-  canvas: "#F7F8FA",
+  text: "#191816",
+  secondary: "#3F3B37",
+  muted: "#55504A",
+  line: "#E3E0DB",
+  // The product fill, the light amber #A8640F: white on it is 4.7:1 (AA).
+  brand: "#A8640F",
+  canvas: "#F3F2EF",
 };
 
 const FONT = "'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";

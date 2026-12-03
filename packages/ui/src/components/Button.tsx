@@ -51,26 +51,29 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  /* Meridian: a flat blue fill, an outline that darkens to ink on hover,
-     and a ghost that takes the same translucent wash as a nav row. The
-     fill is #1F58F0 rather than the design's #2F6BFF — white on the latter
-     is 4.49:1 (see tokens.css). */
+  /* The one amber fill: brand ink on the brand (10.4:1 dark, 5.4:1 light).
+     Disabled, it drops to a neutral fill rather than a faded amber: a
+     control that cannot act is not asking for anything, and half-opacity
+     amber on near-black read as a brown smear (the amber budget,
+     tokens.css). */
   primary:
-    "bg-brand text-brand-ink border border-transparent shadow-raised hover:bg-brand-hover active:bg-brand-active",
+    "bg-brand text-brand-ink border border-transparent shadow-raised hover:bg-brand-hover active:bg-brand-active disabled:bg-surface-active disabled:text-fg-muted disabled:shadow-none aria-disabled:bg-surface-active aria-disabled:text-fg-muted aria-disabled:shadow-none",
   /* The reference outline: a hairline and no shadow — the lift is the
-     primary's alone, so the one button that matters reads first. */
+     primary's alone, so the one button that matters reads first. Hover and
+     press are neutral steps; they used to take the amber border and the
+     amber nav wash, which spent the accent on a pointer passing by. */
   secondary:
-    "bg-surface text-fg border border-line hover:bg-hover hover:border-brand-border active:bg-nav-active",
+    "bg-surface text-fg border border-line hover:bg-hover active:bg-surface-active",
   ghost:
-    "bg-transparent text-fg border border-transparent hover:bg-nav-hover active:bg-nav-active",
+    "bg-transparent text-fg border border-transparent hover:bg-hover active:bg-surface-active",
   // Hover fills with --hl-danger, so the label flips to the inverse ink:
   // near-white on that red is 2.5:1, while #0f0f0f on it is 6.6:1. Mirrors
   // how `primary` treats its brand fill.
   danger:
     "bg-danger-surface text-danger-text border border-danger-border hover:bg-danger hover:text-fg-inverse",
-  /* White on #C22F36 is 5.6:1; in dark the fill is the lighter #EC7A7A, so
-     the ink is the inverse (near-black) there — the same reason `danger`
-     flips its label on hover. */
+  /* White on #C22F36 is 5.6:1; in dark the fill is the brighter #EF4444,
+     where white is 3.8:1, so the ink is the inverse (#111, 5.5:1) there —
+     the same reason `danger` flips its label on hover. */
   destructive:
     "bg-danger text-fg-inverse border border-transparent font-semibold hover:bg-danger-text active:bg-danger-text",
 };
@@ -128,11 +131,14 @@ export function Button({
     PRESS,
     /* A control that cannot act must not animate as though it did. */
     "disabled:active:translate-y-0 aria-disabled:active:translate-y-0",
-    "disabled:cursor-not-allowed disabled:opacity-50",
+    /* Primary repaints itself neutral when disabled (VARIANTS) and stays
+       fully opaque so its label is legible; the rest fade. No
+       pointer-events-none: a `pending` button explains itself on hover. */
+    "disabled:cursor-not-allowed disabled:opacity-50 data-[variant=primary]:disabled:opacity-100",
     // The aria-disabled twin of the line above. Both are needed: `disabled`
     // is still the right answer for a control that is momentarily busy, and
     // `pending` is the right answer for one that has nothing to do yet.
-    "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+    "aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[variant=primary]:aria-disabled:opacity-100",
   );
   const sized = cnOverride(cnOverride(base, SIZES[size]), iconOnly ? ICON_ONLY[size] : undefined);
   const classes = cnOverride(cn(sized, VARIANTS[variant]), className);

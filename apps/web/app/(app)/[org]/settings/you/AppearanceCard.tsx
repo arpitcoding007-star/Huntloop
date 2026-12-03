@@ -4,7 +4,8 @@ import { Card, CardBody, CardHeader, ThemeToggle, VISION_OPTIONS, useVisionPrefe
 
 /* The four status colours each palette remaps, as the swatches a person
    compares. Fixed values rather than tokens: a preview of a palette that is
-   not applied yet cannot read the live tokens. */
+   not applied yet cannot read the live tokens. They are the light theme's
+   fills from tokens.css (data-vision blocks); keep the two in step. */
 const SWATCHES: Record<VisionPreference, { label: string; color: string }[]> = {
   default: [
     { label: "Confirmed", color: "#2e9e67" },
@@ -15,7 +16,7 @@ const SWATCHES: Record<VisionPreference, { label: string; color: string }[]> = {
   "red-green": [
     { label: "Confirmed", color: "#0072b2" },
     { label: "Problem", color: "#d55e00" },
-    { label: "Warning", color: "#e0b000" },
+    { label: "Warning", color: "#b58100" },
     { label: "Watch", color: "#b0568b" },
   ],
   "blue-yellow": [

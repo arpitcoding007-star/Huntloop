@@ -457,7 +457,7 @@ function SequenceEditor({
   const [adding, setAdding] = useState(false);
 
   return (
-    <div className="rounded-md border border-line-subtle bg-surface p-card">
+    <div className="rounded-md bg-well p-compact">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-ui font-medium text-fg">
           {sequence.name}{" "}

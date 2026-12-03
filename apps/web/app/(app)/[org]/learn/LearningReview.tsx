@@ -11,6 +11,7 @@ import {
   ClaimBadge,
   EmptyState,
   FormMessage,
+  Note,
   SectionLabel,
 } from "@huntloop/ui";
 import { Check, Lightbulb, Play, X } from "lucide-react";
@@ -85,7 +86,7 @@ export function LearningReview({
         />
         <CardBody className="space-y-4">
           {!engineRunning && (
-            <p className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-caption text-fg">
+            <Note tone="warning"><p>
               {engineConfigured ? (
                 <>
                   <code className="font-mono">/api/jobs/tick</code> would accept a
@@ -101,7 +102,7 @@ export function LearningReview({
                   <code className="font-mono">/api/jobs/tick</code> first.
                 </>
               )}
-            </p>
+            </p></Note>
           )}
 
           {canWrite && (

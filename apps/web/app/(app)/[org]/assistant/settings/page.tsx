@@ -54,7 +54,7 @@ export default async function AssistantSettingsPage({ params }: { params: Promis
               {POLICY.map((p) => (
                 <tr key={p.action}>
                   <th scope="row" className="px-4 py-2.5 font-medium text-fg">{p.action}</th>
-                  <td className={["px-4 py-2.5", p.today === "On" ? "text-success" : "text-fg-muted"].join(" ")}>{p.today}</td>
+                  <td className={["px-4 py-2.5", p.today === "On" ? "text-success-text" : "text-fg-muted"].join(" ")}>{p.today}</td>
                   <td className="px-4 py-2.5 text-fg-secondary">
                     {p.later}
                     {p.fixed && <span className="block text-caption text-fg-muted">No setting turns this off.</span>}

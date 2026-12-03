@@ -12,6 +12,7 @@ import {
   FormMessage,
   Input,
   SectionLabel,
+  Well,
   type BadgeVariant,
 } from "@huntloop/ui";
 import { Check, FlaskConical, Undo2 } from "lucide-react";
@@ -152,10 +153,10 @@ export function ExperimentsPanel({
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-md border border-border px-3 py-2">
+    <Well>
       <dt className="text-fg-muted">{label}</dt>
       <dd className="text-title tabular-nums text-fg">{value}</dd>
-    </div>
+    </Well>
   );
 }
 
@@ -203,7 +204,7 @@ function ExperimentCard({ org, experiment: e, canAdmin }: { org: string; experim
               </thead>
               <tbody>
                 {e.result.arms.map((a) => (
-                  <tr key={a.arm} className="border-t border-border">
+                  <tr key={a.arm} className="border-t border-line-subtle">
                     <th scope="row" className="py-1 text-left font-normal text-fg">{ARM_LABEL[a.arm] ?? a.arm}</th>
                     <td className="py-1 text-right tabular-nums">{a.exposed}</td>
                     <td className="py-1 text-right tabular-nums">{a.converted}</td>
@@ -227,7 +228,7 @@ function ExperimentCard({ org, experiment: e, canAdmin }: { org: string; experim
               <p
                 className={
                   e.result.guardrail.breached
-                    ? "rounded-md border border-danger-border bg-danger-surface px-3 py-2 text-caption text-fg"
+                    ? "rounded-md bg-danger-surface p-compact text-caption text-danger-text"
                     : "text-caption text-fg-muted"
                 }
               >

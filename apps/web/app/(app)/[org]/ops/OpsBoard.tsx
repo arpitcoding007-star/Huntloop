@@ -235,7 +235,7 @@ export function OpsBoard({
                     </tr>
                   ) : (
                     snapshot.health.map((row) => (
-                      <tr key={`${row.jobName}:${row.status}`} className="border-b border-line-soft">
+                      <tr key={`${row.jobName}:${row.status}`} className="border-b border-line-subtle">
                         <td className="py-2 pr-3 font-mono text-fg-secondary">{row.jobName}</td>
                         <td className="py-2 pr-3">
                           <Badge variant={badgeFor(row.status)}>{row.status}</Badge>

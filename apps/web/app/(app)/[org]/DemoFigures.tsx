@@ -1,4 +1,5 @@
 import { FlaskConical } from "lucide-react";
+import { Note } from "@huntloop/ui";
 
 /**
  * States that *this screen's* figures are invented, in every configuration.
@@ -24,24 +25,24 @@ import { FlaskConical } from "lucide-react";
  * can see, unlike a banner that silently stops appearing.
  */
 export function DemoFigures({ what }: { what: string }) {
+  /* A neutral Note, not a warning. Nothing is degraded: this is a fact about
+     the screen, and painting it amber-orange spent the warm hue the brand
+     uses for "act on this" on a sentence nobody can act on (the amber
+     budget, tokens.css). The bold lead and the flask carry it. */
   return (
-    <div
-      role="status"
-      className="mx-auto flex w-full max-w-[1600px] items-start gap-2 rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-caption leading-[17px] sm:px-4"
-    >
-      <FlaskConical className="mt-px size-3.5 shrink-0 text-warning-text" strokeWidth={1.75} />
+    <Note icon={FlaskConical} className="mx-auto w-full max-w-[1600px]">
       {/* One run of text rather than a wrapping row of three spans, so it
           reads as a sentence on a phone instead of a stack of fragments. The
           closing clause is what the shell's demo banner already says, so a
           phone, short of room, leaves it to the banner. */}
-      <p className="min-w-0 text-fg-secondary">
-        <span className="font-medium text-warning-text">Illustrative figures.</span> {what}
+      <p className="min-w-0">
+        <strong>Illustrative figures.</strong> {what}
         <span className="max-sm:hidden">
           {" "}
           Nothing on this screen describes a real company, and none of it is read from your
           database.
         </span>
       </p>
-    </div>
+    </Note>
   );
 }

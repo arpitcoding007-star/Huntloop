@@ -43,9 +43,9 @@ export default function GlobalError({
         <style
           dangerouslySetInnerHTML={{
             __html: `@media (prefers-color-scheme: light) {
-  .hl-global-error { background:#f6f6f7!important; color:#0a0b0c!important; }
-  .hl-global-error-muted { color:#6b6e75!important; }
-  .hl-global-error-btn { color:#0a0b0c!important; background:#ffffff!important; border-color:#dedee2!important; }
+  .hl-global-error { background:#f3f2ef!important; color:#191816!important; }
+  .hl-global-error-muted { color:#55504a!important; }
+  .hl-global-error-btn { color:#191816!important; background:#ffffff!important; border-color:#d5d1cb!important; }
 }`,
           }}
         />
@@ -59,7 +59,7 @@ export default function GlobalError({
           alignItems: "center",
           justifyContent: "center",
           background: "#111111",
-          color: "#ececea",
+          color: "#ededed",
           fontFamily: "system-ui, -apple-system, sans-serif",
           padding: "3rem 1.5rem",
         }}
@@ -73,7 +73,7 @@ export default function GlobalError({
             style={{
               fontSize: "13px",
               lineHeight: 1.5,
-              color: "#939390",
+              color: "#9a9a9a",
               marginTop: "0.5rem",
             }}
           >
@@ -86,7 +86,7 @@ export default function GlobalError({
               style={{
                 fontSize: "11px",
                 fontFamily: "ui-monospace, monospace",
-                color: "#939390",
+                color: "#9a9a9a",
                 marginTop: "0.75rem",
                 wordBreak: "break-all",
               }}
@@ -103,9 +103,9 @@ export default function GlobalError({
               height: "2rem",
               padding: "0 0.75rem",
               fontSize: "13px",
-              color: "#ececea",
-              background: "#20201f",
-              border: "1px solid #2e2e2c",
+              color: "#ededed",
+              background: "#1b1b1b",
+              border: "1px solid #2c2c2c",
               borderRadius: "6px",
               cursor: "pointer",
             }}

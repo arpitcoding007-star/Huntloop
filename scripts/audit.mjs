@@ -1517,6 +1517,48 @@ function check(phase, id, title, ok, sev, detail) {
     /(?<![\w:-])(?:px-4 sm:px-5|p-4 sm:p-5|mt-5 sm:mt-6|mt-6 sm:mt-8|space-y-4 sm:space-y-6|space-y-5 sm:space-y-6|gap-4 sm:gap-6)(?![\w-])/g,
     "use p-card/px-card, mt-section, space-y-section/stack, gap-stack",
   );
+
+  /* DS-07. A colour utility names a token that exists. Tailwind v4 emits
+     nothing for an unknown colour, so `border-border` (Learn),
+     `border-line-soft` (Ops) and `text-fg-on-brand` (onboarding) all
+     rendered in the inherited text colour, with no error anywhere: a
+     hairline drawn in body ink, a tick drawn dark on the dark amber. Found
+     by the December 2026 visual audit; this keeps the next one out. */
+  {
+    const theme = read("packages/ui/src/theme.css") ?? "";
+    const known = new Set([
+      ...[...theme.matchAll(/--color-([a-z0-9-]+):/g)].map((m) => m[1]),
+      "transparent", "current", "inherit", "white", "black",
+    ]);
+    const NOT_COLOUR =
+      /^(?:border-[trblxyse](?:-\d+)?$|text-(?:xs|sm|base|lg|\d?xl|left|right|center|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|micro|caption|ui|body|lead|subhead|section|heading|metric|metric-sm|title|title-sm)|border(?:-[trblxyse])?-(?:none|solid|dashed|dotted|double|hidden|collapse|separate|spacing)|ring-inset|outline-(?:none|offset|dashed|dotted|hidden|double|solid)|divide-(?:x|y|solid|dashed|dotted|none)|bg-(?:none|fixed|local|scroll|clip|origin|repeat|no-repeat|cover|contain|auto|center|top|bottom|left|right|gradient|linear|radial|conic|blend)|fill-none|stroke-none|decoration-(?:solid|wavy|dotted|dashed|double|from|auto|clone|slice)|accent-auto)/;
+    const RE =
+      /(?<=["'`\s:])((?:bg|text|border(?:-[trblxyse])?|ring(?:-offset)?|divide|outline|fill|stroke|placeholder|decoration|accent|caret)-([a-z][a-z0-9-]*?))(?:\/\d+)?(?=["'`\s])/g;
+    const hits = [];
+    for (const f of files) {
+      const bad = new Set();
+      for (const m of stripComments(read(f) ?? "").matchAll(RE)) {
+        if (NOT_COLOUR.test(m[1]) || known.has(m[2])) continue;
+        bad.add(m[1]);
+      }
+      if (bad.size) hits.push(`${f.replace(/^apps\/web\/app\/|^packages\/ui\/src\//, "")}: ${[...bad].join(" ")}`);
+    }
+    check(
+      2,
+      "DS-07",
+      "Colour utilities name a token that exists",
+      hits.length === 0,
+      "fail",
+      hits.length ? `an unknown colour renders in the text colour — ${hits.join(", ")}` : null,
+    );
+  }
+
+  rule(
+    "DS-08",
+    "Colour comes from the theme, not Tailwind's default palette",
+    /(?<![\w-])(?:[a-z-]+:)*(?:bg|text|border|ring|fill|stroke|divide|outline|from|via|to)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}(?![\w-])/g,
+    "use the semantic tokens (bg-surface, text-fg-muted, bg-brand, text-danger-text…)",
+  );
 }
 
 /* ── Report ─────────────────────────────────────────────────────────────── */

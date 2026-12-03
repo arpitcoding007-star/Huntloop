@@ -33,24 +33,24 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /* Dark theme's leaves from packages/ui/src/tokens.css (the colour board's
-   warm-neutral ladder). Satori has no access to the stylesheet, so these are
+   neutral ladder, Monochrome & Amber). Satori has no access to the stylesheet, so these are
    copies; they are the only copies in the codebase and they are here because
    the alternative is no card. The two AI values are the theme's 16% / 32%
-   washes of #7D97CC, flattened onto the canvas. */
+   washes of the violet #A78BFA, flattened onto the canvas. */
 const CANVAS = "#111111";
-const RAISED = "#262625";
-const BORDER = "#2e2e2c";
-const TEXT = "#ececea";
-const SECONDARY = "#b4b4b0";
-/* Green is a verified fact, blue is the model; grey is nothing on file. */
-const FACT = "#5bbf8e";
-const FACT_SURFACE = "#1f2b24";
-const FACT_BORDER = "#2f5140";
-const AI_TEXT = "#aec2ea";
-const AI_SURFACE = "#22272f";
-const AI_BORDER = "#343c4d";
-/* The target on dark (logo board): brighter than the muted brand blue. */
-const MARK_DOT = "#6e9bff";
+const RAISED = "#1b1b1b";
+const BORDER = "#2c2c2c";
+const TEXT = "#ededed";
+const SECONDARY = "#bdbdbd";
+/* Green is a verified fact, violet is the model; grey is nothing on file. */
+const FACT = "#4ade80";
+const FACT_SURFACE = "#12241a";
+const FACT_BORDER = "#1f4a31";
+const AI_TEXT = "#c4b5fd";
+const AI_SURFACE = "#26222f";
+const AI_BORDER = "#41385c";
+/* The target on dark: the brand amber, --hl-mark-dot. */
+const MARK_DOT = "#f2b85c";
 
 export default function OpengraphImage() {
   return new ImageResponse(

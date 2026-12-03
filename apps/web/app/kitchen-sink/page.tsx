@@ -20,6 +20,7 @@ import {
   Menu,
   Modal,
   Note,
+  Well,
   PriorityBadge,
   QuotaBar,
   QuotaBarGroup,
@@ -35,6 +36,7 @@ import {
 } from "@huntloop/ui";
 import {
   CalendarCheck,
+  FlaskConical,
   CheckCircle2,
   Copy,
   Crosshair,
@@ -611,7 +613,7 @@ export default function KitchenSink() {
         <Card flush>
           <CardHeader
             title="Badges"
-            description="Seven tones, each a pill and a word. Blue = act on this, green = confirmed, the AI tint = a model produced this."
+            description="Seven tones, each a pill and a word. Amber = act on this, green = confirmed, violet = a model produced this."
           />
           <CardBody className="flex flex-wrap gap-2">
             <Badge>Free</Badge>
@@ -807,18 +809,48 @@ function OverlaysAndFeedback() {
               <strong>Rate limited.</strong> You can run this again at 14:32.
             </Note>
             <Note tone="warning">
-              <strong>Demo data.</strong> No model is connected, so drafting and scoring are paused.
+              <strong>Nothing is running the engine.</strong> A requested analysis would sit in the queue.
             </Note>
             <Note tone="danger">
               The last sync to HubSpot failed. Nothing has been written since.
             </Note>
+            <Note icon={FlaskConical}>
+              <strong>Illustrative figures.</strong> A fact about the screen is neutral, never a warning.
+            </Note>
+          </CardBody>
+        </Card>
+        <Card flush>
+          <CardHeader
+            title="Wells"
+            description="A tinted box inside a card: the one way to group inside a card. No border, the compact inset, the control radius."
+          />
+          <CardBody className="space-y-2.5">
+            <dl className="grid grid-cols-2 gap-3 text-caption">
+              <Well>
+                <dt className="text-fg-muted">Ranking quality, recent</dt>
+                <dd className="text-title tabular-nums text-fg">0.71</dd>
+              </Well>
+              <Well>
+                <dt className="text-fg-muted">Before</dt>
+                <dd className="text-title tabular-nums text-fg">0.73</dd>
+              </Well>
+            </dl>
+            <Well tone="danger" className="space-y-2">
+              <p className="text-ui font-medium text-danger-text">Delete this workspace</p>
+              <Button variant="danger" size="sm">Delete workspace</Button>
+            </Well>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="primary" size="sm">Primary</Button>
+              <Button variant="primary" size="sm" disabled>Disabled primary</Button>
+              <Button variant="primary" size="sm" pending="Nothing to run yet">Pending primary</Button>
+            </div>
           </CardBody>
         </Card>
 
         <Card flush>
           <CardHeader
             title="Quota bars"
-            description="The fill is a graphic. Vivid blue until the meter is nearly spent, then amber, then red with the word."
+            description="The fill is a graphic. Vivid amber until the meter is nearly spent, then the warning orange, then red with the word."
           />
           <CardBody>
             <QuotaBarGroup>

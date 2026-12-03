@@ -367,12 +367,15 @@ function MessageRow({
   return (
     <div
       className={[
-        "rounded-md border px-3 py-2.5",
+        /* No frame inside the thread's card: a reply is the tinted well (it is
+           what needs reading), a sent message sits plain, a failure takes the
+           danger tint. They used to be three bordered boxes in a bordered card. */
+        "rounded-md px-compact py-2.5",
         failed
-          ? "border-danger-border bg-danger-surface"
+          ? "bg-danger-surface"
           : message.direction === "inbound"
-            ? "border-line bg-surface"
-            : "border-line-subtle bg-canvas",
+            ? "bg-well"
+            : "bg-transparent",
       ].join(" ")}
     >
       <div className="flex flex-wrap items-center gap-2">

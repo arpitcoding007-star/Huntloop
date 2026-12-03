@@ -68,7 +68,7 @@ export function ObjectivesStep({
                 key={o.value}
                 className={[
                   "hl-focusable-within relative flex cursor-pointer flex-col gap-1 rounded-lg border p-4 transition-colors duration-(--hl-duration-fast)",
-                  on ? "border-brand-border bg-brand-surface" : "border-line bg-surface hover:border-brand-border hover:bg-hover",
+                  on ? "border-brand-border bg-brand-surface" : "border-line bg-surface hover:bg-hover",
                 ].join(" ")}
               >
                 <input type="checkbox" checked={on} onChange={() => toggle(o.value)} className="sr-only" />
@@ -78,7 +78,7 @@ export function ObjectivesStep({
                     aria-hidden
                     className={[
                       "flex size-5 items-center justify-center rounded border",
-                      on ? "border-brand bg-brand text-fg-on-brand" : "border-line",
+                      on ? "border-brand bg-brand text-brand-ink" : "border-line-control",
                     ].join(" ")}
                   >
                     {on && <Check className="size-3.5" />}

@@ -227,7 +227,7 @@ export function YouManager({
         ) : (
           <ul className="mt-3 space-y-2">
             {stated.map((p) => (
-              <li key={p.id} className="rounded-md border border-line bg-surface p-3">
+              <li key={p.id} className="rounded-md bg-well p-compact">
                 <PreferenceBody p={p} />
                 {actionsFor(p)}
               </li>
@@ -246,7 +246,7 @@ export function YouManager({
         ) : (
           <ul className="mt-3 space-y-2">
             {learned.map((p) => (
-              <li key={p.id} className="rounded-md border border-line bg-surface p-3">
+              <li key={p.id} className="rounded-md bg-well p-compact">
                 <PreferenceBody p={p} />
                 {actionsFor(p)}
               </li>
@@ -262,7 +262,7 @@ export function YouManager({
             hint="Personal preferences a teammate offered to the workspace. Adopting one makes it apply to everyone." />
           <ul className="mt-3 space-y-2">
             {learning.shared.map((s) => (
-              <li key={s.id} className="rounded-md border border-line bg-surface p-3">
+              <li key={s.id} className="rounded-md bg-well p-compact">
                 <p className="text-ui text-fg">{s.content}</p>
                 <p className="mt-1 text-caption text-fg-muted">
                   From {s.ownerName}

@@ -11,6 +11,9 @@
   --color-field: var(--hl-field);
   --color-field-hover: var(--hl-field-hover);
   --color-overlay: var(--hl-overlay);
+  /* A tinted box inside a card: the sanctioned alternative to a card in a
+     card, and the band behind a neutral notice. No border. */
+  --color-well: var(--hl-well);
 
   /* Borders */
   --color-line-subtle: var(--hl-border-subtle);
@@ -26,7 +29,7 @@
   --color-fg-faint: var(--hl-text-faint);
   --color-fg-inverse: var(--hl-text-inverse);
 
-  /* Brand blue — `brand` fills and text, `brand-vivid` graphics only */
+  /* Brand amber — `brand` fills and text, `brand-vivid` graphics only */
   --color-brand-vivid: var(--hl-brand-vivid);
   --color-brand: var(--hl-brand);
   --color-brand-hover: var(--hl-brand-hover);
@@ -36,7 +39,7 @@
   --color-brand-border: var(--hl-brand-border);
   --color-brand-text: var(--hl-brand-text);
 
-  /* AI — the accent, as a tint */
+  /* AI — violet, the model's colour */
   --color-ai: var(--hl-ai);
   --color-ai-surface: var(--hl-ai-surface);
   --color-ai-border: var(--hl-ai-border);
@@ -76,7 +79,7 @@
   --color-tile-neutral: var(--hl-tile-neutral);
   --color-tile-neutral-text: var(--hl-tile-neutral-text);
 
-  /* Attention — theme-invariant, see tokens.css */
+  /* Attention — declared per theme, see tokens.css */
   --color-attention: var(--hl-attention);
   --color-attention-hover: var(--hl-attention-hover);
   --color-attention-ink: var(--hl-attention-ink);

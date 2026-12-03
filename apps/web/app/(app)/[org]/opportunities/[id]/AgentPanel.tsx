@@ -207,8 +207,8 @@ function Turn({ turn }: { turn: ConversationTurn }) {
   return (
     <div
       className={[
-        "rounded-md border px-3 py-2.5",
-        mine ? "border-line bg-surface" : "border-ai-border bg-ai-surface",
+        "rounded-md px-compact py-2.5",
+        mine ? "bg-well" : "bg-ai-surface",
       ].join(" ")}
     >
       <div className="flex items-center gap-2">

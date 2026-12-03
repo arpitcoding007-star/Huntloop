@@ -34,10 +34,10 @@ description: Design Brief / Design System. Reproducible visual and interaction r
 
 | Principle (as used in code comments) | What it means in this implementation |
 |---|---|
-| **"Meridian"**: the visual direction | Pure-white paper in light, one electric blue accent, hairline dividers, **thin** score rings, a very large tightly-tracked headline per marketing section dropping straight to 13–14 px body. Not skeuomorphic; almost no shadow in-app (faint `shadow-card` in light; `none` in dark). |
-| **One accent** | Blue, and only blue, marks "act on this": primary button, active-nav accents, links, focus ring, counts, quota fills. Greys carry everything else. |
-| **Epistemic colour** | blue = act / model output (`--hl-ai*` is a blue tint) · **green = confirmed** (success, source-verified FACT) · **grey = UNKNOWN** · priority has its own ranked scale. Colour is never the only carrier: priority ships with a word and a dot; counts state their number. |
-| **Contrast over pixel-exactness** | Any design colour failing WCAG AA *as text* keeps its value for decoration (icons, rings, borders) while text steps up the same ramp (e.g. muted `#62656d`, not the comp's lighter grey). `#2F6BFF` fails under white text (4.49:1), so **fills use `#1F58F0`** (5.65:1) and `#2F6BFF` is graphics-only. Never loosen `e2e/a11y.spec.ts` instead. |
+| **Monochrome & Amber**: the visual direction (December 2026; Meridian's electric blue before it) | Neutral greys, one amber, hairline dividers, **thin** score rings, a very large tightly-tracked headline per marketing section dropping straight to 13–14 px body. Meridian's type, radius and spacing remain. Not skeuomorphic; almost no shadow in-app (faint `shadow-card` in light; `none` in dark). |
+| **One accent** | Amber, and only amber, marks "act on this": the primary button, the current nav row, links, the focus ring, counts of what is waiting, quota fills. Greys carry everything else. A control that cannot act, a hover, and a notice about the data are neutral (the amber budget, `docs/architecture/design-system.md`). |
+| **Epistemic colour** | amber = act · **violet = model output** (`--hl-ai*`) · **green = confirmed** (success, source-verified FACT) · **grey = UNKNOWN** · priority has its own ranked scale. Colour is never the only carrier: priority ships with a word and a dot; counts state their number. |
+| **Contrast over pixel-exactness** | Any design colour failing WCAG AA *as text* keeps its value for decoration (icons, rings, borders) while text steps up the same ramp. Light's amber is split by job: `#C27A1A` graphics only, `#A8640F` fills under white text, `#8A5208` words (6.4:1). Never loosen `e2e/a11y.spec.ts` instead. |
 | **Honesty of state** | Demo, unconfigured and worked-example states are always labelled (banner, `DemoFigures`, "worked example"). Unknown renders as UNKNOWN, never 0. |
 | **Reorder, never remove** | Personalisation changes order/lead, not availability. |
 | **A control either acts or says why it can't** | `pending="reason"` → `aria-disabled` + `title`. |
@@ -52,6 +52,11 @@ mapped to Tailwind utilities (`bg-canvas`, `text-fg-muted`, `border-line-subtle`
 `theme.css`. Theme chosen by cookie `hl-theme` (`system | light | dark`), resolved server-side to
 `data-theme` for a flash-free first paint, and by a tiny bootstrap script for `system`.
 `color-scheme: light dark` is the pre-resolution default.
+
+> **The values in §3.1 and §3.2 below are Meridian's (blue) and are superseded.** The live palette is
+> Monochrome & Amber: `packages/ui/src/tokens.css` is the source, with every value measured in its
+> comments, and `docs/architecture/design-system.md` (Colour, The amber budget, Two themes designed
+> as a pair) says where each is used. The tables are kept as the record of the previous direction.
 
 ### 3.1 Surfaces, text, borders
 
@@ -326,5 +331,5 @@ logo was not changed** (`BRAND_MARK_PATH`, stroke 3.4, dot r 2.8).
 | Unsubscribe page | – | **Deliberately unbranded**: the visitor received a customer's email, not one from Huntloop |
 
 Rules carried by every placement: clearspace ≥ 2 dot-diameters; minimum 16 px (24 px beside the
-wordmark); dot `#2F6BFF` on light, `#6E9BFF` on dark, white on brand blue; never redrawn, rotated,
+wordmark); dot `#C27A1A` on light, `#F2B85C` on dark (`--hl-mark-dot`), white on a brand fill; never redrawn, rotated,
 outlined, recoloured, or replaced by text.

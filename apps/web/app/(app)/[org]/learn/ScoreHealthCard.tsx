@@ -1,4 +1,4 @@
-import { Badge, Card, CardBody, CardHeader, type BadgeVariant } from "@huntloop/ui";
+import { Badge, Card, CardBody, CardHeader, Well, type BadgeVariant } from "@huntloop/ui";
 import type { ScoreHealth } from "../../../../lib/data/score-health";
 
 /**
@@ -48,16 +48,16 @@ export function ScoreHealthCard({ health, enabled }: { health: ScoreHealth; enab
               </div>
               {latest.aucRecent !== null && (
                 <dl className="grid grid-cols-2 gap-3 text-caption">
-                  <div className="rounded-md border border-border px-3 py-2">
+                  <Well>
                     <dt className="text-fg-muted">Ranking quality, recent</dt>
                     <dd className="text-title tabular-nums text-fg">{latest.aucRecent.toFixed(2)}</dd>
-                  </div>
-                  <div className="rounded-md border border-border px-3 py-2">
+                  </Well>
+                  <Well>
                     <dt className="text-fg-muted">Before</dt>
                     <dd className="text-title tabular-nums text-fg">
                       {latest.aucBaseline === null ? "–" : latest.aucBaseline.toFixed(2)}
                     </dd>
-                  </div>
+                  </Well>
                 </dl>
               )}
               {latest.reason && <p className="text-caption text-fg">{latest.reason}</p>}

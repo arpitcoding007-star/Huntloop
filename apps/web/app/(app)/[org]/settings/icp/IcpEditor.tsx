@@ -168,8 +168,8 @@ function IcpRow({
   return (
     <li
       className={[
-        "flex flex-wrap items-center gap-3 rounded-md border px-3 py-2.5",
-        selected ? "border-brand-border bg-brand-surface" : "border-line bg-surface",
+        "flex flex-wrap items-center gap-3 rounded-md px-compact py-2.5",
+        selected ? "bg-brand-surface" : "bg-well",
       ].join(" ")}
     >
       <button
@@ -438,7 +438,7 @@ function IcpForm({
             the one whose effect is least visible. This reads the companies
             now and says what they would add. */}
         {canWrite && (
-          <div className="rounded-md border border-line bg-surface p-3">
+          <div className="rounded-md bg-well p-compact">
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="secondary"
@@ -486,7 +486,7 @@ function IcpForm({
             now that they survive, a criterion that shapes every score and
             appears nowhere in the product is one nobody can account for. */}
         {icp && icp.alsoOnProfile.length > 0 && (
-          <div className="rounded-lg border border-line-subtle bg-surface px-3 py-2.5">
+          <div className="rounded-md bg-well p-compact">
             <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
               Also on this profile
             </p>
@@ -638,7 +638,7 @@ function PersonaForm({
   }
 
   return (
-    <div className="space-y-4 rounded-md border border-line bg-surface px-4 py-4">
+    <div className="space-y-4 rounded-md bg-well p-card">
       <Field label="Persona" required error={fieldErrors.name}>
         {(a) => (
           <Input

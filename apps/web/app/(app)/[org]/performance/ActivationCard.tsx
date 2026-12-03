@@ -52,8 +52,8 @@ export function ActivationCard({ summary }: { summary: ActivationSummary }) {
                 key={s.key}
                 className={[
                   "flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0",
-                  "@md:block @md:rounded-md @md:border @md:px-3 @md:py-2 @md:first:pt-2 @md:last:pb-2",
-                  isCurrent ? "@md:border-brand-border @md:bg-brand-surface" : "@md:border-line-subtle",
+                  "@md:block @md:rounded-md @md:px-3 @md:py-2 @md:first:pt-2 @md:last:pb-2",
+                  isCurrent ? "@md:bg-brand-surface" : "@md:bg-well",
                 ].join(" ")}
               >
                 <div className="flex items-center gap-1.5">

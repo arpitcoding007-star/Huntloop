@@ -13,6 +13,35 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Changed",
+        "entries": [
+          "**Amber only where you can act.** A disabled or not-yet-available primary button is now a neutral grey with a readable label instead of faded amber. Hovering or pressing a secondary button no longer tints it amber. The \"Demo data\" bar and \"Illustrative figures\" notes are neutral rather than orange, so the warning colour is kept for things that are actually wrong.",
+          "**No boxes inside boxes.** Figures on Learn and Experiments, messages in an Inbox thread and the opportunity assistant, Outreach sequence steps, ICP personas, plan usage, two-step devices, Privacy's danger zones and Performance's milestones are tinted areas inside their card instead of bordered cards inside cards.",
+          "The design system documents the amber budget and how the light and dark themes are designed as a pair (`docs/architecture/design-system.md`)."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "The favicon, home-screen icon, link preview image and email logo still drew the mark's dot in the old blue; they now use the amber the app uses, and product emails, the error page and the unsubscribe page follow the current palette.",
+          "Learn's figure boxes, the Ops job table's row lines and the onboarding objective tick named colours that do not exist, so they were drawn in the text colour (a dark tick on dark amber in light mode).",
+          "\"On\" in Assistant settings was too faint to read in light mode (3.4:1)."
+        ]
+      },
+      {
+        "title": "Added",
+        "entries": [
+          "`Well`, the tinted box inside a card, in `@huntloop/ui` and the gallery.",
+          "`audit:site` DS-07 fails the build on a colour utility that names no token, and DS-08 on Tailwind's default palette."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.5.0",
     "date": "2026-12-01",
     "sections": [
