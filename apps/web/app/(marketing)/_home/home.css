@@ -32,6 +32,12 @@ html:has(.hm) {
   line-height: 1.5;
   overflow-x: clip;
 
+  /* No pills or circles in the site's controls and labels (owner, 3 Dec
+     2026). Badges from @huntloop/ui round fully; here they are squared.
+     Status dots (sized) stay round. */
+  .rounded-full:not([class*="size-"]) {
+    border-radius: 6px;
+  }
   :focus-visible {
     outline: 2px solid var(--hl-brand-vivid);
     outline-offset: 3px;
@@ -184,7 +190,7 @@ html:has(.hm) {
     place-items: center;
     border: 1px solid var(--hl-border-default);
     flex: none;
-    border-radius: 99px;
+    border-radius: 8px;
     background: var(--hl-panel);
     color: var(--hl-text-secondary);
   }
@@ -196,7 +202,7 @@ html:has(.hm) {
     align-items: center;
     padding: 4px 11px;
     border: 1px solid var(--hl-border-default);
-    border-radius: 99px;
+    border-radius: 8px;
     color: var(--hl-text-secondary);
     font-size: 13px;
     white-space: nowrap;
@@ -546,7 +552,7 @@ html:has(.hm) {
     min-height: 44px;
     padding: 0 16px;
     border: 1px solid var(--hl-success-border);
-    border-radius: 99px;
+    border-radius: 8px;
     background: var(--hl-success-surface);
     color: var(--hl-success-text);
     font-size: 14.5px;
@@ -638,7 +644,7 @@ html:has(.hm) {
     top: 50%;
     left: 50%;
     border-color: var(--hl-brand);
-    border-radius: 99px;
+    border-radius: 8px;
     background: var(--hl-brand);
     color: var(--hl-brand-ink);
     font-weight: 500;
@@ -711,7 +717,7 @@ html:has(.hm) {
     margin-top: -8px;
     appearance: none;
     border: 6px solid var(--hl-brand-vivid);
-    border-radius: 99px;
+    border-radius: 3px;
     background: var(--hl-surface);
   }
   input[type="range"]::-moz-range-track {
@@ -728,7 +734,7 @@ html:has(.hm) {
     width: 12px;
     height: 12px;
     border: 6px solid var(--hl-brand-vivid);
-    border-radius: 99px;
+    border-radius: 3px;
     background: var(--hl-surface);
   }
 
@@ -872,7 +878,7 @@ html:has(.hm) {
     height: 32px;
     padding: 0 12px;
     border: 1px solid var(--hl-border-default);
-    border-radius: 999px;
+    border-radius: 8px;
     font-size: 13.5px;
     color: var(--hl-text-secondary);
   }

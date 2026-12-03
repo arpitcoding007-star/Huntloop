@@ -624,15 +624,22 @@
   .lane:first-child {
     border: 0;
   }
+  /* Above the dots, on a soft pad of the card colour, so a dot or a lane
+     line never runs through the words. */
   .lane span {
     position: absolute;
+    z-index: 2;
     top: 5px;
-    left: 9px;
-    padding: 0 4px;
-    border-radius: 4px;
-    background: var(--hl-surface);
-    color: var(--hl-text-muted);
+    left: 7px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--hl-surface) 82%, transparent);
+    box-shadow: 0 0 10px 6px color-mix(in srgb, var(--hl-surface) 75%, transparent);
+    color: var(--hl-text-secondary);
     font-size: var(--fs-xs);
+    font-weight: 500;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
   }
   .dots {
     position: absolute;
@@ -877,7 +884,7 @@
     height: 22px;
     place-items: center;
     border: 1px solid var(--hl-brand-border);
-    border-radius: 99px;
+    border-radius: 5px;
     background: var(--hl-brand-surface);
     color: var(--hl-brand-text);
     font-size: 11px;
@@ -1159,7 +1166,7 @@
     width: 26px;
     height: 26px;
     place-items: center;
-    border-radius: 99px;
+    border-radius: 5px;
     background: var(--hl-surface-active);
     color: var(--hl-text-secondary);
     font-size: 10.5px;
@@ -1360,13 +1367,13 @@
     height: 30px;
     place-items: center;
     border: 1px solid var(--hl-border-strong);
-    border-radius: 99px;
+    border-radius: 5px;
   }
   .pg b {
     position: absolute;
     inset: -1px;
     border: 1.5px solid var(--hl-brand-vivid);
-    border-radius: 99px;
+    border-radius: 5px;
     opacity: 0;
     animation: bx-ping2 1.4s var(--hl-ease-out) var(--t) 3;
   }
@@ -1428,7 +1435,7 @@
     height: 24px;
     place-items: center;
     border: 1.5px solid var(--hl-border-strong);
-    border-radius: 99px;
+    border-radius: 5px;
     background: var(--hl-surface);
   }
   .pt.sent {
@@ -1617,7 +1624,7 @@
     height: 20px;
     margin: -10px;
     border: 1px dashed var(--hl-brand-vivid);
-    border-radius: 99px;
+    border-radius: 5px;
     opacity: 0.7;
     animation: bx-pop 0.45s var(--ease) var(--t) backwards;
   }
@@ -2195,6 +2202,47 @@
       border: 0;
       background: var(--hl-brand-vivid);
       transform: none;
+    }
+  }
+}
+
+/* Phone, without frames (owner, 3 Dec 2026): a box around every card took a
+   third of a small screen in borders and padding. On a phone the hub is a
+   header and the stages are rows between hairlines; the only boxes left are
+   the ones inside a scene that stand for a real thing (a page, a draft). */
+@media (max-width: 699px) {
+  .hm .bx {
+    gap: 4px;
+
+    .bxh {
+      padding: 0 0 16px;
+      border: 0;
+      border-bottom: 1px solid var(--hl-border-default);
+      border-radius: 0;
+      background: none;
+    }
+    .bxs {
+      gap: 0;
+    }
+    .jn,
+    .jn.ret {
+      display: none;
+    }
+    .bc,
+    .bxr.open .bc,
+    .bxr.open .bc.on {
+      border: 0;
+      border-bottom: 1px solid var(--hl-border-default);
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .face,
+    .bxr.open .bc:not(.on) .face {
+      padding: 14px 0;
+    }
+    .scene {
+      padding: 0 0 18px;
     }
   }
 }

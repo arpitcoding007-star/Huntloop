@@ -54,22 +54,30 @@ test("finding the reasons keeps three companies, and goes back", async ({ page }
 
 test("each benefit responds", async ({ page }) => {
   const tiles = page.locator("#features");
-  /* A tile plays only under a resting mouse, and a press holds it for 6s,
-     so a toggle the test presses is never one autoplay already pressed. */
+  /* One benefit is on the stage at a time: pressing its name in the list
+     brings it there. A demo plays only under a resting mouse, and a press
+     holds it for 6s, so a toggle the test presses is never one autoplay
+     already pressed. */
+  const pick = (name: string) => tiles.getByRole("list", { name: "What you get" }).getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  await pick("Scores you can question");
   await tiles.getByRole("button", { name: "Senior Accountant role" }).click();
   await tiles.getByRole("button", { name: "Series B in October" }).click();
   await expect(tiles.getByRole("img", { name: "Score 41" })).toBeVisible();
   await expect(tiles.getByText("Unknown", { exact: true })).toHaveCount(3);
 
+  await pick("You set the limit");
   await tiles.getByRole("radio", { name: /^Level 2/ }).click();
   await expect(tiles.getByText("Approve the first. Follow-ups then send.")).toBeVisible();
 
+  await pick("It learns your edits");
   await tiles.getByRole("button", { name: "Hope you are well." }).click();
   await expect(tiles.getByText(/drafts drop it/)).toBeVisible();
 
+  await pick("Replies become direction");
   await tiles.getByRole("button", { name: /Gather three replies/ }).click();
   await expect(tiles.getByText("Three replies, one theme.")).toBeVisible();
 
+  await pick("Buyers, by consent");
   const consent = tiles.getByRole("slider");
   await expect(tiles.getByText("Fieldnote")).toHaveCount(0);
   await consent.fill("4");
@@ -110,11 +118,14 @@ test("a benefit plays only while the mouse rests on it", async ({ page }) => {
   const tiles = page.locator("#features");
   const scores = tiles.locator("article").first();
   await scores.scrollIntoViewIfNeeded();
+  /* On a phone the benefits take turns by themselves; hold them on this one. */
+  const pause = tiles.getByRole("button", { name: "Pause the benefits" });
+  if (await pause.isVisible()) await pause.click();
   /* On screen but untouched: it holds still. */
   await page.waitForTimeout(3000);
   await expect(scores.getByRole("img", { name: "Score 92" })).toBeVisible();
   /* A resting mouse steps it after half a second, then every 2s. */
-  await scores.getByRole("heading").hover();
+  await scores.locator(".ew").hover();
   await expect(scores.getByRole("img", { name: "Score 71" })).toBeVisible({ timeout: 1500 });
   /* Leaving stops it. */
   await page.mouse.move(0, 0);
