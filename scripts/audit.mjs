@@ -933,7 +933,8 @@ function check(phase, id, title, ok, sev, detail) {
 
     if (missing.length) {
       const robots = read("apps/web/app/robots.ts") ?? "";
-      const landing = read("apps/web/app/(marketing)/page.tsx") ?? "";
+      // The site footer, shared by every public page since December 2026.
+      const landing = read("apps/web/app/(marketing)/_site/SiteChrome.tsx") ?? "";
 
       /* Each guard is checked by the thing that actually gates it, not by a
          proxy: the pages gate on `legalIsComplete()` in their `robots`

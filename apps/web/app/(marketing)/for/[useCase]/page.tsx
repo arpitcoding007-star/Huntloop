@@ -2,13 +2,12 @@ import { publicResearchEnabled } from "@huntloop/jobs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Badge, Card, CardBody, ThemeToggle } from "@huntloop/ui";
+import { Card, CardBody } from "@huntloop/ui";
 import { Check } from "lucide-react";
 import { DomainInput } from "../../DomainInput";
 import { USE_CASES, findUseCase } from "../use-cases";
-import { resolveVisitorDestination } from "../../../../lib/data/destination";
-import { NavActions } from "../../NavActions";
-import { BrandLink } from "../../../BrandLink";
+import { continueTarget, resolveVisitorDestination } from "../../../../lib/data/destination";
+import { SitePage } from "../../_site/SiteChrome";
 
 /**
  * One page per audience.
@@ -40,28 +39,16 @@ export default async function UseCasePage({
 
   /* Rendered for everyone. These used to redirect a signed-in visitor into
      the app, which left the site's own content unreadable once you had an
-     account. The header adapts instead — see NavActions. */
+     account. The header adapts instead — see SiteHeader. */
   const destination = await resolveVisitorDestination();
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <header className="border-b border-line-subtle">
-        <nav
-          aria-label="Main"
-          className="mx-auto flex max-w-[880px] items-center gap-4 px-6 py-3"
-        >
-          <BrandLink href="/" />
-          <div className="ml-auto flex items-center gap-1">
-            <ThemeToggle className="mr-2" />
-            <NavActions destination={destination} />
-          </div>
-        </nav>
-      </header>
+    <SitePage next={continueTarget(destination)}>
+        {/* The eyebrow, as on the home page's sections, rather than a badge:
+            a badge is a status, and this is a title. */}
+        <p className="hl-label">{useCase.label}</p>
 
-      <main id="main" className="mx-auto max-w-[880px] px-6 py-14">
-        <Badge variant="neutral">{useCase.label}</Badge>
-
-        <h1 className="hl-display mt-4 text-fg">
+        <h1 className="hl-display mt-3 text-fg">
           {useCase.headline}
         </h1>
         <p className="mt-4 max-w-xl text-subhead leading-prose text-fg-secondary">
@@ -92,7 +79,7 @@ export default async function UseCasePage({
                   <div className="flex items-start gap-2.5">
                     <Check
                       aria-hidden
-                      className="mt-0.5 size-4 shrink-0 text-brand"
+                      className="mt-0.5 size-4 shrink-0 text-fg-secondary"
                       strokeWidth={2.5}
                     />
                     <div className="min-w-0">
@@ -134,8 +121,12 @@ export default async function UseCasePage({
           </dl>
         </section>
 
-        <section className="mt-12 rounded-md border border-warning-border bg-warning-surface/40 p-5">
-          <h2 className="text-body font-semibold text-warning-text">
+        {/* Neutral, not a warning: an honest limit is a fact about fit, and
+            painting it orange both spent the warm hue the brand uses for
+            "act on this" and made the page's most candid paragraph look like
+            an error. The heading carries it. */}
+        <section className="mt-12 rounded-lg border border-line-subtle bg-surface p-card sm:p-5">
+          <h2 className="text-body font-semibold text-fg">
             Where Huntloop is the wrong tool
           </h2>
           <p className="mt-2 max-w-2xl text-body leading-[1.7] text-fg-secondary">
@@ -172,8 +163,7 @@ export default async function UseCasePage({
             ))}
           </ul>
         </nav>
-      </main>
-    </div>
+    </SitePage>
   );
 }
 

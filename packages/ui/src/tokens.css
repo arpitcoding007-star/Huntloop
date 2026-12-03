@@ -392,6 +392,13 @@
      reads as a hole. Muted text on it is 5.7:1. */
   --hl-well: #212121;
 
+  /* The public site's two grounds. Its sections alternate, and in Dark the
+     app's canvas/panel pair (#111 / #141414) is too close to see, so the
+     site's band is its own, a step past the panel, and every band also
+     carries a hairline above and below. Cards on it (#1B1B1B) still lift. */
+  --hl-site-ground: #111111;
+  --hl-site-band: #171717;
+
   /* ── Borders ──────────────────────────────────────────────────────────
      Hairlines carry most of Dark's structure. Subtle separates chrome from
      the page; default outlines cards and controls; strong is decoration. */
@@ -546,6 +553,11 @@
      second card; muted text on it is 7.1:1. Only ever inside a card: on the
      ground itself it would vanish. */
   --hl-well: #f4f2ef;
+
+  /* The public site's two grounds: white paper, and the page ground as the
+     alternate band (see Dark's note). */
+  --hl-site-ground: #ffffff;
+  --hl-site-band: #f3f2ef;
 
   /* ── Borders ─────────────────────────────────────────────────────────── */
   --hl-border-subtle: #e3e0db;  /* sidebar, top bar and card hairline */

@@ -1,9 +1,8 @@
 import { notFound } from "next/navigation";
-import { Card, CardBody, ThemeToggle } from "@huntloop/ui";
+import { Card, CardBody } from "@huntloop/ui";
 import { isExchangeEnabled } from "../../../lib/exchange/flag";
-import { resolveVisitorDestination } from "../../../lib/data/destination";
-import { BrandLink } from "../../BrandLink";
-import { NavActions } from "../NavActions";
+import { continueTarget, resolveVisitorDestination } from "../../../lib/data/destination";
+import { SitePage } from "../_site/SiteChrome";
 import { FindForm } from "./FindForm";
 
 /**
@@ -27,17 +26,7 @@ export default async function FindPage() {
         : "/signup?for=buy";
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <header className="border-b border-line-subtle">
-        <nav aria-label="Main" className="mx-auto flex max-w-[880px] items-center gap-4 px-6 py-3">
-          <BrandLink href="/" />
-          <div className="ml-auto flex items-center gap-1">
-            <ThemeToggle className="mr-2" />
-            <NavActions destination={destination} />
-          </div>
-        </nav>
-      </header>
-      <main id="main" className="mx-auto max-w-[880px] px-6 py-14">
+    <SitePage next={continueTarget(destination)}>
         <h1 className="hl-display text-fg">Say what you need. Stay anonymous until you choose.</h1>
         <p className="mt-4 max-w-xl text-subhead leading-prose text-fg-secondary">
           Describe a product, a service or a partner in your own words. Huntloop matches it against what suppliers list,
@@ -61,15 +50,14 @@ export default async function FindPage() {
             ))}
           </div>
         </section>
-        <section className="mt-12 rounded-md border border-warning-border bg-warning-surface/40 p-5">
-          <h2 className="text-body font-semibold text-warning-text">What to expect</h2>
+        <section className="mt-12 rounded-lg border border-line-subtle bg-surface p-card sm:p-5">
+          <h2 className="text-body font-semibold text-fg">What to expect</h2>
           <p className="mt-2 max-w-2xl text-body leading-[1.7] text-fg-secondary">
             Matching opens category by category, as suppliers list in it. Until yours opens, your request is saved and
             you are shown no matches rather than poor ones. Huntloop is not a party to any purchase.
           </p>
         </section>
-      </main>
-    </div>
+    </SitePage>
   );
 }
 

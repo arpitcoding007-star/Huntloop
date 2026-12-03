@@ -144,7 +144,7 @@ Columns: **Auth** (Pub = public, Sess = session, Mem = workspace member, Adm = a
 |---|---|---|---|---|---|---|---|
 | R-01 | `/` | Pub | main | Landing: hero, loop, pricing, DomainInput, mobile menu | `/signup`, `/login`, `/discover?d=`, `/for/*`, `/compare/*`, legal (if complete), `continueTarget` | Signed-in visitors see one "Continue setup / Open workspace" CTA; "Talk to us about {Plan}" is `mailto:` only if contact email set, else inert | §2.1 |
 | R-02 | `/discover?d=` | Pub (redirects signed-in) | main | Anonymous company read | `/signup?d=`, `/login`, `/` | Flag `PUBLIC_RESEARCH_ENABLED`; free-mail refused; cached/ rate-limited/ over-budget/ no-model variants; `noindex` | §2.3 |
-| R-03 | `/for/{useCase}` ×4 | Pub | main | Use-case page | DomainInput, `NavActions` | Other slugs 404 (`dynamicParams=false`) | §2.4 |
+| R-03 | `/for/{useCase}` ×4 | Pub | main | Use-case page | DomainInput, `SitePage` (shared `SiteHeader` and `SiteFooter`) | Other slugs 404 (`dynamicParams=false`) | §2.4 |
 | R-04 | `/compare/{approach}` ×4 | Pub | main | Comparison page | same | `hiring-an-sdr`, `doing-it-manually` reachable only from other compare pages/sitemap | §2.4 |
 | R-05–07 | `/privacy`, `/terms`, `/acceptable-use` | Pub | main | Legal | `/` | "Draft: not in force" until `legalIsComplete()`; `noindex`; unlinked | §2.5 |
 | R-08 | `/login` | Pub | main | Magic-link sign-in | email → `/auth/callback` | Not configured → note + demo link; `?error=` codes explained; Resend / change address | §3.1 |

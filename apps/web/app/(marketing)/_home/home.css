@@ -23,7 +23,10 @@ html:has(.hm) {
 }
 
 .hm {
-  background: var(--hl-panel);
+  /* The site ground and its alternate band are tokens per theme
+     (tokens.css, --hl-site-*): canvas against panel was #111 against
+     #141414 in dark, so the bands this page is built on disappeared. */
+  background: var(--hl-site-ground);
   color: var(--hl-text);
   font-size: 16px;
   line-height: 1.5;
@@ -118,7 +121,24 @@ html:has(.hm) {
     width: 100%;
   }
   .alt {
-    background: var(--hl-canvas);
+    background: var(--hl-site-band);
+    border-block: 1px solid var(--hl-border-subtle);
+  }
+  /* The eyebrow over each section heading: the in-app `hl-label`, so the
+     site and the product title their groups the same way. Muted, never
+     amber (the amber budget). Spans the heading row in a two-column `.hd`. */
+  .eye {
+    grid-column: 1 / -1;
+    margin-bottom: -8px;
+    font-size: var(--hl-text-label);
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: var(--hl-tracking-label);
+    text-transform: uppercase;
+    color: var(--hl-text-muted);
+  }
+  .faq .eye {
+    margin-bottom: 12px;
   }
   .hd {
     display: grid;
@@ -708,7 +728,7 @@ html:has(.hm) {
     appearance: none;
     border: 6px solid var(--hl-brand);
     border-radius: 99px;
-    background: #fff;
+    background: var(--hl-surface);
   }
   input[type="range"]::-moz-range-track {
     height: 6px;
@@ -725,7 +745,7 @@ html:has(.hm) {
     height: 12px;
     border: 6px solid var(--hl-brand);
     border-radius: 99px;
-    background: #fff;
+    background: var(--hl-surface);
   }
 
   /* ── 4 · The loop ── */
@@ -1069,41 +1089,53 @@ html:has(.hm) {
   }
 
   /* ── 7 · Closing ── */
+  /* The closing band: centred, the hero's shape, the mark at heading
+     size above the line it signs. */
   .end {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 56px;
-    min-height: 480px;
-    padding-block: 90px;
+    text-align: center;
+    padding-block: clamp(72px, 12vh, 128px);
   }
   .end h2 {
-    font-size: clamp(42px, 5.4vw, 76px);
+    max-width: 18ch;
+    font-size: clamp(38px, 5vw, 68px);
   }
   .end .lead {
-    margin: 22px 0 26px;
+    margin: 20px auto 28px;
   }
   .endmark {
-    width: 100%;
-    max-width: 380px;
-    justify-self: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 28px;
     overflow: visible;
   }
   .endmark path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset 1.8s cubic-bezier(0.65, 0, 0.35, 1);
+    transition: stroke-dashoffset 1.2s cubic-bezier(0.65, 0, 0.35, 1);
   }
   .endmark circle {
     transform: scale(0);
     transform-origin: 16px 16px;
-    transition: transform 0.6s var(--hl-ease-emphasis) 1.5s;
+    transition: transform 0.5s var(--hl-ease-emphasis) 1s;
   }
   .endmark[data-in] path {
     stroke-dashoffset: 0;
   }
   .endmark[data-in] circle {
     transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .endmark path {
+      stroke-dashoffset: 0;
+      transition: none;
+    }
+    .endmark circle {
+      transform: none;
+      transition: none;
+    }
   }
 
   /* Gentle arrivals where the browser supports them; text is visible without. */
@@ -1120,8 +1152,7 @@ html:has(.hm) {
   @media (max-width: 1020px) {
     .hd,
     .loopg,
-    .faq,
-    .end {
+    .faq {
       grid-template-columns: minmax(0, 1fr);
     }
     .tl {

@@ -347,9 +347,20 @@ Acceptance criteria for every screen:
 4. Put a new component in `/kitchen-sink` in every state, and give it a test for the behaviour that isn't visual.
 5. Check the screen at 375 and 1440, in light and dark, before asking for review. `scripts/audit-density.mjs` measures gutters, insets and overflow across every route.
 
+## The public site
+
+The site sells the product, so it holds the same brand with a louder voice: the same mark, Geist, amber budget, tokens and components, at a display scale.
+
+* **One chrome.** Every public page uses `SiteHeader` and `SiteFooter` (`(marketing)/_site/SiteChrome.tsx`): the mark, Features / How it works / FAQ, Sign in and **Create a workspace**, the same words for the same action everywhere. A content page is `SitePage`: the 1328 header and footer around a reading column of 880 (760 for documents: legal, changelog). Focused flows (`/discover`, sign-in, sign-up, onboarding) keep their centred, chrome-free frame, because they have one job.
+* **Bands.** Home page sections alternate between `--hl-site-ground` and `--hl-site-band`, and every band carries a hairline above and below. They are their own tokens because the app's canvas and panel are #111 and #141414 in dark, too close to see.
+* **Sections.** Each home page section opens with an eyebrow (`.eye`, the in-app `hl-label`), then the heading, with the lead on the right from 1021px. The hero has no eyebrow; it is the page's one sentence. The closing band is centred, the hero's shape, with the mark drawn at heading size above it.
+* **Amber.** The primary call to action and the selected state of a demo are amber; eyebrows, honesty notes ("Where Huntloop is the wrong tool", "When to choose a list tool instead", "What to expect") and the dev link are neutral. The legal draft notice stays a warning: a policy not in force is a degraded state.
+* **The domain box is never disabled.** It is the page's main action; disabled, it rendered grey in the hero of every use-case page. It stays live and, given something that is not a hostname, says what it needs under the field (`aria-invalid`, `role="alert"`).
+* **Rhythm.** Below the hero, every section is at least one screen tall with its content centred (owner, 30 Nov 2026), so a nav jump lands each heading in the same place.
+
 ## Exceptions
 
-* **The public site** (`(marketing)`, `_home/home.css`) has its own display scale and band rhythm. It shares colour and type tokens but not the in-app spacing rules.
+* **The public site** (`(marketing)`, `_home/home.css`) has its own display scale and band rhythm. It shares colour and type tokens but not the in-app spacing rules. Its own rules are in [The public site](#the-public-site).
 * **Printed report** (`/performance/report`): print styles drop the chrome and the page gutters.
 * **`/kitchen-sink`** may show values outside the scales to demonstrate them.
 

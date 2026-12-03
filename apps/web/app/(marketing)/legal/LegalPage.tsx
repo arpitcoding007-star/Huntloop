@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
-import { ThemeToggle } from "@huntloop/ui";
 import { legalIsComplete, missingLegalFacts } from "../../../lib/legal";
-import { BrandLink } from "../../BrandLink";
+import { SitePage } from "../_site/SiteChrome";
 
 /**
  * The chrome the three legal pages share.
@@ -28,13 +27,9 @@ export function LegalPage({
   const missing = missingLegalFacts();
 
   return (
-    <main id="main" className="mx-auto max-w-[760px] px-6 py-12">
-      <div className="flex items-center justify-between gap-4">
-        <BrandLink href="/" />
-        <ThemeToggle />
-      </div>
+    <SitePage narrow>
 
-      <h1 className="hl-heading mt-6 text-fg">
+      <h1 className="hl-heading text-fg">
         {title}
       </h1>
       <p className="mt-2 text-ui text-fg-muted">Last updated {updated}</p>
@@ -58,7 +53,7 @@ export function LegalPage({
       )}
 
       <div className="mt-8 space-y-8">{children}</div>
-    </main>
+    </SitePage>
   );
 }
 

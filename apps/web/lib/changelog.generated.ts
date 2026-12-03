@@ -19,6 +19,9 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Changed",
         "entries": [
+          "**One public site.** The use-case, comparison, find, changelog and legal pages now share the home page's header and footer: the same links, the same \"Create a workspace\" button, and a footer on every page (four had none). The home page's sections each open with a small title, its alternating bands are visible in dark mode, and it closes on a centred call to action under the mark.",
+          "The \"See what Huntloop finds\" button is always ready. It used to look switched off until a website was typed; it now says what it needs if the box is empty or not a website.",
+          "\"Where Huntloop is the wrong tool\", \"When to choose a list tool instead\" and \"What to expect\" are plain notes rather than orange warnings.",
           "**Amber only where you can act.** A disabled or not-yet-available primary button is now a neutral grey with a readable label instead of faded amber. Hovering or pressing a secondary button no longer tints it amber. The \"Demo data\" bar and \"Illustrative figures\" notes are neutral rather than orange, so the warning colour is kept for things that are actually wrong.",
           "**No boxes inside boxes.** Figures on Learn and Experiments, messages in an Inbox thread and the opportunity assistant, Outreach sequence steps, ICP personas, plan usage, two-step devices, Privacy's danger zones and Performance's milestones are tinted areas inside their card instead of bordered cards inside cards.",
           "The design system documents the amber budget and how the light and dark themes are designed as a pair (`docs/architecture/design-system.md`)."

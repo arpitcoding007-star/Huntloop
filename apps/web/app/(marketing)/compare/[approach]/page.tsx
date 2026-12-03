@@ -2,13 +2,12 @@ import { publicResearchEnabled } from "@huntloop/jobs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Badge, ScrollRegion, ThemeToggle } from "@huntloop/ui";
+import { ScrollRegion } from "@huntloop/ui";
 import { DomainInput } from "../../DomainInput";
 import { APPROACHES, findApproach } from "../approaches";
 import { USE_CASES } from "../../for/use-cases";
-import { resolveVisitorDestination } from "../../../../lib/data/destination";
-import { NavActions } from "../../NavActions";
-import { BrandLink } from "../../../BrandLink";
+import { continueTarget, resolveVisitorDestination } from "../../../../lib/data/destination";
+import { SitePage } from "../../_site/SiteChrome";
 
 /**
  * One page per alternative *approach*.
@@ -36,28 +35,14 @@ export default async function ComparePage({
 
   /* Rendered for everyone. These used to redirect a signed-in visitor into
      the app, which left the site's own content unreadable once you had an
-     account. The header adapts instead — see NavActions. */
+     account. The header adapts instead — see SiteHeader. */
   const destination = await resolveVisitorDestination();
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <header className="border-b border-line-subtle">
-        <nav
-          aria-label="Main"
-          className="mx-auto flex max-w-[880px] items-center gap-4 px-6 py-3"
-        >
-          <BrandLink href="/" />
-          <div className="ml-auto flex items-center gap-1">
-            <ThemeToggle className="mr-2" />
-            <NavActions destination={destination} />
-          </div>
-        </nav>
-      </header>
+    <SitePage next={continueTarget(destination)}>
+        <p className="hl-label">Compared to {approach.labelInSentence}</p>
 
-      <main id="main" className="mx-auto max-w-[880px] px-6 py-14">
-        <Badge variant="neutral">Compared to {approach.labelInSentence}</Badge>
-
-        <h1 className="hl-display mt-4 text-fg">
+        <h1 className="hl-display mt-3 text-fg">
           {approach.headline}
         </h1>
         <p className="mt-4 max-w-xl text-subhead leading-prose text-fg-secondary">
@@ -94,7 +79,7 @@ export default async function ComparePage({
                   <th scope="col" className="px-3 py-2 text-caption font-medium text-fg-muted">
                     {approach.label}
                   </th>
-                  <th scope="col" className="px-3 py-2 text-caption font-semibold text-brand">
+                  <th scope="col" className="px-3 py-2 text-caption font-semibold text-brand-text">
                     Huntloop
                   </th>
                 </tr>
@@ -122,8 +107,10 @@ export default async function ComparePage({
         </section>
 
         {/* The section that makes this a comparison rather than an advert. */}
-        <section className="mt-12 rounded-md border border-warning-border bg-warning-surface/40 p-5">
-          <h2 className="text-body font-semibold text-warning-text">
+        {/* Neutral: when the other approach is the better buy is a fact about
+            fit, not a warning (the amber budget). */}
+        <section className="mt-12 rounded-lg border border-line-subtle bg-surface p-card sm:p-5">
+          <h2 className="text-body font-semibold text-fg">
             When to choose {approach.labelInSentence} instead
           </h2>
           <p className="mt-2 max-w-2xl text-body leading-[1.7] text-fg-secondary">
@@ -177,8 +164,7 @@ export default async function ComparePage({
             ))}
           </ul>
         </nav>
-      </main>
-    </div>
+    </SitePage>
   );
 }
 

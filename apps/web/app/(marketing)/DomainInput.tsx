@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@huntloop/ui";
 import { ChevronRight } from "lucide-react";
@@ -54,6 +54,13 @@ export function DomainInput({
   const router = useRouter();
   const [value, setValue] = useState("");
   const [pending, setPending] = useState(false);
+  /* Shown only after a submit that could not be a hostname. The button used
+     to stay disabled until the box held something plausible, so on arrival
+     the page's one call to action rendered grey, the look of a control that
+     is switched off, in the hero of every use-case and comparison page. It
+     now stays live and says what it needs when pressed. */
+  const [invalid, setInvalid] = useState(false);
+  const hintId = `${useId()}-hint`;
 
   const cleaned = value.trim();
   // A dot and no whitespace is the whole test. Anything stricter rejects
@@ -66,7 +73,10 @@ export function DomainInput({
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!plausible) return;
+        if (!plausible) {
+          setInvalid(true);
+          return;
+        }
         setPending(true);
         router.push(
           canResearch
@@ -82,8 +92,13 @@ export function DomainInput({
             id={id}
             type="text"
             value={value}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={(e) => {
+              setValue(e.target.value);
+              if (invalid) setInvalid(false);
+            }}
             aria-label="Your company website"
+            aria-invalid={invalid || undefined}
+            aria-describedby={hintId}
             placeholder="yourcompany.com"
             /* Deliberately not autofocused. It is the control the page exists
                for, which is the usual argument for stealing focus — but on a
@@ -95,7 +110,7 @@ export function DomainInput({
                Inside a dark band the same tokens give the design's #101113
                well on a #232427 hairline. */
             className={[
-              "hl-focusable w-full border border-line bg-surface text-fg placeholder:text-fg-muted transition-[border-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong",
+              "hl-focusable w-full border border-line aria-invalid:border-danger bg-surface text-fg placeholder:text-fg-muted transition-[border-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong",
               size === "lg"
                 ? "h-[52px] rounded-callout px-[18px] text-lead"
                 : "h-10 rounded-md px-3 text-body",
@@ -106,7 +121,7 @@ export function DomainInput({
           type="submit"
           variant="primary"
           size={size === "lg" ? "xl" : "md"}
-          disabled={pending || !plausible}
+          disabled={pending}
           className={size === "lg" ? "h-[52px]! rounded-callout!" : undefined}
         >
           {pending ? "Reading…" : "See what Huntloop finds"}
@@ -115,10 +130,12 @@ export function DomainInput({
       </div>
       {/* The promise follows the switch. With the anonymous read off the
           box goes to sign-up, so "no account" would be untrue. */}
-      <p className="mt-3 text-ui text-fg-muted">
-        {canResearch
-          ? "No card. No account. Just your domain."
-          : "No card. Create a free account and we’ll read your site first."}
+      <p id={hintId} role={invalid ? "alert" : undefined} className={`mt-3 text-ui ${invalid ? "text-danger-text" : "text-fg-muted"}`}>
+        {invalid
+          ? "Type your company’s website, like acme.com."
+          : canResearch
+            ? "No card. No account. Just your domain."
+            : "No card. Create a free account and we’ll read your site first."}
       </p>
     </form>
   );

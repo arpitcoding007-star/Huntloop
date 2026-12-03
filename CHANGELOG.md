@@ -9,6 +9,17 @@ ship from.
 ## [Unreleased]
 
 ### Changed
+- **One public site.** The use-case, comparison, find, changelog and legal
+  pages now share the home page's header and footer: the same links, the
+  same "Create a workspace" button, and a footer on every page (four had
+  none). The home page's sections each open with a small title, its
+  alternating bands are visible in dark mode, and it closes on a centred
+  call to action under the mark.
+- The "See what Huntloop finds" button is always ready. It used to look
+  switched off until a website was typed; it now says what it needs if the
+  box is empty or not a website.
+- "Where Huntloop is the wrong tool", "When to choose a list tool instead"
+  and "What to expect" are plain notes rather than orange warnings.
 - **Amber only where you can act.** A disabled or not-yet-available primary
   button is now a neutral grey with a readable label instead of faded amber.
   Hovering or pressing a secondary button no longer tints it amber. The

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { ThemeToggle } from "@huntloop/ui";
 import { CHANGELOG, RELEASED_ON, VERSION } from "../../../lib/changelog.generated";
-import { BrandLink } from "../../BrandLink";
+import { SitePage } from "../_site/SiteChrome";
 import { ChangelogReleases } from "../../_components/ChangelogReleases";
 
 /**
@@ -22,12 +21,8 @@ export const metadata: Metadata = {
 
 export default function ChangelogPage() {
   return (
-    <main id="main" className="mx-auto max-w-[760px] px-6 py-12">
-      <div className="flex items-center justify-between gap-4">
-        <BrandLink href="/" />
-        <ThemeToggle />
-      </div>
-      <h1 className="hl-heading mt-6 text-fg">Changelog</h1>
+    <SitePage narrow>
+      <h1 className="hl-heading text-fg">Changelog</h1>
       <p className="mt-2 text-ui text-fg-muted" data-testid="current-version">
         Current version <span className="font-medium text-fg">{VERSION}</span>
         {RELEASED_ON ? `, released ${RELEASED_ON}` : ""}. Versions follow{" "}
@@ -45,6 +40,6 @@ export default function ChangelogPage() {
       <div className="mt-section">
         <ChangelogReleases releases={CHANGELOG} />
       </div>
-    </main>
+    </SitePage>
   );
 }

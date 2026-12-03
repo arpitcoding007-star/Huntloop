@@ -237,7 +237,7 @@ Each entry: layout → key components → states. Element behaviour: COMMAND.md 
 | Screen | Design |
 |---|---|
 | **Landing `/`** [§2.1] | Sticky nav (logo · Product · How it works · Pricing · ThemeToggle · Sign in · **Start free**). Hero: `.hl-hero` headline + sub + primary/secondary CTAs + product mock. Alternating light and inverted `#111` bands: feature strip, "a list is not the answer", animated loop diagram (single arrival, halo), Discover/Qualify/Evidence/Claim-kinds/In-control sections, plan cards (limits from `plans`), closing DomainInput, footer columns (Product, Use cases, Company, Legal-if-complete). |
-| **/for, /compare** | Header with NavActions; DomainInput twice; static comparison content; "Also for/compared to" footer links. |
+| **/for, /compare** | `SitePage`: the site header and footer shared with the home page; DomainInput twice; static comparison content; "Also for/compared to" links. |
 | **/discover** | Result card of findings (facts with source links) + "Continue with a free account"; error variants with ErrorState and a second DomainInput. |
 | **Auth** [§3] | Centered `.hl-title` card (~420 px), logo, one email field, one primary button; check-email state replaces form with Resend / Use a different address. |
 | **Onboarding** [§4] | Header (logo, ThemeToggle) + progress dots 1–5 + back link + "Finish later"; content on a 420–600 px measure; chip fields with an inference badge and "Because your site says…"; reach bar fixed under the ICP card; building = checklist rows with spinner/✓/⊖/⚠. |
