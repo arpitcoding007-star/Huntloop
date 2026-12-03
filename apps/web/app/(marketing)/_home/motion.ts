@@ -16,11 +16,20 @@ export const IDLE_MS = 6000;
  * Returns the value for the demo's `aria-live`: "polite" after a hand changed
  * it, "off" while it plays by itself, so a screen reader is not read a new
  * line every few seconds by something nobody touched.
+ *
+ * `onHover` (owner, 3 Dec 2026): play only while a mouse rests on the
+ * element, stepping once as it arrives, instead of whenever it is on screen.
+ * Touch screens have no hover, so there the demo moves only when pressed.
  */
 export function useAutoplay(
   root: RefObject<HTMLElement | null>,
   step: () => void,
-  { every, delay = 0, paused = false }: { every: number; delay?: number; paused?: boolean },
+  {
+    every,
+    delay = 0,
+    paused = false,
+    onHover = false,
+  }: { every: number; delay?: number; paused?: boolean; onHover?: boolean },
 ): "polite" | "off" {
   const latest = useRef(step);
   latest.current = step;
@@ -36,8 +45,26 @@ export function useAutoplay(
       touched = performance.now();
       setLive("polite");
     };
-    const enter = (e: PointerEvent) => e.pointerType === "mouse" && (hover = true);
-    const leave = () => (hover = false);
+    const run = () => {
+      setLive("off");
+      latest.current();
+    };
+    let hoverTimer: ReturnType<typeof setInterval> | undefined;
+    const enter = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      hover = true;
+      if (!onHover) return;
+      clearInterval(hoverTimer);
+      if (performance.now() - touched >= IDLE_MS) run();
+      hoverTimer = setInterval(() => {
+        if (document.hidden || performance.now() - touched < IDLE_MS) return;
+        run();
+      }, every);
+    };
+    const leave = () => {
+      hover = false;
+      clearInterval(hoverTimer);
+    };
     el.addEventListener("pointerdown", touch);
     el.addEventListener("keydown", touch);
     el.addEventListener("pointerenter", enter);
@@ -46,22 +73,23 @@ export function useAutoplay(
     seen.observe(el);
     let timer: ReturnType<typeof setInterval> | undefined;
     const start = setTimeout(() => {
+      if (onHover) return;
       timer = setInterval(() => {
         if (!visible || hover || document.hidden || performance.now() - touched < IDLE_MS) return;
-        setLive("off");
-        latest.current();
+        run();
       }, every);
     }, delay);
     return () => {
       clearTimeout(start);
       clearInterval(timer);
+      clearInterval(hoverTimer);
       seen.disconnect();
       el.removeEventListener("pointerdown", touch);
       el.removeEventListener("keydown", touch);
       el.removeEventListener("pointerenter", enter);
       el.removeEventListener("pointerleave", leave);
     };
-  }, [root, every, delay, paused]);
+  }, [root, every, delay, paused, onHover]);
 
   return live;
 }

@@ -81,7 +81,7 @@ Neither theme is the other inverted. They share layout, type, sizes, radii and m
 |---|---|---|
 | Ground and elevation | Warm off-white ground (`#F3F2EF`), white cards lifted by a hairline and a soft shadow | True neutral near-black (`#111`), cards lifted by value, one step each (`#1B1B1B`, `#212121`); shadows only on things that float |
 | Greys | Warm, a few degrees toward the amber, so page and accent belong together | Neutral, because warmth on near-black reads as brown |
-| Amber | Deep (`#A8640F`) so it carries white text (5.4:1); words in `#8A5208` (6.4:1) | Light (`#F2B85C`) carrying near-black ink (10.4:1); hover brightens, as a lit control does |
+| Amber | Fill `#E6A43E` carrying near-black ink (8.6:1), as Dark does; graphics `#B07A22` (3.7:1); words `#7D5519` (6.6:1) | Light (`#F2B85C`) carrying near-black ink (10.4:1); hover brightens, as a lit control does |
 | Status | Fills are graphics (about 3:1); words use the darker `-text` leaf | Fills are light enough to be words themselves |
 | A well | The ground's value inside a white card: a window onto the page | One step *up* from the card: a darker box on `#1B1B1B` reads as a hole |
 | Text | Ink `#191816`, muted `#55504A` (6.1:1 on white) | `#EDEDED`, muted `#9A9A9A` (6.1:1 on a card) |

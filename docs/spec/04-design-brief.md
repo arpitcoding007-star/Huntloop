@@ -37,7 +37,7 @@ description: Design Brief / Design System. Reproducible visual and interaction r
 | **Monochrome & Amber**: the visual direction (December 2026; Meridian's electric blue before it) | Neutral greys, one amber, hairline dividers, **thin** score rings, a very large tightly-tracked headline per marketing section dropping straight to 13–14 px body. Meridian's type, radius and spacing remain. Not skeuomorphic; almost no shadow in-app (faint `shadow-card` in light; `none` in dark). |
 | **One accent** | Amber, and only amber, marks "act on this": the primary button, the current nav row, links, the focus ring, counts of what is waiting, quota fills. Greys carry everything else. A control that cannot act, a hover, and a notice about the data are neutral (the amber budget, `docs/architecture/design-system.md`). |
 | **Epistemic colour** | amber = act · **violet = model output** (`--hl-ai*`) · **green = confirmed** (success, source-verified FACT) · **grey = UNKNOWN** · priority has its own ranked scale. Colour is never the only carrier: priority ships with a word and a dot; counts state their number. |
-| **Contrast over pixel-exactness** | Any design colour failing WCAG AA *as text* keeps its value for decoration (icons, rings, borders) while text steps up the same ramp. Light's amber is split by job: `#C27A1A` graphics only, `#A8640F` fills under white text, `#8A5208` words (6.4:1). Never loosen `e2e/a11y.spec.ts` instead. |
+| **Contrast over pixel-exactness** | Any design colour failing WCAG AA *as text* keeps its value for decoration (icons, rings, borders) while text steps up the same ramp. Light's amber is split by job: `#E6A43E` fills under near-black ink (8.6:1), `#B07A22` graphics (3.7:1), `#7D5519` words (6.6:1). Never loosen `e2e/a11y.spec.ts` instead. |
 | **Honesty of state** | Demo, unconfigured and worked-example states are always labelled (banner, `DemoFigures`, "worked example"). Unknown renders as UNKNOWN, never 0. |
 | **Reorder, never remove** | Personalisation changes order/lead, not availability. |
 | **A control either acts or says why it can't** | `pending="reason"` → `aria-disabled` + `title`. |
@@ -331,5 +331,5 @@ logo was not changed** (`BRAND_MARK_PATH`, stroke 3.4, dot r 2.8).
 | Unsubscribe page | – | **Deliberately unbranded**: the visitor received a customer's email, not one from Huntloop |
 
 Rules carried by every placement: clearspace ≥ 2 dot-diameters; minimum 16 px (24 px beside the
-wordmark); dot `#C27A1A` on light, `#F2B85C` on dark (`--hl-mark-dot`), white on a brand fill; never redrawn, rotated,
+wordmark); dot `#B07A22` on light, `#F2B85C` on dark (`--hl-mark-dot`), the brand ink on a brand fill; never redrawn, rotated,
 outlined, recoloured, or replaced by text.

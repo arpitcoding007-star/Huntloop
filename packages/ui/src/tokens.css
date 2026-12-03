@@ -521,9 +521,9 @@
 
 /* ============================================================================
    Light — Monochrome & Amber, by day. White paper on a warm off-white
-   ground, ink-dark text, and the dark theme's amber deepened to #9A5B0D so
-   it carries white text (5.4:1) and reads as a word on white (#8A5208,
-   6.4:1). The greys are warm, a few degrees toward the amber, so the page
+   ground, ink-dark text, and a bright gold fill, #E6A43E, that carries
+   near-black ink (8.6:1). Graphics take a deeper #B07A22 (3.7:1 on white)
+   and words deeper still (#7D5519, 6.6:1). The greys are warm, a few degrees toward the amber, so the page
    and the accent belong together; Dark keeps true neutrals because warmth
    on near-black reads as brown.
    ========================================================================= */
@@ -579,24 +579,27 @@
   --hl-text-inverse: #ffffff;
 
   /* ── Brand amber ──────────────────────────────────────────────────────
-     Split by job:
+     The fill is #E6A43E (owner, 3 Dec 2026). It is only 2.2:1 on white,
+     too faint for a ring or a focus outline (WCAG 1.4.11 asks 3:1), so
+     the gold is split by job:
 
-       --hl-brand-vivid  #C27A1A  graphics only: the active nav icon, dots,
-                                  rings, quota fills, the focus ring
-                                  (3.3:1 on the sidebar, 3.5 on white).
-       --hl-brand        #9A5B0D  every fill that carries white text (5.4).
-       --hl-brand-text   #8A5208  every amber word (6.4 on white).
+       --hl-brand        #E6A43E  every fill. It carries near-black ink
+                                  (8.6:1), as Dark's amber does.
+       --hl-brand-vivid  #B07A22  graphics: the active nav icon, dots, rings,
+                                  quota fills, the focus ring (3.7:1 on
+                                  white, 3.5 on the sidebar).
+       --hl-brand-text   #7D5519  every amber word (6.6 on white).
 
-     Hover and pressed step darker, so a lit button deepens under a hand. */
-  --hl-brand-vivid: #c27a1a;
-  --hl-brand: #a8640f;
-  --hl-brand-hover: #9a5b0d;
-  --hl-brand-active: #764509;
-  --hl-brand-ink: #ffffff;
-  --hl-brand-surface: #fbf0de; /* amber icon tile, selected chip */
-  --hl-brand-border: #f0d5a8;
-  /* 5.7:1 on --hl-brand-surface. */
-  --hl-brand-text: #8a5208;
+     With dark ink a lit button brightens under a hand, as in Dark. */
+  --hl-brand-vivid: #b07a22;
+  --hl-brand: #e6a43e;
+  --hl-brand-hover: #eeb252;  /* ink 9.8:1 */
+  --hl-brand-active: #d9973a; /* ink 7.5:1 */
+  --hl-brand-ink: #1a1204;
+  --hl-brand-surface: #fcf1de; /* amber icon tile, selected chip */
+  --hl-brand-border: #f5d9a8;
+  /* 5.9:1 on --hl-brand-surface. */
+  --hl-brand-text: #7d5519;
 
   /* ── AI — violet, the model's colour, as a tint (7.8:1 text) ────────── */
   --hl-ai: #7c3aed;
@@ -604,13 +607,13 @@
   --hl-ai-border: #dacbfa;
   --hl-ai-text: #5b21b6;
 
-  /* ── Brand mark — the target dot, the vivid amber (3.3:1 on the page). */
-  --hl-mark-dot: #c27a1a;
+  /* ── Brand mark — the target dot, the graphics gold (3.7:1 on white). */
+  --hl-mark-dot: #b07a22;
 
-  /* ── Attention — the brand fill: the count's white is 5.4:1 ─────────── */
-  --hl-attention: #a8640f;
-  --hl-attention-hover: #9a5b0d;
-  --hl-attention-ink: #ffffff;
+  /* ── Attention — the brand fill: the count's dark ink is 8.6:1 ──────── */
+  --hl-attention: #e6a43e;
+  --hl-attention-hover: #eeb252;
+  --hl-attention-ink: #1a1204;
 
   /* ── Status ──────────────────────────────────────────────────────────── */
   --hl-success: #2e9e67;          /* --pos */
@@ -651,7 +654,7 @@
   --hl-score-excellent-text: #0b6b50;
 
   /* ── Chart ramp — same order and intent as Dark's ────────────────────── */
-  --hl-chart-1: #c27a1a;
+  --hl-chart-1: #b07a22;
   --hl-chart-2: #7c3aed;
   --hl-chart-3: #2f6fd8;
   --hl-chart-4: #c22f36;
@@ -690,7 +693,7 @@
   --hl-toolbar-well: #efedea;
   /* A step deeper than the hover, so the current page never reads as a row
      the pointer happens to be resting on. Brand text on it is 5.2:1. */
-  --hl-nav-active: #f8e6c8;
+  --hl-nav-active: #f9e4c2;
   --hl-nav-active-ring: none;
 
   /* The chevron has to be re-declared rather than inherited, because the

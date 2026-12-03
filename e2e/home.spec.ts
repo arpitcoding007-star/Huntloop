@@ -54,8 +54,8 @@ test("finding the reasons keeps three companies, and goes back", async ({ page }
 
 test("each benefit responds", async ({ page }) => {
   const tiles = page.locator("#features");
-  /* Held still, so a toggle the test presses is not one autoplay already pressed. */
-  await tiles.getByRole("button", { name: "Pause the benefits" }).click();
+  /* A tile plays only under a resting mouse, and a press holds it for 6s,
+     so a toggle the test presses is never one autoplay already pressed. */
   await tiles.getByRole("button", { name: "Senior Accountant role" }).click();
   await tiles.getByRole("button", { name: "Series B in October" }).click();
   await expect(tiles.getByRole("img", { name: "Score 41" })).toBeVisible();
@@ -106,18 +106,20 @@ test("the dial turns by itself, and the pause button stops it", async ({ page })
   await expect(page.getByRole("button", { name: "Play the examples" })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the benefits play by themselves, and one button pauses all five", async ({ page }) => {
+test("a benefit plays only while the mouse rests on it", async ({ page }) => {
   const tiles = page.locator("#features");
-  /* Each tile plays only while it is on screen; on a phone that is one at a time. */
   const scores = tiles.locator("article").first();
   await scores.scrollIntoViewIfNeeded();
+  /* On screen but untouched: it holds still. */
+  await page.waitForTimeout(3000);
   await expect(scores.getByRole("img", { name: "Score 92" })).toBeVisible();
-  /* First step: one interval (3s) after the tile comes on screen. */
-  await expect(scores.getByRole("img", { name: "Score 71" })).toBeVisible({ timeout: 8000 });
-  await tiles.getByRole("button", { name: "Pause the benefits" }).click();
-  await scores.scrollIntoViewIfNeeded();
+  /* A resting mouse steps it at once, then every 2s. */
+  await scores.getByRole("heading").hover();
+  await expect(scores.getByRole("img", { name: "Score 71" })).toBeVisible({ timeout: 1500 });
+  /* Leaving stops it. */
+  await page.mouse.move(0, 0);
   const held = await scores.getByRole("img").first().getAttribute("aria-label");
-  await page.waitForTimeout(4000);
+  await page.waitForTimeout(3000);
   await expect(scores.getByRole("img").first()).toHaveAttribute("aria-label", held!);
 });
 
@@ -126,8 +128,8 @@ test("the loop walks itself to the approval and never approves", async ({ page }
   await loop.locator(".loopg").scrollIntoViewIfNeeded();
   const stage = loop.locator(".panh b");
   await expect(stage).toHaveText("Discover");
-  /* One stage per 3.6s while on screen. */
-  await expect(stage).toHaveText("Research", { timeout: 8000 });
+  /* One stage per 2s while on screen. */
+  await expect(stage).toHaveText("Research", { timeout: 5000 });
   await loop.getByRole("button", { name: "Pause the loop" }).click();
   await page.waitForTimeout(4500);
   await expect(stage).toHaveText("Research");

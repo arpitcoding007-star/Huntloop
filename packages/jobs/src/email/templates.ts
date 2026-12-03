@@ -29,8 +29,9 @@ const C = {
   secondary: "#3F3B37",
   muted: "#55504A",
   line: "#E3E0DB",
-  // The product fill, the light amber #A8640F: white on it is 4.7:1 (AA).
-  brand: "#A8640F",
+  // The product fill, the light gold #E6A43E; it carries near-black ink (8.6:1).
+  brand: "#E6A43E",
+  brandInk: "#1A1204",
   canvas: "#F3F2EF",
 };
 
@@ -104,7 +105,7 @@ ${block.paragraphs.map((p) => `<p style="font-size:14px;line-height:20px;color:$
 ${list}
 ${
   block.cta
-    ? `<p style="margin:20px 0 24px"><a href="${escapeHtml(block.cta.href)}" style="display:inline-block;background:${C.brand};color:#ffffff;font-size:14px;font-weight:500;text-decoration:none;padding:10px 18px;border-radius:10px">${escapeHtml(block.cta.label)}</a></p>`
+    ? `<p style="margin:20px 0 24px"><a href="${escapeHtml(block.cta.href)}" style="display:inline-block;background:${C.brand};color:${C.brandInk};font-size:14px;font-weight:500;text-decoration:none;padding:10px 18px;border-radius:10px">${escapeHtml(block.cta.label)}</a></p>`
     : ""
 }
 </td></tr>

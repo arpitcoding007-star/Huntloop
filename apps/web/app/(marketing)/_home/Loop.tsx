@@ -277,7 +277,7 @@ export function Loop() {
     cancelAnimationFrame(frame.current);
     const a = pos.current;
     const still = reducedMotion();
-    const ms = still ? 1 : Math.min(1500, 700 * Math.abs(p - a) || 1);
+    const ms = still ? 1 : Math.min(1200, 550 * Math.abs(p - a) || 1);
     if (p > a && !still)
       for (let k = Math.floor(a + 0.05); k < p; k++) {
         const timer = setTimeout(
@@ -404,11 +404,12 @@ export function Loop() {
     svg.current?.querySelector<SVGGElement>(`[data-i="${k}"]`)?.focus();
     goTo(k);
   };
-  /* Autoplay (owner, 1 Dec 2026): the loop walks itself from Discover to
-     Learn, waits there, and starts over. It never accepts or activates the
-     rule; that stays a person's press, which is the point of the last stage.
-     Once someone has accepted the finding, the loop is theirs and autoplay
-     stands aside until the next round. */
+  /* Autoplay (owner, 1 and 3 Dec 2026): the loop walks itself from Discover
+     to Learn, then carries on forward round the ring to Discover again: it
+     never runs backwards. It never accepts or activates the rule; that stays
+     a person's press, which is the point of the last stage. Once someone has
+     accepted the finding, the loop is theirs and autoplay stands aside until
+     the next round. */
   const root = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
   const live = useAutoplay(
@@ -416,10 +417,14 @@ export function Loop() {
     () => {
       if (approved > 0 || dragging.current) return;
       if (stage.current < LAST) return goTo(stage.current + 1);
-      show(0);
-      moveTo(0, () => halo(0));
+      moveTo(N, () => {
+        pos.current = 0;
+        show(0);
+        paint();
+        halo(0);
+      });
     },
-    { every: 3600, paused },
+    { every: 2000, paused },
   );
 
   const onGate = () => {
