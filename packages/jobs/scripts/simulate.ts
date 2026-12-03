@@ -271,30 +271,35 @@ console.log("\nThe learning loop, end to end (0081)");
   const icpId = (await backend.sql<{ id: string }>(`insert into icps (org_id, name, is_active, criteria) values ($1, 'Profile', true, '{"segments":["Software"]}') returning id`, [org]))[0]!.id;
   /* 120 opportunities: past the free plan's 50, which would skip the rest. */
   await backend.sql(`update organizations set plan_id = 'scale' where id = $1`, [org]);
+  /* Arms are a hash of (experiment id, company id), so both are fixed here.
+     With random ids the held-back share of each 40 drifted from run to run,
+     and an unlucky split left p just above 0.01. These ids hold back 24
+     fintech and 22 retail companies, which puts both verdicts near p = 0.001. */
+  const fixedId = (group: number, n: number) => `00000081-0000-4000-8000-${String(group).padStart(4, "0")}${String(n).padStart(8, "0")}`;
   const companies: Record<string, string[]> = { fintech: [], retail: [], other: [] };
-  for (const [industry, n] of [["fintech", 40], ["retail", 40], ["other", 40]] as const) {
+  for (const [g, [industry, n]] of ([["fintech", 40], ["retail", 40], ["other", 40]] as const).entries()) {
     for (let i = 0; i < n; i++) {
-      const [c] = await backend.sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name, industry) values ($1, $2, $3, $4) returning id`, [org, `${industry}-${i}.test`, `${industry} ${i}`, industry]);
+      const [c] = await backend.sql<{ id: string }>(`insert into companies (id, org_id, canonical_domain, name, industry) values ($1, $2, $3, $4, $5) returning id`, [fixedId(g + 1, i), org, `${industry}-${i}.test`, `${industry} ${i}`, industry]);
       companies[industry]!.push(c!.id);
     }
   }
 
   // A member approves two findings: each becomes an inactive learned rule with a pending experiment.
-  const learnedRule = async (name: string, industry: string, weight: number) => {
+  const learnedRule = async (expId: string, name: string, industry: string, weight: number) => {
     const rule = await must("rule", ws.db.from("scoring_rules").insert({
       org_id: org, name, expression: { field: "company.industry", op: "equals", value: industry },
       effect: "adjust", weight, origin: "learned", is_active: false,
     }).select("id").single()) as { id: string };
     const exp = await must("experiment", ws.db.from("learning_experiments").insert({
-      org_id: org, subject_type: "scoring_rule", subject_id: rule.id,
+      id: expId, org_id: org, subject_type: "scoring_rule", subject_id: rule.id,
       subject_snapshot: { name, effect: "adjust", weight, expression: { field: "company.industry", op: "equals", value: industry } },
       design: "segment", hypothesis: `${industry} converts ${weight > 0 ? "better" : "worse"}.`, metric: "positive",
       predicted_direction: weight > 0 ? "up" : "down", holdout_pct: 50, min_per_arm: 10, observation_days: 30, max_days: 120,
     }).select("id, status").single()) as { id: string; status: string };
     return { rule: rule.id, exp: exp.id, pending: exp.status };
   };
-  const boost = await learnedRule("Boost fintech", "fintech", 10);
-  const penalty = await learnedRule("Penalise retail", "retail", -10);
+  const boost = await learnedRule("00000081-0000-4000-a000-000000000001", "Boost fintech", "fintech", 10);
+  const penalty = await learnedRule("00000081-0000-4000-a000-000000000002", "Penalise retail", "retail", -10);
   eq("an approved change waits, untested, until its rule is switched on", [boost.pending, penalty.pending], ["pending", "pending"]);
   for (const r of [boost, penalty]) await must("activate", ws.db.from("scoring_rules").update({ is_active: true }).eq("id", r.rule).select("id"));
   const status = async (id: string) => (await backend.sql<{ status: string }>(`select status from learning_experiments where id = $1`, [id]))[0]!.status;
