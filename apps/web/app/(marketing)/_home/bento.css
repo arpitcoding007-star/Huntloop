@@ -117,7 +117,6 @@
     flex-direction: column;
     justify-content: center;
     gap: 2px;
-    margin: 0 -10px;
   }
   .hls button {
     display: flex;
@@ -132,6 +131,10 @@
     text-align: left;
     transition: background 0.2s, color 0.2s;
   }
+  /* The ring sits inside the row, so it never meets the card edge. */
+  .hls button:focus-visible {
+    outline-offset: -2px;
+  }
   .hls button:hover {
     background: var(--hl-hover);
   }
@@ -144,7 +147,7 @@
     width: 6px;
     height: 6px;
     margin-left: auto;
-    border-radius: 2px;
+    border-radius: 50%;
     background: var(--hl-border-strong);
     transition: background 0.3s;
   }
@@ -884,7 +887,7 @@
     height: 22px;
     place-items: center;
     border: 1px solid var(--hl-brand-border);
-    border-radius: 5px;
+    border-radius: 50%;
     background: var(--hl-brand-surface);
     color: var(--hl-brand-text);
     font-size: 11px;
@@ -1435,7 +1438,7 @@
     height: 24px;
     place-items: center;
     border: 1.5px solid var(--hl-border-strong);
-    border-radius: 5px;
+    border-radius: 50%;
     background: var(--hl-surface);
   }
   .pt.sent {
@@ -1624,7 +1627,7 @@
     height: 20px;
     margin: -10px;
     border: 1px dashed var(--hl-brand-vivid);
-    border-radius: 5px;
+    border-radius: 50%;
     opacity: 0.7;
     animation: bx-pop 0.45s var(--ease) var(--t) backwards;
   }
