@@ -67,7 +67,7 @@ export function PriorityBadge({
       /* The reference's priority chip (board 02): a pill, 12px / 600, a
          filled 6px dot in the scale's fill and the word in its text leaf. */
       triggerClassName={cn(
-        "inline-flex items-center gap-1.5 rounded-full border font-semibold whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-[5px] border font-semibold whitespace-nowrap",
         size === "sm" ? "h-5 px-2 text-micro" : "h-6 px-2.5 text-caption",
         STYLES[priority],
       )}

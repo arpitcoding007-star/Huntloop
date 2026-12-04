@@ -2,6 +2,7 @@
 
 import { useRef, type KeyboardEvent } from "react";
 import { cn } from "../utils/cn";
+import { SlideIndicator } from "./SlideIndicator";
 
 export interface TabItem<K extends string = string> {
   key: K;
@@ -42,8 +43,9 @@ export function Tabs<K extends string>({ label, items, value, onChange, panelId,
     <div
       role="tablist"
       aria-label={label}
-      className={cn("-mx-1 flex gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}
+      className={cn("group/tabs relative -mx-1 flex gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}
     >
+      <SlideIndicator memoryKey={`tabs:${label}`} activeKey={value} className="rounded-md bg-brand-surface" />
       {items.map((t, i) => {
         const on = t.key === value;
         return (
@@ -57,11 +59,13 @@ export function Tabs<K extends string>({ label, items, value, onChange, panelId,
             aria-selected={on}
             aria-controls={panelId}
             tabIndex={on ? 0 : -1}
+            data-active={on ? "true" : undefined}
             onClick={() => onChange(t.key)}
             onKeyDown={(e) => move(e, i)}
             className={cn(
-              "hl-focusable shrink-0 rounded-md px-3 py-1.5 text-ui whitespace-nowrap transition-colors duration-(--hl-duration-fast) pointer-coarse:py-2",
-              on ? "bg-brand-surface font-medium text-brand-text" : "text-fg-muted hover:text-fg-secondary",
+              "hl-press hl-focusable relative shrink-0 rounded-md px-3 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2",
+              on
+                ? "bg-brand-surface font-medium text-brand-text group-data-slid/tabs:bg-transparent" : "text-fg-muted hover:text-fg-secondary",
             )}
           >
             {t.label}

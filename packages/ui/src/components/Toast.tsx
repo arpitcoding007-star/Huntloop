@@ -159,7 +159,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastRecord; onDismiss: () => 
         // region spans the bottom of the viewport and must not swallow
         // clicks meant for the page behind it.
         "pointer-events-auto flex w-full max-w-[380px] items-start gap-3 rounded-lg border border-line bg-surface p-3 shadow-popover",
-        "motion-safe:animate-[hl-toast-in_var(--hl-duration-slow)_var(--hl-ease-emphasis)]",
+        "motion-safe:animate-[hl-toast-in_440ms_var(--hl-spring)]",
       )}
     >
       <Icon className={cn("mt-px size-4 shrink-0", className)} strokeWidth={1.75} aria-hidden />

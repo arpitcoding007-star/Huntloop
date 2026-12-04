@@ -98,7 +98,11 @@ export function NotificationBell({
     <>
       <Bell className="size-4" strokeWidth={1.75} />
       {bell.badge && (
-        <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-attention px-1 text-micro font-semibold text-attention-ink">
+        /* Re-keyed on the count, so a new arrival pops it (tokens.css). */
+        <span
+          key={bell.badge}
+          className="hl-badge-pop absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-[5px] bg-attention px-1 text-micro font-semibold text-attention-ink"
+        >
           {bell.badge}
         </span>
       )}
@@ -191,7 +195,7 @@ export function NotificationBell({
                   setCategory(c.id);
                   load(c.id, unreadOnly);
                 }}
-                className="hl-focusable h-7 shrink-0 rounded-full border border-line px-2.5 text-caption text-fg-secondary hover:bg-hover aria-selected:border-brand-border aria-selected:bg-brand-surface aria-selected:text-brand-text"
+                className="hl-focusable h-7 shrink-0 rounded-[8px] border border-line px-2.5 text-caption text-fg-secondary hover:bg-hover aria-selected:border-brand-border aria-selected:bg-brand-surface aria-selected:text-brand-text"
               >
                 {c.label}
               </button>

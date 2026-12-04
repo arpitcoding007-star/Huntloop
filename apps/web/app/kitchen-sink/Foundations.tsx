@@ -93,7 +93,7 @@ const RADII: [string, string][] = [
   ["callout · 14", "rounded-callout"],
   ["lg · 20", "rounded-lg"],
   ["xl · 28", "rounded-xl"],
-  ["control · capsule", "rounded-control"],
+  ["control · 8", "rounded-control"],
 ];
 
 const SHADOWS: [string, string][] = [

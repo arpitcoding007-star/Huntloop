@@ -77,7 +77,7 @@ export function SetupCard({ state }: { state: OnboardingState }) {
                 <li key={m.label} className="flex items-start gap-2">
                   <span
                     aria-hidden
-                    className="mt-1 size-3.5 shrink-0 rounded-full border border-line bg-surface"
+                    className="mt-1 size-3.5 shrink-0 rounded-[4px] border border-line bg-surface"
                   />
                   <span className="min-w-0 text-ui leading-normal">
                     <Link

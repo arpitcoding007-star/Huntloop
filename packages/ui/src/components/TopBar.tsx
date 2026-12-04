@@ -161,7 +161,7 @@ export function SidebarSearch({ onClick, shortcut }: { onClick: () => void; shor
       aria-label="Search or jump to"
       aria-haspopup="dialog"
       aria-keyshortcuts="Meta+K Control+K"
-      className="hl-focusable flex h-10 w-full items-center gap-2.5 rounded-[14px] bg-well px-3 text-ui text-fg-muted shadow-inset transition-colors duration-(--hl-duration-fast) ease-out-hl hover:text-fg-secondary"
+      className="hl-focusable flex h-10 w-full items-center gap-2.5 rounded-[8px] bg-well px-3 text-ui text-fg-muted shadow-inset transition-colors duration-(--hl-duration-fast) ease-out-hl hover:text-fg-secondary"
     >
       <Search className="size-4 shrink-0" strokeWidth={1.75} />
       <span className="flex-1 truncate text-left">Search</span>
@@ -212,7 +212,7 @@ export function Avatar({
   return (
     <div
       className={cnOverride(
-        "flex size-7 items-center justify-center overflow-hidden rounded-full bg-ai-surface text-micro font-semibold text-ai-text",
+        "flex size-7 items-center justify-center overflow-hidden rounded-[8px] bg-ai-surface text-micro font-semibold text-ai-text",
         className,
       )}
     >

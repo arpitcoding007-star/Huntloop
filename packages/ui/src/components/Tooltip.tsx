@@ -66,7 +66,8 @@ export function Tooltip({ label, shortcut, side = "bottom", align = "center", ch
           aria-hidden
           className={cn(
             "pointer-events-none absolute z-(--hl-z-popover) flex items-center gap-1.5 rounded-sm bg-fg px-2 py-1 text-caption whitespace-nowrap text-canvas shadow-popover",
-            side === "bottom" ? "top-full mt-1.5" : "bottom-full mb-1.5",
+            "hl-enter-tip",
+            side === "bottom" ? "top-full mt-1.5 origin-top" : "bottom-full mb-1.5 origin-bottom [--hl-enter-y:4px]",
             align === "center" ? "left-1/2 -translate-x-1/2" : align === "start" ? "left-0" : "right-0",
           )}
         >

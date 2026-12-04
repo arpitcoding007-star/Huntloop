@@ -98,7 +98,7 @@ export function AboutYouForm({
               <label
                 key={option.value}
                 className={[
-                  "hl-focusable-within inline-flex h-9 cursor-pointer items-center rounded-full border px-3.5 text-ui transition-colors duration-(--hl-duration-fast)",
+                  "hl-focusable-within inline-flex h-9 cursor-pointer items-center rounded-[8px] border px-3.5 text-ui transition-colors duration-(--hl-duration-fast)",
                   selected
                     ? "border-brand-border bg-brand-surface font-medium text-brand-text"
                     : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover",

@@ -242,11 +242,9 @@ export function LoadingSkeleton({
           aria-hidden
           style={{ height: rowHeight }}
           className={cn(
-            "rounded-md bg-surface",
-            // The pulse is the one place motion is decorative rather than
-            // informative, so it is the first thing to go under
-            // prefers-reduced-motion.
-            "animate-pulse motion-reduce:animate-none",
+            // A sheen travelling across (tokens.css), still under reduced
+            // motion: decorative motion is the first thing to go.
+            "hl-skeleton rounded-md",
           )}
         />
       ))}

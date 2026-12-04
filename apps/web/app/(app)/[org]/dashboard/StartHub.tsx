@@ -138,13 +138,13 @@ export function StartHub({
           {actions.length > 0 && (
             <div>
               <h3 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Start with</h3>
-              <ul className="mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3">
+              <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3">
                 {actions.map((a, i) => (
                   <li key={a.key}>
                     <Link
                       href={a.href}
                       className={[
-                        "hl-focusable block h-full rounded-md border px-3 py-2.5 transition-colors duration-(--hl-duration-fast)",
+                        "hl-lift hl-focusable block h-full rounded-md border px-3 py-2.5 transition-colors duration-(--hl-duration-fast)",
                         i === 0 ? "border-brand-border bg-brand-surface hover:border-brand-vivid" : "border-line hover:border-brand-border hover:bg-hover",
                       ].join(" ")}
                     >
@@ -166,7 +166,7 @@ export function StartHub({
                     <span
                       aria-hidden
                       className={[
-                        "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
+                        "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-[5px] border",
                         m.done ? "border-success-border bg-success-surface text-success-text" : "border-line-strong",
                       ].join(" ")}
                     >

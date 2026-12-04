@@ -526,6 +526,7 @@ export function OpportunityTable({
           ]}
           scope={scope}
           onScopeChange={setScope}
+          matches={rows.length}
           selectionCount={selected.length}
           selectionActions={
             <>

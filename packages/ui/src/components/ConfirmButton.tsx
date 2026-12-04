@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import { Button, type ButtonSize } from "./Button";
 import { cn } from "../utils/cn";
 
@@ -122,8 +122,12 @@ export function ConfirmButton({
           /* Invisible hit-area expansion: 32px visible, 48px tappable. The
              row height stays where the design system put it. */
           "relative after:absolute after:-inset-2 after:content-['']",
+          /* Arming squashes the button once as it turns red, and a hairline
+             drains along its foot for as long as it stays armed. */
+          armed && !pending && "hl-armed",
           className,
         )}
+        style={armed ? ({ ["--hl-arm-ms" as string]: `${armedMs}ms` } as CSSProperties) : undefined}
         onClick={() => {
           if (!armed) {
             setArmed(true);

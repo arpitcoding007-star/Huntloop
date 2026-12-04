@@ -119,18 +119,31 @@ export function ThemeToggle({ className }: { className?: string }) {
     return <div className={cn("h-9 w-[66px] rounded-md", className)} aria-hidden />;
   }
 
+  const index = Math.max(0, OPTIONS.findIndex((o) => o.value === preference));
+
   return (
     <div
       role="radiogroup"
       aria-label="Theme"
-      /* A raised pill on the chrome, with the chosen option sitting in the
-         toolbar-hover tint — the same value a hover lands on, so selecting
-         an option reads as the hover staying put. */
+      /* A capsule track with one raised knob, the reference's Theme Switch:
+         the knob slides to the choice and stretches toward it on the way,
+         then lands round. The buttons sit over it and only carry the icons. */
       className={cn(
-        "inline-flex h-9 items-center gap-0.5 rounded-md border border-line-subtle bg-surface p-[3px] shadow-raised",
+        /* No position of its own: callers place it (`absolute` on the auth
+           pages). The knob is positioned in the inner row instead. */
+        "inline-flex h-9 items-center rounded-control bg-well p-[3px] shadow-inset",
         className,
       )}
     >
+      <div className="relative flex items-center gap-0.5">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute top-0 left-0 size-7 pointer-coarse:size-8 transition-[translate] duration-(--hl-duration-slow) ease-emphasis motion-reduce:transition-none"
+        style={{ translate: `calc(${index} * (100% + 2px)) 0` }}
+      >
+        {/* Re-keyed on every choice so the stretch replays. */}
+        <span key={preference} className="hl-stretch block size-full rounded-[6px] bg-raised shadow-raised" />
+      </span>
       {OPTIONS.map(({ value, label, icon: Icon }) => {
         const active = preference === value;
         return (
@@ -142,10 +155,8 @@ export function ThemeToggle({ className }: { className?: string }) {
             title={label}
             onClick={() => setPreference(value)}
             className={cn(
-              "hl-focusable flex size-7 pointer-coarse:size-8 items-center justify-center rounded-tile transition-colors duration-(--hl-duration-fast)",
-              active
-                ? "bg-toolbar-hover text-fg"
-                : "text-fg-muted hover:bg-toolbar-hover hover:text-fg",
+              "hl-focusable relative flex size-7 pointer-coarse:size-8 items-center justify-center rounded-[6px] transition-colors duration-(--hl-duration-fast)",
+              active ? "text-fg" : "text-fg-muted hover:text-fg",
             )}
           >
             <Icon className="size-4" strokeWidth={1.75} />
@@ -153,6 +164,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           </button>
         );
       })}
+      </div>
     </div>
   );
 }

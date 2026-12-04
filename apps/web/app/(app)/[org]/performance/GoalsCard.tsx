@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, Card, CardBody, CardHeader, Field, FormMessage, Input } from "@huntloop/ui";
+import { Button, Card, CardBody, CardHeader, Field, FormMessage, Stepper } from "@huntloop/ui";
 import { Pencil } from "lucide-react";
 import type { GoalProgress } from "../../../../lib/performance/compute";
 import { saveGoalsAction } from "./actions";
@@ -62,12 +62,12 @@ export function GoalsCard({
           <div className="flex flex-wrap items-end gap-3 rounded-md border border-line bg-canvas p-3">
             <Field label="Touches per week, per person" error={errors.touchesPerWeek} className="w-[200px]">
               {(f) => (
-                <Input {...f} type="number" min={1} max={500} value={touches} disabled={pending} onChange={(e) => setTouches(e.target.value)} />
+                <Stepper {...f} min={1} max={500} value={touches} disabled={pending} onValueChange={setTouches} />
               )}
             </Field>
             <Field label="Meetings per month, per person" error={errors.meetingsPerMonth} className="w-[220px]">
               {(f) => (
-                <Input {...f} type="number" min={1} max={200} value={meetings} disabled={pending} onChange={(e) => setMeetings(e.target.value)} />
+                <Stepper {...f} min={1} max={200} value={meetings} disabled={pending} onValueChange={setMeetings} />
               )}
             </Field>
             <div className="flex items-center gap-2 pb-0.5">

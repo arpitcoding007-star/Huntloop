@@ -14,8 +14,10 @@ import { SignOutButton } from "../../_components/SignOutButton";
  */
 export default function WelcomeLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-canvas">
-      <header className="border-b border-line-subtle bg-panel">
+    <div className="min-h-screen">
+      {/* The bar sits on the stage; the steps sit on a raised sheet below,
+          the app's slab, from `sm`. */}
+      <header>
         {/* The lockup centred (logo board: auth, onboarding and /discover),
             with the theme control held to the right edge. */}
         <div className="mx-auto grid max-w-[860px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-6 py-3">
@@ -29,7 +31,7 @@ export default function WelcomeLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="mx-auto max-w-[860px] px-6 py-8">
+      <div className="mx-auto max-w-[860px] px-6 py-8 sm:mb-10 sm:rounded-xl sm:bg-slab sm:px-10 sm:py-10 sm:shadow-slab sm:[--hl-canvas:var(--hl-slab)]">
         <OnboardingProgress />
         <div className="mt-8">{children}</div>
       </div>

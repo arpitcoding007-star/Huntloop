@@ -121,7 +121,7 @@ export function AssistantPanel({
     <aside
       aria-label="AI Assistant"
       style={{ ["--hl-assistant-w" as string]: `${width}px` }}
-      className="fixed inset-0 z-(--hl-z-drawer) flex flex-col bg-panel lg:relative lg:inset-auto lg:w-(--hl-assistant-w) lg:shrink-0 lg:border-l lg:border-line-subtle print:hidden"
+      className="fixed inset-0 z-(--hl-z-drawer) flex flex-col bg-panel lg:relative lg:inset-auto lg:my-2 lg:mr-2 lg:w-(--hl-assistant-w) lg:shrink-0 lg:rounded-xl lg:bg-slab lg:shadow-slab lg:[--hl-canvas:var(--hl-slab)] print:hidden"
     >
       {/* A button so it is reachable and announced; arrow keys resize. */}
       <button

@@ -212,6 +212,7 @@ export function CompanyManager({
           ]}
           scope={scope}
           onScopeChange={setScope}
+          matches={rows.length}
         />
         <div className="mt-2">
           <SavedViews

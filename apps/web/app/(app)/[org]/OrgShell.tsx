@@ -17,7 +17,6 @@ import {
   SidebarQuota,
   TopBar,
   TopBarSearch,
-  SidebarSearch,
   sectionHasPanel,
   type JumpToGroup,
   type TopBarSide,
@@ -118,10 +117,14 @@ export function OrgShell({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     el.animate(
       [
-        { opacity: 0.35, transform: "translateY(4px)" },
+        { opacity: 0.3, transform: "translateY(10px) scale(0.995)" },
         { opacity: 1, transform: "none" },
       ],
-      { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      /* The shared spring (tokens.css): the page rises and settles. */
+      {
+        duration: 460,
+        easing: getComputedStyle(document.documentElement).getPropertyValue("--hl-spring").trim() || "cubic-bezier(0.16, 1, 0.3, 1)",
+      },
     );
   }, [pathname]);
   /** The jump-to palette. Opened from the top bar's search field; the
@@ -300,10 +303,6 @@ export function OrgShell({
      sidebar lit, for the pages that sit in two (Product, ICP). */
   const trail = trailFor(pathname, activeSection?.id as SectionId | undefined);
   const compactSwitcher = side === "rail";
-  /* With the panel showing (lg and up), the workspace tile and the search
-     well move to its top, as in the reference; the top bar keeps them
-     whenever the panel is not there. */
-  const inPanel = side === "panel";
 
   /* The drawer closes once a page is chosen: below lg it covers the page. */
   const [drawnAt, setDrawnAt] = useState(pathname);
@@ -371,7 +370,7 @@ export function OrgShell({
            * alone, centred over the rail; the name stays in its accessible
            * name.
            */
-          <div className={["flex min-w-0 items-center gap-0.5", inPanel ? "lg:hidden" : ""].join(" ")}>
+          <div className="flex min-w-0 items-center gap-0.5">
             <WorkspaceSwitcher
               org={org}
               orgName={chrome.orgName}
@@ -408,9 +407,7 @@ export function OrgShell({
           )
         }
         command={
-          <div className={inPanel ? "contents lg:hidden" : "contents"}>
-            <TopBarSearch onClick={() => setJumpOpen(true)} />
-          </div>
+          <TopBarSearch onClick={() => setJumpOpen(true)} />
         }
         end={
           <>
@@ -429,7 +426,7 @@ export function OrgShell({
                 aria-keyshortcuts="Meta+J Control+J"
                 title="AI Assistant (⌘J)"
                 className={[
-                  "hl-focusable mr-1 inline-flex h-7 max-sm:hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-tile px-2.5 text-ui font-medium transition-colors duration-(--hl-duration-fast)",
+                  "hl-focusable mr-1 inline-flex h-8 max-sm:hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-3 text-ui font-medium transition-[background-color,box-shadow] duration-(--hl-duration-fast)",
                   askOpen ? "bg-brand-surface text-brand-text ring-1 ring-brand-border" : "bg-brand-surface text-brand-text ring-1 ring-brand-border/60 hover:ring-brand-border",
                 ].join(" ")}
               >
@@ -511,22 +508,7 @@ export function OrgShell({
             railSelects={navOpen}
             jumpTo={jumpTo}
             className="h-full"
-            panelHeader={
-              inPanel && (
-                <>
-                  <WorkspaceSwitcher
-                    org={org}
-                    orgName={chrome.orgName}
-                    planLabel={chrome.planLabel}
-                    role={access.role}
-                    compact={false}
-                    hideOnPhone={false}
-                    variant="panel"
-                  />
-                  <SidebarSearch onClick={() => setJumpOpen(true)} />
-                </>
-              )
-            }
+            onPinPanel={collapsed ? togglePanel : undefined}
             panelFooter={
               /* Omitted, not zeroed, when the plan is unlimited or unknown —
                a meter with no maximum is a bar that can only be empty. */

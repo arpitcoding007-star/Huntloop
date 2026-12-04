@@ -235,7 +235,7 @@ export function HoverPanel({
             maxHeight: placement.maxHeight,
           }}
           className={cn(
-            "z-(--hl-z-drawer) overflow-y-auto rounded-lg border border-line bg-panel p-3",
+            "hl-enter-pop origin-top z-(--hl-z-drawer) overflow-y-auto rounded-lg border border-line bg-panel p-3",
             /* Was a literal `0 8px 24px rgba(0,0,0,0.4)`, which is a dark-theme
                shadow painted over the light theme's cream panels as a grey
                smudge. `shadow-popover` is the two-part token — contact plus

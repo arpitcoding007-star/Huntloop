@@ -56,6 +56,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    * sets the label; this only changes the shape of the moment.
    */
   done?: boolean;
+  /**
+   * With `done`: a capsule that buds out of the top of the button and
+   * floats above it for a moment, the reference's Liquid Copy, e.g. the
+   * link that just went to the clipboard.
+   */
+  doneNote?: string;
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
@@ -65,7 +71,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
      amber on near-black read as a brown smear (the amber budget,
      tokens.css). */
   primary:
-    "bg-action text-action-ink border border-transparent shadow-action hover:bg-action-hover active:bg-action-active disabled:bg-surface-active disabled:text-fg-muted disabled:shadow-none aria-disabled:bg-surface-active aria-disabled:text-fg-muted aria-disabled:shadow-none",
+    "bg-action text-action-ink border border-transparent shadow-action hover:bg-action-hover active:bg-action-active disabled:bg-surface-active disabled:text-fg-muted disabled:shadow-inset aria-disabled:bg-surface-active aria-disabled:text-fg-muted aria-disabled:shadow-inset",
   /* The reference outline: a hairline and no shadow — the lift is the
      primary's alone, so the one button that matters reads first. Hover and
      press are neutral steps; they used to take the amber border and the
@@ -104,10 +110,6 @@ const SIZES: Record<ButtonSize, string> = {
   xl: "h-[46px] px-[22px] text-lead gap-2",
 };
 
-/* The press — Meridian's half-pixel of travel. Enough to feel like a key
-   going down, and off under `prefers-reduced-motion` all the same. */
-const PRESS = "active:translate-y-[0.5px] motion-reduce:active:translate-y-0";
-
 /* Square, at the height the size already sets. A lookup rather than the
    nested ternary this replaces, which silently gave `xl` the `md` width
    the moment `xl` was added — the failure mode of a ternary chain with a
@@ -129,6 +131,7 @@ export function Button({
   href,
   linkComponent: Link = Anchor,
   done = false,
+  doneNote,
   onClick,
   ...rest
 }: ButtonProps) {
@@ -140,10 +143,9 @@ export function Button({
      a large one `rounded-md` and its 12px radius, and CSS order decided. */
   const base = cn(
     "hl-focusable inline-flex shrink-0 items-center justify-center rounded-control font-medium whitespace-nowrap",
-    "transition-[background-color,border-color,color,box-shadow,transform] duration-(--hl-duration-fast) ease-out-hl",
-    PRESS,
-    /* A control that cannot act must not animate as though it did. */
-    "disabled:active:translate-y-0 aria-disabled:active:translate-y-0",
+    /* tokens.css: colours ease, the press springs (gives fast, returns
+       with a small overshoot). Off under reduced motion. */
+    "hl-press",
     /* Primary repaints itself neutral when disabled (VARIANTS) and stays
        fully opaque so its label is legible; the rest fade. No
        pointer-events-none: a `pending` button explains itself on hover. */
@@ -167,6 +169,15 @@ export function Button({
         Icon && <Icon className="size-4 shrink-0" strokeWidth={1.75} />
       )}
       {children}
+      {done && doneNote && (
+        <span
+          aria-hidden
+          className="hl-bud flex max-w-64 items-center gap-1.5 rounded-[8px] bg-raised px-2.5 py-1 text-micro font-medium whitespace-nowrap text-fg shadow-raised"
+        >
+          <span className="size-1.5 shrink-0 rounded-full bg-done" />
+          <span className="truncate">{doneNote}</span>
+        </span>
+      )}
     </>
   );
 

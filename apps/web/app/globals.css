@@ -177,3 +177,92 @@
     }
   }
 }
+
+/* Liquid Copy: a capsule buds out of the top of the button and settles
+   above it, saying what landed on the clipboard. */
+@keyframes hl-bud {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.4, 0.7); }
+  45% { opacity: 1; transform: translate(-50%, -3px) scale(1.06, 0.94); }
+  70% { transform: translate(-50%, 1px) scale(0.98, 1.02); }
+  85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -4px) scale(1); }
+}
+@utility hl-bud {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translate(-50%, 0);
+  opacity: 0;
+  pointer-events: none;
+  animation: hl-bud 1700ms var(--hl-ease-out) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* An armed delete: it squashes once as it turns red, and a hairline along
+   its foot drains for as long as the second click is still taken. */
+@keyframes hl-arm {
+  0% { transform: scale(0.92, 1.06); }
+  45% { transform: scale(1.05, 0.95); }
+  100% { transform: scale(1); }
+}
+@keyframes hl-drain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+@utility hl-armed {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: auto 10px 3px;
+    height: 2px;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.55;
+    transform-origin: left;
+    animation: hl-drain var(--hl-arm-ms, 4000ms) linear forwards;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hl-arm 360ms var(--hl-ease-emphasis);
+  }
+}
+
+/* Theme Switch: the knob stretches toward where it is going, then snaps
+   back to round as it lands. */
+@keyframes hl-stretch {
+  0% { transform: scaleX(1); }
+  40% { transform: scaleX(1.45) scaleY(0.9); }
+  100% { transform: scaleX(1); }
+}
+@utility hl-stretch {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hl-stretch 420ms var(--hl-ease-emphasis);
+  }
+}
+
+/* Cart Stepper: the new number rolls in from the side it came from, and
+   a "+1" floats off the control. */
+@keyframes hl-float {
+  0% { opacity: 0; transform: translateY(4px); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
+@utility hl-float {
+  pointer-events: none;
+  animation: hl-float 700ms var(--hl-ease-out) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+/* A field is a well pressed into the surface, as in the reference: every
+   `bg-field` takes the inset shadow, except while it shows the focus ring
+   (also a box-shadow). */
+@layer components {
+  .bg-field:not(:focus-visible) {
+    box-shadow: var(--hl-shadow-inset);
+  }
+}

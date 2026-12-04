@@ -306,6 +306,7 @@ function IssuedLink({ url, email, emailed = false }: { url: string; email: strin
           variant="secondary"
           icon={Copy}
           done={copied}
+          doneNote={url.replace(/^https?:\/\//, "")}
           onClick={() => {
             navigator.clipboard?.writeText(url).then(
               () => {
@@ -463,6 +464,7 @@ function InvitationRow({
             variant="ghost"
             icon={Copy}
             done={copied}
+            doneNote={invitation.url.replace(/^https?:\/\//, "")}
             onClick={() =>
               navigator.clipboard?.writeText(invitation.url).then(
                 () => {

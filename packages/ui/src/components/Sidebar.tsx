@@ -7,9 +7,10 @@ import {
   useRef,
   useState,
   type ComponentType,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Pin } from "lucide-react";
 import { cn } from "../utils/cn";
 import { Anchor, type LinkComponent } from "../utils/link";
 import { Badge, type BadgeVariant } from "./Badge";
@@ -125,6 +126,11 @@ export interface SidebarProps {
   /** Pinned to the bottom of the rail, under the footer sections. */
   railFooter?: ReactNode;
   /**
+   * Given while the panel is collapsed: the peek (see below) shows a pin
+   * that calls this, turning the peeked panel into the pinned one.
+   */
+  onPinPanel?: () => void;
+  /**
    * Router-aware link component, e.g. `next/link`. Defaults to a plain `<a>`.
    * See utils/link.ts — this is the seam that keeps the package
    * framework-agnostic without leaving the app on full page reloads.
@@ -165,6 +171,7 @@ export function Sidebar({
   panelFooter,
   panelHeader,
   railFooter,
+  onPinPanel,
   linkComponent: Link = Anchor,
   className,
 }: SidebarProps) {
@@ -192,9 +199,11 @@ export function Sidebar({
   const owners = all.filter((s) => s.items.some((i) => i.href === activeHref));
   const routeSection =
     owners.find((s) => s.id === previewId) ?? owners.find((s) => s.id === stickyId) ?? owners[0];
+  const [peekId, setPeekId] = useState<string | null>(null);
   if (activeHref !== seenHref) {
     setSeenHref(activeHref);
     setPreviewId(null);
+    setPeekId(null);
   }
   if (routeSection && routeSection.id !== stickyId) setStickyId(routeSection.id);
   const shown = all.find((s) => s.id === previewId) ?? routeSection;
@@ -230,6 +239,108 @@ export function Sidebar({
     .filter(({ item }) => !item.unbuilt && !seen.has(item.href) && !!seen.add(item.href))
     .map(({ item, group }) => ({ label: item.label, href: item.href, icon: item.icon, group }));
 
+  const panelVisible = panelOpen && hasPanel(shown);
+
+  /* ── Peek ───────────────────────────────────────────────────────────────
+     With the panel hidden (collapsed, or a page with no panel), resting the
+     mouse on a rail icon slides that section's panel out over the page.
+     Desktop mouse only: touch has the drawer, the keyboard has the links.
+
+     The guard against the wrong section: once a peek is open, the pointer
+     will cross other icons on its way to the panel, and a hand drifting
+     down a few pixels must not swap what it was reaching for. So a switch
+     waits for a short dwell, and while the pointer is still travelling
+     inside the triangle from it to the panel's left edge ("menu aim") it
+     does not switch at all until the pointer stops. */
+  const canPeek = !panelVisible && !railSelects;
+  const peek = canPeek ? all.find((s) => s.id === peekId) : undefined;
+  const peekOpen = !!peek && hasPanel(peek);
+  const peekRef = useRef<HTMLDivElement>(null);
+  const openTimer = useRef<number | undefined>(undefined);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const trail = useRef<{ x: number; y: number }[]>([]);
+  const hoverId = useRef<string | null>(null);
+  const peekNow = useRef<string | null>(null);
+  peekNow.current = peekOpen ? peek!.id : null;
+
+  const clearOpen = () => {
+    window.clearTimeout(openTimer.current);
+    openTimer.current = undefined;
+  };
+  const clearClose = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = undefined;
+  };
+  useEffect(
+    () => () => {
+      window.clearTimeout(openTimer.current);
+      window.clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+  useEffect(() => {
+    if (!peekOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPeekId(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [peekOpen]);
+
+  const wideMouse = (e: { pointerType: string }) =>
+    e.pointerType === "mouse" && window.matchMedia("(min-width: 64rem)").matches;
+
+  /** Is the pointer still heading for the open peek? */
+  const aiming = () => {
+    const el = peekRef.current;
+    const pts = trail.current;
+    if (!el || pts.length < 2) return false;
+    const r = el.getBoundingClientRect();
+    const prev = pts[0]!;
+    const cur = pts[pts.length - 1]!;
+    if (cur.x >= r.left || cur.x <= prev.x) return false;
+    const slope = (a: { x: number; y: number }, b: { x: number; y: number }) => (b.y - a.y) / (b.x - a.x);
+    const top = { x: r.left, y: r.top - 40 };
+    const bottom = { x: r.left, y: r.bottom + 40 };
+    return slope(cur, top) < slope(prev, top) && slope(cur, bottom) > slope(prev, bottom);
+  };
+
+  const onRailEnter = (s: NavSection, e: { pointerType: string }) => {
+    if (!canPeek || !wideMouse(e)) return;
+    hoverId.current = s.id;
+    clearClose();
+    clearOpen();
+    const target = hasPanel(s) ? s.id : null;
+    if (target === peekNow.current) return;
+    const switching = peekNow.current !== null;
+    const attempt = (delay: number) => {
+      const from = trail.current[trail.current.length - 1];
+      openTimer.current = window.setTimeout(() => {
+        if (hoverId.current !== s.id) return;
+        const moved = trail.current[trail.current.length - 1] !== from;
+        if (switching && moved && aiming()) return attempt(120);
+        setPeekId(target);
+      }, delay);
+    };
+    attempt(switching ? 200 : 140);
+  };
+  const onRailLeave = (s: NavSection) => {
+    if (hoverId.current === s.id) hoverId.current = null;
+    clearOpen();
+  };
+  const navPointer = {
+    onPointerMove: (e: ReactPointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      trail.current = [...trail.current.slice(-2), { x: e.clientX, y: e.clientY }];
+    },
+    onPointerEnter: () => clearClose(),
+    onPointerLeave: (e: ReactPointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      hoverId.current = null;
+      clearOpen();
+      clearClose();
+      closeTimer.current = window.setTimeout(() => setPeekId(null), 300);
+    },
+  };
+
   const renderRail = (s: NavSection) => {
     const href = firstHref(s);
     const selected = s.id === shown?.id;
@@ -239,6 +350,9 @@ export function Sidebar({
         section={s}
         href={href}
         selected={selected}
+        peeked={peekOpen && peek!.id === s.id}
+        onPointerEnter={(e) => onRailEnter(s, e)}
+        onPointerLeave={() => onRailLeave(s)}
         current={s.id === routeSection?.id}
         Link={Link}
         onSelect={
@@ -253,15 +367,48 @@ export function Sidebar({
     );
   };
 
-  const panelVisible = panelOpen && hasPanel(shown);
+  /* The section's title and pages: the pinned panel and the peek share it. */
+  const panelBody = (s: NavSection, pin?: ReactNode) => (
+    <div className="flex h-full w-(--hl-sidebar-panel) flex-col lg:w-[calc(var(--hl-sidebar-panel)-0.5rem)]">
+      {panelHeader && !pin && (
+        <div className="flex shrink-0 flex-col gap-2 px-3 pt-3 max-lg:hidden">{panelHeader}</div>
+      )}
+      <div className={cn("relative shrink-0 px-5 pb-3", panelHeader && !pin ? "pt-5 lg:pt-4" : "pt-5", pin ? "pr-12" : undefined)}>
+        <h2 className="truncate text-section leading-[1.2] font-semibold tracking-[-0.022em] text-fg">
+          {s.title ?? s.label}
+        </h2>
+        {s.description && <p className="mt-1 text-caption leading-[1.45] text-fg-muted">{s.description}</p>}
+        {pin}
+      </div>
+      <ul
+        aria-label={s.title ?? s.label}
+        className="relative flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-3 pb-3"
+      >
+        {s.items.map((item, i) => (
+          <Fragment key={item.href}>
+            {item.group && item.group !== s.items[i - 1]?.group && (
+              <li
+                aria-hidden
+                className="px-2 pt-3 pb-1 font-mono text-micro font-medium tracking-label text-fg-muted uppercase"
+              >
+                {item.group}
+              </li>
+            )}
+            <PanelRow item={item} active={item.href === activeHref && !item.unbuilt} Link={Link} />
+          </Fragment>
+        ))}
+      </ul>
+      {panelFooter && <div className="shrink-0 px-3 pt-2 pb-3">{panelFooter}</div>}
+    </div>
+  );
 
   return (
     <>
-      <nav aria-label="Primary" className={cn("flex h-full", className)}>
+      <nav aria-label="Primary" className={cn("relative flex h-full", className)} {...navPointer}>
         {/* ── Rail ── */}
         {/* The reference's rail: a near-black capsule floating on the stage, in
             both themes. `data-theme="dark"` re-declares every colour token
-            for this subtree, so the icons, captions and the lime selection
+            for this subtree, so the icons, captions and the blue selection
             inside it need no special casing. Below `lg` it is the drawer's
             plain column. */}
         <div
@@ -272,7 +419,7 @@ export function Sidebar({
               sections up top, hugging their content, and the footer
               (settings, the panel toggle) as its own capsule at the foot. */}
           <ul
-            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-[26px] lg:bg-surface lg:py-2 lg:shadow-modal"
+            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-[16px] lg:bg-surface lg:py-2 lg:shadow-modal"
             /* The rail scrolls only on very short windows, and a scrollbar
                would eat a third of its width when it does. */
             style={{ scrollbarWidth: "none" }}
@@ -281,7 +428,7 @@ export function Sidebar({
           </ul>
           <span aria-hidden className="max-lg:hidden flex-1" />
           {(footerSections.length > 0 || railFooter) && (
-            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-[26px] lg:bg-surface lg:py-2 lg:shadow-modal">
+            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-[16px] lg:bg-surface lg:py-2 lg:shadow-modal">
               <span aria-hidden className="mb-1 block h-px w-8 bg-line-subtle lg:hidden" />
               {footerSections.length > 0 && (
                 <ul className="flex w-full flex-col items-center gap-0.5">
@@ -311,42 +458,45 @@ export function Sidebar({
           aria-hidden={!panelVisible || undefined}
           inert={!panelVisible || undefined}
         >
-          {shown && hasPanel(shown) && (
-            <div className="flex h-full w-(--hl-sidebar-panel) flex-col lg:w-[calc(var(--hl-sidebar-panel)-0.5rem)]">
-              {panelHeader && (
-                <div className="flex shrink-0 flex-col gap-2 px-3 pt-3 max-lg:hidden">{panelHeader}</div>
-              )}
-              <div className={cn("shrink-0 px-5 pb-3", panelHeader ? "pt-5 lg:pt-4" : "pt-5")}>
-                <h2 className="truncate text-section leading-[1.2] font-semibold tracking-[-0.022em] text-fg">
-                  {shown.title ?? shown.label}
-                </h2>
-                {shown.description && (
-                  <p className="mt-1 text-caption leading-[1.45] text-fg-muted">
-                    {shown.description}
-                  </p>
-                )}
-              </div>
-              <ul
-                aria-label={shown.title ?? shown.label}
-                className="relative flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-3 pb-3"
-              >
-                {shown.items.map((item, i) => (
-                  <Fragment key={item.href}>
-                    {item.group && item.group !== shown.items[i - 1]?.group && (
-                      <li
-                        aria-hidden
-                        className="px-2 pt-3 pb-1 font-mono text-micro font-medium tracking-label text-fg-muted uppercase"
-                      >
-                        {item.group}
-                      </li>
-                    )}
-                    <PanelRow item={item} active={item.href === activeHref && !item.unbuilt} Link={Link} />
-                  </Fragment>
-                ))}
-              </ul>
-              {panelFooter && <div className="shrink-0 px-3 pt-2 pb-3">{panelFooter}</div>}
-            </div>
+          {shown && hasPanel(shown) && panelBody(shown)}
+        </div>
+
+        {/* ── Peek ── the same panel, floating over the page beside the
+            rail; it slides in from under the rail and fades. Kept mounted
+            once used, so the slide out plays too. */}
+        <div
+          ref={peekRef}
+          className={cn(
+            "absolute top-2 bottom-2 left-[calc(var(--hl-sidebar-rail)+0.5rem)] z-(--hl-z-drawer) overflow-hidden rounded-xl bg-slab shadow-modal max-lg:hidden",
+            "transition-[opacity,transform] duration-[200ms,460ms] ease-(--hl-spring) motion-reduce:transition-none",
+            peekOpen ? "translate-x-0 opacity-100" : "pointer-events-none -translate-x-3 opacity-0",
           )}
+          aria-hidden={!peekOpen || undefined}
+          inert={!peekOpen || undefined}
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("a")) setPeekId(null);
+          }}
+        >
+          {peek &&
+            hasPanel(peek) &&
+            panelBody(
+              peek,
+              onPinPanel && (
+                <button
+                  type="button"
+                  title="Keep the sidebar open"
+                  aria-label="Keep the sidebar open"
+                  onClick={() => {
+                    setPreviewId(peek.id);
+                    setPeekId(null);
+                    onPinPanel();
+                  }}
+                  className="hl-focusable absolute top-4 right-3 flex size-8 items-center justify-center rounded-[8px] text-fg-muted transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg"
+                >
+                  <Pin className="size-4" strokeWidth={1.7} />
+                </button>
+              ),
+            )}
         </div>
       </nav>
 
@@ -377,6 +527,9 @@ function RailItem({
   section,
   href,
   selected,
+  peeked = false,
+  onPointerEnter,
+  onPointerLeave,
   current,
   Link,
   onSelect,
@@ -384,6 +537,10 @@ function RailItem({
   section: NavSection;
   href: string | null;
   selected: boolean;
+  /** Its panel is the one peeking: it holds the hover look meanwhile. */
+  peeked?: boolean;
+  onPointerEnter?: (e: ReactPointerEvent) => void;
+  onPointerLeave?: (e: ReactPointerEvent) => void;
   current: boolean;
   Link: LinkComponent;
   onSelect?: (e: { preventDefault: () => void }) => void;
@@ -397,22 +554,26 @@ function RailItem({
     <>
       <span
         className={cn(
-          "relative flex h-8 w-11 items-center justify-center rounded-md lg:size-11 lg:rounded-[14px]",
-          "transition-[background-color,color,transform,box-shadow] duration-(--hl-duration-base) ease-out-hl",
-          "group-active:scale-[0.94] motion-reduce:group-active:scale-100",
-          /* Below lg the drawer keeps the lime wash; from lg the reference's
+          "relative flex h-8 w-11 items-center justify-center rounded-md lg:size-11 lg:rounded-[10px]",
+          "transition-[background-color,color,box-shadow] duration-(--hl-duration-base) ease-out-hl",
+          /* The icon tile springs: a nudge up on hover, a squeeze on press. */
+          "motion-safe:[transition:background-color_180ms_var(--hl-ease-out),color_180ms_var(--hl-ease-out),box-shadow_180ms_var(--hl-ease-out),transform_460ms_var(--hl-spring)]",
+          "motion-safe:group-hover:-translate-y-px motion-safe:group-active:scale-[0.9]",
+          /* Below lg the drawer keeps the blue wash; from lg the reference's
              selected tile is a raised grey chip in the black capsule, and
-             the lime moves to a lit marker on the capsule's edge. */
+             the blue moves to a lit marker on the capsule's edge. */
           selected
             ? "bg-nav-active text-brand-text lg:bg-surface-active lg:text-fg lg:shadow-raised"
-            : "text-fg-muted group-hover:bg-nav-hover group-hover:text-fg",
+            : peeked
+              ? "bg-nav-hover text-fg"
+              : "text-fg-muted group-hover:bg-nav-hover group-hover:text-fg",
         )}
       >
         <Icon className="size-[19px]" strokeWidth={selected ? 1.9 : 1.6} />
         {selected && (
           <span
             aria-hidden
-            className="absolute top-1/2 -left-2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand shadow-[0_0_10px_1px_var(--hl-brand)] max-lg:hidden"
+            className="absolute top-1/2 -left-2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand-vivid shadow-[0_0_10px_1px_var(--hl-brand-vivid)] max-lg:hidden"
           />
         )}
         {summons && (
@@ -436,11 +597,11 @@ function RailItem({
     </>
   );
 
-  const shared = "group flex w-[68px] flex-col items-center gap-1 rounded-callout py-[5px] lg:w-auto lg:py-0";
+  const shared = "group flex w-[68px] flex-col items-center gap-1 rounded-[8px] py-[5px] lg:w-auto lg:rounded-[10px] lg:py-0";
 
   if (!href) {
     return (
-      <li>
+      <li onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
         <span
           title={`${section.label}: not built yet`}
           aria-disabled="true"
@@ -453,7 +614,7 @@ function RailItem({
   }
 
   return (
-    <li>
+    <li onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
       <Link
         href={href}
         aria-current={current ? "page" : undefined}
@@ -516,8 +677,7 @@ function PanelRow({
   );
 
   const shared = cn(
-    "group relative flex h-9 items-center gap-2.5 rounded-[12px] px-3 text-ui tracking-[-0.006em]",
-    "transition-[background-color,color,box-shadow] duration-(--hl-duration-fast) ease-out-hl",
+    "hl-press group relative flex h-9 items-center gap-2.5 rounded-[12px] px-3 text-ui tracking-[-0.006em]",
   );
 
   if (item.unbuilt) {
@@ -546,7 +706,7 @@ function PanelRow({
           "hl-focusable",
           active
             ? /* The reference's current row: a white chip lifted off the
-                 panel, ink label, no colour. Lime is kept for counts. */
+                 panel, ink label, no colour. Blue is kept for counts. */
               "bg-raised font-medium text-fg shadow-raised"
             : "text-fg-secondary hover:bg-nav-hover hover:text-fg",
         )}
@@ -562,7 +722,7 @@ function CountPill({ value, tone }: { value: number; tone: CountTone }) {
     return <span className="hl-tabular shrink-0 text-caption text-fg-muted">{value}</span>;
   }
   return (
-    <span className="hl-tabular flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-attention px-1.5 text-micro font-semibold text-attention-ink shadow-[0_0_10px_0_var(--hl-attention)]">
+    <span key={value} className="hl-badge-pop hl-tabular flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[6px] bg-attention px-1.5 text-micro font-semibold text-attention-ink shadow-[0_0_8px_-1px_var(--hl-attention)]">
       {value}
     </span>
   );
@@ -641,7 +801,7 @@ export function SidebarCollapseButton({
       title={label}
       aria-expanded={!collapsed}
       className={cn(
-        "hl-focusable flex h-8 w-11 shrink-0 items-center justify-center rounded-md text-fg-muted lg:size-11 lg:rounded-full",
+        "hl-focusable flex h-8 w-11 shrink-0 items-center justify-center rounded-md text-fg-muted lg:size-11 lg:rounded-[10px]",
         "transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg",
         className,
       )}

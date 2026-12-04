@@ -110,10 +110,10 @@ export function WorkspaceSwitcher({
             props.onClick();
           }}
           aria-label={`Workspace: ${orgName}. Switch workspace`}
-          className="hl-focusable flex h-14 w-full min-w-0 items-center gap-3 rounded-[16px] px-2 transition-[background-color,box-shadow] duration-(--hl-duration-fast) hover:bg-raised hover:shadow-raised aria-expanded:bg-raised aria-expanded:shadow-raised"
+          className="hl-focusable flex h-14 w-full min-w-0 items-center gap-3 rounded-[10px] px-2 transition-[background-color,box-shadow] duration-(--hl-duration-fast) hover:bg-raised hover:shadow-raised aria-expanded:bg-raised aria-expanded:shadow-raised"
         >
           {/* The reference's glossy ink tile around the mark. */}
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-action text-action-ink shadow-action [[data-theme=dark]_&]:[--hl-mark-dot:var(--hl-action-ink)]">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-action text-action-ink shadow-action [[data-theme=dark]_&]:[--hl-mark-dot:var(--hl-action-ink)]">
             <BrandMark className="size-5" />
           </span>
           <span className="flex min-w-0 flex-1 flex-col items-start leading-[1.2]">

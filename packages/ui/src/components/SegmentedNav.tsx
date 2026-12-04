@@ -1,5 +1,6 @@
 import { cn } from "../utils/cn";
 import { Anchor, type LinkComponent } from "../utils/link";
+import { SlideIndicator } from "./SlideIndicator";
 
 export interface SegmentedNavItem {
   href: string;
@@ -35,7 +36,7 @@ export function SegmentedNav({ label, items, linkComponent, className }: Segment
       className={cn(
         /* The reference's period picker: a pressed-in track with the current
            segment a raised chip sitting in it. */
-        "inline-flex max-w-full min-w-0 overflow-x-auto rounded-control border border-line-subtle bg-well p-0.5 shadow-inset",
+        "group/seg relative inline-flex max-w-full min-w-0 overflow-x-auto rounded-control border border-line-subtle bg-well p-0.5 shadow-inset",
         /* The ring of a focused segment is drawn inside it, so the scroll
            container cannot clip it. */
         "[&>a:focus-visible]:shadow-[inset_0_0_0_2px_var(--hl-brand-vivid)]",
@@ -43,15 +44,24 @@ export function SegmentedNav({ label, items, linkComponent, className }: Segment
         className,
       )}
     >
+      {/* The raised chip glides between segments on a spring, from
+          wherever it last sat, even across the page change. */}
+      <SlideIndicator
+        memoryKey={`seg:${label}`}
+        activeKey={items.find((i) => i.current)?.href}
+        className="rounded-control bg-surface shadow-raised"
+      />
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={item.current ? "page" : undefined}
+          data-active={item.current ? "true" : undefined}
           className={cn(
-            "hl-focusable shrink-0 rounded-control px-3.5 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2 transition-colors duration-(--hl-duration-fast)",
+            "hl-press hl-focusable relative shrink-0 rounded-control px-3.5 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2 transition-colors duration-(--hl-duration-fast)",
             item.current
-              ? "bg-surface font-medium text-fg shadow-raised"
+              ? /* Its own fill until the indicator has arrived under it. */
+                "bg-surface font-medium text-fg shadow-raised group-data-slid/seg:bg-transparent group-data-slid/seg:shadow-none"
               : "text-fg-muted hover:text-fg-secondary",
           )}
         >

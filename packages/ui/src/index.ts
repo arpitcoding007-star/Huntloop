@@ -10,6 +10,8 @@ export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/Button
 export { ConfirmButton } from "./components/ConfirmButton";
 export { ScrollRegion } from "./components/ScrollRegion";
 export type { ConfirmButtonProps } from "./components/ConfirmButton";
+export { Stepper } from "./components/Stepper";
+export type { StepperProps } from "./components/Stepper";
 
 export { Card, CardBody, CardHeader, SectionLabel } from "./components/Card";
 export type { CardProps } from "./components/Card";

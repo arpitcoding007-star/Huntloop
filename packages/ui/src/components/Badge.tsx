@@ -65,7 +65,7 @@ export function Badge({
            step smaller for table rows and the sidebar. The claim chips —
            FACT / INFERENCE / UNKNOWN — stay in capitals; that is
            ClaimBadge, not this. */
-        "inline-flex items-center gap-1.5 rounded-full border font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-[5px] border font-medium whitespace-nowrap",
         size === "sm" ? "h-5 px-2 text-micro" : "h-6 px-2.5 text-caption",
         VARIANTS[variant],
         className,

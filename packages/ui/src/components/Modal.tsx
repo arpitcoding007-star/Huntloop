@@ -153,7 +153,7 @@ export function Modal({
           "flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-modal",
           // Entrance. `open:` rather than a mount transition, because the
           // element is in the DOM the whole time.
-          "duration-(--hl-duration-slow) ease-emphasis motion-reduce:transition-none",
+          "hl-enter-modal",
           SIZES[size],
           className,
         )}

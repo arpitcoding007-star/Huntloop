@@ -308,7 +308,7 @@ export function Menu({
             "fixed z-(--hl-z-popover) min-w-[180px] overflow-y-auto overscroll-contain rounded-lg border border-line bg-panel p-1 shadow-popover outline-none",
             // Hidden until measured, rather than rendered off-screen and
             // moved: a menu that visibly jumps on open reads as a bug.
-            pos ? "opacity-100" : "opacity-0",
+            pos ? "hl-enter-pop origin-top opacity-100" : "opacity-0",
             className,
           )}
         >

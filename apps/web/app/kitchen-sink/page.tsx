@@ -638,7 +638,7 @@ export default function KitchenSink() {
         <Card flush>
           <CardHeader
             title="Buttons"
-            description="32px default, 10px radius; only the primary carries a shadow. A control either acts, or says why it can't."
+            description="32px default, 8px radius; only the primary carries a shadow. A control either acts, or says why it can't."
           />
           <CardBody className="flex flex-wrap items-center gap-2">
             <Button variant="primary">Primary</Button>

@@ -221,7 +221,7 @@ export function DataTable<T>({
                 {selectable && <td className="pr-1 pl-card @max-2xl:hidden" />}
                 {columns.map((col) => (
                   <td key={col.key} className="h-10 px-card @max-2xl:block @max-2xl:h-4 @max-2xl:p-0">
-                    <span className="block h-3 w-2/3 animate-pulse rounded-sm bg-surface-active" />
+                    <span className="hl-skeleton block h-3 w-2/3 rounded-sm" />
                   </td>
                 ))}
               </tr>

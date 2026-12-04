@@ -129,7 +129,7 @@ export function AccountMenu(props: AccountMenuProps) {
           type="button"
           {...props}
           aria-label={account ? `Account menu for ${account.name}` : "Account menu"}
-          className="hl-focusable hl-hit group flex shrink-0 items-center rounded-full transition-shadow duration-(--hl-duration-fast) aria-expanded:shadow-[0_0_0_3px_var(--hl-brand-surface)]"
+          className="hl-focusable hl-hit group flex shrink-0 items-center rounded-[8px] transition-shadow duration-(--hl-duration-fast) aria-expanded:shadow-[0_0_0_3px_var(--hl-brand-surface)]"
         >
           <Avatar
             initials={account?.name ?? orgName}
