@@ -161,9 +161,9 @@
   --hl-gutter: 1rem;          /* page side gutter          16 → 20 → 24 */
   --hl-page-top: 1rem;        /* above the page title      16 → 20 → 24 */
   --hl-page-bottom: 2rem;     /* room under the last block 32 → 40 */
-  --hl-inset-card: 0.75rem;   /* inside a card, a row      12 → 16 */
+  --hl-inset-card: 1rem;      /* inside a card, a row      16 (was 12 on phones: design/mobile/AUDIT.md A1) */
   --hl-inset-compact: 0.625rem; /* callouts, chips         10 → 12 */
-  --hl-gap-section: 1rem;     /* between page sections     16 → 24 */
+  --hl-gap-section: 1.5rem;   /* between page sections     24 */
   --hl-gap-stack: 0.75rem;    /* between sibling cards     12 → 16 */
   --hl-gap-grid: 0.75rem;     /* between cards in a grid   12 */
   --hl-gap-head: 0.5rem;      /* a heading to its content   8 */
@@ -276,7 +276,7 @@
      Meridian's --sunk, and 4.72 / 5.34 on this in light / dark. */
   --hl-priority-ignore-surface: var(--hl-surface-hover);
   --hl-priority-ignore-border: var(--hl-border-default);
-  --hl-priority-ignore-dot: var(--hl-text-faint);
+  --hl-priority-ignore-dot: var(--hl-text-decor);
 
   /* ── Score ramp — alias ──────────────────────────────────────────────── */
   --hl-score-poor: var(--hl-danger);       /*  0–39 */
@@ -359,9 +359,9 @@
     --hl-gutter: 1rem;
     --hl-page-top: 1rem;
     --hl-page-bottom: 2rem;
-    --hl-inset-card: 0.75rem;
+    --hl-inset-card: 1rem;
     --hl-inset-compact: 0.625rem;
-    --hl-gap-section: 1rem;
+    --hl-gap-section: 1.5rem;
     --hl-gap-stack: 0.75rem;
   }
 }
@@ -423,7 +423,7 @@
      slab one step up (.hl-slab), cards one more, chips one more. */
   --hl-slab: #1c1c1c;
   --hl-raised: #343434;
-  --hl-shadow-slab: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 24px 60px -24px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --hl-shadow-slab: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 16px 40px -26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --hl-panel: #1f1f1f;
   --hl-surface: #242424;
   --hl-surface-hover: #2a2a2a;
@@ -464,7 +464,10 @@
   --hl-text: #f2f2f2;
   --hl-text-secondary: #c8c8c8;
   --hl-text-muted: #9e9e9e;
-  --hl-text-faint: #6e6e6e;
+  /* Words, so 4.5:1 on a card (was #6e6e6e, 3.0:1: AUDIT.md A4). Rules,
+     ornaments and dots that only decorate take `--hl-text-decor`. */
+  --hl-text-faint: #8a8a8a;
+  --hl-text-decor: #6e6e6e;
   --hl-text-inverse: #141414;
 
   /* ── Brand blue — Meridian #3F63BD, the original ─────────────────────
@@ -555,8 +558,8 @@
      shadows are kept for things that float free of the layout. */
   --hl-shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 24px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --hl-shadow-modal: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 56px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --hl-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --hl-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 16px 32px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --hl-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --hl-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 6px 16px -12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   /* A track or well is pressed in, not lifted. */
   --hl-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.45);
   --hl-violet-surface: rgba(167, 139, 250, 0.13);
@@ -609,7 +612,7 @@
   --hl-canvas: #dfe3e7;      /* the stage: the ground under everything */
   --hl-slab: #eceef1;        /* the raised slab the work sits on */
   --hl-raised: #ffffff;      /* a chip or item lifted inside a card */
-  --hl-shadow-slab: 0 0 0 1px rgba(20, 28, 40, 0.05), 0 30px 60px -30px rgba(20, 28, 40, 0.35), 0 2px 6px rgba(20, 28, 40, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --hl-shadow-slab: 0 0 0 1px rgba(20, 28, 40, 0.05), 0 18px 44px -30px rgba(20, 28, 40, 0.16), 0 1px 3px rgba(20, 28, 40, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --hl-panel: #f7f8f9;       /* --card */
   --hl-surface: #f7f8f9;     /* --paper */
   --hl-surface-hover: #eceef1;
@@ -645,6 +648,7 @@
   /* 3.8:1 on a card, so DECORATION ONLY: inactive nav icons, chevrons,
      dividers. Real text uses --hl-text-muted. */
   --hl-text-faint: #6b727a;
+  --hl-text-decor: #9aa1a9;
   --hl-text-inverse: #ffffff;
 
   /* ── Brand blue ───────────────────────────────────────────────────────
@@ -753,8 +757,8 @@
      A raised control (the selected segment, a ghost button) is a white chip
      with a tight shadow and a white top edge. A card is lifted by a wide
      faint shadow and the same white edge; the border stays a hairline. */
-  --hl-shadow-raised: 0 1px 2px rgba(20, 28, 40, 0.07), 0 3px 8px -3px rgba(20, 28, 40, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --hl-shadow-card: 0 0 0 1px rgba(20, 28, 40, 0.03), 0 1px 2px rgba(20, 28, 40, 0.06), 0 18px 36px -18px rgba(20, 28, 40, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --hl-shadow-raised: 0 1px 2px rgba(20, 28, 40, 0.06), 0 2px 6px -3px rgba(20, 28, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --hl-shadow-card: 0 0 0 1px rgba(20, 28, 40, 0.04), 0 1px 2px rgba(20, 28, 40, 0.04), 0 8px 20px -14px rgba(20, 28, 40, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   /* A track or well is pressed in, not lifted. */
   --hl-shadow-inset: inset 0 1px 2px rgba(20, 28, 40, 0.1), inset 0 0 0 1px rgba(20, 28, 40, 0.03);
 
@@ -1380,5 +1384,191 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .hl-skeleton {
     animation: hl-shimmer 1.4s var(--hl-ease-out) infinite;
+  }
+}
+
+/* ============================================================================
+   Phone — the dock, sheets and the room they take (design/mobile/PLAN.md)
+
+   Below `lg` the app is a phone app: a floating dock at the bottom, sheets
+   instead of popovers. These are the measurements the shell, the pages and
+   the toasts share, so nothing is ever left under the dock.
+   · `--hl-dock-h`      the dock's own height.
+   · `--hl-dock-gap`    its distance from the screen's sides and bottom.
+   · `--hl-dock-space`  what a scroller must leave free at its end: the dock,
+                        its gap, the home-bar inset and 16px of air.
+   Sheets are the one surface that does travel in from an edge: they are
+   anchored to it, and the motion says where they went when dismissed.
+   ========================================================================== */
+:root {
+  --hl-dock-h: 56px;
+  --hl-dock-gap: 12px;
+  --hl-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* The notch that rises behind the action key (Dock.tsx). */
+  --hl-dock-notch: 14px;
+  --hl-dock-space: calc(var(--hl-dock-h) + var(--hl-dock-gap) + var(--hl-safe-bottom) + 22px);
+  --hl-z-dock: 45;
+  --hl-dock-surface: color-mix(in srgb, var(--hl-panel) 82%, transparent);
+  /* The dock's key, its badge and its glow: one saturated blue in both
+     themes (the dark theme's brand-vivid is a pale tint, too weak under white). */
+  --hl-dock-key: #2f6bff;
+  /* The dock's glass, light. Frosted white over the page, a dark hairline. */
+  --hl-dock-glass: rgb(255 255 255 / 0.66);
+  --hl-dock-sheen: rgb(255 255 255 / 0.85);
+  --hl-dock-line: rgb(15 23 42 / 0.09);
+  --hl-dock-shadow: 0 16px 36px -14px rgb(15 23 42 / 0.28), 0 2px 6px -2px rgb(15 23 42 / 0.08);
+  --hl-dock-glow: 0.22;
+  --hl-dock-key-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 24px -8px color-mix(in srgb, var(--hl-dock-key) 60%, transparent);
+}
+[data-theme="dark"] {
+  /* Smoked charcoal glass, a light hairline, and more of the key's glow. */
+  --hl-dock-glass: rgb(30 31 36 / 0.62);
+  --hl-dock-sheen: rgb(255 255 255 / 0.07);
+  --hl-dock-line: rgb(255 255 255 / 0.1);
+  --hl-dock-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.65);
+  --hl-dock-glow: 0.55;
+  --hl-dock-key-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px rgb(255 255 255 / 0.06), 0 10px 30px -6px color-mix(in srgb, var(--hl-dock-key) 85%, transparent);
+}
+
+/* One material for the dock's three pieces. The sheen is measured from the
+   bar's top edge, so the notch (which starts 14px higher) carries it 14px
+   further and the seams do not show. */
+.hl-dock-glass {
+  background: linear-gradient(to bottom, var(--hl-dock-sheen), transparent 22px), var(--hl-dock-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+}
+.hl-dock-glass.hl-dock-notch {
+  background: linear-gradient(to bottom, var(--hl-dock-sheen) 14px, transparent 36px), var(--hl-dock-glass);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 70' preserveAspectRatio='none'%3E%3Cpath d='M0 14C15 14 20 2 38 2H106C124 2 129 14 144 14V70H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 70' preserveAspectRatio='none'%3E%3Cpath d='M0 14C15 14 20 2 38 2H106C124 2 129 14 144 14V70H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+@keyframes hl-sheet-rise {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes hl-dock-key {
+  0% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hl-sheet-rise {
+    animation: hl-sheet-rise 420ms var(--hl-spring) backwards;
+  }
+  .hl-dock-key {
+    animation: hl-dock-key 420ms var(--hl-spring-bouncy) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-sheet-rise {
+    animation: hl-enter-fade 120ms linear backwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 639.98px) {
+  /* A dialog on a phone rises from the bottom edge as a sheet; the command
+     bar, which fills the screen, fades in. */
+  .hl-modal-sheet {
+    animation: hl-sheet-rise 420ms var(--hl-spring) backwards;
+  }
+  .hl-modal-full {
+    animation: hl-enter-fade 160ms var(--hl-ease-out) backwards;
+  }
+}
+/* Toasts sit above whatever holds the bottom of the screen: the dock, or a
+   screen's own action bar in its place. */
+@media (max-width: 1023.98px) {
+  :root:has([data-hl-dock]) {
+    --hl-toast-lift: calc(var(--hl-dock-h) + var(--hl-dock-gap) + var(--hl-safe-bottom) - 8px);
+  }
+}
+
+/* ============================================================================
+   The phone system (design/mobile/AUDIT.md §2, step 1)
+
+   Below `lg`, inside the app (`.hl-app`, the shell's root), the product is a
+   phone app and takes its own measures. The public site is not affected.
+   · Type: reading text 15/22, the UI size with it; a section heading 18.
+   · Radius: a card that stays a card 14, a control 10. Sheets 20, dock 18
+     (their own). Never two rounded borders nested.
+   · Surfaces, dark: cards one clear step off the ground, with a hairline
+     rather than a shadow (there is no room for a shadow to read on a phone).
+   · Sections are flat: a `Card` is a heading and its content on the page,
+     separated from the one before by a hairline, its text on the page's own
+     left edge. Only items you act on (`<Card tone="item">`) keep a box.
+   ========================================================================== */
+@media (max-width: 1023.98px) {
+  .hl-app {
+    --hl-text-body-sm: 0.9375rem;
+    --hl-text-body: 0.9375rem;
+    --hl-text-h2: 1rem;
+    --hl-gap-head: 0.75rem;
+    --hl-radius-lg: 14px;
+    --hl-radius-md: 10px;
+    --hl-radius-control: 10px;
+    --hl-radius-tile: 10px;
+    --hl-radius-callout: 12px;
+  }
+  [data-theme="dark"] .hl-app {
+    --hl-surface: #262626;
+    --hl-surface-hover: #2c2c2c;
+    --hl-surface-active: #323232;
+    --hl-raised: #333333;
+    --hl-border-subtle: #303030;
+    --hl-border-default: #3a3a3a;
+    --hl-dock-surface: color-mix(in srgb, #262626 94%, transparent);
+  }
+  [data-theme="light"] .hl-app {
+    --hl-surface: #ffffff;
+    --hl-dock-surface: color-mix(in srgb, #ffffff 94%, transparent);
+  }
+
+  /* A flat section. The inset goes to zero inside it, so everything built on
+     \`p-card\`/\`px-card\` lands on the page's left edge, and the section's
+     own top padding and hairline do the separating. */
+  .hl-app [data-slot="card"]:not([data-tone="item"]) {
+    --hl-inset-card: 0px;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--hl-border-subtle);
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: 1rem;
+    padding-bottom: 0;
+  }
+  /* Boxes inside a flat section keep their inset. */
+  .hl-app [data-slot="card"]:not([data-tone="item"]) :where([data-tone="item"], [data-boxed]) {
+    --hl-inset-card: 1rem;
+  }
+  /* A section's heading is 18px on a phone; its description reads at body
+     size with room to breathe. */
+  .hl-app [data-slot="card-header"] h2 {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+  .hl-app [data-slot="card-header"] p {
+    margin-top: 0.25rem;
+    line-height: 1.4;
+  }
+}
+
+/* Touch targets (AUDIT §2, Targets): 44×44 at every button size on a phone
+   with a finger for a pointer. A floor, not a size, so a desktop layout and a
+   tablet with a mouse do not move. The invisible `hl-hit` box grows to 44 too,
+   centred on the control, for small controls that keep their look. */
+@media (max-width: 1023.98px) and (pointer: coarse) {
+  /* A button whose label hides on a phone is icon-only there, so the width
+     floor applies to every button; one with a visible label is wider anyway. */
+  .hl-app :is(button, a)[data-variant] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .hl-app .hl-hit::after {
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
   }
 }

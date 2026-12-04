@@ -237,10 +237,80 @@ html:has(.hm) {
     color: var(--hl-text-secondary);
     text-wrap: balance;
   }
+  /* The particle engine behind the hero (design/hero-particles/PLAN.md §6).
+     Atmosphere: no clicks, no focus, under the text. */
+  .hz {
+    position: relative;
+  }
+  .hzp,
+  .hzp-static {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    transition: opacity 600ms var(--hl-ease-out);
+  }
+  .hzp {
+    width: 100%;
+    height: 100%;
+    contain: strict;
+    opacity: 0;
+  }
+  .hz[data-particles="on"] .hzp {
+    opacity: 1;
+  }
+  .hz[data-particles="on"] .hzp-static {
+    opacity: 0;
+  }
+  /* Before the engine (no JavaScript, or loading): a still dot field with the
+     density of the Discover picture, where the picture will be. */
+  .hzp-static {
+    /* A fallback colour: without JavaScript the theme may not be resolved,
+       and an undefined token would void the whole declaration. */
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--hl-text-muted, #7d838a) 55%, transparent) 0.9px, transparent 1.4px);
+    background-size: 12px 12px;
+    mask-image: radial-gradient(ellipse 34% 38% at 64% 62%, #000 10%, transparent 100%);
+  }
+  .hzp-cap {
+    position: absolute;
+    right: clamp(16px, 3vw, 32px);
+    bottom: clamp(14px, 2.4vh, 24px);
+    z-index: 1;
+    margin: 0;
+    font-family: var(--hl-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--hl-text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 1023.98px) {
+    .hzp-static {
+      mask-image: radial-gradient(ellipse 46% 26% at 50% 74%, #000 10%, transparent 100%);
+    }
+  }
+  @media print {
+    .hzp,
+    .hzp-static,
+    .hzp-cap {
+      display: none;
+    }
+  }
+
+  /* The Dial, now in How it works: its arc is a circle of radius --R, of
+     which only the crown shows. */
+  .hz-dial {
+    --R: min(1000px, max(62vw, 470px));
+    position: relative;
+    overflow: clip;
+    margin-bottom: clamp(24px, 4vh, 48px);
+  }
   .dial {
     position: relative;
     min-height: 330px;
     margin-top: clamp(30px, 6vh, 64px);
+  }
+  .hz-dial .dial {
+    margin-top: 0;
   }
   .turner {
     position: absolute;

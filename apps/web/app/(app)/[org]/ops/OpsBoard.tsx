@@ -170,7 +170,7 @@ export function OpsBoard({
                 />
               ) : (
                 snapshot.dead.map((job) => (
-                  <Card key={job.id}>
+                  <Card tone="item" key={job.id}>
                     <CardHeader
                       title={
                         <span className="flex flex-wrap items-center gap-2">

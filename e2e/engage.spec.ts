@@ -123,14 +123,20 @@ test.describe("pipeline", () => {
 });
 
 test.describe("outreach", () => {
-  test("leads with whether anything sends without approval", async ({ page }) => {
+  test("leads with whether anything sends without approval", async ({ page, isMobile }) => {
     // §46's ladder is the only field on a campaign that can hurt somebody, so
     // it is a named choice rather than a 0–5 number, and the count of
     // campaigns sending unattended is stated at the top.
     const errors = watchForErrors(page);
     await page.goto(`/${ORG}/outreach`);
 
-    await expect(page.getByRole("heading", { name: "Outreach" })).toBeVisible();
+    /* The section's name: the sidebar panel's heading, or on a phone the
+       dock's lit tab (the sidebar is not shown there). */
+    if (isMobile) {
+      await expect(page.getByRole("navigation", { name: "Main sections" }).getByRole("link", { name: /^Outreach/ })).toHaveAttribute("aria-current", "page");
+    } else {
+      await expect(page.getByRole("heading", { name: "Outreach" })).toBeVisible();
+    }
     await expect(page.getByText("Sending without approval")).toBeVisible();
     await expect(page.getByText(/draft only/i).first()).toBeVisible();
 

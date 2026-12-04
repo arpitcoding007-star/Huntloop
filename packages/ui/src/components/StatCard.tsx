@@ -90,6 +90,7 @@ export function StatCard({
   return (
     <Root
       {...(href ? { href } : {})}
+      data-boxed=""
       className={cn(
         /* The card inset (`p-card`), so a stat's label lines up with the
            section title above it and with every other card's text. Compact by

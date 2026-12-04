@@ -47,23 +47,27 @@ function StateFrame({
         /* Inside a card the card is the frame: a second border and fill
            drew a box in a box, and its padding stacked on the card's. */
         "[[data-slot=card]_&]:border-0 [[data-slot=card]_&]:bg-transparent [[data-slot=card]_&]:px-2 [[data-slot=card]_&]:py-4",
+        /* A phone (design/mobile/AUDIT.md §4): no box at all, the icon on its
+           own at 32px, then a 16/600 title and a 15px sentence (tokens.css
+           sets both sizes below lg) and the one action. */
+        "max-lg:border-0 max-lg:bg-transparent max-lg:px-2 max-lg:py-8",
         className,
       )}
     >
       <span
         className={cn(
-          "flex size-11 items-center justify-center rounded-callout",
+          "flex size-11 items-center justify-center rounded-callout max-lg:size-8 max-lg:bg-transparent",
           tone === "danger" && "bg-danger-surface text-danger-text",
           tone === "warning" && "bg-warning-surface text-warning-text",
           tone === "neutral" && "bg-brand-surface text-brand-text",
         )}
       >
-        <Icon className="size-[22px]" strokeWidth={1.6} />
+        <Icon className="size-[22px] max-lg:size-8" strokeWidth={1.5} />
       </span>
 
       <p className="mt-2.5 text-subhead leading-6 font-semibold text-fg">{title}</p>
       {description && (
-        <p className="mt-1.5 max-w-[320px] text-ui leading-[18px] text-fg-secondary">
+        <p className="mt-1.5 max-w-[320px] text-ui leading-[18px] text-fg-secondary max-lg:leading-[22px]">
           {description}
         </p>
       )}
@@ -217,12 +221,15 @@ export interface LoadingSkeletonProps {
   rows?: number;
   /** Row height in px — match the real content or the swap will jump. */
   rowHeight?: number;
+  /** Row height below `lg`, where list rows stack two lines (defaults to rowHeight). */
+  phoneRowHeight?: number;
   className?: string;
 }
 
 export function LoadingSkeleton({
   rows = 5,
   rowHeight = 44,
+  phoneRowHeight,
   className,
 }: LoadingSkeletonProps) {
   return (
@@ -240,8 +247,9 @@ export function LoadingSkeleton({
         <div
           key={i}
           aria-hidden
-          style={{ height: rowHeight }}
+          style={{ height: rowHeight, ["--hl-skeleton-phone" as string]: `${phoneRowHeight ?? rowHeight}px` }}
           className={cn(
+            "max-lg:h-(--hl-skeleton-phone)!",
             // A sheen travelling across (tokens.css), still under reduced
             // motion: decorative motion is the first thing to go.
             "hl-skeleton rounded-md",

@@ -117,7 +117,7 @@ export function EvidenceList({ items, now, className }: EvidenceListProps) {
                     // Source URLs are third-party by definition; never hand
                     // them a window.opener handle back into the app.
                     rel="noopener noreferrer nofollow"
-                    className="hl-focusable inline-flex items-center gap-1 rounded-sm text-brand-text underline-offset-2 transition-colors duration-(--hl-duration-fast) hover:underline"
+                    className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-brand-text underline-offset-2 transition-colors duration-(--hl-duration-fast) hover:underline"
                   >
                     {item.source}
                     <ExternalLink aria-hidden className="size-3" strokeWidth={1.75} />

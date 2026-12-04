@@ -64,7 +64,7 @@ export default async function ExchangeRequestsPage({ params }: { params: Promise
               timelineLabel(n.timeline),
             ].filter(Boolean);
             return (
-              <Card key={n.id}>
+              <Card tone="item" key={n.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <Link href={`/${org}/exchange/requests/${n.id}`} className="hl-focusable text-lead font-semibold text-fg hover:underline">

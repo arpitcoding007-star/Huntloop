@@ -6,6 +6,7 @@ import { canAdmin, canWrite, currentViewer } from "../../../lib/data/membership"
 import { DataSourceBanner } from "./DataSourceBanner";
 import { OrgShell } from "./OrgShell";
 import { SetupCard } from "./SetupCard";
+import { PageTransition } from "./_phone/PageTransition";
 import { getOnboardingState } from "../../../lib/data/onboarding";
 import { getProjectState } from "../../../lib/data/projects";
 
@@ -84,7 +85,7 @@ export default async function OrgLayout({
     >
       <DataSourceBanner source={source} />
       {onboarding && <SetupCard state={onboarding} />}
-      {children}
+      <PageTransition>{children}</PageTransition>
     </OrgShell>
   );
 }

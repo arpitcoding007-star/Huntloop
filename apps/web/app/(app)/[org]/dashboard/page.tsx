@@ -252,7 +252,7 @@ export default async function DashboardPage({
           ) : (
             <div className="mt-4 flex flex-col gap-3">
               {whyNow.map((o) => (
-                <Card key={o.id} flush>
+                <Card tone="item" key={o.id} flush>
                   {/* Two rows, each with its right-hand end: who and how they
                       scored, then why now and what backs it. The score and the
                       evidence count sit in one column at the card's edge, so
@@ -263,7 +263,7 @@ export default async function DashboardPage({
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                       <Link
                         href={`/${org}/opportunities/${o.id}`}
-                        className="hl-focusable rounded-sm text-lead leading-6 font-semibold text-fg @2xl:text-base"
+                        className="hl-focusable hl-hit rounded-sm text-lead leading-6 font-semibold text-fg @2xl:text-base"
                       >
                         {o.company}
                       </Link>
@@ -543,7 +543,7 @@ export default async function DashboardPage({
           {data.awaitingReview > 0 && (
             <Link
               href={`/${org}/opportunities`}
-              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-ui text-brand-text transition-colors duration-(--hl-duration-fast) hover:border-brand"
+              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-ui text-brand-text pointer-coarse:h-11 transition-colors duration-(--hl-duration-fast) hover:border-brand"
             >
               <Sparkles className="size-3.5" strokeWidth={1.75} />
               {data.awaitingReview}{" "}

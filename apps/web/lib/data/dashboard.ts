@@ -7,6 +7,7 @@ import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 import { byPriorityThenScore, mapEvidence, type EvidenceQueryRow } from "./opportunity-map";
 import { projectMatchFor } from "./projects";
+import { signalTypeLabel, signalTypeOf } from "../signal-types";
 
 /**
  * The Command Center — master context §46 and §88, read from the database.
@@ -351,7 +352,7 @@ async function signalsByType(db: TenantClient, orgId: string, since: string) {
   if (error) throw new Error(`getDashboard signals: ${error.message}`);
 
   return tally(
-    ((data ?? []) as Record<string, unknown>[]).map((r) => String(r.trigger_type ?? "unknown")),
+    ((data ?? []) as Record<string, unknown>[]).map((r) => signalTypeLabel(String(r.trigger_type ?? "unknown"))),
   );
 }
 
@@ -473,6 +474,6 @@ const DEMO: Dashboard = {
   /* No mailbox, no rows. The previous version showed two addresses at
      `acme.co` with sending quotas, on a deployment where nothing could send. */
   capacity: [],
-  signalsByType: tally(OPPORTUNITIES.map((o) => o.trigger)),
+  signalsByType: tally(OPPORTUNITIES.map((o) => signalTypeOf(o.trigger))),
   sourcePerformance: [],
 };

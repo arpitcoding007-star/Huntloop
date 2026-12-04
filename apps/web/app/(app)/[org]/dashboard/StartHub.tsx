@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, ChevronUp, Sparkles, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ChevronUp, MoreHorizontal, Sparkles, X } from "lucide-react";
+import { Menu } from "@huntloop/ui";
 
 import type { ResearchState, StartAction, StartMilestone } from "../../../../lib/data/start-hub";
 
@@ -14,6 +15,10 @@ import type { ResearchState, StartAction, StartMilestone } from "../../../../lib
  * the objectives picked at sign-up, and milestones from `org_activation`.
  * Collapsing or dismissing is remembered on this device; it hides the hub,
  * never a feature, and every action here is also in the sidebar.
+ *
+ * Phone (design/mobile/AUDIT.md §4): a flat section on the page's edge, no
+ * boxes inside it. The actions are rows between hairlines with a chevron, the
+ * first marked by a blue bar; collapse and hide share one ⋯ with a 44px target.
  */
 export function StartHub({
   org,
@@ -53,8 +58,11 @@ export function StartHub({
   const nextUp = milestones.find((m) => !m.done);
 
   return (
-    <section aria-labelledby="start-hub" className="mb-section rounded-lg border border-line-subtle bg-surface">
-      <header className="flex items-center gap-3 px-4 py-3">
+    <section
+      aria-labelledby="start-hub"
+      className="mb-section rounded-lg border border-line-subtle bg-surface max-lg:rounded-none max-lg:border-x-0 max-lg:border-b-0 max-lg:bg-transparent"
+    >
+      <header className="flex items-center gap-3 px-card py-3 max-lg:px-0">
         <div className="min-w-0 flex-1">
           <h2 id="start-hub" className="text-body font-semibold text-fg">
             Getting started
@@ -77,19 +85,36 @@ export function StartHub({
           aria-expanded={state === "open"}
           aria-controls="start-hub-body"
           title={state === "open" ? "Collapse" : "Expand"}
-          className={ICON}
+          className={`${ICON} max-lg:hidden`}
         >
           {state === "open" ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
           <span className="sr-only">{state === "open" ? "Collapse getting started" : "Expand getting started"}</span>
         </button>
-        <button type="button" onClick={() => remember("dismissed")} title="Hide for good" className={ICON}>
+        <button type="button" onClick={() => remember("dismissed")} title="Hide for good" className={`${ICON} max-lg:hidden`}>
           <X className="size-4" />
           <span className="sr-only">Hide getting started. Everything in it stays in the sidebar.</span>
         </button>
+        <div className="lg:hidden">
+          <Menu
+            label="Getting started"
+            align="end"
+            trigger={(props) => (
+              <button {...props} type="button" aria-label="Getting started options" className={`${ICON} size-11`}>
+                <MoreHorizontal className="size-5" />
+              </button>
+            )}
+            items={[
+              state === "open"
+                ? { label: "Collapse", icon: ChevronUp, onSelect: () => remember("collapsed") }
+                : { label: "Expand", icon: ChevronDown, onSelect: () => remember("open") },
+              { label: "Hide for good (stays in the menu)", icon: X, onSelect: () => remember("dismissed") },
+            ]}
+          />
+        </div>
       </header>
 
       {state === "open" && (
-        <div id="start-hub-body" className="space-y-5 border-t border-line-subtle px-4 py-4">
+        <div id="start-hub-body" className="space-y-5 border-t border-line-subtle px-card py-4 max-lg:border-t-0 max-lg:px-0 max-lg:pt-0">
           {research.kind !== "none" && (
             <div className="rounded-md border border-ai-border bg-ai-surface px-3 py-2.5">
               <p className="flex items-center gap-1.5 text-micro font-semibold tracking-label text-ai-text uppercase">
@@ -138,18 +163,24 @@ export function StartHub({
           {actions.length > 0 && (
             <div>
               <h3 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Start with</h3>
-              <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3">
+              <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3 max-lg:gap-0 max-lg:divide-y max-lg:divide-line-subtle max-lg:border-y max-lg:border-line-subtle">
                 {actions.map((a, i) => (
                   <li key={a.key}>
                     <Link
                       href={a.href}
                       className={[
                         "hl-lift hl-focusable block h-full rounded-md border px-3 py-2.5 transition-colors duration-(--hl-duration-fast)",
-                        i === 0 ? "border-brand-border bg-brand-surface hover:border-brand-vivid" : "border-line hover:border-brand-border hover:bg-hover",
+                        "max-lg:flex max-lg:items-center max-lg:gap-3 max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:px-0 max-lg:py-3",
+                        i === 0
+                          ? "border-brand-border bg-brand-surface hover:border-brand-vivid max-lg:border-l-2 max-lg:border-l-brand-vivid max-lg:pl-3"
+                          : "border-line hover:border-brand-border hover:bg-hover",
                       ].join(" ")}
                     >
-                      <span className={["block text-ui font-medium", i === 0 ? "text-brand-text" : "text-fg"].join(" ")}>{a.label}</span>
-                      <span className="mt-0.5 block text-caption text-fg-muted">{a.description}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className={["block text-ui font-medium max-lg:text-base max-lg:font-semibold", i === 0 ? "text-brand-text" : "text-fg"].join(" ")}>{a.label}</span>
+                        <span className="mt-0.5 block text-caption text-fg-muted">{a.description}</span>
+                      </span>
+                      <ChevronRight aria-hidden className="size-4 shrink-0 text-fg-faint lg:hidden" />
                     </Link>
                   </li>
                 ))}
@@ -193,4 +224,4 @@ export function StartHub({
 }
 
 const ICON =
-  "hl-focusable flex size-7 shrink-0 items-center justify-center rounded-tile text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg";
+  "hl-focusable hl-hit flex size-7 shrink-0 items-center justify-center rounded-tile text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg";

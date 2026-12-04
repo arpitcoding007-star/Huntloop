@@ -63,7 +63,7 @@ function Section({ org, title, items }: { org: string; title: string; items: Int
         {items.map((i) => {
           const counterpart = i.side === "buyer" ? (i.providerName ?? "A supplier") : (i.buyerName ?? "An anonymous buyer");
           return (
-            <Card key={i.id}>
+            <Card tone="item" key={i.id}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <Link href={`/${org}/exchange/intros/${i.id}`} className="hl-focusable text-lead font-semibold text-fg hover:underline">

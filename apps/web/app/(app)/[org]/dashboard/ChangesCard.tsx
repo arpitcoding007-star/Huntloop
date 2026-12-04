@@ -10,6 +10,11 @@ import { MarkSeen } from "./MarkSeen";
  *
  * Renders nothing when nothing changed, apart from recording the visit: a
  * card that says "nothing new" every morning is a card people learn to skip.
+ *
+ * Phone (design/mobile/AUDIT.md A9): the three figures and the feed share the
+ * card's one left edge, the labels fit one line ("found", "triggers",
+ * "replies"), and each feed row puts the company and its time on line one and
+ * the event under it.
  */
 export function ChangesCard({
   org,
@@ -26,13 +31,17 @@ export function ChangesCard({
   const seen = <MarkSeen org={org} at={now.toISOString()} />;
   if (total === 0) return seen;
 
-  const stat = (n: number, one: string, many: string, href: string) => (
+  const stat = (n: number, one: string, many: string, short: string, href: string) => (
     <Link
       href={href}
-      className="hl-focusable flex flex-col rounded-md px-3 py-2 transition-colors duration-(--hl-duration-fast) hover:bg-hover"
+      aria-label={`${n} ${n === 1 ? one : many}`}
+      className="hl-focusable flex min-w-0 flex-col rounded-md py-2 transition-colors duration-(--hl-duration-fast) hover:bg-hover lg:-mx-3 lg:px-3"
     >
-      <span className="hl-tabular text-heading leading-7 font-semibold text-fg">{n}</span>
-      <span className="text-caption text-fg-muted">{n === 1 ? one : many}</span>
+      <span className="hl-tabular text-heading leading-7 font-semibold text-fg max-lg:text-[26px] max-lg:leading-8">{n}</span>
+      <span className="truncate text-caption text-fg-muted">
+        <span className="max-lg:hidden">{n === 1 ? one : many}</span>
+        <span className="lg:hidden">{short}</span>
+      </span>
     </Link>
   );
 
@@ -41,24 +50,27 @@ export function ChangesCard({
       {seen}
       <Card flush className="mb-section">
         <CardHeader title="What changed" description={`New ${window.label}.`} />
-        <div className="grid grid-cols-3 gap-1 px-2 pb-2">
-          {stat(changes.opportunities, "opportunity found", "opportunities found", `/${org}/opportunities`)}
-          {stat(changes.triggers, "trigger recorded", "triggers recorded", `/${org}/companies`)}
-          {stat(changes.replies, "reply received", "replies received", `/${org}/needs-you`)}
+        <div className="grid grid-cols-3 gap-4 px-card pb-2 lg:gap-6">
+          {stat(changes.opportunities, "opportunity found", "opportunities found", "found", `/${org}/opportunities`)}
+          {stat(changes.triggers, "trigger recorded", "triggers recorded", "triggers", `/${org}/companies`)}
+          {stat(changes.replies, "reply received", "replies received", "replies", `/${org}/needs-you`)}
         </div>
         {changes.recent.length > 0 && (
-          <ul className="border-t border-line-subtle px-card py-3">
+          <ul className="divide-y divide-line-subtle border-t border-line-subtle px-card">
             {changes.recent.map((r, i) => (
-              <li key={`${r.company}-${i}`} className="flex flex-wrap items-center gap-x-2 py-1 text-ui">
+              <li key={`${r.company}-${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5">
                 {r.companyId ? (
-                  <Link href={`/${org}/companies/${r.companyId}`} className="hl-focusable rounded-sm font-medium text-fg hover:underline">
+                  <Link
+                    href={`/${org}/companies/${r.companyId}`}
+                    className="hl-focusable truncate rounded-sm text-ui font-semibold text-fg hover:underline"
+                  >
                     {r.company}
                   </Link>
                 ) : (
-                  <span className="font-medium text-fg">{r.company}</span>
+                  <span className="truncate text-ui font-semibold text-fg">{r.company}</span>
                 )}
-                <span className="text-fg-secondary">{r.trigger}</span>
                 <Freshness date={r.at} now={now} />
+                <span className="col-span-2 mt-0.5 text-ui text-fg-secondary">{r.trigger}</span>
               </li>
             ))}
           </ul>

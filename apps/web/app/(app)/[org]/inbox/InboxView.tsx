@@ -2,7 +2,10 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
+  GestureItem,
+  type RowAction,
   Badge,
   Button,
   Card,
@@ -19,7 +22,7 @@ import {
   Select,
   Textarea,
 } from "@huntloop/ui";
-import { AlertTriangle, ArrowUpRight, Check, Inbox as InboxIcon, Pencil, RefreshCw, Sparkles, X } from "lucide-react";
+import { AlarmClock, AlertTriangle, ArrowUpRight, Check, CircleCheck, Inbox as InboxIcon, Pencil, RefreshCw, Reply as ReplyIcon, Sparkles, X } from "lucide-react";
 import type { Draft, Message, MessageEventKind, Thread } from "../../../../lib/data/inbox";
 import { WrittenWith } from "../WrittenWith";
 import {
@@ -112,12 +115,23 @@ export function InboxView({
 
   return (
     <div className="space-y-stack">
-      <Figures>
+      <Figures className="max-lg:hidden">
         <Figure label="Waiting for approval" value={drafts.length} />
         <Figure label="Conversations" value={threads.length} />
         <Figure label="Waiting on you" value={needsReply.length} />
         <Figure label="With a delivery failure" value={failing.length} />
       </Figures>
+      {/* Phone (design/mobile/AUDIT.md §4): one summary line, not four tiles. */}
+      <p className="text-ui text-fg-secondary lg:hidden">
+        <b className="font-semibold text-fg">{drafts.length}</b> waiting for approval ·{" "}
+        <b className="font-semibold text-fg">{needsReply.length}</b> waiting on you · {threads.length}{" "}
+        {threads.length === 1 ? "conversation" : "conversations"}
+        {failing.length > 0 && (
+          <>
+            {" "}· <b className="font-semibold text-danger-text">{failing.length}</b> failed
+          </>
+        )}
+      </p>
 
       {failing.length > 0 && (
         <div className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-surface px-card py-3">
@@ -197,9 +211,42 @@ function ThreadCard({
      already on the client, and asking the server would be asking it something
      the page can already see. */
   const canReply = thread.messages.some((m) => m.direction === "inbound");
+  const router = useRouter();
+
+  const setStatus = (status: (typeof STATUSES)[number]) =>
+    start(async () => {
+      const res = await setThreadStatusAction(org, thread.id, status);
+      onResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
+    });
+  /* The phone's gestures (design/mobile/PLAN.md §12): swipe right to reply,
+     left to snooze, long-press for these in a sheet. Each is also a control
+     on the card (Reply, the status select, the company link). Snoozing is
+     undone from the same status select. */
+  const actions: RowAction[] = [
+    ...(canWrite
+      ? [
+          {
+            label: "Reply",
+            icon: ReplyIcon,
+            tone: "brand" as const,
+            swipe: "right" as const,
+            disabledReason: canReply ? undefined : "Nothing has arrived yet, so there is no address to answer.",
+            onSelect: () => setReplying(true),
+          },
+          ...(thread.status !== "snoozed"
+            ? [{ label: "Snooze", icon: AlarmClock, tone: "warning" as const, swipe: "left" as const, onSelect: () => setStatus("snoozed") }]
+            : [{ label: "Reopen", icon: InboxIcon, tone: "neutral" as const, swipe: "left" as const, onSelect: () => setStatus("open") }]),
+          ...(thread.status !== "closed" ? [{ label: "Close", icon: CircleCheck, onSelect: () => setStatus("closed") }] : []),
+        ]
+      : []),
+    ...(thread.opportunityId
+      ? [{ label: `Open ${thread.company ?? "the opportunity"}`, icon: ArrowUpRight, onSelect: () => router.push(`/${org}/opportunities/${thread.opportunityId}`) }]
+      : []),
+  ];
 
   return (
-    <Card id={`thread-${thread.id}`} className="scroll-mt-6">
+    <GestureItem actions={actions} title={thread.subject ?? "Conversation"}>
+    <Card tone="item" id={`thread-${thread.id}`} className="scroll-mt-6">
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
@@ -324,7 +371,9 @@ function ThreadCard({
 
         <ol className="space-y-3">
           {thread.messages.map((m) => (
-            <li key={m.id}>
+            /* On a phone the thread reads like a conversation (PLAN.md §5.4):
+               theirs on the left, yours on the right. */
+            <li key={m.id} className={m.direction === "inbound" ? "max-lg:flex max-lg:justify-start" : "max-lg:flex max-lg:justify-end"}>
               <MessageRow org={org} message={m} now={now} canWrite={canWrite} onResult={onResult} />
             </li>
           ))}
@@ -340,6 +389,7 @@ function ThreadCard({
         )}
       </CardBody>
     </Card>
+    </GestureItem>
   );
 }
 
@@ -371,11 +421,12 @@ function MessageRow({
            what needs reading), a sent message sits plain, a failure takes the
            danger tint. They used to be three bordered boxes in a bordered card. */
         "rounded-md px-compact py-2.5",
+        "max-lg:max-w-[88%] max-lg:min-w-0 max-lg:rounded-[16px] max-lg:px-3.5",
         failed
           ? "bg-danger-surface"
           : message.direction === "inbound"
-            ? "bg-well"
-            : "bg-transparent",
+            ? "bg-well max-lg:rounded-bl-[5px]"
+            : "bg-transparent max-lg:rounded-br-[5px] max-lg:bg-brand-surface",
       ].join(" ")}
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -594,7 +645,7 @@ function DraftCard({
   };
 
   return (
-    <Card id={`draft-${draft.id}`} className="scroll-mt-6">
+    <Card tone="item" id={`draft-${draft.id}`} className="scroll-mt-6">
       <CardBody className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           {draft.aiGenerated && (

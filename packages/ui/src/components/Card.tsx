@@ -8,10 +8,16 @@ export interface CardProps {
   flush?: boolean;
   /** An anchor target, e.g. a deep link to one conversation in a list. */
   id?: string;
+  /**
+   * `item`: something you act on (a Needs you item, an opportunity, a
+   * draft). On a phone, a card is otherwise a flat section on the page, a
+   * heading and its content under a hairline; an item keeps its box.
+   */
+  tone?: "section" | "item";
 }
 
 /**
- * The card inset (`--hl-inset-card`: 12px on a phone, 16px from `sm`). Card, CardHeader and
+ * The card inset (`--hl-inset-card`: 16px; zero in a flat phone section). Card, CardHeader and
  * CardBody all take it from here, so the three cannot disagree about where
  * a card's text starts.
  */
@@ -53,7 +59,7 @@ function onlyParts(children: ReactNode): boolean {
  * opacity that fourteen cards on one screen still read as one surface rather
  * than a pile of paper, and it resolves to none in dark.
  */
-export function Card({ children, className, flush, id }: CardProps) {
+export function Card({ children, className, flush, id, tone = "section" }: CardProps) {
   /* A caller that sets its own padding (the pipeline's compact `p-3`) gets
      exactly that. `cn` concatenates rather than merges, so without this the
      card inset could outrank the caller's `p-3`. */
@@ -64,6 +70,7 @@ export function Card({ children, className, flush, id }: CardProps) {
       id={id}
       data-slot="card"
       data-pad={padded ? "" : undefined}
+      data-tone={tone}
       className={cn(
         "min-w-0 rounded-lg border border-line-subtle bg-surface shadow-card",
         padded && !ownPadding && INSET,

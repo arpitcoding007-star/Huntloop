@@ -33,6 +33,7 @@ import { DealValue } from "./DealValue";
 import { WhyNowButton } from "./WhyNowButton";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
 import { OpportunityPager } from "./OpportunityPager";
+import { PhoneMoreActions, PhoneOpportunityBar } from "./PhoneOpportunityBar";
 import { PageCommands } from "../../../../../lib/page-commands";
 
 /**
@@ -130,6 +131,8 @@ export default async function OpportunityPage({
   return (
     <div className="hl-page max-w-[1200px]">
       <OpportunityPager org={org} id={o.id} />
+      {/* A phone's bar in the dock's place: Draft outreach, Ask (PLAN.md §5.3). */}
+      <PhoneOpportunityBar company={o.company} />
       {/* ── Header: the verdict, above everything it justifies ─────────── */}
       <PageHeader
         align="start"
@@ -170,6 +173,7 @@ export default async function OpportunityPage({
           <Badge variant="neutral">{o.status}</Badge>
           {/* Both used to carry a reason rather than a handler, and both reasons
               had stopped being true — see the note in `OpportunityActions`. */}
+          <PhoneMoreActions company={o.company}>
           <OpportunityActions
             org={org}
             opportunityId={o.id}
@@ -183,6 +187,7 @@ export default async function OpportunityPage({
             closed={["won", "lost", "archived"].includes(o.stage)}
             statedNeed={o.statedNeed || Boolean(o.metOnExchange)}
           />
+          </PhoneMoreActions>
           </>
         }
       />

@@ -30,11 +30,13 @@ function watchForErrors(page: import("@playwright/test").Page): string[] {
 test.describe("settings", () => {
   test("the organisation screen renders, and says why the slug is fixed", async ({
     page,
+    isMobile,
   }) => {
     const errors = watchForErrors(page);
     await page.goto(`/${ORG}/settings`);
 
-    await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+    // A phone has no settings rail; the page names its own section.
+    await expect(page.getByRole("heading", { name: isMobile ? "General" : "Settings" }).first()).toBeVisible();
     await expect(page.getByRole("textbox", { name: /name/i })).toBeVisible();
     // The slug is rendered as text rather than a disabled input, and the
     // sentence explaining that is the part a disabled field would omit.

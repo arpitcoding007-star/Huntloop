@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ToastProvider } from "@huntloop/ui";
 import { Geist, Geist_Mono, Outfit } from "next/font/google";
 import { cookies, headers } from "next/headers";
@@ -106,6 +106,25 @@ export const metadata: Metadata = {
   // The note this replaces said no card was better than a card pointing at a
   // 404, which was true while there was nothing to point at. There is now,
   // and it is generated rather than committed, so it cannot become a 404.
+  /* Installs to a phone's home screen and opens without the browser's bars
+     (design/mobile/PLAN.md §9): `app/manifest.ts`. */
+  appleWebApp: { capable: true, title: "Huntloop", statusBarStyle: "default" },
+};
+
+/**
+ * `viewportFit: "cover"` lets the phone shell reach the screen's edges and
+ * place the dock against the home indicator itself, by
+ * `env(safe-area-inset-bottom)` (tokens.css, `--hl-safe-bottom`). The bar
+ * colour follows the theme's canvas.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eceef1" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c1c1c" },
+  ],
 };
 
 /**

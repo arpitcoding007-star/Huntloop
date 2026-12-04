@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition, type KeyboardEvent } from "react";
-import { Badge, Button, ClaimBadge, Field, FormMessage, Menu, Select, Textarea } from "@huntloop/ui";
-import { AlarmClock, CalendarClock, Clock, MessageSquarePlus, PenLine, Sunrise } from "lucide-react";
+import { Badge, Button, ClaimBadge, Field, FormMessage, Menu, Select, SwipeRow, Textarea } from "@huntloop/ui";
+import { ArrowRight, CalendarClock, Clock, MessageSquarePlus, MoreHorizontal, PenLine, Sunrise } from "lucide-react";
+import { DockAction } from "../_phone/dock-action";
 import type { NeedsYouItem } from "../../../../lib/data/needs-you";
 import type { AttentionGroup } from "../../../../lib/needs-you/rank";
 import { logActivityAction } from "../opportunities/[id]/activity-actions";
@@ -115,6 +117,21 @@ export function NeedsYouList({
       /* Sized by the room it actually has (a container, not the window):
          the AI panel docked beside the page takes 400px of it. */
       <div className={compact ? "@container" : undefined}>
+        <FormMessage result={result} className="mb-2" />
+        {/* On a phone Home shows one card at a time, a stack you work
+            through (design/mobile/PLAN.md §5.1): swipe it right to act,
+            left to snooze, and the next one comes up. */}
+        {compact && visible.length > 1 && (
+          <p className="col-span-full flex items-center gap-2 mb-2 text-caption text-fg-muted lg:hidden">
+            <span className="flex gap-1" aria-hidden>
+              {visible.slice(0, 8).map((i, n) => (
+                <span key={i.key} className={`h-1 w-4 rounded-full ${n === 0 ? "bg-brand-vivid" : "bg-line"}`} />
+              ))}
+            </span>
+            1 of {visible.length} · swipe right to act, left for tomorrow
+          </p>
+        )}
+      {/* Only cards in this grid: the odd-one-out rules count its children. */}
       <div
         className={
           /* The dashboard rail: one column beside the page at 1440px and up.
@@ -127,16 +144,24 @@ export function NeedsYouList({
           compact
             ? [
                 "grid grid-cols-1 items-start gap-2",
-                "@min-[600px]:grid-cols-2 @min-[600px]:[&>article:last-of-type:nth-of-type(odd)]:col-span-2",
-                "@min-[920px]:grid-cols-3 @min-[920px]:[&>article:last-of-type:nth-of-type(odd)]:col-span-1",
-                "min-[1440px]:grid-cols-1! min-[1440px]:[&>article]:col-span-1!",
+                "@min-[600px]:grid-cols-2 @min-[600px]:[&>div:last-child:nth-child(odd)]:col-span-2",
+                "@min-[920px]:grid-cols-3 @min-[920px]:[&>div:last-child:nth-child(odd)]:col-span-1",
+                "min-[1440px]:grid-cols-1! min-[1440px]:[&>div]:col-span-1!",
               ].join(" ")
             : "flex flex-col gap-2"
         }
       >
-        <FormMessage result={result} className="col-span-full" />
-        {visible.map((item) => (
-          <ItemCard key={item.key} org={org} item={item} canWrite={canWrite} compact={compact} onSnoozed={onSnoozed} onLogged={setResult} />
+        {visible.map((item, n) => (
+          <ItemCard
+            key={item.key}
+            org={org}
+            item={item}
+            canWrite={canWrite}
+            compact={compact}
+            onSnoozed={onSnoozed}
+            onLogged={setResult}
+            className={compact && n > 0 ? "max-lg:hidden" : undefined}
+          />
         ))}
       </div>
       </div>
@@ -150,8 +175,12 @@ export function NeedsYouList({
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div className="space-y-stack" onKeyDown={onTriageKey}>
       <FormMessage result={result} />
+      {/* On a phone the dock's key opens the top item (design/mobile/PLAN.md §3.3). */}
+      {visible[0] && (
+        <DockAction label="Next" icon="next" href={visible[0].href} description={`Open the next item: ${visible[0].title}`} />
+      )}
       {visible.length > 1 && (
-        <p className="text-caption text-fg-muted">
+        <p className="text-caption text-fg-muted max-lg:hidden">
           Keyboard: Tab to the list, then <kbd className="font-mono">j</kbd> and <kbd className="font-mono">k</kbd> move
           between items, <kbd className="font-mono">Enter</kbd> opens one, <kbd className="font-mono">s</kbd> snoozes it.
         </p>
@@ -200,7 +229,9 @@ function ItemCard({
   onSnoozed,
   onLogged,
   triage,
+  className,
 }: {
+  className?: string;
   org: string;
   item: NeedsYouItem;
   canWrite: boolean;
@@ -217,15 +248,26 @@ function ItemCard({
   const reachable = Boolean(item.context && item.opportunityId);
   const opportunityHref = item.opportunityId ? `/${org}/opportunities/${item.opportunityId}` : null;
 
+  const router = useRouter();
   const snooze = (until: Date) =>
     start(async () => {
       const res = await snoozeAttentionAction(org, item.key, until.toISOString());
       onSnoozed(item.key, res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
     });
 
+  /* On a touch screen the card swipes (design/mobile/PLAN.md §4): right does
+     its one action, left snoozes it to tomorrow morning. Both stay buttons
+     on the card, so the swipe is only ever a shortcut. */
   return (
+    <SwipeRow
+      className={["rounded-lg", className].filter(Boolean).join(" ")}
+      faceClassName="rounded-lg"
+      right={{ label: item.actionLabel, icon: ArrowRight, tone: "brand", onCommit: () => router.push(item.href) }}
+      left={{ label: "Tomorrow", icon: Sunrise, tone: "warning", onCommit: () => snooze(tomorrowMorning()) }}
+    >
     <article
-      className={["rounded-lg border border-line-subtle bg-surface py-3", compact ? "px-3" : "px-card", triage ? "hl-focusable" : ""].join(" ")}
+      data-boxed=""
+      className={["rounded-lg border border-line-subtle bg-surface py-3", "px-card", triage ? "hl-focusable" : ""].join(" ")}
       aria-label={`${item.label}: ${item.title}`}
       {...(triage
         ? {
@@ -266,7 +308,9 @@ function ItemCard({
               aria-label={`Snooze ${item.title}`}
               className="hl-focusable hl-hit inline-flex shrink-0 items-center justify-center rounded-sm p-1.5 text-fg-muted pointer-coarse:size-8 pointer-coarse:p-0 transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary disabled:opacity-50"
             >
-              <AlarmClock className="size-3.5" strokeWidth={1.75} />
+              {/* ⋯, not a lone clock in the corner (AUDIT §4): the menu holds the
+                  snooze times, and the left swipe is its shortcut. */}
+              <MoreHorizontal className="size-4" strokeWidth={1.75} />
             </button>
           )}
           items={[
@@ -289,13 +333,15 @@ function ItemCard({
       {item.context && (
         <dl className="mt-1.5 space-y-0.5 text-caption leading-normal">
           {item.context.whyNow && (
-            <div className="flex min-w-0 gap-1.5">
+            <div className="flex min-w-0 gap-1.5 max-lg:flex-col max-lg:gap-0.5">
               <dt className="shrink-0 text-fg-muted">Why now</dt>
               {/* PANEL-103: model prose, so it carries the inference label and
                   the date it was written, as on the opportunity page. */}
               <dd className="flex min-w-0 items-center gap-1.5 text-fg-secondary">
                 <ClaimBadge kind="inference" />
-                <span className="min-w-0 truncate" title={item.context.whyNow}>
+                {/* A phone gives the line its full width and two lines (AUDIT §4:
+                    the badge leads the line, it is not squeezed beside a label). */}
+                <span className="min-w-0 truncate max-lg:line-clamp-2 max-lg:whitespace-normal" title={item.context.whyNow}>
                   {item.context.whyNow}
                 </span>
                 {item.context.whyNowWrittenAt && (
@@ -331,16 +377,18 @@ function ItemCard({
         </dl>
       )}
 
-      <div className="mt-2.5 flex flex-wrap gap-1.5" data-primary>
+      {/* Phone (AUDIT §4): the one action full width, Log touch and Draft as two
+          equal buttons under it. */}
+      <div className="mt-2.5 flex flex-wrap gap-1.5 max-lg:grid max-lg:grid-cols-2" data-primary>
         {/* Full width in the dashboard's narrow rail and on a phone; its own
             width beside the other actions in the queue's wide cards, where a
             600px "Reply" bar outweighed the item it acts on. */}
         <Button
           size="sm"
-          variant="secondary"
+          variant="primary"
           href={item.href}
           linkComponent={Link}
-          className={compact ? "flex-1" : "flex-1 @2xl:min-w-28 @2xl:flex-none"}
+          className={compact ? "flex-1 max-lg:col-span-2" : "flex-1 max-lg:col-span-2 @2xl:min-w-28 @2xl:flex-none"}
         >
           {item.actionLabel}
         </Button>
@@ -382,7 +430,8 @@ function ItemCard({
           onCancel={() => setLogging(false)}
         />
       )}
-    </article>
+      </article>
+    </SwipeRow>
   );
 }
 

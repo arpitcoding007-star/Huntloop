@@ -58,7 +58,8 @@ export function SegmentedNav({ label, items, linkComponent, className }: Segment
           aria-current={item.current ? "page" : undefined}
           data-active={item.current ? "true" : undefined}
           className={cn(
-            "hl-press hl-focusable relative shrink-0 rounded-control px-3.5 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2 transition-colors duration-(--hl-duration-fast)",
+            /* A finger gets the 44px target (AUDIT §5.3), not a taller label. */
+            "hl-press hl-focusable relative inline-flex shrink-0 items-center rounded-control px-3.5 py-1.5 text-ui whitespace-nowrap pointer-coarse:min-h-11 pointer-coarse:py-0 transition-colors duration-(--hl-duration-fast)",
             item.current
               ? /* Its own fill until the indicator has arrived under it. */
                 "bg-surface font-medium text-fg shadow-raised group-data-slid/seg:bg-transparent group-data-slid/seg:shadow-none"

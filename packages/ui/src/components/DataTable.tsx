@@ -1,8 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { cn } from "../utils/cn";
+import { ROW_ACTION_TONE, useRowGestures, type RowAction } from "./RowGestures";
+import { Sheet, SheetRow } from "./Sheet";
 
 export interface Column<T> {
   key: string;
@@ -46,6 +48,15 @@ export interface DataTableProps<T> {
    * and a page with two tables then has two identical landmarks.
    */
   label?: string;
+  /**
+   * What a row can do, for the phone's gestures (design/mobile/PLAN.md §12):
+   * a long press opens these in a sheet, and an action marked `swipe` also
+   * commits on a left or right swipe. Each must exist as a visible control
+   * too; these are shortcuts.
+   */
+  rowActions?: (row: T) => RowAction[];
+  /** The long-press sheet's title for a row (its name). */
+  rowTitle?: (row: T) => string;
   className?: string;
 }
 
@@ -57,12 +68,13 @@ export interface DataTableProps<T> {
 /* ── The phone layout ────────────────────────────────────────────────────
    A 640px table on a 343px screen is a table you scroll sideways one column
    at a time and never see a whole row of. Below `sm` the same markup is
-   restyled as a stack of cards: the first column is the card's title, the
-   rest sit in two columns under it, each with its header as a small label.
+   restyled as a stack of rows between hairlines (design/mobile/PLAN.md §6:
+   no boxes on a phone): the first column is the row's title, the rest sit
+   in two columns under it, each with its header as a small label.
    One DOM for both layouts, so selection, row actions, sorting state and
    the tests see exactly one table. */
 const PHONE_CARD =
-  "@max-2xl:relative @max-2xl:rounded-lg @max-2xl:border @max-2xl:last:border-b @max-2xl:border-line-subtle @max-2xl:bg-surface @max-2xl:p-card @max-2xl:shadow-card";
+  "@max-2xl:relative @max-2xl:border-0 @max-2xl:border-b @max-2xl:border-line-subtle @max-2xl:px-0.5 @max-2xl:py-3.5";
 const PHONE_CELL = "@max-2xl:block @max-2xl:h-auto @max-2xl:min-w-0 @max-2xl:p-0 @max-2xl:text-left";
 const PHONE_TITLE = "@max-2xl:col-span-2 @max-2xl:text-body @max-2xl:font-medium @max-2xl:text-fg";
 const PHONE_LABELLED =
@@ -80,8 +92,11 @@ export function DataTable<T>({
   loading,
   empty,
   label = "Table",
+  rowActions,
+  rowTitle,
   className,
 }: DataTableProps<T>) {
+  const [menu, setMenu] = useState<{ title: string; actions: RowAction[] } | null>(null);
   const selectable = Boolean(selectedIds && onSelectionChange);
   const selected = new Set(selectedIds ?? []);
   const allSelected = rows.length > 0 && rows.every((r) => selected.has(rowKey(r)));
@@ -151,10 +166,11 @@ export function DataTable<T>({
                     negative margin so the row height does not move. A bare
                     box was under WCAG 2.2's 24px floor and hard to hit on a
                     phone. */}
-                <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle @max-2xl:m-0 @max-2xl:h-9 @max-2xl:w-auto @max-2xl:gap-2 @max-2xl:px-1">
+                <label className="hl-hit -m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle @max-2xl:m-0 @max-2xl:h-9 @max-2xl:w-auto @max-2xl:gap-2 @max-2xl:px-1">
                   <input
                     type="checkbox"
                     aria-label="Select all rows"
+                    className="relative z-[1]"
                     checked={allSelected}
                     onChange={toggleAll}
                   />
@@ -214,7 +230,7 @@ export function DataTable<T>({
           </tr>
         </thead>
 
-        <tbody className="@max-2xl:flex @max-2xl:flex-col @max-2xl:gap-2">
+        <tbody className="@max-2xl:flex @max-2xl:flex-col @max-2xl:border-t @max-2xl:border-line-subtle">
           {loading &&
             Array.from({ length: 5 }).map((_, i) => (
               <tr key={`sk-${i}`} className={cn("border-b border-line-subtle", PHONE_CARD, "@max-2xl:block @max-2xl:space-y-2")}>
@@ -245,8 +261,10 @@ export function DataTable<T>({
               const id = rowKey(row);
               const isSelected = selected.has(id);
               return (
-                <tr
+                <GestureRow
                   key={id}
+                  actions={rowActions?.(row) ?? []}
+                  onMenu={rowActions ? () => setMenu({ title: rowTitle?.(row) ?? id, actions: rowActions(row) }) : undefined}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   tabIndex={onRowClick ? 0 : undefined}
                   onKeyDown={
@@ -278,13 +296,13 @@ export function DataTable<T>({
                       className="pr-1 pl-card @max-2xl:absolute @max-2xl:top-2 @max-2xl:right-2 @max-2xl:p-0"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle">
+                      <label className="hl-hit -m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle">
                         <input
                           type="checkbox"
                           aria-label={`Select row ${id}`}
                           checked={isSelected}
                           onChange={() => toggleRow(id)}
-                          className="hl-focusable size-4 cursor-pointer accent-[var(--hl-brand-vivid)]"
+                          className="hl-focusable relative z-[1] size-4 cursor-pointer accent-[var(--hl-brand-vivid)]"
                         />
                       </label>
                     </td>
@@ -304,11 +322,76 @@ export function DataTable<T>({
                       {col.render(row)}
                     </td>
                   ))}
-                </tr>
+                </GestureRow>
               );
             })}
         </tbody>
       </table>
+      {rowActions && (
+        <Sheet open={menu !== null} onClose={() => setMenu(null)} title={menu?.title ?? ""}>
+          {menu?.actions.map((action) => (
+            <SheetRow
+              key={action.label}
+              icon={action.icon}
+              label={action.label}
+              note={action.disabledReason}
+              tone={action.tone === "danger" ? "danger" : "default"}
+              disabled={Boolean(action.disabledReason)}
+              onClick={() => {
+                setMenu(null);
+                action.onSelect();
+              }}
+            />
+          ))}
+        </Sheet>
+      )}
     </div>
+  );
+}
+
+/**
+ * A body row that can be long-pressed and swiped on a phone. The cells follow
+ * the finger through `--hl-swipe`; the rail behind them (phone layout only)
+ * shows the action on the uncovered strip and fills in once release commits.
+ */
+function GestureRow({
+  actions,
+  onMenu,
+  className,
+  children,
+  ...rest
+}: React.ComponentProps<"tr"> & { actions: RowAction[]; onMenu?: () => void }) {
+  const { handlers, side, armed, shown } = useRowGestures({ actions, onMenu, enabled: Boolean(onMenu) });
+  return (
+    <tr
+      {...rest}
+      {...handlers}
+      className={cn(
+        className,
+        onMenu &&
+          "@max-2xl:isolate @max-2xl:touch-pan-y @max-2xl:[-webkit-touch-callout:none] [&>td:not([data-rail])]:translate-x-(--hl-swipe,0px) [&>td:not([data-rail])]:[transition:var(--hl-swipe-ease,none)]",
+      )}
+    >
+      {children}
+      {onMenu && (
+        <td
+          aria-hidden
+          data-rail=""
+          className={cn(
+            "pointer-events-none absolute inset-0 -z-10 hidden items-center px-5 text-ui font-medium transition-colors duration-(--hl-duration-fast) @max-2xl:flex",
+            side === "left" ? "justify-end [clip-path:inset(0_0_0_calc(100%+var(--hl-swipe,0px)))]" : "justify-start [clip-path:inset(0_calc(100%-var(--hl-swipe,0px))_0_0)]",
+            shown && armed ? ROW_ACTION_TONE[shown.tone ?? "brand"] : "bg-well text-fg-muted",
+            !side && "invisible",
+          )}
+        >
+          {shown && (
+            <span className="flex items-center gap-2">
+              <shown.icon className="size-4" strokeWidth={1.75} />
+              {shown.label}
+            </span>
+          )}
+        </td>
+      )}
+    </tr>
   );
 }

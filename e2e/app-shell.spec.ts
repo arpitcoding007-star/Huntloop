@@ -17,7 +17,8 @@ test.describe("navigation", () => {
     // real. If this banner ever stops rendering, every screen becomes a
     // confident assertion of invented pipeline numbers.
     await page.goto(`/${ORG}/dashboard`);
-    await expect(page.getByText(/demo|fixture|sample/i).first()).toBeVisible();
+    /* The first one shown: the phone header (hidden on a desktop) also names the demo workspace. */
+    await expect(page.getByText(/demo|fixture|sample/i).filter({ visible: true }).first()).toBeVisible();
   });
 
   test("no nav item leads to a 404", async ({ page }) => {
@@ -279,22 +280,56 @@ test.describe("the opportunity list", () => {
   });
 });
 
-test.describe("the mobile drawer", () => {
+test.describe("the phone dock", () => {
   // The `isMobile` fixture rather than the project name: it comes from the
   // device descriptor, so this stays correct if the projects are renamed.
   test.skip(({ isMobile }) => !isMobile, "only meaningful below the lg breakpoint");
 
-  test("Escape closes it. A pointer-only dismissal is a keyboard trap", async ({
-    page,
-  }) => {
+  test("is the navigation on a phone, with the sidebar out of reach", async ({ page }) => {
+    /* design/mobile/PLAN.md §3.2: four tabs and the action key, and the
+       desktop sidebar neither shown nor tabbable. */
     await page.goto(`/${ORG}/dashboard`);
+    const dock = page.getByRole("navigation", { name: "Main sections" });
+    await expect(dock).toBeVisible();
+    await expect(dock.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    await expect(dock.getByRole("link", { name: "Discover" })).toBeVisible();
+    await expect(dock.getByRole("link", { name: /^Outreach/ })).toBeVisible();
+    await expect(page.locator('nav[aria-label="Primary"]')).toBeHidden();
+  });
 
-    await page.getByRole("button", { name: /open navigation/i }).click();
-    const nav = page.locator('nav[aria-label="Primary"]');
-    await expect(nav).toBeVisible();
-
+  test("Menu opens a sheet that reaches every section, and Escape closes it", async ({ page }) => {
+    await page.goto(`/${ORG}/dashboard`);
+    const menu = page.getByRole("navigation", { name: "Main sections" }).getByRole("button", { name: "Menu" });
+    /* Retried: a tap before hydration does nothing. */
+    await expect(async () => {
+      await menu.click();
+      await expect(page.getByRole("dialog")).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
+    const sheet = page.getByRole("dialog");
+    for (const section of ["Discover", "Contacts", "Outreach", "Pipeline", "Learn", "Settings"]) {
+      await expect(sheet.getByRole("button", { name: section, exact: false }).first()).toBeVisible();
+    }
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: /close navigation/i })).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("never covers the end of a page: the last row scrolls clear of it", async ({ page }) => {
+    await page.goto(`/${ORG}/opportunities`);
+    await expect(page.locator("main#main")).toBeVisible();
+    const { gap } = await page.evaluate(() => {
+      const main = document.querySelector("main#main")!;
+      main.scrollTop = main.scrollHeight;
+      const dock = document.querySelector("nav[data-hl-dock]")!.getBoundingClientRect();
+      const last = [...main.querySelectorAll("tr, article, li")].at(-1)!.getBoundingClientRect();
+      return { gap: dock.top - last.bottom };
+    });
+    expect(gap, "the last row ends under the dock").toBeGreaterThanOrEqual(0);
+  });
+
+  test("an opportunity's own bar takes the dock's place, never on top of it", async ({ page }) => {
+    await page.goto(`/${ORG}/opportunities/alphio-ai`);
+    await expect(page.getByRole("toolbar", { name: /actions for/i })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main sections" })).toHaveAttribute("data-hidden", "");
   });
 });
 
@@ -398,6 +433,7 @@ test.describe("the Command Center", () => {
 test.describe("an opportunity's own page", () => {
   test("both header controls act, rather than explaining why they cannot", async ({
     page,
+    isMobile,
   }) => {
     /*
      * This is "the screen the product is judged on", by its own file comment,
@@ -413,6 +449,8 @@ test.describe("an opportunity's own page", () => {
      */
     await page.goto(`/${ORG}/opportunities`);
     await page.locator(`a[href*="/${ORG}/opportunities/"]`).first().click();
+    // On a phone the header controls live in the action bar's ⋯ sheet.
+    if (isMobile) await page.getByRole("button", { name: /^more actions for/i }).click();
 
     const assign = page.getByRole("button", { name: /assign|owned by/i }).first();
     await expect(assign).not.toHaveAttribute("aria-disabled", "true");
@@ -448,6 +486,8 @@ test.describe("the per-opportunity agent", () => {
     await page.locator(`a[href*="/${ORG}/opportunities/"]`).first().click();
 
     await expect(page.getByText(/not connected yet/i)).toHaveCount(0);
+    // The citation legend is folded under "How answers cite" so the box stays short.
+    await page.getByText("How answers cite").click();
     await expect(page.getByText(/rather than guess/i)).toBeVisible();
 
     const send = page.getByRole("button", { name: /^send$/i });
@@ -600,6 +640,14 @@ test.describe("the priority filter is one control", () => {
     await group.getByRole("button", { name: /^warm/i }).click();
     await group.getByRole("button", { name: /^watch/i }).click();
 
+    // On a phone the filters are a sheet, and an open sheet owns one history
+    // entry (Back closes it). Close it first: what is under test is that the
+    // three chip presses added none.
+    if (await page.getByRole("dialog").isVisible()) {
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await page.waitForFunction(() => !(history.state as { hlSheet?: string } | null)?.hlSheet);
+    }
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`/${ORG}/dashboard`));
   });

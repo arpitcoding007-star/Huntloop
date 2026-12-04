@@ -291,7 +291,7 @@ function FindingCard({
   const decided = finding.status !== "pending";
 
   return (
-    <Card className={decided ? "opacity-60" : undefined}>
+    <Card tone="item" className={decided ? "opacity-60" : undefined}>
       <CardBody className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="neutral">{KIND_LABEL[finding.kind]}</Badge>

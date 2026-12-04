@@ -136,6 +136,10 @@
    Inside it, `--hl-canvas` is the slab's own value, so a sticky header or
    a focus ring's gap painted in "canvas" matches the sheet it sits on. */
 @utility hl-slab {
+  /* On a phone the slab is the whole screen: edge to edge, no frame
+     (design/mobile/PLAN.md §6). */
+  --hl-canvas: var(--hl-slab);
+  background: var(--hl-slab);
   @media (width >= 64rem) {
     --hl-canvas: var(--hl-slab);
     background: var(--hl-slab);
@@ -264,5 +268,83 @@
 @layer components {
   .bg-field:not(:focus-visible) {
     box-shadow: var(--hl-shadow-inset);
+  }
+}
+
+/* ── Phone (design/mobile/PLAN.md §6) ───────────────────────────────────
+   A page's title is its large title on a phone: 28px, set heavier, read at
+   arm's length. The header's compact title takes over once it scrolls off. */
+@media (max-width: 1023.98px) {
+  #main .hl-heading {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  /* Body copy one step up on a phone. */
+  #main {
+    scroll-padding-bottom: var(--hl-dock-space);
+  }
+}
+
+/* A field under 16px makes iOS zoom the page when it is focused, and leaves
+   it zoomed. On a touch phone every field reads at 16px and is at least a
+   44px target (PLAN.md §8). */
+@media (max-width: 1023.98px) and (pointer: coarse) {
+  #main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  #main select,
+  #main textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}
+
+/* Page push and pop on a phone (app/(app)/[org]/_phone/PageTransition.tsx).
+   Only the page moves; the shell around it, the dock included, swaps in
+   place. A desktop or reduced motion gets no animation at all. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.hl-page),
+::view-transition-new(.hl-page) {
+  animation: none;
+}
+@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.hl-page) {
+    animation: 160ms cubic-bezier(0.4, 0, 1, 1) both hl-page-out;
+  }
+  ::view-transition-new(.hl-page) {
+    animation: 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both hl-page-in;
+  }
+  html[data-nav-dir="back"]::view-transition-old(.hl-page) {
+    animation-name: hl-page-out-back;
+  }
+  html[data-nav-dir="back"]::view-transition-new(.hl-page) {
+    animation-name: hl-page-in-back;
+  }
+}
+@keyframes hl-page-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes hl-page-out {
+  to {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
+@keyframes hl-page-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+@keyframes hl-page-out-back {
+  to {
+    opacity: 0;
+    transform: translateX(20px);
   }
 }

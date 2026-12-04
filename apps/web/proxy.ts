@@ -105,6 +105,8 @@ const PUBLIC_PREFIXES = [
      signed in; before this, every shared link previewed as a login redirect. */
   "/opengraph-image",
   "/apple-icon",
+  /* The install manifest, fetched by the browser before anyone signs in. */
+  "/manifest.webmanifest",
   /* Machine callers that authenticate themselves. The job tick is called by a
      scheduler with `Authorization: Bearer $CRON_SECRET` and the Inngest route
      checks an HMAC signature — neither carries a session, so behind the guard
@@ -122,6 +124,9 @@ const PUBLIC_PREFIXES = [
      blocks it on the real domain. The exact path, not `/dev`, which is a
      legal workspace slug. */
   "/dev/onboarded",
+  /* The particle engine test page (design/hero-particles/PLAN.md §12):
+     development only, behind the same two locks. */
+  "/dev/particles",
 ];
 
 /**
@@ -154,7 +159,7 @@ const SERVED_WHILE_NOT_READY = [
 ];
 
 /** Development-only pages. They are fixtures by design and have no place on the real domain. */
-const HIDDEN_IN_PRODUCTION = ["/kitchen-sink", "/dev/onboarded"];
+const HIDDEN_IN_PRODUCTION = ["/kitchen-sink", "/dev/onboarded", "/dev/particles"];
 
 function matches(path: string, prefixes: string[]): boolean {
   return prefixes.some((p) => path === p || path.startsWith(`${p}/`));

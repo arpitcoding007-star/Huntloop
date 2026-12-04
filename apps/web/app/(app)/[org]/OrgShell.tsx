@@ -31,7 +31,10 @@ import { ProjectSwitcher, type SwitcherProject } from "./ProjectSwitcher";
 import { AssistantPanel } from "./AssistantPanel";
 import { UsageChip } from "./UsageChip";
 import dynamic from "next/dynamic";
-import { Plus, Sparkles } from "lucide-react";
+import { BookOpen, Home, Megaphone, MessageSquare, Plus, Sparkles } from "lucide-react";
+import { PullToRefresh, useMedia, type MenuItem } from "@huntloop/ui";
+import { PhoneDock, PhoneHeader } from "./_phone/PhoneShell";
+import { DockActionProvider, type ResolvedDockAction } from "./_phone/dock-action";
 
 const ASSISTANT_OPEN_KEY = "hl:assistant-open";
 
@@ -93,8 +96,12 @@ export function OrgShell({
       /* Not remembered; still toggled. */
     }
   };
-  /** Off-canvas drawer — below lg, where 264px of nav would leave ~110px of content. */
-  const [navOpen, setNavOpen] = useState(false);
+  /** Below lg the app is a phone app (design/mobile/PLAN.md): a dock and
+      sheets instead of the drawer, and no corner companion. False on the
+      server, so the companion only ever loads where it belongs. */
+  const desktop = useMedia("(min-width: 1024px)");
+  /** The action the current screen gives the dock's centre key. */
+  const [pageAction, setPageAction] = useState<ResolvedDockAction | null>(null);
   /** Submitted by the account menu's "Sign out". See the item for why. */
   const signOutForm = useRef<HTMLFormElement>(null);
 
@@ -165,17 +172,6 @@ export function OrgShell({
   }, []);
   /* The full page is the same conversation; the panel would only repeat it. */
   const onAssistantPage = pathname.split("/").slice(2).join("/") === "assistant";
-
-  // Escape closes the drawer; a nav that can only be dismissed by pointer is
-  // a keyboard trap on the one breakpoint where it covers the whole page.
-  useEffect(() => {
-    if (!navOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setNavOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [navOpen]);
 
   /*
    * The sections, their pages and why each is where it is live in the route
@@ -260,7 +256,6 @@ export function OrgShell({
   const jumpTo = useMemo(
     () => ({
       onNavigate: (href: string) => {
-        setNavOpen(false);
         /* A page command that focuses the page's own control (§5.4). */
         if (runFocusCommand(href)) return;
         router.push(href);
@@ -304,17 +299,19 @@ export function OrgShell({
   const trail = trailFor(pathname, activeSection?.id as SectionId | undefined);
   const compactSwitcher = side === "rail";
 
-  /* The drawer closes once a page is chosen: below lg it covers the page. */
-  const [drawnAt, setDrawnAt] = useState(pathname);
-  if (pathname !== drawnAt) {
-    setDrawnAt(pathname);
-    setNavOpen(false);
-  }
-
   /* One account menu, opened from the avatar on wider screens and from
-     More on a phone. */
+     the dock's Menu sheet on a phone. */
   const accountProps = { org, chrome, access, onSignOut: () => signOutForm.current?.requestSubmit() };
   const account = useAccountMenu(accountProps);
+  /* Help and the rest of More, for the phone's Menu sheet. */
+  const helpHref = process.env.NEXT_PUBLIC_HELP_URL;
+  const feedbackHref = process.env.NEXT_PUBLIC_FEEDBACK_URL;
+  const phoneMore: MenuItem[] = [
+    ...(helpHref ? [{ label: "Help & docs", icon: BookOpen, href: helpHref, external: true, separated: true }] : []),
+    ...(feedbackHref ? [{ label: "Send feedback", icon: MessageSquare, href: feedbackHref, external: true }] : []),
+    { label: "What’s new", icon: Megaphone, href: `/${org}/whats-new`, separated: !helpHref },
+    { label: "Huntloop home page", icon: Home, href: "/" },
+  ];
 
   return (
     /*
@@ -332,7 +329,7 @@ export function OrgShell({
       for paper it becomes ordinary flow and the chrome goes (§9.1c — the
       share report is the page this exists for).
     */
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-canvas print:block print:h-auto print:overflow-visible print:bg-white">
+    <div className="hl-app relative flex h-dvh flex-col overflow-hidden bg-canvas print:block print:h-auto print:overflow-visible print:bg-white">
       {/*
         Skip link. Every authenticated page renders ~17 nav items before
         <main>, so without this a keyboard or screen-reader user tabs the
@@ -353,10 +350,30 @@ export function OrgShell({
         Skip to content
       </a>
 
+      {/* Below lg: the phone's own header (design/mobile/PLAN.md §3.1). */}
+      <PhoneHeader
+        trail={trail}
+        mainRef={mainRef}
+        pathname={pathname}
+        onSearch={() => setJumpOpen(true)}
+        workspace={
+          <WorkspaceSwitcher org={org} orgName={chrome.orgName} planLabel={chrome.planLabel} role={access.role} compact={false} hideOnPhone={false} />
+        }
+        bell={
+          <NotificationBell
+            org={org}
+            counts={counts.unread}
+            needsYou={needsYou}
+            exchange={chrome.exchange}
+            canAdmin={access.admin && !access.demo}
+            onChanged={refreshCounts}
+          />
+        }
+      />
+
       <TopBar
-        className="print:hidden"
+        className="max-lg:hidden print:hidden"
         side={side}
-        onMenuClick={() => setNavOpen(true)}
         start={
           /*
            * The workspace, not the product.
@@ -471,27 +488,16 @@ export function OrgShell({
       />
 
       <div className="relative flex min-h-0 flex-1 print:block">
-        {/* Scrim — only exists below lg, where the sidebar is an overlay. */}
-        {navOpen && (
-          <button
-            type="button"
-            aria-label="Close navigation"
-            onClick={() => setNavOpen(false)}
-            className="fixed inset-0 z-(--hl-z-scrim) bg-overlay lg:hidden"
-          />
-        )}
+        {/*
+          Below lg the sidebar is not shown at all: the dock and its Menu
+          sheet are the navigation (design/mobile/PLAN.md §3.2). It stays
+          mounted, hidden, because it hosts the command bar and binds ⌘K;
+          `invisible` takes its links out of the tab order and the
+          accessibility tree, and the command bar's dialog sets itself
+          visible again in the top layer.
+        */}
+        <div className="max-lg:invisible max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:-translate-x-full lg:shrink-0 print:hidden">
 
-        <div
-          className={[
-            "fixed inset-y-0 left-0 z-(--hl-z-drawer) transition-transform duration-(--hl-duration-base) ease-[cubic-bezier(0.16,1,0.3,1)]",
-            "motion-reduce:transition-none lg:static lg:z-auto",
-            "lg:shrink-0 print:hidden",
-            // Scoped to max-lg deliberately: an unprefixed `-translate-x-full`
-            // outranks `lg:translate-x-0` in Tailwind's cascade, which would
-            // translate the sidebar off-screen on desktop too.
-            navOpen ? "" : "max-lg:-translate-x-full",
-          ].join(" ")}
-        >
           <Sidebar
             sections={sections}
             footerSections={footerSections}
@@ -501,11 +507,8 @@ export function OrgShell({
              PERF-01). */
             linkComponent={Link}
             activeHref={activeHref}
-            /* Inside the drawer the panel is always open — hiding it there
-               would leave a rail of captions and nowhere to go — and a rail
-               tap chooses a section rather than navigating away from it. */
-            panelOpen={navOpen || !collapsed}
-            railSelects={navOpen}
+            panelOpen={!collapsed}
+            railSelects={false}
             jumpTo={jumpTo}
             className="h-full"
             onPinPanel={collapsed ? togglePanel : undefined}
@@ -545,13 +548,51 @@ export function OrgShell({
             id="main"
             ref={mainRef}
             tabIndex={-1}
-            className="@container relative min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible"
+            className={[
+              "@container relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain print:overflow-visible",
+              /* The last row scrolls clear of the dock (PLAN.md §3.4). */
+              onAssistantPage ? "" : "max-lg:pb-(--hl-dock-space)",
+            ].join(" ")}
           >
-            <PageCommandsProvider onChange={setPageCommands}>{children}</PageCommandsProvider>
+            <DockActionProvider onChange={setPageAction}>
+              {/* Pull down at the top to refresh, on a touch screen (PLAN.md §4). */}
+              <PullToRefresh
+                onRefresh={() =>
+                  new Promise<void>((done) => {
+                    router.refresh();
+                    setTimeout(done, 700);
+                  })
+                }
+              >
+                <PageCommandsProvider onChange={setPageCommands}>{children}</PageCommandsProvider>
+              </PullToRefresh>
+            </DockActionProvider>
           </main>
           {/* In the content column, so it can never sit over the sidebar, the
-              bar or the assistant panel. Not on the assistant page itself. */}
-          {!onAssistantPage && <Companion org={org} onAsk={() => toggleAsk(true)} />}
+              bar or the assistant panel. Not on the assistant page itself,
+              and never on a phone: no pixel art below lg (PLAN.md §6). */}
+          {!onAssistantPage && desktop && <Companion org={org} onAsk={() => toggleAsk(true)} />}
+
+          {/* The phone's floating dock. Not on the assistant's own page,
+              which is a full-screen conversation with its composer at the
+              bottom (PLAN.md §5.9). */}
+          {!onAssistantPage && (
+            <PhoneDock
+              org={org}
+              sections={sections}
+              footerSections={footerSections}
+              activeHref={activeHref}
+              section={trail?.section?.id ?? (trail ? "home" : undefined)}
+              needsYou={needsYou}
+              scroller={mainRef}
+              pathname={pathname}
+              pageAction={pageAction}
+              verbs={createVerbs(org, access, trail?.section?.id, chrome.exchange)}
+              account={{ header: account.header, items: account.items }}
+              moreItems={phoneMore}
+              onSearch={() => setJumpOpen(true)}
+            />
+          )}
 
           {/*
           A real form POST rather than a link: sign-out changes state, and a

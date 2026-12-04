@@ -213,7 +213,7 @@ export function HoverPanel({
           event.preventDefault();
           togglePin();
         }}
-        className={cn("hl-focusable cursor-help", triggerClassName)}
+        className={cn("hl-focusable hl-hit cursor-help", triggerClassName)}
         style={triggerStyle}
       >
         {children}

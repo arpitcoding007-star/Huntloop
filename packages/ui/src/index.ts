@@ -7,6 +7,8 @@ export type { BadgeProps, BadgeVariant } from "./components/Badge";
 
 export { Button } from "./components/Button";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/Button";
+export { IconButton } from "./components/IconButton";
+export type { IconButtonProps } from "./components/IconButton";
 export { ConfirmButton } from "./components/ConfirmButton";
 export { ScrollRegion } from "./components/ScrollRegion";
 export type { ConfirmButtonProps } from "./components/ConfirmButton";
@@ -127,6 +129,34 @@ export type { ModalProps, ModalSize } from "./components/Modal";
 
 export { Menu } from "./components/Menu";
 export type { MenuChoice, MenuItem, MenuProps } from "./components/Menu";
+
+/* ── Phone (design/mobile/PLAN.md) ───────────────────────────────────── */
+
+export { Sheet, SheetRow } from "./components/Sheet";
+export type { SheetProps } from "./components/Sheet";
+export { Dock, DockSpacer } from "./components/Dock";
+export type { DockAction, DockProps, DockTab } from "./components/Dock";
+export { SwipeRow } from "./components/SwipeRow";
+export type { SwipeAction, SwipeRowProps } from "./components/SwipeRow";
+export { GestureItem, SwipeRail, useRowGestures, ROW_ACTION_TONE } from "./components/RowGestures";
+export type { RowAction } from "./components/RowGestures";
+export { Pager } from "./components/Pager";
+export type { PagerPage, PagerProps } from "./components/Pager";
+export { ActionBar } from "./components/ActionBar";
+export { Composer } from "./components/Composer";
+export type { ComposerProps } from "./components/Composer";
+export { PullToRefresh } from "./components/PullToRefresh";
+export {
+  PHONE_QUERY,
+  SHELL_QUERY,
+  haptic,
+  isPhone,
+  useBottomClaimed,
+  useHideOnScroll,
+  useKeyboardInset,
+  useKeyboardOpen,
+  useMedia,
+} from "./utils/phone";
 
 export { ToastProvider, useToast } from "./components/Toast";
 export type { ToastOptions, ToastTone } from "./components/Toast";

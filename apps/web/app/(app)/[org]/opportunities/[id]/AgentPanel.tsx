@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Badge, Button, Card, CardBody, CardHeader, ClaimBadge, FormMessage } from "@huntloop/ui";
-import { Send, Sparkles } from "lucide-react";
+import { Badge, Card, CardBody, CardHeader, ClaimBadge, Composer, FormMessage } from "@huntloop/ui";
+import { Sparkles } from "lucide-react";
 import type { ConversationTurn } from "../../../../../lib/data/conversation";
 import { askAgentAction } from "./actions";
 
@@ -151,51 +151,32 @@ export function AgentPanel({
           </div>
         )}
 
-        <div className="flex flex-wrap gap-1.5">
-          {SUGGESTED.map((s) => (
-            <button
-              key={s}
-              type="button"
-              disabled={pending}
-              onClick={() => setDraft(s)}
-              className="hl-focusable rounded-md border border-line bg-surface px-2 py-1 text-caption text-fg-secondary pointer-coarse:py-2 transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg disabled:opacity-60"
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-end gap-2">
-          <textarea
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            disabled={pending}
-            rows={3}
-            aria-label={`Ask about ${company}`}
-            placeholder="Ask anything about this opportunity…"
-            className="hl-focusable min-h-[64px] w-full resize-y rounded-md border border-line bg-field px-2.5 py-2 text-ui text-fg placeholder:text-fg-muted disabled:opacity-60 transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
-          />
-          <Button
-            variant="primary"
-            icon={Send}
-            aria-label={pending ? "Thinking" : "Send"}
-            disabled={pending}
-            onClick={() => send(draft)}
-            pending={
-              canAsk
-                ? undefined
-                : "Your role is read-only, so you cannot run a model on this account."
-            }
-          />
-        </div>
+        <Composer
+          value={draft}
+          onChange={setDraft}
+          onSend={() => send(draft)}
+          busy={pending}
+          blocked={canAsk ? undefined : "Your role is read-only, so you cannot run a model on this account."}
+          label={`Ask about ${company}`}
+          placeholder="Ask anything about this opportunity…"
+          suggestions={SUGGESTED}
+          onSuggest={setDraft}
+          legend={
+            <ul className="space-y-1.5">
+              <li className="flex items-center gap-2">
+                <ClaimBadge kind="fact" /> cited, with its source
+              </li>
+              <li className="flex items-center gap-2">
+                <ClaimBadge kind="inference" /> reasoning from the facts
+              </li>
+              <li className="flex items-center gap-2">
+                <ClaimBadge kind="unknown" /> said plainly rather than guessed
+              </li>
+            </ul>
+          }
+        />
 
         <FormMessage result={result} />
-
-        <p className="flex flex-wrap items-center gap-1.5 text-micro leading-normal text-fg-muted">
-          Answers cite <ClaimBadge kind="fact" /> with a source, mark
-          <ClaimBadge kind="inference" /> as reasoning, and say
-          <ClaimBadge kind="unknown" /> rather than guess.
-        </p>
       </CardBody>
     </Card>
   );

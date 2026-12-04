@@ -12,6 +12,7 @@ import {
 } from "react";
 import { cn } from "../utils/cn";
 import { Anchor, type LinkComponent } from "../utils/link";
+import { isPhone } from "../utils/phone";
 
 type IconType = ComponentType<{ className?: string; strokeWidth?: number }>;
 
@@ -125,6 +126,9 @@ export function Menu({
   const [pos, setPos] = useState<{ top: number; left: number; maxHeight: number } | null>(null);
   /** Index into `stops`. -1 = nothing focused yet, so the first ArrowDown lands on 0. */
   const [cursor, setCursor] = useState(-1);
+  /** On a phone the menu is a bottom sheet (design/mobile/PLAN.md §3.5):
+      decided when it opens, so a rotation mid-menu does not reshape it. */
+  const [sheet, setSheet] = useState(false);
 
   const triggerEl = useRef<HTMLElement | null>(null);
   const menuEl = useRef<HTMLDivElement>(null);
@@ -150,6 +154,10 @@ export function Menu({
      frame at the wrong place. */
   useLayoutEffect(() => {
     if (!open) return;
+    if (sheet) {
+      setPos({ top: 0, left: 0, maxHeight: 0 });
+      return;
+    }
     const t = triggerEl.current?.getBoundingClientRect();
     const m = menuEl.current;
     if (!t || !m) return;
@@ -173,7 +181,7 @@ export function Menu({
     const left = Math.min(Math.max(EDGE, rawLeft), Math.max(EDGE, window.innerWidth - width - EDGE));
 
     setPos({ top, left, maxHeight });
-  }, [open, align, side, items.length]);
+  }, [open, sheet, align, side, items.length]);
 
   /* Dismissal: a click anywhere outside, or the page moving under it. A
      menu that stays pinned to where the trigger *was* after a scroll is the
@@ -189,10 +197,14 @@ export function Menu({
       close(false);
     };
     const onScroll = (e: Event) => {
+      if (sheet) return;
       if (menuEl.current && e.target instanceof Node && menuEl.current.contains(e.target)) return;
       close(false);
     };
-    const onResize = () => close(false);
+    /* A phone's keyboard or URL bar resizes the window; a sheet stays. */
+    const onResize = () => {
+      if (!sheet) close(false);
+    };
 
     document.addEventListener("pointerdown", onPointerDown, true);
     // `capture: true` so a scroll inside any container, not just the window,
@@ -204,7 +216,7 @@ export function Menu({
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", onResize);
     };
-  }, [open, close]);
+  }, [open, sheet, close]);
 
   /* Move DOM focus to match the cursor, so the screen reader follows. Until
      an arrow key is pressed, focus sits on the menu itself so its keydown
@@ -270,7 +282,9 @@ export function Menu({
 
   const rowClasses = (item: MenuItem) =>
     cn(
-      "hl-focusable flex h-8 w-full items-center gap-2.5 rounded-sm px-2 text-left text-ui",
+      sheet
+        ? "hl-focusable hl-press flex h-12 w-full items-center gap-3.5 rounded-[10px] px-3 text-left text-[15px]"
+        : "hl-focusable flex h-8 w-full items-center gap-2.5 rounded-sm px-2 text-left text-ui",
       "transition-colors duration-(--hl-duration-fast)",
       item.disabled
         ? "cursor-not-allowed text-fg-muted/60"
@@ -285,12 +299,15 @@ export function Menu({
         ref: (el) => {
           triggerEl.current = el;
         },
-        onClick: () => (open ? close() : (setOpen(true), setCursor(-1))),
+        onClick: () => (open ? close() : (setSheet(isPhone()), setOpen(true), setCursor(-1))),
         "aria-haspopup": "menu",
         "aria-expanded": open,
         "aria-controls": open ? id : undefined,
       })}
 
+      {open && sheet && (
+        <div aria-hidden className="hl-enter-fade fixed inset-0 z-(--hl-z-popover) bg-overlay" onPointerDown={() => close(false)} />
+      )}
       {open && (
         <div
           ref={menuEl}
@@ -299,19 +316,34 @@ export function Menu({
           aria-label={label}
           tabIndex={-1}
           onKeyDown={onKeyDown}
-          style={{
-            top: pos?.top ?? -9999,
-            left: pos?.left ?? -9999,
-            maxHeight: pos?.maxHeight,
-          }}
-          className={cn(
-            "fixed z-(--hl-z-popover) min-w-[180px] overflow-y-auto overscroll-contain rounded-lg border border-line bg-panel p-1 shadow-popover outline-none",
-            // Hidden until measured, rather than rendered off-screen and
-            // moved: a menu that visibly jumps on open reads as a bug.
-            pos ? "hl-enter-pop origin-top opacity-100" : "opacity-0",
-            className,
-          )}
+          style={
+            sheet
+              ? undefined
+              : {
+                  top: pos?.top ?? -9999,
+                  left: pos?.left ?? -9999,
+                  maxHeight: pos?.maxHeight,
+                }
+          }
+          className={
+            sheet
+              ? /* The caller's width is for a dropdown; a sheet is the screen's width. */
+                "hl-sheet-rise fixed inset-x-0 bottom-0 z-(--hl-z-popover) mx-auto max-h-[85dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-[20px] border border-b-0 border-line bg-panel px-2 pt-2 pb-[calc(12px+var(--hl-safe-bottom))] shadow-modal outline-none"
+              : cn(
+                  "fixed z-(--hl-z-popover) min-w-[180px] overflow-y-auto overscroll-contain rounded-lg border border-line bg-panel p-1 shadow-popover outline-none",
+                  // Hidden until measured, rather than rendered off-screen and
+                  // moved: a menu that visibly jumps on open reads as a bug.
+                  pos ? "hl-enter-pop origin-top opacity-100" : "opacity-0",
+                  className,
+                )
+          }
         >
+          {sheet && <div aria-hidden className="mx-auto mb-2 h-1 w-9 rounded-full bg-line-strong" />}
+          {sheet && label && !header && (
+            <div role="none" className="px-3 pt-1 pb-2 font-display text-[17px] font-semibold text-fg">
+              {label}
+            </div>
+          )}
           {header && (
             <div role="none" className="border-b border-line-subtle px-2 pt-1.5 pb-2.5 mb-1">
               {header}
@@ -329,7 +361,7 @@ export function Menu({
               return (
                 <div key={item.label} role="group" aria-label={item.label}>
                   {rule}
-                  <div className="flex h-9 items-center gap-2.5 px-2 text-ui text-fg-secondary">
+                  <div className={sheet ? "flex h-12 items-center gap-3.5 px-3 text-[15px] text-fg-secondary" : "flex h-9 items-center gap-2.5 px-2 text-ui text-fg-secondary"}>
                     {Icon && <Icon className="size-4 shrink-0" strokeWidth={1.6} />}
                     <span aria-hidden className="min-w-0 flex-1 truncate">
                       {item.label}

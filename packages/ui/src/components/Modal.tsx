@@ -140,8 +140,15 @@ export function Modal({
         // The element's own box is the full viewport; the visible panel is
         // the div inside. `open:flex` because <dialog> is display:none until
         // it is open, and a flex display would override that.
-        "m-0 h-full max-h-none w-full max-w-none bg-transparent p-4 open:flex",
-        placement === "top" ? "items-start justify-center pt-2 sm:pt-14" : "items-center justify-center",
+        // `visible`: it may be rendered inside the phone shell's hidden
+        // sidebar (the command bar is), and the top layer does not reset
+        // an inherited visibility.
+        "visible m-0 h-full max-h-none w-full max-w-none bg-transparent p-4 open:flex",
+        // On a phone (design/mobile/PLAN.md §3.5) a dialog is a sheet on the
+        // bottom edge, and the command bar is the whole screen.
+        placement === "top"
+          ? "items-start justify-center pt-2 max-sm:p-0 sm:pt-14"
+          : "items-center justify-center max-sm:items-end max-sm:p-0",
         // Styling the backdrop is the one thing that must reach outside the
         // element, and the pseudo-element is how.
         "backdrop:bg-overlay backdrop:backdrop-blur-[2px]",
@@ -154,8 +161,12 @@ export function Modal({
           // Entrance. `open:` rather than a mount transition, because the
           // element is in the DOM the whole time.
           "hl-enter-modal",
+          placement === "top" ? "hl-modal-full" : "hl-modal-sheet",
           SIZES[size],
           className,
+          placement === "top"
+            ? "max-sm:h-full max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:pt-[env(safe-area-inset-top)]"
+            : "max-sm:max-h-[92dvh] max-sm:max-w-none max-sm:rounded-none max-sm:rounded-t-[20px] max-sm:border-b-0 max-sm:pb-(--hl-safe-bottom)",
         )}
       >
         <header className="flex items-start justify-between gap-4 border-b border-line-subtle px-5 py-4">

@@ -28,6 +28,8 @@ export interface FilterBarProps {
    * "6 matches" as you type.
    */
   matches?: number;
+  /** Hide the scope select below `lg`: the page offers it in its filter sheet instead. */
+  foldScopes?: boolean;
   className?: string;
 }
 
@@ -42,6 +44,7 @@ export function FilterBar({
   selectionCount = 0,
   selectionActions,
   matches,
+  foldScopes,
   className,
 }: FilterBarProps) {
   const counting = matches !== undefined && value.trim() !== "";
@@ -65,7 +68,7 @@ export function FilterBar({
     <div className={cn("flex flex-wrap items-center justify-between gap-2 @2xl:gap-3", className)}>
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {scopes && scopes.length > 0 && (
-          <div className="relative shrink-0">
+          <div className={cn("relative shrink-0", foldScopes && "max-lg:hidden")}>
             <select
               aria-label="Search field"
               value={scope}

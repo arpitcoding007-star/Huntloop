@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import type { SavedView } from "../../../../lib/data/saved-views";
 import { SavedViews } from "../SavedViews";
@@ -20,10 +21,12 @@ import {
   PriorityBadge,
   ScorePill,
   Select,
+  Sheet,
   type Column,
   type Priority,
+  type RowAction,
 } from "@huntloop/ui";
-import { Archive, Binoculars, Eye, Flame, Hourglass, Plus, Radar, Send, Thermometer } from "lucide-react";
+import { Archive, ArrowUpRight, Binoculars, CheckSquare, Eye, Flame, Hourglass, Plus, Radar, Send, SlidersHorizontal, Thermometer } from "lucide-react";
 import type { OpportunityRow } from "../../../../lib/data/opportunities";
 import { isStale, STALE_AFTER_DAYS } from "../../../../lib/opportunities/stale";
 import type { CampaignTarget } from "../../../../lib/data/outreach";
@@ -251,7 +254,7 @@ export function OpportunityTable({
         <div className="min-w-0">
           <Link
             href={`/${org}/opportunities/${o.id}`}
-            className="hl-focusable block min-w-0 rounded-sm"
+            className="hl-focusable block min-w-0 rounded-sm pointer-coarse:-my-1 pointer-coarse:py-1"
           >
             <div className="truncate font-medium text-fg">{o.company}</div>
             <div className="truncate font-mono text-micro text-fg-muted">{o.domain}</div>
@@ -357,48 +360,43 @@ export function OpportunityTable({
     }
     setSelected([]);
   };
-  return (
-    <div className="hl-page max-w-[1600px]">
-      <PageHeader
-        title="Opportunities"
-        description={<>{all.length} qualified against your ICP · ordered by verdict, then score</>}
-        actions={
-          <>
-            {/* One Refresh, not two. There was a second identical one eleven rows
-                below in the FilterBar; that is the one kept, because it sits with
-                the other controls that change what is displayed (audit UX-04).
 
-                "Analyze a URL" is a real destination and is now a link to it. It
-                was a primary button with no handler on the screen a salesperson
-                spends the most time on. */}
-            {canWrite && (
-              <Button
-                icon={Plus}
-                variant="primary"
-                href={`/${org}/analyze`}
-                linkComponent={Link}
-              >
-                Research a company
-              </Button>
-            )}
-          </>
-        }
-      />
-
-      {/* UX-09: one priority control, not two. Four stat cards used to sit
-          directly above these chips — same four buckets, same four counts,
-          rendered twice — and the cards were inert here while being links on
-          the dashboard, so the same component taught two different lessons
-          about whether a priority is clickable.
-
-          The chips are the survivor because they are the control: they carry
-          `aria-pressed`, they filter, and they already show the counts. */}
-      {/* One row on a phone, scrolled sideways, rather than three rows of
-          wrapped chips pushing the table below the first screen. */}
-      <FilterFold
-        className="mt-4 @2xl:mt-5"
-        active={(priority !== "all" ? 1 : 0) + (product !== "all" ? 1 : 0) + (staleOnly ? 1 : 0)}
-      >
+  const activeFilters = (priority !== "all" ? 1 : 0) + (product !== "all" ? 1 : 0) + (staleOnly ? 1 : 0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const router = useRouter();
+  /* The phone's row gestures (design/mobile/PLAN.md §12): long-press for
+     these in a sheet, swipe right to add to a campaign, left to select. Each
+     is also on the page: the row's link, and the selection bar's actions.
+     Archive is not offered here: it stays behind its confirm in the bar. */
+  const rowActions = (o: OpportunityRow): RowAction[] => {
+    const isSelected = selected.includes(o.id);
+    return [
+      { label: "Open", icon: ArrowUpRight, onSelect: () => router.push(`/${org}/opportunities/${o.id}`) },
+      ...(canWrite
+        ? [
+            {
+              label: "Add to campaign",
+              icon: Send,
+              tone: "brand" as const,
+              swipe: "right" as const,
+              disabledReason: campaigns.length === 0 ? "No campaigns yet. Create one under Outreach." : undefined,
+              onSelect: () => {
+                setSelected([o.id]);
+                setEnrolling(true);
+              },
+            },
+          ]
+        : []),
+      {
+        label: isSelected ? "Deselect" : "Select",
+        icon: CheckSquare,
+        tone: "neutral" as const,
+        swipe: "left" as const,
+        onSelect: () => setSelected((prev) => (prev.includes(o.id) ? prev.filter((x) => x !== o.id) : [...prev, o.id])),
+      },
+    ];
+  };
+  const filterControls = (
       <div className="-mx-1 flex flex-wrap items-center gap-1.5 p-1">
         {productFilterShown && (
           <Select
@@ -462,25 +460,87 @@ export function OpportunityTable({
           </button>
         )}
       </div>
+  );
+  const savedViewsControl = (
+    <SavedViews
+      org={org}
+      page="opportunities"
+      views={savedViews}
+      current={{
+        priority,
+        product: productValue,
+        query,
+        scope,
+        staleOnly,
+        sortKey: sort.key,
+        sortDir: sort.direction,
+      }}
+      onApply={applyView}
+    />
+  );
+
+  return (
+    <div className="hl-page max-w-[1600px]">
+      <PageHeader
+        title="Opportunities"
+        description={<>{all.length} qualified against your ICP · ordered by verdict, then score</>}
+        actions={
+          <>
+            {/* One Refresh, not two. There was a second identical one eleven rows
+                below in the FilterBar; that is the one kept, because it sits with
+                the other controls that change what is displayed (audit UX-04).
+
+                "Analyze a URL" is a real destination and is now a link to it. It
+                was a primary button with no handler on the screen a salesperson
+                spends the most time on. */}
+            {canWrite && (
+              <Button
+                icon={Plus}
+                variant="primary"
+                href={`/${org}/analyze`}
+                linkComponent={Link}
+              >
+                Research a company
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      {/* UX-09: one priority control, not two. Four stat cards used to sit
+          directly above these chips — same four buckets, same four counts,
+          rendered twice — and the cards were inert here while being links on
+          the dashboard, so the same component taught two different lessons
+          about whether a priority is clickable.
+
+          The chips are the survivor because they are the control: they carry
+          `aria-pressed`, they filter, and they already show the counts. */}
+      {/* One row on a phone, scrolled sideways, rather than three rows of
+          wrapped chips pushing the table below the first screen. */}
+      {/* md and up: the chips inline. A phone (design/mobile/AUDIT.md §4,
+          Filters) gets none of this above the list: one sticky row of search
+          plus a filter button with a count, and these controls in its sheet. */}
+      <FilterFold className="mt-4 @2xl:mt-5 max-lg:hidden" active={activeFilters}>
+        {filterControls}
       </FilterFold>
 
-      <div className="mt-3">
-        <SavedViews
-          org={org}
-          page="opportunities"
-          views={savedViews}
-          current={{
-            priority,
-            product: productValue,
-            query,
-            scope,
-            staleOnly,
-            sortKey: sort.key,
-            sortDir: sort.direction,
-          }}
-          onApply={applyView}
-        />
-      </div>
+      <div className="mt-3 max-lg:hidden">{savedViewsControl}</div>
+      <Sheet open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filters">
+        <div className="flex flex-col gap-5 px-1 pb-2">
+          <Field label="Search in">
+            {(p) => (
+              <Select {...p} value={scope} onChange={(e) => setScope(e.target.value)}>
+                <option value="company">Company</option>
+                <option value="domain">Domain</option>
+                <option value="industry">Industry</option>
+              </Select>
+            )}
+          </Field>
+          {filterControls}
+          {savedViewsControl}
+        </div>
+      </Sheet>
+
 
       {/* Below the filters and above the table, because that is where the
           selection it acts on is. A dialog would cover the rows the user is
@@ -519,6 +579,7 @@ export function OpportunityTable({
           value={query}
           onChange={setQuery}
           placeholder="Search opportunities…"
+          foldScopes
           scopes={[
             { value: "company", label: "Company" },
             { value: "domain", label: "Domain" },
@@ -572,7 +633,22 @@ export function OpportunityTable({
               </Button>
             </>
           }
-          actions={<RefreshButton />}
+          actions={
+            <>
+              <Button
+                size="sm"
+                variant={activeFilters > 0 ? "primary" : "secondary"}
+                icon={SlidersHorizontal}
+                aria-expanded={filtersOpen}
+                aria-label={`Filters${activeFilters > 0 ? ` (${activeFilters})` : ""}`}
+                onClick={() => setFiltersOpen(true)}
+                className="lg:hidden"
+              >
+                {activeFilters > 0 ? <span className="hl-tabular">{activeFilters}</span> : null}
+              </Button>
+              <RefreshButton />
+            </>
+          }
         />
       </PageToolbar>
 
@@ -586,6 +662,8 @@ export function OpportunityTable({
         onSelectionChange={setSelected}
         sort={sort}
         onSortChange={setSort}
+        rowActions={rowActions}
+        rowTitle={(o) => o.company}
         empty={
           <EmptyState
             className="border-0 bg-transparent"

@@ -73,7 +73,7 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
                 Suppliers asking to talk
               </h2>
               {asking.map((i) => (
-                <Card key={i.id}>
+                <Card tone="item" key={i.id}>
                   <p className="text-body font-semibold text-fg">{i.providerName ?? "A supplier"} would like to talk about this request</p>
                   <p className="mt-0.5 text-caption text-fg-muted">About their offering “{i.offeringTitle ?? ""}”. They do not know who you are.</p>
                   {i.message && <p className="mt-2 text-ui text-fg">“{i.message}”</p>}

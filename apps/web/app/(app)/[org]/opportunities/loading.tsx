@@ -29,7 +29,7 @@ export default function Loading() {
         className="mt-6 h-9 w-full max-w-md animate-pulse rounded-md bg-surface motion-reduce:animate-none"
       />
 
-      <LoadingSkeleton className="mt-4" rows={10} rowHeight={44} />
+      <LoadingSkeleton className="mt-4" rows={10} rowHeight={44} phoneRowHeight={72} />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Bell, Settings } from "lucide-react";
-import { Tooltip } from "@huntloop/ui";
+import { Sheet, Tooltip } from "@huntloop/ui";
 import { bellState, CATEGORIES, type Category, type FeedItem, type UnreadCounts } from "../../../lib/notifications/model";
 import { listFeedAction, markNotificationsReadAction } from "./updates/actions";
 import { FeedList } from "./updates/FeedList";
@@ -14,8 +14,9 @@ import { FeedActions } from "./updates/FeedActions";
  *
  * A count when something needs this person's action, a dot when only news
  * is unread, nothing when all is read or the count could not be read (never
- * a false zero). On tablets and up it opens a 400px popover; on a phone it
- * is a link to Updates, because a 400px panel cannot fit a 375px screen.
+ * a false zero). On tablets and up it opens a 400px popover; on a phone the
+ * same feed opens as a bottom sheet (design/mobile/PLAN.md §12), with
+ * "View all updates" at its foot for the full page.
  *
  * The feed loads when the popover opens, not with the page: the bar is on
  * every screen and the list is wanted on few of them.
@@ -39,6 +40,7 @@ export function NotificationBell({
 }) {
   const bell = bellState(counts);
   const [open, setOpen] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const [items, setItems] = useState<FeedItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [category, setCategory] = useState<Category | "all">("all");
@@ -114,11 +116,129 @@ export function NotificationBell({
   const iconButton =
     "hl-focusable relative flex size-8 shrink-0 items-center justify-center rounded-md text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg";
 
+  /* One feed, two frames: the popover (md and up) and the phone's sheet. */
+  const panel = (inSheet: boolean) => {
+    const close = () => (inSheet ? setSheet(false) : setOpen(false));
+    return (
+      <>
+        <header className="flex items-center gap-2 border-b border-line-subtle px-3 py-2">
+          <h2 className="flex-1 text-subhead font-semibold text-fg">Notifications</h2>
+          <button
+            type="button"
+            aria-pressed={unreadOnly}
+            onClick={() => {
+              setUnreadOnly(!unreadOnly);
+              load(category, !unreadOnly);
+            }}
+            className="hl-focusable h-7 pointer-coarse:h-11 rounded-md px-2 text-caption text-fg-secondary hover:bg-hover aria-pressed:bg-brand-surface aria-pressed:text-brand-text"
+          >
+            Unread
+          </button>
+          <button
+            type="button"
+            onClick={() => read(null)}
+            className="hl-focusable h-7 pointer-coarse:h-11 rounded-md px-2 text-caption text-fg-secondary hover:bg-hover"
+          >
+            Mark all read
+          </button>
+          <Link
+            href={`/${org}/settings/you#notifications`}
+            aria-label="Notification settings"
+            onClick={() => close()}
+            className="hl-focusable flex size-7 pointer-coarse:size-11 items-center justify-center rounded-md text-fg-muted hover:bg-hover hover:text-fg"
+          >
+            <Settings className="size-4" strokeWidth={1.75} />
+          </Link>
+        </header>
+
+        {needsYou !== null && needsYou > 0 && (
+          <Link
+            href={`/${org}/needs-you`}
+            onClick={() => close()}
+            className="hl-focusable flex items-center justify-between border-b border-line-subtle bg-attention/10 px-3 py-2 text-ui text-fg hover:bg-attention/15"
+          >
+            <span>
+              {needsYou} {needsYou === 1 ? "thing needs" : "things need"} you
+            </span>
+            <span className="text-caption text-fg-muted">Open the queue</span>
+          </Link>
+        )}
+
+        <div role="tablist" aria-label="Category" className="flex flex-wrap gap-1 border-b border-line-subtle px-3 py-2">
+          {[{ id: "all" as const, label: "All" }, ...categories].map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="tab"
+              aria-selected={category === c.id}
+              onClick={() => {
+                setCategory(c.id);
+                load(c.id, unreadOnly);
+              }}
+              className="hl-focusable h-7 pointer-coarse:h-11 shrink-0 rounded-[8px] border border-line px-2.5 text-caption text-fg-secondary hover:bg-hover aria-selected:border-brand-border aria-selected:bg-brand-surface aria-selected:text-brand-text"
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto py-2">
+          {error ? (
+            <p className="px-3 py-6 text-center text-ui text-danger">{error}</p>
+          ) : items === null ? (
+            <p className="px-3 py-6 text-center text-ui text-fg-muted">Loading…</p>
+          ) : items.length === 0 ? (
+            <p className="px-3 py-6 text-center text-ui text-fg-muted">
+              {unreadOnly ? "Nothing unread." : "Nothing here yet."}
+            </p>
+          ) : (
+            <FeedList
+              items={items}
+              now={new Date()}
+              compact
+              onOpen={(i) => {
+                close();
+                if (!i.readAt) read([i.id]);
+              }}
+              onMarkRead={(i) => read([i.id])}
+              renderActions={(i) => (
+                <FeedActions org={org} item={i} canAdmin={canAdmin} onDone={(done) => read([done.id])} />
+              )}
+            />
+          )}
+        </div>
+
+        <footer className="border-t border-line-subtle px-3 py-2 text-center">
+          <Link
+            href={`/${org}/updates`}
+            onClick={() => close()}
+            className="hl-focusable rounded-sm text-ui font-medium text-brand-text hover:underline"
+          >
+            View all updates
+          </Link>
+        </footer>
+      </>
+    );
+  };
+
   return (
     <div ref={root} className="relative">
-      <Link href={`/${org}/updates`} aria-label={bell.label} className={`${iconButton} md:hidden`}>
+      <button
+        type="button"
+        onClick={() => {
+          setSheet(true);
+          load(category, unreadOnly);
+        }}
+        aria-label={bell.label}
+        aria-haspopup="dialog"
+        aria-expanded={sheet}
+        className={`${iconButton} md:hidden`}
+      >
         {glyph}
-      </Link>
+      </button>
+      <Sheet open={sheet} onClose={() => setSheet(false)} title="Notifications" hideTitle size="half">
+        <div className="-mx-2 -mb-3 flex min-h-full flex-col">{panel(true)}</div>
+      </Sheet>
       <Tooltip label="Notifications" align="end" className="max-md:hidden">
       <button
         ref={button}
@@ -141,102 +261,7 @@ export function NotificationBell({
           aria-label="Notifications"
           className="absolute top-full right-0 z-(--hl-z-popover) mt-2 flex max-h-[min(600px,calc(100dvh-72px))] w-100 flex-col overflow-hidden rounded-lg border border-line bg-panel shadow-popover max-md:hidden"
         >
-          <header className="flex items-center gap-2 border-b border-line-subtle px-3 py-2">
-            <h2 className="flex-1 text-subhead font-semibold text-fg">Notifications</h2>
-            <button
-              type="button"
-              aria-pressed={unreadOnly}
-              onClick={() => {
-                setUnreadOnly(!unreadOnly);
-                load(category, !unreadOnly);
-              }}
-              className="hl-focusable h-7 rounded-md px-2 text-caption text-fg-secondary hover:bg-hover aria-pressed:bg-brand-surface aria-pressed:text-brand-text"
-            >
-              Unread
-            </button>
-            <button
-              type="button"
-              onClick={() => read(null)}
-              className="hl-focusable h-7 rounded-md px-2 text-caption text-fg-secondary hover:bg-hover"
-            >
-              Mark all read
-            </button>
-            <Link
-              href={`/${org}/settings/you#notifications`}
-              aria-label="Notification settings"
-              onClick={() => setOpen(false)}
-              className="hl-focusable flex size-7 items-center justify-center rounded-md text-fg-muted hover:bg-hover hover:text-fg"
-            >
-              <Settings className="size-4" strokeWidth={1.75} />
-            </Link>
-          </header>
-
-          {needsYou !== null && needsYou > 0 && (
-            <Link
-              href={`/${org}/needs-you`}
-              onClick={() => setOpen(false)}
-              className="hl-focusable flex items-center justify-between border-b border-line-subtle bg-attention/10 px-3 py-2 text-ui text-fg hover:bg-attention/15"
-            >
-              <span>
-                {needsYou} {needsYou === 1 ? "thing needs" : "things need"} you
-              </span>
-              <span className="text-caption text-fg-muted">Open the queue</span>
-            </Link>
-          )}
-
-          <div role="tablist" aria-label="Category" className="flex flex-wrap gap-1 border-b border-line-subtle px-3 py-2">
-            {[{ id: "all" as const, label: "All" }, ...categories].map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="tab"
-                aria-selected={category === c.id}
-                onClick={() => {
-                  setCategory(c.id);
-                  load(c.id, unreadOnly);
-                }}
-                className="hl-focusable h-7 shrink-0 rounded-[8px] border border-line px-2.5 text-caption text-fg-secondary hover:bg-hover aria-selected:border-brand-border aria-selected:bg-brand-surface aria-selected:text-brand-text"
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="min-h-0 flex-1 overflow-y-auto py-2">
-            {error ? (
-              <p className="px-3 py-6 text-center text-ui text-danger">{error}</p>
-            ) : items === null ? (
-              <p className="px-3 py-6 text-center text-ui text-fg-muted">Loading…</p>
-            ) : items.length === 0 ? (
-              <p className="px-3 py-6 text-center text-ui text-fg-muted">
-                {unreadOnly ? "Nothing unread." : "Nothing here yet."}
-              </p>
-            ) : (
-              <FeedList
-                items={items}
-                now={new Date()}
-                compact
-                onOpen={(i) => {
-                  setOpen(false);
-                  if (!i.readAt) read([i.id]);
-                }}
-                onMarkRead={(i) => read([i.id])}
-                renderActions={(i) => (
-                  <FeedActions org={org} item={i} canAdmin={canAdmin} onDone={(done) => read([done.id])} />
-                )}
-              />
-            )}
-          </div>
-
-          <footer className="border-t border-line-subtle px-3 py-2 text-center">
-            <Link
-              href={`/${org}/updates`}
-              onClick={() => setOpen(false)}
-              className="hl-focusable rounded-sm text-ui font-medium text-brand-text hover:underline"
-            >
-              View all updates
-            </Link>
-          </footer>
+          {panel(false)}
         </div>
       )}
     </div>

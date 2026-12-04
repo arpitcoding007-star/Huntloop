@@ -60,7 +60,7 @@ export default async function MarketDemandPage({ params }: { params: Promise<{ o
           />
         ) : (
           groups.map(([path, rows]) => (
-            <Card key={path}>
+            <Card tone="item" key={path}>
               <h2 className="text-lead font-semibold text-fg">{path}</h2>
               <table className="mt-3 w-full text-left text-ui">
                 <thead>

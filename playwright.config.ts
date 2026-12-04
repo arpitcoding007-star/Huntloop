@@ -54,14 +54,17 @@ export default defineConfig({
   },
 
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: "**/mobile-audit/**" },
     {
       // The sidebar becomes an off-canvas drawer below `lg`, with a scrim and
       // Escape-to-dismiss. That behaviour is carefully built and was never
       // tested; a viewport project is the cheapest way to keep it working.
       name: "mobile",
       use: { ...devices["Pixel 7"] },
+      testIgnore: "**/mobile-audit/**",
     },
+    // The phone audit (e2e/mobile-audit) has its own config,
+    // playwright.audit.config.ts, so an ordinary run never includes it.
   ],
 
   webServer: {

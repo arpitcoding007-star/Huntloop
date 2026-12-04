@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ClosingMark } from "./_home/ClosingMark";
 import { Dial } from "./_home/Dial";
 import { FindReasons } from "./_home/FindReasons";
+import { HeroParticles } from "./_home/HeroParticles";
 import { Help } from "./_home/Help";
 import { helpItems } from "./_home/help-items";
 import { Bento } from "./_home/Bento";
@@ -104,7 +105,9 @@ function Hero({ next }: { next: ContinueTarget | null }) {
           )}
         </div>
       </div>
-      <Dial note={LIVE ? "Examples. These companies are invented." : "Invented examples. Built and tested, not live yet."} />
+      {/* The engine as a picture (design/hero-particles/PLAN.md). The Dial
+          that stood here moved to How it works (owner, 5 Dec 2026). */}
+      <HeroParticles />
     </section>
   );
 }
@@ -169,6 +172,9 @@ function HowItWorks() {
             One company, from first clue to first reply. Each stage plays in turn, or pick one. The last stage
             waits for you, and every change you approve is tested against a held-back group before it is trusted.
           </p>
+        </div>
+        <div className="hz-dial">
+          <Dial note={LIVE ? "Examples. These companies are invented." : "Invented examples. Built and tested, not live yet."} />
         </div>
         <Bento />
       </div>

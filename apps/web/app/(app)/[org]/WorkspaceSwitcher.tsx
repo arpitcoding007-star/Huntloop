@@ -134,7 +134,7 @@ export function WorkspaceSwitcher({
           }}
           aria-label={`Workspace: ${orgName}. Switch workspace`}
           className={[
-            "hl-focusable flex h-8 max-w-full min-w-0 items-center gap-2 rounded-md pr-1.5 pl-2 transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover aria-expanded:bg-nav-active",
+            "hl-focusable hl-hit flex h-8 max-w-full min-w-0 items-center gap-2 rounded-md pr-1.5 pl-2 transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover aria-expanded:bg-nav-active",
             compact ? "lg:w-8 lg:justify-center lg:p-0" : "",
             hideOnPhone ? "max-md:hidden" : "",
           ].join(" ")}

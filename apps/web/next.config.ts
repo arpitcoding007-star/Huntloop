@@ -53,6 +53,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  /* Off the dock: the phone shell puts its tabs where the badge defaults to. */
+  devIndicators: { position: "top-right" },
   // @huntloop/ui ships TypeScript source, not a build artifact.
   transpilePackages: ["@huntloop/ui"],
 

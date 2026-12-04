@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
+import { ChevronRight } from "lucide-react";
 import {
   Badge,
   Button,
@@ -9,9 +10,13 @@ import {
   Field,
   FormMessage,
   Input,
+  Pager,
   PriorityBadge,
   ScrollRegion,
   Select,
+  Sheet,
+  SheetRow,
+  useMedia,
   type Priority,
 } from "@huntloop/ui";
 import type { CompetitorOption } from "../../../../lib/data/competitors";
@@ -95,6 +100,61 @@ export function PipelineBoard({
     }
     return byStage;
   }, [opportunities]);
+  /* On a phone the stages are pages you swipe between, one at a time
+     (design/mobile/PLAN.md §5.6), starting on the first stage with deals. */
+  const phone = useMedia("(max-width: 1023.98px)");
+  const stages = [...STAGES, { key: "closed", label: "Closed" } as const];
+  const cardsFor = (key: string) => {
+    const cards = columns.get(key) ?? [];
+    return cards.length === 0 ? (
+      <p className="rounded-md border border-dashed border-line px-3 py-4 text-center text-caption text-fg-muted">
+        Nothing here
+      </p>
+    ) : (
+      cards.map((o) => (
+        <PipelineCard
+          key={o.id}
+          org={org}
+          opportunity={o}
+          competitors={competitors}
+          canWrite={canWrite}
+          extra={extras[o.id]}
+          now={now}
+          onResult={setResult}
+        />
+      ))
+    );
+  };
+
+  if (phone) {
+    const firstFull = stages.find((st) => (columns.get(st.key) ?? []).length > 0)?.key;
+    return (
+      <div className="space-y-3">
+        <FormMessage result={result} />
+        <Pager
+          label="Pipeline stages"
+          memoryKey="pipeline-stages"
+          initial={firstFull}
+          className="-mx-(--hl-gutter)"
+          pages={stages.map((stage) => {
+            const cards = columns.get(stage.key) ?? [];
+            const value = cards.reduce((sum, o) => sum + (extras[o.id]?.valueCents ?? 0), 0);
+            return {
+              key: stage.key,
+              label: stage.label,
+              count: cards.length,
+              content: (
+                <div className="space-y-2 px-(--hl-gutter) pt-3">
+                  {value > 0 && <p className="font-mono text-caption text-fg-muted">{money(value)} in this stage</p>}
+                  {cardsFor(stage.key)}
+                </div>
+              ),
+            };
+          })}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -150,26 +210,7 @@ export function PipelineBoard({
                   </span>
                 </header>
 
-                <div className="space-y-2">
-                  {cards.length === 0 ? (
-                    <p className="rounded-md border border-dashed border-line px-3 py-4 text-center text-caption text-fg-muted">
-                      Nothing here
-                    </p>
-                  ) : (
-                    cards.map((o) => (
-                      <PipelineCard
-                        key={o.id}
-                        org={org}
-                        opportunity={o}
-                        competitors={competitors}
-                        canWrite={canWrite}
-                        extra={extras[o.id]}
-                        now={now}
-                        onResult={setResult}
-                      />
-                    ))
-                  )}
-                </div>
+                <div className="space-y-2">{cardsFor(stage.key)}</div>
               </section>
             );
           })}
@@ -201,6 +242,7 @@ function PipelineCard({
      stays on the current stage until the reason panel commits or is skipped,
      so cancelling leaves the card exactly where it was. */
   const [askingWhy, setAskingWhy] = useState(false);
+  const [moving, setMoving] = useState(false);
 
   const move = (status: string, why?: { category: string | null; competitorId: string | null; reason: string }) =>
     start(async () => {
@@ -210,10 +252,10 @@ function PipelineCard({
     });
 
   return (
-    <Card className="p-3">
+    <Card tone="item" className="p-3">
       <Link
         href={`/${org}/opportunities/${opportunity.id}`}
-        className="hl-focusable block truncate text-ui font-medium text-fg underline-offset-2 hover:underline"
+        className="hl-focusable block truncate text-ui font-medium text-fg underline-offset-2 hover:underline pointer-coarse:-my-3 pointer-coarse:py-3"
       >
         {opportunity.company}
       </Link>
@@ -235,8 +277,40 @@ function PipelineCard({
 
       {extra && <CardFacts extra={extra} now={now} />}
 
+      {/* Phone (design/mobile/AUDIT.md §4): "Move to…" opens a sheet of stages
+          in 44px rows, not a native select squeezed into the card. */}
       {canWrite && (
-        <label className="mt-2 block">
+        <>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => setMoving(true)}
+            className="hl-focusable mt-2 flex min-h-11 w-full items-center justify-between rounded-(--hl-radius-control) border border-line px-3 text-ui text-fg-secondary lg:hidden"
+          >
+            <span>
+              Move to… <span className="text-fg-muted">· now {opportunity.status}</span>
+            </span>
+            <ChevronRight aria-hidden className="size-4 text-fg-faint" />
+          </button>
+          <Sheet open={moving} onClose={() => setMoving(false)} title={`Move ${opportunity.company}`}>
+            {ALL_STATUSES.map((st) => (
+              <SheetRow
+                key={st}
+                label={<span className="capitalize">{st}</span>}
+                selected={st === opportunity.status}
+                disabled={pending || st === opportunity.status}
+                onClick={() => {
+                  setMoving(false);
+                  if (st === "lost") setAskingWhy(true);
+                  else move(st);
+                }}
+              />
+            ))}
+          </Sheet>
+        </>
+      )}
+      {canWrite && (
+        <label className="mt-2 block max-lg:hidden">
           <span className="sr-only">Stage for {opportunity.company}</span>
           <Select
             value={opportunity.status}

@@ -41,10 +41,12 @@ test.describe("needs you", () => {
     expect(errors).toEqual([]);
   });
 
-  test("the queue can be worked from the keyboard, one tab stop for the list (ML-24)", async ({ page }) => {
+  test("the queue can be worked from the keyboard, one tab stop for the list (ML-24)", async ({ page, isMobile }) => {
     await page.goto(`/${ORG}/needs-you`);
     const articles = page.getByRole("article");
-    await expect(page.getByText(/Keyboard: Tab to the list/)).toBeVisible();
+    /* The hint is not shown on a phone, which swipes; the keys still work. */
+    if (!isMobile) await expect(page.getByText(/Keyboard: Tab to the list/)).toBeVisible();
+    else await expect(articles.first()).toBeVisible();
     // A roving tabindex: the list is one stop in the tab order, not one per card.
     await expect(page.locator("article[tabindex='0']")).toHaveCount(1);
 
@@ -124,8 +126,10 @@ test.describe("opportunity", () => {
     await expect(page.locator("p[role=alert]").filter({ hasText: /no database connected/i })).toBeVisible();
   });
 
-  test("not a fit asks why before closing anything", async ({ page }) => {
+  test("not a fit asks why before closing anything", async ({ page, isMobile }) => {
     await page.goto(`/${ORG}/opportunities/alphio-ai`);
+    // On a phone the header actions live in the action bar's ⋯ sheet.
+    if (isMobile) await page.getByRole("button", { name: /^more actions for/i }).click();
     await page.getByRole("button", { name: "Not a fit" }).click();
     await expect(page.getByLabel("Why", { exact: true })).toBeVisible();
     await page.getByLabel("Why", { exact: true }).selectOption("missing_capability");
@@ -140,7 +144,7 @@ test.describe("inbox", () => {
   test("counts drafts waiting for approval and links them to the queue", async ({ page }) => {
     const errors = watchForErrors(page);
     await page.goto(`/${ORG}/inbox`);
-    await expect(page.getByText(/waiting for approval/i).first()).toBeVisible();
+    await expect(page.getByText(/waiting for approval/i).filter({ visible: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: /waiting for your approval/i })).toBeVisible();
     await expect(page.getByRole("button", { name: "Edit" })).toBeVisible();
     await page.getByRole("button", { name: "Reject" }).click();
@@ -150,9 +154,24 @@ test.describe("inbox", () => {
 });
 
 test.describe("pipeline", () => {
-  test("choosing Lost asks why, and can be cancelled", async ({ page }) => {
+  test("choosing Lost asks why, and can be cancelled", async ({ page, isMobile }) => {
     await page.goto(`/${ORG}/pipeline`);
-    const stage = page.getByLabel(/^stage for /i).first();
+    // On a phone the board is a pager: only the open stage is live (the
+    // others are inert), and it opens on the first stage with work in it.
+    const board = isMobile ? page.locator("[role=tabpanel]:not([inert])") : page;
+    if (isMobile) {
+      // A phone moves a card from a sheet of stages, not a squeezed select.
+      const moveTo = board.getByRole("button", { name: /^move to/i }).first();
+      const before = await moveTo.textContent();
+      await moveTo.click();
+      await page.getByRole("dialog").getByRole("button", { name: /^lost$/i }).click();
+      await expect(page.getByText(/why was .* lost\?/i)).toBeVisible();
+      await page.getByRole("button", { name: "Cancel" }).first().click();
+      await expect(page.getByText(/why was .* lost\?/i)).toHaveCount(0);
+      expect(await moveTo.textContent()).toBe(before);
+      return;
+    }
+    const stage = board.getByLabel(/^stage for /i).first();
     const before = await stage.inputValue();
     await stage.selectOption("lost");
     await expect(page.getByText(/why was .* lost\?/i)).toBeVisible();
@@ -202,10 +221,14 @@ test.describe("performance", () => {
     expect(body.split(/\r?\n/)[0]).toBe("measure,this period,previous period");
   });
 
-  test("Learn names it Performance, and spend lives under Operate", async ({ page }) => {
+  test("Learn names it Performance, and spend lives under Operate", async ({ page, isMobile }) => {
+    /* The nav's own names; on a phone the sidebar is not shown, so the
+       page's title, which comes from the same registry. */
+    const named = (name: string) =>
+      isMobile ? page.getByRole("heading", { level: 1, name }) : page.getByRole("link", { name }).first();
     await page.goto(`/${ORG}/performance`);
-    await expect(page.getByRole("link", { name: "Performance" }).first()).toBeVisible();
+    await expect(named("Performance")).toBeVisible();
     await page.goto(`/${ORG}/analytics`);
-    await expect(page.getByRole("link", { name: "AI spend" }).first()).toBeVisible();
+    await expect(named("AI spend")).toBeVisible();
   });
 });

@@ -185,7 +185,9 @@ export function Button({
   // never both meaningful — a link that goes somewhere is not pending.
   if (href && !pending) {
     return (
-      <Link href={href} data-variant={variant} className={classes}>
+      <Link href={href} data-variant={variant}
+      data-icon-only={iconOnly ? "" : undefined}
+      className={classes}>
         {content}
       </Link>
     );
@@ -215,6 +217,7 @@ export function Button({
       */
       onClick={pending ? undefined : onClick}
       data-variant={variant}
+      data-icon-only={iconOnly ? "" : undefined}
       className={classes}
     >
       {content}
