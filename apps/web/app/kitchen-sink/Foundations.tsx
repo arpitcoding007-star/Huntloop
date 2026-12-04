@@ -88,11 +88,12 @@ const TEXT: [string, string][] = [
 const RADII: [string, string][] = [
   ["xs · 4", "rounded-xs"],
   ["sm · 6", "rounded-sm"],
-  ["tile · 8", "rounded-tile"],
-  ["md · 10", "rounded-md"],
-  ["callout · 12", "rounded-callout"],
-  ["lg · 16", "rounded-lg"],
-  ["xl · 24", "rounded-xl"],
+  ["tile · 10", "rounded-tile"],
+  ["md · 12", "rounded-md"],
+  ["callout · 14", "rounded-callout"],
+  ["lg · 20", "rounded-lg"],
+  ["xl · 28", "rounded-xl"],
+  ["control · capsule", "rounded-control"],
 ];
 
 const SHADOWS: [string, string][] = [
@@ -210,7 +211,7 @@ export function Foundations() {
 
       <section id="type" aria-labelledby="type-h" className="scroll-mt-6">
         <Card>
-          <CardHeader title="Type scale" description="Geist. Size utilities set font size only; line height stays with the element." />
+          <CardHeader title="Type scale" description="Outfit, with Geist Mono for labels. Size utilities set font size only; line height stays with the element." />
           <CardBody>
             <dl className="divide-y divide-line-subtle">
               {TYPE.map(([cls, px, role]) => (

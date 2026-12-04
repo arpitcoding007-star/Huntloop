@@ -14,6 +14,9 @@
   /* A tinted box inside a card: the sanctioned alternative to a card in a
      card, and the band behind a neutral notice. No border. */
   --color-well: var(--hl-well);
+  /* The slab the work sits on, and a chip raised inside a card. */
+  --color-slab: var(--hl-slab);
+  --color-raised: var(--hl-raised);
 
   /* Borders */
   --color-line-subtle: var(--hl-border-subtle);
@@ -155,6 +158,18 @@
   --radius-lg: var(--hl-radius-lg);
   --radius-xl: var(--hl-radius-xl);
   --radius-2xl: var(--hl-radius-2xl);
+  --radius-control: var(--hl-radius-control);
+
+  /* Action — the primary button (ink in Light, lit blue in Dark) */
+  --color-action: var(--hl-action);
+  --color-action-hover: var(--hl-action-hover);
+  --color-action-active: var(--hl-action-active);
+  --color-action-ink: var(--hl-action-ink);
+  --shadow-action: var(--hl-action-shadow);
+  --shadow-inset: var(--hl-shadow-inset);
+  --shadow-slab: var(--hl-shadow-slab);
+  --color-done: var(--hl-done);
+  --color-done-ink: var(--hl-done-ink);
 
   /* Elevation */
   --shadow-raised: var(--hl-shadow-raised);

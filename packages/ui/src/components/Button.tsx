@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ComponentType, ReactNode } from "react";
+import { Check } from "lucide-react";
 import { cn, cnOverride } from "../utils/cn";
 import { Anchor, type LinkComponent } from "../utils/link";
 
@@ -7,7 +8,7 @@ import { Anchor, type LinkComponent } from "../utils/link";
  * "Click again to revoke") — the one place a red fill is the resting look.
  * Everything else that removes uses the `danger` tint.
  */
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "destructive";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "dashed" | "danger" | "destructive";
 /** `xl` is the marketing-page CTA size; the app never uses it. */
 export type ButtonSize = "sm" | "md" | "lg" | "xl";
 
@@ -48,6 +49,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    */
   href?: string;
   linkComponent?: LinkComponent;
+  /**
+   * The action just succeeded ("Copied", "Sent"). The button morphs, as the
+   * reference's liquid controls do: it fills with the done colour, its icon
+   * becomes a tick, and it pops once with a small burst. The caller still
+   * sets the label; this only changes the shape of the moment.
+   */
+  done?: boolean;
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
@@ -57,13 +65,17 @@ const VARIANTS: Record<ButtonVariant, string> = {
      amber on near-black read as a brown smear (the amber budget,
      tokens.css). */
   primary:
-    "bg-brand text-brand-ink border border-transparent shadow-raised hover:bg-brand-hover active:bg-brand-active disabled:bg-surface-active disabled:text-fg-muted disabled:shadow-none aria-disabled:bg-surface-active aria-disabled:text-fg-muted aria-disabled:shadow-none",
+    "bg-action text-action-ink border border-transparent shadow-action hover:bg-action-hover active:bg-action-active disabled:bg-surface-active disabled:text-fg-muted disabled:shadow-none aria-disabled:bg-surface-active aria-disabled:text-fg-muted aria-disabled:shadow-none",
   /* The reference outline: a hairline and no shadow — the lift is the
      primary's alone, so the one button that matters reads first. Hover and
      press are neutral steps; they used to take the amber border and the
      amber nav wash, which spent the accent on a pointer passing by. */
   secondary:
-    "bg-surface text-fg border border-line hover:bg-hover active:bg-surface-active",
+    "bg-surface text-fg border border-line shadow-raised hover:bg-hover active:bg-surface-active",
+  /* The reference's "Open run log": a dashed hairline on the ground, no
+     fill, no lift. It reads as a link that has been given a shape. */
+  dashed:
+    "bg-transparent text-fg border border-dashed border-line-control hover:bg-hover active:bg-surface-active",
   ghost:
     "bg-transparent text-fg border border-transparent hover:bg-hover active:bg-surface-active",
   // Hover fills with --hl-danger, so the label flips to the inverse ink:
@@ -87,9 +99,9 @@ const SIZES: Record<ButtonSize, string> = {
   md: "h-8 px-3 text-ui gap-2",
   /* A page header's actions — the reference's "Sources" / "Analyze a URL"
      pair at 42 / radius 12 — and the marketing nav CTA. */
-  lg: "h-[42px] px-[18px] text-lead gap-2.5 rounded-callout",
+  lg: "h-[42px] px-[18px] text-lead gap-2.5",
   /* Marketing only — the hero CTA: 46px at radius 12 (board 03). */
-  xl: "h-[46px] px-[22px] text-lead gap-2 rounded-callout",
+  xl: "h-[46px] px-[22px] text-lead gap-2",
 };
 
 /* The press — Meridian's half-pixel of travel. Enough to feel like a key
@@ -116,6 +128,7 @@ export function Button({
   pending,
   href,
   linkComponent: Link = Anchor,
+  done = false,
   onClick,
   ...rest
 }: ButtonProps) {
@@ -126,7 +139,7 @@ export function Button({
      `cn` they collided — an icon-only button carried `px-3` and `px-0`, and
      a large one `rounded-md` and its 12px radius, and CSS order decided. */
   const base = cn(
-    "hl-focusable inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap",
+    "hl-focusable inline-flex shrink-0 items-center justify-center rounded-control font-medium whitespace-nowrap",
     "transition-[background-color,border-color,color,box-shadow,transform] duration-(--hl-duration-fast) ease-out-hl",
     PRESS,
     /* A control that cannot act must not animate as though it did. */
@@ -141,11 +154,18 @@ export function Button({
     "aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[variant=primary]:aria-disabled:opacity-100",
   );
   const sized = cnOverride(cnOverride(base, SIZES[size]), iconOnly ? ICON_ONLY[size] : undefined);
-  const classes = cnOverride(cn(sized, VARIANTS[variant]), className);
+  const classes = cnOverride(
+    cn(sized, VARIANTS[variant], done && "hl-done border-transparent bg-done text-done-ink hover:bg-done active:bg-done"),
+    className,
+  );
 
   const content = (
     <>
-      {Icon && <Icon className="size-4 shrink-0" strokeWidth={1.75} />}
+      {done ? (
+        <Check aria-hidden className="size-4 shrink-0" strokeWidth={2.25} />
+      ) : (
+        Icon && <Icon className="size-4 shrink-0" strokeWidth={1.75} />
+      )}
       {children}
     </>
   );

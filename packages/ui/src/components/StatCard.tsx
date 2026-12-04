@@ -131,7 +131,7 @@ export function StatCard({
           row every card in a grid keeps its link at the same height, because
           the label row above it is the same height in every card. */}
       <div className="mt-1.5 flex min-w-0 items-baseline justify-between gap-2">
-        <span className="hl-tabular text-metric-sm leading-7 font-semibold tracking-[-0.02em] text-fg @2xl:text-metric @2xl:leading-8">
+        <span className="hl-tabular text-metric-sm leading-7 font-light tracking-[-0.03em] text-fg @2xl:text-metric @2xl:leading-8">
           {value}
         </span>
         {href && (

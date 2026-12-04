@@ -146,6 +146,34 @@ export function TopBarSearch({
   );
 }
 
+/**
+ * The same command trigger, set as the reference's panel search: a
+ * pressed-in well the width of the panel, with the shortcut on a raised
+ * key chip.
+ */
+export function SidebarSearch({ onClick, shortcut }: { onClick: () => void; shortcut?: string }) {
+  const platformShortcut = useShortcutLabel();
+  const kbd = shortcut ?? platformShortcut;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Search or jump to"
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Meta+K Control+K"
+      className="hl-focusable flex h-10 w-full items-center gap-2.5 rounded-[14px] bg-well px-3 text-ui text-fg-muted shadow-inset transition-colors duration-(--hl-duration-fast) ease-out-hl hover:text-fg-secondary"
+    >
+      <Search className="size-4 shrink-0" strokeWidth={1.75} />
+      <span className="flex-1 truncate text-left">Search</span>
+      {kbd && (
+        <kbd className="shrink-0 rounded-md bg-raised px-1.5 py-0.5 font-mono text-micro font-normal text-fg-muted shadow-raised">
+          {kbd}
+        </kbd>
+      )}
+    </button>
+  );
+}
+
 /** "Dana Whitfield" → "DW", "dana@acme.com" → "DA", "Demo workspace" → "DW". */
 function toInitials(name: string): string {
   const words = name.split(/[\s@._-]+/).filter(Boolean);

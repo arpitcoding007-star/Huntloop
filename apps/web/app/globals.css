@@ -98,3 +98,82 @@
     scrollbar-width: thin;
   }
 }
+
+/* ── Reference textures and states ───────────────────────────────────────
+   Three small things the reference leans on, kept as utilities so a screen
+   can opt in without a component. */
+
+/* The dotted strip behind a notice: a 1px dot grid at a 6px pitch, in the
+   hairline colour, so the area reads as a surface with a quiet texture. */
+@utility hl-dots {
+  background-image: radial-gradient(var(--hl-border-default) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+/* The hatched card: a queued or not-yet-active item, drawn as a diagonal
+   hatch under the content (the reference's "Refund $7,420" rows). */
+@utility hl-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--hl-border-default) 70%, transparent) 5px 6px
+  );
+}
+
+/* The selected card: a 2px ring in the brand with a soft halo outside it,
+   the reference's focused "Approve" card. */
+@utility hl-selected {
+  box-shadow:
+    0 0 0 2px var(--hl-brand-vivid),
+    0 0 0 6px color-mix(in srgb, var(--hl-brand-vivid) 24%, transparent),
+    var(--hl-shadow-card);
+}
+
+/* The slab: the raised, rounded sheet the work sits on, a step above the
+   stage (the reference's dashboard frame). From `lg`, where there is room
+   for a margin around it; on a phone the page is the slab.
+
+   Inside it, `--hl-canvas` is the slab's own value, so a sticky header or
+   a focus ring's gap painted in "canvas" matches the sheet it sits on. */
+@utility hl-slab {
+  @media (width >= 64rem) {
+    --hl-canvas: var(--hl-slab);
+    background: var(--hl-slab);
+    border-radius: var(--hl-radius-xl);
+    box-shadow: var(--hl-shadow-slab);
+  }
+}
+
+/* ── Motion from the transition and liquid references ─────────────────── */
+
+/* A finished action pops once (0.96 → 1.04 → 1) and throws a small burst
+   of dots, the reference's "Copied" / "Paid" moment. Reduced motion keeps
+   the fill and the tick and drops the movement. */
+@keyframes hl-pop {
+  0% { transform: scale(0.96); }
+  55% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes hl-burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.6); }
+  100% { opacity: 0; transform: translate(6px, -14px) scale(1); }
+}
+@utility hl-done {
+  position: relative;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hl-pop 380ms var(--hl-ease-emphasis);
+    &::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      right: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background: var(--hl-done);
+      box-shadow: 7px 3px 0 -1px var(--hl-done), -5px 2px 0 -1px var(--hl-done);
+      animation: hl-burst 600ms var(--hl-ease-out) forwards;
+      pointer-events: none;
+    }
+  }
+}

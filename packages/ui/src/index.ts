@@ -112,7 +112,7 @@ export type { FilterFoldProps } from "./components/FilterFold";
 export type { TooltipProps } from "./components/Tooltip";
 export type { PageHeaderProps, PageToolbarProps } from "./components/PageHeader";
 export type { BreadcrumbItem, BreadcrumbsProps } from "./components/Breadcrumbs";
-export { Avatar, isAvatarSrc, TopBar, TopBarSearch } from "./components/TopBar";
+export { Avatar, isAvatarSrc, TopBar, TopBarSearch, SidebarSearch } from "./components/TopBar";
 export type { TopBarProps, TopBarSide } from "./components/TopBar";
 
 /* ── Overlays and feedback ──────────────────────────────────────────────

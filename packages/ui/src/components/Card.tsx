@@ -167,7 +167,7 @@ export function SectionLabel({
            apart and made every heading look misplaced (owner, 30 Nov 2026). */
         variant === "heading"
           ? "font-display text-section leading-6 font-semibold tracking-heading text-fg"
-          : "text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase",
+          : "font-mono text-micro leading-4 font-medium tracking-label text-fg-muted uppercase",
         className,
       )}
     >

@@ -305,9 +305,13 @@ function IssuedLink({ url, email, emailed = false }: { url: string; email: strin
           size="sm"
           variant="secondary"
           icon={Copy}
+          done={copied}
           onClick={() => {
             navigator.clipboard?.writeText(url).then(
-              () => setCopied(true),
+              () => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1800);
+              },
               () => setCopied(false),
             );
           }}
@@ -458,9 +462,13 @@ function InvitationRow({
             size="sm"
             variant="ghost"
             icon={Copy}
+            done={copied}
             onClick={() =>
               navigator.clipboard?.writeText(invitation.url).then(
-                () => setCopied(true),
+                () => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1800);
+                },
                 () => onResult({ ok: false, error: `Copy failed. The link is ${invitation.url}` }),
               )
             }

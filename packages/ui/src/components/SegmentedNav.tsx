@@ -33,7 +33,9 @@ export function SegmentedNav({ label, items, linkComponent, className }: Segment
     <nav
       aria-label={label}
       className={cn(
-        "inline-flex max-w-full min-w-0 overflow-x-auto rounded-md border border-line bg-surface p-0.5",
+        /* The reference's period picker: a pressed-in track with the current
+           segment a raised chip sitting in it. */
+        "inline-flex max-w-full min-w-0 overflow-x-auto rounded-control border border-line-subtle bg-well p-0.5 shadow-inset",
         /* The ring of a focused segment is drawn inside it, so the scroll
            container cannot clip it. */
         "[&>a:focus-visible]:shadow-[inset_0_0_0_2px_var(--hl-brand-vivid)]",
@@ -47,9 +49,9 @@ export function SegmentedNav({ label, items, linkComponent, className }: Segment
           href={item.href}
           aria-current={item.current ? "page" : undefined}
           className={cn(
-            "hl-focusable shrink-0 rounded-sm px-3 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2 transition-colors duration-(--hl-duration-fast)",
+            "hl-focusable shrink-0 rounded-control px-3.5 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2 transition-colors duration-(--hl-duration-fast)",
             item.current
-              ? "bg-brand-surface font-medium text-brand-text"
+              ? "bg-surface font-medium text-fg shadow-raised"
               : "text-fg-muted hover:text-fg-secondary",
           )}
         >

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ToastProvider } from "@huntloop/ui";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Outfit } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import { siteUrl } from "../lib/site-url";
 import "./globals.css";
@@ -39,6 +39,16 @@ const geist = Geist({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-geist",
+});
+
+/* Outfit is the interface face (the reference's geometric grotesque); Geist
+   stays loaded as its fallback in the stack, Geist Mono for labels and
+   figures. Weights are a variable axis, so the light display numerals and
+   the 500 UI weight cost one file. */
+const outfit = Outfit({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-outfit",
 });
 
 const geistMono = Geist_Mono({
@@ -168,7 +178,7 @@ export default async function RootLayout({
        * to silence. Nothing else about hydration is affected.
        */
       suppressHydrationWarning
-      className={`${geist.variable} ${geistMono.variable}`}
+      className={`${outfit.variable} ${geist.variable} ${geistMono.variable}`}
     >
       {/* `font-sans` explicitly rather than relying on Tailwind's preflight
           picking up the theme's --font-sans: the token indirection above is

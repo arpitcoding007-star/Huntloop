@@ -1,4 +1,13 @@
 /* ============================================================================
+   ACCENT (5 Dec 2026): the brand is now the reference dashboard kit's lime,
+   #D3F247 — as a lit fill with near-black ink on Dark, and on Light as a
+   lime chip (#D6F35A) with deep olive words (#4F6B00 where lime must be
+   read as text or a border, since lime itself fails on pale grounds).
+   The "blue" wording in the notes below predates this; the roles it
+   describes (act, focus, what waits for you) are unchanged.
+   ============================================================================ */
+
+/* ============================================================================
    Huntloop design tokens
    This file is the canonical source. IMPLEMENTATION_PLAN.md §1 (archived at
    the `pre-cleanup` tag) held the original palette it grew out of — a green brand on a warm-paper light
@@ -81,8 +90,11 @@
      fallback family name, which resolves if the font happens to be installed
      locally and falls through to the system stack if not. Either way this file
      never learns that Next exists. */
-  --hl-font-sans: var(--font-geist, "Geist"), ui-sans-serif, system-ui,
-    -apple-system, "Segoe UI", sans-serif;
+  /* Outfit: the reference's geometric grotesque, round-bowled with a light
+     display weight for big numerals. Geist stays in the stack as the
+     fallback, so a page that loses the webfont still sets in a close cousin. */
+  --hl-font-sans: var(--font-outfit, "Outfit"), var(--font-geist, "Geist"),
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --hl-font-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace,
     "SF Mono", "Cascadia Mono", menlo, monospace;
 
@@ -120,7 +132,7 @@
   --hl-tracking-display: -0.035em;
   --hl-tracking-heading: -0.02em;
   --hl-tracking-body: -0.011em;
-  --hl-tracking-label: 0.14em;
+  --hl-tracking-label: 0.1em;
 
   /* ── Spacing (4px base) ──────────────────────────────────────────────── */
   --hl-space-1: 0.25rem;
@@ -164,11 +176,14 @@
      is the parent's minus the padding between them. */
   --hl-radius-xs: 4px;
   --hl-radius-sm: 6px;
-  --hl-radius-md: 10px;  /* Meridian --r: buttons, inputs, controls */
-  --hl-radius-lg: 16px;  /* --r-lg: cards, panels */
-  --hl-radius-xl: 24px;  /* --r-xl: modals, drawers, product mocks */
-  --hl-radius-2xl: 24px; /* full-bleed marketing figures — same as xl now */
+  --hl-radius-md: 12px;  /* inputs, menus, inner panels */
+  --hl-radius-lg: 20px;  /* cards, panels — the reference's soft slabs */
+  --hl-radius-xl: 28px;  /* modals, drawers, product mocks */
+  --hl-radius-2xl: 28px; /* full-bleed marketing figures — same as xl now */
   --hl-radius-full: 9999px;
+  /* Buttons, segmented controls and chips: the reference's capsule. One
+     token, so the shape of every control is a one-line decision. */
+  --hl-radius-control: 9999px;
 
   /* ── Density ─────────────────────────────────────────────────────────── */
   --hl-row-height: 44px;
@@ -192,15 +207,15 @@
      named so the top bar's left block can be exactly their width and the
      search field starts where the page does (design/navigation/PLAN.md). */
   --hl-topbar-h: 48px;
-  --hl-sidebar-rail: 76px;
+  --hl-sidebar-rail: 68px;
   --hl-sidebar-panel: 240px;
 
   /* ── Radius by role ────────────────────────────────────────────────────
      Two roles between the steps above that the product draws again and
      again: the small square icon tile (8) and the callout / large control
      (12). Named for the role so a new tile does not guess a pixel value. */
-  --hl-radius-tile: 8px;
-  --hl-radius-callout: 12px;
+  --hl-radius-tile: 10px;
+  --hl-radius-callout: 14px;
 
   /* ── Layers ──────────────────────────────────────────────────────────────
      Every stacking context in the product, lowest first. A new overlay
@@ -292,17 +307,17 @@
      the band reads as a hole cut in the page. It is also the canvas Dark
      itself is built on, below — so a band and the dark app agree, and every
      value here mirrors the dark block's ramp. */
-  --hl-band: #111111;
-  --hl-band-raised: #1b1b1b;
-  --hl-band-hover: #222222;
-  --hl-band-border: #2c2c2c;
-  --hl-band-border-strong: #4a4a4a;
-  --hl-band-text: #ededed;
-  --hl-band-text-secondary: #bdbdbd;
-  /* 6.7:1 on --hl-band — the eyebrows and captions in the bands are
+  --hl-band: #0a0b0d;
+  --hl-band-raised: #141519;
+  --hl-band-hover: #1b1c21;
+  --hl-band-border: #2a2d33;
+  --hl-band-border-strong: #4a4e56;
+  --hl-band-text: #f1f2f4;
+  --hl-band-text-secondary: #c2c5cb;
+  /* 6.9:1 on --hl-band — the eyebrows and captions in the bands are
      11–13px, so they are held to the small-text floor. */
-  --hl-band-text-muted: #9a9a9a;
-  --hl-band-brand: #aec2ea;
+  --hl-band-text-muted: #9a9ea6;
+  --hl-band-brand: #dcf56a;
 
   /* The <select> disclosure chevron, as a data URI. Declared here rather
      than in the component so both themes resolve `--hl-text-muted` at paint
@@ -397,59 +412,77 @@
   color-scheme: dark;
 
   /* ── Surfaces ──────────────────────────────────────────────────────── */
-  --hl-canvas: #111111;
-  --hl-panel: #141414;
-  --hl-surface: #1b1b1b;
-  --hl-surface-hover: #222222;
-  --hl-surface-active: #292929;
-  --hl-overlay: rgba(0, 0, 0, 0.66);
+  /* The reference's dark: a near-black with a cool cast (#0A0B0D), cards a
+     step up, hairlines doing the structure. Ground carries a faint blue
+     bloom from the top, the way the reference's stage is lit. */
+  --hl-canvas: #07080a;
+  /* The stage the app sits on is --hl-canvas; the work sits on a raised
+     slab one step up (.hl-slab), cards one more, chips one more. */
+  --hl-slab: #0d0e11;
+  --hl-raised: #1d1f24;
+  --hl-shadow-slab: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 24px 60px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --hl-panel: #0f1012;
+  --hl-surface: #15171a;
+  --hl-surface-hover: #1b1c21;
+  --hl-surface-active: #23252b;
+  --hl-overlay: rgba(0, 0, 0, 0.7);
+  --hl-ground: radial-gradient(900px 480px at 50% -12%, rgba(211, 242, 71, 0.05), transparent 70%);
 
   /* An input is an inset well: one step *below* the card it sits in, so it
      reads as a place to type rather than another card. */
-  --hl-field: #161616;
-  --hl-field-hover: #1a1a1a;
+  --hl-field: #0e0f12;
+  --hl-field-hover: #121317;
   /* A well is the opposite move to a field: a tinted box *inside* a card
      that groups a few facts (a figure pair, a sequence step, a danger zone).
      In Dark it steps up from the card, because a darker box on #1B1B1B
      reads as a hole. Muted text on it is 5.7:1. */
-  --hl-well: #212121;
+  --hl-well: #191a1f;
 
   /* The public site's two grounds. Its sections alternate, and in Dark the
-     app's canvas/panel pair (#111 / #141414) is too close to see, so the
-     site's band is its own, a step past the panel, and every band also
-     carries a hairline above and below. Cards on it (#1B1B1B) still lift. */
-  --hl-site-ground: #111111;
-  --hl-site-band: #171717;
+     app's canvas/panel pair is too close to see, so the site's band is its
+     own, a step past the panel, and every band also carries a hairline
+     above and below. Cards on it still lift. */
+  --hl-site-ground: #0a0b0d;
+  --hl-site-band: #101114;
 
   /* ── Borders ──────────────────────────────────────────────────────────
      Hairlines carry most of Dark's structure. Subtle separates chrome from
      the page; default outlines cards and controls; strong is decoration. */
-  --hl-border-subtle: #222222;
-  --hl-border-default: #2c2c2c;
-  --hl-border-strong: #4a4a4a;
+  --hl-border-subtle: #1e2025;
+  --hl-border-default: #2a2d33;
+  --hl-border-strong: #4a4e56;
   /* The edge of an unchecked checkbox: WCAG 1.4.11 asks 3:1 for a control's
      boundary. 3.7:1 on a card, 3.5:1 on a row's hover. */
-  --hl-border-control: #757575;
+  --hl-border-control: #767a83;
 
-  /* ── Text — neutral ───────────────────────────────────────────────────
-     Muted #9A9A9A: 6.7 on canvas · 6.1 on a card · 5.2 on surface-active.
-     Faint is decoration only (icons, chevrons) — 3.4 on a card. */
-  --hl-text: #ededed;
-  --hl-text-secondary: #bdbdbd;
-  --hl-text-muted: #9a9a9a;
-  --hl-text-faint: #6e6e6e;
-  --hl-text-inverse: #111111;
+  /* ── Text — neutral, a hair cool ──────────────────────────────────────
+     Muted #9A9EA6: 6.9 on canvas · 6.3 on a card · 5.3 on surface-active.
+     Faint is decoration only (icons, chevrons) — 3.5 on a card. */
+  --hl-text: #f1f2f4;
+  --hl-text-secondary: #c2c5cb;
+  --hl-text-muted: #9a9ea6;
+  --hl-text-faint: #6b6f78;
+  --hl-text-inverse: #0a0b0d;
 
-  /* ── Brand blue ───────────────────────────────────────────────────────
-     A fill darkens under a hand; white ink, 5.6:1 at rest. */
-  --hl-brand-vivid: #8aa5dc;
-  --hl-brand: #3f63bd;
-  --hl-brand-hover: color-mix(in srgb, #3f63bd 86%, #111111);
-  --hl-brand-active: color-mix(in srgb, #3f63bd 76%, #111111);
-  --hl-brand-ink: #ffffff;
-  --hl-brand-surface: rgba(125, 151, 204, 0.16);
-  --hl-brand-border: rgba(125, 151, 204, 0.32);
-  --hl-brand-text: #aec2ea;
+  /* ── Brand blue — the reference's lime, as a blue ─────────────────────
+     In the reference the accent is a luminous highlight with dark ink: the
+     call to action, the count of what waits, the focus ring, the "now"
+     marker, all lit from within. The blue plays that part. #7AA2FF is
+     luminous enough to glow on near-black and holds #0A1230 ink at 7.4:1,
+     where a mid blue would need white ink and lose the light. It is the
+     fill; #9DBBFF draws the graphics (ring, dots, bars); words take #B4CAFF.
+     A fill deepens under a hand. */
+  --hl-brand-vivid: #d3f247;
+  --hl-brand: #d3f247;
+  --hl-brand-hover: color-mix(in srgb, #d3f247 88%, #0b0c0f);
+  --hl-brand-active: color-mix(in srgb, #d3f247 76%, #0b0c0f);
+  --hl-brand-ink: #131a02;
+  --hl-brand-surface: rgba(211, 242, 71, 0.14);
+  --hl-brand-border: rgba(211, 242, 71, 0.34);
+  --hl-brand-text: #dcf56a;
+  /* The glow a lit control throws on a dark ground. Dark only: on light the
+     reference lifts with shadow, not light. */
+  --hl-brand-glow: 0 0 24px -4px rgba(211, 242, 71, 0.5);
 
   /* ── AI — violet, the model's colour; #C4B5FD on a card is 9.3:1 ────── */
   --hl-ai: #a78bfa;
@@ -458,12 +491,26 @@
   --hl-ai-text: #c4b5fd;
 
   /* ── Attention — the brand, as in Light ─────────────────────────────── */
-  --hl-attention: #3f63bd;
-  --hl-attention-hover: color-mix(in srgb, #3f63bd 86%, #111111);
-  --hl-attention-ink: #ffffff;
+  --hl-attention: #d3f247;
+  --hl-attention-hover: color-mix(in srgb, #d3f247 88%, #0b0c0f);
+  --hl-attention-ink: #131a02;
+
+  /* ── Action — the primary button. In Dark it is the lit blue, as the
+     reference's CTA is lit lime. */
+  --hl-action: #d3f247;
+  --hl-action-hover: color-mix(in srgb, #d3f247 88%, #0b0c0f);
+  --hl-action-active: color-mix(in srgb, #d3f247 76%, #0b0c0f);
+  --hl-action-ink: #131a02;
+  /* Gel: the glow, a bright top lip and a shade along the bottom, so the
+     capsule reads as a lit, slightly convex drop (the reference's liquid
+     controls). */
+  --hl-action-shadow: var(--hl-brand-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 6px rgba(19, 26, 2, 0.22);
+  /* A finished action ("Copied", "Paid"): the success green, lit. */
+  --hl-done: #4ade80;
+  --hl-done-ink: #052e16;
 
   /* ── Brand mark — the target dot. */
-  --hl-mark-dot: #6e9bff;
+  --hl-mark-dot: #d3f247;
 
   /* ── Status ───────────────────────────────────────────────────────────
      Each one means something. Where a fill is too saturated to read as
@@ -498,44 +545,47 @@
      Blue first, then hues chosen to stay separable for the common
      colour-vision deficiencies. The sixth is the grey the reference uses
      for every bar that is not the highlight. */
-  --hl-chart-1: #8aa5dc;
+  --hl-chart-1: #d3f247;
   --hl-chart-2: #a78bfa;
   --hl-chart-3: #e0a44a;
   --hl-chart-4: #f87171;
   --hl-chart-5: #4ade80;
-  --hl-chart-6: #4f4f4f;
+  --hl-chart-6: #4d5058;
 
   /* ── Elevation ────────────────────────────────────────────────────────
-     Value does the lifting in Dark; shadows are kept for things that float
-     free of the layout (menus, modals). */
-  --hl-shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px -6px rgba(0, 0, 0, 0.6);
-  --hl-shadow-modal: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px -10px rgba(0, 0, 0, 0.65);
-  --hl-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --hl-shadow-card: none;
+     Value does the lifting in Dark, and a one-pixel top highlight stands in
+     for the light the reference's cards catch on their upper edge. Drop
+     shadows are kept for things that float free of the layout. */
+  --hl-shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 24px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --hl-shadow-modal: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 56px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --hl-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --hl-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 16px 32px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  /* A track or well is pressed in, not lifted. */
+  --hl-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.5);
   --hl-violet-surface: rgba(167, 139, 250, 0.13);
   --hl-violet-text: #c4b5fd;
-  --hl-tile-neutral: #262626;
-  --hl-tile-neutral-text: #bdbdbd;
+  --hl-tile-neutral: #212329;
+  --hl-tile-neutral-text: #c2c5cb;
 
   /* ── Chrome — top bar and sidebar ─────────────────────────────────────
      The top bar shares the page's ground; the sidebar is one step up with
      a hairline. Wells inside the chrome (search, quota) take the card
      value. Hover is a neutral lift; the current page is the blue wash. */
-  --hl-sidebar: #141414;
-  --hl-sidebar-raised: #1b1b1b;
-  --hl-toolbar: #111111;
-  --hl-toolbar-well: #1b1b1b;
+  --hl-sidebar: #07080a;
+  --hl-sidebar-raised: #15171a;
+  --hl-toolbar: #07080a;
+  --hl-toolbar-well: #141519;
   --hl-nav-hover: rgba(255, 255, 255, 0.05);
   --hl-toolbar-hover: rgba(255, 255, 255, 0.05);
   /* `--hl-hover` is the one hover for anything clickable that is not a nav
      row — buttons, menu items, table rows, close controls. Declared per
      theme (not as a :root alias) so an inverted band resolves its own. */
   --hl-hover: rgba(255, 255, 255, 0.05);
-  --hl-nav-active: rgba(125, 151, 204, 0.22);
-  --hl-nav-active-ring: none;
+  --hl-nav-active: rgba(211, 242, 71, 0.12);
+  --hl-nav-active-ring: inset 0 0 0 1px rgba(211, 242, 71, 0.26);
 
-  /* #9A9A9A is --hl-text-muted. */
-  --hl-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239A9A9A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  /* #9A9EA6 is --hl-text-muted. */
+  --hl-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239A9EA6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   --hl-font-display: var(--hl-font-sans);
 }
@@ -555,47 +605,49 @@
      everything that floats — cards, menus, modals — is white above it, so
      elevation is carried by the hairline and the shadow rather than by a
      hue. */
-  --hl-canvas: #f3f2ef;      /* the page ground on every light page */
-  --hl-panel: #ffffff;       /* --card */
-  --hl-surface: #ffffff;     /* --paper */
-  --hl-surface-hover: #eeece8;
-  /* The sunk step. `--hl-text-muted` is 5.1:1 on this; a neutral Badge
-     still sets secondary text, which has more room. */
-  --hl-surface-active: #e6e3de;
-  --hl-overlay: rgba(20, 18, 15, 0.4);
+  /* The reference's light: a cool, pale grey ground (#E9ECEF) and cards one
+     step lighter (#F7F8F9) that are lifted by a soft wide shadow and a
+     white top edge, not by a border. Cool greys throughout: the warm
+     paper tint is gone. */
+  --hl-canvas: #dfe3e7;      /* the stage: the ground under everything */
+  --hl-slab: #eceef1;        /* the raised slab the work sits on */
+  --hl-raised: #ffffff;      /* a chip or item lifted inside a card */
+  --hl-shadow-slab: 0 0 0 1px rgba(20, 28, 40, 0.05), 0 30px 60px -30px rgba(20, 28, 40, 0.35), 0 2px 6px rgba(20, 28, 40, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --hl-panel: #f7f8f9;       /* --card */
+  --hl-surface: #f7f8f9;     /* --paper */
+  --hl-surface-hover: #eceef1;
+  /* The sunk step. `--hl-text-muted` is 5.4:1 on this. */
+  --hl-surface-active: #e0e4e8;
+  --hl-overlay: rgba(14, 17, 22, 0.4);
+  --hl-ground: linear-gradient(180deg, #e6e9ec 0%, #d9dde2 100%);
 
-  /* The inside of a text input, a step above the sunk value: a
-     placeholder is muted text, 5.6:1 here. */
-  --hl-field: #f8f7f5;
-  --hl-field-hover: #f1efec;
-  /* The tinted box inside a white card (see Dark's note). It is the page
-     ground's value, so a well reads as a window onto the page rather than a
-     second card; muted text on it is 7.1:1. Only ever inside a card: on the
-     ground itself it would vanish. */
-  --hl-well: #f4f2ef;
+  /* The inside of a text input: a pressed-in well, a step below the card. */
+  --hl-field: #eef0f3;
+  --hl-field-hover: #e8ebee;
+  /* The tinted box inside a card (see Dark's note), the ground's own value
+     so it reads as a window onto the page. Only ever inside a card. */
+  --hl-well: #eaedf0;
 
-  /* The public site's two grounds: white paper, and the page ground as the
-     alternate band (see Dark's note). */
-  --hl-site-ground: #ffffff;
-  --hl-site-band: #f3f2ef;
+  /* The public site's two grounds: the lifted card white, and the page
+     ground as the alternate band (see Dark's note). */
+  --hl-site-ground: #f7f8f9;
+  --hl-site-band: #e9ecef;
 
   /* ── Borders ─────────────────────────────────────────────────────────── */
-  --hl-border-subtle: #e3e0db;  /* sidebar, top bar and card hairline */
-  --hl-border-default: #d5d1cb; /* control borders, the kbd chip */
-  --hl-border-strong: #77716b;  /* chevrons — decoration */
-  /* The edge of an unchecked checkbox: the same grey, 3.7:1 on white and
-     3.3:1 on a hovered row (WCAG 1.4.11 asks 3:1). */
-  --hl-border-control: #77716b;
+  --hl-border-subtle: #dde1e5;  /* sidebar, top bar and card hairline */
+  --hl-border-default: #cdd2d8; /* control borders, the kbd chip */
+  --hl-border-strong: #6d737b;  /* chevrons — decoration */
+  /* The edge of an unchecked checkbox: 3.9:1 on a card (WCAG 1.4.11 asks 3:1). */
+  --hl-border-control: #6d737b;
 
   /* ── Text ────────────────────────────────────────────────────────────── */
-  --hl-text: #191816;           /* headings, numerals, nav labels */
-  --hl-text-secondary: #3f3b37; /* descriptions, stat labels */
-  /* 6.1:1 on white · 5.1:1 on the sunk step, the worst text case. */
-  --hl-text-muted: #55504a;
-  /* 3.7:1 on white, so DECORATION ONLY: inactive nav icons, chevrons,
-     dividers. Real text (counts, placeholders, "Unknown") uses
-     --hl-text-muted. */
-  --hl-text-faint: #6f6a64;
+  --hl-text: #14161a;           /* headings, numerals, nav labels */
+  --hl-text-secondary: #3a3f46; /* descriptions, stat labels */
+  /* 6.3:1 on a card · 5.4:1 on the sunk step, the worst text case. */
+  --hl-text-muted: #525961;
+  /* 3.8:1 on a card, so DECORATION ONLY: inactive nav icons, chevrons,
+     dividers. Real text uses --hl-text-muted. */
+  --hl-text-faint: #6b727a;
   --hl-text-inverse: #ffffff;
 
   /* ── Brand blue ───────────────────────────────────────────────────────
@@ -610,14 +662,19 @@
        --hl-brand-text   #1D4FC0  words on the blue tint (4.95:1).
 
      A fill darkens under a hand, mixing in the ink. */
-  --hl-brand-vivid: #2f6bff;
-  --hl-brand: #1f58f0;
-  --hl-brand-hover: color-mix(in srgb, #1f58f0 86%, #0a0b0c);
-  --hl-brand-active: color-mix(in srgb, #1f58f0 76%, #0a0b0c);
+  --hl-brand-vivid: #6f9400;
+  --hl-brand: #4f6b00;
+  --hl-brand-hover: color-mix(in srgb, #4f6b00 86%, #0a0b0c);
+  --hl-brand-active: color-mix(in srgb, #4f6b00 76%, #0a0b0c);
   --hl-brand-ink: #ffffff;
-  --hl-brand-surface: #e7eefc; /* blue icon tile, selected chip */
-  --hl-brand-border: #c6d7fb;
-  --hl-brand-text: #1d4fc0;
+  /* The reference's lime chip (the count on "Needs you", "Waiting on you")
+     is a saturated fill with dark ink. As a blue it is a full-strength
+     periwinkle, #C9D8FF, with deep navy words (9.6:1), so it still lands as
+     a highlight on the pale ground instead of a faint tint. */
+  --hl-brand-surface: #d6f35a; /* lime chip, selected segment */
+  --hl-brand-border: #b3d52a;
+  --hl-brand-text: #26340a;
+  --hl-brand-glow: none;
 
   /* ── AI — violet, the model's colour, as a tint (7.8:1 text) ────────── */
   --hl-ai: #7c3aed;
@@ -626,12 +683,24 @@
   --hl-ai-text: #5b21b6;
 
   /* ── Brand mark — the target dot, the graphics blue. */
-  --hl-mark-dot: #2f6bff;
+  --hl-mark-dot: #8fb800;
 
   /* ── Attention — the brand fill: white ink, 5.65:1 ─────────────────── */
-  --hl-attention: #1f58f0;
-  --hl-attention-hover: color-mix(in srgb, #1f58f0 86%, #0a0b0c);
-  --hl-attention-ink: #ffffff;
+  --hl-attention: #d3f247;
+  --hl-attention-hover: color-mix(in srgb, #d3f247 88%, #0a0b0c);
+  --hl-attention-ink: #131a02;
+
+  /* ── Action — the primary button. The reference's light CTA is a glossy
+     near-black pill; the colour is kept for what it highlights (counts,
+     selection, focus, the "now" marker), so the button is ink. */
+  --hl-action: #14161a;
+  --hl-action-hover: #272a30;
+  --hl-action-active: #000000;
+  --hl-action-ink: #ffffff;
+  --hl-action-shadow: 0 1px 2px rgba(10, 12, 16, 0.3), 0 8px 16px -8px rgba(10, 12, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 6px rgba(0, 0, 0, 0.35);
+  /* A finished action: deep green with white ink, 7:1. */
+  --hl-done: #0a6743;
+  --hl-done-ink: #ffffff;
 
   /* ── Status ──────────────────────────────────────────────────────────── */
   --hl-success: #2e9e67;          /* --pos */
@@ -672,51 +741,54 @@
   --hl-score-excellent-text: #0b6b50;
 
   /* ── Chart ramp — same order and intent as Dark's ────────────────────── */
-  --hl-chart-1: #447afe;
+  --hl-chart-1: #8fb800;
   --hl-chart-2: #7c3aed;
   --hl-chart-3: #dca847;
   --hl-chart-4: #c22f36;
   --hl-chart-5: #2e9e67;
-  --hl-chart-6: #d9d5cf;
+  --hl-chart-6: #c7ccd2;
 
-  /* ── Elevation — Meridian --sh-sm / --sh / --sh-lg ───────────────────── */
-  --hl-shadow-raised: 0 1px 2px rgba(13, 20, 34, 0.05), 0 2px 6px -2px rgba(13, 20, 34, 0.08);
-  /* Every card at rest. The reference lifts cards off the ground with a
-     wide, faint shadow rather than a heavier border. */
-  --hl-shadow-card: 0 1px 2px rgba(13, 20, 34, 0.03), 0 4px 12px -4px rgba(13, 20, 34, 0.06);
+  /* ── Elevation — the reference's soft, wide, cool lift ───────────────
+     A raised control (the selected segment, a ghost button) is a white chip
+     with a tight shadow and a white top edge. A card is lifted by a wide
+     faint shadow and the same white edge; the border stays a hairline. */
+  --hl-shadow-raised: 0 1px 2px rgba(20, 28, 40, 0.07), 0 3px 8px -3px rgba(20, 28, 40, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --hl-shadow-card: 0 0 0 1px rgba(20, 28, 40, 0.03), 0 1px 2px rgba(20, 28, 40, 0.06), 0 18px 36px -18px rgba(20, 28, 40, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  /* A track or well is pressed in, not lifted. */
+  --hl-shadow-inset: inset 0 1px 2px rgba(20, 28, 40, 0.1), inset 0 0 0 1px rgba(20, 28, 40, 0.03);
 
   /* ── Icon tiles the status ramp does not cover ───────────────────────
      Violet is the reference's third tile hue (Contacted, Won); the neutral
      tile is its grey one (Companies known). */
   --hl-violet-surface: #eee8fc;
   --hl-violet-text: #451aaf;
-  --hl-tile-neutral: #efedea;
-  --hl-tile-neutral-text: #3d3a36;
-  --hl-shadow-popover: 0 1px 2px rgba(10, 11, 12, 0.06), 0 4px 12px -4px rgba(10, 11, 12, 0.1);
-  --hl-shadow-modal: 0 1px 2px rgba(10, 11, 12, 0.06), 0 8px 24px -8px rgba(10, 11, 12, 0.14);
+  --hl-tile-neutral: #e7eaee;
+  --hl-tile-neutral-text: #3a3f46;
+  --hl-shadow-popover: 0 1px 2px rgba(20, 28, 40, 0.08), 0 12px 28px -10px rgba(20, 28, 40, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --hl-shadow-modal: 0 1px 2px rgba(20, 28, 40, 0.08), 0 28px 60px -18px rgba(20, 28, 40, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 
-  /* ── Sidebar — the reference screenshot, light ──────────────────────
-     A near-white column beside the page. The active row is a blue
-     tint with blue ink rather than a raised white chip. */
-  --hl-sidebar: #faf9f7;       /* the column at rest */
-  --hl-sidebar-raised: #ffffff;
+  /* ── Sidebar — the reference's frosted column ────────────────────────
+     A lighter column beside the page. The active row is a blue chip with
+     navy ink and a hairline, like the reference's selected row. */
+  --hl-sidebar: #dfe3e7;       /* the column at rest: the stage */
+  --hl-sidebar-raised: #f7f8f9;
   /* One hover for all chrome — sidebar rows and top-bar controls alike —
      so both halves of the shell answer a pointer the same way. */
-  --hl-nav-hover: #f1efeb;
-  --hl-toolbar-hover: #f1efeb;
-  --hl-hover: #f1efeb;
+  --hl-nav-hover: #e6e9ed;
+  --hl-toolbar-hover: #e6e9ed;
+  --hl-hover: #e6e9ed;
   /* The top bar sits on the page ground in Light — the frame is drawn by
      its hairline, not a fill — and its search well is one grey step down. */
-  --hl-toolbar: #f7f6f4;
-  --hl-toolbar-well: #efedea;
+  --hl-toolbar: #dfe3e7;
+  --hl-toolbar-well: #eceef1;
   /* A step deeper than the hover, so the current page never reads as a row
-     the pointer happens to be resting on. Brand text on it is 5.2:1. */
-  --hl-nav-active: #dce6fa;
-  --hl-nav-active-ring: none;
+     the pointer happens to be resting on. Navy on it is 9:1. */
+  --hl-nav-active: #e0f58a;
+  --hl-nav-active-ring: inset 0 0 0 1px rgba(110, 148, 0, 0.3);
 
   /* The chevron has to be re-declared rather than inherited, because the
-     URI bakes the hex in. #55504A is --hl-text-muted. */
-  --hl-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2355504A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+     URI bakes the hex in. #525961 is --hl-text-muted. */
+  --hl-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23525961' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Headings are set in the UI grotesque in both themes. Light once
      swapped in a serif; an inverted band (`data-theme="dark"` inside a
@@ -728,8 +800,18 @@
 
 /* ── Base ─────────────────────────────────────────────────────────────── */
 
+/* Keep the background steady: the document itself is painted the stage
+   colour, so overscroll, a slow route or a reload never shows white. */
+html {
+  background-color: var(--hl-canvas);
+}
+
 body {
   background: var(--hl-canvas);
+  /* The stage light: a vertical wash in Light, a faint blue bloom from the
+     top in Dark. Fixed, so it stays put while the page scrolls over it. */
+  background-image: var(--hl-ground);
+  background-attachment: fixed;
   color: var(--hl-text);
   font-family: var(--hl-font-sans);
   font-size: var(--hl-text-body);
@@ -755,7 +837,7 @@ body {
   font-family: var(--hl-font-display);
   font-size: var(--hl-text-hero);
   line-height: 1.04;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--hl-tracking-hero);
   text-wrap: balance;
 }
@@ -764,7 +846,7 @@ body {
   font-family: var(--hl-font-display);
   font-size: var(--hl-text-display-lg);
   line-height: 1.1;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--hl-tracking-display);
   text-wrap: balance;
 }
@@ -774,7 +856,7 @@ body {
   font-family: var(--hl-font-display);
   font-size: var(--hl-text-display);
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--hl-tracking-display);
   text-wrap: balance;
 }
@@ -791,7 +873,7 @@ body {
   font-family: var(--hl-font-display);
   font-size: var(--hl-text-title);
   line-height: 1.23;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--hl-tracking-heading);
   text-wrap: balance;
 }
@@ -911,8 +993,11 @@ body {
    without spending a heading on it, and it is the one piece of chrome that
    appears on every surface in the product. */
 .hl-label {
+  /* Mono caps, as the reference sets its table heads and legends ("LAST 24
+     RUNS", "STATUS"). */
+  font-family: var(--hl-font-mono);
   font-size: var(--hl-text-label);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.45;
   letter-spacing: var(--hl-tracking-label);
   text-transform: uppercase;

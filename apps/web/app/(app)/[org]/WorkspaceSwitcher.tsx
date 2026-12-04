@@ -29,6 +29,7 @@ export function WorkspaceSwitcher({
   role,
   compact,
   hideOnPhone,
+  variant = "bar",
 }: {
   org: string;
   orgName: string;
@@ -38,6 +39,8 @@ export function WorkspaceSwitcher({
   compact: boolean;
   /** A child page on a phone, where `‹ Parent` takes this place. */
   hideOnPhone: boolean;
+  /** `panel`: the reference's workspace tile at the top of the sidebar panel. */
+  variant?: "bar" | "panel";
 }) {
   const pathname = usePathname();
   /* idle: not asked yet · none: nobody signed in (demo), so no list to show */
@@ -96,7 +99,30 @@ export function WorkspaceSwitcher({
         </div>
       }
       items={items}
-      trigger={(props) => (
+      trigger={(props) => variant === "panel" ? (
+        <button
+          type="button"
+          {...props}
+          onPointerEnter={preload}
+          onFocus={preload}
+          onClick={() => {
+            preload();
+            props.onClick();
+          }}
+          aria-label={`Workspace: ${orgName}. Switch workspace`}
+          className="hl-focusable flex h-14 w-full min-w-0 items-center gap-3 rounded-[16px] px-2 transition-[background-color,box-shadow] duration-(--hl-duration-fast) hover:bg-raised hover:shadow-raised aria-expanded:bg-raised aria-expanded:shadow-raised"
+        >
+          {/* The reference's glossy ink tile around the mark. */}
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-action text-action-ink shadow-action [[data-theme=dark]_&]:[--hl-mark-dot:var(--hl-action-ink)]">
+            <BrandMark className="size-5" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col items-start leading-[1.2]">
+            <span className="max-w-full truncate text-ui font-semibold tracking-[-0.01em] text-fg">{orgName}</span>
+            {planLabel && <span className="max-w-full truncate text-caption text-fg-muted">{planLabel}</span>}
+          </span>
+          <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-fg-faint" strokeWidth={1.8} />
+        </button>
+      ) : (
         <button
           type="button"
           {...props}

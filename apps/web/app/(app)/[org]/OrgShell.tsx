@@ -17,6 +17,7 @@ import {
   SidebarQuota,
   TopBar,
   TopBarSearch,
+  SidebarSearch,
   sectionHasPanel,
   type JumpToGroup,
   type TopBarSide,
@@ -97,6 +98,32 @@ export function OrgShell({
   const [navOpen, setNavOpen] = useState(false);
   /** Submitted by the account menu's "Sign out". See the item for why. */
   const signOutForm = useRef<HTMLFormElement>(null);
+
+  /*
+   * Fade only what changes (the transition reference): on a new route the
+   * page inside the slab eases in over 220ms while the stage, the rail, the
+   * panel and the top bar stay exactly where they were. The Web Animations
+   * API rather than a remount, so nothing in the page loses its state, and
+   * nothing at all under reduced motion. Skipped on first paint.
+   */
+  const mainRef = useRef<HTMLElement>(null);
+  const firstPath = useRef(true);
+  useEffect(() => {
+    if (firstPath.current) {
+      firstPath.current = false;
+      return;
+    }
+    const el = mainRef.current;
+    if (!el || typeof el.animate !== "function") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.animate(
+      [
+        { opacity: 0.35, transform: "translateY(4px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+    );
+  }, [pathname]);
   /** The jump-to palette. Opened from the top bar's search field; the
       Sidebar still binds ⌘K and supplies the destinations. */
   const [jumpOpen, setJumpOpen] = useState(false);
@@ -273,6 +300,10 @@ export function OrgShell({
      sidebar lit, for the pages that sit in two (Product, ICP). */
   const trail = trailFor(pathname, activeSection?.id as SectionId | undefined);
   const compactSwitcher = side === "rail";
+  /* With the panel showing (lg and up), the workspace tile and the search
+     well move to its top, as in the reference; the top bar keeps them
+     whenever the panel is not there. */
+  const inPanel = side === "panel";
 
   /* The drawer closes once a page is chosen: below lg it covers the page. */
   const [drawnAt, setDrawnAt] = useState(pathname);
@@ -340,7 +371,7 @@ export function OrgShell({
            * alone, centred over the rail; the name stays in its accessible
            * name.
            */
-          <div className="flex min-w-0 items-center gap-0.5">
+          <div className={["flex min-w-0 items-center gap-0.5", inPanel ? "lg:hidden" : ""].join(" ")}>
             <WorkspaceSwitcher
               org={org}
               orgName={chrome.orgName}
@@ -376,7 +407,11 @@ export function OrgShell({
             />
           )
         }
-        command={<TopBarSearch onClick={() => setJumpOpen(true)} />}
+        command={
+          <div className={inPanel ? "contents lg:hidden" : "contents"}>
+            <TopBarSearch onClick={() => setJumpOpen(true)} />
+          </div>
+        }
         end={
           <>
             {/* The icon strip (PLAN.md §5.10): Create, the bell, More. Then
@@ -476,6 +511,22 @@ export function OrgShell({
             railSelects={navOpen}
             jumpTo={jumpTo}
             className="h-full"
+            panelHeader={
+              inPanel && (
+                <>
+                  <WorkspaceSwitcher
+                    org={org}
+                    orgName={chrome.orgName}
+                    planLabel={chrome.planLabel}
+                    role={access.role}
+                    compact={false}
+                    hideOnPhone={false}
+                    variant="panel"
+                  />
+                  <SidebarSearch onClick={() => setJumpOpen(true)} />
+                </>
+              )
+            }
             panelFooter={
               /* Omitted, not zeroed, when the plan is unlimited or unknown —
                a meter with no maximum is a bar that can only be empty. */
@@ -499,7 +550,9 @@ export function OrgShell({
           />
         </div>
 
-        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col print:block">
+        {/* The slab (globals.css): from lg the content column is a raised,
+            rounded sheet on the stage, the reference's dashboard frame. */}
+        <div className="hl-slab relative flex min-h-0 min-w-0 flex-1 flex-col print:block lg:mx-2 lg:my-2 lg:overflow-hidden">
           {/*
           `tabIndex={-1}` is what makes the skip link actually skip. Without
           it, following `#main` moves the scroll position but leaves focus
@@ -508,6 +561,7 @@ export function OrgShell({
         */}
           <main
             id="main"
+            ref={mainRef}
             tabIndex={-1}
             className="@container relative min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible"
           >

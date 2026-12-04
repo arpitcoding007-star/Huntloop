@@ -116,7 +116,10 @@ function Problem() {
     <section id="problem">
       <div className="f w-full">
         <div className="hd">
-          <h2>Finding companies is easy. Knowing who actually needs you is not.</h2>
+          <div>
+            <h2>Finding companies is easy. Knowing who actually needs you is not.</h2>
+            <p className="cap mt-3">The problem</p>
+          </div>
           <p className="lead">
             A list gives you names, no timing and no reasons. Huntloop keeps the companies with a dated reason
             and sets the rest aside.
@@ -135,7 +138,10 @@ function Features() {
     <section className="sc alt" id="features">
       <div className="f">
         <div className="hd">
-          <h2 className="rise">Less guessing. More control.</h2>
+          <div>
+            <h2 className="rise">Less guessing. More control.</h2>
+            <p className="cap mt-3">Features</p>
+          </div>
         </div>
         <Tiles
           note={
@@ -155,7 +161,10 @@ function HowItWorks() {
     <section className="sc" id="how">
       <div className="f">
         <div className="hd">
-          <h2 className="rise">One loop. Intelligence in motion.</h2>
+          <div>
+            <h2 className="rise">One loop. Intelligence in motion.</h2>
+            <p className="cap mt-3">How it works</p>
+          </div>
           <p className="lead">
             One company, from first clue to first reply. Each stage plays in turn, or pick one. The last stage
             waits for you, and every change you approve is tested against a held-back group before it is trusted.
@@ -183,7 +192,10 @@ function Compare() {
     <section className="sc alt" id="compare">
       <div className="f">
         <div className="hd">
-          <h2 className="rise">Three ways to find customers.</h2>
+          <div>
+            <h2 className="rise">Three ways to find customers.</h2>
+            <p className="cap mt-3">Compare</p>
+          </div>
           <p className="lead">The difference is the reason: who to contact, why now, and what you can say.</p>
         </div>
         <div className="cmp" role="table" aria-label="Three approaches">

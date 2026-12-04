@@ -32,12 +32,8 @@ html:has(.hm) {
   line-height: 1.5;
   overflow-x: clip;
 
-  /* No pills or circles in the site's controls and labels (owner, 3 Dec
-     2026). Badges from @huntloop/ui round fully; here they are squared.
-     Status dots (sized) stay round. */
-  .rounded-full:not([class*="size-"]) {
-    border-radius: 6px;
-  }
+  /* Controls are capsules, as in the app (owner, 5 Dec 2026, replacing the
+     3 Dec "no pills" rule for the site): --hl-radius-control everywhere. */
   :focus-visible {
     outline: 2px solid var(--hl-brand-vivid);
     outline-offset: 3px;
@@ -139,8 +135,8 @@ html:has(.hm) {
   }
   .win {
     min-width: 0;
-    border: 1px solid var(--hl-border-default);
-    border-radius: 20px;
+    border: 1px solid var(--hl-border-subtle);
+    border-radius: 24px;
     background: var(--hl-surface);
     box-shadow: var(--hl-shadow-card);
   }
@@ -153,23 +149,26 @@ html:has(.hm) {
     min-height: 46px;
     padding: 0 20px;
     border: 1px solid transparent;
-    border-radius: 10px;
-    background: var(--hl-brand);
-    color: var(--hl-brand-ink);
+    border-radius: var(--hl-radius-control);
+    /* The gel capsule: ink in Light, lit lime in Dark (--hl-action). */
+    background: var(--hl-action);
+    color: var(--hl-action-ink);
+    box-shadow: var(--hl-action-shadow);
     font-weight: 500;
     white-space: nowrap;
     transition: background 0.12s, transform 0.12s var(--hl-ease-out), opacity 0.18s;
   }
   .btn:hover {
-    background: var(--hl-brand-hover);
+    background: var(--hl-action-hover);
   }
   .btn:active {
     transform: scale(0.97);
   }
   .btn.s {
-    border-color: var(--hl-border-default);
-    background: var(--hl-surface);
+    border-color: var(--hl-border-subtle);
+    background: var(--hl-raised);
     color: var(--hl-text);
+    box-shadow: var(--hl-shadow-raised);
   }
   .btn.s:hover {
     background: var(--hl-hover);
@@ -188,10 +187,11 @@ html:has(.hm) {
     width: 44px;
     height: 44px;
     place-items: center;
-    border: 1px solid var(--hl-border-default);
+    border: 1px solid var(--hl-border-subtle);
     flex: none;
-    border-radius: 8px;
-    background: var(--hl-panel);
+    border-radius: var(--hl-radius-control);
+    background: var(--hl-raised);
+    box-shadow: var(--hl-shadow-raised);
     color: var(--hl-text-secondary);
   }
   .ib:hover {
@@ -200,9 +200,9 @@ html:has(.hm) {
   .chip {
     display: inline-flex;
     align-items: center;
-    padding: 4px 11px;
+    padding: 4px 12px;
     border: 1px solid var(--hl-border-default);
-    border-radius: 8px;
+    border-radius: var(--hl-radius-control);
     color: var(--hl-text-secondary);
     font-size: 13px;
     white-space: nowrap;
@@ -479,8 +479,8 @@ html:has(.hm) {
     grid-column: span 2;
     min-height: 340px;
     overflow: hidden;
-    border-radius: 22px;
-    box-shadow: none;
+    border-radius: 24px;
+    box-shadow: var(--hl-shadow-card);
   }
   .tl.lead2 {
     grid-column: span 4;
@@ -552,7 +552,7 @@ html:has(.hm) {
     min-height: 44px;
     padding: 0 16px;
     border: 1px solid var(--hl-success-border);
-    border-radius: 8px;
+    border-radius: var(--hl-radius-control);
     background: var(--hl-success-surface);
     color: var(--hl-success-text);
     font-size: 14.5px;
@@ -1126,5 +1126,41 @@ html:has(.hm) {
 @keyframes hm-rise {
   from {
     transform: translateY(44px);
+  }
+}
+
+.hm {
+
+  /* The transition reference's annotations: a mono caps caption under a
+     headline ("SCREEN BRIGHTNESS"), and a black capsule tag that labels a
+     part of a figure ("BACKGROUND", "CHANGES"), joined to it by a dot. */
+  .cap {
+    text-align: start;
+    font-family: var(--hl-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--hl-text-muted);
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--hl-radius-control);
+    background: var(--hl-band);
+    color: var(--hl-band-text);
+    font-family: var(--hl-font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tag::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: var(--hl-brand-vivid);
   }
 }

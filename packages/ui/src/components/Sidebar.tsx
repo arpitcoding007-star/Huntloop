@@ -116,6 +116,12 @@ export interface SidebarProps {
   };
   /** Pinned to the bottom of the panel — the plan meter. */
   panelFooter?: ReactNode;
+  /**
+   * Pinned to the top of the panel from `lg`: the workspace tile and the
+   * search well, as the reference stacks them. The app keeps the same
+   * controls in the top bar whenever the panel is not showing.
+   */
+  panelHeader?: ReactNode;
   /** Pinned to the bottom of the rail, under the footer sections. */
   railFooter?: ReactNode;
   /**
@@ -157,6 +163,7 @@ export function Sidebar({
   railSelects = false,
   jumpTo,
   panelFooter,
+  panelHeader,
   railFooter,
   linkComponent: Link = Anchor,
   className,
@@ -252,18 +259,30 @@ export function Sidebar({
     <>
       <nav aria-label="Primary" className={cn("flex h-full", className)}>
         {/* ── Rail ── */}
-        <div className="flex h-full w-(--hl-sidebar-rail) shrink-0 flex-col items-center border-r border-line-subtle bg-sidebar">
+        {/* The reference's rail: a near-black capsule floating on the stage, in
+            both themes. `data-theme="dark"` re-declares every colour token
+            for this subtree, so the icons, captions and the lime selection
+            inside it need no special casing. Below `lg` it is the drawer's
+            plain column. */}
+        <div
+          data-theme="dark"
+          className="flex h-full w-(--hl-sidebar-rail) shrink-0 flex-col items-center bg-surface max-lg:border-r max-lg:border-line-subtle lg:my-2 lg:ml-2 lg:h-[calc(100%-1rem)] lg:w-[calc(var(--hl-sidebar-rail)-0.5rem)] lg:gap-2 lg:bg-transparent"
+        >
+          {/* From lg the rail is two capsules, as in the reference: the
+              sections up top, hugging their content, and the footer
+              (settings, the panel toggle) as its own capsule at the foot. */}
           <ul
-            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2"
+            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-[26px] lg:bg-surface lg:py-2 lg:shadow-modal"
             /* The rail scrolls only on very short windows, and a scrollbar
                would eat a third of its width when it does. */
             style={{ scrollbarWidth: "none" }}
           >
             {sections.map(renderRail)}
           </ul>
+          <span aria-hidden className="max-lg:hidden flex-1" />
           {(footerSections.length > 0 || railFooter) && (
-            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5">
-              <span aria-hidden className="mb-1 block h-px w-8 bg-line-subtle" />
+            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-[26px] lg:bg-surface lg:py-2 lg:shadow-modal">
+              <span aria-hidden className="mb-1 block h-px w-8 bg-line-subtle lg:hidden" />
               {footerSections.length > 0 && (
                 <ul className="flex w-full flex-col items-center gap-0.5">
                   {footerSections.map(renderRail)}
@@ -280,15 +299,24 @@ export function Sidebar({
         <div
           className={cn(
             "h-full shrink-0 overflow-hidden bg-sidebar",
+            /* From `lg` the panel is a floating card beside the rail. */
+            /* The same sheet as the content slab beside it: same value, same
+               radius, same shadow, same top and bottom edges. */
+            "lg:my-2 lg:h-[calc(100%-1rem)] lg:rounded-xl lg:bg-slab lg:shadow-slab",
             "transition-[width] duration-(--hl-duration-base) ease-out-hl motion-reduce:transition-none",
-            panelVisible ? "w-(--hl-sidebar-panel) border-r border-line-subtle" : "w-0",
+            panelVisible
+              ? "w-(--hl-sidebar-panel) max-lg:border-r max-lg:border-line-subtle lg:ml-2 lg:w-[calc(var(--hl-sidebar-panel)-0.5rem)]"
+              : "w-0",
           )}
           aria-hidden={!panelVisible || undefined}
           inert={!panelVisible || undefined}
         >
           {shown && hasPanel(shown) && (
-            <div className="flex h-full w-(--hl-sidebar-panel) flex-col">
-              <div className="shrink-0 px-5 pt-5 pb-3">
+            <div className="flex h-full w-(--hl-sidebar-panel) flex-col lg:w-[calc(var(--hl-sidebar-panel)-0.5rem)]">
+              {panelHeader && (
+                <div className="flex shrink-0 flex-col gap-2 px-3 pt-3 max-lg:hidden">{panelHeader}</div>
+              )}
+              <div className={cn("shrink-0 px-5 pb-3", panelHeader ? "pt-5 lg:pt-4" : "pt-5")}>
                 <h2 className="truncate text-section leading-[1.2] font-semibold tracking-[-0.022em] text-fg">
                   {shown.title ?? shown.label}
                 </h2>
@@ -307,7 +335,7 @@ export function Sidebar({
                     {item.group && item.group !== shown.items[i - 1]?.group && (
                       <li
                         aria-hidden
-                        className="px-2 pt-3 pb-1 text-micro font-semibold tracking-label text-fg-muted uppercase"
+                        className="px-2 pt-3 pb-1 font-mono text-micro font-medium tracking-label text-fg-muted uppercase"
                       >
                         {item.group}
                       </li>
@@ -369,25 +397,37 @@ function RailItem({
     <>
       <span
         className={cn(
-          "relative flex h-8 w-11 items-center justify-center rounded-md",
-          "transition-[background-color,color,transform] duration-(--hl-duration-base) ease-out-hl",
+          "relative flex h-8 w-11 items-center justify-center rounded-md lg:size-11 lg:rounded-[14px]",
+          "transition-[background-color,color,transform,box-shadow] duration-(--hl-duration-base) ease-out-hl",
           "group-active:scale-[0.94] motion-reduce:group-active:scale-100",
+          /* Below lg the drawer keeps the lime wash; from lg the reference's
+             selected tile is a raised grey chip in the black capsule, and
+             the lime moves to a lit marker on the capsule's edge. */
           selected
-            ? "bg-nav-active text-brand-text"
+            ? "bg-nav-active text-brand-text lg:bg-surface-active lg:text-fg lg:shadow-raised"
             : "text-fg-muted group-hover:bg-nav-hover group-hover:text-fg",
         )}
       >
         <Icon className="size-[19px]" strokeWidth={selected ? 1.9 : 1.6} />
+        {selected && (
+          <span
+            aria-hidden
+            className="absolute top-1/2 -left-2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand shadow-[0_0_10px_1px_var(--hl-brand)] max-lg:hidden"
+          />
+        )}
         {summons && (
           <span
             aria-hidden
-            className="absolute top-1 right-2 size-[7px] rounded-full bg-attention ring-2 ring-sidebar"
+            className="absolute top-1.5 right-1.5 size-[6px] rounded-full bg-attention shadow-[0_0_8px_1px_var(--hl-attention)]"
           />
         )}
       </span>
       <span
         className={cn(
-          "max-w-full truncate px-1 text-micro leading-none tracking-[-0.005em]",
+          /* Icons only in the floating capsule, as in the reference; the
+             name stays for screen readers and as the link's title. The
+             drawer below lg keeps the caption. */
+          "max-w-full truncate px-1 text-micro leading-none tracking-[-0.005em] lg:sr-only",
           selected ? "font-semibold text-fg" : "font-medium text-fg-muted group-hover:text-fg",
         )}
       >
@@ -396,7 +436,7 @@ function RailItem({
     </>
   );
 
-  const shared = "group flex w-[68px] flex-col items-center gap-1 rounded-callout py-[5px]";
+  const shared = "group flex w-[68px] flex-col items-center gap-1 rounded-callout py-[5px] lg:w-auto lg:py-0";
 
   if (!href) {
     return (
@@ -466,7 +506,7 @@ function PanelRow({
       <Icon
         className={cn(
           "size-4 shrink-0 transition-colors duration-(--hl-duration-fast)",
-          active ? "text-brand-text" : "text-fg-muted group-hover:text-fg",
+          active ? "text-fg" : "text-fg-muted group-hover:text-fg",
         )}
         strokeWidth={active ? 1.9 : 1.7}
       />
@@ -476,8 +516,8 @@ function PanelRow({
   );
 
   const shared = cn(
-    "group relative flex h-8 items-center gap-2.5 rounded-tile px-2.5 text-ui tracking-[-0.006em]",
-    "transition-[background-color,color] duration-(--hl-duration-fast) ease-out-hl",
+    "group relative flex h-9 items-center gap-2.5 rounded-[12px] px-3 text-ui tracking-[-0.006em]",
+    "transition-[background-color,color,box-shadow] duration-(--hl-duration-fast) ease-out-hl",
   );
 
   if (item.unbuilt) {
@@ -505,7 +545,9 @@ function PanelRow({
           shared,
           "hl-focusable",
           active
-            ? "bg-nav-active font-medium text-brand-text"
+            ? /* The reference's current row: a white chip lifted off the
+                 panel, ink label, no colour. Lime is kept for counts. */
+              "bg-raised font-medium text-fg shadow-raised"
             : "text-fg-secondary hover:bg-nav-hover hover:text-fg",
         )}
       >
@@ -520,7 +562,7 @@ function CountPill({ value, tone }: { value: number; tone: CountTone }) {
     return <span className="hl-tabular shrink-0 text-caption text-fg-muted">{value}</span>;
   }
   return (
-    <span className="hl-tabular flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-attention px-1.5 text-micro font-semibold text-attention-ink">
+    <span className="hl-tabular flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-attention px-1.5 text-micro font-semibold text-attention-ink shadow-[0_0_10px_0_var(--hl-attention)]">
       {value}
     </span>
   );
@@ -548,7 +590,7 @@ export function SidebarQuota({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 rounded-callout bg-sidebar-raised px-3 py-2.5 shadow-raised ring-1 ring-line-subtle",
+        "flex flex-col gap-2 rounded-callout bg-raised px-3 py-2.5 shadow-raised",
         className,
       )}
     >
@@ -599,7 +641,7 @@ export function SidebarCollapseButton({
       title={label}
       aria-expanded={!collapsed}
       className={cn(
-        "hl-focusable flex h-8 w-11 shrink-0 items-center justify-center rounded-md text-fg-muted",
+        "hl-focusable flex h-8 w-11 shrink-0 items-center justify-center rounded-md text-fg-muted lg:size-11 lg:rounded-full",
         "transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg",
         className,
       )}
