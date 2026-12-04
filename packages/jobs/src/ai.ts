@@ -29,10 +29,14 @@
  * a customer sees on the billing screen is the ceiling the engine obeys.
  */
 import { pauseState } from "@huntloop/db/pause";
+import { readsMemory, resolveAiContext, type AiContextInput } from "@huntloop/db/ai-context";
 import {
   isAiConfigured,
+  isMissingColumn,
+  runMemoryColumns,
   runTask,
   type LLMTask,
+  type RunMemory,
   type RunFinish,
   type RunSpend,
   type RunRecorder,
@@ -59,18 +63,19 @@ export class AiUnavailable extends Error {
 function recorder(scope: OrgScope): RunRecorder {
   return {
     async started(run: RunStart) {
-      const { data, error } = await scope
-        .insert("ai_runs", {
-          task: run.task,
-          model: run.model,
-          prompt_version: run.promptVersion,
-          input_hash: run.inputHash,
-          entity_type: run.entityType ?? null,
-          entity_id: run.entityId ?? null,
-          status: "started",
-        })
-        .select("id")
-        .single();
+      const row = {
+        task: run.task,
+        model: run.model,
+        prompt_version: run.promptVersion,
+        input_hash: run.inputHash,
+        entity_type: run.entityType ?? null,
+        entity_id: run.entityId ?? null,
+        status: "started",
+      };
+      const insert = (values: Record<string, unknown>) => scope.insert("ai_runs", values).select("id").single();
+      let { data, error } = await insert({ ...row, ...runMemoryColumns(run) });
+      /* A database without 0089 has no memory columns: still meter the run. */
+      if (isMissingColumn(error)) ({ data, error } = await insert(row));
 
       if (error) {
         console.error(`ai_runs insert failed; running unmetered: ${error.message}`);
@@ -155,6 +160,8 @@ export async function runForOrg<TInput, TOutput>(
   scope: OrgScope,
   task: LLMTask<TInput, TOutput>,
   input: TInput,
+  /** What the run may remember (0089). See `memoryForJob`. */
+  memory?: RunMemory,
 ): Promise<TaskResult<TOutput>> {
   if (!isAiConfigured()) {
     throw new AiUnavailable(
@@ -178,7 +185,7 @@ export async function runForOrg<TInput, TOutput>(
     );
   }
 
-  const result = await runTask(task, input, { orgId: scope.orgId, recorder: recorder(scope) });
+  const result = await runTask(task, input, { orgId: scope.orgId, recorder: recorder(scope), ...(memory ? { memory } : {}) });
 
   // Counted after the fact, and not awaited for its answer: the work is done,
   // and a failed counter increment must not turn a completed run into an error.
@@ -189,4 +196,33 @@ export async function runForOrg<TInput, TOutput>(
   });
 
   return result;
+}
+
+/**
+ * What a background run may remember (0089), through `resolveAiContext`
+ * like every request-path run. A job has no asker, so only the workspace's
+ * limit applies, plus the person's own when the job acts for one (an email
+ * goes out as its sender). A task that reads no memory gets none, and so
+ * does a run whose settings cannot be read: the job still runs, unremembered.
+ */
+export async function memoryForJob(
+  scope: OrgScope,
+  input: Omit<AiContextInput, "orgId">,
+  options: { inPrompt?: boolean } = {},
+): Promise<RunMemory | undefined> {
+  if (!readsMemory(input.task)) return undefined;
+  try {
+    const context = await resolveAiContext(
+      { from: (table: string) => ({ select: (columns: string) => scope.select(table, columns) }) },
+      { ...input, orgId: scope.orgId },
+    );
+    return {
+      mode: context.mode,
+      ids: context.memoryIds,
+      ...(options.inPrompt === false ? {} : { block: { guidance: context.guidance, reference: context.reference } }),
+    };
+  } catch (error) {
+    console.error(`memory unavailable for ${input.task}; running without it: ${error instanceof Error ? error.message : error}`);
+    return undefined;
+  }
 }

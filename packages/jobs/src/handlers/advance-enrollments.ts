@@ -37,7 +37,8 @@ import {
   type MessageEvidence,
 } from "@huntloop/ai";
 import { parseOrgProfile, voiceGuidance } from "@huntloop/db/org-profile";
-import { asGuidance, asReference, resolvePreferences } from "@huntloop/db/preferences";
+import { asGuidance, asReference, type Resolved } from "@huntloop/db/preferences";
+import { resolveAiContext, type MemoryMode } from "@huntloop/db/ai-context";
 import { memoryHoldout } from "../experiments.ts";
 import { isSendableEmail, isVerifiedEmail } from "@huntloop/db/contact";
 import { AiUnavailable, runForOrg } from "../ai.ts";
@@ -601,7 +602,8 @@ async function draftMessage(
       reference: guidance.reference,
       competitors: competitors.list,
       origin: input.opportunity.origin === "exchange" ? "exchange" : input.opportunity.origin === "import" ? "import" : "engine",
-    });
+    }, /* The writer renders its own guidance; the run records what it was given. */
+    { mode: guidance.mode, ids: guidance.memoryIds });
 
     return {
       subject: run.output.subject,
@@ -778,9 +780,11 @@ export async function loadGuidance(
   opportunity: any,
   /** This draft's own instructions; highest precedence, never stored as memory. */
   temporary: string[] = [],
-): Promise<{ lines: string[]; reference: string[]; memoryIds: string[] }> {
+): Promise<{ lines: string[]; reference: string[]; memoryIds: string[]; mode: MemoryMode }> {
   const sender = await senderOf(scope, opportunity?.owner_id ?? null);
-  const resolved = await resolvePreferences(
+  /* The memory mode (0089) decides which scopes are read: the workspace's
+     limit for writing emails, and the sender's own choice under it. */
+  const context = await resolveAiContext(
     { from: (table: string) => ({ select: (columns: string) => scope.select(table, columns) }) },
     {
       orgId: scope.orgId,
@@ -791,6 +795,7 @@ export async function loadGuidance(
       temporary,
     },
   );
+  const resolved: Resolved = { applied: context.applied, suppressed: context.suppressed };
 
   /* The org's voice profile goes *first*, so a memory somebody wrote can
      contradict it and win — the task treats later guidance as overriding, and
@@ -818,7 +823,7 @@ export async function loadGuidance(
   /* Pages and documents a member added are passed as reference material, not
      as house style: the writer treats house style as overriding its rules,
      and a third party's text must not get that rank (security audit lead 9). */
-  return { lines: [...voice, ...asGuidance(resolved)], reference: asReference(resolved), memoryIds };
+  return { lines: [...voice, ...asGuidance(resolved)], reference: asReference(resolved), memoryIds, mode: context.mode };
 }
 
 /**

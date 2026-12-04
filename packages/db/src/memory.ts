@@ -8,12 +8,16 @@
  *
  * What applies to a request is the organisation's memories, plus — only when
  * the request is about them — the requesting person's own, the account's
- * (the company) and the opportunity's. Expired memories never apply.
+ * (the company), the opportunity's and the product's. Expired memories never
+ * apply.
  *
- * Since `0044` this is a view of `resolvePreferences`: the same rows, in the
- * same precedence, with proposed, paused and faded memories left out.
+ * Since `0044` this is a view of `resolvePreferences`, and since `0089` of
+ * `resolveAiContext`: the memory mode in force (the workspace's limit, the
+ * person's choice, the request's override) decides which scopes are read at
+ * all.
  */
-import { resolvePreferences, type PreferenceKind } from "./preferences.ts";
+import { resolveAiContext, type MemoryMode } from "./ai-context.ts";
+import type { PreferenceKind, MemoryScopeName } from "./preferences.ts";
 
 /** The minimal query surface both the tenant and the admin client provide. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -26,13 +30,17 @@ export interface MemoryContext {
   /** `companies.id` — account-scoped memories. */
   accountId?: string | null;
   opportunityId?: string | null;
-  /** The task reading them, for `applies_to`. */
+  /** `products.id` — product-scoped memories (0089). */
+  productId?: string | null;
+  /** The task reading them, for `applies_to` and the memory mode. */
   task?: string;
+  /** Only ever narrows the mode the settings allow. */
+  override?: MemoryMode | null;
 }
 
 export interface ApplicableMemory {
   id: string;
-  scope: "organization" | "user" | "account" | "opportunity" | "team";
+  scope: MemoryScopeName;
   content: string;
   source: "user" | "derived";
   kind: PreferenceKind;
@@ -42,7 +50,7 @@ export async function applicableMemories(
   db: Client,
   context: MemoryContext,
 ): Promise<ApplicableMemory[]> {
-  const { applied } = await resolvePreferences(db, { ...context, task: context.task ?? "" });
+  const { applied } = await resolveAiContext(db, { ...context, task: context.task ?? "" });
   return applied
     .filter((p) => p.id !== null && p.scope !== "task")
     .map((p) => ({

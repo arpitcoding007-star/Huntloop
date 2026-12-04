@@ -39,7 +39,7 @@ import {
 } from "@huntloop/ai";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { parseCriteria } from "@huntloop/db/icp";
-import { AiUnavailable, runForOrg } from "../ai.ts";
+import { AiUnavailable, memoryForJob, runForOrg } from "../ai.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
 export interface ResearchCompetitorPayload {
@@ -179,10 +179,12 @@ export async function researchCompetitorJob(ctx: JobContext): Promise<JobOutcome
 
   let profile;
   try {
-    const run = await runForOrg(scope, researchCompetitor, {
-      url: `https://${domain}`,
-      knownAs: String(competitor.name ?? "") || null,
-    });
+    const run = await runForOrg(
+      scope,
+      researchCompetitor,
+      { url: `https://${domain}`, knownAs: String(competitor.name ?? "") || null },
+      await memoryForJob(scope, { task: "research_competitor" }),
+    );
     profile = run.output;
   } catch (e) {
     if (e instanceof AiUnavailable) return { ok: true, result: { skipped: e.message } };

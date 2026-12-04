@@ -59,6 +59,14 @@ ship from.
   oldest workspace.
 
 ### Added
+- **Choose how much the AI remembers.** Learn → Memory → Memory settings
+  sets, for every AI feature or one at a time, whether it uses everything it
+  knows, only the chosen product's notes, only the conversation in front of
+  it, or nothing at all. Owners and admins set a workspace limit; each person
+  can choose less for themselves, never more, and the page shows what is in
+  force. Every AI feature now gets its memory from one place that applies
+  these choices, and each run records which notes it was given. Until the
+  database update (migration 0089) is applied, everything works as before.
 - **A companion in the corner.** A small pixel-art character sits in a
   corner of every workspace page and does something that fits the page:
   fishing on Opportunities, researching on Companies, sorting cards on

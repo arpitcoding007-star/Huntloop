@@ -9,6 +9,7 @@ import {
 } from "@huntloop/ai";
 import { describeRule } from "@huntloop/db/rules";
 import { resolveRecorder } from "./recorder";
+import { memoryFor } from "./memory";
 import { consumeRateLimit, refusal } from "../rate-limit";
 import { budgetRefusal, countAiRun, withinAiBudget } from "./budget";
 import { publicAiError, type AiFailure } from "./outcome";
@@ -83,7 +84,7 @@ export async function draft(
   if (!budget.allowed) return refusal(budget);
 
   try {
-    const { output } = await runTask(draftScoringRules, { icp, existing }, { orgId, recorder });
+    const { output } = await runTask(draftScoringRules, { icp, existing }, { orgId, recorder, memory: await memoryFor(db, { orgId, task: "draft_scoring_rules" }) });
     if (db) await countAiRun(db, orgId);
     return { ok: true, result: { source: "live", metered: recorded, rules: output } };
   } catch (error) {

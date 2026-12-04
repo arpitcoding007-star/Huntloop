@@ -70,12 +70,12 @@ export const MEMORY_SCOPES: readonly MemoryScope[] = [
 /**
  * Every memory the caller may read.
  *
- * RLS already scopes this to the org, and it does not scope it further — the
- * `tenant_read` policy on `memories` is org-wide. That is a real gap between
- * the policy and §37, and it is worth being precise about: the *retrieval*
- * path the agent uses filters on `(org_id, scope, scope_id)`; this screen is
- * the management view, and it shows what the database will hand the caller.
- * Nothing here widens access — it displays exactly what the policy permits.
+ * RLS decides what that is: the org's shared notes, and of the personal ones
+ * only the caller's own (0044 closed the old org-wide `tenant_read`). This
+ * is the management view, so it shows everything the caller may see. What an
+ * AI run is *given* is narrower and decided elsewhere: `resolveAiContext`
+ * applies the memory mode (0089), and `audit:site` MEM-01 keeps features from
+ * reading this table themselves.
  */
 export async function listMemories(orgSlug: string): Promise<Loaded<Memory[]>> {
   return load(

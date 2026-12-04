@@ -168,9 +168,11 @@ export async function askAgentAction(
         outreachAngle: (opportunity.outreach_angle as string | null) ?? null,
       },
       evidence,
-      history,
+      /* Memory off (0089) means no earlier turns either: each question stands alone. */
+      history: extra.useThread ? history : [],
       question: parsed.data,
       context: extra.context,
+      ...(extra.memory ? { memory: extra.memory } : {}),
     });
 
     if (!outcome.ok) return fail(outcome.error);

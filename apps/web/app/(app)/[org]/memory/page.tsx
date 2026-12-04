@@ -5,7 +5,9 @@ import { listMemorySubjects } from "../../../../lib/data/memory-subjects";
 import { DemoFigures } from "../DemoFigures";
 import { MemoryManager } from "./MemoryManager";
 import { routeMetadata } from "../../../../lib/navigation/registry";
-import { PageHeader } from "@huntloop/ui";
+import { Button, PageHeader } from "@huntloop/ui";
+import Link from "next/link";
+import { SlidersHorizontal } from "lucide-react";
 
 /**
  * Memory — master context §20, §21, §37.
@@ -34,6 +36,11 @@ export default async function MemoryPage({
       <PageHeader
         title="Memory"
         description={<>Standing instructions, and what Huntloop has concluded</>}
+        actions={
+          <Button variant="secondary" icon={SlidersHorizontal} href={`/${org}/memory/settings`} linkComponent={Link}>
+            Memory settings
+          </Button>
+        }
       />
 
       {source !== "live" && (

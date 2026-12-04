@@ -42,7 +42,8 @@ import {
 } from "@huntloop/ai";
 import { driftGuidance, ledgerGuidance, type DriftStatus, type LedgerEntry } from "@huntloop/db/experiments";
 import { embedded } from "../scope.ts";
-import { AiUnavailable, runForOrg } from "../ai.ts";
+import { AiUnavailable, memoryForJob, runForOrg } from "../ai.ts";
+import type { RunMemory } from "@huntloop/ai";
 import { inChunks } from "../in-chunks.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -98,12 +99,16 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
     return { ok: false, error };
   }
 
+  let guidanceMemory: RunMemory | undefined;
   const [outcomes, decisions, existingRules, existingGuidance, competitors, demand, ledger] =
     await Promise.all([
       loadOutcomes(ctx, windowStart, windowEnd),
       loadDecisions(ctx, windowStart, windowEnd),
       loadExistingRules(ctx),
-      loadGuidance(ctx),
+      loadGuidance(ctx).then((g) => {
+        guidanceMemory = g.memory;
+        return g.lines;
+      }),
       loadCompetitors(ctx, windowStart, windowEnd),
       loadDemand(ctx),
       loadLedger(ctx),
@@ -204,7 +209,7 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
 
   let analysis;
   try {
-    const result = await runForOrg(scope, analyzePerformanceTask, input);
+    const result = await runForOrg(scope, analyzePerformanceTask, input, guidanceMemory);
     analysis = result.output;
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
@@ -747,18 +752,16 @@ function describeEffect(row: Record<string, unknown>): string {
   return `adjusts the score by ${row.weight}`;
 }
 
-/** House style already on file. Same shape `advance_enrollments` reads. */
-async function loadGuidance(ctx: JobContext): Promise<string[]> {
-  const { data } = await ctx.scope.select("memories", "content")
-    .eq("scope", "organization")
-    .eq("kind", "durable")
-    .is("deleted_at", null)
-    .order("created_at", { ascending: false })
-    .limit(20);
-
-  return ((data ?? []) as Record<string, unknown>[])
-    .map((row) => String(row.content ?? "").trim())
-    .filter(Boolean);
+/**
+ * The workspace's notes already on file, so the analysis does not propose
+ * one again. Read through `resolveAiContext` (0089) like every model input:
+ * with memory off for performance analysis it is given none. The task renders
+ * them itself; the run records which it was given.
+ */
+async function loadGuidance(ctx: JobContext): Promise<{ lines: string[]; memory: RunMemory | undefined }> {
+  const memory = await memoryForJob(ctx.scope, { task: "analyze_performance" });
+  const lines = (memory?.block?.guidance ?? []).map((g) => g.trim()).filter(Boolean);
+  return { lines, memory: memory ? { mode: memory.mode, ids: memory.ids } : undefined };
 }
 
 /**

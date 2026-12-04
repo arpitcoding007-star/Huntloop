@@ -71,6 +71,14 @@ import {
   type PreferenceRow,
 } from "../src/preferences.ts";
 import { changeRatio, editFeatures, styleCandidates, type StyleSignal } from "../src/style.ts";
+import {
+  effectiveMode,
+  narrower,
+  parseMemoryPolicy,
+  readsMemory,
+  resolveAiContext,
+  scopesFor,
+} from "../src/ai-context.ts";
 
 let failures = 0;
 let checks = 0;
@@ -914,6 +922,91 @@ console.log("\nstyle — habits are counted, not guessed (0044)");
     "and the odd one out is recorded against it",
     mostly.find((c) => c.key === "email.length")?.contradictingIds,
     ["z"],
+  );
+}
+
+{
+  // ── AI memory controls (0089) ─────────────────────────────────────────
+  expectEqual("nothing set anywhere is today's behaviour", effectiveMode({ task: "research_company", workspace: {}, personal: {} }).mode, "workspace");
+  expectEqual("the narrower of two modes", narrower("product", "off"), "off");
+  expectEqual(
+    "a person may narrow below the workspace",
+    effectiveMode({ task: "research_company", workspace: { default: "product" }, personal: { default: "off" } }),
+    { mode: "off", limitedBy: "you", ceiling: "product" },
+  );
+  expectEqual(
+    "but never widen above it",
+    effectiveMode({ task: "research_company", workspace: { default: "conversation" }, personal: { default: "workspace" } }),
+    { mode: "conversation", limitedBy: "workspace", ceiling: "conversation" },
+  );
+  expectEqual(
+    "a task entry beats the default",
+    effectiveMode({ task: "draft_icp", workspace: { default: "off", tasks: { draft_icp: "workspace" } }, personal: {} }).mode,
+    "workspace",
+  );
+  expectEqual(
+    "a request only narrows",
+    effectiveMode({ task: "draft_icp", workspace: { default: "product" }, personal: {}, override: "workspace" }).mode,
+    "product",
+  );
+  expectEqual(
+    "and says so when it does",
+    effectiveMode({ task: "draft_icp", workspace: {}, personal: {}, override: "off" }).limitedBy,
+    "request",
+  );
+  expectEqual(
+    "a stored policy keeps only known tasks and modes",
+    parseMemoryPolicy({ default: "nope", tasks: { draft_icp: "off", classify_reply: "off", research_company: "maybe" }, extra: 1 }),
+    { tasks: { draft_icp: "off" } },
+  );
+  expectEqual("garbage is no policy", parseMemoryPolicy("x"), {});
+  expect("classifying a reply never reads memory", !readsMemory("classify_reply"));
+  expect("writing an email does", readsMemory("personalize_message"));
+  expectEqual("product mode leaves the workspace notes out", scopesFor("product").includes("organization"), false);
+  expectEqual("conversation and off read nothing stored", [scopesFor("conversation"), scopesFor("off")], [[], []]);
+
+  /* A query builder over fixed rows, filtering on eq and is as PostgREST would. */
+  const memRow = (id: string, scope: string, scopeId: string | null, content: string) => ({
+    id, org_id: "o", scope, scope_id: scopeId, kind: "durable", status: "active", content,
+    origin: "stated", applies_to: [], support: 0, contradicts: 0,
+  });
+  const rows: Record<string, Record<string, unknown>[]> = {
+    ai_memory_settings: [
+      { org_id: "o", user_id: null, policy: { default: "workspace" } },
+      { org_id: "o", user_id: "u", policy: { tasks: { research_company: "product" } } },
+    ],
+    memories: [
+      memRow("m-org", "organization", null, "We never discount."),
+      memRow("m-prod", "product", "p1", "Product one is for banks."),
+      memRow("m-prod2", "product", "p2", "Product two is for shops."),
+    ],
+  };
+  const fake = {
+    from(table: string) {
+      const filters: Array<(r: Record<string, unknown>) => boolean> = [];
+      const q = {
+        select: () => q,
+        eq: (k: string, v: unknown) => (filters.push((r) => r[k] === v), q),
+        is: (k: string, v: unknown) => (filters.push((r) => (r[k] ?? null) === v), q),
+        or: () => q,
+        order: () => q,
+        limit: () => q,
+        then: (ok: (v: unknown) => unknown) =>
+          ok({ data: (rows[table] ?? []).filter((r) => filters.every((f) => f(r))), error: null }),
+      };
+      return q;
+    },
+  };
+  const ws = await resolveAiContext(fake, { orgId: "o", userId: "u", task: "draft_icp", productId: "p1" });
+  expectEqual("workspace mode reads the workspace and the chosen product", [...ws.memoryIds].sort(), ["m-org", "m-prod"]);
+  const pr = await resolveAiContext(fake, { orgId: "o", userId: "u", task: "research_company", productId: "p1" });
+  expectEqual("a product-only choice keeps the workspace note out", [pr.mode, pr.memoryIds], ["product", ["m-prod"]]);
+  expect("another product's note never reaches it", !pr.memoryIds.includes("m-prod2"));
+  const off = await resolveAiContext(fake, { orgId: "o", userId: "u", task: "draft_icp", override: "off", temporary: ["Keep it short"] });
+  expectEqual(
+    "off reads nothing stored, keeps the request's own words, and drops the thread",
+    [off.memoryIds, off.guidance, off.useThread],
+    [[], ["Keep it short"], false],
   );
 }
 

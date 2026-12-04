@@ -25,6 +25,26 @@ export interface RunStart {
   inputHash: string;
   entityType?: string | null;
   entityId?: string | null;
+  /** The memories the run was given (0089). Empty or absent: none. */
+  appliedMemoryIds?: string[];
+  /** The memory mode in force (0089). Absent for tasks that read no memory. */
+  memoryMode?: string | null;
+}
+
+/**
+ * The `ai_runs` columns for a run's memory (0089), or none when the run read
+ * no memory. A recorder inserts these and, on a database without 0089
+ * (`isMissingColumn`), inserts again without them, so the run is still
+ * metered.
+ */
+export function runMemoryColumns(run: RunStart): Record<string, unknown> {
+  if (run.memoryMode === undefined && run.appliedMemoryIds === undefined) return {};
+  return { applied_memory_ids: run.appliedMemoryIds ?? [], memory_mode: run.memoryMode ?? null };
+}
+
+/** PostgREST's "column does not exist", from a database behind a migration. */
+export function isMissingColumn(error: { code?: string; message?: string } | null | undefined): boolean {
+  return Boolean(error && (error.code === "42703" || error.code === "PGRST204"));
 }
 
 export interface RunFinish {

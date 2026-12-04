@@ -25,7 +25,18 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Client = { from: (table: string) => any };
 
-export type PreferenceKind = "task" | "stated" | "learned" | "account" | "opportunity" | "team" | "workspace";
+export type PreferenceKind =
+  | "task"
+  | "stated"
+  | "learned"
+  | "account"
+  | "opportunity"
+  | "product"
+  | "team"
+  | "workspace";
+
+/** The `memory_scope` values (0004; `product` since 0089). */
+export type MemoryScopeName = "organization" | "team" | "user" | "account" | "opportunity" | "product";
 
 export type PreferenceCategory =
   | "writing_style"
@@ -48,7 +59,7 @@ export const PREFERENCE_CATEGORIES: readonly PreferenceCategory[] = [
 
 export interface PreferenceRow {
   id: string;
-  scope: "organization" | "team" | "user" | "account" | "opportunity";
+  scope: MemoryScopeName;
   key: string | null;
   content: string;
   origin: "stated" | "learned" | "promoted";
@@ -104,6 +115,13 @@ export interface PreferenceContext {
   task: string;
   accountId?: string | null;
   opportunityId?: string | null;
+  /** `products.id`: product-scoped memories (0089). */
+  productId?: string | null;
+  /**
+   * Which scopes may be read at all. Omitted: every scope the context names.
+   * The memory mode decides this (`ai-context.ts`); nothing else should.
+   */
+  scopes?: readonly MemoryScopeName[];
   /** This request's own instructions. Highest precedence; never stored. */
   temporary?: string[];
 }
@@ -122,8 +140,9 @@ const RANK: Record<PreferenceKind, number> = {
   learned: 2,
   opportunity: 3,
   account: 4,
-  team: 5,
-  workspace: 6,
+  product: 5,
+  team: 6,
+  workspace: 7,
 };
 
 export function kindOf(row: Pick<PreferenceRow, "scope" | "origin">): PreferenceKind {
@@ -134,6 +153,8 @@ export function kindOf(row: Pick<PreferenceRow, "scope" | "origin">): Preference
       return "opportunity";
     case "account":
       return "account";
+    case "product":
+      return "product";
     case "team":
       return "team";
     default:
@@ -250,12 +271,15 @@ export function asReference(resolved: Resolved): string[] {
 }
 
 async function readRows(db: Client, context: PreferenceContext, now: Date): Promise<PreferenceRow[]> {
-  const wanted: Array<{ scope: PreferenceRow["scope"]; id: string | null }> = [
+  const named: Array<{ scope: PreferenceRow["scope"]; id: string | null }> = [
     { scope: "organization", id: null },
   ];
-  if (context.userId) wanted.push({ scope: "user", id: context.userId });
-  if (context.accountId) wanted.push({ scope: "account", id: context.accountId });
-  if (context.opportunityId) wanted.push({ scope: "opportunity", id: context.opportunityId });
+  if (context.userId) named.push({ scope: "user", id: context.userId });
+  if (context.accountId) named.push({ scope: "account", id: context.accountId });
+  if (context.opportunityId) named.push({ scope: "opportunity", id: context.opportunityId });
+  if (context.productId) named.push({ scope: "product", id: context.productId });
+  const wanted = context.scopes ? named.filter((w) => context.scopes!.includes(w.scope)) : named;
+  if (wanted.length === 0) return [];
 
   const iso = now.toISOString();
   const select = async (columns: string, withStatus: boolean) =>

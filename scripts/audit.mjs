@@ -1327,6 +1327,32 @@ function check(phase, id, title, ok, sev, detail) {
   const literal = walk("apps/web/app").filter((f) => f.endsWith(".tsx") && !LEGENDS.has(f) && /<ClaimBadge kind="fact"/.test(read(f) ?? ""));
   check(6, "TRUST-C4", "No screen hard-codes a claim as a fact", literal.length === 0, "fail", literal.join("; "));
 
+  /*
+   * MEM-01 (0089). What an AI feature may remember is decided once, by
+   * `resolveAiContext`, which applies the workspace limit and the person's
+   * choice. A feature that reads `memories` itself would skip both, and a
+   * person who turned memory off would still be remembered. Only the files
+   * that manage memory (store it, list it for its owner, show what a run
+   * was given) may name the table.
+   */
+  {
+    const MANAGERS = new Set([
+      "packages/db/src/preferences.ts",
+      "apps/web/lib/data/memory.ts",
+      "apps/web/lib/data/personal-learning.ts",
+      "apps/web/lib/data/questions.ts",
+      "apps/web/lib/data/written-with.ts",
+      "apps/web/app/(app)/[org]/memory/actions.ts",
+      "apps/web/app/(app)/[org]/learn/actions.ts",
+      "apps/web/app/(app)/[org]/questions-actions.ts",
+      "apps/web/app/(app)/[org]/settings/you/actions.ts",
+    ]);
+    const direct = [...walk("apps/web/app"), ...walk("apps/web/lib"), ...walk("packages")]
+      .filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.|\/scripts\//.test(f) && !MANAGERS.has(f))
+      .filter((f) => /\.from\(\s*["'`]memories["'`]\s*\)/.test(stripComments(read(f) ?? "")));
+    check(6, "MEM-01", "Only memory management reads the memories table; AI features go through resolveAiContext", direct.length === 0, "fail", direct.join("; "));
+  }
+
   /* C5. A table a screen reads must have a writer somewhere. */
   const tablesRead = new Set(loaders.flatMap((f) => [...stripComments(read(f) ?? "").matchAll(/\.from\("(\w+)"\)/g)].map((m) => m[1])));
   const code = [...walk("apps/web/app"), ...walk("apps/web/lib"), ...walk("packages/jobs/src"), ...walk("packages/ai/src"), ...walk("packages/providers/src"), ...walk("packages/crm/src")]

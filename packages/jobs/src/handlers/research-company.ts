@@ -21,7 +21,7 @@
  * window is skipped, and the job says so rather than silently doing nothing.
  */
 import { FIELD_LABELS, researchCompany, type ResearchFinding } from "@huntloop/ai";
-import { AiUnavailable, runForOrg } from "../ai.ts";
+import { AiUnavailable, memoryForJob, runForOrg } from "../ai.ts";
 import { enqueue } from "../queue.ts";
 import { refusesExchange } from "../firewall.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
@@ -75,9 +75,12 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
 
   let understanding;
   try {
-    const run = await runForOrg(scope, researchCompany, {
-      url: String(company.website || `https://${company.canonical_domain}`),
-    });
+    const run = await runForOrg(
+      scope,
+      researchCompany,
+      { url: String(company.website || `https://${company.canonical_domain}`) },
+      await memoryForJob(scope, { task: "research_company", accountId: companyId }),
+    );
     understanding = run.output;
   } catch (e) {
     if (e instanceof AiUnavailable) return { ok: true, result: { skipped: e.message } };

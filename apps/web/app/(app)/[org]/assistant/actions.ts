@@ -97,9 +97,11 @@ export async function askAssistantAction(
       workspaceName: onboarding?.orgName ?? org,
       role: onboarding?.role ?? null,
       records: gathered.records,
-      history,
+      /* Memory off (0089) means no earlier turns either: each question stands alone. */
+      history: gathered.useThread ? history : [],
       question: parsed.data,
       preferences: gathered.preferences,
+      ...(gathered.memoryMode ? { memory: { mode: gathered.memoryMode, ids: gathered.appliedMemoryIds } } : {}),
     });
     if (!outcome.ok) return fail(outcome.error);
 

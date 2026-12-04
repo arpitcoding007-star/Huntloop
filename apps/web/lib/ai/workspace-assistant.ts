@@ -10,6 +10,7 @@ import {
   type AssistantAnswer,
   type AssistantInput,
   type AssistantRecord,
+  type RunMemory,
 } from "@huntloop/ai";
 import { resolveRecorder } from "./recorder";
 import { consumeRateLimit, refusal } from "../rate-limit";
@@ -37,14 +38,17 @@ export async function askWorkspace(
     history: AgentTurn[];
     question: string;
     preferences?: string[];
+    /** What the run was given, for its record (0089). Not part of the prompt. */
+    memory?: RunMemory;
   },
 ): Promise<AssistantOutcome> {
   const resolved = await resolveRecorder(orgSlug);
   if (!resolved.ok) return { ok: false, error: resolved.error };
   const { recorder, orgId, db } = resolved;
 
+  const { memory, ...asked } = input;
   const task: AssistantInput = {
-    ...input,
+    ...asked,
     history: input.history.slice(-ASSISTANT_MAX_HISTORY),
     question: input.question.slice(0, ASSISTANT_MAX_QUESTION),
   };
@@ -59,7 +63,7 @@ export async function askWorkspace(
   if (!budget.allowed) return refusal(budget);
 
   try {
-    const { output } = await runTask(workspaceAssistant, task, { orgId, recorder });
+    const { output } = await runTask(workspaceAssistant, task, { orgId, recorder, ...(memory ? { memory } : {}) });
     if (db) await countAiRun(db, orgId);
     return { ok: true, source: "live", answer: output };
   } catch (error) {

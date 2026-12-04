@@ -17,6 +17,7 @@
     "./discovery": "./src/discovery.ts",
     "./activity": "./src/activity.ts",
     "./memory": "./src/memory.ts",
+    "./ai-context": "./src/ai-context.ts",
     "./preferences": "./src/preferences.ts",
     "./style": "./src/style.ts",
     "./needs-you": "./src/needs-you.ts",

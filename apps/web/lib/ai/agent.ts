@@ -11,6 +11,7 @@ import {
   type AgentTurn,
   type Priority,
   type QualificationEvidence,
+  type RunMemory,
 } from "@huntloop/ai";
 import { getActiveIcp } from "../data/icp";
 import { resolveRecorder } from "./recorder";
@@ -54,6 +55,8 @@ export interface AgentRequest {
   history: AgentTurn[];
   question: string;
   context?: AgentInput["context"];
+  /** What the run was given, for its record (0089). Not part of the prompt. */
+  memory?: RunMemory;
 }
 
 export async function ask(orgSlug: string, request: AgentRequest): Promise<AgentOutcome> {
@@ -71,8 +74,9 @@ export async function ask(orgSlug: string, request: AgentRequest): Promise<Agent
     };
   }
 
+  const { memory, ...asked } = request;
   const input: AgentInput = {
-    ...request,
+    ...asked,
     icp,
     /* Trimmed here rather than in the task, so the cost of a long conversation
        is bounded at the boundary that pays for it. Newest kept: the last few
@@ -101,7 +105,7 @@ export async function ask(orgSlug: string, request: AgentRequest): Promise<Agent
   if (!budget.allowed) return refusal(budget);
 
   try {
-    const { output } = await runTask(salesAgent, input, { orgId, recorder });
+    const { output } = await runTask(salesAgent, input, { orgId, recorder, ...(memory ? { memory } : {}) });
 
     /* Counted after the fact. A refused or crashed call has not produced
        anything the org asked for, and its cost is already in `ai_runs`. */

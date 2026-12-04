@@ -1,7 +1,7 @@
 import "server-only";
-import type { AgentContext, QualificationEvidence } from "@huntloop/ai";
+import type { AgentContext, QualificationEvidence, RunMemory } from "@huntloop/ai";
 import type { TenantClient } from "@huntloop/db";
-import { applicableMemories } from "@huntloop/db/memory";
+import { aiContextFor, recordOnly } from "./memory";
 
 /**
  * What the per-opportunity agent knows beyond the research — COMMAND.md
@@ -21,8 +21,15 @@ const ACTIVITY_LINES = 15;
 export async function loadAgentContext(
   db: TenantClient,
   input: { orgId: string; opportunityId: string; companyId: string; userId: string; stage: string },
-): Promise<{ context: AgentContext; evidence: { id: string; item: QualificationEvidence }[] }> {
-  const [activity, thread, signals, memories] = await Promise.all([
+): Promise<{
+  context: AgentContext;
+  evidence: { id: string; item: QualificationEvidence }[];
+  /** For the run's record (0089). */
+  memory: RunMemory | undefined;
+  /** False when memory is off: the conversation's earlier turns stay out too. */
+  useThread: boolean;
+}> {
+  const [activity, thread, signals, memory] = await Promise.all([
     db
       .from("activities")
       .select("summary, occurred_at, direction, channel")
@@ -50,7 +57,7 @@ export async function loadAgentContext(
       .eq("org_id", input.orgId)
       .eq("company_id", input.companyId)
       .limit(20),
-    applicableMemories(db, {
+    aiContextFor(db, {
       orgId: input.orgId,
       userId: input.userId,
       accountId: input.companyId,
@@ -95,9 +102,11 @@ export async function loadAgentContext(
       ),
       replyClassification: (thread.data as { classification?: string } | null)?.classification ?? null,
       competitors,
-      memories: memories.map((m) => m.content).slice(0, 30),
+      memories: (memory?.applied ?? []).filter((m) => m.id !== null).map((m) => m.text).slice(0, 30),
     },
     evidence,
+    memory: recordOnly(memory),
+    useThread: memory?.useThread ?? true,
   };
 }
 

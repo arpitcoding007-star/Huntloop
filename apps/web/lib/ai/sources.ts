@@ -8,6 +8,7 @@ import {
   type SourceRecommendation,
 } from "@huntloop/ai";
 import { resolveRecorder } from "./recorder";
+import { memoryFor } from "./memory";
 import { consumeRateLimit, refusal } from "../rate-limit";
 import { budgetRefusal, countAiRun, withinAiBudget } from "./budget";
 import { publicAiError, type AiFailure } from "./outcome";
@@ -74,7 +75,7 @@ export async function recommend(
   if (!budget.allowed) return refusal(budget);
 
   try {
-    const { output } = await runTask(recommendSources, icp, { orgId, recorder });
+    const { output } = await runTask(recommendSources, icp, { orgId, recorder, memory: await memoryFor(db, { orgId, task: "recommend_sources" }) });
 
     /* Counted after the fact. A refused or crashed call has not produced
        anything the org asked for, and its cost is already in `ai_runs`. */

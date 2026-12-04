@@ -7,6 +7,7 @@ import {
   type PerformanceNarrative,
 } from "@huntloop/ai";
 import { resolveRecorder } from "./recorder";
+import { memoryFor } from "./memory";
 import { consumeRateLimit, refusal } from "../rate-limit";
 import { budgetRefusal, countAiRun, withinAiBudget } from "./budget";
 import type { AiFailure } from "./outcome";
@@ -61,7 +62,7 @@ export async function explain(
   if (!budget.allowed) return refusal(budget);
 
   try {
-    const { output } = await runTask(explainPerformance, { periodLabel, facts }, { orgId, recorder });
+    const { output } = await runTask(explainPerformance, { periodLabel, facts }, { orgId, recorder, memory: await memoryFor(db, { orgId, task: "explain_performance" }) });
     if (db) await countAiRun(db, orgId);
     return { ok: true, result: { source: "live", narrative: output } };
   } catch (error) {

@@ -52,7 +52,7 @@ import {
 } from "@huntloop/db/rules";
 import { embedded } from "../scope.ts";
 import { HOLDOUT_STATUSES, recordRuleExposures } from "../experiments.ts";
-import { AiUnavailable, runForOrg } from "../ai.ts";
+import { AiUnavailable, memoryForJob, runForOrg } from "../ai.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
 export interface ScorePayload {
@@ -145,11 +145,14 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
   let qualification;
   let promptVersion: string | null = null;
   try {
-    const run = await runForOrg(scope, qualifyOpportunity, {
-      url: String(company.website || `https://${company.canonical_domain}`),
-      icp: icp.summary,
-      observed,
-    });
+    const run = await runForOrg(
+      scope,
+      qualifyOpportunity,
+      { url: String(company.website || `https://${company.canonical_domain}`), icp: icp.summary, observed },
+      /* The opportunity row is written from this result, so the account is
+         the narrowest subject there is yet. */
+      await memoryForJob(scope, { task: "qualify_opportunity", accountId: company.id ? String(company.id) : null }),
+    );
     qualification = run.output;
     /* `SCO-01`. A prompt edit moves scores far more often than a model swap
        does, and `model_version` alone cannot tell the two apart — so drift

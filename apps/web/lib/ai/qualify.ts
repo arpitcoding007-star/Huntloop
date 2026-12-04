@@ -9,6 +9,7 @@ import {
 } from "@huntloop/ai";
 import { getActiveIcp } from "../data/icp";
 import { resolveRecorder } from "./recorder";
+import { memoryFor } from "./memory";
 import { consumeRateLimit, refusal } from "../rate-limit";
 import { budgetRefusal, countAiRun, withinAiBudget } from "./budget";
 import { publicAiError, type AiFailure } from "./outcome";
@@ -108,7 +109,7 @@ export async function qualify(
     const { output } = await runTask(
       qualifyOpportunity,
       { url, icp },
-      { orgId, recorder },
+      { orgId, recorder, memory: await memoryFor(db, { orgId, task: "qualify_opportunity" }) },
     );
 
     /* Counted after the fact. A refused or crashed call has not produced

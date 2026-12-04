@@ -13,6 +13,7 @@ import { createAnthropicClient, usageOf, type ModelClient } from "./client.ts";
 import { estimateCostCents, pricedModel, ROUTES, type TaskName, type TokenUsage } from "./models.ts";
 import { inputHash, type Prompt } from "./prompt.ts";
 import type { RunRecorder } from "./runs.ts";
+import { renderMemory, type RunMemory } from "./memory.ts";
 
 export interface LLMTask<TInput, TOutput> {
   name: TaskName;
@@ -47,6 +48,11 @@ export interface LLMTask<TInput, TOutput> {
 export interface RunContext {
   orgId: string;
   recorder: RunRecorder;
+  /**
+   * What the run may remember, from `resolveAiContext` (0089). Its block is
+   * appended to the input, and its ids and mode are written to `ai_runs`.
+   */
+  memory?: RunMemory;
   /** Defaults to the real Anthropic client. Tests pass a scripted one. */
   client?: ModelClient;
 }
@@ -67,6 +73,7 @@ export async function runTask<TInput, TOutput>(
   const route = ROUTES[task.name];
   const client = ctx.client ?? createAnthropicClient();
   const entity = task.entity?.(input);
+  const memoryText = renderMemory(ctx.memory);
 
   // Before the call. See the comment at the top of runs.ts.
   const runId = await ctx.recorder.started({
@@ -74,9 +81,12 @@ export async function runTask<TInput, TOutput>(
     task: task.name,
     model: route.model,
     promptVersion: task.prompt.version,
-    inputHash: inputHash(task.prompt, input),
+    /* The same input under different memory is a different request; without
+       memory the hash is what it always was. */
+    inputHash: inputHash(task.prompt, memoryText ? { input, memory: ctx.memory?.block } : input),
     entityType: entity?.type ?? null,
     entityId: entity?.id ?? null,
+    ...(ctx.memory ? { appliedMemoryIds: ctx.memory.ids, memoryMode: ctx.memory.mode } : {}),
   });
 
   const startedAt = Date.now();
@@ -87,7 +97,7 @@ export async function runTask<TInput, TOutput>(
       effort: route.effort,
       maxTokens: task.maxTokens,
       system: task.prompt.text,
-      userContent: task.renderInput(input),
+      userContent: task.renderInput(input) + memoryText,
       schema: typeof task.schema === "function" ? task.schema(input) : task.schema,
       fetchDomains: task.fetchDomains?.(input),
     });

@@ -10,6 +10,7 @@ import {
 } from "@huntloop/ai";
 import { getActiveIcp } from "../data/icp";
 import { resolveRecorder } from "./recorder";
+import { memoryFor } from "./memory";
 import { consumeRateLimit, refusal } from "../rate-limit";
 import { budgetRefusal, countAiRun, withinAiBudget } from "./budget";
 import { publicAiError, type AiFailure } from "./outcome";
@@ -116,7 +117,7 @@ export async function whyNow(
   if (!budget.allowed) return refusal(budget);
 
   try {
-    const { output } = await runTask(explainWhyNow, input, { orgId, recorder });
+    const { output } = await runTask(explainWhyNow, input, { orgId, recorder, memory: await memoryFor(db, { orgId, task: "explain_why_now" }) });
 
     /* Counted after the fact. A refused or crashed call has not produced
        anything the org asked for, and its cost is already in `ai_runs`. */

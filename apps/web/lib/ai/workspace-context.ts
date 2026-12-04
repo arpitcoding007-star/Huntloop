@@ -1,7 +1,8 @@
 import "server-only";
 import type { AssistantRecord } from "@huntloop/ai";
 import type { TenantClient } from "@huntloop/db";
-import { applicableMemories } from "@huntloop/db/memory";
+import type { MemoryMode } from "@huntloop/db/ai-context";
+import { aiContextFor } from "./memory";
 import { getDefaultNeedsYou } from "../data/needs-you";
 import { getPerformance } from "../data/performance";
 import { listCompetitors } from "../data/competitor-intel";
@@ -69,6 +70,10 @@ export async function gatherWorkspaceRecords(
   preferences: string[];
   /** Every memory the answer is given, for `conversation_messages.applied_memory_ids`. */
   appliedMemoryIds: string[];
+  /** The memory mode in force (0089); null when it could not be read. */
+  memoryMode: MemoryMode | null;
+  /** False when memory is off: the conversation's earlier turns stay out too. */
+  useThread: boolean;
 }> {
   const { orgSlug, orgId, userId, question } = input;
   const records: AssistantRecord[] = [];
@@ -157,7 +162,8 @@ export async function gatherWorkspaceRecords(
       .eq("is_enabled", true)
       .is("deleted_at", null)
       .limit(50),
-    applicableMemories(db, { orgId, userId, task: "workspace_assistant" }),
+    /* The conversation's product focus reads that product's notes (0089). */
+    aiContextFor(db, { orgId, userId, task: "workspace_assistant", productId: input.productId ?? null }),
   ]);
 
   /* ── Needs you ─────────────────────────────────────────────────────────── */
@@ -330,10 +336,11 @@ export async function gatherWorkspaceRecords(
 
   /* The workspace's notes are records the answer may lean on; the person's
      own preferences are how to answer, not something to cite (K2). */
-  const team = memories.filter((m) => m.scope !== "user").slice(0, 15);
-  const personal = memories.filter((m) => m.scope === "user").slice(0, 12);
+  const applied = (memories?.applied ?? []).flatMap((m) => (m.id ? [{ id: m.id, scope: m.scope, content: m.text }] : []));
+  const team = applied.filter((m) => m.scope !== "user").slice(0, 15);
+  const personal = applied.filter((m) => m.scope === "user").slice(0, 12);
   for (const m of team) {
-    records.push({ ref: `memory:${m.id}`, type: "memory", title: "A note the team taught Huntloop", facts: [m.content] });
+    records.push({ ref: `memory:${m.id}`, type: "memory", title: m.scope === "product" ? "A note about this product" : "A note the team taught Huntloop", facts: [m.content] });
     hrefs.set(`memory:${m.id}`, `/${orgSlug}/memory`);
   }
 
@@ -342,6 +349,8 @@ export async function gatherWorkspaceRecords(
     hrefs,
     preferences: personal.map((m) => m.content),
     appliedMemoryIds: [...team, ...personal].map((m) => m.id),
+    memoryMode: memories?.mode ?? null,
+    useThread: memories?.useThread ?? true,
   };
 }
 

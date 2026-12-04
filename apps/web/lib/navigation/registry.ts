@@ -204,6 +204,8 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "demand", path: "/demand", label: "Prospect demand", section: "learn", icon: "trending-up" },
   /* Notes the team taught it. One store, read by both assistant surfaces. */
   { id: "memory", path: "/memory", label: "Memory", section: "learn", icon: "brain" },
+  /* 0089: how much each AI feature may remember. Reached from Memory. */
+  { id: "memory.settings", path: "/memory/settings", label: "Memory settings", section: "learn", parent: "memory", icon: "sliders-horizontal" },
   /* Learn → AI Assistant. The same system as the top-bar panel (SPEC §6.5):
      these pages are where it is managed in depth; nothing is stored twice. */
   { id: "assistant", path: "/assistant", label: "Conversations", section: "learn", icon: "messages-square", badge: "ai" },

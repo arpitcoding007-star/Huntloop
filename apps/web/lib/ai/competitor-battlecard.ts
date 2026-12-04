@@ -7,6 +7,7 @@ import {
   type PerformanceFact,
 } from "@huntloop/ai";
 import { resolveRecorder } from "./recorder";
+import { memoryFor } from "./memory";
 import { consumeRateLimit, refusal } from "../rate-limit";
 import { budgetRefusal, countAiRun, withinAiBudget } from "./budget";
 import type { AiFailure } from "./outcome";
@@ -64,7 +65,7 @@ export async function summarizeBattlecard(
   if (!budget.allowed) return refusal(budget);
 
   try {
-    const { output } = await runTask(summarizeCompetitor, { competitorName, facts }, { orgId, recorder });
+    const { output } = await runTask(summarizeCompetitor, { competitorName, facts }, { orgId, recorder, memory: await memoryFor(db, { orgId, task: "summarize_competitor" }) });
     if (db) await countAiRun(db, orgId);
     return { ok: true, result: { source: "live", narrative: output } };
   } catch (error) {
