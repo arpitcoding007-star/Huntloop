@@ -285,6 +285,19 @@ export function Sidebar({
     return () => window.removeEventListener("keydown", onKey);
   }, [peekOpen]);
 
+  /* Following a link inside the peek closes it. Delegated on the panel (a
+     native listener: the panel is not itself a control, and Enter on a link
+     fires the same click, so keyboard users get it too). */
+  useEffect(() => {
+    const el = peekRef.current;
+    if (!el) return;
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as HTMLElement).closest("a")) setPeekId(null);
+    };
+    el.addEventListener("click", onClick);
+    return () => el.removeEventListener("click", onClick);
+  }, []);
+
   const wideMouse = (e: { pointerType: string }) =>
     e.pointerType === "mouse" && window.matchMedia("(min-width: 64rem)").matches;
 
@@ -473,9 +486,6 @@ export function Sidebar({
           )}
           aria-hidden={!peekOpen || undefined}
           inert={!peekOpen || undefined}
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest("a")) setPeekId(null);
-          }}
         >
           {peek &&
             hasPanel(peek) &&

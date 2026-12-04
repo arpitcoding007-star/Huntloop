@@ -1412,34 +1412,40 @@ body {
   /* The dock's key, its badge and its glow: one saturated blue in both
      themes (the dark theme's brand-vivid is a pale tint, too weak under white). */
   --hl-dock-key: #2f6bff;
-  /* The dock's glass, light. Frosted white over the page, a dark hairline. */
-  --hl-dock-glass: rgb(255 255 255 / 0.66);
-  --hl-dock-sheen: rgb(255 255 255 / 0.85);
-  --hl-dock-line: rgb(15 23 42 / 0.09);
-  --hl-dock-shadow: 0 16px 36px -14px rgb(15 23 42 / 0.28), 0 2px 6px -2px rgb(15 23 42 / 0.08);
+}
+
+/* The dock's material: the desktop rail's, a solid slab with a faint edge,
+   an inset top highlight and the modal shadow beneath. No blur: like the
+   rail, it is a solid object on the page, not a window onto it. It follows
+   the theme: a white slab with a dark hairline in light mode, the rail's
+   near-black slab with a light hairline in dark mode. Declared on the dock
+   itself so `--hl-surface` and the shadow resolve in its own theme. */
+[data-hl-dock] {
+  /* A grey a step darker than the white cards, so the bar never reads as
+     one more card (owner, 6 Dec). */
+  --hl-dock-glass: #e4e8ed;
+  --hl-dock-sheen: rgb(255 255 255 / 0.55);
+  --hl-dock-line: rgb(15 23 42 / 0.12);
+  --hl-dock-shadow: var(--hl-shadow-modal);
   --hl-dock-glow: 0.22;
   --hl-dock-key-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 24px -8px color-mix(in srgb, var(--hl-dock-key) 60%, transparent);
 }
-[data-theme="dark"] {
-  /* Smoked charcoal glass, a light hairline, and more of the key's glow. */
-  --hl-dock-glass: rgb(30 31 36 / 0.62);
-  --hl-dock-sheen: rgb(255 255 255 / 0.07);
-  --hl-dock-line: rgb(255 255 255 / 0.1);
-  --hl-dock-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.65);
-  --hl-dock-glow: 0.55;
+[data-theme="dark"] [data-hl-dock] {
+  --hl-dock-glass: var(--hl-surface);
+  --hl-dock-sheen: rgb(255 255 255 / 0.04);
+  --hl-dock-line: rgb(255 255 255 / 0.06);
+  --hl-dock-glow: 0.5;
   --hl-dock-key-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px rgb(255 255 255 / 0.06), 0 10px 30px -6px color-mix(in srgb, var(--hl-dock-key) 85%, transparent);
 }
 
-/* One material for the dock's three pieces. The sheen is measured from the
-   bar's top edge, so the notch (which starts 14px higher) carries it 14px
-   further and the seams do not show. */
-.hl-dock-glass {
-  background: linear-gradient(to bottom, var(--hl-dock-sheen), transparent 22px), var(--hl-dock-glass);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
-  backdrop-filter: blur(22px) saturate(1.6);
+/* One material for the dock's three pieces. The top highlight is measured
+   from the bar's top edge, so the notch (which starts 14px higher) carries
+   it 14px further and the seams do not show. */
+.hl-dock-slab {
+  background: linear-gradient(to bottom, var(--hl-dock-sheen), transparent 18px), var(--hl-dock-glass);
 }
-.hl-dock-glass.hl-dock-notch {
-  background: linear-gradient(to bottom, var(--hl-dock-sheen) 14px, transparent 36px), var(--hl-dock-glass);
+.hl-dock-slab.hl-dock-notch {
+  background: linear-gradient(to bottom, var(--hl-dock-sheen) 14px, transparent 32px), var(--hl-dock-glass);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 70' preserveAspectRatio='none'%3E%3Cpath d='M0 14C15 14 20 2 38 2H106C124 2 129 14 144 14V70H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 70' preserveAspectRatio='none'%3E%3Cpath d='M0 14C15 14 20 2 38 2H106C124 2 129 14 144 14V70H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }

@@ -49,15 +49,17 @@ const LONG_PRESS_MS = 450;
 
 /**
  * The floating dock (design/mobile/PLAN.md §3.2): four tabs and the
- * contextual action key between them, on a glass bar 12px in from the edges
- * and the home indicator.
+ * contextual action key between them, floating above the home indicator.
  *
- * The glass (owner's reference, 6 Dec): a translucent, blurred bar with a
- * soft sheen along its top, and a notch rising behind the action key so the
- * key sits in the bar rather than on it. The bar is drawn in three pieces
- * that share one material: the two sides stretch, the notch keeps its shape
- * (an SVG mask, with its outline drawn on top). A blue line glows along the
- * bottom edge under the key. The lit tab is blue.
+ * Its shape is the owner's reference (6 Dec): a notch rises behind the
+ * action key so the key sits in the bar rather than on it, and a blue line
+ * glows along the bottom edge under the key. The lit tab is blue. Its
+ * material is the desktop rail's solid slab, following the theme: a cool grey a
+ * step darker than the white cards in light mode (so it never reads as one
+ * more card), near-black with a light one in dark mode
+ * (tokens.css, [data-hl-dock]). The bar is drawn in three
+ * pieces that share that material: the two sides stretch, the notch keeps
+ * its shape (an SVG mask, with its outline drawn on top).
  *
  * A rounded rectangle, never a capsule (owner, 6 Dec). The action key re-pops
  * whenever what it does changes, so the change is noticed. It hides by
@@ -87,13 +89,13 @@ export function Dock({ tabs, activeKey, action, onActionMenu, hidden, linkCompon
             would cut the blur off from the page behind it. */}
         <div aria-hidden className="pointer-events-none absolute inset-x-1 bottom-0 h-(--hl-dock-h) rounded-[20px] shadow-(--hl-dock-shadow)" />
         <div aria-hidden className="pointer-events-none absolute inset-0 flex">
-          <div className="hl-dock-glass mt-(--hl-dock-notch) min-w-0 flex-1 rounded-l-[20px] border border-r-0 border-(--hl-dock-line)" />
-          <div className="hl-dock-glass hl-dock-notch relative w-36 shrink-0">
+          <div className="hl-dock-slab mt-(--hl-dock-notch) min-w-0 flex-1 rounded-l-[20px] border border-r-0 border-(--hl-dock-line)" />
+          <div className="hl-dock-slab hl-dock-notch relative w-36 shrink-0">
             <svg viewBox="0 0 144 70" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" fill="none">
               <path d="M0 14.5C15 14.5 20 2.5 38 2.5H106C124 2.5 129 14.5 144 14.5M0 69.5H144" stroke="var(--hl-dock-line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
             </svg>
           </div>
-          <div className="hl-dock-glass mt-(--hl-dock-notch) min-w-0 flex-1 rounded-r-[20px] border border-l-0 border-(--hl-dock-line)" />
+          <div className="hl-dock-slab mt-(--hl-dock-notch) min-w-0 flex-1 rounded-r-[20px] border border-l-0 border-(--hl-dock-line)" />
         </div>
         {/* The key's light on the bar's bottom edge. */}
         <span aria-hidden className="pointer-events-none absolute -bottom-2 left-1/2 h-4 w-40 -translate-x-1/2 rounded-full bg-(--hl-dock-key) opacity-(--hl-dock-glow) blur-xl" />
