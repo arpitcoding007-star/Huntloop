@@ -171,7 +171,7 @@ export function NeedsYouList({
                 column: a card's one-line "why now" is truncated, so nowrap, and
                 an auto column grew to fit it — the page scrolled sideways on a
                 phone. */}
-            <div className="grid grid-cols-1 items-start gap-2 md:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-2 @3xl:grid-cols-2">
               {inGroup.map((item) => (
                 <ItemCard
                   key={item.key}
@@ -340,7 +340,7 @@ function ItemCard({
           variant="secondary"
           href={item.href}
           linkComponent={Link}
-          className={compact ? "flex-1" : "flex-1 sm:min-w-28 sm:flex-none"}
+          className={compact ? "flex-1" : "flex-1 @2xl:min-w-28 @2xl:flex-none"}
         >
           {item.actionLabel}
         </Button>

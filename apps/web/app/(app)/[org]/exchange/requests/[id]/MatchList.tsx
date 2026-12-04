@@ -122,7 +122,7 @@ function MatchCard({
 
       {m.offering?.description && <p className="mt-3 text-ui text-fg">{m.offering.description}</p>}
 
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-caption sm:grid-cols-4">
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-caption @2xl:grid-cols-4">
         {[
           ["Price", price],
           ["Minimum order", m.offering?.moq !== null && m.offering?.moq !== undefined ? m.offering.moq.toLocaleString("en") : null],

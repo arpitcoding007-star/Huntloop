@@ -85,7 +85,7 @@ export default async function BusinessKnowledgePage({ params }: { params: Promis
                     {i.name}
                     {!i.isActive && <Badge size="sm">Paused</Badge>}
                   </p>
-                  <dl className="mt-1 grid gap-x-4 gap-y-0.5 text-caption sm:grid-cols-[auto_1fr]">
+                  <dl className="mt-1 grid gap-x-4 gap-y-0.5 text-caption @2xl:grid-cols-[auto_1fr]">
                     {[
                       ["Industries", i.segments],
                       ["Size", i.sizes],

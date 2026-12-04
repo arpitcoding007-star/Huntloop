@@ -98,7 +98,7 @@ export function ExperimentsPanel({
           }
         />
         <CardBody>
-          <dl className="grid grid-cols-2 gap-3 text-caption sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-3 text-caption @2xl:grid-cols-4">
             <Stat label="Need a decision" value={awaiting.length} />
             <Stat label="Collecting" value={live.length} />
             <Stat label="Kept" value={kept} />
@@ -323,7 +323,7 @@ function SettingsCard({ org, settings }: { org: string; settings: LearningSettin
         description="Applies to experiments started from now on. A running experiment keeps the terms it started with."
       />
       <CardBody className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @2xl:grid-cols-2">
           {number("holdoutPct", "Held back (%)", "Share of matching companies kept without the change. Higher learns faster and costs more.", 5, 50)}
           {number("minPerArm", "Minimum per group", "Measured companies each group needs before any verdict.", 5, 1000)}
           {number("observationDays", "Observation window (days)", "How long each company is followed for a reply.", 7, 180)}

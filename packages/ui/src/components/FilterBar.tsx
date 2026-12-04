@@ -54,7 +54,7 @@ export function FilterBar({
   }
 
   return (
-    <div className={cn("flex flex-wrap items-center justify-between gap-2 sm:gap-3", className)}>
+    <div className={cn("flex flex-wrap items-center justify-between gap-2 @2xl:gap-3", className)}>
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {scopes && scopes.length > 0 && (
           <div className="relative shrink-0">
@@ -82,7 +82,7 @@ export function FilterBar({
           </div>
         )}
 
-        <div className="relative min-w-0 flex-1 basis-40 sm:max-w-[360px]">
+        <div className="relative min-w-0 flex-1 basis-40 @2xl:max-w-[360px]">
           <Search
             aria-hidden
             className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-fg-muted"

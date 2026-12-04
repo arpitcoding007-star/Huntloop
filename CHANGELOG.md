@@ -36,6 +36,13 @@ ship from.
   themes are designed as a pair (`docs/architecture/design-system.md`).
 
 ### Fixed
+- **Pages fit the room they have.** Page layouts used to switch to side-by-side
+  columns by the width of the window, so with the sidebar and the assistant
+  panel open they squeezed three columns into a narrow strip (Settings → You
+  showed colour options a word wide). Pages, tables, cards and their spacing
+  now follow the width of the content area: they stack when it is narrow,
+  whatever the window size, and the assistant panel's content follows the
+  panel's width.
 - The favicon, home-screen icon, link preview image and email logo still drew
   the mark's dot in the old blue; they now use the amber the app uses, and
   product emails, the error page and the unsubscribe page follow the current

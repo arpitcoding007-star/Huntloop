@@ -256,14 +256,14 @@ function ThreadCard({
           {/* Assignee, status and Reply: one row of 32px controls. On a phone
               the row takes the card's width and the two selects share it,
               rather than each stacking on a line of its own. */}
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="flex w-full flex-wrap items-center gap-2 @2xl:w-auto">
             {canWrite && members.length > 1 && (
-              <label className="min-w-0 flex-1 sm:flex-none">
+              <label className="min-w-0 flex-1 @2xl:flex-none">
                 <span className="sr-only">Who handles {thread.subject ?? "this conversation"}</span>
                 <Select
                   value={thread.assigneeId ?? ""}
                   disabled={pending}
-                  className="mt-0 h-8 w-full text-ui sm:w-[150px]"
+                  className="mt-0 h-8 w-full text-ui @2xl:w-[150px]"
                   onChange={(e) =>
                     start(async () => {
                       const res = await assignThreadAction(org, thread.id, e.target.value || null);
@@ -281,12 +281,12 @@ function ThreadCard({
               </label>
             )}
             {canWrite && (
-              <label className="min-w-0 flex-1 sm:flex-none">
+              <label className="min-w-0 flex-1 @2xl:flex-none">
                 <span className="sr-only">Status for {thread.subject ?? "this conversation"}</span>
                 <Select
                   value={STATUSES.includes(thread.status as (typeof STATUSES)[number]) ? thread.status : "open"}
                   disabled={pending}
-                  className="mt-0 h-8 w-full text-ui sm:w-[120px]"
+                  className="mt-0 h-8 w-full text-ui @2xl:w-[120px]"
                   onChange={(e) =>
                     start(async () => {
                       const res = await setThreadStatusAction(org, thread.id, e.target.value);

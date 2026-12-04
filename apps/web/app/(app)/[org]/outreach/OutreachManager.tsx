@@ -625,7 +625,7 @@ function StepEditor({
 
   return (
     <div className="space-y-3 rounded-lg border border-line-subtle bg-canvas px-3 py-3">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 @2xl:grid-cols-3">
         <Field label="Step">
           {(a) => (
             <Select

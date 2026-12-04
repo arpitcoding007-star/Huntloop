@@ -86,7 +86,7 @@ export function NotificationsForm({
           </label>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @2xl:grid-cols-2">
           <Field label="Send after" error={errors.digestHour}>
             {(a) => (
               <Select

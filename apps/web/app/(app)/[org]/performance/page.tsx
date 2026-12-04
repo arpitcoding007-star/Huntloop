@@ -115,7 +115,7 @@ export default async function PerformancePage({
             {/* `min-w-0`: without it the period picker's full width was this
                 group's minimum, and on a phone it pushed the page wider than the
                 screen instead of scrolling inside its own frame. */}
-            <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 max-sm:w-full">
+            <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 @max-2xl:w-full">
             <SegmentedNav
               label="Whose figures"
               linkComponent={Link}
@@ -128,7 +128,7 @@ export default async function PerformancePage({
             <SegmentedNav
               label="Period"
               linkComponent={Link}
-              className="max-sm:order-last max-sm:basis-full"
+              className="@max-2xl:order-last @max-2xl:basis-full"
               items={PERIODS.map((value) => ({
                 href: `/${org}/performance?period=${value}&scope=${scope}`,
                 label: PERIOD_LABEL[value],
@@ -137,7 +137,7 @@ export default async function PerformancePage({
             />
             <Link
               href={`/${org}/performance/report?period=${period}&scope=${scope}`}
-              className="hl-focusable hl-hit rounded-sm text-ui text-fg-muted hover:text-fg-secondary max-sm:ml-auto"
+              className="hl-focusable hl-hit rounded-sm text-ui text-fg-muted hover:text-fg-secondary @max-2xl:ml-auto"
             >
               Share report →
             </Link>
@@ -177,7 +177,7 @@ export default async function PerformancePage({
         <h2 id="insights" className="text-micro font-semibold tracking-label text-fg-muted uppercase">
           What the data says
         </h2>
-        <ul className="mt-3 grid gap-3 md:grid-cols-2">
+        <ul className="mt-3 grid gap-3 @3xl:grid-cols-2">
           {p.insights.map((i) => (
             <li key={i.id} className={`rounded-lg border px-card py-3 ${TONE[i.tone]}`}>
               <p className="text-body text-fg">{i.headline}</p>
@@ -219,7 +219,7 @@ export default async function PerformancePage({
           <StatCard label="Won" value={f.won} icon={Trophy} tone="success" hint={delta(f.won, prev.won)} />
         </StatGrid>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <div className="mt-4 grid gap-4 @4xl:grid-cols-3">
           <Card flush>
             <CardHeader title="Reply rate" description={`Of ${p.cohort.contacted} first contacted`} />
             <CardBody>
@@ -255,7 +255,7 @@ export default async function PerformancePage({
             title="Pipeline value"
             description="From deal values entered on opportunities. Deals without a value are counted, not guessed."
           />
-          <CardBody className="grid gap-4 sm:grid-cols-2">
+          <CardBody className="grid gap-4 @2xl:grid-cols-2">
             <div>
               <p className="text-caption text-fg-muted">Open pipeline</p>
               <p className="hl-tabular text-metric-sm leading-tight text-fg">{money(pv.openCents)}</p>
@@ -271,7 +271,7 @@ export default async function PerformancePage({
               </p>
             </div>
             {pv.openWithValue === 0 && (
-              <p className="text-caption text-fg-muted sm:col-span-2">
+              <p className="text-caption text-fg-muted @2xl:col-span-2">
                 No open deal has a value yet. Add one under Deal value on an opportunity, and it is
                 summed here and on the Pipeline board.
               </p>
@@ -293,7 +293,7 @@ export default async function PerformancePage({
       )}
 
       {/* ── Why deals end, stalls, pace, cost ───────────────────────────── */}
-      <div className="mt-section grid gap-4 lg:grid-cols-2">
+      <div className="mt-section grid gap-4 @4xl:grid-cols-2">
         <Card flush>
           <CardHeader
             title="Why deals ended"

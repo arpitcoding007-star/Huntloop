@@ -345,7 +345,7 @@ export default function KitchenSink() {
   ];
 
   return (
-    <main className="hl-page max-w-[1400px]">
+    <main className="@container hl-page max-w-[1400px]">
       <Foundations />
 
       <div id="overview" className="mt-6 scroll-mt-6 border-t border-line-subtle pt-6 sm:mt-8 sm:pt-8">

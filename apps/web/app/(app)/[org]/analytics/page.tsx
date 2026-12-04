@@ -154,7 +154,7 @@ export default async function AnalyticsPage({
       </section>
 
       {spend.runs.length > 0 && (
-        <div className="mt-section grid gap-stack lg:grid-cols-2">
+        <div className="mt-section grid gap-stack @4xl:grid-cols-2">
           <Card>
             <CardHeader title="Spend by task" />
             <BreakdownList

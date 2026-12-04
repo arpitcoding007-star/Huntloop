@@ -698,7 +698,7 @@ function SourceForm({
         description="Something you want read on every hunt. It is enabled straight away. You asked for it, so there is nothing to accept."
       />
       <CardBody className="space-y-5">
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 @2xl:grid-cols-2">
           <Field label="Name" required error={fieldErrors.name}>
             {(a) => (
               <Input

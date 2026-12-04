@@ -228,7 +228,7 @@ export function AssistantPanel({
         </button>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+      <div className="@container min-h-0 flex-1 overflow-y-auto px-4 py-4">
         {error ? (
           <p role="alert" className="text-ui text-danger">
             {error}

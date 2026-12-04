@@ -49,7 +49,7 @@ export default async function PerformanceReportPage({
   const generated = new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="mx-auto w-full max-w-[900px] px-4 py-8 print:max-w-none print:p-0 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[900px] px-4 py-8 print:max-w-none print:p-0 @2xl:px-6 @4xl:px-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link
           href={`/${org}/performance?period=${period}&scope=${scope}`}
@@ -64,7 +64,7 @@ export default async function PerformanceReportPage({
           (`data-theme` re-scopes every colour token for the subtree). */}
       <article
         data-theme="light"
-        className="rounded-lg border border-line-subtle bg-surface px-5 py-6 text-fg shadow-card print:border-0 print:p-0 print:shadow-none sm:px-8"
+        className="rounded-lg border border-line-subtle bg-surface px-5 py-6 text-fg shadow-card print:border-0 print:p-0 print:shadow-none @2xl:px-8"
       >
       <header className="border-b border-line pb-4">
         {/* The logo board's share-report lockup: mark + wordmark, light. */}

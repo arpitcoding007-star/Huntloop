@@ -335,7 +335,7 @@ function CreateTheme({ org, onDone }: { org: string; onDone: (r: Result) => void
   return (
     <Card>
       <CardBody className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
+        <div className="grid gap-3 @2xl:grid-cols-[1fr_180px]">
           <Field label="Theme">
             {(a) => <Input {...a} value={title} placeholder="Salesforce integration" onChange={(e) => setTitle(e.target.value)} />}
           </Field>

@@ -128,7 +128,7 @@ export function ProfileForm({
             </p>
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @2xl:grid-cols-2">
           <Field label="Your name" required error={errors.fullName}>
             {(a) => <Input {...a} value={name} maxLength={120} disabled={!live || pending} onChange={(e) => setName(e.target.value)} />}
           </Field>

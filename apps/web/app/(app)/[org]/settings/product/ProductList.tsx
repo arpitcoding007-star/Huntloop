@@ -54,7 +54,7 @@ export function ProductList({
               </Button>
             )}
           </div>
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3" aria-label="Products">
+          <ul className="grid gap-2 @2xl:grid-cols-2 @min-[60rem]:grid-cols-3" aria-label="Products">
             {products.map((p) => {
               const s = stats[p.id];
               const isSelected = !creating && selected?.id === p.id;

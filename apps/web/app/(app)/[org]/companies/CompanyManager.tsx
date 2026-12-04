@@ -357,7 +357,7 @@ function CompanyForm({
         }
       />
       <CardBody className="space-y-5">
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 @2xl:grid-cols-2">
           <Field label="Name" required error={fieldErrors.name}>
             {(a) => (
               <Input
@@ -388,7 +388,7 @@ function CompanyForm({
           </Field>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 @2xl:grid-cols-2">
           <Field label="Website" error={fieldErrors.website}>
             {(a) => (
               <Input
@@ -414,7 +414,7 @@ function CompanyForm({
           </Field>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid gap-5 @2xl:grid-cols-3">
           <Field label="Country" error={fieldErrors.country}>
             {(a) => (
               <Input

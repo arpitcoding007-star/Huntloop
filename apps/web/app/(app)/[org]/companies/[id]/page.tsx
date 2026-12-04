@@ -82,7 +82,7 @@ export default async function CompanyPage({
         </div>
       )}
 
-      <div className="mt-section grid gap-stack xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-section grid gap-stack @min-[60rem]:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-stack">
           <Card flush>
             <CardHeader

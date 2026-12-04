@@ -67,7 +67,7 @@ export function StartHub({
           )}
         </div>
         {milestones.length > 0 && (
-          <span aria-hidden className="hidden h-1.5 w-32 overflow-hidden rounded-full bg-hover sm:block">
+          <span aria-hidden className="hidden h-1.5 w-32 overflow-hidden rounded-full bg-hover @2xl:block">
             <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.round((done / milestones.length) * 100)}%` }} />
           </span>
         )}
@@ -138,7 +138,7 @@ export function StartHub({
           {actions.length > 0 && (
             <div>
               <h3 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Start with</h3>
-              <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3">
                 {actions.map((a, i) => (
                   <li key={a.key}>
                     <Link

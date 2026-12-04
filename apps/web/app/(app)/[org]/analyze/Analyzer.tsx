@@ -231,7 +231,7 @@ export function Analyzer({
           variant="primary"
           size="lg"
           icon={Search}
-          className="max-sm:w-full"
+          className="@max-2xl:w-full"
           disabled={phase === "running"}
         >
           {phase === "running" ? "Researching…" : "Analyze"}

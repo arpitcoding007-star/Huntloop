@@ -76,7 +76,7 @@ export default async function CompetitorPage({
         </div>
       )}
 
-      <div className="mt-section grid gap-stack xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-section grid gap-stack @min-[60rem]:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-stack">
           <BattlecardSummary org={org} id={competitor.id} canAsk={canSpend(viewer)} />
           <ProfileCard profile={competitor.profile} researchedAt={competitor.lastResearchedAt} />

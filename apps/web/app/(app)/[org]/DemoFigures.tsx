@@ -37,7 +37,7 @@ export function DemoFigures({ what }: { what: string }) {
           phone, short of room, leaves it to the banner. */}
       <p className="min-w-0">
         <strong>Illustrative figures.</strong> {what}
-        <span className="max-sm:hidden">
+        <span className="@max-2xl:hidden">
           {" "}
           Nothing on this screen describes a real company, and none of it is read from your
           database.

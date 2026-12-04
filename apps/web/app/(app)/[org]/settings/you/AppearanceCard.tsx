@@ -55,7 +55,7 @@ export function AppearanceCard() {
           <p className="text-caption text-fg-muted">
             Changes the colours used for status, priority and scores so they stay easy to tell apart.
           </p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          <div className="mt-3 grid gap-2 @2xl:grid-cols-3">
             {VISION_OPTIONS.map((option) => {
               const checked = (vision ?? "default") === option.value;
               return (

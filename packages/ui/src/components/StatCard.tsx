@@ -110,13 +110,13 @@ export function StatCard({
             repeats what the label says, steps aside: at half a phone's width
             the tile took a quarter of the line and pushed "First contacted"
             onto two lines, so the values in a row stopped lining up. */}
-        <span className="hl-label line-clamp-2 min-w-0 break-words max-sm:tracking-[0.08em]">
+        <span className="hl-label line-clamp-2 min-w-0 break-words @max-2xl:tracking-[0.08em]">
           {label}
         </span>
         {Icon && (
           <span
             className={cn(
-              "flex size-6 shrink-0 items-center justify-center rounded-sm max-sm:hidden",
+              "flex size-6 shrink-0 items-center justify-center rounded-sm @max-2xl:hidden",
               ICON_TONE[effectiveTone],
             )}
           >
@@ -131,7 +131,7 @@ export function StatCard({
           row every card in a grid keeps its link at the same height, because
           the label row above it is the same height in every card. */}
       <div className="mt-1.5 flex min-w-0 items-baseline justify-between gap-2">
-        <span className="hl-tabular text-metric-sm leading-7 font-semibold tracking-[-0.02em] text-fg sm:text-metric sm:leading-8">
+        <span className="hl-tabular text-metric-sm leading-7 font-semibold tracking-[-0.02em] text-fg @2xl:text-metric @2xl:leading-8">
           {value}
         </span>
         {href && (
@@ -139,7 +139,7 @@ export function StatCard({
             {/* On a phone, half a screen wide, the words truncated
                 ("Open opportuniti…"); the chevron alone says the card is a
                 link there, and the words stay for a screen reader. */}
-            <span className="truncate max-sm:sr-only">{linkLabel}</span>
+            <span className="truncate @max-2xl:sr-only">{linkLabel}</span>
             <ChevronRight aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
           </span>
         )}
@@ -169,8 +169,8 @@ export function StatGrid({
            With an odd count the last card takes the whole row below `lg`
            rather than sitting beside a hole. */
         "grid grid-cols-2 gap-grid",
-        "max-lg:[&>:last-child:nth-child(odd)]:col-span-2",
-        columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
+        "@max-4xl:[&>:last-child:nth-child(odd)]:col-span-2",
+        columns === 4 ? "@4xl:grid-cols-4" : "@4xl:grid-cols-3",
         className,
       )}
     >

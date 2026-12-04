@@ -59,7 +59,7 @@ export function PageHeader({ title, badges, description, meta, align = "end", ac
           buttons keep their size and the primary takes the rest, so the row
           ends on the page's edge instead of wrapping wherever it runs out. */}
       {actions && (
-        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 max-sm:w-full max-sm:[&_[data-variant=primary]]:flex-1">
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 @max-2xl:w-full @max-2xl:[&_[data-variant=primary]]:flex-1">
           {actions}
         </div>
       )}

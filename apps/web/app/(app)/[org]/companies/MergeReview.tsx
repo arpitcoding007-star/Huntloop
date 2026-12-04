@@ -59,7 +59,7 @@ export function MergeReview({
           <FormMessage result={message} />
           <ul className="divide-y divide-[var(--border)]">
             {open.map((c) => (
-              <li key={c.id} className="flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between">
+              <li key={c.id} className="flex flex-col gap-3 py-4 @3xl:flex-row @3xl:items-center @3xl:justify-between">
                 <div className="min-w-0">
                   <p className="font-medium">
                     {c.a.name} <span className="text-[var(--text-muted)]">({c.a.domain})</span> and {c.b.name}{" "}
@@ -71,7 +71,7 @@ export function MergeReview({
                   </p>
                 </div>
                 {canWrite && arming?.id === c.id ? (
-                  <div className="flex flex-col gap-2 md:items-end" role="group" aria-label="Confirm merge">
+                  <div className="flex flex-col gap-2 @3xl:items-end" role="group" aria-label="Confirm merge">
                     <p className="text-sm">
                       Merge {arming.keep === "a" ? c.b.name : c.a.name} into{" "}
                       <strong>{arming.keep === "a" ? c.a.name : c.b.name}</strong>? This cannot be undone here.

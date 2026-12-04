@@ -38,7 +38,7 @@ export function ProfileForm({ org, profile, canEdit }: { org: string; profile: P
       >
         {profile && <input type="hidden" name="id" value={profile.id} />}
         <fieldset disabled={!canEdit || pending} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @2xl:grid-cols-2">
             <Field label="Name" required>
               {(p) => <Input {...p} name="name" defaultValue={profile?.name ?? ""} maxLength={200} />}
             </Field>
@@ -303,7 +303,7 @@ function OfferingForm({
           )}
         </Field>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @2xl:grid-cols-2">
         <Field label="Title" required>
           {(p) => <Input {...p} name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />}
         </Field>
@@ -330,7 +330,7 @@ function OfferingForm({
           <Textarea {...p} name="description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={4000} />
         )}
       </Field>
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid gap-4 @2xl:grid-cols-4">
         <Field label="Pricing">
           {(p) => (
             <Select {...p} name="price_model" defaultValue={offering?.priceModel ?? ""}>
@@ -362,7 +362,7 @@ function OfferingForm({
           )}
         </Field>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 @2xl:grid-cols-3">
         <Field label="Minimum order">
           {(p) => <Input {...p} name="moq" inputMode="decimal" value={moq} onChange={(e) => setMoq(e.target.value)} />}
         </Field>
@@ -388,7 +388,7 @@ function OfferingForm({
           )}
         </Field>
       </div>
-      <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-end">
+      <div className="grid gap-4 @2xl:grid-cols-[auto_1fr] @2xl:items-end">
         <label className="flex items-center gap-2 text-ui text-fg">
           <input type="checkbox" name="serves_global" defaultChecked={offering?.servesGlobal ?? false} />
           Serves worldwide
@@ -490,7 +490,7 @@ function EvidenceEditor({
           <Field label="What it shows" hint="e.g. Listed as an NVIDIA Elite partner; 3-year warranty on all cards.">
             {(p) => <Input {...p} name="claim" maxLength={500} />}
           </Field>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 @2xl:grid-cols-3">
             <Field label="Kind">
               {(p) => (
                 <Select {...p} name="kind" value={kind} onChange={(e) => setKind(e.target.value === "inference" ? "inference" : "fact")}>

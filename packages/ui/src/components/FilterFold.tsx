@@ -29,14 +29,14 @@ export function FilterFold({ active, children, className }: FilterFoldProps) {
         aria-controls={id}
         onClick={() => setOpen(!open)}
         className={cn(
-          "hl-focusable inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-ui md:hidden",
+          "hl-focusable inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-ui @3xl:hidden",
           active > 0 || open ? "border-brand-border bg-brand-surface text-brand-text" : "border-line bg-surface text-fg-secondary",
         )}
       >
         <SlidersHorizontal aria-hidden className="size-3.5" strokeWidth={1.75} />
         Filters{active > 0 ? ` (${active})` : ""}
       </button>
-      <div id={id} className={cn("md:block", open ? "mt-2 block" : "max-md:hidden")}>
+      <div id={id} className={cn("@3xl:block", open ? "mt-2 block" : "@max-3xl:hidden")}>
         {children}
       </div>
     </div>

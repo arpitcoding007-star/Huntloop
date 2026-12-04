@@ -14,9 +14,9 @@ describe("FilterFold", () => {
     );
     const button = screen.getByRole("button", { name: "Filters (2)" });
     const panel = screen.getByText("chips").parentElement!;
-    expect(panel.className).toContain("max-md:hidden");
+    expect(panel.className).toContain("@max-3xl:hidden");
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
-    expect(panel.className).not.toContain("max-md:hidden");
+    expect(panel.className).not.toContain("@max-3xl:hidden");
   });
 });

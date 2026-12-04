@@ -70,7 +70,7 @@ export function OpsBoard({
     );
 
   return (
-    <div className="space-y-section p-6 lg:p-8">
+    <div className="space-y-section p-6 @4xl:p-8">
       <PageHeader
         title="Engine"
         description={

@@ -82,7 +82,7 @@ export function NotificationSettings({
             ) : (
               <>
                 <p className="mt-1 text-caption text-fg-muted">None ticked means all the categories you offer in.</p>
-                <div className="mt-2 grid gap-1 sm:grid-cols-2">
+                <div className="mt-2 grid gap-1 @2xl:grid-cols-2">
                   {categories.map((c) => (
                     <label key={c.id} htmlFor={`cat-${c.id}`} className="flex items-center gap-2 text-ui text-fg">
                       <input
@@ -119,7 +119,7 @@ export function NotificationSettings({
 
       <Card>
         <CardHeader title="Quiet hours" description={`No Exchange email in this window, in your time zone (${prefs.timezone}). What arrives waits until it ends.`} />
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+        <div className="mt-3 grid gap-4 @2xl:grid-cols-2">
           <Field label="From">
             {(p) => (
               <Select {...p} value={quietStart} onChange={(e) => setQuietStart(e.target.value)}>

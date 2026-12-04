@@ -35,10 +35,10 @@ export function DataSourceBanner({ source }: { source: DataSource }) {
       <span className="text-caption font-semibold text-fg">Demo data.</span>
       {/* The short form on a phone, where the full sentence took three lines
           of the first screen on every page. */}
-      <span className="text-caption text-fg-secondary sm:hidden">
+      <span className="text-caption text-fg-secondary @2xl:hidden">
         {noSchema ? "Migrations not applied yet." : "Fixtures, not a real company."}
       </span>
-      <span className="text-caption text-fg-secondary max-sm:hidden">
+      <span className="text-caption text-fg-secondary @max-2xl:hidden">
         {noSchema ? (
           <>
             Supabase is connected, but the migrations haven&rsquo;t been applied

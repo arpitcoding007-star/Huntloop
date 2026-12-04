@@ -335,6 +335,29 @@
   }
 }
 
+/* Inside the app the page sits in a content column that the sidebar and the
+   assistant panel narrow, so a wide window can hold a phone-width page. The
+   column is a size container (`@container` on <main>); these step the page's
+   spacing back down by the room it actually has. Outside a container (the
+   public site) they never match and the window rules above apply. */
+@container (width < 40rem) {
+  .hl-page {
+    --hl-gutter: 1rem;
+    --hl-page-top: 1rem;
+    --hl-page-bottom: 2rem;
+    --hl-inset-card: 0.75rem;
+    --hl-inset-compact: 0.625rem;
+    --hl-gap-section: 1rem;
+    --hl-gap-stack: 0.75rem;
+  }
+}
+@container (40rem <= width < 56rem) {
+  .hl-page {
+    --hl-gutter: 1.25rem;
+    --hl-page-top: 1.25rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --hl-duration-fast: 0ms;
@@ -777,6 +800,20 @@ body {
    against a 1100px measure; a clamp would interpolate through sizes nobody
    looked at, and the hero is the one place on the site where the exact
    size is the design. */
+/* The same step for a narrow content column in the app (see the container
+   note by the spacing tokens). */
+@container (width < 40rem) {
+  .hl-display {
+    font-size: 1.875rem;
+  }
+  .hl-heading {
+    font-size: 1.5rem;
+  }
+  .hl-title {
+    font-size: 1.375rem;
+  }
+}
+
 @media (max-width: 640px) {
   .hl-hero {
     font-size: 2.25rem;

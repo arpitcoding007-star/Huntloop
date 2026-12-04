@@ -51,7 +51,7 @@ export function MatchedRequests({
                     </span>
                   </div>
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-caption sm:grid-cols-4">
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-caption @2xl:grid-cols-4">
                   {[
                     ["Quantity", c.quantityBand ? `${c.quantityBand}${c.unit ? ` ${c.unit}` : ""}` : null],
                     ["Budget", c.budgetBand],

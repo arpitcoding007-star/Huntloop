@@ -211,7 +211,7 @@ export default async function OpportunityPage({
       {/* Two columns from xl, not lg: at 1024px the workspace sidebar and a
           360px side column left the brief about 240px wide — narrower than
           its own forms. Below xl the side column stacks under the brief. */}
-      <div className="mt-section grid gap-stack xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-section grid gap-stack @min-[60rem]:grid-cols-[minmax(0,1fr)_340px]">
         {/* ── Main column ──────────────────────────────────────────────── */}
         <div className="min-w-0 space-y-stack">
           {engaged && activity}

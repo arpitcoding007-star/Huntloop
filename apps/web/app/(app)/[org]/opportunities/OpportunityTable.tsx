@@ -396,7 +396,7 @@ export function OpportunityTable({
       {/* One row on a phone, scrolled sideways, rather than three rows of
           wrapped chips pushing the table below the first screen. */}
       <FilterFold
-        className="mt-4 sm:mt-5"
+        className="mt-4 @2xl:mt-5"
         active={(priority !== "all" ? 1 : 0) + (product !== "all" ? 1 : 0) + (staleOnly ? 1 : 0)}
       >
       <div className="-mx-1 flex flex-wrap items-center gap-1.5 p-1">
@@ -416,7 +416,7 @@ export function OpportunityTable({
             {products.unbound > 0 && <option value="none">No product ({products.unbound})</option>}
           </Select>
         )}
-        <div className="flex shrink-0 gap-1.5 sm:flex-wrap" role="group" aria-label="Filter by priority">
+        <div className="flex shrink-0 gap-1.5 @2xl:flex-wrap" role="group" aria-label="Filter by priority">
           {FILTERS.map((f) => (
             <button
               key={f.value}

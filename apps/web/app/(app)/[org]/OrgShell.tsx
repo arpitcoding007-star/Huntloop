@@ -494,7 +494,7 @@ export function OrgShell({
           <main
             id="main"
             tabIndex={-1}
-            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible"
+            className="@container relative min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible"
           >
             <PageCommandsProvider onChange={setPageCommands}>{children}</PageCommandsProvider>
           </main>

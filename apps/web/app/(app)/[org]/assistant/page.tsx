@@ -74,8 +74,8 @@ export default async function AssistantPage({
 
       {/* Phones: conversations, the chat, then what it can see. From lg the
           list and the panel share the left column beside the chat. */}
-      <div className="mt-section grid gap-stack lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
-        <aside className="min-w-0 lg:col-start-1 lg:row-start-1">
+      <div className="mt-section grid gap-stack @4xl:grid-cols-[240px_minmax(0,1fr)] @4xl:grid-rows-[auto_1fr]">
+        <aside className="min-w-0 @4xl:col-start-1 @4xl:row-start-1">
           <nav aria-label="Your conversations" className="space-y-1">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Conversations</h2>
@@ -89,7 +89,7 @@ export default async function AssistantPage({
             {conversations.length === 0 ? (
               <p className="text-caption text-fg-muted">Your first question starts one.</p>
             ) : (
-              <ul className="max-h-[320px] space-y-0.5 overflow-y-auto lg:max-h-[480px]">
+              <ul className="max-h-[320px] space-y-0.5 overflow-y-auto @4xl:max-h-[480px]">
                 {conversations.map((x) => (
                   <li key={x.id}>
                     <Link
@@ -115,7 +115,7 @@ export default async function AssistantPage({
           </nav>
         </aside>
 
-        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="min-w-0 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1">
           {history.length > 0 && <QuestionCard org={org} questionKey={questionKey} />}
           <AssistantChat
             /* A new mount per conversation, so switching never shows one
@@ -136,7 +136,7 @@ export default async function AssistantPage({
           />
         </div>
 
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+        <div className="min-w-0 @4xl:col-start-1 @4xl:row-start-2">
           <WhatItCanSee org={org} visibility={visibility} focus={selected?.productName ?? null} />
         </div>
       </div>

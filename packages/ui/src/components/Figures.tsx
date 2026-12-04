@@ -25,7 +25,7 @@ export function Figures({
   return (
     <dl
       aria-label={label}
-      className={cn("grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-8", className)}
+      className={cn("grid grid-cols-2 gap-x-4 gap-y-3 @2xl:flex @2xl:flex-wrap @2xl:gap-x-8", className)}
     >
       {children}
     </dl>

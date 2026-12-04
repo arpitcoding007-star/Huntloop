@@ -391,7 +391,7 @@ function ProposedAction({
   if (result?.ok) return <FormMessage result={result} />;
 
   return (
-    <div className="w-full space-y-2 sm:w-auto">
+    <div className="w-full space-y-2 @2xl:w-auto">
       {editing ? (
         <div className="flex flex-wrap items-end gap-2">
           <Textarea

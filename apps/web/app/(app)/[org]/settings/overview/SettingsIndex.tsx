@@ -50,7 +50,7 @@ export function SettingsIndex({ entries }: { entries: SettingsEntry[] }) {
         </p>
       )}
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+      <div className="mt-5 grid gap-5 @2xl:grid-cols-2">
         {groups.map((g) => (
           <section key={g} aria-label={g}>
             <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">{g}</h2>

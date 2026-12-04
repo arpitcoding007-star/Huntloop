@@ -54,7 +54,7 @@ export function NextStepBar({
        phone it was squeezed to a column one word wide and 400px tall. The
        label is the eyebrow, not a 19px heading: it names the box, and the
        sentence in it is what should be read first. */
-    <div className={`mt-4 rounded-lg border px-card py-3 sm:mt-5 ${TONE[action.tone]}`}>
+    <div className={`mt-4 rounded-lg border px-card py-3 @2xl:mt-5 ${TONE[action.tone]}`}>
       <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <SectionLabel variant="eyebrow">{nextStep ? "Next step" : "Recommended"}</SectionLabel>
         {canWrite && !editing && (

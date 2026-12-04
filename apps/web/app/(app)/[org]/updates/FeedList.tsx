@@ -177,7 +177,7 @@ function FeedRow({
         {renderActions?.(item)}
       </div>
       {(onMarkRead || (onArchive && !compact)) && (
-        <div className="relative z-(--hl-z-sticky) flex shrink-0 gap-1 opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+        <div className="relative z-(--hl-z-sticky) flex shrink-0 gap-1 opacity-100 @2xl:opacity-0 @2xl:group-focus-within:opacity-100 @2xl:group-hover:opacity-100">
           {onMarkRead && unread && (
             <button
               type="button"

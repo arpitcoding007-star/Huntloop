@@ -263,12 +263,12 @@ export default async function DashboardPage({
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                       <Link
                         href={`/${org}/opportunities/${o.id}`}
-                        className="hl-focusable rounded-sm text-lead leading-6 font-semibold text-fg sm:text-base"
+                        className="hl-focusable rounded-sm text-lead leading-6 font-semibold text-fg @2xl:text-base"
                       >
                         {o.company}
                       </Link>
                       <PriorityBadge priority={o.priority} reason={o.priorityReason} />
-                      <span className="font-mono text-caption text-fg-muted max-sm:hidden">
+                      <span className="font-mono text-caption text-fg-muted @max-2xl:hidden">
                         {o.domain}
                       </span>
                     </div>
@@ -422,7 +422,7 @@ export default async function DashboardPage({
     ),
     signals: (
       <>
-        <section className="mt-section grid gap-4 lg:grid-cols-2">
+        <section className="mt-section grid gap-4 @4xl:grid-cols-2">
           <Card flush>
             <CardHeader
               title="Signals by type"
@@ -495,9 +495,9 @@ export default async function DashboardPage({
               variant="secondary"
               href={`/${org}/sources`}
               linkComponent={Link}
-              className="max-sm:w-8 max-sm:px-0"
+              className="@max-2xl:w-8 @max-2xl:px-0"
             >
-              <span className="max-sm:sr-only">Sources</span>
+              <span className="@max-2xl:sr-only">Sources</span>
             </Button>
             {mayHunt && <HuntNowButton org={org} />}
             {mayHunt && (

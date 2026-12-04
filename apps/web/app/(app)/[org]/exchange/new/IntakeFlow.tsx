@@ -370,7 +370,7 @@ function ReviewCard({ org, categories, state }: { org: string; categories: Excha
           {(p) => <Input {...p} value={summary} maxLength={500} onChange={(e) => setSummary(e.target.value)} />}
         </Field>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @2xl:grid-cols-2">
           <Field label="I am looking to">
             {(p) => (
               <Select {...p} value={kind} onChange={(e) => setKind(e.target.value === "partner" ? "partner" : "buy")}>
@@ -389,7 +389,7 @@ function ReviewCard({ org, categories, state }: { org: string; categories: Excha
         )}
 
         {attributes.length > 0 && (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @2xl:grid-cols-2">
             {attributes.map((a) => (
               <div key={a.key} className="space-y-1">
                 <AttributeInput
@@ -406,7 +406,7 @@ function ReviewCard({ org, categories, state }: { org: string; categories: Excha
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 @2xl:grid-cols-3">
           <Field label="Country" hint="Where it is needed. Matching uses it.">
             {(p) => (
               <Select {...p} value={country} onChange={(e) => setCountry(e.target.value)}>
@@ -507,7 +507,7 @@ function SupplierPreview({ level, fields }: { level: number; fields: Parameters<
     <div className="rounded-md border border-dashed border-line-strong p-4">
       <p className="text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase">What a matched supplier sees</p>
       {card.visible ? (
-        <dl className="mt-2 grid gap-x-4 gap-y-1 text-ui sm:grid-cols-[140px_1fr]">
+        <dl className="mt-2 grid gap-x-4 gap-y-1 text-ui @2xl:grid-cols-[140px_1fr]">
           {card.rows.map((r) => (
             <div key={r.label} className="contents">
               <dt className="text-fg-muted">{r.label}</dt>

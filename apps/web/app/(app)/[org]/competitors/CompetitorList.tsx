@@ -201,7 +201,7 @@ function AddForm({ org, onDone }: { org: string; onDone: (message?: string) => v
     <Card>
       <CardHeader title="Add a competitor" description="Their website is what research reads." />
       <CardBody className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 @2xl:grid-cols-3">
           <Field label="Name" required error={errors.name}>
             {(a) => <Input {...a} value={name} onChange={(e) => setName(e.target.value)} placeholder="Rival Inc" />}
           </Field>

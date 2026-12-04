@@ -62,11 +62,11 @@ export interface DataTableProps<T> {
    One DOM for both layouts, so selection, row actions, sorting state and
    the tests see exactly one table. */
 const PHONE_CARD =
-  "max-sm:relative max-sm:rounded-lg max-sm:border max-sm:last:border-b max-sm:border-line-subtle max-sm:bg-surface max-sm:p-card max-sm:shadow-card";
-const PHONE_CELL = "max-sm:block max-sm:h-auto max-sm:min-w-0 max-sm:p-0 max-sm:text-left";
-const PHONE_TITLE = "max-sm:col-span-2 max-sm:text-body max-sm:font-medium max-sm:text-fg";
+  "@max-2xl:relative @max-2xl:rounded-lg @max-2xl:border @max-2xl:last:border-b @max-2xl:border-line-subtle @max-2xl:bg-surface @max-2xl:p-card @max-2xl:shadow-card";
+const PHONE_CELL = "@max-2xl:block @max-2xl:h-auto @max-2xl:min-w-0 @max-2xl:p-0 @max-2xl:text-left";
+const PHONE_TITLE = "@max-2xl:col-span-2 @max-2xl:text-body @max-2xl:font-medium @max-2xl:text-fg";
 const PHONE_LABELLED =
-  "max-sm:before:mb-0.5 max-sm:before:block max-sm:before:text-micro max-sm:before:font-semibold max-sm:before:tracking-label max-sm:before:text-fg-muted max-sm:before:uppercase max-sm:before:content-[attr(data-label)]";
+  "@max-2xl:before:mb-0.5 @max-2xl:before:block @max-2xl:before:text-micro @max-2xl:before:font-semibold @max-2xl:before:tracking-label @max-2xl:before:text-fg-muted @max-2xl:before:uppercase @max-2xl:before:content-[attr(data-label)]";
 
 export function DataTable<T>({
   rows,
@@ -129,36 +129,36 @@ export function DataTable<T>({
         "min-w-0 overflow-x-auto rounded-lg border border-line-subtle bg-surface",
         /* Below `sm` each row is a card of its own (see PHONE_* below), so
            the frame steps back and nothing scrolls sideways. */
-        "max-sm:overflow-visible max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent",
+        "@max-2xl:overflow-visible @max-2xl:rounded-none @max-2xl:border-0 @max-2xl:bg-transparent",
         "hl-focusable",
         className,
       )}
     >
-      <table className="w-full min-w-[640px] border-collapse text-left max-sm:block max-sm:min-w-0">
+      <table className="w-full min-w-[640px] border-collapse text-left @max-2xl:block @max-2xl:min-w-0">
         {/* On a phone the column names are hidden (each card labels its own
             values) but "Select all" stays, as a slim bar above the cards. */}
         <thead
           className={cn(
             "sticky top-0 z-(--hl-z-sticky) bg-surface",
-            selectable ? "max-sm:static max-sm:mb-2 max-sm:block max-sm:bg-transparent" : "max-sm:sr-only",
+            selectable ? "@max-2xl:static @max-2xl:mb-2 @max-2xl:block @max-2xl:bg-transparent" : "@max-2xl:sr-only",
           )}
         >
-          <tr className="border-b border-line-subtle max-sm:flex max-sm:border-0">
+          <tr className="border-b border-line-subtle @max-2xl:flex @max-2xl:border-0">
             {selectable && (
-              <th scope="col" className="w-9 py-2 pr-1 pl-card sm:w-10 max-sm:flex max-sm:w-auto max-sm:items-center max-sm:gap-1 max-sm:p-0">
+              <th scope="col" className="w-9 py-2 pr-1 pl-card @2xl:w-10 @max-2xl:flex @max-2xl:w-auto @max-2xl:items-center @max-2xl:gap-1 @max-2xl:p-0">
                 {/* The label is the tap target: 32px around the 20px box (the
                     rounded checkbox in tokens.css), pulled back with a
                     negative margin so the row height does not move. A bare
                     box was under WCAG 2.2's 24px floor and hard to hit on a
                     phone. */}
-                <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle max-sm:m-0 max-sm:h-9 max-sm:w-auto max-sm:gap-2 max-sm:px-1">
+                <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle @max-2xl:m-0 @max-2xl:h-9 @max-2xl:w-auto @max-2xl:gap-2 @max-2xl:px-1">
                   <input
                     type="checkbox"
                     aria-label="Select all rows"
                     checked={allSelected}
                     onChange={toggleAll}
                   />
-                  <span aria-hidden className="text-ui font-normal text-fg-secondary sm:hidden">
+                  <span aria-hidden className="text-ui font-normal text-fg-secondary @2xl:hidden">
                     Select all
                   </span>
                 </label>
@@ -182,7 +182,7 @@ export function DataTable<T>({
                     "px-card py-2 text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase",
                     col.align === "right" && "text-right",
                     col.align === "center" && "text-center",
-                    "max-sm:sr-only",
+                    "@max-2xl:sr-only",
                   )}
                 >
                   {col.sortable ? (
@@ -214,13 +214,13 @@ export function DataTable<T>({
           </tr>
         </thead>
 
-        <tbody className="max-sm:flex max-sm:flex-col max-sm:gap-2">
+        <tbody className="@max-2xl:flex @max-2xl:flex-col @max-2xl:gap-2">
           {loading &&
             Array.from({ length: 5 }).map((_, i) => (
-              <tr key={`sk-${i}`} className={cn("border-b border-line-subtle", PHONE_CARD, "max-sm:block max-sm:space-y-2")}>
-                {selectable && <td className="pr-1 pl-card max-sm:hidden" />}
+              <tr key={`sk-${i}`} className={cn("border-b border-line-subtle", PHONE_CARD, "@max-2xl:block @max-2xl:space-y-2")}>
+                {selectable && <td className="pr-1 pl-card @max-2xl:hidden" />}
                 {columns.map((col) => (
-                  <td key={col.key} className="h-10 px-card max-sm:block max-sm:h-4 max-sm:p-0">
+                  <td key={col.key} className="h-10 px-card @max-2xl:block @max-2xl:h-4 @max-2xl:p-0">
                     <span className="block h-3 w-2/3 animate-pulse rounded-sm bg-surface-active" />
                   </td>
                 ))}
@@ -228,10 +228,10 @@ export function DataTable<T>({
             ))}
 
           {!loading && rows.length === 0 && (
-            <tr className={cn(PHONE_CARD, "max-sm:block")}>
+            <tr className={cn(PHONE_CARD, "@max-2xl:block")}>
               <td
                 colSpan={columns.length + (selectable ? 1 : 0)}
-                className="px-4 py-10 text-center sm:py-14 max-sm:block max-sm:px-0 max-sm:py-6"
+                className="px-4 py-10 text-center @2xl:py-14 @max-2xl:block @max-2xl:px-0 @max-2xl:py-6"
               >
                 {empty ?? (
                   <span className="text-ui text-fg-muted">No results</span>
@@ -268,14 +268,14 @@ export function DataTable<T>({
                   className={cn(
                     "border-b border-line-subtle transition-colors duration-(--hl-duration-fast) last:border-b-0",
                     PHONE_CARD,
-                    "max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-2.5",
+                    "@max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:gap-x-4 @max-2xl:gap-y-2.5",
                     isSelected ? "bg-nav-active" : "hover:bg-hover",
                     onRowClick && "hl-focusable-row cursor-pointer",
                   )}
                 >
                   {selectable && (
                     <td
-                      className="pr-1 pl-card max-sm:absolute max-sm:top-2 max-sm:right-2 max-sm:p-0"
+                      className="pr-1 pl-card @max-2xl:absolute @max-2xl:top-2 @max-2xl:right-2 @max-2xl:p-0"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle">
@@ -298,7 +298,7 @@ export function DataTable<T>({
                         col.align === "right" && "text-right",
                         col.align === "center" && "text-center",
                         PHONE_CELL,
-                        c === 0 ? cn(PHONE_TITLE, selectable && "max-sm:pr-9") : PHONE_LABELLED,
+                        c === 0 ? cn(PHONE_TITLE, selectable && "@max-2xl:pr-9") : PHONE_LABELLED,
                       )}
                     >
                       {col.render(row)}

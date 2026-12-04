@@ -69,10 +69,10 @@ export default async function ActivityLogPage({
           <CardBody className="p-0">
             <ol aria-label="Activity, newest first" className="divide-y divide-line-subtle">
               {entries.map((entry) => (
-                <li key={entry.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:gap-4">
+                <li key={entry.id} className="flex flex-col gap-1 px-4 py-3 @2xl:flex-row @2xl:items-baseline @2xl:gap-4">
                   <time
                     dateTime={entry.createdAt}
-                    className="shrink-0 text-caption tabular-nums text-fg-muted sm:w-44"
+                    className="shrink-0 text-caption tabular-nums text-fg-muted @2xl:w-44"
                   >
                     {formatWhen(entry.createdAt)}
                   </time>

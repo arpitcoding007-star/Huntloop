@@ -369,7 +369,7 @@ function IcpForm({
           )}
         </Field>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 @2xl:grid-cols-2">
           {/* The same fixed choices onboarding offers. The size bands parse
               into the numeric range a provider filter takes, so free text here
               searched on nothing; values saved before this are kept and shown. */}
@@ -651,7 +651,7 @@ function PersonaForm({
         )}
       </Field>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @2xl:grid-cols-2">
         <Field
           label="Title patterns"
           hint="One per line."

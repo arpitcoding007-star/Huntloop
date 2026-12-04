@@ -41,7 +41,7 @@ export function UsageCard({ rows, planName }: { rows: UsageRow[]; planName: stri
                  then the bar and the count. The count never wraps, and the
                  bar takes whatever width is left, so "845 of 1,000 this
                  month" cannot break across lines or push the badge sideways. */
-              <div key={r.metric} className="flex flex-col gap-1.5 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-4">
+              <div key={r.metric} className="flex flex-col gap-1.5 py-2.5 first:pt-0 last:pb-0 @2xl:flex-row @2xl:items-center @2xl:gap-4">
                 <dt className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-ui text-fg">
                   <span>{r.label}</span>
                   {badge && (
@@ -52,7 +52,7 @@ export function UsageCard({ rows, planName }: { rows: UsageRow[]; planName: stri
                 </dt>
                 <dd className="flex items-center gap-3 text-ui tabular-nums text-fg-secondary">
                   {share !== null && (
-                    <span aria-hidden className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-hover sm:w-24 sm:flex-none">
+                    <span aria-hidden className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-hover @2xl:w-24 @2xl:flex-none">
                       <span
                         className={`block h-full rounded-full ${level === "at" ? "bg-danger" : level === "near" ? "bg-warning" : "bg-brand"}`}
                         style={{ width: `${Math.round(share * 100)}%` }}
