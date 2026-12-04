@@ -12,7 +12,11 @@
  * Modes, most to least:
  *
  *   workspace     every scope that applies: the workspace's notes, the
- *                 person's own, the account's, the deal's, the product's.
+ *                 project's, the person's own, the account's, the deal's,
+ *                 the product's. Never another project's (0090).
+ *   project       the project's notes and everything under it (its
+ *                 products, the account and deal in hand, the person's own
+ *                 style). The workspace-wide notes stay out.
  *   product       the chosen product's notes, the person's own style and
  *                 the account and deal in hand. The workspace-wide notes stay
  *                 out, so one product's work is not steered by another's.
@@ -28,15 +32,19 @@ import { asGuidance, asReference, resolvePreferences, type AppliedPreference, ty
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Client = { from: (table: string) => any };
 
-export type MemoryMode = "workspace" | "product" | "conversation" | "off";
+export type MemoryMode = "workspace" | "project" | "product" | "conversation" | "off";
 
 /** Most to least. The index is the order "most restrictive wins" compares. */
-export const MEMORY_MODES: readonly MemoryMode[] = ["workspace", "product", "conversation", "off"];
+export const MEMORY_MODES: readonly MemoryMode[] = ["workspace", "project", "product", "conversation", "off"];
 
 export const MEMORY_MODE_LABELS: Record<MemoryMode, { label: string; description: string }> = {
   workspace: {
     label: "Everything it knows",
-    description: "Workspace notes, your own preferences, and what it knows about the account, the deal and the product.",
+    description: "Workspace notes, the current project's, your own preferences, and what it knows about the account, the deal and the product. Never another project's.",
+  },
+  project: {
+    label: "This project only",
+    description: "The current project's notes, its products, your own style and the deal in hand. Workspace-wide notes stay out.",
   },
   product: {
     label: "This product only",
@@ -152,7 +160,9 @@ export function effectiveMode(input: {
 export function scopesFor(mode: MemoryMode): readonly MemoryScopeName[] {
   switch (mode) {
     case "workspace":
-      return ["organization", "team", "user", "account", "opportunity", "product"];
+      return ["organization", "team", "user", "account", "opportunity", "product", "project"];
+    case "project":
+      return ["user", "account", "opportunity", "product", "project"];
     case "product":
       return ["user", "account", "opportunity", "product"];
     default:

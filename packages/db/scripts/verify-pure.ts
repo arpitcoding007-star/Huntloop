@@ -979,6 +979,8 @@ console.log("\nstyle — habits are counted, not guessed (0044)");
       memRow("m-org", "organization", null, "We never discount."),
       memRow("m-prod", "product", "p1", "Product one is for banks."),
       memRow("m-prod2", "product", "p2", "Product two is for shops."),
+      memRow("m-proj", "project", "j1", "Project one sells to Europe only."),
+      memRow("m-proj2", "project", "j2", "Project two is the US launch."),
     ],
   };
   const fake = {
@@ -1008,6 +1010,12 @@ console.log("\nstyle — habits are counted, not guessed (0044)");
     [off.memoryIds, off.guidance, off.useThread],
     [[], ["Keep it short"], false],
   );
+  const inProject = await resolveAiContext(fake, { orgId: "o", userId: "u", task: "draft_icp", projectId: "j1" });
+  expectEqual("workspace mode reads the workspace and the current project", [...inProject.memoryIds].sort(), ["m-org", "m-proj"]);
+  expect("another project's note never reaches it", !inProject.memoryIds.includes("m-proj2"));
+  const projOnly = await resolveAiContext(fake, { orgId: "o", userId: "u", task: "draft_icp", projectId: "j1", productId: "p1", override: "project" });
+  expectEqual("project mode keeps the workspace note out and the project's product in", [projOnly.mode, [...projOnly.memoryIds].sort()], ["project", ["m-proj", "m-prod"].sort()]);
+  expectEqual("project sits between workspace and product", narrower("project", "workspace"), "project");
 }
 
 console.log(

@@ -1,4 +1,4 @@
-import { isMissingColumn, nullRecorder, runMemoryColumns, type RunFinish, type RunRecorder, type RunSpend, type RunStart } from "@huntloop/ai";
+import { isMissingColumn, nullRecorder, runColumnAttempts, type RunFinish, type RunRecorder, type RunSpend, type RunStart } from "@huntloop/ai";
 import { resolveDataSource } from "../data/source";
 import { canSpend, currentViewer } from "../data/membership";
 import type { TenantClient } from "@huntloop/db";
@@ -121,9 +121,13 @@ export async function resolveRecorder(orgSlug: string): Promise<RecorderOutcome>
         status: "started",
       };
       const insert = (values: Record<string, unknown>) => db.from("ai_runs").insert(values).select("id").single();
-      let { data, error } = await insert({ ...row, ...runMemoryColumns(run) });
-      /* A database without 0089 has no memory columns: still record the run. */
-      if (isMissingColumn(error)) ({ data, error } = await insert(row));
+      /* A database without 0089/0090 lacks some columns: still record the run. */
+      let data: { id: unknown } | null = null;
+      let error: { message: string; code?: string } | null = null;
+      for (const extra of runColumnAttempts(run)) {
+        ({ data, error } = await insert({ ...row, ...extra }));
+        if (!isMissingColumn(error)) break;
+      }
 
       /* SEC-008. This used to log and run unmetered. The run is the unit
          the monthly quota counts, so an unrecorded run is an unbilled one —

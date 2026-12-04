@@ -1,5 +1,6 @@
 import { requireOrgId } from "./org";
 import { load } from "./source";
+import { projectMatchFor } from "./projects";
 
 /**
  * ML-25 — saved views (`saved_views`, 0075). A person's own named filters on
@@ -25,6 +26,7 @@ export async function listSavedViews(orgSlug: string, page: SavedViewPage): Prom
           .from("saved_views")
           .select("id, name, state")
           .eq("org_id", orgId)
+          .match(await projectMatchFor(db, orgId))
           .eq("page", page)
           .order("name", { ascending: true })
           .limit(20);

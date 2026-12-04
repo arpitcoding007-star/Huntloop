@@ -22,6 +22,7 @@ import {
   type OpportunityRow,
   withAlsoFits,
 } from "./opportunity-map";
+import { projectMatchFor } from "./projects";
 
 export type { OpportunityDetail, OpportunityRow } from "./opportunity-map";
 
@@ -116,6 +117,7 @@ export async function listOpportunities(
              decision_maker_accessibility)`,
         )
         .eq("org_id", orgId)
+        .match(await projectMatchFor(db, orgId))
         .is("deleted_at", null)
         .is("companies.deleted_at", null)
         .order("priority", { ascending: true })

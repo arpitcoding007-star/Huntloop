@@ -45,6 +45,8 @@ const MEMORY_SCOPES: readonly MemoryScope[] = [
   "user",
   "account",
   "opportunity",
+  "product",
+  "project",
 ];
 
 const SCOPE_HELP: Record<MemoryScope, string> = {
@@ -53,6 +55,8 @@ const SCOPE_HELP: Record<MemoryScope, string> = {
   user: "Just you. Private: nobody else can read it, admins included.",
   account: "One company. Retrieved whenever that company is in play.",
   opportunity: "One opportunity. Goes away with it.",
+  product: "One product. Used only for work about that product.",
+  project: "One project. Used only for work in that project, and only people who can see the project can read it.",
 };
 
 /**
@@ -78,7 +82,7 @@ const SCOPE_HELP: Record<MemoryScope, string> = {
 export function MemoryManager({
   org,
   memories,
-  subjects = { user: [], account: [], opportunity: [] },
+  subjects = { user: [], account: [], opportunity: [], product: [], project: [] },
   canWrite,
 }: {
   org: string;
@@ -592,7 +596,11 @@ function MemoryForm({
               {/* "user" lives on Settings → You (K2): a personal memory is
                   private, and this screen is the workspace's. */}
               {MEMORY_SCOPES.filter(
-                (s) => (s !== "team" || memory?.scope === "team") && (s !== "user" || memory?.scope === "user"),
+                (s) =>
+                  (s !== "team" || memory?.scope === "team") &&
+                  (s !== "user" || memory?.scope === "user") &&
+                  /* Offered once there is something to pick (0090 applied, a product saved). */
+                  ((s !== "project" && s !== "product") || memory?.scope === s || (subjects[s]?.length ?? 0) > 0),
               ).map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -618,7 +626,7 @@ function MemoryForm({
               ) : (
                 <SubjectPicker
                   fieldProps={a}
-                  options={subjects[scope as "user" | "account" | "opportunity"] ?? []}
+                  options={subjects[scope as "user" | "account" | "opportunity" | "product" | "project"] ?? []}
                   value={scopeId}
                   onChange={setScopeId}
                   disabled={!canWrite || pending}

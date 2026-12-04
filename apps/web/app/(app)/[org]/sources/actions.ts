@@ -13,6 +13,7 @@ import {
   uuidSchema,
 } from "../../../../lib/validation";
 import { recordAudit } from "../../../../lib/data/audit";
+import { projectForWriteFor } from "../../../../lib/data/projects";
 
 /**
  * Source writes — master context §10, §58.
@@ -110,7 +111,7 @@ export async function saveSourceAction(
        picks or user picks produced better opportunities (§10). */
     const { data, error } = await db
       .from("sources")
-      .insert({ ...row, is_enabled: true, recommended_by: "user" })
+      .insert({ ...row, ...(row.icp_id ? {} : await projectForWriteFor(db, orgId)), is_enabled: true, recommended_by: "user" })
       .select("id")
       .single();
     if (error) return fail(`That source could not be added: ${error.message}`);
@@ -242,8 +243,10 @@ export async function suggestSourcesAction(
       );
     }
 
+    const inProject = await projectForWriteFor(db, orgId);
     const { error } = await db.from("sources").insert(
       fresh.map((r) => ({
+        ...inProject,
         org_id: orgId,
         name: r.name,
         kind: KINDS.includes(r.kind as Kind) ? r.kind : "custom",

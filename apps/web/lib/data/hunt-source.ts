@@ -3,6 +3,7 @@ import { YIELD_DAYS, sourceYield, type SourceYield } from "../sources/yield";
 import { requireOrgId } from "./org";
 import { paged } from "./performance";
 import { load, type Loaded } from "./source";
+import { projectMatchFor } from "./projects";
 
 /**
  * The sources a hunt reads — master context §10, §58.
@@ -98,6 +99,7 @@ export async function listHuntSources(orgSlug: string): Promise<Loaded<HuntSourc
            scan_interval_minutes, next_scan_at, config`,
         )
         .eq("org_id", orgId)
+        .match(await projectMatchFor(db, orgId))
         .is("deleted_at", null)
         .order("name", { ascending: true });
 
@@ -181,12 +183,26 @@ async function yieldsFor(db: import("@huntloop/db").TenantClient, orgId: string,
 
 /** Saved searches and what each found, from the view 0018 built and nothing read (COMMAND.md §16.1 D1). */
 async function searchYields(db: import("@huntloop/db").TenantClient, orgId: string): Promise<SearchYield[]> {
-  const { data, error } = await (db as any)
+  /* The view has no project_id (it predates 0090), so a project narrows it
+     through its own saved searches. */
+  const inProject = await projectMatchFor(db, orgId);
+  let queryIds: string[] | null = null;
+  if (inProject.project_id) {
+    const { data: own, error: ownError } = await db
+      .from("discovery_queries")
+      .select("id")
+      .eq("org_id", orgId)
+      .match(inProject);
+    if (ownError) throw new Error(`listHuntSources searches: ${ownError.message}`);
+    queryIds = (own ?? []).map((r) => String(r.id));
+    if (queryIds.length === 0) return [];
+  }
+  let query = (db as any)
     .from("discovery_performance")
     .select("query_id, query_name, companies, opportunities, qualified, meetings, last_run_at")
-    .eq("org_id", orgId)
-    .order("qualified", { ascending: false })
-    .limit(50);
+    .eq("org_id", orgId);
+  if (queryIds) query = query.in("query_id", queryIds);
+  const { data, error } = await query.order("qualified", { ascending: false }).limit(50);
   if (error) throw new Error(`listHuntSources searches: ${error.message}`);
   return (data ?? []).map((r: any) => ({
     id: String(r.query_id),

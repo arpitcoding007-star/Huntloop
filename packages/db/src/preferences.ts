@@ -32,11 +32,12 @@ export type PreferenceKind =
   | "account"
   | "opportunity"
   | "product"
+  | "project"
   | "team"
   | "workspace";
 
-/** The `memory_scope` values (0004; `product` since 0089). */
-export type MemoryScopeName = "organization" | "team" | "user" | "account" | "opportunity" | "product";
+/** The `memory_scope` values (0004; `product` since 0089, `project` since 0090). */
+export type MemoryScopeName = "organization" | "team" | "user" | "account" | "opportunity" | "product" | "project";
 
 export type PreferenceCategory =
   | "writing_style"
@@ -117,6 +118,8 @@ export interface PreferenceContext {
   opportunityId?: string | null;
   /** `products.id`: product-scoped memories (0089). */
   productId?: string | null;
+  /** `projects.id`: the project the work is in (0090). Its notes, and only its. */
+  projectId?: string | null;
   /**
    * Which scopes may be read at all. Omitted: every scope the context names.
    * The memory mode decides this (`ai-context.ts`); nothing else should.
@@ -141,8 +144,9 @@ const RANK: Record<PreferenceKind, number> = {
   opportunity: 3,
   account: 4,
   product: 5,
-  team: 6,
-  workspace: 7,
+  project: 6,
+  team: 7,
+  workspace: 8,
 };
 
 export function kindOf(row: Pick<PreferenceRow, "scope" | "origin">): PreferenceKind {
@@ -155,6 +159,8 @@ export function kindOf(row: Pick<PreferenceRow, "scope" | "origin">): Preference
       return "account";
     case "product":
       return "product";
+    case "project":
+      return "project";
     case "team":
       return "team";
     default:
@@ -278,6 +284,7 @@ async function readRows(db: Client, context: PreferenceContext, now: Date): Prom
   if (context.accountId) named.push({ scope: "account", id: context.accountId });
   if (context.opportunityId) named.push({ scope: "opportunity", id: context.opportunityId });
   if (context.productId) named.push({ scope: "product", id: context.productId });
+  if (context.projectId) named.push({ scope: "project", id: context.projectId });
   const wanted = context.scopes ? named.filter((w) => context.scopes!.includes(w.scope)) : named;
   if (wanted.length === 0) return [];
 

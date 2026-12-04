@@ -53,6 +53,9 @@ export function ProductForm({
   const [description, setDescription] = useState(product?.description ?? "");
   const [valueProps, setValueProps] = useState(joinList(product?.valueProps));
   const [proofPoints, setProofPoints] = useState(joinList(product?.proofPoints));
+  const [audience, setAudience] = useState(product?.audience ?? "");
+  const [positioning, setPositioning] = useState(product?.positioning ?? "");
+  const [aiNotes, setAiNotes] = useState(product?.aiNotes ?? "");
 
   const [result, setResult] = useState<
     { ok: true; message?: string } | { ok: false; error: string } | null
@@ -93,6 +96,9 @@ export function ProductForm({
         description,
         valueProps: splitList(valueProps),
         proofPoints: splitList(proofPoints),
+        audience,
+        positioning,
+        aiNotes,
       });
       if (res.ok) {
         const created = !product?.id || product.id.startsWith("demo-");
@@ -245,6 +251,28 @@ export function ProductForm({
               disabled={!canWrite || pending}
               rows={4}
             />
+          )}
+        </Field>
+
+        <Field label="Who it's for" hint="The buyers this product is for, in your words. Writing and scoring for this product use it." error={fieldErrors.audience}>
+          {(a) => (
+            <Textarea {...a} value={audience} maxLength={2000} onChange={(e) => setAudience(e.target.value)} disabled={!canWrite || pending} rows={2} />
+          )}
+        </Field>
+
+        <Field label="Positioning" hint="How it differs from the alternatives a buyer would consider." error={fieldErrors.positioning}>
+          {(a) => (
+            <Textarea {...a} value={positioning} maxLength={2000} onChange={(e) => setPositioning(e.target.value)} disabled={!canWrite || pending} rows={2} />
+          )}
+        </Field>
+
+        <Field
+          label="Notes for the AI"
+          hint="Standing guidance for anything written about this product: claims to avoid, tone, words to use. Only work about this product reads it."
+          error={fieldErrors.aiNotes}
+        >
+          {(a) => (
+            <Textarea {...a} value={aiNotes} maxLength={4000} onChange={(e) => setAiNotes(e.target.value)} disabled={!canWrite || pending} rows={3} />
           )}
         </Field>
 

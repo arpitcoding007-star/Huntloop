@@ -19,7 +19,9 @@ export type MemoryScope =
   | "team"
   | "user"
   | "account"
-  | "opportunity";
+  | "opportunity"
+  | "product"
+  | "project";
 
 export type OpportunityStatus =
   | "discovered"
@@ -171,6 +173,21 @@ export interface CompanyTrigger {
   event_date: string;
   strength: number | null;
   evidence_id: string | null;
+}
+
+/** A layer inside a workspace (0090). */
+export interface Project {
+  id: string;
+  org_id: string;
+  name: string;
+  description: string | null;
+  color: string;
+  is_default: boolean;
+  visibility: "workspace" | "members";
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
 }
 
 export interface Memory {

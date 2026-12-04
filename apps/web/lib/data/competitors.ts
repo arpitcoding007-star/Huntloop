@@ -1,6 +1,7 @@
 import "server-only";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
+import { projectMatchFor } from "./projects";
 
 /**
  * Competitors — `competitors` from 0015.
@@ -22,6 +23,7 @@ export async function listCompetitorOptions(orgSlug: string): Promise<Loaded<Com
         .from("competitors")
         .select("id, name")
         .eq("org_id", orgId)
+        .match(await projectMatchFor(db, orgId))
         .eq("status", "active")
         .is("deleted_at", null)
         .order("name", { ascending: true })

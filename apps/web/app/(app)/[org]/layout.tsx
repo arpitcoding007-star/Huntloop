@@ -7,6 +7,7 @@ import { DataSourceBanner } from "./DataSourceBanner";
 import { OrgShell } from "./OrgShell";
 import { SetupCard } from "./SetupCard";
 import { getOnboardingState } from "../../../lib/data/onboarding";
+import { getProjectState } from "../../../lib/data/projects";
 
 /**
  * Resolves `params` (async in Next 15) and enforces membership of the org in
@@ -57,7 +58,11 @@ export default async function OrgLayout({
      Component (it owns the collapse and drawer state and builds the icon
      list, which cannot cross the boundary as props). Independent of the
      setup state, so the two load together (PERF-001). */
-  const [onboarding, chrome] = await Promise.all([getOnboardingState(org), getShellChrome(org)]);
+  const [onboarding, chrome, projectState] = await Promise.all([
+    getOnboardingState(org),
+    getShellChrome(org),
+    getProjectState(org),
+  ]);
 
   return (
     <OrgShell
@@ -68,6 +73,13 @@ export default async function OrgLayout({
         role: viewer.kind === "member" ? viewer.role : null,
         write: canWrite(viewer),
         admin: canAdmin(viewer),
+      }}
+      projects={{
+        list: projectState.projects
+          .filter((p) => !p.archived)
+          .map((p) => ({ id: p.id, name: p.name, color: p.color, visibility: p.visibility })),
+        currentId: projectState.current?.id ?? null,
+        live: projectState.available,
       }}
     >
       <DataSourceBanner source={source} />

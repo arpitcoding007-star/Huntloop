@@ -26,7 +26,7 @@ import { load, type Loaded } from "./source";
  * global scope in the enum, and this file does not add one by convention.
  */
 
-export type MemoryScope = "organization" | "team" | "user" | "account" | "opportunity";
+export type MemoryScope = "organization" | "team" | "user" | "account" | "opportunity" | "product" | "project";
 
 export type MemorySourceType = "text" | "url" | "file" | "image";
 
@@ -65,6 +65,8 @@ export const MEMORY_SCOPES: readonly MemoryScope[] = [
   "user",
   "account",
   "opportunity",
+  "product",
+  "project",
 ];
 
 /**

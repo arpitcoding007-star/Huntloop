@@ -33,7 +33,7 @@ import { readsMemory, resolveAiContext, type AiContextInput } from "@huntloop/db
 import {
   isAiConfigured,
   isMissingColumn,
-  runMemoryColumns,
+  runColumnAttempts,
   runTask,
   type LLMTask,
   type RunMemory,
@@ -73,15 +73,19 @@ function recorder(scope: OrgScope): RunRecorder {
         status: "started",
       };
       const insert = (values: Record<string, unknown>) => scope.insert("ai_runs", values).select("id").single();
-      let { data, error } = await insert({ ...row, ...runMemoryColumns(run) });
-      /* A database without 0089 has no memory columns: still meter the run. */
-      if (isMissingColumn(error)) ({ data, error } = await insert(row));
+      /* A database without 0089/0090 lacks some columns: still meter the run. */
+      let data: { id: unknown } | null = null;
+      let error: { message: string; code?: string } | null = null;
+      for (const extra of runColumnAttempts(run)) {
+        ({ data, error } = await insert({ ...row, ...extra }));
+        if (!isMissingColumn(error)) break;
+      }
 
       if (error) {
         console.error(`ai_runs insert failed; running unmetered: ${error.message}`);
         return null;
       }
-      return String(data.id);
+      return data ? String(data.id) : null;
     },
 
     async succeeded(runId: string, finish: RunFinish) {
@@ -212,13 +216,22 @@ export async function memoryForJob(
 ): Promise<RunMemory | undefined> {
   if (!readsMemory(input.task)) return undefined;
   try {
-    const context = await resolveAiContext(
-      { from: (table: string) => ({ select: (columns: string) => scope.select(table, columns) }) },
-      { ...input, orgId: scope.orgId },
-    );
+    const client = { from: (table: string) => ({ select: (columns: string) => scope.select(table, columns) }) };
+    /* A job has no "current project": the deal it works on names one (0090). */
+    let projectId = input.projectId ?? null;
+    if (projectId === null && input.opportunityId) {
+      try {
+        const { data } = await scope.select("opportunities", "project_id").eq("id", input.opportunityId).maybeSingle();
+        projectId = (data as { project_id?: string } | null)?.project_id ?? null;
+      } catch {
+        projectId = null;
+      }
+    }
+    const context = await resolveAiContext(client, { ...input, orgId: scope.orgId, projectId });
     return {
       mode: context.mode,
       ids: context.memoryIds,
+      projectId,
       ...(options.inPrompt === false ? {} : { block: { guidance: context.guidance, reference: context.reference } }),
     };
   } catch (error) {

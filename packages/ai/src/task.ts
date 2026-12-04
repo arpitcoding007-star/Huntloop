@@ -86,7 +86,7 @@ export async function runTask<TInput, TOutput>(
     inputHash: inputHash(task.prompt, memoryText ? { input, memory: ctx.memory?.block } : input),
     entityType: entity?.type ?? null,
     entityId: entity?.id ?? null,
-    ...(ctx.memory ? { appliedMemoryIds: ctx.memory.ids, memoryMode: ctx.memory.mode } : {}),
+    ...(ctx.memory ? { appliedMemoryIds: ctx.memory.ids, memoryMode: ctx.memory.mode, projectId: ctx.memory.projectId ?? null } : {}),
   });
 
   const startedAt = Date.now();

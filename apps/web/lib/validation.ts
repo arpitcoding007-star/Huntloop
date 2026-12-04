@@ -202,6 +202,10 @@ export const productSchema = z.object({
   description: longText,
   valueProps: stringList,
   proofPoints: stringList,
+  /* The product profile (0091). Optional: older callers send none. */
+  audience: z.string().trim().max(2000).optional(),
+  positioning: z.string().trim().max(2000).optional(),
+  aiNotes: longText.optional(),
 });
 
 /**
@@ -351,7 +355,7 @@ export const sequenceStepSchema = z.object({
 
 export const memorySchema = z.object({
   id: uuidSchema.optional(),
-  scope: z.enum(["organization", "team", "user", "account", "opportunity"]),
+  scope: z.enum(["organization", "team", "user", "account", "opportunity", "product", "project"]),
   scopeId: uuidSchema.nullable().optional(),
   key: z.string().trim().max(160).optional().or(z.literal("")),
   content: z.string().trim().min(1, "A memory can't be empty.").max(4000),

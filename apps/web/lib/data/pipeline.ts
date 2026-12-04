@@ -2,6 +2,7 @@ import "server-only";
 import { inChunks } from "../in-chunks";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
+import { projectMatchFor } from "./projects";
 
 /**
  * What a pipeline card needs beyond who and what stage — §8.3.
@@ -39,6 +40,7 @@ export async function getPipelineExtras(orgSlug: string): Promise<Loaded<Record<
           .from("opportunities")
           .select("id, next_step, next_step_due_at, estimated_value_cents")
           .eq("org_id", orgId)
+          .match(await projectMatchFor(db, orgId))
           .is("deleted_at", null)
           /* The board's own order, so a cut drops the same rows it does. */
           .order("priority", { ascending: true })

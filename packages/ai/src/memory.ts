@@ -18,6 +18,8 @@ export interface RunMemory {
    * `mode` for the record and render the text themselves.
    */
   block?: { guidance: string[]; reference: string[] };
+  /** The project the run worked in (0090), recorded as `ai_runs.project_id`. */
+  projectId?: string | null;
 }
 
 /**

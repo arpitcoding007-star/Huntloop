@@ -27,6 +27,7 @@ import { activeNavRoute, hrefFor, trailFor, type SectionId } from "../../../lib/
 import { AccountMenu, useAccountMenu } from "./AccountMenu";
 import { CreateMenu, MoreMenu, createVerbs } from "./BarMenus";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import { ProjectSwitcher, type SwitcherProject } from "./ProjectSwitcher";
 import { AssistantPanel } from "./AssistantPanel";
 import { UsageChip } from "./UsageChip";
 import dynamic from "next/dynamic";
@@ -59,11 +60,14 @@ export function OrgShell({
   org,
   chrome,
   access,
+  projects,
   children,
 }: {
   org: string;
   chrome: ShellChrome;
   access: ShellAccess;
+  /** The project switcher (0090). Absent before projects exist. */
+  projects?: { list: SwitcherProject[]; currentId: string | null; live: boolean };
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -336,14 +340,25 @@ export function OrgShell({
            * alone, centred over the rail; the name stays in its accessible
            * name.
            */
-          <WorkspaceSwitcher
-            org={org}
-            orgName={chrome.orgName}
-            planLabel={chrome.planLabel}
-            role={access.role}
-            compact={compactSwitcher}
-            hideOnPhone={Boolean(trail && trail.ancestors.length > 0)}
-          />
+          <div className="flex min-w-0 items-center gap-0.5">
+            <WorkspaceSwitcher
+              org={org}
+              orgName={chrome.orgName}
+              planLabel={chrome.planLabel}
+              role={access.role}
+              compact={compactSwitcher}
+              hideOnPhone={Boolean(trail && trail.ancestors.length > 0)}
+            />
+            {projects && projects.list.length > 0 && (
+              <ProjectSwitcher
+                org={org}
+                projects={projects.list}
+                currentId={projects.currentId}
+                live={projects.live}
+                hideOnPhone
+              />
+            )}
+          </div>
         }
         /*
           Opens the jump-to palette the Sidebar builds and binds ⌘K for.

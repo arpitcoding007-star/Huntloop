@@ -5,6 +5,7 @@ import { stepResults, type StepResult } from "../outreach/step-results";
 import { requireOrgId } from "./org";
 import { paged } from "./performance";
 import { load, type Loaded } from "./source";
+import { projectMatchFor } from "./projects";
 
 /**
  * Outreach — master context §46, and `0004`.
@@ -92,6 +93,7 @@ export async function getOutreach(orgSlug: string): Promise<Loaded<Outreach>> {
                sequence_steps(id, position, kind, delay_hours, template, deleted_at))`,
           )
           .eq("org_id", orgId)
+          .match(await projectMatchFor(db, orgId))
           .is("deleted_at", null)
           .order("created_at", { ascending: false }),
         db
@@ -437,6 +439,7 @@ export async function listCampaignTargets(
            sequences(id, deleted_at, sequence_steps(id, kind, deleted_at))`,
         )
         .eq("org_id", orgId)
+        .match(await projectMatchFor(db, orgId))
         .is("deleted_at", null)
         .neq("status", "archived")
         .order("created_at", { ascending: false });

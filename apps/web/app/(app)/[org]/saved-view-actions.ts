@@ -3,6 +3,7 @@
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../lib/data/org";
 import type { SavedView } from "../../../lib/data/saved-views";
 import { parseInput, savedViewSchema, uuidSchema } from "../../../lib/validation";
+import { projectForWriteFor } from "../../../lib/data/projects";
 
 /**
  * ML-25 — save and delete a person's own views. Read-only members may keep
@@ -22,7 +23,7 @@ export async function saveViewAction(org: string, input: unknown): Promise<Actio
       if (!userId) return fail("You are not signed in.");
       const { data, error } = await db
         .from("saved_views")
-        .insert({ org_id: orgId, user_id: userId, page, name, state })
+        .insert({ org_id: orgId, user_id: userId, page, name, state, ...(await projectForWriteFor(db, orgId)) })
         .select("id, name, state")
         .single();
       if (error) {

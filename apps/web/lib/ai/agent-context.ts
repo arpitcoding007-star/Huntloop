@@ -29,6 +29,10 @@ export async function loadAgentContext(
   /** False when memory is off: the conversation's earlier turns stay out too. */
   useThread: boolean;
 }> {
+  /* The deal names its project and product (0090/0091): its memory and its
+     product profile, whatever project the top bar is on. */
+  const deal = await dealPlacement(db, input.orgId, input.opportunityId);
+
   const [activity, thread, signals, memory] = await Promise.all([
     db
       .from("activities")
@@ -62,6 +66,8 @@ export async function loadAgentContext(
       userId: input.userId,
       accountId: input.companyId,
       opportunityId: input.opportunityId,
+      productId: deal.productId,
+      ...(deal.projectId ? { projectId: deal.projectId } : {}),
       task: "sales_agent",
     }),
   ]);
@@ -102,12 +108,38 @@ export async function loadAgentContext(
       ),
       replyClassification: (thread.data as { classification?: string } | null)?.classification ?? null,
       competitors,
-      memories: (memory?.applied ?? []).filter((m) => m.id !== null).map((m) => m.text).slice(0, 30),
+      memories: [
+        /* The product profile is memory too, and off when memory is off. */
+        ...(memory && memory.mode !== "off" && memory.mode !== "conversation" ? deal.profile : []),
+        ...(memory?.applied ?? []).filter((m) => m.id !== null).map((m) => m.text),
+      ].slice(0, 30),
     },
     evidence,
     memory: recordOnly(memory),
     useThread: memory?.useThread ?? true,
   };
+}
+
+/** The deal's project and product, and the product's profile as notes. Tolerates a database behind 0090/0091. */
+async function dealPlacement(
+  db: TenantClient,
+  orgId: string,
+  opportunityId: string,
+): Promise<{ projectId: string | null; productId: string | null; profile: string[] }> {
+  const read = (columns: string) => db.from("opportunities").select(columns).eq("org_id", orgId).eq("id", opportunityId).maybeSingle();
+  let { data, error } = await read("project_id, icps(product_id, products(name, audience, positioning, ai_notes))");
+  if (error) ({ data, error } = await read("icps(product_id, products(name))"));
+  if (error || !data) return { projectId: null, productId: null, profile: [] };
+  const row = data as any;
+  const icp = Array.isArray(row.icps) ? row.icps[0] : row.icps;
+  const product = icp ? (Array.isArray(icp.products) ? icp.products[0] : icp.products) : null;
+  const name = product?.name ? String(product.name) : "the product";
+  const profile = [
+    product?.audience ? `${name} is for: ${product.audience}` : null,
+    product?.positioning ? `${name} positioning: ${product.positioning}` : null,
+    product?.ai_notes ? `Notes for ${name}: ${product.ai_notes}` : null,
+  ].filter((x): x is string => Boolean(x));
+  return { projectId: row.project_id ?? null, productId: icp?.product_id ?? null, profile };
 }
 
 /* eslint-enable @typescript-eslint/no-explicit-any */

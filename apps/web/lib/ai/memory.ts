@@ -4,6 +4,7 @@ import type { RunMemory } from "@huntloop/ai";
 import type { TenantClient } from "@huntloop/db";
 import { readsMemory, resolveAiContext, type AiContext, type AiContextInput } from "@huntloop/db/ai-context";
 import { resolveDataSource } from "../data/source";
+import { projectIdForOrg } from "../data/projects";
 
 /**
  * What a request-path AI run may remember (0089) — the web side of
@@ -30,11 +31,13 @@ const viewerId = cache(async (): Promise<string | null> => {
 export async function aiContextFor(
   db: TenantClient,
   input: Omit<AiContextInput, "userId"> & { userId?: string | null },
-): Promise<AiContext | null> {
+): Promise<(AiContext & { projectId: string | null }) | null> {
   if (!readsMemory(input.task)) return null;
   try {
     const userId = input.userId === undefined ? await viewerId() : input.userId;
-    return await resolveAiContext(db, { ...input, userId });
+    /* The project being worked in (0090), unless the caller named one. */
+    const projectId = input.projectId === undefined ? await projectIdForOrg(db, input.orgId) : input.projectId;
+    return { ...(await resolveAiContext(db, { ...input, userId, projectId })), projectId };
   } catch {
     /* Memory that cannot be read is not a reason to refuse the run. */
     return null;
@@ -56,11 +59,12 @@ export async function memoryFor(
   return {
     mode: context.mode,
     ids: context.memoryIds,
+    projectId: context.projectId,
     block: { guidance: context.guidance, reference: context.reference },
   };
 }
 
 /** The record-only form, for tasks that put memory in their own input. */
-export function recordOnly(context: AiContext | null): RunMemory | undefined {
-  return context ? { mode: context.mode, ids: context.memoryIds } : undefined;
+export function recordOnly(context: (AiContext & { projectId?: string | null }) | null): RunMemory | undefined {
+  return context ? { mode: context.mode, ids: context.memoryIds, projectId: context.projectId ?? null } : undefined;
 }

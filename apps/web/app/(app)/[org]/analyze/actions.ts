@@ -17,6 +17,7 @@ import {
   urlInputSchema,
   whyNowRequestSchema,
 } from "../../../../lib/validation";
+import { projectForWriteFor } from "../../../../lib/data/projects";
 
 /**
  * The analyze screen's writes.
@@ -259,6 +260,7 @@ export async function saveQualificationAction(
           priority_reason: q.priorityReason,
           discovered_via: "manual",
           ...scored,
+          ...(icpId ? {} : await projectForWriteFor(db, orgId)),
         })
         .select("id")
         .single();

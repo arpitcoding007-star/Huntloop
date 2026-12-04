@@ -13,6 +13,7 @@ import {
   sequenceStepSchema,
   uuidSchema,
 } from "../../../../lib/validation";
+import { projectForWriteFor } from "../../../../lib/data/projects";
 
 /**
  * Outreach writes — master context §46, and `0004`.
@@ -152,7 +153,8 @@ export async function saveCampaignAction(
 
     const { data, error } = await db
       .from("campaigns")
-      .insert({ ...row, autonomy_level: 0, status: "draft" })
+      /* An ICP or product names the project; otherwise the one being worked in. */
+      .insert({ ...row, ...(row.icp_id || row.product_id ? {} : await projectForWriteFor(db, orgId)), autonomy_level: 0, status: "draft" })
       .select("id")
       .single();
 

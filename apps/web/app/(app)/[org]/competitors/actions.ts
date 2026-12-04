@@ -17,6 +17,7 @@ import {
   parseInput,
   uuidSchema,
 } from "../../../../lib/validation";
+import { projectForWriteFor } from "../../../../lib/data/projects";
 
 /**
  * Competitor writes — COMMAND.md §16.3-D.
@@ -59,6 +60,7 @@ export async function addCompetitorAction(
         origin: "user",
         status: "active",
         created_by: userId,
+        ...(await projectForWriteFor(db, orgId)),
       })
       .select("id")
       .single();

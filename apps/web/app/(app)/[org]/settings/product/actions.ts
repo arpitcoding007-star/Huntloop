@@ -5,6 +5,7 @@ import { research } from "../../../../../lib/ai/research";
 import { canSpend, currentViewer } from "../../../../../lib/data/membership";
 import { fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
 import { parseForm, parseInput, productSchema, urlInputSchema, uuidSchema } from "../../../../../lib/validation";
+import { projectForWriteFor } from "../../../../../lib/data/projects";
 
 /**
  * Product writes — master context §8.
@@ -79,6 +80,9 @@ export interface ProductInput {
   description: string;
   valueProps: string[];
   proofPoints: string[];
+  audience?: string;
+  positioning?: string;
+  aiNotes?: string;
 }
 
 export async function saveProductAction(
@@ -100,15 +104,19 @@ export async function saveProductAction(
       value_props: value.valueProps,
       proof_points: value.proofPoints,
     };
+    /* The profile (0091), sent only when the form had it. */
+    const profile =
+      value.audience !== undefined || value.positioning !== undefined || value.aiNotes !== undefined
+        ? { audience: value.audience || null, positioning: value.positioning || null, ai_notes: value.aiNotes || null }
+        : {};
+    const missingColumn = (e: { code?: string } | null) => e?.code === "42703" || e?.code === "PGRST204";
 
     if (value.id) {
-      const { data: saved, error } = await db
-        .from("products")
-        .update(row)
-        .eq("id", value.id)
-        .eq("org_id", orgId)
-        .is("deleted_at", null)
-        .select("id");
+      const update = (values: Record<string, unknown>) =>
+        db.from("products").update(values).eq("id", value.id!).eq("org_id", orgId).is("deleted_at", null).select("id");
+      let { data: saved, error } = await update({ ...row, ...profile });
+      /* Before 0091: save the product, and say the profile waits. */
+      if (missingColumn(error)) ({ data: saved, error } = await update(row));
       if (error) return fail(`That product could not be saved: ${error.message}`);
       if (!saved?.length) return fail("That product no longer exists.");
 
@@ -116,12 +124,11 @@ export async function saveProductAction(
       return ok({ id: value.id }, "Product saved.");
     }
 
-    const { data, error } = await db
-      .from("products")
-      .insert(row)
-      .select("id")
-      .single();
-    if (error) return fail(`That product could not be created: ${error.message}`);
+    const inProject = await projectForWriteFor(db, orgId);
+    const insert = (values: Record<string, unknown>) => db.from("products").insert(values).select("id").single();
+    let { data, error } = await insert({ ...row, ...profile, ...inProject });
+    if (missingColumn(error)) ({ data, error } = await insert({ ...row, ...inProject }));
+    if (error || !data) return fail(`That product could not be created: ${error?.message ?? "no row came back"}`);
 
     revalidatePath(`/${org}`, "layout");
     return ok({ id: String(data.id) }, "Product created.");

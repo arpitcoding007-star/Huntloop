@@ -83,10 +83,14 @@ export async function gatherWorkspaceRecords(
   /* The product focus, resolved to the profiles bound to it. */
   let focus: { name: string; icpIds: string[]; oppIds: Set<string> } | null = null;
   if (input.productId) {
-    const [{ data: product }, { data: icps }] = await Promise.all([
-      db.from("products").select("name").eq("org_id", orgId).eq("id", input.productId).is("deleted_at", null).maybeSingle(),
+    const readProduct = (columns: string) =>
+      db.from("products").select(columns).eq("org_id", orgId).eq("id", input.productId!).is("deleted_at", null).maybeSingle();
+    const [first, { data: icps }] = await Promise.all([
+      readProduct("name, audience, positioning, ai_notes"),
       db.from("icps").select("id").eq("org_id", orgId).eq("product_id", input.productId).is("deleted_at", null),
     ]);
+    /* Before 0091 the profile columns are missing: the name alone. */
+    const product = first.error ? (await readProduct("name")).data : first.data;
     if (product) {
       const icpIds = ((icps ?? []) as any[]).map((i) => String(i.id));
       const { data: oppRows } = await db
@@ -104,6 +108,7 @@ export async function gatherWorkspaceRecords(
         facts: [
           `This conversation is about ${focus.name}. The pipeline, the queue and the opportunities below are only those found through its ${icpIds.length} customer ${icpIds.length === 1 ? "profile" : "profiles"} (${focus.oppIds.size} opportunities).`,
           "Performance figures, competitors, scoring rules and sources are for the whole workspace, not this product.",
+          ...profileFacts(product as any),
         ],
       });
       hrefs.set("focus:product", `/${orgSlug}/settings/product`);
@@ -355,3 +360,13 @@ export async function gatherWorkspaceRecords(
 }
 
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+/** A product's profile (0091) as facts for the focus record. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped PostgREST row (DB-03)
+function profileFacts(product: any): string[] {
+  return [
+    product?.audience ? `Who it is for: ${product.audience}` : null,
+    product?.positioning ? `Positioning: ${product.positioning}` : null,
+    product?.ai_notes ? `The team's notes for this product: ${product.ai_notes}` : null,
+  ].filter((x): x is string => Boolean(x));
+}

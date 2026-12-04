@@ -38,7 +38,7 @@ import {
 
 export interface MemoryInput {
   id?: string;
-  scope: "organization" | "team" | "user" | "account" | "opportunity";
+  scope: "organization" | "team" | "user" | "account" | "opportunity" | "product" | "project";
   scopeId: string | null;
   key: string;
   content: string;

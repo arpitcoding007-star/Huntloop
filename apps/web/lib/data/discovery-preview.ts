@@ -8,6 +8,7 @@ import {
 import { parseIcp } from "@huntloop/db/icp";
 import { resolveDataSource } from "./source";
 import { currentViewer } from "./membership";
+import { projectMatchFor } from "./projects";
 
 /**
  * The search this workspace's profile actually produces.
@@ -60,11 +61,13 @@ export async function getDiscoveryPreview(
   const viewer = await currentViewer(orgSlug);
   if (!viewer || viewer.kind !== "member") return null;
 
+  const inProject = await projectMatchFor(db, viewer.orgId);
   const [{ data: query }, { data: icpRow }] = await Promise.all([
     db
       .from("discovery_queries")
       .select("filters, unmappable, is_enabled, interval_minutes")
       .eq("org_id", viewer.orgId)
+      .match(inProject)
       .eq("is_saved", true)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false })
@@ -74,6 +77,7 @@ export async function getDiscoveryPreview(
       .from("icps")
       .select("criteria, negative_criteria")
       .eq("org_id", viewer.orgId)
+      .match(inProject)
       .eq("is_active", true)
       .is("deleted_at", null)
       .order("version", { ascending: false })

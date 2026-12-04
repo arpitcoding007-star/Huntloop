@@ -6,6 +6,7 @@ import { OPPORTUNITIES } from "../fixtures/opportunities";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 import { byPriorityThenScore, mapEvidence, type EvidenceQueryRow } from "./opportunity-map";
+import { projectMatchFor } from "./projects";
 
 /**
  * The Command Center — master context §46 and §88, read from the database.
@@ -212,6 +213,7 @@ async function whyNowCards(db: TenantClient, orgId: string): Promise<WhyNow[]> {
          decision_maker_accessibility)`,
     )
     .eq("org_id", orgId)
+    .match(await projectMatchFor(db, orgId))
     .is("deleted_at", null)
     // A removed company's opportunities are not "why now" for anybody.
     .is("companies.deleted_at", null)

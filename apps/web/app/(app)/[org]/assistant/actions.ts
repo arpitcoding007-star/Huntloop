@@ -12,6 +12,7 @@ import { getOnboardingState } from "../../../../lib/data/onboarding";
 import { canSpend, currentViewer } from "../../../../lib/data/membership";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../lib/data/org";
 import { agentQuestionSchema, uuidSchema } from "../../../../lib/validation";
+import { projectForWriteFor } from "../../../../lib/data/projects";
 
 /**
  * The workspace assistant's one write path (COMMAND.md §16.3-G): ask, and keep
@@ -246,7 +247,13 @@ async function workspaceConversation(
     if (!product) productId = null;
   }
 
-  const row: Record<string, string> = { org_id: orgId, user_id: userId, scope: "workspace", title: titleFrom(want.title) };
+  const row: Record<string, string> = {
+    org_id: orgId,
+    user_id: userId,
+    scope: "workspace",
+    title: titleFrom(want.title),
+    ...(await projectForWriteFor(db, orgId)),
+  };
   let { data: created, error } = await db
     .from("conversations")
     .insert(productId ? { ...row, product_id: productId } : row)

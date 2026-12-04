@@ -18,6 +18,10 @@ export interface MemorySubjects {
   user: SubjectOption[];
   account: SubjectOption[];
   opportunity: SubjectOption[];
+  /** Products, by project when there are several (0089/0090). */
+  product: SubjectOption[];
+  /** Projects the caller can see (0090). Empty before it is applied. */
+  project: SubjectOption[];
 }
 
 /** Bounded: a picker over thousands of rows is a search box, and this is a list. */
@@ -30,7 +34,7 @@ export async function listMemorySubjects(orgSlug: string): Promise<Loaded<Memory
   return load(
     async (db) => {
       const orgId = await requireOrgId(orgSlug, "listMemorySubjects");
-      const [companies, opportunities] = await Promise.all([
+      const [companies, opportunities, products, projects] = await Promise.all([
         db
           .from("companies")
           .select("id, name, canonical_domain")
@@ -45,6 +49,9 @@ export async function listMemorySubjects(orgSlug: string): Promise<Loaded<Memory
           .is("deleted_at", null)
           .order("updated_at", { ascending: false })
           .limit(LIMIT),
+        db.from("products").select("id, name").eq("org_id", orgId).is("deleted_at", null).order("name").limit(LIMIT),
+        /* Errors (no 0090 yet) read as no projects. */
+        db.from("projects").select("id, name, archived_at").eq("org_id", orgId).order("created_at").limit(LIMIT),
       ]);
       return {
         /* Only yourself: a personal memory is private to the person it is
@@ -64,9 +71,15 @@ export async function listMemorySubjects(orgSlug: string): Promise<Loaded<Memory
             label: `${company?.name ?? "An opportunity"}${icp?.name ? ` · ${icp.name}` : ""}`,
           };
         }),
+        product: ((products.data ?? []) as any[]).map((p) => ({ id: String(p.id), label: String(p.name) })),
+        project: projects.error
+          ? []
+          : ((projects.data ?? []) as any[])
+              .filter((p) => !p.archived_at)
+              .map((p) => ({ id: String(p.id), label: String(p.name) })),
       };
     },
-    () => ({ user: [], account: [], opportunity: [] }),
+    () => ({ user: [], account: [], opportunity: [], product: [], project: [] }),
   );
 }
 

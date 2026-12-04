@@ -24,6 +24,7 @@ import {
   personaSchema,
   uuidSchema,
 } from "../../../../../lib/validation";
+import { projectForWriteFor } from "../../../../../lib/data/projects";
 
 /**
  * ICP writes — master context §9.
@@ -163,7 +164,8 @@ export async function saveIcpAction(
     const active = (count ?? 0) === 0;
     const { data, error } = await db
       .from("icps")
-      .insert({ ...row, is_active: active })
+      /* Its product names the project; otherwise the one being worked in. */
+      .insert({ ...row, ...((row as { product_id?: string | null }).product_id ? {} : await projectForWriteFor(db, orgId)), is_active: active })
       .select("id")
       .single();
     if (error) return fail(`That ICP could not be created: ${error.message}`);

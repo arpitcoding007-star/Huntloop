@@ -1,6 +1,7 @@
 import type { IcpSummary } from "@huntloop/ai";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
+import { projectMatchFor } from "./projects";
 
 /**
  * The org's active ICP — what every judgement is made against.
@@ -27,6 +28,7 @@ export async function getActiveIcp(orgId: string): Promise<Loaded<IcpSummary | n
         .from("icps")
         .select("criteria, negative_criteria, products(description)")
         .eq("org_id", orgId)
+        .match(await projectMatchFor(db, orgId))
         .eq("is_active", true)
         .is("deleted_at", null)
         .order("version", { ascending: false })
@@ -158,6 +160,7 @@ export async function listIcps(orgSlug: string): Promise<Loaded<IcpRecord[]>> {
            personas(id, name, title_patterns, seniority, pain_points, deleted_at)`,
         )
         .eq("org_id", orgId)
+        .match(await projectMatchFor(db, orgId))
         .is("deleted_at", null)
         .order("is_active", { ascending: false })
         .order("version", { ascending: false });

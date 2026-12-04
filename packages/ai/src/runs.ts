@@ -29,6 +29,8 @@ export interface RunStart {
   appliedMemoryIds?: string[];
   /** The memory mode in force (0089). Absent for tasks that read no memory. */
   memoryMode?: string | null;
+  /** The project the run worked in (0090). Absent outside a project. */
+  projectId?: string | null;
 }
 
 /**
@@ -40,6 +42,20 @@ export interface RunStart {
 export function runMemoryColumns(run: RunStart): Record<string, unknown> {
   if (run.memoryMode === undefined && run.appliedMemoryIds === undefined) return {};
   return { applied_memory_ids: run.appliedMemoryIds ?? [], memory_mode: run.memoryMode ?? null };
+}
+
+/**
+ * The column sets to try, richest first: memory and project, then memory
+ * alone (a database with 0089 but not 0090), then none. A recorder moves to
+ * the next on `isMissingColumn`, so the run is metered on any schema.
+ */
+export function runColumnAttempts(run: RunStart): Record<string, unknown>[] {
+  const memory = runMemoryColumns(run);
+  const attempts: Record<string, unknown>[] = [];
+  if (run.projectId) attempts.push({ ...memory, project_id: run.projectId });
+  if (Object.keys(memory).length) attempts.push(memory);
+  attempts.push({});
+  return attempts;
 }
 
 /** PostgREST's "column does not exist", from a database behind a migration. */

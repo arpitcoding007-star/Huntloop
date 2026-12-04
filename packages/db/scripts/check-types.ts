@@ -38,6 +38,7 @@ const TABLES: Record<string, string> = {
   Source: "sources",
   CompanyTrigger: "company_triggers",
   Memory: "memories",
+  Project: "projects",
 };
 
 const STUBS = `

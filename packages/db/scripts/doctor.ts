@@ -157,6 +157,8 @@ const MIGRATIONS: { file: string; probe: string; kind: "table" | "rpc" }[] = [
   { file: "0087_assistant_instructions.sql", probe: "migration_0087_applied", kind: "rpc" },
   { file: "0088_mfa_remaining_gates.sql", probe: "migration_0088_applied", kind: "rpc" },
   { file: "0089_ai_memory_controls.sql", probe: "migration_0089_applied", kind: "rpc" },
+  { file: "0090_projects.sql", probe: "migration_0090_applied", kind: "rpc" },
+  { file: "0091_product_profiles.sql", probe: "migration_0091_applied", kind: "rpc" },
 ];
 
 /**

@@ -5,6 +5,7 @@ import { currentUserId, requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 import { writtenWith, type WrittenWith } from "./written-with";
 import { recurringQuestions, type RecurringQuestion } from "../learning/recurring";
+import { projectMatchFor } from "./projects";
 
 /** One stored turn of the workspace assistant (0041), for replay on the page. */
 export interface AssistantHistoryTurn {
@@ -38,11 +39,13 @@ export async function listAssistantConversations(orgSlug: string): Promise<Loade
       const orgId = await requireOrgId(orgSlug, "listAssistantConversations");
       const userId = await currentUserId(db);
       if (!userId) return [];
+      const inProjectNow = await projectMatchFor(db, orgId);
       const base = (columns: string) =>
         db
           .from("conversations")
           .select(columns)
           .eq("org_id", orgId)
+          .match(inProjectNow)
           .eq("user_id", userId)
           .eq("scope", "workspace")
           .is("deleted_at", null)
@@ -137,6 +140,7 @@ export async function getUsualQuestions(orgSlug: string): Promise<RecurringQuest
         .from("conversations")
         .select("id")
         .eq("org_id", orgId)
+        .match(await projectMatchFor(db, orgId))
         .eq("user_id", userId)
         .eq("scope", "workspace")
         .is("deleted_at", null)

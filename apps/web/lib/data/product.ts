@@ -1,6 +1,7 @@
 import "server-only";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
+import { projectMatchFor } from "./projects";
 
 /**
  * The product Huntloop is hunting for — master context §8.
@@ -24,6 +25,12 @@ export interface Product {
   description: string | null;
   valueProps: string[];
   proofPoints: string[];
+  /** Who it is for, in the user's words (0091). */
+  audience: string | null;
+  /** How it is positioned against the alternatives (0091). */
+  positioning: string | null;
+  /** Standing notes for the AI, read only for work about this product (0091). */
+  aiNotes: string | null;
   updatedAt: string | null;
 }
 
@@ -33,12 +40,19 @@ export async function listProducts(orgSlug: string): Promise<Loaded<Product[]>> 
     async (db) => {
       const orgId = await requireOrgId(orgSlug, "listProducts");
 
-      const { data, error } = await db
-        .from("products")
-        .select("id, name, website, description, value_props, proof_points, updated_at")
-        .eq("org_id", orgId)
-        .is("deleted_at", null)
-        .order("created_at", { ascending: true });
+      const inProject = await projectMatchFor(db, orgId);
+      const read = (columns: string) =>
+        db
+          .from("products")
+          .select(columns)
+          .eq("org_id", orgId)
+          .match(inProject)
+          .is("deleted_at", null)
+          .order("created_at", { ascending: true });
+      const base = "id, name, website, description, value_props, proof_points, updated_at";
+      let { data, error } = await read(`${base}, audience, positioning, ai_notes`);
+      /* Before 0091 there is no profile: read the product without it. */
+      if (error?.code === "42703" || error?.code === "PGRST204") ({ data, error } = await read(base));
 
       if (error) throw new Error(`listProducts: ${error.message}`);
       return (data ?? []).map(mapProduct);
@@ -58,6 +72,9 @@ function mapProduct(row: any): Product {
     description: row.description ?? null,
     valueProps: strings(row.value_props),
     proofPoints: strings(row.proof_points),
+    audience: row.audience ?? null,
+    positioning: row.positioning ?? null,
+    aiNotes: row.ai_notes ?? null,
     updatedAt: row.updated_at ?? null,
   };
 }
@@ -85,6 +102,9 @@ const DEMO: Product = {
     "Finds companies with a problem you solve, proves it with evidence, and says why now.",
   valueProps: ["Evidence before pitch", "Why-now on every opportunity"],
   proofPoints: [],
+  audience: "Founders and sales leads at B2B companies with 10 to 200 people.",
+  positioning: "Evidence first, unlike list tools that sell volume.",
+  aiNotes: null,
   updatedAt: null,
 };
 
@@ -113,6 +133,7 @@ export async function getProductStats(orgSlug: string): Promise<Loaded<Record<st
         .from("icps")
         .select("id, name, product_id")
         .eq("org_id", orgId)
+        .match(await projectMatchFor(db, orgId))
         .not("product_id", "is", null)
         .is("deleted_at", null);
       const out: Record<string, ProductStats> = {};
