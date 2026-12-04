@@ -9,6 +9,7 @@ import { TwoStepCard } from "./TwoStepCard";
 import { SessionsCard } from "./SessionsCard";
 import { NotificationsCard } from "./NotificationsCard";
 import { AppearanceCard } from "./AppearanceCard";
+import { CompanionCard } from "./CompanionCard";
 import { NotificationsForm } from "../NotificationsForm";
 import { getNotificationPreferences, supportedTimeZones } from "../../../../../lib/data/notifications";
 import { isEmailConfigured } from "@huntloop/jobs";
@@ -51,6 +52,7 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
       )}
       <ProfileForm org={org} profile={profile} live={source === "live"} />
       <AppearanceCard />
+      <CompanionCard />
       <TwoStepCard org={org} authenticators={authenticators} live={source === "live"} />
       <SessionsCard org={org} live={source === "live"} />
       <NotificationsCard org={org} muted={muted} live={source === "live"} />

@@ -41,6 +41,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
+          "**A companion in the corner.** A small pixel-art character sits in a corner of every workspace page and does something that fits the page: fishing on Opportunities, researching on Companies, sorting cards on People, pushing a cart on Pipeline, drawing a chart on Performance. Click it for a line on what the page is for, common questions, the assistant and Contact us (`NEXT_PUBLIC_SUPPORT_URL`). It stays in the content area, so it never covers the sidebar, top bar or assistant panel. It steps aside while you scroll, and you can drag it to any corner or tuck it away. Settings → You → Companion turns it off, switches between the male and female character, and sets animation to Animated, Reduced or Still. Reduced motion on your device is respected.",
           "`Well`, the tinted box inside a card, in `@huntloop/ui` and the gallery.",
           "`audit:site` DS-07 fails the build on a colour utility that names no token, and DS-08 on Tailwind's default palette.",
           "**Sign-in links that work anywhere.** Emailed links can now open a \"Sign in\" page that works in any browser or device and is not used up by mail filters that open every link. It takes effect once the three Supabase email templates are changed (SETUP.md, Step 5); until then links behave as before.",

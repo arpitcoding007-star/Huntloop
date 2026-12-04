@@ -29,9 +29,14 @@ import { CreateMenu, MoreMenu, createVerbs } from "./BarMenus";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import { AssistantPanel } from "./AssistantPanel";
 import { UsageChip } from "./UsageChip";
+import dynamic from "next/dynamic";
 import { Plus, Sparkles } from "lucide-react";
 
 const ASSISTANT_OPEN_KEY = "hl:assistant-open";
+
+/* The corner companion: loaded after the page, never server-rendered, so it
+   costs nothing on first paint and never shifts the layout. */
+const Companion = dynamic(() => import("./_companion/Companion").then((m) => m.Companion), { ssr: false });
 
 const PANEL_KEY = "hl:sidebar-panel";
 
@@ -479,7 +484,7 @@ export function OrgShell({
           />
         </div>
 
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col print:block">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col print:block">
           {/*
           `tabIndex={-1}` is what makes the skip link actually skip. Without
           it, following `#main` moves the scroll position but leaves focus
@@ -493,6 +498,9 @@ export function OrgShell({
           >
             <PageCommandsProvider onChange={setPageCommands}>{children}</PageCommandsProvider>
           </main>
+          {/* In the content column, so it can never sit over the sidebar, the
+              bar or the assistant panel. Not on the assistant page itself. */}
+          {!onAssistantPage && <Companion org={org} onAsk={() => toggleAsk(true)} />}
 
           {/*
           A real form POST rather than a link: sign-out changes state, and a
