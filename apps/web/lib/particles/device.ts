@@ -60,17 +60,17 @@ type Rect = { left: number; top: number; right: number; bottom: number };
 
 /**
  * Where the 1000 × 600 frame sits in the hero (PLAN.md §6):
- * desktop, the right two-thirds, so the centred headline reads first;
+ * desktop, centred under the headline;
  * tablet, behind and below the text; phone, below the buttons.
  */
 export function heroLayout(width: number, height: number, dpr: number, text: Rect | null, tierName: Tier["name"]): Layout {
   let box: { x: number; y: number; w: number; h: number };
   const textBottom = text ? text.bottom : height * 0.4;
   if (width >= 1024) {
-    // Below the words and weighted to the right, so the centred headline
-    // reads first and the picture never sits behind the buttons.
-    const top = textBottom - 24;
-    box = { x: width * 0.24, y: top, w: width * 0.74, h: Math.max(240, height - top - 28) };
+    // Centred below the words (owner, 5 Dec 2026), on the same axis as the
+    // headline, so the picture never sits behind the buttons.
+    const top = textBottom - 8;
+    box = { x: width * 0.15, y: top, w: width * 0.7, h: Math.max(240, height - top - 20) };
   } else if (width >= 768) {
     box = { x: width * 0.04, y: textBottom - 40, w: width * 0.92, h: height - textBottom + 20 };
   } else {
@@ -106,15 +106,15 @@ export function cssColor(value: string, fallback: Palette["base"]): Palette["bas
 }
 
 /**
- * The dots are quieter than the words: the muted text colour. The focus is
- * Meridian blue (its readable variant in dark, where the brand itself is too
- * deep to read as a dot on near-black).
+ * Monochrome (owner, 5 Dec 2026): the dots are the text colour itself, so
+ * they read as fine ink on light and as light on dark; each dot's weight
+ * sets its opacity. The accent stays defined for the lab page.
  */
 export function readPalette(el: Element): Palette {
   const cs = getComputedStyle(el);
   const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
   return {
-    base: cssColor(cs.getPropertyValue("--hl-text-muted").trim(), dark ? [0.62, 0.62, 0.62] : [0.32, 0.35, 0.38]),
+    base: cssColor(cs.getPropertyValue("--hl-text").trim(), dark ? [0.93, 0.93, 0.93] : [0.09, 0.1, 0.12]),
     accent: cssColor(cs.getPropertyValue(dark ? "--hl-brand-text" : "--hl-brand").trim(), [0.25, 0.39, 0.74]),
   };
 }

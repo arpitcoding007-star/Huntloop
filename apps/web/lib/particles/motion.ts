@@ -2,21 +2,26 @@
  * The choreography (PLAN.md §5), in one place for both renderers.
  *
  * The WebGL vertex shader (shaders.ts) and the Canvas 2D fallback
- * (renderer2d.ts) compute the same thing; this file is the JavaScript copy
+ * (renderers.ts) compute the same thing; this file is the JavaScript copy
  * and the timeline both use. A change to the motion is made in both.
  */
-import { FOCUS, FLAG_ACCENT, FLAG_MOVER, FLAG_REVEAL, GEOM, STAGE_COUNT } from "./shapes";
+import { FOCUS, FLAG_ACCENT, FLAG_MOVER, FLAG_ORBIT, FLAG_REVEAL, GEOM, STAGE_COUNT } from "./shapes";
 
 /** Each stage holds long enough to read, then morphs long enough to follow. */
 export const HOLD = 3.4;
-/** Long enough to fold into the shell and out again (owner's reference, 5 Dec 2026). */
-export const MORPH = 2.6;
+/** The liquid hand-off between icons: 30% longer than the old fold (owner, 5 Dec 2026). */
+export const MORPH = 3.38;
 export const STEP = HOLD + MORPH;
 /** Reduced motion: still frames, a crossfade between them. */
 export const REDUCED_STEP = 9;
 export const REDUCED_FADE = 0.6;
-/** Spread of departure times across a morph, by distance from the focus. */
-export const SPREAD = 0.1;
+/** Departure spread across a morph, by distance from the focus, and by chance. */
+export const SPREAD = 0.22;
+export const JITTER = 0.14;
+/** How far the current carries a dot mid-morph, in frame units. */
+export const FLOW = 46;
+/** The orbit's turn, radians a second. */
+export const ORBIT_SPEED = 0.22;
 
 export interface Moment {
   /** The stage holding, or leaving. */
@@ -58,70 +63,72 @@ export function hash(n: number): number {
 
 const has = (flags: number, f: number) => Math.floor(flags / f) % 2 === 1;
 
-function bez(t: number): [number, number] {
-  const { a, c, b } = GEOM.path;
-  const u = 1 - t;
-  return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]];
-}
-function bezAngle(t: number): number {
-  const { a, c, b } = GEOM.path;
-  const dx = 2 * (1 - t) * (c[0] - a[0]) + 2 * t * (b[0] - c[0]);
-  const dy = 2 * (1 - t) * (c[1] - a[1]) + 2 * t * (b[1] - c[1]);
-  return Math.atan2(dy, dx);
-}
 const smooth = (e0: number, e1: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
 };
 
 /**
- * The stage's own small motion inside its hold (PLAN.md §5, "Life inside the
- * hold"): the lens drifts, the plane flies, the target breathes, the loop
- * turns. Returns x, y and a brightness factor. At tau = 0 every motion is at
- * its start, so a morph lands exactly where the hold begins.
+ * The stage's own small motion inside its hold: halos and trails turn, the
+ * lens searches, the layers breathe apart, the seal pulses and its tick
+ * develops, the plane glides, the bars rise, the spark twinkles. Returns x, y
+ * and a brightness factor. At tau = 0 every motion is at its start, so a
+ * morph lands exactly where the hold begins.
  */
 export function secondary(stage: number, x: number, y: number, flags: number, tau: number, simple = false): [number, number, number] {
   let bright = 1;
   const reveal = Math.floor(flags / FLAG_REVEAL);
-  if (stage === 1 && reveal > 0) {
-    const t0 = 0.25 + 0.25 * (reveal - 1);
-    bright *= smooth(t0, t0 + 0.2, tau);
+  if (stage === 2 && reveal > 0) {
+    const t0 = 0.3 + 0.25 * (reveal - 1);
+    bright *= smooth(t0, t0 + 0.6, tau);
+  }
+  if (has(flags, FLAG_ORBIT)) {
+    if (simple) return [x, y, bright];
+    const [cx, cy, k] = GEOM.orbit[stage]!;
+    const a = tau * ORBIT_SPEED * (stage % 2 === 0 ? 1 : -1);
+    const dx = x - cx;
+    const dy = (y - cy) / k;
+    return [cx + Math.cos(a) * dx - Math.sin(a) * dy, cy + (Math.sin(a) * dx + Math.cos(a) * dy) * k, bright];
   }
   if (!has(flags, FLAG_MOVER)) return [x, y, bright];
-  if (simple && (stage === 2 || stage === 5)) return [x, y, bright];
   switch (stage) {
     case 0:
-      return [x + 40 * Math.sin(tau * 0.55), y + 22 * Math.sin(tau * 0.9), bright];
+      return [x + 14 * Math.sin(tau * 0.6), y + 9 * Math.sin(tau * 0.95), bright];
+    case 1:
+      return [x, y + (y - GEOM.stack.y) * 0.09 * (1 - Math.cos(tau * 1.1)) * 0.5, bright];
     case 2: {
       const d = Math.hypot(x - 500, y - 300);
-      return [x, y, bright * (0.7 + 0.6 * Math.max(0, Math.sin(d * 0.06 + tau * 4)))];
+      return [x, y, bright * (0.8 + 0.4 * Math.max(0, Math.sin(d * 0.05 - tau * 3)))];
     }
-    case 3: {
-      const { x: cx, y: cy } = GEOM.target;
-      const k = 1 + 0.07 * Math.sin(tau * 3);
-      return [cx + (x - cx) * k, cy + (y - cy) * k, bright];
+    case 4:
+      return [x + 12 * Math.sin(tau * 0.8), y - 8 * Math.sin(tau * 1.1), bright];
+    case 5: {
+      const g = 0.25 + 0.75 * smooth(0, 1.6, tau);
+      return [x, GEOM.base.y - (GEOM.base.y - y) * g, bright];
     }
-    case 4: {
-      const t = smooth(0, HOLD, tau);
-      const [mx, my] = bez(0.5);
-      const [px, py] = bez(t);
-      const a = bezAngle(t) - bezAngle(0.5);
-      const dx = x - mx;
-      const dy = y - my;
-      return [px + Math.cos(a) * dx - Math.sin(a) * dy, py + Math.sin(a) * dx + Math.cos(a) * dy, bright];
-    }
-    case 5:
-      if (y > 440) return [GEOM.strip.x0 + ((((x - GEOM.strip.x0 + tau * 70) % GEOM.strip.w) + GEOM.strip.w) % GEOM.strip.w), y, bright];
-      return [x, y, bright * (0.75 + 0.25 * (1 + Math.sin(tau * 4)))];
     case 6: {
-      const { x: cx, y: cy } = GEOM.loop;
-      const a = tau * 0.32;
-      const dx = x - cx;
-      const dy = y - cy;
-      return [cx + Math.cos(a) * dx - Math.sin(a) * dy, cy + Math.sin(a) * dx + Math.cos(a) * dy, bright];
+      const { x: cx, y: cy } = GEOM.spark;
+      const k = 1 + 0.14 * Math.sin(tau * 2.2);
+      return [cx + (x - cx) * k, cy + (y - cy) * k, bright * (0.8 + 0.2 * Math.cos(tau * 2.2))];
     }
   }
   return [x, y, bright];
+}
+
+/**
+ * The current a morph rides on: the curl of a slowly moving potential, so it
+ * swirls without bunching. Unit-ish magnitude.
+ */
+export function current(x: number, y: number, time: number): [number, number] {
+  const qx = x * 0.0085;
+  const qy = y * 0.0085;
+  const tt = time * 0.4;
+  const s1 = Math.sin(qx + tt);
+  const c1 = Math.cos(qx + tt);
+  const s2 = Math.sin(1.3 * qy - 0.8 * tt);
+  const c2 = Math.cos(1.3 * qy - 0.8 * tt);
+  const c3 = Math.cos(2.3 * qx - 1.7 * qy + 1.3 * tt);
+  return [-1.3 * s1 * s2 - 0.85 * c3, -(c1 * c2 + 1.15 * c3)];
 }
 
 export interface Placed {
@@ -134,53 +141,44 @@ export interface Placed {
 
 /**
  * One particle's place in frame units, for the 2D fallback. Mirrors the
- * vertex shader's morph, the folding shell, the cloth light, drift and breathing.
+ * vertex shader: the liquid morph, the cloth light, drift and breathing.
  */
-export function place(data: Float32Array, n: number, i: number, m: Moment, time: number, drift: number, out: Placed, simple = false, shell?: Float32Array): Placed {
+export function place(data: Float32Array, n: number, i: number, m: Moment, time: number, drift: number, out: Placed, simple = false, _shell?: Float32Array): Placed {
   const oa = m.a * n * 4 + i * 4;
   const ob = m.b * n * 4 + i * 4;
   const seed = hash(i + 0.5);
   const [ax, ay, ba] = secondary(m.a, data[oa]!, data[oa + 1]!, data[oa + 2]!, m.tau, simple);
   const [bx, by, bb] = secondary(m.b, data[ob]!, data[ob + 1]!, data[ob + 2]!, 0, simple);
   const f = FOCUS[m.a]!;
-  const d = Math.min(1, Math.hypot(data[oa]! - f[0], data[oa + 1]! - f[1]) / 650);
-  const t = easeInOutCubic(Math.min(1, Math.max(0, (m.progress - d * SPREAD) / (1 - SPREAD))));
+  const d = Math.min(1, Math.hypot(data[oa]! - f[0], data[oa + 1]! - f[1]) / 420);
+  const jit = hash(i * 1.37 + 3.1);
+  const t = easeInOutCubic(Math.min(1, Math.max(0, (m.progress - d * SPREAD - jit * JITTER) / (1 - SPREAD - JITTER))));
   let x = ax + (bx - ax) * t;
   let y = ay + (by - ay) * t;
-  // The folding shell (shaders.ts, shell()).
-  const sh = smooth(0, 0.35, t) * (1 - smooth(0.65, 1, t));
-  let shade = 1;
-  if (sh > 0 && shell) {
-    const lon = (shell[i * 4]! - 0.5) * Math.PI * 2;
-    const lat = Math.asin(Math.min(1, Math.max(-1, shell[i * 4 + 1]! * 2 - 1)));
-    let sx = Math.cos(lat) * Math.sin(lon);
-    let sy = Math.sin(lat);
-    let sz = Math.cos(lat) * Math.cos(lon);
-    const f = 1 + 0.08 * Math.sin(3 * lon + 2 * lat + time * 0.9) + 0.05 * Math.sin(5 * lat - 2 * lon - time * 0.7);
-    sx *= f; sy *= f; sz *= f;
-    const a1 = time * 0.35;
-    [sx, sz] = [Math.cos(a1) * sx - Math.sin(a1) * sz, Math.sin(a1) * sx + Math.cos(a1) * sz];
-    [sy, sz] = [Math.cos(0.35) * sy - Math.sin(0.35) * sz, Math.sin(0.35) * sy + Math.cos(0.35) * sz];
-    x += (500 + sx * 250 - x) * sh;
-    y += (300 + sy * 250 - y) * sh;
-    const l = Math.hypot(sx, sy, sz) || 1;
-    const nd = ((sx / l) * -0.5 + (sy / l) * -0.6 + (sz / l) * 0.65) / Math.hypot(0.5, 0.6, 0.65);
-    const lit = (0.18 + 0.82 * Math.min(1, Math.max(0, nd * 0.5 + 0.5))) * (0.35 + 0.65 * smooth(-0.6, 0.4, sz / l));
-    shade = 1 + (lit * 1.25 - 1) * sh;
+  // The liquid hand-off (shaders.ts): carried by the current, loosened, turned.
+  const fl = Math.sin(Math.PI * t);
+  if (fl > 0) {
+    const [cx, cy] = current(x, y, time);
+    x += cx * FLOW * fl + (hash(seed * 3.1) - 0.5) * 36 * fl;
+    y += cy * FLOW * fl + (hash(seed * 7.7) - 0.5) * 36 * fl;
+    const a = 0.22 * fl * (m.a % 2 === 0 ? 1 : -1);
+    const dx = x - 500;
+    const dy = y - 300;
+    x = 500 + Math.cos(a) * dx - Math.sin(a) * dy;
+    y = 300 + Math.sin(a) * dx + Math.cos(a) * dy;
   }
+  let shade = 1;
   const band = 0.82 + 0.18 * Math.sin(x * 0.011 + y * 0.007 + time * 0.5 + 1.5 * Math.sin(y * 0.013 + time * 0.3));
-  shade *= 1 + (band - 1) * drift * (1 - sh);
+  shade *= 1 + (band - 1) * drift * (1 - fl);
   const amp = drift;
   x += amp * Math.sin(time * (0.3 + seed * 0.4) + seed * 40);
   y += amp * Math.cos(time * (0.25 + ((seed * 7) % 1) * 0.4) + seed * 90);
-  const mid = Math.sin(Math.PI * m.progress);
   const k = 1 + 0.006 * Math.sin((time * Math.PI * 2) / 7) * drift;
   out.x = 500 + (x - 500) * k;
   out.y = 300 + (y - 300) * k;
-  const w0 = data[oa + 3]! + (data[ob + 3]! - data[oa + 3]!) * t;
-  const w = w0 + (0.55 - w0) * sh;
-  out.size = 0.6 + 1.2 * (w0 + (0.4 - w0) * sh);
-  out.alpha = (0.18 + 0.55 * w) * shade * (ba + (bb - ba) * t) * (1 - 0.1 * mid);
+  const w = data[oa + 3]! + (data[ob + 3]! - data[oa + 3]!) * t;
+  out.size = (0.55 + 1.05 * w) * (1 - 0.2 * fl);
+  out.alpha = (0.14 + 0.66 * w) * shade * (ba + (bb - ba) * t) * (1 - 0.3 * fl);
   const accA = has(data[oa + 2]!, FLAG_ACCENT) ? 1 : 0;
   const accB = has(data[ob + 2]!, FLAG_ACCENT) ? 1 : 0;
   out.accent = accA + (accB - accA) * t;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCloud, hilbert } from "./build";
 import { moment, HOLD, MORPH, secondary, STEP } from "./motion";
-import { FLAG_ACCENT, FLAG_DUST, GEOM, STAGE_COUNT } from "./shapes";
+import { FLAG_ACCENT, FLAG_ORBIT, GEOM, STAGE_COUNT } from "./shapes";
 
 /**
  * The particle engine's pure parts: the seven pictures, the pairing and the
@@ -30,19 +30,19 @@ describe("the cloud", () => {
     expect(again.data).toEqual(cloud.data);
   });
 
-  it("puts every dot on a shape, none loose, and keeps the blue to a few dots", () => {
+  it("draws every icon in one colour, centred, inside the frame", () => {
     for (let s = 0; s < STAGE_COUNT; s++) {
-      let dust = 0;
       let accent = 0;
+      let sx = 0;
       for (let i = 0; i < N; i++) {
-        const f = at(s, i)[2]!;
-        if (Math.floor(f / FLAG_DUST) % 2) dust++;
-        if (f % 2 === 1) accent++;
+        const [x, y, f] = at(s, i);
+        if (Math.floor(f! / FLAG_ACCENT) % 2) accent++;
+        sx += x!;
+        expect(y!, `stage ${s}`).toBeGreaterThan(20);
+        expect(y!, `stage ${s}`).toBeLessThan(580);
       }
-      expect(dust, `stage ${s}: loose dots`).toBe(0);
-      expect(accent / N, `stage ${s} accent`).toBeGreaterThan(0.003);
-      expect(accent / N, `stage ${s} accent`).toBeLessThan(0.03);
-      void FLAG_ACCENT;
+      expect(accent, `stage ${s}: monochrome`).toBe(0);
+      expect(Math.abs(sx / N - 500), `stage ${s}: centred`).toBeLessThan(40);
     }
   });
 
@@ -61,15 +61,15 @@ describe("the cloud", () => {
     }
   });
 
-  it("turns Learn's loop into Discover's lens", () => {
-    // Every dot on the lens ring (flagged as a mover, so not the network
-    // underneath it) came from the loop.
+  it("turns Learn's halo into Discover's", () => {
+    // Every dot on Discover's solid halo (not its turning dashes) came from
+    // Learn's.
     let onLens = 0;
     let fromLoop = 0;
     for (let i = 0; i < N; i++) {
       const [lx, ly, f] = at(0, i);
       const r = Math.hypot(lx! - GEOM.lens.x, ly! - GEOM.lens.y);
-      if (Math.abs(r - GEOM.lens.r) > 3 || Math.floor(f! / 2) % 2 !== 1) continue;
+      if (Math.abs(r - GEOM.lens.r) > 3 || f !== 0) continue;
       onLens++;
       const [x, y] = at(STAGE_COUNT - 1, i);
       if (Math.abs(Math.hypot(x! - GEOM.loop.x, y! - GEOM.loop.y) - GEOM.loop.r) < 4) fromLoop++;
@@ -85,22 +85,31 @@ describe("the timeline", () => {
     expect(moment(HOLD + MORPH * 0.75)).toMatchObject({ a: 0, b: 1, shown: 1 });
     expect(moment(STEP * 6 + 1)).toMatchObject({ a: 6, b: 0 });
     expect(moment(STEP * 7 + 1)).toMatchObject({ a: 0, b: 1 });
-    expect(STEP * STAGE_COUNT).toBeCloseTo(42, 1);
+    // The morph is 30% longer than the old 2.6s fold.
+    expect(MORPH).toBeCloseTo(2.6 * 1.3, 5);
+    expect(STEP * STAGE_COUNT).toBeCloseTo(47.46, 1);
   });
 
-  it("starts every secondary motion at rest, and the plane at the start of its path", () => {
+  it("starts every motion at rest, so a morph lands where the hold begins", () => {
     for (let s = 0; s < STAGE_COUNT; s++) {
-      if (s === 4) continue;
-      const [x, y] = secondary(s, 420, 260, 2, 0);
-      expect(x, `stage ${s}`).toBeCloseTo(420, 3);
-      expect(y, `stage ${s}`).toBeCloseTo(260, 3);
+      // Track's bars arrive low and rise; everything else starts still.
+      if (s === 5) continue;
+      for (const flags of [2, FLAG_ORBIT]) {
+        const [x, y] = secondary(s, 420, 260, flags, 0);
+        expect(x, `stage ${s}`).toBeCloseTo(420, 3);
+        expect(y, `stage ${s}`).toBeCloseTo(260, 3);
+      }
     }
-    // The plane is drawn at mid-path; its flight begins at the sender.
-    const [px, py] = secondary(4, 500, 210, 2, 0);
-    expect(px).toBeCloseTo(GEOM.path.a[0], 0);
-    expect(py).toBeCloseTo(GEOM.path.a[1], 0);
-    const [ex] = secondary(4, 500, 210, 2, HOLD);
-    expect(ex).toBeCloseTo(GEOM.path.b[0], 0);
+    const [, low] = secondary(5, 480, GEOM.base.y - 100, 2, 0);
+    const [, high] = secondary(5, 480, GEOM.base.y - 100, 2, HOLD);
+    expect(low).toBeCloseTo(GEOM.base.y - 25, 3);
+    expect(high).toBeCloseTo(GEOM.base.y - 100, 3);
+  });
+
+  it("turns an orbit dot along its ellipse", () => {
+    const [cx, cy, k] = GEOM.orbit[3]!;
+    const [x, y] = secondary(3, cx + 240, cy, FLAG_ORBIT, 2);
+    expect(Math.hypot((x - cx) / 240, (y - cy) / (240 * k))).toBeCloseTo(1, 3);
   });
 });
 

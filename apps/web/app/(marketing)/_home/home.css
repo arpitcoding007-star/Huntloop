@@ -213,7 +213,7 @@ html:has(.hm) {
     color: var(--hl-brand-text);
   }
 
-  /* ── 1 · Hero: the horizon dial ── */
+  /* ── 1 · Hero ── */
   .hz {
     --R: min(1000px, max(62vw, 470px));
     display: grid;
@@ -269,11 +269,13 @@ html:has(.hm) {
        and an undefined token would void the whole declaration. */
     background-image: radial-gradient(circle, color-mix(in srgb, var(--hl-text-muted, #7d838a) 55%, transparent) 0.9px, transparent 1.4px);
     background-size: 12px 12px;
-    mask-image: radial-gradient(ellipse 34% 38% at 64% 62%, #000 10%, transparent 100%);
+    mask-image: radial-gradient(ellipse 22% 30% at 50% 70%, #000 10%, transparent 100%);
   }
+  /* Under the picture, on its axis. */
   .hzp-cap {
     position: absolute;
-    right: clamp(16px, 3vw, 32px);
+    left: 50%;
+    translate: -50% 0;
     bottom: clamp(14px, 2.4vh, 24px);
     z-index: 1;
     margin: 0;
@@ -294,168 +296,6 @@ html:has(.hm) {
     .hzp-cap {
       display: none;
     }
-  }
-
-  /* The Dial, now in How it works: its arc is a circle of radius --R, of
-     which only the crown shows. */
-  .hz-dial {
-    --R: min(1000px, max(62vw, 470px));
-    position: relative;
-    overflow: clip;
-    margin-bottom: clamp(24px, 4vh, 48px);
-  }
-  .dial {
-    position: relative;
-    min-height: 330px;
-    margin-top: clamp(30px, 6vh, 64px);
-  }
-  .hz-dial .dial {
-    margin-top: 0;
-  }
-  .turner {
-    position: absolute;
-    inset: 0;
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none;
-  }
-  .turner:active {
-    cursor: grabbing;
-  }
-  .turner:focus-visible {
-    outline-offset: -6px;
-  }
-  .arc {
-    position: absolute;
-    top: 34px;
-    left: 50%;
-    width: calc(var(--R) * 2);
-    height: calc(var(--R) * 2);
-    margin-left: calc(var(--R) * -1);
-    border: 1.5px solid var(--hl-border-default);
-    border-radius: 50%;
-  }
-  .arc::after {
-    position: absolute;
-    inset: 46px;
-    border: 1px solid var(--hl-border-subtle);
-    border-radius: 50%;
-    content: "";
-    pointer-events: none;
-  }
-  .arc span {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: grid;
-    width: 44px;
-    height: 44px;
-    margin: -22px;
-    place-items: center;
-    visibility: hidden;
-    cursor: pointer;
-  }
-  .arc span::before {
-    width: 9px;
-    height: 9px;
-    border-radius: 9px;
-    background: var(--hl-border-strong);
-    content: "";
-    transition: transform 0.28s var(--hl-ease-out);
-  }
-  .arc .y::before {
-    width: 12px;
-    height: 12px;
-    background: var(--hl-mark-dot);
-  }
-  .arc span:hover::before,
-  .arc .at::before {
-    transform: scale(1.5);
-  }
-  .hold {
-    position: absolute;
-    top: 34px;
-    left: 50%;
-    width: 74px;
-    height: 74px;
-    margin: -37px;
-    pointer-events: none;
-  }
-  .hold svg {
-    width: 100%;
-    height: 100%;
-  }
-  .hold path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0.72;
-    opacity: 0.3;
-    transition: stroke-dashoffset 0.4s var(--hl-ease-emphasis), opacity 0.2s;
-  }
-  .hold.y path {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  .say {
-    position: absolute;
-    top: 94px;
-    right: 0;
-    left: 0;
-    padding: 0 20px;
-    text-align: center;
-    pointer-events: none;
-  }
-  .say[data-moved] p {
-    animation: hm-in 0.3s var(--hl-ease-out) backwards;
-  }
-  .say p:nth-child(2) {
-    animation-delay: 0.06s;
-  }
-  .say p:nth-child(3) {
-    animation-delay: 0.12s;
-  }
-  .say .nm2 {
-    font-size: clamp(24px, 2.5vw, 34px);
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-  }
-  .say .rs {
-    margin-top: 6px;
-    font-size: 17px;
-    color: var(--hl-text-secondary);
-  }
-  .say .pl {
-    display: inline-flex;
-    align-items: center;
-    gap: 14px;
-    margin-top: 14px;
-    font-size: 14.5px;
-    color: var(--hl-text-secondary);
-  }
-  .say .pl b {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--hl-success-text);
-  }
-  .say .q {
-    color: var(--hl-text-muted);
-  }
-  .turn {
-    position: absolute;
-    right: 0;
-    bottom: 18px;
-    left: 0;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 0 16px;
-    text-align: center;
-    pointer-events: none;
-  }
-  .turn .ib {
-    pointer-events: auto;
   }
 
   /* ── 2 · Problem ── */
@@ -1090,13 +930,6 @@ html:has(.hm) {
       max-width: none;
       font-size: clamp(40px, 8vh, 60px);
     }
-    .dial {
-      min-height: 270px;
-      margin-top: 24px;
-    }
-    .say {
-      top: 82px;
-    }
   }
   @media (max-width: 640px) {
     .hzt .row {
@@ -1106,9 +939,6 @@ html:has(.hm) {
       flex: 1;
       padding: 0 8px;
       font-size: 15px;
-    }
-    .say {
-      top: 86px;
     }
     #problem .hd {
       margin-bottom: 24px;

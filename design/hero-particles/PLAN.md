@@ -1,13 +1,15 @@
 # Hero particle engine — the plan
 
-Status: **built** (5 Dec 2026). Decisions in §11 are answered; §13 records what changed.
+Status: **built** (5 Dec 2026), then **redrawn as seven particle icons** the same day (§14). §3, §5 and the shell in §13 describe the first build; §14 is what runs now.
 Scope: the public home page hero (`app/(marketing)/page.tsx`, `section.hz`). The app is not touched.
 
 ## 1. What it is
 
 The hero background is one cloud of fine dots that keeps rebuilding itself into the seven stages of the Huntloop engine:
 
-> Discover → Qualify → Enrich → Prioritise → Reach Out → Track → Learn → (Discover again)
+> Discover → Research → Qualify → Find contacts → Reach out → Track → Learn → (Discover again)
+
+(The stages of How it works, since §14. The first build used Discover → Qualify → Enrich → Prioritise → Reach Out → Track → Learn.)
 
 * **One cloud, never a crossfade.** It is the same particles throughout. Each particle has a place in every stage and flies from its place in one stage to its place in the next.
 * **Nothing pre-rendered.** No images, video or GIFs. Every stage is drawn in code and turned into points when the page loads.
@@ -242,8 +244,49 @@ All five phases are built.
 ### Changed from the plan, and why
 
 * **No ambient dust (owner, 5 Dec 2026).** Every dot belongs to a picture; nothing floats outside the elements. §3's dust budget is gone.
-* **The folding shell (owner's reference videos, 5 Dec 2026).** Between pictures the whole cloud folds into one turning, creased sphere of dots, lit from the upper left with its far side in shadow, then unfolds into the next picture. Each particle has a fixed place on the shell, laid out along a Hilbert curve over the sphere in the same rank order the pictures are paired in, so the sphere is evenly covered and neighbours stay neighbours. Still pictures carry slow bands of light, like cloth.
+* **The folding shell (owner's reference videos, 5 Dec 2026; replaced in §14).** Between pictures the whole cloud folds into one turning, creased sphere of dots, lit from the upper left with its far side in shadow, then unfolds into the next picture. Each particle has a fixed place on the shell, laid out along a Hilbert curve over the sphere in the same rank order the pictures are paired in, so the sphere is evenly covered and neighbours stay neighbours. Still pictures carry slow bands of light, like cloth.
 * **Timing.** The morph is 2.6s (was 1.7s) so the fold reads; a full loop is about 42s. Departures spread over 10% of the morph (was 35%), so the cloud reaches the shell together.
 * **Built on the main thread, not in a worker.** The site's script policy is nonce + `'strict-dynamic'`, under which a same-origin worker URL is not trusted. One stage per idle slice, with a native numeric sort, builds 120k particles in about 650ms without a long task.
 * **Software GPUs get the low tier.** A machine with no GPU (SwiftShader, llvmpipe) renders WebGL on the CPU; it gets 5k particles and goes static if its first second is slow.
 * **The performance check times the engine's own frames.** The same scroll with the engine stopped shows 50–170ms long tasks from the page's other scroll-driven sections, so a page-wide long-task count cannot single out the engine.
+
+## 14. Redrawn as seven particle icons (5 Dec 2026)
+
+The owner found the first pictures childish and generic. They asked for one premium, monochrome icon per stage after a reference strip, a liquid hand-off between icons, and the picture centred on desktop. The Dial left the site in the same change.
+
+### The icons
+
+All seven are centred on (500, 300) in the same 1000 × 600 frame, and use the stage names of How it works (`STAGE_NAMES` in `shapes.ts`; `HeroParticles.tsx` repeats them).
+
+| Stage | Icon | Its own motion in the hold |
+|---|---|---|
+| 1 · Discover | A magnifier inside a solid halo and two dashed, wider ones | The lens searches in a small loop; the dashed halos turn |
+| 2 · Research | Three stacked isometric layers, the top one densest; lower layers hidden behind upper ones | The layers breathe apart and back |
+| 3 · Qualify | A hexagon seal with an inner rule and a tick, inside two dashed halos | A pulse runs out from the centre; the halos turn |
+| 4 · Find contacts | Three people, the one who decides in front, on a dashed orbit ellipse, with dashed arcs above | The orbit turns along its ellipse |
+| 5 · Reach out | A folded paper plane over a dashed elliptical trail | The plane glides; the trail turns |
+| 6 · Track | Three rising bars on a baseline and a trend line with ringed nodes | The bars arrive low and rise |
+| 7 · Learn | An open book with a second page edge, a four-pointed spark above, and a halo | The spark twinkles |
+
+* **Monochrome.** No blue: no point carries `FLAG_ACCENT`, and the test checks it. Dots take the text colour (`--hl-text`) in each theme, so they read as ink on light and as light on dark. Weight sets the opacity, which gives the depth: strokes 1, fills 0.1–0.6, halos 0.2–0.5.
+* **Two kinds of motion.** `FLAG_MOVER` takes the stage's own motion. `FLAG_ORBIT` (the old dust bit) turns round the stage's orbit, `GEOM.orbit[stage]`: a centre and an ellipse ratio. On a phone the orbits hold still.
+* **The seam.** Learn's halo (r 200) becomes Discover's solid halo (r 170) around the same centre, particle for particle (`TAG_RING`, `joinSeam` in `build.ts`). The two rings have nearly the same share, so more than 90% of Discover's halo comes from Learn's.
+* **Even trimming.** `clipped()` oversamples a shape, keeps what passes its test, then takes an even stride through what is left. Taking the first n would fill one end of an arc and leave the other bare.
+
+### The liquid hand-off
+
+The folding shell is gone: a sphere between every pair of pictures read as a separate event. Now:
+
+* **Dissolve.** Each dot leaves by its distance from the stage's focus (spread over 22% of the morph) plus its own jitter (14%), so the icon loosens from its focus outward instead of moving as one block.
+* **Current.** Mid-way (weighted by `sin(πt)`), each dot rides the curl of a slowly moving potential, up to 46 frame units, plus up to 18 units of loosening by seed. A curl field swirls without bunching, so the cloud flows like a liquid and stays even.
+* **Turn.** The whole cloud turns up to 0.22 rad about the centre, alternating direction from stage to stage, then settles.
+* **Breath.** Dots shrink by 20% and dim by 30% at the middle of the flow, so no frame reads as two icons at once.
+* **Timing.** Hold 3.4s, morph **3.38s** (2.6s × 1.3); a loop takes about 47s.
+
+`shaders.ts` takes `SPREAD`, `JITTER`, `FLOW` and `ORBIT_SPEED` from `motion.ts`, so the two renderers cannot drift apart. The shell coordinates are still built and uploaded, but no shader reads them.
+
+### Placement, count, reduced motion
+
+* **Centred on desktop.** The frame box is the middle 70% of the hero's width, under the words (`heroLayout` in `device.ts`). The stage caption sits under it on the same axis, and the no-JavaScript dot field is centred to match.
+* **24k dots at most.** The hero builds `min(tier.count, 24000)`; the test page still takes the full tier count. Past that the strokes merge into solid ink and stop reading as particles, and the GPU does less work.
+* **Reduced motion.** Stills show each icon settled (`tau = 2`, with Track's bars risen), not its first instant.

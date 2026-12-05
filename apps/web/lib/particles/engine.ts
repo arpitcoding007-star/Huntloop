@@ -154,7 +154,8 @@ export function createParticleEngine(canvas: HTMLCanvasElement, opts: EngineOpti
     if (themeT < 1) themeT = Math.min(1, (now - themeStart) / THEME_MS);
     if (opts.mode === "reduced") {
       const rm = reducedMoment(clock);
-      const still = (s: number): Moment => ({ a: s, b: s, tau: 0, progress: 0, shown: s });
+      // A still shows each icon settled (Track's bars risen), not its first instant.
+      const still = (s: number): Moment => ({ a: s, b: s, tau: 2, progress: 0, shown: s });
       r.draw(frameState(still(rm.a), 1 - rm.fade, drawn), from, to, themeT);
       if (rm.fade > 0) r.draw(frameState(still(rm.b), rm.fade, drawn), from, to, themeT, false);
       emit(rm.fade > 0.5 ? rm.b : rm.a);

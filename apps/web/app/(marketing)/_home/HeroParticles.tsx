@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /* lib/particles/shapes.ts STAGE_NAMES, repeated so the page does not load the
    shape code before the engine is wanted. */
-const STAGE_NAMES = ["Discover", "Qualify", "Enrich", "Prioritise", "Reach Out", "Track", "Learn"] as const;
+const STAGE_NAMES = ["Discover", "Research", "Qualify", "Find contacts", "Reach out", "Track", "Learn"] as const;
 
 /**
  * The hero's background: one cloud of dots that keeps rebuilding itself into
@@ -73,7 +73,9 @@ export function HeroParticles() {
       engine.setPalette(readPalette(canvas), false);
       engine.on("stage", setStage);
 
-      const cloud = await buildCloudIdle(engine.renderer === "2d" ? 4000 : tier.count, abort.signal).catch(() => null);
+      /* Thousands of fine dots, not a solid ink: past ~24k the icons' strokes
+         merge, so every tier stops there (owner, 5 Dec 2026). */
+      const cloud = await buildCloudIdle(engine.renderer === "2d" ? 4000 : Math.min(tier.count, 24000), abort.signal).catch(() => null);
       if (!cloud || cancelled) return;
       engine.load(cloud);
       measure();

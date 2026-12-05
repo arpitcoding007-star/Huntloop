@@ -1,10 +1,16 @@
 /**
  * The seven pictures of the hero particle engine (design/hero-particles/PLAN.md §3).
  *
+ * Owner, 5 Dec 2026: one monochrome icon per stage, drawn in fine dots and
+ * centred, after the reference strip (a lens in its halos, stacked layers, a
+ * hexagon with a tick, three people on an orbit, a paper plane and its trail,
+ * rising bars with a trend line, an open book with a spark). The stages are
+ * the seven of How it works, in its order.
+ *
  * Every stage is drawn in one 1000 × 600 frame out of a few primitives
- * (rings, arcs, polylines, rectangles, discs, "text" lines, clusters) and
- * sampled into exactly N points. Nothing here is an image: a picture is a
- * list of shapes, each with a share of the stage's points.
+ * (rings, arcs, polylines, fills) and sampled into exactly N points. Nothing
+ * here is an image: a picture is a list of shapes, each with a share of the
+ * stage's points.
  *
  * Sampling is deterministic. One seeded generator per stage, outlines by
  * length with a jittered stride, fills on an R2 low-discrepancy sequence, so
@@ -16,35 +22,48 @@ export const FRAME_H = 600;
 export const STAGE_COUNT = 7;
 
 /* Per-point flags, packed into one float (z of the stage texture). */
-export const FLAG_ACCENT = 1; // drawn in the brand blue
-export const FLAG_MOVER = 2; // takes the stage's secondary motion
-export const FLAG_DUST = 4; // ambient: never part of a shape
-/** Reveal order (Qualify's ticks): 8 × k, k = 1..3. */
+export const FLAG_ACCENT = 1; // drawn in the accent colour (none now: the icons are monochrome)
+export const FLAG_MOVER = 2; // takes the stage's own small motion
+export const FLAG_ORBIT = 4; // turns round the stage's orbit (its halo or trail)
+/** Reveal order: 8 × k, k = 1..3. */
 export const FLAG_REVEAL = 8;
 
 /** CPU-only tag: the ring that bridges Learn → Discover. */
 export const TAG_RING = 1;
 
-export const STAGE_NAMES = ["Discover", "Qualify", "Enrich", "Prioritise", "Reach Out", "Track", "Learn"] as const;
+export const STAGE_NAMES = ["Discover", "Research", "Qualify", "Find contacts", "Reach out", "Track", "Learn"] as const;
 
-/** Where each stage's attention sits: the morph leaves from here and the new picture assembles from here. */
+/** Where each stage's attention sits: a morph dissolves outward from here. */
 export const FOCUS: readonly (readonly [number, number])[] = [
-  [560, 280], // the lens
-  [325, 150], // the first tick
-  [500, 300], // the card
-  [770, 183], // the target
-  [500, 210], // the plane at mid-path
-  [700, 150], // the newest point
-  [500, 300], // the loop's centre
+  [480, 280], // the lens
+  [500, 220], // the top layer
+  [500, 300], // the tick
+  [500, 230], // the centre person
+  [560, 270], // the plane
+  [560, 300], // the newest bar
+  [500, 175], // the spark
 ];
 
-/** Stage geometry the shader's secondary motions need, kept in one place. */
+/** Stage geometry the shader's motions need, kept in one place. */
 export const GEOM = {
-  lens: { x: 560, y: 280, r: 110 },
-  target: { x: 770, y: 183 },
-  path: { a: [260, 300], c: [500, 120], b: [740, 300] } as const,
-  strip: { x0: 250, w: 500 },
-  loop: { x: 500, y: 300, r: 235 },
+  /** Discover's outer halo: Learn's halo lands on it. */
+  lens: { x: 500, y: 300, r: 170 },
+  /** Learn's halo. */
+  loop: { x: 500, y: 300, r: 200 },
+  /** Each stage's orbit: centre and the ellipse's height over its width. */
+  orbit: [
+    [500, 300, 1],
+    [500, 300, 1],
+    [500, 300, 1],
+    [500, 382, 0.18],
+    [440, 420, 0.3],
+    [500, 300, 1],
+    [500, 300, 1],
+  ] as readonly (readonly [number, number, number])[],
+  /** Research's stack and Track's baseline. */
+  stack: { y: 300 },
+  base: { y: 432 },
+  spark: { x: 500, y: 172 },
 } as const;
 
 export interface StagePoints {
@@ -171,17 +190,6 @@ function fill(x: number, y: number, w: number, h: number, inside: (px: number, p
 const rectFill = (x: number, y: number, w: number, h: number) => fill(x, y, w, h);
 const disc = (cx: number, cy: number, r: number) => fill(cx - r, cy - r, r * 2, r * 2, (px, py) => (px - cx) ** 2 + (py - cy) ** 2 <= r * r);
 
-/** A dense node: dots that crowd toward the centre. */
-function cluster(cx: number, cy: number, r: number): Draw {
-  return (n, out, rnd) => {
-    for (let i = 0; i < n; i++) {
-      const a = (i * 2.399963) + rnd() * 0.3; // golden-angle spiral
-      const d = r * Math.sqrt((i + 0.5) / n) ** 1.3;
-      out.push(cx + Math.cos(a) * d, cy + Math.sin(a) * d);
-    }
-  };
-}
-
 function polygonFill(poly: readonly Pt[]): Draw {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const [x, y] of poly) {
@@ -197,27 +205,6 @@ function polygonFill(poly: readonly Pt[]): Draw {
     return c;
   };
   return fill(x0, y0, x1 - x0, y1 - y0, inside);
-}
-
-/** A line of "text": short word-blocks with gaps. */
-function textLine(x: number, y: number, w: number, rndSeed: number, h = 6): Draw {
-  const r = mulberry32(rndSeed);
-  const words: [number, number][] = [];
-  let cx = x;
-  while (cx < x + w - 10) {
-    const ww = Math.min(14 + r() * 46, x + w - cx);
-    words.push([cx, ww]);
-    cx += ww + 9;
-  }
-  const total = words.reduce((s, [, ww]) => s + ww, 0);
-  return (n, out, rnd) => {
-    let used = 0;
-    words.forEach(([wx, ww], i) => {
-      const k = i === words.length - 1 ? n - used : Math.round((n * ww) / total);
-      used += k;
-      rectFill(wx, y - h / 2, ww, h)(k, out, rnd);
-    });
-  };
 }
 
 /* ── Stage authoring ───────────────────────────────────────────────────── */
@@ -264,175 +251,231 @@ function compose(items: Item[], n: number, _dustShare: number, seed: number): St
   return { data: out.data, tags: out.tags };
 }
 
-/* 1 · Discover — a lens over a network of businesses. */
-function discover(n: number): StagePoints {
-  const r = mulberry32(101);
-  const nodes: [number, number, number][] = [];
-  for (let tries = 0; nodes.length < 52 && tries < 4000; tries++) {
-    const x = 40 + r() * 920;
-    const y = 40 + r() * 520;
-    if (nodes.every(([nx, ny]) => Math.hypot(nx - x, ny - y) > 78)) nodes.push([x, y, 6 + r() * 9]);
-  }
-  const { x: lx, y: ly, r: lr } = GEOM.lens;
-  const edges: Item[] = [];
-  nodes.forEach(([x, y], i) => {
-    nodes.slice(i + 1).forEach(([x2, y2]) => {
-      if (Math.hypot(x2 - x, y2 - y) < 150) edges.push({ share: 0.0018 * Math.hypot(x2 - x, y2 - y) / 100, draw: line([x, y], [x2, y2], 1.2), weight: 0.45 });
+/* ── Icon helpers ──────────────────────────────────────────────────────── */
+
+/** Keep only the dots of `draw` for which `keep` holds, still exactly n of them. */
+function clipped(draw: Draw, keep: (x: number, y: number) => boolean): Draw {
+  return (n, out, rnd) => {
+    if (n <= 0) return;
+    // Oversample, keep what passes, then take an even stride through it:
+    // primitives emit their dots in order along the shape, so taking the
+    // first n would fill one end and leave the other bare.
+    const tmp = new Sink(n * 4);
+    draw(n * 4, tmp, rnd);
+    const kept: number[] = [];
+    for (let i = 0; i < tmp.n; i++) if (keep(tmp.data[i * 4]!, tmp.data[i * 4 + 1]!)) kept.push(i);
+    const m = Math.min(n, kept.length);
+    for (let j = 0; j < m; j++) {
+      const i = kept[Math.floor((j * kept.length) / m)]!;
+      out.push(tmp.data[i * 4]!, tmp.data[i * 4 + 1]!);
+    }
+  };
+}
+
+/** A ring broken into `dashes` runs, each `duty` of its slot. */
+function dashedRing(cx: number, cy: number, r: number, dashes: number, duty: number, thick = 3, ry = r, a0 = 0): Draw {
+  const parts = Array.from({ length: dashes }, (_, i) => {
+    const a = a0 + (i * Math.PI * 2) / dashes;
+    return polyline(arcPts(cx, cy, r, a, a + (duty * Math.PI * 2) / dashes, ry), thick);
+  });
+  return (n, out, rnd) => {
+    let used = 0;
+    parts.forEach((p, i) => {
+      const k = i === parts.length - 1 ? n - used : Math.round(n / parts.length);
+      used += k;
+      p(k, out, rnd);
     });
+  };
+}
+
+/** Inside a convex or concave polygon. */
+function inPoly(poly: readonly Pt[], px: number, py: number) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i]!;
+    const [xj, yj] = poly[j]!;
+    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+
+function hexPts(cx: number, cy: number, r: number): Pt[] {
+  return Array.from({ length: 6 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 3;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r] as Pt;
   });
-  const nodeItems: Item[] = nodes.map(([x, y, s]) => ({ share: 0.0035 * s, draw: cluster(x, y, s), weight: 0.6 }));
-  // Inside the lens: the nodes under it, drawn at 1.6×, at full weight. One is found.
-  const under = nodes.filter(([x, y]) => Math.hypot(x - lx, y - ly) < lr * 0.8);
-  const found = under.reduce<[number, number, number] | null>((best, nd) => (!best || Math.hypot(nd[0] - lx, nd[1] - ly) < Math.hypot(best[0] - lx, best[1] - ly) ? nd : best), null);
-  const magnified: Item[] = under.map((nd) => {
-    const mx = lx + (nd[0] - lx) * 1.6;
-    const my = ly + (nd[1] - ly) * 1.6;
-    const isFound = nd === found;
-    return { share: isFound ? 0.04 : 0.03, draw: cluster(mx, my, Math.min(nd[2] * 1.6, lr * 0.5)), flags: FLAG_MOVER | (isFound ? FLAG_ACCENT : 0), weight: 1 };
+}
+
+/** A four-pointed spark. */
+function starPts(cx: number, cy: number, r: number, waist = 0.22): Pt[] {
+  return Array.from({ length: 8 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 4;
+    const d = i % 2 === 0 ? r : r * waist;
+    return [cx + Math.cos(a) * d, cy + Math.sin(a) * d] as Pt;
   });
-  const hx = lx + Math.cos(Math.PI / 4) * lr;
-  const hy = ly + Math.sin(Math.PI / 4) * lr;
+}
+
+/* 1 · Discover — a lens in widening halos: every source, searched. */
+function discover(n: number): StagePoints {
+  const lx = 480, ly = 280, lr = 76;
+  const hx = lx + Math.cos(Math.PI / 4) * (lr + 6);
+  const hy = ly + Math.sin(Math.PI / 4) * (lr + 6);
+  const { x: cx, y: cy, r: R } = GEOM.lens;
   return compose(
     [
-      ...nodeItems,
-      ...edges,
-      ...magnified,
-      { share: 0.13, draw: ring(lx, ly, lr, 5), flags: FLAG_MOVER, weight: 1, tag: TAG_RING },
-      { share: 0.05, draw: line([hx, hy], [hx + 75, hy + 75], 11), flags: FLAG_MOVER, weight: 0.9 },
+      { share: 0.2, draw: ring(lx, ly, lr, 9), flags: FLAG_MOVER, weight: 1 },
+      { share: 0.06, draw: disc(lx, ly, lr - 12), flags: FLAG_MOVER, weight: 0.16 },
+      { share: 0.09, draw: line([hx, hy], [hx + 66, hy + 66], 15), flags: FLAG_MOVER, weight: 1 },
+      { share: 0.13, draw: ring(cx, cy, R, 3), weight: 0.5, tag: TAG_RING },
+      { share: 0.13, draw: dashedRing(cx, cy, 212, 44, 0.45, 3), flags: FLAG_ORBIT, weight: 0.34 },
+      { share: 0.1, draw: dashedRing(cx, cy, 250, 30, 0.25, 2.5), flags: FLAG_ORBIT, weight: 0.22 },
+      { share: 0.25, draw: clipped(disc(cx, cy, R - 8), (x, y) => Math.hypot(x - lx, y - ly) > lr + 14 && Math.hypot(x - hx - 33, y - hy - 33) > 30), weight: 0.1 },
     ],
     n,
-    0.1,
+    0,
     1,
   );
 }
 
-/* 2 · Qualify — a checklist that ticks itself. */
+/* 2 · Research — three layers of a page, read and stacked. */
+function research(n: number): StagePoints {
+  const W = 165, H = 82;
+  const ys = [GEOM.stack.y - 86, GEOM.stack.y, GEOM.stack.y + 86];
+  const rh = (y: number): Pt[] => [[500, y - H], [500 + W, y], [500, y + H], [500 - W, y]];
+  const above = (k: number) => (x: number, y: number) => {
+    for (let j = 0; j < k; j++) if (inPoly(rh(ys[j]!), x, y + 10)) return false;
+    return true;
+  };
+  const items: Item[] = [];
+  ys.forEach((y, k) => {
+    const poly = rh(y);
+    const fillW = [0.62, 0.36, 0.22][k]!;
+    const lineW = [1, 0.75, 0.55][k]!;
+    items.push({ share: [0.3, 0.16, 0.12][k]!, draw: clipped(polygonFill(poly), above(k)), flags: FLAG_MOVER, weight: fillW });
+    items.push({ share: [0.12, 0.08, 0.07][k]!, draw: clipped(polyline(poly, 4, true), above(k)), flags: FLAG_MOVER, weight: lineW });
+    // The layer's edge, a thin slab under its front.
+    items.push({ share: 0.035, draw: clipped(polyline([[500 - W, y + 6], [500, y + H + 6], [500 + W, y + 6]], 3), above(k)), flags: FLAG_MOVER, weight: lineW * 0.6 });
+  });
+  return compose(items, n, 0, 2);
+}
+
+/* 3 · Qualify — a hexagon seal, and the tick that earns it. */
 function qualify(n: number): StagePoints {
-  const items: Item[] = [];
-  for (let i = 0; i < 4; i++) {
-    const y = 150 + i * 100;
-    const ticked = i < 3;
-    items.push({ share: 0.06, draw: rectLine(300, y - 25, 50, 50, 4), weight: ticked ? 1 : 0.6 });
-    items.push({ share: 0.1, draw: textLine(385, y - 6, 300 - i * 25, 900 + i), weight: ticked ? 0.75 : 0.4 });
-    items.push({ share: 0.05, draw: textLine(385, y + 12, 170, 950 + i, 4), weight: ticked ? 0.5 : 0.3 });
-    if (ticked) items.push({ share: 0.005, draw: polyline([[310, y], [322, y + 13], [342, y - 14]], 5), flags: FLAG_ACCENT | FLAG_REVEAL * (i + 1), weight: 1 });
-  }
-  return compose(items, n, 0.15, 2);
-}
-
-/* 3 · Enrich — a profile card with data around it. */
-function enrich(n: number): StagePoints {
-  const cx = 500, cy = 300;
-  const items: Item[] = [
-    { share: 0.11, draw: rectLine(cx - 130, cy - 85, 260, 170, 4), weight: 1 },
-    { share: 0.04, draw: ring(cx - 85, cy - 35, 26, 4), weight: 1 },
-    { share: 0.015, draw: disc(cx - 85, cy - 35, 10), flags: FLAG_ACCENT, weight: 1 },
-    { share: 0.05, draw: textLine(cx - 45, cy - 45, 150, 31), weight: 0.8 },
-    { share: 0.04, draw: textLine(cx - 45, cy - 25, 110, 32, 5), weight: 0.55 },
-    { share: 0.07, draw: textLine(cx - 105, cy + 25, 210, 33), weight: 0.6 },
-    { share: 0.05, draw: textLine(cx - 105, cy + 50, 160, 34), weight: 0.5 },
-  ];
-  const R = 235;
-  const glyphs: ((x: number, y: number) => Item[])[] = [
-    (x, y) => [{ share: 0.02, draw: ring(x, y, 16, 3) }, { share: 0.01, draw: ring(x + 2, y, 6, 3) }], // @
-    (x, y) => [{ share: 0.02, draw: ring(x, y, 18, 3) }, { share: 0.012, draw: ring(x, y, 7, 2.5, 18) }, { share: 0.008, draw: line([x - 18, y], [x + 18, y], 2) }], // globe
-    (x, y) => [0, 1, 2].map((k) => ({ share: 0.01, draw: rectFill(x - 15 + k * 12, y + 14 - (k + 1) * 9, 7, (k + 1) * 9) })), // chart stub
-    (x, y) => [{ share: 0.015, draw: ring(x, y - 6, 11, 3) }, { share: 0.01, draw: polyline([[x - 10, y], [x, y + 18], [x + 10, y]], 3) }], // pin
-    (x, y) => [{ share: 0.012, draw: ring(x, y - 9, 8, 3) }, { share: 0.015, draw: arc(x, y + 16, 16, Math.PI, Math.PI * 2, 3) }], // person
-    (x, y) => [{ share: 0.02, draw: rectLine(x - 16, y - 12, 32, 24, 3) }, { share: 0.008, draw: polyline([[x - 16, y - 12], [x, y + 2], [x + 16, y - 12]], 2) }], // mail
-    (x, y) => [{ share: 0.02, draw: rectLine(x - 14, y - 16, 28, 32, 3) }, { share: 0.01, draw: textLine(x - 9, y - 4, 18, 77, 3) }], // document
-  ];
-  glyphs.forEach((g, i) => {
-    const a = -Math.PI / 2 + (i * Math.PI * 2) / glyphs.length + 0.2;
-    const gx = cx + Math.cos(a) * R * 1.25;
-    const gy = cy + Math.sin(a) * R * 0.95;
-    items.push(...g(gx, gy).map((it) => ({ weight: 0.85, ...it })));
-    const ex = cx + Math.cos(a) * 160;
-    const ey = cy + Math.sin(a) * 110;
-    items.push({ share: 0.022, draw: line([ex, ey], [gx - Math.cos(a) * 28, gy - Math.sin(a) * 28], 1.5), flags: FLAG_MOVER, weight: 0.45 });
-  });
-  return compose(items, n, 0.12, 3);
-}
-
-/* 4 · Prioritise — ranked bars and a target locking on. */
-function prioritise(n: number): StagePoints {
-  const items: Item[] = [];
-  const widths = [420, 350, 280, 210, 140];
-  widths.forEach((w, i) => {
-    const y = 170 + i * 70;
-    items.push({ share: 0.05 * (w / 420) + 0.03, draw: rectLine(280, y, w, 26, 3), weight: i === 0 ? 1 : 0.75 - i * 0.07 });
-    items.push({ share: 0.07 * (w / 420), draw: rectFill(284, y + 4, w - 8, 18), weight: i === 0 ? 0.6 : 0.35 });
-    items.push({ share: 0.006, draw: disc(250, y + 13, 6), flags: i === 0 ? FLAG_ACCENT : 0, weight: i === 0 ? 1 : 0.6 });
-  });
-  const { x: tx, y: ty } = GEOM.target;
-  [22, 40, 58].forEach((r, i) => items.push({ share: 0.04 + i * 0.012, draw: ring(tx, ty, r, 3), flags: FLAG_MOVER, weight: 0.95 - i * 0.15 }));
-  items.push({ share: 0.008, draw: disc(tx, ty, 5), flags: FLAG_MOVER | FLAG_ACCENT, weight: 1 });
-  return compose(items, n, 0.13, 4);
-}
-
-/* 5 · Reach Out — a paper plane between two businesses. */
-function building(x: number, y: number): Item[] {
-  const items: Item[] = [
-    { share: 0.06, draw: rectLine(x - 45, y - 60, 90, 120, 4), weight: 0.95 },
-    { share: 0.02, draw: polyline([[x - 50, y - 60], [x, y - 92], [x + 50, y - 60]], 4), weight: 0.95 },
-  ];
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) items.push({ share: 0.0035, draw: rectFill(x - 30 + c * 22, y - 42 + r * 28, 12, 14), weight: 0.6 });
-  items.push({ share: 0.006, draw: rectFill(x - 9, y + 30, 18, 30), weight: 0.7 });
-  return items;
-}
-function reachOut(n: number): StagePoints {
-  const { a, c, b } = GEOM.path;
-  const mid = quad(a, c, b, 2)[1]!; // t = 0.5
-  // The plane, pointing along the path's tangent at its midpoint (horizontal there).
-  const plane: Pt[] = [[mid[0] + 34, mid[1]], [mid[0] - 26, mid[1] - 20], [mid[0] - 14, mid[1]], [mid[0] - 26, mid[1] + 18]];
+  const c = 300;
+  const tick: Pt[] = [[436, 302], [482, 348], [568, 254]];
   return compose(
     [
-      ...building(200, 360),
-      ...building(800, 360),
-      { share: 0.09, draw: polyline(quad(a, c, b), 2), weight: 0.45 },
-      { share: 0.006, draw: polygonFill(plane), flags: FLAG_MOVER | FLAG_ACCENT, weight: 1 },
-      { share: 0.03, draw: polyline(plane, 3, true), flags: FLAG_MOVER, weight: 1 },
-      { share: 0.02, draw: line([mid[0] - 30, mid[1]], [mid[0] - 95, mid[1]], 10), flags: FLAG_MOVER, weight: 0.3 },
+      { share: 0.26, draw: polyline(hexPts(500, c, 150), 8, true), flags: FLAG_MOVER, weight: 1 },
+      { share: 0.09, draw: polyline(hexPts(500, c, 126), 2.5, true), flags: FLAG_MOVER, weight: 0.4 },
+      { share: 0.17, draw: polygonFill(hexPts(500, c, 120)), weight: 0.13 },
+      { share: 0.14, draw: polyline(tick, 15), flags: FLAG_MOVER, weight: 1 },
+      { share: 0.12, draw: dashedRing(500, c, 205, 54, 0.4, 3), flags: FLAG_ORBIT, weight: 0.32 },
+      { share: 0.08, draw: dashedRing(500, c, 245, 36, 0.22, 2), flags: FLAG_ORBIT, weight: 0.2 },
     ],
     n,
-    0.12,
+    0,
+    3,
+  );
+}
+
+/* 4 · Find contacts — three people, the one who decides in front. */
+function person(x: number, headY: number, hr: number, sr: number, baseY: number, w: number, keep: (x: number, y: number) => boolean = () => true): Item[] {
+  const shoulders = (px: number, py: number) => py <= baseY && Math.hypot(px - x, py - baseY) <= sr;
+  return [
+    { share: 0.06 * w, draw: clipped(ring(x, headY, hr, 7), keep), weight: w },
+    { share: 0.05 * w, draw: clipped(disc(x, headY, hr - 9), keep), weight: w * 0.45 },
+    { share: 0.08 * w, draw: clipped(arc(x, baseY, sr, Math.PI, Math.PI * 2, 7), keep), weight: w },
+    { share: 0.08 * w, draw: clipped(fill(x - sr, baseY - sr, sr * 2, sr, shoulders), (px, py) => keep(px, py) && Math.hypot(px - x, py - baseY) < sr - 10), weight: w * 0.4 },
+  ];
+}
+function contacts(n: number): StagePoints {
+  const [ox, oy, k] = GEOM.orbit[3]!;
+  const front = (x: number, y: number) => !(Math.hypot(x - 500, y - 372) < 104 && y <= 372) && Math.hypot(x - 500, y - 212) > 52;
+  return compose(
+    [
+      ...person(500, 212, 44, 100, 372, 1),
+      ...person(388, 248, 32, 72, 372, 0.62, front),
+      ...person(612, 248, 32, 72, 372, 0.62, front),
+      { share: 0.16, draw: dashedRing(ox, oy, 240, 64, 0.55, 5, 240 * k), flags: FLAG_ORBIT, weight: 0.8 },
+      { share: 0.07, draw: clipped(dashedRing(500, 360, 236, 40, 0.4, 3), (_, y) => y < 340), weight: 0.32 },
+      { share: 0.05, draw: clipped(dashedRing(500, 360, 276, 30, 0.25, 2), (_, y) => y < 330), weight: 0.2 },
+    ],
+    n,
+    0,
+    4,
+  );
+}
+
+/* 5 · Reach out — a paper plane, leaving its trail. */
+function reachOut(n: number): StagePoints {
+  const N: Pt = [672, 172];
+  const A: Pt = [360, 268];
+  const F: Pt = [492, 296];
+  const B: Pt = [548, 392];
+  const K: Pt = [520, 318];
+  const [ox, oy, k] = GEOM.orbit[4]!;
+  const notPlane = (x: number, y: number) => !inPoly([N, A, F], x, y) && !inPoly([N, F, B], x, y);
+  return compose(
+    [
+      { share: 0.2, draw: polygonFill([N, A, F]), flags: FLAG_MOVER, weight: 0.5 },
+      { share: 0.12, draw: polyline([N, A, F], 5, true), flags: FLAG_MOVER, weight: 1 },
+      { share: 0.12, draw: polygonFill([N, F, B]), flags: FLAG_MOVER, weight: 0.3 },
+      { share: 0.08, draw: polyline([F, B, N], 4), flags: FLAG_MOVER, weight: 0.85 },
+      { share: 0.04, draw: line(F, K, 4), flags: FLAG_MOVER, weight: 0.9 },
+      { share: 0.16, draw: clipped(dashedRing(ox, oy, 175, 56, 0.5, 4, 175 * k, 0.3), notPlane), flags: FLAG_ORBIT, weight: 0.55 },
+      { share: 0.06, draw: clipped(dashedRing(ox, oy, 215, 40, 0.3, 2.5, 215 * k, 0.3), notPlane), flags: FLAG_ORBIT, weight: 0.25 },
+    ],
+    n,
+    0,
     5,
   );
 }
 
-/* 6 · Track — a chart above a pipeline. */
+/* 6 · Track — three bars rising, and the line that follows them. */
 function track(n: number): StagePoints {
-  const tops: Pt[] = [[290, 330], [370, 300], [450, 310], [530, 250], [610, 215], [690, 160]];
-  const items: Item[] = [
-    { share: 0.07, draw: polyline([[250, 110], [250, 380], [740, 380]], 3), weight: 0.8 },
-    { share: 0.09, draw: polygonFill([[250, 380], ...tops.map(([x, y]) => [x, y + 6] as Pt), [690, 380]]), weight: 0.28 },
-    { share: 0.08, draw: polyline(tops, 3), weight: 1 },
-  ];
-  tops.forEach(([x, y], i) => items.push({ share: 0.025, draw: rectLine(x - 14, y + 18, 28, 362 - y, 2), weight: 0.45 + i * 0.05 }));
-  items.push({ share: 0.012, draw: disc(700, 150, 9), flags: FLAG_MOVER | FLAG_ACCENT, weight: 1 });
-  for (let i = 0; i < 5; i++) items.push({ share: 0.035, draw: rectLine(258 + i * 100, 430, 84, 44, 3), weight: 0.7 });
-  // A few packets travelling the pipeline, left to right.
-  [300, 430, 560, 690].forEach((x) => items.push({ share: 0.008, draw: cluster(x, 452, 6), flags: FLAG_MOVER, weight: 0.95 }));
-  return compose(items, n, 0.13, 6);
+  const y0 = GEOM.base.y;
+  const bars: [number, number][] = [[388, 92], [480, 150], [572, 214]];
+  const items: Item[] = [{ share: 0.05, draw: line([320, y0 + 4], [680, y0 + 4], 2.5), weight: 0.32 }];
+  bars.forEach(([x, h], i) => {
+    items.push({ share: 0.1 + i * 0.03, draw: rectFill(x - 27, y0 - h, 54, h), flags: FLAG_MOVER, weight: 0.42 + i * 0.12 });
+    items.push({ share: 0.04 + i * 0.01, draw: rectLine(x - 27, y0 - h, 54, h, 3), flags: FLAG_MOVER, weight: 0.7 + i * 0.1 });
+  });
+  const pts: Pt[] = [[380, 292], [470, 236], [548, 262], [652, 150]];
+  items.push({ share: 0.1, draw: polyline(pts, 4), weight: 0.85 });
+  pts.forEach(([x, y], i) => {
+    items.push({ share: 0.035, draw: ring(x, y, 15, 5), weight: 1 });
+    items.push({ share: 0.012, draw: disc(x, y, 6), weight: i === pts.length - 1 ? 1 : 0.8 });
+  });
+  return compose(items, n, 0, 6);
 }
 
-/* 7 · Learn — a neural network inside a turning loop. */
+/* 7 · Learn — an open book, and the spark of what it taught. */
+function page(side: 1 | -1): { outline: Pt[]; inside: (x: number, y: number) => boolean } {
+  const s = (x: number) => 500 + side * x;
+  const top = quad([s(0), 282], [s(80), 244], [s(172), 256], 24);
+  const bottom = quad([s(172), 402], [s(80), 388], [s(0), 422], 24);
+  const outline: Pt[] = [...top, ...bottom];
+  return { outline, inside: (x, y) => inPoly(outline, x, y) };
+}
 function learn(n: number): StagePoints {
-  const { x: cx, y: cy, r: R } = GEOM.loop;
-  const layers = [[380, 4], [500, 5], [620, 4]] as const;
-  const nodes: Pt[][] = layers.map(([x, k]) => Array.from({ length: k }, (_, i) => [x, cy + (i - (k - 1) / 2) * 52] as Pt));
-  const items: Item[] = [
-    { share: 0.06, draw: ring(cx - 55, cy - 8, 125, 3, 120), weight: 0.45 },
-    { share: 0.06, draw: ring(cx + 55, cy + 8, 125, 3, 120), weight: 0.45 },
-  ];
-  nodes.flat().forEach(([x, y]) => items.push({ share: 0.012, draw: cluster(x, y, 11), weight: 1 }));
-  for (let l = 0; l < 2; l++) for (const p of nodes[l]!) for (const q of nodes[l + 1]!) items.push({ share: 0.0035, draw: line(p, q, 1.2), weight: 0.4 });
-  // The loop, with its arrowhead at the top: its ring becomes Discover's lens.
-  items.push({ share: 0.15, draw: arc(cx, cy, R, -Math.PI / 2 + 0.25, Math.PI * 1.5 - 0.05, 5), flags: FLAG_MOVER, weight: 0.95, tag: TAG_RING });
-  const ax = cx + Math.cos(-Math.PI / 2 + 0.25) * R;
-  const ay = cy + Math.sin(-Math.PI / 2 + 0.25) * R;
-  items.push({ share: 0.01, draw: polygonFill([[ax + 20, ay + 2], [ax - 6, ay - 18], [ax - 2, ay + 22]]), flags: FLAG_MOVER | FLAG_ACCENT, weight: 1 });
-  return compose(items, n, 0.12, 7);
+  const L = page(-1);
+  const R = page(1);
+  const { x: sx, y: sy } = GEOM.spark;
+  const { x: cx, y: cy, r } = GEOM.loop;
+  const items: Item[] = [];
+  [L, R].forEach((p) => {
+    items.push({ share: 0.2, draw: fill(320, 240, 360, 190, p.inside), weight: 0.48 });
+    items.push({ share: 0.1, draw: polyline(p.outline, 5, true), weight: 1 });
+  });
+  // The pages under the page, a quiet second edge.
+  items.push({ share: 0.05, draw: polyline(quad([322, 414], [410, 404], [500, 438], 24), 3), weight: 0.4 });
+  items.push({ share: 0.05, draw: polyline(quad([678, 414], [590, 404], [500, 438], 24), 3), weight: 0.4 });
+  items.push({ share: 0.03, draw: line([500, 282], [500, 424], 4), weight: 0.9 });
+  items.push({ share: 0.05, draw: polygonFill(starPts(sx, sy, 32)), flags: FLAG_MOVER, weight: 1 });
+  items.push({ share: 0.03, draw: ring(sx, sy, 46, 2), flags: FLAG_MOVER, weight: 0.25 });
+  items.push({ share: 0.15, draw: ring(cx, cy, r, 3), weight: 0.34, tag: TAG_RING });
+  items.push({ share: 0.07, draw: dashedRing(cx, cy, 240, 40, 0.3, 2), flags: FLAG_ORBIT, weight: 0.2 });
+  return compose(items, n, 0, 7);
 }
 
-export const STAGES: readonly ((n: number) => StagePoints)[] = [discover, qualify, enrich, prioritise, reachOut, track, learn];
+export const STAGES: readonly ((n: number) => StagePoints)[] = [discover, research, qualify, contacts, reachOut, track, learn];

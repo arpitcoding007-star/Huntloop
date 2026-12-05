@@ -8,28 +8,6 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator(".mess[data-ready]")).toBeVisible();
 });
 
-test("the dial opens on a reason and moves to the next one", async ({ page }) => {
-  const company = page.getByTestId("dial-company");
-  await expect(company).toContainText("Northwind Systems");
-  await page.getByRole("button", { name: "Next company with a reason" }).click();
-  await expect(company).toContainText("Vertex Labs");
-  await page.getByRole("slider", { name: "Example companies" }).press("ArrowRight");
-  await expect(company).toContainText("No reason yet");
-});
-
-test("the dial turns when dragged", async ({ page }) => {
-  const dial = page.getByRole("slider", { name: "Example companies" });
-  // In How it works since 5 Dec 2026, below the fold.
-  await dial.scrollIntoViewIfNeeded();
-  const box = (await dial.boundingBox())!;
-  const y = box.y + 40;
-  await page.mouse.move(box.x + box.width * 0.7, y);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.3, y, { steps: 10 });
-  await page.mouse.up();
-  await expect(page.getByTestId("dial-company")).not.toContainText("Northwind");
-});
-
 test("one wheel gesture lands on the problem, and one returns", async ({ page, isMobile }) => {
   test.skip(isMobile, "touch screens use the browser's own snapping");
   const top = () => page.locator("#problem").evaluate((el) => Math.round(el.getBoundingClientRect().top));
@@ -102,20 +80,6 @@ test("the loop waits for a person, then closes", async ({ page }) => {
 test("pricing is on neither the page nor the nav: onboarding comes first", async ({ page }) => {
   await expect(page.locator("#pricing")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pricing" })).toHaveCount(0);
-});
-
-test("the dial turns by itself, and the pause button stops it", async ({ page }) => {
-  const company = page.getByTestId("dial-company");
-  await expect(company).toContainText("Northwind Systems");
-  /* It plays only while on screen, and it lives in How it works now. */
-  await company.scrollIntoViewIfNeeded();
-  /* First autoplay step after the idle wait (6s) and one interval (3.2s). */
-  await expect(company).not.toContainText("Northwind Systems", { timeout: 15000 });
-  await page.getByRole("button", { name: "Pause the examples" }).click();
-  const held = await company.textContent();
-  await page.waitForTimeout(7000);
-  await expect(company).toHaveText(held!);
-  await expect(page.getByRole("button", { name: "Play the examples" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("a benefit plays only while the mouse rests on it", async ({ page }) => {
