@@ -1,0 +1,84 @@
+/* The main call to action's rim light (owner, 6 Dec 2026, after a "let me
+   glow" reference): a point of light runs round the button's edge, white at
+   its heart with brand-blue tails, and a soft bloom outside it. Blue only,
+   the button keeps its own corners. Hover lifts the bloom; reduced motion
+   leaves the light resting on the top edge. Only the one main button of a
+   screen wears it, so it keeps meaning "start here". */
+
+@property --hl-glow-a {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.hl-glow {
+  position: relative;
+  --hl-glow-ring: conic-gradient(
+    from var(--hl-glow-a),
+    transparent 0% 58%,
+    rgb(63 99 189 / 0.55) 72%,
+    rgb(138 165 255) 82%,
+    #fff 87%,
+    rgb(138 165 255) 91%,
+    transparent 97% 100%
+  );
+  animation: hl-glow-run 4.2s linear infinite;
+}
+
+/* The hairline: the ring, cut to the button's edge. */
+.hl-glow::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--hl-glow-ring);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+/* The bloom: the same light, blurred, behind the button, so it fades out
+   freely (a mask would cut the blur off) and only shows past the edge. */
+.hl-glow::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--hl-glow-ring);
+  filter: blur(9px);
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity 0.3s var(--hl-ease-out, ease-out);
+}
+.hl-glow:hover::after,
+.hl-glow:focus-visible::after {
+  opacity: 1;
+}
+/* On a pale page white light vanishes: a deeper blue heart instead. */
+[data-theme="light"] .hl-glow {
+  --hl-glow-ring: conic-gradient(
+    from var(--hl-glow-a),
+    transparent 0% 58%,
+    rgb(63 99 189 / 0.5) 72%,
+    rgb(37 84 235) 82%,
+    rgb(190 208 255) 87%,
+    rgb(37 84 235) 91%,
+    transparent 97% 100%
+  );
+}
+
+@keyframes hl-glow-run {
+  to {
+    --hl-glow-a: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-glow {
+    animation: none;
+    /* The light's heart sits at 87% of the turn: 47deg puts it at the top. */
+    --hl-glow-a: 47deg;
+  }
+}

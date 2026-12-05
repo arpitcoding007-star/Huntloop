@@ -1,3 +1,4 @@
+import "./glow.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark, Button, ThemeToggle } from "@huntloop/ui";
@@ -97,7 +98,7 @@ export function SiteHeader({
           <ThemeToggle className="max-lg:hidden" />
           <MobileNav links={next ? links : [...links, { href: "/login", label: "Sign in" }]} />
           {next ? (
-            <Button variant="primary" size="lg" href={next.href} linkComponent={Link} className="h-10 px-4 text-body">
+            <Button variant="primary" size="lg" href={next.href} linkComponent={Link} className="hl-glow h-10 px-4 text-body">
               {next.label}
             </Button>
           ) : (
@@ -108,7 +109,7 @@ export function SiteHeader({
               >
                 Sign in
               </Link>
-              <Button variant="primary" size="lg" href="/signup" linkComponent={Link} className="h-10 px-4 text-body">
+              <Button variant="primary" size="lg" href="/signup" linkComponent={Link} className="hl-glow h-10 px-4 text-body">
                 <span className="max-sm:hidden">{CREATE}</span>
                 <span className="sm:hidden">Sign up</span>
               </Button>
