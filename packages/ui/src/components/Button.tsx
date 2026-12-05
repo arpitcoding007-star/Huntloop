@@ -172,7 +172,7 @@ export function Button({
       {done && doneNote && (
         <span
           aria-hidden
-          className="hl-bud flex max-w-64 items-center gap-1.5 rounded-[8px] bg-raised px-2.5 py-1 text-micro font-medium whitespace-nowrap text-fg shadow-raised"
+          className="hl-bud flex max-w-64 items-center gap-1.5 rounded-control bg-raised px-2.5 py-1 text-micro font-medium whitespace-nowrap text-fg shadow-raised"
         >
           <span className="size-1.5 shrink-0 rounded-full bg-done" />
           <span className="truncate">{doneNote}</span>

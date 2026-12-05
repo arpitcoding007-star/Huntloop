@@ -170,7 +170,7 @@ export function DataTable<T>({
                   <input
                     type="checkbox"
                     aria-label="Select all rows"
-                    className="relative z-[1]"
+                    className="relative z-(--hl-z-raised)"
                     checked={allSelected}
                     onChange={toggleAll}
                   />
@@ -302,7 +302,7 @@ export function DataTable<T>({
                           aria-label={`Select row ${id}`}
                           checked={isSelected}
                           onChange={() => toggleRow(id)}
-                          className="hl-focusable relative z-[1] size-4 cursor-pointer accent-[var(--hl-brand-vivid)]"
+                          className="hl-focusable relative z-(--hl-z-raised) size-4 cursor-pointer accent-[var(--hl-brand-vivid)]"
                         />
                       </label>
                     </td>

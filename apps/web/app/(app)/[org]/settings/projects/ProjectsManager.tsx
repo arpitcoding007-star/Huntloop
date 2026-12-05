@@ -70,7 +70,7 @@ function ColorPicker({ value, onChange, disabled, name }: { value: string; onCha
               className="sr-only"
               aria-label={c}
             />
-            <span aria-hidden className={`size-4 rounded-[3px] ${PROJECT_SWATCH[c]}`} />
+            <span aria-hidden className={`size-4 rounded-xs ${PROJECT_SWATCH[c]}`} />
           </label>
         ))}
       </div>
@@ -284,7 +284,7 @@ function ProjectRow({
     <li className="py-4">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 items-start gap-3">
-          <span aria-hidden className={`mt-1.5 size-2.5 shrink-0 rounded-[2px] ${PROJECT_SWATCH[project.color] ?? PROJECT_SWATCH.blue}`} />
+          <span aria-hidden className={`mt-1.5 size-2.5 shrink-0 rounded-xs ${PROJECT_SWATCH[project.color] ?? PROJECT_SWATCH.blue}`} />
           <div className="min-w-0">
             <p className="text-ui font-semibold text-fg">
               {project.name}

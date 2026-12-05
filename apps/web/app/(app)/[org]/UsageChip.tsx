@@ -71,7 +71,7 @@ export function UsageChip({
         aria-haspopup="dialog"
         onClick={() => setOpen((o) => !o)}
         className={[
-          "hl-focusable mr-1 inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] border px-2.5 text-caption transition-colors duration-(--hl-duration-fast)",
+          "hl-focusable mr-1 inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control border px-2.5 text-caption transition-colors duration-(--hl-duration-fast)",
           open ? "border-brand-border text-brand-text" : "border-line text-fg-secondary hover:bg-nav-hover hover:text-fg",
         ].join(" ")}
       >

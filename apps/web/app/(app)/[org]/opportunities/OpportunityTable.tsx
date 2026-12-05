@@ -637,10 +637,10 @@ export function OpportunityTable({
             <>
               <Button
                 size="sm"
-                variant={activeFilters > 0 ? "primary" : "secondary"}
+                variant={activeFilters ? "primary" : "secondary"}
                 icon={SlidersHorizontal}
                 aria-expanded={filtersOpen}
-                aria-label={`Filters${activeFilters > 0 ? ` (${activeFilters})` : ""}`}
+                aria-label={activeFilters ? `Filters (${activeFilters})` : "Filters"}
                 onClick={() => setFiltersOpen(true)}
                 className="lg:hidden"
               >

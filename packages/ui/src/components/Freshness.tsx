@@ -89,7 +89,7 @@ export function Freshness({ date, now, label, className }: FreshnessProps) {
         {elapsedLabel(days)}
       </time>
       {band === "stale" && (
-        <span className="rounded-[5px] border border-line px-1.5 text-micro font-semibold tracking-[0.06em] uppercase">
+        <span className="rounded-sm border border-line px-1.5 text-micro font-semibold tracking-[0.06em] uppercase">
           Stale
         </span>
       )}

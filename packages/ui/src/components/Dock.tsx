@@ -87,7 +87,7 @@ export function Dock({ tabs, activeKey, action, onActionMenu, hidden, linkCompon
       <div className="relative h-[calc(var(--hl-dock-h)+var(--hl-dock-notch))]">
         {/* The shadow, on its own: a filter or shadow on the glass itself
             would cut the blur off from the page behind it. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-1 bottom-0 h-(--hl-dock-h) rounded-[20px] shadow-(--hl-dock-shadow)" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-1 bottom-0 h-(--hl-dock-h) rounded-lg shadow-(--hl-dock-shadow)" />
         <div aria-hidden className="pointer-events-none absolute inset-0 flex">
           <div className="hl-dock-slab mt-(--hl-dock-notch) min-w-0 flex-1 rounded-l-[20px] border border-r-0 border-(--hl-dock-line)" />
           <div className="hl-dock-slab hl-dock-notch relative w-36 shrink-0">
@@ -122,17 +122,17 @@ function Tab({ tab, active, Link }: { tab: DockTab; active: boolean; Link: LinkC
         {count > 0 && (
           <span
             key={count}
-            className="hl-badge-pop absolute -top-2 left-3.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[6px] bg-(--hl-dock-key) px-1 text-[10px] leading-none font-semibold text-white shadow-[0_2px_8px_-2px_var(--hl-dock-key)]"
+            className="hl-badge-pop absolute -top-2 left-3.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-sm bg-(--hl-dock-key) px-1 text-micro leading-none font-semibold text-white shadow-[0_2px_8px_-2px_var(--hl-dock-key)]"
           >
             {count > 99 ? "99+" : count}
           </span>
         )}
       </span>
-      <span className="text-[11px] leading-none font-medium">{tab.label}</span>
+      <span className="text-micro leading-none font-medium">{tab.label}</span>
     </>
   );
   const cls = cn(
-    "hl-focusable hl-press relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-[12px]",
+    "hl-focusable hl-press relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-md",
     active ? "text-brand-text" : "text-fg-muted active:text-fg",
   );
   const a11y = count > 0 ? `${tab.label}, ${count} waiting` : tab.label;
@@ -211,16 +211,16 @@ function ActionKey({ action, onMenu, Link }: { action: DockAction; onMenu?: () =
     <>
       <span
         key={action.label}
-        className="hl-dock-key flex size-[46px] items-center justify-center rounded-[14px] bg-(--hl-dock-key) bg-[linear-gradient(180deg,rgb(255_255_255/0.22),transparent_60%)] text-white shadow-(--hl-dock-key-shadow)"
+        className="hl-dock-key flex size-[46px] items-center justify-center rounded-callout bg-(--hl-dock-key) bg-[linear-gradient(180deg,rgb(255_255_255/0.22),transparent_60%)] text-white shadow-(--hl-dock-key-shadow)"
       >
         <Icon className="size-[22px]" strokeWidth={1.9} />
       </span>
-      <span key={`l-${action.label}`} className="hl-enter-fade max-w-full truncate px-0.5 text-[11px] leading-none font-semibold text-fg">
+      <span key={`l-${action.label}`} className="hl-enter-fade max-w-full truncate px-0.5 text-micro leading-none font-semibold text-fg">
         {action.label}
       </span>
     </>
   );
-  const cls = "hl-focusable hl-press relative -mt-2 flex select-none flex-col items-center gap-1 rounded-[14px] [-webkit-touch-callout:none]";
+  const cls = "hl-focusable hl-press relative -mt-2 flex select-none flex-col items-center gap-1 rounded-callout [-webkit-touch-callout:none]";
   const name = action.description ?? action.label;
   const described = onMenu ? "Hold for everything you can create" : undefined;
   if (action.href) {

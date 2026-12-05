@@ -37,7 +37,7 @@ export function ChangesCard({
       aria-label={`${n} ${n === 1 ? one : many}`}
       className="hl-focusable flex min-w-0 flex-col rounded-md py-2 transition-colors duration-(--hl-duration-fast) hover:bg-hover lg:-mx-3 lg:px-3"
     >
-      <span className="hl-tabular text-heading leading-7 font-semibold text-fg max-lg:text-[26px] max-lg:leading-8">{n}</span>
+      <span className="hl-tabular text-heading leading-7 font-semibold text-fg max-lg:text-metric-sm max-lg:leading-8">{n}</span>
       <span className="truncate text-caption text-fg-muted">
         <span className="max-lg:hidden">{n === 1 ? one : many}</span>
         <span className="lg:hidden">{short}</span>

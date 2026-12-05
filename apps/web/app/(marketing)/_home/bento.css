@@ -13,9 +13,9 @@
 
 .hm .bx {
   --gap: 14px;
-  /* One height for every card, open or not, sized so the bar, the row and
-     its note sit in one screen under the site's header. */
-  --h: clamp(360px, 100svh - 250px, 456px);
+  /* One height for every card, open or not, sized so the row and its note
+     sit in one screen under the site's header. */
+  --h: clamp(380px, 100svh - 210px, 476px);
   --r: 14px;
   --ease: var(--hl-ease-emphasis);
   /* The row moves on a spring: places and widths settle with one small
@@ -39,183 +39,34 @@
   }
 
   /* Pause and off-screen stop every clock, scene and hand-off together. */
-  &[data-hold] :is(.tick, .hls s, .sw *, .sw *::before, .sw *::after, .lk .k, .lk b, .orb *) {
+  &[data-hold] :is(.tick, .sw *, .sw *::before, .sw *::after, .lk .k, .lk b) {
     animation-play-state: paused !important;
   }
 
-  /* ── The bar: the loop's memory, its seven stages, and the controls ── */
-  .bxh {
+  /* ── Under the row: the note, and pause ── */
+  .bxf {
     display: flex;
     align-items: center;
-    gap: 12px 22px;
-    min-height: 64px;
-    padding: 10px 12px 10px 14px;
-    border: 1px solid var(--hl-border-default);
-    border-radius: var(--r);
-    background: var(--hl-surface);
-    box-shadow: var(--hl-shadow-card);
-  }
-  .hbr {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 12px;
-    /* Wide enough for the longest status, so nothing beside it moves. */
-    width: 236px;
-  }
-  .hbr b {
-    display: block;
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-  .hst {
-    display: block;
-    overflow: hidden;
-    color: var(--hl-text-muted);
-    font-size: 13px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /* The loop's memory, as the bar's mark: a ring per completed round
-     around the logo, brighter where a person's rule was on, and the
-     current round drawing round the outside. */
-  .orb {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    overflow: visible;
-  }
-  .orb circle {
-    fill: none;
-    vector-effect: non-scaling-stroke;
-  }
-  .orb .mem {
-    stroke: color-mix(in srgb, var(--hl-brand-vivid) 45%, transparent);
-    stroke-width: 1;
-    stroke-dasharray: 1;
-    animation: bx-draw1 1.1s var(--ease) backwards;
-  }
-  .orb .mem.rule {
-    stroke: var(--hl-brand-vivid);
-    stroke-width: 1.5;
-  }
-  .orb .trk {
-    stroke: var(--hl-border-default);
-    stroke-width: 1;
-  }
-  .orb .prg {
-    stroke: var(--hl-text);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-dasharray: 1;
-    transition: stroke-dashoffset 0.85s var(--ease);
-  }
-  .orb .trv {
-    transition: transform 0.85s var(--hl-spring);
-  }
-  .orb .trv circle {
-    fill: var(--hl-brand-vivid);
-  }
-
-  /* The seven stages as one segmented rail: the open segment fills with
-     the stage's clock, the ones passed this round stay lit. */
-  .hls {
-    display: grid;
-    flex: 1;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 6px;
-    min-width: 0;
-  }
-  .hls button {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: 6px;
-    width: 100%;
-    padding: 6px 6px 8px;
-    border-radius: 8px;
-    color: var(--hl-text-muted);
-    font-size: 12.5px;
-    text-align: left;
-    transition: background 0.2s, color 0.2s;
-  }
-  .hls button:hover {
-    background: var(--hl-hover);
-    color: var(--hl-text);
-  }
-  .hls button:focus-visible {
-    outline-offset: -2px;
-  }
-  .hls .tn {
-    font-size: 11.5px;
-  }
-  .hln {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .hls i {
-    position: relative;
-    grid-column: 1 / -1;
-    height: 3px;
-    margin-top: 7px;
-    overflow: hidden;
-    border-radius: 2px;
-    background: var(--hl-border-default);
-  }
-  .hls i::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--hl-brand-vivid);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.5s var(--ease);
-  }
-  .hls .dn i::after {
-    transform: none;
-  }
-  .hls s {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: var(--hl-text);
-    transform-origin: left;
-    animation: bx-tick linear both;
-  }
-  .hls [aria-current] {
-    color: var(--hl-text);
-    font-weight: 500;
-  }
-  .hnow {
-    display: none;
-  }
-  .hnow b {
-    font-weight: 600;
-  }
-  .hct {
-    display: flex;
-    flex: none;
-    gap: 8px;
-  }
-  /* One width for all three labels, so the bar never reflows. */
-  .hct .btn {
-    width: 178px;
-    padding: 0 12px;
-  }
-  .hct .ib:disabled {
-    opacity: 0.45;
+    justify-content: space-between;
+    gap: 16px;
   }
   .hnt {
     color: var(--hl-text-muted);
     font-size: 12px;
-    text-align: right;
+  }
+  .bxf .ib {
+    flex: none;
+    width: 34px;
+    height: 34px;
   }
 
   /* ── The row: one track, cards placed on it by transform ── */
   .bxt {
     position: relative;
+    /* Edge to edge (owner, 5 Dec 2026): the row runs the full width of the
+       screen while the heading and the note keep the page's edges. 100vw
+       counts a scrollbar, so the section clips what that adds. */
+    margin-inline: calc(50% - 50vw);
     height: var(--h);
     /* Clip sideways only: cards that wait off the edges are never seen and
        never widen the page, while shadows above and below still show. */
@@ -354,7 +205,7 @@
     display: flex;
     flex-direction: column;
     padding: 16px 16px 18px;
-    transition: opacity 0.35s 0.3s;
+    transition: opacity 0.35s 0.1s;
   }
   .bc.on .face {
     opacity: 0;
@@ -362,7 +213,7 @@
     transition: opacity 0.18s;
   }
   .bc.lv .face {
-    animation: bx-fade 0.45s 0.35s backwards;
+    animation: bx-fade 0.4s 0.12s backwards;
   }
   .fi {
     display: flex;
@@ -529,14 +380,18 @@
 
   /* ── The open scene, laid out at its open width from the start so the
      card uncovers it as it widens instead of reflowing it ── */
+  /* A closed card's scene layer is invisible and must not take the press
+     meant for the card under it. */
   .sw {
     position: absolute;
     inset: 0;
     opacity: 0;
+    pointer-events: none;
     transition: opacity 0.3s;
   }
   .bc.on .sw {
     opacity: 1;
+    pointer-events: auto;
     transition: opacity 0.45s 0.18s;
   }
   .scene {
@@ -1700,60 +1555,12 @@
   }
 
 
-  /* ── Narrower screens: the rail keeps its numbers, then the bar wraps ── */
-  @media (max-width: 1340px) {
-    .hln {
-      display: none;
-    }
-    .hls button {
-      grid-template-columns: 1fr;
-      text-align: center;
-    }
-  }
-  @media (max-width: 860px) {
-    .bxh {
-      flex-wrap: wrap;
-    }
-    .hbr {
-      flex: 1;
-      width: auto;
-      min-width: 0;
-    }
-    .hls {
-      flex-basis: 100%;
-      order: 3;
-    }
-    .hct .btn {
-      width: 168px;
-    }
-  }
-
   /* ── Phone: the open card fills the row, its neighbours peek in from
      both edges, and the row is taller so a scene has room to finish ── */
   @media (max-width: 559px) {
     --h: clamp(430px, 100svh - 300px, 540px);
     gap: 10px;
 
-    .bxh {
-      padding: 10px;
-    }
-    .hbr {
-      flex-basis: 100%;
-    }
-    .hct {
-      order: 4;
-      width: 100%;
-    }
-    .hct .btn {
-      flex: 1;
-      width: auto;
-    }
-    .hls {
-      gap: 4px;
-    }
-    .hls button {
-      padding: 6px 2px 8px;
-    }
     .bxt {
       -webkit-mask-image: none;
       mask-image: none;
@@ -1765,10 +1572,11 @@
       margin: 0 -14px 12px;
       padding: 12px 14px 11px;
     }
-    .hnt {
-      text-align: left;
-    }
   }
+}
+
+.hm #how {
+  overflow-x: clip;
 }
 
 @keyframes bx-in-r {

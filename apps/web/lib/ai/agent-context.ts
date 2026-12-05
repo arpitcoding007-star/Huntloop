@@ -130,7 +130,9 @@ async function dealPlacement(
   let { data, error } = await read("project_id, icps(product_id, products(name, audience, positioning, ai_notes))");
   if (error) ({ data, error } = await read("icps(product_id, products(name))"));
   if (error || !data) return { projectId: null, productId: null, profile: [] };
-  const row = data as any;
+  type Product = { name?: unknown; audience?: unknown; positioning?: unknown; ai_notes?: unknown };
+  type Icp = { product_id?: string | null; products?: Product | Product[] | null };
+  const row = data as unknown as { project_id?: string | null; icps?: Icp | Icp[] | null };
   const icp = Array.isArray(row.icps) ? row.icps[0] : row.icps;
   const product = icp ? (Array.isArray(icp.products) ? icp.products[0] : icp.products) : null;
   const name = product?.name ? String(product.name) : "the product";

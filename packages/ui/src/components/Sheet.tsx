@@ -235,7 +235,7 @@ export function Sheet({ open, onClose, title, hideTitle, description, children, 
         <div {...dragProps} className="shrink-0 cursor-grab touch-none select-none active:cursor-grabbing">
           <div aria-hidden className="mx-auto mt-2 h-1 w-9 rounded-full bg-line-strong" />
           <header className={cn("px-5 pt-3 pb-2", hideTitle && "sr-only")}>
-            <h2 id={`${id}-t`} className="font-display text-[17px] font-semibold tracking-heading text-fg">
+            <h2 id={`${id}-t`} className="font-display text-section font-semibold tracking-heading text-fg">
               {title}
             </h2>
             {description && (
@@ -280,7 +280,7 @@ export function SheetRow({
       {...rest}
       aria-current={selected || undefined}
       className={cn(
-        "hl-focusable hl-press flex min-h-[52px] w-full items-center gap-3.5 rounded-[10px] px-3 text-left text-[15px]",
+        "hl-focusable hl-press flex min-h-[52px] w-full items-center gap-3.5 rounded-tile px-3 text-left text-lead",
         "active:bg-surface-active disabled:opacity-50",
         tone === "danger" ? "text-danger" : selected ? "text-brand-text" : "text-fg",
       )}

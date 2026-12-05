@@ -57,7 +57,7 @@ export function Stepper({
   };
 
   const side =
-    "hl-focusable flex size-8 shrink-0 items-center justify-center rounded-[6px] text-fg-secondary transition-[background-color,color,transform] duration-(--hl-duration-fast) hover:bg-raised hover:text-fg hover:shadow-raised active:scale-90 disabled:pointer-events-none disabled:opacity-40";
+    "hl-focusable flex size-8 shrink-0 items-center justify-center rounded-sm text-fg-secondary transition-[background-color,color,transform] duration-(--hl-duration-fast) hover:bg-raised hover:text-fg hover:shadow-raised active:scale-90 disabled:pointer-events-none disabled:opacity-40";
 
   return (
     <div

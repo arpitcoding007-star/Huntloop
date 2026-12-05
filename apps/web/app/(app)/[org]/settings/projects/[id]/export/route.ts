@@ -16,8 +16,6 @@ import { resolveDataSource } from "../../../../../../../lib/data/source";
 
 const LIMIT = 5000;
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- untyped PostgREST rows (DB-03). */
-
 export async function GET(_request: Request, { params }: { params: Promise<{ org: string; id: string }> }) {
   const { org, id } = await params;
   const viewer = await currentViewer(org);
@@ -64,7 +62,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ org
         .limit(LIMIT),
     ]);
 
-  const rows = (r: { data: unknown; error: unknown }) => (r.error ? [] : ((r.data ?? []) as any[]));
+  const rows = (r: { data: unknown; error: unknown }) => (r.error ? [] : ((r.data ?? []) as Record<string, unknown>[]));
   const body = {
     exportedAt: new Date().toISOString(),
     workspace: org,
@@ -92,7 +90,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ org
   await recordAudit(db, orgId, { action: "data.exported", targetType: "project", targetId: id, meta: counts });
 
   const day = new Date().toISOString().slice(0, 10);
-  const slug = String((project as any).name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "project";
+  const slug = String((project as { name: unknown }).name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "project";
   return new Response(JSON.stringify(body, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",
@@ -101,5 +99,3 @@ export async function GET(_request: Request, { params }: { params: Promise<{ org
     },
   });
 }
-
-/* eslint-enable @typescript-eslint/no-explicit-any */

@@ -66,15 +66,16 @@ test("each benefit responds", async ({ page }) => {
 
 test("the loop waits for a person, then closes", async ({ page }) => {
   const loop = page.locator("#how");
-  for (let i = 0; i < 6; i++) await loop.getByRole("button", { name: "Next stage" }).click();
+  /* No bar: a card is pressed to open it. */
+  await loop.getByRole("button", { name: "Show Learn, stage 7 of 7" }).click();
   await expect(page.getByTestId("loop-status")).toHaveText("Waiting for you");
-  await expect(loop.getByRole("button", { name: "Approve to continue" })).toBeDisabled();
   await loop.getByRole("button", { name: "Accept finding" }).click();
   await expect(loop.getByText("Nothing changes yet")).toBeVisible();
   await loop.getByRole("button", { name: "Activate rule" }).click();
   await expect(page.getByTestId("loop-status")).toHaveText("The loop is closed");
-  await loop.getByRole("button", { name: "Start the next round" }).click();
-  await expect(page.getByTestId("loop-status")).toHaveText("Round 2, with your rule");
+  /* The next round starts by itself once nobody is holding the loop. */
+  await page.mouse.move(0, 0);
+  await expect(page.getByTestId("loop-status")).toHaveText("Round 2, with your rule", { timeout: 15000 });
 });
 
 test("pricing is on neither the page nor the nav: onboarding comes first", async ({ page }) => {

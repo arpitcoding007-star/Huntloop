@@ -100,7 +100,7 @@ export async function gatherWorkspaceRecords(
         .in("icp_id", icpIds.length ? icpIds : [NO_ID])
         .is("deleted_at", null)
         .limit(5000);
-      focus = { name: String((product as any).name), icpIds, oppIds: new Set(((oppRows ?? []) as any[]).map((o) => String(o.id))) };
+      focus = { name: String((product as unknown as { name: unknown }).name), icpIds, oppIds: new Set(((oppRows ?? []) as any[]).map((o) => String(o.id))) };
       records.push({
         ref: "focus:product",
         type: "pipeline",
@@ -108,7 +108,7 @@ export async function gatherWorkspaceRecords(
         facts: [
           `This conversation is about ${focus.name}. The pipeline, the queue and the opportunities below are only those found through its ${icpIds.length} customer ${icpIds.length === 1 ? "profile" : "profiles"} (${focus.oppIds.size} opportunities).`,
           "Performance figures, competitors, scoring rules and sources are for the whole workspace, not this product.",
-          ...profileFacts(product as any),
+          ...profileFacts(product as unknown as ProductProfile),
         ],
       });
       hrefs.set("focus:product", `/${orgSlug}/settings/product`);
@@ -362,8 +362,8 @@ export async function gatherWorkspaceRecords(
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** A product's profile (0091) as facts for the focus record. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped PostgREST row (DB-03)
-function profileFacts(product: any): string[] {
+type ProductProfile = { audience?: unknown; positioning?: unknown; ai_notes?: unknown };
+function profileFacts(product: ProductProfile | null): string[] {
   return [
     product?.audience ? `Who it is for: ${product.audience}` : null,
     product?.positioning ? `Positioning: ${product.positioning}` : null,

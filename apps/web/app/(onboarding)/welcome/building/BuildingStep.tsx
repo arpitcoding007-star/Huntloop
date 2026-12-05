@@ -290,7 +290,7 @@ function StageIcon({ status }: { status: Status }) {
       return (
         <span
           aria-hidden
-          className={`${base} rounded-[5px] border border-line bg-surface`}
+          className={`${base} rounded-sm border border-line bg-surface`}
         />
       );
   }

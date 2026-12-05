@@ -127,7 +127,7 @@ export function FilterBar({
               key={matches}
               aria-live="polite"
               className={cn(
-                "hl-tabular pointer-events-none absolute top-1 right-1 flex h-6 items-center gap-1.5 rounded-[6px] px-2.5 text-micro font-medium shadow-raised",
+                "hl-tabular pointer-events-none absolute top-1 right-1 flex h-6 items-center gap-1.5 rounded-sm px-2.5 text-micro font-medium shadow-raised",
                 "motion-safe:animate-[hl-pop_380ms_var(--hl-ease-emphasis)]",
                 matches ? "bg-raised text-fg" : "bg-raised text-fg-muted",
               )}

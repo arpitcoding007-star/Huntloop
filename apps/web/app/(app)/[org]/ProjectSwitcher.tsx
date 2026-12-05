@@ -104,7 +104,7 @@ export function ProjectSwitcher({
         >
           <span aria-hidden className="text-fg-faint">/</span>
           {current ? (
-            <span aria-hidden className={`size-2 shrink-0 rounded-[2px] ${PROJECT_SWATCH[current.color] ?? PROJECT_SWATCH.blue}`} />
+            <span aria-hidden className={`size-2 shrink-0 rounded-xs ${PROJECT_SWATCH[current.color] ?? PROJECT_SWATCH.blue}`} />
           ) : (
             <Layers aria-hidden className="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.8} />
           )}

@@ -28,7 +28,7 @@ export function ActionBar({ children, className, label = "Actions" }: { children
       style={inset ? { bottom: inset + 8 } : undefined}
       className={cn(
         "hl-sheet-rise fixed inset-x-(--hl-dock-gap) bottom-[calc(var(--hl-dock-gap)+var(--hl-safe-bottom))] z-(--hl-z-dock) mx-auto flex max-w-[560px] items-center gap-2",
-        "rounded-[18px] border border-line bg-(--hl-dock-surface) p-2 shadow-popover backdrop-blur-xl backdrop-saturate-150",
+        "rounded-lg border border-line bg-(--hl-dock-surface) p-2 shadow-popover backdrop-blur-xl backdrop-saturate-150",
         "lg:hidden print:hidden",
         className,
       )}

@@ -111,7 +111,7 @@ export function OnboardingProgress() {
           const dot = (
             <span
               className={[
-                "flex size-5 shrink-0 items-center justify-center rounded-[6px] border text-micro font-semibold",
+                "flex size-5 shrink-0 items-center justify-center rounded-sm border text-micro font-semibold",
                 done && "border-brand-border bg-brand-surface text-brand-text",
                 active && "border-brand bg-brand text-brand-ink",
                 !done && !active && "border-line bg-surface text-fg-muted",

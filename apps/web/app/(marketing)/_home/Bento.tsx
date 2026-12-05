@@ -2,7 +2,6 @@
 
 import {
   Activity,
-  ChevronLeft,
   FileSearch,
   GraduationCap,
   Pause,
@@ -13,9 +12,7 @@ import {
   UserSearch,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { BRAND_MARK_DOT_R, BRAND_MARK_PATH, BRAND_MARK_STROKE } from "@huntloop/ui/brand";
-import { IDLE_MS } from "./motion";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { GLYPHS, SCENES, type Approved } from "./BentoScenes";
 
 type Stage = {
@@ -27,25 +24,29 @@ type Stage = {
   summary: string;
   /** What the stage left behind, on the closed card. */
   result: (approved: Approved, ruleOn: boolean) => string;
-  /** How long the stage's own demonstration runs before the next one opens. */
+  /** How long the stage runs before the next one opens: the same for all (STAGE_SECONDS). */
   seconds: number;
 };
 
+/** Every stage runs this long (owner, 5 Dec 2026: one pace, a change exactly when the line ends).
+    The longest scene finishes its own animation by about 6.2s. */
+const STAGE_SECONDS = 7;
+
 /** One invented prospect, Northwind, followed through all seven stages. */
 const STAGES: Stage[] = [
-  { name: "Discover", icon: Radar, note: "From your profile", summary: "Search every source for a reason to talk now.", result: (_, r) => (r ? "5 with a reason" : "3 with a reason"), seconds: 7 },
-  { name: "Research", icon: FileSearch, note: "From the source page", summary: "Read the page and keep only what it says.", result: () => "2 facts, 1 unknown", seconds: 6.5 },
-  { name: "Qualify", icon: Scale, note: "Eight dimensions", summary: "Score eight ways and show the working.", result: () => "92, Hot", seconds: 6.5 },
-  { name: "Find contacts", icon: UserSearch, note: "Ranked by persona", summary: "Rank the people and confirm the address.", result: () => "Dana, confirmed", seconds: 6.5 },
-  { name: "Reach out", icon: Send, note: "Waiting for a person", summary: "Draft from the facts, then wait for you.", result: () => "Awaiting approval", seconds: 6.5 },
-  { name: "Track", icon: Activity, note: "A reply arrives", summary: "Stop on reply and move the deal.", result: () => "Replied", seconds: 6.5 },
+  { name: "Discover", icon: Radar, note: "From your profile", summary: "Search every source for a reason to talk now.", result: (_, r) => (r ? "5 with a reason" : "3 with a reason"), seconds: STAGE_SECONDS },
+  { name: "Research", icon: FileSearch, note: "From the source page", summary: "Read the page and keep only what it says.", result: () => "2 facts, 1 unknown", seconds: STAGE_SECONDS },
+  { name: "Qualify", icon: Scale, note: "Eight dimensions", summary: "Score eight ways and show the working.", result: () => "92, Hot", seconds: STAGE_SECONDS },
+  { name: "Find contacts", icon: UserSearch, note: "Ranked by persona", summary: "Rank the people and confirm the address.", result: () => "Dana, confirmed", seconds: STAGE_SECONDS },
+  { name: "Reach out", icon: Send, note: "Waiting for a person", summary: "Draft from the facts, then wait for you.", result: () => "Awaiting approval", seconds: STAGE_SECONDS },
+  { name: "Track", icon: Activity, note: "A reply arrives", summary: "Stop on reply and move the deal.", result: () => "Replied", seconds: STAGE_SECONDS },
   {
     name: "Learn",
     icon: GraduationCap,
     note: "Feeds the next round",
     summary: "Turn outcomes into the next round's edge.",
     result: (a, r) => (r ? "Rule kept, under test" : a ? "Finding accepted" : "1 rule proposed"),
-    seconds: 7.5,
+    seconds: STAGE_SECONDS,
   },
 ];
 
@@ -101,9 +102,9 @@ function place(g: Geometry, o: number) {
  * place and width change, as transforms on a spring. Every card keeps the
  * same height, and the row is measured so it always fits its width exactly.
  *
- * The hub's memory is the mark in the bar above: every completed round adds a
- * ring around it, so the loop reads as a widening spiral, not a repeat. The
- * next Discover shows what the last rounds taught it.
+ * There is no bar above the row (owner, 5 Dec 2026): a card is pressed to
+ * open it, pause sits on the note line under the row, and the status is read
+ * out to screen readers. The next Discover shows what the last rounds taught it.
  *
  * Timing lives in CSS: each scene is a set of delayed animations, and the
  * hairline along the open card's top edge is the stage's clock. Pausing, or
@@ -111,10 +112,11 @@ function place(g: Geometry, o: number) {
  *
  * Rules it keeps:
  *  · It never accepts the finding or activates the rule. Once a person has
- *    accepted, the loop is theirs and autoplay stands aside until the next
- *    round. A rule a person turned on stays on in later rounds.
- *  · A hand holds it: a mouse resting on the open card, or a press or key
- *    inside, keeps the next stage from opening until IDLE_MS after.
+ *    accepted, autoplay waits; once they have turned the rule on, the next
+ *    round starts by itself a moment later, as soon as nobody is holding it.
+ *    A rule a person turned on stays on in later rounds.
+ *  · One pace: every stage runs STAGE_SECONDS and the next opens the moment
+ *    its line ends. Pause (under the row) stops it; hovering does not.
  *  · Reduced motion: no animations, so no clock and no autoplay; every scene
  *    shows its finished state.
  */
@@ -128,7 +130,6 @@ export function Bento() {
   const flowN = useRef(0);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const wrapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const touchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const [at, setAt] = useState(0);
   /** The card that is closing, kept a moment so it can shrink with its scene. */
@@ -147,8 +148,6 @@ export function Bento() {
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [looking, setLooking] = useState(false);
-  const [touched, setTouched] = useState(false);
   const [ended, setEnded] = useState(false);
   const [geo, setGeo] = useState<Geometry | null>(null);
   const [resizing, setResizing] = useState(false);
@@ -188,7 +187,6 @@ export function Bento() {
     setRuns((r) => r.map((n, k) => (k === i ? n + 1 : n)));
     setEnded(false);
     setClosed(false);
-    setLooking(false);
   };
   const goTo = (i: number) => {
     const k = Math.max(0, Math.min(LAST, i));
@@ -197,12 +195,14 @@ export function Bento() {
     show(k);
   };
 
-  /* The clock ran out: open the next stage once nobody is holding it. */
+  /* The line ran out: the next stage opens at once, at the same pace for
+     every stage (owner, 5 Dec 2026). Only pause, or a person part-way
+     through approving on Learn, stops it. */
   useEffect(() => {
-    if (!ended || looking || touched || paused || approved > 0) return;
+    if (!ended || paused || approved > 0) return;
     setLive("off");
     show(stage.current < LAST ? stage.current + 1 : 0);
-  }, [ended, looking, touched, paused, approved]);
+  }, [ended, paused, approved]);
 
   /* The row is measured, so the open card can take exactly what is left.
      While the width changes, cards follow it directly rather than on the
@@ -236,22 +236,11 @@ export function Bento() {
     seen.observe(el);
     const vis = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", vis);
-    /* A press or a key inside holds the next stage back for IDLE_MS. */
-    const touch = () => {
-      setTouched(true);
-      clearTimeout(touchTimer.current);
-      touchTimer.current = setTimeout(() => setTouched(false), IDLE_MS);
-    };
-    el.addEventListener("pointerdown", touch);
-    el.addEventListener("keydown", touch);
     return () => {
       seen.disconnect();
       document.removeEventListener("visibilitychange", vis);
-      el.removeEventListener("pointerdown", touch);
-      el.removeEventListener("keydown", touch);
       clearTimeout(leaveTimer.current);
       clearTimeout(wrapTimer.current);
-      clearTimeout(touchTimer.current);
     };
   }, []);
 
@@ -277,6 +266,14 @@ export function Bento() {
     setLive("polite");
     show(0);
   };
+
+  /* The rule is on: the loop is closed, and the next round begins by itself
+     a moment later. */
+  useEffect(() => {
+    if (approved !== 2 || paused) return;
+    const t = setTimeout(restart, 2600);
+    return () => clearTimeout(t);
+  }, [approved, paused]);
 
   /** Learn may hand over to the next round: a person turned the rule on. */
   const open = approved === 2 || ruleOn;
@@ -310,8 +307,6 @@ export function Bento() {
         aria-labelledby={`bx-${i}`}
         aria-current={on ? "step" : undefined}
         aria-hidden={p?.off || undefined}
-        onPointerEnter={(e: PointerEvent) => on && e.pointerType === "mouse" && setLooking(true)}
-        onPointerLeave={() => on && setLooking(false)}
       >
         <div className="cf">
           {on && (
@@ -369,85 +364,12 @@ export function Bento() {
 
   return (
     <div className="bx" ref={root} data-hold={held ? "" : undefined}>
-      <div className="bxh">
-        <div className="hbr">
-          <Orbit at={at} history={history} />
-          <span>
-            <b>Huntloop</b>
-            <span className="hst" data-testid="loop-status" aria-live={live}>
-              {status}
-            </span>
-          </span>
-        </div>
-        <ol className="hls" aria-label={`Round ${round}, seven stages`}>
-          {STAGES.map((s, i) => (
-            <li key={s.name}>
-              <button
-                type="button"
-                data-step={i}
-                aria-label={`${s.name}, stage ${i + 1} of ${N}`}
-                aria-current={i === at ? "step" : undefined}
-                className={closed || i < at ? "dn" : undefined}
-                tabIndex={i === at ? 0 : -1}
-                onClick={() => goTo(i)}
-                onKeyDown={(e) => {
-                  const d = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key];
-                  if (!d) return;
-                  e.preventDefault();
-                  const k = Math.max(0, Math.min(LAST, i + d));
-                  root.current?.querySelector<HTMLButtonElement>(`[data-step="${k}"]`)?.focus();
-                  goTo(k);
-                }}
-              >
-                <span className="tn">{pad(i)}</span>
-                <span className="hln">{s.name}</span>
-                <i aria-hidden>
-                  {i === at && <s key={runs[i]} style={{ animationDuration: `${s.seconds}s` }} />}
-                </i>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <p className="hnow sm">
-          <span className="mut">
-            Round {round} · Stage {at + 1} of {N}
-          </span>{" "}
-          <b data-testid="loop-stage">{STAGES[at]!.name}</b>
-        </p>
-        <div className="hct">
-          <button
-            type="button"
-            className="ib"
-            aria-label={paused ? "Play the loop" : "Pause the loop"}
-            aria-pressed={paused}
-            onClick={() => setPaused((p) => !p)}
-          >
-            {paused ? (
-              <Play aria-hidden className="size-[16px]" strokeWidth={1.8} />
-            ) : (
-              <Pause aria-hidden className="size-[16px]" strokeWidth={1.8} />
-            )}
-          </button>
-          <button
-            type="button"
-            className="ib"
-            aria-label="Back"
-            disabled={at === 0 || approved === 2}
-            onClick={() => goTo(at - 1)}
-          >
-            <ChevronLeft aria-hidden className="size-[18px]" strokeWidth={1.8} />
-          </button>
-          <button
-            type="button"
-            className="btn c"
-            ref={nextButton}
-            disabled={at === LAST && !open}
-            onClick={() => (at < LAST ? goTo(at + 1) : restart())}
-          >
-            {at < LAST ? "Next stage" : open ? "Start the next round" : "Approve to continue"}
-          </button>
-        </div>
-      </div>
+      {/* The cards carry the loop (owner, 5 Dec 2026): no bar above them.
+          The status is still read out, only no longer shown. */}
+      <p className="sr-only" aria-live={live}>
+        <span data-testid="loop-status">{status}</span>.{" "}
+        Round {round}, stage {at + 1} of {N}: <span data-testid="loop-stage">{STAGES[at]!.name}</span>
+      </p>
 
       <div
         className="bxt"
@@ -458,56 +380,26 @@ export function Bento() {
       >
         {STAGES.map((_, i) => card(i))}
       </div>
-      <p className="hnt">Invented example. Northwind and Ledgerline are not real companies.</p>
+      {/* Anything that moves by itself for more than five seconds needs a
+          way to stop it (WCAG 2.2.2), so pause stays, as one quiet icon. */}
+      <div className="bxf">
+        <p className="hnt">Invented example. Northwind and Ledgerline are not real companies.</p>
+        <button
+          type="button"
+          className="ib"
+          ref={nextButton}
+          aria-label={paused ? "Play the loop" : "Pause the loop"}
+          aria-pressed={paused}
+          onClick={() => setPaused((p) => !p)}
+        >
+          {paused ? (
+            <Play aria-hidden className="size-[15px]" strokeWidth={1.8} />
+          ) : (
+            <Pause aria-hidden className="size-[15px]" strokeWidth={1.8} />
+          )}
+        </button>
+      </div>
     </div>
   );
 }
 
-/**
- * The hub's memory: one ring per completed round around the mark, brighter
- * where a person's rule was on, and the current round's ring with the seven
- * stages on it. A loop that only repeated would draw one circle; this one
- * widens every time it comes round.
- */
-const SHOWN = 4;
-const RING0 = 56;
-const STEP = 10;
-function Orbit({ at, history }: { at: number; history: boolean[] }) {
-  const past = history.slice(-SHOWN);
-  const r = RING0 + past.length * STEP;
-  const turn = history.length * N + at;
-  return (
-    <svg className="orb" viewBox="-100 -100 200 200" aria-hidden>
-      {past.map((rule, k) => (
-        <circle
-          key={history.length - past.length + k}
-          r={RING0 + k * STEP}
-          className={rule ? "mem rule" : "mem"}
-          pathLength={1}
-        />
-      ))}
-      <circle key={`t${history.length}`} r={r} className="trk" pathLength={1} />
-      <circle
-        r={r}
-        className="prg"
-        pathLength={1}
-        style={{ strokeDashoffset: 1 - at / N } as CSSProperties}
-        transform="rotate(-90)"
-      />
-      <g className="trv" style={{ transform: `rotate(${(turn * 360) / N}deg)` }}>
-        <circle cy={-r} r={9} />
-      </g>
-      <g transform="translate(-30.4 -30.4) scale(1.9)">
-        <path
-          d={BRAND_MARK_PATH}
-          fill="none"
-          stroke="var(--hl-text)"
-          strokeWidth={BRAND_MARK_STROKE}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="16" cy="16" r={BRAND_MARK_DOT_R} fill="var(--hl-mark-dot)" />
-      </g>
-    </svg>
-  );
-}

@@ -83,7 +83,7 @@ export function PhoneHeader({
         {parent?.href ? (
           <Link
             href={parent.href}
-            className="hl-focusable hl-press flex h-11 min-w-0 items-center gap-0.5 rounded-[10px] pr-2 pl-1 text-[15px] text-brand-text"
+            className="hl-focusable hl-press flex h-11 min-w-0 items-center gap-0.5 rounded-tile pr-2 pl-1 text-lead text-brand-text"
           >
             <ChevronLeft className="size-6 shrink-0" strokeWidth={1.75} />
             <span className="truncate">{parent.label}</span>
@@ -95,7 +95,7 @@ export function PhoneHeader({
       <p
         aria-hidden
         className={cn(
-          "max-w-[46vw] truncate text-center text-[15px] font-semibold text-fg transition-[opacity,transform] duration-200",
+          "max-w-[46vw] truncate text-center text-lead font-semibold text-fg transition-[opacity,transform] duration-200",
           scrolled ? "opacity-100" : "translate-y-1 opacity-0",
         )}
       >
@@ -107,11 +107,11 @@ export function PhoneHeader({
           onClick={onSearch}
           aria-label="Search or jump to"
           aria-haspopup="dialog"
-          className="hl-focusable hl-press flex size-11 items-center justify-center rounded-[10px] text-fg-secondary active:bg-hover"
+          className="hl-focusable hl-press flex size-11 items-center justify-center rounded-tile text-fg-secondary active:bg-hover"
         >
           <Search className="size-[21px]" strokeWidth={1.75} />
         </button>
-        <div className="[&_a]:size-11 [&_a]:rounded-[10px] [&_svg]:size-[21px]">{bell}</div>
+        <div className="[&_a]:size-11 [&_a]:rounded-tile [&_svg]:size-[21px]">{bell}</div>
       </div>
     </header>
   );
@@ -252,12 +252,12 @@ function MenuSheet({
             const heading = item.group && item.group !== shown.items[i - 1]?.group ? item.group : null;
             return (
               <div key={item.href}>
-                {heading && <p className="px-3 pt-3 pb-1 font-mono text-[11px] tracking-wider text-fg-faint uppercase">{heading}</p>}
+                {heading && <p className="px-3 pt-3 pb-1 font-mono text-micro tracking-wider text-fg-faint uppercase">{heading}</p>}
                 <SheetRow
                   icon={item.icon}
                   label={item.label}
                   selected={item.href === activeHref}
-                  trailing={item.count ? <span className="rounded-[5px] bg-attention px-1.5 text-caption font-semibold text-attention-ink">{item.count}</span> : undefined}
+                  trailing={item.count ? <span className="rounded-sm bg-attention px-1.5 text-caption font-semibold text-attention-ink">{item.count}</span> : undefined}
                   onClick={() => go(item.href)}
                 />
               </div>
@@ -278,7 +278,7 @@ function MenuSheet({
                   onClick={() => (s.items.length === 1 ? go(s.items[0]!.href) : setDrill(s.id))}
                   aria-current={lit || undefined}
                   className={cn(
-                    "hl-focusable hl-press flex h-[84px] flex-col items-start justify-between rounded-[14px] border p-3 text-left",
+                    "hl-focusable hl-press flex h-[84px] flex-col items-start justify-between rounded-callout border p-3 text-left",
                     lit ? "border-brand-border bg-brand-surface text-brand-text" : "border-line-subtle bg-surface text-fg",
                   )}
                 >
@@ -310,10 +310,10 @@ function MenuItemRow({ item, go }: { item: MenuItem; go: (href: string) => void 
     return (
       <>
         {rule}
-        <div role="group" aria-label={item.label} className="flex min-h-[52px] items-center gap-3.5 px-3 text-[15px] text-fg">
+        <div role="group" aria-label={item.label} className="flex min-h-[52px] items-center gap-3.5 px-3 text-lead text-fg">
           {Icon && <Icon className="size-5 shrink-0 text-fg-muted" strokeWidth={1.6} />}
           <span className="flex-1">{item.label}</span>
-          <div className="flex gap-1 rounded-[10px] bg-well p-1">
+          <div className="flex gap-1 rounded-tile bg-well p-1">
             {options.map((o) => {
               const OIcon = o.icon;
               const on = value === o.value;
@@ -324,7 +324,7 @@ function MenuItemRow({ item, go }: { item: MenuItem; go: (href: string) => void 
                   aria-pressed={on}
                   aria-label={o.label}
                   onClick={() => onChange(o.value)}
-                  className={cn("hl-focusable hl-press flex h-9 w-11 items-center justify-center rounded-[8px]", on ? "bg-surface text-fg shadow-raised" : "text-fg-muted")}
+                  className={cn("hl-focusable hl-press flex h-9 w-11 items-center justify-center rounded-control", on ? "bg-surface text-fg shadow-raised" : "text-fg-muted")}
                 >
                   <OIcon className="size-4" strokeWidth={1.75} />
                 </button>

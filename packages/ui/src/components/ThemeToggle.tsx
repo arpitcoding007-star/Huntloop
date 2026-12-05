@@ -142,7 +142,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         style={{ translate: `calc(${index} * (100% + 2px)) 0` }}
       >
         {/* Re-keyed on every choice so the stretch replays. */}
-        <span key={preference} className="hl-stretch block size-full rounded-[6px] bg-raised shadow-raised" />
+        <span key={preference} className="hl-stretch block size-full rounded-sm bg-raised shadow-raised" />
       </span>
       {OPTIONS.map(({ value, label, icon: Icon }) => {
         const active = preference === value;
@@ -155,7 +155,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             title={label}
             onClick={() => setPreference(value)}
             className={cn(
-              "hl-focusable relative flex size-7 pointer-coarse:size-8 items-center justify-center rounded-[6px] transition-colors duration-(--hl-duration-fast)",
+              "hl-focusable relative flex size-7 pointer-coarse:size-8 items-center justify-center rounded-sm transition-colors duration-(--hl-duration-fast)",
               active ? "text-fg" : "text-fg-muted hover:text-fg",
             )}
           >

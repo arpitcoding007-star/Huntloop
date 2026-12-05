@@ -56,7 +56,7 @@ export function SavedViews<S extends Record<string, unknown>>({
       <Bookmark className="size-4 text-fg-muted" strokeWidth={1.75} aria-hidden />
       {views.length === 0 && !naming && <span className="text-caption text-fg-muted">No saved views</span>}
       {views.map((v) => (
-        <span key={v.id} className="inline-flex items-center rounded-[8px] border border-line-subtle text-caption">
+        <span key={v.id} className="inline-flex items-center rounded-control border border-line-subtle text-caption">
           <button
             type="button"
             className="hl-focusable rounded-l-full px-2.5 py-1 text-fg hover:bg-hover"

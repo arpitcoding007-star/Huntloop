@@ -63,7 +63,7 @@ export function ParticlesLab() {
   return (
     <div className="fixed inset-0 bg-canvas">
       <canvas ref={ref} className="absolute inset-0 h-full w-full" aria-hidden="true" data-testid="lab-particles" />
-      <div className="absolute left-4 top-4 rounded-md border border-line bg-surface/90 p-3 font-mono text-[12px] leading-5 text-fg-secondary">
+      <div className="absolute left-4 top-4 rounded-md border border-line bg-surface/90 p-3 font-mono text-caption leading-5 text-fg-secondary">
         <div>
           fps <b className="text-fg">{stats ? stats.fps.toFixed(0) : "–"}</b> · frame {stats ? stats.frameMs.toFixed(1) : "–"}ms
         </div>

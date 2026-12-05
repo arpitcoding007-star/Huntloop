@@ -40,7 +40,7 @@ export function Figure({ label, value }: { label: ReactNode; value: ReactNode })
        column, label and figure side by side. */
     <div className="flex min-w-0 flex-col max-[359px]:flex-row max-[359px]:items-baseline max-[359px]:justify-between max-[359px]:gap-3">
       <dt className="hl-label truncate">{label}</dt>
-      <dd className="hl-tabular mt-auto pt-0.5 text-heading leading-7 font-semibold tracking-[-0.01em] text-fg max-lg:text-[26px] max-lg:leading-8 max-[359px]:mt-0">
+      <dd className="hl-tabular mt-auto pt-0.5 text-heading leading-7 font-semibold tracking-[-0.01em] text-fg max-lg:text-metric-sm max-lg:leading-8 max-[359px]:mt-0">
         {value}
       </dd>
     </div>

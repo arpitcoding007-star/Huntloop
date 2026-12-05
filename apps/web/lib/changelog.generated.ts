@@ -29,6 +29,14 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         ]
       },
       {
+        "title": "UI and UX",
+        "entries": [
+          "**A calmer look, still Meridian blue.** Controls are squared (8px corners, only status dots stay round), the dark theme uses neutral greys rather than tinted ones, panels sit on layered surfaces, and presses and openings move on one shared spring.",
+          "**How it works runs as one row.** The seven stages move right to left across the full width of the screen: the open stage plays in the middle, the others narrow beside it, and the stage that leaves on the left comes back on the right. Every stage takes the same seven seconds and the next opens as its line ends. Press any card to open it; pause sits under the row. The company dial that stood above it is gone.",
+          "**The home page's picture is seven particle icons**, one per stage, drawn in fine monochrome dots and centred under the headline. Between icons the dots dissolve, flow and settle into the next one."
+        ]
+      },
+      {
         "title": "Fixed",
         "entries": [
           "**Pages fit the room they have.** Page layouts used to switch to side-by-side columns by the width of the window, so with the sidebar and the assistant panel open they squeezed three columns into a narrow strip (Settings → You showed colour options a word wide). Pages, tables, cards and their spacing now follow the width of the content area: they stack when it is narrow, whatever the window size, and the assistant panel's content follows the panel's width.",
@@ -36,12 +44,16 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "Learn's figure boxes, the Ops job table's row lines and the onboarding objective tick named colours that do not exist, so they were drawn in the text colour (a dark tick on dark amber in light mode).",
           "\"On\" in Assistant settings was too faint to read in light mode (3.4:1).",
           "A failed sign-in says what happened: an expired link, a link opened in a different browser, and a cancelled Google sign-in each have their own message instead of \"the link was cut off when it was copied\".",
-          "Somebody with two-step sign-in now lands in the workspace they last used (or the workspace picker) after entering their code, not always their oldest workspace."
+          "Somebody with two-step sign-in now lands in the workspace they last used (or the workspace picker) after entering their code, not always their oldest workspace.",
+          "The Filters button on Opportunities says how many filters are on.",
+          "The checks pass again (red since 3 Dec): the phone shell, dock, sheets and sidebar use the type, layer and radius tokens instead of hand-written sizes, new `as any` casts are typed, and three end-to-end tests follow the two-screen onboarding and no longer depend on each other."
         ]
       },
       {
         "title": "Added",
         "entries": [
+          "**Projects inside a workspace.** Keep separate efforts apart without a second workspace: each project has its own opportunities, companies, campaigns, sequences, sources, saved views, products and AI memory, while mailboxes, the do-not-contact list, the team, billing and the activity log stay workspace-wide. Every workspace starts with a \"Main\" project holding everything it already had. Switch projects from the top bar; Settings → Projects creates, renames, limits a project to its members, moves or deletes it, and exports one project on its own. Products gain an audience, positioning and standing notes for the AI. Until the database update (migrations 0090 and 0091) is applied, there is one project and nothing changes.",
+          "**Huntloop on a phone.** Below tablet width the app has its own shell: a dock at the bottom (Home, Discover, a key that changes with the screen, Outreach, Menu), a large title that shrinks as you scroll, sheets instead of pop-ups, pull to refresh, and swipes on rows (right acts, left defers, long-press for the rest, each with a visible button too). Needs you is a stack of cards, Pipeline pages through one stage at a time, and Inbox threads read as a conversation. Huntloop can be added to the home screen.",
           "**Choose how much the AI remembers.** Learn → Memory → Memory settings sets, for every AI feature or one at a time, whether it uses everything it knows, only the chosen product's notes, only the conversation in front of it, or nothing at all. Owners and admins set a workspace limit; each person can choose less for themselves, never more, and the page shows what is in force. Every AI feature now gets its memory from one place that applies these choices, and each run records which notes it was given. Until the database update (migration 0089) is applied, everything works as before.",
           "**A companion in the corner.** A small pixel-art character sits in a corner of every workspace page and does something that fits the page: fishing on Opportunities, researching on Companies, sorting cards on People, pushing a cart on Pipeline, drawing a chart on Performance. Click it for a line on what the page is for, common questions, the assistant and Contact us (`NEXT_PUBLIC_SUPPORT_URL`). It stays in the content area, so it never covers the sidebar, top bar or assistant panel. It steps aside while you scroll, and you can drag it to any corner or tuck it away. Settings → You → Companion turns it off, switches between the male and female character, and sets animation to Animated, Reduced or Still. Reduced motion on your device is respected.",
           "`Well`, the tinted box inside a card, in `@huntloop/ui` and the gallery.",
@@ -54,6 +66,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Security",
         "entries": [
+          "A member could point a record's project at a project in another workspace: the database checked only that the project existed. Every project reference now goes through the same same-workspace check as every other reference (migration 0092).",
           "**Sign out signs out.** It used to end every session on every device, and when Supabase could not be reached it kept this browser signed in while showing the sign-in page. It now ends this session only and always deletes the session cookies.",
           "Session cookies are HttpOnly: page scripts can no longer read them.",
           "Changing your email no longer reveals whether the new address already has an account.",

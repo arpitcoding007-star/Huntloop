@@ -4,18 +4,18 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 89 migrations
-> (`0001_identity.sql` … `0089_ai_memory_controls.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 92 migrations
+> (`0001_identity.sql` … `0092_project_refs_same_org.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 107 tables · 6 views · 262 public functions · 10 enum types · 194 RLS policies · 388 indexes · 183 triggers.
+**Totals:** 109 tables · 6 views · 271 public functions · 10 enum types · 211 RLS policies · 409 indexes · 201 triggers.
 
-**RLS enabled on:** 107 of 107 tables.
+**RLS enabled on:** 109 of 109 tables.
 
 ## Contents
 
-[`activities`](#activities) · [`ai_decisions`](#ai_decisions) · [`ai_memory_settings`](#ai_memory_settings) · [`ai_runs`](#ai_runs) · [`assistant_instructions`](#assistant_instructions) · [`assistant_runs`](#assistant_runs) · [`attention_snoozes`](#attention_snoozes) · [`audit_logs`](#audit_logs) · [`campaigns`](#campaigns) · [`companies`](#companies) · [`company_competitor_signals`](#company_competitor_signals) · [`company_domains`](#company_domains) · [`company_merges`](#company_merges) · [`company_problems`](#company_problems) · [`company_triggers`](#company_triggers) · [`competitor_evidence`](#competitor_evidence) · [`competitor_profiles`](#competitor_profiles) · [`competitors`](#competitors) · [`contact_fit_scores`](#contact_fit_scores) · [`contact_frequency`](#contact_frequency) · [`contact_points`](#contact_points) · [`contact_send_lanes`](#contact_send_lanes) · [`conversation_messages`](#conversation_messages) · [`conversations`](#conversations) · [`demand_signals`](#demand_signals) · [`demand_state`](#demand_state) · [`demand_themes`](#demand_themes) · [`discovery_queries`](#discovery_queries) · [`discovery_results`](#discovery_results) · [`discovery_runs`](#discovery_runs) · [`enrichment_records`](#enrichment_records) · [`enrollments`](#enrollments) · [`events`](#events) · [`evidence`](#evidence) · [`evidence_citations`](#evidence_citations) · [`exchange_categories`](#exchange_categories) · [`exchange_intake_sessions`](#exchange_intake_sessions) · [`exchange_intros`](#exchange_intros) · [`exchange_matches`](#exchange_matches) · [`exchange_messages`](#exchange_messages) · [`exchange_needs`](#exchange_needs) · [`exchange_notifications`](#exchange_notifications) · [`exchange_offering_evidence`](#exchange_offering_evidence) · [`exchange_offerings`](#exchange_offerings) · [`exchange_outcomes`](#exchange_outcomes) · [`exchange_policy`](#exchange_policy) · [`exchange_provider_profiles`](#exchange_provider_profiles) · [`exchange_reports`](#exchange_reports) · [`exchange_reveal_log`](#exchange_reveal_log) · [`exchange_suspensions`](#exchange_suspensions) · [`experiment_exposures`](#experiment_exposures) · [`external_ids`](#external_ids) · [`hubspot_connections`](#hubspot_connections) · [`human_overrides`](#human_overrides) · [`icp_versions`](#icp_versions) · [`icps`](#icps) · [`invitations`](#invitations) · [`job_executions`](#job_executions) · [`join_requests`](#join_requests) · [`learning_experiments`](#learning_experiments) · [`learning_findings`](#learning_findings) · [`learning_runs`](#learning_runs) · [`list_members`](#list_members) · [`lists`](#lists) · [`mailboxes`](#mailboxes) · [`memberships`](#memberships) · [`memories`](#memories) · [`memory_evidence`](#memory_evidence) · [`merge_candidates`](#merge_candidates) · [`message_events`](#message_events) · [`message_unsubscribe_tokens`](#message_unsubscribe_tokens) · [`messages`](#messages) · [`notification_preferences`](#notification_preferences) · [`notifications`](#notifications) · [`opportunities`](#opportunities) · [`opportunity_scores`](#opportunity_scores) · [`organizations`](#organizations) · [`outcomes`](#outcomes) · [`people`](#people) · [`personas`](#personas) · [`plans`](#plans) · [`platform_pauses`](#platform_pauses) · [`preference_signals`](#preference_signals) · [`preference_state`](#preference_state) · [`products`](#products) · [`profiles`](#profiles) · [`provider_accounts`](#provider_accounts) · [`provider_breakers`](#provider_breakers) · [`provider_cache`](#provider_cache) · [`provider_calls`](#provider_calls) · [`public_research`](#public_research) · [`public_research_attempts`](#public_research_attempts) · [`rate_limits`](#rate_limits) · [`saved_views`](#saved_views) · [`score_health`](#score_health) · [`score_recompute_requests`](#score_recompute_requests) · [`scoring_rules`](#scoring_rules) · [`sequence_steps`](#sequence_steps) · [`sequences`](#sequences) · [`source_documents`](#source_documents) · [`source_events`](#source_events) · [`sources`](#sources) · [`subscriptions`](#subscriptions) · [`suppressions`](#suppressions) · [`threads`](#threads) · [`usage_counters`](#usage_counters) · [`user_questions`](#user_questions)
+[`activities`](#activities) · [`ai_decisions`](#ai_decisions) · [`ai_memory_settings`](#ai_memory_settings) · [`ai_runs`](#ai_runs) · [`assistant_instructions`](#assistant_instructions) · [`assistant_runs`](#assistant_runs) · [`attention_snoozes`](#attention_snoozes) · [`audit_logs`](#audit_logs) · [`campaigns`](#campaigns) · [`companies`](#companies) · [`company_competitor_signals`](#company_competitor_signals) · [`company_domains`](#company_domains) · [`company_merges`](#company_merges) · [`company_problems`](#company_problems) · [`company_triggers`](#company_triggers) · [`competitor_evidence`](#competitor_evidence) · [`competitor_profiles`](#competitor_profiles) · [`competitors`](#competitors) · [`contact_fit_scores`](#contact_fit_scores) · [`contact_frequency`](#contact_frequency) · [`contact_points`](#contact_points) · [`contact_send_lanes`](#contact_send_lanes) · [`conversation_messages`](#conversation_messages) · [`conversations`](#conversations) · [`demand_signals`](#demand_signals) · [`demand_state`](#demand_state) · [`demand_themes`](#demand_themes) · [`discovery_queries`](#discovery_queries) · [`discovery_results`](#discovery_results) · [`discovery_runs`](#discovery_runs) · [`enrichment_records`](#enrichment_records) · [`enrollments`](#enrollments) · [`events`](#events) · [`evidence`](#evidence) · [`evidence_citations`](#evidence_citations) · [`exchange_categories`](#exchange_categories) · [`exchange_intake_sessions`](#exchange_intake_sessions) · [`exchange_intros`](#exchange_intros) · [`exchange_matches`](#exchange_matches) · [`exchange_messages`](#exchange_messages) · [`exchange_needs`](#exchange_needs) · [`exchange_notifications`](#exchange_notifications) · [`exchange_offering_evidence`](#exchange_offering_evidence) · [`exchange_offerings`](#exchange_offerings) · [`exchange_outcomes`](#exchange_outcomes) · [`exchange_policy`](#exchange_policy) · [`exchange_provider_profiles`](#exchange_provider_profiles) · [`exchange_reports`](#exchange_reports) · [`exchange_reveal_log`](#exchange_reveal_log) · [`exchange_suspensions`](#exchange_suspensions) · [`experiment_exposures`](#experiment_exposures) · [`external_ids`](#external_ids) · [`hubspot_connections`](#hubspot_connections) · [`human_overrides`](#human_overrides) · [`icp_versions`](#icp_versions) · [`icps`](#icps) · [`invitations`](#invitations) · [`job_executions`](#job_executions) · [`join_requests`](#join_requests) · [`learning_experiments`](#learning_experiments) · [`learning_findings`](#learning_findings) · [`learning_runs`](#learning_runs) · [`list_members`](#list_members) · [`lists`](#lists) · [`mailboxes`](#mailboxes) · [`memberships`](#memberships) · [`memories`](#memories) · [`memory_evidence`](#memory_evidence) · [`merge_candidates`](#merge_candidates) · [`message_events`](#message_events) · [`message_unsubscribe_tokens`](#message_unsubscribe_tokens) · [`messages`](#messages) · [`notification_preferences`](#notification_preferences) · [`notifications`](#notifications) · [`opportunities`](#opportunities) · [`opportunity_scores`](#opportunity_scores) · [`organizations`](#organizations) · [`outcomes`](#outcomes) · [`people`](#people) · [`personas`](#personas) · [`plans`](#plans) · [`platform_pauses`](#platform_pauses) · [`preference_signals`](#preference_signals) · [`preference_state`](#preference_state) · [`products`](#products) · [`profiles`](#profiles) · [`project_members`](#project_members) · [`projects`](#projects) · [`provider_accounts`](#provider_accounts) · [`provider_breakers`](#provider_breakers) · [`provider_cache`](#provider_cache) · [`provider_calls`](#provider_calls) · [`public_research`](#public_research) · [`public_research_attempts`](#public_research_attempts) · [`rate_limits`](#rate_limits) · [`saved_views`](#saved_views) · [`score_health`](#score_health) · [`score_recompute_requests`](#score_recompute_requests) · [`scoring_rules`](#scoring_rules) · [`sequence_steps`](#sequence_steps) · [`sequences`](#sequences) · [`source_documents`](#source_documents) · [`source_events`](#source_events) · [`sources`](#sources) · [`subscriptions`](#subscriptions) · [`suppressions`](#suppressions) · [`threads`](#threads) · [`usage_counters`](#usage_counters) · [`user_questions`](#user_questions)
 
 ---
 
@@ -198,18 +198,21 @@ RLS: **enabled**
 | `updated_at` | timestamp with time zone | NOT NULL | `now()` |
 | `applied_memory_ids` | uuid[] | NOT NULL | `'{}'::uuid[]` |
 | `memory_mode` | text | null |  |
+| `project_id` | uuid | null |  |
 
 **Constraints**
 
-- CHECK `ai_runs_memory_mode_known`: `CHECK (((memory_mode IS NULL) OR (memory_mode = ANY (ARRAY['workspace'::text, 'product'::text, 'conversation'::text, 'off'::text]))))`
+- CHECK `ai_runs_memory_mode_known`: `CHECK (((memory_mode IS NULL) OR (memory_mode = ANY (ARRAY['workspace'::text, 'project'::text, 'product'::text, 'conversation'::text, 'off'::text]))))`
 - CHECK `ai_runs_status_check`: `CHECK ((status = ANY (ARRAY['started'::text, 'succeeded'::text, 'failed'::text])))`
 - FK `ai_runs_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `ai_runs_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL`
 - PK `ai_runs_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
 - `ai_runs_cost_idx`: `ai_runs USING btree (org_id, task, created_at DESC)`
 - `ai_runs_dedupe_idx`: `ai_runs USING btree (org_id, task, input_hash)`
+- `ai_runs_project_idx`: `ai_runs USING btree (project_id) WHERE (project_id IS NOT NULL)`
 
 **Policies**
 
@@ -218,6 +221,7 @@ RLS: **enabled**
 
 **Triggers**
 
+- `ai_runs_same_org`
 - `ai_runs_touch`
 
 ## assistant_instructions
@@ -378,6 +382,7 @@ RLS: **enabled**
 | `created_at` | timestamp with time zone | NOT NULL | `now()` |
 | `updated_at` | timestamp with time zone | NOT NULL | `now()` |
 | `deleted_at` | timestamp with time zone | null |  |
+| `project_id` | uuid | NOT NULL |  |
 
 **Constraints**
 
@@ -386,15 +391,22 @@ RLS: **enabled**
 - FK `campaigns_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
 - FK `campaigns_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
 - FK `campaigns_product_id_fkey`: `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL`
+- FK `campaigns_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT`
 - PK `campaigns_pkey`: `PRIMARY KEY (id)`
+
+**Indexes**
+
+- `campaigns_project_idx`: `campaigns USING btree (project_id)`
 
 **Policies**
 
+- `campaigns_project_access`: ALL USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))` WITH CHECK `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
+- `campaigns_fill_project`
 - `campaigns_same_org`
 - `campaigns_touch`
 
@@ -784,6 +796,7 @@ RLS: **enabled**
 | `source_ref` | text | null |  |
 | `confirmed_by` | uuid | null |  |
 | `confirmed_at` | timestamp with time zone | null |  |
+| `project_id` | uuid | NOT NULL |  |
 
 **Constraints**
 
@@ -795,24 +808,28 @@ RLS: **enabled**
 - FK `competitors_confirmed_by_fkey`: `FOREIGN KEY (confirmed_by) REFERENCES auth.users(id) ON DELETE SET NULL`
 - FK `competitors_created_by_fkey`: `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
 - FK `competitors_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `competitors_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT`
 - PK `competitors_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
 - `competitors_confirmed_by_fk_idx`: `competitors USING btree (confirmed_by) WHERE (confirmed_by IS NOT NULL)`
-- `competitors_domain_idx`: `UNIQUE competitors USING btree (org_id, domain) WHERE ((domain IS NOT NULL) AND (deleted_at IS NULL))`
-- `competitors_name_idx`: `UNIQUE competitors USING btree (org_id, lower(name)) WHERE (deleted_at IS NULL)`
+- `competitors_domain_idx`: `UNIQUE competitors USING btree (org_id, project_id, domain) WHERE ((domain IS NOT NULL) AND (deleted_at IS NULL))`
+- `competitors_name_idx`: `UNIQUE competitors USING btree (org_id, project_id, lower(name)) WHERE (deleted_at IS NULL)`
+- `competitors_project_idx`: `competitors USING btree (project_id)`
 - `competitors_prospect_idx`: `competitors USING btree (org_id) WHERE (prospect_customers AND (deleted_at IS NULL) AND (status = 'active'::text))`
 - `competitors_research_requested_idx`: `competitors USING btree (research_requested_at) WHERE ((research_requested_at IS NOT NULL) AND (deleted_at IS NULL))`
 - `competitors_status_idx`: `competitors USING btree (org_id, status) WHERE (deleted_at IS NULL)`
 
 **Policies**
 
+- `competitors_project_access`: ALL USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))` WITH CHECK `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
+- `competitors_fill_project`
 - `competitors_same_org`
 - `competitors_touch`
 
@@ -1022,6 +1039,7 @@ RLS: **enabled**
 | `deleted_at` | timestamp with time zone | null |  |
 | `scope` | text | NOT NULL | `'opportunity'::text` |
 | `product_id` | uuid | null |  |
+| `project_id` | uuid | NOT NULL |  |
 
 **Constraints**
 
@@ -1030,20 +1048,24 @@ RLS: **enabled**
 - FK `conversations_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
 - FK `conversations_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
 - FK `conversations_product_id_fkey`: `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL`
+- FK `conversations_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT`
 - FK `conversations_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
 - PK `conversations_pkey`: `PRIMARY KEY (id)`
 - UNIQUE `conversations_org_id_opportunity_id_user_id_key`: `UNIQUE (org_id, opportunity_id, user_id)`
 
 **Indexes**
 
+- `conversations_project_idx`: `conversations USING btree (project_id)`
 - `conversations_workspace_recent_idx`: `conversations USING btree (org_id, user_id, last_message_at DESC NULLS LAST) WHERE ((scope = 'workspace'::text) AND (deleted_at IS NULL))`
 
 **Policies**
 
 - `conversation_owner`: ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `conversations_project_access`: ALL USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))` WITH CHECK `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
 
 **Triggers**
 
+- `conversations_fill_project`
 - `conversations_same_org`
 - `conversations_touch`
 
@@ -1189,6 +1211,7 @@ RLS: **enabled**
 | `created_at` | timestamp with time zone | NOT NULL | `now()` |
 | `updated_at` | timestamp with time zone | NOT NULL | `now()` |
 | `deleted_at` | timestamp with time zone | null |  |
+| `project_id` | uuid | NOT NULL |  |
 
 **Constraints**
 
@@ -1199,21 +1222,25 @@ RLS: **enabled**
 - FK `discovery_queries_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
 - FK `discovery_queries_icp_version_id_fkey`: `FOREIGN KEY (icp_version_id) REFERENCES icp_versions(id) ON DELETE SET NULL`
 - FK `discovery_queries_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `discovery_queries_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT`
 - PK `discovery_queries_pkey`: `PRIMARY KEY (id)`
 - UNIQUE `discovery_queries_org_id_filters_hash_key`: `UNIQUE (org_id, filters_hash)`
 
 **Indexes**
 
 - `discovery_queries_due_idx`: `discovery_queries USING btree (next_run_at) WHERE ((is_enabled = true) AND (deleted_at IS NULL))`
+- `discovery_queries_project_idx`: `discovery_queries USING btree (project_id)`
 - `discovery_queries_saved_idx`: `discovery_queries USING btree (org_id, updated_at DESC) WHERE ((is_saved = true) AND (deleted_at IS NULL))`
 
 **Policies**
 
+- `discovery_queries_project_access`: ALL USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))` WITH CHECK `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
+- `discovery_queries_fill_project`
 - `discovery_queries_same_org`
 - `discovery_queries_touch`
 
@@ -2477,6 +2504,7 @@ RLS: **enabled**
 | `source_ref` | text | null |  |
 | `confirmed_by` | uuid | null |  |
 | `confirmed_at` | timestamp with time zone | null |  |
+| `project_id` | uuid | NOT NULL |  |
 
 **Constraints**
 
@@ -2492,20 +2520,24 @@ RLS: **enabled**
 - FK `icps_current_version_id_fkey`: `FOREIGN KEY (current_version_id) REFERENCES icp_versions(id) ON DELETE SET NULL`
 - FK `icps_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
 - FK `icps_product_id_fkey`: `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL`
+- FK `icps_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT`
 - PK `icps_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
 - `icps_confirmed_by_fk_idx`: `icps USING btree (confirmed_by) WHERE (confirmed_by IS NOT NULL)`
 - `icps_org_active_idx`: `icps USING btree (org_id) WHERE (is_active AND (deleted_at IS NULL))`
+- `icps_project_idx`: `icps USING btree (project_id)`
 
 **Policies**
 
+- `icps_project_access`: ALL USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))` WITH CHECK `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
+- `icps_fill_project`
 - `icps_purpose`
 - `icps_retire_discovery`
 - `icps_same_org`
@@ -2886,6 +2918,7 @@ RLS: **enabled**
 | `created_at` | timestamp with time zone | NOT NULL | `now()` |
 | `updated_at` | timestamp with time zone | NOT NULL | `now()` |
 | `deleted_at` | timestamp with time zone | null |  |
+| `project_id` | uuid | NOT NULL |  |
 
 **Constraints**
 
@@ -2897,6 +2930,7 @@ RLS: **enabled**
 - CHECK `lists_source_check`: `CHECK (((source IS NULL) OR (source = ANY (ARRAY['import'::text, 'saved_view'::text, 'assistant'::text, 'manual'::text, 'inbox'::text]))))`
 - FK `lists_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
 - FK `lists_owner_id_fkey`: `FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- FK `lists_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT`
 - PK `lists_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
@@ -2904,12 +2938,19 @@ RLS: **enabled**
 - `lists_name_unique`: `UNIQUE lists USING btree (org_id, lower(name)) WHERE (deleted_at IS NULL)`
 - `lists_org_idx`: `lists USING btree (org_id, updated_at DESC) WHERE (deleted_at IS NULL)`
 - `lists_owner_fk_idx`: `lists USING btree (owner_id)`
+- `lists_project_idx`: `lists USING btree (project_id)`
 
 **Policies**
 
 - `lists_member_insert`: INSERT WITH CHECK `((owner_id = auth.uid()) AND has_org_role(org_id, 'member'::org_role))`
 - `lists_owner_update`: UPDATE USING `((owner_id = auth.uid()) OR has_org_role(org_id, 'admin'::org_role))` WITH CHECK `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `lists_project_access`: ALL USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))` WITH CHECK `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
 - `lists_tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+
+**Triggers**
+
+- `lists_fill_project`
+- `lists_same_org`
 
 ## mailboxes
 
@@ -3067,6 +3108,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `memories_project_access`: ALL USING `(((scope)::text <> 'project'::text) OR (scope_id IN ( SELECT accessible_project_ids() AS accessible_project_ids)))` WITH CHECK `(((scope)::text <> 'project'::text) OR (scope_id IN ( SELECT accessible_project_ids() AS accessible_project_ids)))`
 - `memories_read`: SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND ((scope <> 'user'::memory_scope) OR (scope_id = auth.uid()) OR ((shared_at IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))))`
 - `memories_write_own`: ALL USING `((scope = 'user'::memory_scope) AND (scope_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((scope = 'user'::memory_scope) AND (scope_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 - `memories_write_shared`: ALL USING `((scope <> 'user'::memory_scope) AND has_org_role(org_id, 'member'::org_role))` WITH CHECK `((scope <> 'user'::memory_scope) AND has_org_role(org_id, 'member'::org_role))`
@@ -3435,6 +3477,7 @@ RLS: **enabled**
 | `estimated_value_currency` | text | NOT NULL | `'USD'::text` |
 | `why_now_written_at` | timestamp with time zone | null |  |
 | `origin` | text | NOT NULL | `'engine'::text` |
+| `project_id` | uuid | NOT NULL |  |
 
 **Constraints**
 
@@ -3450,6 +3493,7 @@ RLS: **enabled**
 - FK `opportunities_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
 - FK `opportunities_owner_id_fkey`: `FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE SET NULL`
 - FK `opportunities_primary_person_id_fkey`: `FOREIGN KEY (primary_person_id) REFERENCES people(id) ON DELETE SET NULL`
+- FK `opportunities_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT`
 - PK `opportunities_pkey`: `PRIMARY KEY (id)`
 - UNIQUE `opportunities_org_id_company_id_icp_id_key`: `UNIQUE NULLS NOT DISTINCT (org_id, company_id, icp_id)`
 
@@ -3462,15 +3506,18 @@ RLS: **enabled**
 - `opportunities_next_step_due_idx`: `opportunities USING btree (org_id, next_step_due_at) WHERE ((next_step_due_at IS NOT NULL) AND (deleted_at IS NULL))`
 - `opportunities_owner_idx`: `opportunities USING btree (org_id, owner_id, status) WHERE (deleted_at IS NULL)`
 - `opportunities_priority_idx`: `opportunities USING btree (org_id, priority, first_seen_at DESC) WHERE (deleted_at IS NULL)`
+- `opportunities_project_idx`: `opportunities USING btree (project_id)`
 
 **Policies**
 
+- `opportunities_project_access`: ALL USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))` WITH CHECK `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
 - `tenant_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_update`: UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
+- `opportunities_fill_project`
 - `opportunities_mark_exchange_company`
 - `opportunities_moved_to_exchange`
 - `opportunities_notify`
@@ -3605,6 +3652,7 @@ RLS: **enabled**
 
 **Triggers**
 
+- `organizations_default_project`
 - `organizations_guard_reserved`
 - `organizations_touch`
 
@@ -3891,26 +3939,37 @@ RLS: **enabled**
 | `source_ref` | text | null |  |
 | `confirmed_by` | uuid | null |  |
 | `confirmed_at` | timestamp with time zone | null |  |
+| `project_id` | uuid | NOT NULL |  |
+| `audience` | text | null |  |
+| `positioning` | text | null |  |
+| `ai_notes` | text | null |  |
+| `archived_at` | timestamp with time zone | null |  |
 
 **Constraints**
 
+- CHECK `products_profile_length`: `CHECK (((COALESCE(length(audience), 0) <= 2000) AND (COALESCE(length(positioning), 0) <= 2000) AND (COALESCE(length(ai_notes), 0) <= 4000)))`
 - CHECK `products_provenance_known`: `CHECK ((provenance = ANY (ARRAY['stated'::text, 'researched'::text, 'learned'::text, 'assumed'::text])))`
 - CHECK `products_research_is_object`: `CHECK (((research IS NULL) OR (jsonb_typeof(research) = 'object'::text)))`
 - FK `products_confirmed_by_fkey`: `FOREIGN KEY (confirmed_by) REFERENCES auth.users(id) ON DELETE SET NULL`
 - FK `products_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `products_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT`
 - PK `products_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
 - `products_confirmed_by_fk_idx`: `products USING btree (confirmed_by) WHERE (confirmed_by IS NOT NULL)`
+- `products_project_idx`: `products USING btree (project_id)`
 
 **Policies**
 
+- `products_project_access`: ALL USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))` WITH CHECK `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
+- `products_fill_project`
+- `products_same_org`
 - `products_touch`
 
 ## profiles
@@ -3951,6 +4010,87 @@ RLS: **enabled**
 
 - `profiles_guard_email`
 - `profiles_touch`
+
+## project_members
+
+RLS: **enabled**
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `project_id` | uuid | NOT NULL |  |
+| `user_id` | uuid | NOT NULL |  |
+| `org_id` | uuid | NOT NULL |  |
+| `added_by` | uuid | null |  |
+| `added_at` | timestamp with time zone | NOT NULL | `now()` |
+
+**Constraints**
+
+- FK `project_members_added_by_fkey`: `FOREIGN KEY (added_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `project_members_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `project_members_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE`
+- FK `project_members_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `project_members_pkey`: `PRIMARY KEY (project_id, user_id)`
+
+**Indexes**
+
+- `project_members_added_by_fk_idx`: `project_members USING btree (added_by) WHERE (added_by IS NOT NULL)`
+- `project_members_org_idx`: `project_members USING btree (org_id)`
+- `project_members_user_fk_idx`: `project_members USING btree (user_id)`
+
+**Policies**
+
+- `project_members_manage`: ALL USING `(has_org_role(org_id, 'admin'::org_role) OR (EXISTS ( SELECT 1    FROM projects p   WHERE ((p.id = project_members.project_id) AND (p.created_by = auth.uid())))))` WITH CHECK `((has_org_role(org_id, 'admin'::org_role) OR (EXISTS ( SELECT 1    FROM projects p   WHERE ((p.id = project_members.project_id) AND (p.created_by = auth.uid()))))) AND (EXISTS ( SELECT 1    FROM projects p   WHERE ((p.id = project_members.project_id) AND (p.org_id = project_members.org_id)))) AND (EXISTS ( SELECT 1    FROM memberships m   WHERE ((m.org_id = project_members.org_id) AND (m.user_id = project_members.user_id) AND (m.deleted_at IS NULL)))))`
+- `project_members_read`: SELECT USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
+
+**Triggers**
+
+- `project_members_same_org`
+
+## projects
+
+RLS: **enabled**
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `id` | uuid | NOT NULL | `gen_random_uuid()` |
+| `org_id` | uuid | NOT NULL |  |
+| `name` | text | NOT NULL |  |
+| `description` | text | null |  |
+| `color` | text | NOT NULL | `'blue'::text` |
+| `is_default` | boolean | NOT NULL | `false` |
+| `visibility` | text | NOT NULL | `'workspace'::text` |
+| `created_by` | uuid | null |  |
+| `created_at` | timestamp with time zone | NOT NULL | `now()` |
+| `updated_at` | timestamp with time zone | NOT NULL | `now()` |
+| `archived_at` | timestamp with time zone | null |  |
+
+**Constraints**
+
+- CHECK `projects_color_check`: `CHECK ((color = ANY (ARRAY['blue'::text, 'teal'::text, 'green'::text, 'amber'::text, 'red'::text, 'violet'::text, 'slate'::text])))`
+- CHECK `projects_default_open`: `CHECK (((NOT is_default) OR ((visibility = 'workspace'::text) AND (archived_at IS NULL))))`
+- CHECK `projects_description_check`: `CHECK (((description IS NULL) OR (length(description) <= 500)))`
+- CHECK `projects_name_check`: `CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 60)))`
+- CHECK `projects_visibility_check`: `CHECK ((visibility = ANY (ARRAY['workspace'::text, 'members'::text])))`
+- FK `projects_created_by_fkey`: `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `projects_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `projects_pkey`: `PRIMARY KEY (id)`
+
+**Indexes**
+
+- `projects_created_by_fk_idx`: `projects USING btree (created_by) WHERE (created_by IS NOT NULL)`
+- `projects_name_unique`: `UNIQUE projects USING btree (org_id, lower(name)) WHERE (archived_at IS NULL)`
+- `projects_one_default`: `UNIQUE projects USING btree (org_id) WHERE is_default`
+- `projects_org_idx`: `projects USING btree (org_id, created_at)`
+
+**Policies**
+
+- `projects_manage`: UPDATE USING `((id IN ( SELECT accessible_project_ids() AS accessible_project_ids)) AND ((created_by = auth.uid()) OR has_org_role(org_id, 'admin'::org_role)))` WITH CHECK `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `projects_member_insert`: INSERT WITH CHECK `((created_by = auth.uid()) AND (NOT is_default) AND has_org_role(org_id, 'member'::org_role))`
+- `projects_read`: SELECT USING `(id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
+
+**Triggers**
+
+- `projects_guard`
 
 ## provider_accounts
 
@@ -4197,6 +4337,7 @@ RLS: **enabled**
 | `name` | text | NOT NULL |  |
 | `state` | jsonb | NOT NULL | `'{}'::jsonb` |
 | `created_at` | timestamp with time zone | NOT NULL | `now()` |
+| `project_id` | uuid | NOT NULL |  |
 
 **Constraints**
 
@@ -4204,6 +4345,7 @@ RLS: **enabled**
 - CHECK `saved_views_page_check`: `CHECK ((page = ANY (ARRAY['opportunities'::text, 'companies'::text])))`
 - CHECK `saved_views_state_check`: `CHECK (((jsonb_typeof(state) = 'object'::text) AND (pg_column_size(state) <= 2048)))`
 - FK `saved_views_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `saved_views_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT`
 - FK `saved_views_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
 - PK `saved_views_pkey`: `PRIMARY KEY (id)`
 - UNIQUE `saved_views_user_id_org_id_page_name_key`: `UNIQUE (user_id, org_id, page, name)`
@@ -4211,16 +4353,20 @@ RLS: **enabled**
 **Indexes**
 
 - `saved_views_org_fk_idx`: `saved_views USING btree (org_id)`
+- `saved_views_project_idx`: `saved_views USING btree (project_id)`
 
 **Policies**
 
 - `saved_views_own_delete`: DELETE USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 - `saved_views_own_insert`: INSERT WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 - `saved_views_own_read`: SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `saved_views_project_access`: ALL USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))` WITH CHECK `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
 
 **Triggers**
 
 - `saved_views_cap`
+- `saved_views_fill_project`
+- `saved_views_same_org`
 
 ## score_health
 
@@ -4410,20 +4556,28 @@ RLS: **enabled**
 | `created_at` | timestamp with time zone | NOT NULL | `now()` |
 | `updated_at` | timestamp with time zone | NOT NULL | `now()` |
 | `deleted_at` | timestamp with time zone | null |  |
+| `project_id` | uuid | NOT NULL |  |
 
 **Constraints**
 
 - FK `sequences_campaign_id_fkey`: `FOREIGN KEY (campaign_id) REFERENCES campaigns(id) ON DELETE CASCADE`
 - FK `sequences_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `sequences_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT`
 - PK `sequences_pkey`: `PRIMARY KEY (id)`
+
+**Indexes**
+
+- `sequences_project_idx`: `sequences USING btree (project_id)`
 
 **Policies**
 
+- `sequences_project_access`: ALL USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))` WITH CHECK `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
+- `sequences_fill_project`
 - `sequences_same_org`
 - `sequences_touch`
 
@@ -4536,6 +4690,7 @@ RLS: **enabled**
 | `next_scan_at` | timestamp with time zone | null |  |
 | `config` | jsonb | NOT NULL | `'{}'::jsonb` |
 | `last_success_at` | timestamp with time zone | null |  |
+| `project_id` | uuid | NOT NULL |  |
 
 **Constraints**
 
@@ -4543,20 +4698,24 @@ RLS: **enabled**
 - CHECK `sources_scan_interval_minutes_check`: `CHECK ((scan_interval_minutes >= 5))`
 - FK `sources_icp_id_fkey`: `FOREIGN KEY (icp_id) REFERENCES icps(id) ON DELETE SET NULL`
 - FK `sources_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `sources_project_id_fkey`: `FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT`
 - PK `sources_pkey`: `PRIMARY KEY (id)`
 
 **Indexes**
 
 - `sources_due_idx`: `sources USING btree (next_scan_at) WHERE (is_enabled AND (deleted_at IS NULL))`
 - `sources_org_status_idx`: `sources USING btree (org_id, status) WHERE is_enabled`
+- `sources_project_idx`: `sources USING btree (project_id)`
 
 **Policies**
 
+- `sources_project_access`: ALL USING `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))` WITH CHECK `(project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
 **Triggers**
 
+- `sources_fill_project`
 - `sources_same_org`
 - `sources_touch`
 
@@ -4753,7 +4912,7 @@ RLS: **enabled**
 
 - `claim_kind`: fact, inference, unknown
 - `confidence`: low, medium, high
-- `memory_scope`: organization, team, user, account, opportunity, product
+- `memory_scope`: organization, team, user, account, opportunity, product, project
 - `opportunity_priority`: hot, warm, watch, ignore
 - `opportunity_status`: discovered, researching, qualified, assigned, contacted, replied, meeting, proposal, won, lost, archived
 - `org_role`: owner, admin, member, viewer
@@ -4767,6 +4926,7 @@ RLS: **enabled**
 | Function | Arguments | Returns | SECURITY DEFINER |
 |---|---|---|---|
 | `accept_invitation` | `p_token uuid` | TABLE(joined_org_id uuid, joined_org_slug text, joined_role org_role) | yes |
+| `accessible_project_ids` |  | SETOF uuid | yes |
 | `active_rules_version` | `p_org uuid` | text | yes |
 | `advance_onboarding` | `p_org uuid, p_step text, p_goals text[]` | text | yes |
 | `advance_recompute` | `p_request uuid, p_cursor text, p_seen integer, p_enqueued integer, p_done boolean` | text | yes |
@@ -4792,8 +4952,10 @@ RLS: **enabled**
 | `co_member_ids` |  | SETOF uuid | yes |
 | `consume_rate_limit` | `p_org uuid, p_action text, p_limit integer, p_window_seconds integer, p_per_user boolean` | TABLE(allowed boolean, remaining integer, reset_at timestamp with time zone) | yes |
 | `create_organization` | `p_name text, p_slug text, p_domain text` | uuid | yes |
+| `default_project_id` | `p_org uuid` | uuid | yes |
 | `delete_organization` | `p_org uuid` | void | yes |
 | `delete_own_account` |  | void | yes |
+| `delete_project` | `p_project uuid, p_move_to uuid` | uuid | yes |
 | `demand_forget_erased` |  | trigger | yes |
 | `demand_from_activity` |  | trigger | yes |
 | `demand_from_outcome` |  | trigger | yes |
@@ -4877,6 +5039,7 @@ RLS: **enabled**
 | `export_my_learning` | `p_org uuid` | jsonb |  |
 | `export_organization` | `p_org uuid` | jsonb | yes |
 | `fail_recompute` | `p_request uuid, p_error text` | void | yes |
+| `fill_project_id` |  | trigger | yes |
 | `finish_discovery_run` | `p_run uuid, p_status text, p_stop_reason text, p_error text, p_cursor text, p_total bigint` | void | yes |
 | `firewall_company_became_exchange` |  | trigger | yes |
 | `firewall_drop_exchange_company_job` |  | trigger | yes |
@@ -4971,6 +5134,9 @@ RLS: **enabled**
 | `migration_0087_applied` |  | boolean |  |
 | `migration_0088_applied` |  | boolean |  |
 | `migration_0089_applied` |  | boolean |  |
+| `migration_0090_applied` |  | boolean |  |
+| `migration_0091_applied` |  | boolean |  |
+| `migration_0092_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |
@@ -4987,12 +5153,14 @@ RLS: **enabled**
 | `org_has_hubspot` | `p_org uuid` | boolean | yes |
 | `org_seats` | `p_org uuid` | TABLE(used bigint, quota bigint, allowed boolean) | yes |
 | `org_slug` | `p_org uuid` | text | yes |
+| `organizations_default_project` |  | trigger | yes |
 | `platform_paused` | `p_scope text, p_org uuid` | text | yes |
 | `project_message_activity` |  | trigger | yes |
 | `project_message_event_activity` |  | trigger | yes |
 | `project_opportunity_activity` |  | trigger | yes |
 | `project_outcome_activity` |  | trigger | yes |
 | `project_override_activity` |  | trigger | yes |
+| `projects_guard` |  | trigger |  |
 | `propagate_company_removal` |  | trigger |  |
 | `provider_budget_state` | `p_org uuid, p_provider text` | TABLE(used bigint, "limit" bigint, remaining bigint, allowed boolean) | yes |
 | `prune_job_executions` | `p_older_than interval` | integer |  |

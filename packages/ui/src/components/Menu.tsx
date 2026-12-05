@@ -283,7 +283,7 @@ export function Menu({
   const rowClasses = (item: MenuItem) =>
     cn(
       sheet
-        ? "hl-focusable hl-press flex h-12 w-full items-center gap-3.5 rounded-[10px] px-3 text-left text-[15px]"
+        ? "hl-focusable hl-press flex h-12 w-full items-center gap-3.5 rounded-tile px-3 text-left text-lead"
         : "hl-focusable flex h-8 w-full items-center gap-2.5 rounded-sm px-2 text-left text-ui",
       "transition-colors duration-(--hl-duration-fast)",
       item.disabled
@@ -340,7 +340,7 @@ export function Menu({
         >
           {sheet && <div aria-hidden className="mx-auto mb-2 h-1 w-9 rounded-full bg-line-strong" />}
           {sheet && label && !header && (
-            <div role="none" className="px-3 pt-1 pb-2 font-display text-[17px] font-semibold text-fg">
+            <div role="none" className="px-3 pt-1 pb-2 font-display text-section font-semibold text-fg">
               {label}
             </div>
           )}
@@ -361,7 +361,7 @@ export function Menu({
               return (
                 <div key={item.label} role="group" aria-label={item.label}>
                   {rule}
-                  <div className={sheet ? "flex h-12 items-center gap-3.5 px-3 text-[15px] text-fg-secondary" : "flex h-9 items-center gap-2.5 px-2 text-ui text-fg-secondary"}>
+                  <div className={sheet ? "flex h-12 items-center gap-3.5 px-3 text-lead text-fg-secondary" : "flex h-9 items-center gap-2.5 px-2 text-ui text-fg-secondary"}>
                     {Icon && <Icon className="size-4 shrink-0" strokeWidth={1.6} />}
                     <span aria-hidden className="min-w-0 flex-1 truncate">
                       {item.label}

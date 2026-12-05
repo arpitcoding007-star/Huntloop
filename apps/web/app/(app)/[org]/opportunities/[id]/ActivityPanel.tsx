@@ -197,7 +197,7 @@ function TimelineRow({
       {!last && <span aria-hidden className="absolute top-7 bottom-0 left-[13px] w-px bg-line-subtle" />}
       <span
         className={[
-          "relative z-(--hl-z-raised) flex size-7 shrink-0 items-center justify-center rounded-[8px] border",
+          "relative z-(--hl-z-raised) flex size-7 shrink-0 items-center justify-center rounded-control border",
           quiet ? "border-line-subtle bg-canvas text-fg-muted" : "border-line bg-surface text-fg-secondary",
         ].join(" ")}
       >

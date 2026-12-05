@@ -150,7 +150,7 @@ export function ScorePill({
         label={`Score unknown. ${explanation}`}
         width={288}
         triggerClassName={cn(
-          "inline-flex items-center justify-center rounded-[6px] border border-dashed border-line bg-surface-hover",
+          "inline-flex items-center justify-center rounded-sm border border-dashed border-line bg-surface-hover",
           "font-semibold tracking-[0.06em] text-fg-secondary uppercase",
           size === "sm" ? "h-5 px-2 text-micro" : "h-6 px-2.5 text-micro",
         )}
@@ -183,7 +183,7 @@ export function ScorePill({
       width={288}
       /* The reference pill (board 04): ink on its band’s tint, no outline. */
       triggerClassName={cn(
-        "hl-tabular inline-flex items-center justify-center rounded-[6px] font-semibold",
+        "hl-tabular inline-flex items-center justify-center rounded-sm font-semibold",
         size === "sm"
           ? "h-5 min-w-[28px] px-2 text-micro"
           : "h-6 min-w-[34px] px-2.5 text-caption",

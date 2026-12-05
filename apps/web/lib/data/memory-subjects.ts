@@ -71,10 +71,10 @@ export async function listMemorySubjects(orgSlug: string): Promise<Loaded<Memory
             label: `${company?.name ?? "An opportunity"}${icp?.name ? ` · ${icp.name}` : ""}`,
           };
         }),
-        product: ((products.data ?? []) as any[]).map((p) => ({ id: String(p.id), label: String(p.name) })),
+        product: ((products.data ?? []) as { id: unknown; name: unknown }[]).map((p) => ({ id: String(p.id), label: String(p.name) })),
         project: projects.error
           ? []
-          : ((projects.data ?? []) as any[])
+          : ((projects.data ?? []) as { id: unknown; name: unknown; archived_at: unknown }[])
               .filter((p) => !p.archived_at)
               .map((p) => ({ id: String(p.id), label: String(p.name) })),
       };

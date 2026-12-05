@@ -101,7 +101,8 @@ test("buyer to outcome, through the screens", async ({ page, context }) => {
   await page.getByLabel(/name/i).first().fill(`Seller Compute ${stamp}`);
   /* Inside the page: the bar has its own "Create" (nav step 5). */
   await page.getByRole("main").getByRole("button", { name: /create|save/i }).first().click();
-  await expect(page.getByText(/saved|Seller Compute/i).first()).toBeVisible();
+  /* The database, not the page: "Saved lists" in the sidebar matched /saved/. */
+  await expect.poll(async () => (await sql(`select 1 from exchange_provider_profiles where name = 'Seller Compute ${stamp}'`)).length).toBe(1);
   const [profile] = await sql<{ id: string }>(`select id from exchange_provider_profiles where name = 'Seller Compute ${stamp}'`);
   expect(profile).toBeTruthy();
   const [cat] = await sql<{ id: string }>(`select id from exchange_categories where slug = 'gpus-accelerators'`);
@@ -146,11 +147,12 @@ test("onboarding makes a buyer's workspace, which opens on its requests", async 
   await signIn(context, fresh);
   await page.goto("/welcome?job=buy");
   await page.getByLabel("Your name").fill("Fay Fresh");
-  await page.getByRole("radio", { name: /Founder or CEO/ }).check();
+  /* The radio is visually hidden inside its label, which takes the press. */
+  await page.locator("label", { hasText: "Founder or CEO" }).click();
+  await expect(page.getByRole("radio", { name: /Founder or CEO/ })).toBeChecked();
   await page.getByRole("button", { name: /continue|next/i }).first().click();
-  await page.waitForURL("**/welcome/start**");
-  await expect(page.getByRole("radio", { name: /Find a product/ })).toBeChecked();
-  await page.getByRole("button", { name: "Continue" }).click();
+  /* Two screens (b83bec3): `?job=buy` already chose the job, so About you
+     makes the workspace and opens it on its requests, with no start screen. */
   await page.waitForURL("**/exchange/new");
   expect((await sql<{ purpose: string }>(`select o.purpose from organizations o join memberships m on m.org_id = o.id where m.user_id = $1`, [fresh.id]))[0]!.purpose).toBe("buyer");
   await page.goto("/orgs");
@@ -792,10 +794,19 @@ test("a plan limit is shown, and refused in words at the limit", async ({ page, 
   await sql(`update plans set limits = limits || jsonb_build_object('needs_open', 1)`);
   await page.goto(`/${ACME}/exchange`);
   await expect(page.getByText(/of 1 open requests in use/)).toBeVisible();
-  await page.goto(`/${ACME}/exchange/new`);
-  await page.getByLabel("What do you need?").fill(`one too many ${stamp}`);
-  await page.getByRole("button", { name: "Use a plain form instead" }).click();
-  await page.getByRole("button", { name: /save|submit|file/i }).last().click();
+  /* It fills the one place itself, rather than counting on an earlier test's request. */
+  const file = async (what: string) => {
+    await page.goto(`/${ACME}/exchange/new`);
+    await page.getByLabel("What do you need?").fill(`${what} ${stamp}`);
+    await page.getByRole("button", { name: "Use a plain form instead" }).click();
+    await page.getByRole("button", { name: /save|submit|file/i }).last().click();
+  };
+  const open = async () => (await sql(`select 1 from exchange_needs n join organizations o on o.id = n.org_id where o.slug = $1 and n.status = 'open'`, [ACME])).length;
+  if ((await open()) === 0) {
+    await file("the one allowed");
+    await expect.poll(open).toBe(1);
+  }
+  await file("one too many");
   await expect(page.getByText(/Your plan includes 1 open requests/)).toBeVisible();
   await sql(`update plans set limits = limits - 'needs_open'`);
   await refused();

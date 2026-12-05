@@ -421,7 +421,7 @@ function MessageRow({
            what needs reading), a sent message sits plain, a failure takes the
            danger tint. They used to be three bordered boxes in a bordered card. */
         "rounded-md px-compact py-2.5",
-        "max-lg:max-w-[88%] max-lg:min-w-0 max-lg:rounded-[16px] max-lg:px-3.5",
+        "max-lg:max-w-[88%] max-lg:min-w-0 max-lg:rounded-lg max-lg:px-3.5",
         failed
           ? "bg-danger-surface"
           : message.direction === "inbound"

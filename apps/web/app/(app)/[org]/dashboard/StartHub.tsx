@@ -197,7 +197,7 @@ export function StartHub({
                     <span
                       aria-hidden
                       className={[
-                        "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-[5px] border",
+                        "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm border",
                         m.done ? "border-success-border bg-success-surface text-success-text" : "border-line-strong",
                       ].join(" ")}
                     >

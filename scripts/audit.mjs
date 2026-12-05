@@ -1319,7 +1319,7 @@ function check(phase, id, title, ok, sev, detail) {
      page's loop is a worked example that says its companies are invented. */
   const LEGENDS = new Set([
     "apps/web/app/(app)/[org]/analyze/Analyzer.tsx",
-    "apps/web/app/(marketing)/_home/Loop.tsx",
+    "apps/web/app/(marketing)/_home/BentoScenes.tsx",
     "apps/web/app/(app)/[org]/dashboard/page.tsx",
     "apps/web/app/(app)/[org]/opportunities/[id]/AgentPanel.tsx",
     "apps/web/app/kitchen-sink/page.tsx",
@@ -1346,6 +1346,8 @@ function check(phase, id, title, ok, sev, detail) {
       "apps/web/app/(app)/[org]/learn/actions.ts",
       "apps/web/app/(app)/[org]/questions-actions.ts",
       "apps/web/app/(app)/[org]/settings/you/actions.ts",
+      // A project's export hands its owner every note it holds, as data.
+      "apps/web/app/(app)/[org]/settings/projects/[id]/export/route.ts",
     ]);
     const direct = [...walk("apps/web/app"), ...walk("apps/web/lib"), ...walk("packages")]
       .filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.|\/scripts\//.test(f) && !MANAGERS.has(f))

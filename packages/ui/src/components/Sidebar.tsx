@@ -432,7 +432,7 @@ export function Sidebar({
               sections up top, hugging their content, and the footer
               (settings, the panel toggle) as its own capsule at the foot. */}
           <ul
-            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-[16px] lg:bg-surface lg:py-2 lg:shadow-modal"
+            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-lg lg:bg-surface lg:py-2 lg:shadow-modal"
             /* The rail scrolls only on very short windows, and a scrollbar
                would eat a third of its width when it does. */
             style={{ scrollbarWidth: "none" }}
@@ -441,7 +441,7 @@ export function Sidebar({
           </ul>
           <span aria-hidden className="max-lg:hidden flex-1" />
           {(footerSections.length > 0 || railFooter) && (
-            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-[16px] lg:bg-surface lg:py-2 lg:shadow-modal">
+            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-lg lg:bg-surface lg:py-2 lg:shadow-modal">
               <span aria-hidden className="mb-1 block h-px w-8 bg-line-subtle lg:hidden" />
               {footerSections.length > 0 && (
                 <ul className="flex w-full flex-col items-center gap-0.5">
@@ -501,7 +501,7 @@ export function Sidebar({
                     setPeekId(null);
                     onPinPanel();
                   }}
-                  className="hl-focusable absolute top-4 right-3 flex size-8 items-center justify-center rounded-[8px] text-fg-muted transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg"
+                  className="hl-focusable absolute top-4 right-3 flex size-8 items-center justify-center rounded-control text-fg-muted transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg"
                 >
                   <Pin className="size-4" strokeWidth={1.7} />
                 </button>
@@ -564,7 +564,7 @@ function RailItem({
     <>
       <span
         className={cn(
-          "relative flex h-8 w-11 items-center justify-center rounded-md lg:size-11 lg:rounded-[10px]",
+          "relative flex h-8 w-11 items-center justify-center rounded-md lg:size-11 lg:rounded-tile",
           "transition-[background-color,color,box-shadow] duration-(--hl-duration-base) ease-out-hl",
           /* The icon tile springs: a nudge up on hover, a squeeze on press. */
           "motion-safe:[transition:background-color_180ms_var(--hl-ease-out),color_180ms_var(--hl-ease-out),box-shadow_180ms_var(--hl-ease-out),transform_460ms_var(--hl-spring)]",
@@ -607,7 +607,7 @@ function RailItem({
     </>
   );
 
-  const shared = "group flex w-[68px] flex-col items-center gap-1 rounded-[8px] py-[5px] lg:w-auto lg:rounded-[10px] lg:py-0";
+  const shared = "group flex w-[68px] flex-col items-center gap-1 rounded-control py-[5px] lg:w-auto lg:rounded-tile lg:py-0";
 
   if (!href) {
     return (
@@ -687,7 +687,7 @@ function PanelRow({
   );
 
   const shared = cn(
-    "hl-press group relative flex h-9 items-center gap-2.5 rounded-[12px] px-3 text-ui tracking-[-0.006em]",
+    "hl-press group relative flex h-9 items-center gap-2.5 rounded-md px-3 text-ui tracking-[-0.006em]",
   );
 
   if (item.unbuilt) {
@@ -732,7 +732,7 @@ function CountPill({ value, tone }: { value: number; tone: CountTone }) {
     return <span className="hl-tabular shrink-0 text-caption text-fg-muted">{value}</span>;
   }
   return (
-    <span key={value} className="hl-badge-pop hl-tabular flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[6px] bg-attention px-1.5 text-micro font-semibold text-attention-ink shadow-[0_0_8px_-1px_var(--hl-attention)]">
+    <span key={value} className="hl-badge-pop hl-tabular flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-attention px-1.5 text-micro font-semibold text-attention-ink shadow-[0_0_8px_-1px_var(--hl-attention)]">
       {value}
     </span>
   );
@@ -811,7 +811,7 @@ export function SidebarCollapseButton({
       title={label}
       aria-expanded={!collapsed}
       className={cn(
-        "hl-focusable flex h-8 w-11 shrink-0 items-center justify-center rounded-md text-fg-muted lg:size-11 lg:rounded-[10px]",
+        "hl-focusable flex h-8 w-11 shrink-0 items-center justify-center rounded-md text-fg-muted lg:size-11 lg:rounded-tile",
         "transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg",
         className,
       )}

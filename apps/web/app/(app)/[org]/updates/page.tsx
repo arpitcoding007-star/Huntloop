@@ -46,7 +46,7 @@ export default async function UpdatesPage({
     { id: "archived", label: "Archived" },
   ];
   const chip =
-    "hl-focusable inline-flex h-8 shrink-0 items-center rounded-[8px] border border-line px-3 text-ui text-fg-secondary hover:bg-hover aria-[current=page]:border-brand-border aria-[current=page]:bg-brand-surface aria-[current=page]:text-brand-text";
+    "hl-focusable inline-flex h-8 shrink-0 items-center rounded-control border border-line px-3 text-ui text-fg-secondary hover:bg-hover aria-[current=page]:border-brand-border aria-[current=page]:bg-brand-surface aria-[current=page]:text-brand-text";
 
   return (
     <div className="hl-page max-w-[900px]">

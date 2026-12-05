@@ -38,7 +38,7 @@ export function PhoneOpportunityBar({ company }: { company: string }) {
         type="button"
         onClick={() => setDismissed(true)}
         aria-label="Show the main sections"
-        className="hl-focusable hl-press flex size-11 shrink-0 items-center justify-center rounded-[12px] text-fg-muted active:bg-hover"
+        className="hl-focusable hl-press flex size-11 shrink-0 items-center justify-center rounded-md text-fg-muted active:bg-hover"
       >
         <LayoutGrid className="size-5" strokeWidth={1.7} />
       </button>
@@ -46,7 +46,7 @@ export function PhoneOpportunityBar({ company }: { company: string }) {
         type="button"
         onClick={() => window.dispatchEvent(new Event(MORE_EVENT))}
         aria-label={`More actions for ${company}`}
-        className="hl-focusable hl-press flex size-11 shrink-0 items-center justify-center rounded-[12px] text-fg-muted active:bg-hover"
+        className="hl-focusable hl-press flex size-11 shrink-0 items-center justify-center rounded-md text-fg-muted active:bg-hover"
       >
         <MoreHorizontal className="size-5" strokeWidth={1.7} />
       </button>
