@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, type ComponentType, type ReactNode } from "react";
+import { useRef, useState, type ComponentType, type ReactNode } from "react";
 import { cn } from "../utils/cn";
 import { Anchor, type LinkComponent } from "../utils/link";
+import { useLiquidThumb } from "../utils/liquid";
 import { haptic } from "../utils/phone";
 
 type IconType = ComponentType<{ className?: string; strokeWidth?: number }>;
@@ -67,6 +68,14 @@ const LONG_PRESS_MS = 450;
  */
 export function Dock({ tabs, activeKey, action, onActionMenu, hidden, linkComponent: Link = Anchor, label = "Main sections", className }: DockProps) {
   const [a, b, c, d] = tabs;
+  /* The thumb leaves on the tap, not when the next page arrives: a tapped
+     tab lights at once and the route catches up (cleared when it does). */
+  const [pending, setPending] = useState<{ key: string; from: string | undefined } | null>(null);
+  const lit = pending && pending.from === activeKey ? pending.key : activeKey;
+  const rowRef = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLSpanElement>(null);
+  useLiquidThumb(rowRef, thumbRef, "x", lit);
+  const press = (t: DockTab) => () => t.href && t.key !== activeKey && setPending({ key: t.key, from: activeKey });
 
   return (
     <nav
@@ -100,19 +109,26 @@ export function Dock({ tabs, activeKey, action, onActionMenu, hidden, linkCompon
         {/* The key's light on the bar's bottom edge. */}
         <span aria-hidden className="pointer-events-none absolute -bottom-2 left-1/2 h-4 w-40 -translate-x-1/2 rounded-full bg-(--hl-dock-key) opacity-(--hl-dock-glow) blur-xl" />
         <span aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 h-px w-[56%] -translate-x-1/2 bg-[linear-gradient(90deg,transparent,var(--hl-dock-key),transparent)]" />
-        <div className="absolute inset-x-0 bottom-0 grid h-(--hl-dock-h) grid-cols-5 items-center px-1">
-        <Tab tab={a} active={activeKey === a.key} Link={Link} />
-        <Tab tab={b} active={activeKey === b.key} Link={Link} />
+        <div ref={rowRef} className="absolute inset-x-0 bottom-0 grid h-(--hl-dock-h) grid-cols-5 items-center px-1">
+        {/* The lit tab's chip, one for all four: it flows from tab to tab. */}
+        <span
+          ref={thumbRef}
+          aria-hidden
+          data-axis="x"
+          className="hl-liquid rounded-md bg-[color-mix(in_oklab,var(--hl-dock-key)_16%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
+        />
+        <Tab tab={a} active={lit === a.key} Link={Link} onPress={press(a)} />
+        <Tab tab={b} active={lit === b.key} Link={Link} onPress={press(b)} />
         <ActionKey action={action} onMenu={onActionMenu} Link={Link} />
-        <Tab tab={c} active={activeKey === c.key} Link={Link} />
-        <Tab tab={d} active={activeKey === d.key} Link={Link} />
+        <Tab tab={c} active={lit === c.key} Link={Link} onPress={press(c)} />
+        <Tab tab={d} active={lit === d.key} Link={Link} onPress={press(d)} />
         </div>
       </div>
     </nav>
   );
 }
 
-function Tab({ tab, active, Link }: { tab: DockTab; active: boolean; Link: LinkComponent }) {
+function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Link: LinkComponent; onPress?: () => void }) {
   const Icon = tab.icon;
   const count = tab.count ?? 0;
   const body = (
@@ -132,13 +148,13 @@ function Tab({ tab, active, Link }: { tab: DockTab; active: boolean; Link: LinkC
     </>
   );
   const cls = cn(
-    "hl-focusable hl-press relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-md",
-    active ? "text-brand-text" : "text-fg-muted active:text-fg",
+    "hl-focusable hl-press relative z-[1] flex h-12 flex-col items-center justify-center gap-0.5 rounded-md",
+    active ? "bg-[color-mix(in_oklab,var(--hl-dock-key)_16%,transparent)] text-brand-text" : "text-fg-muted active:text-fg",
   );
   const a11y = count > 0 ? `${tab.label}, ${count} waiting` : tab.label;
   if (tab.href) {
     return (
-      <Link href={tab.href} data-active={active ? "true" : undefined} aria-current={active ? "page" : undefined} aria-label={a11y} className={cls}>
+      <Link href={tab.href} onClick={onPress} data-liquid-on={active ? "" : undefined} data-active={active ? "true" : undefined} aria-current={active ? "page" : undefined} aria-label={a11y} className={cls}>
         {body}
       </Link>
     );
@@ -147,6 +163,7 @@ function Tab({ tab, active, Link }: { tab: DockTab; active: boolean; Link: LinkC
     <button
       type="button"
       onClick={tab.onSelect}
+      data-liquid-on={active ? "" : undefined}
       data-active={active ? "true" : undefined}
       aria-haspopup={tab.opensDialog ? "dialog" : undefined}
       aria-label={a11y}

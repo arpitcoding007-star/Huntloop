@@ -104,6 +104,7 @@ export type { JumpScope, JumpToGroup, JumpToItem, JumpToProps } from "./componen
 export { AssistantIcon } from "./components/AssistantIcon";
 export { BrandMark } from "./components/BrandMark";
 export { useShortcutLabel } from "./utils/shortcut";
+export { useLiquidThumb } from "./utils/liquid";
 
 export { Breadcrumbs, middleTruncate } from "./components/Breadcrumbs";
 export { PageHeader, PageToolbar } from "./components/PageHeader";

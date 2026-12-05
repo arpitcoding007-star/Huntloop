@@ -1371,6 +1371,60 @@ body {
     transform: translateY(0) scale(0.99);
     transition-duration: 90ms;
   }
+
+  /* The liquid thumb (utils/liquid.ts), after the home page's tour tabs:
+     one surface glides to the chosen item. Going forward its far edge leaps
+     and its near edge follows; going back the other way round, so it
+     stretches toward the choice and settles. It takes the chosen item's
+     background; until it is placed, the item keeps its own. */
+  .hl-liquid {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    --hl-liquid-lead: 380ms cubic-bezier(0.2, 0.9, 0.25, 1);
+    --hl-liquid-tail: 560ms 70ms cubic-bezier(0.5, 0, 0.2, 1);
+    transition: opacity 160ms var(--hl-ease-out);
+  }
+  .hl-liquid[data-show] {
+    opacity: 1;
+  }
+  .hl-liquid[data-axis="x"][data-dir="f"] {
+    transition:
+      right var(--hl-liquid-lead),
+      left var(--hl-liquid-tail),
+      opacity 160ms var(--hl-ease-out);
+  }
+  .hl-liquid[data-axis="x"][data-dir="b"] {
+    transition:
+      left var(--hl-liquid-lead),
+      right var(--hl-liquid-tail),
+      opacity 160ms var(--hl-ease-out);
+  }
+  .hl-liquid[data-axis="y"][data-dir="f"] {
+    transition:
+      bottom var(--hl-liquid-lead),
+      top var(--hl-liquid-tail),
+      opacity 160ms var(--hl-ease-out);
+  }
+  .hl-liquid[data-axis="y"][data-dir="b"] {
+    transition:
+      top var(--hl-liquid-lead),
+      bottom var(--hl-liquid-tail),
+      opacity 160ms var(--hl-ease-out);
+  }
+  [data-liquid-ready] [data-liquid-on] {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  [data-liquid-ready] [data-liquid-on] [data-liquid-mark] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hl-liquid,
+    .hl-liquid[data-dir] {
+      transition: opacity 160ms var(--hl-ease-out);
+    }
+  }
 }
 
 /* Loading: a soft sheen travelling across, rather than the whole block

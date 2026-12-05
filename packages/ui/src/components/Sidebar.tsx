@@ -12,6 +12,7 @@ import {
 } from "react";
 import { PanelLeftClose, PanelLeftOpen, Pin } from "lucide-react";
 import { cn } from "../utils/cn";
+import { useLiquidThumb } from "../utils/liquid";
 import { Anchor, type LinkComponent } from "../utils/link";
 import { Badge, type BadgeVariant } from "./Badge";
 import { JumpTo, type JumpToGroup, type JumpToItem } from "./JumpTo";
@@ -241,6 +242,13 @@ export function Sidebar({
 
   const panelVisible = panelOpen && hasPanel(shown);
 
+  /* The rail's selection is one liquid tile that flows between icons,
+     across both capsules (utils/liquid.ts). */
+  const railRef = useRef<HTMLDivElement>(null);
+  const railThumbRef = useRef<HTMLSpanElement>(null);
+  const railListRef = useRef<HTMLUListElement>(null);
+  useLiquidThumb(railRef, railThumbRef, "y", shown?.id ?? null, [railListRef]);
+
   /* ── Peek ───────────────────────────────────────────────────────────────
      With the panel hidden (collapsed, or a page with no panel), resting the
      mouse on a rail icon slides that section's panel out over the page.
@@ -393,24 +401,7 @@ export function Sidebar({
         {s.description && <p className="mt-1 text-caption leading-[1.45] text-fg-muted">{s.description}</p>}
         {pin}
       </div>
-      <ul
-        aria-label={s.title ?? s.label}
-        className="relative flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-3 pb-3"
-      >
-        {s.items.map((item, i) => (
-          <Fragment key={item.href}>
-            {item.group && item.group !== s.items[i - 1]?.group && (
-              <li
-                aria-hidden
-                className="px-2 pt-3 pb-1 font-mono text-micro font-medium tracking-label text-fg-muted uppercase"
-              >
-                {item.group}
-              </li>
-            )}
-            <PanelRow item={item} active={item.href === activeHref && !item.unbuilt} Link={Link} />
-          </Fragment>
-        ))}
-      </ul>
+      <PanelList section={s} activeHref={activeHref} Link={Link} />
       {panelFooter && <div className="shrink-0 px-3 pt-2 pb-3">{panelFooter}</div>}
     </div>
   );
@@ -425,13 +416,21 @@ export function Sidebar({
             inside it need no special casing. Below `lg` it is the drawer's
             plain column. */}
         <div
+          ref={railRef}
           data-theme="dark"
-          className="flex h-full w-(--hl-sidebar-rail) shrink-0 flex-col items-center bg-surface max-lg:border-r max-lg:border-line-subtle lg:my-2 lg:ml-2 lg:h-[calc(100%-1rem)] lg:w-[calc(var(--hl-sidebar-rail)-0.5rem)] lg:gap-2 lg:bg-transparent"
+          className="relative flex h-full w-(--hl-sidebar-rail) shrink-0 flex-col items-center bg-surface max-lg:border-r max-lg:border-line-subtle lg:my-2 lg:ml-2 lg:h-[calc(100%-1rem)] lg:w-[calc(var(--hl-sidebar-rail)-0.5rem)] lg:gap-2 lg:bg-transparent"
         >
           {/* From lg the rail is two capsules, as in the reference: the
               sections up top, hugging their content, and the footer
               (settings, the panel toggle) as its own capsule at the foot. */}
+          <span
+            ref={railThumbRef}
+            aria-hidden
+            data-axis="y"
+            className="hl-liquid rounded-md bg-nav-active lg:rounded-tile lg:bg-surface-active lg:shadow-raised lg:before:absolute lg:before:top-1/2 lg:before:-left-2 lg:before:h-4 lg:before:w-[3px] lg:before:-translate-y-1/2 lg:before:rounded-full lg:before:bg-brand-vivid lg:before:shadow-[0_0_10px_1px_var(--hl-brand-vivid)] lg:before:content-['']"
+          />
           <ul
+            ref={railListRef}
             className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-lg lg:bg-surface lg:py-2 lg:shadow-modal"
             /* The rail scrolls only on very short windows, and a scrollbar
                would eat a third of its width when it does. */
@@ -563,6 +562,7 @@ function RailItem({
   const body = (
     <>
       <span
+        data-liquid-on={selected ? "" : undefined}
         className={cn(
           "relative flex h-8 w-11 items-center justify-center rounded-md lg:size-11 lg:rounded-tile",
           "transition-[background-color,color,box-shadow] duration-(--hl-duration-base) ease-out-hl",
@@ -583,6 +583,7 @@ function RailItem({
         {selected && (
           <span
             aria-hidden
+            data-liquid-mark=""
             className="absolute top-1/2 -left-2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand-vivid shadow-[0_0_10px_1px_var(--hl-brand-vivid)] max-lg:hidden"
           />
         )}
@@ -624,7 +625,7 @@ function RailItem({
   }
 
   return (
-    <li onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
+    <li className="relative z-[1]" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
       <Link
         href={href}
         aria-current={current ? "page" : undefined}
@@ -635,6 +636,38 @@ function RailItem({
         {body}
       </Link>
     </li>
+  );
+}
+
+/* ── Panel list ────────────────────────────────────────────────────────
+   The section's pages. The current row's raised chip is one liquid surface
+   that flows from row to row as the page changes (utils/liquid.ts). */
+
+function PanelList({ section: s, activeHref, Link }: { section: NavSection; activeHref: string; Link: LinkComponent }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const thumbRef = useRef<HTMLSpanElement>(null);
+  useLiquidThumb(listRef, thumbRef, "y", `${s.id} ${activeHref}`);
+  return (
+    <ul
+      ref={listRef}
+      aria-label={s.title ?? s.label}
+      className="relative flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-3 pb-3"
+    >
+      <span ref={thumbRef} aria-hidden data-axis="y" className="hl-liquid rounded-md bg-raised shadow-raised" />
+      {s.items.map((item, i) => (
+        <Fragment key={item.href}>
+          {item.group && item.group !== s.items[i - 1]?.group && (
+            <li
+              aria-hidden
+              className="px-2 pt-3 pb-1 font-mono text-micro font-medium tracking-label text-fg-muted uppercase"
+            >
+              {item.group}
+            </li>
+          )}
+          <PanelRow item={item} active={item.href === activeHref && !item.unbuilt} Link={Link} />
+        </Fragment>
+      ))}
+    </ul>
   );
 }
 
@@ -711,9 +744,10 @@ function PanelRow({
       <Link
         href={item.href}
         aria-current={active ? "page" : undefined}
+        data-liquid-on={active ? "" : undefined}
         className={cn(
           shared,
-          "hl-focusable",
+          "hl-focusable z-[1]",
           active
             ? /* The reference's current row: a white chip lifted off the
                  panel, ink label, no colour. Blue is kept for counts. */
