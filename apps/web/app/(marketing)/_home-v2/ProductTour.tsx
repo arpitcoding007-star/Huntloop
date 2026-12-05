@@ -59,6 +59,46 @@ const NAV = [
   { key: "learn", label: "Learn", Icon: GraduationCap },
 ] as const;
 
+/** The corner radius of the window, and how wide each S-curve into the
+    recess runs. tour.css rounds `.t-win` with the same EDGE_R. */
+const EDGE_R = 14;
+const CURVE = 56;
+
+/**
+ * The window's outline, in its own pixels: a rounded rectangle whose top
+ * edge runs down into a recess, `d` deep, and back up, each way along one
+ * smooth S-curve. The recess's flat floor runs from `s` to `t`, where the
+ * tabs begin and end; a curve shortens when the window has no room for it.
+ * With no depth (`d` 0: a phone, where the tabs sit above the window) it is
+ * the plain rounded rectangle. Half a pixel in from the box, so the 1px
+ * hairline is not clipped.
+ */
+function outline(w: number, h: number, s: number, t: number, d: number) {
+  const R = EDGE_R;
+  const e = 0.5;
+  if (d <= 0) {
+    return `M${e} ${R}A${R - e} ${R - e} 0 0 1 ${R} ${e}H${w - R}A${R - e} ${R - e} 0 0 1 ${w - e} ${R}V${h - R}A${R - e} ${R - e} 0 0 1 ${w - R} ${h - e}H${R}A${R - e} ${R - e} 0 0 1 ${e} ${h - R}Z`;
+  }
+  const a = Math.max(R + 2, s - CURVE);
+  const b = Math.min(w - R - 2, t + CURVE);
+  const y = d - e;
+  return [
+    `M${e} ${R}`,
+    `A${R - e} ${R - e} 0 0 1 ${R} ${e}`,
+    `H${a}`,
+    `C${(a + s) / 2} ${e} ${(a + s) / 2} ${y} ${s} ${y}`,
+    `H${t}`,
+    `C${(t + b) / 2} ${y} ${(t + b) / 2} ${e} ${b} ${e}`,
+    `H${w - R}`,
+    `A${R - e} ${R - e} 0 0 1 ${w - e} ${R}`,
+    `V${h - R}`,
+    `A${R - e} ${R - e} 0 0 1 ${w - R} ${h - e}`,
+    `H${R}`,
+    `A${R - e} ${R - e} 0 0 1 ${e} ${h - R}`,
+    "Z",
+  ].join("");
+}
+
 export function ProductTour() {
   const [scene, setScene] = useState(0);
   const [step, setStep] = useState(0);
@@ -68,6 +108,32 @@ export function ProductTour() {
   const rootRef = useRef<HTMLDivElement>(null);
   const winRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
+  const capRef = useRef<HTMLDivElement>(null);
+  const edgeRef = useRef<SVGPathElement>(null);
+
+  // The window's silhouette: one outline whose top edge dips around the
+  // tabs, drawn from where the tabs actually sit, so fill and hairline
+  // share every curve.
+  useLayoutEffect(() => {
+    const win = winRef.current;
+    const cap = capRef.current;
+    const edge = edgeRef.current;
+    if (!win || !cap || !edge) return;
+    const draw = () => {
+      const w = win.getBoundingClientRect();
+      const c = cap.getBoundingClientRect();
+      const cs = getComputedStyle(cap);
+      const pad = parseFloat(cs.paddingLeft) || 0;
+      // On a phone the tabs sit above the window (tour.css): no recess.
+      const depth = cs.position === "absolute" ? cap.offsetHeight : 0;
+      edge.setAttribute("d", outline(w.width, w.height, c.left - w.left + pad - 6, c.right - w.left - pad + 6, depth));
+    };
+    draw();
+    const ro = new ResizeObserver(draw);
+    ro.observe(win);
+    ro.observe(cap);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -143,7 +209,7 @@ export function ProductTour() {
 
   return (
     <div ref={rootRef} className="tour">
-      <div className="t-cap">
+      <div ref={capRef} className="t-cap">
         <div className="tabs" role="tablist" aria-label="See Huntloop work">
           {SCENES.map((s, i) => (
             <button
@@ -175,6 +241,9 @@ export function ProductTour() {
       </div>
 
       <div ref={winRef} className="t-win" aria-hidden="true">
+        <svg className="t-edge" aria-hidden="true">
+          <path ref={edgeRef} />
+        </svg>
         <aside className="side">
           <p className="ws">
             <BrandMark className="bm" />
