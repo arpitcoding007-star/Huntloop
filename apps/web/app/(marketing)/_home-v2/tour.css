@@ -91,11 +91,13 @@
     padding: 6px 28px 14px;
   }
   .tabs {
+    position: relative;
     display: flex;
     gap: 6px;
   }
   .tabs button {
     position: relative;
+    z-index: 1;
     flex: none;
     white-space: nowrap;
     display: inline-flex;
@@ -116,9 +118,84 @@
     color: var(--hl-text);
   }
   .tabs .t-on {
+    color: var(--hl-text);
+  }
+  /* Before the script places the thumb, the chosen tab draws its own. */
+  .tabs:not([data-ready]) .t-on {
     border-color: var(--hl-border-default);
     background: var(--hl-site-band);
-    color: var(--hl-text);
+  }
+
+  /* The thumb: one surface behind the tabs that glides, liquid, to the
+     chosen one. Moving right its right edge leaps and its left follows;
+     moving left the other way round, so it stretches and settles. */
+  .t-thumb {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 100%;
+    overflow: hidden;
+    border: 1px solid var(--hl-border-default);
+    border-radius: 8px;
+    background: var(--hl-site-band);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset;
+    --lead: 380ms cubic-bezier(0.2, 0.9, 0.25, 1);
+    --tail: 560ms 70ms cubic-bezier(0.5, 0, 0.2, 1);
+    transition:
+      left var(--lead),
+      right var(--lead);
+  }
+  .t-thumb[data-dir="r"] {
+    transition:
+      right var(--lead),
+      left var(--tail);
+  }
+  .t-thumb[data-dir="l"] {
+    transition:
+      left var(--lead),
+      right var(--tail);
+  }
+  .tabs:not([data-ready]) .t-thumb {
+    visibility: hidden;
+    transition: none;
+  }
+  /* The scene's time: a faint blue wash fills the thumb, led along its
+     floor by a point of light (the buttons' rim light, site/glow.css). */
+  .t-thumb .prog {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    background: linear-gradient(var(--hl-brand-vivid), var(--hl-brand-vivid)) bottom / 100% 2px no-repeat;
+    animation: hzd-fill linear both;
+  }
+  /* The wash, feathered at its leading edge so it flows rather than wipes. */
+  .t-thumb .prog::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--hl-brand-vivid) 14%, transparent) 75%,
+      transparent
+    );
+  }
+  .t-thumb .prog::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    bottom: -2px;
+    width: 10px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 6px 2px var(--hl-brand-vivid),
+      0 0 14px 4px color-mix(in srgb, var(--hl-brand) 70%, transparent);
+  }
+  .tabs .t-on .t-dot {
+    animation: hzd-dot 600ms var(--hl-ease-out);
   }
   .t-dot {
     width: 6px;
@@ -128,16 +205,6 @@
   }
   .tabs .t-on .t-dot {
     background: var(--hl-brand-vivid);
-  }
-  .prog {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 2px;
-    width: 100%;
-    background: var(--hl-brand-vivid);
-    transform-origin: left;
-    animation: hzd-prog linear both;
   }
   .t-cap .pz {
     display: grid;
@@ -192,10 +259,12 @@
     position: relative;
     z-index: 1;
   }
-  /* No box of its own: a hairline that fades in from the top edge. */
+  /* No box of its own: a hairline from the top edge to the bottom. The
+     panes are clipped to the silhouette (ProductTour.tsx), so a divider
+     meets the outline wherever it runs into it. */
   .side {
     padding: 18px 10px 14px;
-    background: linear-gradient(to bottom, transparent, var(--hl-border-subtle) 64px) right / 1px 100% no-repeat;
+    background: linear-gradient(var(--hl-border-subtle), var(--hl-border-subtle)) right / 1px 100% no-repeat;
   }
   .ws {
     display: flex;
@@ -320,11 +389,12 @@
   /* The score, opened */
   .why {
     position: absolute;
-    top: var(--rec);
+    top: 0;
     right: 0;
     bottom: 0;
     width: min(360px, 52%);
-    padding: 18px 20px;
+    /* It runs up to the outline; its words stay level with the list's. */
+    padding: calc(var(--rec) + 18px) 20px 18px;
     border-left: 1px solid var(--hl-border-subtle);
     background: var(--hl-surface);
     animation: hzd-slide 380ms var(--hl-ease-out);
@@ -683,8 +753,12 @@
     .rows li,
     .why,
     .toast,
-    .side li b {
+    .side li b,
+    .tabs .t-on .t-dot {
       animation: none;
+    }
+    .t-thumb {
+      transition: none;
     }
     .cur {
       transition: none;
@@ -714,14 +788,6 @@
     transform: scale(0.6);
   }
 }
-@keyframes hzd-prog {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
 @keyframes hzd-ring {
   from {
     opacity: 0.9;
@@ -730,5 +796,24 @@
   to {
     opacity: 0;
     transform: scale(1.4);
+  }
+}
+
+@keyframes hzd-fill {
+  to {
+    width: 100%;
+  }
+}
+@keyframes hzd-dot {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--hl-brand-vivid) 60%, transparent);
+  }
+  40% {
+    transform: scale(1.6);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 7px transparent;
   }
 }

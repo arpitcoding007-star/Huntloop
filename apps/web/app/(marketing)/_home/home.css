@@ -130,10 +130,16 @@ html:has(.hm) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
     gap: 24px 64px;
-    /* The lead's last line sits on the title's last baseline, so the two
-       columns read as one line of type. */
-    align-items: last baseline;
+    /* Both columns start on one line: the title's capitals and the lead's
+       first line share a top edge, whether the title runs one line or two
+       (owner, 6 Dec 2026: "things aren't aligned"). Trimmed to the letters,
+       so the edge is the type's, not its line box's. */
+    align-items: start;
     margin-bottom: 44px;
+  }
+  .hd > h2,
+  .hd > .lead {
+    text-box: trim-both cap alphabetic;
   }
   .win {
     min-width: 0;

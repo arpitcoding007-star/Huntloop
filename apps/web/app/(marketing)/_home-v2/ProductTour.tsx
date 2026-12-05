@@ -70,31 +70,33 @@ const CURVE = 56;
  * smooth S-curve. The recess's flat floor runs from `s` to `t`, where the
  * tabs begin and end; a curve shortens when the window has no room for it.
  * With no depth (`d` 0: a phone, where the tabs sit above the window) it is
- * the plain rounded rectangle. Half a pixel in from the box, so the 1px
- * hairline is not clipped.
+ * the plain rounded rectangle. `e` in from the box: half a pixel, so the
+ * 1px hairline is not clipped; a pixel, for a clip that keeps a pane's own
+ * fill off the hairline. `ox` shifts it into a pane's coordinates.
  */
-function outline(w: number, h: number, s: number, t: number, d: number) {
+function outline(w: number, h: number, s: number, t: number, d: number, e = 0.5, ox = 0) {
   const R = EDGE_R;
-  const e = 0.5;
+  const r = R - e;
+  const X = (v: number) => +(v - ox).toFixed(2);
   if (d <= 0) {
-    return `M${e} ${R}A${R - e} ${R - e} 0 0 1 ${R} ${e}H${w - R}A${R - e} ${R - e} 0 0 1 ${w - e} ${R}V${h - R}A${R - e} ${R - e} 0 0 1 ${w - R} ${h - e}H${R}A${R - e} ${R - e} 0 0 1 ${e} ${h - R}Z`;
+    return `M${X(e)} ${R}A${r} ${r} 0 0 1 ${X(R)} ${e}H${X(w - R)}A${r} ${r} 0 0 1 ${X(w - e)} ${R}V${h - R}A${r} ${r} 0 0 1 ${X(w - R)} ${h - e}H${X(R)}A${r} ${r} 0 0 1 ${X(e)} ${h - R}Z`;
   }
   const a = Math.max(R + 2, s - CURVE);
   const b = Math.min(w - R - 2, t + CURVE);
   const y = d - e;
   return [
-    `M${e} ${R}`,
-    `A${R - e} ${R - e} 0 0 1 ${R} ${e}`,
-    `H${a}`,
-    `C${(a + s) / 2} ${e} ${(a + s) / 2} ${y} ${s} ${y}`,
-    `H${t}`,
-    `C${(t + b) / 2} ${y} ${(t + b) / 2} ${e} ${b} ${e}`,
-    `H${w - R}`,
-    `A${R - e} ${R - e} 0 0 1 ${w - e} ${R}`,
+    `M${X(e)} ${R}`,
+    `A${r} ${r} 0 0 1 ${X(R)} ${e}`,
+    `H${X(a)}`,
+    `C${X((a + s) / 2)} ${e} ${X((a + s) / 2)} ${y} ${X(s)} ${y}`,
+    `H${X(t)}`,
+    `C${X((t + b) / 2)} ${y} ${X((t + b) / 2)} ${e} ${X(b)} ${e}`,
+    `H${X(w - R)}`,
+    `A${r} ${r} 0 0 1 ${X(w - e)} ${R}`,
     `V${h - R}`,
-    `A${R - e} ${R - e} 0 0 1 ${w - R} ${h - e}`,
-    `H${R}`,
-    `A${R - e} ${R - e} 0 0 1 ${e} ${h - R}`,
+    `A${r} ${r} 0 0 1 ${X(w - R)} ${h - e}`,
+    `H${X(R)}`,
+    `A${r} ${r} 0 0 1 ${X(e)} ${h - R}`,
     "Z",
   ].join("");
 }
@@ -110,6 +112,9 @@ export function ProductTour() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const capRef = useRef<HTMLDivElement>(null);
   const edgeRef = useRef<SVGPathElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLSpanElement>(null);
+  const lastRef = useRef(0);
 
   // The window's silhouette: one outline whose top edge dips around the
   // tabs, drawn from where the tabs actually sit, so fill and hairline
@@ -126,7 +131,15 @@ export function ProductTour() {
       const pad = parseFloat(cs.paddingLeft) || 0;
       // On a phone the tabs sit above the window (tour.css): no recess.
       const depth = cs.position === "absolute" ? cap.offsetHeight : 0;
-      edge.setAttribute("d", outline(w.width, w.height, c.left - w.left + pad - 6, c.right - w.left - pad + 6, depth));
+      const st = c.left - w.left + pad - 6;
+      const en = c.right - w.left - pad + 6;
+      edge.setAttribute("d", outline(w.width, w.height, st, en, depth));
+      // The panes are clipped to the same silhouette, a pixel inside the
+      // hairline, so their dividers and the opened score run up to the edge.
+      for (const pane of win.querySelectorAll<HTMLElement>(":scope > .side, :scope > .main")) {
+        const ox = pane.getBoundingClientRect().left - w.left;
+        pane.style.clipPath = `path("${outline(w.width, w.height, st, en, depth, 1, ox)}")`;
+      }
     };
     draw();
     const ro = new ResizeObserver(draw);
@@ -134,6 +147,31 @@ export function ProductTour() {
     ro.observe(cap);
     return () => ro.disconnect();
   }, []);
+
+  // The tabs' one thumb, liquid: it glides to the chosen tab, its leading
+  // edge first and its trailing edge after (tour.css, by data-dir), so it
+  // stretches toward the next scene and settles there.
+  useLayoutEffect(() => {
+    const tabs = tabsRef.current;
+    const thumb = thumbRef.current;
+    if (!tabs || !thumb) return;
+    const place = () => {
+      const on = tabs.querySelectorAll<HTMLElement>("[role=tab]")[scene];
+      if (!on) return;
+      thumb.style.left = `${on.offsetLeft}px`;
+      thumb.style.right = `${tabs.clientWidth - on.offsetLeft - on.offsetWidth}px`;
+    };
+    thumb.dataset.dir = scene > lastRef.current ? "r" : scene < lastRef.current ? "l" : "";
+    lastRef.current = scene;
+    place();
+    tabs.dataset.ready = "";
+    const ro = new ResizeObserver(() => {
+      thumb.dataset.dir = "";
+      place();
+    });
+    ro.observe(tabs);
+    return () => ro.disconnect();
+  }, [scene]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -210,7 +248,19 @@ export function ProductTour() {
   return (
     <div ref={rootRef} className="tour">
       <div ref={capRef} className="t-cap">
-        <div className="tabs" role="tablist" aria-label="See Huntloop work">
+        <div ref={tabsRef} className="tabs" role="tablist" aria-label="See Huntloop work">
+          <span ref={thumbRef} className="t-thumb" aria-hidden="true">
+            {!reduced && (
+              <span
+                key={`${scene}-${paused}`}
+                className="prog"
+                style={{
+                  animationDuration: `${SCENES[scene].steps.reduce((a, b) => a + b, 0)}ms`,
+                  animationPlayState: paused || !inView ? "paused" : "running",
+                }}
+              />
+            )}
+          </span>
           {SCENES.map((s, i) => (
             <button
               key={s.key}
@@ -220,16 +270,8 @@ export function ProductTour() {
               className={scene === i ? "t-on" : undefined}
               onClick={() => choose(i)}
             >
-              <span className="t-dot" aria-hidden="true" />
+              <span key={scene === i ? "on" : "off"} className="t-dot" aria-hidden="true" />
               {s.label}
-              {scene === i && !reduced && (
-                <span
-                  key={`${scene}-${paused}`}
-                  className="prog"
-                  aria-hidden="true"
-                  style={{ animationDuration: `${s.steps.reduce((a, b) => a + b, 0)}ms`, animationPlayState: paused || !inView ? "paused" : "running" }}
-                />
-              )}
             </button>
           ))}
         </div>
