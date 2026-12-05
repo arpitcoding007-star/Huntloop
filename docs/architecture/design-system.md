@@ -362,6 +362,7 @@ The site sells the product, so it holds the same brand with a louder voice: the 
 * **Sections.** The home page (`_home-v2/HomeV2.tsx`) has eight sections in the order a visitor asks. Each opens with its heading, with the lead beside it on its last line from 1021px; there are no eyebrows. The closing band is centred, with the mark drawn at heading size above it.
 * **Blue.** The primary call to action and the selected state of a demo are blue. Only the one main call to action of a screen wears the running rim light (`.hl-glow`, `_site/glow.css`): the home page's start button and the header's Create a workspace. Honesty notes ("Where Huntloop is the wrong tool", "When to choose a list tool instead", "What to expect") and the dev link are neutral. The legal draft notice stays a warning: a policy not in force is a degraded state.
 * **The domain box is never disabled.** It is the page's main action; disabled, it rendered grey in the hero of every use-case page. It stays live and, given something that is not a hostname, says what it needs under the field (`aria-invalid`, `role="alert"`).
+* **The footer** (`SiteFooter`, `_site/footer.css`): no boxes. A brand-blue light along the top edge; the mark, one line and **See what's new in Huntloop** (a round breathing dot, the version, the changelog link: the "what's new" link lives here, not in the hero); the link columns; a thin bottom bar with © and the theme toggle; a huge fading wordmark behind it.
 * **One screen per section.** Every home page section fits the screen under the 56px header and the scroll snaps from one to the next (`_home-v2/snap.css`, owner, 6 Dec 2026); reduced motion keeps the sizes and drops the snapping. A new section must fit one screen.
 
 ## Exceptions
@@ -401,7 +402,7 @@ Done (November 2026):
 * `FilterFold`: a page's filters inline from `md`, behind one "Filters (n)" button below it;
 * `Tabs`: in-page tabs, the full ARIA pattern (Performance's breakdowns); `SegmentedNav` stays the one for switching pages;
 * `List` and `ListRow`: every divided list in the app is on `List`, and the rows that are a title, a line of facts and actions are `ListRow` (Intelligence, competitors); `wrapTitle` for rows whose title is a sentence;
-* the public site on the shared type tokens, with `text-title` (26px) and `text-title-sm` (22px) for its section headings; `DS-*` now cover it. Its landing hero keeps the display scale in `_home/home.css`.
+* the public site on the shared type tokens, with `text-title` (26px) and `text-title-sm` (22px) for its section headings; `DS-*` now cover it. Its landing hero keeps the display scale in `_home-v2/tour.css` (`.hx h1`).
 
 Next: rows with bespoke layouts (Sources, Members, Assignments, Engine) onto `ListRow` as each screen is next touched.
 

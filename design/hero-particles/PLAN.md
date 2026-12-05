@@ -1,6 +1,6 @@
 # Hero particle engine — the plan
 
-Status: **retired from the home page** (6 Dec 2026). The owner chose the self-playing workspace tour (`_home-v2/TourHero.tsx`) as the hero; the hero component (`HeroParticles.tsx`) and its `.hz*` styles were removed. The engine itself (`apps/web/lib/particles/`) stays, with its test page at `/dev/particles`. History: **built** 5 Dec 2026, then **redrawn as seven particle icons** the same day (§14); §3, §5 and the shell in §13 describe the first build.
+Status: **retired from the home page** (6 Dec 2026). The owner chose the self-playing workspace tour (`_home-v2/TourHero.tsx`) as the hero; the hero component (`HeroParticles.tsx`) and its `.hz*` styles were removed. The engine (`apps/web/lib/particles/`) and its test page (`/dev/particles`) were removed on 6 Dec 2026 too, with the three other hero directions (`_hero-engine/`, `/dev/hero-engine`); all are in git history up to commit 0d11bcd. History: **built** 5 Dec 2026, then **redrawn as seven particle icons** the same day (§14); §3, §5 and the shell in §13 describe the first build.
 Scope: the public home page hero (`app/(marketing)/page.tsx`, `section.hz`). The app is not touched.
 
 ## 1. What it is

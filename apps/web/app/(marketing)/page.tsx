@@ -4,7 +4,7 @@ import { HomeV2 } from "./_home-v2/HomeV2";
 /**
  * The front door: the second version of the home page (design/homepage-v2/
  * PROPOSAL.md), promoted by the owner on 5 Dec 2026. The sections live in
- * `_home-v2/HomeV2.tsx`; the engines they share (particles, the list sort,
+ * `_home-v2/HomeV2.tsx`; the engines they share (the list sort,
  * the carousel, the showcase, the questions) live in `_home/`.
  *
  * A signed-in visitor sees it too. Redirecting them made the domain itself

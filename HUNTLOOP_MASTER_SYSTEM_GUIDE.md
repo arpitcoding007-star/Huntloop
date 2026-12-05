@@ -280,15 +280,23 @@ flowchart TD
   turned on under Settings → You, the link is followed by **Enter your code**
   at `/login/verify`; no workspace page opens until a six-digit code matches.
 
-### 5.3 Onboarding: seven steps ✅
+### 5.3 Onboarding: two screens, then setup when you need it ✅
 
-Your progress is saved after every step, so you can stop and continue on
-another device.
+A new person answers two screens and is in their workspace: **About you**
+(`/welcome`: name, role, company and website, or "No company yet"; this
+creates the workspace and reads the website in the background, `saveAboutYou`)
+and **What do you want Huntloop to help with?** (`/welcome/objectives`,
+`saveObjectivesAction`, or **Skip for now**). The old "What do you want to get
+done first?" screen is gone; `/welcome/start` only forwards old links.
+
+The fuller company setup below is still there, offered from the dashboard
+(**Finish setting up**) rather than as a gate. Your progress is saved after
+every step, so you can stop and continue on another device.
 
 ```mermaid
 flowchart LR
-  W1[1 · Who are you?] --> W2[2 · What to get done first]
-  W2 --> W3[3 · Your company]
+  W1[About you] --> W2[Objectives → workspace]
+  W2 -.->|Finish setting up| W3[3 · Your company]
   W3 --> W4[4 · Goals]
   W4 --> W5[5 · Who to hunt for · ICP]
   W5 --> W6[6 · Where to look · Sources]
@@ -298,8 +306,8 @@ flowchart LR
 
 | Step | Page | What you do | What happens behind the scenes |
 |---|---|---|---|
-| 1 | `/welcome` "First, who are you?" | Pick your kind of work. **Continue**. | `saveYou` saves it to your profile. |
-| 2 | `/welcome/start` "What do you want to get done first?" | Pick one. **Continue**. | Remembered for ordering your home screen. A personal workspace may be created for you (`startFirstJob`). |
+| 1 | `/welcome` "About you" | Your name, your kind of work, your company and website (or **No company yet**). **Continue**. | `saveAboutYou` saves your profile and creates the workspace: from the website's domain (research runs in the background) or a personal one. |
+| 2 | `/welcome/objectives` "What do you want Huntloop to help with?" | Pick any, or **Skip for now**. **Open my workspace**. | `saveObjectivesAction` saves them; they order your home screen. |
 | 3 | `/welcome/company` | Type your website → **Research my company**. Check what it read → **Looks right: continue**, or **Start over**. If your colleagues already have a workspace on your company's domain, you can **Ask to join** instead. | `researchCompanyAction` creates the workspace (`create_organization`), reads your site with AI, and drafts your product. A workspace is offered for joining only if one of its owners or admins has a confirmed email at that domain (SEC-302). |
 | 4 | `/welcome/goals` "What do you want Huntloop to do?" | Choose goals. **Continue**. | Saved on the workspace. |
 | 5 | `/welcome/icp` "Who should we hunt for?" | Huntloop drafts your **ideal customer profile** from your site: who they are, what makes them ready to buy, who to reach, who is never a fit. Edit any field, **Add** items, **Preview what these add**, **Redraft from my website**, or **Build it myself**. **Continue to sources**. | `draftIcpAction` (AI), `estimateReachAction` and `previewLookAlikesAction` (a provider call, limited per day). Saved to `icps`. |

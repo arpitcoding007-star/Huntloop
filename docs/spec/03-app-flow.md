@@ -159,8 +159,9 @@ Columns: **Auth** (Pub = public, Sess = session, Mem = workspace member, Adm = a
 
 | ID | Route | Ships in | Purpose | Next | Back / exit |
 |---|---|---|---|---|---|
-| R-15 | `/welcome` | main | Step 1: name + role | existing membership → `/{slug}/dashboard` or `/welcome/company?org=`; none → `/welcome/start` | `?edit=1` re-shows form |
-| R-16 | `/welcome/start` | **local** | First-job fork (4 jobs) | Research → `/{org}/analyze?url=&run=1`; Import → `/{org}/imports`; Look around → `/{org}/dashboard`; Find customers → `/welcome/company` | ← Back to You |
+| R-15 | `/welcome` | main | Screen 1 of 2, About you: name, role, company, website; creates the workspace | existing membership → `/{slug}/dashboard` or `/welcome/objectives?org=`; new → `/welcome/objectives?org=` | `?new=1` for a second workspace |
+| R-15b | `/welcome/objectives` | **local** | Screen 2 of 2: objectives (multi-select, skippable) | → `/{org}/dashboard` | |
+| R-16 | `/welcome/start` | **local** | Redirect only: forwards old links to `/welcome` (keeps `?new`, `?d`, `?job=buy`) | `/welcome` | |
 | R-17 | `/welcome/company` | main | Research + review "what we understood"; join-existing panel | `/welcome/goals?org=` | **Start over**; **Ask to join** |
 | R-18 | `/welcome/goals` | main | ≤ 2 goals + channel | `/welcome/icp?org=` | ← Company |
 | R-19 | `/welcome/icp` | main | Draft/edit ICP, reach bar, look-alikes | `/welcome/sources?org=` | ← Goals |
@@ -259,9 +260,9 @@ Failure: `/login?error=missing_code|invalid_link|oauth` → explained on page (M
 
 ```mermaid
 flowchart LR
-  Y["1 You"] --> F{"membership?"}
-  F -- none --> ST["/welcome/start"]
-  ST -- "Find customers" --> C["2 Company"]
+  Y["1 About you"] --> F{"membership?"}
+  F -- "none: saveAboutYou creates it" --> OB["2 Objectives"] --> DB["/{org}/dashboard"]
+  DB -. "Finish setting up" .-> C["Company"]
   C --> G["3 Goals"] --> I["4 ICP"] --> S["5 Sources"] --> B["Building"] --> RV["Review"] --> D["/{org}/dashboard"]
   C -.-> J["Ask to join (same-domain workspace)"]
   B -.-> I
@@ -270,9 +271,9 @@ flowchart LR
 Data written per step: `profiles` (name, role) → `organizations`+`memberships` via `create_organization` RPC, `products`, `icps`/`icp_versions`, `sources`, `discovery_queries`, first-run jobs/opportunities, `organizations.onboarding_step` advancing; `completed_at` on finish; cookie `huntloop.org`.
 Failure: each stage degrades independently; a failed stage does not stop the next; a failed finish shows its note (M-06 fixed).
 
-### FL-04 · First-job (personal) entry: local
+### FL-04 · Personal workspace entry: local
 
-`/welcome/start` → `startFirstJob({job,url})` → workspace "{First name}'s workspace" at `/{firstname}` (suffix on collision; reused if existing) → `makePersonalWorkspace` (`workspace_kind='personal'`, `profiles.goals`, step `done`) → cookie → `/{org}/analyze?url=&run=1` (runs once, then `router.replace`) | `/imports` | `/dashboard`. Dashboard **PersonalStartCard** offers *Find customers for me* → `/welcome/company?org=` which converts the workspace to a company one on save.
+`/welcome` with no website, or **No company yet** → `saveAboutYou` → workspace "{First name}'s workspace" (`provision`, suffix on collision) → `makePersonalWorkspace` (`workspace_kind='personal'`) → cookie → `/welcome/objectives?org=` → `saveObjectivesAction` → `/{org}/dashboard`. The first-job fork (`/welcome/start`, `startFirstJob`) was removed; `/welcome/start` forwards old links to `/welcome`. Dashboard **PersonalStartCard** offers *Find customers for me* → `/welcome/company?org=` which converts the workspace to a company one on save.
 
 ### FL-05 · Join an existing workspace (same domain)
 
@@ -390,8 +391,8 @@ Unauthenticated and unauthorized outcomes follow §1.1 unless stated. All SA nam
 
 | Action | From | Backend | Data | Success | Failure | Role |
 |---|---|---|---|---|---|---|
-| Continue (You) | R-15 | `saveYou` | `profiles` | next per membership | field errors | Sess |
-| Research it / Continue (first job) | R-16 | `startFirstJob` | org (personal), membership, goals, cookie | route per job | "doesn't look like a website address" | Sess |
+| Continue (About you) | R-15 | `saveAboutYou` | `profiles`, org (from the domain, or personal), membership, cookie; research in `after()` | → `/welcome/objectives?org=` (buyer → `/exchange/new`) | field errors; "doesn't look like a website address" | Sess |
+| Open my workspace / Skip for now | R-15b | `saveObjectivesAction` | objectives, `onboarding_step` | → `/{org}/dashboard` | message, stays | Sess |
 | Research my company | R-17 | `researchCompanyAction` → `createWorkspace` (RPC) + `research()` | `organizations`, `memberships`, `public_research` claimed | review phase | `RateLimited` / ErrorState | Sess |
 | Looks right: continue | R-17 | `saveCompanyAction(org, understanding, liveSeal)` | `products`, evidence, `onboarding_step` | → goals | message, stays | Sess |
 | Continue (Goals) | R-18 | `saveGoals` | `organizations.goals`, channel | → ICP | inline | Sess |

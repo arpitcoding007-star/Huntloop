@@ -9,6 +9,13 @@ ship from.
 ## [Unreleased]
 
 ### Changed
+- **"What's new" lives in the footer now.** The hero no longer carries the
+  changelog badge. The footer on every public page is redrawn without boxes:
+  a blue light along its top edge, the mark and one line, a "See what's new
+  in Huntloop" link with the version, the link columns, a thin bottom bar and
+  a large fading wordmark.
+- **Only the main button glows.** The running rim light is on the one main
+  call to action of a screen; secondary buttons are plain again.
 - **A new home page hero: the workspace plays itself.** The particle cloud
   is gone. Under the headline, three tabs (Needs you, Evidence, Outreach)
   run a short tour of the real workspace with a drawn cursor: companies

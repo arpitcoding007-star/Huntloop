@@ -79,8 +79,6 @@ export interface ExperimentsData {
   settings: LearningSettings;
 }
 
-/** Statuses waiting on a person. */
-export const AWAITING: readonly ExperimentStatus[] = ["supported", "harmful", "inconclusive"];
 /** Statuses still collecting. */
 export const LIVE: readonly ExperimentStatus[] = ["pending", "running"];
 

@@ -1490,7 +1490,7 @@ function check(phase, id, title, ok, sev, detail) {
  * that a new file would otherwise bring straight back. The public site's
  * pages came onto the same tokens on 30 Nov 2026 (`text-title`,
  * `text-title-sm` for its section headings); its landing hero keeps its own
- * display scale in `_home/home.css`. The component gallery is out of scope.
+ * display scale in `_home-v2/tour.css` (`.hx h1`). The component gallery is out of scope.
  */
 {
   const files = [...walk("apps/web/app"), ...walk("packages/ui/src")].filter(

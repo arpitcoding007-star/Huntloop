@@ -77,8 +77,8 @@ export default async function WelcomePage({
        Unless they came back on purpose: the progress bar and the back link
        carry `?org=`, and a visit with it is somebody editing their answer.
        Forwarding them would make step one a link that can never be reached. */
-    /* `?edit=1` is the start screen's "Back to You" — somebody changing an
-       answer before they have a workspace, which `?org=` cannot express. */
+    /* `?edit=1`: somebody changing an answer before they have a workspace,
+       which `?org=` cannot express. */
     if (profile?.role && !isNew && !org && !edit) {
       const memberships = await listMemberships();
       const first = memberships?.[0];

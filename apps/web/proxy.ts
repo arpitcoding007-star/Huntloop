@@ -124,12 +124,6 @@ const PUBLIC_PREFIXES = [
      blocks it on the real domain. The exact path, not `/dev`, which is a
      legal workspace slug. */
   "/dev/onboarded",
-  /* The particle engine test page (design/hero-particles/PLAN.md §12):
-     development only, behind the same two locks. */
-  "/dev/particles",
-  /* The hero Intelligence Engine preview (not live): development only,
-     behind the same two locks. */
-  "/dev/hero-engine",
 ];
 
 /**
@@ -162,7 +156,7 @@ const SERVED_WHILE_NOT_READY = [
 ];
 
 /** Development-only pages. They are fixtures by design and have no place on the real domain. */
-const HIDDEN_IN_PRODUCTION = ["/kitchen-sink", "/dev/onboarded", "/dev/particles", "/dev/hero-engine"];
+const HIDDEN_IN_PRODUCTION = ["/kitchen-sink", "/dev/onboarded"];
 
 function matches(path: string, prefixes: string[]): boolean {
   return prefixes.some((p) => path === p || path.startsWith(`${p}/`));

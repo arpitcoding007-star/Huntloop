@@ -132,7 +132,7 @@ Derived from `docs/product/*` and Master Context §85 (CONFIRMED items only):
 |---|---|---|---|
 | UC-01 | Evaluate Huntloop on my own domain without an account | Visitor | `/` → DomainInput → `/discover` → `/signup?d=` (F-01) |
 | UC-02 | Set up a company workspace from my website | Founder | `/welcome` → company → goals → ICP → sources → building → review (F-03) |
-| UC-03 | Start as an individual with a task, not a company profile | Any | `/welcome/start` → personal workspace → Analyze / Imports / dashboard (F-04) |
+| UC-03 | Start as an individual with a task, not a company profile | Any | `/welcome` with **No company yet** → personal workspace → objectives → dashboard (F-04) |
 | UC-04 | Check one company now | AE/SDR | `/{org}/analyze` → verdict → Check timing → Save (F-10) |
 | UC-05 | Bring my own list | AE | `/{org}/imports` → engine researches and scores (F-11) |
 | UC-06 | Work today's queue | SDR/AE | `/{org}/needs-you` or dashboard rail → reply / draft / follow up / log touch (F-07) |
@@ -174,7 +174,7 @@ provider keys, no cron secret, no mailbox OAuth, no Sentry/PostHog; Resend is no
 | F-01b | Anonymous company read `/discover` | EXISTS (flag **off** by default) | main | Off; and no AI key | `0025`, `discover/actions.ts`, `PUBLIC_RESEARCH_ENABLED` |
 | F-02 | Auth: email magic link; Google button behind `NEXT_PUBLIC_AUTH_GOOGLE` | EXISTS | main | Live (Supabase Auth) | `app/(auth)/*`, `app/auth/*` |
 | F-03 | Company onboarding (7 steps, resumable) | EXISTS | main | Needs AI key to research | `app/(onboarding)/welcome/*`, `0024` |
-| F-04 | First-job fork + personal workspaces | EXISTS | **local** | Not deployed | `welcome/start`, `0044` |
+| F-04 | Personal workspaces (the first-job fork was replaced by About you + Objectives) | EXISTS | **local** | Not deployed | `welcome/` (`saveAboutYou`), `welcome/objectives`, `0044` |
 | F-05 | Workspaces, membership, roles, invitations, join requests, assignments | EXISTS | main | Live | `team/*`, `0001`, `0007`, `0027` |
 | F-06 | Command Center (role/goal-ordered dashboard) | EXISTS | main | Live (empty data) | `dashboard/page.tsx`, `lib/data/dashboard.ts` |
 | F-07 | **Needs you** ranked daily queue (+ snooze, Log touch, Draft, goals strip) | EXISTS | main; reach lines/Log touch/Draft/goal strip **local** | Live (no data) | `needs-you/*`, `lib/needs-you/*`, `0037` |
@@ -310,7 +310,7 @@ Complete route inventory with auth, role and state behaviour is the **App Flow �
 |---|---|---|
 | Marketing (public) | `/`, `/discover`, `/for/[useCase]` (4), `/compare/[approach]` (4), `/privacy`, `/terms`, `/acceptable-use` | `/discover` noindex; legal noindex until complete |
 | Auth | `/login`, `/signup`, `/auth/callback`, `/auth/signout` | |
-| Onboarding | `/welcome`, `/welcome/start`, `/company`, `/goals`, `/icp`, `/sources`, `/building`, `/review` | |
+| Onboarding | `/welcome`, `/welcome/objectives`, `/welcome/start` (redirect), `/company`, `/goals`, `/icp`, `/sources`, `/building`, `/review` | |
 | Account | `/orgs`, `/invite/[token]` | |
 | Workspace (signed-in) | 21 sections under `/{org}/…` → 33 `page.tsx` | listed in `lib/protected-routes.ts WORKSPACE_SECTIONS` |
 | Token pages | `/unsubscribe/[token]` | public |

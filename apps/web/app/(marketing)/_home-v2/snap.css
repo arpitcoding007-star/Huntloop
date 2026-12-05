@@ -1,7 +1,7 @@
 /* One screen per section (owner approved, 6 Dec 2026): every section is
    at least the screen under the 56px header, sized to fit inside it, and
-   the scroll snaps from one to the next. Only `.hm.snap` (HomeV2's `snap`,
-   on by default) reads any of this. Reduced motion keeps the sizes but drops the snapping. */
+   the scroll snaps from one to the next. Only `.hm.snap` (the home page's
+   root) reads any of this. Reduced motion keeps the sizes but drops the snapping. */
 
 html:has(.hm.snap) {
   scroll-snap-type: y mandatory;

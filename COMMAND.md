@@ -285,31 +285,31 @@ All public pages are reachable without a session. Signed-in visitors see the sam
 | **Create a workspace** | → `/signup` | Anonymous only |
 | **Continue setup / Open workspace** | → `continueTarget` href | Signed-in only; replaces both above |
 
-A jump lands the section's top under the header (`scroll-padding-top: 56px`); every section follows the site theme (no fixed dark bands since 1 Dec 2026); every section below the hero is at least one screen tall with its content centred, so the heading and the section's end both sit on screen.
+A jump lands the section's top under the header (`scroll-padding-top: 56px`); every section follows the site theme (no fixed dark bands since 1 Dec 2026); every section is one screen: it fits under the header and the scroll snaps from one section to the next (`_home-v2/snap.css`, driven by `SnapStage.tsx`; owner, 6 Dec 2026). Reduced motion keeps the sizes and drops the snapping.
 
-#### 1 · Hero (`#top`)
+#### 1 · Hero (`#top`, `_home-v2/TourHero.tsx`)
 | Element | Action |
 |---|---|
-| **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href |
+| **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href (glows: primary buttons only) |
 | See it work | → `#how` |
 | *Dev: open onboarded workspace* | Dev builds only → `GET /dev/onboarded` |
-| Promise line | Static: every claim sourced · every score explained · nothing sent without you |
-| Particles | Seven icons, one per stage of How it works; load after paint; reduced motion shows each icon settled |
+| Tour tabs: Needs you · Evidence · Outreach | Tablist; a tab jumps to its scene; the active tab rides a liquid thumb. The tour (`ProductTour.tsx`) plays by itself with a drawn cursor and a collaborator's pointer, and ends on Approve, never on "Sent" |
+| Pause / Play the tour | Stops or resumes the tour; it also pauses off screen. Reduced motion shows each scene's last frame |
 
-A wheel scrolls normally (the wheel snap was removed with v2, 5 Dec 2026); touch screens keep the browser's gentle snapping.
+Every company and person in the tour is invented, and it says so. The particle hero was retired on 6 Dec 2026.
 
 #### 2 · Problem (`#problem`)
 "A list has names. You need reasons." The scatter of invented companies **sorts itself** 0.9s after 60% of it is on screen (the three with a reason come forward) and resets when scrolled out of view. **Find the reasons / Back to the list** toggles it by hand; using it stops the scroll from driving it for the visit.
 
 #### 3 · How it works (`#how`) · 4 · Why Huntloop (`#features`)
-The seven-stage carousel, then the pinned showcase of five differentiators: Scores you can question · Nothing goes out without you · It remembers your business (Memory: four limits as a radiogroup) · Replies become direction · Learning it can prove (Proof: two held-back tests, one kept, one switched off by its guardrail). See `e2e/home.spec.ts`.
+The seven-stage carousel, then the showcase of five differentiators, which take turns by themselves at every width (no pinning, so the section fits one screen): Scores you can question · Nothing goes out without you · It remembers your business (Memory: four limits as a radiogroup) · Replies become direction · Learning it can prove (Proof: two held-back tests, one kept, one switched off by its guardrail). See `e2e/home.spec.ts`.
 
 **Autoplay** (shared `useAutoplay` in `_home/motion.ts`): only while on screen and hovered, 6s after the last press or key inside it; off under reduced motion; `aria-live` is off while it plays by itself.
 
 | Element | Action |
 |---|---|
 | Showcase list | Press a name to bring its demo to the stage |
-| Pause / Play the benefits | Stops or resumes the showcase on small screens (aria-pressed) |
+| Pause / Play the benefits | Stops or resumes the showcase (aria-pressed) |
 | Loop | Stages play in turn; never accepts or activates the rule; the next round starts by itself once nobody holds the loop |
 | Pause / Play the loop | Stops or resumes the loop (aria-pressed) |
 
@@ -333,10 +333,13 @@ Static table: list tools, conventional CRM, Huntloop, across who, why now, what 
 | **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href |
 | Watch the loop again | → `#how` |
 
-#### Footer
+#### Footer (`_site/SiteChrome.tsx` `SiteFooter`, `_site/footer.css`; the same on every public page)
+A brand-blue light along the top edge, no boxes, and a large fading "Huntloop" wordmark behind the bottom.
+
 | Column | Links |
 |---|---|
-| (left) | © year · ThemeToggle |
+| (left) | Mark · one-line pitch · **See what's new in Huntloop** (round breathing dot, `v{VERSION}` · Changelog) → `/changelog` |
+| (bottom bar) | © year · ThemeToggle (always shown; the header drops its toggle on phones) |
 | Product | How it works → `#how` · Why Huntloop → `#features` · Who it's for → `#for` · FAQ → `#faq` · Compared to a list tool → `/compare/list-tools` · Compared to an AI SDR → `/compare/ai-sdr` |
 | Use cases | Founder-led sales → `/for/founder-led-sales` · Outbound teams → `/for/outbound-teams` · Agencies and consultants → `/for/agencies` · Account-based → `/for/account-based` |
 | Company | Contact (`mailto:`, only if contact email set) · Sign in → `/login` · Create an account → `/signup` |
@@ -466,17 +469,17 @@ Triggered only by account menu "Sign out" (hidden form POST; CSRF-safe). Supabas
 
 **Shell (`app/(onboarding)/welcome/layout.tsx`):** header logo → `/` (landing then offers "Continue setup"), ThemeToggle, **OnboardingProgress**, step content. Loading skeleton while steps render.
 
-**First-job fork (K1, `0044`):** after step 1 a person with no workspace is asked **"What do you want to get done first?"** (`/welcome/start`, §4.1b). Three answers create a **personal workspace** (no website, `organizations.workspace_kind = 'personal'`, onboarding finished on creation) and land on the work; only **Find new customers for my company** continues into the company steps below.
+**Two screens to the workspace (redesign SPEC §3):** **1 About you** (`/welcome`, §4.1) creates the workspace, then **2 Objectives** (`/welcome/objectives?org=`, §4.1b) opens it. Everything else is asked inside the workspace when it is needed. The old single "first job" fork (`/welcome/start`, K1) was removed; that route now only forwards old links to `/welcome`, keeping `?new`, `?d` and `?job=buy`.
 
-**Visible steps (company path):** 1 You (`/welcome`) → 2 Your company (`/welcome/company`) → 3 Your goals (`/welcome/goals`) → 4 Ideal customer (`/welcome/icp`) → 5 Sources (`/welcome/sources`). Then hidden steps **building** (`/welcome/building`) → **review** (`/welcome/review`) → **done** (`/{org}/dashboard`). The server-side marker is `organizations.onboarding_step`.
+**Company setup (resumable, from the dashboard's `SetupCard` / `PersonalStartCard`):** Your company (`/welcome/company`) → Your goals (`/welcome/goals`) → Ideal customer (`/welcome/icp`) → Sources (`/welcome/sources`), then hidden steps **building** (`/welcome/building`) → **review** (`/welcome/review`) → **done** (`/{org}/dashboard`). The server-side marker is `organizations.onboarding_step`.
 
 ```mermaid
 flowchart LR
-  Y["1 You"] -->|"saveYou"| F["First job /welcome/start"]
-  F -->|"Research a company (startFirstJob)"| AZ["/{org}/analyze?url= (runs once)"]
-  F -->|"Work through a list"| IM2["/{org}/imports"]
-  F -->|"Look around first"| DB2["/{org}/dashboard"]
-  F -->|"Find new customers"| C["2 Company"]
+  Y["1 About you"] -->|"saveAboutYou: workspace from the domain, research after() the response"| O["2 Objectives"]
+  Y -->|"no website / No company yet: personal workspace"| O
+  Y -->|"?job=buy (Exchange on)"| EX["/{org}/exchange/new"]
+  O -->|"Open my workspace / Skip for now (saveObjectivesAction)"| D0["/{org}/dashboard"]
+  D0 -.->|"Finish setting up (SetupCard)"| C["Company"]
   C -->|"research + save"| G["3 Goals"]
   G -->|"saveGoals"| I["4 ICP"]
   I -->|"saveIcp"| S["5 Sources"]
@@ -497,31 +500,28 @@ flowchart LR
 
 Steps 3–7 **require `?org=`**; without it the page redirects to `/welcome/company`.
 
-### 4.1 Step 1, "First, who are you?" `/welcome`
+### 4.1 Screen 1 of 2, "About you" `/welcome[?new][&d][&job=buy]`
 **Server branches (before render):**
 - No session (DB configured) → `/login?next=/welcome`.
-- Profile already has a role **and** no `?new`, `?org` or `?edit` → forward: first membership done → `/{slug}/dashboard`; at you/company → `/welcome/company?org={slug}` (+`&d=`); else → `stepPath`; no membership → `/welcome/start` (+`?d=`). `?edit=1` (the start screen's "Back to You") shows the form instead.
-- Otherwise render the form (prefilled name/role).
+- Profile already has a role **and** no `?new`, `?org` or `?edit` → first membership: buyer (`?job=buy`) → `/{slug}/exchange/new`; done → `/{slug}/dashboard`; unfinished → `/welcome/objectives?org={slug}`. A role but no workspace stays here to finish About you.
+- Otherwise render the form, with **Join an existing workspace** above it when workspaces on the same email domain are discoverable (not with `?new`).
 
 | Element | Action |
 |---|---|
-| Your name (required, autofocus if empty) | Hint "From your account…" when prefilled |
-| "What do you do?". 7 role radio cards (Founder or CEO, Founder-led sales/GTM, Sales/AE, SDR/BDR, RevOps/Growth, Marketing, Agency or consultant) | Selects role (drives dashboard layout & agency copy later) |
-| **Continue** (disabled until name + role) | SA `saveYou` → `profiles` updated → returns `next`: existing membership done → `/{slug}/dashboard`; existing unfinished → `/welcome/company?org={slug}`; none → `/welcome/start` (`/welcome/start?new=1` when `?new=1`). Client appends `d` carry and `router.push` |
+| Your name (required) | Prefilled from the account |
+| Role radio cards | Selects role (drives dashboard layout and agency copy later) |
+| Company name · Website (optional) | Prefilled from `?d` (from `/discover`) or the email's domain; free-mail domains prefill nothing |
+| No company yet, or I'm exploring on my own | Turns both fields off: a personal workspace |
+| **Continue** (disabled until ready) | SA `saveAboutYou` (`welcome/actions.ts`). Saves the person; an existing membership is sent on as above. Otherwise `provision` a workspace: from the website's domain (research of the site runs in `after()`, never awaited on screen; Home shows it running) or a personal one ("{First name}'s workspace", `makePersonalWorkspace`). Sets the last-workspace cookie → `/welcome/objectives?org={slug}`; a buyer skips objectives → `/{slug}/exchange/new` |
 
-Branches: field errors under each field; general error `role=alert`; "Saving…".
+Branches: an address that is not a website → "That doesn't look like a website address." under the field; field errors under each field; general error `role=alert`; "Saving…".
 
-### 4.1b First job: "What do you want to get done first?" `/welcome/start[?new][&d]`
-**Server branches:** no session → `/login?next=/welcome`; profile has no role → `/welcome`; a membership exists and no `?new` → forwarded as `/welcome` would. No progress bar (it is a fork, not a step).
-
+### 4.1b Screen 2 of 2, "What do you want Huntloop to help with?" `/welcome/objectives?org=`
 | Element | Action |
 |---|---|
-| 4 radio cards: **Research a company or account** · **Work through a list I already have** · **Look around first** · **Find new customers for my company** ("…for a client" when role = agency) | Selects the job |
-| **Which company?** (shown for Research; prefilled from `?d`) | Website, required for Research |
-| **Research it** / **Continue** (disabled until a job, and a URL for Research) | SA `startFirstJob({job, url})` (`welcome/actions.ts`). **hunt** → `/welcome/company` (+`?d=`). Otherwise: `provision` a workspace named "{First name}'s workspace" at `/{firstname}` (suffix on collision; reused if it already exists) → `makePersonalWorkspace` (sets `workspace_kind = 'personal'`, writes `profiles.goals` (research/import → qualify, explore → learn) and advances to `done`) → sets the `huntloop.org` cookie → **research** `/{org}/analyze?url={url}&run=1` · **import** `/{org}/imports` · **explore** `/{org}/dashboard` |
-| ← **Back to You** | `/welcome?edit=1` |
-
-Branches: an address that is not a website → "That doesn't look like a website address." under the field; other failures `role=alert`; "Opening…" while pending.
+| Objective cards (multi-select, `OBJECTIVE_OPTIONS` in `lib/onboarding/steps.ts`; buy and sell only with the Exchange on) | Selects objectives; they rank the dashboard |
+| **Open my workspace** | SA `saveObjectivesAction` → `/{org}/dashboard` |
+| Skip for now | Same action with none picked → `/{org}/dashboard` |
 
 ### 4.2 Step 2: "What does your company sell?" `/welcome/company[?org][&d]`
 Phases: **input → researching → review → saving**.

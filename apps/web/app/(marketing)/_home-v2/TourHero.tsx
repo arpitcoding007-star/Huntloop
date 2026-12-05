@@ -6,7 +6,7 @@ import "./tour.css";
 
 /**
  * The home page hero, after dub.co (owner approved, 6 Dec 2026): still words
- * over a faint grid, then a notched band whose tabs drive a self-playing tour
+ * on a flat ground (no grid), then a notched band whose tabs drive a self-playing tour
  * of the workspace (ProductTour.tsx). In one screen, the window takes what
  * the words leave (snap.css).
  */

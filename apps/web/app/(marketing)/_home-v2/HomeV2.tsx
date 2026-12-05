@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { Bento } from "../_home/Bento";
 import { ClosingMark } from "../_home/ClosingMark";
 import { Sieve } from "./Sieve";
@@ -24,8 +23,6 @@ import "../_home/features.css";
 import "./v2.css";
 import "./snap.css";
 
-export { StartLink };
-
 /**
  * The home page, second version (design/homepage-v2/PROPOSAL.md). Eight
  * sections, each answering the next question a visitor has:
@@ -49,27 +46,27 @@ export { StartLink };
  * Since 6 Dec 2026 (owner approved): the hero is a self-playing tour of the
  * workspace (TourHero.tsx, after dub.co), in place of the particle cloud,
  * and every section is one screen that the scroll snaps to (`snap`,
- * snap.css). The particle hero is in git history before that change; its
- * engine still runs on its own at /dev/particles.
+ * snap.css). The particle hero, its engine (lib/particles) and the three
+ * hero directions the owner passed over are in git history; the last commit
+ * that has them is 0d11bcd.
  */
-export function HomeV2({ next, hero, snap = true }: { next: ContinueTarget | null; hero?: ReactNode; snap?: boolean }) {
+export function HomeV2({ next }: { next: ContinueTarget | null }) {
   return (
-    <div className={snap ? "hm v2 snap" : "hm v2"}>
+    <div className="hm v2 snap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeStructuredData(siteUrl().toString(), helpItems(LIVE))) }} />
       <SiteHeader next={next} home />
       <main id="main">
-        {/* `hero`: a design preview swaps its own hero in (app/dev/hero-engine). */}
-        {hero ?? <TourHero next={next} />}
+        <TourHero next={next} />
         <Problem />
         <HowItWorks />
-        <Why turns={snap} />
+        <Why />
         <ForWhom />
         <Compare />
         <Faq />
         <Closing next={next} />
       </main>
       <SiteFooter home />
-      {snap && <SnapStage />}
+      <SnapStage />
     </div>
   );
 }
@@ -88,10 +85,6 @@ function Head({ title, lead }: { title: string; lead?: string }) {
 /* ── 1 · Hero ────────────────────────────────────────────────────────────── */
 
 /* The hero is TourHero.tsx. */
-
-/** The three promises, for a hero that shows them as one quiet line under
-    its buttons (the alternatives at /dev/hero-engine). */
-export const PROMISES = ["Every claim sourced", "Every score explained", "Nothing sent without you"] as const;
 
 /* ── 2 · The problem ─────────────────────────────────────────────────────── */
 
@@ -155,9 +148,9 @@ const WHY: readonly TileItem[] = [
   },
 ];
 
-/** `turns`: the benefits take turns by themselves instead of pinning to the
-    scroll, so the section fits one screen (snap.css). */
-function Why({ turns = false }: { turns?: boolean }) {
+/** The benefits take turns by themselves instead of pinning to the scroll,
+    so the section fits one screen (snap.css). */
+function Why() {
   return (
     <section className="sc" id="features">
       <div className="f">
@@ -166,7 +159,7 @@ function Why({ turns = false }: { turns?: boolean }) {
           lead="Every number shows its working, every send waits for you, and every change it learns is tested before it is trusted."
         />
         <Tiles
-          turns={turns}
+          turns
           items={WHY}
           note={
             LIVE

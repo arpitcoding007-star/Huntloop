@@ -46,7 +46,9 @@ browser. Every one validates its input against a Zod schema in
 
 | Action | File | Notes |
 |---|---|---|
-| `saveYou` | `actions.ts` | Name + role |
+| `saveAboutYou` | `actions.ts` | Screen 1 of 2: name, role, company and website. Creates the workspace (from the domain, or a personal one); research runs in `after()` |
+| `saveObjectivesAction` | `actions.ts` | Screen 2 of 2: objectives (or none), then the dashboard |
+| `quickStart` | `actions.ts` | The short hunt path after research is confirmed: assumed goals, the drafted profile and the recommended sources, then the first run (`lib/onboarding/quick-start.ts`) |
 | `createWorkspace` | `actions.ts` | Creates the org and the owner membership |
 | `saveGoals` | `actions.ts` | Max two goals + outreach channel |
 | `saveIcp` | `actions.ts` | |
