@@ -294,7 +294,7 @@ function Closing({ next }: { next: ContinueTarget | null }) {
         </p>
         <div className="row wrap justify-center">
           <StartLink next={next} />
-          <a className="btn s" href="#how">
+          <a className="btn s hl-glow hl-glow-q" href="#how">
             Watch the loop again
           </a>
         </div>

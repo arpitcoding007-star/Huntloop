@@ -15,6 +15,7 @@ import {
 import { ArrowRight, Lock } from "lucide-react";
 import { discoverAction } from "./actions";
 import { DomainInput } from "../DomainInput";
+import "../_site/glow.css";
 import { resolveVisitorDestination } from "../../../lib/data/destination";
 import { BrandLink } from "../../BrandLink";
 
@@ -76,7 +77,7 @@ export default async function DiscoverPage({
           <BrandLink href="/" />
           <div className="ml-auto flex items-center justify-end gap-3">
             <ThemeToggle />
-            <Button variant="secondary" size="sm" href="/login" linkComponent={Link}>
+            <Button variant="secondary" size="sm" href="/login" linkComponent={Link} className="hl-glow hl-glow-q">
               Sign in
             </Button>
           </div>
