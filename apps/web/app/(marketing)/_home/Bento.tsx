@@ -13,7 +13,7 @@ import {
   UserSearch,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { BRAND_MARK_DOT_R, BRAND_MARK_PATH, BRAND_MARK_STROKE } from "@huntloop/ui/brand";
 import { IDLE_MS } from "./motion";
 import { GLYPHS, SCENES, type Approved } from "./BentoScenes";
@@ -51,46 +51,59 @@ const STAGES: Stage[] = [
 
 const N = STAGES.length;
 const LAST = N - 1;
-/** The two rows. The second is laid out right to left, so the cards run
-    clockwise: Learn ends beside the hub, and the loop closes through it. */
-const ROWS = [
-  [0, 1, 2],
-  [3, 4, 5, 6],
-];
+const HALF = (N - 1) / 2;
 const pad = (i: number) => String(i + 1).padStart(2, "0");
-
-/** A wire between two cards. `h` is hub → Discover; `ret` the phone's return rail. */
-type Wire = number | "h" | "ret";
-type Flow = { ids: Wire[]; n: number };
+/** A signed place on the ring, -3 … 3: where stage `i` sits when `at` is open. */
+const cyc = (d: number) => ((((d + HALF) % N) + N) % N) - HALF;
 
 /**
- * A hand-off between two cards: a port on each facing edge, drawn on the
- * border itself. Ports the loop has passed through this round are blue, so
- * the route lights up like a circuit; from the open card a packet keeps
- * crossing to the next one, and at each hand-off a brighter one makes the trip.
+ * The carousel's geometry for a track `w` wide. The open card sits in the
+ * middle; the others step down in width the further they are from it, the
+ * nearest still a card, the rest spines. `tiers[k]` is the width of a card
+ * k + 1 places away; cards further than `tiers.length` wait off the edges.
+ * The open card takes whatever is left, so the row always fits exactly.
  */
-function Joint({ id, flow, state, className = "" }: { id: Wire; flow: Flow; state: "" | "dn" | "nx"; className?: string }) {
-  const lit = flow.ids.indexOf(id);
-  return (
-    <span className={`jn ${state} ${className}`} aria-hidden>
-      <i className="p a" />
-      <i className="p b" />
-      {state === "nx" && <i className="k" />}
-      {lit >= 0 && <b key={flow.n} style={{ animationDelay: `${lit * 0.45}s` }} />}
-    </span>
-  );
+type Geometry = { w: number; open: number; gap: number; tiers: number[] };
+function geometry(w: number): Geometry {
+  const pick = (gap: number, tiers: number[]): Geometry => ({
+    w,
+    gap,
+    tiers,
+    open: Math.max(0, w - 2 * tiers.reduce((s, t) => s + t + gap, 0)),
+  });
+  if (w >= 1060) return pick(14, [Math.round(w * 0.12), Math.round(w * 0.052), Math.round(w * 0.04)]);
+  if (w >= 820) return pick(12, [64, 44, 34]);
+  if (w >= 560) return pick(10, [48, 34]);
+  return pick(8, [16]);
+}
+function place(g: Geometry, o: number) {
+  const width = (k: number) => (k === 0 ? g.open : g.tiers[Math.min(Math.abs(k), g.tiers.length) - 1]!);
+  const w = width(o);
+  let x = (g.w - g.open) / 2;
+  if (o > 0) {
+    x += g.open + g.gap;
+    for (let k = 1; k < o; k++) x += width(k) + g.gap;
+  } else if (o < 0) {
+    x -= g.gap + w;
+    for (let k = 1; k < -o; k++) x -= width(k) + g.gap;
+  }
+  return { x: Math.round(x), w: Math.round(w), off: Math.abs(o) > g.tiers.length };
 }
 
 /**
- * How it works, as a loop of seven cards (owner, 3 Dec 2026). The open card
- * grows and plays its stage; when that finishes it closes as the next one
- * opens. The cards run clockwise, joined by hairline wires that carry a
- * particle at every hand-off, and Learn's wire runs back up into the hub.
+ * How it works, as one continuous row (owner, 5 Dec 2026): a marquee of the
+ * seven stages that runs right to left. The open card sits in the middle and
+ * plays its stage; when that finishes it narrows as the next card slides in
+ * from the right and opens. The stage that falls off the left edge comes back
+ * in on the right, so the row never ends: the loop is the layout.
  *
- * The hub is the loop's memory: every completed round adds a ring around the
- * mark, so the loop reads as a widening spiral, not a repeat. The next
- * Discover shows what the last rounds taught it (remembered targets before
- * the sweep; more reasons once a person turns a rule on).
+ * Cards stay in stage order in the DOM (and for a screen reader); only their
+ * place and width change, as transforms on a spring. Every card keeps the
+ * same height, and the row is measured so it always fits its width exactly.
+ *
+ * The hub's memory is the mark in the bar above: every completed round adds a
+ * ring around it, so the loop reads as a widening spiral, not a repeat. The
+ * next Discover shows what the last rounds taught it.
  *
  * Timing lives in CSS: each scene is a set of delayed animations, and the
  * hairline along the open card's top edge is the stage's clock. Pausing, or
@@ -107,17 +120,21 @@ function Joint({ id, flow, state, className = "" }: { id: Wire; flow: Flow; stat
  */
 export function Bento() {
   const root = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
   const stage = useRef(0);
   const cyclesRef = useRef(0);
   const ruleRef = useRef(false);
   const flowN = useRef(0);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const wrapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const touchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const [at, setAt] = useState(0);
   /** The card that is closing, kept a moment so it can shrink with its scene. */
   const [leaving, setLeaving] = useState<number | null>(null);
+  /** Cards that just went round the back of the row, and the side they came in on. */
+  const [wraps, setWraps] = useState<Record<number, "l" | "r">>({});
   /** Times each stage has opened: the key that restarts its scene. */
   const [runs, setRuns] = useState<number[]>(() => STAGES.map(() => 0));
   const [approved, setApproved] = useState<Approved>(0);
@@ -125,13 +142,16 @@ export function Bento() {
   const [history, setHistory] = useState<boolean[]>([]);
   const [ruleOn, setRuleOn] = useState(false);
   const [closed, setClosed] = useState(false);
-  const [flow, setFlow] = useState<Flow>({ ids: [], n: 0 });
+  /** The last hand-off: which stage passed it on, keyed so its spark replays. */
+  const [flow, setFlow] = useState({ id: -1, n: 0 });
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [looking, setLooking] = useState(false);
   const [touched, setTouched] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [geo, setGeo] = useState<Geometry | null>(null);
+  const [resizing, setResizing] = useState(false);
   /* "polite" after a hand changed it, "off" while it plays by itself. */
   const [live, setLive] = useState<"polite" | "off">("off");
 
@@ -144,13 +164,24 @@ export function Bento() {
       setLeaving(prev);
       clearTimeout(leaveTimer.current);
       leaveTimer.current = setTimeout(() => setLeaving(null), 900);
-      /* A hand-off along the loop lights the wire it crosses. The way back
-         from Learn crosses two: up into the hub, then out to Discover. */
+      /* The row moves the short way round. A card whose place jumps by more
+         than that went round the back: it comes in from the edge it lands on
+         instead of sliding across the whole row. */
+      const d = cyc(i - prev);
+      const w: Record<number, "l" | "r"> = {};
+      for (let k = 0; k < N; k++) {
+        const from = cyc(k - prev);
+        const to = cyc(k - i);
+        if (to !== from - d) w[k] = to > 0 ? "r" : "l";
+      }
+      setWraps(w);
+      clearTimeout(wrapTimer.current);
+      wrapTimer.current = setTimeout(() => setWraps({}), 900);
       if (prev === LAST && i === 0) {
-        setFlow({ ids: [LAST, "h", "ret"], n: ++flowN.current });
         cyclesRef.current += 1;
         setHistory((h) => [...h, ruleRef.current]);
-      } else if (i === prev + 1) setFlow({ ids: [prev], n: ++flowN.current });
+      }
+      if (cyc(i - prev) === 1) setFlow({ id: prev, n: ++flowN.current });
     }
     stage.current = i;
     setAt(i);
@@ -173,6 +204,31 @@ export function Bento() {
     show(stage.current < LAST ? stage.current + 1 : 0);
   }, [ended, looking, touched, paused, approved]);
 
+  /* The row is measured, so the open card can take exactly what is left.
+     While the width changes, cards follow it directly rather than on the
+     spring, so a resize never wobbles. */
+  useLayoutEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let first = true;
+    const measure = () => {
+      const w = Math.round(el.clientWidth);
+      setGeo((g) => (g && g.w === w ? g : geometry(w)));
+      if (first) return void (first = false);
+      setResizing(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setResizing(false), 160);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      clearTimeout(timer);
+    };
+  }, []);
+
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -194,6 +250,7 @@ export function Bento() {
       el.removeEventListener("pointerdown", touch);
       el.removeEventListener("keydown", touch);
       clearTimeout(leaveTimer.current);
+      clearTimeout(wrapTimer.current);
       clearTimeout(touchTimer.current);
     };
   }, []);
@@ -234,12 +291,8 @@ export function Bento() {
           : `Round ${round}, better informed`
         : "Intelligence in motion";
 
-  /** A wire is behind the loop, at its open card, or ahead of it. */
-  const wire = (id: Wire): "" | "dn" | "nx" => {
-    if (id === "h" || id === "ret") return cycles > 0 ? "dn" : at === LAST ? "nx" : "";
-    if (id === LAST) return at === LAST ? "nx" : cycles > 0 ? "dn" : "";
-    return closed || id < at ? "dn" : id === at ? "nx" : "";
-  };
+  /** A hand-off is behind the loop this round, at its open card, or ahead. */
+  const link = (i: number) => (closed || i < at ? " dn" : i === at ? " nx" : "");
 
   const card = (i: number) => {
     const s = STAGES[i]!;
@@ -247,56 +300,69 @@ export function Bento() {
     const Scene = SCENES[i]!;
     const on = i === at;
     const done = closed || i < at;
+    const p = geo ? place(geo, cyc(i - at)) : null;
+    const wrap = wraps[i];
     return (
       <article
         key={s.name}
-        className={`bc${on ? " on" : ""}${leaving === i ? " lv" : ""}${done ? " dn" : ""}`}
+        className={`bc${on ? " on" : ""}${leaving === i ? " lv" : ""}${done ? " dn" : ""}${p?.off ? " off" : ""}${wrap ? ` wr wr-${wrap}` : ""}`}
+        style={p ? ({ "--x": `${p.x}px`, "--w": `${p.w}px` } as CSSProperties) : undefined}
         aria-labelledby={`bx-${i}`}
         aria-current={on ? "step" : undefined}
+        aria-hidden={p?.off || undefined}
         onPointerEnter={(e: PointerEvent) => on && e.pointerType === "mouse" && setLooking(true)}
         onPointerLeave={() => on && setLooking(false)}
       >
-        {on && (
-          <i
-            key={runs[i]}
-            className="tick"
-            style={{ animationDuration: `${s.seconds}s` }}
-            onAnimationEnd={(e) => e.target === e.currentTarget && setEnded(true)}
-            aria-hidden
-          />
-        )}
-        <div className="face">
-          <span className="fi">
-            <Icon aria-hidden className="size-[18px]" strokeWidth={1.7} />
-            <span className="tn">{pad(i)}</span>
-          </span>
-          {GLYPHS[i]}
-          <h3 id={`bx-${i}`}>{s.name}</h3>
-          <p className="fs">{s.summary}</p>
-          <span className="fr">{s.result(approved, ruleOn)}</span>
-          <button
-            type="button"
-            className="fb"
-            aria-label={`Show ${s.name}, stage ${i + 1} of ${N}`}
-            aria-expanded={on}
-            onClick={() => goTo(i)}
-          />
-        </div>
-        <div className="sw" aria-hidden={on ? undefined : true}>
-          {(on || leaving === i) && (
-            <div className="scene" key={runs[i]} inert={on ? undefined : true}>
-              <div className="sh" aria-hidden>
-                <Icon className="size-[18px]" strokeWidth={1.7} />
-                <b>{s.name}</b>
-                <span className="tn mut">{pad(i)}</span>
-                <span className="mut sn">{s.note}</span>
-              </div>
-              <div className="sb">
-                <Scene approved={approved} cycles={cycles} ruleOn={ruleOn} onApprove={approve} />
-              </div>
-            </div>
+        <div className="cf">
+          {on && (
+            <i
+              key={runs[i]}
+              className="tick"
+              style={{ animationDuration: `${s.seconds}s` }}
+              onAnimationEnd={(e) => e.target === e.currentTarget && setEnded(true)}
+              aria-hidden
+            />
           )}
+          <div className="face">
+            <span className="fi">
+              <Icon aria-hidden className="size-[18px]" strokeWidth={1.7} />
+              <span className="tn">{pad(i)}</span>
+            </span>
+            {GLYPHS[i]}
+            <h3 id={`bx-${i}`}>{s.name}</h3>
+            <p className="fs">{s.summary}</p>
+            <span className="fr">{s.result(approved, ruleOn)}</span>
+            <i className="fd" aria-hidden />
+            <button
+              type="button"
+              className="fb"
+              aria-label={`Show ${s.name}, stage ${i + 1} of ${N}`}
+              aria-expanded={on}
+              tabIndex={p?.off ? -1 : undefined}
+              onClick={() => goTo(i)}
+            />
+          </div>
+          <div className="sw" aria-hidden={on ? undefined : true}>
+            {(on || leaving === i) && (
+              <div className="scene" key={runs[i]} inert={on ? undefined : true}>
+                <div className="sh" aria-hidden>
+                  <Icon className="size-[18px]" strokeWidth={1.7} />
+                  <b>{s.name}</b>
+                  <span className="tn mut">{pad(i)}</span>
+                  <span className="mut sn">{s.note}</span>
+                </div>
+                <div className="sb">
+                  <Scene approved={approved} cycles={cycles} ruleOn={ruleOn} onApprove={approve} />
+                </div>
+              </div>
+            )}
+          </div>
         </div>
+        {/* The hand-off to the next stage, across the gap on the right. */}
+        <span className={`lk${link(i)}`} aria-hidden>
+          {on && <i className="k" />}
+          {flow.id === i && <b key={flow.n} />}
+        </span>
       </article>
     );
   };
@@ -319,6 +385,7 @@ export function Bento() {
               <button
                 type="button"
                 data-step={i}
+                aria-label={`${s.name}, stage ${i + 1} of ${N}`}
                 aria-current={i === at ? "step" : undefined}
                 className={closed || i < at ? "dn" : undefined}
                 tabIndex={i === at ? 0 : -1}
@@ -333,8 +400,10 @@ export function Bento() {
                 }}
               >
                 <span className="tn">{pad(i)}</span>
-                {s.name}
-                <i aria-hidden />
+                <span className="hln">{s.name}</span>
+                <i aria-hidden>
+                  {i === at && <s key={runs[i]} style={{ animationDuration: `${s.seconds}s` }} />}
+                </i>
               </button>
             </li>
           ))}
@@ -378,27 +447,18 @@ export function Bento() {
             {at < LAST ? "Next stage" : open ? "Start the next round" : "Approve to continue"}
           </button>
         </div>
-        <p className="hnt">Invented example. Northwind and Ledgerline are not real companies.</p>
       </div>
-      <Joint id="h" flow={flow} state={wire("h")} className="ch" />
 
-      <div className="bxs">
-        {ROWS.map((row, r) => (
-          <div
-            key={r}
-            className={`bxr r${r + 1}${row.includes(at) ? " open" : ""}`}
-            style={{ "--k": row.length } as CSSProperties}
-          >
-            {row.flatMap((i, k) => (k === 0 ? [card(i)] : [<Joint key={`j${i}`} id={row[k - 1]!} flow={flow} state={wire(row[k - 1]!)} />, card(i)]))}
-            {r === 0 ? (
-              <Joint id={2} flow={flow} state={wire(2)} className="v cr" />
-            ) : (
-              <Joint id={LAST} flow={flow} state={wire(LAST)} className="v cl" />
-            )}
-          </div>
-        ))}
-        <Joint id="ret" flow={flow} state={wire("ret")} className="ret" />
+      <div
+        className="bxt"
+        ref={track}
+        data-ready={geo ? "" : undefined}
+        data-rs={resizing ? "" : undefined}
+        style={geo ? ({ "--aw": `${geo.open}px`, "--gap": `${geo.gap}px` } as CSSProperties) : undefined}
+      >
+        {STAGES.map((_, i) => card(i))}
       </div>
+      <p className="hnt">Invented example. Northwind and Ledgerline are not real companies.</p>
     </div>
   );
 }
@@ -434,18 +494,6 @@ function Orbit({ at, history }: { at: number; history: boolean[] }) {
         style={{ strokeDashoffset: 1 - at / N } as CSSProperties}
         transform="rotate(-90)"
       />
-      {STAGES.map((s, i) => {
-        const a = ((-90 + (i * 360) / N) * Math.PI) / 180;
-        return (
-          <circle
-            key={s.name}
-            className={i < at ? "sd dn" : i === at ? "sd on" : "sd"}
-            cx={Math.round(r * Math.cos(a) * 100) / 100}
-            cy={Math.round(r * Math.sin(a) * 100) / 100}
-            r={i === at ? 4.6 : 3.2}
-          />
-        );
-      })}
       <g className="trv" style={{ transform: `rotate(${(turn * 360) / N}deg)` }}>
         <circle cy={-r} r={9} />
       </g>
