@@ -227,6 +227,12 @@
     /* How far the content stays below the window's top: clear of the
        recess. The sidebar alone runs to the edge. */
     --rec: 44px;
+    /* The inside: in dark, a step below the hero's #1c1c1c, so the window
+       reads as set into it (owner, 6 Dec 2026). */
+    --t-fill: var(--hl-surface);
+    [data-theme="dark"] & {
+      --t-fill: #141414;
+    }
     overflow: hidden;
     border-radius: 14px; /* ProductTour.tsx EDGE_R */
     text-align: left;
@@ -243,7 +249,7 @@
     pointer-events: none;
   }
   .t-edge path {
-    fill: var(--hl-surface);
+    fill: var(--t-fill);
     stroke: var(--hl-border-default);
     stroke-width: 1;
   }
@@ -389,7 +395,7 @@
     /* It runs up to the outline; its words stay level with the list's. */
     padding: calc(var(--rec) + 18px) 20px 18px;
     border-left: 1px solid var(--hl-border-subtle);
-    background: var(--hl-surface);
+    background: var(--t-fill);
     animation: hzd-slide 380ms var(--hl-ease-out);
   }
   .why h5 {
