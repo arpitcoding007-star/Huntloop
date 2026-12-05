@@ -65,23 +65,18 @@ test("pricing is on neither the page nor the nav: onboarding comes first", async
   await expect(page.getByRole("link", { name: "Pricing" })).toHaveCount(0);
 });
 
-test("a benefit plays only while the mouse rests on it", async ({ page }) => {
+test("the benefit on stage plays by itself, and the pause holds it", async ({ page }) => {
   const tiles = page.locator("#features");
   const scores = tiles.locator("article").first();
   await scores.scrollIntoViewIfNeeded();
-  /* On a phone the benefits take turns by themselves; hold them on this one. */
-  const pause = tiles.getByRole("button", { name: "Pause the benefits" });
-  if (await pause.isVisible()) await pause.click();
-  /* On screen but untouched: it holds still. */
-  await page.waitForTimeout(3000);
-  await expect(scores.getByRole("img", { name: "Score 92" })).toBeVisible();
-  /* A resting mouse steps it after half a second, then every 2s. */
-  await scores.locator(".ew").hover();
-  await expect(scores.getByRole("img", { name: "Score 71" })).toBeVisible({ timeout: 1500 });
-  /* Leaving stops it. */
+  await page.mouse.move(0, 0);
+  /* On stage and untouched: it steps by itself (owner, 6 Dec 2026). */
+  await expect(scores.getByRole("img", { name: "Score 71" })).toBeVisible({ timeout: 7000 });
+  /* The pause holds the benefits and the example on stage. */
+  await tiles.getByRole("button", { name: "Pause the benefits" }).click();
   await page.mouse.move(0, 0);
   const held = await scores.getByRole("img").first().getAttribute("aria-label");
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(3500);
   await expect(scores.getByRole("img").first()).toHaveAttribute("aria-label", held!);
 });
 
@@ -90,7 +85,7 @@ test("the loop walks itself to the approval and never approves", async ({ page }
   await loop.locator(".bx").scrollIntoViewIfNeeded();
   const stage = loop.getByTestId("loop-stage");
   await expect(stage).toHaveText("Discover");
-  /* Discover's own clock (7s) runs only while the section is on screen. */
+  /* Discover's own clock (4.8s) runs only while the section is on screen. */
   await expect(stage).toHaveText("Research", { timeout: 10000 });
   await loop.getByRole("button", { name: "Pause the loop" }).click();
   await page.waitForTimeout(4500);

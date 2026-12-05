@@ -43,10 +43,10 @@ export function useAutoplay(
     if (!el || paused || reducedMotion()) return;
     let visible = false;
     let hover = false;
-    /* `performance.now()` counts from page load, so 0 would read as a touch
-       at load and hold autoplay for its first IDLE_MS. On a schedule that is
-       a gentle start; under a hand it would ignore the first hover. */
-    let touched = onHover ? -Infinity : 0;
+    /* Never touched yet: `performance.now()` counts from page load, so 0
+       would hold a demo still for its first IDLE_MS, and a visitor who jumps
+       straight to it would find it still (owner, 6 Dec 2026). */
+    let touched = -Infinity;
     const touch = () => {
       touched = performance.now();
       setLive("polite");

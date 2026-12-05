@@ -1,11 +1,10 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
-import { Panel, type DemoProps } from "../_home/Tiles";
+import { Panel, onStage, type DemoProps } from "../_home/Tiles";
 import { useAutoplay } from "../_home/motion";
 
 /** A demo under the mouse plays its own example every EVERY ms (as every tile does). */
-const play = { every: 2200, onHover: true };
 
 /**
  * The four memory limits, widest first (Learn → Memory → Memory settings).
@@ -38,11 +37,11 @@ const OPENERS = [
  * memory limits. Each note says who put it there, and a note the limit keeps
  * out is shown crossed through, so what the draft was given is never hidden.
  */
-export function Memory({ on, index, label }: DemoProps) {
+export function Memory({ on, held, index, label }: DemoProps) {
   const root = useRef<HTMLElement>(null);
   const group = useRef<HTMLDivElement>(null);
   const [limit, setLimit] = useState(0);
-  const live = useAutoplay(root, () => setLimit((l) => (l + 1) % LIMITS.length), play);
+  const live = useAutoplay(root, () => setLimit((l) => (l + 1) % LIMITS.length), onStage(on && !held, 1800));
 
   const onKeyDown = (e: KeyboardEvent) => {
     const d = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];

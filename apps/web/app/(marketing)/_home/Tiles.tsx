@@ -5,12 +5,14 @@ import { useEffect, useRef, useState, type CSSProperties, type FC, type Keyboard
 import { ScoreRing } from "@huntloop/ui";
 import { IDLE_MS, reducedMotion, useAutoplay } from "./motion";
 
-/** A demo under the mouse plays its own example every EVERY ms. */
-const EVERY = 2000;
-const play = { every: EVERY, onHover: true };
+/** The benefit on stage plays its own example every EVERY ms (owner, 6 Dec
+    2026: by itself, not only under a resting mouse). A resting mouse or a
+    press still holds it, so a hand can try it (useAutoplay). */
+const EVERY = 1500;
+export const onStage = (on: boolean, every = EVERY) => ({ every, paused: !on });
 
-/** What a benefit's demo is given: whether it is on stage, its place, its name. */
-export type DemoProps = { on: boolean; index: number; label: string };
+/** What a benefit's demo is given: whether it is on stage, its place, its name, and whether the pause holds it. */
+export type DemoProps = { on: boolean; index: number; label: string; held?: boolean };
 
 /** One benefit: its name, its line, and the live example that plays it. */
 export type TileItem = { title: string; line: string; Demo: FC<DemoProps> };
@@ -36,7 +38,8 @@ const TURN_MS = 6000;
  * was on it in the last IDLE_MS, or while paused (WCAG 2.2.2: the button
  * beside the name); reduced motion, never.
  *
- * Each demo itself still plays only while a mouse rests on it.
+ * The benefit on stage plays its own example by itself (owner, 6 Dec 2026),
+ * holding while a mouse rests on it or a hand was on it in the last IDLE_MS.
  */
 export function Tiles({ note, items: ITEMS, turns = false }: { note: string; items: readonly TileItem[]; turns?: boolean }) {
   /* `turns`: never pin; the benefits take turns at every width, as on a phone. */
@@ -200,7 +203,7 @@ export function Tiles({ note, items: ITEMS, turns = false }: { note: string; ite
           </div>
           <div className="fxs">
             {ITEMS.map(({ title, Demo }, i) => (
-              <Demo key={title} on={on === i} index={i} label={title} />
+              <Demo key={title} on={on === i} held={paused} index={i} label={title} />
             ))}
           </div>
           <ol className="fxl" ref={list} aria-label="What you get">
@@ -282,7 +285,7 @@ const SCORE_STEPS = [
   [false, true],
 ];
 
-export function Scores({ on, index, label }: DemoProps) {
+export function Scores({ on, held, index, label }: DemoProps) {
   const root = useRef<HTMLElement>(null);
   const [kept, setKept] = useState([true, true]);
   useAutoplay(
@@ -291,7 +294,7 @@ export function Scores({ on, index, label }: DemoProps) {
       const i = SCORE_STEPS.findIndex((k) => k.join() === kept.join());
       setKept(SCORE_STEPS[(i + 1) % SCORE_STEPS.length]!);
     },
-    play,
+    onStage(on && !held),
   );
   const { score, values } = READINGS[kept.join()]!;
   return (
@@ -340,10 +343,10 @@ const LEVELS = [
   `Autonomous. ${UNATTENDED}`,
 ];
 
-export function Limit({ on, index, label }: DemoProps) {
+export function Limit({ on, held, index, label }: DemoProps) {
   const root = useRef<HTMLElement>(null);
   const [level, setLevel] = useState(0);
-  const live = useAutoplay(root, () => setLevel((l) => (l + 1) % LEVELS.length), play);
+  const live = useAutoplay(root, () => setLevel((l) => (l + 1) % LEVELS.length), onStage(on && !held));
   const group = useRef<HTMLDivElement>(null);
   const onKeyDown = (e: KeyboardEvent) => {
     const d = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
@@ -377,10 +380,10 @@ export function Limit({ on, index, label }: DemoProps) {
   );
 }
 
-export function Replies({ on, index, label }: DemoProps) {
+export function Replies({ on, held, index, label }: DemoProps) {
   const root = useRef<HTMLElement>(null);
   const [gathered, setGathered] = useState(false);
-  const live = useAutoplay(root, () => setGathered((g) => !g), play);
+  const live = useAutoplay(root, () => setGathered((g) => !g), onStage(on && !held, 2000));
   return (
     <Panel
       index={index}

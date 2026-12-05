@@ -28,9 +28,10 @@ type Stage = {
   seconds: number;
 };
 
-/** Every stage runs this long (owner, 5 Dec 2026: one pace, a change exactly when the line ends).
-    The longest scene finishes its own animation by about 6.2s. */
-const STAGE_SECONDS = 7;
+/** Every stage runs this long (owner, 5 Dec 2026: one pace, a change exactly when the line ends;
+    6 Dec 2026: faster). The longest scene finishes its own animation by about 3.4s at
+    BentoScenes PACE, which leaves a beat to read the result. */
+const STAGE_SECONDS = 4.8;
 
 /** One invented prospect, Northwind, followed through all seven stages. */
 const STAGES: Stage[] = [
@@ -162,7 +163,7 @@ export function Bento() {
     if (prev !== i) {
       setLeaving(prev);
       clearTimeout(leaveTimer.current);
-      leaveTimer.current = setTimeout(() => setLeaving(null), 900);
+      leaveTimer.current = setTimeout(() => setLeaving(null), 750);
       /* The row moves the short way round. A card whose place jumps by more
          than that went round the back: it comes in from the edge it lands on
          instead of sliding across the whole row. */
@@ -175,7 +176,7 @@ export function Bento() {
       }
       setWraps(w);
       clearTimeout(wrapTimer.current);
-      wrapTimer.current = setTimeout(() => setWraps({}), 900);
+      wrapTimer.current = setTimeout(() => setWraps({}), 750);
       if (prev === LAST && i === 0) {
         cyclesRef.current += 1;
         setHistory((h) => [...h, ruleRef.current]);
@@ -271,7 +272,7 @@ export function Bento() {
      a moment later. */
   useEffect(() => {
     if (approved !== 2 || paused) return;
-    const t = setTimeout(restart, 2600);
+    const t = setTimeout(restart, 1800);
     return () => clearTimeout(t);
   }, [approved, paused]);
 

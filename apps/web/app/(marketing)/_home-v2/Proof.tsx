@@ -2,10 +2,9 @@
 
 import { Check, Undo2 } from "lucide-react";
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { Panel, type DemoProps } from "../_home/Tiles";
+import { Panel, onStage, type DemoProps } from "../_home/Tiles";
 import { useAutoplay } from "../_home/motion";
 
-const play = { every: 3600, onHover: true };
 
 /**
  * Two invented experiments, the two ways a test can end (Learn → Experiments):
@@ -45,11 +44,11 @@ const TESTS = [
  * Learning it can prove (v2 home page): a learned change against the group it
  * was held back from. The bars grow, the verdict follows. Invented figures.
  */
-export function Proof({ on, index, label }: DemoProps) {
+export function Proof({ on, held, index, label }: DemoProps) {
   const root = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(0);
-  const live = useAutoplay(root, () => setK((x) => (x + 1) % TESTS.length), play);
+  const live = useAutoplay(root, () => setK((x) => (x + 1) % TESTS.length), onStage(on && !held, 2600));
   const t = TESTS[k]!;
 
   const onKeyDown = (e: KeyboardEvent) => {

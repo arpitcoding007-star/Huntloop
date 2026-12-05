@@ -25,8 +25,17 @@ type SceneProps = { approved: Approved; cycles: number; ruleOn: boolean; onAppro
  * timeline, and Learn compares, then waits for a person.
  */
 
-/** `--t`: when a part arrives, in seconds from the card opening. */
-const at = (t: number, more?: Record<string, string | number>) => ({ "--t": `${t}s`, ...more }) as CSSProperties;
+/**
+ * The pace of every scene (owner, 6 Dec 2026: "very slow"): the script below
+ * is written in its original seconds, and plays at PACE times that. Bento.tsx
+ * STAGE_SECONDS is the length of a stage at this pace.
+ */
+export const PACE = 0.55;
+/** Seconds of script, as a CSS time at PACE. */
+const sec = (s: number) => `${+(s * PACE).toFixed(3)}s`;
+
+/** `--t`: when a part arrives, in seconds of script from the card opening. */
+const at = (t: number, more?: Record<string, string | number>) => ({ "--t": sec(t), ...more }) as CSSProperties;
 
 /**
  * A number that counts up to `to`, arriving the moment it starts, so it
@@ -35,7 +44,7 @@ const at = (t: number, more?: Record<string, string | number>) => ({ "--t": `${t
  */
 function Count({ to, t, d, className = "", score }: { to: number; t: number; d?: number; className?: string; score?: boolean }) {
   return (
-    <span className={`cnt a-beat ${score ? "two" : ""} ${className}`} style={at(t, { "--to": to, ...(d ? { "--cd": `${d}s` } : {}) })}>
+    <span className={`cnt a-beat ${score ? "two" : ""} ${className}`} style={at(t, { "--to": to, ...(d ? { "--cd": sec(d) } : {}) })}>
       <span className="sr-only">{to}</span>
       <span aria-hidden className="num" />
     </span>
@@ -128,7 +137,7 @@ function Discover({ cycles, ruleOn }: SceneProps) {
             Northwind
           </span>
         </div>
-        <span className="scan" style={at(SWEEP_START, { "--d": `${SWEEP}s` })} />
+        <span className="scan" style={at(SWEEP_START, { "--d": sec(SWEEP) })} />
       </div>
       <div className="stats">
         {/* "Scanned" counts while the sweep runs; the other two arrive when it ends. */}
@@ -349,7 +358,7 @@ function Contacts(_: SceneProps) {
           <span
             key={p.name}
             className={`pn ${p.kind} a-pop`}
-            style={at(0.55 + k * 0.18, { left: `${p.x}%`, top: `${p.y}%`, "--s": `${1.9 + k * 0.22}s` })}
+            style={at(0.55 + k * 0.18, { left: `${p.x}%`, top: `${p.y}%`, "--s": sec(1.9 + k * 0.22) })}
           >
             {p.kind === "shared" ? (
               <Mail aria-hidden className="av size-[26px] p-[6px]" strokeWidth={1.8} />
@@ -464,10 +473,10 @@ function Reach(_: SceneProps) {
       </div>
       <div className="rf">
         <span className="stk" aria-hidden>
-          <span className="chip st w" style={at(0.2, { "--d": `${typed - 0.1}s` })}>
+          <span className="chip st w" style={at(0.2, { "--d": sec(typed - 0.1) })}>
             Drafting
           </span>
-          <span className="chip st w" style={at(typed + 0.1, { "--d": "1.2s" })}>
+          <span className="chip st w" style={at(typed + 0.1, { "--d": sec(1.2) })}>
             Checking every claim
           </span>
           <span className="chip on st" style={at(typed + 1.3)}>

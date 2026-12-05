@@ -27,12 +27,13 @@ const ITEMS = (() => {
 
 /**
  * The loop, one beat at a time, each long enough to read its caption
- * (owner, 5 Dec 2026: no buttons, a loop people can follow).
+ * (owner, 5 Dec 2026: no buttons, a loop people can follow; 6 Dec 2026:
+ * quicker, 7.8s a round).
  */
 const BEATS = [
-  { ms: 3200, caption: `${ITEMS.length} companies match the search. On paper they all look alike.` },
-  { ms: 2400, caption: "Huntloop reads each one for a recent reason to buy." },
-  { ms: 5600, caption: "Three have one. They come first, with the reason beside the name." },
+  { ms: 2200, caption: `${ITEMS.length} companies match the search. On paper they all look alike.` },
+  { ms: 1600, caption: "Huntloop reads each one for a recent reason to buy." },
+  { ms: 4000, caption: "Three have one. They come first, with the reason beside the name." },
 ] as const;
 const LIST = 0;
 const SCAN = 1;
@@ -110,10 +111,10 @@ export function FindReasons() {
         } else d.style.width = "";
         d.style.transform = `translate(${x}px,${y}px) rotate(${turn}deg)`;
         /* The sweep runs left to right, so it reads as one pass over the list. */
-        const sweep = Math.round((x / Math.max(1, w)) * 900);
+        const sweep = Math.round((x / Math.max(1, w)) * 650);
         d.style.opacity = beat === LIST || kept ? "1" : beat === SCAN ? "0.45" : "0.1";
         d.style.transitionDelay =
-          beat === SCAN ? `${sweep}ms` : on ? `${kept ? 240 + o.kept * 110 : i * 9}ms` : `${(i % 7) * 25}ms`;
+          beat === SCAN ? `${sweep}ms` : on ? `${kept ? 160 + o.kept * 90 : i * 6}ms` : `${(i % 7) * 18}ms`;
       });
       el.dataset.ready = "";
     };
