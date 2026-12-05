@@ -110,6 +110,8 @@ export function ProductTour() {
   const lines = key === "outreach" ? Math.min(step, 4) : 0;
   const approve = key === "outreach" && step >= 5;
   const reply = key === "outreach" && step >= 6;
+  /* The moments the cursor presses: a row, the score, Approve. */
+  const click = pressed || (key === "needs" && step === 4) || (key === "outreach" && step === 5);
   const target =
     key === "needs" ? (step >= 4 ? "row" : "rest") : key === "evidence" ? (step >= 3 ? "fact" : "score") : step >= 5 ? "approve" : "draft";
 
@@ -284,11 +286,14 @@ export function ProductTour() {
           )}
         </div>
 
-        <div ref={cursorRef} className="cur">
-          <svg viewBox="0 0 16 20">
-            <path d="M1 1v15l4-4 3 7 3-1.3-3-6.7h6z" />
-          </svg>
+        {/* A collaborator's pointer: the visitor, working through the tour.
+            It presses on a click: the row, the score, Approve. */}
+        <div ref={cursorRef} className={click ? "cur down" : "cur"}>
           {(pressed || (key === "needs" && step === 4)) && <span className="t-ring" />}
+          <svg viewBox="0 0 24 24">
+            <path d="M4.2 3.1 20.4 10.3 13.2 12.7 10.6 20.2Z" />
+          </svg>
+          <span className="t-you">You</span>
         </div>
       </div>
 
