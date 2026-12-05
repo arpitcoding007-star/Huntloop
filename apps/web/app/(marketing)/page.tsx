@@ -6,7 +6,8 @@ import { Help } from "./_home/Help";
 import { helpItems } from "./_home/help-items";
 import { Bento } from "./_home/Bento";
 import { SnapToProblem } from "./_home/SnapToProblem";
-import { Tiles } from "./_home/Tiles";
+import { Tiles, V1_ITEMS } from "./_home/Tiles";
+import { LIVE } from "./_home/live";
 import "./_home/home.css";
 import "./_home/bento.css";
 import "./_home/features.css";
@@ -14,13 +15,6 @@ import { homeStructuredData, jsonLdText } from "../../lib/machine-readable";
 import { siteUrl } from "../../lib/site-url";
 import { continueTarget, resolveVisitorDestination, type ContinueTarget } from "../../lib/data/destination";
 import { CREATE, SiteFooter, SiteHeader } from "./_site/SiteChrome";
-
-/**
- * Whether research and sending are switched on in production. Until they are,
- * the page says so beside every demonstration. Set this to true only after a
- * real company has gone through the whole loop there.
- */
-const LIVE: boolean = false;
 
 /**
  * The front door, in seven sections: hero, problem, features, how it works,
@@ -146,6 +140,7 @@ function Features() {
           </div>
         </div>
         <Tiles
+          items={V1_ITEMS}
           note={
             (LIVE ? "Examples are illustrative." : "Examples are illustrative. Built and tested; live services are not on yet.") +
             " Exchange is a preview and switched off."

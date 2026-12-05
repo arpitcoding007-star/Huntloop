@@ -67,7 +67,20 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
 
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      /* The two home page previews /dev/home-compare frames side by side
+         (proxy.ts FRAMEABLE): same site only. A later rule wins for the
+         same key, so these replace the two framing headers above and
+         nothing else. The proxy hides both paths on production. */
+      ...["/dev/home-v1", "/dev/home-v2"].map((source) => ({
+        source,
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      })),
+    ];
   },
 
 };

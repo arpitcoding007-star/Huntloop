@@ -127,7 +127,19 @@ const PUBLIC_PREFIXES = [
   /* The particle engine test page (design/hero-particles/PLAN.md §12):
      development only, behind the same two locks. */
   "/dev/particles",
+  /* The home page redesign and the comparison that frames it with the
+     current page (design/homepage-v2/PROPOSAL.md). Previews only. */
+  "/dev/home-compare",
+  "/dev/home-v1",
+  "/dev/home-v2",
 ];
+
+/**
+ * The only pages another page may frame, and only a page of this same site:
+ * the two home pages /dev/home-compare shows side by side. `/` itself is
+ * never frameable. next.config.ts repeats the list for the static header.
+ */
+const FRAMEABLE = ["/dev/home-v1", "/dev/home-v2"];
 
 /**
  * What a *production* deployment may serve while its database is not ready.
@@ -159,7 +171,14 @@ const SERVED_WHILE_NOT_READY = [
 ];
 
 /** Development-only pages. They are fixtures by design and have no place on the real domain. */
-const HIDDEN_IN_PRODUCTION = ["/kitchen-sink", "/dev/onboarded", "/dev/particles"];
+const HIDDEN_IN_PRODUCTION = [
+  "/kitchen-sink",
+  "/dev/onboarded",
+  "/dev/particles",
+  "/dev/home-compare",
+  "/dev/home-v1",
+  "/dev/home-v2",
+];
 
 function matches(path: string, prefixes: string[]): boolean {
   return prefixes.some((p) => path === p || path.startsWith(`${p}/`));
@@ -243,7 +262,11 @@ function withCsp(request: NextRequest, nonce: string) {
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);
 
-  const { header, policy } = buildCsp(nonce);
+  const path = request.nextUrl.pathname;
+  const { header, policy } = buildCsp(nonce, {
+    frameable: FRAMEABLE.includes(path),
+    framesSelf: path === "/dev/home-compare",
+  });
   // Next looks for the enforcing name specifically when deciding whether to
   // nonce its scripts, so it is always set on the *request* — the response is
   // where report-only versus enforcing is decided.

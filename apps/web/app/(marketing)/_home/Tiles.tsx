@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FC, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { ScoreRing } from "@huntloop/ui";
 import { IDLE_MS, reducedMotion, useAutoplay } from "./motion";
 
@@ -9,29 +9,11 @@ import { IDLE_MS, reducedMotion, useAutoplay } from "./motion";
 const EVERY = 2000;
 const play = { every: EVERY, onHover: true };
 
-/** The five benefits, in the order the list and the scroll take them. */
-const ITEMS = [
-  {
-    title: "Scores you can question",
-    line: "Every score shows the facts it stands on. Take one away and see what the score still claims.",
-  },
-  {
-    title: "You set the limit",
-    line: "Six levels, from draft only to autonomous. A person approves every message until an owner or admin says otherwise.",
-  },
-  {
-    title: "It learns your edits",
-    line: "Cut the same line a few times and new drafts stop writing it.",
-  },
-  {
-    title: "Replies become direction",
-    line: "Replies are grouped by what they ask for, so a pattern shows before you go looking for it.",
-  },
-  {
-    title: "Buyers, by consent",
-    line: "A buyer decides how much a supplier sees, from nothing at all to their name.",
-  },
-] as const;
+/** What a benefit's demo is given: whether it is on stage, its place, its name. */
+export type DemoProps = { on: boolean; index: number; label: string };
+
+/** One benefit: its name, its line, and the live example that plays it. */
+export type TileItem = { title: string; line: string; Demo: FC<DemoProps> };
 
 /** Wide and tall enough to pin the panel; features.css uses the same query. */
 const PIN = "(min-width: 900px) and (min-height: 600px)";
@@ -56,7 +38,7 @@ const TURN_MS = 6000;
  *
  * Each demo itself still plays only while a mouse rests on it.
  */
-export function Tiles({ note }: { note: string }) {
+export function Tiles({ note, items: ITEMS }: { note: string; items: readonly TileItem[] }) {
   const [on, setOn] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -214,11 +196,9 @@ export function Tiles({ note }: { note: string }) {
             </button>
           </div>
           <div className="fxs">
-            <Scores on={on === 0} />
-            <Limit on={on === 1} />
-            <Edits on={on === 2} />
-            <Replies on={on === 3} />
-            <Consent on={on === 4} />
+            {ITEMS.map(({ title, Demo }, i) => (
+              <Demo key={title} on={on === i} index={i} label={title} />
+            ))}
           </div>
           <ol className="fxl" ref={list} aria-label="What you get">
             {ITEMS.map((it, i) => (
@@ -248,9 +228,10 @@ export function Tiles({ note }: { note: string }) {
 }
 
 /** One benefit's stage: its live example, and under it what just happened. */
-function Panel({
+export function Panel({
   index,
   on,
+  label,
   root,
   caption,
   live = "off",
@@ -258,6 +239,7 @@ function Panel({
 }: {
   index: number;
   on: boolean;
+  label: string;
   root: RefObject<HTMLElement | null>;
   caption: string;
   live?: "polite" | "off";
@@ -269,7 +251,7 @@ function Panel({
       className={`fxp ${on ? "on" : ""}`}
       ref={root}
       inert={!on}
-      aria-label={ITEMS[index]!.title}
+      aria-label={label}
     >
       <div className="fxv">{children}</div>
       <p className="cap" aria-live={live}>
@@ -297,7 +279,7 @@ const SCORE_STEPS = [
   [false, true],
 ];
 
-function Scores({ on }: { on: boolean }) {
+export function Scores({ on, index, label }: DemoProps) {
   const root = useRef<HTMLElement>(null);
   const [kept, setKept] = useState([true, true]);
   useAutoplay(
@@ -310,7 +292,7 @@ function Scores({ on }: { on: boolean }) {
   );
   const { score, values } = READINGS[kept.join()]!;
   return (
-    <Panel index={0} on={on} root={root} caption="Remove a fact. See what still stands.">
+    <Panel index={index} on={on} label={label} root={root} caption="Remove a fact. See what still stands.">
       <div className="ew">
         <ScoreRing score={score} size="lg" className="size-[112px]" />
         <div>
@@ -355,7 +337,7 @@ const LEVELS = [
   `Autonomous. ${UNATTENDED}`,
 ];
 
-function Limit({ on }: { on: boolean }) {
+export function Limit({ on, index, label }: DemoProps) {
   const root = useRef<HTMLElement>(null);
   const [level, setLevel] = useState(0);
   const live = useAutoplay(root, () => setLevel((l) => (l + 1) % LEVELS.length), play);
@@ -369,7 +351,7 @@ function Limit({ on }: { on: boolean }) {
     (group.current!.children[next] as HTMLElement).focus();
   };
   return (
-    <Panel index={1} on={on} root={root} caption={LEVELS[level]!} live={live}>
+    <Panel index={index} on={on} label={label} root={root} caption={LEVELS[level]!} live={live}>
       <div className="lvl" role="radiogroup" aria-label="Autonomy level" ref={group}>
         {LEVELS.map((l, i) => (
           <button
@@ -392,14 +374,15 @@ function Limit({ on }: { on: boolean }) {
   );
 }
 
-function Edits({ on }: { on: boolean }) {
+export function Edits({ on, index, label }: DemoProps) {
   const root = useRef<HTMLElement>(null);
   const [cut, setCut] = useState(false);
   const live = useAutoplay(root, () => setCut((c) => !c), play);
   return (
     <Panel
-      index={2}
+      index={index}
       on={on}
+      label={label}
       root={root}
       live={live}
       caption={cut ? "Cut it a few times and drafts drop it. Press to undo." : "Press the highlighted line to cut it."}
@@ -416,14 +399,15 @@ function Edits({ on }: { on: boolean }) {
   );
 }
 
-function Replies({ on }: { on: boolean }) {
+export function Replies({ on, index, label }: DemoProps) {
   const root = useRef<HTMLElement>(null);
   const [gathered, setGathered] = useState(false);
   const live = useAutoplay(root, () => setGathered((g) => !g), play);
   return (
     <Panel
-      index={3}
+      index={index}
       on={on}
+      label={label}
       root={root}
       live={live}
       caption={gathered ? "Three replies, one theme." : "Press to see what they share."}
@@ -457,12 +441,12 @@ function Covered({ children, shown }: { children: string; shown: boolean }) {
   return <span className={`cv ${shown ? "o" : ""}`}>{shown ? children : <span className="sr-only">Hidden</span>}</span>;
 }
 
-function Consent({ on }: { on: boolean }) {
+export function Consent({ on, index, label }: DemoProps) {
   const root = useRef<HTMLElement>(null);
   const [step, setStep] = useState(2);
   const live = useAutoplay(root, () => setStep((k) => (k + 1) % CONSENT.length), play);
   return (
-    <Panel index={4} on={on} root={root} caption={CONSENT[step]!} live={live}>
+    <Panel index={index} on={on} label={label} root={root} caption={CONSENT[step]!} live={live}>
       <div className="idc">
         <p>
           <span className="mut">Need</span>
@@ -490,3 +474,32 @@ function Consent({ on }: { on: boolean }) {
     </Panel>
   );
 }
+
+/** The first home page's five benefits, in the order the list and the scroll take them. */
+export const V1_ITEMS: readonly TileItem[] = [
+  {
+    title: "Scores you can question",
+    line: "Every score shows the facts it stands on. Take one away and see what the score still claims.",
+    Demo: Scores,
+  },
+  {
+    title: "You set the limit",
+    line: "Six levels, from draft only to autonomous. A person approves every message until an owner or admin says otherwise.",
+    Demo: Limit,
+  },
+  {
+    title: "It learns your edits",
+    line: "Cut the same line a few times and new drafts stop writing it.",
+    Demo: Edits,
+  },
+  {
+    title: "Replies become direction",
+    line: "Replies are grouped by what they ask for, so a pattern shows before you go looking for it.",
+    Demo: Replies,
+  },
+  {
+    title: "Buyers, by consent",
+    line: "A buyer decides how much a supplier sees, from nothing at all to their name.",
+    Demo: Consent,
+  },
+];

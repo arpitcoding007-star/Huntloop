@@ -29,11 +29,14 @@ export const SITE_FRAME = "mx-auto w-full max-w-[1328px] px-4 min-[700px]:px-11"
 /** The one call to action, word for word, on every page. */
 export const CREATE = "Create a workspace";
 
-const SECTIONS = [
+/** A home page section the header and footer link to. */
+export type SiteSection = { readonly hash: string; readonly label: string };
+
+const SECTIONS: readonly SiteSection[] = [
   { hash: "#features", label: "Features" },
   { hash: "#how", label: "How it works" },
   { hash: "#faq", label: "FAQ" },
-] as const;
+];
 
 /**
  * Kept in step with `for/use-cases.ts` by the `satisfies` below: the footer
@@ -63,8 +66,17 @@ function Logo({ home }: { home: boolean }) {
   );
 }
 
-export function SiteHeader({ next = null, home = false }: { next?: ContinueTarget | null; home?: boolean }) {
-  const links = SECTIONS.map((s) => ({ href: sectionHref(home, s.hash), label: s.label }));
+/** `sections`: a home page with other sections (the v2 preview) links to its own. */
+export function SiteHeader({
+  next = null,
+  home = false,
+  sections = SECTIONS,
+}: {
+  next?: ContinueTarget | null;
+  home?: boolean;
+  sections?: readonly SiteSection[];
+}) {
+  const links = sections.map((s) => ({ href: sectionHref(home, s.hash), label: s.label }));
   return (
     <header className="sticky top-0 z-(--hl-z-sticky) h-[56px] border-b border-line-subtle bg-panel/82 backdrop-blur-[16px] backdrop-saturate-[1.6]">
       {/* Three columns, the outer two equal: the links sit in the centre of
@@ -118,7 +130,7 @@ function FooterColumn({ label, children }: { label: string; children: ReactNode 
 
 const footerLink = "hl-focusable self-start rounded-sm text-fg-secondary transition-colors hover:text-fg";
 
-export function SiteFooter({ home = false }: { home?: boolean }) {
+export function SiteFooter({ home = false, sections = SECTIONS }: { home?: boolean; sections?: readonly SiteSection[] }) {
   return (
     <footer className="border-t border-line-subtle">
       <div className={`${SITE_FRAME} flex flex-col gap-7 py-10`}>
@@ -134,7 +146,7 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
             <ThemeToggle />
           </div>
           <FooterColumn label="Product">
-            {SECTIONS.map((s) => (
+            {sections.map((s) => (
               <a key={s.hash} href={sectionHref(home, s.hash)} className={footerLink}>
                 {s.label}
               </a>
