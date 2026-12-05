@@ -69,45 +69,6 @@
   );
 }
 
-/* The quiet one, for a secondary button beside it: a silver light, thinner
-   and dimmer, slower and half a turn behind, so the two never run together
-   and the main button stays the one that calls. No bloom until hovered. */
-.hl-glow.hl-glow-q {
-  --hl-glow-ring: conic-gradient(
-    from var(--hl-glow-a),
-    transparent 0% 64%,
-    rgb(255 255 255 / 0.12) 76%,
-    rgb(255 255 255 / 0.55) 84%,
-    rgb(255 255 255 / 0.85) 87%,
-    rgb(255 255 255 / 0.55) 90%,
-    transparent 96% 100%
-  );
-  animation-duration: 6.3s;
-  animation-delay: -3.15s;
-}
-.hl-glow.hl-glow-q::before {
-  padding: 1px;
-}
-.hl-glow.hl-glow-q::after {
-  opacity: 0;
-  filter: blur(7px);
-}
-.hl-glow.hl-glow-q:hover::after,
-.hl-glow.hl-glow-q:focus-visible::after {
-  opacity: 0.45;
-}
-[data-theme="light"] .hl-glow.hl-glow-q {
-  --hl-glow-ring: conic-gradient(
-    from var(--hl-glow-a),
-    transparent 0% 64%,
-    rgb(63 99 189 / 0.1) 76%,
-    rgb(63 99 189 / 0.4) 84%,
-    rgb(63 99 189 / 0.65) 87%,
-    rgb(63 99 189 / 0.4) 90%,
-    transparent 96% 100%
-  );
-}
-
 @keyframes hl-glow-run {
   to {
     --hl-glow-a: 360deg;
@@ -119,8 +80,5 @@
     animation: none;
     /* The light's heart sits at 87% of the turn: 47deg puts it at the top. */
     --hl-glow-a: 47deg;
-  }
-  .hl-glow.hl-glow-q {
-    --hl-glow-a: 227deg;
   }
 }

@@ -1,0 +1,199 @@
+/* The problem section's list (Sieve.tsx): the search's names on hairline
+   rows, read by a line of light, and the three with a reason beside them.
+   Every edge on one grid: the list's columns, the found column, the heads. */
+
+.hm .sv {
+  --sv-row: 46px;
+  display: grid;
+  /* The heading's columns (home.css .hd), so the found column starts
+     where the lead does. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: 64px;
+  align-items: start;
+  margin-top: 12px;
+  transition: opacity 0.45s var(--hl-ease-out);
+
+  &.sv-fade {
+    opacity: 0.35;
+  }
+
+  /* The two heads, one style: small, muted, the count at the right. */
+  .sv-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--hl-border-default);
+    color: var(--hl-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .sv-head .tn {
+    color: var(--hl-text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── The list ── */
+  .sv-body {
+    position: relative;
+  }
+  .sv-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  .sv-grid li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--sv-row);
+    border-bottom: 1px solid var(--hl-border-subtle);
+    color: var(--hl-text);
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition:
+      color 0.35s var(--hl-ease-out),
+      opacity 0.35s var(--hl-ease-out);
+  }
+  .sv-grid li i {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--hl-border-strong);
+    transition:
+      background 0.3s var(--hl-ease-out),
+      box-shadow 0.3s var(--hl-ease-out),
+      transform 0.3s var(--hl-spring);
+  }
+  /* Read, nothing found: it steps back. */
+  .sv-grid li[data-s="read"] {
+    color: var(--hl-text-faint);
+    opacity: 0.55;
+  }
+  /* Read, a reason found: the one that stays lit. */
+  .sv-grid li[data-s="hit"] {
+    color: var(--hl-text);
+    font-weight: 600;
+  }
+  .sv-grid li[data-s="hit"] i {
+    background: var(--hl-brand-vivid);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--hl-brand-vivid) 18%, transparent);
+    transform: scale(1.15);
+  }
+
+  /* The line of light: it rides the floor of the row being read, a soft
+     wash above it, the buttons' rim light in its middle. */
+  .sv-beam {
+    position: absolute;
+    top: calc(var(--sv-row) * -1);
+    left: -12px;
+    right: -12px;
+    height: var(--sv-row);
+    opacity: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 30% 2px at 50% 100%, #fff, transparent),
+      linear-gradient(90deg, transparent, var(--hl-brand-vivid) 20%, var(--hl-brand-vivid) 80%, transparent) bottom / 100% 1px
+        no-repeat,
+      linear-gradient(to top, color-mix(in srgb, var(--hl-brand-vivid) 12%, transparent), transparent 80%);
+    transition:
+      transform var(--row-ms) linear,
+      opacity 0.3s var(--hl-ease-out);
+  }
+  .sv-beam[data-on] {
+    opacity: 1;
+  }
+
+  /* ── The found column ── */
+  .sv-kept ul {
+    display: grid;
+  }
+  .sv-kept li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 68px;
+    border-bottom: 1px solid var(--hl-border-subtle);
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 0.4s var(--hl-ease-out),
+      transform 0.5s var(--hl-spring);
+  }
+  .sv-kept li[data-on] {
+    opacity: 1;
+    transform: none;
+  }
+  .sv-k {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
+  }
+  .sv-k b {
+    color: var(--hl-text);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .sv-k span {
+    color: var(--hl-text-muted);
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sv-kept em {
+    flex: none;
+    color: var(--hl-brand-vivid);
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sv-note {
+    margin-top: 16px;
+    color: var(--hl-text-faint);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1020px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  @media (max-width: 640px) {
+    --sv-row: 40px;
+    gap: 20px;
+
+    .sv-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 16px;
+    }
+    /* A phone shows the first twelve; the three are among them. */
+    .sv-grid li:nth-child(n + 13) {
+      display: none;
+    }
+    .sv-grid li {
+      font-size: 14px;
+    }
+    .sv-kept li {
+      min-height: 56px;
+    }
+    .sv-note {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    .sv-grid li,
+    .sv-grid li i,
+    .sv-kept li {
+      transition: none;
+    }
+  }
+}

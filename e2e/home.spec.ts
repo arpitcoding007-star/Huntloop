@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  /* The scatter is placed on hydration, so this also waits for it. */
-  await expect(page.locator(".mess[data-ready]")).toBeVisible();
+  /* The tour's tabs are placed on hydration, so this also waits for it. */
+  await expect(page.locator(".tabs[data-ready]")).toHaveCount(1);
 });
 
 test("each differentiator responds", async ({ page }) => {
@@ -108,24 +108,25 @@ test("the loop follows the site theme", async ({ page }) => {
   }
 });
 
-test("the companies sort themselves in a loop while the section is on screen", async ({ page }) => {
-  const reason = page.locator(".mess").getByText("Hiring finance, 3 days ago");
+test("the list is read row by row while the section is on screen, round after round", async ({ page }) => {
   await page.locator("#problem").scrollIntoViewIfNeeded();
-  /* The list, a sweep, then the three with a reason; then round again. */
-  await expect(page.locator(".mess-cap p")).toContainText("match the search");
-  await expect(reason).toBeVisible({ timeout: 8000 });
-  await expect(page.locator(".mess-cap p")).toContainText("Three have one");
-  await expect(reason).toBeHidden({ timeout: 8000 });
-  await expect(page.getByRole("button", { name: /Find the reasons|Back to the list/ })).toHaveCount(0);
+  const found = page.locator(".sv-kept li").first();
+  /* The scan reaches Northwind and it moves to the found column; the
+     round ends, and it starts again from the unread list. */
+  await expect(found).toHaveAttribute("data-on", "", { timeout: 4000 });
+  await expect(found).toContainText("Hiring its first finance lead");
+  await expect(page.locator(".sv-kept .sv-head")).toContainText("28 of 28 read", { timeout: 6000 });
+  await expect(found).not.toHaveAttribute("data-on", "", { timeout: 8000 });
   /* Readers get the outcome as one sentence rather than the moving list. */
-  await expect(page.locator("#problem .sr-only")).toContainText("Northwind Systems, Hiring finance, 3 days ago");
+  await expect(page.locator("#problem .sr-only")).toContainText("Northwind Systems, hiring its first finance lead");
 });
 
-test("with reduced motion the companies stay sorted", async ({ page }) => {
+test("with reduced motion the list shows the finished read", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await page.locator("#problem").scrollIntoViewIfNeeded();
-  await expect(page.locator(".mess").getByText("Hiring finance, 3 days ago")).toBeVisible();
+  await expect(page.locator(".sv-kept li[data-on]")).toHaveCount(3);
+  await expect(page.locator(".sv-kept .sv-head")).toContainText("28 of 28 read");
 });
 
 test("a nav link lands its section under the header, and the logo goes back to the top", async ({ page, isMobile }) => {

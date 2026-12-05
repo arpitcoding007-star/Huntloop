@@ -109,7 +109,7 @@ html:has(.hm.snap) {
       line-height: 1.45;
     }
     .hd {
-      gap: 8px;
+      gap: 14px;
     }
     #features .fxk {
       height: auto;
@@ -195,5 +195,62 @@ html:has(.hm.snap) {
     flex: 1;
     min-height: 0;
     height: auto;
+  }
+}
+
+/* ── The hand-over (owner, 6 Dec 2026: the snap should animate): tied to
+      the scroll itself, the arriving screen's content rises, grows and
+      brightens into place while the leaving one eases back and dims, a
+      stack of screens. Browsers without scroll timelines just snap; reduced
+      motion keeps everything still. ── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Each section is its own timeline, measured against the page's
+       scroll: the hero clips its overflow, which would otherwise make it
+       the scroller its contents watch. One screen tall, a section's entry
+       runs exactly from one snap to the next. */
+    .hm.snap main > section {
+      view-timeline: --hm-sec block;
+    }
+    .hm.snap main > section > .f,
+    .hm.snap main > section > .band {
+      /* The leaving half fills forwards only: filling backwards too, it
+         would sit over the arriving half for the whole way in. */
+      animation:
+        hm-snap-in linear both,
+        hm-snap-out linear forwards;
+      animation-timeline: --hm-sec, --hm-sec;
+      animation-range:
+        entry 0% entry 100%,
+        exit 0% exit 100%;
+      transform-origin: 50% 0%;
+    }
+    /* The hero is where a visit starts: it only leaves. */
+    .hm.snap main > section:first-child > .f,
+    .hm.snap main > section:first-child > .band {
+      animation: hm-snap-out linear both;
+      animation-timeline: --hm-sec;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes hm-snap-in {
+  from {
+    opacity: 0.15;
+    transform: translateY(48px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hm-snap-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0.2;
+    transform: scale(0.95);
   }
 }

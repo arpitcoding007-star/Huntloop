@@ -299,118 +299,6 @@ html:has(.hm) {
     padding-block: clamp(24px, 4vh, 64px);
     border-top: 1px solid var(--hl-border-subtle);
   }
-  .mess {
-    position: relative;
-    height: 440px;
-  }
-  .mess:not([data-ready]) {
-    visibility: hidden;
-  }
-  .nm {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 9px 14px;
-    border: 1px solid var(--hl-border-default);
-    border-radius: 12px;
-    background: var(--hl-surface);
-    color: var(--hl-text-muted);
-    font-size: 14px;
-    white-space: nowrap;
-    will-change: transform, opacity;
-    transition:
-      transform 0.75s var(--hl-ease-emphasis),
-      opacity 0.35s,
-      padding 0.45s var(--hl-ease-emphasis),
-      border-color 0.35s,
-      width 0.6s var(--hl-ease-emphasis);
-  }
-  .nm b {
-    font-weight: 500;
-  }
-  .nm span,
-  .nm em {
-    display: none;
-    font-style: normal;
-  }
-  .mess.on .k {
-    z-index: 2;
-    max-width: 100%;
-    padding: 20px 22px;
-    border-color: var(--hl-brand-border);
-    box-shadow: var(--hl-shadow-raised);
-    color: var(--hl-text);
-    font-size: 16px;
-  }
-  .mess.on .k b {
-    font-weight: 600;
-  }
-  .mess.on .k span {
-    display: block;
-    flex: 1;
-    color: var(--hl-text-secondary);
-    font-size: 14.5px;
-    text-align: right;
-    white-space: normal;
-  }
-  .mess.on .k em {
-    display: block;
-    color: var(--hl-success-text);
-    font-size: 20px;
-    font-weight: 600;
-  }
-  /* The sweep: the three with a reason light up as it passes them. */
-  .mess.scan .k {
-    border-color: var(--hl-brand-border);
-    color: var(--hl-text);
-  }
-  /* What the list is doing now, and how far through the loop it is. */
-  .mess-cap {
-    display: grid;
-    justify-items: center;
-    gap: 14px;
-    margin-top: 20px;
-    text-align: center;
-  }
-  .mess-cap p {
-    min-height: 1.5em;
-    color: var(--hl-text-secondary);
-    font-size: 16px;
-    text-wrap: balance;
-    animation: hm-in 0.45s var(--hl-ease-out) both;
-  }
-  .mess-cap ol {
-    display: flex;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .mess-cap li {
-    position: relative;
-    width: 36px;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--hl-border-default);
-    overflow: hidden;
-  }
-  .mess-cap li[data-on]::after {
-    position: absolute;
-    inset: 0;
-    background: var(--hl-brand-vivid);
-    transform-origin: left;
-    animation: hm-fill var(--d) linear both;
-    content: "";
-  }
-  @keyframes hm-fill {
-    from {
-      transform: scaleX(0);
-    }
-  }
-
   /* ── 3 · Features ── */
   .tf {
     display: flex;
@@ -871,9 +759,6 @@ html:has(.hm) {
     }
   }
   @media (min-width: 641px) and (max-height: 800px) {
-    .mess {
-      height: max(330px, calc(100svh - 380px));
-    }
     #problem h2 {
       font-size: clamp(34px, 3.6vw, 48px);
     }
@@ -896,16 +781,6 @@ html:has(.hm) {
     }
     #problem .hd {
       margin-bottom: 24px;
-    }
-    .mess {
-      height: clamp(400px, 100svh - 440px, 560px);
-    }
-    .nm {
-      padding: 8px 10px;
-      font-size: 13px;
-    }
-    .mess.on .k {
-      padding: 14px;
     }
     .tl,
     .tl.lead2 {

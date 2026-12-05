@@ -25,7 +25,7 @@ export function TourHero({ next }: { next: ContinueTarget | null }) {
         </p>
         <div className="row justify-center">
           <StartLink next={next} />
-          <a className="btn s hl-glow hl-glow-q" href="#how">
+          <a className="btn s" href="#how">
             See it work
           </a>
           {/* Development only — see app/dev/onboarded/route.ts. `next build`

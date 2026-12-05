@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Bento } from "../_home/Bento";
 import { ClosingMark } from "../_home/ClosingMark";
-import { FindReasons } from "../_home/FindReasons";
+import { Sieve } from "./Sieve";
 import { Help } from "../_home/Help";
 import { helpItems } from "../_home/help-items";
 import { LIVE } from "../_home/live";
@@ -101,7 +101,7 @@ function Problem() {
           title="A list has names. You need reasons."
           lead="Most companies that fit you have no reason to talk this month. Huntloop sets them aside and keeps the ones with a dated, sourced reason."
         />
-        <FindReasons />
+        <Sieve />
       </div>
     </section>
   );
@@ -294,7 +294,7 @@ function Closing({ next }: { next: ContinueTarget | null }) {
         </p>
         <div className="row wrap justify-center">
           <StartLink next={next} />
-          <a className="btn s hl-glow hl-glow-q" href="#how">
+          <a className="btn s" href="#how">
             Watch the loop again
           </a>
         </div>
