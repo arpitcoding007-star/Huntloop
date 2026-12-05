@@ -8,7 +8,7 @@ import { helpItems } from "../_home/help-items";
 import { LIVE } from "../_home/live";
 import { Limit, Replies, Scores, Tiles, type TileItem } from "../_home/Tiles";
 import { USE_CASES } from "../for/use-cases";
-import { CREATE, SiteFooter, SiteHeader, type SiteSection } from "../_site/SiteChrome";
+import { CREATE, SiteFooter, SiteHeader } from "../_site/SiteChrome";
 import { homeStructuredData, jsonLdText } from "../../../lib/machine-readable";
 import { siteUrl } from "../../../lib/site-url";
 import type { ContinueTarget } from "../../../lib/data/destination";
@@ -19,14 +19,6 @@ import "../_home/home.css";
 import "../_home/bento.css";
 import "../_home/features.css";
 import "./v2.css";
-
-/** The header and footer link to v2's own sections, in page order. */
-export const V2_SECTIONS: readonly SiteSection[] = [
-  { hash: "#how", label: "How it works" },
-  { hash: "#features", label: "Why Huntloop" },
-  { hash: "#for", label: "Who it's for" },
-  { hash: "#faq", label: "FAQ" },
-];
 
 /**
  * The home page, second version (design/homepage-v2/PROPOSAL.md). Eight
@@ -52,7 +44,7 @@ export function HomeV2({ next }: { next: ContinueTarget | null }) {
   return (
     <div className="hm v2">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeStructuredData(siteUrl().toString(), helpItems(LIVE))) }} />
-      <SiteHeader next={next} home sections={V2_SECTIONS} />
+      <SiteHeader next={next} home />
       <main id="main">
         <Hero next={next} />
         <Problem />
@@ -63,7 +55,7 @@ export function HomeV2({ next }: { next: ContinueTarget | null }) {
         <Faq />
         <Closing next={next} />
       </main>
-      <SiteFooter home sections={V2_SECTIONS} />
+      <SiteFooter home />
     </div>
   );
 }

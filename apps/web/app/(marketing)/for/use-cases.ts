@@ -124,9 +124,9 @@ export const USE_CASES: readonly UseCase[] = [
     slug: "agencies",
     label: "Agencies and consultants",
     title: "Huntloop for agencies",
-    headline: "One workspace per client, one loop each.",
+    headline: "One loop per client, kept apart.",
     subhead:
-      "Each client gets its own customer profile, sources and pipeline. You switch between them without a second login.",
+      "Each client gets its own customer profile, sources and pipeline, as a project in your workspace. You switch between them without a second login.",
     problem: {
       heading: "Every client is a different market",
       body: "Running five clients out of one tool means five sets of filters you keep re-remembering, and a constant low risk of showing somebody another client's list. Running five accounts means five logins.",
@@ -134,25 +134,25 @@ export const USE_CASES: readonly UseCase[] = [
     fit: [
       {
         heading: "Separated at the database, not in the interface",
-        body: "Each workspace is a tenant. The isolation is a row-level policy in Postgres rather than a filter in application code, so one client's data cannot reach another's even if we ship a bug.",
+        body: "A project keeps a client's products, segments, sources, opportunities, campaigns and AI memory to itself, and can be closed to the people working on it. Your mailboxes and the do-not-contact list stay shared, so nobody is emailed twice. A client who must never sit beside another gets a workspace of its own. Both boundaries are row-level policies in Postgres rather than filters in application code.",
       },
       {
         heading: "Setup asks whose company it is",
-        body: "Tell Huntloop you are an agency and the research step asks whether this workspace is for a client or for you, because a profile drafted from your own site would hunt for companies that want an agency, which is not the job.",
+        body: "Tell Huntloop you are an agency and the research step asks whether you are setting up for a client or for yourself, because a profile drafted from your own site would hunt for companies that want an agency, which is not the job.",
       },
       {
         heading: "Costs attributed per client",
-        body: "Provider credits and model spend are recorded against the workspace that used them, so a client's usage is answerable rather than estimated.",
+        body: "Provider credits and model spend are recorded against the workspace that used them, and every AI run notes its project, so a client's usage is answerable rather than estimated.",
       },
     ],
     profile: [
-      { label: "One workspace", value: "Per client, created from their domain" },
+      { label: "One project", value: "Per client, or a workspace when they must be fully apart" },
       { label: "Segments", value: "Their market, drafted from their site" },
       { label: "Sources", value: "Their trade press, not yours" },
-      { label: "Voice", value: "Set per workspace, so drafts sound like the client" },
+      { label: "Voice", value: "Kept in the client's own notes, so drafts sound like them" },
     ],
     caveat:
-      "There is no consolidated invoice. The workspace switcher shows what each client used this month (opportunities, AI runs, enrichments) so you can bill it on, but Huntloop will not produce one bill across ten clients. If that is what you need, tell us and it moves up the list.",
+      "Projects are built and switch on with the next database update; until then each client is a workspace of its own. There is no per-client invoice: Huntloop shows what was used so you can bill it on, but it will not produce one bill per client. If that is what you need, tell us and it moves up the list.",
   },
   {
     slug: "account-based",

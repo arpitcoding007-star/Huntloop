@@ -33,8 +33,9 @@ export const CREATE = "Create a workspace";
 export type SiteSection = { readonly hash: string; readonly label: string };
 
 const SECTIONS: readonly SiteSection[] = [
-  { hash: "#features", label: "Features" },
   { hash: "#how", label: "How it works" },
+  { hash: "#features", label: "Why Huntloop" },
+  { hash: "#for", label: "Who it's for" },
   { hash: "#faq", label: "FAQ" },
 ];
 

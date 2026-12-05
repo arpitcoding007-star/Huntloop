@@ -24,7 +24,7 @@ import { DEMO_HOME } from "../../../lib/demo";
  *
  *   · anyone invited to a second organisation — there was no way to reach it
  *     short of typing the slug
- *   · agencies, whose whole model is one workspace per client
+ *   · agencies, who keep a client that must be fully apart in its own workspace (others are projects, 0090)
  *   · anyone who created a second workspace for a second product
  *
  * `resolveDestination` sends a single-workspace user straight past this page,
