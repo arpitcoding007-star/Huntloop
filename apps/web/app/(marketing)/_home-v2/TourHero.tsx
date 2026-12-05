@@ -14,10 +14,6 @@ export function TourHero({ next }: { next: ContinueTarget | null }) {
   return (
     <section className="hzd" id="top">
       <div className="f hx">
-        <Link href="/changelog" className="ann">
-          <span>See what’s new in Huntloop</span>
-          <span className="ann-r">Changelog ↗</span>
-        </Link>
         <h1>Know who needs you before you reach out</h1>
         <p>
           Huntloop finds the companies with a dated, sourced reason to talk, drafts the first message for your approval,

@@ -1,0 +1,90 @@
+/* The site footer's light and wordmark (SiteChrome.tsx, owner 6 Dec 2026).
+   Tokens only, so light and dark follow the theme. Blue is the one colour. */
+
+/* A brand-blue light along the top edge, brightest in the middle, and a
+   faint bloom falling from it. */
+.hl-foot::before,
+.hl-foot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.hl-foot::before {
+  top: -1px;
+  width: min(720px, 80%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hl-brand-vivid), transparent);
+}
+.hl-foot::after {
+  top: 0;
+  width: min(900px, 100%);
+  height: 220px;
+  background: radial-gradient(50% 100% at 50% 0%, color-mix(in oklab, var(--hl-brand) 14%, transparent), transparent);
+}
+
+/* "What's new": a line of type with a round dot that breathes, no box. */
+.hl-foot-new {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+}
+.hl-foot-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--hl-brand-vivid);
+}
+.hl-foot-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: hl-foot-ping 2.4s var(--hl-ease-out, ease-out) infinite;
+}
+@keyframes hl-foot-ping {
+  0% {
+    scale: 1;
+    opacity: 0.6;
+  }
+  70%,
+  100% {
+    scale: 3;
+    opacity: 0;
+  }
+}
+
+/* The wordmark, as wide as the page, fading into the ground and cut off
+   by the footer's bottom edge. */
+.hl-foot-word {
+  position: relative;
+  margin: 0 0 -0.1em;
+  text-align: center;
+  font-weight: 600;
+  font-size: clamp(72px, 19vw, 300px);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  color: transparent;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--hl-text) 16%, transparent) 0%,
+    color-mix(in oklab, var(--hl-text) 3%, transparent) 75%,
+    transparent 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-foot-dot::after {
+    animation: none;
+  }
+}

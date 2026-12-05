@@ -34,29 +34,6 @@
     color: var(--hl-text-secondary);
     text-wrap: balance;
   }
-  .ann {
-    display: inline-flex;
-    align-items: stretch;
-    overflow: hidden;
-    border: 1px solid var(--hl-border-default);
-    border-radius: 8px;
-    background: var(--hl-site-ground);
-    color: var(--hl-text-secondary);
-    font-size: 13px;
-    transition: border-color 200ms var(--hl-ease-out);
-  }
-  .ann > span {
-    padding: 4px 10px;
-  }
-  .ann .ann-r {
-    border-left: 1px solid var(--hl-border-default);
-    color: var(--hl-text-muted);
-  }
-  .ann:hover {
-    border-color: var(--hl-border-strong);
-    color: var(--hl-text);
-  }
-
   /* ── Below the words: the window, on the page's own ground ── */
   .band {
     padding-bottom: clamp(32px, 6vh, 64px);

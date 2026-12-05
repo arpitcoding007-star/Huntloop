@@ -1,4 +1,5 @@
 import "./glow.css";
+import "./footer.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark, Button, ThemeToggle } from "@huntloop/ui";
@@ -123,8 +124,8 @@ export function SiteHeader({
 
 function FooterColumn({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <nav aria-label={label} className="flex flex-col gap-2.5">
-      <p className="font-semibold text-fg-muted">{label}</p>
+    <nav aria-label={label} className="flex flex-col gap-3">
+      <p className="mb-1 font-semibold text-fg">{label}</p>
       {children}
     </nav>
   );
@@ -132,21 +133,33 @@ function FooterColumn({ label, children }: { label: string; children: ReactNode 
 
 const footerLink = "hl-focusable self-start rounded-sm text-fg-secondary transition-colors hover:text-fg";
 
+/**
+ * The footer (owner, 6 Dec 2026: "make it look cool"). A brand-blue light
+ * along the top edge, the mark and one line on the left with the "what's
+ * new" link the hero used to carry, the link columns on the right, a thin
+ * bottom bar, and the wordmark set huge and fading into the ground below.
+ * No boxes: rules and type only, so it stays light on a phone.
+ */
 export function SiteFooter({ home = false, sections = SECTIONS }: { home?: boolean; sections?: readonly SiteSection[] }) {
   return (
-    <footer className="border-t border-line-subtle">
-      <div className={`${SITE_FRAME} flex flex-col gap-7 py-10`}>
-        <Logo home={home} />
-
-        <div className="grid gap-8 border-t border-line-subtle pt-7 text-ui sm:grid-cols-2 md:grid-flow-col md:grid-cols-[minmax(0,1fr)] md:auto-cols-[180px] md:gap-6">
-          <div className="flex flex-col items-start gap-4">
-            <p className="text-fg-muted">© {new Date().getFullYear()} Huntloop</p>
-            <Link href="/changelog" className={footerLink} data-testid="footer-version">
-              Version {VERSION} · Changelog
+    <footer className="hl-foot relative overflow-hidden border-t border-line-subtle">
+      <div className={`${SITE_FRAME} relative pt-14 pb-6 sm:pt-16`}>
+        <div className="grid gap-12 text-ui lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+          <div className="flex max-w-[360px] flex-col items-start gap-5">
+            <Logo home={home} />
+            <p className="text-body text-fg-secondary">
+              Know who needs you before you reach out. Every reason dated and sourced, every message yours to approve.
+            </p>
+            <Link href="/changelog" className="hl-foot-new hl-focusable group rounded-sm" data-testid="footer-version">
+              <span aria-hidden className="hl-foot-dot" />
+              <span className="text-fg">See what’s new in Huntloop</span>
+              <span className="text-fg-muted transition-colors group-hover:text-fg-secondary">
+                v{VERSION} · Changelog <span aria-hidden>↗</span>
+              </span>
             </Link>
-            {/* The header drops its toggle on phones; this one is always there. */}
-            <ThemeToggle />
           </div>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-flow-col sm:grid-cols-none sm:auto-cols-[minmax(150px,1fr)] lg:auto-cols-[170px]">
           <FooterColumn label="Product">
             {sections.map((s) => (
               <a key={s.hash} href={sectionHref(home, s.hash)} className={footerLink}>
@@ -197,8 +210,19 @@ export function SiteFooter({ home = false, sections = SECTIONS }: { home?: boole
               </Link>
             </FooterColumn>
           )}
+          </div>
+        </div>
+
+        <div className="mt-14 flex items-center justify-between gap-4 border-t border-line-subtle pt-5 text-ui text-fg-muted">
+          <p>© {new Date().getFullYear()} Huntloop</p>
+          {/* The header drops its toggle on phones; this one is always there. */}
+          <ThemeToggle />
         </div>
       </div>
+
+      <p aria-hidden className="hl-foot-word">
+        Huntloop
+      </p>
     </footer>
   );
 }
