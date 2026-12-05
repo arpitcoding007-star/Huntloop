@@ -214,8 +214,11 @@ and rendered into `data-theme` server-side for a flash-free first paint. Only
 resolves from `matchMedia` before any content paints and keeps following the OS
 live via a `change` listener.
 
-Light is **not an inversion of Dark**. It derives from the reference report
-screenshots (warm paper canvas, white cards, rust/amber flag accent). See
+Dark is the default: with no stored preference the cookie parser returns
+`"dark"`, and a pick is kept as picked.
+
+Light is **not an inversion of Dark**. Both are Monochrome & Blue (Meridian
+blue on neutral greys), with each colour chosen for its own ground. See
 [Design system](design-system.md).
 
 ## Accessibility

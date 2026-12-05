@@ -2,6 +2,7 @@
 
 > 5 Dec 2026 · Status: **live.** Approved by the owner and promoted to `/` the same day.
 > The comparison routes (`/dev/home-*`) were removed on promotion; v1 is at commit c612183.
+> 6 Dec 2026: the particle hero was replaced by the self-playing workspace tour (`_home-v2/TourHero.tsx`) and every section now fits one screen with scroll snapping (`_home-v2/snap.css`). `HeroParticles` was removed; §8 below records the side-by-side period.
 
 ## 1. What Huntloop has become
 

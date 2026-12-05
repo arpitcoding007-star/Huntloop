@@ -69,7 +69,7 @@ export function ProfileProposal({
               return (
                 <li key={k}>
                   {/* Text spans are direct children of the label, laid out by the
-                      grid, so the checkbox has an accessible name (see YouForm). */}
+                      grid, so the checkbox has an accessible name (see GoalsStep). */}
                   <label className="hl-focusable-within grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-md border border-line bg-surface p-3 hover:bg-hover">
                     <input
                       type="checkbox"

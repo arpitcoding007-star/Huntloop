@@ -157,8 +157,8 @@ export function GoalsStep({
           Nothing is ever sent without you approving it, whichever you pick.
         </p>
 
-        {/* The label's two text spans are direct children rather than wrapped,
-            for the reason spelled out in `YouForm.tsx`: a wrapper buries them
+        {/* The label's two text spans are direct children rather than wrapped:
+            a wrapper buries them
             one level deeper than `jsx-a11y/label-has-associated-control`
             inspects, and the control ends up with no accessible name. The grid
             does the layout a wrapper would have done. */}

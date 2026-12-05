@@ -49,8 +49,23 @@ as a 5/hour per-source window. Visitor addresses are hashed with
 
 ## Journey 2: Onboarding
 
-Seven stored steps, five of which the user is asked to *do*. The current step
-lives on `organizations` (`0024`), so onboarding is resumable across devices.
+Two screens to a workspace (the December 2026 redesign, `design/redesign/SPEC.md`
+§3): **About you** (`/welcome`: name, role, company and website, or "No company
+yet" for a personal workspace) and **Objectives** (`/welcome/objectives`, a
+multi-select that may be skipped). The person lands in the workspace after the
+second. A buyer arriving from `/find` (`?job=buy`) gets a buyer's workspace and
+opens on `/exchange/new`. `/welcome/start`, the old "first job" screen, now
+only forwards old links to `/welcome`.
+
+| Screen | What happens | Code |
+|---|---|---|
+| About you | Saves the person, makes the workspace (from the website's domain, or a personal one), researches the company in the background | `AboutYouForm.tsx`, `saveAboutYou` |
+| Objectives | Records what they want to do; ranks the dashboard by it | `objectives/`, `saveObjectivesAction` |
+
+The longer company-first setup below is still served, as the dashboard's
+"finish setting up" path (`SetupCard`, `PersonalStartCard`) rather than as a
+gate before the workspace. Its current step lives on `organizations` (`0024`),
+so it is resumable across devices.
 
 ```mermaid
 flowchart LR
@@ -59,7 +74,7 @@ flowchart LR
 
 | Step | What happens | Code |
 |---|---|---|
-| `you` | Name and role | `YouForm.tsx`, `saveYou` |
+| `you` | Name and role, now asked on About you | `AboutYouForm.tsx`, `saveAboutYou` |
 | `company` | URL → `research_company` (Opus, web fetch). Or **join an existing workspace** on the same email domain | `company/`, `researchCompanyAction`, `requestJoinAction` |
 | `goals` | Up to two goals + outreach channel | `goals/`, `saveGoals` |
 | `icp` | `draft_icp` proposes, the user edits, look-alike preview and reach estimate run live | `icp/`, `draftIcpAction`, `estimateReachAction`, `previewLookAlikesAction` |

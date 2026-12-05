@@ -198,50 +198,63 @@ html:has(.hm.snap) {
   }
 }
 
-/* ── The hand-over (owner, 6 Dec 2026: the snap should animate): tied to
-      the scroll itself, the arriving screen's content rises, grows and
-      brightens into place while the leaving one eases back and dims, a
-      stack of screens. Browsers without scroll timelines just snap; reduced
-      motion keeps everything still. ── */
+/* ── The hand-over (owner, 6 Dec 2026: animate the move to the next
+      screen). Arriving: SnapStage.tsx marks a section [data-in] as it snaps
+      into view, and its heading, lead and demo come up one after another;
+      it plays again on every return. Leaving: tied to the scroll where the
+      browser can, the screen eases back and dims. With no script or with
+      reduced motion nothing waits: SnapStage only marks the page when it
+      runs. ── */
+.hm.snap[data-stage] main > section:not(:first-child) {
+  /* The heading's own reveal (home.css .rise) would fight this one. */
+  .rise {
+    animation: none;
+  }
+  /* What arrives, in order: the title, the lead, then whatever follows
+     the heading (or, without one, the section's parts in turn). */
+  > .f > .hd > *,
+  > .f > :not(.hd) {
+    opacity: 0;
+    transform: translateY(34px) scale(0.985);
+    transition:
+      opacity 0.55s var(--hl-ease-out),
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: 0s;
+  }
+  > .f > .hd > :nth-child(2) {
+    --at: 90ms;
+  }
+  > .f > :not(.hd):nth-child(2) {
+    --at: 180ms;
+  }
+  > .f > :not(.hd):nth-child(n + 3) {
+    --at: 260ms;
+  }
+  &[data-in] {
+    > .f > .hd > *,
+    > .f > :not(.hd) {
+      opacity: 1;
+      transform: none;
+      transition-delay: var(--at, 0ms);
+    }
+  }
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* Each section is its own timeline, measured against the page's
-       scroll: the hero clips its overflow, which would otherwise make it
-       the scroller its contents watch. One screen tall, a section's entry
-       runs exactly from one snap to the next. */
+       scroll (the hero clips its overflow, which would otherwise make it
+       the scroller its contents watch). */
     .hm.snap main > section {
       view-timeline: --hm-sec block;
     }
     .hm.snap main > section > .f,
     .hm.snap main > section > .band {
-      /* The leaving half fills forwards only: filling backwards too, it
-         would sit over the arriving half for the whole way in. */
-      animation:
-        hm-snap-in linear both,
-        hm-snap-out linear forwards;
-      animation-timeline: --hm-sec, --hm-sec;
-      animation-range:
-        entry 0% entry 100%,
-        exit 0% exit 100%;
-      transform-origin: 50% 0%;
-    }
-    /* The hero is where a visit starts: it only leaves. */
-    .hm.snap main > section:first-child > .f,
-    .hm.snap main > section:first-child > .band {
-      animation: hm-snap-out linear both;
+      animation: hm-snap-out linear forwards;
       animation-timeline: --hm-sec;
       animation-range: exit 0% exit 100%;
+      transform-origin: 50% 0%;
     }
-  }
-}
-@keyframes hm-snap-in {
-  from {
-    opacity: 0.15;
-    transform: translateY(48px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 @keyframes hm-snap-out {
@@ -250,7 +263,7 @@ html:has(.hm.snap) {
     transform: none;
   }
   to {
-    opacity: 0.2;
+    opacity: 0.25;
     transform: scale(0.95);
   }
 }

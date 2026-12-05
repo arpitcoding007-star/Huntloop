@@ -7,7 +7,6 @@ import {
   REASON_CATEGORIES,
 } from "@huntloop/db/activity";
 import {
-  FIRST_JOBS,
   GOALS,
   OBJECTIVES,
   MAX_GOALS,
@@ -827,17 +826,6 @@ export const questionDeclineSchema = z.object({
   key: z.string().regex(/^[a-z][a-z0-9_.]{1,80}$/, "That question isn't one Huntloop asks."),
   mode: z.enum(["later", "never"]),
 });
-
-/** "What do you want to get done first?" (K1). A URL only for `research`. */
-export const firstJobSchema = z
-  .object({
-    job: z.enum(FIRST_JOBS),
-    url: z.string().trim().max(2048).optional(),
-  })
-  .refine((v) => v.job !== "research" || Boolean(v.url), {
-    message: "Which company should Huntloop read?",
-    path: ["url"],
-  });
 
 /**
  * Step two without a website: the company, in the owner's own words.

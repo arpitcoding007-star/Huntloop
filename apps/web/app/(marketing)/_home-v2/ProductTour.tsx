@@ -227,12 +227,14 @@ export function ProductTour() {
     const place = () => {
       const t = win.querySelector<HTMLElement>(`[data-c="${target}"]`);
       const w = win.getBoundingClientRect();
-      if (!t) {
-        cur.style.transform = `translate(${w.width - 60}px, ${w.height - 40}px)`;
-        return;
-      }
-      const r = t.getBoundingClientRect();
-      cur.style.transform = `translate(${Math.round(r.left - w.left + r.width * 0.6)}px, ${Math.round(r.top - w.top + r.height * 0.55)}px)`;
+      const r = t?.getBoundingClientRect();
+      const x = r ? Math.round(r.left - w.left + r.width * 0.6) : w.width - 60;
+      const y = r ? Math.round(r.top - w.top + r.height * 0.55) : w.height - 40;
+      cur.style.transform = `translate(${x}px, ${y}px)`;
+      // The "You" tag hangs below and right of the arrow; near the right
+      // edge it moves to the left, so it never runs off the window.
+      const tw = cur.querySelector<HTMLElement>(".t-you")?.offsetWidth ?? 36;
+      cur.toggleAttribute("data-left", x + 15 + tw + 8 > w.width);
     };
     place();
     const ro = new ResizeObserver(place);

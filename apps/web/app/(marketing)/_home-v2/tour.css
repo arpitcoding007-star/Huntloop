@@ -153,39 +153,19 @@
     visibility: hidden;
     transition: none;
   }
-  /* The scene's time: a faint blue wash fills the thumb, led along its
-     floor by a point of light (the buttons' rim light, site/glow.css). */
+  /* The scene's time: the chosen tab fills with blue, left to right, its
+     leading edge soft (owner, 6 Dec 2026: no bar, the button fills). */
   .t-thumb .prog {
     position: absolute;
     inset: 0 auto 0 0;
     width: 0;
-    background: linear-gradient(var(--hl-brand-vivid), var(--hl-brand-vivid)) bottom / 100% 2px no-repeat;
-    animation: hzd-fill linear both;
-  }
-  /* The wash, feathered at its leading edge so it flows rather than wipes. */
-  .t-thumb .prog::before {
-    content: "";
-    position: absolute;
-    inset: 0;
     background: linear-gradient(
       90deg,
-      transparent,
-      color-mix(in srgb, var(--hl-brand-vivid) 14%, transparent) 75%,
-      transparent
+      color-mix(in srgb, var(--hl-brand) 22%, transparent),
+      color-mix(in srgb, var(--hl-brand) 38%, transparent) calc(100% - 14px),
+      color-mix(in srgb, var(--hl-brand) 10%, transparent)
     );
-  }
-  .t-thumb .prog::after {
-    content: "";
-    position: absolute;
-    right: -3px;
-    bottom: -2px;
-    width: 10px;
-    height: 5px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow:
-      0 0 6px 2px var(--hl-brand-vivid),
-      0 0 14px 4px color-mix(in srgb, var(--hl-brand) 70%, transparent);
+    animation: hzd-fill linear both;
   }
   .tabs .t-on .t-dot {
     animation: hzd-dot 600ms var(--hl-ease-out);
@@ -227,13 +207,15 @@
     /* How far the content stays below the window's top: clear of the
        recess. The sidebar alone runs to the edge. */
     --rec: 44px;
+    /* The panes clip themselves to the silhouette (ProductTour.tsx), so the
+       window lets the cursor and its tag hang past its edge, never cut. */
+    overflow: visible;
     /* The inside: in dark, a step below the hero's #1c1c1c, so the window
        reads as set into it (owner, 6 Dec 2026). */
     --t-fill: var(--hl-surface);
     [data-theme="dark"] & {
       --t-fill: #141414;
     }
-    overflow: hidden;
     border-radius: 14px; /* ProductTour.tsx EDGE_R */
     text-align: left;
     animation: hzd-rise 700ms 150ms var(--hl-ease-out) both;
@@ -291,6 +273,11 @@
   .side li svg {
     width: 15px;
     height: 15px;
+  }
+  /* The graduation cap draws only 14 of its 20 units tall, so beside the
+     square icons it reads small: it gets the difference back. */
+  .side li:last-child svg {
+    transform: scale(1.18);
   }
   .side li.t-on {
     background: var(--hl-brand-surface);
@@ -638,6 +625,17 @@
     font-weight: 600;
     line-height: 1.4;
     white-space: nowrap;
+    transition:
+      top 300ms var(--hl-ease-out),
+      left 300ms var(--hl-ease-out),
+      transform 300ms var(--hl-ease-out);
+  }
+  /* Near the right edge the tag moves to the arrow's left
+     (ProductTour.tsx); near the floor it may hang past the window, as a
+     collaborator's cursor does (.t-win does not clip). */
+  .cur[data-left] .t-you {
+    left: -6px;
+    transform: translateX(-100%);
   }
   .t-ring {
     position: absolute;

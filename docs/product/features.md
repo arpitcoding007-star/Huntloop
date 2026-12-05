@@ -75,7 +75,7 @@ From sign-up to a working workspace.
 | Sign in with an email link, without a password | Built and tested |  | Email sign-in is enabled in production; delivery of a link was not tested |
 | Sign in with Google | Built and tested |  | Disabled in the production authentication settings |
 | Add a second sign-in step with an authenticator app, enforced by the database as well as the app | Built and tested |  |  |
-| Complete guided setup: role, first job, company, goals, profile, sources, first run | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Complete guided setup: about you and objectives, then company, goals, profile, sources and first run from the dashboard | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Draft product and ideal customer profile from a website | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Receive AI source recommendations during setup | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Run a first search, with research and scoring, during setup | Built and tested | AI key (ANTHROPIC_API_KEY); Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |

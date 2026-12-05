@@ -4,11 +4,8 @@ import { redirect } from "next/navigation";
  * Formerly "What do you want to get done first?" (K1). The redesign (SPEC §3)
  * replaced the single first job with the multi-select objectives screen that
  * follows About you, so this route only forwards old links and bookmarks,
- * keeping what they carried.
- *
- * `StartStep.tsx` and `startFirstJob` are no longer reached from here; they
- * are kept until nothing links to them (checked: only this page rendered
- * StartStep).
+ * keeping what they carried. The old single-job screen and its action have
+ * been removed.
  */
 export default async function StartPage({
   searchParams,

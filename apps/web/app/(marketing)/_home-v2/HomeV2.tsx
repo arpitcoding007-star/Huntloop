@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Bento } from "../_home/Bento";
 import { ClosingMark } from "../_home/ClosingMark";
 import { Sieve } from "./Sieve";
+import { SnapStage } from "./SnapStage";
 import { Help } from "../_home/Help";
 import { helpItems } from "../_home/help-items";
 import { LIVE } from "../_home/live";
@@ -68,12 +69,13 @@ export function HomeV2({ next, hero, snap = true }: { next: ContinueTarget | nul
         <Closing next={next} />
       </main>
       <SiteFooter home />
+      {snap && <SnapStage />}
     </div>
   );
 }
 
-/** One section's heading: the title, and the lead beside it on its last
-    line's baseline. No small label (owner, 6 Dec 2026: no eyebrows). */
+/** One section's heading: the title, and the lead beside it, the two
+    sharing a top edge. No small label (owner, 6 Dec 2026: no eyebrows). */
 function Head({ title, lead }: { title: string; lead?: string }) {
   return (
     <div className="hd">

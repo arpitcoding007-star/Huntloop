@@ -14,9 +14,9 @@ This is the reference every screen and component follows. Where code and this pa
 
 ## Principles
 
-Linear's precision, Attio's information architecture and Notion's simplicity, applied to Huntloop's own brand: the mark, Geist, neutral greys and one amber (Monochrome & Amber, December 2026).
+Linear's precision, Attio's information architecture and Notion's simplicity, applied to Huntloop's own brand: the mark, Geist, neutral greys and one blue (Monochrome & Blue: Meridian blue, restored on 5 Dec 2026 after short runs of amber, teal and lime).
 
-1. **One accent.** Amber means "act on this" or "this is waiting for you". Violet means a model produced it. Green means confirmed. Grey means unknown. Nothing else is coloured for decoration. See [The amber budget](#the-amber-budget).
+1. **One accent.** Blue means "act on this" or "this is waiting for you". Violet means a model produced it. Green means confirmed. Grey means unknown. Nothing else is coloured for decoration. See [The accent budget](#the-accent-budget).
 2. **Never colour alone.** Every state that matters also carries a word or a shape: a priority is a dot plus a word, a claim is a badge plus a word.
 3. **Density by subtraction.** Text stays 13–14px. Compactness comes from removing doubled and oversized spacing, never from shrinking what people read.
 4. **Inline before overlay.** A control acts where it is. Edits open in place, confirmations arm in place, and panels expand under the thing they act on. A modal is reserved for the two cases in [Overlays](#overlays).
@@ -55,23 +55,23 @@ Semantic names only. A component never names a hex value.
 | Priority | `{hot,warm,watch,ignore}`, `-dot`, `-surface`, `-border` | The ranked verdict; aliases of the status hues |
 | Interaction | `bg-hover`, `bg-nav-hover`, `bg-nav-active` | The one hover wash; the active nav row |
 
-**The epistemic rule.** A fact (observed at a source) is green, an inference (concluded by a model) is blue, and unknown is grey. `ClaimBadge` always writes the word. Never present an inference in fact colours.
+**The epistemic rule.** A fact (observed at a source) is green, an inference (concluded by a model) is violet, and unknown is grey. `ClaimBadge` always writes the word. Never present an inference in fact colours.
 
 **Contrast.** Every text token is measured against the lightest ground it can sit on; the measurements are in comments in `tokens.css`. In light mode, status *fills* are graphic values (about 3:1), so status *text* always uses the `-text` leaf (`text-success-text`, never `text-success`).
 
-### The amber budget
+### The accent budget
 
-Amber is warm, and so is the warning orange: in both themes they sit 3 to 10 degrees apart in hue. That is the price of a warm brand. It is paid in usage, not by moving a hue the owner chose, and the rules are:
+One accent only means something while it is spent sparingly. The rules were written in December 2026 when the brand was amber, a few degrees from the warning orange, and they hold unchanged for blue:
 
-| Where | Amber? | Why |
+| Where | Brand blue? | Why |
 |---|---|---|
 | The one primary action, a link, the focus ring, the current nav row, a count of what is waiting | Yes | The reader can act, or is being asked to |
-| A disabled or `pending` primary button | No: `surface-active` fill, muted label, full opacity | It is not asking for anything. Faded amber read as a brown smear on dark |
+| A disabled or `pending` primary button | No: `surface-active` fill, muted label, full opacity | It is not asking for anything. A faded brand fill reads as a smear |
 | Hover and pressed on secondary and ghost buttons | No: `hover`, then `surface-active` | A pointer passing over a control does not spend the accent |
 | A notice about the data (Demo data, Illustrative figures) | No: neutral `Note` or the panel band | A fact about the screen, not a warning. Painting it orange trained people to skip real warnings |
-| A degraded state (the engine is not running, a partial import) | Warning orange, always with the triangle and a word | Its meaning never rests on a hue next to the brand's |
+| A degraded state (the engine is not running, a partial import) | Warning orange, always with the triangle and a word | Its meaning never rests on hue alone |
 
-Before this rule the dark Learn screen had four warm-brown areas above the fold, and only one of them was something to do.
+Before this rule the dark Learn screen had four tinted areas above the fold, and only one of them was something to do.
 
 ### Two themes, designed as a pair
 
@@ -79,12 +79,14 @@ Neither theme is the other inverted. They share layout, type, sizes, radii and m
 
 | | Light | Dark |
 |---|---|---|
-| Ground and elevation | Warm off-white ground (`#F3F2EF`), white cards lifted by a hairline and a soft shadow | True neutral near-black (`#111`), cards lifted by value, one step each (`#1B1B1B`, `#212121`); shadows only on things that float |
-| Greys | Warm, a few degrees toward the amber, so page and accent belong together | Neutral, because warmth on near-black reads as brown |
-| Amber | Fill `#E6A43E` carrying near-black ink (8.6:1), as Dark does; graphics `#B07A22` (3.7:1); words `#7D5519` (6.6:1) | Light (`#F2B85C`) carrying near-black ink (10.4:1); hover brightens, as a lit control does |
+| Ground and elevation | A cool grey stage (`#DFE3E7`), the raised slab the work sits on (`#ECEEF1`), cards `#F7F8F9` lifted by a hairline and a soft shadow | Neutral grey with no tint, lifted by value one step at a time: stage `#141414`, slab `#1C1C1C`, panel `#1F1F1F`, cards `#242424`, hover and wells `#2A2A2A`, pressed `#303030`; shadows only on things that float |
+| Greys | Cool and neutral, so the blue sits on them cleanly | Neutral, because any tint on near-black reads as a colour |
+| Brand blue | `#1F58F0` carrying white ink; words `#1D4FC0`; tint `#E7EEFC` for chips and selection | `#3F63BD` carrying white ink; words `#AEC2EA`; a translucent tint for chips and selection |
 | Status | Fills are graphics (about 3:1); words use the darker `-text` leaf | Fills are light enough to be words themselves |
-| A well | The ground's value inside a white card: a window onto the page | One step *up* from the card: a darker box on `#1B1B1B` reads as a hole |
-| Text | Ink `#191816`, muted `#55504A` (6.1:1 on white) | `#EDEDED`, muted `#9A9A9A` (6.1:1 on a card) |
+| A well | One step below the card (`#EAEDF0`): a window onto the slab | One step *up* from the card (`#2A2A2A`): a darker box on a dark card reads as a hole |
+| Text | Ink `#14161A`, secondary `#3A3F46`, muted `#525961` | `#F2F2F2`, secondary `#C8C8C8`, muted `#9E9E9E` |
+
+Dark is the default: a visitor with no stored preference gets dark, and a pick (light, dark or system) is kept as picked (`lib/theme`, read in `app/layout.tsx`).
 
 Both are checked at 375 and 1440 for contrast, nesting and overflow; see [Accessibility](#accessibility-wcag-22-aa).
 
@@ -149,17 +151,18 @@ Inside a component, use the plain scale: 4 to 8px between an icon and its label,
 | Radius | Value | Use |
 |---|---|---|
 | `rounded-xs` | 4 | Tiny chips |
-| `rounded-sm` | 6 | Segments, focus rings on text links |
-| `rounded-tile` | 8 | Icon tiles |
-| `rounded-md` | 10 | Buttons, inputs, menus' items |
-| `rounded-callout` | 12 | Notes, large buttons |
-| `rounded-lg` | 16 | Cards, panels |
-| `rounded-xl` | 24 | Modals, drawers |
-| `rounded-full` | – | Badges, avatars, dots |
+| `rounded-sm` | 6 | Badges, segments, checkboxes, focus rings on text links |
+| `rounded-control` | 8 | Buttons, chips, segmented controls: squared, never pills |
+| `rounded-tile` | 10 | Icon tiles |
+| `rounded-md` | 12 | Inputs, menus, inner panels |
+| `rounded-callout` | 14 | Notes, large buttons |
+| `rounded-lg` | 20 | Cards, panels, the shell's slabs |
+| `rounded-xl` / `rounded-2xl` | 28 | Modals, drawers, sheets, product mocks |
+| `rounded-full` | – | Status dots and avatars only |
 
 Nested corners are concentric: a child's radius is the parent's radius minus the padding between them.
 
-**Elevation.** Light mode lifts with a hairline plus a shadow: `shadow-card` at rest, `shadow-raised` on hover, `shadow-popover` for menus, `shadow-modal` for dialogs. Dark mode lifts by surface value (canvas `#111` → chrome `#141414` → surface `#1B1B1B` → well and hover `#212121`/`#222`), and shadows apply only to things that float.
+**Elevation.** Light mode lifts with a hairline plus a shadow: `shadow-card` at rest, `shadow-raised` on hover, `shadow-popover` for menus, `shadow-modal` for dialogs. Dark mode lifts by surface value (stage `#141414` → slab `#1C1C1C` → panel `#1F1F1F` → card `#242424` → well and hover `#2A2A2A`), and shadows apply only to things that float.
 
 | Layer | Token | Use |
 |---|---|---|
@@ -176,6 +179,8 @@ Native `<dialog>` (`Modal`, `JumpTo`) sits in the top layer and needs no z-index
 **Opacity.** Disabled controls use 0.5 (buttons) or 0.6 (fields); a decided item kept in a list uses `--hl-opacity-muted` (0.6). Disabled state is never conveyed by opacity alone: the control is also `disabled` or `aria-disabled`.
 
 **Motion.** Use `duration-(--hl-duration-fast)` (120ms) for colour and hover changes, `-base` (180ms) for disclosure and the drawer, and `-slow` (280ms) for overlays entering. Easing is `ease-out-hl`, or `ease-emphasis` for overlays. All three durations become 0ms under `prefers-reduced-motion`, so a component that uses the tokens respects the setting without further work. Transforms also add `motion-reduce:` guards.
+
+**Springs.** Presses, knobs and things that open share one spring, `--hl-spring` (one small overshoot, about 2%, over `--hl-duration-spring` 460ms); `--hl-spring-bouncy` (about 6%) is only for a moment of arrival, such as a count badge. Entrances use `hl-enter-pop`, `hl-enter-modal` and `hl-enter-rise` (and `.hl-stagger` for lists). Colour never takes a spring, so it cannot overshoot into a wrong shade. Both are `linear()` curves with a cubic fallback, and they are off under reduced motion.
 
 ## Icons
 
@@ -252,7 +257,7 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 **SegmentedNav.** Link-based segments, where each choice is a URL (Mine / Everyone, a period). It never wraps: it scrolls in its own frame. For in-page view switches that aren't URLs, use `role="tablist"` buttons with the same styling.
 
 **Badge, StatusDot, PriorityBadge, ClaimBadge, ScorePill, ScoreRing, Freshness.**
-* Badges are 11px and `rounded-full`. Pick the variant by meaning (see Colour).
+* Badges are 11px with the small radius (`rounded-sm`, 6px: squared, no pills); only their status dot is round. Pick the variant by meaning (see Colour).
 * `PriorityBadge` is always dot plus word.
 * `ScorePill` opens its explanation in a `HoverPanel`, which works on tap as well as hover.
 * `Freshness` shows age and marks it stale past the window.
@@ -349,25 +354,34 @@ Acceptance criteria for every screen:
 
 ## The public site
 
-The site sells the product, so it holds the same brand with a louder voice: the same mark, Geist, amber budget, tokens and components, at a display scale.
+The site sells the product, so it holds the same brand with a louder voice: the same mark, Geist, accent budget, tokens and components, at a display scale.
 
 * **One chrome.** Every public page uses `SiteHeader` and `SiteFooter` (`(marketing)/_site/SiteChrome.tsx`): the mark, Features / How it works / FAQ, Sign in and **Create a workspace**, the same words for the same action everywhere. A content page is `SitePage`: the 1328 header and footer around a reading column of 880 (760 for documents: legal, changelog). Focused flows (`/discover`, sign-in, sign-up, onboarding) keep their centred, chrome-free frame, because they have one job.
-* **Bands.** Home page sections alternate between `--hl-site-ground` and `--hl-site-band`, and every band carries a hairline above and below. They are their own tokens because the app's canvas and panel are #111 and #141414 in dark, too close to see.
-* **Sections.** Each home page section opens with an eyebrow (`.eye`, the in-app `hl-label`), then the heading, with the lead on the right from 1021px. The hero has no eyebrow; it is the page's one sentence. The closing band is centred, the hero's shape, with the mark drawn at heading size above it.
-* **Amber.** The primary call to action and the selected state of a demo are amber; eyebrows, honesty notes ("Where Huntloop is the wrong tool", "When to choose a list tool instead", "What to expect") and the dev link are neutral. The legal draft notice stays a warning: a policy not in force is a degraded state.
+* **Grounds.** The site uses the workspace's own grounds: `--hl-site-ground` is the canvas and `--hl-site-band` the slab, so the site and the app look like one place in both themes.
+* **The hero** (`_home-v2/TourHero.tsx`, `tour.css`): the headline over a flat ground (`#1C1C1C` in dark, no grid), then a notched band whose tabs (Needs you, Evidence, Outreach) drive a self-playing tour of the workspace with a drawn cursor and a collaborator's pointer. The tour window is one curved silhouette, a step darker inside (`#141414` in dark); the active tab rides a liquid thumb. The tour ends on Approve, never on "Sent", pauses on a button, and shows each scene finished under reduced motion. Its companies and people are invented, and it says so.
+* **Sections.** The home page (`_home-v2/HomeV2.tsx`) has eight sections in the order a visitor asks. Each opens with its heading, with the lead beside it on its last line from 1021px; there are no eyebrows. The closing band is centred, with the mark drawn at heading size above it.
+* **Blue.** The primary call to action and the selected state of a demo are blue. Only the one main call to action of a screen wears the running rim light (`.hl-glow`, `_site/glow.css`): the home page's start button and the header's Create a workspace. Honesty notes ("Where Huntloop is the wrong tool", "When to choose a list tool instead", "What to expect") and the dev link are neutral. The legal draft notice stays a warning: a policy not in force is a degraded state.
 * **The domain box is never disabled.** It is the page's main action; disabled, it rendered grey in the hero of every use-case page. It stays live and, given something that is not a hostname, says what it needs under the field (`aria-invalid`, `role="alert"`).
-* **Rhythm.** Below the hero, every section is at least one screen tall with its content centred (owner, 30 Nov 2026), so a nav jump lands each heading in the same place.
+* **One screen per section.** Every home page section fits the screen under the 56px header and the scroll snaps from one to the next (`_home-v2/snap.css`, owner, 6 Dec 2026); reduced motion keeps the sizes and drops the snapping. A new section must fit one screen.
 
 ## Exceptions
 
-* **The public site** (`(marketing)`, `_home/home.css`) has its own display scale and band rhythm. It shares colour and type tokens but not the in-app spacing rules. Its own rules are in [The public site](#the-public-site).
+* **The public site** (`(marketing)`: `_home/*.css` for the shared engines, `_home-v2/*.css` for the page, `_site/glow.css`) has its own display scale and section rhythm. It shares colour and type tokens but not the in-app spacing rules. Its own rules are in [The public site](#the-public-site).
 * **Printed report** (`/performance/report`): print styles drop the chrome and the page gutters.
 * **`/kitchen-sink`** may show values outside the scales to demonstrate them.
 
 ## Roadmap
 
-Done (December 2026), the visual audit of every route in both themes at 375 and 1440:
-* the amber budget: neutral disabled primary, neutral hover and press, neutral data notices (shell banner and `DemoFigures`);
+Done (5–6 December 2026):
+* Meridian blue back as the one brand colour, on neutral greys in dark with no tint; layered grounds (stage, slab, card) in both themes; dark by default;
+* squared controls (8px), with only status dots and avatars round;
+* one shared spring for presses and openings, and the entrance animations;
+* the phone shell: a glass dock that follows the theme, sheets instead of pop-ups, a large title that shrinks on scroll;
+* floating decks without edge lines: thin floating scrollbars, menus and top-bar panels on the page's top line and right edge;
+* the public site on the app's grounds, the self-playing tour hero, one screen per home section, and the rim light on the main call to action.
+
+Done (early December 2026), the visual audit of every route in both themes at 375 and 1440:
+* the accent budget (written for amber, kept for blue): neutral disabled primary, neutral hover and press, neutral data notices (shell banner and `DemoFigures`);
 * `Well` and `bg-well`, with twenty-odd card-in-card boxes moved onto it (Learn, Experiments, Inbox, the assistant thread, Outreach steps, ICP, Usage, Two-step, You, Privacy, Performance's milestones);
 * three colour utilities that named no token and painted in the text colour (`border-border`, `border-line-soft`, `text-fg-on-brand`) fixed, and `DS-07` / `DS-08` to keep them out;
 * one contrast failure (a success fill used as text in Assistant settings) moved to its `-text` leaf.

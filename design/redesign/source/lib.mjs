@@ -1,4 +1,3 @@
-/* eslint-disable */
 /**
  * Mockup kit for the redesign plan. Plain HTML strings on the real brand
  * tokens (packages/ui/src/tokens.css) and Lucide icon data, so the screens

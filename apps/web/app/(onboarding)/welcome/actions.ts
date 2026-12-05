@@ -28,7 +28,6 @@ import type { ActionResult } from "../../../lib/data/org";
 import { fail, ok } from "../../../lib/data/org";
 import {
   aboutYouSchema,
-  firstJobSchema,
   objectivesSchema,
   goalsStepSchema,
   icpStepSchema,
@@ -38,11 +37,10 @@ import {
   parseInput,
   sourcesStepSchema,
   urlInputSchema,
-  youStepSchema,
 } from "../../../lib/validation";
 import { stepIcp } from "../../../lib/onboarding/icp-step";
 import { isExchangeEnabled } from "../../../lib/exchange/flag";
-import { EXCHANGE_JOBS, EXCHANGE_OBJECTIVES, FIRST_JOB_GOALS, type FirstJob } from "../../../lib/onboarding/steps";
+import { EXCHANGE_OBJECTIVES } from "../../../lib/onboarding/steps";
 import { RESERVED_SLUGS, slugify } from "../../../lib/slug";
 import { capture, captureForViewer } from "../../../lib/analytics";
 import { draftToPayload, missingForSearch, QUICK_START_GOALS } from "../../../lib/onboarding/quick-start";
@@ -62,154 +60,7 @@ import { recommendSourcesAction } from "./sources/actions";
  * what lets the persistence be tested without a Next request context.
  */
 
-/* ── Step 1 · You ────────────────────────────────────────────────────────── */
-
-export interface YouResult {
-  /** Where to go next, resolved server-side — see the note in `saveYou`. */
-  next: string;
-}
-
-/**
- * The person's name and role.
- *
- * ── Why this decides its own destination ─────────────────────────────────
- *
- * Because the answer differs by a fact the client does not have. A founder
- * signing up alone goes to company research; somebody who accepted an
- * invitation goes straight to the workspace, because that workspace already
- * has a product, an ICP and sources, and walking them through company research
- * would let them create a second, contradictory profile for a company that
- * already has one.
- *
- * The client cannot tell those apart without being told the user's
- * memberships, which is a list it has no other reason to hold.
- */
-export async function saveYou(
-  _prev: ActionResult<YouResult> | null,
-  formData: FormData,
-): Promise<ActionResult<YouResult>> {
-  const parsed = parseForm(youStepSchema, {
-    fullName: formData.get("fullName"),
-    role: formData.get("role"),
-  });
-  if (!parsed.ok) return fail(parsed.error, parsed.fieldErrors);
-
-  const result = await saveYouStep(
-    parsed.value.fullName,
-    parsed.value.role as UserRole,
-  );
-  if (!result.ok) return result;
-
-  await captureForViewer("onboarding_step_completed", { step: "you" });
-
-  /* An existing membership means the workspace is already someone else's
-     doing. Send them to it — or to wherever its own setup stopped, which is
-     the case where a teammate was invited mid-flow. */
-  /* Unless they asked for another workspace (`/welcome?new=1`, from the
-     picker or "Set up another client"). Forwarding them to the existing one
-     made a second workspace impossible to create (M-02). */
-  const creatingAnother = formData.get("new") === "1";
-  const memberships = creatingAnother ? null : await listMemberships();
-  const existing = memberships?.[0];
-  if (existing && formData.get("job") === "buy" && isExchangeEnabled()) {
-    return ok({ next: `/${existing.slug}/exchange/new` });
-  }
-  if (existing) {
-    const done = Boolean(existing.completedAt) || existing.step === "done";
-    return ok({
-      next: done
-        ? `/${existing.slug}/dashboard`
-        : `/welcome/company?org=${existing.slug}`,
-    });
-  }
-
-  /* Nobody is sent to company research by default any more (K1). The next
-     screen asks what they want to do first, and only one answer needs it. */
-  return ok({ next: creatingAnother ? "/welcome/start?new=1" : "/welcome/start" });
-}
-
-/* ── Step 1½ · The first job (K1) ────────────────────────────────────────── */
-
-/**
- * "What do you want to get done first?"
- *
- * `hunt` is the company-first flow and goes to step two as before. Every
- * other answer gets a personal workspace — no website, nothing to configure —
- * and lands on the job itself: Analyze with the address already in it, the
- * import screen, or the dashboard. A workspace is still created first,
- * because research is metered per workspace (see `createWorkspace`).
- *
- * Idempotent through `provision`'s own check: pressing it twice, or coming
- * back with the browser's back button, reuses the workspace it made.
- */
-export async function startFirstJob(input: {
-  job: string;
-  url?: string;
-}): Promise<ActionResult<{ next: string }>> {
-  const parsed = parseForm(firstJobSchema, input);
-  if (!parsed.ok) return fail(parsed.error, parsed.fieldErrors);
-  const job = parsed.value.job as FirstJob;
-
-  if (EXCHANGE_JOBS.includes(job) && !isExchangeEnabled()) return fail("That isn't available yet.");
-  if (job === "hunt") return ok({ next: "/welcome/company" });
-
-  let url: string | null = null;
-  if (job === "research") {
-    const domain = canonicalizeDomain(parsed.value.url ?? "");
-    if (!domain) {
-      return fail("That doesn't look like a website address.", { url: "Try something like acme.com." });
-    }
-    url = parsed.value.url!.trim();
-  }
-
-  const person = await personalName();
-  const created = await provision({
-    name: person ? `${person}'s workspace` : "My workspace",
-    domain: null,
-    slugFrom: person ?? "my-workspace",
-  });
-  if (!created.ok) return created;
-  const slug = created.data.slug;
-
-  const made = await makePersonalWorkspace(slug, FIRST_JOB_GOALS[job], job === "buy" ? "buyer" : undefined);
-  if (!made.ok) return made;
-
-  await captureForViewer("onboarding_step_completed", { step: "first_job", job });
-
-  const store = await cookies();
-  store.set(LAST_ORG_COOKIE, slug, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-  });
-
-  const next =
-    job === "research"
-      ? `/${slug}/analyze?url=${encodeURIComponent(url!)}&run=1`
-      : job === "import"
-        ? `/${slug}/imports`
-        : job === "buy"
-          ? `/${slug}/exchange/new`
-          : job === "sell"
-            ? `/${slug}/exchange/supplier`
-            : `/${slug}/dashboard`;
-  return ok({ next });
-}
-
-/** The first name step one saved — "Alex's workspace", at `/alex`. */
-async function personalName(): Promise<string | null> {
-  const { db } = await resolveDataSource();
-  if (!db) return null;
-  const { data: auth } = await db.auth.getUser();
-  if (!auth.user) return null;
-  const { data } = await db.from("profiles").select("full_name").eq("id", auth.user.id).maybeSingle();
-  const first = String((data as { full_name?: string } | null)?.full_name ?? "").trim().split(/\s+/)[0];
-  return first || null;
-}
-
-/* ── Step 2 · The workspace, from a domain ───────────────────────────────── */
+/* ── The workspace, from a domain ────────────────────────────────────────── */
 
 export interface WorkspaceResult {
   slug: string;

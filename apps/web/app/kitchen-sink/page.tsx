@@ -613,7 +613,7 @@ export default function KitchenSink() {
         <Card flush>
           <CardHeader
             title="Badges"
-            description="Seven tones, each a pill and a word. Amber = act on this, green = confirmed, violet = a model produced this."
+            description="Seven tones, each a badge and a word. Blue = act on this, green = confirmed, violet = a model produced this."
           />
           <CardBody className="flex flex-wrap gap-2">
             <Badge>Free</Badge>
@@ -850,7 +850,7 @@ function OverlaysAndFeedback() {
         <Card flush>
           <CardHeader
             title="Quota bars"
-            description="The fill is a graphic. Vivid amber until the meter is nearly spent, then the warning orange, then red with the word."
+            description="The fill is a graphic. Brand blue until the meter is nearly spent, then the warning orange, then red with the word."
           />
           <CardBody>
             <QuotaBarGroup>

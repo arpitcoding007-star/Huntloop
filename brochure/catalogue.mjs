@@ -23,7 +23,7 @@ export const CATS = [
 ["Sign in with an email link, without a password","B","-","prod:auth acct.login-page","Email sign-in is enabled in production; delivery of a link was not tested"],
 ["Sign in with Google","B","-","prod:auth","Disabled in the production authentication settings"],
 ["Add a second sign-in step with an authenticator app, enforced by the database as well as the app","B","-","suite:live suite:db"],
-["Complete guided setup: role, first job, company, goals, profile, sources, first run","B","A","onb.1-you onb.2-first-job onb.3-company onb.4-goals onb.8-finish"],
+["Complete guided setup: about you and objectives, then company, goals, profile, sources and first run from the dashboard","B","A","onb.1-you onb.2-first-job onb.3-company onb.4-goals onb.8-finish"],
 ["Draft product and ideal customer profile from a website","B","A","onb.3-company onb.5-icp"],
 ["Receive AI source recommendations during setup","B","A","onb.6-sources"],
 ["Run a first search, with research and scoring, during setup","B","ADE","onb.7-first-run"],

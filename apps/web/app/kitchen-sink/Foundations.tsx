@@ -240,7 +240,7 @@ export function Foundations() {
         <Card>
           <CardHeader
             title="Colour"
-            description="Semantic tokens only. Amber: act on this. Violet: a model said it. Green: confirmed. Grey: unknown."
+            description="Semantic tokens only. Blue: act on this. Violet: a model said it. Green: confirmed. Grey: unknown."
           />
           <CardBody className="space-y-4">
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">

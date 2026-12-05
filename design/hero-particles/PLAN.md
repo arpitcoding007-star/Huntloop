@@ -1,6 +1,6 @@
 # Hero particle engine — the plan
 
-Status: **built** (5 Dec 2026), then **redrawn as seven particle icons** the same day (§14). §3, §5 and the shell in §13 describe the first build; §14 is what runs now.
+Status: **retired from the home page** (6 Dec 2026). The owner chose the self-playing workspace tour (`_home-v2/TourHero.tsx`) as the hero; the hero component (`HeroParticles.tsx`) and its `.hz*` styles were removed. The engine itself (`apps/web/lib/particles/`) stays, with its test page at `/dev/particles`. History: **built** 5 Dec 2026, then **redrawn as seven particle icons** the same day (§14); §3, §5 and the shell in §13 describe the first build.
 Scope: the public home page hero (`app/(marketing)/page.tsx`, `section.hz`). The app is not touched.
 
 ## 1. What it is
@@ -237,9 +237,9 @@ All five phases are built.
 | Motion | `shaders.ts` (WebGL2) and its twin `motion.ts` (Canvas 2D) |
 | Engine | `engine.ts`: clock (paused, not skipped), governor, static fallback, theme transition, `data-state` / `data-mode` / `data-renderer` on the canvas |
 | Device and layout | `device.ts`: tiers, frame placement, text-safe rect, palette from tokens |
-| Hero | `app/(marketing)/_home/HeroParticles.tsx`, CSS in `home.css` (`.hzp*`); the Dial now sits in How it works |
+| Hero | Removed 6 Dec 2026 (was `_home/HeroParticles.tsx` with `.hzp*` in `home.css`; see git history) |
 | Test page | `/dev/particles` (development only): fps, count, stage, renderer, build time; `?n=`, `?r=2d`, `?reduced=1`, `?stage=` |
-| Tests | `lib/particles/build.test.ts`, `e2e/hero-particles.spec.ts` |
+| Tests | `lib/particles/build.test.ts` (the browser spec left with the hero) |
 
 ### Changed from the plan, and why
 
