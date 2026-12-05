@@ -9,6 +9,7 @@ import { listMemberships, LAST_ORG_COOKIE } from "../../../lib/data/destination"
 import {
   completeOnboarding,
   makePersonalWorkspace,
+  markBuyerWorkspace,
   saveGoalsStep,
   saveIcpStep,
   saveObjectivesStep,
@@ -602,7 +603,12 @@ export async function saveAboutYou(
   await captureForViewer("onboarding_step_completed", { step: "about_you", hasWebsite: Boolean(domain), noCompany });
 
   const creatingAnother = formData.get("new") === "1";
+  /* `?job=buy` from /find: somebody who has already said what they need.
+     Their workspace is a buyer's and opens on its requests (DN-37); the
+     form used to drop this, so every buyer got a seller's workspace. */
+  const buying = formData.get("job") === "buy" && isExchangeEnabled();
   const existing = creatingAnother ? undefined : (await listMemberships())?.[0];
+  if (existing && buying) return ok({ next: `/${existing.slug}/exchange/new` });
   if (existing) {
     const done = Boolean(existing.completedAt) || existing.step === "done";
     return ok({ next: done ? `/${existing.slug}/dashboard` : `/welcome/objectives?org=${existing.slug}` });
@@ -638,8 +644,12 @@ export async function saveAboutYou(
     });
     if (!created.ok) return created;
     slug = created.data.slug;
-    const made = await makePersonalWorkspace(slug, []);
+    const made = await makePersonalWorkspace(slug, [], buying ? "buyer" : undefined);
     if (!made.ok) return made;
+  }
+  if (buying && domain) {
+    const marked = await markBuyerWorkspace(slug);
+    if (!marked.ok) return marked;
   }
 
   const store = await cookies();
@@ -651,6 +661,12 @@ export async function saveAboutYou(
     maxAge: 60 * 60 * 24 * 365,
   });
 
+  if (buying) {
+    /* They said what they want, so the objectives screen has nothing to ask. */
+    const saved = await saveObjectivesStep(slug, ["buy"]);
+    if (!saved.ok) return saved;
+    return ok({ next: `/${slug}/exchange/new` });
+  }
   return ok({ next: `/welcome/objectives?org=${slug}` });
 }
 

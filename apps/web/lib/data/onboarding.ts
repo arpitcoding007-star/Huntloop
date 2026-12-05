@@ -908,6 +908,20 @@ export async function completeOnboarding(
  * Both writes past the first are tolerant of a database without `0044`: the
  * workspace still opens, it is just not labelled personal.
  */
+/**
+ * Labels a company workspace as a buyer's (DN-37), for somebody who arrived
+ * from /find with a website. Personal workspaces get the same label through
+ * `makePersonalWorkspace`. Only a fresh "seller" default is changed.
+ */
+export async function markBuyerWorkspace(orgSlug: string): Promise<ActionResult<undefined>> {
+  if (await isDemoMode()) return ok(undefined);
+  return mutate(orgSlug, "markBuyerWorkspace", async ({ db, orgId }) => {
+    const { error } = await db.from("organizations").update({ purpose: "buyer" }).eq("id", orgId).eq("purpose", "seller");
+    if (error) console.error(`markBuyerWorkspace: ${error.message}`);
+    return ok(undefined);
+  });
+}
+
 export async function makePersonalWorkspace(
   orgSlug: string,
   goals: Goal[],

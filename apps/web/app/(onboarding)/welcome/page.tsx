@@ -124,6 +124,7 @@ export default async function WelcomePage({
           initialWebsite={prefillDomain ?? ""}
           prefilledFrom={domain ? "discover" : emailDomain ? "email" : null}
           isNew={Boolean(isNew)}
+          job={buying ? "buy" : undefined}
         />
       </div>
     </>

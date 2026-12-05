@@ -86,6 +86,9 @@ ship from.
   dots dissolve, flow and settle into the next one.
 
 ### Fixed
+- Signing up from /find to buy something makes a buyer's workspace again
+  and opens it on your requests. Since the two-screen onboarding, the
+  "buy" choice was dropped and you got a seller's workspace.
 - **Pages fit the room they have.** Page layouts used to switch to side-by-side
   columns by the width of the window, so with the sidebar and the assistant
   panel open they squeezed three columns into a narrow strip (Settings → You

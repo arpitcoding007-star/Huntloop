@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Bento } from "../_home/Bento";
 import { ClosingMark } from "../_home/ClosingMark";
 import { FindReasons } from "../_home/FindReasons";
@@ -40,13 +41,14 @@ import "./v2.css";
  * Live at `/` since 5 Dec 2026 (owner approved). The first version is in git
  * history at commit c612183 if it is ever needed again.
  */
-export function HomeV2({ next }: { next: ContinueTarget | null }) {
+export function HomeV2({ next, hero }: { next: ContinueTarget | null; hero?: ReactNode }) {
   return (
     <div className="hm v2">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeStructuredData(siteUrl().toString(), helpItems(LIVE))) }} />
       <SiteHeader next={next} home />
       <main id="main">
-        <Hero next={next} />
+        {/* `hero`: a design preview swaps its own hero in (app/dev/hero-engine). */}
+        {hero ?? <Hero next={next} />}
         <Problem />
         <HowItWorks />
         <Why />
@@ -60,7 +62,7 @@ export function HomeV2({ next }: { next: ContinueTarget | null }) {
   );
 }
 
-function StartLink({ next, className = "btn" }: { next: ContinueTarget | null; className?: string }) {
+export function StartLink({ next, className = "btn" }: { next: ContinueTarget | null; className?: string }) {
   return (
     <Link href={next?.href ?? "/signup"} className={className}>
       {next?.label ?? CREATE}
@@ -82,7 +84,7 @@ function Head({ title, lead }: { title: string; lead?: string }) {
 /* ── 1 · Hero ────────────────────────────────────────────────────────────── */
 
 /** The three promises, as one quiet line under the buttons. */
-const PROMISES = ["Every claim sourced", "Every score explained", "Nothing sent without you"] as const;
+export const PROMISES = ["Every claim sourced", "Every score explained", "Nothing sent without you"] as const;
 
 function Hero({ next }: { next: ContinueTarget | null }) {
   return (

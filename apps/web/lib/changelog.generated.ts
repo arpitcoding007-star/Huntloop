@@ -47,6 +47,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Fixed",
         "entries": [
+          "Signing up from /find to buy something makes a buyer's workspace again and opens it on your requests. Since the two-screen onboarding, the \"buy\" choice was dropped and you got a seller's workspace.",
           "**Pages fit the room they have.** Page layouts used to switch to side-by-side columns by the width of the window, so with the sidebar and the assistant panel open they squeezed three columns into a narrow strip (Settings → You showed colour options a word wide). Pages, tables, cards and their spacing now follow the width of the content area: they stack when it is narrow, whatever the window size, and the assistant panel's content follows the panel's width.",
           "The favicon, home-screen icon, link preview image and email logo still drew the mark's dot in the old blue; they now use the amber the app uses, and product emails, the error page and the unsubscribe page follow the current palette.",
           "Learn's figure boxes, the Ops job table's row lines and the onboarding objective tick named colours that do not exist, so they were drawn in the text colour (a dark tick on dark amber in light mode).",

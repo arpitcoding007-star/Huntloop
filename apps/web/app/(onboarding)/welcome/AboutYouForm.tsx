@@ -27,6 +27,7 @@ export function AboutYouForm({
   initialWebsite,
   prefilledFrom,
   isNew = false,
+  job,
 }: {
   initialName: string;
   initialRole?: UserRole | null;
@@ -35,6 +36,8 @@ export function AboutYouForm({
   /** Says where a pre-filled company came from, so it is never presented as typed. */
   prefilledFrom: "email" | "discover" | null;
   isNew?: boolean;
+  /** `?job=buy` from /find: the workspace is a buyer's, and opens on its requests. */
+  job?: "buy";
 }) {
   const router = useRouter();
   const [name, setName] = useState(initialName);
@@ -59,6 +62,7 @@ export function AboutYouForm({
   return (
     <form action={formAction} className="space-y-6" noValidate>
       {isNew && <input type="hidden" name="new" value="1" />}
+      {job && <input type="hidden" name="job" value={job} />}
 
       <div className="max-w-md">
         <label htmlFor="fullName" className={LABEL}>

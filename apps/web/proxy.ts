@@ -127,6 +127,9 @@ const PUBLIC_PREFIXES = [
   /* The particle engine test page (design/hero-particles/PLAN.md §12):
      development only, behind the same two locks. */
   "/dev/particles",
+  /* The hero Intelligence Engine preview (not live): development only,
+     behind the same two locks. */
+  "/dev/hero-engine",
 ];
 
 /**
@@ -159,7 +162,7 @@ const SERVED_WHILE_NOT_READY = [
 ];
 
 /** Development-only pages. They are fixtures by design and have no place on the real domain. */
-const HIDDEN_IN_PRODUCTION = ["/kitchen-sink", "/dev/onboarded", "/dev/particles"];
+const HIDDEN_IN_PRODUCTION = ["/kitchen-sink", "/dev/onboarded", "/dev/particles", "/dev/hero-engine"];
 
 function matches(path: string, prefixes: string[]): boolean {
   return prefixes.some((p) => path === p || path.startsWith(`${p}/`));
