@@ -1,7 +1,7 @@
 # Home page v2: proposal
 
-> 5 Dec 2026 · Status: **built for review, not live.** Production `/` is unchanged.
-> Compare: `/dev/home-compare` (any non-production deployment, or `npm run dev`).
+> 5 Dec 2026 · Status: **live.** Approved by the owner and promoted to `/` the same day.
+> The comparison routes (`/dev/home-*`) were removed on promotion; v1 is at commit c612183.
 
 ## 1. What Huntloop has become
 

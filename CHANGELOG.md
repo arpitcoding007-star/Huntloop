@@ -9,6 +9,13 @@ ship from.
 ## [Unreleased]
 
 ### Changed
+- **A new home page.** Eight sections in the order a visitor asks: what it
+  is, why it matters, how it works, why to trust it, who it is for, why not
+  a list, questions, start. Two new demos show memory you can limit and
+  learning tested against a held-back group; a new "Who it's for" section
+  covers the four use cases; the comparison gains a "Gets better" column.
+  The mouse wheel is no longer captured between the first two sections. The
+  Exchange and "learns your edits" examples are gone.
 - Anonymous page views no longer ask the auth server who is signed in when the
   request carries no session cookie.
 - **One public site.** The use-case, comparison, find, changelog and legal

@@ -57,16 +57,7 @@ export function createNonce(): string {
   return btoa(String.fromCharCode(...bytes));
 }
 
-/**
- * `frameable`: the page may be framed by this same site, and by nothing
- * else. Only the two home page previews that /dev/home-compare frames are
- * (proxy.ts FRAMEABLE); every other page keeps `frame-ancestors 'none'`.
- * `framesSelf`: the page may frame this same site (the comparison itself).
- */
-export function buildCsp(
-  nonce: string,
-  { frameable = false, framesSelf = false }: { frameable?: boolean; framesSelf?: boolean } = {},
-): CspResult {
+export function buildCsp(nonce: string): CspResult {
   const isDev = process.env.NODE_ENV !== "production";
 
   /*
@@ -161,9 +152,9 @@ export function buildCsp(
     // Duplicated from next.config.ts on purpose — see the note there. Static
     // assets are excluded from the middleware matcher, so that header covers
     // what this one cannot.
-    "frame-ancestors": [frameable ? "'self'" : "'none'"],
+    "frame-ancestors": ["'none'"],
 
-    "frame-src": framesSelf ? ["'self'", ...turnstile] : turnstile.length ? turnstile : ["'none'"],
+    "frame-src": turnstile.length ? turnstile : ["'none'"],
   };
 
   const parts = Object.entries(directives).map(

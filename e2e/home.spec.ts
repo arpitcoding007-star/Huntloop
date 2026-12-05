@@ -8,23 +8,6 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator(".mess[data-ready]")).toBeVisible();
 });
 
-test("one wheel gesture lands on the problem, and one returns", async ({ page, isMobile }) => {
-  test.skip(isMobile, "touch screens use the browser's own snapping");
-  const top = () => page.locator("#problem").evaluate((el) => Math.round(el.getBoundingClientRect().top));
-  await page.mouse.move(400, 300);
-  await page.mouse.wheel(0, 120);
-  await expect.poll(top).toBe(56);
-  await page.waitForTimeout(800); // the gesture's own lock
-  await page.mouse.wheel(0, -120);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  await page.waitForTimeout(800);
-  await page.mouse.wheel(0, 120);
-  await expect.poll(top).toBe(56);
-  await page.waitForTimeout(800);
-  await page.mouse.wheel(0, 400);
-  await expect.poll(top).toBeLessThan(-100);
-});
-
 test("finding the reasons keeps three companies, and goes back", async ({ page }) => {
   await page.getByRole("button", { name: "Find the reasons" }).click();
   await expect(page.locator(".mess").getByText("Hiring finance, 3 days ago")).toBeVisible();
@@ -32,7 +15,7 @@ test("finding the reasons keeps three companies, and goes back", async ({ page }
   await expect(page.locator(".mess").getByText("Hiring finance, 3 days ago")).toBeHidden();
 });
 
-test("each benefit responds", async ({ page }) => {
+test("each differentiator responds", async ({ page }) => {
   const tiles = page.locator("#features");
   /* One benefit is on the stage at a time: pressing its name in the list
      brings it there. A demo plays only under a resting mouse, and a press
@@ -45,23 +28,22 @@ test("each benefit responds", async ({ page }) => {
   await expect(tiles.getByRole("img", { name: "Score 41" })).toBeVisible();
   await expect(tiles.getByText("Unknown", { exact: true })).toHaveCount(3);
 
-  await pick("You set the limit");
+  await pick("Nothing goes out without you");
   await tiles.getByRole("radio", { name: /^Level 2/ }).click();
   await expect(tiles.getByText("Approve the first. Follow-ups then send.")).toBeVisible();
 
-  await pick("It learns your edits");
-  await tiles.getByRole("button", { name: "Hope you are well." }).click();
-  await expect(tiles.getByText(/drafts drop it/)).toBeVisible();
+  await pick("It remembers your business");
+  await tiles.getByRole("radio", { name: "Nothing" }).click();
+  await expect(tiles.getByText("No memory. A plain draft from the evidence alone.")).toBeVisible();
+  await expect(tiles.getByText("Not used")).toHaveCount(3);
 
   await pick("Replies become direction");
   await tiles.getByRole("button", { name: /Gather three replies/ }).click();
   await expect(tiles.getByText("Three replies, one theme.")).toBeVisible();
 
-  await pick("Buyers, by consent");
-  const consent = tiles.getByRole("slider");
-  await expect(tiles.getByText("Fieldnote")).toHaveCount(0);
-  await consent.fill("4");
-  await expect(tiles.getByText("Fieldnote")).toBeVisible();
+  await pick("Learning it can prove");
+  await tiles.getByRole("radio", { name: "A writing habit" }).click();
+  await expect(tiles.getByText("Switched off by itself")).toBeVisible();
 });
 
 test("the loop waits for a person, then closes", async ({ page }) => {
@@ -153,6 +135,17 @@ test("the questions can be searched and filtered by topic", async ({ page }) => 
   await help.getByRole("button", { name: "Teams" }).click();
   await expect(help.getByRole("heading", { name: "Teams" })).toBeVisible();
   await expect(help.getByRole("heading", { name: "Exchange" })).toHaveCount(0);
+});
+
+test("each audience tab shows its own page, by mouse and by keys", async ({ page }) => {
+  const forWhom = page.locator("#for");
+  const tabs = forWhom.getByRole("tab");
+  await expect(tabs).toHaveCount(4);
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+  await expect(forWhom.getByRole("tabpanel").getByRole("link", { name: /agenc/i })).toBeVisible();
 });
 
 test("nothing overflows sideways", async ({ page }) => {

@@ -45,8 +45,8 @@ export const V2_SECTIONS: readonly SiteSection[] = [
  * it shows what is built and says what is not switched on (`LIVE`), no
  * pricing, and autonomy is described as it behaves.
  *
- * Not live: production `/` still renders the first version until the owner
- * approves this one. Compare them at /dev/home-compare.
+ * Live at `/` since 5 Dec 2026 (owner approved). The first version is in git
+ * history at commit c612183 if it is ever needed again.
  */
 export function HomeV2({ next }: { next: ContinueTarget | null }) {
   return (
@@ -108,6 +108,18 @@ function Hero({ next }: { next: ContinueTarget | null }) {
           <a className="btn s" href="#how">
             See it work
           </a>
+          {/* Development only — see app/dev/onboarded/route.ts. `next build`
+              inlines NODE_ENV, so this link is dead code in every deployed
+              bundle; it must stay a comparison here for that to happen. */}
+          {process.env.NODE_ENV === "development" && (
+            <Link
+              href="/dev/onboarded"
+              prefetch={false}
+              className="hl-focusable rounded-sm border border-dashed border-line px-2 py-1 text-ui text-fg-muted max-sm:hidden"
+            >
+              Dev: open onboarded workspace
+            </Link>
+          )}
         </div>
         <ul className="prm" aria-label="What Huntloop promises">
           {PROMISES.map((p) => (

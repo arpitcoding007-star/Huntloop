@@ -2,7 +2,7 @@
    class names can reach another route. Colours come from packages/ui tokens. */
 
 /* One scroll between the hero and the problem. Touch screens get the browser's
-   own gentle snapping; SnapToProblem handles the wheel. */
+   own gentle snapping; a wheel scrolls as it always does. */
 html:has(.hm) {
   scroll-behavior: smooth;
   scroll-padding-top: 56px;
@@ -503,24 +503,6 @@ html:has(.hm) {
     background: var(--hl-brand);
     color: var(--hl-brand-ink);
   }
-  .dr {
-    font-size: 17px;
-    line-height: 1.65;
-  }
-  .dr .cut {
-    margin: 0 -4px;
-    padding: 2px 5px;
-    border-radius: 6px;
-    background: var(--hl-brand-surface);
-    color: var(--hl-brand-text);
-    text-decoration: underline dashed 1px;
-    text-underline-offset: 4px;
-  }
-  .dr .cut[aria-pressed="true"] {
-    background: none;
-    color: var(--hl-text-muted);
-    text-decoration: line-through 2px var(--hl-danger);
-  }
   .pile {
     position: relative;
     flex: 1;
@@ -576,76 +558,6 @@ html:has(.hm) {
   }
   .pile[aria-pressed="true"] span:nth-child(3) {
     transform: translate(40px, -56px) scale(0.5);
-  }
-  .idc p {
-    display: grid;
-    grid-template-columns: 56px 1fr;
-    gap: 10px;
-    min-height: 42px;
-    padding: 9px 0;
-    border-top: 1px solid var(--hl-border-default);
-    font-size: 15px;
-  }
-  .idc p:first-child {
-    border: 0;
-  }
-  .cv {
-    position: relative;
-    display: inline-block;
-    justify-self: start;
-    min-width: 100px;
-    min-height: 1.5em;
-  }
-  .cv::after {
-    position: absolute;
-    inset: 1px -3px;
-    border-radius: 5px;
-    background: var(--hl-text-faint);
-    content: "";
-    transform-origin: left;
-    transition: transform 0.5s var(--hl-ease-emphasis);
-  }
-  .cv.o::after {
-    transform: scaleX(0);
-  }
-  input[type="range"] {
-    width: 100%;
-    height: 44px;
-    margin: -8px 0;
-    appearance: none;
-    background: none;
-    cursor: pointer;
-  }
-  input[type="range"]::-webkit-slider-runnable-track {
-    height: 6px;
-    border-radius: 9px;
-    background: linear-gradient(90deg, var(--hl-brand-vivid) var(--v, 50%), var(--hl-surface-active) 0);
-  }
-  input[type="range"]::-webkit-slider-thumb {
-    width: 22px;
-    height: 22px;
-    margin-top: -8px;
-    appearance: none;
-    border: 6px solid var(--hl-brand-vivid);
-    border-radius: 3px;
-    background: var(--hl-surface);
-  }
-  input[type="range"]::-moz-range-track {
-    height: 6px;
-    border-radius: 9px;
-    background: var(--hl-surface-active);
-  }
-  input[type="range"]::-moz-range-progress {
-    height: 6px;
-    border-radius: 9px;
-    background: var(--hl-brand-vivid);
-  }
-  input[type="range"]::-moz-range-thumb {
-    width: 12px;
-    height: 12px;
-    border: 6px solid var(--hl-brand-vivid);
-    border-radius: 3px;
-    background: var(--hl-surface);
   }
 
   /* ── 5 · Pricing ── */

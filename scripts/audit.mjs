@@ -802,7 +802,8 @@ function check(phase, id, title, ok, sev, detail) {
   /* ML-17, ML-18, ML-8: the site described for machines, in its own words
      (lib/machine-readable.ts). Fails if the home page loses its JSON-LD, or
      either text file loses its route or falls behind the session guard. */
-  const home = read("apps/web/app/(marketing)/page.tsx") ?? "";
+  /* The route renders HomeV2, which carries the JSON-LD. */
+  const home = ["apps/web/app/(marketing)/page.tsx", "apps/web/app/(marketing)/_home-v2/HomeV2.tsx"].map((p) => read(p) ?? "").join("\n");
   const guard = proxySource();
   const machineMissing = [
     home.includes('type="application/ld+json"') ? null : "home page JSON-LD",

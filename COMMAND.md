@@ -279,7 +279,7 @@ All public pages are reachable without a session. Signed-in visitors see the sam
 | Element | Action → Destination | Notes |
 |---|---|---|
 | Logo "Huntloop" | → `#top` (back to the top of this page) | aria-label "Huntloop, back to the top" |
-| Features · How it works · FAQ | In-page anchors `#features` · `#how` · `#faq` | From lg; below lg in MobileNav. No Pricing (owner, 30 Nov 2026: onboarding first) |
+| How it works · Why Huntloop · Who it's for · FAQ | In-page anchors `#how` · `#features` · `#for` · `#faq` | From lg; below lg in MobileNav. No Pricing (owner, 30 Nov 2026: onboarding first) |
 | ThemeToggle | Theme switch | From lg (footer copy always present) |
 | Sign in | → `/login` | Anonymous only |
 | **Create a workspace** | → `/signup` | Anonymous only |
@@ -291,33 +291,35 @@ A jump lands the section's top under the header (`scroll-padding-top: 56px`); ev
 | Element | Action |
 |---|---|
 | **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href |
-| See how it works | → `#how` |
+| See it work | → `#how` |
 | *Dev: open onboarded workspace* | Dev builds only → `GET /dev/onboarded` |
-| Dial (slider "Example companies") | Drag, arrow keys, or click a dot to turn. **Autoplay**: next company with a reason every 2.85s (the turn takes about 0.3s, so each name rests about as long as before), only while on screen, not hovered, 6s after the last touch; off under reduced motion |
-| ← / → | Previous / next company with a reason |
-| Pause / Play the examples | Stops or resumes autoplay (aria-pressed) |
+| Promise line | Static: every claim sourced · every score explained · nothing sent without you |
+| Particles | Seven icons, one per stage of How it works; load after paint; reduced motion shows each icon settled |
 
-One wheel step from the hero lands on `#problem` and one step up returns (`SnapToProblem`).
+A wheel scrolls normally (the wheel snap was removed with v2, 5 Dec 2026); touch screens keep the browser's gentle snapping.
 
 #### 2 · Problem (`#problem`)
-The scatter of invented companies **sorts itself** 0.9s after 60% of it is on screen (the three with a reason come forward) and resets when scrolled out of view. **Find the reasons / Back to the list** toggles it by hand; using it stops the scroll from driving it for the visit.
+"A list has names. You need reasons." The scatter of invented companies **sorts itself** 0.9s after 60% of it is on screen (the three with a reason come forward) and resets when scrolled out of view. **Find the reasons / Back to the list** toggles it by hand; using it stops the scroll from driving it for the visit.
 
-#### 3 · Features (`#features`) · 4 · How it works (`#how`)
-Interactive tiles and the loop (Next stage / Back, accept and activate at the end); see `e2e/home.spec.ts`.
+#### 3 · How it works (`#how`) · 4 · Why Huntloop (`#features`)
+The seven-stage carousel, then the pinned showcase of five differentiators: Scores you can question · Nothing goes out without you · It remembers your business (Memory: four limits as a radiogroup) · Replies become direction · Learning it can prove (Proof: two held-back tests, one kept, one switched off by its guardrail). See `e2e/home.spec.ts`.
 
-**Autoplay** (shared `useAutoplay` in `_home/motion.ts`): only while on screen, not hovered, 6s after the last press or key inside it; off under reduced motion; `aria-live` is off while it plays by itself.
+**Autoplay** (shared `useAutoplay` in `_home/motion.ts`): only while on screen and hovered, 6s after the last press or key inside it; off under reduced motion; `aria-live` is off while it plays by itself.
 
 | Element | Action |
 |---|---|
-| Tiles | Each presses its own example every 3s, the five 0.6s apart; a hand on one tile takes over that tile |
-| Pause / Play the benefits | Stops or resumes all five tiles (aria-pressed) |
-| Loop | One stage every 3.6s from Discover to Learn, then back to Discover; never accepts or activates the rule; stands aside once the finding is accepted |
+| Showcase list | Press a name to bring its demo to the stage |
+| Pause / Play the benefits | Stops or resumes the showcase on small screens (aria-pressed) |
+| Loop | Stages play in turn; never accepts or activates the rule; the next round starts by itself once nobody holds the loop |
 | Pause / Play the loop | Stops or resumes the loop (aria-pressed) |
 
-#### 5 · Comparison (`#compare`)
-Static table: list tools, conventional CRM, Huntloop. No plans or prices on the page.
+#### 5 · Who it's for (`#for`)
+Tablist of the four use cases (arrow, Home and End keys), copy read from `for/use-cases.ts`: headline, subhead, link to `/for/<slug>`, the three fit headings and a starting profile.
 
-#### 6 · Questions (`#faq`)
+#### 6 · Comparison (`#compare`)
+Static table: list tools, conventional CRM, Huntloop, across who, why now, what you send and gets better. Links to `/compare/list-tools` and `/compare/ai-sdr`. No plans or prices on the page.
+
+#### 7 · Questions (`#faq`)
 | Element | Action |
 |---|---|
 | Layout | Heading, search and topics in the left column (sticky on wide screens); questions alone on the right, so the 8 most asked fit on one screen |
@@ -325,17 +327,17 @@ Static table: list tools, conventional CRM, Huntloop. No plans or prices on the 
 | Topic chips | Popular (default, the 8 marked `top`) · All · eleven topics; a second click returns to Popular |
 | Question rows | Native `<details>`, one answer each (`_home/help-items.ts`) |
 
-#### 7 · Closing
+#### 8 · Closing
 | Element | Action |
 |---|---|
 | **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href |
-| Explore the demo | → `#how` |
+| Watch the loop again | → `#how` |
 
 #### Footer
 | Column | Links |
 |---|---|
 | (left) | © year · ThemeToggle |
-| Product | Features → `#features` · How it works → `#how` · FAQ → `#faq` · Compared to a list tool → `/compare/list-tools` · Compared to an AI SDR → `/compare/ai-sdr` |
+| Product | How it works → `#how` · Why Huntloop → `#features` · Who it's for → `#for` · FAQ → `#faq` · Compared to a list tool → `/compare/list-tools` · Compared to an AI SDR → `/compare/ai-sdr` |
 | Use cases | Founder-led sales → `/for/founder-led-sales` · Outbound teams → `/for/outbound-teams` · Agencies and consultants → `/for/agencies` · Account-based → `/for/account-based` |
 | Company | Contact (`mailto:`, only if contact email set) · Sign in → `/login` · Create an account → `/signup` |
 | Legal (only if `legalIsComplete()`) | Privacy → `/privacy` · Terms → `/terms` · Acceptable use → `/acceptable-use` |

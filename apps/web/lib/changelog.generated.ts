@@ -19,6 +19,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Changed",
         "entries": [
+          "**A new home page.** Eight sections in the order a visitor asks: what it is, why it matters, how it works, why to trust it, who it is for, why not a list, questions, start. Two new demos show memory you can limit and learning tested against a held-back group; a new \"Who it's for\" section covers the four use cases; the comparison gains a \"Gets better\" column. The mouse wheel is no longer captured between the first two sections. The Exchange and \"learns your edits\" examples are gone.",
           "Anonymous page views no longer ask the auth server who is signed in when the request carries no session cookie.",
           "**One public site.** The use-case, comparison, find, changelog and legal pages now share the home page's header and footer: the same links, the same \"Create a workspace\" button, and a footer on every page (four had none). The home page's sections each open with a small title, its alternating bands are visible in dark mode, and it closes on a centred call to action under the mark.",
           "The \"See what Huntloop finds\" button is always ready. It used to look switched off until a website was typed; it now says what it needs if the box is empty or not a website.",
