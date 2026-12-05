@@ -153,7 +153,7 @@ for (const p of PAGES) {
 
     for (const scheme of ["light", "dark"] as const) {
       test(`text contrast holds in ${scheme}`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme: scheme });
+        await pickTheme(page, scheme);
         await open(page, p.path);
         const result = await new AxeBuilder({ page }).include("main").withRules(["color-contrast"]).analyze();
         const lines = result.violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(" ")}: ${n.any[0]?.message ?? v.help}`));
@@ -202,12 +202,18 @@ for (const p of PAGES) {
  * runs compare against them. Dynamic text (times, "3 min ago") is masked.
  */
 const SHOTS = PAGES.slice(0, 6);
+/* The theme is the person's pick (dark by default), not the device's. */
+function pickTheme(page: Page, scheme: "light" | "dark") {
+  return page.context().addCookies([{ name: "hl-theme", value: scheme, url: test.info().project.use.baseURL! }]);
+}
+
 const WIDTHS = [320, 390, 430];
 for (const scheme of ["light", "dark"] as const) {
   for (const width of WIDTHS) {
     for (const p of SHOTS) {
       test(`screenshot ${p.name} ${width} ${scheme}`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+        await pickTheme(page, scheme);
+        await page.emulateMedia({ reducedMotion: "reduce" });
         await page.setViewportSize({ width, height: 844 });
         await open(page, p.path);
         await expect(page).toHaveScreenshot(`${p.name}-${width}-${scheme}.png`, {

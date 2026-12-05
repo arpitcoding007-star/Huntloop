@@ -84,7 +84,7 @@ export function UsageChip({
         <div
           role="dialog"
           aria-label="This month's usage"
-          className="absolute top-9 right-0 z-(--hl-z-popover) w-[340px] rounded-lg border border-line bg-surface p-4 shadow-lg"
+          className="fixed top-[calc(var(--hl-topbar-h)+8px)] right-2 z-(--hl-z-popover) w-[340px] rounded-lg border border-line bg-surface p-4 shadow-lg"
         >
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-ui font-semibold text-fg">This month</span>

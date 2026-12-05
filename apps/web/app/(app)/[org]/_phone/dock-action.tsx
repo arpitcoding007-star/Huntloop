@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { AssistantIcon } from "@huntloop/ui";
 import {
   ArrowRight,
   Globe,
@@ -8,14 +9,13 @@ import {
   NotebookPen,
   Plus,
   Send,
-  Sparkles,
   UserPlus,
   type LucideIcon,
 } from "lucide-react";
 
 /** Icons a page may give the dock's key, by name: a Server Component cannot pass a component. */
 const ICONS = {
-  ask: Sparkles,
+  ask: AssistantIcon,
   research: Globe,
   draft: Send,
   reply: MessageSquareReply,

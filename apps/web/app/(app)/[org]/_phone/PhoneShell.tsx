@@ -11,10 +11,10 @@ import {
   LayoutGrid,
   Search,
   Send,
-  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import {
+  AssistantIcon,
   Dock,
   Sheet,
   SheetRow,
@@ -168,7 +168,7 @@ export function PhoneDock(p: PhoneDockProps) {
   const action: ResolvedDockAction = p.pageAction ??
     (p.section === "discover" && sectionVerb
       ? { label: "Research", icon: sectionVerb.icon, href: sectionVerb.href, description: sectionVerb.label }
-      : { label: "Ask", icon: Sparkles, href: ask, description: "Ask Huntloop" });
+      : { label: "Ask", icon: AssistantIcon, href: ask, description: "Ask Huntloop" });
 
   const active = (p.section && DOCK_SECTION[p.section]) || (p.section ? "menu" : undefined);
   const sectionHref = (id: string, fallback: string) =>
@@ -198,7 +198,7 @@ export function PhoneDock(p: PhoneDockProps) {
       />
       <MenuSheet {...p} open={menuOpen} onClose={() => setMenuOpen(false)} />
       <Sheet open={createOpen} onClose={() => setCreateOpen(false)} title="Create" description="Everything you can start from here.">
-        <SheetRow icon={Sparkles} label="Ask Huntloop" note="A question about your pipeline, a company, a person" onClick={() => router.push(ask)} />
+        <SheetRow icon={AssistantIcon} label="Ask Huntloop" note="A question about your pipeline, a company, a person" onClick={() => router.push(ask)} />
         <SheetRow
           icon={Search}
           label="Search or jump to"

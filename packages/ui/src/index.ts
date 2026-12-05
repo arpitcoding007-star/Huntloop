@@ -101,6 +101,7 @@ export type { ScoreRingProps, ScoreRingSize, ScoreRingTone } from "./components/
 export { JumpTo, parseQuery } from "./components/JumpTo";
 export type { JumpScope, JumpToGroup, JumpToItem, JumpToProps } from "./components/JumpTo";
 
+export { AssistantIcon } from "./components/AssistantIcon";
 export { BrandMark } from "./components/BrandMark";
 export { useShortcutLabel } from "./utils/shortcut";
 

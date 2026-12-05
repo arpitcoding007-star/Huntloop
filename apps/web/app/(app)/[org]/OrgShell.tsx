@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  AssistantIcon,
   Breadcrumbs,
   Sidebar,
   SidebarCollapseButton,
@@ -31,7 +32,7 @@ import { ProjectSwitcher, type SwitcherProject } from "./ProjectSwitcher";
 import { AssistantPanel } from "./AssistantPanel";
 import { UsageChip } from "./UsageChip";
 import dynamic from "next/dynamic";
-import { BookOpen, Home, Megaphone, MessageSquare, Plus, Sparkles } from "lucide-react";
+import { BookOpen, Home, Megaphone, MessageSquare, Plus } from "lucide-react";
 import { PullToRefresh, useMedia, type MenuItem } from "@huntloop/ui";
 import { PhoneDock, PhoneHeader } from "./_phone/PhoneShell";
 import { DockActionProvider, type ResolvedDockAction } from "./_phone/dock-action";
@@ -447,7 +448,7 @@ export function OrgShell({
                   askOpen ? "bg-brand-surface text-brand-text ring-1 ring-brand-border" : "bg-brand-surface text-brand-text ring-1 ring-brand-border/60 hover:ring-brand-border",
                 ].join(" ")}
               >
-                <Sparkles aria-hidden className="size-3.5" />
+                <AssistantIcon aria-hidden className="size-3.5" />
                 <span className="max-sm:sr-only">AI Assistant</span>
               </button>
             )}
@@ -471,7 +472,7 @@ export function OrgShell({
                   lead: [
                     ...(onAssistantPage
                       ? []
-                      : [{ label: "AI Assistant", icon: Sparkles, onSelect: () => toggleAsk(true) }]),
+                      : [{ label: "AI Assistant", icon: AssistantIcon, onSelect: () => toggleAsk(true) }]),
                     ...(createVerbs(org, access, trail?.section?.id, chrome.exchange).length
                       ? [{ label: "Create…", icon: Plus, onSelect: () => setJumpOpen(true) }]
                       : []),
@@ -549,7 +550,7 @@ export function OrgShell({
             ref={mainRef}
             tabIndex={-1}
             className={[
-              "@container relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain print:overflow-visible",
+              "hl-deck-scroll @container relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain print:overflow-visible",
               /* The last row scrolls clear of the dock (PLAN.md §3.4). */
               onAssistantPage ? "" : "max-lg:pb-(--hl-dock-space)",
             ].join(" ")}

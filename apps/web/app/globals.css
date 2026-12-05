@@ -99,6 +99,77 @@
   }
 }
 
+/* Chromium and Safari: a floating thumb, not a bar. The standard
+   properties above draw a square track flush with the scroller's edge,
+   which on a rounded deck or popover ran straight past the corners and read
+   as a line down the right side. Chromium ignores these pseudo-elements
+   while `scrollbar-color` or `scrollbar-width` is set, so they are reset to
+   `auto` here; a component's `[scrollbar-width:none]` utility still wins,
+   being in a later layer. The thumb is a pill inset 3px by a transparent
+   border, and the track stops short of the ends so a rounded corner never
+   cuts it (10px clears the 20px card radius). */
+@supports selector(::-webkit-scrollbar) {
+  @layer base {
+    * {
+      scrollbar-color: auto;
+      scrollbar-width: auto;
+    }
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-track {
+      margin: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background: var(--hl-border-strong) padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--hl-text-faint);
+    }
+    /* The window's own bar runs the full height: it has no corners. */
+    html::-webkit-scrollbar-track {
+      margin: 0;
+    }
+  }
+}
+
+/* A floating deck's scroller (the slab's <main>, the assistant panel):
+   the thumb appears only while the pointer is over it or focus is inside,
+   so the deck's edge stays a clean curve at rest. Its track clears the
+   28px deck radius. */
+@supports selector(::-webkit-scrollbar) {
+  .hl-deck-scroll::-webkit-scrollbar-track {
+    margin-block: 18px;
+  }
+  .hl-deck-scroll::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    transition: background-color 0.2s;
+  }
+  .hl-deck-scroll:hover::-webkit-scrollbar-thumb,
+  .hl-deck-scroll:focus-within::-webkit-scrollbar-thumb {
+    background-color: var(--hl-border-strong);
+  }
+  .hl-deck-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: var(--hl-text-faint);
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  .hl-deck-scroll {
+    scrollbar-color: transparent transparent;
+  }
+  .hl-deck-scroll:hover,
+  .hl-deck-scroll:focus-within {
+    scrollbar-color: var(--hl-border-strong) transparent;
+  }
+}
+
 /* ── Reference textures and states ───────────────────────────────────────
    Three small things the reference leans on, kept as utilities so a screen
    can opt in without a component. */

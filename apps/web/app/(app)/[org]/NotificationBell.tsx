@@ -259,7 +259,8 @@ export function NotificationBell({
           id={panelId}
           role="dialog"
           aria-label="Notifications"
-          className="absolute top-full right-0 z-(--hl-z-popover) mt-2 flex max-h-[min(600px,calc(100dvh-72px))] w-100 flex-col overflow-hidden rounded-lg border border-line bg-panel shadow-popover max-md:hidden"
+          /* On the decks' top line and right edge, like the other bar menus. */
+          className="fixed top-[calc(var(--hl-topbar-h)+8px)] right-2 z-(--hl-z-popover) flex max-h-[min(600px,calc(100dvh-var(--hl-topbar-h)-16px))] w-100 flex-col overflow-hidden rounded-lg border border-line bg-panel shadow-popover max-md:hidden"
         >
           {panel(false)}
         </div>

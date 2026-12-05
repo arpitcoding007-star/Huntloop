@@ -1,3 +1,4 @@
+import { AssistantIcon } from "@huntloop/ui";
 import {
   Activity,
   ArrowLeftRight,
@@ -32,7 +33,6 @@ import {
   Send,
   Settings,
   ShieldCheck,
-  Sparkles,
   Store,
   Swords,
   Target,
@@ -94,7 +94,7 @@ export const NAV_ICONS = {
   send: Send,
   settings: Settings,
   "shield-check": ShieldCheck,
-  sparkles: Sparkles,
+  sparkles: AssistantIcon,
   store: Store,
   swords: Swords,
   target: Target,

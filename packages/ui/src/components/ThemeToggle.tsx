@@ -29,10 +29,8 @@ function applyPreference(pref: ThemePreference) {
 }
 
 /**
- * Two choices, not three. The product follows the device's theme until a
- * person picks the other one, so "Match system" is the state nobody has to
- * choose: it is what you get by default, and what you get back by picking
- * the theme your device is already in (`useThemeChoice`).
+ * Two choices. The product is dark until a person picks light (owner,
+ * 5 Dec 2026), and a pick is kept as picked (`useThemeChoice`).
  */
 export const THEME_OPTIONS: { value: "light" | "dark"; label: string; icon: typeof Sun }[] = [
   { value: "light", label: "Light", icon: Sun },
@@ -40,17 +38,11 @@ export const THEME_OPTIONS: { value: "light" | "dark"; label: string; icon: type
 ];
 const OPTIONS = THEME_OPTIONS;
 
-function systemTheme(): "light" | "dark" {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
 
 /**
- * The theme on screen, and a setter for the one a person picks.
- *
- * Picking the device's own theme stores "system", not that theme: someone
- * who chose dark on a dark laptop wants the product to turn light with the
- * laptop at sunrise, not to have quietly pinned it. Picking the other theme
- * pins it until they pick the device's theme again.
+ * The theme on screen, and a setter for the one a person picks. The pick
+ * is stored as itself: with dark as the default, storing "system" for a
+ * light device's light pick would flip it dark again at nightfall.
  */
 export function useThemeChoice(): ["light" | "dark" | null, (theme: "light" | "dark") => void] {
   const [shown, setShown] = useState<"light" | "dark" | null>(null);
@@ -65,7 +57,7 @@ export function useThemeChoice(): ["light" | "dark" | null, (theme: "light" | "d
   return [
     shown,
     (theme) => {
-      applyPreference(theme === systemTheme() ? "system" : theme);
+      applyPreference(theme);
       setShown(theme);
     },
   ];
@@ -90,7 +82,7 @@ export function useThemePreference(): [ThemePreference | null, (pref: ThemePrefe
     const root = document.documentElement;
     const read = () => {
       const current = root.getAttribute("data-theme-preference");
-      setPreference(current === "light" || current === "dark" ? current : "system");
+      setPreference(current === "light" || current === "system" ? current : "dark");
     };
     read();
     const observer = new MutationObserver(read);

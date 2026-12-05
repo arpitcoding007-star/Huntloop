@@ -106,8 +106,10 @@ test("the loop walks itself to the approval and never approves", async ({ page }
 });
 
 test("the loop follows the site theme", async ({ page }) => {
+  /* Dark by default; the theme is the page's, not the device's. */
   for (const scheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: scheme });
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), scheme);
+    await page.waitForTimeout(400); // the colour transition
     const ink = await page.locator("#how h2").evaluate((el) => {
       const [r, g, b] = getComputedStyle(el).color.match(/\d+/g)!.map(Number);
       return (0.2126 * r! + 0.7152 * g! + 0.0722 * b!) / 255;
@@ -168,3 +170,7 @@ for (const width of [360, 800, 1280])
     await expect(header.getByRole("link", { name: "FAQ" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
   });
+
+test("the site is dark until a visitor picks light", async ({ page }) => {
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import {
+  AssistantIcon,
   Badge,
   Button,
   Card,
@@ -17,7 +18,7 @@ import {
   Select,
   Textarea,
 } from "@huntloop/ui";
-import { FlaskConical, Plus, RefreshCw, Save, Scale, Sparkles, Trash2 } from "lucide-react";
+import { FlaskConical, Plus, RefreshCw, Save, Scale, Trash2 } from "lucide-react";
 import type { RuleField, RuleOperator } from "@huntloop/db/rules";
 import type { Rule, RuleSet } from "../../../../../lib/data/scoring";
 import type { RuleSuggestion } from "../../../../../lib/scoring/override-patterns";
@@ -108,7 +109,7 @@ export function ScoringRules({
           <Button
             size="sm"
             variant="ghost"
-            icon={Sparkles}
+            icon={AssistantIcon}
             disabled={drafting}
             onClick={() =>
               startDraft(async () => {
@@ -752,7 +753,7 @@ function SuggestionCard({
           <Button
             size="sm"
             variant="secondary"
-            icon={Sparkles}
+            icon={AssistantIcon}
             disabled={pending}
             onClick={() =>
               start(async () => {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Foundations } from "./Foundations";
 import { useMemo, useState } from "react";
 import {
+  AssistantIcon,
   Badge,
   Button,
   Card,
@@ -47,7 +48,6 @@ import {
   Plus,
   RefreshCw,
   Send,
-  Sparkles,
   Target,
   Trash2,
   Users,
@@ -389,7 +389,7 @@ export default function KitchenSink() {
           9 new triggers in the last 24h
         </span>
         <span className="inline-flex h-8 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-ui text-brand-text">
-          <Sparkles className="size-3.5" strokeWidth={1.75} />
+          <AssistantIcon className="size-3.5" strokeWidth={1.75} />
           12 opportunities awaiting review
         </span>
         <span className="inline-flex h-8 items-center gap-2 rounded-md border border-ai-border bg-ai-surface px-3 text-ui text-ai-text">

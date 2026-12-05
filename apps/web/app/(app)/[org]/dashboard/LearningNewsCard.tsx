@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Button } from "@huntloop/ui";
-import { Sparkles } from "lucide-react";
+import { AssistantIcon, Button } from "@huntloop/ui";
+
 import type { LearningNews } from "../../../../lib/data/personal-learning";
 import { acknowledgeLearningAction } from "../settings/you/actions";
 
@@ -21,7 +21,7 @@ export function LearningNewsCard({ org, news }: { org: string; news: LearningNew
   return (
     <section aria-labelledby="learning-news-heading" className="mb-6 rounded-md border border-ai-border bg-surface p-4">
       <h2 id="learning-news-heading" className="flex items-center gap-1.5 text-body font-semibold text-fg">
-        <Sparkles aria-hidden className="size-4 text-ai" strokeWidth={1.75} />
+        <AssistantIcon aria-hidden className="size-4 text-ai" strokeWidth={1.75} />
         Huntloop noticed how you work
       </h2>
       {news.learned.length > 0 && (

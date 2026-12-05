@@ -24,6 +24,7 @@ import { ChangesCard } from "./ChangesCard";
 import { getChangesSince } from "../../../../lib/data/changes";
 import { resolveWindow, seenCookieName } from "../../../../lib/changes-window";
 import {
+  AssistantIcon,
   BreakdownList,
   Button,
   Card,
@@ -54,7 +55,6 @@ import {
   Radar,
   Reply,
   Search,
-  Sparkles,
   Target,
   Thermometer,
   Trophy,
@@ -545,7 +545,7 @@ export default async function DashboardPage({
               href={`/${org}/opportunities`}
               className="hl-focusable inline-flex h-8 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-ui text-brand-text pointer-coarse:h-11 transition-colors duration-(--hl-duration-fast) hover:border-brand"
             >
-              <Sparkles className="size-3.5" strokeWidth={1.75} />
+              <AssistantIcon className="size-3.5" strokeWidth={1.75} />
               {data.awaitingReview}{" "}
               {data.awaitingReview === 1 ? "opportunity" : "opportunities"} awaiting your
               review →

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AssistantIcon,
   GestureItem,
   type RowAction,
   Badge,
@@ -22,7 +23,7 @@ import {
   Select,
   Textarea,
 } from "@huntloop/ui";
-import { AlarmClock, AlertTriangle, ArrowUpRight, Check, CircleCheck, Inbox as InboxIcon, Pencil, RefreshCw, Reply as ReplyIcon, Sparkles, X } from "lucide-react";
+import { AlarmClock, AlertTriangle, ArrowUpRight, Check, CircleCheck, Inbox as InboxIcon, Pencil, RefreshCw, Reply as ReplyIcon, X } from "lucide-react";
 import type { Draft, Message, MessageEventKind, Thread } from "../../../../lib/data/inbox";
 import { WrittenWith } from "../WrittenWith";
 import {
@@ -271,7 +272,7 @@ function ThreadCard({
               {thread.classification &&
                 (canWrite ? (
                   <label className="flex items-center gap-1 text-caption text-ai-text">
-                    <Sparkles className="size-3" strokeWidth={1.75} aria-hidden />
+                    <AssistantIcon className="size-3" strokeWidth={1.75} aria-hidden />
                     <span className="sr-only">Huntloop read this reply as</span>
                     <Select
                       value={thread.classification}
@@ -436,7 +437,7 @@ function MessageRow({
 
         {message.aiGenerated && (
           <span className="flex items-center gap-1 text-caption text-ai-text">
-            <Sparkles className="size-3" strokeWidth={1.75} />
+            <AssistantIcon className="size-3" strokeWidth={1.75} />
             Drafted by Huntloop
           </span>
         )}
@@ -650,7 +651,7 @@ function DraftCard({
         <div className="flex flex-wrap items-center gap-2">
           {draft.aiGenerated && (
             <span className="flex items-center gap-1 text-caption text-ai-text">
-              <Sparkles className="size-3" strokeWidth={1.75} />
+              <AssistantIcon className="size-3" strokeWidth={1.75} />
               Drafted by Huntloop
             </span>
           )}

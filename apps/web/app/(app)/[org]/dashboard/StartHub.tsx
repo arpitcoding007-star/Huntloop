@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, ChevronRight, ChevronUp, MoreHorizontal, Sparkles, X } from "lucide-react";
-import { Menu } from "@huntloop/ui";
+import { Check, ChevronDown, ChevronRight, ChevronUp, MoreHorizontal, X } from "lucide-react";
+import { AssistantIcon, Menu } from "@huntloop/ui";
 
 import type { ResearchState, StartAction, StartMilestone } from "../../../../lib/data/start-hub";
 
@@ -118,7 +118,7 @@ export function StartHub({
           {research.kind !== "none" && (
             <div className="rounded-md border border-ai-border bg-ai-surface px-3 py-2.5">
               <p className="flex items-center gap-1.5 text-micro font-semibold tracking-label text-ai-text uppercase">
-                <Sparkles aria-hidden className="size-3.5" />
+                <AssistantIcon aria-hidden className="size-3.5" />
                 {research.kind === "understood" ? "Here's what I understood" : "Your company"}
               </p>
               {research.kind === "reading" && (

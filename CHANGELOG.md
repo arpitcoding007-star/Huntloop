@@ -9,6 +9,18 @@ ship from.
 ## [Unreleased]
 
 ### Changed
+- **Dark by default.** Huntloop opens in dark until you pick light, and a
+  pick is kept as picked.
+- **Cleaner floating panels.** Scrollbars are a thin floating thumb that
+  stops short of a panel's rounded corners, and on the main page and the
+  assistant they show only while the pointer is over them, so a panel's
+  edge no longer has a line down it. Menus and the notifications and usage
+  panels from the top bar now open on the same top line and right edge as
+  the page and the assistant panel.
+- The assistant's sparkle has one left-to-right gradient, blue to violet,
+  everywhere it appears.
+- The public site uses the workspace's own background colours, so the
+  site and the app look like one place in both themes.
 - **A new home page.** Eight sections in the order a visitor asks: what it
   is, why it matters, how it works, why to trust it, who it is for, why not
   a list, questions, start. Two new demos show memory you can limit and

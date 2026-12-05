@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, ClaimBadge, FormMessage } from "@huntloop/ui";
-import { Sparkles } from "lucide-react";
+import { AssistantIcon, Button, ClaimBadge, FormMessage } from "@huntloop/ui";
+
 import type { PerformanceFact, PerformanceNarrative } from "@huntloop/ai";
 import { explainPerformanceAction } from "./actions";
 
@@ -42,7 +42,7 @@ export function Narrative({
     <div className="mt-4 rounded-lg border border-ai-border bg-ai-surface px-card py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="size-4 text-ai" strokeWidth={1.75} />
+          <AssistantIcon className="size-4 text-ai" strokeWidth={1.75} />
           <span className="text-ui font-medium text-fg">Summary</span>
           {result && <ClaimBadge kind="inference" />}
         </div>

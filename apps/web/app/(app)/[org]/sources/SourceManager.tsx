@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import {
+  AssistantIcon,
   Badge,
   Button,
   Card,
@@ -18,7 +19,7 @@ import {
   Select,
   StatusDot,
 } from "@huntloop/ui";
-import { AlertTriangle, Pause, Plus, RefreshCw, Save, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, Pause, Plus, RefreshCw, Save, Trash2 } from "lucide-react";
 import type { HuntSource, HuntSources, SourceStatus } from "../../../../lib/data/hunt-source";
 import type { SourceInput } from "./actions";
 import { describeYield, YIELD_DAYS } from "../../../../lib/sources/yield";
@@ -370,7 +371,7 @@ export function SourceManager({
           <CardHeader
             title={
               <span className="flex items-center gap-2">
-                <Sparkles className="size-4 text-ai" strokeWidth={1.75} />
+                <AssistantIcon className="size-4 text-ai" strokeWidth={1.75} />
                 Recommended for your ICP
               </span>
             }
@@ -380,7 +381,7 @@ export function SourceManager({
                 <Button
                   size="sm"
                   variant="secondary"
-                  icon={Sparkles}
+                  icon={AssistantIcon}
                   disabled={suggesting}
                   onClick={() =>
                     startSuggest(async () => {

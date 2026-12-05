@@ -19,6 +19,10 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Changed",
         "entries": [
+          "**Dark by default.** Huntloop opens in dark until you pick light, and a pick is kept as picked.",
+          "**Cleaner floating panels.** Scrollbars are a thin floating thumb that stops short of a panel's rounded corners, and on the main page and the assistant they show only while the pointer is over them, so a panel's edge no longer has a line down it. Menus and the notifications and usage panels from the top bar now open on the same top line and right edge as the page and the assistant panel.",
+          "The assistant's sparkle has one left-to-right gradient, blue to violet, everywhere it appears.",
+          "The public site uses the workspace's own background colours, so the site and the app look like one place in both themes.",
           "**A new home page.** Eight sections in the order a visitor asks: what it is, why it matters, how it works, why to trust it, who it is for, why not a list, questions, start. Two new demos show memory you can limit and learning tested against a held-back group; a new \"Who it's for\" section covers the four use cases; the comparison gains a \"Gets better\" column. The mouse wheel is no longer captured between the first two sections. The Exchange and \"learns your edits\" examples are gone.",
           "Anonymous page views no longer ask the auth server who is signed in when the request carries no session cookie.",
           "**One public site.** The use-case, comparison, find, changelog and legal pages now share the home page's header and footer: the same links, the same \"Create a workspace\" button, and a footer on every page (four had none). The home page's sections each open with a small title, its alternating bands are visible in dark mode, and it closes on a centred call to action under the mark.",

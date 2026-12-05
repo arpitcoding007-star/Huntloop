@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AssistantIcon } from "@huntloop/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Mail, Settings2, Sparkles, X } from "lucide-react";
+import { ChevronRight, Mail, Settings2, X } from "lucide-react";
 import { guideFor } from "../../../../lib/companion/pages";
 import { useCompanionPrefs, type Corner } from "../../../../lib/companion/prefs";
 import { ACTIVITIES, HOP, IDLE, STAGE_H, STAGE_W, paint, type Frame } from "../../../../lib/companion/sprites";
@@ -296,7 +297,7 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
               }}
               className={ROW}
             >
-              <Sparkles aria-hidden className="size-4 text-ai-text" />
+              <AssistantIcon aria-hidden className="size-4 text-ai-text" />
               <span className="flex-1">Ask the assistant</span>
               <kbd className="text-micro text-fg-muted">⌘J</kbd>
             </button>

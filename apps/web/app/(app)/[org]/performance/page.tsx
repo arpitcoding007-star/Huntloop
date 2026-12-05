@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  AssistantIcon,
   BreakdownList,
   Card,
   CardBody,
@@ -18,7 +19,6 @@ import {
   Flame,
   MessageSquareReply,
   Send,
-  Sparkles,
   ThumbsUp,
   Trophy,
 } from "lucide-react";
@@ -210,7 +210,7 @@ export default async function PerformancePage({
           </a>
         </div>
         <StatGrid className="mt-3">
-          <StatCard label="Found" value={f.discovered} icon={Sparkles} hint={delta(f.discovered, prev.discovered)} />
+          <StatCard label="Found" value={f.discovered} icon={AssistantIcon} hint={delta(f.discovered, prev.discovered)} />
           <StatCard label="Qualified (hot or warm)" value={f.qualified} icon={Flame} tone="hot" hint={delta(f.qualified, prev.qualified)} />
           <StatCard label="First contacted" value={f.contacted} icon={Send} tone="brand" hint={delta(f.contacted, prev.contacted)} />
           <StatCard label="First replied" value={f.replied} icon={MessageSquareReply} tone="info" hint={delta(f.replied, prev.replied)} />

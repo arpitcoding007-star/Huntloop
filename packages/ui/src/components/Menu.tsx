@@ -163,9 +163,14 @@ export function Menu({
     if (!t || !m) return;
 
     const EDGE = 8;
-    const GAP = 6;
     const height = m.scrollHeight;
     const width = m.getBoundingClientRect().width;
+    /* Opened from the app's top bar: the menu starts on the line the decks
+       start on (the bar's bottom plus the decks' 8px margin), and one
+       aligned to the end finishes on their right edge, so it reads as one
+       more floating panel rather than a box hung off a button. */
+    const bar = triggerEl.current?.closest("[data-hl-topbar]")?.getBoundingClientRect();
+    const GAP = bar ? bar.bottom + EDGE - t.bottom : 6;
     const roomBelow = window.innerHeight - t.bottom - GAP - EDGE;
     const roomAbove = t.top - GAP - EDGE;
 
@@ -175,7 +180,7 @@ export function Menu({
     const shown = Math.min(height, maxHeight);
 
     const top = openDown ? t.bottom + GAP : t.top - GAP - shown;
-    const rawLeft = align === "end" ? t.right - width : t.left;
+    const rawLeft = align === "end" ? (bar ? window.innerWidth - width - EDGE : t.right - width) : t.left;
     /* Clamped into the viewport, so a trigger near the right edge does not
        push the menu off-screen. */
     const left = Math.min(Math.max(EDGE, rawLeft), Math.max(EDGE, window.innerWidth - width - EDGE));

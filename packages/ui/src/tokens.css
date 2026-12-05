@@ -441,12 +441,12 @@
      reads as a hole. Muted text on it is 5.7:1. */
   --hl-well: #2a2a2a;
 
-  /* The public site's two grounds. Its sections alternate, and in Dark the
-     app's canvas/panel pair is too close to see, so the site's band is its
-     own, a step past the panel, and every band also carries a hairline
-     above and below. Cards on it still lift. */
-  --hl-site-ground: #141414;
-  --hl-site-band: #1c1c1c;
+  /* The public site's two grounds are the workspace's own (owner, 5 Dec
+     2026): the stage it sits on, and the slab the work sits on as the
+     alternate band, so the site and the app are one place. Every band also
+     carries a hairline above and below. Cards on it still lift. */
+  --hl-site-ground: var(--hl-canvas);
+  --hl-site-band: var(--hl-slab);
 
   /* ── Borders ──────────────────────────────────────────────────────────
      Hairlines carry most of Dark's structure. Subtle separates chrome from
@@ -628,10 +628,10 @@
      so it reads as a window onto the page. Only ever inside a card. */
   --hl-well: #eaedf0;
 
-  /* The public site's two grounds: the lifted card white, and the page
-     ground as the alternate band (see Dark's note). */
-  --hl-site-ground: #f7f8f9;
-  --hl-site-band: #e9ecef;
+  /* The public site's two grounds: the workspace's stage and slab (see
+     Dark's note). */
+  --hl-site-ground: var(--hl-canvas);
+  --hl-site-band: var(--hl-slab);
 
   /* ── Borders ─────────────────────────────────────────────────────────── */
   --hl-border-subtle: #dde1e5;  /* sidebar, top bar and card hairline */

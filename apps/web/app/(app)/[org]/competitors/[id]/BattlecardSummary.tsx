@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, ClaimBadge, FormMessage } from "@huntloop/ui";
-import { Sparkles } from "lucide-react";
+import { AssistantIcon, Button, ClaimBadge, FormMessage } from "@huntloop/ui";
+
 import type { CompetitorSummaryNarrative, PerformanceFact } from "@huntloop/ai";
 import { summarizeCompetitorAction } from "../actions";
 
@@ -31,7 +31,7 @@ export function BattlecardSummary({ org, id, canAsk }: { org: string; id: string
     <div className="rounded-lg border border-ai-border bg-ai-surface px-card py-3" data-testid="battlecard-summary">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="size-4 text-ai" strokeWidth={1.75} />
+          <AssistantIcon className="size-4 text-ai" strokeWidth={1.75} />
           <span className="text-ui font-medium text-fg">Battlecard</span>
           {result && <ClaimBadge kind="inference" />}
         </div>

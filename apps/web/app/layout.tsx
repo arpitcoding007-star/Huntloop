@@ -115,17 +115,26 @@ export const metadata: Metadata = {
  * `viewportFit: "cover"` lets the phone shell reach the screen's edges and
  * place the dock against the home indicator itself, by
  * `env(safe-area-inset-bottom)` (tokens.css, `--hl-safe-bottom`). The bar
- * colour follows the theme's canvas.
+ * colour follows the theme on screen: the person's pick, dark by default,
+ * and the device only for a stored "system".
  */
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eceef1" },
-    { media: "(prefers-color-scheme: dark)", color: "#1c1c1c" },
-  ],
-};
+export async function generateViewport(): Promise<Viewport> {
+  const preference = parseThemePreference((await cookies()).get(THEME_COOKIE_NAME)?.value);
+  return {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    themeColor:
+      preference === "system"
+        ? [
+            { media: "(prefers-color-scheme: light)", color: "#eceef1" },
+            { media: "(prefers-color-scheme: dark)", color: "#1c1c1c" },
+          ]
+        : preference === "light"
+          ? "#eceef1"
+          : "#1c1c1c",
+  };
+}
 
 /**
  * Every page renders per request, so the CSP nonce reaches all of them.

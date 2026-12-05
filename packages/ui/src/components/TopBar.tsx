@@ -70,6 +70,8 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header
+      /* Menus opened from here drop to the deck's top line (Menu.tsx). */
+      data-hl-topbar=""
       className={cn(
         "grid h-(--hl-topbar-h) shrink-0 items-center border-b border-line-subtle bg-toolbar",
         "grid-cols-[auto_minmax(0,1fr)_auto_auto] md:grid-cols-[auto_minmax(0,1fr)_auto_minmax(max-content,1fr)]",

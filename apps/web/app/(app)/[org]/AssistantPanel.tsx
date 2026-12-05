@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AssistantIcon } from "@huntloop/ui";
 import Link from "next/link";
-import { ChevronDown, Maximize2, SquarePen, Sparkles, X } from "lucide-react";
+import { ChevronDown, Maximize2, SquarePen, X } from "lucide-react";
 import { AssistantChat } from "./assistant/AssistantChat";
 import {
   getAssistantPanelAction,
@@ -138,7 +139,7 @@ export function AssistantPanel({
       />
 
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line-subtle pr-2 pl-4">
-        <Sparkles aria-hidden className="size-4 text-ai-text" />
+        <AssistantIcon aria-hidden className="size-4 text-ai-text" />
         <div className="relative min-w-0 flex-1">
           <button
             type="button"
@@ -228,7 +229,7 @@ export function AssistantPanel({
         </button>
       </header>
 
-      <div className="@container min-h-0 flex-1 overflow-y-auto px-4 py-4">
+      <div className="hl-deck-scroll @container min-h-0 flex-1 overflow-y-auto px-4 py-4">
         {error ? (
           <p role="alert" className="text-ui text-danger">
             {error}

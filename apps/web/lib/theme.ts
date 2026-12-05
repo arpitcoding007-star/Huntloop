@@ -16,8 +16,12 @@ export function parseVisionPreference(value: string | undefined): "red-green" | 
   return value === "red-green" || value === "blue-yellow" ? value : undefined;
 }
 
+/**
+ * Dark until a person picks otherwise (owner, 5 Dec 2026). A stored
+ * "system" from before then still follows the device.
+ */
 export function parseThemePreference(value: string | undefined): ThemePreference {
-  return value === "light" || value === "dark" ? value : "system";
+  return value === "light" || value === "dark" || value === "system" ? value : "dark";
 }
 
 /**
@@ -38,7 +42,7 @@ export const THEME_INIT_SCRIPT = `(function(){try{
 var d=document.documentElement;
 var mql=window.matchMedia('(prefers-color-scheme: dark)');
 function resolve(p){return p==='system'?(mql.matches?'dark':'light'):p;}
-function apply(){d.setAttribute('data-theme',resolve(d.getAttribute('data-theme-preference')||'system'));}
+function apply(){d.setAttribute('data-theme',resolve(d.getAttribute('data-theme-preference')||'dark'));}
 apply();
 mql.addEventListener('change',apply);
 }catch(e){}})();`;

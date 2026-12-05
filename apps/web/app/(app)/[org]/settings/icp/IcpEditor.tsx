@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import {
+  AssistantIcon,
   Badge,
   Button,
   Card,
@@ -20,7 +21,7 @@ import {
   splitList,
   Textarea,
 } from "@huntloop/ui";
-import { Check, Plus, Save, Sparkles, Trash2 } from "lucide-react";
+import { Check, Plus, Save, Trash2 } from "lucide-react";
 import type { IcpRecord, Persona } from "../../../../../lib/data/icp";
 import type { Product } from "../../../../../lib/data/product";
 import { LookAlikeResult } from "../../../../_components/LookAlikeResult";
@@ -443,7 +444,7 @@ function IcpForm({
               <Button
                 variant="secondary"
                 size="sm"
-                icon={Sparkles}
+                icon={AssistantIcon}
                 onClick={previewExamples}
                 disabled={previewing || pending || splitList(examples).length === 0}
               >

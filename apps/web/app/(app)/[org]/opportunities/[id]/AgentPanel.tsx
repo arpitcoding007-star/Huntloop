@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Badge, Card, CardBody, CardHeader, ClaimBadge, Composer, FormMessage } from "@huntloop/ui";
-import { Sparkles } from "lucide-react";
+import { AssistantIcon, Badge, Card, CardBody, CardHeader, ClaimBadge, Composer, FormMessage } from "@huntloop/ui";
+
 import type { ConversationTurn } from "../../../../../lib/data/conversation";
 import { askAgentAction } from "./actions";
 
@@ -116,7 +116,7 @@ export function AgentPanel({
       <CardHeader
         title={
           <span className="flex items-center gap-2">
-            <Sparkles className="size-4 text-ai" strokeWidth={1.75} />
+            <AssistantIcon className="size-4 text-ai" strokeWidth={1.75} />
             Ask about {company}
           </span>
         }

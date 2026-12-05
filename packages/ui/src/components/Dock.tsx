@@ -211,7 +211,7 @@ function ActionKey({ action, onMenu, Link }: { action: DockAction; onMenu?: () =
     <>
       <span
         key={action.label}
-        className="hl-dock-key flex size-[46px] items-center justify-center rounded-callout bg-(--hl-dock-key) bg-[linear-gradient(180deg,rgb(255_255_255/0.22),transparent_60%)] text-white shadow-(--hl-dock-key-shadow)"
+        className="hl-dock-key flex size-[46px] items-center justify-center rounded-callout bg-(--hl-dock-key) bg-[linear-gradient(180deg,rgb(255_255_255/0.22),transparent_60%)] text-white shadow-(--hl-dock-key-shadow) [--hl-ai-grad-from:#ffffff] [--hl-ai-grad-to:#ddd6fe]"
       >
         <Icon className="size-[22px]" strokeWidth={1.9} />
       </span>
