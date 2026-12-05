@@ -8,13 +8,6 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator(".mess[data-ready]")).toBeVisible();
 });
 
-test("finding the reasons keeps three companies, and goes back", async ({ page }) => {
-  await page.getByRole("button", { name: "Find the reasons" }).click();
-  await expect(page.locator(".mess").getByText("Hiring finance, 3 days ago")).toBeVisible();
-  await page.getByRole("button", { name: "Back to the list" }).click();
-  await expect(page.locator(".mess").getByText("Hiring finance, 3 days ago")).toBeHidden();
-});
-
 test("each differentiator responds", async ({ page }) => {
   const tiles = page.locator("#features");
   /* One benefit is on the stage at a time: pressing its name in the list
@@ -120,10 +113,24 @@ test("the loop follows the site theme", async ({ page }) => {
   }
 });
 
-test("the companies sort themselves when the section comes into view", async ({ page }) => {
+test("the companies sort themselves in a loop while the section is on screen", async ({ page }) => {
+  const reason = page.locator(".mess").getByText("Hiring finance, 3 days ago");
   await page.locator("#problem").scrollIntoViewIfNeeded();
-  await expect(page.locator(".mess").getByText("Hiring finance, 3 days ago")).toBeVisible({ timeout: 5000 });
-  await expect(page.getByRole("button", { name: "Back to the list" })).toBeVisible();
+  /* The list, a sweep, then the three with a reason; then round again. */
+  await expect(page.locator(".mess-cap p")).toContainText("match the search");
+  await expect(reason).toBeVisible({ timeout: 8000 });
+  await expect(page.locator(".mess-cap p")).toContainText("Three have one");
+  await expect(reason).toBeHidden({ timeout: 8000 });
+  await expect(page.getByRole("button", { name: /Find the reasons|Back to the list/ })).toHaveCount(0);
+  /* Readers get the outcome as one sentence rather than the moving list. */
+  await expect(page.locator("#problem .sr-only")).toContainText("Northwind Systems, Hiring finance, 3 days ago");
+});
+
+test("with reduced motion the companies stay sorted", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await page.locator("#problem").scrollIntoViewIfNeeded();
+  await expect(page.locator(".mess").getByText("Hiring finance, 3 days ago")).toBeVisible();
 });
 
 test("a nav link lands its section under the header, and the logo goes back to the top", async ({ page, isMobile }) => {

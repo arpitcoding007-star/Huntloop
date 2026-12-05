@@ -20,8 +20,6 @@ test("the cloud runs behind the hero and never takes focus or clicks", async ({ 
   expect(await c.evaluate((el) => el.tabIndex)).toBe(-1);
   // The headline stays the hero: the call to action is still the thing you click.
   await expect(page.locator(".hzt .btn").first()).toBeVisible();
-  // It names the picture on screen.
-  await expect(page.locator(".hzp-cap")).toContainText(/0[1-7] · [A-Z]/);
 });
 
 test("it pauses when the hero is scrolled away and resumes on return", async ({ page }) => {

@@ -27,17 +27,6 @@
     content: "";
   }
 
-  /* A section's small label sits under its title, the same in every section.
-     features.css styles `#features .cap` as a demo's caption; the label in
-     the heading is not one. */
-  .hd .cap,
-  #features .hd .cap {
-    min-height: 0;
-    max-width: none;
-    font-size: 11px;
-    text-align: start;
-  }
-
   /* A demo's caption reads as a sentence, not as a section label (v1 drew
      it in the label's mono capitals, which shouted at 14.5px). */
   #features .fxp > .cap {
@@ -345,8 +334,10 @@
     font-size: 14px;
     animation: v2-up 0.5s var(--hl-ease-emphasis) 0.3s both;
   }
-  .aup-p .cap {
+  .aup-h {
     margin-bottom: 4px;
+    color: var(--hl-text);
+    font-weight: 600;
   }
   .aup-p dl {
     display: grid;

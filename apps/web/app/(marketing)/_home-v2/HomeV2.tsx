@@ -68,14 +68,12 @@ function StartLink({ next, className = "btn" }: { next: ContinueTarget | null; c
   );
 }
 
-/** One section's heading: the title, the small label under it, the lead beside it. */
-function Head({ title, label, lead }: { title: string; label: string; lead?: string }) {
+/** One section's heading: the title, and the lead beside it on its last
+    line's baseline. No small label (owner, 6 Dec 2026: no eyebrows). */
+function Head({ title, lead }: { title: string; lead?: string }) {
   return (
     <div className="hd">
-      <div>
-        <h2 className="rise">{title}</h2>
-        <p className="cap mt-3">{label}</p>
-      </div>
+      <h2 className="rise">{title}</h2>
       {lead && <p className="lead">{lead}</p>}
     </div>
   );
@@ -130,16 +128,10 @@ function Problem() {
   return (
     <section id="problem">
       <div className="f w-full">
-        <div className="hd">
-          <div>
-            <h2>A list has names. You need reasons.</h2>
-            <p className="cap mt-3">The problem</p>
-          </div>
-          <p className="lead">
-            Most companies that fit you have no reason to talk this month. Huntloop sets them aside and keeps the
-            ones with a dated, sourced reason.
-          </p>
-        </div>
+        <Head
+          title="A list has names. You need reasons."
+          lead="Most companies that fit you have no reason to talk this month. Huntloop sets them aside and keeps the ones with a dated, sourced reason."
+        />
         <FindReasons />
       </div>
     </section>
@@ -154,7 +146,6 @@ function HowItWorks() {
       <div className="f">
         <Head
           title="One company, from first clue to first reply."
-          label="How it works"
           lead="Seven stages, one loop. Follow Northwind from a job post to a reply, then watch the next round start smarter. The last stage waits for you."
         />
         <Bento />
@@ -199,7 +190,6 @@ function Why() {
       <div className="f">
         <Head
           title="Intelligence you can check."
-          label="Why Huntloop"
           lead="Every number shows its working, every send waits for you, and every change it learns is tested before it is trusted."
         />
         <Tiles
@@ -234,7 +224,6 @@ function ForWhom() {
       <div className="f">
         <Head
           title="Built for how you sell."
-          label="Who it's for"
           lead="The same loop, starting where you need it to: the screen you open on, the sources it watches, the voice it writes in."
         />
         <Audiences items={AUDIENCES} />
@@ -264,7 +253,6 @@ function Compare() {
       <div className="f">
         <Head
           title="Why not a list?"
-          label="Compare"
           lead="The difference is the reason, and what happens after you send."
         />
         <div className="cmp c5" role="table" aria-label="Three approaches">

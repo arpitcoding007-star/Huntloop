@@ -76,7 +76,7 @@ export function Audiences({ items }: { items: Audience[] }) {
             ))}
           </ol>
           <div className="aup-p">
-            <p className="cap" id={`au-pr-${on}`}>
+            <p className="aup-h" id={`au-pr-${on}`}>
               A starting profile
             </p>
             <dl aria-labelledby={`au-pr-${on}`}>

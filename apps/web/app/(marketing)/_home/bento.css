@@ -461,6 +461,11 @@
     transform-origin: left;
     animation: bx-grow 0.9s var(--ease) var(--t, 0s) backwards;
   }
+  /* Real time: a result keeps its place in the story instead of arriving
+     with the words that set the scene. */
+  .rt:is(.a-up, .a-fade, .a-wipe) {
+    animation-delay: var(--t, 0s);
+  }
   svg .a-pop {
     transform-box: fill-box;
     transform-origin: center;
@@ -468,7 +473,7 @@
   .num {
     --bx-n: var(--to);
     counter-reset: n var(--bx-n);
-    animation: bx-count 1.1s var(--hl-ease-out) var(--t, 0s) backwards;
+    animation: bx-count var(--cd, 1.1s) var(--hl-ease-out) var(--t, 0s) backwards;
   }
   .num::after {
     content: counter(n);
@@ -1359,6 +1364,30 @@
   .pt.fu s {
     animation: bx-strike 0.3s ease var(--t) backwards;
   }
+  /* The reply's slot: the wait shows there until the reply replaces it. */
+  .bubs {
+    display: grid;
+    place-items: center;
+  }
+  .bubs > * {
+    grid-area: 1 / 1;
+  }
+  .wait {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--hl-text-muted);
+    font-size: var(--fs-s);
+    opacity: 0;
+    animation: bx-out 0.3s ease var(--t, 0s) backwards;
+  }
+  .wait .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--hl-brand-vivid);
+    animation: bx-blink 1.2s steps(1) infinite;
+  }
   .bub {
     align-self: center;
     max-width: 94%;
@@ -1773,6 +1802,11 @@
 @keyframes bx-cur {
   0%,
   100% {
+    opacity: 1;
+  }
+}
+@keyframes bx-out {
+  from {
     opacity: 1;
   }
 }

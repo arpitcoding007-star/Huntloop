@@ -7,8 +7,8 @@
  *
  * motion.ts is the JavaScript twin of this file. A change here is made there.
  */
-import { FLOW, JITTER, ORBIT_SPEED, SPREAD } from "./motion";
-import { FOCUS, GEOM } from "./shapes";
+import { BREATH_W, FLOW, JITTER, ORBIT_SPEED, SCAN, SPREAD } from "./motion";
+import { FOCUS, GEOM, TRACK_MARKS } from "./shapes";
 
 const f = (x: number) => x.toFixed(4);
 const v2 = ([x, y]: readonly number[]) => `vec2(${f(x!)}, ${f(y!)})`;
@@ -72,17 +72,34 @@ vec2 secondary(int stage, vec2 p, float flags, float tau, inout float bright) {
   }
   if (has(flags, 4.0)) {
     if (uSimple > 0.5) return p;
+    if (stage == 4) { bright *= 0.55 + 0.45 * sin(p.x * 0.045 - tau * 4.0); return p; }
     vec3 o = ORBIT[stage];
     float a = tau * ORBIT_SPEED * (stage % 2 == 0 ? 1.0 : -1.0);
     vec2 q = rot(vec2(p.x - o.x, (p.y - o.y) / o.z), a);
     return vec2(o.x + q.x, o.y + q.y * o.z);
   }
   if (!has(flags, 2.0)) return p;
-  if (stage == 0) return p + vec2(14.0 * sin(tau * 0.6), 9.0 * sin(tau * 0.95));
-  if (stage == 1) return vec2(p.x, p.y + (p.y - STACK_Y) * 0.09 * (1.0 - cos(tau * 1.1)) * 0.5);
+  if (stage == 0) return p + vec2(8.0 * sin(tau * 0.6), 6.0 * sin(tau * 0.95));
+  if (stage == 1) {
+    float scan = ${f(SCAN.y0)} + mod(tau * ${f(SCAN.speed)}, ${f(SCAN.span)});
+    float k = (p.y - scan) / ${f(SCAN.width)};
+    bright *= 0.55 + 0.45 * exp(-k * k);
+    return p;
+  }
+  if (stage == 3) {
+    float ph = (p.x < 400.0 ? 0.0 : p.x > 600.0 ? 2.0 : 1.0) * 0.9;
+    return vec2(p.x, p.y - 6.0 * (sin(tau * 1.8 - ph) + sin(ph)));
+  }
   if (stage == 2) { float d = length(p - C); bright *= 0.8 + 0.4 * max(0.0, sin(d * 0.05 - tau * 3.0)); return p; }
   if (stage == 4) return p + vec2(12.0 * sin(tau * 0.8), -8.0 * sin(tau * 1.1));
-  if (stage == 5) return vec2(p.x, BASE_Y - (BASE_Y - p.y) * (0.25 + 0.75 * smoothstep(0.0, 1.6, tau)));
+  if (stage == 5) {
+    float g = (0.25 + 0.75 * smoothstep(0.0, 1.6, tau)) * (1.0 - 0.035 * (1.0 - cos(tau * ${f(BREATH_W)})));
+    if (reveal > 0.0) {
+      float cy = reveal < 1.5 ? ${f(TRACK_MARKS[0])} : reveal < 2.5 ? ${f(TRACK_MARKS[1])} : ${f(TRACK_MARKS[2])};
+      return vec2(p.x, p.y + (BASE_Y - (BASE_Y - cy) * g - cy));
+    }
+    return vec2(p.x, BASE_Y - (BASE_Y - p.y) * g);
+  }
   if (stage == 6) {
     bright *= 0.8 + 0.2 * cos(tau * 2.2);
     return SPARK + (p - SPARK) * (1.0 + 0.14 * sin(tau * 2.2));

@@ -1,10 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
-/* lib/particles/shapes.ts STAGE_NAMES, repeated so the page does not load the
-   shape code before the engine is wanted. */
-const STAGE_NAMES = ["Discover", "Research", "Qualify", "Find contacts", "Reach out", "Track", "Learn"] as const;
+import { useEffect, useRef } from "react";
 
 /**
  * The hero's background: one cloud of dots that keeps rebuilding itself into
@@ -18,7 +14,6 @@ const STAGE_NAMES = ["Discover", "Research", "Qualify", "Find contacts", "Reach 
  */
 export function HeroParticles() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [stage, setStage] = useState(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -71,7 +66,6 @@ export function HeroParticles() {
         engine.setLayout(heroLayout(box.width, box.height, dpr, rect, tier.name));
       };
       engine.setPalette(readPalette(canvas), false);
-      engine.on("stage", setStage);
 
       /* Thousands of fine dots, not a solid ink: past ~24k the icons' strokes
          merge, so every tier stops there (owner, 5 Dec 2026). */
@@ -182,12 +176,6 @@ export function HeroParticles() {
     <>
       <div className="hzp-static" aria-hidden="true" />
       <canvas ref={canvasRef} className="hzp" aria-hidden="true" data-testid="hero-particles" />
-      {/* Names the shape on screen. Not a live region: an announcement every
-          five seconds would be noise, and the hero's own words already say
-          what Huntloop does. */}
-      <p className="hzp-cap" aria-hidden="true">
-        {String(stage + 1).padStart(2, "0")} · {STAGE_NAMES[stage]!.toUpperCase()}
-      </p>
     </>
   );
 }

@@ -19,6 +19,9 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Changed",
         "entries": [
+          "**Home page, redrawn and retimed.** The hero's seven pictures are flat line drawings now, with no crossing strokes or false depth, and each keeps moving while it holds: Discover's lens drifts, Research reads down its page, the three people nod in turn, the plane's trails flow, and Track's bars breathe. The small labels above each section are gone, and the problem section's text lines up with its heading.",
+          "**\"A list has names\" plays by itself.** No buttons: while it is on screen it loops through the list, a sweep that reads each company, and the three with a reason, with a caption and a progress line for each beat. With reduced motion it shows the three and stays.",
+          "**How it works keeps its story in order.** In each stage a result now arrives with the event that produces it, never before: Discover counts what it scans while the sweep runs, Research's claims follow their highlights, and a figure appears when it starts counting rather than sitting at 0. Track shows the sequence waiting until the reply arrives, and the draft types at a pace you can read.",
           "**Dark by default.** Huntloop opens in dark until you pick light, and a pick is kept as picked.",
           "**Cleaner floating panels.** Scrollbars are a thin floating thumb that stops short of a panel's rounded corners, and on the main page and the assistant they show only while the pointer is over them, so a panel's edge no longer has a line down it. Menus and the notifications and usage panels from the top bar now open on the same top line and right edge as the page and the assistant panel.",
           "The assistant's sparkle has one left-to-right gradient, blue to violet, everywhere it appears.",

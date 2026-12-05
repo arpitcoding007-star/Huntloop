@@ -25,32 +25,59 @@ const ITEMS = (() => {
     .sort((p, q) => p.r - q.r);
 })();
 
-/** Before the sort starts, once most of the scatter is on screen. */
-const AUTO_DELAY_MS = 900;
+/**
+ * The loop, one beat at a time, each long enough to read its caption
+ * (owner, 5 Dec 2026: no buttons, a loop people can follow).
+ */
+const BEATS = [
+  { ms: 3200, caption: `${ITEMS.length} companies match the search. On paper they all look alike.` },
+  { ms: 2400, caption: "Huntloop reads each one for a recent reason to buy." },
+  { ms: 5600, caption: "Three have one. They come first, with the reason beside the name." },
+] as const;
+const LIST = 0;
+const SCAN = 1;
+const SORTED = 2;
 
 /**
- * A scattered list of names that sorts itself: once most of it is on screen
- * the three with a reason come forward (owner, 30 Nov 2026: no click needed),
- * and scrolling away puts the list back so it plays again next time. The
- * button still works; a person who uses it has taken over, and the scroll
- * stops driving it for the rest of the visit.
+ * A scattered list of names that sorts itself, over and over, while it is
+ * on screen: the list, then a sweep across it, then the three with a reason
+ * come forward and the rest fade back. Off screen it stops and starts again
+ * from the list, so a visitor always sees it from the start. With reduced
+ * motion it shows the sorted list and stays there.
  */
 export function FindReasons() {
   const box = useRef<HTMLDivElement>(null);
-  const [on, setOn] = useState(false);
-  const manual = useRef(false);
+  const [beat, setBeat] = useState<number>(LIST);
+  const on = beat === SORTED;
 
   useEffect(() => {
     const el = box.current!;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setBeat(SORTED);
+      return;
+    }
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let current: number = LIST;
+    const play = (next: number) => {
+      current = next;
+      setBeat(next);
+      timer = setTimeout(() => play((next + 1) % BEATS.length), BEATS[next]!.ms);
+    };
     const seen = new IntersectionObserver(
       ([e]) => {
-        if (manual.current || !e) return;
-        clearTimeout(timer);
-        if (e.intersectionRatio >= 0.6) timer = setTimeout(() => !manual.current && setOn(true), AUTO_DELAY_MS);
-        else if (!e.isIntersecting) setOn(false);
+        if (!e) return;
+        if (e.intersectionRatio >= 0.5) {
+          if (timer === undefined) play(LIST);
+        } else if (!e.isIntersecting) {
+          clearTimeout(timer);
+          timer = undefined;
+          if (current !== LIST) {
+            current = LIST;
+            setBeat(LIST);
+          }
+        }
       },
-      { threshold: [0, 0.6] },
+      { threshold: [0, 0.5] },
     );
     seen.observe(el);
     return () => {
@@ -82,8 +109,11 @@ export function FindReasons() {
           d.style.width = `${kw}px`;
         } else d.style.width = "";
         d.style.transform = `translate(${x}px,${y}px) rotate(${turn}deg)`;
-        d.style.opacity = on && !kept ? "0.1" : "1";
-        d.style.transitionDelay = on ? `${kept ? 240 + o.kept * 110 : i * 9}ms` : "0ms";
+        /* The sweep runs left to right, so it reads as one pass over the list. */
+        const sweep = Math.round((x / Math.max(1, w)) * 900);
+        d.style.opacity = beat === LIST || kept ? "1" : beat === SCAN ? "0.45" : "0.1";
+        d.style.transitionDelay =
+          beat === SCAN ? `${sweep}ms` : on ? `${kept ? 240 + o.kept * 110 : i * 9}ms` : `${(i % 7) * 25}ms`;
       });
       el.dataset.ready = "";
     };
@@ -91,13 +121,13 @@ export function FindReasons() {
     resized.observe(el);
     place();
     return () => resized.disconnect();
-  }, [on]);
+  }, [beat, on]);
 
   return (
     <>
-      <div className={`mess ${on ? "on" : ""}`} ref={box}>
+      <div className={`mess ${on ? "on" : ""} ${beat === SCAN ? "scan" : ""}`}  ref={box} aria-hidden="true">
         {ITEMS.map((o) => (
-          <div key={o.name} className={`nm ${o.kept >= 0 ? "k" : ""}`} aria-hidden={on && o.kept < 0 ? true : undefined}>
+          <div key={o.name} className={`nm ${o.kept >= 0 ? "k" : ""}`}>
             <b>{o.name}</b>
             {o.reason && (
               <>
@@ -108,17 +138,17 @@ export function FindReasons() {
           </div>
         ))}
       </div>
-      <p className="row mt-5 justify-center">
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            manual.current = true;
-            setOn(!on);
-          }}
-        >
-          {on ? "Back to the list" : "Find the reasons"}
-        </button>
+      <div className="mess-cap" aria-hidden="true">
+        <p key={beat}>{BEATS[beat]!.caption}</p>
+        <ol>
+          {BEATS.map((b, i) => (
+            <li key={i} data-on={i === beat ? "" : undefined} style={{ ["--d" as string]: `${b.ms}ms` }} />
+          ))}
+        </ol>
+      </div>
+      <p className="sr-only">
+        A list of {ITEMS.length} companies. Huntloop reads each for a recent reason to buy, and three have one:{" "}
+        {KEPT.map((k) => `${k.name}, ${k.reason}`).join("; ")}.
       </p>
     </>
   );

@@ -130,7 +130,9 @@ html:has(.hm) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
     gap: 24px 64px;
-    align-items: end;
+    /* The lead's last line sits on the title's last baseline, so the two
+       columns read as one line of type. */
+    align-items: last baseline;
     margin-bottom: 44px;
   }
   .win {
@@ -271,20 +273,6 @@ html:has(.hm) {
     background-size: 12px 12px;
     mask-image: radial-gradient(ellipse 22% 30% at 50% 70%, #000 10%, transparent 100%);
   }
-  /* Under the picture, on its axis. */
-  .hzp-cap {
-    position: absolute;
-    left: 50%;
-    translate: -50% 0;
-    bottom: clamp(14px, 2.4vh, 24px);
-    z-index: 1;
-    margin: 0;
-    font-family: var(--hl-font-mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: var(--hl-text-faint);
-    font-variant-numeric: tabular-nums;
-  }
   @media (max-width: 1023.98px) {
     .hzp-static {
       mask-image: radial-gradient(ellipse 46% 26% at 50% 74%, #000 10%, transparent 100%);
@@ -292,8 +280,7 @@ html:has(.hm) {
   }
   @media print {
     .hzp,
-    .hzp-static,
-    .hzp-cap {
+    .hzp-static {
       display: none;
     }
   }
@@ -367,6 +354,54 @@ html:has(.hm) {
     color: var(--hl-success-text);
     font-size: 20px;
     font-weight: 600;
+  }
+  /* The sweep: the three with a reason light up as it passes them. */
+  .mess.scan .k {
+    border-color: var(--hl-brand-border);
+    color: var(--hl-text);
+  }
+  /* What the list is doing now, and how far through the loop it is. */
+  .mess-cap {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    margin-top: 20px;
+    text-align: center;
+  }
+  .mess-cap p {
+    min-height: 1.5em;
+    color: var(--hl-text-secondary);
+    font-size: 16px;
+    text-wrap: balance;
+    animation: hm-in 0.45s var(--hl-ease-out) both;
+  }
+  .mess-cap ol {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mess-cap li {
+    position: relative;
+    width: 36px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--hl-border-default);
+    overflow: hidden;
+  }
+  .mess-cap li[data-on]::after {
+    position: absolute;
+    inset: 0;
+    background: var(--hl-brand-vivid);
+    transform-origin: left;
+    animation: hm-fill var(--d) linear both;
+    content: "";
+  }
+  @keyframes hm-fill {
+    from {
+      transform: scaleX(0);
+    }
   }
 
   /* ── 3 · Features ── */

@@ -5,7 +5,7 @@
  * (renderers.ts) compute the same thing; this file is the JavaScript copy
  * and the timeline both use. A change to the motion is made in both.
  */
-import { FOCUS, FLAG_ACCENT, FLAG_MOVER, FLAG_ORBIT, FLAG_REVEAL, GEOM, STAGE_COUNT } from "./shapes";
+import { FOCUS, FLAG_ACCENT, FLAG_MOVER, FLAG_ORBIT, FLAG_REVEAL, GEOM, STAGE_COUNT, TRACK_MARKS } from "./shapes";
 
 /** Each stage holds long enough to read, then morphs long enough to follow. */
 export const HOLD = 3.4;
@@ -20,6 +20,10 @@ export const SPREAD = 0.22;
 export const JITTER = 0.14;
 /** How far the current carries a dot mid-morph, in frame units. */
 export const FLOW = 46;
+/** Track's breath: two full breaths per hold, so the hold ends where it began. */
+export const BREATH_W = (4 * Math.PI) / HOLD;
+/** Research's reading line: where it starts, how far it sweeps, how fast. */
+export const SCAN = { y0: 190, span: 240, speed: 70, width: 18 } as const;
 /** The orbit's turn, radians a second. */
 export const ORBIT_SPEED = 0.22;
 
@@ -69,9 +73,11 @@ const smooth = (e0: number, e1: number, x: number) => {
 };
 
 /**
- * The stage's own small motion inside its hold: halos and trails turn, the
- * lens searches, the layers breathe apart, the seal pulses and its tick
- * develops, the plane glides, the bars rise, the spark twinkles. Returns x, y
+ * The stage's own small motion inside its hold (owner, 6 Dec 2026: every
+ * icon moves while it holds): halos turn, the lens searches, a reading line
+ * sweeps the page, the seal pulses and its tick develops, the people bob in
+ * turn, the plane glides and its trail flows, the bars rise and breathe,
+ * the spark twinkles. Returns x, y
  * and a brightness factor. At tau = 0 every motion is at its start, so a
  * morph lands exactly where the hold begins.
  */
@@ -84,6 +90,8 @@ export function secondary(stage: number, x: number, y: number, flags: number, ta
   }
   if (has(flags, FLAG_ORBIT)) {
     if (simple) return [x, y, bright];
+    // Reach out's trail does not turn: it flows, a brightness running along it.
+    if (stage === 4) return [x, y, bright * (0.55 + 0.45 * Math.sin(x * 0.045 - tau * 4))];
     const [cx, cy, k] = GEOM.orbit[stage]!;
     const a = tau * ORBIT_SPEED * (stage % 2 === 0 ? 1 : -1);
     const dx = x - cx;
@@ -93,17 +101,27 @@ export function secondary(stage: number, x: number, y: number, flags: number, ta
   if (!has(flags, FLAG_MOVER)) return [x, y, bright];
   switch (stage) {
     case 0:
-      return [x + 14 * Math.sin(tau * 0.6), y + 9 * Math.sin(tau * 0.95), bright];
-    case 1:
-      return [x, y + (y - GEOM.stack.y) * 0.09 * (1 - Math.cos(tau * 1.1)) * 0.5, bright];
+      return [x + 8 * Math.sin(tau * 0.6), y + 6 * Math.sin(tau * 0.95), bright];
+    case 1: {
+      const scan = SCAN.y0 + ((((tau * SCAN.speed) % SCAN.span) + SCAN.span) % SCAN.span);
+      return [x, y, bright * (0.55 + 0.45 * Math.exp(-(((y - scan) / SCAN.width) ** 2)))];
+    }
     case 2: {
       const d = Math.hypot(x - 500, y - 300);
       return [x, y, bright * (0.8 + 0.4 * Math.max(0, Math.sin(d * 0.05 - tau * 3)))];
     }
+    case 3: {
+      const ph = (x < 400 ? 0 : x > 600 ? 2 : 1) * 0.9;
+      return [x, y - 6 * (Math.sin(tau * 1.8 - ph) + Math.sin(ph)), bright];
+    }
     case 4:
       return [x + 12 * Math.sin(tau * 0.8), y - 8 * Math.sin(tau * 1.1), bright];
     case 5: {
-      const g = 0.25 + 0.75 * smooth(0, 1.6, tau);
+      const g = (0.25 + 0.75 * smooth(0, 1.6, tau)) * (1 - 0.035 * (1 - Math.cos(tau * BREATH_W)));
+      if (reveal > 0) {
+        const cy = TRACK_MARKS[reveal - 1]!;
+        return [x, y + (GEOM.base.y - (GEOM.base.y - cy) * g - cy), bright];
+      }
       return [x, GEOM.base.y - (GEOM.base.y - y) * g, bright];
     }
     case 6: {

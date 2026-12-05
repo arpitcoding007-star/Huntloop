@@ -15,6 +15,11 @@ type SceneProps = { approved: Approved; cycles: number; ruleOn: boolean; onAppro
  * opening, at which each part arrives. Every part's resting style is its
  * finished state, so with reduced motion a scene simply shows how it ended.
  *
+ * Timing (owner, 5 Dec 2026: "so it doesn't look unplanned"): words that set
+ * the scene arrive at once, but a result arrives with the event that
+ * produces it (`rt`, real time), never before it. Nothing waits on screen
+ * as an empty slot or a 0: a figure appears when it starts counting.
+ *
  * Each stage has its own motion: Discover sweeps, Research reads, Qualify
  * weighs, Find contacts branches, Reach out writes, Track moves along a
  * timeline, and Learn compares, then waits for a person.
@@ -23,12 +28,16 @@ type SceneProps = { approved: Approved; cycles: number; ruleOn: boolean; onAppro
 /** `--t`: when a part arrives, in seconds from the card opening. */
 const at = (t: number, more?: Record<string, string | number>) => ({ "--t": `${t}s`, ...more }) as CSSProperties;
 
-/** A number that counts up to `to`. The figure itself is for screen readers. */
-function Count({ to, t, className = "", score }: { to: number; t: number; className?: string; score?: boolean }) {
+/**
+ * A number that counts up to `to`, arriving the moment it starts, so it
+ * never sits at 0. `d`: how long the count runs. The figure itself is for
+ * screen readers.
+ */
+function Count({ to, t, d, className = "", score }: { to: number; t: number; d?: number; className?: string; score?: boolean }) {
   return (
-    <span className={`cnt ${score ? "two" : ""} ${className}`}>
+    <span className={`cnt a-beat ${score ? "two" : ""} ${className}`} style={at(t, { "--to": to, ...(d ? { "--cd": `${d}s` } : {}) })}>
       <span className="sr-only">{to}</span>
-      <span aria-hidden className="num" style={at(t, { "--to": to })} />
+      <span aria-hidden className="num" />
     </span>
   );
 }
@@ -122,31 +131,32 @@ function Discover({ cycles, ruleOn }: SceneProps) {
         <span className="scan" style={at(SWEEP_START, { "--d": `${SWEEP}s` })} />
       </div>
       <div className="stats">
-        <span className="a-up" style={at(2.7)}>
-          <Count to={880} t={2.7} /> <small>scanned</small>
+        {/* "Scanned" counts while the sweep runs; the other two arrive when it ends. */}
+        <span className="a-fade" style={at(0.05)}>
+          <Count to={880} t={SWEEP_START} d={SWEEP} /> <small>scanned</small>
         </span>
-        <span className="a-up" style={at(2.85)}>
-          <Count to={cycles > 0 ? 41 : 38} t={2.85} /> <small>fit your profile</small>
+        <span className="a-beat" style={at(SWEEP_START + SWEEP + 0.05)}>
+          <Count to={cycles > 0 ? 41 : 38} t={SWEEP_START + SWEEP + 0.05} /> <small>fit your profile</small>
         </span>
-        <span className="a-up hot" style={at(3)}>
-          <Count to={ruleOn ? 5 : 3} t={3} /> <small>with a reason now</small>
+        <span className="a-beat hot" style={at(SWEEP_START + SWEEP + 0.3)}>
+          <Count to={ruleOn ? 5 : 3} t={SWEEP_START + SWEEP + 0.3} /> <small>with a reason now</small>
         </span>
       </div>
-      <div className="res a-wipe" style={at(3.9)}>
+      <div className="res a-wipe rt" style={at(3.4)}>
         <span>
           <b>Northwind Systems</b>
           <small>New Senior Accountant role, 3 days ago · Series B in October</small>
         </span>
         <span className="row">
           {ruleOn && (
-            <span className="chip on a-pop" style={at(4.6)}>
+            <span className="chip on a-pop" style={at(4)}>
               Your rule +6
             </span>
           )}
           <span className="chip on">Reason now</span>
         </span>
       </div>
-      <p className="nt a-fade" style={at(4.8)}>
+      <p className="nt a-fade rt" style={at(4.1)}>
         “No in-house finance lead” cannot be searched for. Reported, not dropped.
       </p>
     </div>
@@ -185,7 +195,7 @@ function Research(_: SceneProps) {
         <span className="reader" style={at(0.4)} aria-hidden />
       </div>
       <ol className="clm">
-        <li className="a-up" style={at(1.8)}>
+        <li className="a-up rt" style={at(1.8)}>
           <span className="cn">1</span>
           <span>
             Raised a Series B in October
@@ -193,7 +203,7 @@ function Research(_: SceneProps) {
           </span>
           <ClaimBadge kind="fact" size="md" />
         </li>
-        <li className="a-up" style={at(2.9)}>
+        <li className="a-up rt" style={at(2.9)}>
           <span className="cn">2</span>
           <span>
             Close depends on one person
@@ -201,7 +211,7 @@ function Research(_: SceneProps) {
           </span>
           <ClaimBadge kind="inference" size="md" />
         </li>
-        <li className="a-up u" style={at(3.8)}>
+        <li className="a-up rt u" style={at(3.6)}>
           <span className="cn">?</span>
           <span>
             Current finance provider
@@ -269,7 +279,7 @@ function Qualify(_: SceneProps) {
         <div className="sco">
           <Count to={92} t={1.1} score className="big" />
           <span className="sub">
-            <span className="a-fade" style={at(1.1)}>
+            <span className="a-fade rt" style={at(1.1)}>
               Assessment 84
             </span>
             <span className="rl a-pop" style={at(3.2)}>
@@ -289,7 +299,7 @@ function Qualify(_: SceneProps) {
               ["Decision-maker", null],
             ] as const
           ).map(([name, v], k) => (
-            <li key={name} className="a-up" style={at(1.4 + k * 0.25)}>
+            <li key={name} className="a-up rt" style={at(1.4 + k * 0.25)}>
               <span>{name}</span>
               <i className={v === null ? "u" : undefined}>
                 {v !== null && <b className="a-grow" style={at(1.5 + k * 0.25, { width: `${v}%` })} />}
@@ -373,14 +383,14 @@ function Contacts(_: SceneProps) {
           </span>
         ))}
       </div>
-      <div className="vfy a-up" style={at(3.6)}>
+      <div className="vfy a-up rt" style={at(3.6)}>
         <b>dana@northwind.example</b>
         <span className="steps">
-          <span className="a-fade" style={at(3.9)}>
+          <span className="a-fade rt" style={at(3.9)}>
             <Check aria-hidden className="size-[14px]" strokeWidth={2.2} /> Found by one provider
           </span>
           <i className="a-grow" style={at(4.3)} />
-          <span className="a-fade" style={at(4.7)}>
+          <span className="a-fade rt" style={at(4.7)}>
             <Check aria-hidden className="size-[14px]" strokeWidth={2.2} /> Confirmed by another
           </span>
         </span>
@@ -399,7 +409,8 @@ const DRAFT: (string | { cite: number })[] = [
   "B.", { cite: 2 }, "Ledgerline", "can", "run", "the", "month-end", "close", "while", "you", "recruit.",
 ];
 const TYPE_START = 0.3;
-const PER_WORD = 0.04;
+/* Slow enough to read along (owner, 5 Dec 2026). */
+const PER_WORD = 0.075;
 
 function Reach(_: SceneProps) {
   let w = 0;
@@ -435,18 +446,18 @@ function Reach(_: SceneProps) {
           })}
         </p>
         <p className="src">
-          <span className="a-up" style={at(typed + 0.2)}>
+          <span className="a-up rt" style={at(typed + 0.2)}>
             <sup>1</sup> Careers page, 3 days ago
           </span>
-          <span className="a-up" style={at(typed + 0.4)}>
+          <span className="a-up rt" style={at(typed + 0.4)}>
             <sup>2</sup> Funding news, October
           </span>
         </p>
         <ul className="chk">
-          <li className="a-up" style={at(typed + 0.7)}>
+          <li className="a-up rt" style={at(typed + 0.7)}>
             <Check aria-hidden className="size-[14px]" strokeWidth={2.2} /> Every claim cites a fact on file
           </li>
-          <li className="a-up" style={at(typed + 0.9)}>
+          <li className="a-up rt" style={at(typed + 0.9)}>
             <Check aria-hidden className="size-[14px]" strokeWidth={2.2} /> One-click unsubscribe link added
           </li>
         </ul>
@@ -464,7 +475,7 @@ function Reach(_: SceneProps) {
           </span>
         </span>
         <span className="sr-only">Status: awaiting approval</span>
-        <span className="gate a-up" style={at(typed + 1.5)}>
+        <span className="gate a-up rt" style={at(typed + 1.5)}>
           <span className="pg">
             <User aria-hidden className="size-[15px]" strokeWidth={1.9} />
             <b style={at(typed + 1.7)} />
@@ -504,29 +515,36 @@ function Track(_: SceneProps) {
           </small>
         </span>
       </div>
-      <blockquote className="bub a-beat" style={at(2.5)}>
-        “We need multi-entity consolidation. Could we talk Tuesday?”
-        <small>Dana Okonkwo, Wed 09:14</small>
-      </blockquote>
+      {/* One slot: the sequence waiting, then the reply that ends the wait. */}
+      <div className="bubs">
+        <p className="wait" style={at(2.2)}>
+          <span className="dot" aria-hidden />
+          Waiting for a reply. Follow-up due Friday.
+        </p>
+        <blockquote className="bub a-beat" style={at(2.4)}>
+          “We need multi-entity consolidation. Could we talk Tuesday?”
+          <small>Dana Okonkwo, Wed 09:14</small>
+        </blockquote>
+      </div>
       <div className="pipe">
         {["Contacted", "Replied", "Meeting"].map((c) => (
           <span key={c} className="col">
             {c}
           </span>
         ))}
-        <span className="card" style={at(3.6)}>
+        <span className="card" style={at(3.4)}>
           <b>Northwind</b>
           <small>Dana Okonkwo</small>
         </span>
       </div>
       <p className="row wrap tg">
-        <span className="chip a-pop" style={at(4.4)}>
+        <span className="chip a-pop" style={at(3)}>
           Sequence stopped
         </span>
-        <span className="chip on a-pop" style={at(4.6)}>
+        <span className="chip on a-pop" style={at(4.1)}>
           First in your queue
         </span>
-        <span className="chip a-pop" style={at(4.8)}>
+        <span className="chip a-pop" style={at(4.5)}>
           Demand theme: multi-entity +1
         </span>
       </p>
@@ -548,7 +566,7 @@ function Learn({ approved, cycles, ruleOn, onApprove }: SceneProps) {
   /* A function, not a component: a component made here would be a new type
      on every render, and approving would replay every row's arrival. */
   const row = (k: number, label: string, children: ReactNode) => (
-    <div className="lr a-up" style={at(2.1 + k * 0.15)}>
+    <div className="lr a-up rt" style={at(2.5 + k * 0.15)}>
       <span>{label}</span>
       {children}
     </div>
@@ -585,7 +603,8 @@ function Learn({ approved, cycles, ruleOn, onApprove }: SceneProps) {
           <Count to={6} t={1.2} className="pc" />
         </p>
       </div>
-      <div className="a-up" style={at(1.4)}>
+      {/* The finding follows the bars that show it. */}
+      <div className="a-up rt" style={at(2.1)}>
         <h4>Finance roles soon after funding led to replies.</h4>
         <p className="sec sm">{proven ? "Your rule raises these companies by 6." : "Proposed rule: raise these companies by 6."}</p>
       </div>
