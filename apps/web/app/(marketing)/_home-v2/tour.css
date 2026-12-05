@@ -69,13 +69,22 @@
     background: var(--hl-site-band);
     padding-bottom: clamp(32px, 6vh, 64px);
   }
+  /* The window starts where the band does, as wide as the page; the notch
+     sits over its top edge, centred, its curves running into the band's. */
   .tour {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
   }
   .t-cap {
-    position: relative;
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 100%;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -105,6 +114,8 @@
   }
   .tabs button {
     position: relative;
+    flex: none;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -168,14 +179,18 @@
     position: relative;
     display: grid;
     grid-template-columns: 196px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     width: 100%;
-    max-width: 1080px;
-    height: 440px;
-    margin-top: clamp(20px, 3vh, 32px);
+    height: 496px;
+    /* The top strip under the notch, with a hairline beneath it. */
+    padding-top: 56px;
     overflow: hidden;
     border: 1px solid var(--hl-border-default);
-    border-radius: 12px;
-    background: var(--hl-surface);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    background:
+      linear-gradient(var(--hl-border-subtle), var(--hl-border-subtle)) 0 55px / 100% 1px no-repeat,
+      var(--hl-surface);
     text-align: left;
     animation: hzd-rise 700ms 150ms var(--hl-ease-out) both;
   }
@@ -416,6 +431,9 @@
   }
   .draft .body {
     flex: 1;
+    /* A short window trims the letter's end, never the Approve row. */
+    min-height: 0;
+    overflow: hidden;
     padding: 16px 0;
     color: var(--hl-text);
     font-size: 14px;
@@ -539,17 +557,11 @@
     animation: hzd-ring 500ms var(--hl-ease-out) both;
   }
 
-  .note {
-    margin-top: 12px;
-    color: var(--hl-text-muted);
-    font-size: 12.5px;
-  }
-
   /* ── Tablet and phone: the main panel alone, no cursor ── */
   @media (max-width: 860px) {
     .t-win {
       grid-template-columns: minmax(0, 1fr);
-      height: 420px;
+      height: 476px;
     }
     .side,
     .cur {
@@ -581,11 +593,23 @@
       display: none;
     }
     .t-win {
-      height: 460px;
-      border-radius: 10px;
+      height: 510px;
+      padding-top: 52px;
+      border-radius: 0 0 10px 10px;
+      background:
+        linear-gradient(var(--hl-border-subtle), var(--hl-border-subtle)) 0 51px / 100% 1px no-repeat,
+        var(--hl-surface);
     }
     .view {
       padding: 14px;
+    }
+    .draft .body {
+      padding: 10px 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .draft footer {
+      padding-top: 8px;
     }
     .act .b:not(.p) {
       display: none;

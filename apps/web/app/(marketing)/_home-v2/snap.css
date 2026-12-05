@@ -66,8 +66,11 @@ html:has(.hm.snap) {
   /* Taking turns needs a pause on a wide screen too (WCAG 2.2.2): the
      phone's button, in the stage's lower left corner. */
   @media (min-width: 900px) {
+    /* `top: auto`: features.css gives the pinned stage a sticky `top`, which
+       would shift it down once it is merely relative. */
     #features .fxk {
       position: relative;
+      top: auto;
     }
     #features .fxm {
       position: absolute;
@@ -192,9 +195,5 @@ html:has(.hm.snap) {
     flex: 1;
     min-height: 0;
     height: auto;
-  }
-  .tour .note {
-    flex: none;
-    margin-block: 8px 10px;
   }
 }

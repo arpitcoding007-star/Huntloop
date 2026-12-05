@@ -297,7 +297,6 @@ export function ProductTour() {
         score shows the facts behind it, each with its source; and a draft built from those facts waits for your approval.
         Companies and people are invented.
       </p>
-      <p className="note">Illustrative. Companies and people are invented.</p>
     </div>
   );
 }
