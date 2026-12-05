@@ -204,9 +204,16 @@ test.describe("the policy against real pages", () => {
     await page.goto(`/${ORG}/opportunities`);
     /* On a phone the filters sit behind "Filters (n)" (FilterFold). */
     const fold = page.getByRole("button", { name: /^Filters/ });
-    if (await fold.isVisible()) await fold.click();
-
     const filters = page.getByRole("group", { name: /filter by priority/i });
+    /* The fold is a toggle, and React replays a press made before
+       hydration, so a second press can close it again. Wait for the page to
+       settle, then press once. */
+    await page.waitForLoadState("networkidle");
+    if (await fold.isVisible()) {
+      await fold.click();
+      await expect(fold).toHaveAttribute("aria-expanded", "true");
+    }
+
     await filters.getByRole("button", { name: /hot/i }).click();
     await expect(filters.getByRole("button", { name: /hot/i })).toHaveAttribute(
       "aria-pressed",

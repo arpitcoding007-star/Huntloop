@@ -21,7 +21,14 @@ test("each differentiator responds", async ({ page }) => {
      brings it there. A demo plays only under a resting mouse, and a press
      holds it for 6s, so a toggle the test presses is never one autoplay
      already pressed. */
-  const pick = (name: string) => tiles.getByRole("list", { name: "What you get" }).getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  /* Reduced motion: a pick jumps instead of gliding, and nothing plays by
+     itself, so the stage cannot move on under a click. With motion, a click
+     that lands mid-glide hits the next benefit. */
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const pick = async (name: string) => {
+    await tiles.getByRole("list", { name: "What you get" }).getByRole("button", { name: new RegExp(`^${name}`) }).click();
+    await expect(tiles.locator(".fxp.on")).toHaveAttribute("aria-label", name);
+  };
   await pick("Scores you can question");
   await tiles.getByRole("button", { name: "Senior Accountant role" }).click();
   await tiles.getByRole("button", { name: "Series B in October" }).click();
@@ -43,7 +50,7 @@ test("each differentiator responds", async ({ page }) => {
 
   await pick("Learning it can prove");
   await tiles.getByRole("radio", { name: "A writing habit" }).click();
-  await expect(tiles.getByText("Switched off by itself")).toBeVisible();
+  await expect(tiles.getByText("Switched off by itself", { exact: true })).toBeVisible();
 });
 
 test("the loop waits for a person, then closes", async ({ page }) => {
