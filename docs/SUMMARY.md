@@ -65,6 +65,17 @@
 * [Outreach safety and compliance](security/outreach-compliance.md)
 * [Privacy and data handling](security/privacy.md)
 
+## Legal
+
+* [Legal and compliance](legal/README.md)
+  * [Compliance register](legal/compliance-register.md)
+  * [Laws by market](legal/markets.md)
+  * [Record of processing](legal/ropa.md)
+  * [Legitimate interests assessment](legal/legitimate-interests-assessment.md)
+  * [Data requests](legal/data-requests.md)
+  * [Incident response](legal/incident-response.md)
+  * [Compliance loop](legal/compliance-loop.md)
+
 ## Operations
 
 * [Deployment](operations/deployment.md)

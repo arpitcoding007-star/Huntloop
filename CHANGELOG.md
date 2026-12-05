@@ -105,6 +105,16 @@ ship from.
   dots dissolve, flow and settle into the next one.
 
 ### Fixed
+- **The privacy policy now names every service that receives personal
+  data.** Resend (Huntloop's own email) and Cloudflare Turnstile (the
+  sign-in bot check) were missing, and so were three of the seven cookies
+  (`hl-vision`, `hl_seen_*`, `hl-project-*`). It also says where data
+  is hosted (Sydney), covers the free domain check and US state privacy
+  rights, and no longer promises that deleted workspaces are removed
+  unless a retention period is set.
+- **The terms' paid-plans section was the wrong way round:** it would have
+  shown a "requires legal review" block the moment the page went live.
+  The terms also gain a section on ending the agreement and link the DPA.
 - Signing up from /find to buy something makes a buyer's workspace again
   and opens it on your requests. Since the two-screen onboarding, the
   "buy" choice was dropped and you got a seller's workspace.
@@ -136,6 +146,23 @@ ship from.
   the two-screen onboarding and no longer depend on each other.
 
 ### Added
+- **The rest of the legal set, drafted and gated.** A Data Processing
+  Agreement mapped clause by clause to GDPR Article 28, a sub-processor page,
+  a cookies and device-storage page, a page on how Huntloop uses AI, a
+  security page with a vulnerability disclosure policy, a data-requests page
+  for people who are not users, and a /legal index. Like the privacy policy
+  they stay unlinked and out of search until every fact and decision in
+  `lib/legal.ts` is supplied, and they mark each gap rather than guess.
+- **Data requests from non-users have a tool.** `npm run data-request -w
+  @huntloop/db` finds every workspace holding an address and its admins,
+  and exports, suppresses or erases with the same database functions the
+  product uses. Writes need `--confirm`.
+- **The legal pages check themselves.** Four new audit checks: LEGAL-PROC
+  fails when a vendor the code talks to is not on the sub-processor list,
+  LEGAL-COOKIES when a file writes a cookie the list does not name,
+  LEGAL-PAGES when a legal page is unlisted, ungated or behind sign-in, and
+  LEGAL-FRESH warns when the compliance register is over 90 days old. The
+  `/compliance-audit` command runs the quarterly review.
 - **Projects inside a workspace.** Keep separate efforts apart without a
   second workspace: each project has its own opportunities, companies,
   campaigns, sequences, sources, saved views, products and AI memory, while
@@ -213,6 +240,13 @@ ship from.
   `project_id` on project tables with a fill trigger and members-only row
   security; 0091 adds product profile fields; 0092 adds every
   `project_id` to the same-workspace reference guard.
+
+### Documentation
+- **docs/legal/**: a compliance register of every gap and what is waiting
+  on the owner or a lawyer, laws by market with sources, a record of
+  processing, a draft legitimate interests assessment, the data-request
+  and breach-response runbooks, and the compliance loop.
+
 
 ## [0.5.0] – 2026-12-01
 

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
+import { ScrollRegion } from "@huntloop/ui";
 import { legalIsComplete, missingLegalFacts } from "../../../lib/legal";
 import { SitePage } from "../_site/SiteChrome";
 
 /**
- * The chrome the three legal pages share.
+ * The chrome every legal page shares (lib/legal.ts LEGAL_PAGES).
  *
  * ── Why the draft banner is loud ─────────────────────────────────────────
  *
@@ -43,7 +44,8 @@ export function LegalPage({
           <p className="mt-2 text-ui leading-prose text-fg-secondary">
             Everything below describing what the software does is accurate and
             was checked against the source. {missing.length} fact
-            {missing.length === 1 ? "" : "s"} that only the business can supply
+            {missing.length === 1 ? "" : "s"} that only the business or its
+            lawyers can supply
             {missing.length === 1 ? " is" : " are"} still missing, and
             {missing.length === 1 ? " it is" : " they are"} marked in place
             rather than guessed. This page is excluded from search engines and
@@ -56,6 +58,53 @@ export function LegalPage({
     </SitePage>
   );
 }
+
+/** A plain table for the legal pages: header row, one row per item, scrolls sideways on a phone. */
+export function LegalTable({
+  label,
+  head,
+  rows,
+}: {
+  label: string;
+  head: string[];
+  rows: ReactNode[][];
+}) {
+  return (
+    <ScrollRegion label={label}>
+      <table className="mt-2 w-full border-collapse text-left text-ui">
+        <thead>
+          <tr className="border-b border-line">
+            {head.map((h) => (
+              <th key={h} scope="col" className="py-2 pr-4 font-medium text-fg">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i} className="border-b border-line-subtle align-top">
+              {row.map((cell, j) =>
+                j === 0 ? (
+                  <th key={j} scope="row" className="py-2.5 pr-4 font-medium text-fg-secondary">
+                    {cell}
+                  </th>
+                ) : (
+                  <td key={j} className="py-2.5 pr-4 text-fg-muted">
+                    {cell}
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </ScrollRegion>
+  );
+}
+
+/** An inline link in legal prose. */
+export const legalLink = "hl-focusable rounded-sm text-brand-text underline underline-offset-2";
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { IDENTITY, legalIsComplete } from "../../../lib/legal";
-import { Fact, LegalPage, Pending, Section } from "../legal/LegalPage";
+import { DECISIONS, IDENTITY, legalIsComplete } from "../../../lib/legal";
+import { Fact, LegalPage, Section } from "../legal/LegalPage";
 
 /**
  * Terms of service.
@@ -23,7 +23,7 @@ import { Fact, LegalPage, Pending, Section } from "../legal/LegalPage";
  */
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" updated="21 September 2026">
+    <LegalPage title="Terms of Service" updated="6 December 2026">
       <Section title="Who you are agreeing with">
         <p>
           These terms are between you and{" "}
@@ -142,7 +142,19 @@ export default function TermsPage() {
         </p>
         <p>
           Where your workspace contains personal data about third parties
-          (which it will), you are the controller and we are your processor.
+          (which it will), you are the controller and we are your processor,
+          and the{" "}
+          <Link
+            href="/legal/dpa"
+            className="hl-focusable rounded-sm text-brand-text underline underline-offset-2"
+          >
+            Data Processing Agreement
+          </Link>{" "}
+          forms part of these terms. As controller you are responsible for
+          having a lawful basis for the data you bring in or find, for
+          telling the people concerned where the law requires it, and for
+          answering their requests; the product gives you export, erasure and
+          suppression to do so.
         </p>
         <p>
           Huntloop&rsquo;s software, design and documentation remain ours.
@@ -150,22 +162,18 @@ export default function TermsPage() {
       </Section>
 
       <Section title="Paid plans">
-        {legalIsComplete() ? (
-          <p>
-            <Pending
-              what="billing, refund, cancellation and renewal terms"
-              why="No payment path exists in the product yet. Terms describing billing would describe something that does not happen."
-            />
-          </p>
-        ) : (
-          <p>
-            Huntloop currently has no payment path. Paid plans are shown on the
-            pricing page so you can see what is planned, and accounts are
-            created on the free plan. Billing, refund, cancellation and renewal
-            terms will be published here before anything can be purchased, and
-            nothing will be charged without a separate, explicit agreement.
-          </p>
-        )}
+        {/* Until December 2026 this condition was the wrong way round: the
+            page showed this paragraph while it was a draft, and would have
+            swapped it for a REQUIRES LEGAL REVIEW block the moment it went
+            live. The paragraph is true for as long as there is no payment
+            path, which docs/legal/compliance-register.md tracks. */}
+        <p>
+          Huntloop currently has no payment path. Paid plans are shown on the
+          pricing page so you can see what is planned, and accounts are
+          created on the free plan. Billing, refund, cancellation and renewal
+          terms will be published here before anything can be purchased, and
+          nothing will be charged without a separate, explicit agreement.
+        </p>
       </Section>
 
       <Section title="Availability, liability and changes">
@@ -174,15 +182,32 @@ export default function TermsPage() {
           uninterrupted, or that the AI&rsquo;s conclusions will be correct.
         </p>
         <p>
-          <Pending
+          <Fact
+            value={DECISIONS.liabilityCap}
             what="limitation of liability, indemnities and warranty disclaimers"
-            why="These have to be drafted against the governing law and the commercial model, and an incorrect limitation clause is often unenforceable in exactly the situation it was written for."
+            why="These have to be drafted against the governing law and the commercial model, and an incorrect limitation clause is often unenforceable in exactly the situation it was written for. Customers' indemnity for unlawful outreach they send belongs here too."
           />
         </p>
         <p>
           We may change these terms. Material changes will be notified before
           they take effect, and continuing to use Huntloop after that means you
           accept them.
+        </p>
+      </Section>
+
+      <Section title="Ending the agreement">
+        <p>
+          You can stop at any time by deleting your account or workspace. We
+          may suspend sending, or suspend or close an account, for a breach of
+          these terms or the Acceptable Use Policy, as that policy describes,
+          or where the law requires it. Where we can, we will tell you why and
+          give you the chance to export your data first.
+        </p>
+        <p>
+          What happens to the data afterwards is set out in the Data
+          Processing Agreement. The parts of these terms that by their nature
+          should survive the end of the agreement, such as liability and
+          governing law, do.
         </p>
       </Section>
 

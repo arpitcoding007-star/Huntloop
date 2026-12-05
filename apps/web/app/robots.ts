@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { legalIsComplete } from "../lib/legal";
+import { LEGAL_PAGES, legalIsComplete } from "../lib/legal";
 import { isExchangeEnabled } from "../lib/exchange/flag";
 import { siteUrl } from "../lib/site-url";
 
@@ -82,14 +82,15 @@ export default function robots(): MetadataRoute.Robots {
              deliberately-unpublished document still gets published. Each
              page carries `robots: noindex` as well, for crawlers that read
              the page rather than this file. */
-          ...(legalIsComplete() ? ["/privacy", "/terms", "/acceptable-use"] : []),
+          ...(legalIsComplete() ? LEGAL_PAGES.map((p) => p.path).concat("/legal$") : []),
         ],
         disallow: [
           "/kitchen-sink",
           "/auth/",
           "/welcome",
           "/*/",
-          ...(legalIsComplete() ? [] : ["/privacy", "/terms", "/acceptable-use"]),
+          /* Every page in LEGAL_PAGES, plus the /legal index. */
+          ...(legalIsComplete() ? [] : [...LEGAL_PAGES.map((p) => p.path), "/legal"]),
         ],
       },
     ],

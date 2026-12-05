@@ -905,7 +905,20 @@ function check(phase, id, title, ok, sev, detail) {
       .match(/"(\w+)"/g)
       ?.map((s) => s.slice(1, -1)) ?? [];
     const pendingAll = [...legal.matchAll(/^\s{2}(\w+):\s*PENDING,/gm)].map((m) => m[1]);
-    const missing = pendingAll.filter((f) => required.includes(f));
+
+    /* A named top-level block of lib/legal.ts, up to the bracket that closes
+       it at the start of a line. */
+    const block = (name) =>
+      legal.replace(/\r\n/g, "\n").match(new RegExp(`export const ${name}\\b[^=]*=\\s*[[{]([\\s\\S]*?)\\n[\\]}];`))?.[1] ?? "";
+    /* Every DECISIONS field is required (December 2026; lib/legal.ts says why). */
+    const decisionKeys = [...block("DECISIONS").matchAll(/^\s{2}(\w+):/gm)].map((m) => m[1]);
+    const missing = pendingAll.filter((f) => required.includes(f) || decisionKeys.includes(f));
+
+    /* The whole legal set, from the one list robots, the footer and the proxy
+       also read: the three original pages and everything under /legal. */
+    const legalPaths = [...block("LEGAL_PAGES").matchAll(/path:\s*"(\/[^"]+)"/g)].map((m) => m[1]);
+    const pageFile = (path) => `apps/web/app/(marketing)${path}/page.tsx`;
+    const noindexGate = /robots:\s*legalIsComplete\(\)\s*\?\s*undefined\s*:\s*\{\s*index:\s*false/;
 
     check(
       8,
@@ -941,13 +954,8 @@ function check(phase, id, title, ok, sev, detail) {
          proxy: the pages gate on `legalIsComplete()` in their `robots`
          metadata, robots.ts gates the same way, and the footer wraps the
          links in the same call. */
-      const gated = present.every((p) =>
-        /robots:\s*legalIsComplete\(\)\s*\?\s*undefined\s*:\s*\{\s*index:\s*false/.test(
-          read(`apps/web/app/(marketing)/${p}/page.tsx`) ?? "",
-        ),
-      );
-      const robotsGated =
-        /legalIsComplete\(\)/.test(robots) && /acceptable-use/.test(robots);
+      const gated = [...legalPaths, "/legal"].every((p) => noindexGate.test(read(pageFile(p)) ?? ""));
+      const robotsGated = /legalIsComplete\(\)/.test(robots) && /LEGAL_PAGES/.test(robots);
       const footerGated = /legalIsComplete\(\)\s*&&/.test(landing);
 
       check(
@@ -967,6 +975,128 @@ function check(phase, id, title, ok, sev, detail) {
               .filter(Boolean)
               .join("; ") +
             ".",
+      );
+    }
+
+    /*
+     * LEGAL-PAGES: every entry in LEGAL_PAGES is a real page carrying the
+     * noindex gate, and the request guard lets signed-out readers reach it.
+     * A page that exists but is left off the list is the other failure: it
+     * would be unlinked forever and escape LEGAL-02.
+     */
+    {
+      const proxy = proxySource();
+      const missingPage = legalPaths.filter((p) => !has(pageFile(p)));
+      const ungated = legalPaths.filter((p) => has(pageFile(p)) && !noindexGate.test(read(pageFile(p)) ?? ""));
+      const unlisted = walk("apps/web/app/(marketing)/legal")
+        .filter((f) => f.endsWith("/page.tsx"))
+        .map((f) => f.replace("apps/web/app/(marketing)", "").replace(/\/page\.tsx$/, ""))
+        .filter((p) => p !== "/legal" && !legalPaths.includes(p));
+      const guarded = ["/privacy", "/terms", "/acceptable-use", "/legal"].filter((p) => !proxy.includes(`"${p}"`));
+      const problems = [
+        missingPage.length ? `no page for ${missingPage.join(", ")}` : null,
+        ungated.length ? `no noindex gate on ${ungated.join(", ")}` : null,
+        unlisted.length ? `not in LEGAL_PAGES: ${unlisted.join(", ")}` : null,
+        guarded.length ? `proxy.ts does not let signed-out readers reach ${guarded.join(", ")}` : null,
+      ].filter(Boolean);
+      check(8, "LEGAL-PAGES", "Every legal page is listed, gated and publicly reachable", problems.length === 0, "fail", problems.join("; ") || null);
+    }
+
+    /*
+     * LEGAL-PROC: the sub-processor list matches the code.
+     *
+     * Added in December 2026, when Resend and Cloudflare Turnstile were found
+     * receiving personal data with no row in PROCESSORS. Three ways a row can
+     * be missing or stale, each checked against the code:
+     *   · a row whose evidence file no longer exists;
+     *   · a provider adapter or CRM integration no row cites;
+     *   · an API host in the source that maps to no row and is not a public
+     *     data source. An unknown `api.*` host is how a new vendor arrives.
+     */
+    {
+      const processors = block("PROCESSORS");
+      const evidence = [...processors.matchAll(/evidence:\s*"([^"]+)"/g)].map((m) => m[1]);
+      const names = [...processors.matchAll(/name:\s*"([^"]+)"/g)].map((m) => m[1]).join(" | ");
+      const stale = evidence.filter((e) => !has(e));
+      const integrations = [
+        ...walk("packages/providers/src/adapters"),
+        ...walk("packages/crm/src").filter((f) => /hubspot|salesforce|pipedrive|attio/i.test(f)),
+      ].filter((f) => f.endsWith(".ts") && !/\.test\.ts$/.test(f));
+      const uncited = integrations.filter((f) => !evidence.some((e) => f === e || f.startsWith(`${e}/`)));
+
+      /* Host → the PROCESSORS name it belongs to. PUBLIC_SOURCES are pages
+         and APIs Huntloop reads as public data (job boards); they receive no
+         personal data from us. */
+      const HOSTS = {
+        "api.apollo.io": "Apollo", "app.apollo.io": "Apollo",
+        "api.hunter.io": "Hunter", "api.zerobounce.net": "ZeroBounce",
+        "api.hubapi.com": "HubSpot", "app.hubspot.com": "HubSpot",
+        "api.resend.com": "Resend", "api.inngest.com": "Inngest",
+        "api.anthropic.com": "Anthropic", "challenges.cloudflare.com": "Cloudflare",
+        "eu.i.posthog.com": "PostHog", "us.i.posthog.com": "PostHog",
+        "gmail.googleapis.com": "Google", "graph.microsoft.com": "Microsoft",
+      };
+      const PUBLIC_SOURCES = ["api.ashbyhq.com", "api.lever.co", "boards-api.greenhouse.io", "api.workable.com"];
+      const sources = [
+        ...walk("packages").filter((f) => f.includes("/src/")),
+        ...walk("apps/web/lib"),
+        ...walk("apps/web/app"),
+      ].filter((f) => /\.(ts|tsx|mjs)$/.test(f) && !/\.test\.tsx?$|\/fixtures?\/|\/scripts\//.test(f));
+      const hosts = new Set();
+      for (const f of sources) {
+        for (const m of stripComments(read(f) ?? "").matchAll(/https:\/\/((?:api|app)\.[a-z0-9.-]+|challenges\.cloudflare\.com|[a-z]{2}\.i\.posthog\.com)/g)) hosts.add(m[1]);
+      }
+      /* Huntloop's own hosts and reserved example domains are not vendors. */
+      const own = (h) => /huntloop|\.(example|test|local|invalid)$/.test(h);
+      const undisclosed = [...hosts].filter(
+        (h) => !own(h) && !PUBLIC_SOURCES.includes(h) && !(HOSTS[h] && names.includes(HOSTS[h])),
+      );
+
+      const problems = [
+        stale.length ? `evidence path missing: ${stale.join(", ")}` : null,
+        uncited.length ? `integration with no PROCESSORS row: ${uncited.join(", ")}` : null,
+        undisclosed.length ? `outbound host not disclosed (add a PROCESSORS row, or PUBLIC_SOURCES if it receives no personal data): ${undisclosed.join(", ")}` : null,
+      ].filter(Boolean);
+      check(8, "LEGAL-PROC", "The sub-processor list matches the integrations in the code", problems.length === 0, "fail", problems.join("; ") || null);
+    }
+
+    /*
+     * LEGAL-COOKIES: every file that writes a cookie is named in a COOKIES
+     * row's evidence. Added when the list said four cookies and the code set
+     * seven. A new cookie in an existing file passes this check, so the
+     * trigger list in docs/legal/compliance-loop.md still applies.
+     */
+    {
+      const cookies = block("COOKIES");
+      const cited = [...cookies.matchAll(/"((?:apps|packages)\/[^"]+)"/g)].map((m) => m[1]);
+      const writers = [...walk("apps/web"), ...walk("packages").filter((f) => f.includes("/src/"))]
+        .filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.tsx?$|\/e2e/.test(f))
+        .filter((f) => /cookies\(\)\)\.set\(|store\.set\(|document\.cookie\s*=|\.cookies\.set\(|cookieStore\.set|setAll\s*[:(]/.test(stripComments(read(f) ?? "")));
+      const unlisted = writers.filter((f) => !cited.includes(f));
+      check(
+        8,
+        "LEGAL-COOKIES",
+        "Every file that writes a cookie is disclosed in lib/legal.ts COOKIES",
+        unlisted.length === 0,
+        "fail",
+        unlisted.length ? `Writes a cookie but no COOKIES row cites it: ${unlisted.join(", ")}. Add the cookie (or the file to its row's evidence) and say why it is strictly necessary.` : null,
+      );
+    }
+
+    /* LEGAL-FRESH: the compliance register has been reviewed within 90 days. */
+    {
+      const register = read("docs/legal/compliance-register.md") ?? "";
+      const reviewed = register.match(/Last reviewed:\*\*\s*(\d{4}-\d{2}-\d{2})/)?.[1];
+      const age = reviewed ? (Date.now() - Date.parse(`${reviewed}T00:00:00Z`)) / 86_400_000 : Infinity;
+      check(
+        8,
+        "LEGAL-FRESH",
+        "The compliance register was reviewed in the last 90 days",
+        age <= 90,
+        "warn",
+        reviewed
+          ? `Last reviewed ${reviewed}, ${Math.floor(age)} days ago. Run /compliance-audit (docs/legal/compliance-loop.md).`
+          : "docs/legal/compliance-register.md is missing or has no 'Last reviewed' date.",
       );
     }
   }

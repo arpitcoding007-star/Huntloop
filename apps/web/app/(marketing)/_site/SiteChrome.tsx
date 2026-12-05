@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark, Button, ThemeToggle } from "@huntloop/ui";
 import { VERSION } from "../../../lib/changelog.generated";
-import { IDENTITY, legalIsComplete } from "../../../lib/legal";
+import { IDENTITY, LEGAL_PAGES, legalIsComplete } from "../../../lib/legal";
 import type { ContinueTarget } from "../../../lib/data/destination";
 import type { UseCase } from "../for/use-cases";
 import { MobileNav } from "../MobileNav";
@@ -199,14 +199,13 @@ export function SiteFooter({ home = false, sections = SECTIONS }: { home?: boole
               that we have a policy in force. */}
           {legalIsComplete() && (
             <FooterColumn label="Legal">
-              <Link href="/privacy" className={footerLink}>
-                Privacy
-              </Link>
-              <Link href="/terms" className={footerLink}>
-                Terms
-              </Link>
-              <Link href="/acceptable-use" className={footerLink}>
-                Acceptable use
+              {LEGAL_PAGES.filter((p) => p.footer).map((p) => (
+                <Link key={p.path} href={p.path} className={footerLink}>
+                  {p.label}
+                </Link>
+              ))}
+              <Link href="/legal" className={footerLink}>
+                All legal
               </Link>
             </FooterColumn>
           )}

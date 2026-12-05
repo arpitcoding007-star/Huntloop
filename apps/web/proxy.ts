@@ -98,6 +98,10 @@ const PUBLIC_PREFIXES = [
   "/privacy",
   "/terms",
   "/acceptable-use",
+  /* The rest of the legal set (lib/legal.ts LEGAL_PAGES): the DPA, the
+     sub-processor list, cookies, AI, security and data requests. Read by
+     procurement teams and by people who are not users, so for the same reason. */
+  "/legal",
   /* The public changelog: release notes for anyone, signed in or not. */
   "/changelog",
   /* Generated images, which have no file extension and so are not excluded
@@ -145,6 +149,7 @@ const SERVED_WHILE_NOT_READY = [
   "/privacy",
   "/terms",
   "/acceptable-use",
+  "/legal",
   "/for",
   "/compare",
   "/opengraph-image",

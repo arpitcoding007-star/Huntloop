@@ -1,6 +1,7 @@
-import { COOKIES, IDENTITY, PROCESSORS, PROSPECT_FIELDS, legalIsComplete } from "../../../lib/legal";
+import Link from "next/link";
+import { COOKIES, DECISIONS, HOSTING, IDENTITY, PROCESSORS, PROSPECT_FIELDS, legalIsComplete } from "../../../lib/legal";
 import { ScrollRegion } from "@huntloop/ui";
-import { Fact, LegalPage, Pending, Section } from "../legal/LegalPage";
+import { Fact, LegalPage, Pending, Section, legalLink } from "../legal/LegalPage";
 
 /**
  * The privacy notice.
@@ -21,7 +22,7 @@ import { Fact, LegalPage, Pending, Section } from "../legal/LegalPage";
  */
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="21 September 2026">
+    <LegalPage title="Privacy Policy" updated="6 December 2026">
       <Section title="Who is responsible for your data">
         <p>
           Huntloop is operated by{" "}
@@ -149,6 +150,18 @@ export default function PrivacyPolicyPage() {
         </p>
       </Section>
 
+      <Section title="If you use the free check on our website">
+        <p>
+          When you type a company&rsquo;s domain into the website before
+          signing up, we store the domain and the research result, plus a
+          salted one-way hash of where the request came from so one source
+          cannot overload the service. We never store your IP address
+          itself. Results expire after 30 days, and attempt records after two
+          days. The legal basis is our legitimate interest in offering the
+          check and keeping it from being abused.
+        </p>
+      </Section>
+
       <Section title="Who else sees it">
         <p>
           The list below is complete and is generated from the integrations
@@ -182,25 +195,42 @@ export default function PrivacyPolicyPage() {
           </table>
         </ScrollRegion>
         <p>
-          We do not sell personal data, we run no advertising and we have no
+          We do not sell personal data or share it for cross-context
+          behavioural advertising, we run no advertising and we have no
           advertising trackers. Our AI provider does not train models on data
-          sent through the API.{" "}
-          {!legalIsComplete() && (
-            <Pending
-              what="data processing agreements"
-              why="Each processor above needs a signed DPA, and each US-hosted one needs a documented transfer mechanism, before this section can be relied on."
-            />
-          )}
+          sent through the API. How Huntloop uses AI is set out on{" "}
+          <Link href="/legal/ai" className={legalLink}>its own page</Link>. Our
+          commitments to customers as their processor are in the{" "}
+          <Link href="/legal/dpa" className={legalLink}>Data Processing Agreement</Link>.
+        </p>
+      </Section>
+
+      <Section title="Where it is stored">
+        <p>
+          Huntloop&rsquo;s database is hosted by {HOSTING.database}, and the
+          application runs on {HOSTING.functions}. Some of the services above
+          are in the United States. If you are in the EU, the UK or another
+          place that restricts sending personal data abroad, your data is
+          transferred under:{" "}
+          <Fact
+            value={DECISIONS.transferMechanism}
+            what="international transfer mechanism"
+            why="Australia has no EU adequacy decision, so a transfer mechanism (normally the Standard Contractual Clauses and the UK Addendum) is needed and has to be named here."
+          />
         </p>
       </Section>
 
       <Section title="Cookies">
         <p>
-          Huntloop sets four cookies and all four are strictly necessary. There
-          is no analytics cookie, no advertising cookie and no third-party
-          storage on your device. Our product analytics runs entirely on the
-          server and our error monitoring sets nothing. This is why you are not
-          being shown a consent banner: there is nothing to consent to.
+          Huntloop sets {COOKIES.length} cookies. Each one keeps you signed in
+          and safe or remembers a choice you made on the page. There is no
+          analytics cookie, no advertising cookie and no third-party tracking
+          on your device. Our product analytics runs entirely on the server
+          and our error monitoring sets nothing. This is why you are not being
+          shown a consent banner: there is nothing that needs consent. The
+          full list, including the browser storage the app uses for layout
+          choices, is on the{" "}
+          <Link href="/legal/cookies" className={legalLink}>cookies page</Link>.
         </p>
         <ScrollRegion label="Cookies this site sets">
           <table className="mt-2 w-full border-collapse text-left text-ui">
@@ -233,7 +263,13 @@ export default function PrivacyPolicyPage() {
       <Section title="How long we keep it">
         <p>
           Workspace data is kept while the workspace exists. A deleted
-          workspace is retained for a recovery period and then removed.
+          workspace is kept for{" "}
+          <Fact
+            value={DECISIONS.deletedWorkspaceRetention}
+            what="retention period for deleted workspaces"
+            why="Deleted workspaces are removed only where the deployment sets WORKSPACE_PURGE_DAYS (minimum 30). Until that is set and this period is stated, the honest description is that they are kept."
+          />{" "}
+          so it can be recovered from a mistake, and then removed.
         </p>
         <p>
           Contact details for prospects have a retention window each customer
@@ -255,7 +291,19 @@ export default function PrivacyPolicyPage() {
             why="Same address as above."
           />
           . Huntloop users can export and delete without asking, from Settings →
-          Data &amp; privacy.
+          Data &amp; privacy. Everyone else, and anyone who prefers to ask,
+          can follow the steps on the{" "}
+          <Link href="/legal/data-requests" className={legalLink}>data requests page</Link>.
+        </p>
+        <p>
+          If you live in a US state with a consumer privacy law, such as
+          California, you have rights to know, correct and delete, and to opt
+          out of the sale or sharing of personal information. Huntloop does
+          not sell or share personal information in that sense, does not use
+          sensitive personal information to infer characteristics, and will
+          not treat you differently for using any of these rights. Use the
+          same address to make a request, or authorise someone to make it for
+          you.
         </p>
         <p>
           You also have the right to complain to a supervisory authority.{" "}
