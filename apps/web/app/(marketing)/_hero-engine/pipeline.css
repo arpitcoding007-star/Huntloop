@@ -1,0 +1,703 @@
+/* The Intelligence Engine hero, second direction (preview; HeroPipeline.tsx).
+   Scoped under `.hm .hzl`, so nothing here reaches the live hero. Colours are
+   packages/ui tokens only: the brand blue on the site ground, either theme. */
+
+.hm .hzl {
+  padding-top: clamp(24px, 5vh, 56px);
+  padding-bottom: clamp(32px, 5vh, 56px);
+  overflow: clip;
+
+  /* ── The words ── */
+  .hx {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(12px, 2vh, 18px);
+    text-align: center;
+  }
+  .hx h1 {
+    max-width: 17ch;
+    font-size: clamp(36px, min(4.4vw, 7vh), 64px);
+  }
+  .hx h1 em {
+    color: var(--hl-brand-vivid);
+    font-style: normal;
+  }
+  .hx p {
+    max-width: 38em;
+    font-size: clamp(16px, 1.3vw, 18px);
+    color: var(--hl-text-secondary);
+    text-wrap: balance;
+  }
+
+  /* ── The engine ── */
+  .p-pipe {
+    margin-top: clamp(56px, 8vh, 76px);
+  }
+  .stage {
+    position: relative;
+  }
+  .canvas {
+    position: relative;
+  }
+  .canvas > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .canvas svg :is(line, path, ellipse, circle, rect) {
+    vector-effect: non-scaling-stroke;
+  }
+  .canvas svg .mark {
+    vector-effect: none;
+  }
+
+  /* Gradients */
+  .s1 {
+    stop-color: var(--hl-brand-vivid);
+    stop-opacity: 0.24;
+  }
+  .s0 {
+    stop-color: var(--hl-brand-vivid);
+    stop-opacity: 0.03;
+  }
+  .s2 {
+    stop-color: var(--hl-brand-vivid);
+    stop-opacity: 0.13;
+  }
+  .h1 {
+    stop-color: var(--hl-brand-vivid);
+    stop-opacity: 0.13;
+  }
+  .h0 {
+    stop-color: var(--hl-brand-vivid);
+    stop-opacity: 0;
+  }
+  .b0 {
+    stop-color: var(--hl-brand-vivid);
+    stop-opacity: 0;
+  }
+  .b1 {
+    stop-color: var(--hl-brand-vivid);
+    stop-opacity: 1;
+  }
+  .halo {
+    fill: url(#pp-halo);
+  }
+
+  /* Signals in */
+  .stm {
+    fill: none;
+    stroke: var(--hl-text-muted);
+    stroke-width: 0.8;
+    opacity: 0.24;
+  }
+  .sdot {
+    fill: var(--hl-text-secondary);
+  }
+  .sdot.p-k {
+    fill: var(--hl-brand-vivid);
+  }
+
+  /* Beam, fan, drops */
+  .beam {
+    stroke: var(--hl-brand-vivid);
+    stroke-width: 1.25;
+    opacity: 0.5;
+  }
+  .beam.flow {
+    stroke-width: 2;
+    stroke-dasharray: 2 16;
+    opacity: 0.9;
+    animation: hzl-flow 1.2s linear infinite;
+  }
+  .fan {
+    fill: none;
+    stroke: var(--hl-brand-vivid);
+    stroke-width: 1;
+    opacity: 0.4;
+  }
+  .drop {
+    fill: var(--hl-text-muted);
+  }
+
+  /* Lenses */
+  .p-lead {
+    stroke: var(--hl-border-strong);
+    stroke-width: 1;
+  }
+  .ln .rim,
+  .core .rim {
+    fill: none;
+    stroke: var(--hl-brand-vivid);
+    stroke-width: 1;
+    opacity: 0.28;
+  }
+  .ln .glass {
+    fill: url(#pp-lens);
+    stroke: var(--hl-brand-vivid);
+    stroke-width: 1;
+    stroke-opacity: 0.55;
+    transition: stroke-opacity 300ms var(--hl-ease-out);
+  }
+  .ln .tex {
+    opacity: 0.6;
+    transition: opacity 300ms var(--hl-ease-out);
+  }
+  .ln :is(.p-lead, .glass, .tex) {
+    transition:
+      opacity 300ms var(--hl-ease-out),
+      stroke 300ms var(--hl-ease-out);
+  }
+  .ln.on .glass {
+    stroke-opacity: 1;
+    stroke-width: 1.75;
+  }
+  .ln.on .tex {
+    opacity: 1;
+  }
+  .ln.on .p-lead {
+    stroke: var(--hl-brand-vivid);
+  }
+  .tex .d {
+    fill: var(--hl-text-muted);
+    opacity: 0.6;
+  }
+  .tex .d.hit {
+    fill: var(--hl-brand-vivid);
+    opacity: 1;
+  }
+  .tex .ev rect {
+    fill: var(--hl-brand-vivid);
+    fill-opacity: 0.14;
+    stroke: var(--hl-brand-vivid);
+    stroke-opacity: 0.5;
+  }
+  .tex .ev line {
+    stroke: var(--hl-brand-vivid);
+    stroke-opacity: 0.6;
+  }
+  .tex .ev.hit rect {
+    fill-opacity: 0.35;
+  }
+  .tex .gr {
+    stroke: var(--hl-brand-vivid);
+    stroke-width: 0.6;
+    opacity: 0.28;
+  }
+  .tex .cx {
+    fill: none;
+    stroke: var(--hl-brand-vivid);
+  }
+  .tex .cv {
+    fill: none;
+    stroke: var(--hl-brand-vivid);
+    opacity: 0.5;
+  }
+
+  /* The core: the mark */
+  .core .p-ring {
+    fill: none;
+    stroke: var(--hl-brand-vivid);
+    stroke-width: 1.5;
+    transition: stroke-width 300ms var(--hl-ease-out);
+  }
+  .core .p-ring.in {
+    opacity: 0.45;
+  }
+  .core.on .p-ring {
+    stroke-width: 2.5;
+  }
+  .core .mark {
+    fill: none;
+    stroke: var(--hl-text);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .core.on .mark {
+    animation: hzl-draw 900ms var(--hl-ease-out);
+  }
+  .core .mdot {
+    fill: var(--hl-brand-vivid);
+  }
+
+  /* Pulse and the way back */
+  .pl {
+    transition: opacity 250ms var(--hl-ease-out);
+  }
+  .pls {
+    stroke: url(#pp-beam);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .plh,
+  .fbd {
+    fill: var(--hl-brand-vivid);
+    filter: drop-shadow(0 0 5px var(--hl-brand-vivid));
+  }
+  .loop {
+    fill: none;
+    stroke: var(--hl-brand-vivid);
+    stroke-width: 1.25;
+    stroke-dasharray: 3 6;
+  }
+  .loop.back {
+    opacity: 0.16;
+  }
+  .loop.front {
+    opacity: 0.6;
+  }
+  .arw {
+    fill: none;
+    stroke: var(--hl-brand-vivid);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  /* ── Stage labels, on the leader lines ── */
+  .sl {
+    position: absolute;
+    top: calc(56 / 440 * 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    color: var(--hl-text-muted);
+    font-size: 12.5px;
+    line-height: 1.3;
+    white-space: nowrap;
+    transform: translate(-50%, -100%);
+  }
+  .sl .p-nm {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--hl-text);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .sl svg {
+    width: 16px;
+    height: 16px;
+    color: var(--hl-text-muted);
+    transition: color 300ms var(--hl-ease-out);
+  }
+  .sl .p-ct b {
+    color: var(--hl-text-secondary);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sl:hover .p-nm,
+  .sl.on svg,
+  .sl[aria-pressed="true"] svg {
+    color: var(--hl-brand-vivid);
+  }
+  .sl.on .p-ct b,
+  .sl[aria-pressed="true"] .p-ct b {
+    color: var(--hl-brand-text);
+  }
+
+  /* A pinned stage holds its lens; the others step back */
+  &:has(.p-pipe[data-pin]) .ln {
+    opacity: 0.35;
+    transition: opacity 300ms var(--hl-ease-out);
+  }
+  .p-pipe[data-pin="discover"] .ln-discover,
+  .p-pipe[data-pin="research"] .ln-research,
+  .p-pipe[data-pin="qualify"] .ln-qualify,
+  .p-pipe[data-pin="outreach"] .ln-outreach {
+    opacity: 1;
+  }
+  .p-pipe[data-pin] .ln:is(.ln-discover, .ln-research, .ln-qualify, .ln-outreach) .glass {
+    stroke-opacity: 0.9;
+  }
+
+  /* ── Learn and adapt, on the floor ── */
+  .lb {
+    position: absolute;
+    top: calc(398 / 440 * 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: 8px 16px;
+    border: 1px solid var(--hl-border-default);
+    border-radius: 10px;
+    background: var(--hl-site-ground);
+    color: var(--hl-text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    transition: border-color 300ms var(--hl-ease-out);
+  }
+  .lb .p-nm {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--hl-text);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .lb svg {
+    width: 15px;
+    height: 15px;
+    color: var(--hl-text-muted);
+    transition: color 300ms var(--hl-ease-out);
+  }
+  .lb.on {
+    border-color: var(--hl-brand-border);
+  }
+  .lb.on svg {
+    color: var(--hl-brand-vivid);
+  }
+
+  /* ── Signals list (left) ── */
+  .kinds {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--hl-text-muted);
+    font-size: 13.5px;
+    transform: translateY(-50%);
+  }
+  .kinds .p-hd {
+    margin-bottom: 4px;
+    color: var(--hl-text);
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .kinds li:not(.p-hd) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 300ms var(--hl-ease-out);
+  }
+  .kinds li:not(.p-hd)::before {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--hl-border-strong);
+    content: "";
+    transition: background 300ms var(--hl-ease-out);
+  }
+  .kinds li.on {
+    color: var(--hl-text);
+  }
+  .kinds li.on::before {
+    background: var(--hl-brand-vivid);
+  }
+  .kinds .more::before {
+    visibility: hidden;
+  }
+
+  /* ── The opportunity (right) ── */
+  .p-card {
+    position: absolute;
+    top: calc(232 / 440 * 100%);
+    right: 0;
+    width: calc(250 / 1200 * 100%);
+    min-width: 250px;
+    padding: 16px 18px;
+    border: 1px solid var(--hl-border-default);
+    border-radius: 12px;
+    background: var(--hl-slab);
+    transform: translateY(-50%);
+  }
+  .p-card .p-tg {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--hl-brand-text);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .p-card svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+  .p-card h3 {
+    margin-top: 6px;
+    color: var(--hl-text);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .p-card ul {
+    margin-top: 8px;
+  }
+  .p-card li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 0;
+    border-top: 1px solid var(--hl-border-subtle);
+    color: var(--hl-text-secondary);
+    font-size: 13.5px;
+  }
+  .p-card li svg {
+    color: var(--hl-text-muted);
+  }
+  .p-card .scr span {
+    flex: 1;
+  }
+  .p-card .sv {
+    min-width: 40px;
+    padding: 2px 8px;
+    border: 1px solid var(--hl-brand-border);
+    border-radius: 7px;
+    background: var(--hl-brand-surface);
+    color: var(--hl-brand-text);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-card .dr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 9px;
+    border-top: 1px solid var(--hl-border-subtle);
+    color: var(--hl-text-muted);
+    font-size: 12.5px;
+  }
+  .p-card .dr::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--hl-warning, var(--hl-brand-vivid));
+    content: "";
+  }
+  .p-card.fl :is(h3, li span, .sv) {
+    animation: hzl-in 420ms var(--hl-ease-out);
+  }
+
+  /* ── The cycle ── */
+  .cyc {
+    display: grid;
+    grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto auto;
+    align-items: center;
+    gap: 8px 24px;
+    margin-top: clamp(20px, 3vh, 32px);
+    padding: 12px 14px 12px 20px;
+    border: 1px solid var(--hl-border-subtle);
+    border-radius: 12px;
+  }
+  .cyc p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cyc svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    color: var(--hl-text-muted);
+  }
+  .cyc .cy {
+    padding-right: 24px;
+    border-right: 1px solid var(--hl-border-subtle);
+    font-size: 17px;
+  }
+  .cyc .cy b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .cyc .it > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .cyc .it b {
+    color: var(--hl-text);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .cyc .it span span {
+    color: var(--hl-text-muted);
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .cyc .it:first-of-type svg {
+    color: var(--hl-score-excellent-text, var(--hl-brand-vivid));
+  }
+  .cyc .p-nx {
+    padding: 7px 12px;
+    border: 1px solid var(--hl-brand-border);
+    border-radius: 8px;
+    background: var(--hl-brand-surface);
+    color: var(--hl-brand-text);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .cyc .pz {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    color: var(--hl-text-muted);
+  }
+  .cyc .pz:hover {
+    background: var(--hl-surface-hover);
+    color: var(--hl-text);
+  }
+  .cyc .pz svg {
+    width: 15px;
+    height: 15px;
+    color: inherit;
+  }
+  .cyc.fl :is(.p-now, .it span span, .p-nx) {
+    animation: hzl-in 420ms var(--hl-ease-out);
+  }
+
+  /* ── Below desktop: the lenses fill the width, the card and cycle stack ── */
+  @media (max-width: 1099.98px) {
+    .kinds,
+    .fan {
+      display: none;
+    }
+    .stage {
+      overflow: hidden;
+      padding-top: 64px;
+      margin-top: -64px;
+    }
+    /* Crop to the lenses (x 250–960 of 1200). */
+    .canvas {
+      width: calc(1200 / 710 * 100%);
+      margin-left: calc(-250 / 710 * 100%);
+    }
+    .p-card {
+      position: static;
+      width: auto;
+      max-width: 440px;
+      min-width: 0;
+      margin: 20px auto 0;
+      transform: none;
+    }
+    .cyc {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .cyc .cy {
+      grid-column: 1 / 2;
+      border-right: 0;
+    }
+    .cyc .p-nx {
+      grid-column: 2 / 3;
+      justify-self: start;
+    }
+    .cyc .pz {
+      grid-column: 3 / 4;
+      justify-self: end;
+    }
+    .cyc .it {
+      grid-row: 2;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hx .row {
+      width: 100%;
+    }
+    .hx .btn {
+      flex: 1;
+      padding: 0 8px;
+      font-size: 15px;
+    }
+    .sl {
+      padding: 2px;
+      font-size: 10.5px;
+    }
+    .sl .p-nm {
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11.5px;
+    }
+    .sl svg {
+      width: 14px;
+      height: 14px;
+    }
+    .sl :is(.ds, .u) {
+      display: none;
+    }
+    .lb {
+      padding: 5px 10px;
+      font-size: 10.5px;
+    }
+    .lb .p-nm {
+      font-size: 12px;
+    }
+    /* Rows between hairlines, no box (owner: few boxes on phones). */
+    .cyc {
+      grid-template-columns: 1fr auto auto;
+      gap: 0 12px;
+      padding: 0;
+      border: 0;
+      border-top: 1px solid var(--hl-border-subtle);
+      border-radius: 0;
+    }
+    .cyc .cy,
+    .cyc .p-nx,
+    .cyc .pz {
+      grid-row: 1;
+      margin: 10px 0;
+    }
+    .cyc .cy {
+      grid-column: 1;
+    }
+    .cyc .p-nx {
+      grid-column: 2;
+    }
+    .cyc .pz {
+      grid-column: 3;
+    }
+    .cyc .it {
+      grid-row: auto;
+      grid-column: 1 / -1;
+      padding: 10px 0;
+      border-top: 1px solid var(--hl-border-subtle);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .beam.flow,
+    .core.on .mark,
+    .p-card.fl :is(h3, li span, .sv),
+    .cyc.fl :is(.p-now, .it span span, .p-nx) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes hzl-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+@keyframes hzl-draw {
+  from {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hzl-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}

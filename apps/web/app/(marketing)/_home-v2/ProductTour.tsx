@@ -1,0 +1,303 @@
+"use client";
+
+import { BrandMark } from "@huntloop/ui";
+import { Building2, Gem, GraduationCap, Pause, Play, Send, Target } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+/**
+ * The home hero's product tour, after dub.co's hero:
+ * the words stay still, and under them the real workspace plays itself.
+ *
+ *   Needs you   companies with a dated, sourced reason arrive in the list
+ *   Evidence    the cursor opens the score: every point shows its source
+ *   Outreach    a draft cites those facts and waits on Approve, never "Sent"
+ *
+ * Each tab is a scene of timed steps; the tour moves on by itself and the
+ * tabs jump to a scene. A drawn cursor glides to whatever the step points at.
+ * Plain elements and CSS motion: no canvas. It waits off screen, in a hidden
+ * tab and when paused. Reduced motion shows each scene's last frame and
+ * leaves the tabs to the visitor. Every company and person is invented.
+ */
+
+type SceneKey = "needs" | "evidence" | "outreach";
+const SCENES: { key: SceneKey; label: string; steps: number[] }[] = [
+  { key: "needs", label: "Needs you", steps: [450, 500, 500, 900, 2200] },
+  { key: "evidence", label: "Evidence", steps: [1000, 280, 600, 3000, 900] },
+  { key: "outreach", label: "Outreach", steps: [600, 750, 750, 750, 900, 1700, 2600] },
+];
+
+const ROWS = [
+  { name: "Halden Health", reason: "Hiring a Head of Finance", source: "Job post · 3 days ago", score: 92 },
+  { name: "Orbitline", reason: "Raised a Series B", source: "Press release · yesterday", score: 90 },
+  { name: "Tallis Group", reason: "Named a new CRO", source: "Company blog · 4 days ago", score: 88 },
+];
+const FACTS = [
+  { n: 1, text: "First finance hire, posted 3 days ago", source: "careers.haldenhealth.com" },
+  { n: 2, text: "Closed a $24M round yesterday", source: "Press release" },
+  { n: 3, text: "Runs month-end on spreadsheets", source: "Job post, line 14" },
+];
+const BARS = [
+  { label: "Fit", value: 94 },
+  { label: "Timing", value: 97 },
+  { label: "Reach", value: 81 },
+];
+const DRAFT = [
+  <>
+    Hi Dana, saw Halden is hiring its first Head of Finance<sup>1</sup>.
+  </>,
+  <>
+    With the $24M round closed yesterday<sup>2</sup>, reporting usually comes first.
+  </>,
+  <>We help finance teams at your stage close the month in under five days.</>,
+  <>Worth a short call next week?</>,
+];
+const NAV = [
+  { key: "needs", label: "Needs you", Icon: Target },
+  { key: "opps", label: "Opportunities", Icon: Gem },
+  { key: "companies", label: "Companies", Icon: Building2 },
+  { key: "outreach", label: "Outreach", Icon: Send },
+  { key: "learn", label: "Learn", Icon: GraduationCap },
+] as const;
+
+export function ProductTour() {
+  const [scene, setScene] = useState(0);
+  const [step, setStep] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [inView, setInView] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const winRef = useRef<HTMLDivElement>(null);
+  const cursorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mq.matches) {
+      setReduced(true);
+      setStep(SCENES[0].steps.length - 1);
+    }
+    const el = rootRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(Boolean(e?.isIntersecting)));
+    io.observe(el);
+    const vis = () => setInView(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", vis);
+    };
+  }, []);
+
+  // The clock: one step at a time, then the next scene.
+  useEffect(() => {
+    if (paused || reduced || !inView) return;
+    const steps = SCENES[scene].steps;
+    const t = window.setTimeout(() => {
+      if (step < steps.length - 1) setStep(step + 1);
+      else {
+        setScene((scene + 1) % SCENES.length);
+        setStep(0);
+      }
+    }, steps[step]);
+    return () => clearTimeout(t);
+  }, [scene, step, paused, reduced, inView]);
+
+  const key = SCENES[scene].key;
+  const rows = key === "needs" ? Math.min(step, 3) : 3;
+  const selected = key === "evidence";
+  const pressed = key === "evidence" && step === 1;
+  const panel = key === "evidence" && step >= 2;
+  const facts = key === "evidence" && step >= 3;
+  const lines = key === "outreach" ? Math.min(step, 4) : 0;
+  const approve = key === "outreach" && step >= 5;
+  const reply = key === "outreach" && step >= 6;
+  const target =
+    key === "needs" ? (step >= 4 ? "row" : "rest") : key === "evidence" ? (step >= 3 ? "fact" : "score") : step >= 5 ? "approve" : "draft";
+
+  // The cursor glides to whatever this step points at.
+  useLayoutEffect(() => {
+    const win = winRef.current;
+    const cur = cursorRef.current;
+    if (!win || !cur) return;
+    const place = () => {
+      const t = win.querySelector<HTMLElement>(`[data-c="${target}"]`);
+      const w = win.getBoundingClientRect();
+      if (!t) {
+        cur.style.transform = `translate(${w.width - 60}px, ${w.height - 40}px)`;
+        return;
+      }
+      const r = t.getBoundingClientRect();
+      cur.style.transform = `translate(${Math.round(r.left - w.left + r.width * 0.6)}px, ${Math.round(r.top - w.top + r.height * 0.55)}px)`;
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(win);
+    return () => ro.disconnect();
+  }, [target, scene, step, panel]);
+
+  const choose = (i: number) => {
+    setScene(i);
+    setStep(reduced ? SCENES[i].steps.length - 1 : 0);
+  };
+
+  return (
+    <div ref={rootRef} className="tour">
+      <div className="t-cap">
+        <div className="tabs" role="tablist" aria-label="See Huntloop work">
+          {SCENES.map((s, i) => (
+            <button
+              key={s.key}
+              type="button"
+              role="tab"
+              aria-selected={scene === i}
+              className={scene === i ? "t-on" : undefined}
+              onClick={() => choose(i)}
+            >
+              <span className="t-dot" aria-hidden="true" />
+              {s.label}
+              {scene === i && !reduced && (
+                <span
+                  key={`${scene}-${paused}`}
+                  className="prog"
+                  aria-hidden="true"
+                  style={{ animationDuration: `${s.steps.reduce((a, b) => a + b, 0)}ms`, animationPlayState: paused || !inView ? "paused" : "running" }}
+                />
+              )}
+            </button>
+          ))}
+        </div>
+        {!reduced && (
+          <button type="button" className="pz" aria-label={paused ? "Play the tour" : "Pause the tour"} onClick={() => setPaused(!paused)}>
+            {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+          </button>
+        )}
+      </div>
+
+      <div ref={winRef} className="t-win" aria-hidden="true">
+        <aside className="side">
+          <p className="ws">
+            <BrandMark className="bm" />
+            Acme Revenue
+          </p>
+          <ul>
+            {NAV.map(({ key: k, label, Icon }) => {
+              const active = k === "outreach" ? key === "outreach" : k === "needs" && key !== "outreach";
+              return (
+                <li key={k} className={active ? "t-on" : undefined}>
+                  <Icon />
+                  {label}
+                  {k === "needs" && rows > 0 && <b key={rows}>{rows}</b>}
+                  {k === "learn" && reply && <b key="l">1</b>}
+                </li>
+              );
+            })}
+          </ul>
+        </aside>
+
+        <div className="main">
+          {key !== "outreach" ? (
+            <div className="view" key="list">
+              <header>
+                <h4>Needs you</h4>
+                <p>{rows} {rows === 1 ? "company" : "companies"} with a reason this week</p>
+              </header>
+              <ul className="rows">
+                {ROWS.slice(0, rows).map((r, i) => (
+                  <li key={r.name} className={i === 0 && (selected || target === "row") ? "sel" : undefined} data-c={i === 0 ? "row" : undefined}>
+                    <span className="t-nm">
+                      <b>{r.name}</b>
+                      <span>
+                        {r.reason} · {r.source}
+                      </span>
+                    </span>
+                    <span className={`t-sc${i === 0 && pressed ? " press" : ""}${i === 0 && panel ? " open" : ""}`} data-c={i === 0 ? "score" : undefined}>
+                      {r.score}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {panel && (
+                <section className="why">
+                  <h5>
+                    Why 92 <span>Halden Health</span>
+                  </h5>
+                  <div className="t-bars">
+                    {BARS.map((b) => (
+                      <p key={b.label}>
+                        <span>{b.label}</span>
+                        <i>
+                          <i style={{ width: facts ? `${b.value}%` : "0%" }} />
+                        </i>
+                        <b>{b.value}</b>
+                      </p>
+                    ))}
+                  </div>
+                  <ol className={facts ? "in" : undefined}>
+                    {FACTS.map((f) => (
+                      <li key={f.n} data-c={f.n === 1 ? "fact" : undefined}>
+                        <b>{f.n}</b>
+                        <span>
+                          {f.text}
+                          <small>{f.source}</small>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="unk">1 unknown: who owns the budget. Shown, not guessed.</p>
+                </section>
+              )}
+            </div>
+          ) : (
+            <div className="view draft" key="draft">
+              <header>
+                <h4>Draft to Dana Ruiz</h4>
+                <p>Incoming CFO, Halden Health · from 2 sources</p>
+              </header>
+              <div className="body" data-c="draft">
+                <p className="t-sub">Your first finance hire</p>
+                {DRAFT.map((l, i) => (
+                  <p key={i} className={i < lines ? "in" : undefined}>
+                    {l}
+                  </p>
+                ))}
+              </div>
+              <footer>
+                <span className="t-src">
+                  <sup>1</sup> Job post, 3 days ago · <sup>2</sup> Press release, yesterday
+                </span>
+                <span className="act">
+                  <span className="t-wait">
+                    <i />
+                    Waiting for you
+                  </span>
+                  <span className="b">Edit</span>
+                  <span className={`b p${approve ? " hov" : ""}`} data-c="approve">
+                    Approve
+                  </span>
+                </span>
+              </footer>
+              {reply && (
+                <div className="toast">
+                  <b>Dana replied</b> “Thursday works.” Hiring posts under 14 days now count for more.
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div ref={cursorRef} className="cur">
+          <svg viewBox="0 0 16 20">
+            <path d="M1 1v15l4-4 3 7 3-1.3-3-6.7h6z" />
+          </svg>
+          {(pressed || (key === "needs" && step === 4)) && <span className="t-ring" />}
+        </div>
+      </div>
+
+      <p className="sr-only">
+        A short tour of the Huntloop workspace: companies with a dated, sourced reason appear under Needs you; opening a
+        score shows the facts behind it, each with its source; and a draft built from those facts waits for your approval.
+        Companies and people are invented.
+      </p>
+      <p className="note">Illustrative. Companies and people are invented.</p>
+    </div>
+  );
+}

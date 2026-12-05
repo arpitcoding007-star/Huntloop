@@ -3,23 +3,27 @@ import type { ReactNode } from "react";
 import { Bento } from "../_home/Bento";
 import { ClosingMark } from "../_home/ClosingMark";
 import { FindReasons } from "../_home/FindReasons";
-import { HeroParticles } from "../_home/HeroParticles";
 import { Help } from "../_home/Help";
 import { helpItems } from "../_home/help-items";
 import { LIVE } from "../_home/live";
 import { Limit, Replies, Scores, Tiles, type TileItem } from "../_home/Tiles";
 import { USE_CASES } from "../for/use-cases";
-import { CREATE, SiteFooter, SiteHeader } from "../_site/SiteChrome";
+import { SiteFooter, SiteHeader } from "../_site/SiteChrome";
 import { homeStructuredData, jsonLdText } from "../../../lib/machine-readable";
 import { siteUrl } from "../../../lib/site-url";
 import type { ContinueTarget } from "../../../lib/data/destination";
 import { Audiences, type Audience } from "./Audiences";
 import { Memory } from "./Memory";
 import { Proof } from "./Proof";
+import { StartLink } from "./StartLink";
+import { TourHero } from "./TourHero";
 import "../_home/home.css";
 import "../_home/bento.css";
 import "../_home/features.css";
 import "./v2.css";
+import "./snap.css";
+
+export { StartLink };
 
 /**
  * The home page, second version (design/homepage-v2/PROPOSAL.md). Eight
@@ -40,18 +44,24 @@ import "./v2.css";
  *
  * Live at `/` since 5 Dec 2026 (owner approved). The first version is in git
  * history at commit c612183 if it is ever needed again.
+ *
+ * Since 6 Dec 2026 (owner approved): the hero is a self-playing tour of the
+ * workspace (TourHero.tsx, after dub.co), in place of the particle cloud,
+ * and every section is one screen that the scroll snaps to (`snap`,
+ * snap.css). The particle hero is in git history before that change; its
+ * engine still runs on its own at /dev/particles.
  */
-export function HomeV2({ next, hero }: { next: ContinueTarget | null; hero?: ReactNode }) {
+export function HomeV2({ next, hero, snap = true }: { next: ContinueTarget | null; hero?: ReactNode; snap?: boolean }) {
   return (
-    <div className="hm v2">
+    <div className={snap ? "hm v2 snap" : "hm v2"}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeStructuredData(siteUrl().toString(), helpItems(LIVE))) }} />
       <SiteHeader next={next} home />
       <main id="main">
         {/* `hero`: a design preview swaps its own hero in (app/dev/hero-engine). */}
-        {hero ?? <Hero next={next} />}
+        {hero ?? <TourHero next={next} />}
         <Problem />
         <HowItWorks />
-        <Why />
+        <Why turns={snap} />
         <ForWhom />
         <Compare />
         <Faq />
@@ -59,14 +69,6 @@ export function HomeV2({ next, hero }: { next: ContinueTarget | null; hero?: Rea
       </main>
       <SiteFooter home />
     </div>
-  );
-}
-
-export function StartLink({ next, className = "btn" }: { next: ContinueTarget | null; className?: string }) {
-  return (
-    <Link href={next?.href ?? "/signup"} className={className}>
-      {next?.label ?? CREATE}
-    </Link>
   );
 }
 
@@ -83,46 +85,11 @@ function Head({ title, lead }: { title: string; lead?: string }) {
 
 /* ── 1 · Hero ────────────────────────────────────────────────────────────── */
 
-/** The three promises, as one quiet line under the buttons. */
-export const PROMISES = ["Every claim sourced", "Every score explained", "Nothing sent without you"] as const;
+/* The hero is TourHero.tsx. */
 
-function Hero({ next }: { next: ContinueTarget | null }) {
-  return (
-    <section className="hz" id="top">
-      <div className="hzt f">
-        <h1>Know who needs you before you reach out.</h1>
-        <p>
-          Huntloop watches for the moment a company needs what you sell, shows you the evidence, drafts the first
-          message for your approval, and gets better with every reply.
-        </p>
-        <div className="row justify-center">
-          <StartLink next={next} />
-          <a className="btn s" href="#how">
-            See it work
-          </a>
-          {/* Development only — see app/dev/onboarded/route.ts. `next build`
-              inlines NODE_ENV, so this link is dead code in every deployed
-              bundle; it must stay a comparison here for that to happen. */}
-          {process.env.NODE_ENV === "development" && (
-            <Link
-              href="/dev/onboarded"
-              prefetch={false}
-              className="hl-focusable rounded-sm border border-dashed border-line px-2 py-1 text-ui text-fg-muted max-sm:hidden"
-            >
-              Dev: open onboarded workspace
-            </Link>
-          )}
-        </div>
-        <ul className="prm" aria-label="What Huntloop promises">
-          {PROMISES.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      </div>
-      <HeroParticles />
-    </section>
-  );
-}
+/** The three promises, for a hero that shows them as one quiet line under
+    its buttons (the alternatives at /dev/hero-engine). */
+export const PROMISES = ["Every claim sourced", "Every score explained", "Nothing sent without you"] as const;
 
 /* ── 2 · The problem ─────────────────────────────────────────────────────── */
 
@@ -186,7 +153,9 @@ const WHY: readonly TileItem[] = [
   },
 ];
 
-function Why() {
+/** `turns`: the benefits take turns by themselves instead of pinning to the
+    scroll, so the section fits one screen (snap.css). */
+function Why({ turns = false }: { turns?: boolean }) {
   return (
     <section className="sc" id="features">
       <div className="f">
@@ -195,6 +164,7 @@ function Why() {
           lead="Every number shows its working, every send waits for you, and every change it learns is tested before it is trusted."
         />
         <Tiles
+          turns={turns}
           items={WHY}
           note={
             LIVE

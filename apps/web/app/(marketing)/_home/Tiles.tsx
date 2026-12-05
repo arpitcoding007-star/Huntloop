@@ -38,7 +38,10 @@ const TURN_MS = 6000;
  *
  * Each demo itself still plays only while a mouse rests on it.
  */
-export function Tiles({ note, items: ITEMS }: { note: string; items: readonly TileItem[] }) {
+export function Tiles({ note, items: ITEMS, turns = false }: { note: string; items: readonly TileItem[]; turns?: boolean }) {
+  /* `turns`: never pin; the benefits take turns at every width, as on a phone. */
+  const PIN_Q = turns ? "not all" : PIN;
+  const SMALL_Q = turns ? "all" : SMALL;
   const [on, setOn] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -60,7 +63,7 @@ export function Tiles({ note, items: ITEMS }: { note: string; items: readonly Ti
   };
 
   useEffect(() => {
-    const mq = window.matchMedia(PIN);
+    const mq = window.matchMedia(PIN_Q);
     let frame = 0;
     const pick = (i: number) => {
       if (i === onRef.current) return;
@@ -101,7 +104,7 @@ export function Tiles({ note, items: ITEMS }: { note: string; items: readonly Ti
 
   /* Small screens: the turns. */
   useEffect(() => {
-    const small = window.matchMedia(SMALL);
+    const small = window.matchMedia(SMALL_Q);
     const w = wrap.current;
     const el = list.current;
     if (!w || !el || paused || reducedMotion()) return;
@@ -150,8 +153,8 @@ export function Tiles({ note, items: ITEMS }: { note: string; items: readonly Ti
     onRef.current = i;
     setOn(i);
     turn.current = 0;
-    if (window.matchMedia(SMALL).matches) list.current?.style.setProperty("--f", "0");
-    if (!window.matchMedia(PIN).matches) return;
+    if (window.matchMedia(SMALL_Q).matches) list.current?.style.setProperty("--f", "0");
+    if (!window.matchMedia(PIN_Q).matches) return;
     const { start, range } = geometry();
     const instant = reducedMotion();
     lock.current = i;
@@ -176,7 +179,7 @@ export function Tiles({ note, items: ITEMS }: { note: string; items: readonly Ti
 
   return (
     <>
-      <div className="fxw" ref={wrap} style={{ "--n": ITEMS.length } as CSSProperties}>
+      <div className={turns ? "fxw fxt" : "fxw"} ref={wrap} style={{ "--n": ITEMS.length } as CSSProperties}>
         <div className="fxk" ref={stage}>
           {/* A phone's header: the name and line of the benefit on stage (the
               list below holds them for a screen reader), and the pause. */}

@@ -1,0 +1,200 @@
+/* One screen per section (owner approved, 6 Dec 2026): every section is
+   at least the screen under the 56px header, sized to fit inside it, and
+   the scroll snaps from one to the next. Only `.hm.snap` (HomeV2's `snap`,
+   on by default) reads any of this. Reduced motion keeps the sizes but drops the snapping. */
+
+html:has(.hm.snap) {
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: 56px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.hm.snap) {
+    scroll-snap-type: none;
+  }
+}
+
+.hm.snap {
+  --scr: calc(100svh - 56px);
+
+  main > section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    box-sizing: border-box;
+    min-height: var(--scr);
+  }
+  /* Below the hero: one screen, the content centred in it, less air. */
+  main > section:not(:first-child) {
+    display: grid;
+    align-content: center;
+    /* A minimum, not a height: an opened answer may grow its section, and
+       the browser then lets the scroll run through it before snapping. */
+    padding-block: clamp(20px, 4.5vh, 56px);
+  }
+  main > section > .f {
+    width: 100%;
+  }
+  .hd {
+    margin-bottom: clamp(16px, 3.2vh, 36px);
+  }
+  h2 {
+    font-size: clamp(30px, min(4.2vw, 6.6vh), 56px);
+  }
+  .lead {
+    font-size: clamp(15px, 2.1vh, 18px);
+  }
+
+  /* The footer is the last stop, under the closing screen. */
+  footer {
+    scroll-snap-align: end;
+  }
+
+  /* ── Why Huntloop: the stage no longer pins; the benefits take turns ── */
+  #features .fxw {
+    height: auto;
+    margin-top: 0;
+  }
+  #features .fxk {
+    position: static;
+    height: min(520px, calc(var(--scr) - 250px));
+  }
+  #features .fxs {
+    min-height: 0;
+  }
+  #features .tf {
+    margin-top: 10px;
+  }
+  /* Taking turns needs a pause on a wide screen too (WCAG 2.2.2): the
+     phone's button, in the stage's lower left corner. */
+  @media (min-width: 900px) {
+    #features .fxk {
+      position: relative;
+    }
+    #features .fxm {
+      position: absolute;
+      z-index: 2;
+      left: 24px;
+      bottom: 24px;
+      display: block;
+    }
+    #features .fxm p {
+      display: none;
+    }
+    #features .fxz {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid var(--hl-border-default);
+      border-radius: 8px;
+      background: var(--hl-site-ground);
+      color: var(--hl-text-secondary);
+    }
+    #features .fxz:hover {
+      color: var(--hl-text);
+    }
+  }
+
+  @media (max-width: 699px) {
+    main > section:not(:first-child) {
+      padding-block: 16px;
+    }
+    h2 {
+      font-size: clamp(26px, 7.4vw, 32px);
+    }
+    .lead {
+      font-size: 14.5px;
+      line-height: 1.45;
+    }
+    .hd {
+      gap: 8px;
+    }
+    #features .fxk {
+      height: auto;
+    }
+    #features .fxp {
+      padding: 8px 0;
+      gap: 8px;
+    }
+    #features .fxm {
+      min-height: 0;
+      padding-bottom: 6px;
+    }
+    #features .hd {
+      margin-bottom: 12px;
+    }
+    #features .tf {
+      margin-top: 4px;
+    }
+    /* Who it's for: the audience and its three points; the starting
+       profile stays on the audience's own page, a tap away. */
+    .aup {
+      min-height: 0;
+      padding-top: 18px;
+      gap: 16px;
+    }
+    .aup-p {
+      display: none;
+    }
+    /* Questions: tighter rows. The count line stays: it is also where
+       "No answers match" is said. */
+    .faq {
+      gap: 12px;
+    }
+    .faq summary {
+      padding: 9px 0;
+      font-size: 15px;
+    }
+    .help .hc {
+      margin-bottom: 0;
+      font-size: 12.5px;
+    }
+  }
+}
+
+/* ── The tour hero, inside one screen: the words above, the window takes
+      whatever is left. ── */
+.hm.snap .hzd {
+  display: flex;
+  flex-direction: column;
+  height: var(--scr);
+  min-height: 0;
+  overflow: hidden;
+
+  > .hx {
+    flex: none;
+    padding-top: clamp(16px, 4vh, 48px);
+    padding-bottom: clamp(16px, 3.4vh, 40px);
+    gap: clamp(10px, 1.8vh, 18px);
+  }
+  > .hx h1 {
+    font-size: clamp(36px, min(5vw, 7.2vh), 72px);
+  }
+  > .band {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  > .band > .f {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .tour {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .t-win {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+  .tour .note {
+    flex: none;
+    margin-block: 8px 10px;
+  }
+}

@@ -9,6 +9,18 @@ ship from.
 ## [Unreleased]
 
 ### Changed
+- **A new home page hero: the workspace plays itself.** The particle cloud
+  is gone. Under the headline, three tabs (Needs you, Evidence, Outreach)
+  run a short tour of the real workspace with a drawn cursor: companies
+  arrive with a dated, sourced reason, the top score opens to show the facts
+  behind it, and a draft built from those facts waits on Approve. It never
+  sends. A tab jumps to its scene, a button pauses it, and with reduced
+  motion each scene shows its finished state. Every company and person in it
+  is invented, and it says so.
+- **One screen per section.** Every home page section now fits the screen
+  and the scroll snaps from one to the next. "Intelligence you can check"
+  no longer pins to the scroll: its five benefits take turns by themselves,
+  with a pause button, on every screen size.
 - **Home page, redrawn and retimed.** The hero's seven pictures are flat
   line drawings now, with no crossing strokes or false depth, and each keeps
   moving while it holds: Discover's lens drifts, Research reads down its
