@@ -287,8 +287,8 @@
     animation: hzd-fade 350ms var(--hl-ease-out);
   }
   .view header {
+    /* Spacing, not a rule, sets it off (owner, 7 Dec 2026). */
     padding-bottom: 12px;
-    border-bottom: 1px solid var(--hl-border-subtle);
   }
   .view h4 {
     color: var(--hl-text);
@@ -360,11 +360,14 @@
     /* A card raised over the list rather than a ruled panel: the window
        has no vertical lines, only surfaces. Its title stays level with the
        list's. */
-    top: calc(var(--rec) + 6px);
+    /* Below the recess's floor, measured (--dip, ProductTour.tsx): any
+       higher and the curve beside the tabs slices the card's corner, and its
+       fill covers the outline there (owner, 7 Dec 2026). */
+    top: calc(max(var(--rec), var(--dip, 0px)) + 8px);
     right: 10px;
     bottom: 10px;
     width: min(350px, 52%);
-    padding: 12px 18px 14px;
+    padding: 10px 18px 10px;
     border-radius: 12px;
     /* Light: white paper on the window's grey, outlined, so it reads as a
        card and not a shade (owner, 6 Dec 2026: "less visible in light"). */
@@ -531,7 +534,6 @@
     justify-content: space-between;
     gap: 10px;
     padding-top: 12px;
-    border-top: 1px solid var(--hl-border-subtle);
   }
   .t-src {
     color: var(--hl-text-muted);
@@ -742,7 +744,6 @@
       margin-bottom: 10px;
       padding: 10px 0 0;
       border: 0;
-      border-top: 1px solid var(--hl-border-subtle);
       border-radius: 0;
       background: none;
     }

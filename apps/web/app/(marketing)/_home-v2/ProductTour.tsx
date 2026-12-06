@@ -129,19 +129,27 @@ export function ProductTour() {
     const edge = edgeRef.current;
     if (!win || !cap || !edge) return;
     const draw = () => {
-      const w = win.getBoundingClientRect();
+      // Layout pixels, not screen pixels. A section arriving on the snap is
+      // scaled a little (snap.css), and an outline measured mid-scale was
+      // drawn that much small and stayed so: the rows and their scores ran
+      // past its right edge (owner, 7 Dec 2026). `k` undoes any transform.
+      const box = win.getBoundingClientRect();
+      const k = box.width > 0 ? win.offsetWidth / box.width : 1;
+      const w = { width: win.offsetWidth, height: win.offsetHeight };
       const c = cap.getBoundingClientRect();
       const cs = getComputedStyle(cap);
       const pad = parseFloat(cs.paddingLeft) || 0;
       // On a phone the tabs sit above the window (tour.css): no recess.
       const depth = cs.position === "absolute" ? cap.offsetHeight : 0;
-      const st = c.left - w.left + pad - 6;
-      const en = c.right - w.left - pad + 6;
+      const st = (c.left - box.left) * k + pad - 6;
+      const en = (c.right - box.left) * k - pad + 6;
       edge.setAttribute("d", outline(w.width, w.height, st, en, depth));
+      // The recess's real depth, so the opened score starts below it.
+      win.style.setProperty("--dip", `${depth}px`);
       // The panes are clipped to the same silhouette, a pixel inside the
       // hairline, so their dividers and the opened score run up to the edge.
       for (const pane of win.querySelectorAll<HTMLElement>(":scope > .side, :scope > .main")) {
-        const ox = pane.getBoundingClientRect().left - w.left;
+        const ox = (pane.getBoundingClientRect().left - box.left) * k;
         pane.style.clipPath = `path("${outline(w.width, w.height, st, en, depth, 1, ox)}")`;
       }
     };

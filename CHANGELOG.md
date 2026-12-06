@@ -8,6 +8,9 @@ ship from.
 
 ## [Unreleased]
 
+### Fixed
+- **Home.** In the tour, the opened score no longer covers the curved outline beside the tabs, and the outline no longer ends up smaller than the window (which cut off the scores). The divider lines under the header and above the draft's footer are gone. On short screens, the Why Huntloop box now holds its list and example instead of letting them spill out.
+
 ## [0.7.8] – 2026-12-06
 
 ### Fixed

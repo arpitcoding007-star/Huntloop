@@ -53,9 +53,26 @@ html:has(.hm.snap) {
     height: auto;
     margin-top: 0;
   }
+  /* A floor, not a fixed height: on a short screen the list and the example
+     need more than the screen leaves, and a fixed box let them run out of
+     its bottom (owner, 7 Dec 2026). The box grows instead, and the snap lets
+     the scroll run through a section taller than the screen. */
   #features .fxk {
     position: static;
-    height: min(520px, calc(var(--scr) - 250px));
+    height: auto;
+    min-height: min(520px, calc(var(--scr) - 250px));
+  }
+  @media (max-height: 820px) {
+    #features .fxl {
+      gap: 8px;
+    }
+    #features .fxl button {
+      padding-block: 12px;
+    }
+    #features .fxp {
+      padding-block: 16px;
+      gap: 10px;
+    }
   }
   #features .fxs {
     min-height: 0;

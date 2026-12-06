@@ -65,6 +65,57 @@ test("the opened score fits the window on a short laptop screen", async ({ page,
   expect(heroBottom).toBeLessThanOrEqual(681);
 });
 
+test("the opened score starts below the curve beside the tabs", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a phone has no recess");
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await page.goto("/");
+  await tabs(page).getByRole("tab", { name: "Evidence" }).click();
+  const why = page.locator(".t-win .why");
+  await expect(why).toBeVisible({ timeout: 5_000 });
+  /* It started above the recess's floor, so the curve sliced its corner and
+     its fill hid the outline there (owner, 7 Dec 2026). */
+  const { top, dip } = await page.locator(".t-win").evaluate((win) => ({
+    top: win.querySelector(".why")!.getBoundingClientRect().top - win.getBoundingClientRect().top,
+    dip: parseFloat(win.style.getPropertyValue("--dip")),
+  }));
+  expect(dip).toBeGreaterThan(0);
+  expect(top).toBeGreaterThan(dip);
+});
+
+test("the outline matches the window after being drawn mid-scale", async ({ page, isMobile }) => {
+  test.skip(isMobile, "checked on the desktop window");
+  await page.goto("/");
+  /* A redraw while a snap transform scaled the window drew the outline that
+     much small, and the scores ran past its edge (owner, 7 Dec 2026). */
+  const { path, win } = await page.locator(".t-win").evaluate(async (el) => {
+    const host = el.parentElement!;
+    const wait = () => new Promise((r) => setTimeout(r, 200));
+    host.style.transformOrigin = "top left";
+    host.style.transform = "scale(0.9)";
+    (el as HTMLElement).style.width = "99%";
+    await wait();
+    (el as HTMLElement).style.width = "";
+    await wait();
+    host.style.transform = "";
+    await wait();
+    return { path: (el.querySelector(".t-edge path") as SVGPathElement).getBBox().width, win: (el as HTMLElement).offsetWidth };
+  });
+  expect(Math.abs(path - win)).toBeLessThanOrEqual(2);
+});
+
+test("the benefits' box holds its list and example on a short screen", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the phone layout is checked by the section-fit test");
+  await page.setViewportSize({ width: 1366, height: 620 });
+  await page.goto("/");
+  await page.locator("#features").scrollIntoViewIfNeeded();
+  /* A fixed-height box let the list and the example run out of its bottom (owner, 7 Dec 2026). */
+  const over = await page.locator("#features .fxk").evaluate((box) => {
+    const b = box.getBoundingClientRect().bottom;
+    return Math.max(...[...box.querySelectorAll(".fxl, .fxs")].map((e) => e.getBoundingClientRect().bottom - b));
+  });
+  expect(over).toBeLessThanOrEqual(0);
+});
+
 test("pause holds the scene", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Pause the tour" }).click();
