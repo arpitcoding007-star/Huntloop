@@ -8,14 +8,16 @@ ship from.
 
 ## [Unreleased]
 
-## [0.7.5] – 2026-12-06
-
 ### Fixed
 - **Withdrawn mail no longer offers "Try again".** Mail held back because its
   sequence stopped, its campaign was removed or its deal closed showed a Try
   again button that said it would be sent on the next run; the send step then
   withdrew it again. The button is gone for that mail, and the action refuses
   it with the reason.
+
+## [0.7.5] – 2026-12-06
+
+### Fixed
 - **Removing a campaign ends its sequences.** Its enrollments stayed active
   until each one's next step fell due, sometimes a week later. Until then the
   pipeline still showed the sequence, the deal counted as in a sequence (so no
