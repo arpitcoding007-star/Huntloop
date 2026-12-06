@@ -8,11 +8,12 @@ ship from.
 
 ## [Unreleased]
 
+## [0.7.1] – 2026-12-06
+
 ### Fixed
 - **A bounced address stays bounced.** Looking up a contact again no longer
   pays the email verifier for an address on the do-not-contact list, and a
   verifier's "deliverable" no longer overwrites the bounce that put it there.
-
 
 ## [0.7.0] – 2026-12-06
 
