@@ -9,6 +9,10 @@ ship from.
 ## [Unreleased]
 
 ### Fixed
+- **Connecting a different HubSpot account after disconnecting starts clean.**
+  The links to the old account's records were kept, so the next sync would have
+  tried to update records the new account does not have. They are now cleared,
+  as they already were when switching accounts without disconnecting.
 - **Removing a member hands their open work back.** Their open opportunities and
   conversations stayed assigned to someone who could no longer sign in. They are
   now unassigned, the message says how many, and won or lost deals keep their

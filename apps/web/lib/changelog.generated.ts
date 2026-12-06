@@ -19,6 +19,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Fixed",
         "entries": [
+          "**Connecting a different HubSpot account after disconnecting starts clean.** The links to the old account's records were kept, so the next sync would have tried to update records the new account does not have. They are now cleared, as they already were when switching accounts without disconnecting.",
           "**Removing a member hands their open work back.** Their open opportunities and conversations stayed assigned to someone who could no longer sign in. They are now unassigned, the message says how many, and won or lost deals keep their owner.",
           "**The home tour fits, reads cleaner and is clearer in light mode.** On a short screen the opened score was cut off at the bottom; the window now keeps the room it needs. The lines between rows and panes are gone, the score opens as a raised card that is white in light mode, and count badges are round across the app."
         ]

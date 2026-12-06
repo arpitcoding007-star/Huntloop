@@ -71,7 +71,11 @@ export async function connectHubspotAction(org: string, token: string): Promise<
         .select("hub_id")
         .eq("org_id", orgId)
         .maybeSingle();
-      const previousHub = (previous as { hub_id: string | number | null } | null)?.hub_id ?? null;
+      /* ML-60: disconnecting deletes the connection row, and its portal with
+         it, so after a disconnect the only record of which portal the saved
+         ids point into is the disconnection in the activity log. */
+      const previousHub =
+        (previous as { hub_id: string | number | null } | null)?.hub_id ?? (previous ? null : await lastDisconnectedHub(db, orgId));
       if (previousHub !== null && hubId !== null && String(previousHub) !== String(hubId)) {
         const { error: unmapError } = await db
           .from("external_ids")
@@ -111,13 +115,34 @@ export async function disconnectHubspotAction(org: string): Promise<ActionResult
       /* A real delete, not `is_enabled = false`. The row holds a live
          credential; "disconnect" should mean the token leaves this database,
          not that it stays and is merely ignored. */
-      const { error } = await db.from("hubspot_connections").delete().eq("org_id", orgId);
+      const { data: gone, error } = await db.from("hubspot_connections").delete().eq("org_id", orgId).select("hub_id");
       if (error) return fail(`HubSpot could not be disconnected: ${error.message}`);
-      await recordAudit(db, orgId, { action: "integration.disconnected", targetType: "integration", meta: { provider: "hubspot" } });
+      /* ML-60: which portal the saved HubSpot ids belong to, kept past the row. */
+      const hubId = ((gone ?? []) as Array<{ hub_id: unknown }>)[0]?.hub_id;
+      await recordAudit(db, orgId, {
+        action: "integration.disconnected",
+        targetType: "integration",
+        meta: { provider: "hubspot", ...(hubId === null || hubId === undefined ? {} : { hub_id: String(hubId) }) },
+      });
 
       revalidatePath(`/${org}/settings/integrations`);
       return ok(undefined, "HubSpot disconnected.");
     },
     { minRole: "admin" },
   );
+}
+
+/** The portal of the last HubSpot disconnection, from the activity log; null when none was recorded. */
+async function lastDisconnectedHub(db: import("@huntloop/db").TenantClient, orgId: string): Promise<string | null> {
+  const { data } = await db
+    .from("audit_logs")
+    .select("meta")
+    .eq("org_id", orgId)
+    .eq("action", "integration.disconnected")
+    .eq("meta->>provider", "hubspot")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const hub = (data as { meta?: { hub_id?: unknown } } | null)?.meta?.hub_id;
+  return hub === null || hub === undefined ? null : String(hub);
 }
