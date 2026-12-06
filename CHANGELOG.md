@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.7.5] – 2026-12-06
+
 ### Fixed
 - **Removing a campaign ends its sequences.** Its enrollments stayed active
   until each one's next step fell due, sometimes a week later. Until then the
