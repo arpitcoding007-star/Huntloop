@@ -361,6 +361,10 @@ test.describe("the phone dock", () => {
   test("never covers the end of a page: the last row scrolls clear of it", async ({ page }) => {
     await page.goto(`/${ORG}/opportunities`);
     await expect(page.locator("main#main")).toBeVisible();
+    /* The rows, not the skeleton: measured before they streamed in, there was
+       no last row to measure (CI, e25d83f). */
+    await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
+    await expect(page.locator("main#main tr").last()).toBeVisible();
     const { gap } = await page.evaluate(() => {
       const main = document.querySelector("main#main")!;
       main.scrollTop = main.scrollHeight;

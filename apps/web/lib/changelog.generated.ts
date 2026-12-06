@@ -19,6 +19,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Fixed",
         "entries": [
+          "**The landing page's list meets contrast in the light theme.** The counts and the note beside \"the search\" list were faint grey on the grey band (3.77:1), and the blue figures beside the kept companies were the graphics blue (3.48:1); both are now above WCAG's 4.5:1. The contrast test now reads the page with motion reduced and transitions off, which is what found them.",
           "**Only a qualifying verdict moves a deal to Qualified.** Scoring moved every company it read into the pipeline's Qualified stage, including ones read as \"ignore\" or vetoed by your own rule. Now only hot and warm do, as the reports already count them; the rest stay in Discovered."
         ]
       }

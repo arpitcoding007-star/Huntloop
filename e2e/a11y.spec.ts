@@ -87,6 +87,11 @@ test.describe("accessibility", () => {
          actually settles on, and that is what this checks. */
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(path);
+      /* ML-47: a streamed page can still show its loading skeleton when goto
+         returns on a slow runner. The skeleton has nothing to focus, so on a
+         phone, where it overflows `main`, axe flagged scrollable-region-focusable
+         on a page that, once loaded, passes. Scanned once nothing is busy. */
+      await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
 
       const { violations } = await new AxeBuilder({ page })
         .withTags(TAGS)
@@ -201,10 +206,20 @@ test.describe("accessibility", () => {
 
   for (const theme of ["light", "dark"] as const) for (const { path, name } of THEMED) {
     test(`${name} passes contrast in ${theme}`, async ({ page }) => {
+      /* The hero tour loops; in full motion the scan reads whichever frame it
+         lands on. Same reason as the page scan above. */
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(path);
+      /* Colours land at once rather than fading: a scan can start before a
+         late transition has, and then reads a colour from neither theme
+         (1.05:1, mid-fade, 1 run in 64 on 6 Dec). */
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
       await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
       // Switching theme fades every colour that has a transition. Measure where
-      // they land: mid-fade, the ratio belongs to neither theme.
+      // they land: mid-fade, the ratio belongs to neither theme. Two frames
+      // first: read at once, the transitions have not started, the list is
+      // empty and nothing is waited for (a 1.01:1 failure, 6 Dec).
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       await page.evaluate(() =>
         Promise.allSettled(
           document

@@ -29,8 +29,10 @@
     font-size: 13px;
     font-weight: 500;
   }
+  /* Muted, not faint: faint on the grey band was 3.77:1 against WCAG 1.4.3's
+     4.5 (found once the contrast test read the page with motion reduced). */
   .sv-head .tn {
-    color: var(--hl-text-faint);
+    color: var(--hl-text-muted);
     font-variant-numeric: tabular-nums;
   }
 
@@ -149,7 +151,9 @@
   }
   .sv-kept em {
     flex: none;
-    color: var(--hl-brand-vivid);
+    /* Words, so the text blue: vivid is for graphics (tokens.css) and read
+       3.48:1 on the grey band. */
+    color: var(--hl-brand-text);
     font-size: 20px;
     font-style: normal;
     font-weight: 600;
@@ -157,7 +161,7 @@
   }
   .sv-note {
     margin-top: 16px;
-    color: var(--hl-text-faint);
+    color: var(--hl-text-muted); /* faint read 3.77:1 on the band */
     font-size: 13px;
     line-height: 1.5;
   }
