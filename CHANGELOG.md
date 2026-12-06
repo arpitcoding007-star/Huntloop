@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.7.4] – 2026-12-06
+
 ### Fixed
 - **A project's pipeline shows that project's deals.** Inside a project, the
   Pipeline board and table and Team → Assignments listed every project's
