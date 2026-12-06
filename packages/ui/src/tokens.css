@@ -1623,6 +1623,14 @@ body {
     min-width: 44px;
     min-height: 44px;
   }
+  /* But a floor replaces flexbox's own "no smaller than the content", so a
+     button that may shrink (the page header's primary is `flex-1` on a
+     phone) shrank below its label: "Add to campaign" was 116px around 126px
+     of text and spilled past the page edge (ML-41). That primary always has
+     a visible label, so its label is its floor. */
+  .hl-app [data-slot="page-actions"] [data-variant="primary"] {
+    min-width: max-content;
+  }
   .hl-app .hl-hit::after {
     inset: auto;
     left: 50%;

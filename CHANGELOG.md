@@ -189,6 +189,12 @@ ship from.
   CAPTCHA protection (docs/operations/accounts.md).
 
 ### Fixed
+- On a phone, a page header's main button could be narrower than its own
+  label ("Add to campaign" was 116px around 126px of text), because the
+  44px touch-target floor replaced the rule that keeps a button at least as
+  wide as its content. It now keeps its label's width. This was also why an
+  opportunity page failed the sideways-scroll and accessibility checks on
+  CI now and then.
 - **The checks pass again (red since 5 Dec).** On the home page's "A list
   has names", companies already read were dimmed to 2.5:1 contrast and are
   now muted grey at 4.5:1 or better. The accessibility scan of public pages

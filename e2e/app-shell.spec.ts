@@ -183,6 +183,25 @@ test.describe("scrolling", () => {
       expect(main, `<main> is wider than itself: ${culprits.join(" · ") || "no element found past the edge"}`).toBeLessThanOrEqual(mainW);
     });
   }
+
+  /*
+   * ML-41, the cause. On a phone the page header's primary is `flex-1`, and
+   * the 44px touch floor replaced flexbox's "no smaller than its content",
+   * so "Add to campaign" was 116px around a 126px label. Here that stayed
+   * inside the page's padding; on CI's Linux fonts it crossed main's edge by
+   * 2px and failed the test above, and axe's scrollable-region check, for
+   * weeks. Checked directly, so it fails on any machine.
+   */
+  test("a page header's buttons are never narrower than their labels", async ({ page }) => {
+    await page.goto(`/${ORG}/opportunities/alphio-ai`);
+    await expect(page.locator("main#main")).toBeVisible();
+    const squeezed = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("main#main header [data-variant]")]
+        .filter((b) => b.scrollWidth > b.clientWidth + 1)
+        .map((b) => `"${(b.textContent ?? "").trim()}" ${b.clientWidth}px around ${b.scrollWidth}px`),
+    );
+    expect(squeezed).toEqual([]);
+  });
 });
 
 test.describe("the AI spend screen", () => {
