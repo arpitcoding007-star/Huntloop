@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.7.2] – 2026-12-06
+
 ### Fixed
 - **Problems on file are listed once, with their source.** Researching a
   company again added every problem it found a second time, and no problem
