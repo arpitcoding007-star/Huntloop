@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.7.3] – 2026-12-06
+
 ### Fixed
 - **The landing page's list meets contrast in the light theme.** The counts
   and the note beside "the search" list were faint grey on the grey band
