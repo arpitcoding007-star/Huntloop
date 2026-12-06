@@ -456,7 +456,19 @@ export async function inviteMemberAction(
          changes nothing. */
       const seats = await checkQuota(db, orgId, "seats");
       if (!seats.allowed) {
-        return fail(quotaMessage("seats", seats));
+        /* ML-62. Inviting an address that already has a live invitation
+           replaces it below, so the seat it holds is the one it keeps. At the
+           limit, that replacement (a new role, a fresh link) was refused as if
+           it were one more person. */
+        const { count: replacing } = await db
+          .from("invitations")
+          .select("id", { count: "exact", head: true })
+          .eq("org_id", orgId)
+          .eq("email", email)
+          .is("accepted_at", null)
+          .is("revoked_at", null)
+          .gt("expires_at", new Date().toISOString());
+        if ((replacing ?? 0) === 0) return fail(quotaMessage("seats", seats));
       }
 
       /* Already here is not a failure worth a red message — it is the most

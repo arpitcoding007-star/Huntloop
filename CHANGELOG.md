@@ -9,6 +9,7 @@ ship from.
 ## [Unreleased]
 
 ### Fixed
+- **Team.** At the plan's seat limit, inviting an address that already has a pending invitation (to change its role or send a fresh link) is no longer refused: it replaces that invitation and takes no new seat. (ML-62)
 - **Connecting a different HubSpot account after disconnecting starts clean.**
   The links to the old account's records were kept, so the next sync would have
   tried to update records the new account does not have. They are now cleared,
