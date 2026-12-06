@@ -9,6 +9,9 @@ ship from.
 ## [Unreleased]
 
 ### Fixed
+- **Performance no longer counts removed deals.** With "Everyone" selected, a
+  deal you had removed kept its win, meeting or loss in the funnel and the loss
+  reasons. Now both views count only the deals that are still there.
 - **A merged demand theme stays merged.** Changing its status from a page
   opened before the merge brought it back empty, and "shipped" promised deals
   that were no longer in it. That is refused now, and so are merging a theme

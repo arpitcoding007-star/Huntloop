@@ -213,8 +213,7 @@ export async function getPerformance(
          them, so every figure on the page describes the same set. */
       const opportunities =
         scope === "mine" ? everyOpportunity.filter((o) => userId !== null && o.ownerId === userId) : everyOpportunity;
-      const scoped = new Set(opportunities.map((o) => o.id));
-      const inScope = (id: string | null) => scope === "everyone" || (id !== null && scoped.has(id));
+      const inScope = scopePredicate(opportunities);
       const everyTouch: PerfTouch[] = touches.rows.map((r) => ({
         opportunityId: String(r.opportunity_id),
         kind: String(r.kind),
@@ -329,4 +328,14 @@ function demo(period: Period, scope: PerformanceScope): PerformanceData {
   };
 }
 
-
+/**
+ * ML-58. Which touches and outcomes a report counts: those on the opportunities
+ * it describes. "Everyone" used to count every outcome, so a deal someone
+ * removed (a duplicate, a test company) kept its win, meeting or loss in the
+ * funnel and the loss reasons, while "Mine" dropped it. An outcome whose
+ * opportunity is gone has nothing left to report against.
+ */
+export function scopePredicate(opportunities: Array<{ id: string }>): (id: string | null) => boolean {
+  const live = new Set(opportunities.map((o) => o.id));
+  return (id) => id !== null && live.has(id);
+}
