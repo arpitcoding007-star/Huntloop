@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.7.0] – 2026-12-06
+
 ### Added
 - **Changes to sources are on the activity log.** Adding a source, accepting
   a suggested one, pausing, removing and restoring each leave an entry with
@@ -19,7 +21,6 @@ ship from.
 - **The demo pipeline shows each deal in its stage.** Its example deals
   carried a display label ("Qualified") where the board expects a stage, so
   all three sat under Closed. A phone test now counts each stage tab.
-
 
 ## [0.6.0] – 2026-12-06
 
