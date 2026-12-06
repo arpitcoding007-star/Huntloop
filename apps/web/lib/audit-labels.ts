@@ -26,6 +26,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   "mailbox.disconnected": "Disconnected a mailbox",
   "campaign.started": "Started a campaign",
   "campaign.paused": "Paused a campaign",
+  "campaign.removed": "Removed a campaign",
   "campaign.autonomy_changed": "Changed a campaign's autonomy",
   "integration.connected": "Connected an integration",
   "integration.disconnected": "Disconnected an integration",

@@ -187,12 +187,38 @@ export async function deleteCampaignAction(
       .eq("id", parsed.data)
       .eq("org_id", orgId)
       .is("deleted_at", null)
-      .select("id")
+      .select("id, name")
       .maybeSingle();
 
     if (error) return fail(`That campaign could not be removed: ${error.message}`);
     if (!removed) return fail("That campaign was already removed."); // FLOW-002
 
+    /* ML-53: its enrollments end with it. Left `active`, the engine only
+       parked each one when its next step fell due, which for a step waiting
+       a week is a week: until then the pipeline card went on showing the
+       sequence, the opportunity counted as "in a sequence" (so no quiet-deal
+       nudge), and mail already queued read "Waiting to send" in the inbox.
+       There is no restore for a campaign, so nothing here needs undoing. */
+    const { data: ended } = await db
+      .from("enrollments")
+      .update({ status: "stopped", next_action_at: null, parked_reason: "The campaign was removed." })
+      .eq("org_id", orgId)
+      .eq("campaign_id", parsed.data)
+      .in("status", ["active", "parked", "paused"])
+      .is("deleted_at", null)
+      .select("id");
+    const endedIds = ((ended ?? []) as Array<{ id: unknown }>).map((e) => String(e.id));
+    await withdrawQueuedMail(db, orgId, endedIds, "the campaign was removed.");
+
+    await recordAudit(db, orgId, {
+      action: "campaign.removed",
+      targetType: "campaign",
+      targetId: parsed.data,
+      meta: { name: String(removed.name ?? ""), enrollmentsStopped: endedIds.length },
+    });
+
+    revalidatePath(`/${org}/inbox`);
+    revalidatePath(`/${org}/pipeline`);
     revalidatePath(`/${org}/outreach`);
     return ok(undefined, "Campaign archived and removed from the list.");
   });

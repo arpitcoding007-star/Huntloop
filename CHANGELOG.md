@@ -8,6 +8,14 @@ ship from.
 
 ## [Unreleased]
 
+### Fixed
+- **Removing a campaign ends its sequences.** Its enrollments stayed active
+  until each one's next step fell due, sometimes a week later. Until then the
+  pipeline still showed the sequence, the deal counted as in a sequence (so no
+  quiet-deal nudge), and queued mail read "Waiting to send" in the inbox. They
+  now stop at once, queued mail says why it was not sent, and the removal is
+  in the activity log.
+
 ## [0.7.4] – 2026-12-06
 
 ### Fixed

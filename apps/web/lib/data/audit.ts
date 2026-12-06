@@ -51,6 +51,7 @@ export type AuditAction =
   | "mailbox.disconnected"
   | "campaign.started"
   | "campaign.paused"
+  | "campaign.removed"
   | "campaign.autonomy_changed"
   | "integration.connected"
   | "integration.disconnected"

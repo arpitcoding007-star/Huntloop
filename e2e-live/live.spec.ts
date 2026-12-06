@@ -616,6 +616,44 @@ test("the pipeline shows only the current project's opportunities (ML-52)", asyn
   }
 });
 
+test("removing a campaign ends its enrollments and withdraws its queued mail (ML-53)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const name = `Removed ${stamp}`;
+  const [c] = await sql<{ id: string }>(`insert into campaigns (org_id, name, status, autonomy_level) values ($1, $2, 'active', 0) returning id`, [o!.id, name]);
+  const [opp] = await sql<{ id: string }>(`select id from opportunities where org_id = $1 and deleted_at is null order by created_at limit 1`, [o!.id]);
+  /* Waiting a week for its next step, so the engine would not reach it soon. */
+  const [e] = await sql<{ id: string }>(
+    `insert into enrollments (org_id, campaign_id, opportunity_id, status, next_action_at) values ($1, $2, $3, 'active', now() + interval '7 days') returning id`,
+    [o!.id, c!.id, opp!.id],
+  );
+  const [t] = await sql<{ id: string }>(`insert into threads (org_id, opportunity_id) values ($1, $2) returning id`, [o!.id, opp!.id]);
+  const [m] = await sql<{ id: string }>(`insert into messages (org_id, enrollment_id, thread_id, direction) values ($1, $2, $3, 'outbound') returning id`, [o!.id, e!.id, t!.id]);
+  try {
+    await page.goto(`/${ACME}/outreach`);
+    const card = page.getByRole("heading", { name, exact: true }).locator("xpath=ancestor::*[.//button[normalize-space()='Edit']][1]");
+    await card.getByRole("button", { name: "Edit" }).click();
+    const archive = page.getByRole("button", { name: `Archive ${name}` });
+    await archive.click();
+    await page.getByRole("button", { name: "Archive it" }).click();
+    await expect(page.getByText("Campaign archived and removed from the list.")).toBeVisible();
+
+    await expect.poll(async () => (await sql<{ status: string }>(`select status from enrollments where id = $1`, [e!.id]))[0]!.status).toBe("stopped");
+    const [msg] = await sql<{ error: string | null }>(`select error from messages where id = $1`, [m!.id]);
+    expect(msg!.error).toBe("Not sent: the campaign was removed.");
+    const [log] = await sql<{ name: string; stopped: string }>(
+      `select meta->>'name' as name, meta->>'enrollmentsStopped' as stopped from audit_logs where org_id = $1 and target_id = $2 and action = 'campaign.removed'`,
+      [o!.id, c!.id],
+    );
+    expect(log).toEqual({ name, stopped: "1" });
+  } finally {
+    await sql(`update messages set deleted_at = now() where id = $1`, [m!.id]);
+    await sql(`update enrollments set deleted_at = now() where id = $1`, [e!.id]);
+    await sql(`update campaigns set deleted_at = coalesce(deleted_at, now()) where id = $1`, [c!.id]);
+  }
+  await clean("campaign removal");
+});
+
 test("pausing, accepting, removing and restoring a source each reach the activity log (ML-45)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
