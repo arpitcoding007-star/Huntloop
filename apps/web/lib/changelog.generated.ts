@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Fixed",
+        "entries": [
+          "**Only a qualifying verdict moves a deal to Qualified.** Scoring moved every company it read into the pipeline's Qualified stage, including ones read as \"ignore\" or vetoed by your own rule. Now only hot and warm do, as the reports already count them; the rest stay in Discovered."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.2",
     "date": "2026-12-06",
     "sections": [

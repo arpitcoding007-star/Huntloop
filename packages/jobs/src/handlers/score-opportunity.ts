@@ -102,6 +102,9 @@ function computedReason(payload: Record<string, unknown>): string {
  */
 const MAX_OBSERVATIONS = 25;
 
+/** The priorities that move an opportunity to `qualified` (ML-51). */
+const QUALIFYING = ["hot", "warm"];
+
 export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
   const { scope, payload } = ctx;
   const companyId = String(payload.companyId ?? "");
@@ -214,7 +217,7 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
    * which is trivial beside the model call that produced `qualification`.
    */
   const { data: existing, error: existingError } = await scope
-    .select("opportunities", "id, priority_set_by")
+    .select("opportunities", "id, priority, priority_set_by")
     .eq("company_id", companyId)
     .eq("icp_id", icp.id)
     .maybeSingle();
@@ -413,7 +416,12 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
      already been contacted or has replied must not be dragged back to
      `qualified` by a rescan — the pipeline would then lie about where the work
      is, which is the same defect the assignment action guards against. */
-  if (["discovered", "researching"].includes(String(opportunity.status))) {
+  /* ML-51: and only for a verdict that qualifies. Every scored company used
+     to move here, so a company the workspace's own rule vetoed sat in the
+     pipeline's Qualified column. Qualified means hot or warm, as the learning
+     views count it (0018); a person's priority, when set, is the verdict. */
+  const verdictPriority = existing?.priority_set_by === "user" ? String(existing.priority) : ruled.priority;
+  if (["discovered", "researching"].includes(String(opportunity.status)) && QUALIFYING.includes(verdictPriority)) {
     await scope.update("opportunities", { status: "qualified" })
       .eq("id", opportunityId);
   }

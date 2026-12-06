@@ -247,6 +247,19 @@ console.log("\nScoring and learning against the real schema (pass 22, V-04 and V
   eq("their priority and reason stay, the new read is stored, the origin is kept, and nothing is duplicated", [after?.priority, after?.priority_reason, after?.why, after?.via, extra.length], ["watch", "Too small", "Summary 91.", "import", 0]);
   eq("and every score is in the history", (await backend.sql<{ n: number }>(`select count(*)::int as n from opportunity_scores where opportunity_id = $1`, [after!.id]))[0]!.n, 3);
   eq("the brief is stored; null and blank leave what was there", (await backend.sql(`select identified_problem, current_approach, potential_gap, potential_use_case from opportunities where id = $1`, [after!.id]))[0], { identified_problem: "Problem 80.", current_approach: "Spreadsheets.", potential_gap: null, potential_use_case: null });
+  /* ML-51: only a verdict that qualifies moves an opportunity to Qualified. */
+  const C2 = (await backend.sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, 'poorfit.test', 'Poor fit') returning id`, [org]))[0]!.id;
+  const status = async () => (await backend.sql<{ status: string }>(`select status from opportunities where org_id = $1 and company_id = $2`, [org, C2]))[0]?.status;
+  const scoreC2 = async (priority: string, n: number) => {
+    modelAnswer = verdict(priority, n);
+    return HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: C2, icpId }, job: {} as never, now: new Date() } as never);
+  };
+  await scoreC2("ignore", 12);
+  eq("a company read as ignore stays discovered, out of the Qualified column", await status(), "discovered");
+  await scoreC2("watch", 40);
+  eq("so does one read as watch", await status(), "discovered");
+  await scoreC2("warm", 65);
+  eq("and one read as warm is qualified", await status(), "qualified");
   modelAnswer = null;
   delete process.env.ANTHROPIC_API_KEY;
 
