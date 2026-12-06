@@ -579,6 +579,30 @@ test("a competitor removed elsewhere is not removed, dismissed or logged again (
   await clean("competitor removed elsewhere");
 });
 
+test("a theme merged elsewhere is not revived by a status change on a stale page (ML-57)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const theme = async (title: string) =>
+    (await sql<{ id: string }>(`insert into demand_themes (org_id, title, kind, status, origin) values ($1, $2, 'request', 'open', 'user') returning id`, [o!.id, title]))[0]!.id;
+  const a = await theme(`Folded ${stamp}`);
+  const b = await theme(`Kept ${stamp}`);
+  try {
+    await page.goto(`/${ACME}/demand`);
+    const status = page.getByRole("combobox", { name: `Status of Folded ${stamp}` });
+    await expect(status).toBeVisible();
+    /* Merged in another tab while this page is open. */
+    await sql(`update demand_themes set status = 'merged', merged_into = $2 where id = $1`, [a, b]);
+
+    await status.selectOption("shipped");
+    await expect(page.getByText(/That theme no longer exists, or was merged into another/)).toBeVisible();
+    const [row] = await sql<{ status: string; merged_into: string }>(`select status, merged_into from demand_themes where id = $1`, [a]);
+    expect(row).toEqual({ status: "merged", merged_into: b });
+  } finally {
+    await sql(`delete from demand_themes where id = any($1)`, [[a, b]]);
+  }
+  await clean("stale theme status");
+});
+
 test("Sources says what each source and saved search led to (ML-21)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

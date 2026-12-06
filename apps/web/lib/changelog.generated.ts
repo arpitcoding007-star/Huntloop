@@ -19,6 +19,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Fixed",
         "entries": [
+          "**A merged demand theme stays merged.** Changing its status from a page opened before the merge brought it back empty, and \"shipped\" promised deals that were no longer in it. That is refused now, and so are merging a theme that was already merged and renaming one that is gone.",
           "**A competitor removed in another tab stays removed once.** Removing it again moved its removal date and logged it twice, and Dismiss or Save on it said done. Each now says it is no longer on your list.",
           "**The home tour highlights what the cursor reaches, when it gets there.** The row, the score fact, the draft and Approve used to light up as the cursor set off towards them. Now each lights up once the cursor arrives, and the press waits for it too."
         ]

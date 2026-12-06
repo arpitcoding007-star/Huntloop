@@ -42,10 +42,14 @@ export async function setThemeStatusAction(
       })
       .eq("id", id.value)
       .eq("org_id", orgId)
+      /* ML-57: a merged theme handed its statements on. Changing its status
+         from a page opened before the merge revived it empty: "shipped" then
+         promised deals in Needs you that it no longer had. */
+      .neq("status", "merged")
       .select("title")
       .maybeSingle();
     if (error) return fail(`That could not be changed: ${error.message}`);
-    if (!data) return fail("That theme no longer exists.");
+    if (!data) return fail("That theme no longer exists, or was merged into another. Reload to see where its statements went.");
 
     /* A rejected proposal releases its statements, still marked as considered,
        so they are not proposed in the same grouping again. */
@@ -77,12 +81,15 @@ export async function renameThemeAction(org: string, input: unknown): Promise<Ac
   const parsed = parseForm(renameSchema, input);
   if (!parsed.ok) return fail(parsed.error, parsed.fieldErrors);
   return mutate(org, "renameTheme", async ({ db, orgId }) => {
-    const { error } = await db
+    const { data: saved, error } = await db
       .from("demand_themes")
       .update({ title: parsed.value.title, description: parsed.value.description || null })
       .eq("id", parsed.value.id)
-      .eq("org_id", orgId);
+      .eq("org_id", orgId)
+      .select("id")
+      .maybeSingle();
     if (error) return fail(`That could not be saved: ${error.message}`);
+    if (!saved) return fail("That theme no longer exists."); // ML-57 (FLOW-002)
     revalidate(org);
     return ok(undefined, "Saved.");
   });
@@ -109,6 +116,18 @@ export async function mergeThemeAction(
       .not("status", "in", "(rejected,merged)")
       .maybeSingle();
     if (!target) return fail("That theme is not one you can merge into.");
+
+    /* ML-57: the theme being folded in must still be live. Merged already (in
+       another tab), its statements have gone and the second merge only
+       repointed it; dismissed, its statements were released on purpose. */
+    const { data: source } = await db
+      .from("demand_themes")
+      .select("id")
+      .eq("id", from.value)
+      .eq("org_id", orgId)
+      .not("status", "in", "(rejected,merged)")
+      .maybeSingle();
+    if (!source) return fail("That theme was already merged or dismissed. Reload to see where its statements went.");
 
     const { error: moveError } = await db
       .from("demand_signals")
