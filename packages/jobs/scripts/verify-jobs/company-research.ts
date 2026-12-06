@@ -291,3 +291,53 @@ console.log("\nenrich_person — FLOW-108: a verified address is kept, and not r
   }
 }
 
+console.log("\nenrich_person — ML-48: a bounced address keeps its status, and the verifier is not paid");
+{
+  const saved = { a: process.env.APOLLO_API_KEY, v: process.env.EMAIL_VERIFICATION_API_KEY, f: globalThis.fetch };
+  process.env.APOLLO_API_KEY = "test-apollo";
+  process.env.EMAIL_VERIFICATION_API_KEY = "test-zb";
+  resetRegistryForTests();
+  const hosts: string[] = [];
+  globalThis.fetch = (async (url: string | URL) => {
+    hosts.push(new URL(String(url)).host);
+    const zb = String(url).includes("zerobounce");
+    return new Response(
+      JSON.stringify(zb ? { address: "pat@acme.test", status: "valid" } : { person: { id: "p1", first_name: "Pat", last_name: "Lee", email: "pat@acme.test", email_status: "verified" } }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  }) as typeof fetch;
+
+  const { client, calls } = fakeClient({
+    "select:people": {
+      data: { id: "pp-2", first_name: "Pat", last_name: "Lee", title: "CTO", company_id: "c-1", companies: { canonical_domain: "acme.test", name: "Acme" } },
+      error: null,
+    },
+    "select:contact_points": { data: { verification_status: "undeliverable" }, error: null },
+    "rpc:check_quota_internal": { data: [{ allowed: true, used: 0, quota: 100 }], error: null },
+    "rpc:can_contact": { data: [{ allowed: false, reason: "suppressed", detail: {} }], error: null },
+  });
+  setAdminClientForTests(client);
+  try {
+    const outcome = await enrichPerson({
+      scope: new OrgScope(ORG_A, client),
+      payload: { personId: "pp-2" },
+      job: { id: "job-e2", org_id: ORG_A, job_name: "enrich_person" } as never,
+      now: new Date(),
+    });
+    const upserted = calls.find((c) => c.table === "contact_points" && c.verb === "upsert")?.payload;
+    const point = (Array.isArray(upserted) ? upserted[0] : upserted) as
+      | { verification_status?: string; verified_at?: string }
+      | undefined;
+    expect("the run succeeds", outcome.ok, outcome);
+    expect("a bounced, suppressed address stays undeliverable", point?.verification_status === "undeliverable", point);
+    expect("and gains no verified date", point?.verified_at === undefined, point);
+    expect("and the verifier is not paid to ask", !hosts.some((h) => h.includes("zerobounce")), hosts);
+  } finally {
+    globalThis.fetch = saved.f;
+    if (saved.a === undefined) delete process.env.APOLLO_API_KEY; else process.env.APOLLO_API_KEY = saved.a;
+    if (saved.v === undefined) delete process.env.EMAIL_VERIFICATION_API_KEY; else process.env.EMAIL_VERIFICATION_API_KEY = saved.v;
+    resetRegistryForTests();
+    setAdminClientForTests(null);
+  }
+}
+

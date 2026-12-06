@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Fixed",
+        "entries": [
+          "**A bounced address stays bounced.** Looking up a contact again no longer pays the email verifier for an address on the do-not-contact list, and a verifier's \"deliverable\" no longer overwrites the bounce that put it there."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.0",
     "date": "2026-12-06",
     "sections": [

@@ -160,6 +160,12 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
 
     if (alreadyVerified) {
       status = prior;
+    } else if (candidate.kind === "email" && (await suppressed(scope, candidate.value))) {
+      /* ML-48: an address that bounced, unsubscribed or was erased is never
+         mailed again, so a verifier's answer about it buys nothing, and a
+         "deliverable" from one would overwrite the bounce that put it there.
+         It keeps what it was. */
+      status = prior ?? "unverified";
     } else if (candidate.kind === "email") {
       try {
         const verdict = await verifyEmail(call, candidate.value);
@@ -200,4 +206,15 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
   });
 
   return { ok: true, result: { found: candidates.length, stored, verified, provider, credits: match.meta.credits } };
+}
+
+/**
+ * On this workspace's do-not-contact list, by `can_contact`, the one gate
+ * sending uses (0017): it also matches an erased address by its hash, which a
+ * plain look-up of `suppressions` would miss.
+ */
+async function suppressed(scope: OrgScope, email: string): Promise<boolean> {
+  const { data } = await scope.rpc("can_contact", { p_org: scope.orgId, p_email: email });
+  const row = (Array.isArray(data) ? data[0] : data) as { reason?: string } | null | undefined;
+  return row?.reason === "suppressed";
 }
