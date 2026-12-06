@@ -11,6 +11,10 @@ ship from.
 ## [0.7.6] – 2026-12-06
 
 ### Fixed
+- **The home tour highlights what the cursor reaches, when it gets there.**
+  The row, the score fact, the draft and Approve used to light up as the
+  cursor set off towards them. Now each lights up once the cursor arrives, and
+  the press waits for it too.
 - **Analytics no longer calls a run in progress "No outcome".** The AI spend
   card counted every model run still marked as started, including ones a few
   seconds old that were about to finish, as billed and never reported back.

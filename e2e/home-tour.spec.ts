@@ -29,6 +29,28 @@ test("the draft is approved by a person, never sent by the tour", async ({ page 
   await expect(page.locator(".t-win .t-wait")).toHaveText("Waiting for you");
 });
 
+test("what the cursor reaches lights up once it is there, not as it sets off", async ({ page }) => {
+  await page.goto("/");
+  /* Sample in the page, so the moment the row lights up and where the cursor
+     is at that moment come from the same frame. */
+  const drift = await page.evaluate(async () => {
+    const cur = document.querySelector<HTMLElement>(".t-win .cur")!;
+    const at = () => {
+      const r = cur.getBoundingClientRect();
+      return { x: r.x, y: r.y };
+    };
+    const lit = () => document.querySelector(".t-win .rows li.sel") && document.querySelectorAll(".t-win .rows li").length === 3;
+    const t0 = performance.now();
+    while (!lit() && performance.now() - t0 < 10_000) await new Promise((r) => requestAnimationFrame(r));
+    const then = at();
+    await new Promise((r) => setTimeout(r, 300));
+    const later = at();
+    return Math.hypot(later.x - then.x, later.y - then.y);
+  });
+  /* Lit as the glide began, the cursor went on travelling ~200px after. */
+  expect(drift).toBeLessThan(2);
+});
+
 test("pause holds the scene", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Pause the tour" }).click();

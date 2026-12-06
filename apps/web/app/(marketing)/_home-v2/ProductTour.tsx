@@ -107,6 +107,8 @@ export function ProductTour() {
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [inView, setInView] = useState(true);
+  /* What the cursor is resting on: set when it arrives, cleared as it leaves. */
+  const [hot, setHot] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const winRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -115,6 +117,8 @@ export function ProductTour() {
   const tabsRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLSpanElement>(null);
   const lastRef = useRef(0);
+  /* True from the moment the cursor sets off until its glide ends. */
+  const glidingRef = useRef(false);
 
   // The window's silhouette: one outline whose top edge dips around the
   // tabs, drawn from where the tabs actually sit, so fill and hairline
@@ -214,10 +218,14 @@ export function ProductTour() {
   const lines = key === "outreach" ? Math.min(step, 4) : 0;
   const approve = key === "outreach" && step >= 5;
   const reply = key === "outreach" && step >= 6;
-  /* The moments the cursor presses: a row, the score, Approve. */
-  const click = pressed || (key === "needs" && step === 4) || (key === "outreach" && step === 5);
   const target =
     key === "needs" ? (step >= 4 ? "row" : "rest") : key === "evidence" ? (step >= 3 ? "fact" : "score") : step >= 5 ? "approve" : "draft";
+  /* Whatever the cursor has reached lights up, and only once it is there:
+     a highlight that ran ahead of the pointer read as the page acting on its
+     own. */
+  const at = (c: string) => hot === c && target === c;
+  /* The moments the cursor presses: a row, the score, Approve. Also only on arrival. */
+  const click = at(target) && (pressed || (key === "needs" && step === 4) || (key === "outreach" && step === 5));
 
   // The cursor glides to whatever this step points at.
   useLayoutEffect(() => {
@@ -230,17 +238,38 @@ export function ProductTour() {
       const r = t?.getBoundingClientRect();
       const x = r ? Math.round(r.left - w.left + r.width * 0.6) : w.width - 60;
       const y = r ? Math.round(r.top - w.top + r.height * 0.55) : w.height - 40;
-      cur.style.transform = `translate(${x}px, ${y}px)`;
+      const next = `translate(${x}px, ${y}px)`;
+      if (reduced) {
+        glidingRef.current = false;
+        setHot(target);
+      } else if (cur.style.transform !== next) {
+        glidingRef.current = true;
+        setHot(null);
+      } else if (!glidingRef.current) {
+        // Already there (a later step on the same target, a resize): no
+        // glide, so no transitionend to wait for.
+        setHot(target);
+      }
+      cur.style.transform = next;
       // The "You" tag hangs below and right of the arrow; near the right
       // edge it moves to the left, so it never runs off the window.
       const tw = cur.querySelector<HTMLElement>(".t-you")?.offsetWidth ?? 36;
       cur.toggleAttribute("data-left", x + 15 + tw + 8 > w.width);
     };
     place();
+    const arrived = (e: TransitionEvent) => {
+      if (e.target !== cur || e.propertyName !== "transform") return;
+      glidingRef.current = false;
+      setHot(target);
+    };
+    cur.addEventListener("transitionend", arrived);
     const ro = new ResizeObserver(place);
     ro.observe(win);
-    return () => ro.disconnect();
-  }, [target, scene, step, panel]);
+    return () => {
+      ro.disconnect();
+      cur.removeEventListener("transitionend", arrived);
+    };
+  }, [target, scene, step, panel, reduced]);
 
   const choose = (i: number) => {
     setScene(i);
@@ -317,14 +346,14 @@ export function ProductTour() {
               </header>
               <ul className="rows">
                 {ROWS.slice(0, rows).map((r, i) => (
-                  <li key={r.name} className={i === 0 && (selected || target === "row") ? "sel" : undefined} data-c={i === 0 ? "row" : undefined}>
+                  <li key={r.name} className={i === 0 && (selected || at("row")) ? "sel" : undefined} data-c={i === 0 ? "row" : undefined}>
                     <span className="t-nm">
                       <b>{r.name}</b>
                       <span>
                         {r.reason} · {r.source}
                       </span>
                     </span>
-                    <span className={`t-sc${i === 0 && pressed ? " press" : ""}${i === 0 && panel ? " open" : ""}`} data-c={i === 0 ? "score" : undefined}>
+                    <span className={`t-sc${i === 0 && pressed && at("score") ? " press" : ""}${i === 0 && (panel || at("score")) ? " open" : ""}`} data-c={i === 0 ? "score" : undefined}>
                       {r.score}
                     </span>
                   </li>
@@ -348,7 +377,7 @@ export function ProductTour() {
                   </div>
                   <ol className={facts ? "in" : undefined}>
                     {FACTS.map((f) => (
-                      <li key={f.n} data-c={f.n === 1 ? "fact" : undefined}>
+                      <li key={f.n} data-c={f.n === 1 ? "fact" : undefined} className={f.n === 1 && at("fact") ? "hot" : undefined}>
                         <b>{f.n}</b>
                         <span>
                           {f.text}
@@ -367,7 +396,7 @@ export function ProductTour() {
                 <h4>Draft to Dana Ruiz</h4>
                 <p>Incoming CFO, Halden Health · from 2 sources</p>
               </header>
-              <div className="body" data-c="draft">
+              <div className={at("draft") ? "body hot" : "body"} data-c="draft">
                 <p className="t-sub">Your first finance hire</p>
                 {DRAFT.map((l, i) => (
                   <p key={i} className={i < lines ? "in" : undefined}>
@@ -385,7 +414,7 @@ export function ProductTour() {
                     Waiting for you
                   </span>
                   <span className="b">Edit</span>
-                  <span className={`b p${approve ? " hov" : ""}`} data-c="approve">
+                  <span className={`b p${approve && at("approve") ? " hov" : ""}`} data-c="approve">
                     Approve
                   </span>
                 </span>
@@ -402,7 +431,7 @@ export function ProductTour() {
         {/* A collaborator's pointer: the visitor, working through the tour.
             It presses on a click: the row, the score, Approve. */}
         <div ref={cursorRef} className={click ? "cur down" : "cur"}>
-          {(pressed || (key === "needs" && step === 4)) && <span className="t-ring" />}
+          {click && (pressed || (key === "needs" && step === 4)) && <span className="t-ring" />}
           <svg viewBox="0 0 24 24">
             <path d="M4.2 3.1 20.4 10.3 13.2 12.7 10.6 20.2Z" />
           </svg>
