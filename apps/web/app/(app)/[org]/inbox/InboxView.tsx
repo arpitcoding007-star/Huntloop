@@ -511,7 +511,7 @@ function MessageRow({
       {notSent && message.scheduledAt && (
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <p className="text-caption text-danger-text">{notSent}</p>
-          {canWrite && (
+          {canWrite && !message.withdrawn && (
             <Button
               size="sm"
               variant="secondary"

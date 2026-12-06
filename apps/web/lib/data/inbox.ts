@@ -53,6 +53,12 @@ export interface Message {
    * "Queued to send" about mail that was never going to leave.
    */
   notSent?: string | null;
+  /**
+   * ML-54: why trying again cannot send it — its sequence stopped, its
+   * campaign or opportunity went. Such mail is withdrawn, not failed, and
+   * `send_message` would only withdraw it again.
+   */
+  withdrawn?: string | null;
   createdAt: string | null;
   /** A person changed the AI's words before approving (0037). */
   edited: boolean;
@@ -92,7 +98,8 @@ export async function listThreads(orgSlug: string): Promise<Loaded<Thread[]>> {
           `id, subject, status, classification, opportunity_id, assignee_id, last_message_at,
            opportunities(companies(name)),
            messages(id, direction, subject, body_text, ai_generated, evidence_ids,
-             sent_at, scheduled_at, not_before, wait_reason, error, created_at, deleted_at, edited_at,
+             sent_at, scheduled_at, not_before, wait_reason, error, created_at, deleted_at, edited_at, enrollment_id,
+             enrollments(status, deleted_at, campaigns(status, deleted_at), opportunities(status, deleted_at)),
              message_events(kind, occurred_at))`,
         )
         .eq("org_id", orgId)
@@ -165,6 +172,7 @@ function mapMessage(row: any): Message {
         ? { until: String(row.not_before), reason: row.wait_reason ?? null }
         : null,
     notSent: !row.sent_at && row.error ? String(row.error) : null,
+    withdrawn: row.enrollment_id && !row.sent_at ? draftBlocked(row.enrollments ?? null) : null,
     createdAt: row.created_at ?? null,
     edited: Boolean(row.edited_at),
     latestEvent: events[0]

@@ -284,6 +284,20 @@ export async function retrySendAction(
     const id = uuidSchema.safeParse(messageId);
     if (!id.success) return fail("That message reference isn't valid.");
 
+    /* ML-54: mail withdrawn with its sequence (stopped, campaign removed,
+       deal closed) is not a failed send. Clearing its error only queued it
+       for `send_message` to withdraw again, after saying it would be sent. */
+    const { data: current } = await db
+      .from("messages")
+      .select("enrollment_id, enrollments(status, deleted_at, campaigns(status, deleted_at), opportunities(status, deleted_at))")
+      .eq("id", id.data)
+      .eq("org_id", orgId)
+      .maybeSingle();
+    if (current?.enrollment_id) {
+      const blocked = draftBlocked(current.enrollments ?? null);
+      if (blocked) return fail(`It would not be sent: ${blocked}`);
+    }
+
     const { data, error } = await db
       .from("messages")
       .update({ error: null, not_before: null })

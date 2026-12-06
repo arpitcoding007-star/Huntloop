@@ -616,6 +616,47 @@ test("the pipeline shows only the current project's opportunities (ML-52)", asyn
   }
 });
 
+test("withdrawn mail offers no Try again, and a retry of it is refused (ML-54)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const [c] = await sql<{ id: string }>(`insert into campaigns (org_id, name, status, autonomy_level) values ($1, $2, 'active', 0) returning id`, [o!.id, `Retry ${stamp}`]);
+  const [opp] = await sql<{ id: string }>(`select id from opportunities where org_id = $1 and deleted_at is null and status not in ('won','lost','archived') order by created_at limit 1`, [o!.id]);
+  const [stopped] = await sql<{ id: string }>(`insert into enrollments (org_id, campaign_id, opportunity_id, status) values ($1, $2, $3, 'stopped') returning id`, [o!.id, c!.id, opp!.id]);
+  const [t] = await sql<{ id: string }>(`insert into threads (org_id, opportunity_id, subject, last_message_at) values ($1, $2, $3, now()) returning id`, [o!.id, opp!.id, `Retry ${stamp}`]);
+  const queued = (enrollment: string | null, subject: string, error: string) =>
+    sql<{ id: string }>(
+      `insert into messages (org_id, enrollment_id, thread_id, direction, to_email, subject, body_text, scheduled_at, error)
+         values ($1, $2, $3, 'outbound', 'dana@retry-${stamp}.test', $4, 'x', now(), $5) returning id`,
+      [o!.id, enrollment, t!.id, subject, error],
+    );
+  const [gone] = await queued(stopped!.id, `Withdrawn ${stamp}`, "Not sent: the sequence was stopped.");
+  const [failed] = await queued(null, `Failed ${stamp}`, "The mailbox refused the send.");
+  try {
+    await page.goto(`/${ACME}/inbox`);
+    const row = (subject: string) => page.getByText(subject, { exact: true }).locator("xpath=ancestor::*[.//p[contains(@class,'text-danger-text')]][1]");
+    await expect(row(`Failed ${stamp}`).getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(row(`Withdrawn ${stamp}`).getByText("Not sent: the sequence was stopped.")).toBeVisible();
+    await expect(row(`Withdrawn ${stamp}`).getByRole("button", { name: "Try again" })).toHaveCount(0);
+
+    /* The action itself refuses, not just the button: a stale page could still call it. */
+    await row(`Failed ${stamp}`).getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByText(/It is checked and sent on the next run/)).toBeVisible();
+    await sql(`update enrollments set status = 'active' where id = $1`, [stopped!.id]);
+    await page.reload();
+    await sql(`update enrollments set status = 'stopped' where id = $1`, [stopped!.id]);
+    await row(`Withdrawn ${stamp}`).getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByText("It would not be sent: Its sequence was stopped.")).toBeVisible();
+    const [after] = await sql<{ error: string | null }>(`select error from messages where id = $1`, [gone!.id]);
+    expect(after!.error).toBe("Not sent: the sequence was stopped.");
+  } finally {
+    await sql(`update messages set deleted_at = now() where id = any($1)`, [[gone!.id, failed!.id]]);
+    await sql(`update threads set deleted_at = now() where id = $1`, [t!.id]);
+    await sql(`update enrollments set deleted_at = now() where id = $1`, [stopped!.id]);
+    await sql(`update campaigns set deleted_at = now() where id = $1`, [c!.id]);
+  }
+  await clean("withdrawn retry");
+});
+
 test("removing a campaign ends its enrollments and withdraws its queued mail (ML-53)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
