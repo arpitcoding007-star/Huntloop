@@ -7,7 +7,7 @@ import { ENRICH_TOP, rankContactsJob } from "../../src/handlers/rank-contacts.ts
 import { boardBelongsTo, boardSignals, fetchCompanySignals } from "../../src/handlers/fetch-company-signals.ts";
 import { atsApiUrl, findAtsBoards, parseAtsPostings } from "../../src/ats.ts";
 import { detectSiteFacts, profileCompany } from "../../src/handlers/profile-company.ts";
-import { onCompanySite } from "../../src/handlers/research-company.ts";
+import { onCompanySite, problemRows } from "../../src/handlers/research-company.ts";
 import { expect, expectEqual, fakeClient, ORG_A } from "./harness.ts";
 import { OPPORTUNITY_ID } from "./fixtures.ts";
 
@@ -42,6 +42,30 @@ expect("so does a subdomain and www", onCompanySite("https://www.blog.acme.test/
 expect("another site does not", !onCompanySite("https://news.example/acme", "acme.test"));
 expect("nor a lookalike suffix", !onCompanySite("https://evilacme.test/", "acme.test"));
 expect("nor a missing or unreadable URL", !onCompanySite(null, "acme.test") && !onCompanySite("x", "acme.test"));
+
+console.log("\nresearch_company — ML-50: a problem is added once, with its evidence");
+{
+  const finding = (field: "problem" | "sells", value: string, kind: "fact" | "inference" | "unknown" = "fact") =>
+    ({ field, label: field, kind, value, sourceUrl: "https://acme.test/", confidence: "high" }) as never;
+  const findings = [
+    finding("problem", "Manual freight quotes take days."),
+    finding("problem", "Carrier data is scattered"),
+    finding("problem", "Nobody could tell", "unknown"),
+    finding("sells", "Freight software"),
+  ];
+  const evidence = [
+    { id: "ev-1", claim: "The problem you solve: Manual freight quotes take days." },
+    { id: "ev-2", claim: "The problem you solve: Carrier data is scattered" },
+  ];
+  const first = problemRows(findings, evidence, []);
+  expectEqual("the first run adds each established problem with its evidence", first, [
+    { problem: "Manual freight quotes take days.", evidenceId: "ev-1" },
+    { problem: "Carrier data is scattered", evidenceId: "ev-2" },
+  ]);
+  expectEqual("a re-run adds none it already has, whatever the case or full stop", problemRows(findings, evidence, ["manual freight quotes take  days", "Carrier data is scattered."]), []);
+  expectEqual("a new problem on a re-run is still added", problemRows(findings, evidence, ["Manual freight quotes take days."]).map((r) => r.problem), ["Carrier data is scattered"]);
+  expectEqual("the same problem twice in one run is added once", problemRows([findings[0]!, findings[0]!], evidence, []).length, 1);
+}
 
 console.log("\nrank_contacts — Phase 0.3: the best unverified contacts go to enrich_person");
 

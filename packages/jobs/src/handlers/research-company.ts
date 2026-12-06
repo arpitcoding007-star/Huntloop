@@ -158,10 +158,12 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
       excerpt: null,
     }));
 
+  let recorded: Array<{ id: string; claim: string }> = [];
   if (evidenceRows.length) {
-    const { error: evidenceError } = await scope.insert("evidence", evidenceRows);
+    const { data: inserted, error: evidenceError } = await scope.insert("evidence", evidenceRows).select("id, claim");
     // AI-003: reported, not ignored — findings with no evidence have no source.
     if (evidenceError) return { ok: false, error: `research_company evidence: ${evidenceError.message}` };
+    recorded = ((inserted ?? []) as Array<{ id: unknown; claim: unknown }>).map((e) => ({ id: String(e.id), claim: String(e.claim) }));
   }
 
   /* §12's problems list. It comes out of research rather than out of scanning
@@ -173,15 +175,23 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
      row here. The site has no date on it, and a trigger that cannot be aged is
      a trigger that is permanently fresh — which scores, and which §81 exists
      to prevent. It is recorded as evidence, where it is true and inert. */
-  const problems = understanding.findings.filter(
-    (f) => f.field === "problem" && f.kind !== "unknown" && f.value.trim(),
+  const { data: known } = await scope
+    .select("company_problems", "problem")
+    .eq("company_id", companyId)
+    .is("deleted_at", null)
+    .limit(200);
+  const problems = problemRows(
+    understanding.findings,
+    recorded,
+    ((known ?? []) as Array<{ problem: unknown }>).map((k) => String(k.problem)),
   );
   if (problems.length) {
     await scope.insert(
       "company_problems",
-      problems.map((f) => ({
+      problems.map((p) => ({
         company_id: companyId,
-        problem: f.value.trim(),
+        problem: p.problem,
+        evidence_id: p.evidenceId,
         // No invented severity. §51's warning about unversioned weights
         // applies here too: a number nobody computed reads as a measurement.
         severity: null,
@@ -226,4 +236,32 @@ export function onCompanySite(url: string | null | undefined, domain: string): b
   } catch {
     return false;
   }
+}
+
+/**
+ * ML-50. The problems a research run adds: each established `problem` finding
+ * not already on the company, with the evidence row that records it.
+ *
+ * Every re-research (the button, or the monthly refresh) used to insert them
+ * all again, so the company page listed the same problem once per run. And
+ * none carried `evidence_id`, so a problem showed with no source although
+ * its evidence row sat right beside it. Matched on the claim text research
+ * writes, and compared ignoring case, spacing and a closing full stop.
+ */
+export function problemRows(
+  findings: ResearchFinding[],
+  evidence: Array<{ id: string; claim: string }>,
+  existing: string[],
+): Array<{ problem: string; evidenceId: string | null }> {
+  const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ").replace(/\.$/, "");
+  const seen = new Set(existing.map(norm));
+  const rows: Array<{ problem: string; evidenceId: string | null }> = [];
+  for (const f of findings) {
+    const problem = f.value.trim();
+    if (f.field !== "problem" || f.kind === "unknown" || !problem || seen.has(norm(problem))) continue;
+    seen.add(norm(problem));
+    const claim = `${FIELD_LABELS[f.field] ?? f.label}: ${problem}`;
+    rows.push({ problem, evidenceId: evidence.find((e) => e.claim === claim)?.id ?? null });
+  }
+  return rows;
 }

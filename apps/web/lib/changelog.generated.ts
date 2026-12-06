@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Fixed",
+        "entries": [
+          "**Problems on file are listed once, with their source.** Researching a company again added every problem it found a second time, and no problem carried the page it came from, though the card promises one. Each problem is now added once and links to the evidence research recorded for it."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.1",
     "date": "2026-12-06",
     "sections": [
