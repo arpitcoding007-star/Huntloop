@@ -13,13 +13,24 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Fixed",
+        "entries": [
+          "**The home tour highlights what the cursor reaches, when it gets there.** The row, the score fact, the draft and Approve used to light up as the cursor set off towards them. Now each lights up once the cursor arrives, and the press waits for it too."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.6",
     "date": "2026-12-06",
     "sections": [
       {
         "title": "Fixed",
         "entries": [
-          "**The home tour highlights what the cursor reaches, when it gets there.** The row, the score fact, the draft and Approve used to light up as the cursor set off towards them. Now each lights up once the cursor arrives, and the press waits for it too.",
           "**Analytics no longer calls a run in progress \"No outcome\".** The AI spend card counted every model run still marked as started, including ones a few seconds old that were about to finish, as billed and never reported back. It now counts a run only once it is older than any request can last (15 minutes).",
           "**Withdrawn mail no longer offers \"Try again\".** Mail held back because its sequence stopped, its campaign was removed or its deal closed showed a Try again button that said it would be sent on the next run; the send step then withdrew it again. The button is gone for that mail, and the action refuses it with the reason."
         ]
