@@ -69,10 +69,11 @@
       box-shadow 0.3s var(--hl-ease-out),
       transform 0.3s var(--hl-spring);
   }
-  /* Read, nothing found: it steps back. */
+  /* Read, nothing found: it steps back. By colour only: the name is still
+     words, so it keeps 4.5:1 (muted). The old faint at 55% opacity was
+     2.5:1 and failed the axe check on / and /discover. */
   .sv-grid li[data-s="read"] {
-    color: var(--hl-text-faint);
-    opacity: 0.55;
+    color: var(--hl-text-muted);
   }
   /* Read, a reason found: the one that stays lit. */
   .sv-grid li[data-s="hit"] {

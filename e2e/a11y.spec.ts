@@ -78,6 +78,14 @@ const PAGE_EXCEPTIONS: Record<string, string[]> = {
 test.describe("accessibility", () => {
   for (const { path, name } of PAGES) {
     test(`${name} has no detectable WCAG A/AA violation`, async ({ page }) => {
+      /* The public pages fade text in as it scrolls into view and the hero
+         tour plays on a loop, so a scan in full motion reads whichever frame
+         it lands on: text at 10% opacity below the fold, a list mid-sweep.
+         That made the contrast result depend on timing (6 Dec: / passed on
+         the phone and failed on the desktop in the same run). Reduced motion
+         shows every animation in its finished state, the colours a reader
+         actually settles on, and that is what this checks. */
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(path);
 
       const { violations } = await new AxeBuilder({ page })

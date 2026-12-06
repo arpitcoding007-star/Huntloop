@@ -148,7 +148,7 @@ function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Li
     </>
   );
   const cls = cn(
-    "hl-focusable hl-press relative z-[1] flex h-12 flex-col items-center justify-center gap-0.5 rounded-md",
+    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-12 flex-col items-center justify-center gap-0.5 rounded-md",
     active ? "bg-[color-mix(in_oklab,var(--hl-dock-key)_16%,transparent)] text-brand-text" : "text-fg-muted active:text-fg",
   );
   const a11y = count > 0 ? `${tab.label}, ${count} waiting` : tab.label;

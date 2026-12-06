@@ -4,6 +4,9 @@
 
 ## Where things stand
 
+> **Checked 6 Dec 2026:** none of the 15 answers below has been supplied;
+> `legalIsComplete()` is still false and the pages are still gated.
+
 The legal set is **built and pushed to `main`** (commit `d70d7b8`). What is left
 is **facts and decisions only the owner (or a lawyer) can give**. Nothing can be
 completed by writing more code until those answers exist.
@@ -108,5 +111,6 @@ turns true.
   before pushing.
 - Another session may have uncommitted or staged work in the same folder:
   commit only your own files.
-- Known unrelated failure: audit `DS-03` (z-index tokens in `Dock.tsx` and
-  `Sidebar.tsx`, from commit `3236096`). Not part of this work.
+- The audit `DS-03` failure noted here earlier (z-index in `Dock.tsx` and
+  `Sidebar.tsx`) was fixed on 6 Dec 2026; `npm run audit:site` has no failing
+  check, and LEGAL-01 is the expected warning until the answers arrive.

@@ -28,12 +28,8 @@ ship from.
   and the scroll snaps from one to the next. "Intelligence you can check"
   no longer pins to the scroll: its five benefits take turns by themselves,
   with a pause button, on every screen size.
-- **Home page, redrawn and retimed.** The hero's seven pictures are flat
-  line drawings now, with no crossing strokes or false depth, and each keeps
-  moving while it holds: Discover's lens drifts, Research reads down its
-  page, the three people nod in turn, the plane's trails flow, and Track's
-  bars breathe. The small labels above each section
-  are gone, and the problem section's text lines up with its heading.
+- The small labels above each home page section are gone, and the problem
+  section's text lines up with its heading.
 - **"A list has names" plays by itself.** No buttons: while it is on
   screen it loops through the list, a sweep that reads each company, and the
   three with a reason, with a caption and a progress line for each beat.
@@ -76,9 +72,9 @@ ship from.
   box is empty or not a website.
 - "Where Huntloop is the wrong tool", "When to choose a list tool instead"
   and "What to expect" are plain notes rather than orange warnings.
-- **Amber only where you can act.** A disabled or not-yet-available primary
-  button is now a neutral grey with a readable label instead of faded amber.
-  Hovering or pressing a secondary button no longer tints it amber. The
+- **The accent only where you can act.** A disabled or not-yet-available
+  primary button is now a neutral grey with a readable label instead of a
+  faded accent. Hovering or pressing a secondary button no longer tints it. The
   "Demo data" bar and "Illustrative figures" notes are neutral rather than
   orange, so the warning colour is kept for things that are actually wrong.
 - **No boxes inside boxes.** Figures on Learn and Experiments, messages in an
@@ -86,7 +82,7 @@ ship from.
   personas, plan usage, two-step devices, Privacy's danger zones and
   Performance's milestones are tinted areas inside their card instead of
   bordered cards inside cards.
-- The design system documents the amber budget and how the light and dark
+- The design system documents the accent budget and how the light and dark
   themes are designed as a pair (`docs/architecture/design-system.md`).
 
 ### UI and UX
@@ -94,17 +90,18 @@ ship from.
   only status dots stay round), the dark theme uses neutral greys rather than
   tinted ones, panels sit on layered surfaces, and presses and openings move
   on one shared spring.
-- **How it works runs as one row.** The seven stages move right to left
-  across the full width of the screen: the open stage plays in the middle,
-  the others narrow beside it, and the stage that leaves on the left comes
-  back on the right. Every stage takes the same seven seconds and the next
-  opens as its line ends. Press any card to open it; pause sits under the
-  row. The company dial that stood above it is gone.
-- **The home page's picture is seven particle icons**, one per stage, drawn
-  in fine monochrome dots and centred under the headline. Between icons the
-  dots dissolve, flow and settle into the next one.
 
 ### Fixed
+- **The checks pass again (red since 5 Dec).** On the home page's "A list
+  has names", companies already read were dimmed to 2.5:1 contrast and are
+  now muted grey at 4.5:1 or better. The accessibility scan of public pages
+  reads each animation's finished state (reduced motion) rather than
+  whatever frame it lands on. The dock and sidebar use the layer token for
+  stacking. The learning simulation no longer fails at random (about 2 runs
+  in 5). The sideways-scroll test now names the element that overflows.
+- Six lists that had no limit (projects, project members, memory settings,
+  draft domains, a project's saved searches) are capped, and Memory settings
+  reads the workspace's row and yours instead of every member's.
 - **The privacy policy now names every service that receives personal
   data.** Resend (Huntloop's own email) and Cloudflare Turnstile (the
   sign-in bot check) were missing, and so were three of the seven cookies
@@ -126,12 +123,12 @@ ship from.
   whatever the window size, and the assistant panel's content follows the
   panel's width.
 - The favicon, home-screen icon, link preview image and email logo still drew
-  the mark's dot in the old blue; they now use the amber the app uses, and
+  the mark's dot in an old colour; they now use the app's Meridian blue, and
   product emails, the error page and the unsubscribe page follow the current
   palette.
 - Learn's figure boxes, the Ops job table's row lines and the onboarding
   objective tick named colours that do not exist, so they were drawn in the
-  text colour (a dark tick on dark amber in light mode).
+  text colour (a dark tick on the dark accent in light mode).
 - "On" in Assistant settings was too faint to read in light mode (3.4:1).
 - A failed sign-in says what happened: an expired link, a link opened in a
   different browser, and a cancelled Google sign-in each have their own
@@ -242,6 +239,9 @@ ship from.
   `project_id` to the same-workspace reference guard.
 
 ### Documentation
+- **docs/status/owner-actions.md**: everything only the owner can change,
+  section by section (now, later, other), checked against production on
+  6 Dec 2026. The status page is re-checked against `/api/health`.
 - **docs/legal/**: a compliance register of every gap and what is waiting
   on the owner or a lawyer, laws by market with sources, a record of
   processing, a draft legitimate interests assessment, the data-request

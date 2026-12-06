@@ -44,6 +44,9 @@ export interface ProjectState {
 
 export const ALL_PROJECTS = "all";
 
+/** The most projects a loader reads for one workspace. */
+const PROJECT_CAP = 500;
+
 /** Keyed by the workspace id, so the AI wrappers (which know only the id) read the same choice. */
 export function projectCookieName(orgId: string): string {
   return `hl-project-${orgId.replace(/[^a-z0-9-]/gi, "")}`;
@@ -94,7 +97,10 @@ export const getProjectState = cache(async (orgSlug: string): Promise<ProjectSta
     .select("id, name, description, color, is_default, visibility, created_by, archived_at")
     .eq("org_id", viewer.orgId)
     .order("is_default", { ascending: false })
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    /* A workspace with more projects than this has outgrown a switcher; the
+       cap only stops a silent cut at PostgREST's row limit. */
+    .limit(PROJECT_CAP);
   if (isMissingTable(error)) return none;
   if (error) return none;
 
@@ -154,7 +160,8 @@ export const projectIdForOrg = cache(async (db: TenantClient, orgId: string): Pr
   const { data, error } = await db
     .from("projects")
     .select("id, is_default, archived_at")
-    .eq("org_id", orgId);
+    .eq("org_id", orgId)
+    .limit(PROJECT_CAP);
   if (error || !Array.isArray(data)) return null;
   const rows = data as { id: string; is_default: boolean; archived_at: string | null }[];
   const picked = chosen && chosen !== ALL_PROJECTS ? rows.find((r) => r.id === chosen && !r.archived_at) : undefined;
@@ -163,7 +170,7 @@ export const projectIdForOrg = cache(async (db: TenantClient, orgId: string): Pr
 
 /** Members of a members-only project, for its settings. */
 export async function listProjectMembers(db: TenantClient, projectId: string): Promise<string[]> {
-  const { data, error } = await db.from("project_members").select("user_id").eq("project_id", projectId);
+  const { data, error } = await db.from("project_members").select("user_id").eq("project_id", projectId).limit(1_000);
   if (error) return [];
   return ((data ?? []) as { user_id: string }[]).map((r) => r.user_id);
 }

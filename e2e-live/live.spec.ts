@@ -817,3 +817,23 @@ test("the buyer domain serves /find at its home page", async ({ request }) => {
   expect(await r.text()).toContain("Stay anonymous until you choose");
   expect(await (await request.get("http://127.0.0.1:3103/")).text()).not.toContain("Stay anonymous until you choose");
 });
+
+test("Memory settings read the workspace's limit and the viewer's own choice, never a colleague's", async ({ page, context }) => {
+  /* The loader asks for two rows (the workspace's and this person's) rather
+     than every member's. The colleague's row is the stricter one, so a
+     loader that read it as the viewer's would show "off" here. */
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  await sql(`delete from ai_memory_settings where org_id = $1`, [o!.id]);
+  await sql(
+    `insert into ai_memory_settings (org_id, user_id, policy) values
+       ($1, null, '{"default":"product"}'), ($1, $2, '{"default":"conversation"}'), ($1, $3, '{"default":"off"}')`,
+    [o!.id, owner.id, viewer.id],
+  );
+  await signIn(context, owner);
+  await page.goto(`/${ACME}/memory/settings`);
+  const every = page.getByRole("combobox", { name: "For every feature" });
+  await expect(every.nth(0)).toHaveValue("conversation");
+  await expect(every.nth(1)).toHaveValue("product");
+  await sql(`delete from ai_memory_settings where org_id = $1`, [o!.id]);
+  await clean("memory settings");
+});

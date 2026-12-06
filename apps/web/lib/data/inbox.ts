@@ -382,8 +382,8 @@ export async function listDrafts(orgSlug: string): Promise<Loaded<Draft[]>> {
  */
 async function draftDomains(db: TenantClient, orgId: string): Promise<string[]> {
   const [products, mailboxes] = await Promise.all([
-    db.from("products").select("website").eq("org_id", orgId).is("deleted_at", null),
-    db.from("mailboxes").select("email").eq("org_id", orgId).is("deleted_at", null),
+    db.from("products").select("website").eq("org_id", orgId).is("deleted_at", null).limit(500),
+    db.from("mailboxes").select("email").eq("org_id", orgId).is("deleted_at", null).limit(500),
   ]);
   return [
     ...((products.data ?? []) as { website: string | null }[]).map((p) => p.website),

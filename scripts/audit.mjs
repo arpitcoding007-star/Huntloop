@@ -1657,7 +1657,7 @@ function check(phase, id, title, ok, sev, detail) {
     "DS-03",
     "Stacking uses the layer tokens",
     /(?<![\w-])z-(?:\d+|\[\d+\])(?![\w-])/g,
-    "use z-(--hl-z-sticky|scrim|drawer|skip|popover|toast)",
+    "use z-(--hl-z-raised|sticky|scrim|drawer|skip|popover|toast)",
   );
   rule(
     "DS-04",

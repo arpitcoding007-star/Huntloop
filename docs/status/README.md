@@ -6,7 +6,7 @@ description: >-
 
 # Status
 
-> **Layer:** Internal · **Audience:** everyone · **Checked:** 28 Nov 2026
+> **Layer:** Internal · **Audience:** everyone · **Checked:** 6 Dec 2026
 
 {% hint style="info" %}
 This page replaced six older ones on 26 Nov 2026: *Implementation status*,
@@ -24,10 +24,10 @@ date.
 | Area | State |
 |---|---|
 | Code | Broadly built. The latest full check, [audit pass 22](../../audit/pass-22/README.md), classified 236 capabilities: 7 fully live, 194 built and tested but not live, 9 partial, 1 not working, 2 not implemented, 23 planned |
-| Production | `huntloop.pro` runs `main` with the schema complete through migration 0074 (0073 notifications, applied 29 Nov 2026; 0074 reading one Exchange notification, applied 30 Nov 2026). The apex serves the site with a valid certificate, and `www` redirects to it (checked 28 Nov 2026) |
-| Health | `/api/health` answers `ok:false`. No cron secret, AI, data, mailbox, email or monitoring service is configured, and credential encryption is off |
+| Production | `huntloop.pro` runs `main` (version 0.5.0, commit `a0f7d65` on 6 Dec 2026) with the schema complete through migration 0092 (projects, 0090–0092), per `/api/health`. The apex serves the site with a valid certificate, and `www` redirects to it (checked 28 Nov 2026) |
+| Health | `/api/health` answers `ok:false` (6 Dec 2026). No cron secret, Inngest, AI, data, mailbox, email or monitoring service is configured, credential encryption is off, and the engine heartbeat has never run |
 | Engine | Not running in production. Every scheduled "Engine tick" run fails (see [The heartbeat](../operations/heartbeat.md)) |
-| Tests | `npm run verify` and both Playwright suites pass in CI on every pull request |
+| Tests | `npm run verify` and both Playwright suites run in CI on every push to `main`. CI was red from 4 to 6 Dec 2026 (accessibility contrast on the new home page, the DS-03 layer tokens, a random failure in the learning simulation); the fixes are in the CHANGELOG under Unreleased → Fixed |
 | Learning loop | Built end to end ([The learning loop](../architecture/learning-loop.md)): findings, tested changes with a holdout, daily verdicts, automatic revert, guardrails on bounces, unsubscribes and spam complaints, tests of hand-written rules and of habits learned from people's edits, a weekly check that scores still predict replies, and a ledger the next analysis reads. Validated in simulation against the real schema and handlers. Not yet run on live data: it needs the engine running and the AI key (migrations 0081 and 0082 apply on push) |
 
 Nothing that depends on an outside service has been seen working against the
@@ -45,12 +45,13 @@ These block the product from running and cannot be done from the code.
 | Move the tick to Inngest or a paid Vercel cron | GitHub runs the five-minute schedule only every few hours, and a private repository would pay for every run |
 | Add the provider keys (Anthropic, Apollo, Hunter, ZeroBounce, Resend, Google and Microsoft mail) and `MAILBOX_ENCRYPTION_KEY` | Each one switches on a part of the product; see [Environment variables](../developer/environment-variables.md) |
 | Configure Sentry and PostHog, and add a Sentry alert rule for Crons | Without them a production failure is invisible. The engine-stopped alert is built in and reports to Sentry once `SENTRY_DSN` is set ([The engine-stopped alert](../operations/heartbeat.md#the-engine-stopped-alert)) |
-| Fill in `IDENTITY` in `apps/web/lib/legal.ts` | The legal pages stay unpublished until the business facts are supplied |
+| Fill in `IDENTITY` and `DECISIONS` in `apps/web/lib/legal.ts` (15 answers, listed in [the legal handoff](../legal/HANDOFF.md)) | The ten legal pages are built but stay unlinked and out of search until every fact and decision is supplied; a lawyer should read them first |
 | Disconnect the Vercel project `huntloop` (the one with no root directory) | It fails on every commit; `huntloop-web` is the project that serves the site |
 | Decide whether the repository stays public, and protect `main` | The repository holds internal plans and audits |
+| Set `WORKSPACE_PURGE_DAYS` on Vercel, matching the retention period chosen for the legal pages | Unset, deleted workspaces are never removed |
 | Decide on billing | There is no payment path; the pricing page says so ([open decision #1](../decisions/README.md#open-decisions)) |
 
-Then run `npm run live-check` and [the first live run](../operations/first-live-run.md).
+Then run `npm run live-check` and [the first live run](../operations/first-live-run.md). Every owner action, section by section (now, later, other): [Owner actions by section](owner-actions.md).
 
 ## Open engineering work
 

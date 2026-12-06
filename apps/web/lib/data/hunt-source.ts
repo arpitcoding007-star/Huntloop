@@ -192,7 +192,8 @@ async function searchYields(db: import("@huntloop/db").TenantClient, orgId: stri
       .from("discovery_queries")
       .select("id")
       .eq("org_id", orgId)
-      .match(inProject);
+      .match(inProject)
+      .limit(1_000);
     if (ownError) throw new Error(`listHuntSources searches: ${ownError.message}`);
     queryIds = (own ?? []).map((r) => String(r.id));
     if (queryIds.length === 0) return [];

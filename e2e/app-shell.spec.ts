@@ -144,17 +144,33 @@ test.describe("scrolling", () => {
     test(`/${path} never scrolls sideways`, async ({ page }) => {
       await page.goto(`/${ORG}/${path}`);
       await expect(page.locator("main#main")).toBeVisible();
-      const { doc, vw, main, mainW } = await page.evaluate(() => {
+      const { doc, vw, main, mainW, culprits } = await page.evaluate(() => {
         const m = document.querySelector("main#main")!;
+        /* Which elements reach past main's right edge without a clipping
+           ancestor. CI's Linux runner has failed this by 2px on
+           alphio-ai (phone) on some runs since 2 Dec, and it never
+           reproduces on Windows at any width, with fonts blocked or in UTC.
+           So the failure names the element instead of only a width. */
+        const edge = m.getBoundingClientRect().right + 0.5;
+        const culprits: string[] = [];
+        m.querySelectorAll<HTMLElement>("*").forEach((el) => {
+          const box = el.getBoundingClientRect();
+          if (box.width === 0 || box.right <= edge) return;
+          for (let p = el.parentElement; p && p !== m; p = p.parentElement) {
+            if (getComputedStyle(p).overflowX !== "visible" && p.getBoundingClientRect().right <= edge) return;
+          }
+          culprits.push(`<${el.tagName.toLowerCase()} class="${el.className.toString().slice(0, 80)}"> right=${box.right.toFixed(1)}`);
+        });
         return {
           doc: document.documentElement.scrollWidth,
           vw: document.documentElement.clientWidth,
           main: m.scrollWidth,
           mainW: m.clientWidth,
+          culprits: culprits.slice(0, 5),
         };
       });
       expect(doc, "the document is wider than the viewport").toBeLessThanOrEqual(vw);
-      expect(main, "<main> is wider than itself").toBeLessThanOrEqual(mainW);
+      expect(main, `<main> is wider than itself: ${culprits.join(" · ") || "no element found past the edge"}`).toBeLessThanOrEqual(mainW);
     });
   }
 });

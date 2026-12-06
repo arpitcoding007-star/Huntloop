@@ -477,10 +477,20 @@ console.log("\nThe learning loop, finished: guardrails, hand-written rules, habi
      values ($1, 'user', $2, 'email.length', 'Keep emails to about 50 words or fewer.', 'derived', 'learned', 'active', 'writing_style') returning id`,
     [org, colleague.id],
   );
+  /* Fifteen drafts in each arm, exactly. Arms come from a hash of random
+     ids, so forty drafts used to split anywhere from about 13/27 to 27/13,
+     and the colleague's own test then fell under the minimum per arm or
+     short of significance on some runs (3 in 12 on 6 Dec). An opportunity
+     whose arm is already full is made but never drafted. */
+  const { armFor } = await import("../../db/src/experiments.ts");
   const theirOpps: { id: string }[] = [];
-  for (let i = 0; i < 40; i++) {
+  const perArm = { treatment: 0, control: 0 };
+  for (let i = 0; perArm.treatment < 15 || perArm.control < 15; i++) {
     const [c] = await backend.sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, $2, $3) returning id`, [org, `cleo-${i}.test`, `Cleo ${i}`]);
     const [o] = await backend.sql<{ id: string }>(`insert into opportunities (org_id, company_id, priority_reason, owner_id) values ($1, $2, 'Theirs.', $3) returning id`, [org, c!.id, colleague.id]);
+    const arm = armFor(lengthExp, o!.id, 50);
+    if (perArm[arm] >= 15) continue;
+    perArm[arm]++;
     theirOpps.push(o!);
     await memoryHoldout(new OrgScope(org), o!.id, [{ id: theirCopy!.id, key: "email.length", origin: "learned", scope: "user" }], colleague.id);
   }
@@ -495,11 +505,12 @@ console.log("\nThe learning loop, finished: guardrails, hand-written rules, habi
       await backend.sql(`insert into outcomes (org_id, opportunity_id, kind, occurred_at) values ($1, $2, 'reply', now() - interval '90 days')`, [org, o.id]);
     }
   }
-  /* For the colleague it is the other way round: half their drafts without
-     the habit reply, none with it. */
+  /* For the colleague it is the other way round: seven of their fifteen
+     drafts without the habit reply, none with it. A clear harm for them
+     alone (p ≈ 0.003), and few enough that they cannot turn the pool. */
   let theirHeld = 0;
   for (const o of theirOpps) {
-    if (lengthArms.get(o.id) === "control" && theirHeld++ % 2 === 0) {
+    if (lengthArms.get(o.id) === "control" && theirHeld++ < 7) {
       await backend.sql(`insert into outcomes (org_id, opportunity_id, kind, occurred_at) values ($1, $2, 'reply', now() - interval '90 days')`, [org, o.id]);
     }
   }

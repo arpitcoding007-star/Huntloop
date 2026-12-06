@@ -5,6 +5,7 @@
 * [Huntloop documentation](README.md)
 * [What Huntloop is](product/what-it-is.md)
 * [Status](status/README.md)
+  * [Owner actions by section](status/owner-actions.md)
 
 ## Specification Pack (historical, 2026-10-08)
 

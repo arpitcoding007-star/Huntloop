@@ -625,7 +625,7 @@ function RailItem({
   }
 
   return (
-    <li className="relative z-[1]" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
+    <li className="relative z-(--hl-z-raised)" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
       <Link
         href={href}
         aria-current={current ? "page" : undefined}
@@ -747,7 +747,7 @@ function PanelRow({
         data-liquid-on={active ? "" : undefined}
         className={cn(
           shared,
-          "hl-focusable z-[1]",
+          "hl-focusable z-(--hl-z-raised)",
           active
             ? /* The reference's current row: a white chip lifted off the
                  panel, ink label, no colour. Blue is kept for counts. */
