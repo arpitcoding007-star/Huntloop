@@ -312,7 +312,10 @@ const DEMO_ASSIGNMENTS: Assignment[] = OPPORTUNITIES.map((o, i) => ({
   company: o.company,
   priority: o.priority,
   priorityReason: o.priorityReason,
-  status: o.status,
+  /* The fixtures carry the display label ("Qualified"); the board files a
+     status it does not know under Closed, so the demo showed every deal as
+     closed. The enum key, as `opportunities.ts` derives `stage`. */
+  status: o.status.toLowerCase(),
   ownerId: i === 0 ? "00000000-0000-4000-8000-000000000001" : null,
   ownerName: i === 0 ? "Dana Whitfield" : null,
   ownerIsYou: i === 0,

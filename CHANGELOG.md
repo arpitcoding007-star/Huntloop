@@ -15,6 +15,11 @@ ship from.
   or accepting a source another tab already removed now says so instead of
   reporting success.
 
+### Fixed
+- **The demo pipeline shows each deal in its stage.** Its example deals
+  carried a display label ("Qualified") where the board expects a stage, so
+  all three sat under Closed. A phone test now counts each stage tab.
+
 
 ## [0.6.0] – 2026-12-06
 

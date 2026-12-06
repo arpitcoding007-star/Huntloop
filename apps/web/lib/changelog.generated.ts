@@ -21,6 +21,12 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         "entries": [
           "**Changes to sources are on the activity log.** Adding a source, accepting a suggested one, pausing, removing and restoring each leave an entry with the source's name, as adding or removing a competitor already did. Pausing or accepting a source another tab already removed now says so instead of reporting success."
         ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "**The demo pipeline shows each deal in its stage.** Its example deals carried a display label (\"Qualified\") where the board expects a stage, so all three sat under Closed. A phone test now counts each stage tab."
+        ]
       }
     ]
   },

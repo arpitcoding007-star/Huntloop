@@ -93,7 +93,7 @@ test.describe("team", () => {
 });
 
 test.describe("pipeline", () => {
-  test("renders a column per stage, and keeps closed work visible", async ({ page }) => {
+  test("renders a column per stage, and keeps closed work visible", async ({ page, isMobile }) => {
     /*
      * The enum has eleven states. Dropping the terminal ones would make an
      * opportunity disappear when it is marked lost, which is worse than a
@@ -103,9 +103,19 @@ test.describe("pipeline", () => {
     await page.goto(`/${ORG}/pipeline`);
 
     await expect(page.getByRole("heading", { name: "Pipeline" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Discovered" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Won" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Closed" })).toBeVisible();
+    /* On a phone the stages are tabs, one page at a time. Counted, because
+       the demo once filed all three open deals under Closed (its fixtures
+       carried "Qualified" rather than the enum key) and only the phone saw it. */
+    if (isMobile) {
+      const stages = page.getByRole("tablist", { name: "Pipeline stages" });
+      for (const [stage, n] of [["Discovered", 1], ["Researching", 1], ["Qualified", 1], ["Won", 0], ["Closed", 0]] as const) {
+        await expect(stages.getByRole("tab", { name: `${stage} ${n}`, exact: true })).toBeVisible();
+      }
+    } else {
+      await expect(page.getByRole("heading", { name: "Discovered" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Won" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Closed" })).toBeVisible();
+    }
 
     expect(errors, "the page threw while rendering").toEqual([]);
   });
