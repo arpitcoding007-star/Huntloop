@@ -31,7 +31,7 @@ decision or a cost that can wait. **Other** is worth knowing.
 | Section | Now | Later | Other |
 |---|---|---|---|
 | 01 Website | Answer the legal questions (above); turn on `/discover` with `ANTHROPIC_API_KEY`, `PUBLIC_RESEARCH_ENABLED` and a daily spend cap you choose | Approve the FAQ for the use-case pages (ML-32b); PostHog for the sign-up funnel | Legal pages are built and gated; they publish with no code change once `legalIsComplete()` is true |
-| 02 Accounts | Change the three Supabase email templates (SETUP.md, Step 5) so sign-in links survive mail scanners; enable Google sign-in in Supabase Auth | Turn on Cloudflare Turnstile (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` + Supabase CAPTCHA) | Passkeys wait on Supabase support for WebAuthn factors |
+| 02 Accounts | Change the three Supabase email templates (SETUP.md, Step 5) so sign-in links survive mail scanners; enable Google sign-in in Supabase Auth | Turn on Cloudflare Turnstile (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` + Supabase CAPTCHA); approve a migration that lengthens the free-mail list used for joining by email domain (ML-43: 16 domains today, `yahoo.co.uk`, `rediffmail.com`, `web.de` and others are missing) | Passkeys wait on Supabase support for WebAuthn factors |
 | 03 Targeting | Nothing blocking | — | Learns from won/lost only once live outcomes exist |
 | 04 Discovery | Data keys and the engine schedule (top five, 1–2) | Each extra data provider is a contract and a cost | — |
 | 05 Contacts | Hunter and ZeroBounce keys | More providers in the chain (vendor decisions) | The provider scorecard on Operate shows which one earns its cost once live |
