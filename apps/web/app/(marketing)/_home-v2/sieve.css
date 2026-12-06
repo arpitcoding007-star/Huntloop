@@ -24,7 +24,6 @@
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 12px;
-    border-bottom: 1px solid var(--hl-border-default);
     color: var(--hl-text-secondary);
     font-size: 13px;
     font-weight: 500;
@@ -50,7 +49,10 @@
     align-items: center;
     gap: 10px;
     height: var(--sv-row);
-    border-bottom: 1px solid var(--hl-border-subtle);
+    /* Room for the lit dot's halo: the row clips (the name truncates), and
+       the dot sat on its edge, so the halo was cut on one side (owner,
+       7 Dec 2026). No rule under the row: spacing alone. */
+    padding-left: 5px;
     color: var(--hl-text);
     font-size: 15px;
     white-space: nowrap;
@@ -120,7 +122,6 @@
     align-items: center;
     gap: 16px;
     min-height: 68px;
-    border-bottom: 1px solid var(--hl-border-subtle);
     opacity: 0;
     transform: translateY(8px);
     transition:

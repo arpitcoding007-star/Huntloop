@@ -19,7 +19,8 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Fixed",
         "entries": [
-          "**Home.** In the tour, the opened score no longer covers the curved outline beside the tabs, and the outline no longer ends up smaller than the window (which cut off the scores). The divider lines under the header and above the draft's footer are gone. On short screens, the Why Huntloop box now holds its list and example instead of letting them spill out."
+          "**Home.** In the tour, the opened score no longer covers the curved outline beside the tabs, and the outline no longer ends up smaller than the window (which cut off the scores). The divider lines under the header and above the draft's footer are gone. On short screens, the Why Huntloop box now holds its list and example instead of letting them spill out.",
+          "**Home.** In the list of companies being read, the halo around a lit company's dot is no longer cut off on one side, and the lines under the header and between rows are gone."
         ]
       }
     ]

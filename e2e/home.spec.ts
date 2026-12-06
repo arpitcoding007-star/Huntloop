@@ -121,6 +121,20 @@ test("the list is read row by row while the section is on screen, round after ro
   await expect(page.locator("#problem .sr-only")).toContainText("Northwind Systems, hiring its first finance lead");
 });
 
+test("a lit company's dot keeps its whole halo, and the rows have no rules", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator("#problem").scrollIntoViewIfNeeded();
+  const hit = page.locator('.sv-grid li[data-s="hit"]').first();
+  await expect(hit).toBeVisible();
+  /* The row clips, and the dot sat on its edge: the 4px halo was cut (owner, 7 Dec 2026). */
+  const { room, rule } = await hit.evaluate((li) => ({
+    room: li.querySelector("i")!.getBoundingClientRect().left - li.getBoundingClientRect().left,
+    rule: getComputedStyle(li).borderBottomWidth,
+  }));
+  expect(room).toBeGreaterThanOrEqual(4);
+  expect(rule).toBe("0px");
+});
+
 test("with reduced motion the list shows the finished read", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
