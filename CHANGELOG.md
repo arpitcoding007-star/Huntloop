@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.7.6] – 2026-12-06
+
 ### Fixed
 - **Analytics no longer calls a run in progress "No outcome".** The AI spend
   card counted every model run still marked as started, including ones a few
