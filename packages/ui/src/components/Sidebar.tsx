@@ -766,7 +766,7 @@ function CountPill({ value, tone }: { value: number; tone: CountTone }) {
     return <span className="hl-tabular shrink-0 text-caption text-fg-muted">{value}</span>;
   }
   return (
-    <span key={value} className="hl-badge-pop hl-tabular flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-attention px-1.5 text-micro font-semibold text-attention-ink shadow-[0_0_8px_-1px_var(--hl-attention)]">
+    <span key={value} className="hl-badge-pop hl-tabular flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-attention px-1 text-micro font-semibold text-attention-ink shadow-[0_0_8px_-1px_var(--hl-attention)]">
       {value}
     </span>
   );

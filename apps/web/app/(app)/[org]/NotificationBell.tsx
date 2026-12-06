@@ -103,7 +103,7 @@ export function NotificationBell({
         /* Re-keyed on the count, so a new arrival pops it (tokens.css). */
         <span
           key={bell.badge}
-          className="hl-badge-pop absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-sm bg-attention px-1 text-micro font-semibold text-attention-ink"
+          className="hl-badge-pop absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-attention px-1 text-micro font-semibold text-attention-ink"
         >
           {bell.badge}
         </span>

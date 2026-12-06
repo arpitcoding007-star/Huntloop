@@ -8,6 +8,13 @@ ship from.
 
 ## [Unreleased]
 
+### Fixed
+- **The home tour fits, reads cleaner and is clearer in light mode.** On a short
+  screen the opened score was cut off at the bottom; the window now keeps the
+  room it needs. The lines between rows and panes are gone, the score opens as a
+  raised card that is white in light mode, and count badges are round across
+  the app.
+
 ## [0.7.7] – 2026-12-06
 
 ### Fixed

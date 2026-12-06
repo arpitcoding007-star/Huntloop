@@ -138,7 +138,7 @@ function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Li
         {count > 0 && (
           <span
             key={count}
-            className="hl-badge-pop absolute -top-2 left-3.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-sm bg-(--hl-dock-key) px-1 text-micro leading-none font-semibold text-white shadow-[0_2px_8px_-2px_var(--hl-dock-key)]"
+            className="hl-badge-pop absolute -top-2 left-3.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--hl-dock-key) px-1 text-micro leading-none font-semibold text-white shadow-[0_2px_8px_-2px_var(--hl-dock-key)]"
           >
             {count > 99 ? "99+" : count}
           </span>

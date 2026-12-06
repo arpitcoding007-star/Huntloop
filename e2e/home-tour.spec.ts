@@ -51,6 +51,20 @@ test("what the cursor reaches lights up once it is there, not as it sets off", a
   expect(drift).toBeLessThan(2);
 });
 
+test("the opened score fits the window on a short laptop screen", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the phone layout is checked by the section-fit test");
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await page.goto("/");
+  await tabs(page).getByRole("tab", { name: "Evidence" }).click();
+  const why = page.locator(".t-win .why");
+  await expect(why.locator(".unk")).toBeVisible({ timeout: 5_000 });
+  /* Cut off at the bottom before: the window took only what was left under the words. */
+  const fit = await why.evaluate((el) => el.scrollHeight - el.clientHeight);
+  expect(fit).toBeLessThanOrEqual(1);
+  const heroBottom = await page.locator(".hzd").evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(heroBottom).toBeLessThanOrEqual(681);
+});
+
 test("pause holds the scene", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Pause the tour" }).click();

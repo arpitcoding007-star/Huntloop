@@ -217,12 +217,13 @@
     position: relative;
     z-index: 1;
   }
-  /* No box of its own: a hairline from the top edge to the bottom. The
-     panes are clipped to the silhouette (ProductTour.tsx), so a divider
-     meets the outline wherever it runs into it. */
+  /* No rule of its own (owner, 6 Dec 2026: the vertical lines read as
+     clutter): the sidebar is a tone lighter than the work beside it. The
+     panes are clipped to the silhouette (ProductTour.tsx), so the tone meets
+     the outline wherever it runs into it. */
   .side {
     padding: 18px 10px 14px;
-    background: linear-gradient(var(--hl-border-subtle), var(--hl-border-subtle)) right / 1px 100% no-repeat;
+    background: color-mix(in srgb, var(--hl-text) 3%, var(--t-fill));
   }
   .ws {
     display: flex;
@@ -263,8 +264,11 @@
   .side li b {
     margin-left: auto;
     min-width: 18px;
-    padding: 0 5px;
-    border-radius: 5px;
+    height: 18px;
+    padding: 0 4px;
+    /* Round, as every count in the app is (owner, 6 Dec 2026). */
+    border-radius: 999px;
+    line-height: 18px;
     background: var(--hl-brand-vivid);
     color: #fff;
     font-size: 11px;
@@ -300,8 +304,9 @@
     align-items: center;
     gap: 16px;
     padding: 12px 10px;
-    border-bottom: 1px solid var(--hl-border-subtle);
-    border-radius: 0;
+    /* No rules between rows (owner, 6 Dec 2026): spacing separates them,
+       and the highlight is the one shape in the list. */
+    border-radius: 8px;
     animation: hzd-rise 400ms var(--hl-ease-out);
     transition: background 250ms var(--hl-ease-out);
   }
@@ -352,14 +357,27 @@
   /* The score, opened */
   .why {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(360px, 52%);
-    /* It runs up to the outline; its words stay level with the list's. */
-    padding: calc(var(--rec) + 18px) 20px 18px;
-    border-left: 1px solid var(--hl-border-subtle);
-    background: var(--t-fill);
+    /* A card raised over the list rather than a ruled panel: the window
+       has no vertical lines, only surfaces. Its title stays level with the
+       list's. */
+    top: calc(var(--rec) + 6px);
+    right: 10px;
+    bottom: 10px;
+    width: min(350px, 52%);
+    padding: 12px 18px 14px;
+    border-radius: 12px;
+    /* Light: white paper on the window's grey, outlined, so it reads as a
+       card and not a shade (owner, 6 Dec 2026: "less visible in light"). */
+    border: 1px solid var(--hl-border-default);
+    background: #fff;
+    box-shadow: 0 18px 40px -16px rgb(15 23 42 / 0.28);
+    [data-theme="dark"] & {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--hl-text) 5%, var(--t-fill));
+      box-shadow:
+        0 1px 0 color-mix(in srgb, var(--hl-text) 6%, transparent) inset,
+        0 18px 40px -12px rgb(0 0 0 / 0.45);
+    }
     animation: hzd-slide 380ms var(--hl-ease-out);
   }
   .why h5 {
@@ -410,8 +428,7 @@
   .why ol li {
     display: flex;
     gap: 10px;
-    padding: 9px 0;
-    border-top: 1px solid var(--hl-border-subtle);
+    padding: 8px 0;
     opacity: 0;
     transform: translateY(4px);
     transition:
@@ -423,7 +440,6 @@
     margin-inline: -8px;
     padding-inline: 8px;
     border-radius: 8px;
-    border-top-color: transparent;
     background: var(--hl-brand-surface);
   }
   .why ol.in li {
@@ -651,8 +667,8 @@
       display: none;
     }
     .why {
-      width: 100%;
-      border-left: 0;
+      left: 10px;
+      width: auto;
     }
   }
   @media (max-width: 640px) {
