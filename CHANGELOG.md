@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.7.7] – 2026-12-06
+
 ### Fixed
 - **Performance no longer counts removed deals.** With "Everyone" selected, a
   deal you had removed kept its win, meeting or loss in the funnel and the loss
