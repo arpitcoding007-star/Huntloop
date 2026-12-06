@@ -19,6 +19,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Fixed",
         "entries": [
+          "**Removing a member hands their open work back.** Their open opportunities and conversations stayed assigned to someone who could no longer sign in. They are now unassigned, the message says how many, and won or lost deals keep their owner.",
           "**The home tour fits, reads cleaner and is clearer in light mode.** On a short screen the opened score was cut off at the bottom; the window now keeps the room it needs. The lines between rows and panes are gone, the score opens as a raised card that is white in light mode, and count badges are round across the app."
         ]
       }

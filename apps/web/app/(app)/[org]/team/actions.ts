@@ -142,7 +142,7 @@ export async function removeMemberAction(
 
       const { data: target, error: readError } = await db
         .from("memberships")
-        .select("id, role")
+        .select("id, role, user_id")
         .eq("id", id.data)
         .eq("org_id", orgId)
         .is("deleted_at", null)
@@ -162,23 +162,62 @@ export async function removeMemberAction(
         );
       }
 
-      const { error } = await db
+      const { data: removed, error } = await db
         .from("memberships")
         .update({ deleted_at: new Date().toISOString() })
         .eq("id", id.data)
-        .eq("org_id", orgId);
+        .eq("org_id", orgId)
+        /* ML-59 (FLOW-002): a second admin removing the same person a moment
+           later neither re-stamps the row nor logs it twice. */
+        .is("deleted_at", null)
+        .select("id")
+        .maybeSingle();
 
       if (error) return fail(`That member could not be removed: ${error.message}`);
+      if (!removed) return fail("That member is no longer part of this organisation.");
+
+      /* ML-59: their open work goes back to the team. Left on them, it showed
+         under a person who can no longer sign in, in nobody's "Mine" and
+         never in the unassigned list anyone triages. Closed deals keep their
+         owner: that is who won or lost them. */
+      const userId = String(target.user_id);
+      const { data: freedDeals } = await db
+        .from("opportunities")
+        .update({ owner_id: null })
+        .eq("org_id", orgId)
+        .eq("owner_id", userId)
+        .not("status", "in", "(won,lost,archived)")
+        .is("deleted_at", null)
+        .select("id");
+      const { data: freedThreads } = await db
+        .from("threads")
+        .update({ assignee_id: null })
+        .eq("org_id", orgId)
+        .eq("assignee_id", userId)
+        .neq("status", "closed")
+        .is("deleted_at", null)
+        .select("id");
+      const deals = freedDeals?.length ?? 0;
+      const threads = freedThreads?.length ?? 0;
 
       await recordAudit(db, orgId, {
         action: "member.removed",
         targetType: "membership",
         targetId: id.data,
-        meta: { role: target.role },
+        meta: { role: target.role, user_id: userId, unassigned_opportunities: deals, unassigned_threads: threads },
       });
 
       revalidatePath(`/${org}/team`);
-      return ok(undefined, "Member removed.");
+      revalidatePath(`/${org}/pipeline`);
+      revalidatePath(`/${org}/inbox`);
+      const freed = [
+        deals ? `${deals} open ${deals === 1 ? "opportunity" : "opportunities"}` : "",
+        threads ? `${threads} open ${threads === 1 ? "conversation" : "conversations"}` : "",
+      ].filter(Boolean);
+      return ok(
+        undefined,
+        freed.length ? `Member removed. ${freed.join(" and ")} they owned ${deals + threads === 1 ? "is" : "are"} now unassigned.` : "Member removed.",
+      );
     },
     { minRole: "admin" },
   );

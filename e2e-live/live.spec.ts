@@ -603,6 +603,43 @@ test("a theme merged elsewhere is not revived by a status change on a stale page
   await clean("stale theme status");
 });
 
+test("removing a member hands their open work back to the team (ML-59)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const leaver = await person("leaver");
+  const [m] = await sql<{ id: string }>(`insert into memberships (org_id, user_id, role) values ($1, $2, 'member') returning id`, [o!.id, leaver.id]);
+  const [open, won] = await sql<{ id: string; owner_id: string | null; status: string }>(
+    `select id, owner_id, status from opportunities where org_id = $1 and deleted_at is null and status not in ('won','lost','archived') order by created_at limit 2`,
+    [o!.id],
+  );
+  await sql(`update opportunities set owner_id = $1 where id = $2`, [leaver.id, open!.id]);
+  await sql(`update opportunities set owner_id = $1, status = 'won' where id = $2`, [leaver.id, won!.id]);
+  const [t] = await sql<{ id: string }>(`insert into threads (org_id, assignee_id, status) values ($1, $2, 'open') returning id`, [o!.id, leaver.id]);
+  try {
+    await page.goto(`/${ACME}/team`);
+    const remove = page.getByRole("button", { name: new RegExp(`^Remove leaver-${stamp}`) });
+    await remove.click();
+    await page.getByRole("button", { name: new RegExp(`^Remove leaver-${stamp}.*\\?$`) }).click();
+    await expect(page.getByText("Member removed. 1 open opportunity and 1 open conversation they owned are now unassigned.")).toBeVisible();
+
+    const owners = await sql<{ id: string; owner_id: string | null }>(`select id, owner_id from opportunities where id = any($1)`, [[open!.id, won!.id]]);
+    expect(Object.fromEntries(owners.map((r) => [r.id, r.owner_id]))).toEqual({ [open!.id]: null, [won!.id]: leaver.id });
+    const [thread] = await sql<{ assignee_id: string | null }>(`select assignee_id from threads where id = $1`, [t!.id]);
+    expect(thread!.assignee_id).toBeNull();
+    const [log] = await sql<{ deals: string; threads: string }>(
+      `select meta->>'unassigned_opportunities' as deals, meta->>'unassigned_threads' as threads from audit_logs where target_id = $1 and action = 'member.removed'`,
+      [m!.id],
+    );
+    expect(log).toEqual({ deals: "1", threads: "1" });
+  } finally {
+    await sql(`update opportunities set owner_id = $1, status = $2 where id = $3`, [open!.owner_id, open!.status, open!.id]);
+    await sql(`update opportunities set owner_id = $1, status = $2 where id = $3`, [won!.owner_id, won!.status, won!.id]);
+    await sql(`update threads set deleted_at = now() where id = $1`, [t!.id]);
+    await sql(`update memberships set deleted_at = coalesce(deleted_at, now()) where id = $1`, [m!.id]);
+  }
+  await clean("member removal");
+});
+
 test("Sources says what each source and saved search led to (ML-21)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
