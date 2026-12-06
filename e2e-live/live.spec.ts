@@ -589,6 +589,31 @@ test("Sources says what each source and saved search led to (ML-21)", async ({ p
   await clean("source yield");
 });
 
+test("pausing, accepting, removing and restoring a source each reach the activity log (ML-45)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const name = `Logged feed ${stamp}`;
+  const [src] = await sql<{ id: string }>(`insert into sources (org_id, kind, name, url, is_enabled) values ($1, 'news', $2, 'https://logged.example/feed', true) returning id`, [o!.id, name]);
+  await page.goto(`/${ACME}/sources`);
+  const row = page.getByRole("listitem").filter({ hasText: name });
+
+  await row.getByRole("button", { name: `Pause ${name}` }).click();
+  await row.getByRole("button", { name: "Accept" }).click();
+  await row.getByRole("button", { name: `Remove ${name}` }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(row.getByRole("button", { name: `Pause ${name}` })).toBeVisible();
+
+  const logged = () =>
+    sql<{ action: string; name: string }>(
+      `select action, meta->>'name' as name from audit_logs where org_id = $1 and target_id = $2 order by created_at, action`,
+      [o!.id, src!.id],
+    );
+  await expect.poll(async () => (await logged()).map((r) => r.action)).toEqual(["source.paused", "source.accepted", "source.removed", "source.restored"]);
+  expect(new Set((await logged()).map((r) => r.name))).toEqual(new Set([name]));
+  await sql(`update sources set deleted_at = now() where id = $1`, [src!.id]);
+  await clean("source log");
+});
+
 test("an opportunity shows how its score moved, scoring by scoring (ML-35)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

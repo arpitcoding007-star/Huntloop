@@ -8,6 +8,14 @@ ship from.
 
 ## [Unreleased]
 
+### Added
+- **Changes to sources are on the activity log.** Adding a source, accepting
+  a suggested one, pausing, removing and restoring each leave an entry with
+  the source's name, as adding or removing a competitor already did. Pausing
+  or accepting a source another tab already removed now says so instead of
+  reporting success.
+
+
 ## [0.6.0] – 2026-12-06
 
 ### Added

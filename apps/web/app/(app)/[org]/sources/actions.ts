@@ -12,7 +12,8 @@ import {
   sourceSchema,
   uuidSchema,
 } from "../../../../lib/validation";
-import { recordAudit } from "../../../../lib/data/audit";
+import type { TenantClient } from "@huntloop/db";
+import { recordAudit, type AuditAction } from "../../../../lib/data/audit";
 import { projectForWriteFor } from "../../../../lib/data/projects";
 
 /**
@@ -115,6 +116,12 @@ export async function saveSourceAction(
       .select("id")
       .single();
     if (error) return fail(`That source could not be added: ${error.message}`);
+    await recordAudit(db, orgId, {
+      action: "source.added",
+      targetType: "source",
+      targetId: String(data.id),
+      meta: { name: value.name, kind: value.kind, url: value.url || null },
+    });
 
     revalidatePath(`/${org}/sources`);
     return ok({ id: String(data.id) }, "Source added. It will be read on the next hunt.");
@@ -137,13 +144,19 @@ export async function setSourceEnabledAction(
     const parsed = uuidSchema.safeParse(id);
     if (!parsed.success) return fail("That source reference isn't valid.");
 
-    const { error } = await db
+    const { data, error } = await db
       .from("sources")
       .update({ is_enabled: enabled })
       .eq("id", parsed.data)
       .eq("org_id", orgId)
-      .is("deleted_at", null);
+      .is("deleted_at", null)
+      .select("id, name")
+      .maybeSingle();
     if (error) return fail(`That source could not be changed: ${error.message}`);
+    /* ML-45: removed in another tab. Saying "Accepted" over no row is the
+       button claiming a change that did not happen. */
+    if (!data) return fail("That source is no longer on your list.");
+    await auditSource(db, orgId, enabled ? "source.accepted" : "source.paused", data);
 
     revalidatePath(`/${org}/sources`);
     return ok(
@@ -171,12 +184,18 @@ export async function deleteSourceAction(
     const parsed = uuidSchema.safeParse(id);
     if (!parsed.success) return fail("That source reference isn't valid.");
 
-    const { error } = await db
+    const { data, error } = await db
       .from("sources")
       .update({ deleted_at: new Date().toISOString(), is_enabled: false })
       .eq("id", parsed.data)
-      .eq("org_id", orgId);
+      .eq("org_id", orgId)
+      /* Only a live one, so removing twice keeps the first removal's time. */
+      .is("deleted_at", null)
+      .select("id, name")
+      .maybeSingle();
     if (error) return fail(`That source could not be removed: ${error.message}`);
+    if (!data) return fail("That source was already removed.");
+    await auditSource(db, orgId, "source.removed", data);
 
     revalidatePath(`/${org}/sources`);
     return ok(undefined, "Source removed.");
@@ -448,18 +467,41 @@ export async function restoreSourceAction(
     const parsed = uuidSchema.safeParse(id);
     if (!parsed.success) return fail("That source reference isn't valid.");
 
-    const { error } = await db
+    const { data, error } = await db
       .from("sources")
       .update({ deleted_at: null, is_enabled: true, next_scan_at: null })
       .eq("id", parsed.data)
       .eq("org_id", orgId)
       /* Only a removed one. Without this the undo would silently re-enable a
          source somebody had deliberately paused, if they pressed it twice. */
-      .not("deleted_at", "is", null);
+      .not("deleted_at", "is", null)
+      .select("id, name")
+      .maybeSingle();
 
     if (error) return fail(`That source could not be restored: ${error.message}`);
+    /* Pressed twice: the first press restored it, and that one was recorded. */
+    if (data) await auditSource(db, orgId, "source.restored", data);
 
     revalidatePath(`/${org}/sources`);
     return ok(undefined, "Source restored.");
+  });
+}
+
+/**
+ * ML-45. What a hunt reads is a workspace decision, like its competitor list,
+ * so a source added, accepted, paused, removed or restored is on the activity
+ * log with its name: "who stopped us watching that feed" has an answer.
+ */
+async function auditSource(
+  db: TenantClient,
+  orgId: string,
+  action: Extract<AuditAction, `source.${string}`>,
+  source: { id: unknown; name: unknown },
+): Promise<void> {
+  await recordAudit(db, orgId, {
+    action,
+    targetType: "source",
+    targetId: String(source.id),
+    meta: { name: String(source.name ?? "") },
   });
 }
