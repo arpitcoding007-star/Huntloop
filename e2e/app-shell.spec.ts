@@ -153,14 +153,24 @@ test.describe("scrolling", () => {
            So the failure names the element instead of only a width. */
         const edge = m.getBoundingClientRect().right + 0.5;
         const culprits: string[] = [];
+        /* A box past the edge, or a box whose own content (text, a
+           pseudo-element) spills past it: left + scrollWidth. The first
+           version looked at boxes only and said "no element found" on CI
+           (6 Dec), so the overflow is in content, not in a box. */
         m.querySelectorAll<HTMLElement>("*").forEach((el) => {
           const box = el.getBoundingClientRect();
-          if (box.width === 0 || box.right <= edge) return;
+          /* A scroller's scrollWidth is its own business: it clips. */
+          const own = getComputedStyle(el).overflowX === "visible" ? el.scrollWidth : 0;
+          const reach = Math.max(box.right, box.left + own);
+          if (box.width === 0 || reach <= edge) return;
           for (let p = el.parentElement; p && p !== m; p = p.parentElement) {
             if (getComputedStyle(p).overflowX !== "visible" && p.getBoundingClientRect().right <= edge) return;
           }
-          culprits.push(`<${el.tagName.toLowerCase()} class="${el.className.toString().slice(0, 80)}"> right=${box.right.toFixed(1)}`);
+          const text = (el.textContent ?? "").trim().slice(0, 40);
+          culprits.push(`<${el.tagName.toLowerCase()} class="${el.className.toString().slice(0, 80)}"> right=${box.right.toFixed(1)} reach=${reach.toFixed(1)} "${text}"`);
         });
+        /* Deepest first: the innermost element is the cause, its ancestors only carry it. */
+        culprits.reverse();
         return {
           doc: document.documentElement.scrollWidth,
           vw: document.documentElement.clientWidth,
