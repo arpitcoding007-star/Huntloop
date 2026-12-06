@@ -2,8 +2,8 @@
 // audit:site DOC-CHANGELOG fails when this and CHANGELOG.md differ.
 
 /** The current release (MAJOR.MINOR.PATCH), and the day it was cut. */
-export const VERSION = "0.5.0";
-export const RELEASED_ON: string | null = "2026-12-01";
+export const VERSION = "0.6.0";
+export const RELEASED_ON: string | null = "2026-12-06";
 
 export interface ChangelogRelease {
   version: string;
@@ -13,9 +13,26 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
-    "version": "Unreleased",
-    "date": null,
+    "version": "0.6.0",
+    "date": "2026-12-06",
     "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "**The rest of the legal set, drafted and gated.** A Data Processing Agreement mapped clause by clause to GDPR Article 28, a sub-processor page, a cookies and device-storage page, a page on how Huntloop uses AI, a security page with a vulnerability disclosure policy, a data-requests page for people who are not users, and a /legal index. Like the privacy policy they stay unlinked and out of search until every fact and decision in `lib/legal.ts` is supplied, and they mark each gap rather than guess.",
+          "**Data requests from non-users have a tool.** `npm run data-request -w @huntloop/db` finds every workspace holding an address and its admins, and exports, suppresses or erases with the same database functions the product uses. Writes need `--confirm`.",
+          "**The legal pages check themselves.** Four new audit checks: LEGAL-PROC fails when a vendor the code talks to is not on the sub-processor list, LEGAL-COOKIES when a file writes a cookie the list does not name, LEGAL-PAGES when a legal page is unlisted, ungated or behind sign-in, and LEGAL-FRESH warns when the compliance register is over 90 days old. The `/compliance-audit` command runs the quarterly review.",
+          "**Projects inside a workspace.** Keep separate efforts apart without a second workspace: each project has its own opportunities, companies, campaigns, sequences, sources, saved views, products and AI memory, while mailboxes, the do-not-contact list, the team, billing and the activity log stay workspace-wide. Every workspace starts with a \"Main\" project holding everything it already had. Switch projects from the top bar; Settings → Projects creates, renames, limits a project to its members, moves or deletes it, and exports one project on its own. Products gain an audience, positioning and standing notes for the AI. Until the database update (migrations 0090 and 0091) is applied, there is one project and nothing changes.",
+          "**Huntloop on a phone.** Below tablet width the app has its own shell: a dock at the bottom (Home, Discover, a key that changes with the screen, Outreach, Menu), a large title that shrinks as you scroll, sheets instead of pop-ups, pull to refresh, and swipes on rows (right acts, left defers, long-press for the rest, each with a visible button too). Needs you is a stack of cards, Pipeline pages through one stage at a time, and Inbox threads read as a conversation. Huntloop can be added to the home screen.",
+          "**Choose how much the AI remembers.** Learn → Memory → Memory settings sets, for every AI feature or one at a time, whether it uses everything it knows, only the chosen product's notes, only the conversation in front of it, or nothing at all. Owners and admins set a workspace limit; each person can choose less for themselves, never more, and the page shows what is in force. Every AI feature now gets its memory from one place that applies these choices, and each run records which notes it was given. Until the database update (migration 0089) is applied, everything works as before.",
+          "**A companion in the corner.** A small pixel-art character sits in a corner of every workspace page and does something that fits the page: fishing on Opportunities, researching on Companies, sorting cards on People, pushing a cart on Pipeline, drawing a chart on Performance. Click it for a line on what the page is for, common questions, the assistant and Contact us (`NEXT_PUBLIC_SUPPORT_URL`). It stays in the content area, so it never covers the sidebar, top bar or assistant panel. It steps aside while you scroll, and you can drag it to any corner or tuck it away. Settings → You → Companion turns it off, switches between the male and female character, and sets animation to Animated, Reduced or Still. Reduced motion on your device is respected.",
+          "`Well`, the tinted box inside a card, in `@huntloop/ui` and the gallery.",
+          "`audit:site` DS-07 fails the build on a colour utility that names no token, and DS-08 on Tailwind's default palette.",
+          "**Sign-in links that work anywhere.** Emailed links can now open a \"Sign in\" page that works in any browser or device and is not used up by mail filters that open every link. It takes effect once the three Supabase email templates are changed (SETUP.md, Step 5); until then links behave as before.",
+          "`/login` and `/signup` tell somebody already signed in who they are signed in as, with **Continue** and **Use another account**, instead of a blank form.",
+          "**Sign out of other devices** on Settings → You ends every session except the one you are using."
+        ]
+      },
       {
         "title": "Changed",
         "entries": [
@@ -47,6 +64,18 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         ]
       },
       {
+        "title": "Security",
+        "entries": [
+          "A member could point a record's project at a project in another workspace: the database checked only that the project existed. Every project reference now goes through the same same-workspace check as every other reference (migration 0092).",
+          "**Sign out signs out.** It used to end every session on every device, and when Supabase could not be reached it kept this browser signed in while showing the sign-in page. It now ends this session only and always deletes the session cookies.",
+          "Session cookies are HttpOnly: page scripts can no longer read them.",
+          "Changing your email no longer reveals whether the new address already has an account.",
+          "Deleting your account signs this browser out, and the \"only owner\" refusal reads plainly.",
+          "**Two-step sign-in covers account deletion.** Migration `0088`: deleting your account, moving a workspace's setup step and writing to its audit trail now need the second step from anyone who has an authenticator, as everything else has since `0077`.",
+          "An optional bot check (Cloudflare Turnstile) on sign-in and sign-up, on once `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set together with Supabase's CAPTCHA protection (docs/operations/accounts.md)."
+        ]
+      },
+      {
         "title": "Fixed",
         "entries": [
           "**The checks pass again (red since 5 Dec).** On the home page's \"A list has names\", companies already read were dimmed to 2.5:1 contrast and are now muted grey at 4.5:1 or better. The accessibility scan of public pages reads each animation's finished state (reduced motion) rather than whatever frame it lands on. The dock and sidebar use the layer token for stacking. The learning simulation no longer fails at random (about 2 runs in 5). The sideways-scroll test now names the element that overflows.",
@@ -62,35 +91,6 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "Somebody with two-step sign-in now lands in the workspace they last used (or the workspace picker) after entering their code, not always their oldest workspace.",
           "The Filters button on Opportunities says how many filters are on.",
           "The checks pass again (red since 3 Dec): the phone shell, dock, sheets and sidebar use the type, layer and radius tokens instead of hand-written sizes, new `as any` casts are typed, and three end-to-end tests follow the two-screen onboarding and no longer depend on each other."
-        ]
-      },
-      {
-        "title": "Added",
-        "entries": [
-          "**The rest of the legal set, drafted and gated.** A Data Processing Agreement mapped clause by clause to GDPR Article 28, a sub-processor page, a cookies and device-storage page, a page on how Huntloop uses AI, a security page with a vulnerability disclosure policy, a data-requests page for people who are not users, and a /legal index. Like the privacy policy they stay unlinked and out of search until every fact and decision in `lib/legal.ts` is supplied, and they mark each gap rather than guess.",
-          "**Data requests from non-users have a tool.** `npm run data-request -w @huntloop/db` finds every workspace holding an address and its admins, and exports, suppresses or erases with the same database functions the product uses. Writes need `--confirm`.",
-          "**The legal pages check themselves.** Four new audit checks: LEGAL-PROC fails when a vendor the code talks to is not on the sub-processor list, LEGAL-COOKIES when a file writes a cookie the list does not name, LEGAL-PAGES when a legal page is unlisted, ungated or behind sign-in, and LEGAL-FRESH warns when the compliance register is over 90 days old. The `/compliance-audit` command runs the quarterly review.",
-          "**Projects inside a workspace.** Keep separate efforts apart without a second workspace: each project has its own opportunities, companies, campaigns, sequences, sources, saved views, products and AI memory, while mailboxes, the do-not-contact list, the team, billing and the activity log stay workspace-wide. Every workspace starts with a \"Main\" project holding everything it already had. Switch projects from the top bar; Settings → Projects creates, renames, limits a project to its members, moves or deletes it, and exports one project on its own. Products gain an audience, positioning and standing notes for the AI. Until the database update (migrations 0090 and 0091) is applied, there is one project and nothing changes.",
-          "**Huntloop on a phone.** Below tablet width the app has its own shell: a dock at the bottom (Home, Discover, a key that changes with the screen, Outreach, Menu), a large title that shrinks as you scroll, sheets instead of pop-ups, pull to refresh, and swipes on rows (right acts, left defers, long-press for the rest, each with a visible button too). Needs you is a stack of cards, Pipeline pages through one stage at a time, and Inbox threads read as a conversation. Huntloop can be added to the home screen.",
-          "**Choose how much the AI remembers.** Learn → Memory → Memory settings sets, for every AI feature or one at a time, whether it uses everything it knows, only the chosen product's notes, only the conversation in front of it, or nothing at all. Owners and admins set a workspace limit; each person can choose less for themselves, never more, and the page shows what is in force. Every AI feature now gets its memory from one place that applies these choices, and each run records which notes it was given. Until the database update (migration 0089) is applied, everything works as before.",
-          "**A companion in the corner.** A small pixel-art character sits in a corner of every workspace page and does something that fits the page: fishing on Opportunities, researching on Companies, sorting cards on People, pushing a cart on Pipeline, drawing a chart on Performance. Click it for a line on what the page is for, common questions, the assistant and Contact us (`NEXT_PUBLIC_SUPPORT_URL`). It stays in the content area, so it never covers the sidebar, top bar or assistant panel. It steps aside while you scroll, and you can drag it to any corner or tuck it away. Settings → You → Companion turns it off, switches between the male and female character, and sets animation to Animated, Reduced or Still. Reduced motion on your device is respected.",
-          "`Well`, the tinted box inside a card, in `@huntloop/ui` and the gallery.",
-          "`audit:site` DS-07 fails the build on a colour utility that names no token, and DS-08 on Tailwind's default palette.",
-          "**Sign-in links that work anywhere.** Emailed links can now open a \"Sign in\" page that works in any browser or device and is not used up by mail filters that open every link. It takes effect once the three Supabase email templates are changed (SETUP.md, Step 5); until then links behave as before.",
-          "`/login` and `/signup` tell somebody already signed in who they are signed in as, with **Continue** and **Use another account**, instead of a blank form.",
-          "**Sign out of other devices** on Settings → You ends every session except the one you are using."
-        ]
-      },
-      {
-        "title": "Security",
-        "entries": [
-          "A member could point a record's project at a project in another workspace: the database checked only that the project existed. Every project reference now goes through the same same-workspace check as every other reference (migration 0092).",
-          "**Sign out signs out.** It used to end every session on every device, and when Supabase could not be reached it kept this browser signed in while showing the sign-in page. It now ends this session only and always deletes the session cookies.",
-          "Session cookies are HttpOnly: page scripts can no longer read them.",
-          "Changing your email no longer reveals whether the new address already has an account.",
-          "Deleting your account signs this browser out, and the \"only owner\" refusal reads plainly.",
-          "**Two-step sign-in covers account deletion.** Migration `0088`: deleting your account, moving a workspace's setup step and writing to its audit trail now need the second step from anyone who has an authenticator, as everything else has since `0077`.",
-          "An optional bot check (Cloudflare Turnstile) on sign-in and sign-up, on once `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set together with Supabase's CAPTCHA protection (docs/operations/accounts.md)."
         ]
       }
     ]
