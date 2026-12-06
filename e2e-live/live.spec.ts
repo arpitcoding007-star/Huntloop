@@ -556,6 +556,29 @@ test("a competitor lists the deals won where it was present, not only those lost
   await clean("competitor wins");
 });
 
+test("a competitor removed elsewhere is not removed, dismissed or logged again (ML-56)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const name = `Gone rival ${stamp}`;
+  const [k] = await sql<{ id: string }>(`insert into competitors (org_id, name, status) values ($1, $2, 'active') returning id`, [o!.id, name]);
+  await page.goto(`/${ACME}/competitors/${k!.id}`);
+  await expect(page.getByRole("button", { name: `Remove ${name}` })).toBeVisible();
+  /* Removed in another tab while this page is open. */
+  const [{ at }] = (await sql<{ at: string }>(`update competitors set deleted_at = now() - interval '1 hour' where id = $1 returning deleted_at::text as at`, [k!.id])) as [{ at: string }];
+
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect(page.getByText("That competitor is no longer on your list.")).toBeVisible();
+  await page.getByRole("button", { name: `Remove ${name}` }).click();
+  await page.getByRole("button", { name: "Remove for good" }).click();
+  await expect(page.getByText("That competitor was already removed.")).toBeVisible();
+
+  const [row] = await sql<{ at: string; status: string }>(`select deleted_at::text as at, status from competitors where id = $1`, [k!.id]);
+  expect(row).toEqual({ at, status: "active" });
+  const logged = await sql(`select 1 from audit_logs where org_id = $1 and target_id = $2 and action = 'competitor.removed'`, [o!.id, k!.id]);
+  expect(logged).toHaveLength(0);
+  await clean("competitor removed elsewhere");
+});
+
 test("Sources says what each source and saved search led to (ML-21)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);

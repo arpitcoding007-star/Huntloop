@@ -9,6 +9,7 @@ ship from.
 ## [Unreleased]
 
 ### Fixed
+- **A competitor removed in another tab stays removed once.** Removing it again\n  moved its removal date and logged it twice, and Dismiss or Save on it said\n  done. Each now says it is no longer on your list.
 - **The home tour highlights what the cursor reaches, when it gets there.**
   The row, the score fact, the draft and Approve used to light up as the
   cursor set off towards them. Now each lights up once the cursor arrives, and

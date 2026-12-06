@@ -90,7 +90,7 @@ export async function updateCompetitorAction(
   if (!domain.ok) return fail("That doesn't look like a website address.", { domain: "Use a domain like rival.com." });
 
   return mutate(org, "updateCompetitor", async ({ db, orgId }) => {
-    const { error } = await db
+    const { data: saved, error } = await db
       .from("competitors")
       .update({
         name: v.name,
@@ -102,11 +102,15 @@ export async function updateCompetitorAction(
       })
       .eq("id", v.id)
       .eq("org_id", orgId)
-      .is("deleted_at", null);
+      .is("deleted_at", null)
+      .select("id")
+      .maybeSingle();
     if (error) {
       if (error.code === "23505") return fail("Another competitor already has that name or domain.");
       return fail(`That competitor could not be saved: ${error.message}`);
     }
+    /* ML-56 (FLOW-002): removed in another tab, so nothing was saved. */
+    if (!saved) return fail("That competitor is no longer on your list.");
     revalidate(org, v.id);
     return ok(
       undefined,
@@ -128,13 +132,16 @@ export async function setCompetitorStatusAction(
   if (status !== "active" && status !== "dismissed") return fail("That isn't a status a competitor can have.");
 
   return mutate(org, "setCompetitorStatus", async ({ db, orgId }) => {
-    const { error } = await db
+    const { data: changed, error } = await db
       .from("competitors")
       .update({ status, ...(status === "dismissed" ? { prospect_customers: false, research_requested_at: null } : {}) })
       .eq("id", parsed.value)
       .eq("org_id", orgId)
-      .is("deleted_at", null);
+      .is("deleted_at", null)
+      .select("id")
+      .maybeSingle();
     if (error) return fail(`That could not be changed: ${error.message}`);
+    if (!changed) return fail("That competitor is no longer on your list."); // ML-56
     revalidate(org, parsed.value);
     return ok(
       undefined,
@@ -196,16 +203,24 @@ export async function deleteCompetitorAction(
   if (!parsed.ok) return fail(parsed.error);
 
   return mutate(org, "deleteCompetitor", async ({ db, orgId }) => {
-    const { error } = await db
+    /* ML-56: only while not yet removed. Without the filter a second remove
+       (another tab, a double press) moved `deleted_at` and logged the removal
+       again, and said "Removed." for a write that undid nothing. */
+    const { data: removed, error } = await db
       .from("competitors")
       .update({ deleted_at: new Date().toISOString(), prospect_customers: false, research_requested_at: null })
       .eq("id", parsed.value)
-      .eq("org_id", orgId);
+      .eq("org_id", orgId)
+      .is("deleted_at", null)
+      .select("id, name")
+      .maybeSingle();
     if (error) return fail(`That competitor could not be removed: ${error.message}`);
+    if (!removed) return fail("That competitor was already removed.");
     await recordAudit(db, orgId, {
       action: "competitor.removed",
       targetType: "competitor",
       targetId: parsed.value,
+      meta: { name: String(removed.name ?? "") },
     });
     revalidate(org);
     return ok(undefined, "Removed.");
