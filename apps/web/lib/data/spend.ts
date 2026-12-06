@@ -78,7 +78,19 @@ const PAGE_SIZE = 1_000;
 /** Rows handed to the page for its table; totals are computed over all of them. */
 const TABLE_ROWS = 100;
 
-function summarise(runs: SpendRun[], truncated = false): SpendSummary {
+/**
+ * ML-55. How old a `started` run must be before it counts as having no
+ * outcome. Every run was counted, so a run still in flight (the assistant
+ * mid-answer when someone opened this page) showed as "billed, never
+ * reported back". A model call cannot outlive its request timeout (55s by
+ * default, `aiRequestTimeoutMs`) or the function it runs in (Vercel stops
+ * the longest at about 13 minutes), so past fifteen minutes nothing will
+ * report back.
+ */
+export const STRANDED_AFTER_MS = 15 * 60_000;
+
+/** Exported for `spend.test.ts`. */
+export function summarise(runs: SpendRun[], truncated = false, now: Date = new Date()): SpendSummary {
   const byTask = new Map<string, { runs: number; cents: number }>();
   const byModel = new Map<string, { runs: number; cents: number }>();
 
@@ -90,7 +102,7 @@ function summarise(runs: SpendRun[], truncated = false): SpendSummary {
 
   for (const run of runs) {
     totalCents += run.costCents;
-    if (run.status === "started") strandedCount++;
+    if (run.status === "started" && now.getTime() - Date.parse(run.createdAt) > STRANDED_AFTER_MS) strandedCount++;
     if (run.status === "failed") failedCount++;
 
     cachedInput += run.cacheReadTokens;

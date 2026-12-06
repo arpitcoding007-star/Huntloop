@@ -9,6 +9,11 @@ ship from.
 ## [Unreleased]
 
 ### Fixed
+- **Analytics no longer calls a run in progress "No outcome".** The AI spend
+  card counted every model run still marked as started, including ones a few
+  seconds old that were about to finish, as billed and never reported back.
+  It now counts a run only once it is older than any request can last (15
+  minutes).
 - **Withdrawn mail no longer offers "Try again".** Mail held back because its
   sequence stopped, its campaign was removed or its deal closed showed a Try
   again button that said it would be sent on the next run; the send step then
