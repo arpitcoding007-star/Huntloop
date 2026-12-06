@@ -73,3 +73,18 @@ export function criterionOutcomes(criteria: IcpCriteria, companies: readonly Clo
   out.push(row("Outside the profile", "Matched none of the criteria above", outside));
   return out;
 }
+
+/**
+ * The sentence above the table when wins came from outside the profile
+ * (ML-44), or null when none did. Counts, not a rate: two of three wins is
+ * worth reading even below MIN_SEGMENT, and a rate would not be shown there.
+ * "Your" deals include the ones added by hand or imported, which carry no
+ * profile, because those are the wins a profile most often misses.
+ */
+export function offProfileWins(rows: readonly CriterionOutcome[], companies: readonly ClosedCompany[]): string | null {
+  const outside = rows.find((r) => r.criterion === "Outside the profile");
+  const wins = companies.filter((c) => c.outcome === "won").length;
+  if (!outside || outside.won === 0 || wins === 0) return null;
+  const share = outside.won === wins ? (wins === 1 ? "Your only win" : `All ${wins} wins`) : `${outside.won} of ${wins} wins`;
+  return `${share} matched none of this profile's criteria. If they are deals you want more of, the profile may be too narrow.`;
+}

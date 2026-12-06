@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseCriteria } from "@huntloop/db/icp";
-import { criterionOutcomes, type ClosedCompany } from "./outcomes";
+import { criterionOutcomes, offProfileWins, type ClosedCompany } from "./outcomes";
 
 const co = (over: Partial<ClosedCompany>): ClosedCompany => ({ industry: null, region: null, country: null, employeeCount: null, outcome: "won", ...over });
 
@@ -45,5 +45,26 @@ describe("criterionOutcomes (ML-20)", () => {
     const rows = criterionOutcomes(criteria, [co({})]);
     expect(rows.slice(0, 3).every((r) => r.won + r.lost === 0)).toBe(true);
     expect(rows[3]!.won).toBe(1);
+  });
+});
+
+describe("offProfileWins (ML-44)", () => {
+  const criteria = parseCriteria({ industries: ["Fintech"] });
+  const say = (companies: ClosedCompany[]) => offProfileWins(criterionOutcomes(criteria, companies), companies);
+
+  it("says how many wins matched no criterion", () => {
+    expect(say([co({ industry: "Fintech" }), co({ industry: "Retail" }), co({ industry: "Retail" })])).toBe(
+      "2 of 3 wins matched none of this profile's criteria. If they are deals you want more of, the profile may be too narrow.",
+    );
+  });
+
+  it("says all, or the only one, when no win matched", () => {
+    expect(say([co({ industry: "Retail" }), co({ industry: "Health" })])).toMatch(/^All 2 wins matched/);
+    expect(say([co({ industry: "Retail" })])).toMatch(/^Your only win matched/);
+  });
+
+  it("stays quiet when every win matched, or when only losses fell outside", () => {
+    expect(say([co({ industry: "Fintech" }), co({ industry: "Retail", outcome: "lost" })])).toBeNull();
+    expect(say([co({ industry: "Retail", outcome: "lost" })])).toBeNull();
   });
 });

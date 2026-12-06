@@ -1,6 +1,6 @@
 import "server-only";
 import { parseIcp } from "@huntloop/db/icp";
-import { criterionOutcomes, type ClosedCompany, type CriterionOutcome } from "../icp/outcomes";
+import { criterionOutcomes, offProfileWins, type ClosedCompany, type CriterionOutcome } from "../icp/outcomes";
 import { currentViewer } from "./membership";
 import { resolveDataSource } from "./source";
 
@@ -11,14 +11,17 @@ export interface IcpOutcomesView {
   icpName: string;
   closed: number;
   rows: CriterionOutcome[];
+  /** ML-44: the wins that matched no criterion, as a sentence, or null. */
+  offProfile: string | null;
 }
 
 /**
  * Won and lost by criterion for the active profile (ML-20), or null with no
  * live database, no active profile, no comparable criterion or no closed
- * deal. The counting rule is `lib/icp/outcomes.ts`. Only this profile's
- * opportunities count: a deal found for another profile was judged against
- * other criteria.
+ * deal. The counting rule is `lib/icp/outcomes.ts`. This profile's
+ * opportunities count, and so do those with no profile at all (added by hand
+ * or imported, ML-44): those are the wins a profile most often misses. A deal
+ * found for another profile does not: it was judged against other criteria.
  */
 export async function getIcpOutcomes(orgSlug: string): Promise<IcpOutcomesView | null> {
   const { db } = await resolveDataSource();
@@ -47,7 +50,7 @@ export async function getIcpOutcomes(orgSlug: string): Promise<IcpOutcomesView |
     .select("status, companies!inner(industry, region, country, employee_count)")
     .limit(LIMIT)
     .eq("org_id", orgId)
-    .eq("icp_id", icpRow.id)
+    .or(`icp_id.eq.${icpRow.id},icp_id.is.null`)
     .in("status", ["won", "lost"])
     .is("deleted_at", null)
     .order("updated_at", { ascending: false });
@@ -69,5 +72,7 @@ export async function getIcpOutcomes(orgSlug: string): Promise<IcpOutcomesView |
   });
   if (companies.length === 0) return null;
   const rows = criterionOutcomes(criteria, companies);
-  return rows.length ? { icpName: String(icpRow.name ?? "Your profile"), closed: companies.length, rows } : null;
+  return rows.length
+    ? { icpName: String(icpRow.name ?? "Your profile"), closed: companies.length, rows, offProfile: offProfileWins(rows, companies) }
+    : null;
 }

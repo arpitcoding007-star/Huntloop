@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader } from "@huntloop/ui";
+import { Card, CardBody, CardHeader, Note } from "@huntloop/ui";
 import type { IcpOutcomesView } from "../../../../../lib/data/icp-outcomes";
 
 /**
@@ -11,9 +11,14 @@ export function CriterionOutcomes({ view }: { view: IcpOutcomesView }) {
     <Card flush>
       <CardHeader
         title="How closed deals went, by criterion"
-        description={`${view.closed} won or lost deals found for ${view.icpName}. Industries and regions match by name, size by employee count; free-text segments are not compared. Win rates from 10 deals.`}
+        description={`${view.closed} won or lost deals found for ${view.icpName} or added without a profile. Industries and regions match by name, size by employee count; free-text segments are not compared. Win rates from 10 deals.`}
       />
       <CardBody>
+        {view.offProfile && (
+          <div className="mb-4">
+            <Note tone="quiet">{view.offProfile}</Note>
+          </div>
+        )}
         <div className="overflow-x-auto" data-testid="criterion-outcomes">
           <table className="w-full min-w-[480px] text-left text-caption">
             <thead>

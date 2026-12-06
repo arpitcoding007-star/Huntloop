@@ -11,6 +11,11 @@ ship from.
 ## [0.6.0] – 2026-12-06
 
 ### Added
+- **Wins from outside your profile are pointed out.** Settings → ICP's
+  "How closed deals went, by criterion" now also counts deals added by hand
+  or imported (they carry no profile), and when any win matched none of the
+  profile's criteria a note says how many: "2 of 3 wins matched none of this
+  profile's criteria". Deals found for another profile still do not count.
 - **The rest of the legal set, drafted and gated.** A Data Processing
   Agreement mapped clause by clause to GDPR Article 28, a sub-processor page,
   a cookies and device-storage page, a page on how Huntloop uses AI, a

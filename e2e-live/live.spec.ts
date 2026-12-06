@@ -453,7 +453,7 @@ test("three corrections the same way on one industry suggest a rule, proposed in
   await clean("rule suggestions");
 });
 
-test("Settings → ICP shows won and lost per criterion, and the wins from outside the profile (ML-20)", async ({ page, context }) => {
+test("Settings → ICP shows won and lost per criterion, and the wins from outside the profile, hand-added ones too (ML-20, ML-44)", async ({ page, context }) => {
   const planner = await person("icp-outcomes");
   const slug = `icpout-${stamp}`;
   const org = await workspace(planner, slug);
@@ -462,22 +462,29 @@ test("Settings → ICP shows won and lost per criterion, and the wins from outsi
     `insert into icps (org_id, name, is_active, criteria) values ($1, 'Fintech EU', true, '{"industries":["Fintech"],"regions":["Germany"]}') returning id`,
     [org],
   );
-  const deal = async (name: string, industry: string, region: string, status: string) => {
+  const [other] = await sql<{ id: string }>(
+    `insert into icps (org_id, name, is_active, criteria) values ($1, 'Retail US', false, '{"industries":["Retail"]}') returning id`,
+    [org],
+  );
+  const deal = async (name: string, industry: string, region: string, status: string, icpId: string | null = icp!.id) => {
     const [c] = await sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name, industry, region) values ($1, $2, $2, $3, $4) returning id`, [org, `${name}.${stamp}.test`, industry, region]);
-    await sql(`insert into opportunities (org_id, company_id, icp_id, priority, status, priority_reason) values ($1, $2, $3, 'warm', $4::opportunity_status, 'synthetic')`, [org, c!.id, icp!.id, status]);
+    await sql(`insert into opportunities (org_id, company_id, icp_id, priority, status, priority_reason) values ($1, $2, $3, 'warm', $4::opportunity_status, 'synthetic')`, [org, c!.id, icpId, status]);
   };
   await deal("a", "Fintech", "Germany", "won");
   await deal("b", "Fintech", "France", "lost");
   await deal("c", "Retail", "Spain", "won");
   await deal("d", "Retail", "Germany", "contacted"); // open: not counted
+  await deal("e", "Health", "Italy", "won", null); // added by hand, no profile: counted (ML-44)
+  await deal("f", "Retail", "Ohio", "won", other!.id); // found for another profile: not counted
 
   await page.goto(`/${slug}/settings/icp`);
   const table = page.getByTestId("criterion-outcomes");
   /* Cells read won, lost, rate: "11–" is 1 won, 1 lost, no rate under ten deals. */
   await expect(table.getByRole("row", { name: /Industry · Fintech/ })).toContainText("11–");
   await expect(table.getByRole("row", { name: /Region · Germany/ })).toContainText("10–");
-  await expect(table.getByRole("row", { name: /Outside the profile/ })).toContainText("10–");
-  await expect(page.getByText("3 won or lost deals found for Fintech EU.", { exact: false })).toBeVisible();
+  await expect(table.getByRole("row", { name: /Outside the profile/ })).toContainText("20–");
+  await expect(page.getByText("4 won or lost deals found for Fintech EU or added without a profile.", { exact: false })).toBeVisible();
+  await expect(page.getByText("2 of 3 wins matched none of this profile's criteria.", { exact: false })).toBeVisible();
   await clean("criterion outcomes");
 });
 
