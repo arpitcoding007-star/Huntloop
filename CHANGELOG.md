@@ -9,6 +9,7 @@ ship from.
 ## [Unreleased]
 
 ### Fixed
+- **Engine.** A job whose result could not be written to the database no longer fails the whole runner tick: the other jobs still run, the tick still reports, and the job is picked up again by a later tick. (ML-63)
 - **Team.** At the plan's seat limit, inviting an address that already has a pending invitation (to change its role or send a fresh link) is no longer refused: it replaces that invitation and takes no new seat. (ML-62)
 - **Connecting a different HubSpot account after disconnecting starts clean.**
   The links to the old account's records were kept, so the next sync would have

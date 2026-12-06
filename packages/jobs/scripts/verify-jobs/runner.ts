@@ -55,6 +55,38 @@ console.log("\ntick — P1-1: jobs that wait on a provider share the invocation"
   setAdminClientForTests(null);
 }
 
+console.log("\ntick — ML-63: a result that cannot be recorded does not sink the tick");
+{
+  const original = { ...HANDLERS };
+  const queue = ["r1", "r2"].map((id) => ({
+    id, org_id: ORG_A, job_name: "scan_source", status: "running", attempts: 1, max_attempts: 3,
+    payload: { sourceId: id }, run_at: new Date().toISOString(), error: null,
+  }));
+  const { client } = fakeClient({
+    "rpc:claim_job_executions": { data: queue, error: null },
+    "update:job_executions": { data: null, error: { message: "connection reset" } },
+  });
+  setAdminClientForTests(client);
+  const ran: string[] = [];
+  (HANDLERS as Record<string, JobHandler>).scan_source = async (ctx) => {
+    ran.push(String(ctx.payload.sourceId));
+    return { ok: true, result: {} };
+  };
+
+  let thrown: unknown = null;
+  const report = await tick({ limit: 2 }).catch((e: unknown) => {
+    thrown = e instanceof Error ? e.message : e;
+    return null;
+  });
+  expectEqual("the tick still answers", thrown, null);
+  expectEqual("the next job still runs", ran, ["r1", "r2"]);
+  expectEqual("both are reported, as not recorded", report?.failed, 2);
+  expect("and the report says why", Boolean(report?.jobs[0]?.detail.includes("could not be recorded")), report?.jobs);
+
+  Object.assign(HANDLERS, original);
+  setAdminClientForTests(null);
+}
+
 console.log("\ntick — claim, dispatch, record, and stop before being killed");
 {
   const original = { ...HANDLERS };

@@ -131,12 +131,20 @@ async function runBatch(
       if (Date.now() > deadline.getTime() - reserveMs) {
         /* Out of time with jobs in hand. They are given back rather than run
            half-way, without a penalty — they never started (JOB-010). */
-        await release(job);
+        await release(job).catch(() => undefined);
         report.stoppedEarly = true;
         continue;
       }
 
-      const outcome = await runOne(job, deadline);
+      /* ML-63. Recording a result is a database write, and one that throws
+         (a dropped connection) used to reject this lane, which rejected the
+         whole tick: the cron saw a 500, the report was lost, and the other
+         lanes ran on unattended. The job stays `running` instead, so a later
+         tick's `requeueStalled` gives it back, and this lane moves on. */
+      const outcome = await runOne(job, deadline).catch((error: unknown) => ({
+        ok: false,
+        detail: `its result could not be recorded: ${error instanceof Error ? error.message : String(error)}`,
+      }));
       if (outcome.ok) {
         report.succeeded++;
         report.jobs.push({ id: job.id, name: job.job_name, ok: true, detail: outcome.detail });
