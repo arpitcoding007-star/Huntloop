@@ -5,6 +5,7 @@ import type { Role } from "./membership";
 import { currentUserId, requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 import { siteUrl } from "../site-url";
+import { projectMatchFor } from "./projects";
 
 /**
  * The team — master context §38, and the role enum from `0001`.
@@ -117,6 +118,10 @@ export async function listAssignments(orgSlug: string): Promise<Loaded<Assignmen
         .from("opportunities")
         .select("id, priority, priority_reason, status, owner_id, companies!inner(name)")
         .eq("org_id", orgId)
+        /* ML-52: the current project, as the opportunity list and the board's
+           own card details are. Without it a project's pipeline showed every
+           project's deals, and their values and last touches went missing. */
+        .match(await projectMatchFor(db, orgId))
         .is("deleted_at", null)
         // Same ordering rule as the opportunity list: the verdict ranks, and
         // recency breaks ties. Unassigned work should be triaged in the order

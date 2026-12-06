@@ -8,6 +8,13 @@ ship from.
 
 ## [Unreleased]
 
+### Fixed
+- **A project's pipeline shows that project's deals.** Inside a project, the
+  Pipeline board and table and Team → Assignments listed every project's
+  opportunities, while each card's value and last touch came only from the
+  current project. Both now follow the project switcher, as Opportunities
+  already did.
+
 ## [0.7.3] – 2026-12-06
 
 ### Fixed

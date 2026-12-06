@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Fixed",
+        "entries": [
+          "**A project's pipeline shows that project's deals.** Inside a project, the Pipeline board and table and Team → Assignments listed every project's opportunities, while each card's value and last touch came only from the current project. Both now follow the project switcher, as Opportunities already did."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.3",
     "date": "2026-12-06",
     "sections": [

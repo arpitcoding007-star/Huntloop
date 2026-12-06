@@ -589,6 +589,33 @@ test("Sources says what each source and saved search led to (ML-21)", async ({ p
   await clean("source yield");
 });
 
+test("the pipeline shows only the current project's opportunities (ML-52)", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const [opp] = await sql<{ id: string; project_id: string | null; name: string }>(
+    `select o.id, o.project_id, c.name from opportunities o join companies c on c.id = o.company_id where o.org_id = $1 and o.deleted_at is null order by o.created_at limit 1`,
+    [o!.id],
+  );
+  const [side] = await sql<{ id: string }>(`insert into projects (org_id, name) values ($1, $2) returning id`, [o!.id, `Side ${stamp}`]);
+  await sql(`update opportunities set project_id = $1 where id = $2`, [side!.id, opp!.id]);
+  await context.addCookies([{ name: `hl-project-${o!.id}`, value: side!.id, domain: "127.0.0.1", path: "/" }]);
+  try {
+    await page.goto(`/${ACME}/pipeline`);
+    await expect(page.getByText(/^1 opportunity · where each one has got to/)).toBeVisible();
+    const [other] = await sql<{ name: string }>(
+      `select c.name from opportunities o join companies c on c.id = o.company_id where o.org_id = $1 and o.deleted_at is null and o.id <> $2 and c.name <> $3 limit 1`,
+      [o!.id, opp!.id, opp!.name],
+    );
+    await page.goto(`/${ACME}/team/assignments`);
+    await expect(page.getByRole("main").getByText(opp!.name).first()).toBeVisible();
+    await expect(page.getByRole("main").getByText(other!.name, { exact: true })).toHaveCount(0);
+  } finally {
+    await sql(`update opportunities set project_id = $1 where id = $2`, [opp!.project_id, opp!.id]);
+    await sql(`delete from projects where id = $1`, [side!.id]);
+    await context.clearCookies({ name: `hl-project-${o!.id}` });
+  }
+});
+
 test("pausing, accepting, removing and restoring a source each reach the activity log (ML-45)", async ({ page, context }) => {
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
