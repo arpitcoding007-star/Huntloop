@@ -45,6 +45,8 @@ export function AboutYouForm({
   const [company, setCompany] = useState(initialCompany);
   const [website, setWebsite] = useState(initialWebsite);
   const [noCompany, setNoCompany] = useState(false);
+  /* P1-7: reading the website is a choice, made here, before any model runs. */
+  const [readSite, setReadSite] = useState(true);
 
   const [state, formAction, pending] = useActionState<ActionResult<AboutYouResult> | null, FormData>(
     saveAboutYou,
@@ -184,8 +186,20 @@ export function AboutYouForm({
                 : prefilledFrom === "discover"
                   ? "The site you looked up. "
                   : ""}
-              Huntloop reads it in the background while you carry on.
+              {readSite ? "Huntloop reads it in the background while you carry on." : "Kept for your profile. Nothing is read until you ask."}
             </p>
+          )}
+          {!noCompany && website.trim() && (
+            <label className="hl-focusable-within mt-2 flex w-fit cursor-pointer items-center gap-2 text-ui text-fg-secondary">
+              <input
+                type="checkbox"
+                name="readSite"
+                checked={readSite}
+                onChange={(e) => setReadSite(e.target.checked)}
+                className="size-4 accent-[var(--color-brand)]"
+              />
+              Read my website to fill in my profile (one AI run)
+            </label>
           )}
         </div>
       </div>

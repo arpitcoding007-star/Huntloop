@@ -37,6 +37,8 @@ export type ResearchState =
   | { kind: "none" }
   | { kind: "reading"; site: string | null }
   | { kind: "failed" }
+  /** P1-7: the person chose not to have the site read at sign-up. */
+  | { kind: "not_read"; site: string | null }
   | { kind: "understood"; name: string; description: string | null; points: string[] };
 
 const READING_WINDOW_MS = 10 * 60_000;
@@ -94,7 +96,16 @@ export async function getStartHub(org: string): Promise<{
           .eq("id", orgId)
           .maybeSingle();
         if (error) throw new Error(`getStartHub: ${error.message}`);
-        return data as { primary_domain: string | null; created_at: string } | null;
+        if (!data) return null;
+        /* P1-7: research is a choice at sign-up. No research run on record
+           means it was never asked for, which is not a failed read. */
+        const { count, error: runError } = await db
+          .from("ai_runs")
+          .select("id", { count: "exact", head: true })
+          .eq("org_id", orgId)
+          .eq("task", "research_company");
+        if (runError) throw new Error(`getStartHub: ${runError.message}`);
+        return { ...(data as { primary_domain: string | null; created_at: string }), researched: (count ?? 0) > 0 };
       },
       () => null,
     ),
@@ -136,6 +147,8 @@ export async function getStartHub(org: string): Promise<{
         description: product.description,
         points: product.valueProps.slice(0, 3),
       };
+    } else if (!product && orgRow.primary_domain && !orgRow.researched) {
+      research = { kind: "not_read", site: orgRow.primary_domain };
     } else if (!product && orgRow.primary_domain) {
       research = age < READING_WINDOW_MS ? { kind: "reading", site: orgRow.primary_domain } : { kind: "failed" };
     }

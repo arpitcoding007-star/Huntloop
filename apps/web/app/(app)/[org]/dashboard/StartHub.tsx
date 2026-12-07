@@ -127,6 +127,15 @@ export function StartHub({
                   (usually about a minute, then refresh).
                 </p>
               )}
+              {research.kind === "not_read" && (
+                <p className="mt-1 text-ui text-fg-secondary">
+                  {research.site ?? "Your website"} hasn&rsquo;t been read, as you chose.{" "}
+                  <Link href={`/${org}/settings/product`} className="text-brand-text hover:underline">
+                    Say what you sell, or have it read
+                  </Link>
+                  , and matching gets much better.
+                </p>
+              )}
               {research.kind === "failed" && (
                 <p className="mt-1 text-ui text-fg-secondary">
                   The website couldn&rsquo;t be read, so nothing was guessed.{" "}

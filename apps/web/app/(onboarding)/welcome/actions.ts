@@ -472,9 +472,13 @@ export async function saveAboutYou(
     if (!created.ok) return created;
     slug = created.data.slug;
     const url = website.trim();
+    /* P1-7: only when the person ticked "Read my website". Unticked, the
+       workspace keeps its domain and nothing is read until they ask. The box
+       is only shown with a website filled in, so absent means unticked. */
+    const readSite = formData.get("readSite") === "on";
     /* After the response: the person is on the objectives screen while the
        site is read. A failure is logged and Home offers "Try again". */
-    after(async () => {
+    if (readSite) after(async () => {
       try {
         const outcome = await research(slug, url);
         if (outcome.ok) {

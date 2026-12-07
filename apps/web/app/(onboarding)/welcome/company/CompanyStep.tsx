@@ -20,7 +20,7 @@ import {
 } from "./actions";
 import { slugify } from "../../../../lib/slug";
 import { JoinExisting } from "./JoinExisting";
-import { quickStart } from "../actions";
+import { advanceStep, quickStart } from "../actions";
 import type { DiscoverableWorkspace } from "../../../../lib/data/directory";
 
 /**
@@ -102,6 +102,7 @@ export function CompanyStep({
 }) {
   const router = useRouter();
   const [url, setUrl] = useState(prefill ?? "");
+  const [skipping, startSkip] = useTransition();
 
   /**
    * Whose website is going in the box.
@@ -294,6 +295,27 @@ export function CompanyStep({
               Your workspace will be{" "}
               <span className="font-mono text-fg-secondary">/{preview}</span>
               {". This can't be changed later."}
+            </p>
+          )}
+
+          {/* P1-7: reading the site is the person's choice, never a gate.
+              Skipping makes no model call; the profile step asks instead. */}
+          {org && (
+            <p className="mt-4 text-ui text-fg-muted">
+              Rather not have it read?{" "}
+              <button
+                type="button"
+                onClick={() =>
+                  startSkip(async () => {
+                    await advanceStep(org, "goals");
+                    router.push(`/welcome/goals?org=${org}`);
+                  })
+                }
+                disabled={skipping}
+                className="hl-focusable rounded-sm font-medium text-fg-secondary underline underline-offset-2 hover:text-fg disabled:opacity-60"
+              >
+                Skip, I&rsquo;ll describe it myself
+              </button>
             </p>
           )}
         </form>
