@@ -113,6 +113,7 @@ export {
 export { databaseSiteCache } from "./web/site-cache.ts";
 /* The site reader for research started outside the queue (onboarding, public research). */
 export { researchPagesFor, researchReadsSite } from "./handlers/research-company.ts";
+export { REMOVAL_FILE_PATH, REMOVAL_TXT_PREFIX, removalAvailable, removalDomain, removalToken, removeOwnDomain, type RemovalResult } from "./ingest/kn-removal.ts";
 
 
 export { AiUnavailable, runForOrg } from "./ai.ts";

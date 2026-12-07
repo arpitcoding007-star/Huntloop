@@ -65,6 +65,7 @@ export const RESERVED_SLUGS = new Set([
   "privacy",
   "terms",
   "acceptable-use",
+  "remove",
   "legal",
   "dev",
   /* The email header's mark (app/email-mark.png). `slugify` can never

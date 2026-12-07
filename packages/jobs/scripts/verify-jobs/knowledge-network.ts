@@ -2,6 +2,7 @@
 import type { FetchedPage, FetchOptions } from "../../src/fetch.ts";
 import { HANDLERS } from "../../src/registry.ts";
 import { OrgScope, setAdminClientForTests } from "../../src/scope.ts";
+import { removalDomain, removalToken, removeOwnDomain, setTxtResolverForTests } from "../../src/ingest/kn-removal.ts";
 import { contactPageUrl, ingestDomain, knIngest, requestSharedRead, shareSiteRead } from "../../src/ingest/kn-ingest.ts";
 import {
   classifyVat,
@@ -220,6 +221,59 @@ console.log("\nKnowledge Network: the kn_ingest job");
   else process.env.HUNTLOOP_KN_INGEST = prev;
   setAdminClientForTests(null);
   setWebFetcherForTests(null);
+  setPacingSleepForTests(null);
+  clearRobotsCache();
+}
+
+console.log("\nKnowledge Network: a company removes itself (KN-10)");
+{
+  const prevSecret = process.env.HUNTLOOP_REMOVAL_SECRET;
+  process.env.HUNTLOOP_REMOVAL_SECRET = "test-secret";
+  expectEqual("a typed URL becomes its bare domain", [removalDomain("https://WWW.Acme.com/about"), removalDomain("not a domain"), removalDomain("acme")], ["acme.com", null, null]);
+  const token = removalToken("acme.com")!;
+  expect("the token is stable, per domain, and needs the secret", token === removalToken("acme.com") && token !== removalToken("rival.com") && token !== removalToken("acme.com", "other-secret"));
+
+  setPacingSleepForTests(async () => {});
+  clearRobotsCache();
+  const dns = new Map<string, string[][]>();
+  setTxtResolverForTests(async (host) => {
+    const r = dns.get(host);
+    if (!r) throw new Error("ENODATA");
+    return r;
+  });
+  const fileBody: Record<string, string> = {};
+  setWebFetcherForTests(async (url: string) => ({ url, status: fileBody[url] ? 200 : 404, contentType: "text/plain", body: fileBody[url] ?? "", truncated: false }));
+
+  const rpc = (data: unknown) => fakeClient({ "rpc:kn_remove_domain": { data, error: null } });
+  const nothing = rpc(1);
+  setAdminClientForTests(nothing.client);
+  expectEqual("without proof nothing is removed", await removeOwnDomain("acme.com"), { ok: false, reason: "not_proven" });
+  expect("and the record is not touched", !nothing.calls.some((c) => c.table === "kn_remove_domain"));
+
+  dns.set("_huntloop.acme.com", [["huntloop-remove=", token]]);
+  const viaDns = rpc(1);
+  setAdminClientForTests(viaDns.client);
+  expectEqual("a TXT record with the token removes the domain", await removeOwnDomain("https://www.acme.com"), { ok: true, domain: "acme.com", via: "dns", hidden: 1 });
+  expectEqual("as an owner removal", viaDns.calls.find((c) => c.table === "kn_remove_domain")?.payload, { p_domain: "acme.com", p_reason: "owner_removal" });
+
+  dns.set("_huntloop.rival.com", [[`huntloop-remove=${token}`]]);
+  expectEqual("another domain's token proves nothing", await removeOwnDomain("rival.com"), { ok: false, reason: "not_proven" });
+
+  fileBody["https://filed.example/.well-known/huntloop-remove.txt"] = `${removalToken("filed.example")}\n`;
+  const viaFile = rpc(0);
+  setAdminClientForTests(viaFile.client);
+  expectEqual("or the token in a file on the site", await removeOwnDomain("filed.example"), { ok: true, domain: "filed.example", via: "file", hidden: 0 });
+
+  delete process.env.HUNTLOOP_REMOVAL_SECRET;
+  const savedKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  expectEqual("with no secret to sign with, removal is unavailable rather than open", await removeOwnDomain("acme.com"), { ok: false, reason: "unavailable" });
+  if (savedKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = savedKey;
+  if (prevSecret === undefined) delete process.env.HUNTLOOP_REMOVAL_SECRET;
+  else process.env.HUNTLOOP_REMOVAL_SECRET = prevSecret;
+  setTxtResolverForTests(null);
+  setWebFetcherForTests(null);
+  setAdminClientForTests(null);
   setPacingSleepForTests(null);
   clearRobotsCache();
 }

@@ -127,6 +127,14 @@ export default function PrivacyPolicyPage() {
           person record are deleted and message bodies are redacted. It is a
           deletion, not a flag.
         </p>
+        <p>
+          <strong className="font-medium text-fg">Your company in the shared record.</strong>{" "}
+          Huntloop also keeps a shared record of what companies publish about
+          themselves on their own websites. If you run a company, you can{" "}
+          <Link href="/remove" className={legalLink}>remove it</Link> by proving
+          you control its domain, without an account. We keep only a one-way
+          hash of the domain, so it is not read in again.
+        </p>
       </Section>
 
       <Section title="If you are a Huntloop user">
