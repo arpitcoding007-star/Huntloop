@@ -16,6 +16,7 @@ import {
 } from "../../src/handlers/research-company.ts";
 import { expect, expectEqual, fakeClient, ORG_A } from "./harness.ts";
 import { OPPORTUNITY_ID } from "./fixtures.ts";
+import { agedReason } from "../../src/handlers/age-priorities.ts";
 
 /* ── fetch_company_signals ─────────────────────────────────────────────── */
 
@@ -382,6 +383,45 @@ console.log("\nschedule_signal_fetches — Phase 4.3: only companies someone is 
   expect("an Apollo id is no longer required", !has("eq:external_ids.provider"));
   expect("companies met through the Exchange are never due (0066)", has("neq:origin", "exchange"));
   expect("and the due company is queued", outcome.ok && calls.some((c) => c.table === "job_executions" && c.verb === "insert"));
+  setAdminClientForTests(null);
+}
+
+console.log("\nage_priorities — FLOW-002: a hot verdict on an old trigger becomes warm");
+{
+  const now = new Date("2026-12-07T00:00:00Z");
+  const row = (dates: (string | null)[], deleted = false) => ({
+    id: "o1",
+    org_id: ORG_A,
+    companies: { company_triggers: dates.map((d) => ({ event_date: d, deleted_at: deleted ? "2026-01-01" : null })) },
+  });
+  expectEqual("a trigger inside 90 days keeps it hot", agedReason(row(["2026-10-01"]), now), null);
+  expect("a 120-day-old trigger makes it warm, and says why", /120 days old, past the 90-day window/.test(agedReason(row(["2026-08-09"]), now) ?? ""));
+  expect("the newest trigger is the one that counts", agedReason(row(["2025-01-01", "2026-11-30"]), now) === null);
+  expect("no live trigger left makes it warm too", /no trigger/.test(agedReason(row(["2026-11-30"], true), now) ?? ""));
+
+  const { client, calls } = fakeClient({
+    "select:opportunities": { data: [row(["2026-08-09"]), { ...row(["2026-11-30"]), id: "o2" }], error: null },
+  });
+  setAdminClientForTests(client);
+  const outcome = await HANDLERS.age_priorities!({
+    scope: OrgScope.global() as never,
+    payload: {},
+    job: { id: "j", org_id: null, job_name: "age_priorities" } as never,
+    now,
+  });
+  const read = calls.find((c) => c.table === "opportunities" && c.verb === "select");
+  const has = (k: string, v?: unknown) => Boolean(read?.filters.some(([f, x]) => f === k && (v === undefined || x === v)));
+  expect("it reads only hot verdicts the system set, live and open", has("eq:priority", "hot") && has("eq:priority_set_by", "system") && has("is:deleted_at", null) && has("not:status"));
+  const writes = calls.filter((c) => c.table === "opportunities" && c.verb === "update");
+  const write = writes[0];
+  const wfilters = (k: string, v: unknown) => Boolean(write?.filters.some(([f, x]) => f === k && x === v));
+  expect("only the stale one is written", writes.length === 1 && wfilters("eq:id", "o1"), writes.map((w) => w.filters));
+  expect(
+    "as warm, with its reason, and only if still hot and system-set",
+    (write?.payload as Record<string, unknown>)?.priority === "warm" && wfilters("eq:priority", "hot") && wfilters("eq:priority_set_by", "system") && wfilters("eq:org_id", ORG_A),
+    write,
+  );
+  expect("and reports what it did", outcome.ok && JSON.stringify(outcome.result) === JSON.stringify({ checked: 2, aged: 1 }), outcome);
   setAdminClientForTests(null);
 }
 

@@ -17,6 +17,8 @@ ship from.
 - **"What they do" says where it came from.** When research wrote a company's description, the opportunity page shows it with its kind (an inference is labelled as one) and links the page it was read from. Research now fills the description only from a fact read on the company's own site; anything else stays in the evidence list. (TRUST-002, AI-109)
 - **Triggers say what happened and who reported it.** The opportunity header and the Recent triggers card show the trigger's type ("Funding · 3 days ago") and the site that reported it, and a trigger that is not a stated fact is labelled. Scans now make a trigger only from an event the source states, not one the model inferred. (TRUST-003)
 
+- **Hot opportunities cool off when their trigger gets old.** A verdict scored hot on a recent trigger stayed hot for ever. Every hour the engine now turns a hot opportunity warm once its newest trigger is past the 90-day window (or no trigger is left), and its priority reason says why. A priority you set yourself is never changed, and nothing calls the model. The vision and data-model docs now describe this as it works. (FLOW-002)
+
 ### Fixed
 - **Contacts search finds a full name.** Searching "Jane Smith" found nobody, because the whole phrase had to match the first name, the last name or the title on its own. Each word is now matched separately and every word must match, so a full name works, and so does a name with a title ("Smith CTO"). (UX-103)
 

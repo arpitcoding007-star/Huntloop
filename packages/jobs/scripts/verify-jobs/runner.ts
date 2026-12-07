@@ -344,6 +344,8 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
     enqueued.map((row) => row.job_name).sort(),
     [
       "advance_enrollments",
+      /* FLOW-002: hot verdicts age to warm past the trigger window. Hourly; no spend. */
+      "age_priorities",
       /* 0082: whether scores still predict replies. Daily key; each
          workspace is checked at most weekly; reads only. */
       "check_score_drift",
@@ -411,6 +413,7 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
           row.job_name !== "schedule_demand" &&
           row.job_name !== "schedule_preferences" &&
           row.job_name !== "schedule_matching" &&
+          row.job_name !== "age_priorities" &&
           row.job_name !== "evaluate_experiments" &&
           row.job_name !== "check_score_drift",
       )

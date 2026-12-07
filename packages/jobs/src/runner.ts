@@ -268,6 +268,10 @@ const SWEEPERS: ReadonlySet<JobName> = new Set<JobName>([
      discovery created. Spends nothing; at most 50 per tick, oldest first,
      and `resolve_entity` stamps each one so it is asked once. */
   "schedule_resolutions",
+  /* FLOW-002: a hot verdict whose newest trigger is past the 90-day window
+     becomes warm, with the reason recorded. No model call, no spend; at most
+     200 rows read per tick, and a person's own priority is never touched. */
+  "age_priorities",
   /* MAP-001. The producer of sync_hubspot, rank_contacts and enrichment
      refresh. Spends through the provider seam, which enforces each org's
      budget; bounded per tick, and every branch sets a marker so it never asks
@@ -325,6 +329,9 @@ const HOURLY: ReadonlySet<JobName> = new Set<JobName>([
   "schedule_demand",
   "schedule_preferences",
   "schedule_matching",
+  /* FLOW-002: a trigger ages by days, so hourly is plenty, and 200 rows an
+     hour clears any backlog within a day. */
+  "age_priorities",
 ]);
 
 /**

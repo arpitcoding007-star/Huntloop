@@ -58,7 +58,12 @@ untouched `model_score`.
 A strong opportunity has a recent trigger. Freshness decays: `Freshness` and
 `freshnessBand` in `packages/ui` render age as a band, and
 `company_triggers` carries the timestamp that makes old evidence stop counting
-as current.
+as current. One window, `TIMELY_TRIGGER_DAYS` (90 days, `@huntloop/db/org-profile`),
+decides it everywhere: past it, the recommended action stops saying "reach out
+now", the Stale view counts the opportunity, and the hourly `age_priorities`
+sweep turns a hot verdict warm with the reason recorded. A priority a person
+set is left alone. The model's score is not rewritten; it is shown with the
+date it was computed, and the next event about the company rescores it.
 
 ## 4. A refusal is a result
 

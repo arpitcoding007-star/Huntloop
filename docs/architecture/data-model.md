@@ -62,7 +62,7 @@ erDiagram
 | **Opportunity** | `opportunities` | `score_opportunity` | list, detail, pipeline, CRM | status enum; **the product's unit** |
 | **Score** | `opportunity_scores`, `contact_fit_scores` | `score_opportunity`, `rank_contacts` | detail, ordering | append-only; 8 named dimensions, **no weights column** |
 | **Evidence** | `evidence` | enrichment, signals, scans, CRM | detail page | deduped by (subject, field, source); fact / inference / unknown enforced by `CHECK` |
-| **Trigger** | `company_triggers` | `extract_signals`, `fetch_company_signals` | why-now, scoring | freshness decays |
+| **Trigger** | `company_triggers` | `extract_signals`, `fetch_company_signals` | why-now, scoring | only a stated, dated event becomes one (TRUST-003); past 90 days (`TIMELY_TRIGGER_DAYS`) it stops counting as timely, and `age_priorities` turns a hot verdict warm (FLOW-002) |
 | **Competitor** | `competitors`, `competitor_profiles`, `competitor_evidence`, `company_competitor_signals` | `research_competitor`, `resolve_competitor_mentions` | intelligence | |
 | **Campaign / sequence** | `campaigns`, `sequences`, `sequence_steps` | `/outreach` | outreach | `autonomy_level` 0–5 lives on the campaign |
 | **Enrollment** | `enrollments` | `enrollOpportunitiesAction` | `advance_enrollments` | autonomy-gated |

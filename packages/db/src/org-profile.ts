@@ -103,6 +103,14 @@ export interface OrgFollowupSettings {
 
 /** The product default when a workspace has not chosen. */
 export const DEFAULT_QUIET_AFTER_BUSINESS_DAYS = 4;
+
+/**
+ * A trigger older than this no longer makes an opportunity timely. The one
+ * window every surface uses (FLOW-001): the Stale view, the recommended
+ * action and its "Based on" line, and the daily ageing of a hot verdict
+ * (FLOW-002, `age_priorities`).
+ */
+export const TIMELY_TRIGGER_DAYS = 90;
 /** Bounds on the follow-up setting: one business day to a month of them. */
 export const QUIET_AFTER_RANGE = { min: 1, max: 20 } as const;
 

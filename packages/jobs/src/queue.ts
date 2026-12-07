@@ -74,6 +74,8 @@ export type JobName =
   | "schedule_signal_fetches"
   /* FLOW-003 (0099): the duplicate check for companies no discovery run created. */
   | "schedule_resolutions"
+  /* FLOW-002: a hot verdict whose newest trigger is past the window becomes warm. */
+  | "age_priorities"
   | "fetch_company_signals"
   /* CRM sync: push an opportunity to HubSpot and record what came back. */
   | "sync_hubspot"
