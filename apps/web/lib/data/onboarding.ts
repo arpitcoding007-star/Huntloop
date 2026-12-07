@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { revalidatePath } from "next/cache";
 import {
   parseIcp,
@@ -11,7 +12,7 @@ import {
 } from "@huntloop/db/icp";
 import type { CompanyUnderstanding } from "@huntloop/ai";
 import { canonicalizeDomain } from "@huntloop/db/identity";
-import { fail, mutate, ok, type ActionResult } from "./org";
+import { fail, mutate, ok, requestUserId, type ActionResult } from "./org";
 import { currentViewer } from "./membership";
 import { resolveDataSource } from "./source";
 import { hasOnboardingSchema } from "./onboarding-schema";
@@ -164,9 +165,11 @@ export interface OnboardingState {
  * are what the product actually has. Screens that gate on capability — "is
  * there anything to discover with?" — must ask the rows.
  */
-export async function getOnboardingState(
+/* PERF-101: cached per request. The org layout, the Needs-you queue and the
+   dashboard each asked for it, at seven reads a time, on every navigation. */
+export const getOnboardingState = cache(async (
   orgSlug: string,
-): Promise<OnboardingState | null> {
+): Promise<OnboardingState | null> => {
   const { db } = await resolveDataSource();
   if (!db) return null;
 
@@ -185,12 +188,12 @@ export async function getOnboardingState(
       .select("id, name, slug, onboarding_step, onboarding_completed_at, goals")
       .eq("id", viewer.orgId)
       .maybeSingle(),
-    db.auth.getUser().then(async ({ data }) => {
-      if (!data.user) return null;
+    requestUserId().then(async (userId) => {
+      if (!userId) return null;
       const { data: row } = await db
         .from("profiles")
         .select("full_name, role")
-        .eq("id", data.user.id)
+        .eq("id", userId)
         .maybeSingle();
       return row;
     }),
@@ -245,7 +248,7 @@ export async function getOnboardingState(
     sourceCount: sources.count ?? 0,
     workspaceKind: personal.kind,
   };
-}
+});
 
 /**
  * `0044`'s two columns, read apart from the main query so a database that
@@ -256,13 +259,13 @@ async function personalState(
   db: TenantClient,
   orgId: string,
 ): Promise<{ kind: "company" | "personal"; goals: Goal[] }> {
-  const [org, auth] = await Promise.all([
+  const [org, userId] = await Promise.all([
     db.from("organizations").select("workspace_kind").eq("id", orgId).maybeSingle(),
-    db.auth.getUser(),
+    requestUserId(),
   ]);
   const kind = (org.data as { workspace_kind?: string } | null)?.workspace_kind === "personal" ? "personal" : "company";
-  if (!auth.data.user) return { kind, goals: [] };
-  const { data } = await db.from("profiles").select("goals").eq("id", auth.data.user.id).maybeSingle();
+  if (!userId) return { kind, goals: [] };
+  const { data } = await db.from("profiles").select("goals").eq("id", userId).maybeSingle();
   const goals = (data as { goals?: unknown } | null)?.goals;
   return { kind, goals: Array.isArray(goals) ? goals.filter(isGoal) : [] };
 }

@@ -19,7 +19,10 @@ ship from.
 
 - **Hot opportunities cool off when their trigger gets old.** A verdict scored hot on a recent trigger stayed hot for ever. Every hour the engine now turns a hot opportunity warm once its newest trigger is past the 90-day window (or no trigger is left), and its priority reason says why. A priority you set yourself is never changed, and nothing calls the model. The vision and data-model docs now describe this as it works. (FLOW-002)
 
+- **Faster pages.** Every page in the app asked the auth server who you are about six times and ran the full Needs-you queue, with the context of up to 150 opportunities, just to show the sidebar count. The shell now asks once per page, counts the queue without the context, and reads the onboarding state once instead of three times (PERF-101). The opportunity page starts its nudge and timeline alongside the opportunity rather than after it (PERF-102). The opportunity list and the dashboard ask for each opportunity's latest score and newest trigger only, instead of every rescoring and every trigger (PERF-103). The inbox lists each conversation's latest three messages, with "Show earlier messages" to load the rest (PERF-105).
+
 ### Fixed
+- **Evidence marks on the opportunity list are complete.** The list read evidence in batches that the database caps at 1000 rows without saying so, so a workspace with many claims per opportunity showed fewer fact, inference and unknown marks than it had. The batches are now read page by page until the end, and run together rather than one after another. (PERF-104)
 - **Contacts search finds a full name.** Searching "Jane Smith" found nobody, because the whole phrase had to match the first name, the last name or the title on its own. Each word is now matched separately and every word must match, so a full name works, and so does a name with a title ("Smith CTO"). (UX-103)
 
 ## [0.9.0] – 2026-12-07

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { canAdmin, canOwn, currentViewer, type Viewer } from "./membership";
 import { getDb, resolveDataSource, type DataSource } from "./source";
 import type { TenantClient } from "@huntloop/db";
@@ -148,4 +149,28 @@ export type { DataSource, TenantClient };
 export async function currentUserId(db: TenantClient): Promise<string | null> {
   const { data } = await db.auth.getUser();
   return data.user?.id ?? null;
+}
+
+/**
+ * The signed-in user's id, once per request (PERF-101).
+ *
+ * `auth.getUser()` is a round trip to the auth server, the verified way to
+ * ask. The shell, the onboarding state, Needs you and the nudge each asked it
+ * again on every navigation, about six calls before page content. Pages and
+ * loaders read through this; Server Actions keep `currentUserId(db)`, which
+ * React does not memoise there anyway. Null in demo mode or when signed out.
+ */
+export const requestUser = cache(async () => {
+  const { db } = await resolveDataSource();
+  if (!db) return null;
+  try {
+    const { data } = await db.auth.getUser();
+    return data?.user ?? null;
+  } catch {
+    return null;
+  }
+});
+
+export async function requestUserId(): Promise<string | null> {
+  return (await requestUser())?.id ?? null;
 }

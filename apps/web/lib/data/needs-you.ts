@@ -13,7 +13,7 @@ import {
 import { dailyGoal, oneLine, pickBuyer, type ContextPerson, type ItemContext } from "../needs-you/context";
 import { weekStart } from "../performance/compute";
 import { getOnboardingState } from "./onboarding";
-import { currentUserId, requireOrgId } from "./org";
+import { requestUserId, requireOrgId } from "./org";
 import { personalize } from "./personalization";
 import { load, type Loaded } from "./source";
 
@@ -79,12 +79,12 @@ export const getDefaultNeedsYou = cache(async (orgSlug: string): Promise<Loaded<
  * visible; the context read is the part of the queue whose cost grows with
  * what is shown.
  */
-export async function countDefaultNeedsYou(orgSlug: string): Promise<number | null> {
+export const countDefaultNeedsYou = cache(async (orgSlug: string): Promise<number | null> => {
   const onboarding = await getOnboardingState(orgSlug);
   const layout = personalize(onboarding?.role ?? null, onboarding?.goals ?? [], orgSlug);
   const res = await getNeedsYou(orgSlug, defaultOwnership(layout.defaultFilter), { context: false });
   return res.data.items.length;
-}
+});
 
 export async function getNeedsYou(
   orgSlug: string,
@@ -94,7 +94,7 @@ export async function getNeedsYou(
   return load(
     async (db) => {
       const orgId = await requireOrgId(orgSlug, "getNeedsYou");
-      const userId = await currentUserId(db);
+      const userId = await requestUserId();
       const now = new Date();
       const { candidates, quietAfter } = await gatherAttention(db, orgId, orgSlug, now);
 
@@ -209,7 +209,7 @@ export async function getReachOutProgress(orgSlug: string): Promise<Loaded<Reach
   return load(
     async (db) => {
       const orgId = await requireOrgId(orgSlug, "getReachOutProgress");
-      const userId = await currentUserId(db);
+      const userId = await requestUserId();
       const now = new Date();
       const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
       const week = weekStart(now);

@@ -26,3 +26,26 @@ export async function inChunks<T>(
   }
   return { data, error: null };
 }
+
+/**
+ * PostgREST caps a response at `max_rows` (1000 on hosted Supabase) and says
+ * nothing: the rows past the cap are simply absent (PERF-104). Reads page by
+ * page with `.range(from, to)` until a page comes back short. The read must
+ * have a stable order, or a row can move between pages.
+ */
+export const PAGE_ROWS = 1000;
+
+export async function readAllPages<T>(
+  read: (from: number, to: number) => Promise<T[]>,
+  pageSize: number = PAGE_ROWS,
+  maxPages = 50,
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let page = 0; page < maxPages; page++) {
+    const from = page * pageSize;
+    const rows = await read(from, from + pageSize - 1);
+    out.push(...rows);
+    if (rows.length < pageSize) break;
+  }
+  return out;
+}

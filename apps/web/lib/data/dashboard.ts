@@ -226,6 +226,12 @@ async function whyNowCards(db: TenantClient, orgId: string): Promise<WhyNow[]> {
        bound is the untriaged statuses, which is what keeps this from reading
        the whole table: these are the ones nobody has acted on. */
     .in("status", UNTRIAGED_STATUSES)
+    /* PERF-103: only the latest score and the newest live trigger are shown. */
+    .order("computed_at", { referencedTable: "opportunity_scores", ascending: false })
+    .limit(1, { referencedTable: "opportunity_scores" })
+    .is("companies.company_triggers.deleted_at", null)
+    .order("event_date", { referencedTable: "companies.company_triggers", ascending: false })
+    .limit(1, { referencedTable: "companies.company_triggers" })
     .order("first_seen_at", { ascending: false })
     .limit(60);
 

@@ -77,7 +77,15 @@ export interface Thread {
   /** Who is handling this conversation. */
   assigneeId: string | null;
   lastMessageAt: string | null;
+  /**
+   * PERF-105: the latest `RECENT_MESSAGES` only, oldest first. The rest load
+   * when someone asks for them (`getThreadMessages`).
+   */
   messages: Message[];
+  /** Every live message in the thread, including the ones not loaded. */
+  messageCount: number;
+  /** Anything has arrived from the other side, ever: the address a reply goes to. */
+  hasInbound: boolean;
   /** True when anything in the thread bounced, failed or complained. */
   hasFailure: boolean;
   /** True when the last message in the thread came from the other side. */
@@ -86,24 +94,40 @@ export interface Thread {
 
 /** How many conversations the inbox loads, newest first. */
 export const MAX_THREADS = 200;
+/** Messages per conversation in the list; the rest load on request (PERF-105). */
+export const RECENT_MESSAGES = 3;
+
+const MESSAGE_COLUMNS = `id, direction, subject, body_text, ai_generated, evidence_ids,
+  sent_at, scheduled_at, not_before, wait_reason, error, created_at, deleted_at, edited_at, enrollment_id,
+  enrollments(status, deleted_at, campaigns(status, deleted_at), opportunities(status, deleted_at)),
+  message_events(kind, occurred_at)`;
 
 export async function listThreads(orgSlug: string): Promise<Loaded<Thread[]>> {
   return load(
     async (db) => {
       const orgId = await requireOrgId(orgSlug, "listThreads");
 
+      /* PERF-105: every body of every message in 200 threads was a megabyte
+         or more of JSON, serialised again for the client. The list now
+         carries each thread's latest three messages and two counts: how many
+         messages there are, and how many arrived from the other side. */
       const { data, error } = await db
         .from("threads")
         .select(
           `id, subject, status, classification, opportunity_id, assignee_id, last_message_at,
            opportunities(companies(name)),
-           messages(id, direction, subject, body_text, ai_generated, evidence_ids,
-             sent_at, scheduled_at, not_before, wait_reason, error, created_at, deleted_at, edited_at, enrollment_id,
-             enrollments(status, deleted_at, campaigns(status, deleted_at), opportunities(status, deleted_at)),
-             message_events(kind, occurred_at))`,
+           messages(${MESSAGE_COLUMNS}),
+           message_total:messages(count),
+           inbound_total:messages(count)`,
         )
         .eq("org_id", orgId)
         .is("deleted_at", null)
+        .is("messages.deleted_at", null)
+        .order("created_at", { referencedTable: "messages", ascending: false })
+        .limit(RECENT_MESSAGES, { referencedTable: "messages" })
+        .is("message_total.deleted_at", null)
+        .is("inbound_total.deleted_at", null)
+        .eq("inbound_total.direction", "inbound")
         // Newest conversation first: an inbox ordered any other way makes the
         // thing that just happened the thing you have to scroll for.
         .order("last_message_at", { ascending: false, nullsFirst: false })
@@ -117,12 +141,39 @@ export async function listThreads(orgSlug: string): Promise<Loaded<Thread[]>> {
   );
 }
 
+/** Every live message of one conversation, oldest first: "Show earlier messages". */
+export async function getThreadMessages(orgSlug: string, threadId: string): Promise<Loaded<Message[]>> {
+  return load(
+    async (db) => {
+      const orgId = await requireOrgId(orgSlug, "getThreadMessages");
+      const { data, error } = await db
+        .from("messages")
+        .select(MESSAGE_COLUMNS)
+        .eq("org_id", orgId)
+        .eq("thread_id", threadId)
+        .is("deleted_at", null)
+        .order("created_at", { ascending: true })
+        .limit(500);
+      if (error) throw new Error(`getThreadMessages: ${error.message}`);
+      return (data ?? []).map(mapMessage);
+    },
+    () => DEMO.find((t) => t.id === threadId)?.messages ?? [],
+  );
+}
+
+/** A `relation(count)` embed: `[{ count: n }]`, or an object on a to-one guess. */
+function countOf(v: unknown): number | null {
+  const row = Array.isArray(v) ? v[0] : v;
+  const n = (row as { count?: unknown } | null | undefined)?.count;
+  return typeof n === "number" ? n : null;
+}
+
 const FAILURES: readonly MessageEventKind[] = ["bounced", "failed", "complained"];
 
 /* eslint-disable @typescript-eslint/no-explicit-any --
    Supabase row types for a nested select are generated from a live project's
    schema. Confined to the mappers so the rest of the file is checked. */
-function mapThread(row: any): Thread {
+export function mapThread(row: any): Thread {
   const messages = (Array.isArray(row.messages) ? row.messages : [])
     .filter((m: any) => !m.deleted_at)
     .map(mapMessage)
@@ -144,6 +195,9 @@ function mapThread(row: any): Thread {
     assigneeId: row.assignee_id ?? null,
     lastMessageAt: row.last_message_at ?? null,
     messages,
+    messageCount: Math.max(countOf(row.message_total) ?? messages.length, messages.length),
+    hasInbound:
+      (countOf(row.inbound_total) ?? 0) > 0 || messages.some((m: Message) => m.direction === "inbound"),
     hasFailure: messages.some(
       (m: Message) => m.latestEvent && FAILURES.includes(m.latestEvent.kind),
     ),
@@ -212,6 +266,8 @@ const DEMO: Thread[] = [
     lastMessageAt: null,
     hasFailure: false,
     awaitingUs: true,
+    messageCount: 3,
+    hasInbound: true,
     messages: [
       {
         id: "demo-message-1",
@@ -269,6 +325,8 @@ const DEMO: Thread[] = [
     lastMessageAt: null,
     hasFailure: true,
     awaitingUs: false,
+    messageCount: 1,
+    hasInbound: false,
     messages: [
       {
         id: "demo-message-4",

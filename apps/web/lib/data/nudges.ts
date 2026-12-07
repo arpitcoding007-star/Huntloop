@@ -1,7 +1,7 @@
 import "server-only";
 import { resolveDataSource } from "./source";
 import { currentViewer } from "./membership";
-import { currentUserId } from "./org";
+import { requestUserId } from "./org";
 
 /**
  * What Huntloop should ask this workspace next.
@@ -77,7 +77,7 @@ export async function getNudge(orgSlug: string): Promise<Nudge | null> {
   const viewer = await currentViewer(orgSlug);
   if (!viewer || viewer.kind !== "member") return null;
   const orgId = viewer.orgId;
-  const userId = await currentUserId(db);
+  const userId = await requestUserId();
   if (!userId) return null;
 
   /* All three counts in one round trip. They are independent questions and

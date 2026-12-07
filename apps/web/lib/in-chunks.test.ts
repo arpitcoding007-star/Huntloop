@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { IN_CHUNK, inChunks } from "./in-chunks";
+import { IN_CHUNK, inChunks, readAllPages } from "./in-chunks";
 
 describe("inChunks", () => {
   it("splits values into chunks and merges the rows", async () => {
@@ -52,5 +52,35 @@ describe("inChunks", () => {
       return { data: [], error: null };
     });
     expect(longest).toBeLessThan(4096);
+  });
+});
+
+describe("readAllPages (PERF-104)", () => {
+  /** A table of n rows behind a server that caps every response at 1000. */
+  const capped = (n: number) => {
+    const rows = Array.from({ length: n }, (_, i) => i);
+    const asked: Array<[number, number]> = [];
+    const read = async (from: number, to: number) => {
+      asked.push([from, to]);
+      return rows.slice(from, Math.min(to + 1, from + 1000));
+    };
+    return { read, asked };
+  };
+
+  it("returns every row past the server's cap", async () => {
+    const { read } = capped(2345);
+    expect(await readAllPages(read)).toHaveLength(2345);
+  });
+
+  it("stops at the first short page", async () => {
+    const { read, asked } = capped(10);
+    expect(await readAllPages(read)).toHaveLength(10);
+    expect(asked).toEqual([[0, 999]]);
+  });
+
+  it("asks once more when the last page is exactly full", async () => {
+    const { read, asked } = capped(2000);
+    expect(await readAllPages(read)).toHaveLength(2000);
+    expect(asked).toHaveLength(3);
   });
 });

@@ -67,7 +67,20 @@ export default async function OpportunityPage({
 }) {
   const [{ org, id }, query] = await Promise.all([params, searchParams]);
 
-  const [{ data: o, source }, viewer, { data: members }, { data: campaigns }, { data: conversation }, { data: crmConnected }] =
+  /* PERF-102: one wave for everything that needs only the URL. The timeline is
+     keyed by the opportunity id it already has; it is settled rather than
+     awaited raw, so a malformed id (which getOpportunity answers with a 404)
+     cannot turn into a 500 from the timeline's own query. */
+  const [
+    { data: o, source },
+    viewer,
+    { data: members },
+    { data: campaigns },
+    { data: conversation },
+    { data: crmConnected },
+    nudge,
+    timelineResult,
+  ] =
     await Promise.all([
       getOpportunity(org, id),
       currentViewer(org),
@@ -84,6 +97,11 @@ export default async function OpportunityPage({
       listCampaignTargets(org),
       getConversation(org, id),
       hasHubspot(org),
+      getNudge(org),
+      getTimeline(org, id).then(
+        (value) => ({ value }),
+        (error: unknown) => ({ error }),
+      ),
     ]);
 
   /*
@@ -99,7 +117,6 @@ export default async function OpportunityPage({
    * Dismissal is shared with the dashboard by key, so somebody who closed this
    * question there is not asked it again here. It is the same question.
    */
-  const nudge = await getNudge(org);
   const streakNudge = nudge?.kind === "rejection-streak" ? nudge : null;
 
   if (!o) notFound();
@@ -108,12 +125,11 @@ export default async function OpportunityPage({
      evidence ages further down cannot disagree by a render's worth of time. */
   const now = clockFor(source);
 
-  const [{ data: timeline }, { data: intel }] = await Promise.all([
-    getTimeline(org, o.id),
-    /* The brief's company-level sections (§16.3-C). Null on fixtures, where
-       there is no company row — those sections are then simply absent. */
-    o.companyId ? getCompanyIntel(org, o.companyId) : Promise.resolve({ data: null }),
-  ]);
+  if ("error" in timelineResult) throw timelineResult.error;
+  const timeline = timelineResult.value.data;
+  /* The brief's company-level sections (§16.3-C). Null on fixtures, where
+     there is no company row — those sections are then simply absent. */
+  const { data: intel } = o.companyId ? await getCompanyIntel(org, o.companyId) : { data: null };
   /* Once a conversation has started, its history is the first thing a person
      opening this page needs; before that, the research is. */
   const engaged = !["discovered", "researching", "qualified"].includes(o.stage);

@@ -13,6 +13,7 @@ import {
 } from "../../../../lib/data/org";
 import { editFeatures } from "@huntloop/db/style";
 import { recordSignal } from "../../../../lib/data/signals";
+import { getThreadMessages, type Message } from "../../../../lib/data/inbox";
 import {
   draftEditSchema,
   parseForm,
@@ -736,4 +737,23 @@ function replySubject(subject: string | null): string {
   const base = (subject ?? "").replace(/\s+/g, " ").trim();
   if (!base) return "Re:";
   return /^re:/i.test(base) ? base : `Re: ${base}`;
+}
+
+/**
+ * PERF-105: the inbox lists each conversation's latest messages only. This
+ * loads the whole conversation when someone asks for the earlier ones. A
+ * read, so no `mutate`: the tenant client's row-level security is the check.
+ */
+export async function loadThreadMessagesAction(
+  org: string,
+  threadId: string,
+): Promise<ActionResult<Message[]>> {
+  const id = uuidSchema.safeParse(threadId);
+  if (!id.success && !threadId.startsWith("demo-")) return fail("That conversation could not be found.");
+  try {
+    const { data } = await getThreadMessages(org, threadId);
+    return ok(data);
+  } catch {
+    return fail("The earlier messages could not be loaded. Try again.");
+  }
 }

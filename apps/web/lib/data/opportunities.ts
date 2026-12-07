@@ -23,6 +23,7 @@ import {
   withAlsoFits,
 } from "./opportunity-map";
 import { projectMatchFor } from "./projects";
+import { readAllPages } from "../in-chunks";
 
 export type { OpportunityDetail, OpportunityRow } from "./opportunity-map";
 
@@ -120,6 +121,14 @@ export async function listOpportunities(
         .match(await projectMatchFor(db, orgId))
         .is("deleted_at", null)
         .is("companies.deleted_at", null)
+        /* PERF-103: the list shows the latest score and the newest live
+           trigger, so it asks for one of each instead of every rescoring
+           and every trigger, resolved in JS. */
+        .order("computed_at", { referencedTable: "opportunity_scores", ascending: false })
+        .limit(1, { referencedTable: "opportunity_scores" })
+        .is("companies.company_triggers.deleted_at", null)
+        .order("event_date", { referencedTable: "companies.company_triggers", ascending: false })
+        .limit(1, { referencedTable: "companies.company_triggers" })
         .order("priority", { ascending: true })
         .order("first_seen_at", { ascending: false })
         .limit(LIST_LIMIT);
@@ -156,20 +165,33 @@ async function evidenceKindsFor(
   const out = new Map<string, { kind: "fact" | "inference" | "unknown" }[]>();
   if (opportunityIds.length === 0) return out;
 
-  const data: unknown[] = [];
+  /* PERF-103: the batches run together, not one after another. PERF-104:
+     each batch is read in pages until a short one, because PostgREST caps a
+     response (1000 rows on hosted Supabase) without an error, and a capped
+     batch silently understated some rows' evidence. */
+  const batches: string[][] = [];
   for (let i = 0; i < opportunityIds.length; i += EVIDENCE_BATCH) {
-    const { data: page, error } = await db
-      .from("evidence")
-      .select("subject_id, kind")
-      .eq("org_id", orgId)
-      .eq("subject_type", "opportunity")
-      .in("subject_id", opportunityIds.slice(i, i + EVIDENCE_BATCH))
-      .is("deleted_at", null)
-      .is("superseded_by", null);
-
-    if (error) throw new Error(`listOpportunities evidence: ${error.message}`);
-    data.push(...(page ?? []));
+    batches.push(opportunityIds.slice(i, i + EVIDENCE_BATCH));
   }
+  const pages = await Promise.all(
+    batches.map((ids) =>
+      readAllPages(async (from, to) => {
+        const { data: page, error } = await db
+          .from("evidence")
+          .select("subject_id, kind")
+          .eq("org_id", orgId)
+          .eq("subject_type", "opportunity")
+          .in("subject_id", ids)
+          .is("deleted_at", null)
+          .is("superseded_by", null)
+          .order("id", { ascending: true })
+          .range(from, to);
+        if (error) throw new Error(`listOpportunities evidence: ${error.message}`);
+        return page ?? [];
+      }),
+    ),
+  );
+  const data: unknown[] = pages.flat();
 
   for (const row of data as unknown as {
     subject_id: string;

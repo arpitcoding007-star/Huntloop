@@ -2,7 +2,7 @@ import "server-only";
 import type { TenantClient } from "@huntloop/db";
 import type { ActivityChannel, ActivityDirection, ActivityKind } from "@huntloop/db/activity";
 import { NOW as FIXTURE_NOW, findOpportunity } from "../fixtures/opportunities";
-import { currentUserId, requireOrgId } from "./org";
+import { requestUserId, requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 import { loadProfiles } from "./team";
 
@@ -82,7 +82,7 @@ export async function getTimeline(
   return load(
     async (db) => {
       const orgId = await requireOrgId(orgSlug, "getTimeline");
-      const viewerId = await currentUserId(db);
+      const viewerId = await requestUserId();
 
       let query = db
         .from("activities")

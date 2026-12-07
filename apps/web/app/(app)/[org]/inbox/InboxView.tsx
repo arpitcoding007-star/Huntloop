@@ -30,6 +30,7 @@ import {
   approveMessageAction,
   assignThreadAction,
   editDraftAction,
+  loadThreadMessagesAction,
   redraftAction,
   rejectDraftAction,
   replyToThreadAction,
@@ -211,8 +212,20 @@ function ThreadCard({
      no address to answer. Derived here rather than loaded: the messages are
      already on the client, and asking the server would be asking it something
      the page can already see. */
-  const canReply = thread.messages.some((m) => m.direction === "inbound");
+  const canReply = thread.hasInbound;
   const router = useRouter();
+  /* PERF-105: the list carries the latest messages only; the whole
+     conversation loads when someone asks for the earlier ones. */
+  const [allMessages, setAllMessages] = useState<Message[] | null>(null);
+  const [loadingEarlier, startEarlier] = useTransition();
+  const shown = allMessages ?? thread.messages;
+  const earlier = Math.max(0, thread.messageCount - shown.length);
+  const showEarlier = () =>
+    startEarlier(async () => {
+      const res = await loadThreadMessagesAction(org, thread.id);
+      if (res.ok) setAllMessages(res.data);
+      else onResult({ ok: false, error: res.error });
+    });
 
   const setStatus = (status: (typeof STATUSES)[number]) =>
     start(async () => {
@@ -370,8 +383,16 @@ function ThreadCard({
           </div>
         </div>
 
+        {earlier > 0 && (
+          <Button variant="ghost" size="sm" onClick={showEarlier} disabled={loadingEarlier}>
+            {loadingEarlier
+              ? "Loading earlier messages…"
+              : `Show ${earlier} earlier ${earlier === 1 ? "message" : "messages"}`}
+          </Button>
+        )}
+
         <ol className="space-y-3">
-          {thread.messages.map((m) => (
+          {shown.map((m) => (
             /* On a phone the thread reads like a conversation (PLAN.md §5.4):
                theirs on the left, yours on the right. */
             <li key={m.id} className={m.direction === "inbound" ? "max-lg:flex max-lg:justify-start" : "max-lg:flex max-lg:justify-end"}>

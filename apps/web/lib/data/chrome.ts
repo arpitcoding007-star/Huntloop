@@ -1,9 +1,9 @@
 import "server-only";
 import { cache } from "react";
-import { requireOrgId } from "./org";
+import { requestUser, requireOrgId } from "./org";
 import { getOrganization } from "./organization";
 import { listPlans } from "./plans";
-import { getDefaultNeedsYou } from "./needs-you";
+import { countDefaultNeedsYou } from "./needs-you";
 import { load } from "./source";
 import { isExchangeEnabled } from "../exchange/flag";
 import { isRenderableAvatar } from "../avatar";
@@ -61,15 +61,19 @@ export interface ShellChrome {
  * inside the layout to ask the same question without paying twice.
  */
 export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome> => {
-  const [{ data: org }, { data: plans }, session, needsYou, unread] = await Promise.all([
+  /* PERF-101: one wave. The badge needs a count, so it uses the count-only
+     gather (no context read); the opportunity count runs alongside rather
+     than after, and is ignored when the plan has no limit. */
+  const [{ data: org }, { data: plans }, session, needsYou, unread, opportunityCount] = await Promise.all([
     getOrganization(orgSlug),
     listPlans(),
     loadSession(),
     /* A failure here costs the badge, never the shell: chrome renders on every
        page, and a sidebar that threw because a count did would take the whole
        workspace down with it. */
-    getDefaultNeedsYou(orgSlug).then((r) => r.data.items.length).catch(() => null),
+    countDefaultNeedsYou(orgSlug).catch(() => null),
     countUnread(orgSlug).catch(() => null),
+    countOpportunities(orgSlug).catch(() => 0),
   ]);
 
   const plan = org?.planId ? plans.find((p) => p.id === org.planId) : undefined;
@@ -86,7 +90,7 @@ export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome
         ? null
         : {
             label: "Opportunities",
-            used: org ? await countOpportunities(orgSlug) : 0,
+            used: org ? opportunityCount : 0,
             limit,
           },
     account: session,
@@ -141,8 +145,7 @@ async function countOpportunities(orgSlug: string): Promise<number> {
 async function loadSession(): Promise<ShellChrome["account"]> {
   const { data } = await load(
     async (db) => {
-      const { data: auth } = await db.auth.getUser();
-      const user = auth.user;
+      const user = await requestUser();
       if (!user?.email) return null;
 
       const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;

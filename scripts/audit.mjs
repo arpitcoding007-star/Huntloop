@@ -1390,8 +1390,14 @@ function check(phase, id, title, ok, sev, detail) {
           const hit = FILTER.exec(src.slice(i, i + 160));
           if (hit) {
             filters++;
-            const [head, inner] = hit[2].replace(/->>?.*$/, "").split(".");
-            const ok = inner ? !columns.has(head) || columns.get(head).has(inner) : known.has(head) || hit[1] === "order";
+            /* A dotted path filters an embed: `companies.company_triggers.deleted_at`
+               names a column of the last table on the path (PERF-103). An
+               alias that is not a table (`inbound_total`) is not checked. */
+            const path = hit[2].replace(/->>?.*$/, "").split(".");
+            const head = path[0];
+            const inner = path.length > 1 ? path[path.length - 1] : undefined;
+            const embed = path.length > 1 ? path[path.length - 2] : undefined;
+            const ok = inner ? !columns.has(embed) || columns.get(embed).has(inner) : known.has(head) || hit[1] === "order";
             if (!ok) unknownFilters.push(`${f}:${src.slice(0, i).split("\n").length}: ${m[1]}.${hit[2]}`);
           }
           i++;
