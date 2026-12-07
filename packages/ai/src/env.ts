@@ -12,6 +12,19 @@ import { AsyncLocalStorage } from "node:async_hooks";
  * key must say it has no key, not invent a company profile.
  */
 
+/**
+ * Plan P1-3. "Why now" is worked out by rules (`whyNowFromEvidence`) unless
+ * HUNTLOOP_WHY_NOW_MODEL=on asks for the old Opus task, for a comparison run.
+ */
+export function whyNowUsesModel(): boolean {
+  return process.env.HUNTLOOP_WHY_NOW_MODEL === "on" && isAiConfigured();
+}
+
+/** Plan P1-3. Sources come from the curated catalog unless HUNTLOOP_SOURCES_MODEL=on. */
+export function sourcesUseModel(): boolean {
+  return process.env.HUNTLOOP_SOURCES_MODEL === "on" && isAiConfigured();
+}
+
 /** True when a model can actually be called. Checked before every task. */
 export function isAiConfigured(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY);

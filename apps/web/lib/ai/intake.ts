@@ -4,6 +4,7 @@ import {
   intakeTurn,
   isAiConfigured,
   ModelRefusalError,
+  parseIntake,
   runTask,
   type ClassifyIntakeInput,
   type ClassifyIntakeOutput,
@@ -65,7 +66,19 @@ async function run<I, O>(
   }
 }
 
-export function classify(orgSlug: string, input: ClassifyIntakeInput): Promise<IntakeAi<ClassifyIntakeOutput>> {
+/**
+ * Plan P1-3: the request is read by a parser (`parseIntake`), with no model
+ * call. Membership is still checked first. With no key the screen keeps its
+ * form, as before, because the questions that follow are model turns.
+ * HUNTLOOP_INTAKE_MODEL=on brings back `intake_classify` for a comparison.
+ */
+export async function classify(orgSlug: string, input: ClassifyIntakeInput): Promise<IntakeAi<ClassifyIntakeOutput>> {
+  if (process.env.HUNTLOOP_INTAKE_MODEL !== "on") {
+    if (!isAiConfigured()) return { ok: true, live: false };
+    const resolved = await resolveRecorder(orgSlug);
+    if (!resolved.ok) return { ok: false, error: resolved.error };
+    return { ok: true, live: true, output: parseIntake(input) };
+  }
   return run(
     orgSlug,
     "intake_classify",

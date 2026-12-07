@@ -2,7 +2,7 @@
 
 import { conversationTurns } from "../../../../../lib/data/conversation-turns";
 import { revalidatePath } from "next/cache";
-import type { QualificationEvidence } from "@huntloop/ai";
+import type { DatedEvidence, QualificationEvidence } from "@huntloop/ai";
 import { ask } from "../../../../../lib/ai/agent";
 import { loadAgentContext } from "../../../../../lib/ai/agent-context";
 import { whyNow, type WhyNowRequest } from "../../../../../lib/ai/why-now";
@@ -350,11 +350,11 @@ export async function overridePriorityAction(
  * from the database inside this action, so a page cannot ask for a timing
  * argument built on claims nobody gathered.
  *
- * ── Why the worked example is not saved ──────────────────────────────────
+ * ── What is saved ────────────────────────────────────────────────────────
  *
- * With no model configured `whyNow` returns an illustration. Saving it would
- * file an invented reason as this company's real one, so only an answer from
- * a configured deployment is written.
+ * P1-3: the answer is worked out by rules from the evidence read here, so it
+ * is real on every deployment and is saved. An illustration (source
+ * `unconfigured`) never is.
  */
 export async function refreshWhyNowAction(
   org: string,
@@ -380,7 +380,7 @@ export async function refreshWhyNowAction(
 
     const { data: evidenceRows, error: evidenceError } = await db
       .from("evidence")
-      .select("claim, kind, confidence, source_url, excerpt")
+      .select("claim, kind, confidence, source_url, excerpt, event_date")
       .eq("org_id", orgId)
       /* PANEL-110: the company's claims too. Triggers live there, and "why now" without them has nothing to say. */
       .or(`and(subject_type.eq.opportunity,subject_id.eq.${id.data}),and(subject_type.eq.company,subject_id.eq.${opportunity.company_id})`)
@@ -391,13 +391,15 @@ export async function refreshWhyNowAction(
 
     if (evidenceError) return fail(`The evidence could not be read: ${evidenceError.message}`);
 
-    const evidence: QualificationEvidence[] = ((evidenceRows ?? []) as Record<string, unknown>[]).map(
+    const evidence: DatedEvidence[] = ((evidenceRows ?? []) as Record<string, unknown>[]).map(
       (row) => ({
         claim: String(row.claim ?? ""),
         kind: row.kind as QualificationEvidence["kind"],
         confidence: (row.confidence as QualificationEvidence["confidence"]) ?? null,
         sourceUrl: (row.source_url as string | null) ?? null,
         excerpt: (row.excerpt as string | null) ?? null,
+        /* P1-3: the rules date a change from this first. */
+        eventDate: (row.event_date as string | null) ?? null,
       }),
     );
 
@@ -415,7 +417,7 @@ export async function refreshWhyNowAction(
     if (!outcome.ok) return fail(outcome.error);
 
     const { result } = outcome;
-    if (result.source !== "live") {
+    if (result.source === "unconfigured") {
       return fail(
         "No AI model is configured on this deployment, so there is no real answer to save. " +
           "The Analyze screen shows a worked example of what it would say.",

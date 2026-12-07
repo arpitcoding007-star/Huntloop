@@ -55,6 +55,7 @@ Use the **Transaction pooler** connection string for serverless.
 |---|---|
 | `ANTHROPIC_API_KEY` | All 12 tasks. Without it each screen shows a worked example **labelled as one**, not a refusal, and nothing is charged |
 | `HUNTLOOP_RESEARCH_READS_SITE` | `1` gives company research (the job, onboarding and the public page) and competitor research the pages Huntloop read from the site (robots.txt, 7-day cache) and cuts the model's own fetching to two pages. Off by default; turn on after `npm run compare-research` on 20 known companies |
+| `HUNTLOOP_WHY_NOW_MODEL`, `HUNTLOOP_SOURCES_MODEL`, `HUNTLOOP_INTAKE_MODEL` | `on` brings back the model version of "why now", source suggestions or the Exchange request reader. Off by default: all three run on rules with no model call (plan P1-3) |
 
 ## Data providers
 

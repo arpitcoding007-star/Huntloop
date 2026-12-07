@@ -78,7 +78,7 @@ export async function recommendSourcesAction(org: string): Promise<SourcesState>
     {
       step: "sources",
       ...(outcome.ok
-        ? { aiConfigured: outcome.result.source === "live" }
+        ? { aiConfigured: outcome.result.source !== "unconfigured" }
         : { reason: outcome.kind === "rate_limited" ? "rate_limited" : "model_refused" }),
     },
   );

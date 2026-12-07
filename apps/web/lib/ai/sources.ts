@@ -1,8 +1,9 @@
 import {
   icpElements,
-  isAiConfigured,
   ModelRefusalError,
+  recommendFromCatalog,
   recommendSources,
+  sourcesUseModel,
   runTask,
   type IcpSummary,
   type SourceRecommendation,
@@ -25,7 +26,8 @@ import { publicAiError, type AiFailure } from "./outcome";
  * nobody suspects the source list.
  */
 
-export type AiSource = "live" | "unconfigured";
+/** `rules`: chosen from the curated catalog (plan P1-3), no model. */
+export type AiSource = "live" | "rules" | "unconfigured";
 
 export interface SourcesResult {
   source: AiSource;
@@ -51,15 +53,19 @@ export async function recommend(
     };
   }
 
-  if (!isAiConfigured()) {
+  /* Membership first, whichever path answers. */
+  const resolved = await resolveRecorder(orgSlug);
+  if (!resolved.ok) return { ok: false, error: resolved.error };
+
+  /* The default path (P1-3): the curated catalog of checked feeds, matched to
+     the profile's own words. No model, nothing metered. */
+  if (!sourcesUseModel()) {
     return {
       ok: true,
-      result: { source: "unconfigured", metered: false, recommendations: example(icp) },
+      result: { source: "rules", metered: false, recommendations: recommendFromCatalog(icp) },
     };
   }
 
-  const resolved = await resolveRecorder(orgSlug);
-  if (!resolved.ok) return { ok: false, error: resolved.error };
   const { recorder, orgId, recorded, db } = resolved;
 
   /* ANL-04. The monthly ceiling, checked before the rate limit: reading it
@@ -98,53 +104,4 @@ export async function recommend(
       error: publicAiError(error, "Source recommendation failed."),
     };
   }
-}
-
-/**
- * The worked example shown when no key is configured.
- *
- * Built from the ICP actually in front of the user rather than from a fixed
- * fictional one, so it obeys the rule the real task enforces: every `basis`
- * here is a criterion this user wrote. That keeps the example honest about the
- * *shape* of the answer while the banner is unambiguous that no model chose
- * these — and it means the example cannot drift into violating a rule the rest
- * of the system treats as non-negotiable.
- */
-function example(icp: IcpSummary): SourceRecommendation[] {
-  const elements = icpElements(icp);
-  // Falls back to the first element when a category is empty, so the example
-  // never cites something the user did not write.
-  const pick = (values: string[]) => values.find((v) => v.trim()) ?? elements[0]!;
-  const segment = pick(icp.segments);
-  const trigger = pick(icp.triggers);
-
-  return [
-    {
-      name: "Industry news publications",
-      kind: "news",
-      url: null,
-      canonicalDomain: null,
-      why: `Where funding and launches in ${segment.toLowerCase()} are reported first.`,
-      basis: segment,
-    },
-    {
-      name: "Job boards and career pages",
-      kind: "jobs",
-      url: null,
-      canonicalDomain: null,
-      // The trigger is not interpolated into the sentence. It reads naturally
-      // for a hiring trigger and badly for any other, and the basis line under
-      // it already names which one put this here.
-      why: "Hiring is public before almost anything else, so a trigger tends to show here first.",
-      basis: trigger,
-    },
-    {
-      name: "Company engineering blogs",
-      kind: "blog",
-      url: null,
-      canonicalDomain: null,
-      why: "Where your buyers describe the problem in their own words, before they shop for a solution.",
-      basis: segment,
-    },
-  ];
 }

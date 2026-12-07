@@ -7,7 +7,7 @@
  * to it is a screen that says so, not a fabricated result.
  */
 
-export { AiDeadlineError, isAiConfigured, withAiDeadline } from "./env.ts";
+export { AiDeadlineError, isAiConfigured, sourcesUseModel, whyNowUsesModel, withAiDeadline } from "./env.ts";
 
 export {
   MODELS,
@@ -184,6 +184,18 @@ export {
   type WhyNow,
   type WhyNowInput,
 } from "./tasks/explain-why-now.ts";
+
+export {
+  eventDateOf,
+  matchedTrigger,
+  whyNowFromEvidence,
+  type DatedEvidence,
+  type WhyNowRulesInput,
+} from "./why-now-rules.ts";
+
+export { categoryOf, directionOf, parseIntake, summaryOf } from "./intake-parse.ts";
+
+export { recommendFromCatalog, SOURCE_CATALOG, type CatalogSource } from "./source-catalog.ts";
 
 export {
   MAX_FACTS,

@@ -1,11 +1,12 @@
 import {
   explainWhyNow,
   groundableClaims,
-  isAiConfigured,
   ModelRefusalError,
   runTask,
+  whyNowFromEvidence,
+  whyNowUsesModel,
+  type DatedEvidence,
   type Priority,
-  type QualificationEvidence,
   type WhyNow,
 } from "@huntloop/ai";
 import { getActiveIcp } from "../data/icp";
@@ -16,15 +17,19 @@ import { budgetRefusal, countAiRun, withinAiBudget } from "./budget";
 import { publicAiError, type AiFailure } from "./outcome";
 
 /**
- * `explain_why_now`, wrapped for the screens that ask it.
+ * "Why now", for the screens that ask it.
  *
- * Runs on the evidence a qualification already gathered rather than going back
- * to the web, which is what makes its answer checkable: everything it says has
- * to trace to a claim that was passed in, and the task refuses anything that
- * does not.
+ * Plan P1-3: worked out by rules from the evidence on file
+ * (`whyNowFromEvidence`), with no model call and nothing metered. Whether a
+ * dated, tracked trigger changed recently is a question the evidence answers
+ * on its own. HUNTLOOP_WHY_NOW_MODEL=on brings back the Opus task
+ * (`explain_why_now`), for a comparison run; it is off by default.
+ *
+ * Either way the answer traces to claims that were passed in.
  */
 
-export type AiSource = "live" | "unconfigured";
+/** `rules`: worked out from the evidence without a model. Real, and saveable. */
+export type AiSource = "live" | "rules" | "unconfigured";
 
 export interface WhyNowResult {
   source: AiSource;
@@ -40,7 +45,7 @@ export interface WhyNowRequest {
   companyName: string;
   canonicalDomain: string;
   priority: Priority;
-  evidence: QualificationEvidence[];
+  evidence: DatedEvidence[];
 }
 
 export async function whyNow(
@@ -80,7 +85,7 @@ export async function whyNow(
     return {
       ok: true,
       result: {
-        source: isAiConfigured() ? "live" : "unconfigured",
+        source: "rules",
         metered: false,
         whyNow: {
           hasReason: false,
@@ -95,10 +100,12 @@ export async function whyNow(
     };
   }
 
-  if (!isAiConfigured()) {
+  /* The default path: rules over the evidence. No model, no budget, no rate
+     limit, because nothing is spent. */
+  if (!whyNowUsesModel()) {
     return {
       ok: true,
-      result: { source: "unconfigured", metered: false, whyNow: example(input) },
+      result: { source: "rules", metered: false, whyNow: whyNowFromEvidence(input) },
     };
   }
 
@@ -135,43 +142,4 @@ export async function whyNow(
       error: publicAiError(error, "Timing analysis failed."),
     };
   }
-}
-
-/**
- * The worked example shown when no key is configured.
- *
- * Grounded in the evidence actually in front of the user, so it obeys the rule
- * the real task enforces rather than merely resembling its output. A demo that
- * cites a claim nobody gathered would be modelling the exact failure this task
- * exists to refuse.
- *
- * Non-HOT verdicts get "no reason today", which is both the commoner real
- * answer and the one worth putting in front of whoever is evaluating this.
- */
-function example(input: WhyNowRequest & { icp: unknown }): WhyNow {
-  const claims = groundableClaims(input as Parameters<typeof groundableClaims>[0]);
-
-  if (input.priority !== "hot") {
-    return {
-      hasReason: false,
-      reason:
-        "Nothing here has changed recently enough to justify contacting them " +
-        "this week. Watch for a funding round, a senior hire in this area, or " +
-        "a public post naming the problem.",
-      urgency: null,
-      confidence: null,
-      basedOn: [],
-    };
-  }
-
-  return {
-    hasReason: true,
-    reason:
-      "They have named the blocker publicly, which moves it from something " +
-      "they might eventually address to something they are working on now. " +
-      "The window is while it is still unsolved.",
-    urgency: "this_month",
-    confidence: "medium",
-    basedOn: claims.slice(0, 1),
-  };
 }

@@ -238,14 +238,13 @@ export async function deleteSourceAction(
 }
 
 /**
- * Ask the model for sources, and store them as pending.
+ * Suggest sources, and store them as pending.
  *
  * ── Why this is a button and not a page load ─────────────────────────────
  *
- * It costs money. `recommend()` is a real Opus call, metered into `ai_runs`
- * and bounded by the rate limiter, and running it on every render of this
- * screen would bill an org for looking at its own settings. §77 Principle 7
- * also wants the user to have asked.
+ * `recommend()` answers from the curated catalog by default (plan P1-3, no
+ * model, nothing metered), but HUNTLOOP_SOURCES_MODEL=on makes it an Opus
+ * call, and §77 Principle 7 wants the user to have asked either way.
  *
  * The rows are written with `is_enabled = false`, so a recommendation the
  * user never looks at still reads nothing. That is the difference between
@@ -271,10 +270,15 @@ export async function suggestSourcesAction(
 
     const outcome = await recommend(org, icp);
     if (!outcome.ok) return fail(outcome.error);
+    /* DATA-C3: an illustration is never saved as a suggestion. The catalog
+       answer (`rules`) and a model answer (`live`) are both real. */
+    if (outcome.result.source === "unconfigured") {
+      return fail("Nothing to save: these were illustrations, not suggestions for your ICP.");
+    }
 
-    const { recommendations, source, metered } = outcome.result;
+    const { recommendations, metered } = outcome.result;
     if (recommendations.length === 0) {
-      return fail("The model returned no sources it could justify from your ICP.");
+      return fail("No source in the catalog matches your ICP yet. Add one by hand with its feed address.");
     }
 
     /* Only what is not already on the list, matched on name. `sources` has no
@@ -292,7 +296,7 @@ export async function suggestSourcesAction(
 
     if (fresh.length === 0) {
       return ok(
-        { added: 0, metered, aiConfigured: source === "live" },
+        { added: 0, metered, aiConfigured: true },
         "Nothing new. Every source it suggested is already on your list.",
       );
     }
@@ -313,7 +317,7 @@ export async function suggestSourcesAction(
 
     revalidatePath(`/${org}/sources`);
     return ok(
-      { added: fresh.length, metered, aiConfigured: source === "live" },
+      { added: fresh.length, metered, aiConfigured: true },
       `${fresh.length} suggested. Nothing is read from them until you accept.`,
     );
   });

@@ -11,6 +11,9 @@ ship from.
 ### Security
 - **The activity log takes only real entries, and administrative ones only from an admin.** Migration 0101 checks every entry a session writes against the actions the app records, and refuses admin actions (member removed, data exported, integration connected and the like) from anyone below admin. A member could otherwise plant a misleading entry through the API. (DB-006)
 
+### Changed
+- **"Why now", source suggestions and the Exchange request reader no longer call a model.** "Why now" is worked out from the evidence on file: a change that names one of your buying triggers, or a change word such as raised, hired or launched, dated within 120 days. Unknowns never count, and a poor-fit verdict has no timing. Source suggestions come from a catalog of 32 public feeds, each checked to return a feed, matched to the words in your ICP and citing the part they come from. Requests typed into the Exchange are sorted into buy, sell or partner, and into a listed category, by a parser. All three are free, give the same answer for the same input, and work on a deployment with no AI key, where "why now" can now be saved. `HUNTLOOP_WHY_NOW_MODEL`, `HUNTLOOP_SOURCES_MODEL` and `HUNTLOOP_INTAKE_MODEL` set to `on` bring back the model versions for a comparison. (P1-3)
+
 ### UI and UX
 - **Seven screens fixed for accessibility, found by checking them for the first time.** Inline links on Assistant context, Assistant settings, Usage and Memory settings are underlined, not only coloured, and the brand-blue text on Memory settings and Projects meets contrast in both themes. (TEST-101, TEST-102)
 
