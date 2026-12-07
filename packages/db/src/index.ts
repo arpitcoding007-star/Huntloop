@@ -60,12 +60,14 @@ export {
   ORG_TONES,
   isOrgTone,
   parseOrgProfile,
+  senderGuidance,
   serializeOrgProfile,
   voiceGuidance,
   type OrgEngineSettings,
   type OrgProfile,
   type OrgTone,
   type OrgVoice,
+  type SenderProfile,
 } from "./org-profile.ts";
 
 /**

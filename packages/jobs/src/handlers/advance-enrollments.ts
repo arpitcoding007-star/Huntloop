@@ -36,7 +36,7 @@ import {
   type MessageCompetitor,
   type MessageEvidence,
 } from "@huntloop/ai";
-import { parseOrgProfile, voiceGuidance } from "@huntloop/db/org-profile";
+import { parseOrgProfile, senderGuidance, voiceGuidance, type SenderProfile } from "@huntloop/db/org-profile";
 import { asGuidance, asReference, type Resolved } from "@huntloop/db/preferences";
 import { resolveAiContext, type MemoryMode } from "@huntloop/db/ai-context";
 import { memoryHoldout } from "../experiments.ts";
@@ -833,7 +833,9 @@ export async function loadGuidance(
   );
   if (heldOut.size) resolved.applied = resolved.applied.filter((p) => !p.id || !heldOut.has(p.id));
 
-  const voice = voiceGuidance(parseOrgProfile(org?.settings).voice);
+  /* Who the email goes out as (0102), first: the workspace's voice and every
+     memory come after it and win where they disagree. */
+  const voice = [...senderGuidance(await senderProfile(sender)), ...voiceGuidance(parseOrgProfile(org?.settings).voice)];
   const memoryIds = resolved.applied.flatMap((p) => (p.id ? [p.id] : []));
   if (memoryIds.length) {
     await scope.update("memories", { last_applied_at: new Date().toISOString() }).in("id", memoryIds);
@@ -861,6 +863,28 @@ async function senderOf(scope: OrgScope, ownerId: string | null): Promise<string
   const { data } = await scope.select("memberships", "user_id").limit(2);
   const rows = (data ?? []) as { user_id: string }[];
   return rows.length === 1 ? String(rows[0]!.user_id) : null;
+}
+
+/**
+ * The sender's job title and seniority (0102). `profiles` has no `org_id`, so
+ * it is read through the global client: one row, by primary key, of a person
+ * `senderOf` already found in this workspace. A read that fails, or a column
+ * an older database lacks, drafts without it rather than not at all.
+ */
+async function senderProfile(userId: string | null): Promise<SenderProfile | null> {
+  if (!userId) return null;
+  try {
+    const { data, error } = await OrgScope.global()
+      .from("profiles")
+      .select("job_title, seniority")
+      .eq("id", userId)
+      .maybeSingle();
+    if (error || !data) return null;
+    const row = data as { job_title?: string | null; seniority?: string | null };
+    return { jobTitle: row.job_title ?? null, seniority: row.seniority ?? null };
+  } catch {
+    return null;
+  }
 }
 
 async function stop(scope: OrgScope, id: string, reason: string): Promise<void> {

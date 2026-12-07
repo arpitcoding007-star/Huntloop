@@ -259,6 +259,52 @@ export function voiceGuidance(voice: OrgVoice): string[] {
   return lines;
 }
 
+/** The sender's own profile fields (0102) that shape how an email sounds. */
+export interface SenderProfile {
+  jobTitle: string | null;
+  seniority: string | null;
+}
+
+/**
+ * Who the email goes out as, as one guidance line for `personalize_message`.
+ *
+ * A VP and a new SDR who send the same words read differently: the first
+ * reads as a peer, the second as someone overstating their authority. The
+ * job title is the person's own words (0102 accepts any title), so it is
+ * passed as data inside the sentence, clipped and on one line. The seniority
+ * is derived from it and only picks which register to ask for.
+ *
+ * Returned first among the house-style lines, so the workspace's voice and
+ * every memory a person wrote come after it and win where they disagree: a
+ * stated preference always beats an inference from a job title.
+ */
+export function senderGuidance(sender: SenderProfile | null): string[] {
+  const title = sender?.jobTitle?.replace(/\s+/g, " ").trim().slice(0, 120) ?? "";
+  const register = sender?.seniority ? SENIORITY_REGISTER[sender.seniority] : undefined;
+  if (!title && !register) return [];
+  const who = title ? `The sender's job title is "${title}".` : "";
+  return [[who, register ?? "Write in a way that fits that role."].filter(Boolean).join(" ")];
+}
+
+const LEADER =
+  "Write as a peer to the recipient's leadership: brief, about outcomes for their business, no feature lists, and never ask for permission to follow up.";
+const MANAGER = "Write as a practitioner who runs a team: practical and specific about how the work gets done.";
+const PRACTITIONER =
+  "Write as a practitioner: helpful and specific. Do not speak for the company's leadership or promise terms; offer to bring in a colleague when a decision needs one.";
+
+const SENIORITY_REGISTER: Record<string, string> = {
+  owner: LEADER,
+  c_level: LEADER,
+  vp: LEADER,
+  head: LEADER,
+  director: MANAGER,
+  manager: MANAGER,
+  senior: PRACTITIONER,
+  individual: PRACTITIONER,
+  entry: PRACTITIONER,
+  intern: PRACTITIONER,
+};
+
 const TONE_INSTRUCTION: Record<OrgTone, string> = {
   direct: "Write plainly and get to the point in the first sentence. No preamble.",
   warm: "Write like a person who is genuinely interested, without flattery or exclamation marks.",
