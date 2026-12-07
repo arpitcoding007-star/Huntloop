@@ -33,6 +33,7 @@ import type { LLMTask } from "../task.ts";
 import { UNTRUSTED_CONTENT_RULE, wrapUntrusted } from "../untrusted.ts";
 import { normalizeUrl } from "../url.ts";
 import type { IcpSummary } from "./recommend-sources.ts";
+import { SUPPLIED_FETCH_MAX_USES, suppliedResearchPages, type ResearchPage } from "./research-company.ts";
 
 /**
  * §16's eight, in §51's order.
@@ -134,6 +135,13 @@ export interface QualifyInput {
    * being passed in; each one carries the kind it was recorded with.
    */
   observed?: ObservedEvidence[];
+  /**
+   * AI-5 (plan P1-4): pages of the company's own site Huntloop has already
+   * read, as Markdown. When present the model reads them instead of fetching,
+   * with an escape hatch of two fetches, and a fact may cite a supplied page.
+   * Pages off the company's domains are dropped, as for research.
+   */
+  pages?: ResearchPage[];
 }
 
 /**
@@ -191,6 +199,10 @@ ${UNTRUSTED_CONTENT_RULE}
 
 You may fetch this company's own website and nothing else. No news, no funding
 databases, no job boards, no social.
+
+When pages of the site are supplied with the request, they were read for you:
+answer from them, and cite a supplied page's URL as the source of a fact it
+states. Fetch a page yourself only when no supplied page answers a question.
 
 You may also be given a block of PREVIOUSLY OBSERVED EVIDENCE — claims Huntloop
 already recorded about this company from the sources it monitors, each with the
@@ -462,6 +474,20 @@ export const qualifyOpportunity: LLMTask<QualifyInput, Qualification> = {
       "",
       wrapUntrusted("URL supplied by the user", url),
       observedBlock,
+      ...(() => {
+        const pages = suppliedResearchPages(input);
+        return pages.length
+          ? [
+              "",
+              `${pages.length} page(s) of the site, already read:`,
+              ...pages.map((p) =>
+                wrapUntrusted(`page of the company's site (${p.kind}) at ${p.url}`, `${p.title ? `# ${p.title}
+
+` : ""}${p.markdown}`),
+              ),
+            ]
+          : [];
+      })(),
       "",
       "The exclusions are absolute. A company matching one is ignore however " +
         "strong everything else looks.",
@@ -469,6 +495,11 @@ export const qualifyOpportunity: LLMTask<QualifyInput, Qualification> = {
   },
 
   fetchDomains: (input) => normalizeUrl(input.url).fetchDomains,
+  fetchMaxUses: (input) => (suppliedResearchPages(input).length ? SUPPLIED_FETCH_MAX_USES : undefined),
+  suppliedPages: (input) => {
+    const pages = suppliedResearchPages(input);
+    return pages.length ? new Map(pages.map((p) => [p.url, p.markdown])) : undefined;
+  },
 
   // Entity resolution (§59) has not run at this point — on the analyze screen
   // there may be no company row at all — so the run is attributed by type.
@@ -600,6 +631,11 @@ export const qualifyOpportunity: LLMTask<QualifyInput, Qualification> = {
       const at = e.sourceUrl?.trim();
       if (!at) continue;
       const known = [supplied.get(at), e.excerpt].filter(Boolean).join(" ");
+      supplied.set(at, known || null);
+    }
+    /* AI-5: the site pages handed in are read pages too, with their full text. */
+    for (const [at, text] of trail?.supplied ?? []) {
+      const known = [supplied.get(at), text].filter(Boolean).join(" ");
       supplied.set(at, known || null);
     }
 

@@ -55,6 +55,7 @@ import { HOLDOUT_STATUSES, recordRuleExposures } from "../experiments.ts";
 import { AiUnavailable, memoryForJob, runForOrg } from "../ai.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 import { enqueue } from "../queue.ts";
+import { researchPagesFor, researchReadsSite } from "./research-company.ts";
 
 /**
  * AI-106: the shortest gap between two model qualifications of one company
@@ -182,6 +183,11 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
   }
 
   const observed = await loadObservations(ctx, companyId);
+  /* AI-5 (plan P1-4): the site as read by Huntloop's own reader (cached for
+     seven days and shared with research), so the model reads supplied pages
+     instead of paying for `web_fetch`. Same switch as research; when the
+     site cannot be read, the run fetches for itself as before. */
+  const sitePages = researchReadsSite() ? await researchPagesFor(scope.orgId, companyId, String(company.canonical_domain ?? "")) : null;
 
   let qualification;
   let promptVersion: string | null = null;
@@ -189,7 +195,7 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
     const run = await runForOrg(
       scope,
       qualifyOpportunity,
-      { url: String(company.website || `https://${company.canonical_domain}`), icp: icp.summary, observed },
+      { url: String(company.website || `https://${company.canonical_domain}`), icp: icp.summary, observed, ...(sitePages?.length ? { pages: sitePages } : {}) },
       /* The opportunity row is written from this result, so the account is
          the narrowest subject there is yet. */
       await memoryForJob(scope, { task: "qualify_opportunity", accountId: company.id ? String(company.id) : null }),

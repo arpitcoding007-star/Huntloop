@@ -1569,6 +1569,35 @@ console.log("\nqualify_opportunity — evidence a scan already gathered");
   );
 }
 
+console.log("\nqualify_opportunity — AI-5: the site as Huntloop already read it");
+{
+  const pages = [
+    { url: "https://acme.co/blog/custody", kind: "blog", title: "Custody", markdown: "Our view. Permissioning remains the hardest part of shipping agents. We built custody for that reason." },
+    { url: "https://elsewhere.test/x", kind: "home", title: null, markdown: "Not their site." },
+  ];
+  const withPages = { ...qualifyInput, pages };
+  expect("supplied pages are rendered as untrusted pages of the site, off-site ones dropped", (() => {
+    const text = qualifyOpportunity.renderInput(withPages);
+    return text.includes("page of the company's site (blog) at https://acme.co/blog/custody") && !text.includes("elsewhere.test");
+  })());
+  expectEqual("the model's own fetching shrinks to an escape hatch", qualifyOpportunity.fetchMaxUses?.(withPages), 2);
+  expectEqual("with no pages, fetching is unchanged", qualifyOpportunity.fetchMaxUses?.(qualifyInput), undefined);
+
+  const spy = spyRecorder();
+  const { client } = scriptedClient(HOT_VERDICT_CITING("https://acme.co/blog/custody"));
+  const kept = await runTask(qualifyOpportunity, withPages, ctx(client, spy.recorder));
+  expectEqual("a fact quoting a supplied page stays a fact", kept.output.evidence.find((e) => e.sourceUrl === "https://acme.co/blog/custody")?.kind, "fact");
+
+  const spy2 = spyRecorder();
+  const { client: client2 } = scriptedClient(HOT_VERDICT_CITING("https://acme.co/blog/custody"));
+  const misquoted = await runTask(
+    qualifyOpportunity,
+    { ...qualifyInput, pages: [{ ...pages[0]!, markdown: "A page that says something else entirely about custody." }] },
+    ctx(client2, spy2.recorder),
+  );
+  expectEqual("a quote the supplied page does not contain is an inference", misquoted.output.evidence.find((e) => e.sourceUrl === "https://acme.co/blog/custody")?.kind, "inference");
+}
+
 console.log("\nAI-104 — a fact is held to the pages the model actually read");
 {
   const QUOTE = "Permissioning remains the hardest part of shipping agents.";
