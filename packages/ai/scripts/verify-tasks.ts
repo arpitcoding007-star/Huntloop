@@ -512,7 +512,7 @@ console.log("\nresearch_company — web-reading phase 3: pages Huntloop already 
     "a fact citing a supplied page is grounded although the model fetched nothing",
     result.output.findings.find((f) => f.field === "sells")?.kind === "fact" &&
       result.output.findings.find((f) => f.field === "problem")?.kind === "fact",
-    result.output.findings,
+    JSON.stringify(result.output.findings),
   );
   expectEqual("only pages on the site with text are counted", suppliedResearchPages({ url: "acme.co", pages }).length, 2);
   const huge = suppliedResearchPages({
