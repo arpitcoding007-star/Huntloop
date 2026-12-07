@@ -376,8 +376,8 @@ async function discoverPeople(
 
   for (const person of result.data.items) {
     /* Resolve on the provider id first: the same person found twice must be
-       one row. `0012`'s `external_ids` is keyed on (org, provider,
-       provider_id), so this is one indexed lookup. */
+       one row. `external_ids` is keyed on (org, provider, entity_type,
+       provider_id) since 0100, so this is one indexed lookup. */
     const { data: existing } = await scope
       .select("external_ids", "entity_id")
       .eq("entity_type", "person")
@@ -423,7 +423,7 @@ async function discoverPeople(
           provider_id: person.providerId,
           last_seen_at: new Date().toISOString(),
         },
-        { onConflict: "org_id,provider,provider_id" },
+        { onConflict: "org_id,provider,entity_type,provider_id" },
       );
     }
 

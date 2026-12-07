@@ -1,6 +1,11 @@
 /** The Exchange, from the firewall to quotas (0059–0069). */
 import { db, ok, fail, expectRejectTx, expectAccept } from "./harness.ts";
 
+/* These subjects test the Exchange as it behaves switched on. 0100 keeps it
+   off by default, and switch-gates-0100.ts tests the switch itself. Left on
+   for the later subjects that use the Exchange too. */
+await db.query(`update public.exchange_policy set enabled = true`);
+
 console.log("\n0059 — the Exchange firewall: declared data is never enriched or sequenced");
 {
   const ORG = "59595959-0059-0059-0059-000000000059";

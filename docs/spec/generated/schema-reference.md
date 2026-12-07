@@ -4,12 +4,12 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 99 migrations
-> (`0001_identity.sql` … `0099_resolve_sweep.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 100 migrations
+> (`0001_identity.sql` … `0100_exchange_switch_mfa_gates_external_key.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 110 tables · 6 views · 286 public functions · 10 enum types · 250 RLS policies · 412 indexes · 201 triggers.
+**Totals:** 110 tables · 6 views · 289 public functions · 10 enum types · 292 RLS policies · 412 indexes · 201 triggers.
 
 **RLS enabled on:** 110 of 110 tables.
 
@@ -1627,6 +1627,9 @@ RLS: **enabled**
 **Policies**
 
 - `exchange_categories_read`: SELECT USING `active`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 **Triggers**
 
@@ -1678,6 +1681,9 @@ RLS: **enabled**
 **Policies**
 
 - `exchange_intake_sessions_own`: ALL USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND has_org_role(org_id, 'member'::org_role))`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 **Triggers**
 
@@ -1744,6 +1750,9 @@ RLS: **enabled**
 **Policies**
 
 - `exchange_intros_read`: SELECT USING `(buyer_org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 **Triggers**
 
@@ -1795,6 +1804,9 @@ RLS: **enabled**
 **Policies**
 
 - `exchange_matches_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 **Triggers**
 
@@ -1833,6 +1845,9 @@ RLS: **enabled**
 **Policies**
 
 - `exchange_messages_read`: SELECT USING `exchange_is_intro_party(intro_id)`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 **Triggers**
 
@@ -1910,6 +1925,9 @@ RLS: **enabled**
 - `exchange_needs_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 - `exchange_needs_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `exchange_needs_update`: UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 **Triggers**
 
@@ -1970,6 +1988,9 @@ RLS: **enabled**
 **Policies**
 
 - `exchange_notifications_own`: SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 **Triggers**
 
@@ -2015,6 +2036,9 @@ RLS: **enabled**
 - `exchange_offering_evidence_delete`: DELETE USING `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))`
 - `exchange_offering_evidence_insert`: INSERT WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))`
 - `exchange_offering_evidence_read`: SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) OR (EXISTS ( SELECT 1    FROM exchange_offerings o   WHERE ((o.id = exchange_offering_evidence.offering_id) AND (o.status = 'active'::text) AND (o.deleted_at IS NULL)))))`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 **Triggers**
 
@@ -2086,6 +2110,9 @@ RLS: **enabled**
 - `exchange_offerings_insert`: INSERT WITH CHECK `(EXISTS ( SELECT 1    FROM exchange_provider_profiles p   WHERE ((p.id = exchange_offerings.provider_id) AND (p.org_id IS NOT NULL) AND has_org_role(p.org_id, 'member'::org_role))))`
 - `exchange_offerings_read`: SELECT USING `(((status = 'active'::text) AND (deleted_at IS NULL)) OR (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 - `exchange_offerings_update`: UPDATE USING `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))` WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'member'::org_role))`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 **Triggers**
 
@@ -2128,6 +2155,9 @@ RLS: **enabled**
 **Policies**
 
 - `exchange_outcomes_read`: SELECT USING `exchange_is_intro_party(intro_id)`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 ## exchange_policy
 
@@ -2139,6 +2169,7 @@ RLS: **enabled**
 | `require_company_address` | boolean | NOT NULL | `false` |
 | `regulated_hides_anonymous_cards` | boolean | NOT NULL | `false` |
 | `updated_at` | timestamp with time zone | NOT NULL | `now()` |
+| `enabled` | boolean | NOT NULL | `false` |
 
 **Constraints**
 
@@ -2194,6 +2225,9 @@ RLS: **enabled**
 - `exchange_provider_profiles_insert`: INSERT WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))`
 - `exchange_provider_profiles_read`: SELECT USING `(deleted_at IS NULL)`
 - `exchange_provider_profiles_update`: UPDATE USING `((org_id IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))` WITH CHECK `((org_id IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 **Triggers**
 
@@ -2242,6 +2276,9 @@ RLS: **enabled**
 
 **Policies**
 
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 - `no_session_access`: ALL USING `false` WITH CHECK `false`
 
 ## exchange_reveal_log
@@ -2281,6 +2318,9 @@ RLS: **enabled**
 **Policies**
 
 - `exchange_reveal_log_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 
 ## exchange_suspensions
 
@@ -2309,6 +2349,9 @@ RLS: **enabled**
 
 **Policies**
 
+- `exchange_switch_delete`: DELETE USING `exchange_open()`
+- `exchange_switch_insert`: INSERT WITH CHECK `exchange_open()`
+- `exchange_switch_update`: UPDATE USING `exchange_open()`
 - `no_session_access`: ALL USING `false` WITH CHECK `false`
 
 ## experiment_exposures
@@ -2367,7 +2410,7 @@ RLS: **enabled**
 - CHECK `external_ids_entity_type_check`: `CHECK ((entity_type = ANY (ARRAY['company'::text, 'person'::text, 'competitor'::text, 'opportunity'::text])))`
 - FK `external_ids_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
 - PK `external_ids_pkey`: `PRIMARY KEY (id)`
-- UNIQUE `external_ids_org_id_provider_provider_id_key`: `UNIQUE (org_id, provider, provider_id)`
+- UNIQUE `external_ids_org_provider_type_id_key`: `UNIQUE (org_id, provider, entity_type, provider_id)`
 
 **Indexes**
 
@@ -5074,6 +5117,7 @@ RLS: **enabled**
 | `exchange_need_visibility` |  | trigger | yes |
 | `exchange_needs_due` | `p_limit integer` | TABLE(need_id uuid, org_id uuid, key text) | yes |
 | `exchange_offering_follows_provider` |  | trigger | yes |
+| `exchange_open` |  | boolean | yes |
 | `exchange_origin_is_permanent` |  | trigger |  |
 | `exchange_profile_verification_is_platform_only` |  | trigger | yes |
 | `exchange_prune` |  | jsonb | yes |
@@ -5088,6 +5132,7 @@ RLS: **enabled**
 | `exchange_report_outcome` | `p_intro uuid, p_outcome text, p_reason text` | void | yes |
 | `exchange_report_queue` |  | TABLE(report_id uuid, filed_at timestamp with time zone, reason text, detail text, subject_type text, subject_id uuid, subject_org uuid, subject_org_name text, open_reports_on_org bigint, distinct_reporters_on_org bigint, org_suspended boolean) | yes |
 | `exchange_request_intro` | `p_match uuid, p_message text` | uuid | yes |
+| `exchange_require_open` |  | void | yes |
 | `exchange_resolve_report` | `p_report uuid, p_action text, p_note text` | text | yes |
 | `exchange_score_intent` | `p_category uuid, p_requirement jsonb, p_budget_max numeric, p_currency text, p_timeline text, OUT dimensions jsonb, OUT band text` | record | yes |
 | `exchange_send_message` | `p_intro uuid, p_body text` | uuid | yes |
@@ -5215,6 +5260,7 @@ RLS: **enabled**
 | `migration_0097_applied` |  | boolean |  |
 | `migration_0098_applied` |  | boolean |  |
 | `migration_0099_applied` |  | boolean |  |
+| `migration_0100_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |

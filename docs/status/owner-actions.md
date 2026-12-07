@@ -46,7 +46,7 @@ decision or a cost that can wait. **Other** is worth knowing.
 | 14 Analytics | PostHog key | — | — |
 | 15 Team | — | Round-robin assignment (a product decision, then a migration); SSO/SCIM tier | Sign-in events in the activity log need Supabase Auth log access |
 | 16 Integrations | Sentry, PostHog, Inngest keys | Slack: choose the channel model; Salesforce is out by design unless you change that | — |
-| 17 Exchange | Keep `HUNTLOOP_EXCHANGE` off | Decide EX-1, EX-3, EX-4, EX-6 to EX-10 with a lawyer (Huntloop is probably a controller there) | The moderation screen is left out of the app on purpose |
+| 17 Exchange | Keep `HUNTLOOP_EXCHANGE` and `exchange_policy.enabled` off | Decide EX-1, EX-3, EX-4, EX-6 to EX-10 with a lawyer (Huntloop is probably a controller there) | The moderation screen is left out of the app on purpose |
 | 18 Trust | Set `WORKSPACE_PURGE_DAYS` (unset, deleted workspaces are never removed); sign data agreements with every vendor on `/legal/subprocessors`; name the incident roles in `docs/legal/incident-response.md` | Whether a workspace can require two-step sign-in for everyone, and where it is enforced (ML-10); SSO/SCIM (a paid Supabase add-on) | security.txt appears once a contact email is in `lib/legal.ts` |
 | 19 Plans | Remove the unused `STRIPE_*` variables from Vercel and `.env.local` (ML-34) | Billing: provider, prices, checkout, terms | Usage emails send once `RESEND_API_KEY` and `EMAIL_FROM` are set |
 | 20 Platform | Top five, 1 and 5; run the restore drill (`docs/operations/restore-drill.md`) | A deploy gate on `/api/health` | CI is green on `main` (6 Dec) |

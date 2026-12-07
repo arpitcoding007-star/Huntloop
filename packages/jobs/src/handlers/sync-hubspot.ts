@@ -342,7 +342,7 @@ async function linkExternal(scope: OrgScope, entityType: string, entityId: strin
   const { error } = await scope.upsert(
     "external_ids",
     { entity_type: entityType, entity_id: entityId, provider: PROVIDER, provider_id: providerId, last_seen_at: new Date().toISOString() },
-    { onConflict: "org_id,provider,provider_id" },
+    { onConflict: "org_id,provider,entity_type,provider_id" },
   );
   if (error) throw new CrmError(`external_ids write failed: ${error.message}`, { reason: "failed", retryable: true });
   const { error: staleError } = await scope

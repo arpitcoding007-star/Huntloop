@@ -4,6 +4,9 @@ import { LocalBackend, totp } from "./local-backend.ts";
 
 const backend = await LocalBackend.start();
 await backend.listen(3199);
+/* The live suite runs with HUNTLOOP_EXCHANGE=on, so the database switch
+   (0100) is on too, as an operator turning the Exchange on would set both. */
+await backend.sql(`update exchange_policy set enabled = true`);
 /* The test's own door: synthetic users, operator SQL, and what was refused. */
 createServer((req, res) => {
   let body = "";

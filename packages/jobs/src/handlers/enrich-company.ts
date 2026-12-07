@@ -265,7 +265,7 @@ async function linkExternalId(
       provider_id: providerId,
       last_seen_at: new Date().toISOString(),
     },
-    { onConflict: "org_id,provider,provider_id" },
+    { onConflict: "org_id,provider,entity_type,provider_id" },
   );
 }
 

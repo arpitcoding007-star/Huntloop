@@ -14,6 +14,12 @@ Each reporter can have one open report per subject, and each person can file 10 
 
 ## Policy switches
 
+The Exchange itself is off in the database until you turn it on (0100, SEC-006). While it is off, every Exchange function a person calls refuses and sessions cannot write Exchange tables. The engine's sweeps keep running. Turning it on needs both `HUNTLOOP_EXCHANGE=on` in the deployment and:
+
+```sql
+update exchange_policy set enabled = true, updated_at = now();
+```
+
 Two rules are built and off, because their decisions are open (EX-4, EX-10). Review `exchange_categories.regulated` first: the seeded list includes GPUs and accounting.
 
 ```sql

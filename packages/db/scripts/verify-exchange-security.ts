@@ -26,6 +26,8 @@ await db.exec(SUPABASE_STUBS);
 for (const f of (await readdir(migrationsDir)).filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort()) {
   await db.exec(await readFile(path.join(migrationsDir, f), "utf8"));
 }
+/* The Exchange as it behaves switched on (0100 keeps it off by default). */
+await db.exec("update public.exchange_policy set enabled = true");
 
 let failures = 0;
 const check = (name: string, bad: string[]) => {

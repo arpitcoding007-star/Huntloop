@@ -11,6 +11,8 @@ import { ANON_KEY, LocalBackend, SERVICE_KEY } from "../../db/testing/local-back
 const realFetch = globalThis.fetch;
 const backend = await LocalBackend.start();
 const url = await backend.listen();
+/* The Exchange as it behaves switched on (0100 keeps it off by default). */
+await backend.sql(`update exchange_policy set enabled = true`);
 
 /* Nothing in this process may leave the machine, whatever the shell exports. */
 for (const k of ["ANTHROPIC_API_KEY", "INNGEST_EVENT_KEY", "APOLLO_API_KEY", "HUNTER_API_KEY", "ZEROBOUNCE_API_KEY"]) delete process.env[k];

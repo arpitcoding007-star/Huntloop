@@ -46,6 +46,8 @@ const files = (await readdir(migrationsDir)).filter((f) => /^\d{4}_.+\.sql$/.tes
 for (const f of files) {
   await db.exec(await readFile(path.join(migrationsDir, f), "utf8"));
 }
+// The Exchange as it behaves switched on (0100 keeps it off by default).
+await db.exec("update public.exchange_policy set enabled = true");
 // What PostgREST runs as. Functions keep their default PUBLIC EXECUTE, as on
 // Supabase, so a migration's REVOKE is what decides who may call them.
 await db.exec(`

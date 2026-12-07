@@ -741,7 +741,11 @@ export async function gatherAttention(
   /* DN-82. Behind the same flag as the screens the items link to. */
   if (process.env.HUNTLOOP_EXCHANGE?.trim().toLowerCase() === "on") {
     const { data: waiting, error: waitingError } = await db.rpc("exchange_attention", { p_org: orgId });
-    if (waitingError) throw new Error(`needs-you exchange: ${waitingError.message}`);
+    /* The app flag on with the database switch (0100) still off leaves
+       nothing waiting rather than breaking the whole list. */
+    if (waitingError && !/Exchange is switched off/.test(waitingError.message)) {
+      throw new Error(`needs-you exchange: ${waitingError.message}`);
+    }
     for (const w of (waiting ?? []) as any[]) {
       candidates.push({
         kind: w.kind === "exchange-intro" ? "exchange-intro" : "exchange-message",

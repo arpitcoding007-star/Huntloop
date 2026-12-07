@@ -39,6 +39,7 @@ for (const subject of [
   "web-render-0097",
   "ai-spend-0098",
   "resolve-sweep-0099",
+  "switch-gates-0100",
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",
