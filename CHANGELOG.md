@@ -21,15 +21,21 @@ ship from.
 
 ### UI and UX
 - **Text fields look like text fields in the light theme.** Every input, search box and composer was a pressed-in grey a step darker than its card, which read as disabled. They are now white, like the chips beside them. The dark theme is unchanged.
-- **Seven screens fixed for accessibility, found by checking them for the first time.** Inline links on Assistant context, Assistant settings, Usage and Memory settings are underlined, not only coloured, and the brand-blue text on Memory settings and Projects meets contrast in both themes. (TEST-101, TEST-102)
 
 ### Engineering
 - **The Knowledge Network's shared record exists, locked down, with its first reader.** Migration 0103 adds the shared tables for public company facts, with typed and registered attributes, quoted facts, removal tombstones stored as hashes, coalesced and leased ingest jobs, and a capped search function. No workspace session can read or write them directly. With `HUNTLOOP_KN_INGEST=on`, profiling a company also queues its domain, and `kn_ingest` reads the homepage's structured data and `security.txt` (robots.txt first, no model, no paid provider) into the shared record. A new audit check, KN-WRITERS, keeps every other part of the code from writing to it. See `docs/developer/knowledge-network.md`. (P2-1, P2-3, P2-4, P2-6, P3-2, P3-5 first cut)
 - **Five Opus tasks can move to Sonnet with one switch, and come back to Opus by themselves when an answer fails.** `HUNTLOOP_AI_ROUTES=economy` (or `economy:<task>,…`) runs qualification, message drafting, ICP and scoring-rule drafts and the agent on Sonnet. An answer that fails the task's own checks is retried once on Opus; both runs are recorded, so the cost of escalating shows on AI spend. A caller can ask for Opus directly. Off by default: the qualify eval decides. (P1-2)
-- **Every workspace screen is smoke-tested and accessibility-checked, in both themes.** The route list is read from the page files, so a new screen can't be left out. A dynamic route needs a demo fixture or a written reason. Fourteen screens added since the lists were written are now covered, and dark-theme contrast runs on every screen, not two. (TEST-101, TEST-102)
-- **Each exported server action must reach a membership check, or say why it is public.** The site audit used to pass a whole file when one function in it validated. The new check also confirms that every helper it trusts contains a guard. (TEST-105)
 - **An evaluation for which model should qualify leads** (`packages/ai/evals/qualify-opportunity`). 24 reviewed cases run through the real qualification task. Each is graded on the priority band, unknowns kept unknown, clean citations and, for a cheaper model, agreement with the frozen verdict of the current Opus route. Its self-test runs in `npm test` with no API call; `npm run eval:qualify -- --live` measures it once a key exists.
 - **Background feed reading can go through the Batch API at half price** (`HUNTLOOP_AI_BATCH=on`, off by default). A scan submits up to 25 new documents as one batch and finishes; `collect_signal_batch` checks back (5, 10, 20, 40 minutes, then hourly, giving up after 26 hours), reads each result with the extractor's own checks, and records it exactly as a direct scan would. Each run is recorded before submission, its spend is held and then settled at half price, and a batch that never ends leaves no run marked started. The streaming client and the batch share one request builder. Checked against a stand-in API (15 checks); not yet run live. (P1-5)
+
+## [0.11.3] – 2026-12-07
+
+### UI and UX
+- **Seven screens fixed for accessibility, found by checking them for the first time.** Inline links on Assistant context, Assistant settings, Usage and Memory settings are underlined, not only coloured, and the brand-blue text on Memory settings and Projects meets contrast in both themes. (TEST-101, TEST-102)
+
+### Engineering
+- **Every workspace screen is smoke-tested and accessibility-checked, in both themes.** The route list is read from the page files, so a new screen can't be left out. A dynamic route needs a demo fixture or a written reason. Fourteen screens added since the lists were written are now covered, and dark-theme contrast runs on every screen, not two. (TEST-101, TEST-102)
+- **Each exported server action must reach a membership check, or say why it is public.** The site audit used to pass a whole file when one function in it validated. The new check also confirms that every helper it trusts contains a guard. (TEST-105)
 
 ## [0.11.2] – 2026-12-07
 

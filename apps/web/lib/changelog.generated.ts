@@ -13,8 +13,8 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
-    "version": "0.11.3",
-    "date": "2026-12-07",
+    "version": "Unreleased",
+    "date": null,
     "sections": [
       {
         "title": "Security",
@@ -39,7 +39,18 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "UI and UX",
         "entries": [
-          "**Text fields look like text fields in the light theme.** Every input, search box and composer was a pressed-in grey a step darker than its card, which read as disabled. They are now white, like the chips beside them. The dark theme is unchanged.",
+          "**Text fields look like text fields in the light theme.** Every input, search box and composer was a pressed-in grey a step darker than its card, which read as disabled. They are now white, like the chips beside them. The dark theme is unchanged."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.11.3",
+    "date": "2026-12-07",
+    "sections": [
+      {
+        "title": "UI and UX",
+        "entries": [
           "**Seven screens fixed for accessibility, found by checking them for the first time.** Inline links on Assistant context, Assistant settings, Usage and Memory settings are underlined, not only coloured, and the brand-blue text on Memory settings and Projects meets contrast in both themes. (TEST-101, TEST-102)"
         ]
       }
