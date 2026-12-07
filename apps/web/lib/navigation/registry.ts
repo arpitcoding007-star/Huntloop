@@ -176,6 +176,7 @@ export const ROUTES: readonly RouteDef[] = [
   // ── Contacts (new): the people to reach, across every company
   { id: "contacts", path: "/contacts", label: "People", section: "contacts", icon: "user-round" },
   { id: "contacts.lists", path: "/contacts/lists", label: "Saved lists", section: "contacts", icon: "list" },
+  { id: "contacts.lists.detail", path: "/contacts/lists/[id]", label: "List", section: "contacts", parent: "contacts.lists" },
   { id: "contacts.detail", path: "/contacts/[id]", label: "Person", section: "contacts", parent: "contacts" },
 
   // ── Outreach (was Engage, without Pipeline)

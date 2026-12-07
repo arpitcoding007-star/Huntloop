@@ -777,6 +777,11 @@ export const assistantInstructionSchema = z.object({
   body: z.string().trim().max(2000, "Keep instructions under 2 000 characters."),
 });
 
+/** A hand-picked list's name (0086: 1–80 characters, unique per workspace ignoring case). */
+export const listNameSchema = z.object({
+  name: z.string().trim().min(1, "Give the list a name.").max(80, "Keep the name under 80 characters."),
+});
+
 /* ── Onboarding ────────────────────────────────────────────────────────────
  *
  * Every enum below is derived from `lib/onboarding/steps.ts` rather than

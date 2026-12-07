@@ -4,7 +4,9 @@ import { Badge, Card, CardBody, CardHeader, PageHeader, PriorityBadge, type Prio
 import { ExternalLink } from "lucide-react";
 import { getPerson } from "../../../../../lib/data/people";
 import { getTimeline } from "../../../../../lib/data/activity";
-import { currentViewer } from "../../../../../lib/data/membership";
+import { canWrite, currentViewer } from "../../../../../lib/data/membership";
+import { listIdsForPerson, listPeopleLists } from "../../../../../lib/data/lists";
+import { PersonLists } from "../lists/ListControls";
 import { statusLabel } from "../../../../../lib/data/opportunity-map";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
 
@@ -19,12 +21,15 @@ export default async function PersonPage({ params }: { params: Promise<{ org: st
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data: person }, timelineResult] = await Promise.all([
+  const [{ data: person }, timelineResult, lists, onLists] = await Promise.all([
     getPerson(org, id),
     getTimeline(org, id, { scope: "person" }).then(
       (value) => ({ value }),
       (error: unknown) => ({ error }),
     ),
+    /* Lists are a convenience: one that cannot be read leaves the card empty, not the page broken. */
+    listPeopleLists(org).catch(() => ({ data: [], source: "unconfigured" as const })),
+    listIdsForPerson(org, id).catch(() => ({ data: [] as string[], source: "unconfigured" as const })),
   ]);
   if (!person) notFound();
   if ("error" in timelineResult) throw timelineResult.error;
@@ -129,6 +134,20 @@ export default async function PersonPage({ params }: { params: Promise<{ org: st
                   ))}
                 </ul>
               )}
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader title="Lists" />
+            <CardBody>
+              <PersonLists
+                org={org}
+                personId={person.id}
+                personName={person.name}
+                lists={lists.data}
+                onLists={onLists.data}
+                live={lists.source === "live" && canWrite(viewer)}
+              />
             </CardBody>
           </Card>
 
