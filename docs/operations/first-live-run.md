@@ -56,6 +56,7 @@ Add to `apps/web/.env.local` (names in `.env.example`):
 | `APOLLO_API_KEY` | Apollo → Settings → API | discovery, people |
 | `EMAIL_VERIFICATION_API_KEY` | ZeroBounce | verifying addresses (optional for this run) |
 | `FIRECRAWL_API_KEY` | firecrawl.dev → API keys | rendering pages built in the browser (optional; needs migration 0097 for its own allowance) |
+| `EXA_API_KEY` | dashboard.exa.ai → API keys | plain-language company search in discovery (optional; needs migration 0097 for its own allowance) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google Cloud → OAuth client, redirect `http://localhost:3100/api/mailboxes/google/callback` | connecting the sending mailbox |
 
 Set a low monthly credit limit on Apollo for this run.

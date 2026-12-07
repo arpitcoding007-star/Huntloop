@@ -78,6 +78,7 @@ export async function budgetAllows(
  */
 export const LIMIT_METRIC: Partial<Record<Capability, string>> = {
   "web.render": "render",
+  "web.search": "search",
 };
 
 export interface Reservation extends BudgetState {

@@ -45,8 +45,11 @@
  */
 import {
   ProviderRefused,
+  providerFor,
   searchCompanies,
+  searchWeb,
   type ProviderCompany,
+  type WebResult,
 } from "@huntloop/providers";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { isExcluded, parseIcp, type Icp } from "@huntloop/db/icp";
@@ -260,6 +263,45 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
     }
   }
 
+  /* ── Plain-language search (audit pass 24, file 08) ───────────────────
+     Once per run, on a fresh run only (a resumed run already asked), and
+     only where a web.search provider is configured. Additive: it never
+     changes the run's status, so a refused or failed web search cannot make
+     a filter search look failed, or the reverse. Results are candidates.
+     They pass the same exclusions and dedup, and the research chain below
+     reads each one on its own site before anything is claimed about it. */
+  let webSearch: { found: number; error: string | null } | null = null;
+  const semantic = run.pages_fetched === 0 && providerFor("web.search") ? semanticQuery(filters) : null;
+  if (semantic) {
+    try {
+      const result = await searchWeb(
+        { db: OrgScope.global(), orgId: scope.orgId, entity: { type: "discovery_run", id: run.id } },
+        { query: semantic, category: "company", excludeDomains: filters.excludeDomains ?? [], limit: WEB_SEARCH_RESULTS },
+      );
+      let found = 0;
+      for (const [index, hit] of result.data.entries()) {
+        const company = webResultCompany(hit);
+        if (!company) continue;
+        const outcome = await absorb(scope, {
+          runId: run.id,
+          queryId,
+          provider: result.meta.provider,
+          company,
+          rank: 10_000 + index,
+          icp,
+          icpId: query.icp_id ? String(query.icp_id) : null,
+        });
+        if (outcome === "new") found++;
+      }
+      webSearch = { found, error: null };
+    } catch (e) {
+      webSearch = {
+        found: 0,
+        error: e instanceof ProviderRefused ? (e.meta.error ?? e.meta.refusal) : e instanceof Error ? e.message : String(e),
+      };
+    }
+  }
+
   await scope.rpc("finish_discovery_run", {
     p_run: run.id,
     p_status: status,
@@ -324,9 +366,62 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
             total,
             researchEnqueued: enqueued,
             ...(error ? { refusal: error } : {}),
+            ...(webSearch ? { webSearch } : {}),
           },
         }),
   } as JobOutcome;
+}
+
+/** Results asked of one plain-language search: one call, priced per result past ten. */
+export const WEB_SEARCH_RESULTS = 20;
+
+/**
+ * The plain-language question a filter search cannot ask: what the
+ * companies are, in words, with where and how big. Null when the filters say
+ * nothing about what a company is (only size or place), because "companies
+ * in Germany" is a web search that returns the whole web.
+ */
+export function semanticQuery(filters: DiscoveryFilters): string | null {
+  const what = [...new Set([...(filters.keywords ?? []), ...(filters.industries ?? [])].map((v) => v.trim()).filter(Boolean))];
+  if (!what.length) return null;
+  const parts = [`Company websites of ${what.slice(0, 8).join(", ")} companies`];
+  const where = (filters.locations ?? []).map((v) => v.trim()).filter(Boolean);
+  if (where.length) parts.push(`based in ${where.slice(0, 5).join(", ")}`);
+  const min = filters.employeeMin;
+  const max = filters.employeeMax;
+  if (min !== null && max !== null) parts.push(`with ${min} to ${max} employees`);
+  else if (min !== null) parts.push(`with at least ${min} employees`);
+  else if (max !== null) parts.push(`with at most ${max} employees`);
+  if (filters.technologies?.length) parts.push(`using ${filters.technologies.slice(0, 5).join(", ")}`);
+  return parts.join(" ");
+}
+
+/**
+ * A web result as a candidate company: its domain, and the page title's
+ * first part as a name. Everything else is learned from its own site later.
+ */
+export function webResultCompany(hit: WebResult): ProviderCompany | null {
+  const domain = canonicalizeDomain(hit.url);
+  if (!domain) return null;
+  const name = (hit.title ?? "").split(/\s[|\-–—:]\s/)[0]?.trim() || domain;
+  return {
+    providerId: domain,
+    name: name.slice(0, 200),
+    domain,
+    website: `https://${domain}`,
+    description: null,
+    industry: null,
+    employeeCount: null,
+    revenueBand: null,
+    country: null,
+    region: null,
+    city: null,
+    foundedYear: null,
+    linkedinUrl: null,
+    technologies: [],
+    funding: null,
+    raw: null,
+  };
 }
 
 interface OpenRun {

@@ -6,7 +6,9 @@
 import { deflateSync } from "node:zlib";
 import { FetchRefused, type FetchedPage, type FetchOptions } from "../../src/fetch.ts";
 import { HANDLERS } from "../../src/registry.ts";
-import { OrgScope } from "../../src/scope.ts";
+import { OrgScope, setAdminClientForTests } from "../../src/scope.ts";
+import { semanticQuery, webResultCompany } from "../../src/handlers/discover-companies.ts";
+import { resetRegistryForTests } from "@huntloop/providers";
 import { htmlToMarkdown } from "../../src/web/markdown.ts";
 import { paced, resetPacing, setPacingSleepForTests } from "../../src/web/pace.ts";
 import { extractDocument, readPage, setWebFetcherForTests } from "../../src/web/read.ts";
@@ -483,4 +485,68 @@ function bombPdf(): Uint8Array {
   const data = deflateSync(Buffer.alloc(80 * 1024 * 1024));
   const head = Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Length ${data.length} /Filter /FlateDecode >>\nstream\n`, "latin1");
   return new Uint8Array(Buffer.concat([head, data, Buffer.from("\nendstream\nendobj\n%%EOF\n", "latin1")]));
+}
+
+console.log("\ndiscover_companies — plain-language web search adds candidates (web.search)");
+{
+  expectEqual(
+    "the question says what the companies are, where, and how big",
+    semanticQuery({ keywords: ["cold chain software"], industries: ["Logistics"], locations: ["Germany"], employeeMin: 11, employeeMax: 200, revenueBands: [], technologies: [], excludeDomains: [] }),
+    "Company websites of cold chain software, Logistics companies based in Germany with 11 to 200 employees",
+  );
+  expectEqual(
+    "filters that say nothing about what a company is ask nothing",
+    semanticQuery({ keywords: [], industries: [], locations: ["Germany"], employeeMin: 11, employeeMax: null, revenueBands: [], technologies: [], excludeDomains: [] }),
+    null,
+  );
+  const candidate = webResultCompany({ url: "https://www.northwind.co/solutions", title: "Northwind | Cold chain software", publishedAt: null });
+  expect(
+    "a result becomes a candidate with only its domain and name: nothing else is claimed",
+    candidate?.domain === "northwind.co" && candidate.name === "Northwind" && candidate.description === null && candidate.industry === null,
+    JSON.stringify(candidate),
+  );
+
+  const saved = { exa: process.env.EXA_API_KEY, apollo: process.env.APOLLO_API_KEY };
+  delete process.env.APOLLO_API_KEY;
+  process.env.EXA_API_KEY = "k";
+  resetRegistryForTests();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    new Response(JSON.stringify({ results: [{ url: "https://northwind.co/", title: "Northwind" }, { url: "https://excluded.example/", title: "Nope" }] }), { status: 200 })) as typeof fetch;
+
+  const { client, calls } = fakeClient({
+    "select:discovery_queries": {
+      data: { id: "q1", name: "Cold chain", icp_id: null, filters: { keywords: ["cold chain software"], industries: [], locations: [], employeeMin: null, employeeMax: null, revenueBands: [], technologies: [], excludeDomains: [] }, max_pages: 1, credit_budget: 10, is_enabled: true },
+      error: null,
+    },
+    "insert:discovery_runs": { data: { id: "run1", page_cursor: null, pages_fetched: 0, total_available: null }, error: null },
+    "rpc:reserve_provider_credit": { data: [{ allowed: true, used: 0, limit: null, remaining: null }], error: null },
+    "rpc:provider_budget_state": { data: [{ allowed: true, used: 0, limit: null, remaining: null }], error: null },
+    "rpc:resolve_company": { data: [], error: null },
+    "upsert:companies": { data: { id: "co-new" }, error: null },
+  });
+  setAdminClientForTests(client);
+  const outcome = await HANDLERS.discover_companies!({
+    scope: new OrgScope(ORG_A, client),
+    payload: { queryId: "q1" },
+    job: { id: "j", org_id: ORG_A, job_name: "discover_companies" } as never,
+    now: new Date(),
+  });
+  const created = calls.filter((c) => c.table === "companies" && c.verb === "upsert").map((c) => (c.payload as Record<string, unknown>[])[0]?.canonical_domain);
+  expect("with no filter-search provider, the web search still finds candidates", created.includes("northwind.co"), JSON.stringify(created));
+  const company = (calls.find((c) => c.table === "companies" && c.verb === "upsert")?.payload as Record<string, unknown>[] | undefined)?.[0];
+  expect("created as discovered by the search provider, with no description", company?.discovered_via === "provider:exa" && company?.description === null, JSON.stringify(company));
+  expect(
+    "and the run reports the web search beside the refused filter search",
+    outcome.ok && JSON.stringify(outcome).includes("webSearch") && JSON.stringify(outcome).includes("refused"),
+    JSON.stringify(outcome),
+  );
+
+  globalThis.fetch = originalFetch;
+  setAdminClientForTests(null);
+  if (saved.exa === undefined) delete process.env.EXA_API_KEY;
+  else process.env.EXA_API_KEY = saved.exa;
+  if (saved.apollo === undefined) delete process.env.APOLLO_API_KEY;
+  else process.env.APOLLO_API_KEY = saved.apollo;
+  resetRegistryForTests();
 }

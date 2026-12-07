@@ -474,7 +474,7 @@ function check(phase, id, title, ok, sev, detail) {
    * decision. When a second CRM is real, that package grows a registry and
    * this check grows a second clause; not before.
    */
-  const VENDORS = ["apollo", "hunter", "zerobounce", "firecrawl"];
+  const VENDORS = ["apollo", "hunter", "zerobounce", "firecrawl", "exa"];
   const EXEMPT = [
     "packages/providers/src/adapters/",
     "packages/providers/src/registry.ts",
@@ -1045,7 +1045,7 @@ function check(phase, id, title, ok, sev, detail) {
          personal data from us. */
       const HOSTS = {
         "api.apollo.io": "Apollo", "app.apollo.io": "Apollo",
-        "api.hunter.io": "Hunter", "api.zerobounce.net": "ZeroBounce", "api.firecrawl.dev": "Firecrawl",
+        "api.hunter.io": "Hunter", "api.zerobounce.net": "ZeroBounce", "api.firecrawl.dev": "Firecrawl", "api.exa.ai": "Exa",
         "api.hubapi.com": "HubSpot", "app.hubspot.com": "HubSpot",
         "api.resend.com": "Resend", "api.inngest.com": "Inngest",
         "api.anthropic.com": "Anthropic", "challenges.cloudflare.com": "Cloudflare",

@@ -38,6 +38,8 @@
  *   EMAIL_VERIFICATION_API_KEY   email.verify  (ZeroBounce)
  *   FIRECRAWL_API_KEY            web.render    (Firecrawl; JavaScript pages
  *                                only, see adapters/firecrawl.ts)
+ *   EXA_API_KEY                  web.search    (Exa; plain-language company
+ *                                search, candidates only, see adapters/exa.ts)
  *
  * When both Apollo and Hunter are configured, Hunter wins `person.match`. It
  * is the specialist, it is cheaper per lookup, and preferring it leaves
@@ -48,6 +50,7 @@
  */
 import type { AdminClient } from "@huntloop/db/admin";
 import { apolloAdapter } from "./adapters/apollo.ts";
+import { exaAdapter } from "./adapters/exa.ts";
 import { firecrawlAdapter } from "./adapters/firecrawl.ts";
 import { hunterAdapter } from "./adapters/hunter.ts";
 import { zerobounceAdapter } from "./adapters/zerobounce.ts";
@@ -84,6 +87,7 @@ function build(): Map<Capability, ProviderAdapter[]> {
   const enrichmentKey = process.env.ENRICHMENT_API_KEY?.trim();
   const verifyKey = process.env.EMAIL_VERIFICATION_API_KEY?.trim();
   const renderKey = process.env.FIRECRAWL_API_KEY?.trim();
+  const searchKey = process.env.EXA_API_KEY?.trim();
 
   const register = (adapter: ProviderAdapter) => {
     for (const capability of adapter.capabilities) {
@@ -97,6 +101,7 @@ function build(): Map<Capability, ProviderAdapter[]> {
   if (apolloKey) register(apolloAdapter(apolloKey));
   if (verifyKey) register(zerobounceAdapter(verifyKey));
   if (renderKey) register(firecrawlAdapter(renderKey));
+  if (searchKey) register(exaAdapter(searchKey));
 
   return map;
 }

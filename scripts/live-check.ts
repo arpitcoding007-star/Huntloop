@@ -23,6 +23,7 @@ import { apolloAdapter } from "../packages/providers/src/adapters/apollo.ts";
 import { hunterAdapter } from "../packages/providers/src/adapters/hunter.ts";
 import { zerobounceAdapter } from "../packages/providers/src/adapters/zerobounce.ts";
 import { firecrawlAdapter } from "../packages/providers/src/adapters/firecrawl.ts";
+import { exaAdapter } from "../packages/providers/src/adapters/exa.ts";
 import { createAnthropicClient, MODELS } from "@huntloop/ai";
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -177,6 +178,27 @@ if (!fcKey) {
       const r = await fc.renderPage!({ url: "https://example.com/", fresh: true });
       if (!r.data.markdown.trim()) throw new Error(`rendered, but the Markdown is empty (site status ${r.data.status ?? "unknown"})`);
       return `example.com → ${r.data.markdown.length} characters, site status ${r.data.status ?? "?"}, ${r.credits} credit(s)`;
+    });
+  }
+}
+
+/* ── Exa (web.search) ────────────────────────────────────────────────── */
+const exaKey = key("EXA_API_KEY");
+if (!exaKey) {
+  report("exa", "credentials", "skip", "EXA_API_KEY not set");
+} else {
+  const exa = exaAdapter(exaKey);
+  await attempt("exa", "credentials", async () => {
+    const v = await exa.verifyCredentials();
+    if (!v.ok) throw new Error(v.detail);
+    return v.detail;
+  });
+  if (spend) {
+    // One search, three results: under a cent. Proves the pinned request shape.
+    await attempt("exa", "company search", async () => {
+      const r = await exa.searchWeb!({ query: "Company websites of cold chain logistics software companies", category: "company", excludeDomains: [], limit: 3 });
+      if (!r.data.length) throw new Error("accepted, but returned no results — check the request shape");
+      return `${r.data.length} result(s); first: ${r.data[0]!.url}`;
     });
   }
 }

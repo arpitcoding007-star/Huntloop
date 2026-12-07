@@ -316,6 +316,13 @@ export const PROCESSORS: Processor[] = [
     when: "optional",
   },
   {
+    name: "Exa",
+    purpose: "Plain-language web search for companies that match a saved search, as candidates Huntloop then reads on their own sites. Never people search",
+    data: "A description of the kind of company a workspace is looking for, built from its profile, and domains to leave out. No personal data. Processed in the United States",
+    evidence: "packages/providers/src/adapters/exa.ts",
+    when: "optional",
+  },
+  {
     name: "Google (Gmail) / Microsoft (Outlook)",
     purpose: "Sending your outreach and syncing replies",
     data: "Message content and recipient addresses, through your own mailbox, under OAuth you grant and can revoke",

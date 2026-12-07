@@ -29,6 +29,10 @@ console.log("\n0097 — web.render and company.signals in provider_accounts; a r
   const byId = new Map(plans.rows.map((p) => [p.id, p.render]));
   if (byId.get("free") === 50 && byId.get("growth") === 2000 && byId.get("scale") === 20000) ok("every seeded plan has a rendered-page allowance");
   else fail("every seeded plan has a rendered-page allowance", JSON.stringify(plans.rows));
+  const searches = await db.query<{ id: string; search: number | null }>(`select id, (limits ->> 'search')::int as search from plans order by id`);
+  const searchById = new Map(searches.rows.map((p) => [p.id, p.search]));
+  if (searchById.get("free") === 50 && searchById.get("growth") === 1000 && searchById.get("scale") === 10000) ok("and a web-search allowance");
+  else fail("and a web-search allowance", JSON.stringify(searches.rows));
 
   /* Free plan: render allowance 50, enrich 25. The renderer is capped by render. */
   await db.query(`update organizations set plan_id = 'free' where id = $1`, [A]);

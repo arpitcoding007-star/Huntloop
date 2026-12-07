@@ -82,6 +82,9 @@ export const TTL: Record<Capability, CacheTtl> = {
      The vendor charges for its own cache hits too, so this cache is the
      real cost control. Page-change scans pass `fresh` and skip it. */
   "web.render": 24 * 60 * 60 * 1000,
+  /* 7 days. The same plain-language question asked twice in a week (two
+     runs of one saved search) is answered from here, not paid for again. */
+  "web.search": 7 * 24 * 60 * 60 * 1000,
 };
 
 /**

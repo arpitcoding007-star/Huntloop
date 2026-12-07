@@ -43,6 +43,8 @@ export const CAPABILITIES = [
   "company.signals",
   /** A page rendered in a browser, for JavaScript shells our fetcher cannot read (web-reading plan, phase 4). */
   "web.render",
+  /** Plain-language web search for companies (audit pass 24, file 08): candidates only, verified on their own sites. */
+  "web.search",
 ] as const;
 
 export type Capability = (typeof CAPABILITIES)[number];
@@ -328,6 +330,29 @@ export interface RenderedPage {
   status: number | null;
 }
 
+/* ── Web search ────────────────────────────────────────────────────────────
+ *
+ * Plain-language search ("payments companies that sell to hospitals") for
+ * what a filter search cannot express. A result is a candidate, never a
+ * finding: the company is created, then read on its own site by
+ * profile_company and research_company before anything is claimed about it.
+ * Never "find similar" (deprecated by the vendor), never people search.
+ */
+
+export interface WebSearchQuery {
+  query: string;
+  /** "company" asks for company homepages; null for any page. */
+  category: "company" | null;
+  excludeDomains: string[];
+  limit: number;
+}
+
+export interface WebResult {
+  url: string;
+  title: string | null;
+  publishedAt: string | null;
+}
+
 /* ── The adapter ───────────────────────────────────────────────────────── */
 
 /**
@@ -372,6 +397,7 @@ export interface ProviderAdapter {
   verifyEmail?(email: string): Promise<RawCall<VerificationStatus>>;
   searchSignals?(query: CompanySignalsQuery): Promise<RawCall<CompanySignalsResult>>;
   renderPage?(query: RenderPageQuery): Promise<RawCall<RenderedPage>>;
+  searchWeb?(query: WebSearchQuery): Promise<RawCall<WebResult[]>>;
 }
 
 /**

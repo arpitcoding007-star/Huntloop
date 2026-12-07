@@ -26,7 +26,8 @@ import { apolloAdapter, employeeRanges } from "../src/adapters/apollo.ts";
 import { hunterAdapter } from "../src/adapters/hunter.ts";
 import { zerobounceAdapter } from "../src/adapters/zerobounce.ts";
 import { adapterFor, adaptersFor, configuredProviders, resetRegistryForTests } from "../src/registry.ts";
-import { matchPerson, renderPage } from "../src/index.ts";
+import { matchPerson, renderPage, searchWeb } from "../src/index.ts";
+import { exaAdapter } from "../src/adapters/exa.ts";
 import { firecrawlAdapter } from "../src/adapters/firecrawl.ts";
 
 let failures = 0;
@@ -822,6 +823,83 @@ console.log("\nfirecrawl — renders JavaScript pages, never past a site's refus
   }
 }
 
+console.log("\nexa — plain-language company search, candidates only");
+{
+  const sent: Array<{ url: string; body: Record<string, unknown> | null; key: string | null }> = [];
+  const answer = (payload: unknown, status = 200) =>
+    (async (input: string | URL | Request, init?: RequestInit) => {
+      sent.push({
+        url: String(input),
+        body: init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null,
+        key: new Headers(init?.headers).get("x-api-key"),
+      });
+      return new Response(typeof payload === "string" ? payload : JSON.stringify(payload), { status });
+    }) as typeof fetch;
+
+  {
+    sent.length = 0;
+    const adapter = exaAdapter(
+      "exa-test",
+      answer({
+        requestId: "r1",
+        results: [
+          { url: "https://northwind.co/", title: "Northwind | Cold chain software", publishedDate: null },
+          { url: "javascript:alert(1)", title: "bad" },
+          { title: "no url" },
+        ],
+      }),
+    );
+    const result = await adapter.searchWeb!({ query: "cold chain logistics software", category: "company", excludeDomains: ["acme.co"], limit: 200 });
+    expectEqual("results are URLs and titles; anything without a web address is dropped", result.data.map((r) => r.url), ["https://northwind.co/"]);
+    const body = sent[0]?.body ?? {};
+    expect("it calls /search with the key in x-api-key", sent[0]?.url === "https://api.exa.ai/search" && sent[0]?.key === "exa-test", sent[0]);
+    expectEqual("company category, auto type, capped results, exclusions pushed down", [body.category, body.type, body.numResults, body.excludeDomains], ["company", "auto", 25, ["acme.co"]]);
+    expect("no contents, summaries or deep search are asked for (each is billed on top)", !("contents" in body) && !String(body.type).startsWith("deep"), body);
+    expectEqual("one credit per search", result.credits, 1);
+  }
+
+  {
+    const cases: Array<[number, (e: ProviderError) => boolean, string]> = [
+      [429, (e) => e.rateLimited, "a 429 is a rate limit"],
+      [402, (e) => !e.retryable && /credits|budget/.test(e.message), "a 402 means out of credits or over budget, not retryable"],
+      [401, (e) => !e.retryable && /key/.test(e.message), "a 401 is a rejected key"],
+      [503, (e) => e.retryable, "a 5xx is retryable"],
+    ];
+    for (const [status, test, name] of cases) {
+      const thrown = await exaAdapter("k", answer({ error: "x" }, status)).searchWeb!({ query: "q", category: null, excludeDomains: [], limit: 5 }).then(() => null, (e: unknown) => e);
+      expect(name, thrown instanceof ProviderError && test(thrown), thrown);
+    }
+    const empty = await exaAdapter("k", answer({ results: [] })).searchWeb!({ query: "  ", category: null, excludeDomains: [], limit: 5 }).then(() => null, (e: unknown) => e);
+    expect("an empty query is never sent", empty instanceof ProviderError);
+  }
+
+  {
+    sent.length = 0;
+    const good = await exaAdapter("k", answer({ error: "query is required" }, 400)).verifyCredentials();
+    expect("verifyCredentials: a validation refusal means the key was accepted, and nothing was searched", good.ok && sent[0]?.body?.query === "", good);
+    const bad = await exaAdapter("k", answer({ error: "invalid key" }, 401)).verifyCredentials();
+    expect("and a 401 says the key was rejected", !bad.ok && /401/.test(bad.detail), bad);
+  }
+
+  {
+    const { db, calls } = fakeDb({ reserves: true });
+    const original = globalThis.fetch;
+    globalThis.fetch = answer({ results: [{ url: "https://northwind.co/", title: "Northwind" }] });
+    const savedKey = process.env.EXA_API_KEY;
+    process.env.EXA_API_KEY = "k";
+    resetRegistryForTests();
+    const result = await searchWeb({ db, orgId: ORG }, { query: "cold chain software", category: "company", excludeDomains: [], limit: 20 });
+    expect("searchWeb routes web.search to the configured provider", result.meta.provider === "exa" && result.data.length === 1, result.meta);
+    const reserve = calls.find((c) => c.table === "reserve_provider_credit")?.payload as Record<string, unknown> | undefined;
+    expect("its spend counts against the plan's search allowance (0097)", reserve?.p_metric === "search", reserve);
+    expect("the answer is cached for the org", calls.some((c) => c.table === "provider_cache" && c.verb === "upsert"));
+    globalThis.fetch = original;
+    if (savedKey === undefined) delete process.env.EXA_API_KEY;
+    else process.env.EXA_API_KEY = savedKey;
+    resetRegistryForTests();
+  }
+}
+
 /* ════ The registry ══════════════════════════════════════════════════════ */
 
 console.log("\nregistry — nothing is configured until a key says so");
@@ -831,12 +909,14 @@ console.log("\nregistry — nothing is configured until a key says so");
     enrichment: process.env.ENRICHMENT_API_KEY,
     verify: process.env.EMAIL_VERIFICATION_API_KEY,
     render: process.env.FIRECRAWL_API_KEY,
+    search: process.env.EXA_API_KEY,
   };
 
   delete process.env.APOLLO_API_KEY;
   delete process.env.ENRICHMENT_API_KEY;
   delete process.env.EMAIL_VERIFICATION_API_KEY;
   delete process.env.FIRECRAWL_API_KEY;
+  delete process.env.EXA_API_KEY;
   resetRegistryForTests();
 
   // "No provider" is a normal deployment state, and every caller is written
@@ -856,6 +936,11 @@ console.log("\nregistry — nothing is configured until a key says so");
   process.env.FIRECRAWL_API_KEY = "k";
   resetRegistryForTests();
   expectEqual("the render key serves web.render and nothing else", configuredProviders().filter((c) => c.provider === "firecrawl").map((c) => c.capability), ["web.render"]);
+  expect("and web search stays off until its own key is set", adapterFor("web.search") === null);
+  process.env.EXA_API_KEY = "k";
+  resetRegistryForTests();
+  expectEqual("the Exa key serves web.search and nothing else", configuredProviders().filter((c) => c.provider === "exa").map((c) => c.capability), ["web.search"]);
+  delete process.env.EXA_API_KEY;
   delete process.env.FIRECRAWL_API_KEY;
   resetRegistryForTests();
 
@@ -930,6 +1015,8 @@ console.log("\nregistry — nothing is configured until a key says so");
   else process.env.ENRICHMENT_API_KEY = saved.enrichment;
   if (saved.verify === undefined) delete process.env.EMAIL_VERIFICATION_API_KEY;
   else process.env.EMAIL_VERIFICATION_API_KEY = saved.verify;
+  if (saved.search === undefined) delete process.env.EXA_API_KEY;
+  else process.env.EXA_API_KEY = saved.search;
   if (saved.render === undefined) delete process.env.FIRECRAWL_API_KEY;
   else process.env.FIRECRAWL_API_KEY = saved.render;
   resetRegistryForTests();

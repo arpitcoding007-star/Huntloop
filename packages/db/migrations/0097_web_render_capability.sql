@@ -140,6 +140,13 @@ update public.plans set limits = limits || '{"render": 2000}'::jsonb
   where id = 'growth' and not (limits ? 'render');
 update public.plans set limits = limits || '{"render": 20000}'::jsonb
   where id = 'scale' and not (limits ? 'render');
+-- Plain-language web searches per month (`web.search`), same rule.
+update public.plans set limits = limits || '{"search": 50}'::jsonb
+  where id = 'free' and not (limits ? 'search');
+update public.plans set limits = limits || '{"search": 1000}'::jsonb
+  where id = 'growth' and not (limits ? 'search');
+update public.plans set limits = limits || '{"search": 10000}'::jsonb
+  where id = 'scale' and not (limits ? 'search');
 
 create or replace function public.migration_0097_applied()
 returns boolean

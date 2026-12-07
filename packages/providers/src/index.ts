@@ -39,6 +39,8 @@ import {
   type ProviderResult,
   type RenderedPage,
   type RenderPageQuery,
+  type WebResult,
+  type WebSearchQuery,
   type VerificationStatus,
 } from "./contract.ts";
 import { ProviderRefused, callProvider } from "./call.ts";
@@ -360,6 +362,39 @@ export async function renderPage(
   });
 }
 
+/* ── web.search ────────────────────────────────────────────────────────── */
+
+/**
+ * Plain-language web search: candidate URLs, never findings. Cached for a
+ * week per org on the whole query. An empty answer is cached too: it is an
+ * answer, and asking again tomorrow costs the same.
+ */
+export async function searchWeb(
+  ctx: CallContext,
+  query: WebSearchQuery,
+): Promise<ProviderResult<WebResult[]>> {
+  return withFallback(ctx, "web.search", (adapter) => {
+    const provider = adapter.name;
+    const run = adapter.searchWeb;
+    if (!run) throw unsupported(provider, "web.search");
+
+    return callProvider<WebResult[]>({
+      db: ctx.db,
+      orgId: ctx.orgId,
+      capability: "web.search",
+      provider,
+      credits: adapter.credits?.["web.search"] ?? 1,
+      requestHash: requestHash("web.search", provider, query),
+      ttl: TTL["web.search"],
+      entity: ctx.entity ?? null,
+      skipCache: ctx.refresh ?? false,
+      run: () => run.call(adapter, query),
+      fromCache: (body) => body as WebResult[],
+      toCache: (data) => data,
+    });
+  });
+}
+
 function unsupported(provider: string, capability: Capability): ProviderRefused {
   return new ProviderRefused({
     provider,
@@ -398,6 +433,8 @@ export {
   type RefusalReason,
   type RenderedPage,
   type RenderPageQuery,
+  type WebResult,
+  type WebSearchQuery,
   type VerificationStatus,
 } from "./contract.ts";
 

@@ -37,7 +37,7 @@ not.
 | `company.signals` | 48 h | The opposite end from `company.enrich`, deliberately. A hiring signal is only useful while it is current |
 | `web.render` | 24 h | A public page built in the browser, as Markdown. Shared by every caller in the org for a day; page-change scans pass `fresh` and skip it. The vendor bills its own cache hits, so this cache is the cost control |
 
-## Four adapters
+## Five adapters
 
 | Vendor | Env var | Capabilities |
 |---|---|---|
@@ -45,6 +45,7 @@ not.
 | Hunter | `ENRICHMENT_API_KEY` | `person.match` |
 | ZeroBounce | `EMAIL_VERIFICATION_API_KEY` | `email.verify` |
 | Firecrawl | `FIRECRAWL_API_KEY` | `web.render` |
+| Exa | `EXA_API_KEY` | `web.search` |
 
 **`web.render` is used only for a JavaScript shell our own fetcher could not
 read** (`looksLikeJavaScriptShell`), after `assertFetchable` and robots.txt,

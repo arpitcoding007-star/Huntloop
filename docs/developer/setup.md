@@ -77,6 +77,7 @@ Add these only when you want to exercise the thing they unlock.
 | `APOLLO_API_KEY` | Discovery, enrichment, signals, reach count | Discovery finds nothing; the reach counter says "cannot count" rather than "0" |
 | `EMAIL_VERIFICATION_API_KEY` | ZeroBounce | Every address stays `unverified` |
 | `FIRECRAWL_API_KEY` | Page rendering (Firecrawl) | A page built in the browser is stored as it came and marked "needs a browser" |
+| `EXA_API_KEY` | Plain-language company search (Exa) | Discovery uses the filter search only |
 | `MAILBOX_ENCRYPTION_KEY` | Mailbox **and** CRM connections | Connecting either is refused rather than storing plain text |
 | `CRON_SECRET` | The engine heartbeat | `/api/jobs/tick` returns **503**. Nothing runs on a timer |
 
