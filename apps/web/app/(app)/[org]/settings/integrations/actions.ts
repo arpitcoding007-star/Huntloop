@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { recordAudit } from "../../../../../lib/data/audit";
-import { getHubId, verifyHubspotToken } from "@huntloop/crm";
+import { getHubId, REQUIRED_SCOPES, verifyHubspotToken } from "@huntloop/crm";
 import { EncryptionUnavailable, encryptSecret } from "@huntloop/db";
 import { fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
 import { currentUserId } from "../../../../../lib/data/org";
@@ -40,9 +40,18 @@ export async function connectHubspotAction(org: string, token: string): Promise<
       const check = await verifyHubspotToken(trimmed);
       if (!check.ok) {
         return fail(
-          `HubSpot rejected that token: ${check.detail}. Check it was copied in full and that the private app has CRM read/write scopes.`,
-          { token: "Rejected by HubSpot." },
+          `HubSpot can’t be connected with that token. ${check.detail}. Check it was copied in full and that the private app has these scopes: ${REQUIRED_SCOPES.join(", ")}.`,
+          { token: "Refused by HubSpot." },
         );
+      }
+      /* CRM-105: the portal id is how a later connect knows whether the saved
+         HubSpot ids still point into this portal. Without it, refuse rather
+         than connect with links that may be wrong. */
+      const hubId = await getHubId(trimmed);
+      if (hubId === null) {
+        return fail("HubSpot accepted the token but wouldn’t say which portal it belongs to. Try again in a minute.", {
+          token: "Portal not readable.",
+        });
       }
 
       /* Encrypted before it reaches the database, and before `mutate` opens a
@@ -60,7 +69,6 @@ export async function connectHubspotAction(org: string, token: string): Promise<
         throw e;
       }
 
-      const hubId = await getHubId(trimmed);
       const userId = await currentUserId(db);
 
       /* CRM-003: a different portal than before means every saved HubSpot id
@@ -76,7 +84,11 @@ export async function connectHubspotAction(org: string, token: string): Promise<
          ids point into is the disconnection in the activity log. */
       const previousHub =
         (previous as { hub_id: string | number | null } | null)?.hub_id ?? (previous ? null : await lastDisconnectedHub(db, orgId));
-      if (previousHub !== null && hubId !== null && String(previousHub) !== String(hubId)) {
+      /* CRM-105: cleared unless the old portal is known and the same. An
+         older row with no portal recorded can't prove it, and clearing is
+         cheap: the next push finds companies by domain, contacts by email,
+         and deals by their Huntloop link (CRM-101). */
+      if (!samePortal(previousHub, hubId)) {
         const { error: unmapError } = await db
           .from("external_ids")
           .delete()
@@ -145,4 +157,9 @@ async function lastDisconnectedHub(db: import("@huntloop/db").TenantClient, orgI
     .maybeSingle();
   const hub = (data as { meta?: { hub_id?: unknown } } | null)?.meta?.hub_id;
   return hub === null || hub === undefined ? null : String(hub);
+}
+
+/** True only when the previous portal is known and is this one (CRM-105). */
+function samePortal(previous: string | number | null, current: string): boolean {
+  return previous !== null && String(previous) === current;
 }

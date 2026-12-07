@@ -46,9 +46,11 @@ function fakeDb() {
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+let hubId: string | null = "222";
 vi.mock("@huntloop/crm", () => ({
   verifyHubspotToken: async () => ({ ok: true, detail: "" }),
-  getHubId: async () => "222",
+  getHubId: async () => hubId,
+  REQUIRED_SCOPES: ["crm.objects.deals.write"],
 }));
 vi.mock("@huntloop/db", async (importActual) => ({
   ...(await importActual<typeof import("@huntloop/db")>()),
@@ -67,6 +69,7 @@ const token = "test-token-not-a-secret";
 beforeEach(() => {
   calls = [];
   responses = {};
+  hubId = "222";
 });
 
 describe("HubSpot reconnect — ML-60", () => {
@@ -85,6 +88,20 @@ describe("HubSpot reconnect — ML-60", () => {
     const { connectHubspotAction } = await actions();
     expect((await connectHubspotAction("acme", token)).ok).toBe(true);
     expect(calls.some((c) => c.table === "external_ids" && c.verb === "delete")).toBe(false);
+  });
+
+  it("refuses a token whose portal cannot be read, saving nothing (CRM-105)", async () => {
+    hubId = null;
+    const { connectHubspotAction } = await actions();
+    expect((await connectHubspotAction("acme", token)).ok).toBe(false);
+    expect(calls.some((c) => c.table === "hubspot_connections" && c.verb === "upsert")).toBe(false);
+  });
+
+  it("forgets the ids when the old connection never recorded its portal (CRM-105)", async () => {
+    responses["select:hubspot_connections"] = { data: { hub_id: null }, error: null };
+    const { connectHubspotAction } = await actions();
+    expect((await connectHubspotAction("acme", token)).ok).toBe(true);
+    expect(calls.some((c) => c.table === "external_ids" && c.verb === "delete")).toBe(true);
   });
 
   it("records the portal on the disconnection", async () => {

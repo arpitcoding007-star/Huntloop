@@ -277,6 +277,9 @@ const SWEEPERS: ReadonlySet<JobName> = new Set<JobName>([
      budget; bounded per tick, and every branch sets a marker so it never asks
      twice for the same thing. */
   "schedule_followups",
+  /* CRM-104: one read-only job per org with HubSpot connected, to bring
+     back stages a rep changed in HubSpot. Daily (below); no spend. */
+  "schedule_crm_readback",
   /* 0040: product email. Both are no-ops without RESEND_API_KEY; neither
      spends credits. `send_notifications` is two indexed queries that are
      almost always empty; `send_digests` is hourly (below). */
@@ -348,7 +351,12 @@ const HOURLY: ReadonlySet<JobName> = new Set<JobName>([
  * is kept, not a deadline for deleting it, and the next day's sweep removes
  * exactly the same rows plus one day's worth.
  */
-const DAILY: ReadonlySet<JobName> = new Set<JobName>(["enforce_retention", "evaluate_experiments", "check_score_drift"]);
+const DAILY: ReadonlySet<JobName> = new Set<JobName>([
+  "enforce_retention",
+  "evaluate_experiments",
+  "check_score_drift",
+  "schedule_crm_readback",
+]);
 
 /**
  * Enqueue the sweepers, once per tick.

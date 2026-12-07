@@ -12,7 +12,11 @@ import {
   associate,
   createDeal,
   ensureDealProperties,
+  findDealByEvidenceUrl,
+  firstStage,
   getDealStage,
+  missingScopes,
+  REQUIRED_SCOPES,
   upsertCompany,
   upsertContact,
   verifyHubspotToken,
@@ -78,6 +82,67 @@ console.log("\nverifyHubspotToken — a bad token says so, not 'no results'");
   const good = await verifyHubspotToken("right");
   expect("a 200 is reported as ok", good.ok === true);
 }
+{
+  /* CRM-103: a token that can read but not write is refused at connect,
+     naming what is missing, rather than shown as connected. */
+  fakeFetch((call) => {
+    if (call.url.includes("access-token-info")) {
+      return { status: 200, body: { scopes: ["crm.objects.companies.read", "crm.objects.contacts.read", "crm.objects.deals.read"] } };
+    }
+    return { status: 200, body: { results: [] } };
+  });
+  const readOnly = await verifyHubspotToken("read-only");
+  expect("a read-only token is refused", readOnly.ok === false);
+  expect("naming the missing write scope", readOnly.detail.includes("crm.objects.deals.write"), readOnly.detail);
+  expect("and the schema scope", readOnly.detail.includes("crm.schemas.deals.write"), readOnly.detail);
+}
+{
+  /* No readable scope list: the property write is the probe. */
+  fakeFetch((call) => {
+    if (call.url.includes("access-token-info")) return { status: 404, body: {} };
+    if (call.method === "POST" && call.url.includes("/properties/deals")) return { status: 403, body: { message: "scope" } };
+    return { status: 200, body: { results: [] } };
+  });
+  const noSchema = await verifyHubspotToken("no-schema");
+  expect("a 403 making the deal properties refuses the connection", noSchema.ok === false);
+  expect("and names the schema scope", noSchema.detail.includes("crm.schemas.deals.write"), noSchema.detail);
+}
+{
+  const all = [...REQUIRED_SCOPES, "oauth"];
+  expectEqual("every required scope granted leaves none missing", missingScopes(all), []);
+}
+
+console.log("\nfindDealByEvidenceUrl — the Huntloop link finds a deal pushed before (CRM-101)");
+{
+  const calls = fakeFetch(() => ({ status: 200, body: { results: [{ id: "d9" }] } }));
+  const found = await findDealByEvidenceUrl("t", "https://app.huntloop.example/acme/opportunities/o1");
+  expectEqual("the earlier deal is found", found, "d9");
+  const body = calls[0]?.body as { filterGroups?: Array<{ filters?: Array<{ propertyName?: string }> }> };
+  expect("searching deals by huntloop_evidence_url", calls[0]?.url.endsWith("/objects/deals/search") === true && body.filterGroups?.[0]?.filters?.[0]?.propertyName === "huntloop_evidence_url");
+}
+
+console.log("\ncreateDeal — lands in the default pipeline's first stage (CRM-102)");
+{
+  expectEqual(
+    "the default pipeline, lowest displayOrder stage",
+    firstStage({
+      results: [
+        { id: "other", displayOrder: 0, stages: [{ id: "x", displayOrder: 0 }] },
+        { id: "default", displayOrder: 1, stages: [{ id: "contractsent", displayOrder: 5 }, { id: "appointmentscheduled", displayOrder: 0 }] },
+      ],
+    }),
+    { pipeline: "default", stage: "appointmentscheduled" },
+  );
+  expectEqual("no pipelines, no stage", firstStage({ results: [] }), null);
+
+  const calls = fakeFetch((call) => {
+    if (call.url.includes("/pipelines/deals")) return { status: 200, body: { results: [{ id: "default", stages: [{ id: "appointmentscheduled", displayOrder: 0 }] }] } };
+    return { status: 200, body: { id: "d3" } };
+  });
+  await createDeal("t", { name: "Staged", score: 50, whyNow: "x", evidenceUrl: "y" });
+  const posted = calls.find((c) => c.method === "POST")?.body as { properties?: Record<string, string> };
+  expectEqual("pipeline and dealstage are sent", [posted.properties?.pipeline, posted.properties?.dealstage], ["default", "appointmentscheduled"]);
+}
 
 console.log("\nupsertCompany — search first, then PATCH or POST");
 {
@@ -124,14 +189,14 @@ console.log("\ncreateDeal — Huntloop's own fields ride along as custom propert
     evidenceUrl: "https://app.huntloop.example/acme/opportunities/o1",
   });
   expectEqual("the deal is created", result, { id: "d1", created: true });
-  const posted = calls[0]?.body as { properties?: Record<string, string> };
+  const posted = calls.find((c) => c.method === "POST")?.body as { properties?: Record<string, string> };
   expectEqual("the score rides along as huntloop_score", posted.properties?.huntloop_score, "78");
   expect("the evidence link rides along too", posted.properties?.huntloop_evidence_url?.includes("/opportunities/o1") === true);
 }
 {
   const calls = fakeFetch(() => ({ status: 200, body: { id: "d2" } }));
   await createDeal("t", { name: "Unscored", score: null, whyNow: "x", evidenceUrl: "y" });
-  const posted = calls[0]?.body as { properties?: Record<string, string> };
+  const posted = calls.find((c) => c.method === "POST")?.body as { properties?: Record<string, string> };
   expect("a null score is omitted, not sent as the string 'null'", !("huntloop_score" in (posted.properties ?? {})));
 }
 

@@ -13,6 +13,23 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Fixed",
+        "entries": [
+          "**A HubSpot push can't make a second deal for one opportunity.** If HubSpot made the deal but the reply was lost, or Huntloop failed to record it, the retry now finds the deal by the Huntloop link it carries and updates it. (CRM-101)",
+          "**New HubSpot deals go into your default pipeline's first stage.** A portal that requires a stage would have refused every push. This has still not been tried against a real HubSpot portal. (CRM-102)",
+          "**Connecting HubSpot checks the token can actually push.** A token that could read but not write used to show as connected, then fail later as \"rejected the token\". Connecting now names any missing scope, and a missing scope later says so instead of blaming the token. (CRM-103)",
+          "**Won and lost deals in HubSpot come back on their own.** Once a day Huntloop reads the stage of every deal it pushed and records it on the opportunity. Before, a stage came back only when someone pushed again. This only reads from HubSpot. (CRM-104)",
+          "**Reconnecting HubSpot can't keep links into the wrong portal.** Connecting is refused if HubSpot won't say which portal the token belongs to. The saved HubSpot links are cleared unless the old portal is known to be the same one. (CRM-105, part)",
+          "**People who bounced, opted out or are on your do-not-contact list are no longer pushed to HubSpot.** The deal and company still are. The DPA, the ROPA and the data-requests runbook now say that erasing someone in Huntloop doesn't erase them in a CRM you connected. (CRM-106)"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.9.1",
     "date": "2026-12-07",
     "sections": [

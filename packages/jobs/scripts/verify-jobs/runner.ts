@@ -358,6 +358,8 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
          are verdicts and the guardrail's revert of a change that hurts. */
       "evaluate_experiments",
       /* 0042: demand grouping. Hourly; spends at most once a day per org. */
+      /* CRM-104: HubSpot stages read back. Daily key; reads only, no spend. */
+      "schedule_crm_readback",
       "schedule_demand",
       /* Added with `0014`. Listed explicitly rather than derived from
          `SWEEPERS`, so adding a cross-tenant job is a deliberate two-line
@@ -415,7 +417,8 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
           row.job_name !== "schedule_matching" &&
           row.job_name !== "age_priorities" &&
           row.job_name !== "evaluate_experiments" &&
-          row.job_name !== "check_score_drift",
+          row.job_name !== "check_score_drift" &&
+          row.job_name !== "schedule_crm_readback",
       )
       .every((row) => row.idempotency_key === row.job_name),
     JSON.stringify(enqueued.map((row) => row.idempotency_key)),

@@ -18,7 +18,9 @@ import { encryptSecret } from "./fixtures.ts";
    one key covers every stored credential, which is the decision recorded in
    `packages/db/src/crypto.ts`. These tests inherit it rather than setting a
    second one, so if that decision is ever reversed they fail here too. */
-function hubspotWorld(options: { existingDealId?: string | null; dealGone?: boolean } = {}) {
+function hubspotWorld(
+  options: { existingDealId?: string | null; dealGone?: boolean; dealSearchHit?: string; suppressed?: boolean } = {},
+) {
   const existing = options.existingDealId ?? null;
 
   const { client, calls } = fakeClient({
@@ -44,6 +46,9 @@ function hubspotWorld(options: { existingDealId?: string | null; dealGone?: bool
     "select:opportunity_scores": { data: { score: 78 }, error: null },
     "select:people": { data: { id: "pp1", first_name: "Dana", last_name: "Reed", title: "VP Sales" }, error: null },
     "select:contact_points": { data: [{ value: "dana@acme.com" }], error: null },
+    ...(options.suppressed
+      ? { "rpc:can_contact": { data: [{ allowed: false, reason: "suppressed", detail: {} }], error: null } }
+      : {}),
     "select:external_ids": {
       data: existing ? [{ provider_id: existing }] : [],
       error: null,
@@ -63,6 +68,7 @@ function hubspotWorld(options: { existingDealId?: string | null; dealGone?: bool
 
     if (u.includes("/properties/deals")) return json({ message: "exists" }, 409);
     if (options.dealGone && method === "PATCH" && u.includes("/objects/")) return json({ message: "not found" }, 404);
+    if (options.dealSearchHit && u.includes("/objects/deals/search")) return json({ results: [{ id: options.dealSearchHit }] });
     if (u.includes("/search")) return json({ results: [] });
     if (u.includes("/pipelines/deals")) {
       return json({ results: [{ stages: [{ id: "presentationscheduled", label: "Demo scheduled" }] }] });
@@ -242,3 +248,78 @@ console.log("\nsync_hubspot — an org that never connected HubSpot is a normal 
   setAdminClientForTests(null);
 }
 
+
+console.log("\nsync_hubspot — a deal whose mapping was lost is adopted, not made twice (CRM-101)");
+{
+  /* HubSpot made the deal, then the response timed out (or the mapping
+     write failed): no mapping, but the deal carries this opportunity's link. */
+  const world = hubspotWorld({ dealSearchHit: "hs-deal-lost" });
+  const outcome = await syncHubspot(world.ctx);
+
+  expect("the sync succeeds", outcome.ok === true, JSON.stringify(outcome));
+  expect(
+    "no deal is created",
+    !world.http.some((c) => c.method === "POST" && /\/objects\/deals$/.test(c.url)),
+    JSON.stringify(world.http),
+  );
+  expect(
+    "the found deal is mapped",
+    world.calls.some(
+      (c) =>
+        c.table === "external_ids" &&
+        c.verb === "upsert" &&
+        (Array.isArray(c.payload) ? c.payload : [c.payload]).some(
+          (r) => (r as Record<string, unknown>).entity_type === "opportunity" && (r as Record<string, unknown>).provider_id === "hs-deal-lost",
+        ),
+    ),
+  );
+  world.restore();
+}
+
+console.log("\nsync_hubspot — a suppressed person is not copied into HubSpot (CRM-106)");
+{
+  const world = hubspotWorld({ suppressed: true });
+  const outcome = await syncHubspot(world.ctx);
+
+  expect("the sync succeeds", outcome.ok === true, JSON.stringify(outcome));
+  expect("no contact is sent", !world.http.some((c) => c.url.includes("/objects/contacts")), JSON.stringify(world.http));
+  expect("the deal still is", world.http.some((c) => c.method === "POST" && /\/objects\/deals$/.test(c.url)));
+  world.restore();
+}
+
+console.log("\nread_hubspot_stages — stages come back daily without a push (CRM-104)");
+{
+  const { readHubspotStages, scheduleCrmReadback } = await import("../../src/handlers/read-hubspot-stages.ts");
+  const world = hubspotWorld({ existingDealId: "hs-deal-1" });
+  const { client, calls } = fakeClient({
+    "select:hubspot_connections": {
+      data: { access_token: encryptSecret("pat-na1-test"), hub_id: "4242", is_enabled: true },
+      error: null,
+    },
+    "select:external_ids": {
+      data: [
+        { entity_id: "opp1", provider_id: "hs-deal-1" },
+        { entity_id: "opp-deleted", provider_id: "hs-deal-2" },
+      ],
+      error: null,
+    },
+    "select:opportunities": { data: [{ id: "opp1" }], error: null },
+  });
+  setAdminClientForTests(client);
+  const outcome = await readHubspotStages({ ...world.ctx, scope: new OrgScope(ORG_A, client), payload: {} });
+
+  expectEqual("one live deal read", outcome.ok ? (outcome.result as { read: number }).read : outcome, 1);
+  expect("only GETs reach HubSpot", world.http.every((c) => c.method === "GET"), JSON.stringify(world.http));
+  expect("the deleted opportunity's deal is not read", !world.http.some((c) => c.url.includes("hs-deal-2")));
+  const evidence = calls.filter((c) => c.table === "evidence" && c.verb === "upsert");
+  expectEqual("its stage is recorded as evidence", evidence.length, 1);
+  expect("and the opportunity is not touched", !calls.some((c) => c.table === "opportunities" && c.verb === "update"));
+
+  const sweep = fakeClient({ "select:hubspot_connections": { data: [{ org_id: ORG_A }], error: null } });
+  setAdminClientForTests(sweep.client);
+  const swept = await scheduleCrmReadback({ ...world.ctx, payload: {} });
+  const queued = sweep.calls.filter((c) => c.table === "job_executions" && c.verb === "insert").map((c) => c.payload as Record<string, unknown>);
+  expect("the sweeper succeeds", swept.ok === true, JSON.stringify(swept));
+  expectEqual("and queues one read per connected org", queued.map((q) => q.job_name), ["read_hubspot_stages"]);
+  world.restore();
+}

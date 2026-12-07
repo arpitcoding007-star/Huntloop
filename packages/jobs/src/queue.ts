@@ -79,6 +79,9 @@ export type JobName =
   | "fetch_company_signals"
   /* CRM sync: push an opportunity to HubSpot and record what came back. */
   | "sync_hubspot"
+  /* CRM-104: HubSpot stages read back daily for every pushed deal. */
+  | "schedule_crm_readback"
+  | "read_hubspot_stages"
   /* MAP-001: the producer for CRM pushes, contact discovery and enrichment
      refresh after onboarding. */
   | "schedule_followups"

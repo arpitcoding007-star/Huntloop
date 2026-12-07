@@ -65,6 +65,7 @@ import { scheduleResolutions } from "./handlers/schedule-resolutions.ts";
 import { agePriorities } from "./handlers/age-priorities.ts";
 import { fetchCompanySignals } from "./handlers/fetch-company-signals.ts";
 import { syncHubspot } from "./handlers/sync-hubspot.ts";
+import { readHubspotStages, scheduleCrmReadback } from "./handlers/read-hubspot-stages.ts";
 import { scheduleFollowups } from "./handlers/schedule-followups.ts";
 import { prospectCompetitorCustomers } from "./handlers/prospect-competitor-customers.ts";
 import { sendNotifications } from "./handlers/send-notifications.ts";
@@ -111,6 +112,8 @@ export const HANDLERS: Record<JobName, JobHandler> = {
   age_priorities: agePriorities,
   fetch_company_signals: fetchCompanySignals,
   sync_hubspot: syncHubspot,
+  schedule_crm_readback: scheduleCrmReadback,
+  read_hubspot_stages: readHubspotStages,
   schedule_followups: scheduleFollowups,
   prospect_competitor_customers: prospectCompetitorCustomers,
   send_notifications: sendNotifications,

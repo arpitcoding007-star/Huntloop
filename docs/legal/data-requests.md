@@ -59,6 +59,8 @@ can export and delete themselves in Settings → Data & privacy.
    Erasure uses the same `erase_contact()` as the product. It keeps a
    one-way hash of the address in suppressions so the person cannot be
    contacted again, and writes `contact.erased` to the workspace's audit log.
+   It does not reach a CRM the customer connected (HubSpot): tell the customer
+   to erase the person there too. Huntloop stops pushing them once suppressed.
 7. **Close** the log entry with the outcome and date.
 
 ## If nothing is found

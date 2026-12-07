@@ -18,10 +18,11 @@
  * companies or contacts. The correct sequence, and the one used here, is:
  * search by the property that identifies the record in the outside world
  * (domain for a company, email for a contact), then PATCH if found or POST if
- * not. A deal has no such natural key — two companies can legitimately be in
- * one deal named the same thing — so a deal is only ever created once and
- * remembered afterward via `external_ids`, which is `sync_hubspot`'s job, not
- * this file's.
+ * not. A deal has no natural key — two companies can legitimately be in one
+ * deal named the same thing — so a deal is remembered via `external_ids`,
+ * which is `sync_hubspot`'s job. When that mapping is missing, the deal is
+ * found by the `huntloop_evidence_url` it carries, which is one per
+ * opportunity (CRM-101).
  */
 import { CrmError, type CrmCompanyInput, type CrmContactInput, type CrmDealInput, type CrmDealStage, type CrmUpsertResult } from "./contract.ts";
 
@@ -75,7 +76,13 @@ async function request<T>(
     throw new CrmError("HubSpot rate limit reached.", { reason: "rate_limited", httpStatus: 429 });
   }
   if (response.status === 401 || response.status === 403) {
-    throw new CrmError(`HubSpot rejected the token (${response.status}).`, {
+    /* CRM-103: a 403 is a token HubSpot knows that lacks a scope, not a bad
+       token. Saying "rejected the token" sent people to re-paste it. */
+    const message =
+      response.status === 403
+        ? "HubSpot refused this request (403): the private app is missing a scope Huntloop needs. Add it in HubSpot, then reconnect."
+        : "HubSpot rejected the token (401).";
+    throw new CrmError(message, {
       reason: "unauthorized",
       httpStatus: response.status,
       retryable: false,
@@ -106,10 +113,65 @@ async function request<T>(
 export async function verifyHubspotToken(token: string): Promise<{ ok: boolean; detail: string }> {
   try {
     await request(token, "GET", "/crm/v3/objects/companies?limit=1");
-    return { ok: true, detail: "HubSpot accepted the token." };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     return { ok: false, detail: message };
+  }
+  /* CRM-103: reading one company proves the token, not that it can push.
+     Ask HubSpot which scopes it carries and name any that are missing. */
+  const scopes = await tokenScopes(token);
+  if (scopes) {
+    const missing = missingScopes(scopes);
+    if (missing.length > 0) {
+      return { ok: false, detail: `The private app is missing ${missing.length === 1 ? "the scope" : "these scopes"}: ${missing.join(", ")}` };
+    }
+  }
+  /* The scope list is not readable for every token, and the custom deal
+     properties are the first write a push makes, so making them here is the
+     real test of the schema scope. Idempotent: a 409 is success. */
+  try {
+    await ensureDealProperties(token);
+  } catch (e) {
+    if (e instanceof CrmError && e.httpStatus === 403) {
+      return { ok: false, detail: `The private app is missing the scope: ${SCHEMA_SCOPE}` };
+    }
+    const message = e instanceof Error ? e.message : String(e);
+    return { ok: false, detail: message };
+  }
+  return { ok: true, detail: "HubSpot accepted the token." };
+}
+
+const SCHEMA_SCOPE = "crm.schemas.deals.write";
+
+/** What a push needs (CRM-103): read and write on the three objects, and deal property schemas. */
+export const REQUIRED_SCOPES = [
+  "crm.objects.companies.read",
+  "crm.objects.companies.write",
+  "crm.objects.contacts.read",
+  "crm.objects.contacts.write",
+  "crm.objects.deals.read",
+  "crm.objects.deals.write",
+  SCHEMA_SCOPE,
+] as const;
+
+/** The required scopes a token does not carry, in the order HubSpot's settings list them. */
+export function missingScopes(granted: readonly string[]): string[] {
+  const have = new Set(granted);
+  return REQUIRED_SCOPES.filter((s) => !have.has(s));
+}
+
+/**
+ * The scopes a private-app token carries, or null when HubSpot will not say.
+ * Never throws: an unreadable list falls back to the property write above.
+ */
+export async function tokenScopes(token: string): Promise<string[] | null> {
+  try {
+    const info = await request<{ scopes?: unknown }>(token, "POST", "/oauth/v2/private-apps/get/access-token-info", {
+      tokenKey: token,
+    });
+    return Array.isArray(info?.scopes) ? info.scopes.map(String) : null;
+  } catch {
+    return null;
   }
 }
 
@@ -170,7 +232,7 @@ interface SearchResponse {
 
 async function searchOne(
   token: string,
-  objectType: "companies" | "contacts",
+  objectType: "companies" | "contacts" | "deals",
   property: string,
   value: string,
 ): Promise<string | null> {
@@ -251,9 +313,8 @@ export async function upsertContact(token: string, input: CrmContactInput): Prom
 }
 
 /**
- * Always creates. There is no honest search key for a deal — see the file
- * header — so the caller (`sync_hubspot`) is responsible for checking
- * `external_ids` before calling this a second time for the same opportunity.
+ * Always creates. The caller (`sync_hubspot`) checks `external_ids`, then
+ * `findDealByEvidenceUrl`, before calling this for an opportunity.
  */
 export async function createDeal(token: string, input: CrmDealInput): Promise<CrmUpsertResult> {
   const properties: Record<string, string> = {
@@ -262,9 +323,56 @@ export async function createDeal(token: string, input: CrmDealInput): Promise<Cr
     huntloop_evidence_url: input.evidenceUrl,
   };
   if (input.score !== null) properties.huntloop_score = String(input.score);
+  /* CRM-102: a portal that requires a stage refuses a deal without one, as a
+     permanent 400. The first stage of the default pipeline is where a new
+     deal starts when a person makes it by hand. */
+  const start = await defaultDealStage(token);
+  if (start) {
+    properties.pipeline = start.pipeline;
+    properties.dealstage = start.stage;
+  }
 
   const created = await request<{ id: string }>(token, "POST", "/crm/v3/objects/deals", { properties });
   return { id: created.id, created: true };
+}
+
+/**
+ * The deal an earlier push made for this opportunity, found by the Huntloop
+ * link every pushed deal carries (CRM-101). That link is one per opportunity,
+ * so it is the search key a deal otherwise lacks: a push whose response was
+ * lost, or whose mapping write failed, adopts its deal instead of making a
+ * second one.
+ */
+export async function findDealByEvidenceUrl(token: string, evidenceUrl: string): Promise<string | null> {
+  return searchOne(token, "deals", "huntloop_evidence_url", evidenceUrl);
+}
+
+interface PipelineStage {
+  id?: string;
+  label?: string;
+  displayOrder?: number;
+}
+
+interface PipelinesResponse {
+  results?: Array<{ id?: string; label?: string; displayOrder?: number; stages?: PipelineStage[] }>;
+}
+
+/** The pipeline a new deal goes in, and its first stage. Pure, for tests. */
+export function firstStage(result: PipelinesResponse | null | undefined): { pipeline: string; stage: string } | null {
+  const pipelines = (result?.results ?? []).filter((p) => p.id);
+  const byOrder = <T extends { displayOrder?: number }>(a: T, b: T) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0);
+  const pipeline = pipelines.find((p) => p.id === "default") ?? [...pipelines].sort(byOrder)[0];
+  const stage = [...(pipeline?.stages ?? [])].filter((s) => s.id).sort(byOrder)[0];
+  return pipeline?.id && stage?.id ? { pipeline: pipeline.id, stage: stage.id } : null;
+}
+
+/** Null when the pipelines cannot be read; the deal is then created without a stage, as before. */
+export async function defaultDealStage(token: string): Promise<{ pipeline: string; stage: string } | null> {
+  try {
+    return firstStage(await request<PipelinesResponse>(token, "GET", "/crm/v3/pipelines/deals"));
+  } catch {
+    return null;
+  }
 }
 
 export async function updateDealHuntloopFields(token: string, dealId: string, input: CrmDealInput): Promise<void> {
@@ -294,10 +402,6 @@ export async function associate(
 
 interface DealReadResponse {
   properties?: { dealstage?: string; hs_is_closed?: string; hs_is_closed_won?: string };
-}
-
-interface PipelinesResponse {
-  results?: Array<{ label?: string; stages?: Array<{ id?: string; label?: string }> }>;
 }
 
 /**
@@ -339,7 +443,8 @@ export async function getStageLabels(token: string): Promise<Map<string, string>
   return labels;
 }
 
-export async function getDealStage(token: string, dealId: string): Promise<CrmDealStage | null> {
+/** `labels`: pass a map from `getStageLabels` when reading many deals, so it is fetched once (CRM-104). */
+export async function getDealStage(token: string, dealId: string, labels?: Map<string, string>): Promise<CrmDealStage | null> {
   try {
     const result = await request<DealReadResponse>(
       token,
@@ -349,11 +454,11 @@ export async function getDealStage(token: string, dealId: string): Promise<CrmDe
     const stageId = result.properties?.dealstage;
     if (!stageId) return null;
 
-    const labels = await getStageLabels(token);
+    const known = labels ?? (await getStageLabels(token));
 
     return {
       stageId,
-      stageLabel: labels.get(stageId) ?? null,
+      stageLabel: known.get(stageId) ?? null,
       isClosed: result.properties?.hs_is_closed === "true",
       isWon: result.properties?.hs_is_closed_won === "true",
     };

@@ -7,9 +7,9 @@
  * kind of undifferentiated list this product exists not to produce (§6: ten
  * excellent opportunities over a thousand weak leads). Syncing is triggered
  * per opportunity — a rep pushing the ones worth a CRM record — not as a bulk
- * export of every company Huntloop has ever seen. `schedule_syncs` (existing)
- * can fan this out on a cadence once that is wanted; nothing here assumes it
- * runs any way but one opportunity at a time.
+ * export of every company Huntloop has ever seen. A push runs one
+ * opportunity at a time; reading stages back for every pushed deal is
+ * `read_hubspot_stages`, once a day (CRM-104).
  *
  * ── Why a deal is only ever created once ──────────────────────────────────
  *
@@ -33,15 +33,17 @@ import {
   associate,
   createDeal,
   ensureDealProperties,
+  findDealByEvidenceUrl,
   getHubId,
   getDealStage,
   isNotFound,
   updateDealHuntloopFields,
   upsertCompany,
   upsertContact,
+  type CrmDealStage,
 } from "@huntloop/crm";
 import { decryptSecret } from "@huntloop/db";
-import { isSendableEmail, isVerifiedEmail } from "@huntloop/db/contact";
+import { isPlaceholderEmail, isSendableEmail, isVerifiedEmail } from "@huntloop/db/contact";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 import { refusesExchange } from "../firewall.ts";
@@ -127,8 +129,12 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
     .maybeSingle();
   const score = scoreRow ? (scoreRow as { score: number | null }).score : null;
 
-  const person = await loadPrimaryPerson(scope, opportunity.primary_person_id);
-  const email = person ? await loadEmail(scope, person.id) : null;
+  const primary = await loadPrimaryPerson(scope, opportunity.primary_person_id);
+  const contact = primary ? await loadContact(scope, primary.id) : null;
+  /* CRM-106: someone who bounced, opted out or is on the do-not-contact
+     list is not copied into another system. The deal and company still go. */
+  const person = contact?.suppressed ? null : primary;
+  const email = contact?.email ?? null;
 
   const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://app.huntloop.example";
   const evidenceUrl = `${site}/${slug}/opportunities/${opportunityId}`;
@@ -176,9 +182,17 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
       }
     }
     if (!dealId) {
-      const dealResult = await createDeal(token, dealInput);
-      dealId = dealResult.id;
-      created = true;
+      /* CRM-101: a push whose response timed out after HubSpot made the
+         deal, or whose mapping write failed, left a deal with no mapping.
+         Its Huntloop link finds it, so the retry adopts it. */
+      const adopted = await findDealByEvidenceUrl(token, evidenceUrl);
+      if (adopted) {
+        await updateDealHuntloopFields(token, adopted, dealInput);
+        dealId = adopted;
+      } else {
+        dealId = (await createDeal(token, dealInput)).id;
+        created = true;
+      }
       await linkExternal(scope, "opportunity", opportunityId, dealId);
     }
     /* CRM-001: on both branches. The v4 default-association PUT is
@@ -189,26 +203,7 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
     /* Read back the stage HubSpot has it in, and record it as evidence — see
        the file header for why this is a record, not a status overwrite. */
     const stage = await getDealStage(token, dealId);
-    if (stage) {
-      await scope.upsert(
-        "evidence",
-        {
-          subject_type: "opportunity",
-          subject_id: opportunityId,
-          /* The label when the portal gave us one, the raw id when it did
-             not. Never both, and never the id dressed up as a name: "stage
-             a1b2c3-4" is a sentence that looks like information and is not. */
-          claim: `HubSpot reports this deal is in stage "${stage.stageLabel ?? stage.stageId}"${stage.isClosed ? (stage.isWon ? " (closed won)" : " (closed lost)") : ""}.`,
-          kind: "fact",
-          confidence: "high",
-          reliability: "provider_attested",
-          source_url: hubId ? `https://app.hubspot.com/contacts/${hubId}/deal/${dealId}` : null,
-          observed_at: new Date().toISOString(),
-          field: "hubspot_stage",
-        },
-        { onConflict: "org_id,subject_type,subject_id,field,live_source_key", ignoreDuplicates: false },
-      );
-    }
+    if (stage) await recordDealStage(scope, opportunityId, dealId, hubId, stage);
 
     await scope.update("hubspot_connections", { last_synced_at: new Date().toISOString(), last_sync_error: null });
 
@@ -227,6 +222,38 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
     }
     return { ok: false, error: `sync_hubspot: ${message}` };
   }
+}
+
+/**
+ * HubSpot's stage for a deal, as one evidence row on the opportunity. Shared
+ * with the daily read-back (CRM-104); the upsert key keeps one row per deal.
+ */
+export async function recordDealStage(
+  scope: OrgScope,
+  opportunityId: string,
+  dealId: string,
+  hubId: string | null,
+  stage: CrmDealStage,
+): Promise<void> {
+  const { error } = await scope.upsert(
+    "evidence",
+    {
+      subject_type: "opportunity",
+      subject_id: opportunityId,
+      /* The label when the portal gave us one, the raw id when it did
+         not. Never both, and never the id dressed up as a name: "stage
+         a1b2c3-4" is a sentence that looks like information and is not. */
+      claim: `HubSpot reports this deal is in stage "${stage.stageLabel ?? stage.stageId}"${stage.isClosed ? (stage.isWon ? " (closed won)" : " (closed lost)") : ""}.`,
+      kind: "fact",
+      confidence: "high",
+      reliability: "provider_attested",
+      source_url: hubId ? `https://app.hubspot.com/contacts/${hubId}/deal/${dealId}` : null,
+      observed_at: new Date().toISOString(),
+      field: "hubspot_stage",
+    },
+    { onConflict: "org_id,subject_type,subject_id,field,live_source_key", ignoreDuplicates: false },
+  );
+  if (error) throw new CrmError(`evidence write failed: ${error.message}`, { reason: "failed", retryable: true });
 }
 
 interface PrimaryPerson {
@@ -258,16 +285,25 @@ async function loadPrimaryPerson(scope: OrgScope, personId: string | null): Prom
  * `email_not_unlocked@domain.com` matched and overwrote someone else's
  * contact. A verified address is preferred over an unverified one.
  */
-async function loadEmail(scope: OrgScope, personId: string): Promise<string | null> {
+async function loadContact(scope: OrgScope, personId: string): Promise<{ email: string | null; suppressed: boolean }> {
   const { data: points } = await scope
     .select("contact_points", "value, verification_status")
     .eq("person_id", personId)
     .eq("kind", "email")
     .limit(20);
   const rows = (Array.isArray(points) ? points : []) as { value: string; verification_status: string | null }[];
+  /* CRM-106: any real address of theirs on the suppression list (the
+     address or its domain, as `can_contact` decides) keeps the person out. */
+  for (const p of rows) {
+    if (isPlaceholderEmail(p.value)) continue;
+    const { data, error } = await scope.rpc("can_contact", { p_org: scope.orgId, p_email: String(p.value) });
+    if (error) throw new CrmError(`suppression check failed: ${error.message}`, { reason: "failed", retryable: true });
+    const row = (Array.isArray(data) ? data[0] : data) as { reason?: string } | null | undefined;
+    if (row?.reason === "suppressed") return { email: null, suppressed: true };
+  }
   const sendable = rows.filter((p) => isSendableEmail(p.value, p.verification_status));
   const best = sendable.find((p) => isVerifiedEmail(p.verification_status)) ?? sendable[0];
-  return best ? String(best.value) : null;
+  return { email: best ? String(best.value) : null, suppressed: false };
 }
 
 /** The HubSpot id this entity was last pushed as. A failed read throws (retryable). */

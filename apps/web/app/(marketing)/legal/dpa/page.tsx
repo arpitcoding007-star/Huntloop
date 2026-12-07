@@ -143,6 +143,12 @@ export default function DpaPage() {
           undue delay and will not answer it on the customer&rsquo;s behalf
           except to stop contact, which it may do immediately.
         </p>
+        <p>
+          Erasing a person in Huntloop does not delete them from a CRM the
+          customer connected, such as HubSpot: that is the customer&rsquo;s own
+          system, and the customer erases there. Huntloop never pushes a person
+          whose address is suppressed.
+        </p>
       </Section>
 
       {/* Art. 28(3)(f), Art. 33 */}

@@ -9,11 +9,15 @@
  */
 export {
   verifyHubspotToken,
+  REQUIRED_SCOPES,
+  missingScopes,
   getHubId,
   ensureDealProperties,
   upsertCompany,
   upsertContact,
   createDeal,
+  findDealByEvidenceUrl,
+  defaultDealStage,
   updateDealHuntloopFields,
   associate,
   getDealStage,
