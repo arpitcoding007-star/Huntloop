@@ -96,6 +96,8 @@ export function SourcesStep({ org }: { org: string }) {
   // two runs — the kind of thing that is invisible until the first real
   // invoice. `run` is also the retry handler, so a deliberate retry still
   // works.
+  // P1-7: recommendations come from the free catalog by default, so loading
+  // this screen spends nothing unless HUNTLOOP_SOURCES_MODEL=on.
   const started = useRef(false);
 
   const run = useCallback(async () => {

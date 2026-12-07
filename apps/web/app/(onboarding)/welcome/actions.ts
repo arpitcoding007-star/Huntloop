@@ -348,13 +348,14 @@ export async function quickStart(org: string): Promise<ActionResult<{ next: stri
   const icp = await saveIcp(s, payload);
   if (!icp.ok) return detail("icp");
 
-  /* Sources mirror the sources screen's defaults: every live recommendation
-     accepted. Anything else (no model, a refusal, a rate limit) saves none
-     and the scheduled search runs on the profile alone, which is exactly what
-     the sources screen would have produced after a failed recommendation. */
+  /* Sources mirror the sources screen's defaults: every real recommendation
+     accepted, from the catalog (`rules`, P1-3) or a model (`live`). An
+     illustration, a refusal or a rate limit saves none and the scheduled
+     search runs on the profile alone, which is exactly what the sources
+     screen would have produced after a failed recommendation. */
   const recommended = await recommendSourcesAction(s);
   const accepted =
-    recommended.result?.source === "live"
+    recommended.result && recommended.result.source !== "unconfigured"
       ? recommended.result.recommendations.map((r) => ({
           name: r.name,
           kind: r.kind,

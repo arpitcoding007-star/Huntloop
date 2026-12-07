@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AssistantIcon,
@@ -251,7 +251,9 @@ export function IcpStep({
   saved?: Fields | null;
 }) {
   const router = useRouter();
-  const [phase, setPhase] = useState<Phase>(saved ? "ready" : "loading");
+  /* P1-7: the step opens on the form, never on a model call. Drafting is one
+     click (`run`), so nobody is billed for opening a page. */
+  const [phase, setPhase] = useState<Phase>("ready");
   const [state, setState] = useState<DraftState>({});
   const [fields, setFields] = useState<Fields>(saved ?? EMPTY);
   const [reach, setReach] = useState<ReachState | null>(null);
@@ -268,12 +270,6 @@ export function IcpStep({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  /* Drafting costs a model call. StrictMode mounts effects twice in
-     development, and without this every visit would quietly bill for two runs
-     — invisible until the first real invoice. `run` doubles as the retry
-     handler, so a deliberate retry still works. */
-  const started = useRef(Boolean(saved));
-
   const run = useCallback(async () => {
     setPhase("loading");
     setState({});
@@ -286,12 +282,6 @@ export function IcpStep({
       setPhase("error");
     }
   }, [org]);
-
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    void run();
-  }, [run]);
 
   /* The reach count, debounced.
    *
@@ -454,12 +444,22 @@ export function IcpStep({
             Redraft from my website
           </Button>
         </div>
-      ) : (
+      ) : state.result ? (
         <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
           Drafted from your website. Every line says which sentence it came from.
           Correct anything that&rsquo;s wrong. This decides what counts as a good
           opportunity.
         </p>
+      ) : (
+        <div className="mt-1.5 flex max-w-2xl flex-wrap items-start gap-3">
+          <p className="max-w-lg flex-1 text-body leading-prose text-fg-muted">
+            Describe who you sell to below, or let Huntloop draft it from your
+            website (one AI run). This decides what counts as a good opportunity.
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => void run()}>
+            Draft it from my website
+          </Button>
+        </div>
       )}
 
       {state.result?.source === "unconfigured" && (
