@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cronSecret, sweep, tick, TICK_DEFAULTS } from "@huntloop/jobs";
+import { localProductionRefusal, localRunAgainstProduction } from "@huntloop/db/production-guard";
 import { monitorEngineTick } from "../../../../lib/engine-monitor";
 
 /**
@@ -65,6 +66,16 @@ async function run(request: NextRequest) {
        at, which is the same reasoning the org membership guard uses for its
        404-not-403 decision. */
     return new NextResponse("Not found", { status: 404 });
+  }
+
+  /* PROD-010: a laptop whose .env.local names the production project must not
+     run the engine against real customers' data. After the secret check, so
+     an unauthenticated caller still learns nothing about the deployment. */
+  if (localRunAgainstProduction()) {
+    return NextResponse.json(
+      { error: localProductionRefusal("run the engine") },
+      { status: 409, headers: { "cache-control": "no-store" } },
+    );
   }
 
   /* The sweepers, enqueued rather than called. They are jobs like any other,

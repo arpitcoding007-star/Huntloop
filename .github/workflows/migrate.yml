@@ -2,9 +2,15 @@ name: Migrate database
 
 # P1-6: migrations are applied by the pipeline, not pasted into the SQL editor.
 #
-# Runs on every push to main that touches a migration, and by hand. Applies
-# only what `public.schema_migrations` does not already list (see
-# packages/db/scripts/migrate.ts), each file in its own transaction.
+# Runs after CI passes on a push to main, and by hand. Applies only what
+# `public.schema_migrations` does not already list (see
+# packages/db/scripts/migrate.ts), each file in its own transaction, so a run
+# with nothing pending changes nothing.
+#
+# PROD-001 (audit pass 24): this used to run on the push itself, beside CI.
+# Migration 0093 reached production eight minutes before CI finished, and a
+# red or cancelled CI would not have stopped it. It now waits for CI to pass
+# on the same commit, and checks out exactly that commit.
 #
 # Needs, under Settings → Secrets and variables → Actions:
 #   Secret    DATABASE_URL         the production connection string (Supabase → Connect → session pooler)
@@ -14,9 +20,10 @@ name: Migrate database
 # Deliberately not part of CI: a pull request must never touch production.
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths: ["packages/db/migrations/**"]
   workflow_dispatch:
 
 concurrency:
@@ -29,10 +36,16 @@ permissions:
 
 jobs:
   migrate:
+    # A pull request's CI completes too; only a green CI for a push to main
+    # may touch production.
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The commit CI passed, not whatever main has moved on to since.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-node@v4
         with:

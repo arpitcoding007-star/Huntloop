@@ -39,6 +39,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { isProductionDatabase, supabaseProjectRef } from "../src/production-guard.ts";
 
 /* ── Environment ─────────────────────────────────────────────────────────── */
 
@@ -131,10 +132,9 @@ function arg(name: string, fallback: string): string {
  * this is the only project there is, which is exactly when it is easiest to
  * run this against it by accident. Override deliberately or not at all.
  */
-const PRODUCTION_REFS = new Set(["hnoycsbdddpmsivtmrws"]);
 const target = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-const targetRef = /^https:\/\/([a-z0-9]+)\.supabase\.co/.exec(target)?.[1] ?? "";
-if (PRODUCTION_REFS.has(targetRef) && !process.argv.includes("--i-know-this-is-production")) {
+const targetRef = supabaseProjectRef(target) ?? "";
+if (isProductionDatabase(target) && !process.argv.includes("--i-know-this-is-production")) {
   console.error(
     `\n✗ Refusing to seed ${targetRef}: that is the production Supabase project.\n` +
       `  Point apps/web/.env.local at a development or staging project instead.\n` +

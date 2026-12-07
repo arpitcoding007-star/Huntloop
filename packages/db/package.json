@@ -12,6 +12,7 @@
     "./rules": "./src/rules.ts",
     "./org-profile": "./src/org-profile.ts",
     "./icp": "./src/icp.ts",
+    "./production-guard": "./src/production-guard.ts",
     "./identity": "./src/identity.ts",
     "./contact": "./src/contact.ts",
     "./discovery": "./src/discovery.ts",

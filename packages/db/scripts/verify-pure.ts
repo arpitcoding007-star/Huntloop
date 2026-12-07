@@ -57,6 +57,13 @@ import {
 } from "../src/contact.ts";
 import { decryptSecret, encryptSecret, isEncryptionConfigured } from "../src/crypto.ts";
 import {
+  LOCAL_PRODUCTION_OVERRIDE,
+  isProductionDatabase,
+  localProductionRefusal,
+  localRunAgainstProduction,
+  supabaseProjectRef,
+} from "../src/production-guard.ts";
+import {
   EMPTY_FILTERS,
   canonicalFilters,
   describeFilters,
@@ -1016,6 +1023,41 @@ console.log("\nstyle — habits are counted, not guessed (0044)");
   const projOnly = await resolveAiContext(fake, { orgId: "o", userId: "u", task: "draft_icp", projectId: "j1", productId: "p1", override: "project" });
   expectEqual("project mode keeps the workspace note out and the project's product in", [projOnly.mode, [...projOnly.memoryIds].sort()], ["project", ["m-proj", "m-prod"].sort()]);
   expectEqual("project sits between workspace and product", narrower("project", "workspace"), "project");
+}
+
+/* ── PROD-010: a laptop pointed at production ─────────────────────────── */
+{
+  const PROD = "https://hnoycsbdddpmsivtmrws.supabase.co";
+  expectEqual("the ref is read from a Supabase URL", supabaseProjectRef(`${PROD}/`), "hnoycsbdddpmsivtmrws");
+  expectEqual("anything that is not a Supabase URL has no ref", supabaseProjectRef("https://example.com"), null);
+  expect("the production project is production", isProductionDatabase(PROD));
+  expect("another project is not", !isProductionDatabase("https://abcdefghijklmnop.supabase.co"));
+  expect("no URL at all is not production", !isProductionDatabase(undefined));
+  expect(
+    "a lookalike host is not production",
+    !isProductionDatabase("https://hnoycsbdddpmsivtmrws.supabase.co.evil.example"),
+  );
+  expect(
+    "a local process on the production project is refused",
+    localRunAgainstProduction({ NEXT_PUBLIC_SUPABASE_URL: PROD }),
+  );
+  expect(
+    "a Vercel deployment on the production project is not (that is production itself)",
+    !localRunAgainstProduction({ NEXT_PUBLIC_SUPABASE_URL: PROD, VERCEL_ENV: "production" }),
+  );
+  expect(
+    "a local process on a development project is not",
+    !localRunAgainstProduction({ NEXT_PUBLIC_SUPABASE_URL: "https://abcdefghijklmnop.supabase.co" }),
+  );
+  expect(
+    "the deliberate override lets one run through",
+    !localRunAgainstProduction({ NEXT_PUBLIC_SUPABASE_URL: PROD, [LOCAL_PRODUCTION_OVERRIDE]: "1" }),
+  );
+  expect(
+    "and only the exact value 1 counts as deliberate",
+    localRunAgainstProduction({ NEXT_PUBLIC_SUPABASE_URL: PROD, [LOCAL_PRODUCTION_OVERRIDE]: "true" }),
+  );
+  expect("the refusal names the fix", /development project/.test(localProductionRefusal("run the engine")));
 }
 
 console.log(

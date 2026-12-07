@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { VERSION } from "../../../lib/changelog.generated";
 import { lastSweepSeconds, oldestDueSeconds } from "@huntloop/jobs";
+import { localProductionRefusal, localRunAgainstProduction } from "@huntloop/db/production-guard";
 import { LATEST_MIGRATION, isProductionDeployment, probeSchema, supabaseEnv } from "../../../lib/schema";
 import {
   heartbeatBlocksHealth,
@@ -68,8 +69,16 @@ export async function GET() {
     heartbeat = heartbeatState(since);
   }
 
+  /* PROD-010: say so, loudly, when a local process is reading the production
+     database. The engine routes refuse to run in this state; health is where
+     a developer notices why. */
+  const localAgainstProduction = localRunAgainstProduction();
+
   const report = {
     environment: process.env.VERCEL_ENV ?? "local",
+    ...(localAgainstProduction
+      ? { warning: localProductionRefusal("run the engine or seed from here") }
+      : {}),
     version: VERSION,
     commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL?.trim() || null,
@@ -101,6 +110,7 @@ export async function GET() {
   };
 
   const ok =
+    !localAgainstProduction &&
     database === "complete" &&
     report.database.serviceKey &&
     report.jobs.cronSecret &&

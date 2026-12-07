@@ -46,9 +46,10 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 SUPABASE_SECRET_KEY=
 ```
 
-Then apply the migrations. The **Migrate database** workflow applies them on
-every push to `main` that touches one; by hand, paste them into the Supabase
-SQL editor in order, one file at a time.
+Then apply the migrations. The **Migrate database** workflow applies them to
+production after CI passes on a push to `main` (never before, and never from
+a pull request); by hand, paste them into the Supabase SQL editor in order,
+one file at a time.
 
 ```bash
 npm run db:doctor        # which migrations this project has ACTUALLY had applied

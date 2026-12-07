@@ -137,6 +137,22 @@ function check(phase, id, title, ok, sev, detail) {
     );
   }
 
+  // PROD-001 (pass 24): production's schema may only move after CI has
+  // passed on the same commit. A migrate workflow triggered by `push` runs
+  // beside CI, and 0093 reached production before its CI finished.
+  const migrate = read(".github/workflows/migrate.yml") ?? "";
+  check(
+    1,
+    "REPO-MIGRATE-AFTER-CI",
+    "The production migrate workflow runs only after CI succeeds",
+    /workflow_run:\s*\n\s*workflows:\s*\[CI\]/.test(migrate) &&
+      !/^\s{2}push:/m.test(migrate) &&
+      migrate.includes("workflow_run.conclusion == 'success'") &&
+      migrate.includes("workflow_run.head_sha"),
+    "fail",
+    "migrate.yml must trigger on workflow_run of CI, require success, and check out head_sha",
+  );
+
   // Every env var the code reads should be discoverable without reading code.
   const envExample = read(".env.example") ?? "";
   const referenced = new Set();

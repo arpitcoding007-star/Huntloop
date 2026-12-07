@@ -24,6 +24,7 @@ import { readFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { isProductionDatabase, runsOutsideVercel } from "../src/production-guard.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const migrationsDir = path.join(here, "..", "migrations");
@@ -210,6 +211,15 @@ const exposed = new Set(
 );
 
 console.log(`\nProject: ${new URL(url).host}\n`);
+/* PROD-010: reading production from a laptop is allowed (this report only
+   reads), but it should never be a surprise. */
+if (runsOutsideVercel() && isProductionDatabase(url)) {
+  console.log(
+    "  ⚠ This is the PRODUCTION project, read from a local machine. The seed\n" +
+      "    and the engine refuse to run here. Point apps/web/.env.local at a\n" +
+      "    development project for everyday work.\n",
+  );
+}
 
 let missing = 0;
 /* Printed in file order rather than list order, so a reader comparing this

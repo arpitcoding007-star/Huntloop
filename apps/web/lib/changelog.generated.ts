@@ -13,6 +13,19 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Fixed",
+        "entries": [
+          "**Releases.** Database migrations now run only after CI passes on the same commit. Until now they ran on any push that touched a migration, alongside CI rather than after it. (PROD-001)",
+          "**Local development.** The engine routes refuse to run, and the health check and `db:doctor` warn, when a local process points at the production database. Set `HUNTLOOP_I_KNOW_THIS_IS_PRODUCTION=1` to run against it on purpose. (PROD-010)"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.9",
     "date": "2026-12-06",
     "sections": [

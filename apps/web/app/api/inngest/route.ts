@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isInngestConfigured, sweep, tick, TICK_DEFAULTS } from "@huntloop/jobs";
+import { localProductionRefusal, localRunAgainstProduction } from "@huntloop/db/production-guard";
 import {
   hashSigningKey,
   INNGEST_REQ_VERSION,
@@ -83,6 +84,15 @@ export async function POST(request: NextRequest) {
        check failed, never the expected value. */
     return NextResponse.json(
       { name: "Error", message: verdict.reason },
+      { status: 500, headers: { ...PROTOCOL_HEADERS, "x-inngest-no-retry": "true" } },
+    );
+  }
+
+  /* PROD-010: the same refusal as the cron route. A local Inngest dev server
+     pointed at this app must not drive the engine against production. */
+  if (localRunAgainstProduction()) {
+    return NextResponse.json(
+      { name: "Error", message: localProductionRefusal("run the engine") },
       { status: 500, headers: { ...PROTOCOL_HEADERS, "x-inngest-no-retry": "true" } },
     );
   }
