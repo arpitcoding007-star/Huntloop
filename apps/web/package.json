@@ -1,6 +1,6 @@
 {
   "name": "@huntloop/web",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "author": "Chandra Mani Sharma",
   "private": true,
   "scripts": {

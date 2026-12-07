@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.10.0] – 2026-12-07
+
 ### Added
 - **Production is checked after every deploy and every hour.** A new workflow asks whether the home page and sign-in answer and whether the health check says the deployment is healthy, and names what is wrong when it is not. It is red today: production has no CRON_SECRET or encryption key, so the engine has never run. (TEST-103)
 - **CI drives the engine the way production does.** A new live test follows one prospect through the real tick: the engine drafts the email, waits for approval, sends it once through a simulated Gmail, keeps the sequence waiting for its next step, and stops it when the reply comes in. (TEST-104)
