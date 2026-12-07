@@ -2,6 +2,7 @@ import "server-only";
 import { pauseState } from "@huntloop/db/pause";
 import type { TenantClient } from "@huntloop/db";
 import { SCORECARD_DAYS, providerScorecard, type ProviderScore } from "../ops/provider-scorecard";
+import { summariseWebReading, type WebReadingSnapshot } from "../ops/web-reading";
 import { paged } from "./performance";
 
 /**
@@ -88,6 +89,13 @@ export interface OpsSnapshot {
   unreadable: string[];
   /** Operator pauses in force (PANEL-410). */
   pauses: { scope: "sends" | "ai" | "providers"; reason: string }[];
+  /**
+   * Reading the web (web-reading plan, phase 5): enabled sources whose page
+   * needs a browser and was not rendered, sources being rendered, and sources
+   * a site's robots.txt closes. Render calls and cache hits are in
+   * `providers` under `web.render`.
+   */
+  webReading?: WebReadingSnapshot;
 }
 
 /**
@@ -108,7 +116,7 @@ export async function opsSnapshot(
     (rows) => ({ rows, failed: false }),
     () => ({ rows: [] as ProviderScore[], failed: true }),
   );
-  const [health, dead, pressure, providers] = await Promise.all([
+  const [health, dead, pressure, providers, sources] = await Promise.all([
     db
       .from("job_health")
       .select("job_name, status, jobs, newest, oldest_due_seconds, exhausted")
@@ -132,6 +140,13 @@ export async function opsSnapshot(
       .select("provider, capability, calls, cache_hits, succeeded, failed, rate_limited, credits, p95_ms, last_failure_at")
       .eq("org_id", orgId)
       .order("calls", { ascending: false }),
+    db
+      .from("sources")
+      .select("id, name, config, last_error")
+      .eq("org_id", orgId)
+      .eq("is_enabled", true)
+      .is("deleted_at", null)
+      .limit(1000),
   ]);
 
   const scorecard = await scorecardRead;
@@ -142,6 +157,7 @@ export async function opsSnapshot(
       ["queue", pressure.error],
       ["providers", providers.error],
       ["scorecard", scorecard.failed],
+      ["web reading", sources.error],
     ] as const
   )
     .filter(([, e]) => e)
@@ -152,6 +168,7 @@ export async function opsSnapshot(
     unreadable,
     pauses,
     scorecard: scorecard.rows,
+    webReading: summariseWebReading((sources.data ?? []) as { id: unknown; name: unknown; config: unknown; last_error: unknown }[]),
     health: (health.data ?? []).map((row) => ({
       jobName: String(row.job_name),
       status: String(row.status),

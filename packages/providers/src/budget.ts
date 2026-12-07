@@ -27,6 +27,7 @@
  * saves a request while the other spends money.
  */
 import type { AdminClient } from "@huntloop/db/admin";
+import type { Capability } from "./contract.ts";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- see cache.ts */
 type Query = any;
@@ -71,6 +72,14 @@ export async function budgetAllows(
   };
 }
 
+/**
+ * The plan allowance a capability's spend counts against, when it is not
+ * `enrich` (0097). Names a kind of credit, never a vendor.
+ */
+export const LIMIT_METRIC: Partial<Record<Capability, string>> = {
+  "web.render": "render",
+};
+
 export interface Reservation extends BudgetState {
   /** Credits held against the counter until `settleReservation`. */
   reserved: number;
@@ -91,14 +100,34 @@ export async function reserveCredit(
   provider: string,
   /** HL-1605: what the call costs. 0052 holds all of it; 0050 could hold one. */
   credits = 1,
+  /**
+   * Which plan allowance caps this provider (0097): `render` for a renderer.
+   * Absent means `enrich`, the allowance every provider read before 0097.
+   */
+  limitMetric?: string,
 ): Promise<Reservation> {
   const cost = Math.max(1, Math.floor(credits));
   let held = cost;
-  let { data, error } = await (db.rpc as Query)("reserve_provider_credit", {
-    p_org: orgId,
-    p_provider: provider,
-    p_credits: cost,
-  });
+  let data: unknown = null;
+  let error: { code?: string | null; message: string } | null = null;
+  if (limitMetric) {
+    ({ data, error } = await (db.rpc as Query)("reserve_provider_credit", {
+      p_org: orgId,
+      p_provider: provider,
+      p_credits: cost,
+      p_metric: limitMetric,
+    }));
+  }
+
+  /* No metric, or a database before 0097 (no metric argument): the plan's
+     `enrich` allowance caps it, as it always did. */
+  if (!limitMetric || (error && isMissingFunction(error))) {
+    ({ data, error } = await (db.rpc as Query)("reserve_provider_credit", {
+      p_org: orgId,
+      p_provider: provider,
+      p_credits: cost,
+    }));
+  }
 
   /* A database at 0050 has the two-argument version: still atomic, but it
      holds one credit whatever the call costs. */

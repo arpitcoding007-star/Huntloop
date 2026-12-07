@@ -76,6 +76,41 @@ export async function adoptFeedAction(org: string, sourceId: string, feed: strin
   });
 }
 
+/**
+ * Allow or stop page rendering for one source (web-reading plan, phase 5).
+ * A source whose page is built in the browser is rendered on each scan by
+ * default, at one rendered-page credit a scan; this is the switch.
+ */
+export async function setSourceRenderingAction(org: string, sourceId: string, allowed: boolean): Promise<ActionResult<undefined>> {
+  const id = uuidSchema.safeParse(sourceId);
+  if (!id.success) return fail("That source reference isn't valid.");
+  return mutate(org, "setSourceRendering", async ({ db, orgId }) => {
+    const { data: source, error: readError } = await db
+      .from("sources")
+      .select("id, name, config")
+      .eq("id", id.data)
+      .eq("org_id", orgId)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (readError) return fail(`That source could not be read: ${readError.message}`);
+    if (!source) return fail("That source no longer exists.");
+    const config = (source.config ?? {}) as Record<string, unknown>;
+    const { error } = await db
+      .from("sources")
+      .update({ config: { ...config, render: allowed } })
+      .eq("id", id.data)
+      .eq("org_id", orgId);
+    if (error) return fail(`That source could not be changed: ${error.message}`);
+    revalidatePath(`/${org}/sources`);
+    return ok(
+      undefined,
+      allowed
+        ? "Page rendering is on for this source. Each scan uses one rendered-page credit."
+        : "Page rendering is off. Huntloop reads only what the page sends without a browser.",
+    );
+  });
+}
+
 export async function saveSourceAction(
   org: string,
   input: SourceInput,

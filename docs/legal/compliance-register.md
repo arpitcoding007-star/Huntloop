@@ -81,6 +81,7 @@ Also for counsel, outside the code:
 | F-16 | Terms had no termination section; DPA not referenced | Done |
 | F-17 | No periodic compliance review | Done: [compliance-loop.md](compliance-loop.md), `/compliance-audit` skill, LEGAL-* audit checks |
 | F-18 | Legal pages were hard-coded in robots, proxy, footer and audit separately | Done: `LEGAL_PAGES` is the single list; LEGAL-PAGES checks each has a gated page |
+| F-19 | Page rendering (web-reading plan, phase 4) adds **Firecrawl** as a sub-processor: it receives the URL of a public page, which can reveal which companies a workspace researches. US-only processing; its DPA and zero data retention are Enterprise-only; SOC 2 Type II renewal in progress (vendor security page, 7 Dec 2026). New third-party copy: `site_reads` (0095), 7 days | Done in code: `PROCESSORS` row, ROPA, off until `FIRECRAWL_API_KEY` is set; never pages behind a login; proxy pinned to `basic` and any page fetched through an enhanced proxy is discarded, so a site's refusal is never got around. **Owner/counsel: C-2 for Firecrawl before setting the key in production (Enterprise for a DPA, or accept the gap in writing); confirm the no-bypass stance** |
 
 ## Known product gaps that affect compliance
 

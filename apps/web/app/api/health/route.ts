@@ -100,6 +100,7 @@ export async function GET() {
       apollo: has("APOLLO_API_KEY"),
       enrichment: has("ENRICHMENT_API_KEY"),
       emailVerification: has("EMAIL_VERIFICATION_API_KEY"),
+      pageRendering: has("FIRECRAWL_API_KEY"),
       gmail: has("GOOGLE_CLIENT_ID") && has("GOOGLE_CLIENT_SECRET"),
       outlook: has("MICROSOFT_CLIENT_ID") && has("MICROSOFT_CLIENT_SECRET"),
       sentry: has("SENTRY_DSN") && has("NEXT_PUBLIC_SENTRY_DSN"),

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { FetchRefused, MAX_PDF_BYTES, UnreadableContent, extractDocument, politeFetch } from "@huntloop/jobs";
+import { FetchRefused, MAX_PDF_BYTES, UnreadableContent, extractDocument, politeFetch, renderPastedPage } from "@huntloop/jobs";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../lib/data/org";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
 import {
@@ -223,6 +223,7 @@ export async function ingestMemoryAction(
     let content = "";
     let sourceUrl: string | null = null;
     let sourceLabel: string | null = null;
+    let renderNote: string | null = null;
 
     if (value.sourceType === "url") {
       if (!value.url) {
@@ -237,7 +238,10 @@ export async function ingestMemoryAction(
       try {
         /* robots.txt and pacing first; a PDF is read too (web-reading plan). */
         const page = await politeFetch(value.url, { keepBytes: true, maxPdfBytes: MAX_PDF_BYTES });
-        const extraction = await extractDocument(page);
+        /* A page built in the browser is rendered once, when a renderer is
+           configured and the budget allows (web-reading plan, phase 4). */
+        const { extraction, reason } = await renderPastedPage(orgId, page, await extractDocument(page));
+        renderNote = reason;
         /* The extractor returns one document for a page and many for a feed.
            Joining them is right for a feed pointed at deliberately — somebody
            ingesting a changelog wants the entries — and the titles are kept so
@@ -258,13 +262,15 @@ export async function ingestMemoryAction(
         return fail("That page could not be read. Check the address, or paste the text instead.");
       }
 
-      if (!content) {
+      if (!content || (renderNote && content.length < 200)) {
         /* A page that fetched fine and yielded nothing is a real outcome — a
            JavaScript-rendered app, usually — and it must not become an empty
            memory that silently contributes nothing to every future prompt. */
         return fail(
-          "That page fetched, but there was no readable text in it. Sites that render " +
-            "in the browser often look like this. Paste the text instead.",
+          renderNote
+            ? `${renderNote} Paste the text instead.`
+            : "That page fetched, but there was no readable text in it. Sites that render " +
+                "in the browser often look like this. Paste the text instead.",
           { url: "No readable text." },
         );
       }

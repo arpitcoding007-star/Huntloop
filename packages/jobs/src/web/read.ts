@@ -13,6 +13,7 @@ import { fetchPage, type FetchedPage, type FetchOptions } from "../fetch.ts";
 import { htmlToMarkdown } from "./markdown.ts";
 import { paced } from "./pace.ts";
 import { pdfText, UnreadablePdf } from "./pdf.ts";
+import type { Renderer } from "./render.ts";
 import { assertRobotsAllow, robotsFor, type RobotsRules } from "./robots.ts";
 
 /** PDFs are larger than pages: filings and decks run to several megabytes. */
@@ -28,7 +29,7 @@ export interface ReadPage {
   text: string;
   publishedAt: string | null;
   contentHash: string;
-  /** Always "fetch" until the render provider exists (phase 4). */
+  /** "render": read through the `web.render` provider (phase 4), so a ledger row exists. */
   via: "fetch" | "render";
   /** A JavaScript shell we could not read without a browser. */
   needsBrowser: boolean;
@@ -58,6 +59,11 @@ export async function politeFetch(raw: string, options: PoliteOptions = {}): Pro
   const url = new URL(raw);
   const rules = options.ignoreRobots ? null : await assertRobotsAllow(raw, networkFetch);
   return paced(url.host, rules?.crawlDelay ?? null, () => networkFetch(raw, options));
+}
+
+/** Throws `RobotsRefused` unless robots.txt allows this URL, through the same fetcher as every read. */
+export function assertRobotsAllowed(raw: string): Promise<RobotsRules> {
+  return assertRobotsAllow(raw, networkFetch);
 }
 
 /** The site's robots.txt rules, through the same fetcher as every read. Null: unreachable. */
@@ -106,8 +112,8 @@ export class UnreadablePdfContent extends UnreadableContent {
 
 /**
  * A page that is a JavaScript application shell: almost no text, and the
- * markup of a client-rendered app. Phase 4 hands these to the render provider;
- * until then they are reported, never guessed at.
+ * markup of a client-rendered app. Handed to the render provider when one is
+ * configured and allowed (`render.ts`); otherwise reported, never guessed at.
  */
 export function looksLikeJavaScriptShell(html: string, text: string): boolean {
   if (text.replace(/\s+/g, " ").trim().length >= 200) return false;
@@ -121,10 +127,28 @@ export function looksLikeJavaScriptShell(html: string, text: string): boolean {
 export interface ReadOptions {
   timeoutMs?: number;
   maxBytes?: number;
+  /**
+   * Phase 4: when the page turns out to be a JavaScript shell, ask this to
+   * render it. Absent, or refused, the page comes back `needsBrowser`.
+   */
+  render?: Renderer | null;
 }
 
-/** One page, read politely, as text and Markdown. Throws `FetchRefused` / `UnreadableContent`. */
+/**
+ * One page, read politely, as text and Markdown. A JavaScript shell is
+ * rendered when `render` is given and allowed. Throws `FetchRefused` /
+ * `UnreadableContent`.
+ */
 export async function readPage(raw: string, options: ReadOptions = {}): Promise<ReadPage> {
+  const page = await fetchAndRead(raw, options);
+  if (!page.needsBrowser || !options.render) return page;
+  const rendered = await options.render(page.url);
+  /* Keep the shell's markup: callers that look for tags (`profile_company`)
+     find them in the scripts the shell loads, not in rendered Markdown. */
+  return rendered.page ? { ...rendered.page, html: page.html } : page;
+}
+
+async function fetchAndRead(raw: string, options: ReadOptions): Promise<ReadPage> {
   const page = await politeFetch(raw, {
     timeoutMs: options.timeoutMs,
     maxBytes: options.maxBytes ?? 2 * 1024 * 1024,

@@ -18,6 +18,7 @@ import { bareDomain } from "../gate.ts";
 import { absolute } from "../extract.ts";
 import { FetchRefused } from "../fetch.ts";
 import { politeFetch, readPage, robotsRules, type ReadPage } from "./read.ts";
+import type { Renderer } from "./render.ts";
 
 export const SITE_KINDS = ["pricing", "about", "customers", "careers", "security", "integrations", "blog", "contact"] as const;
 export type SiteKind = (typeof SITE_KINDS)[number];
@@ -76,7 +77,15 @@ export interface ReadSiteOptions {
   cache?: SiteCache | null;
   /** Injected for tests; defaults to the polite reader. */
   reader?: (url: string) => Promise<ReadPage>;
+  /**
+   * Phase 4: render JavaScript pages through the `web.render` provider, at
+   * most `MAX_RENDERED_PER_SITE` per read. Most of a company's site is
+   * static; the cap keeps a fully client-rendered site to a known cost.
+   */
+  render?: Renderer | null;
 }
+
+export const MAX_RENDERED_PER_SITE = 3;
 
 /** True when `host` is this site: the domain itself or one of its subdomains. */
 export function sameSite(host: string | null, domain: string): boolean {
@@ -89,7 +98,15 @@ export async function readSite(rawDomain: string, options: ReadSiteOptions = {})
   if (!domain) throw new FetchRefused(`${rawDomain} is not a domain Huntloop can read.`, false);
   const want = options.want?.length ? [...new Set(options.want)] : [...SITE_KINDS];
   const maxPages = Math.max(1, Math.min(options.maxPages ?? DEFAULT_SITE_PAGES, MAX_SITE_PAGES));
-  const reader = options.reader ?? ((url: string) => readPage(url));
+  let renders = 0;
+  const render: Renderer | null = options.render
+    ? async (url, opts) => {
+        if (renders >= MAX_RENDERED_PER_SITE) return { page: null, reason: `beyond the ${MAX_RENDERED_PER_SITE}-render cap for one site read`, billed: false };
+        renders++;
+        return options.render!(url, opts);
+      }
+    : null;
+  const reader = options.reader ?? ((url: string) => readPage(url, { render }));
 
   if (options.cache && !options.html) {
     const hit = await options.cache.get(domain, SITE_CACHE_DAYS).catch(() => null);
@@ -117,6 +134,8 @@ export async function readSite(rawDomain: string, options: ReadSiteOptions = {})
 
   /* 2. Candidates: the homepage's links, then the sitemap. */
   const candidates = new Set<string>(home.html ? linksOf(home.html, home.url, domain) : []);
+  /* A rendered homepage's links are in its Markdown; the shell's markup has none. */
+  if (home.via === "render") for (const url of markdownLinks(home.markdown, home.url, domain)) candidates.add(url);
   for (const url of await sitemapUrls(domain, home)) candidates.add(url);
 
   /* 3. The best candidate for each wanted kind. */
@@ -194,6 +213,12 @@ export function linksOf(html: string, base: string, domain: string): string[] {
     if (out.size >= 500) break;
   }
   return [...out];
+}
+
+/** Same-site links in Markdown (`[text](url)`), filtered like `linksOf`. */
+export function markdownLinks(markdown: string, base: string, domain: string): string[] {
+  const html = [...markdown.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)].map((m) => `<a href="${m[1]!.replace(/"/g, "%22")}">`).join("");
+  return linksOf(html, base, domain);
 }
 
 /** Lower is better; null when the path is not this kind. */

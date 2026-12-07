@@ -340,6 +340,44 @@ export function OpsBoard({
             </section>
           )}
 
+          {/* Reading the web (web-reading plan, phase 5): pages that need a
+              browser, pages being rendered, and pages a site's robots.txt
+              closes. Render calls and cache hits are in the providers panel
+              above, under web.render. */}
+          {snapshot.webReading && !snapshot.unreadable.includes("web reading") && (
+            <section aria-labelledby="web-reading-heading" className="space-y-3" data-testid="web-reading">
+              <SectionLabel>
+                <span id="web-reading-heading">Web reading</span>
+              </SectionLabel>
+              <p className="text-ui text-fg-muted">
+                <span className="hl-tabular">{snapshot.webReading.rendered}</span> source
+                {snapshot.webReading.rendered === 1 ? " is" : "s are"} read with page rendering ·{" "}
+                <span className="hl-tabular">{snapshot.webReading.needsBrowser.length}</span> need a browser and were not rendered ·{" "}
+                <span className="hl-tabular">{snapshot.webReading.robotsRefused.length}</span> closed by robots.txt
+              </p>
+              {(snapshot.webReading.needsBrowser.length > 0 || snapshot.webReading.robotsRefused.length > 0) && (
+                <Card flush>
+                  <CardBody>
+                    <List>
+                      {snapshot.webReading.needsBrowser.map((s) => (
+                        <li key={`b-${s.id}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-ui">
+                          <span className="text-fg">{s.name}</span>
+                          <span className="text-caption text-fg-muted">{s.note ?? "Needs a browser"}</span>
+                        </li>
+                      ))}
+                      {snapshot.webReading.robotsRefused.map((s) => (
+                        <li key={`r-${s.id}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-ui">
+                          <span className="text-fg">{s.name}</span>
+                          <span className="text-caption text-fg-muted">{s.error}</span>
+                        </li>
+                      ))}
+                    </List>
+                  </CardBody>
+                </Card>
+              )}
+            </section>
+          )}
+
           {result && <FormMessage result={result} />}
         </>
       )}

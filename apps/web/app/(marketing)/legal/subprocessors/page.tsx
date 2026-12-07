@@ -14,7 +14,7 @@ export default function SubprocessorsPage() {
   const when = { always: "Always", optional: "Where enabled", "customer-connected": "Only if you connect it" } as const;
 
   return (
-    <LegalPage title="Sub-processors" updated="6 December 2026">
+    <LegalPage title="Sub-processors" updated="7 December 2026">
       <Section title="Where your data is hosted">
         <p>
           The database is {HOSTING.database}. The application runs on{" "}

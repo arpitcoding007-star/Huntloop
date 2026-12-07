@@ -37,6 +37,8 @@ import {
   type ProviderCompany,
   type ProviderPerson,
   type ProviderResult,
+  type RenderedPage,
+  type RenderPageQuery,
   type VerificationStatus,
 } from "./contract.ts";
 import { ProviderRefused, callProvider } from "./call.ts";
@@ -318,6 +320,46 @@ export async function searchCompanySignals(
   });
 }
 
+/* ── web.render ────────────────────────────────────────────────────────── */
+
+/**
+ * A JavaScript page, rendered by a vendor's browser, as Markdown.
+ *
+ * The caller has already checked the URL (`assertFetchable`) and robots.txt:
+ * the vendor fetches from its own network, so our address guard cannot
+ * protect anything there, but the same URLs are refused either way.
+ *
+ * Cached for a day per org, keyed on the URL alone. `fresh` (a page-change
+ * scan) skips the read and still refreshes the cache. Only a readable answer
+ * is cached: a site's 403 or an empty render may be gone tomorrow.
+ */
+export async function renderPage(
+  ctx: CallContext,
+  query: RenderPageQuery,
+): Promise<ProviderResult<RenderedPage>> {
+  return withFallback(ctx, "web.render", (adapter) => {
+    const provider = adapter.name;
+    const run = adapter.renderPage;
+    if (!run) throw unsupported(provider, "web.render");
+
+    return callProvider<RenderedPage>({
+      db: ctx.db,
+      orgId: ctx.orgId,
+      capability: "web.render",
+      provider,
+      credits: adapter.credits?.["web.render"] ?? 1,
+      requestHash: requestHash("web.render", provider, { url: query.url }),
+      ttl: TTL["web.render"],
+      entity: ctx.entity ?? null,
+      skipCache: (ctx.refresh ?? false) || query.fresh,
+      run: () => run.call(adapter, query),
+      fromCache: (body) => body as RenderedPage,
+      toCache: (data) => data,
+      cacheable: (data) => (data.status === null || data.status < 400) && data.markdown.trim().length > 0,
+    });
+  });
+}
+
 function unsupported(provider: string, capability: Capability): ProviderRefused {
   return new ProviderRefused({
     provider,
@@ -354,6 +396,8 @@ export {
   type ProviderPerson,
   type ProviderResult,
   type RefusalReason,
+  type RenderedPage,
+  type RenderPageQuery,
   type VerificationStatus,
 } from "./contract.ts";
 

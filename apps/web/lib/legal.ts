@@ -309,6 +309,13 @@ export const PROCESSORS: Processor[] = [
     when: "optional",
   },
   {
+    name: "Firecrawl",
+    purpose: "Rendering public web pages that are built in the browser, when Huntloop cannot read them directly. Never pages behind a login, and never a site that refuses automated reading",
+    data: "The address of the public page, which can show which companies a workspace is researching. Processed in the United States",
+    evidence: "packages/providers/src/adapters/firecrawl.ts",
+    when: "optional",
+  },
+  {
     name: "Google (Gmail) / Microsoft (Outlook)",
     purpose: "Sending your outreach and syncing replies",
     data: "Message content and recipient addresses, through your own mailbox, under OAuth you grant and can revoke",

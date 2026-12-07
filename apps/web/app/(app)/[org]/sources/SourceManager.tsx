@@ -25,6 +25,7 @@ import type { SourceInput } from "./actions";
 import { describeYield, YIELD_DAYS } from "../../../../lib/sources/yield";
 import {
   adoptFeedAction,
+  setSourceRenderingAction,
   deleteSourceAction,
   restoreSourceAction,
   saveSourceAction,
@@ -514,6 +515,30 @@ function SourceRow({
         )}
         {source.lastError && (
           <p className="mt-1 text-caption text-fg-muted">{source.lastError}</p>
+        )}
+        {(source.rendering?.needsBrowser || source.rendering?.rendered) && (
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-caption text-fg-muted" data-testid="source-rendering">
+            <span>
+              {source.rendering.rendered
+                ? "Its page is built in the browser, so each scan renders it (one rendered-page credit)."
+                : source.rendering.renderNote ?? "This page is built in the browser. Huntloop can read it with page rendering, which uses credits."}
+            </span>
+            {canWrite && (
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={pending}
+                onClick={() =>
+                  start(async () => {
+                    const res = await setSourceRenderingAction(org, source.id, !source.rendering!.renderAllowed);
+                    onResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
+                  })
+                }
+              >
+                {source.rendering.renderAllowed ? "Stop rendering" : "Allow rendering"}
+              </Button>
+            )}
+          </div>
         )}
         {canWrite && (source.discoveredFeeds?.length ?? 0) > 0 && (
           <div className="mt-1 flex flex-wrap items-center gap-2 text-caption text-fg-muted">

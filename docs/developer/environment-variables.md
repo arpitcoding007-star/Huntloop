@@ -62,6 +62,7 @@ Use the **Transaction pooler** connection string for serverless.
 | `APOLLO_API_KEY` | Apollo | `company.search`, `company.enrich`, `person.search`, `person.match`, `company.signals` |
 | `ENRICHMENT_API_KEY` | Hunter | `person.match`: wins over Apollo when both are set |
 | `EMAIL_VERIFICATION_API_KEY` | ZeroBounce | `email.verify` |
+| `FIRECRAWL_API_KEY` | Firecrawl | `web.render`: JavaScript pages only, after robots.txt; capped by the plan's `render` allowance |
 
 {% hint style="warning" %}
 `.env.example`'s comment on `ENRICHMENT_API_KEY` still describes the **old**

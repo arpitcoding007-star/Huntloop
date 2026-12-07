@@ -11,7 +11,8 @@ import { htmlToMarkdown } from "../../src/web/markdown.ts";
 import { paced, resetPacing, setPacingSleepForTests } from "../../src/web/pace.ts";
 import { extractDocument, readPage, setWebFetcherForTests } from "../../src/web/read.ts";
 import { assertRobotsAllow, clearRobotsCache, isAllowed, parseRobots, RobotsRefused } from "../../src/web/robots.ts";
-import { readSite, scorePath, type SiteCache, type SitePage } from "../../src/web/site.ts";
+import { MAX_RENDERED_PER_SITE, readSite, scorePath, type SiteCache, type SitePage } from "../../src/web/site.ts";
+import { NEEDS_BROWSER_MESSAGE, markdownToText, setRendererForTests, type Renderer, type RenderResult } from "../../src/web/render.ts";
 import { ORG_A, expect, expectEqual, fakeClient } from "./harness.ts";
 
 /* ── A fake web ─────────────────────────────────────────────────────────── */
@@ -334,6 +335,120 @@ console.log("\nscan_source — a path robots.txt disallows is refused, permanent
   expect("the scan fails permanently", !outcome.ok && (outcome as { permanent?: boolean }).permanent === true, outcome);
   expect("the source row records the site's reason", failure !== undefined && /robots\.txt/.test(JSON.stringify(failure.payload)), calls.map((c) => `${c.verb}:${c.table}`));
   expect("the feed itself was never requested", !web.requested.includes("https://acme.co/members/feed.xml"));
+  setWebFetcherForTests(null);
+}
+
+console.log("\nphase 4 — a JavaScript shell is rendered when a renderer is allowed, never guessed at");
+
+{
+  expectEqual(
+    "rendered Markdown becomes the same kind of plain text extract() makes",
+    markdownToText("# Pricing\n\n- **Pro**: [$49](https://acme.co/buy) a month\n\n| Plan | Seats |\n|---|---|\n| Team | 10 |\n\n![logo](/l.png)"),
+    "Pricing\nPro: $49 a month\nPlan Seats\nTeam 10",
+  );
+
+  const renderedPage = (url: string, markdown: string): RenderResult => ({
+    page: { url, title: "Pricing", markdown, text: markdownToText(markdown), publishedAt: null, contentHash: `h:${markdown}`, via: "render", needsBrowser: false, truncated: false, html: null },
+    reason: null,
+    billed: true,
+  });
+
+  clearRobotsCache();
+  resetPacing();
+  const shell = '<html><head><title>App</title></head><body><div id="root"></div><script src="/a.js"></script><script src="https://js.hs-scripts.com/1.js"></script></body></html>';
+  const web = fakeWeb({
+    "https://spa.example/robots.txt": { status: 404 },
+    "https://spa.example/": { body: shell.replace("</body>", '<a href="/x">x</a></body>') },
+    "https://spa.example/pricing": { body: shell },
+    "https://spa.example/customers": { body: shell },
+    "https://spa.example/security": { body: shell },
+    "https://spa.example/careers": { body: shell },
+  });
+  setWebFetcherForTests(web.fetcher);
+
+  const asked: string[] = [];
+  const render: Renderer = async (url) => {
+    asked.push(url);
+    return url.endsWith("/")
+      ? renderedPage(url, "# Spa\n\n[Pricing](/pricing) [Customers](https://spa.example/customers) [Security](/security) [Careers](/careers) [Elsewhere](https://evil.example/pricing)")
+      : renderedPage(url, `# Page\n\nRendered text of ${url} that is long enough to read.`);
+  };
+
+  const page = await readPage("https://spa.example/pricing", { render });
+  expect("readPage hands a shell to the renderer and returns what it rendered", page.via === "render" && !page.needsBrowser && /Rendered text/.test(page.text), page);
+  expect("…keeping the shell's markup for callers that look for tags", /hs-scripts/.test(page.html ?? ""), page.html);
+
+  const refused = await readPage("https://spa.example/pricing", { render: async () => ({ page: null, reason: "no renderer", billed: false }) });
+  expect("a refused render leaves the page flagged needsBrowser", refused.needsBrowser && refused.via === "fetch", refused);
+
+  asked.length = 0;
+  const site = await readSite("spa.example", { want: ["pricing", "customers", "security", "careers"], render });
+  expect("a rendered homepage's Markdown links find the site's pages", site.pages.some((p) => p.kind === "pricing") && site.pages.some((p) => p.kind === "customers"), site.pages.map((p) => p.url));
+  expect("another site's link in the rendered Markdown is ignored", !asked.some((u) => u.includes("evil.example")), asked);
+  expect(`no more than ${MAX_RENDERED_PER_SITE} pages are rendered in one site read`, asked.length === MAX_RENDERED_PER_SITE, asked);
+  expect("the site is not reported as needing a browser once its homepage rendered", !site.needsBrowser);
+
+  /* scan_source: rendered fresh, stored, and the source says so. */
+  setRendererForTests(async (url, options) => {
+    asked.push(`${url}|fresh=${options?.fresh === true}`);
+    return renderedPage(url, "# Pricing\n\nStarter is $49 per seat each month, billed yearly, with every feature included and support.");
+  });
+  asked.length = 0;
+  {
+    const { client, calls } = fakeClient({
+      "select:sources": { data: { id: "s2", name: "Spa pricing", kind: "page", url: "https://spa.example/pricing", is_enabled: true, config: {} }, error: null },
+    });
+    const outcome = await HANDLERS.scan_source({
+      scope: new OrgScope(ORG_A, client),
+      payload: { sourceId: "s2" },
+      job: { id: "j", org_id: ORG_A, job_name: "scan_source" } as never,
+      now: new Date(),
+    });
+    const stored = (calls.find((c) => c.verb === "insert" && c.table === "source_documents")?.payload as Record<string, unknown>[] | undefined)?.[0];
+    const config = calls.find((c) => c.verb === "update" && c.table === "sources")?.payload as { config?: Record<string, unknown> } | undefined;
+    expect("the scan succeeds and reports the page as rendered", outcome.ok && (outcome as { result?: { rendered?: boolean } }).result?.rendered === true, outcome);
+    expect("a page source is rendered fresh: a diff against a cached copy is a diff against nothing", asked[0] === "https://spa.example/pricing|fresh=true", asked);
+    expect("the rendered text is what is stored and hashed", typeof stored?.content_hash === "string" && String(stored.content_hash).startsWith("h:"), stored);
+    expect("the source records that it was rendered", config?.config?.rendered === true && config.config.needs_browser === false && config.config.page_via === "render", config);
+  }
+
+  setRendererForTests(async () => ({ page: null, reason: NEEDS_BROWSER_MESSAGE, billed: false }));
+  {
+    const { client, calls } = fakeClient({
+      "select:sources": { data: { id: "s3", name: "Spa pricing", kind: "page", url: "https://spa.example/pricing", is_enabled: true, config: {} }, error: null },
+    });
+    const outcome = await HANDLERS.scan_source({
+      scope: new OrgScope(ORG_A, client),
+      payload: { sourceId: "s3" },
+      job: { id: "j", org_id: ORG_A, job_name: "scan_source" } as never,
+      now: new Date(),
+    });
+    const config = calls.find((c) => c.verb === "update" && c.table === "sources")?.payload as { config?: Record<string, unknown> } | undefined;
+    expect("with no renderer the scan still succeeds: rendering is never why a scan fails", outcome.ok, outcome);
+    expect("…and the source says the page needs a browser, in the plan's words", config?.config?.needs_browser === true && config.config.render_note === NEEDS_BROWSER_MESSAGE, config);
+  }
+
+  asked.length = 0;
+  setRendererForTests(async (url) => {
+    asked.push(url);
+    return renderedPage(url, "unused");
+  });
+  {
+    const { client, calls } = fakeClient({
+      "select:sources": { data: { id: "s4", name: "Spa pricing", kind: "page", url: "https://spa.example/pricing", is_enabled: true, config: { render: false } }, error: null },
+    });
+    await HANDLERS.scan_source({
+      scope: new OrgScope(ORG_A, client),
+      payload: { sourceId: "s4" },
+      job: { id: "j", org_id: ORG_A, job_name: "scan_source" } as never,
+      now: new Date(),
+    });
+    const config = calls.find((c) => c.verb === "update" && c.table === "sources")?.payload as { config?: Record<string, unknown> } | undefined;
+    expect("a source with rendering switched off is never sent to the renderer", asked.length === 0, asked);
+    expect("…and says rendering is off", config?.config?.needs_browser === true && /off/.test(String(config.config.render_note)), config);
+  }
+
+  setRendererForTests(null);
   setWebFetcherForTests(null);
 }
 

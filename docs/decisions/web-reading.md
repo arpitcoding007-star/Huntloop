@@ -6,7 +6,7 @@ description: >-
 
 # Reading the web: our fetcher plus Firecrawl for the hard cases
 
-> **Layer:** Internal · **Audience:** engineering, owner · **Status:** ✅ Accepted; phases 1–3 built (7 Dec 2026), 4–6 not started
+> **Layer:** Internal · **Audience:** engineering, owner · **Status:** ✅ Accepted; phases 1–6 built in code (7 Dec 2026). Rendering stays off until the owner sets `FIRECRAWL_API_KEY` and applies 0097
 
 ## The decision in one paragraph
 
@@ -178,6 +178,35 @@ Needed whether or not Firecrawl is ever turned on.
   `readSite` finds a careers page and `ats.ts` finds no board, record the
   careers page as a source the user can watch (a suggestion, never added
   silently, the same rule as `discoveredFeeds`).
+
+> **Built (7 Dec 2026): phases 4–6,** with audit pass 24's corrections
+> (`audit/pass-24/08_WEB_READING.md`). What differs from the text below:
+>
+> - **The adapter** (`packages/providers/src/adapters/firecrawl.ts`) calls
+>   `/v2/scrape` only, pins `proxy: "basic"` and **discards any page the
+>   vendor reports fetching through another proxy**, since the default `auto`
+>   mode would silently get past a 401/403/429. The site's own status is
+>   reported, so a 403 stays a refusal. `maxAge` is 0 for page-change scans
+>   and a day otherwise. Never `/extract` (removed by the vendor 10 Dec 2026),
+>   `/agent`, `/crawl` or JSON mode.
+> - **Shell detection** is `looksLikeJavaScriptShell` in `web/read.ts`
+>   (built with phase 2), not a separate `shell.ts`.
+> - **Rendering is a hook** (`web/render.ts`): `readPage`/`readSite` take a
+>   `render` option; `scan_source` and pasted links build one with
+>   `providerRenderer`. Each runs `assertFetchable` and robots.txt before the
+>   vendor is asked. A refused or failed render never fails a scan; the
+>   source records `needs_browser` and why.
+> - **Page-change baseline:** a page read a new way (shell → rendered or the
+>   reverse) starts a new fingerprint instead of reporting a change.
+> - **Plan allowance:** migration 0097 adds a `render` plan limit and a
+>   four-argument `reserve_provider_credit`; a renderer's spend counts against
+>   `render`, not `enrich`. Seeded at 50 / 2,000 / 20,000 for Free / Growth /
+>   Scale, an operator edit in `plans.limits`.
+> - **Settings → Data providers** does not exist as a screen; the health
+>   endpoint reports `pageRendering`, `npm run live-check` checks the key, and
+>   `/ops` shows `web.render` in the provider panels plus a Web reading panel.
+> - **Research jobs** are still on Claude's `web_fetch` (now with
+>   `allowed_callers: ["direct"]`); the 20-company comparison needs keys.
 
 ### Phase 4: Firecrawl for JavaScript pages only (M)
 

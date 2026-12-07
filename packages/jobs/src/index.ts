@@ -99,7 +99,17 @@ export {
 } from "./web/read.ts";
 export { RobotsRefused, isAllowed, parseRobots } from "./web/robots.ts";
 export { htmlToMarkdown } from "./web/markdown.ts";
-export { SITE_KINDS, readSite, type SiteKind, type SitePage, type SiteRead } from "./web/site.ts";
+export { MAX_RENDERED_PER_SITE, SITE_KINDS, readSite, type SiteKind, type SitePage, type SiteRead } from "./web/site.ts";
+/* Phase 4: JavaScript pages through the `web.render` provider. */
+export {
+  NEEDS_BROWSER_MESSAGE,
+  markdownToText,
+  providerRenderer,
+  renderPastedPage,
+  setRendererForTests,
+  type RenderResult,
+  type Renderer,
+} from "./web/render.ts";
 export { databaseSiteCache } from "./web/site-cache.ts";
 
 

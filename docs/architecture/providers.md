@@ -1,5 +1,5 @@
 ---
-description: The vendor seam. Six capabilities, three adapters, and the four layers that stop a surprise invoice.
+description: The vendor seam. Seven capabilities, four adapters, and the four layers that stop a surprise invoice.
 ---
 
 # Data providers
@@ -21,7 +21,7 @@ directory. **The test of whether this worked:** deleting `adapters/apollo.ts`
 should break the build in exactly one place, the registry.
 {% endhint %}
 
-## Six capabilities
+## Seven capabilities
 
 Not one `search()`, because they have different costs, cache lifetimes, failure
 meanings and vendors. A capability is the unit that is either configured or is
@@ -35,14 +35,26 @@ not.
 | `person.match` | 30 d | An address is stable while the person is in the role |
 | `email.verify` | 90 d | A mailbox that accepts mail today almost certainly will in three months |
 | `company.signals` | 48 h | The opposite end from `company.enrich`, deliberately. A hiring signal is only useful while it is current |
+| `web.render` | 24 h | A public page built in the browser, as Markdown. Shared by every caller in the org for a day; page-change scans pass `fresh` and skip it. The vendor bills its own cache hits, so this cache is the cost control |
 
-## Three adapters
+## Four adapters
 
 | Vendor | Env var | Capabilities |
 |---|---|---|
 | Apollo | `APOLLO_API_KEY` | `company.search`, `company.enrich`, `person.search`, `person.match`, `company.signals` |
 | Hunter | `ENRICHMENT_API_KEY` | `person.match` |
 | ZeroBounce | `EMAIL_VERIFICATION_API_KEY` | `email.verify` |
+| Firecrawl | `FIRECRAWL_API_KEY` | `web.render` |
+
+**`web.render` is used only for a JavaScript shell our own fetcher could not
+read** (`looksLikeJavaScriptShell`), after `assertFetchable` and robots.txt,
+by `scan_source` (fresh, on each scan of a shell page, unless the source's
+switch is off), `readSite` (at most 3 rendered pages per read) and pasted links
+in Memory and Exchange. The adapter pins `proxy: "basic"` and discards any page
+the vendor reports fetching through another proxy, reports the site's own
+status (a 403 stays a 403), and never calls `/extract`, `/agent`, `/crawl` or
+JSON mode. Its spend counts against the plan's `render` allowance, not
+`enrich` (0097). See [the web-reading decision](../decisions/web-reading.md).
 
 **When both Apollo and Hunter are configured, Hunter wins `person.match`.** It
 is the specialist, it is cheaper per lookup, and preferring it leaves Apollo's
@@ -163,7 +175,7 @@ flowchart LR
 | Layer | Table / function | Purpose |
 |---|---|---|
 | Cache | `provider_cache`, `prune_provider_cache()` | Per-capability TTL |
-| Budget | `provider_budget_state()`, `provider_accounts` | Per-org ceiling |
+| Budget | `provider_budget_state()`, `provider_accounts` | Per-org ceiling: the plan's `enrich` allowance, or `render` for a renderer (0097); an admin's account limit can only lower it |
 | Breaker | `provider_breakers` | Opens after repeated failure; refuses rather than hammers |
 | Ledger | `provider_calls`, `record_provider_call()` | Append-only: every call, outcome, credit count and latency |
 
@@ -195,11 +207,12 @@ one**: the epistemic rule broken inside a type definition.
 Domains are canonicalised by the adapter (`packages/db/src/identity.ts`) and
 set to `null` when unusable.
 
-## Known gap
+## Fallback
 
-The registry picks **one** provider per capability. There is no fallback chain:
-if Apollo refuses `company.enrich`, nothing tries a second vendor. Listed in
-[Technical debt](../status/README.md).
+Registration order is preference order, and `withFallback` in `index.ts` tries
+the next configured adapter after a refusal or a failure (never after an
+answer, empty included, and never after an operator pause). Today only
+`person.match` has two (Hunter, then Apollo).
 
 ## Related
 

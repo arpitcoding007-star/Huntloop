@@ -30,7 +30,8 @@ import { extractSignals, type ExtractedSignal } from "@huntloop/ai";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import { canonicalize, urlHash, UnreadableContent } from "../extract.ts";
 import { FetchRefused } from "../fetch.ts";
-import { extractDocument, MAX_PDF_BYTES, politeFetch } from "../web/read.ts";
+import { extractDocument, looksLikeJavaScriptShell, MAX_PDF_BYTES, politeFetch } from "../web/read.ts";
+import { providerRenderer } from "../web/render.ts";
 import { recordPageChange } from "../page-change.ts";
 import { enqueue } from "../queue.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
@@ -116,6 +117,42 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
     const message = e instanceof Error ? e.message : String(e);
     await scope.rpc("record_source_failure", { p_source: sourceId, p_error: message });
     return { ok: false, permanent: e instanceof UnreadableContent, error: message };
+  }
+
+  /* ── render, when the page is a JavaScript shell (phase 4) ─────────────
+     Pricing and careers pages are the main reason page sources exist, and
+     many are built in the browser. Rendered fresh on each scan (a diff
+     against a cached copy is a diff against nothing), unless the user
+     switched rendering off for this source. Never a reason the scan fails:
+     an unrendered shell is stored as before and the source says why. */
+  let renderPatch: Record<string, unknown> | null = null;
+  const only = extraction.format === "html" && extraction.documents.length === 1 ? extraction.documents[0]! : null;
+  if (only && looksLikeJavaScriptShell(page.body, only.text)) {
+    const sourceConfig = (source.config as Record<string, unknown> | null) ?? {};
+    if (sourceConfig.render === false) {
+      renderPatch = { needs_browser: true, render_note: "Page rendering is off for this source." };
+    } else {
+      const render = providerRenderer({ orgId: scope.orgId, entity: { type: "source", id: sourceId } });
+      const rendered = await render(page.url, { fresh: true });
+      if (rendered.page) {
+        extraction = {
+          ...extraction,
+          documents: [{
+            ...only,
+            url: rendered.page.url,
+            title: rendered.page.title ?? only.title,
+            text: rendered.page.text,
+            contentHash: rendered.page.contentHash,
+          }],
+        };
+        renderPatch = { needs_browser: false, rendered: true, render_note: null, rendered_at: ctx.now.toISOString() };
+      } else {
+        renderPatch = { needs_browser: true, rendered: false, render_note: rendered.reason };
+      }
+    }
+  } else if (only && (source.config as Record<string, unknown> | null)?.needs_browser) {
+    /* The page is readable again without a browser. */
+    renderPatch = { needs_browser: false, rendered: false, render_note: null };
   }
 
   /* ── store, deduplicated ───────────────────────────────────────────── */
@@ -236,7 +273,7 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
   await scope.rpc("record_source_success", { p_source: sourceId });
 
   const storedConfig = (source.config as Record<string, unknown> | null) ?? {};
-  let config = storedConfig;
+  let config = renderPatch ? { ...storedConfig, ...renderPatch } : storedConfig;
   let pageChanged = false;
 
   /* ML-12. A source that is one page is compared with its last reading:
@@ -244,8 +281,13 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
      would otherwise never be heard of again. See `page-change.ts`. */
   if (extraction.format === "html" && extraction.documents.length === 1) {
     const doc = extraction.documents[0]!;
-    const page = await recordPageChange(scope, { sourceId, config, url: doc.url, text: doc.text, now: ctx.now });
-    config = page.config;
+    /* A page read a new way (rendered after being a shell, or the reverse)
+       reads differently without having changed. Start a new baseline rather
+       than report the difference in method as a change on the page. */
+    const via = renderPatch?.rendered === true ? "render" : "fetch";
+    const baseline = (storedConfig.page_via ?? "fetch") === via ? config : { ...config, page_print: undefined };
+    const page = await recordPageChange(scope, { sourceId, config: baseline, url: doc.url, text: doc.text, now: ctx.now });
+    config = { ...page.config, page_via: via };
     pageChanged = page.recorded;
   }
 
@@ -270,6 +312,7 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
       companies,
       merged_evidence: merged,
       ...(pageChanged ? { page_changed: true } : {}),
+      ...(renderPatch ? { rendered: renderPatch.rendered === true, needs_browser: renderPatch.needs_browser === true } : {}),
       ...(skippedExtraction ? { extraction_skipped: skippedExtraction } : {}),
     },
   };

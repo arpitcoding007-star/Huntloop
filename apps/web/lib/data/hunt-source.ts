@@ -40,6 +40,13 @@ export interface HuntSource {
   url: string | null;
   /** Feeds its pages advertise, offered rather than adopted (PANEL-214). */
   discoveredFeeds?: string[];
+  /**
+   * Page rendering (web-reading plan, phase 5). `needsBrowser`: its page is
+   * built in the browser and the last scan could not render it. `rendered`:
+   * the last scan did, at one rendered-page credit. `renderAllowed`: the
+   * user's switch, on unless turned off. `renderNote`: why it was not rendered.
+   */
+  rendering?: { needsBrowser: boolean; rendered: boolean; renderAllowed: boolean; renderNote: string | null };
   isEnabled: boolean;
   recommendedBy: "system" | "user";
   status: SourceStatus;
@@ -293,6 +300,12 @@ function mapSource(
     discoveredFeeds: Array.isArray(row.config?.discovered_feeds)
       ? row.config.discovered_feeds.map(String).filter((u: string) => /^https?:\/\//.test(u))
       : [],
+    rendering: {
+      needsBrowser: row.config?.needs_browser === true,
+      rendered: row.config?.rendered === true,
+      renderAllowed: row.config?.render !== false,
+      renderNote: typeof row.config?.render_note === "string" ? row.config.render_note : null,
+    },
     isEnabled: Boolean(row.is_enabled),
     recommendedBy: row.recommended_by === "user" ? "user" : "system",
     status: (["ok", "degraded", "unavailable"] as const).includes(row.status)

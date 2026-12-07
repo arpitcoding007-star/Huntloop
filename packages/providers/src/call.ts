@@ -37,7 +37,7 @@ import {
 } from "./contract.ts";
 import { readCache, writeCache, type CacheTtl } from "./cache.ts";
 import { recordCall } from "./ledger.ts";
-import { breakerOpen, reserveCredit, settleReservation } from "./budget.ts";
+import { LIMIT_METRIC, breakerOpen, reserveCredit, settleReservation } from "./budget.ts";
 import { pauseState } from "@huntloop/db/pause";
 
 /**
@@ -193,7 +193,7 @@ export async function callProvider<T>(options: CallOptions<T>): Promise<Provider
   /* ── 5. budget ───────────────────────────────────────────────────────
      Reserved, not read (PROV-015): the check and the hold are one statement,
      so parallel lanes cannot each spend the last credit. */
-  const budget = await reserveCredit(db, orgId, provider, options.credits ?? 1);
+  const budget = await reserveCredit(db, orgId, provider, options.credits ?? 1, LIMIT_METRIC[capability]);
   if (!budget.allowed) {
     const meta = refusal(
       provider,

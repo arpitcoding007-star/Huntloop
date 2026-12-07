@@ -41,6 +41,8 @@ export const CAPABILITIES = [
   "person.match",
   "email.verify",
   "company.signals",
+  /** A page rendered in a browser, for JavaScript shells our fetcher cannot read (web-reading plan, phase 4). */
+  "web.render",
 ] as const;
 
 export type Capability = (typeof CAPABILITIES)[number];
@@ -301,6 +303,31 @@ export interface CompanySignalsResult {
   partial: boolean;
 }
 
+/* ── Rendering ─────────────────────────────────────────────────────────────
+ *
+ * One narrow job: a public page that is built in the browser, read as
+ * Markdown. Not crawling, not extraction to a schema, not getting past a site
+ * that refuses us. `readSite` and Claude do those, or nobody does.
+ */
+
+export interface RenderPageQuery {
+  url: string;
+  /**
+   * Ask the vendor not to serve its own cached copy. Page-change scans set
+   * it: a diff against yesterday's cache is a diff against nothing.
+   */
+  fresh: boolean;
+}
+
+export interface RenderedPage {
+  /** After redirects, as the vendor reports it. */
+  url: string;
+  title: string | null;
+  markdown: string;
+  /** The site's own HTTP status for the page. */
+  status: number | null;
+}
+
 /* ── The adapter ───────────────────────────────────────────────────────── */
 
 /**
@@ -344,6 +371,7 @@ export interface ProviderAdapter {
   matchPerson?(query: PersonMatchQuery): Promise<RawCall<ProviderPerson | null>>;
   verifyEmail?(email: string): Promise<RawCall<VerificationStatus>>;
   searchSignals?(query: CompanySignalsQuery): Promise<RawCall<CompanySignalsResult>>;
+  renderPage?(query: RenderPageQuery): Promise<RawCall<RenderedPage>>;
 }
 
 /**

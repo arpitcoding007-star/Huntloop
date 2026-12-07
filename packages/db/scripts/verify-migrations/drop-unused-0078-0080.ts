@@ -22,7 +22,8 @@ console.log("\n0079 — provider_budget_for_org is dropped");
       [name],
     );
   check("provider_budget_for_org is dropped", (await fn("provider_budget_for_org")) === 0, "the function still exists");
-  check("provider_budget_state is kept (every provider call checks it)", (await fn("provider_budget_state")) === 1, "the function is missing");
+  /* Two since 0097: the original (plan `enrich` allowance) and a three-argument overload that names the allowance. */
+  check("provider_budget_state is kept (every provider call checks it)", (await fn("provider_budget_state")) === 2, "expected the two-argument and the 0097 three-argument forms");
 }
 
 console.log("\n0080 — company_gaps is dropped and merges still work");

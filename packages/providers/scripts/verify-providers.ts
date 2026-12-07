@@ -26,7 +26,8 @@ import { apolloAdapter, employeeRanges } from "../src/adapters/apollo.ts";
 import { hunterAdapter } from "../src/adapters/hunter.ts";
 import { zerobounceAdapter } from "../src/adapters/zerobounce.ts";
 import { adapterFor, adaptersFor, configuredProviders, resetRegistryForTests } from "../src/registry.ts";
-import { matchPerson } from "../src/index.ts";
+import { matchPerson, renderPage } from "../src/index.ts";
+import { firecrawlAdapter } from "../src/adapters/firecrawl.ts";
 
 let failures = 0;
 let checks = 0;
@@ -724,6 +725,103 @@ console.log("\nzerobounce — every ambiguous status rounds down");
   globalThis.fetch = original;
 }
 
+console.log("\nfirecrawl — renders JavaScript pages, never past a site's refusal");
+{
+  const sent: Array<{ url: string; body: Record<string, unknown> | null; auth: string | null }> = [];
+  const answer = (payload: unknown, status = 200) =>
+    (async (input: string | URL | Request, init?: RequestInit) => {
+      sent.push({
+        url: String(input),
+        body: init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null,
+        auth: new Headers(init?.headers).get("authorization"),
+      });
+      return new Response(typeof payload === "string" ? payload : JSON.stringify(payload), { status });
+    }) as typeof fetch;
+
+  {
+    sent.length = 0;
+    const adapter = firecrawlAdapter(
+      "fc-test",
+      answer({ success: true, data: { markdown: "# Pricing\n\nPro is $49 a month.", metadata: { title: "Pricing", url: "https://acme.co/pricing", statusCode: 200, proxyUsed: "basic", creditsUsed: 1 } } }),
+    );
+    const result = await adapter.renderPage!({ url: "https://acme.co/pricing", fresh: false });
+    expectEqual("a rendered page comes back as Markdown with the site's status", [result.data.markdown.startsWith("# Pricing"), result.data.status, result.data.title, result.credits], [true, 200, "Pricing", 1]);
+    const body = sent[0]?.body ?? {};
+    expect("it calls the v2 scrape endpoint with the key as a bearer token", sent[0]?.url === "https://api.firecrawl.dev/v2/scrape" && sent[0]?.auth === "Bearer fc-test", sent[0]);
+    expectEqual("Markdown only, main content only", [body.formats, body.onlyMainContent], [["markdown"], true]);
+    expect("the proxy is pinned to basic: no enhanced retries past a 401/403/429", body.proxy === "basic", body);
+    expect("a normal render may use the vendor's day-old copy", body.maxAge === 24 * 60 * 60 * 1000, body);
+    await adapter.renderPage!({ url: "https://acme.co/pricing", fresh: true });
+    expect("a fresh render (page-change scans) asks for no cached copy", sent[1]?.body?.maxAge === 0, sent[1]?.body);
+  }
+
+  {
+    const adapter = firecrawlAdapter(
+      "k",
+      answer({ success: true, data: { markdown: "content behind bot protection", metadata: { statusCode: 200, proxyUsed: "stealth" } } }),
+    );
+    const thrown = await adapter.renderPage!({ url: "https://blocked.example/", fresh: false }).then(() => null, (e: unknown) => e);
+    expect("a page fetched through an enhanced proxy is discarded, not returned", thrown instanceof ProviderError && !thrown.retryable && /proxy/.test(thrown.message), thrown);
+  }
+
+  {
+    const adapter = firecrawlAdapter("k", answer({ success: true, data: { markdown: "Access denied", metadata: { statusCode: 403, proxyUsed: "basic" } } }));
+    const result = await adapter.renderPage!({ url: "https://refuses.example/", fresh: false });
+    expect("a site's own 403 is reported as a 403, not as content", result.data.status === 403, result.data);
+  }
+
+  {
+    const cases: Array<[number, (e: ProviderError) => boolean, string]> = [
+      [429, (e) => e.rateLimited, "a 429 is a rate limit"],
+      [402, (e) => !e.retryable && /credits/.test(e.message), "a 402 means the account is out of credits, not retryable"],
+      [401, (e) => !e.retryable && /key/.test(e.message), "a 401 is a rejected key"],
+      [500, (e) => e.retryable, "a 5xx is retryable"],
+      [408, (e) => e.retryable, "a 408 (the vendor's browser timed out) is retryable"],
+    ];
+    for (const [status, test, name] of cases) {
+      const thrown = await firecrawlAdapter("k", answer({ success: false, error: "x" }, status)).renderPage!({ url: "https://acme.co/", fresh: false }).then(() => null, (e: unknown) => e);
+      expect(name, thrown instanceof ProviderError && test(thrown), thrown);
+    }
+  }
+
+  {
+    const good = await firecrawlAdapter("k", answer({ success: true, data: { remainingCredits: 812 } })).verifyCredentials();
+    expect("verifyCredentials reads the free credit-usage endpoint and reports what remains", good.ok && /812/.test(good.detail), good);
+    const bad = await firecrawlAdapter("k", answer({ success: false, error: "Unauthorized" }, 401)).verifyCredentials();
+    expect("and says so when the key is rejected", !bad.ok, bad);
+  }
+
+  {
+    /* Through the public function: the cache and the plan allowance. */
+    const { db, calls } = fakeDb({ reserves: true });
+    const original = globalThis.fetch;
+    globalThis.fetch = answer({ success: true, data: { markdown: "Readable", metadata: { statusCode: 200, proxyUsed: "basic" } } });
+    const savedKey = process.env.FIRECRAWL_API_KEY;
+    process.env.FIRECRAWL_API_KEY = "k";
+    resetRegistryForTests();
+    const result = await renderPage({ db, orgId: ORG }, { url: "https://acme.co/", fresh: false });
+    expect("renderPage routes web.render to the configured renderer", result.meta.provider === "firecrawl" && result.data.markdown === "Readable", result.meta);
+    const reserve = calls.find((c) => c.table === "reserve_provider_credit")?.payload as Record<string, unknown> | undefined;
+    expect("its spend counts against the plan's render allowance, not enrich (0097)", reserve?.p_metric === "render", reserve);
+    expect("a readable render is cached for the org", calls.some((c) => c.table === "provider_cache" && c.verb === "upsert"));
+
+    const refused = fakeDb({ reserves: true });
+    globalThis.fetch = answer({ success: true, data: { markdown: "Forbidden", metadata: { statusCode: 403, proxyUsed: "basic" } } });
+    await renderPage({ db: refused.db, orgId: ORG }, { url: "https://refuses.example/", fresh: false });
+    expect("a refused page is not cached: tomorrow it may be readable", !refused.calls.some((c) => c.table === "provider_cache" && c.verb === "upsert"));
+
+    const fresh = fakeDb({ reserves: true, cache: { body: { url: "https://acme.co/", title: null, markdown: "old", status: 200 }, fetchedAt: new Date().toISOString() } });
+    globalThis.fetch = answer({ success: true, data: { markdown: "new", metadata: { statusCode: 200, proxyUsed: "basic" } } });
+    const freshResult = await renderPage({ db: fresh.db, orgId: ORG }, { url: "https://acme.co/", fresh: true });
+    expect("a fresh render skips the cache and pays for today's page", freshResult.data.markdown === "new" && freshResult.meta.outcome === "ok", freshResult.meta);
+
+    globalThis.fetch = original;
+    if (savedKey === undefined) delete process.env.FIRECRAWL_API_KEY;
+    else process.env.FIRECRAWL_API_KEY = savedKey;
+    resetRegistryForTests();
+  }
+}
+
 /* ════ The registry ══════════════════════════════════════════════════════ */
 
 console.log("\nregistry — nothing is configured until a key says so");
@@ -732,11 +830,13 @@ console.log("\nregistry — nothing is configured until a key says so");
     apollo: process.env.APOLLO_API_KEY,
     enrichment: process.env.ENRICHMENT_API_KEY,
     verify: process.env.EMAIL_VERIFICATION_API_KEY,
+    render: process.env.FIRECRAWL_API_KEY,
   };
 
   delete process.env.APOLLO_API_KEY;
   delete process.env.ENRICHMENT_API_KEY;
   delete process.env.EMAIL_VERIFICATION_API_KEY;
+  delete process.env.FIRECRAWL_API_KEY;
   resetRegistryForTests();
 
   // "No provider" is a normal deployment state, and every caller is written
@@ -751,6 +851,13 @@ console.log("\nregistry — nothing is configured until a key says so");
   expect("and person match, when it is the only option", adapterFor("person.match")?.name === "apollo");
   expect("and signals, the newest capability it serves", adapterFor("company.signals")?.name === "apollo");
   expect("but not verification, which it does not do", adapterFor("email.verify") === null);
+  expect("and page rendering stays off until its own key is set", adapterFor("web.render") === null);
+
+  process.env.FIRECRAWL_API_KEY = "k";
+  resetRegistryForTests();
+  expectEqual("the render key serves web.render and nothing else", configuredProviders().filter((c) => c.provider === "firecrawl").map((c) => c.capability), ["web.render"]);
+  delete process.env.FIRECRAWL_API_KEY;
+  resetRegistryForTests();
 
   process.env.ENRICHMENT_API_KEY = "k";
   resetRegistryForTests();
@@ -823,6 +930,8 @@ console.log("\nregistry — nothing is configured until a key says so");
   else process.env.ENRICHMENT_API_KEY = saved.enrichment;
   if (saved.verify === undefined) delete process.env.EMAIL_VERIFICATION_API_KEY;
   else process.env.EMAIL_VERIFICATION_API_KEY = saved.verify;
+  if (saved.render === undefined) delete process.env.FIRECRAWL_API_KEY;
+  else process.env.FIRECRAWL_API_KEY = saved.render;
   resetRegistryForTests();
 }
 

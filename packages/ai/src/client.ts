@@ -135,6 +135,11 @@ export function createAnthropicClient(): ModelClient {
               max_uses: 5,
               max_content_tokens: 20_000,
               allowed_domains: request.fetchDomains,
+              /* Only the model calls it, never code execution. Without this,
+                 the 20260209 tool's dynamic filtering makes the request
+                 ineligible for zero data retention (audit pass 24, file 08).
+                 Huntloop gives the model no code tool, so nothing is lost. */
+              allowed_callers: ["direct"] as Array<"direct">,
             },
           ]
         : undefined;

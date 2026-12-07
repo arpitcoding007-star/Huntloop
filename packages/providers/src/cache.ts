@@ -77,6 +77,11 @@ export const TTL: Record<Capability, CacheTtl> = {
   "person.match": 30 * 24 * 60 * 60 * 1000,
   "email.verify": 90 * 24 * 60 * 60 * 1000,
   "company.signals": 48 * 60 * 60 * 1000,
+  /* 24h. A rendered page is reused by every caller in the org that asks
+     within a day: the scan, the profile and a pasted link cost one render.
+     The vendor charges for its own cache hits too, so this cache is the
+     real cost control. Page-change scans pass `fresh` and skip it. */
+  "web.render": 24 * 60 * 60 * 1000,
 };
 
 /**

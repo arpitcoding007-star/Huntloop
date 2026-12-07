@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import { apolloAdapter } from "../packages/providers/src/adapters/apollo.ts";
 import { hunterAdapter } from "../packages/providers/src/adapters/hunter.ts";
 import { zerobounceAdapter } from "../packages/providers/src/adapters/zerobounce.ts";
+import { firecrawlAdapter } from "../packages/providers/src/adapters/firecrawl.ts";
 import { createAnthropicClient, MODELS } from "@huntloop/ai";
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -154,6 +155,28 @@ if (!zbKey) {
       const r = await zb.verifyEmail!("valid@example.com");
       if (r.data !== "deliverable") throw new Error(`expected deliverable for the sandbox address, got ${r.data}`);
       return `sandbox address → ${r.data}`;
+    });
+  }
+}
+
+/* ── Firecrawl (web.render) ──────────────────────────────────────────── */
+const fcKey = key("FIRECRAWL_API_KEY");
+if (!fcKey) {
+  report("firecrawl", "credentials", "skip", "FIRECRAWL_API_KEY not set");
+} else {
+  const fc = firecrawlAdapter(fcKey);
+  await attempt("firecrawl", "credentials", async () => {
+    const v = await fc.verifyCredentials();
+    if (!v.ok) throw new Error(v.detail);
+    return v.detail;
+  });
+  if (spend) {
+    // One credit. A static page, so the basic proxy reads it; the check is
+    // that the pinned request shape is accepted and the proxy stays basic.
+    await attempt("firecrawl", "render (1 credit)", async () => {
+      const r = await fc.renderPage!({ url: "https://example.com/", fresh: true });
+      if (!r.data.markdown.trim()) throw new Error(`rendered, but the Markdown is empty (site status ${r.data.status ?? "unknown"})`);
+      return `example.com → ${r.data.markdown.length} characters, site status ${r.data.status ?? "?"}, ${r.credits} credit(s)`;
     });
   }
 }

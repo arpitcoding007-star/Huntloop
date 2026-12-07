@@ -36,6 +36,8 @@
  *   ENRICHMENT_API_KEY           person.match  (Hunter — the existing name,
  *                                kept so no deployment breaks)
  *   EMAIL_VERIFICATION_API_KEY   email.verify  (ZeroBounce)
+ *   FIRECRAWL_API_KEY            web.render    (Firecrawl; JavaScript pages
+ *                                only, see adapters/firecrawl.ts)
  *
  * When both Apollo and Hunter are configured, Hunter wins `person.match`. It
  * is the specialist, it is cheaper per lookup, and preferring it leaves
@@ -46,6 +48,7 @@
  */
 import type { AdminClient } from "@huntloop/db/admin";
 import { apolloAdapter } from "./adapters/apollo.ts";
+import { firecrawlAdapter } from "./adapters/firecrawl.ts";
 import { hunterAdapter } from "./adapters/hunter.ts";
 import { zerobounceAdapter } from "./adapters/zerobounce.ts";
 import { CAPABILITIES, type Capability, type ProviderAdapter } from "./contract.ts";
@@ -80,6 +83,7 @@ function build(): Map<Capability, ProviderAdapter[]> {
   const apolloKey = process.env.APOLLO_API_KEY?.trim();
   const enrichmentKey = process.env.ENRICHMENT_API_KEY?.trim();
   const verifyKey = process.env.EMAIL_VERIFICATION_API_KEY?.trim();
+  const renderKey = process.env.FIRECRAWL_API_KEY?.trim();
 
   const register = (adapter: ProviderAdapter) => {
     for (const capability of adapter.capabilities) {
@@ -92,6 +96,7 @@ function build(): Map<Capability, ProviderAdapter[]> {
   if (enrichmentKey) register(hunterAdapter(enrichmentKey));
   if (apolloKey) register(apolloAdapter(apolloKey));
   if (verifyKey) register(zerobounceAdapter(verifyKey));
+  if (renderKey) register(firecrawlAdapter(renderKey));
 
   return map;
 }
