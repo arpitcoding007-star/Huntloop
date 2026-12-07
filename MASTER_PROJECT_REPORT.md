@@ -14,7 +14,7 @@
 |---|---|
 | Audit date | 7 December 2026 |
 | Repository | `W:\work-backup\Huntloop` (GitHub, **public**), branch `main` |
-| Local HEAD | `7718073` "feat(web): Firecrawl page rendering for JavaScript pages, behind web.render (migration 0097)". **One commit ahead of `origin/main`, not pushed** |
+| Local HEAD | Was `7718073` (Firecrawl `web.render`, migration 0097) when the audit started. By the time it finished, a concurrent session had added `a65eae9` (careers-page source suggestions; research can read the site first, behind a flag), `02ea8c8` (test fix) and `51f3ac5` (`web.search` capability with an **Exa** adapter: one plain-language search per new discovery run, a plan `search` allowance seeded in 0097). **Four commits ahead of `origin/main`, none pushed.** Uncommitted and in progress at the end: `0098_ai_spend_ceiling.sql` (a money-based AI spend ceiling, i.e. AI-105) with edits to `schema.ts`, `doctor.ts` and `verify-migrations.ts`. Sections below written before these commits say "not built" for `web.search` and careers suggestions. Read this row as the correction: both are **built in code, unpushed, off until keys and migration 0097 are applied** |
 | `origin/main` / production | `e41b368` "feat(db): enforce the per-company contact cap…" (migration 0096), version **0.8.0** |
 | Working tree | **Not clean.** Uncommitted edits in `CHANGELOG.md`, `packages/ai/src/{client,index,task}.ts`, `packages/ai/src/tasks/research-company.ts`, `packages/ai/scripts/verify-tasks.ts`, `packages/jobs/scripts/verify-jobs/company-research.ts`, `packages/jobs/src/handlers/fetch-company-signals.ts`. They add careers-page source suggestions and let research reuse pages Huntloop already read (`fetchMaxUses`, `suppliedPages`). Another session appears to be editing these files right now. This report describes them as **in progress, uncommitted** |
 | Production probe | `GET https://huntloop.pro/api/health` on 7 Dec 2026, read-only (result in §10.1) |
@@ -254,7 +254,9 @@ Only things that do not need the engine or a vendor key:
 | Item | State |
 |---|---|
 | Firecrawl `web.render` (web-reading phases 4–6) | Committed locally (`7718073`), not pushed; migration 0097 waits for the owner's go-ahead |
-| Careers-page source suggestions; research reusing pages Huntloop already read (cutting Claude `web_fetch` use) | Uncommitted edits in the working tree (§0) |
+| Careers-page source suggestions; research reusing pages Huntloop already read (cutting Claude `web_fetch` use) | Committed during the audit as `a65eae9` (behind a flag), unpushed |
+| `web.search` via Exa (open-web company discovery, candidates only; each read on its own site before anything is claimed) | Committed during the audit as `51f3ac5`, unpushed; needs an Exa key and 0097 |
+| AI spend ceiling in money (AI-105), migration 0098 | Uncommitted, in progress at the end of the audit |
 | Pixel-art companion | Exists (`_companion/Companion.tsx`); the owner said on 6 Dec it will be recreated. Do not invest in the current one |
 
 ### 3.6 Planned but not implemented
@@ -262,7 +264,7 @@ Only things that do not need the engine or a vendor key:
 | Item | Source |
 |---|---|
 | Billing (Stripe or removal) | Decision #1 |
-| `web.search` (Exa or similar) for discovery from the open web | memory note, `docs/decisions/web-reading.md` |
+| ~~`web.search` (Exa) for discovery from the open web~~ | Built during the audit (`51f3ac5`, unpushed). See §3.5 |
 | Champion job-change tracking (ML-3) | owner-actions |
 | Person detail page (UX-102); full-name contact search (UX-103) | pass 24 |
 | Score ageing (FLOW-002); `resolve_entity` everywhere (FLOW-003) | pass 24 P2 |
@@ -696,7 +698,7 @@ Never used, on purpose: Firecrawl `/extract` (removed by the vendor 10 Dec 2026,
 
 ### 6.3 Untapped capabilities and alternatives
 
-- **`web.search`** (Exa, or Firecrawl search) to discover companies from the open web, beyond Apollo's index. Planned, not built.
+- **`web.search`** (Exa) to discover companies from the open web, beyond Apollo's index. **Built during this audit** (`51f3ac5`, unpushed): one plain-language search per new discovery run, candidates only, never people search, counted against a plan `search` allowance.
 - **Batches API** for background research and qualification (−50%).
 - **Change monitoring on tracked companies' key pages** (pricing, careers, product). Page-change fingerprints exist for sources; extending them to every live opportunity would turn monitoring into a trigger feed.
 - **Careers-page sources** (uncommitted work in progress) to read hiring signals without Apollo credits.
@@ -1375,3 +1377,351 @@ sequenceDiagram
 | Long lists | Opportunities capped with a notice; imports at 1,000 rows; activity export 50,000 | — |
 | Destructive actions | ConfirmButton (4 s); Sources remove has Undo; Privacy uses type-to-confirm | — |
 
+---
+
+## 8. How the systems connect
+
+### 8.1 Connected workflows ✅
+
+- Onboarding → ICP → discovery query → discovery → research → scoring → opportunities → Needs you → campaign → drafts → Inbox approval → send → reply sync → Needs you, demand, outcomes → learning → rules and memory → scoring.
+- Sources → scans → triggers and evidence → scoring; competitor mentions → competitors → battlecards → drafts and findings.
+- Overrides, edits and rejections → personal preferences and rule suggestions → AI context.
+- Exchange intro → seller opportunity (firewalled).
+- Every AI call → `ai_runs` → AI spend; every provider call → `provider_calls` → scorecard.
+- Usage counters → quotas → Plan & usage, and notifications at 80/100%.
+
+### 8.2 Disconnected or one-way
+
+| Gap | Effect | Ref |
+|---|---|---|
+| Nothing drives the engine in production | Every background stage is dormant | JOBS-001/002 |
+| HubSpot is push-only; no scheduled read-back | Rep stage changes never return; no source-of-truth table | CRM-104, decisions #2–3 |
+| `resolve_entity` only after Apollo discovery | Duplicates from scans, imports, Analyze and prospecting | FLOW-003 |
+| Score ageing | A "Hot" verdict from an old trigger never decays without new evidence | FLOW-002 |
+| `purge_contact_data` handler has no producer | Erasure runs synchronously via RPC instead; the job is orphaned | §4.7 |
+| Reports and most loaders ignore the project switcher | Projects don't fully scope analytics | master-loop report |
+| Exchange off switch closes screens, not tables | Data plane reachable while "off" | SEC-006 |
+| Mailboxes have no owner | A removed member's mailbox keeps sending | master-loop report (owner decision) |
+| Billing ↔ plans | Plans displayed and enforced, nothing can be bought | Decision #1 |
+| CI ↔ Vercel deploys | Code deploys don't wait for CI (migrations now do) | PROD-001 partial ❓ |
+
+### 8.3 Duplicate or overlapping functionality
+
+- Claude `web_fetch` and Huntloop's own reader both read company sites (research and qualify fetch the same pages). The uncommitted work starts merging them.
+- Product and ICP editors appear under both Learn → Business knowledge and Settings (one editor each; two entry points, by design).
+- The Updates feed and the Needs-you queue overlap for join requests and intros (both act inline).
+- `COMMAND.md`, `HUNTLOOP_MASTER_SYSTEM_GUIDE.md`, `docs/product/features.md`, the encyclopedia and the audit feature inventories are overlapping descriptions that drift (§9.5).
+
+### 8.4 Manual processes that should be automated
+
+- Moderation of Exchange reports (operator SQL by design; no platform-admin role).
+- Removing two-step factors for a locked-out user (operator).
+- Kill switch (SQL).
+- Engine monitoring (no Sentry, no failed-tick alert, no post-deploy smoke).
+- Migrations wait for the owner to say "push".
+- Release notes are generated, but the legal pages and copy approvals are manual.
+
+---
+
+## 9. History, plans and decisions
+
+### 9.1 Timeline ✅ (Git)
+
+| When | Milestone |
+|---|---|
+| 10–12 Aug 2026 | Monorepo, design system, Command Center, first AI tasks (`research_company`, `recommend_sources`, `qualify_opportunity`). The decision log says Huntloop is a *second draft* of an earlier reference system whose weighted scoring was never used. That system is not in this repo |
+| Aug–Sep 2026 (94 commits) | Core schema 0001–0036: identity, ICP and evidence, companies and opportunities, outreach, providers, discovery, competitors, contacts v2, outreach safety, compliance, research requests. Vercel cron added, then removed (Hobby limit) |
+| Oct 2026 (15) | v0.1.0 (8 Oct): daily loop (0037 activity ledger), discovery backpressure, demand, assistant, personal learning (K-phases) |
+| Nov 2026 (185) | Security and integrity passes (0046–0058), **Exchange** built 23–24 Nov (0059–0069), audit passes 15–22, docs consolidation (26 Nov, tag `pre-cleanup`), v0.2.0. Owner decision 29 Nov: work directly on `main`, no PRs |
+| 1–3 Dec | v0.3–0.5: notifications (0073), MFA enforcement (0077), learning experiments and guardrails (0081–0082), redesign plan approved 3 Dec (`design/redesign/APPROVAL.md`) |
+| 4–6 Dec | Projects layer chosen (option A) and built (0090–0092); objectives, assistant runs, saved lists, instructions (0083–0087); home v2 → tour hero; master-loop runs ML-41–63; v0.6–0.7.9 |
+| 7 Dec | Pass 24 audit → P0/P1 fixes (0094 project privacy, CI-gated migrations, local→prod guard, AI schema, deadlines and provenance, contact cap 0096); web reading phases 1–3 (0095, v0.8.0); Firecrawl phases 4–6 (0097, unpushed) |
+
+### 9.2 Changes in direction
+
+- **Lead tool → evidenced-opportunity tool** (from the start: no leads table).
+- **Seller-only → two-sided** (Exchange, 19–24 Nov), then paused behind a flag pending counsel.
+- **Eight-step onboarding → two screens + setup when needed** (redesign, 3 Dec).
+- **Single workspace context → projects inside workspaces** (4 Dec).
+- **Cron on Vercel → GitHub schedule stopgap → recommend Inngest or Vercel Pro** (still unresolved).
+- **Claude `web_fetch` only → own polite reader + Firecrawl for JS pages** (7 Dec).
+- **Pricing on the home page → removed** (30 Nov, onboarding first).
+- **Hero designs:** several rejected → tour hero (6 Dec).
+
+### 9.3 Architectural decisions (accepted; full log in `docs/decisions/README.md`)
+
+| Decision | Rejected alternative | Why |
+|---|---|---|
+| Queue is a Postgres table | SQS, Inngest step functions | Transactional with the data, backed up with it, visible in SQL |
+| At-least-once, idempotent handlers | Pretend exactly-once | Avoids duplicate emails by design |
+| No Inngest SDK | Durable step functions | One definition of outstanding work |
+| No public REST API yet | Versioned API | No consumer |
+| RLS is the boundary; 404 not 403 | Middleware tenancy | Bypass-proof; no slug leaks |
+| AI package never touches the DB | — | No second path around RLS |
+| Own fetcher + Firecrawl for JS only | Headless browser; all-Firecrawl | Cost, politeness, control |
+| Opportunity, not lead; 8 dimensions, no weights; rules can't touch dimensions; unknown ≠ 0 | Composite weighted score | Don't present invented arithmetic as fact |
+| Never guess an email | Pattern guessing | Bounces land on the customer's domain |
+| Autonomy ladder; draft-and-stop at 0–1 | On/off automation | Safety |
+| HubSpot stage = evidence | Two-way sync | Open decision #2 |
+| Bring your own mailbox | Shared infrastructure | Consequences stay with the sender |
+| Single-vendor CRM | CRM abstraction | No premature abstraction |
+| Mechanical checks over style guides | Docs-only conventions | Survives deadlines |
+| PGlite isolation suite | Hosted test project | Always runs |
+| Server-side analytics only; CSP report-only first | posthog-js, Session Replay; enforcing CSP immediately | Bundle size, privacy; safe rollout |
+| Cache before budget | Budget before cache | Never deny already-paid data |
+| Suppressions survive erasure (hashed) | Delete everything | Otherwise the person becomes contactable again |
+| Projects are a layer (option A) | Separate workspaces | Shared suppressions, mailboxes, team |
+| No platform-admin role; Exchange moderation in SQL | In-app admin | A security decision on its own |
+
+### 9.4 Unfinished, deferred and abandoned
+
+- **Unfinished:** §3.3 / §3.6.
+- **Deferred:** SSO/SCIM, passkeys, Slack, LinkedIn/call steps, round-robin, third-party intent, champion tracking, Exchange monetisation and verified buyers.
+- **Abandoned:** §3.8.
+- **Outstanding recommendations from pass 24 (P2/P3, not done):** DB tests for 0089–0091 and harness roles (DB-002/003); migration checksums (DB-004); SEC-003/004/005/006; provenance on score pill, "What they do" and trigger chip (TRUST-001–003, AI-109); score ageing; `resolve_entity` everywhere; HubSpot hardening and read-back; money-denominated provider ceilings and Apollo shape guards (PROV-101–105); shell and loader performance (PERF-101–105); post-deploy smoke and failed-tick alert (TEST-103/104); stray Vercel project and preview env (owner); person page and full-name search (UX-102/103); divider lines in app screens (UX-101, the owner's design rule); AI spend in money (AI-105).
+
+### 9.5 Conflicting or outdated documentation ✅ (found in this audit)
+
+| Document | Says | Code says |
+|---|---|---|
+| `COMMAND.md` §1.1.3 (sidebar) | Rails Home / Hunt / Engage / Learn / Exchange / Company / Team / Operate / Settings | **Home / Discover / Contacts / Outreach / Pipeline / Learn / Exchange / Settings** (`lib/navigation/registry.ts`). Team and Operate moved under Settings; labels "Research a company", "Import a list", "Searches & sources", "Drafts & campaigns", "Conversations" |
+| `COMMAND.md` §0.1 | 21 protected workspace sections | 25 (adds contacts, exchange, updates, whats-new) |
+| `COMMAND.md` §8.1 | Mailboxes have "no disconnect control" | `disconnectMailboxAction` is wired in `OutreachManager.tsx` (COMMAND §14.2 itself says it was closed) |
+| `COMMAND.md` §7.2 | "Rows are not clickable (no company detail page exists)" | `/companies/[id]` exists and rows link to it |
+| `COMMAND.md` §4.7 | Review "Connect a mailbox" → `/{org}/settings` | → `/{org}/outreach` |
+| `COMMAND.md` | No coverage of `/contacts`, `/contacts/lists`, `/settings/overview`, `/settings/usage`, `/settings/mailboxes`, `/settings/sending`, `/settings/projects`, `/assistant/*` subpages, `/learn/experiments`, `/memory/settings`, `/find` | They exist (documented here from code) |
+| `docs/status/README.md` | Production 0.5.0 / `a0f7d65` / schema 0092; audit pass 22 as latest | Production 0.8.0 / `e41b368` / 0096; pass 24 is latest |
+| `docs/product/plans-and-quotas.md` body | Only seats and AI runs enforced | Its own banner and the code: five metrics checked |
+| `docs/decisions/README.md` | "Firecrawl is not yet added"; `scripts/audit.mjs` "40 checks" | Firecrawl adapter committed (unpushed); check count not re-counted ❓ |
+| `apps/web/.../contacts/lists`, `assistant/preferences`, `assistant/settings` page comments | Migrations 0086 / 0087 "not applied yet" | Production schema is complete through 0096, so these comments are stale or the pages detect the columns at runtime ❓ |
+| Audit finding IDs | IDs such as FLOW-002, SEC-005, TRUST-001 refer to *different* findings in different passes | A code comment citing an ID is not evidence that pass 24's finding of that ID is fixed |
+| `docs/OPERATIONS.md`, `.env.example` | Still carry older reasoning (cron middle state, key sniffing) | Noted in the decision log as stale |
+
+---
+
+## 10. Production readiness
+
+### 10.1 Deployment state ✅ (7 Dec 2026)
+
+```text
+GET https://huntloop.pro/api/health →
+ok:false · production:true · version 0.8.0 · commit e41b368 · siteUrl https://huntloop.pro
+database: host hnoycsbdddpmsivtmrws.supabase.co · schema complete · requiredMigration 0096 · serviceKey true
+jobs: queue ok · heartbeat never · cronSecret false · inngest false
+credentialEncryption false
+integrations: anthropic, apollo, enrichment, emailVerification, gmail, outlook, sentry, posthog, email = all false
+```
+
+- **GitHub Actions:** CI green on `e41b368`, `04ff5be` and `506dd75`; one cancelled CI (`830b116`) superseded by the next push; Release and Migrate ran after CI. **Engine tick: every scheduled run failed** (latest 7 Dec 04:10Z, earlier 6 Dec 22:58Z, 16:45Z, 07:50Z, 00:14Z: hours apart, not 5 minutes).
+- **Local HEAD:** `7718073` (0097) is ahead and unpushed. The working tree has uncommitted edits.
+
+### 10.2 Functional vs non-functional in production
+
+- **Functional:** public site, auth (❓ not exercised), onboarding screens, workspace CRUD, imports, settings, privacy tools, health, CI/CD.
+- **Non-functional:** everything that needs the engine, AI, data vendors, mail, CRM, email or monitoring (§3.2).
+
+### 10.3 Security posture
+
+**Strong:** RLS everywhere, aal2 in RLS, encrypted tokens, fenced untrusted input, CSRF-safe sign-out, safe redirects, no cross-tenant path found.
+
+**Open:**
+
+- SEC-003–006, DB-002.
+- **The public repository** contains internal audits, findings and plans. The owner must decide whether it stays public.
+- Branch protection without required checks; deploys not gated on CI.
+- CSP report-only.
+- Turnstile off.
+- Local `.env.local` historically pointed at production (guard now in code; a separate development project still needs creating).
+
+### 10.4 Technical debt and data quality
+
+- Debt is low by code hygiene (no TODOs, mechanical checks) but high in documentation volume and drift.
+- **Data quality risks:**
+  - Duplicates outside Apollo discovery.
+  - No score ageing.
+  - Facts now checked against what was read, but quotes in research (as opposed to qualification) are checked only by page ❓.
+  - Vendor responses lack shape guards (PROV).
+
+### 10.5 Performance, scalability, infrastructure
+
+See §4.11. The real bottleneck is the engine driver (GitHub schedule every few hours; Hobby daily cron). Supabase region vs `syd1` is unverified (latency risk).
+
+### 10.6 Missing configuration (owner)
+
+`CRON_SECRET` (Vercel + GitHub) · `HUNTLOOP_URL=https://huntloop.pro` · engine driver (Inngest or Vercel Pro) · `ANTHROPIC_API_KEY` · `APOLLO_API_KEY` · `ENRICHMENT_API_KEY` · `EMAIL_VERIFICATION_API_KEY` · `MAILBOX_ENCRYPTION_KEY` · Google and Microsoft OAuth clients · `RESEND_API_KEY` + `EMAIL_FROM` · `SENTRY_DSN` (+ alert rule) · PostHog key · `WORKSPACE_PURGE_DAYS` · `PUBLIC_RESEARCH_ENABLED` + daily limit · `FIRECRAWL_API_KEY` (after pushing 0097) · Supabase email templates and Google provider · Turnstile · remove unused `STRIPE_*` · delete the stray Vercel project · a separate dev Supabase project.
+
+### 10.7 Testing gaps
+
+No live-vendor tests (by design until keys exist; `npm run live-check` and `docs/operations/first-live-run.md` are ready) · no post-deploy smoke · harness REVOKE blind spot · migrations 0089–0091 untested · signed-in browser coverage only in the isolated live suite.
+
+### 10.8 Operational cost (estimate)
+
+About $25 per 25-company/50-contact run, about 80% AI. Recurring: about 375 Apollo credits/month for 25 live companies (signals); about $0.055 per later sequence step; re-qualification at most daily per company. Free plan's provider ceiling (25 credits) cannot finish one run (about 76–80 Apollo credits). Vendor prices per credit are not recorded in the repo. Hosting: Vercel (Hobby vs Pro is open decision #6), Supabase plan ❓.
+
+### 10.9 Legal, privacy, compliance
+
+- Ten legal pages built and gated on 15 facts (`docs/legal/HANDOFF.md`). Lawyer review advised.
+- GDPR lawful basis per market (decision #4), with an LIA drafted. Default retention policy (#5).
+- DPAs with every subprocessor (Anthropic, Apollo, Hunter, ZeroBounce, Resend, Sentry, PostHog, Supabase, Vercel, Firecrawl: Enterprise-only, US-only).
+- Exchange: Huntloop is probably a controller; counsel needed (EX-*).
+- Incident roles to name.
+- CAN-SPAM / PECR mechanics are built (postal address, one-click unsubscribe, suppression).
+- Unattended sending (autonomy ≥3) needs a legal view.
+- Compliance register: `docs/legal/compliance-register.md`.
+
+### 10.10 Known bugs (open, code-side)
+
+FLOW-002 score ageing · FLOW-003 duplicates · TRUST-001–003 unlabelled decision surfaces · AI-105 spend not in money · PROV-102 Free plan cannot finish a run · CRM-101–106 · SEC-003–006 · DB-002–004 · PERF-101–105 · UX-101–103 · mailbox owner on member removal · pending intros remain after a request is removed (Exchange) · ML-49 shared address moves to whoever was enriched last (parked). Source: pass 24 `03_FINDINGS.md`, master-loop report; status re-checked against the CHANGELOG only.
+
+---
+
+## 11. Remaining work and roadmap
+
+### 11.1 Confirmed existing plans (from pass 24 `06_PLAN.md`, owner actions, decision logs)
+
+| # | Item | Status | Purpose | Priority | Depends on | Value | Complexity | Risk | Acceptance criteria |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Switch the engine on (secret, apex URL, driver) | Owner | Run anything in the background | P0 | — | Critical | XS | Spend starts. Set Firecrawl and AI caps first | `/api/health` heartbeat recent; tick runs ≥ every 5 min; `/ops` shows claimed jobs |
+| 2 | Add AI key, run the AI-01 live check | Owner + code | Prove 21 tasks against the real API | P0 | 1 | Critical | S | Schema or deadline surprises | `npm run live-check` green; first-live-run checklist done; `ai_runs` succeeded rows |
+| 3 | Separate dev database | Owner | Stop local writes to production | P0 | — | High | S | — | Local health shows a non-production host |
+| 4 | Data keys + mailbox OAuth + encryption key + Resend | Owner | Discovery, contacts, sending, email | P0/P1 | 1, 2 | Critical | S | Deliverability and compliance | One full loop: discover → draft → approve → send → reply classified |
+| 5 | Sentry, PostHog, failed-tick alert, post-deploy smoke | Owner + code | See failures | P1 | — | High | S–M | — | A forced failure alerts within minutes |
+| 6 | Legal facts + lawyer review | Owner | Publish legal pages; sign-up agreement | P1 | — | High | — | Liability | `legalIsComplete()` true; footer links visible |
+| 7 | Billing decision and implementation | Owner, then code | Take money | P1 | 6 | High | M–L | Pricing vs AI cost (AI-105) | Checkout, webhooks, plan changes reflected in `plans` / usage |
+| 8 | AI spend ceiling in money (AI-105), provider ceilings in money (PROV-102) | Code | Unit economics | P1 | — | High | M | — | A workspace stops at a $ limit; Free plan completes one run |
+| 9 | Score ageing (FLOW-002) | Code | Priorities that decay | P2 | 1 | Medium | M | Rescore cost (no model call now) | A 120-day-old trigger lowers freshness on schedule |
+| 10 | `resolve_entity` everywhere (FLOW-003) | Code | No duplicates | P2 | — | Medium | M | Merge errors | Import, scan, Analyze, prospecting all produce merge candidates |
+| 11 | Provenance on score pill, "What they do", trigger chip | Code | Keep the "every claim has a source" promise | P2 | — | Medium | M | — | Each surface shows kind, source and date |
+| 12 | HubSpot hardening + read-back + source-of-truth table | Code + decision #2/#3 | Real CRM fit | P2 | decisions | Medium | M | Overwrites | Idempotent deals; scheduled read-back records stage as evidence |
+| 13 | SEC-003/004/005/006, DB-002–004 | Code | Close intra-tenant gaps; test permissions | P2 | — | Medium | S each | — | Harness asserts REVOKEs; Exchange tables closed when off |
+| 14 | Performance PERF-101–105 | Code | Fast shell | P2 | data | Medium | M | — | Workspace page floor < 150 ms server time |
+| 15 | Person page, full-name search | Code | Contacts usability | P2 | — | Medium | M | — | `/contacts/[id]` with history; "Jane Doe" finds Jane Doe |
+| 16 | Push 0097 + Firecrawl key + cost comparison | Owner + code | JS-page reading | P2 | 1 | Medium | S | DPA, cost | Rendered pages counted against `render`; no proxy-bypassed page stored |
+| 17 | Autonomy semantics (ML-5), table columns (ML-37), free-mail list (ML-43), mailbox ownership | Owner decisions + code | Clarity and safety | P2 | — | Medium | S–M | — | Each level documented and enforced distinctly |
+| 18 | Exchange launch decisions + counsel, then Phase 0 demand test | Owner | Second side of the market | P3 | 6 | Potentially high | L | Legal, liquidity | EX decisions recorded; demand test results; flag on in one category |
+| 19 | Assistant write tools in phases (O-6) | Code | Co-pilot that acts | P3 | 2 | High | L | Wrong actions | Every action proposed, approved, logged in `assistant_runs` |
+| 20 | Pixel companion rebuild | Design + code | Brand and help | P3 | — | Low–Med | M | — | Owner-approved new companion |
+
+### 11.2 Newly identified in this audit (recommendations)
+
+| Item | Why | Priority | Acceptance |
+|---|---|---|---|
+| Decide what happens to `purge_contact_data` (wire it as the erasure path, or delete it) | Orphaned handler; the erasure path is synchronous | P2 | Either a producer exists and erasure retries, or the handler is gone |
+| Regenerate `COMMAND.md` §1 and the status page from code (registry + health) | Docs drift is the biggest knowledge-transfer risk | P2 | A script fails CI when the nav table differs from the registry |
+| Make audit finding IDs globally unique (prefix with pass, e.g. `P24-FLOW-002`) | IDs collide across passes | P3 | New findings carry pass-scoped IDs |
+| Move internal audits and strategy out of the public repository (or make it private) before launch | Exposes known weaknesses | P1 | Repo private, or `audit/` moved |
+| Run the first-run (onboarding) stages with real keys before any marketing | Activation is the product's first impression | P1 | A new workspace sees ≥3 real opportunities within 5 minutes |
+| A spend dashboard in money per workspace before billing | Pricing depends on it | P1 | `/analytics` shows $ with a vendor price table |
+
+---
+
+## 12. Innovation and unexplored opportunities (recommendations, not plans)
+
+1. **Declared demand as the moat.** Exchange's insight (a stated need is the strongest why-now signal) is bigger than the marketplace. Seller customers could *invite their own prospects* to state needs (a "tell us what you need" link in every email), making declared intent a feature of outreach before Exchange liquidity exists. The firewall still applies.
+2. **Evidence graph as a product.** Every claim is sourced and dated. That is a reusable asset: change alerts ("the pricing page changed", "they're hiring a RevOps lead") sold as monitoring to account managers and CS, not only to SDRs.
+3. **Retention and expansion motion.** The same loop pointed at *existing customers* (sources, triggers, champion moves via ML-3) gives churn-risk and expansion signals: a second buyer (CS) and a second budget.
+4. **Agency multi-tenant mode.** Projects plus Exchange supply suggest a "Huntloop for agencies" tier: white-label reports (the share report already prints), per-client projects, per-client billing.
+5. **Prove-it pricing.** The learning loop measures what worked with holdouts. A plan that prices per *qualified meeting* or offers outcome guarantees would be credible here in a way it is not for list vendors. Needs live data first.
+6. **Open-web discovery.** `web.search` + own reader + Haiku extraction could find companies Apollo does not index (new startups, non-US SMEs), reducing vendor dependence and cost.
+7. **Network effects without sharing data.** Aggregate, k-anonymous learning across workspaces ("triggers that converted in your category") is a privacy-safe network effect. It needs a legal basis and opt-in.
+8. **Cost structure.** The Batches API, medium effort, reading each site once and Haiku pre-screens before Opus could cut the per-run AI cost several-fold. That changes which plans are viable.
+9. **B2C, carefully.** The personal workspace and Exchange's personal buyers are the only consumer surfaces. A consumer "concierge" for big purchases (agencies, contractors, software for freelancers) could reuse intake + matching + firewall. It is high legal and quality risk; validate with the Phase 0 manual test first.
+10. **Assistant as the interface.** With actions logged in `assistant_runs` and approvals already the norm, "Ask Huntloop" could become the primary daily surface: one chat that proposes the day's queue, drafts and approves in bulk.
+
+**Assumptions to challenge:**
+
+- "Bring your own mailbox only" limits volume teams.
+- "No public API" may block agency and CRM partners.
+- "Opus at high effort everywhere" may be unnecessary for most qualification.
+- Activation depends on paid vendors on day one. A "qualify your own list" path with only an AI key is cheaper to launch.
+
+---
+
+## 13. Questions and decisions for the founder
+
+| # | Question | Why it matters | Alternatives |
+|---|---|---|---|
+| 1 | **Which engine driver?** | Nothing runs without it | Inngest (recommended in docs) · Vercel Pro minute cron · external cron service · keep GitHub (unreliable) |
+| 2 | **Billing: Stripe now, or remove pricing until launch?** | Can't take money; pricing implies you can | Stripe Checkout + portal · manual invoicing for design partners · remove pricing and `STRIPE_*` |
+| 3 | **Bound spend in money per plan?** | A $99 plan could cost ~$900 in AI | Money cap per plan · per-run pricing · cheaper models or effort |
+| 4 | **Launch market and lawful basis** (GDPR, ePrivacy, India, US) | Decides whether EU prospecting is allowed and what the legal pages say | US-first · India-first · EU with LIA + DPAs |
+| 5 | **Supply the 15 legal facts and pick a lawyer** | Legal pages and sign-up agreement stay hidden | — |
+| 6 | **Public or private repository?** | Internal audits are public | Private repo · move `audit/` to `strategy/`-style untracked |
+| 7 | **What does each autonomy level mean? Allow unattended sending at all?** | Levels 0–1 and 3–5 behave alike; legal exposure | Collapse to 3 levels · keep 6 with distinct behaviour · no unattended sending at launch |
+| 8 | **Exchange: when, where, which category?** (EX-1…EX-10) | Second product; controller obligations | Keep off until seller loop proven · run the Phase 0 manual demand test · launch one category |
+| 9 | **HubSpot: may its stage overwrite Huntloop's status?** | Two-way sync design | Evidence-only (today) · HubSpot wins for stages after Contacted · per-workspace choice |
+| 10 | **Firecrawl: accept a US-only DPA and the no-bypass stance; set a spend cap** | JS-page reading | Firecrawl · Spider or Jina · no rendering |
+| 11 | **Default retention for contacts and deleted workspaces** | Purge never runs today | 30 / 90 / 365 days; per-plan |
+| 12 | **Who is the first customer profile?** (founder-led sales vs SDR teams vs agencies) | Drives onboarding defaults, pricing, first category | — |
+| 13 | **Mailbox ownership when a member leaves** | A departed member's mailbox keeps sending | Pause automatically · transfer to an admin · require reconnect |
+| 14 | **Round-robin assignment, SSO/SCIM, Slack: in or out for v1?** | Enterprise readiness vs focus | Defer all (current) · Slack only |
+| 15 | **The new pixel companion: brief and timing** | Already announced as being rebuilt | — |
+| 16 | **Data vendors beyond Apollo, Hunter and ZeroBounce?** | Coverage outside the US, cost | Add one EU/India vendor · open-web discovery first |
+
+---
+
+## 14. Glossary (plain language)
+
+| Term | Meaning |
+|---|---|
+| **Workspace / organization (org)** | One customer account (`organizations`); everything is scoped to it |
+| **Project** | A layer inside a workspace (e.g. one client or product) with its own context and, optionally, members-only visibility |
+| **ICP** | Ideal customer profile: who you sell to (segments, sizes, regions, triggers, titles) |
+| **Persona** | A buyer role inside the ICP (title patterns, seniority, pains) |
+| **Opportunity** | One company × one ICP, scored and evidenced. The product's main object (there are no "leads") |
+| **Evidence / claim** | A stored statement labelled **fact** (seen at a source), **inference** (a model concluded it) or **unknown** |
+| **Trigger** | A dated event that makes now a good time (hiring, funding, launch, page change) |
+| **Why now** | A short reason, citing evidence, for contacting a company now |
+| **Eight dimensions** | ICP fit, problem severity, evidence strength, trigger strength, trigger freshness, buying likelihood, product relevance, decision-maker accessibility |
+| **Priority** | HOT / WARM / WATCH / IGNORE, always with a reason |
+| **Scoring rule** | A workspace rule that adjusts the score, floors a priority or vetoes. It never changes a dimension |
+| **Needs you** | The ranked to-do queue: replies, approvals, due steps, quiet deals |
+| **Campaign / sequence / step / enrollment** | Outreach container / ordered steps / one email, wait or condition / one opportunity's run through a sequence |
+| **Autonomy level** | 0–5 per campaign: how much Huntloop may do without asking |
+| **Suppression** | Do-not-contact record (bounce, unsubscribe, complaint, manual), kept as a hash after erasure |
+| **Engine / tick / sweep** | Background worker / one run of the queue / enqueuing scheduled work |
+| **Request column** | A database field a screen sets to ask the engine for work on the next tick |
+| **Worked example** | Labelled sample output shown when no AI key is configured; never saved as real |
+| **Learning loop / experiment / holdout** | Proposing changes from outcomes; testing them against a group that doesn't get the change; keeping or reverting by the data |
+| **Memory / preference** | Notes the AI may use: workspace memories (citable) and personal preferences (style only) |
+| **Exchange** | Buyer-side marketplace (off): buyers state needs, suppliers are matched, introductions by mutual consent |
+| **Firewall** | Rule that Exchange-declared data never goes to enrichment or cold outreach |
+| **Visibility level 0–3** | How much a buyer's request a supplier may see (counted only → open to intros) |
+| **RLS** | Row-level security: Postgres rules that decide which rows each user may see or change |
+| **aal2** | Session that has passed the second sign-in step |
+| **Provider / capability** | An external data vendor / one thing it does (company.search, person.email, email.verify, web.render…) |
+| **Demo mode** | The app running on built-in sample data when no database is configured |
+
+---
+
+## 15. Source references
+
+**Code (read or extracted in this audit):**
+
+- `apps/web/proxy.ts`, `apps/web/lib/navigation/registry.ts`, `apps/web/lib/protected-routes.ts`, `apps/web/lib/data/engine.ts`
+- `apps/web/app/(onboarding)/welcome/**` (page, actions, building/actions, review)
+- `apps/web/app/(app)/[org]/**` (all pages, actions by script)
+- `apps/web/app/api/**`, `apps/web/vercel.json`
+- `packages/jobs/src/{registry,runner,queue,first-run}.ts`, `packages/jobs/src/handlers/*` (producer graph by script), `packages/jobs/src/web/render.ts`
+- `packages/ai/src/models.ts`, `packages/ai/src/tasks/*`, `packages/ai/src/{client,task}.ts` (diff)
+- `packages/providers/src/adapters/firecrawl.ts`
+- `packages/db/migrations/*` (names and `create table` statements)
+- `.github/workflows/*`, `package.json`
+
+**Docs:**
+
+- `README.md`, `HUNTLOOP_MASTER_SYSTEM_GUIDE.md`, `COMMAND.md`, `CHANGELOG.md`
+- `docs/status/{README,owner-actions}.md`
+- `docs/product/{what-it-is,audiences,vision-and-principles,plans-and-quotas,marketplace-spec,discovery-network-brief,discovery-network-build-plan}.md`
+- `docs/decisions/{README,web-reading,exchange}.md`
+- `audit/pass-24/{README,00_SUMMARY,01_SYSTEM_MAP,02_FEATURES,05_ENV,06_PLAN,07_COSTS}.md`
+- `strategy/master-loop-report-2026-12-06.md`, `strategy/onboarding-journey-2026-12/README.md`
+- `design/redesign/APPROVAL.md`
+
+**Live:** `https://huntloop.pro/api/health` (7 Dec 2026), `gh run list` (CI, Release, Migrate, Engine tick).
+
+**Memory notes (owner decisions):** work on `main`, projects layer (4 Dec), home v2 (5 Dec), tour hero (6 Dec), pixel companion rebuild (6 Dec), Firecrawl built (7 Dec), complete without asking (6 Dec), design taste.
+
+**Not used:** the PDFs and the `Huntloop-Documents/` exports (derived from the Markdown above), full past-session transcripts, and the Vercel, Supabase and GitHub dashboards.
+
+*End of report.*

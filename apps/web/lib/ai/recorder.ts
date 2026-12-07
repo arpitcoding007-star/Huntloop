@@ -1,4 +1,14 @@
-import { isMissingColumn, nullRecorder, runColumnAttempts, type RunFinish, type RunRecorder, type RunSpend, type RunStart } from "@huntloop/ai";
+import {
+  isMissingColumn,
+  nullRecorder,
+  runColumnAttempts,
+  spendMeter,
+  withSpendMeter,
+  type RunFinish,
+  type RunRecorder,
+  type RunSpend,
+  type RunStart,
+} from "@huntloop/ai";
 import { resolveDataSource } from "../data/source";
 import { canSpend, currentViewer } from "../data/membership";
 import type { TenantClient } from "@huntloop/db";
@@ -177,5 +187,13 @@ export async function resolveRecorder(orgSlug: string): Promise<RecorderOutcome>
     },
   };
 
-  return { ok: true, recorder, orgId, recorded: true, db };
+  /* AI-105: the money ceiling (0098), through the caller's own session and
+     membership-checked. Fails closed on an unreadable meter, like the run
+     quota on this path (B-06). */
+  const metered = withSpendMeter(
+    recorder,
+    spendMeter((fn, args) => db.rpc(fn as never, args as never) as never, orgId, { internal: false, failOpen: false }),
+  );
+
+  return { ok: true, recorder: metered, orgId, recorded: true, db };
 }

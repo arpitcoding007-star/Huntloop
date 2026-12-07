@@ -166,6 +166,7 @@ const MIGRATIONS: { file: string; probe: string; kind: "table" | "rpc" }[] = [
   { file: "0095_site_reads.sql", probe: "migration_0095_applied", kind: "rpc" },
   { file: "0096_company_cap_and_model_priority.sql", probe: "migration_0096_applied", kind: "rpc" },
   { file: "0097_web_render_capability.sql", probe: "migration_0097_applied", kind: "rpc" },
+  { file: "0098_ai_spend_ceiling.sql", probe: "migration_0098_applied", kind: "rpc" },
 ];
 
 /**

@@ -32,6 +32,7 @@ for (const subject of [
   "site-reads-0095",
   "company-cap-0096",
   "web-render-0097",
+  "ai-spend-0098",
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",

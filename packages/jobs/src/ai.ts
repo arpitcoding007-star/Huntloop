@@ -35,6 +35,8 @@ import {
   isMissingColumn,
   runColumnAttempts,
   runTask,
+  spendMeter,
+  withSpendMeter,
   type LLMTask,
   type RunMemory,
   type RunFinish,
@@ -190,7 +192,15 @@ export async function runForOrg<TInput, TOutput>(
     );
   }
 
-  const result = await runTask(task, input, { orgId: scope.orgId, recorder: recorder(scope), ...(memory ? { memory } : {}) });
+  /* AI-105: the money ceiling (0098), held before the call and settled with
+     the real cost, billed failures included. The engine fails open on an
+     unreadable meter, as it does on the run quota. */
+  const metered = withSpendMeter(
+    recorder(scope),
+    spendMeter((fn, args) => scope.rpc(fn, args), scope.orgId, { internal: true, failOpen: true }),
+    (e) => new AiUnavailable(e.message),
+  );
+  const result = await runTask(task, input, { orgId: scope.orgId, recorder: metered, ...(memory ? { memory } : {}) });
 
   // Counted after the fact, and not awaited for its answer: the work is done,
   // and a failed counter increment must not turn a completed run into an error.

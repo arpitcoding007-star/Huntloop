@@ -19,6 +19,7 @@
  *   npm test --workspace @huntloop/ai
  */
 import { estimateCostCents, MODELS, pricedModel, ROUTES } from "../src/models.ts";
+import { spendHoldCents, spendMeter, withSpendMeter } from "../src/spend.ts";
 import { assertValidClaim, ClaimValidationError } from "../src/claims.ts";
 import { definePrompt, inputHash } from "../src/prompt.ts";
 import { normalizeUrl } from "../src/url.ts";
@@ -2914,6 +2915,78 @@ console.log("\nAI-101 — what reaches the API carries no keyword structured out
     /100/.test(String((bounded.properties as Record<string, { description?: string }>).n?.description ?? "")),
     JSON.stringify(bounded),
   );
+}
+
+console.log("\nAI-105 — model spend is held before a call and settled with what it cost");
+{
+  const meterFor = (answer: (fn: string, args: Record<string, unknown>) => { data: unknown; error: { message: string; code?: string } | null }, options = { internal: true, failOpen: true }) => {
+    const calls: Array<{ fn: string; args: Record<string, unknown> }> = [];
+    const meter = spendMeter(async (fn, args) => {
+      calls.push({ fn, args });
+      return answer(fn, args);
+    }, "org-1", options);
+    return { meter, calls };
+  };
+
+  expect("an Opus call is held at more than a Haiku call", spendHoldCents(MODELS.opus) > spendHoldCents(MODELS.haiku));
+
+  {
+    const { meter, calls } = meterFor(() => ({ data: [{ used: 100, limit: 500, allowed: true }], error: null }));
+    const spy = spyRecorder();
+    const recorder = withSpendMeter(spy.recorder, meter);
+    const { client } = scriptedClient({ companyName: "Acme", findings: GOOD_FINDINGS }, []);
+    const result = await runTask(researchCompany, { url: "acme.co" }, ctx(client, recorder));
+    expectEqual("the engine reserves through the service-role function", calls[0]?.fn, "reserve_ai_spend_internal");
+    expectEqual("with the model's hold", calls[0]?.args.p_cents, spendHoldCents(MODELS.opus));
+    const settle = calls.find((c) => c.fn === "settle_ai_spend_internal");
+    expectEqual("and settles the difference between the real cost and the hold", settle?.args.p_delta, Math.round(result.costCents) - spendHoldCents(MODELS.opus));
+  }
+
+  {
+    const { meter, calls } = meterFor(() => ({ data: [{ used: 480, limit: 500, allowed: false }], error: null }));
+    let called = false;
+    const client: ModelClient = {
+      async run() {
+        called = true;
+        throw new Error("should not be called");
+      },
+    };
+    await expectThrows(
+      "at the ceiling the call is refused with the amounts, before the model is asked",
+      () => runTask(researchCompany, { url: "acme.co" }, ctx(client, withSpendMeter(spyRecorder().recorder, meter))),
+      /\$4\.80 of its \$5\.00/,
+    );
+    expect("and nothing was sent to the model, or settled", !called && !calls.some((c) => c.fn.startsWith("settle")));
+  }
+
+  {
+    const { meter, calls } = meterFor(() => ({ data: [{ used: 0, limit: 500, allowed: true }], error: null }));
+    const client: ModelClient = {
+      async run() {
+        const e = new Error("schema rejected") as Error & { spent?: unknown };
+        throw e;
+      },
+    };
+    await expectThrows("a failed call still propagates", () => runTask(researchCompany, { url: "acme.co" }, ctx(client, withSpendMeter(spyRecorder().recorder, meter))), /schema rejected/);
+    const settle = calls.find((c) => c.fn === "settle_ai_spend_internal");
+    expectEqual("an unbilled failure releases its hold", settle?.args.p_delta, -spendHoldCents(MODELS.opus));
+  }
+
+  {
+    const missing = meterFor(() => ({ data: null, error: { message: "function reserve_ai_spend does not exist", code: "42883" } }), { internal: false, failOpen: false });
+    expectEqual("before 0098 is applied there is no money ceiling, even on the request path", await missing.meter.reserve(MODELS.opus), 0);
+    const broken = meterFor(() => ({ data: null, error: { message: "timeout" } }), { internal: false, failOpen: false });
+    let refused = false;
+    try {
+      await broken.meter.reserve(MODELS.opus);
+    } catch {
+      refused = true;
+    }
+    expect("an unreadable meter refuses on the request path", refused);
+    expectEqual("and the request path uses the membership-checked function", broken.calls[0]?.fn, "reserve_ai_spend");
+    const engine = meterFor(() => ({ data: null, error: { message: "timeout" } }));
+    expectEqual("the engine fails open on an unreadable meter, as on the run quota", await engine.meter.reserve(MODELS.opus), 0);
+  }
 }
 
 console.log(

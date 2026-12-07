@@ -16,6 +16,7 @@ ship from.
 - **Careers pages are suggested as sources.** When a company's careers page links to none of the job boards Huntloop reads, the page is added to Sources as a suggestion. Nothing is read from it until you accept it, and a suggestion you remove is not made again.
 
 ### Fixed
+- **Model spend has a monthly ceiling in money.** Until now the AI allowance counted runs, so an expensive run counted the same as a cheap one, a billed run that failed was not counted, and parallel runs could all pass the same check. Each call now holds an estimate before it runs, under a lock, and is settled at its real cost afterwards, failed-but-billed calls included. The starting ceilings are $5 a month on Free, $40 on Growth and $120 on Scale, which an operator can change (migration 0098). (AI-105)
 - **Apollo's signals key status is recorded.** The provider settings table did not accept the signals capability, so its credential check was never saved (migration 0097).
 - **AI page reading is eligible for zero data retention.** The research tool that reads company pages is now limited to direct model calls.
 
