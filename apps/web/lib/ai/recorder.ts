@@ -144,6 +144,7 @@ export async function resolveRecorder(orgSlug: string): Promise<RecorderOutcome>
         .from("ai_runs")
         .update({
           status: "succeeded",
+          ...(finish.servedModel ? { model: finish.servedModel } : {}),
           input_tokens: finish.usage.inputTokens,
           output_tokens: finish.usage.outputTokens,
           cache_read_tokens: finish.usage.cacheReadTokens,

@@ -5,8 +5,12 @@
 
 /** Days without a person acting on it before an untouched opportunity is stale. */
 export const STALE_AFTER_DAYS = 60;
-/** A trigger older than this no longer makes it timely. */
-const STALE_TRIGGER_DAYS = 90;
+/**
+ * A trigger older than this no longer makes an opportunity timely. The one
+ * window every surface uses (FLOW-001): the Stale view, the recommended
+ * action and its "Based on" line.
+ */
+export const TIMELY_TRIGGER_DAYS = 90;
 const BEFORE_CONTACT = new Set(["discovered", "researching", "qualified", "assigned"]);
 const DAY = 86_400_000;
 
@@ -24,5 +28,5 @@ export function isStale(
   const found = Date.parse(row.firstSeenAt);
   if (!Number.isFinite(found) || now.getTime() - found < STALE_AFTER_DAYS * DAY) return false;
   const trigger = row.triggerDate ? Date.parse(row.triggerDate) : NaN;
-  return !(Number.isFinite(trigger) && now.getTime() - trigger < STALE_TRIGGER_DAYS * DAY);
+  return !(Number.isFinite(trigger) && now.getTime() - trigger < TIMELY_TRIGGER_DAYS * DAY);
 }

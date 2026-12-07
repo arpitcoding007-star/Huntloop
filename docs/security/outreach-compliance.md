@@ -9,10 +9,12 @@ description: The controls that stop Huntloop being a spam cannon, and where each
 ## The principle
 
 {% hint style="info" %}
-**Every control here is enforced at the database, not in the sending handler.**
-A rule that lives in one code path is a rule the second code path does not
-have: and there are already three ways a message gets sent
-(`advance_enrollments`, `schedule_sends`, a manual reply).
+**There is one send path: the `send_message` job.** `advance_enrollments`,
+`schedule_sends` and a manual reply all queue it, and nothing else calls a
+mail provider. It asks `can_contact` before every send, so the rules about
+an *address* (suppression, cadence, the 30-day cap, the org's daily ceiling)
+live in the database and cannot be skipped by a second caller. The checks in
+[Checked in `send_message`](#checked-in-send_message) live in the handler.
 {% endhint %}
 
 ## The problem `0017` was written for
@@ -34,13 +36,13 @@ already behaving reasonably and a hard stop for one who is not**.
 |---|---|---|
 | `min_days_between_contacts` | 2 | Minimum days between two outbound messages to one address, across every campaign |
 | `max_sends_per_contact_30d` | 6 | Maximum messages to one address in a rolling 30 days |
-| `max_contacts_per_company` | 3 | Maximum people at one company with an open sequence. Stops the "email nine people at once" pattern, which is the fastest route to a domain block |
+| `max_contacts_per_company` | 3 | Maximum people at one company contacted in 30 days. **Stored, not yet enforced** (OUT-001): `can_contact` has no per-company check, so the product does not claim one |
 | `max_sends_per_day` | `NULL` | Org-wide daily ceiling above the per-mailbox caps. `NULL` keeps the pre-existing behaviour |
 
 ## `can_contact()`
 
-One function, called by **every** send path, returning a decision **and the
-reason**.
+One function, called by `send_message` before every send, returning a
+decision **and the reason**.
 
 {% hint style="info" %}
 A boolean would mean the outreach screen says "blocked" with no explanation,
@@ -53,7 +55,7 @@ flowchart TD
   B -->|suppressed| R1[Refused: unsubscribed or bounced]
   B -->|too soon| R2[Refused: min_days_between_contacts]
   B -->|too many in 30d| R3[Refused: max_sends_per_contact_30d]
-  B -->|company saturated| R4[Refused: max_contacts_per_company]
+  B -->|org ceiling| R4[Refused: max_sends_per_day]
   B -->|ok| C{claim_mailbox_send}
   C -->|allowance spent| R5[Refused: mailbox daily cap]
   C -->|claimed| D[Provider accepts]
@@ -66,6 +68,22 @@ flowchart TD
 Recording it earlier would decrement a customer's allowance for a message that
 failed to send; recording it in a later sweep would leave the cadence cap wrong
 for exactly the window in which a sequence sends again.
+
+## Checked in `send_message`
+
+These run in the handler, in this order, before the mailbox allowance is
+claimed, so a message that waits does not spend it.
+
+| Check | What happens |
+|---|---|
+| One recipient address | More than one, or none: refused |
+| Approval and autonomy | Held until a person approves (see [The autonomy ladder](#the-autonomy-ladder)) |
+| An unsubscribe link exists | Waits until the unsubscribe secret is configured |
+| The plan's email allowance | Skipped for the month when it is spent |
+| They replied since our last message | Not sent: the reply is read first |
+| Business hours in the recipient's country | Deferred to the next window |
+| The mailbox's bounce rate | Paused when too many bounce |
+| One message per address in flight (`claim_contact_lane`) | The second waits |
 
 ## Structural guarantees
 

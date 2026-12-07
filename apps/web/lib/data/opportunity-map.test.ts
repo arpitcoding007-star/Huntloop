@@ -781,10 +781,13 @@ describe("mapDetail", () => {
   });
 });
 
-describe("TRUST-005: a missing trigger is absent, not old", () => {
-  it("never calls a trigger fresh when none is on file", () => {
-    expect(recommendedAction("hot", true, false)).not.toMatch(/fresh/i);
-    expect(recommendedAction("hot", true, true)).toMatch(/fresh/i);
+describe("TRUST-005 and FLOW-001: a trigger is timely only when it is recent", () => {
+  it("never calls a missing trigger recent", () => {
+    expect(recommendedAction("hot", true, null)).not.toMatch(/recent|fresh/i);
+  });
+  it("calls a trigger recent inside the 90-day window only", () => {
+    expect(recommendedAction("hot", true, 10)).toMatch(/recent/i);
+    expect(recommendedAction("hot", true, 400)).not.toMatch(/recent|fresh/i);
   });
 });
 

@@ -11,13 +11,27 @@
  * claim has to be checkable against the facts on the same page. So it returns
  * the facts it used beside the sentence.
  */
+import { TIMELY_TRIGGER_DAYS } from "../opportunities/stale";
 import { businessDaysBetween, type Priority } from "./rank";
+
+/** A contact the ranker scored this high is a decision maker (rank-contacts sets the flag the same way). */
+export const DECISION_MAKER_FIT = 70;
+
+/**
+ * Whether anyone on file is somebody to reach out to (FLOW-001): flagged as a
+ * decision maker, or ranked at or above the same fit. Anyone at all on file is
+ * not that; a CSV import or an intern is a name, not a buyer.
+ */
+export function hasDecisionMaker(people: readonly { isDecisionMaker: boolean; fitScore: number | null }[]): boolean {
+  return people.some((p) => p.isDecisionMaker || (p.fitScore ?? 0) >= DECISION_MAKER_FIT);
+}
 
 export interface NextActionInput {
   priority: Priority;
   status: string;
   hasBuyer: boolean;
-  hasTrigger: boolean;
+  /** The newest live trigger's event date, or null when none is on file. */
+  triggerDate: string | null;
   nextStep: { text: string; dueAt: string | null } | null;
   /** The latest touch on any channel, if there is one. */
   lastTouch: {
@@ -66,15 +80,35 @@ function dueLabel(dueAt: string, now: Date): string {
   return due.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
-/** The pre-activity rule: what the verdict alone supports. */
-export function legacyRecommendation(priority: Priority, hasBuyer: boolean, hasTrigger: boolean): string {
+/** Whole days since the trigger, or null when there is none (or its date will not parse). */
+export function triggerAgeDays(triggerDate: string | null, now: Date): number | null {
+  if (!triggerDate) return null;
+  const at = Date.parse(triggerDate);
+  return Number.isFinite(at) ? Math.max(0, Math.floor((now.getTime() - at) / (24 * 3600_000))) : null;
+}
+
+/**
+ * The pre-activity rule: what the verdict alone supports.
+ *
+ * FLOW-001: "while the trigger is fresh" was said about any trigger at all,
+ * two years old included. A trigger is timely only inside the window the
+ * Stale view uses; past it, the sentence says how old it is.
+ */
+export function legacyRecommendation(priority: Priority, hasBuyer: boolean, triggerAge: number | null): string {
   if (priority === "ignore") return "No action. This one is out of scope.";
   if (priority === "watch") return "Keep monitoring. No reason to contact today.";
   if (!hasBuyer) return "Identify a decision maker before reaching out.";
   if (priority !== "hot") return "Research the current approach before contacting.";
-  return hasTrigger
-    ? "Reach out now, while the trigger is fresh."
-    : "Reach out: the fit is strong, though no dated trigger is on file yet.";
+  if (triggerAge === null) return "Reach out: the fit is strong, though no dated trigger is on file yet.";
+  if (triggerAge <= TIMELY_TRIGGER_DAYS) return "Reach out now, while the trigger is recent.";
+  return `Reach out: the fit is strong, but the latest trigger is ${triggerAge} days old. Look for a current reason first.`;
+}
+
+/** The trigger as the "Based on" line shows it: with its age, and whether it is still timely. */
+function triggerInput(age: number | null): string {
+  if (age === null) return "No dated trigger";
+  const when = age === 0 ? "today" : age === 1 ? "1 day ago" : `${age} days ago`;
+  return age <= TIMELY_TRIGGER_DAYS ? `Latest trigger ${when}` : `Latest trigger ${when}, past the ${TIMELY_TRIGGER_DAYS}-day window`;
 }
 
 export function nextAction(input: NextActionInput): NextAction {
@@ -163,9 +197,10 @@ export function nextAction(input: NextActionInput): NextAction {
   }
 
   const inputs = [`Priority: ${input.priority.charAt(0).toUpperCase()}${input.priority.slice(1)}`, input.hasBuyer ? "Decision maker identified" : "No decision maker yet"];
-  if (input.priority === "hot") inputs.push(input.hasTrigger ? "Dated trigger on file" : "No dated trigger");
+  const age = triggerAgeDays(input.triggerDate, now);
+  if (input.priority === "hot") inputs.push(triggerInput(age));
   return {
-    text: legacyRecommendation(input.priority, input.hasBuyer, input.hasTrigger),
+    text: legacyRecommendation(input.priority, input.hasBuyer, age),
     inputs,
     tone: input.priority === "hot" ? "info" : "neutral",
   };

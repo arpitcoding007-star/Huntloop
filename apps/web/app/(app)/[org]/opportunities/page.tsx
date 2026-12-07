@@ -7,6 +7,7 @@ import { OpportunityTable } from "./OpportunityTable";
 import { getOnboardingState } from "../../../../lib/data/onboarding";
 import { personalize } from "../../../../lib/data/personalization";
 import { routeMetadata } from "../../../../lib/navigation/registry";
+import { clockFor } from "../../../../lib/data/source";
 
 /**
  * The opportunity list.
@@ -59,7 +60,7 @@ export default async function OpportunitiesPage({
 }) {
   const [{ org }, query] = await Promise.all([params, searchParams]);
 
-  const [{ data }, { data: campaigns }, onboarding, savedViews] = await Promise.all([
+  const [{ data, source }, { data: campaigns }, onboarding, savedViews] = await Promise.all([
     listOpportunities(org),
     /* Loaded here rather than in the table, because whether there is anything
        to add a selection to is a fact about the workspace and not a fact the
@@ -96,7 +97,7 @@ export default async function OpportunitiesPage({
            every relative age on the page is measured from the same instant.
            Reading `new Date()` inside the client component instead would make
            the ages drift against the data they describe. */
-        now={new Date().toISOString()}
+        now={clockFor(source).toISOString()}
         initialPriority={explicit ?? defaultPriority}
         /* `?company=` seeds the search box, which already defaults to the
            company scope. Bounded and coerced to a single string here for the

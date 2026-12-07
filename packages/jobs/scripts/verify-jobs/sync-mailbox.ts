@@ -98,6 +98,31 @@ console.log("\nsync_mailbox — what gets stored, and what does not");
   );
 }
 
+{
+  /* AI-103: the sync reads the whole inbox. With a model configured, a
+     message on no thread of ours is stored and left unread by the model:
+     no quota check, no run row, nothing sent to the provider. */
+  const saved = process.env.ANTHROPIC_API_KEY;
+  process.env.ANTHROPIC_API_KEY = "sk-test-not-a-real-key";
+  const { ctx, calls, restore } = syncContext([incoming({ text: "Your weekly digest is ready. 12 new posts this week." })]);
+  const outcome = await syncMailbox(ctx);
+  restore();
+  if (saved === undefined) delete process.env.ANTHROPIC_API_KEY;
+  else process.env.ANTHROPIC_API_KEY = saved;
+
+  expect("AI-103: unrelated inbox mail is still stored", calls.some((c) => c.table === "messages" && c.verb === "insert"));
+  expect(
+    "but the model is never asked about it: no quota check, no run",
+    !calls.some((c) => c.verb === "rpc" || c.table === "ai_runs"),
+    calls.map((c) => `${c.verb}:${c.table}`),
+  );
+  expectEqual(
+    "and the sync says how many it left unclassified",
+    (outcome as { result?: { unmatched_unclassified?: number } }).result?.unmatched_unclassified,
+    1,
+  );
+}
+
 console.log("\nsync_mailbox — §78: a reply stops the sequence");
 
 /** Drives the consequences of one classification and reports what was written. */

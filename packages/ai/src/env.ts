@@ -57,6 +57,11 @@ export function withAiDeadline<T>(deadlineMs: number, run: () => Promise<T>): Pr
   return deadlines.run(deadlineMs, run);
 }
 
+/** Whether a caller (a job runner, a route) has already set a deadline. */
+export function hasAiDeadline(): boolean {
+  return deadlines.getStore() !== undefined;
+}
+
 /** Too little time left for a model call; the job is retried on a later tick. */
 export class AiDeadlineError extends Error {
   constructor() {

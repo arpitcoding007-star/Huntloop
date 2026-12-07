@@ -17,6 +17,7 @@
  * that learns guessing scores better will guess.
  */
 import { assertValidClaim, type ClaimKind, type Confidence } from "../claims.ts";
+import { groundFact, onAllowedDomain } from "../grounding.ts";
 import { definePrompt } from "../prompt.ts";
 import type { LLMTask } from "../task.ts";
 import { UNTRUSTED_CONTENT_RULE, wrapUntrusted } from "../untrusted.ts";
@@ -178,7 +179,7 @@ export const researchCompany: LLMTask<ResearchCompanyInput, CompanyUnderstanding
   // a later step — so the run is attributed to the entity *type* only.
   entity: () => ({ type: "company", id: null }),
 
-  parse: (json, input) => {
+  parse: (json, input, trail) => {
     const { url, canonicalDomain, fetchDomains: fetchable } = normalizeUrl(input.url);
     if (!json || typeof json !== "object") {
       throw new Error("research_company: response was not an object.");
@@ -233,7 +234,18 @@ export const researchCompany: LLMTask<ResearchCompanyInput, CompanyUnderstanding
          so a "fact" citing anywhere else cites a page that was never read —
          recalled or invented. It is kept as an inference, not dropped: the
          claim may be right, it just is not observed. */
-      if (finding.kind === "fact" && finding.sourceUrl && !citesAllowedDomain(finding.sourceUrl, fetchable)) {
+      if (finding.kind === "fact" && finding.sourceUrl && !onAllowedDomain(finding.sourceUrl, fetchable)) {
+        finding.kind = "inference";
+        finding.confidence = "low";
+      }
+      /* AI-104: and the page was one the model actually fetched. Research
+         findings carry no quote, so the URL is what is checked. */
+      if (
+        finding.kind === "fact" &&
+        finding.sourceUrl &&
+        trail &&
+        groundFact(finding.sourceUrl, null, trail) !== "grounded"
+      ) {
         finding.kind = "inference";
         finding.confidence = "low";
       }
@@ -272,18 +284,4 @@ export const researchCompany: LLMTask<ResearchCompanyInput, CompanyUnderstanding
 
 function isResearchField(value: string): value is ResearchField {
   return (RESEARCH_FIELDS as readonly string[]).includes(value);
-}
-
-/** Whether a cited URL is on one of the domains the fetch tool was allowed to read. */
-function citesAllowedDomain(sourceUrl: string, allowed: string[]): boolean {
-  let host: string;
-  try {
-    host = new URL(sourceUrl).hostname.toLowerCase().replace(/^www\./, "");
-  } catch {
-    return false;
-  }
-  return allowed.some((d) => {
-    const domain = d.toLowerCase().replace(/^www\./, "");
-    return host === domain || host.endsWith(`.${domain}`);
-  });
 }

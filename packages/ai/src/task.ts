@@ -11,6 +11,7 @@
  */
 import { createAnthropicClient, usageOf, type ModelClient } from "./client.ts";
 import { estimateCostCents, pricedModel, ROUTES, type TaskName, type TokenUsage } from "./models.ts";
+import type { ReadTrail } from "./grounding.ts";
 import { inputHash, type Prompt } from "./prompt.ts";
 import type { RunRecorder } from "./runs.ts";
 import { renderMemory, type RunMemory } from "./memory.ts";
@@ -39,8 +40,11 @@ export interface LLMTask<TInput, TOutput> {
    * Turns the raw JSON into the task's output type, and rejects anything that
    * violates §7. Throwing here fails the run and writes the reason to
    * `ai_runs.error`, which is what makes a bad prompt version attributable.
+   *
+   * `trail` is what the model fetched during the run, when the client
+   * reports it (AI-104): a cited fact is checked against it.
    */
-  parse: (json: unknown, input: TInput) => TOutput;
+  parse: (json: unknown, input: TInput, trail?: ReadTrail) => TOutput;
   /** What the run is about, for the `ai_runs` entity columns. */
   entity?: (input: TInput) => { type: string; id?: string | null };
 }
@@ -106,12 +110,17 @@ export async function runTask<TInput, TOutput>(
     // Parse and validate *inside* the try, so a §7 violation is recorded as a
     // failed run rather than escaping as an unattributed exception. The tokens
     // were spent either way; the bill should say so.
-    const output = task.parse(result.json, input);
+    const output = task.parse(result.json, input, result.fetched ? { fetched: result.fetched } : undefined);
 
     const latencyMs = Date.now() - startedAt;
     const costCents = estimateCostCents(pricedModel(result.model, route.model), result.usage);
     if (runId) {
-      await ctx.recorder.succeeded(runId, { usage: result.usage, costCents, latencyMs });
+      await ctx.recorder.succeeded(runId, {
+        usage: result.usage,
+        costCents,
+        latencyMs,
+        ...(result.model && result.model !== route.model ? { servedModel: result.model } : {}),
+      });
     }
     return {
       output,

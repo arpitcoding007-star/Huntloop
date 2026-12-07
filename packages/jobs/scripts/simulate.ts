@@ -233,7 +233,8 @@ console.log("\nScoring and learning against the real schema (pass 22, V-04 and V
   process.env.ANTHROPIC_API_KEY = "synthetic";
   const score = async (priority: string, n: number) => {
     modelAnswer = verdict(priority, n);
-    return HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: C, icpId }, job: {} as never, now: new Date() } as never);
+    /* "manual": a person pressing Rescore, which the new-evidence debounce (AI-106) does not hold back. */
+    return HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: C, icpId, reason: "manual" }, job: {} as never, now: new Date() } as never);
   };
   const row = async () => (await backend.sql<{ id: string; priority: string; priority_reason: string; why: string; via: string }>(`select id, priority, priority_reason, why_this_company as why, discovered_via as via from opportunities where org_id = $1 and company_id = $2`, [org, C]));
   const first = await score("warm", 60);
@@ -252,7 +253,7 @@ console.log("\nScoring and learning against the real schema (pass 22, V-04 and V
   const status = async () => (await backend.sql<{ status: string }>(`select status from opportunities where org_id = $1 and company_id = $2`, [org, C2]))[0]?.status;
   const scoreC2 = async (priority: string, n: number) => {
     modelAnswer = verdict(priority, n);
-    return HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: C2, icpId }, job: {} as never, now: new Date() } as never);
+    return HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: C2, icpId, reason: "manual" }, job: {} as never, now: new Date() } as never);
   };
   await scoreC2("ignore", 12);
   eq("a company read as ignore stays discovered, out of the Qualified column", await status(), "discovered");
@@ -260,6 +261,36 @@ console.log("\nScoring and learning against the real schema (pass 22, V-04 and V
   eq("so does one read as watch", await status(), "discovered");
   await scoreC2("warm", 65);
   eq("and one read as warm is qualified", await status(), "qualified");
+
+  /* AI-106: new evidence within a day of the last qualification waits for the day to pass, as one run. */
+  const C3 = (await backend.sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, 'debounced.test', 'Debounced') returning id`, [org]))[0]!.id;
+  const scoreC3 = async () => {
+    modelAnswer = verdict("warm", 70);
+    return HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: C3, icpId }, job: {} as never, now: new Date() } as never);
+  };
+  const firstC3 = await scoreC3();
+  const again = await scoreC3();
+  const scoresC3 = async () => (await backend.sql<{ n: number }>(`select count(*)::int as n from opportunity_scores s join opportunities o on o.id = s.opportunity_id where o.company_id = $1`, [C3]))[0]!.n;
+  check("AI-106: the first qualification from new evidence runs", firstC3.ok && (await scoresC3()) === 1, firstC3);
+  check("a second within the day is deferred, not run", again.ok && "deferred_until" in (again.result ?? {}) && (await scoresC3()) === 1, again);
+  const queuedC3 = await backend.sql<{ n: number }>(`select count(*)::int as n from job_executions where org_id = $1 and job_name = 'score_opportunity' and status = 'queued' and payload->>'companyId' = $2 and run_at > now() + interval '23 hours'`, [org, C3]);
+  eq("and one run is queued for when the day is up", queuedC3[0]!.n, 1);
+  await scoreC3();
+  /* The idempotency index refusing the duplicate is how it joins: expected, and the queue reports it as success. */
+  for (let i = backend.errors.length - 1; i >= 0; i--) {
+    if (backend.errors[i]!.path.includes("job_executions") && backend.errors[i]!.message.includes("job_executions_idempotency_idx")) backend.errors.splice(i, 1);
+  }
+  eq("further evidence joins that run rather than queueing another", (await backend.sql<{ n: number }>(`select count(*)::int as n from job_executions where org_id = $1 and job_name = 'score_opportunity' and status = 'queued' and payload->>'companyId' = $2`, [org, C3]))[0]!.n, 1);
+
+  /* AI-106: a rule change re-applies the rules to the stored verdict, with no model at all. */
+  modelAnswer = null;
+  delete process.env.ANTHROPIC_API_KEY;
+  await backend.sql(`insert into scoring_rules (org_id, name, effect, weight, expression, origin, is_active) values ($1, 'Debounce test boost', 'adjust', 7, '{"field":"company.name","op":"equals","value":"Debounced"}', 'user', true)`, [org]);
+  const ruleRun = await HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: C3, icpId, reason: "rule_change" }, job: {} as never, now: new Date() } as never);
+  const latestC3 = (await backend.sql<{ score: number; model_score: number; reason: string }>(`select s.score, s.model_score, s.computed_reason as reason from opportunity_scores s join opportunities o on o.id = s.opportunity_id where o.company_id = $1 order by s.computed_at desc limit 1`, [C3]))[0];
+  check("a rule change rescoring runs with no model configured", ruleRun.ok && (ruleRun.result as { model_calls?: number }).model_calls === 0, ruleRun);
+  eq("and the stored verdict gets the new rule", [latestC3?.score, latestC3?.model_score, latestC3?.reason], [77, 70, "rule_change"]);
+  process.env.ANTHROPIC_API_KEY = "synthetic";
   modelAnswer = null;
   delete process.env.ANTHROPIC_API_KEY;
 
@@ -386,7 +417,8 @@ console.log("\nThe learning loop, end to end (0081)");
     dimensions: SCORE_DIMENSIONS.map((label) => ({ label, value: 80, note: null })),
   };
   const heldBack = (await backend.sql<{ c: string }>(`select o.company_id as c from experiment_exposures x join opportunities o on o.id = x.opportunity_id where x.experiment_id = $1 and x.arm = 'control' limit 1`, [boost.exp]))[0]!.c;
-  await HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: heldBack, icpId }, job: {} as never, now: new Date() } as never);
+  /* Keeping an experiment is a rule change: re-applied to the stored verdict (AI-106). */
+  await HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: heldBack, icpId, reason: "rule_change" }, job: {} as never, now: new Date() } as never);
   modelAnswer = null;
   delete process.env.ANTHROPIC_API_KEY;
   eq("once kept, a company that was held back gets the rule", (await backend.sql<{ s: number }>(`select s.score as s from opportunity_scores s join opportunities o on o.id = s.opportunity_id where o.company_id = $1 order by s.computed_at desc limit 1`, [heldBack]))[0]!.s, 60);
@@ -434,7 +466,7 @@ console.log("\nThe learning loop, finished: guardrails, hand-written rules, habi
   };
   const otherCompanies = await backend.sql<{ id: string }>(`select id from companies where org_id = $1 and industry = 'other' order by id`, [org]);
   for (const c of otherCompanies) {
-    await HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: c.id, icpId }, job: {} as never, now: new Date() } as never);
+    await HANDLERS.score_opportunity!({ scope: new OrgScope(org), payload: { companyId: c.id, icpId, reason: "rule_change" }, job: {} as never, now: new Date() } as never);
   }
   modelAnswer = null;
   delete process.env.ANTHROPIC_API_KEY;

@@ -286,7 +286,7 @@ function demo(orgSlug: string, filter: OwnershipFilter): NeedsYou {
       score: o.score,
       stage: o.status.toLowerCase(),
       at: o.triggerDate,
-      detail: o.trigger.toLowerCase(),
+      detail: midSentence(o.trigger),
     });
   }
   const items = rank(candidates, {
@@ -311,4 +311,15 @@ function demo(orgSlug: string, filter: OwnershipFilter): NeedsYou {
     quietAfterBusinessDays: DEFAULT_QUIET_AFTER_BUSINESS_DAYS,
     snoozedCount: 0,
   };
+}
+
+/**
+ * A label as it reads inside a sentence (UX-105): only the first word is
+ * lower-cased, and not when it is an acronym or carries a figure. Lower-casing
+ * the whole label turned "Raised $12M Series A" into "raised $12m series a".
+ */
+export function midSentence(label: string): string {
+  return label.replace(/^(\S+)/, (word) =>
+    /^[A-Z][a-z'’-]*$/.test(word) ? word.toLowerCase() : word,
+  );
 }

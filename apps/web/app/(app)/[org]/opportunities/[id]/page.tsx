@@ -35,6 +35,7 @@ import { routeMetadata } from "../../../../../lib/navigation/registry";
 import { OpportunityPager } from "./OpportunityPager";
 import { PhoneMoreActions, PhoneOpportunityBar } from "./PhoneOpportunityBar";
 import { PageCommands } from "../../../../../lib/page-commands";
+import { clockFor } from "../../../../../lib/data/source";
 
 /**
  * The §47 company/opportunity page — the screen the product is judged on.
@@ -65,7 +66,7 @@ export default async function OpportunityPage({
 }) {
   const [{ org, id }, query] = await Promise.all([params, searchParams]);
 
-  const [{ data: o }, viewer, { data: members }, { data: campaigns }, { data: conversation }, { data: crmConnected }] =
+  const [{ data: o, source }, viewer, { data: members }, { data: campaigns }, { data: conversation }, { data: crmConnected }] =
     await Promise.all([
       getOpportunity(org, id),
       currentViewer(org),
@@ -104,7 +105,7 @@ export default async function OpportunityPage({
 
   /* One instant for the whole page, so the trigger age in the header and the
      evidence ages further down cannot disagree by a render's worth of time. */
-  const now = new Date();
+  const now = clockFor(source);
 
   const [{ data: timeline }, { data: intel }] = await Promise.all([
     getTimeline(org, o.id),

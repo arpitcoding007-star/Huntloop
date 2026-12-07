@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { createTenantClient, type TenantClient } from "@huntloop/db";
+import { NOW as FIXTURE_NOW } from "../fixtures/opportunities";
 
 /**
  * Where a screen's data came from.
@@ -25,6 +26,16 @@ export type DataSource = "live" | "unconfigured" | "no-schema";
 export interface Loaded<T> {
   data: T;
   source: DataSource;
+}
+
+/**
+ * The instant a screen measures ages from (MAP-002). Fixtures are written at
+ * their own date, so the demo is read at that date: measured from today, a
+ * trigger the fixture prose calls "three days old" shows as four months old
+ * beside it. Live data is measured from now.
+ */
+export function clockFor(source: DataSource): Date {
+  return source === "live" ? new Date() : new Date(FIXTURE_NOW);
 }
 
 /**

@@ -54,6 +54,15 @@ import { embedded } from "../scope.ts";
 import { HOLDOUT_STATUSES, recordRuleExposures } from "../experiments.ts";
 import { AiUnavailable, memoryForJob, runForOrg } from "../ai.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
+import { enqueue } from "../queue.ts";
+
+/**
+ * AI-106: the shortest gap between two model qualifications of one company
+ * driven by new evidence. A scan that finds three articles on Monday and two
+ * on Tuesday is one re-read of the site, not five; the evidence waits in the
+ * table and the deferred run reads all of it.
+ */
+export const RESCORE_DEBOUNCE_MS = 24 * 60 * 60 * 1000;
 
 export interface ScorePayload {
   companyId: string;
@@ -141,6 +150,35 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
           "Define one under Settings → ICP.",
       },
     };
+  }
+
+  const reason = computedReason(payload);
+
+  /* AI-106: a rule change changes the policy, not what is known about the
+     company. The model's verdict is stored beside every score, so the rules
+     are re-applied to it with no model call. Only when no stored verdict can
+     be read does this fall through to a full qualification. */
+  if (reason === "rule_change") {
+    const reapplied = await reapplyRules(ctx, company, icp);
+    if (reapplied) return reapplied;
+  }
+
+  /* AI-106: new evidence is debounced. A company qualified by the model in
+     the last day is re-queued for when the day is up, under the same key the
+     scanners use, so everything that arrives meanwhile joins that one run. */
+  if (reason === "new_evidence") {
+    const last = await lastModelScoreAt(ctx, companyId, icp.id);
+    if (last !== null && ctx.now.getTime() - last < RESCORE_DEBOUNCE_MS) {
+      const runAt = new Date(last + RESCORE_DEBOUNCE_MS);
+      await enqueue({
+        orgId: scope.orgId,
+        name: "score_opportunity",
+        payload: { companyId, icpId: icp.id },
+        runAt,
+        idempotencyKey: `score:${companyId}:deferred`,
+      });
+      return { ok: true, result: { deferred_until: runAt.toISOString(), companyId } };
+    }
   }
 
   const observed = await loadObservations(ctx, companyId);
@@ -731,4 +769,141 @@ function str(value: unknown): string | null {
 function strings(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.map((v) => String(v).trim()).filter(Boolean);
+}
+
+/* ── AI-106: rules re-applied to a stored verdict ───────────────────────── */
+
+/** When the model last qualified this company for this ICP, in ms, or null. */
+async function lastModelScoreAt(ctx: JobContext, companyId: string, icpId: string): Promise<number | null> {
+  const { data: opp } = await ctx.scope
+    .select("opportunities", "id")
+    .eq("company_id", companyId)
+    .eq("icp_id", icpId)
+    .maybeSingle();
+  if (!opp) return null;
+  /* A rule change writes a score without a model call; it does not count. */
+  const { data } = await ctx.scope
+    .select("opportunity_scores", "computed_at, computed_reason")
+    .eq("opportunity_id", String(opp.id))
+    .neq("computed_reason", "rule_change")
+    .order("computed_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const at = data?.computed_at ? Date.parse(String(data.computed_at)) : NaN;
+  return Number.isFinite(at) ? at : null;
+}
+
+const VETO_PREFIX = /^Excluded by your rule “[^”]*”\. Huntloop's own read: /;
+
+/**
+ * The model's priority behind a stored score, recovered only when nothing
+ * could have changed it: no floor or veto in the trace, and no priority a
+ * person set. Null means it is not known, and the caller asks the model.
+ */
+export function storedModelPriority(
+  score: { rule_trace?: unknown },
+  opportunity: { priority: unknown; priority_set_by: unknown },
+): RulePriority | null {
+  const PRIORITIES = ["hot", "warm", "watch", "ignore"];
+  if (opportunity.priority_set_by === "user") return null;
+  const trace = Array.isArray(score.rule_trace) ? (score.rule_trace as { effect?: string; heldOut?: boolean }[]) : [];
+  if (trace.some((t) => !t.heldOut && (t.effect === "floor" || t.effect === "veto"))) return null;
+  const priority = String(opportunity.priority ?? "");
+  return PRIORITIES.includes(priority) ? (priority as RulePriority) : null;
+}
+
+const SCORE_COPY =
+  "model_score, rule_trace, model_version, prompt_version, icp_version_id, icp_fit, problem_severity, " +
+  "evidence_strength, trigger_strength, trigger_freshness, buying_likelihood, product_relevance, " +
+  "decision_maker_accessibility, confidence, explanation";
+
+async function reapplyRules(
+  ctx: JobContext,
+  company: Record<string, unknown>,
+  icp: { id: string },
+): Promise<JobOutcome | null> {
+  const { scope } = ctx;
+  const companyId = String(company.id);
+  const { data: existing } = await scope
+    .select("opportunities", "id, status, priority, priority_set_by, priority_reason")
+    .eq("company_id", companyId)
+    .eq("icp_id", icp.id)
+    .maybeSingle();
+  if (!existing) return null;
+
+  /* The latest score of any kind: a rule-change row carries the same model
+     verdict forward, with the trace of the rules as they stood. */
+  const read = await scope
+    .select("opportunity_scores", SCORE_COPY)
+    .eq("opportunity_id", String(existing.id))
+    .order("computed_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const stored = read.data as Record<string, unknown> | null;
+  if (read.error || !stored || stored.model_score === null || stored.model_score === undefined) return null;
+
+  const modelPriority = storedModelPriority(stored, existing);
+  if (!modelPriority) return null;
+  const modelScore = Number(stored.model_score);
+
+  const observed = await loadObservations(ctx, companyId);
+  const rules = await loadRules(ctx, icp.id);
+  const ruled = applyRules(
+    rules,
+    ruleFacts(
+      company,
+      observed,
+      await loadEventTypes(ctx, companyId),
+      { score: modelScore, priority: modelPriority },
+      await loadCompetitorRelations(ctx, companyId),
+    ),
+    { score: modelScore, priority: modelPriority },
+    companyId,
+  );
+
+  const modelReason = String(existing.priority_reason ?? "").replace(VETO_PREFIX, "");
+  const priorityReason = ruled.vetoedBy
+    ? `Excluded by your rule “${ruled.vetoedBy}”. Huntloop's own read: ${modelReason}`
+    : modelReason;
+  const userSet = existing.priority_set_by === "user";
+  if (!userSet) {
+    await scope
+      .update("opportunities", { priority: ruled.priority, priority_reason: priorityReason })
+      .eq("id", String(existing.id));
+  }
+
+  const { data: rulesVersion } = await scope.rpc("active_rules_version", { p_org: scope.orgId });
+  const { rule_trace: _rt, model_score: _ms, ...copied } = stored;
+  const { error } = await scope.insert("opportunity_scores", {
+    ...copied,
+    opportunity_id: String(existing.id),
+    rules_version: rulesVersion ? String(rulesVersion) : null,
+    computed_reason: "rule_change",
+    score: ruled.score,
+    model_score: ruled.modelScore,
+    rule_trace: ruled.trace,
+  });
+  if (error) return { ok: false, error: `score_opportunity: ${error.message}` };
+
+  await recordRuleExposures(scope, rules, ruled.trace, String(existing.id));
+
+  const verdictPriority = userSet ? String(existing.priority) : ruled.priority;
+  if (["discovered", "researching"].includes(String(existing.status)) && QUALIFYING.includes(verdictPriority)) {
+    await scope.update("opportunities", { status: "qualified" }).eq("id", String(existing.id));
+  }
+
+  return {
+    ok: true,
+    result: {
+      opportunity_id: String(existing.id),
+      reapplied: true,
+      model_calls: 0,
+      priority: ruled.priority,
+      priority_kept: userSet,
+      score: ruled.score,
+      model_score: ruled.modelScore,
+      rules_fired: ruled.trace.length,
+      vetoed_by: ruled.vetoedBy,
+    },
+  };
 }

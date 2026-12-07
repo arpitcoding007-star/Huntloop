@@ -62,6 +62,7 @@ import {
 } from "lucide-react";
 import { routeMetadata } from "../../../../lib/navigation/registry";
 import { PageCommands } from "../../../../lib/page-commands";
+import { clockFor } from "../../../../lib/data/source";
 
 /**
  * The Command Center — plan §2's layout, re-cut against the master context.
@@ -104,7 +105,7 @@ export default async function DashboardPage({
   const { org } = await params;
   /* Debt #13: the window "What changed" counts over, from this browser's last visit. */
   const changesWindow = resolveWindow((await cookies()).get(seenCookieName(org))?.value ?? null, new Date());
-  const [viewer, { data }, onboarding, icpQuality, nudge, learningNews, questionKey, { data: changes }, hub] = await Promise.all([
+  const [viewer, { data, source }, onboarding, icpQuality, nudge, learningNews, questionKey, { data: changes }, hub] = await Promise.all([
     currentViewer(org),
     getDashboard(org),
     getOnboardingState(org),
@@ -132,7 +133,7 @@ export default async function DashboardPage({
   /* Resolved once per request and passed down, so every relative age on the
      page is measured from one instant rather than from a fresh `new Date()`
      per component. */
-  const now = new Date();
+  const now = clockFor(source);
 
   const { counts, whyNow, loop, outcomes, capacity } = data;
   const totalOpportunities = counts.hot + counts.warm + counts.watch + counts.ignore;

@@ -25,7 +25,7 @@ import { normalizeUrl } from "../src/url.ts";
 import { wrapUntrusted } from "../src/untrusted.ts";
 import { runTask } from "../src/task.ts";
 import { renderMemory } from "../src/memory.ts";
-import type { ModelClient, ModelRequest } from "../src/client.ts";
+import { supportedSchema, type FetchedPage, type ModelClient, type ModelRequest } from "../src/client.ts";
 import type { RunRecorder, RunStart, RunFinish } from "../src/runs.ts";
 import { researchCompany } from "../src/tasks/research-company.ts";
 import { inferPreferences } from "../src/tasks/infer-preferences.ts";
@@ -114,14 +114,19 @@ async function expectThrows(name: string, fn: () => unknown, matching?: RegExp) 
 }
 
 /** A model client that returns whatever it is handed, and records the request. */
-function scriptedClient(json: unknown | (() => never)) {
+/** Every schema a task sent during these tests, keyed by its prompt's first line. */
+const SENT_SCHEMAS = new Map<string, Record<string, unknown>>();
+
+function scriptedClient(json: unknown | (() => never), fetched?: FetchedPage[]) {
   const seen: ModelRequest[] = [];
   const client: ModelClient = {
     async run(request) {
       seen.push(request);
+      SENT_SCHEMAS.set(`${request.system.split("\n").find(Boolean)!.slice(0, 50)} #${SENT_SCHEMAS.size}`, request.schema);
       if (typeof json === "function") (json as () => never)();
       return {
         json,
+        ...(fetched ? { fetched } : {}),
         model: request.model,
         usage: {
           inputTokens: 1_000,
@@ -1119,12 +1124,14 @@ console.log("\n§7 — a fact must cite the page it was actually read on");
   };
   const { client } = scriptedClient(fabricated);
   const spy = spyRecorder();
-  await expectThrows(
-    "a fact sourced to a domain that was never fetched fails the run",
-    () => runTask(qualifyOpportunity, qualifyInput, ctx(client, spy.recorder)),
-    /only acme\.co was fetched/,
+  /* AI-108: kept as an inference rather than failing a paid run. */
+  const downgraded = await runTask(qualifyOpportunity, qualifyInput, ctx(client, spy.recorder));
+  expectEqual(
+    "a fact sourced to a domain that was never fetched becomes a low inference",
+    [downgraded.output.evidence[0]?.kind, downgraded.output.evidence[0]?.confidence],
+    ["inference", "low"],
   );
-  expectEqual("and it is recorded as failed", spy.events, ["started", "failed"]);
+  expectEqual("and the run is not thrown away", spy.events, ["started", "succeeded"]);
 
   const { client: sourceless } = scriptedClient({
     ...HOT_VERDICT,
@@ -1486,11 +1493,10 @@ console.log("\nqualify_opportunity — evidence a scan already gathered");
   const { client: client2 } = scriptedClient(
     HOT_VERDICT_CITING("https://news.test/something-else-entirely"),
   );
-  await expectThrows(
-    "a fact citing a different page on the same publication is refused",
-    () =>
-      runTask(qualifyOpportunity, { ...qualifyInput, observed }, ctx(client2, spy2.recorder)),
-    /cannot support a fact/,
+  expectEqual(
+    "a fact citing a different page on the same publication is not a fact",
+    (await runTask(qualifyOpportunity, { ...qualifyInput, observed }, ctx(client2, spy2.recorder))).output.evidence[0]?.kind,
+    "inference",
   );
 
   // And with no observations at all, the original rule is unchanged.
@@ -1498,11 +1504,67 @@ console.log("\nqualify_opportunity — evidence a scan already gathered");
   const { client: client3 } = scriptedClient(
     HOT_VERDICT_CITING("https://news.test/alphio-series-a"),
   );
-  await expectThrows(
+  expectEqual(
     "with nothing observed, a fact still has to come from the company's own site",
-    () => runTask(qualifyOpportunity, qualifyInput, ctx(client3, spy3.recorder)),
-    /cannot support a fact/,
+    (await runTask(qualifyOpportunity, qualifyInput, ctx(client3, spy3.recorder))).output.evidence[0]?.kind,
+    "inference",
   );
+}
+
+console.log("\nAI-104 — a fact is held to the pages the model actually read");
+{
+  const QUOTE = "Permissioning remains the hardest part of shipping agents.";
+  const blog: FetchedPage = {
+    url: "https://acme.co/blog/custody",
+    text: `Our view. ${QUOTE} We built custody for that reason.`,
+  };
+  const factClaim = HOT_VERDICT.evidence.find((x) => x.kind === "fact")!.claim;
+  const citing = (sourceUrl: string, excerpt: string | null) => ({
+    ...HOT_VERDICT,
+    evidence: HOT_VERDICT.evidence.map((e) => (e.kind === "fact" ? { ...e, sourceUrl, excerpt } : e)),
+  });
+  const kindOf = async (json: unknown, fetched: FetchedPage[]) =>
+    (await runTask(qualifyOpportunity, qualifyInput, ctx(scriptedClient(json, fetched).client, spyRecorder().recorder)))
+      .output.evidence.find((e) => e.claim === factClaim)?.kind;
+
+  expectEqual("a quote on a page that was fetched stays a fact", await kindOf(citing(blog.url, QUOTE), [blog]), "fact");
+  expectEqual(
+    "the same page with www., a trailing slash or a fragment is the same page",
+    await kindOf(citing("https://www.acme.co/blog/custody/#top", QUOTE), [blog]),
+    "fact",
+  );
+  expectEqual(
+    "a page on the company's own domain that was never fetched is an inference",
+    await kindOf(citing("https://acme.co/customers", QUOTE), [blog]),
+    "inference",
+  );
+  expectEqual(
+    "an invented quote on a page that was fetched is an inference",
+    await kindOf(citing(blog.url, "We have more than four hundred enterprise customers."), [blog]),
+    "inference",
+  );
+  expectEqual("a fact with no quote is an inference", await kindOf(citing(blog.url, null), [blog]), "inference");
+  expectEqual(
+    "a quote too short to prove anything is an inference",
+    await kindOf(citing(blog.url, "the hardest part"), [blog]),
+    "inference",
+  );
+  expectEqual(
+    "AI-108: a subdomain the fetch tool could read is a fact when its page was read",
+    await kindOf(citing("https://docs.acme.co/custody", QUOTE), [{ url: "https://docs.acme.co/custody", text: QUOTE }]),
+    "fact",
+  );
+
+  const sells = GOOD_FINDINGS.find((f) => f.field === "sells")!;
+  const researchKind = async (fetched: FetchedPage[]) =>
+    (await runTask(researchCompany, { url: "acme.co" }, ctx(scriptedClient({ companyName: "Acme", findings: GOOD_FINDINGS }, fetched).client, spyRecorder().recorder)))
+      .output.findings.find((f) => f.field === "sells")?.kind;
+  expectEqual(
+    "research: a fact on a fetched page stays a fact",
+    await researchKind([{ url: sells.sourceUrl!, text: "Custody infrastructure." }]),
+    "fact",
+  );
+  expectEqual("research: a fact on a page never fetched is an inference", await researchKind([blog]), "inference");
 }
 
 /* ── sales_agent — a chat window is where invention is most tempting ────── */
@@ -2778,6 +2840,42 @@ console.log("\nmemory (0089) — what a run remembers, in the prompt and on the 
   expect("a run with memory off adds nothing to the prompt", !(recordOnly.seen[0]?.userContent ?? "").includes("workspace memory"));
   expectEqual("but says it ran with memory off", recordSpy.starts[0]?.memoryMode, "off");
   expectEqual("an empty block renders nothing", renderMemory({ mode: "workspace", ids: [], block: { guidance: [], reference: [] } }), "");
+}
+
+console.log("\nAI-101 — what reaches the API carries no keyword structured outputs rejects");
+{
+  const REJECTED = new Set(["minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minLength", "maxLength", "maxItems", "uniqueItems", "pattern", "minProperties", "maxProperties"]);
+  const walk = (node: unknown, path: string, out: string[]): void => {
+    if (Array.isArray(node)) return node.forEach((n, i) => walk(n, `${path}[${i}]`, out));
+    if (!node || typeof node !== "object") return;
+    for (const [key, value] of Object.entries(node)) {
+      if (key === "properties" && value && typeof value === "object") {
+        for (const [name, child] of Object.entries(value)) walk(child, `${path}.${name}`, out);
+        continue;
+      }
+      if (REJECTED.has(key)) out.push(`${path}.${key}`);
+      if (key === "minItems" && typeof value === "number" && value > 1) out.push(`${path}.minItems=${value}`);
+      walk(value, `${path}.${key}`, out);
+    }
+  };
+  const before: string[] = [];
+  for (const schema of SENT_SCHEMAS.values()) walk(schema, "", before);
+  expect("the task schemas do use bounds (so this check is testing something)", before.length > 0);
+  const offending: string[] = [];
+  for (const [name, schema] of SENT_SCHEMAS) {
+    try {
+      walk(supportedSchema(schema), name, offending);
+    } catch (error) {
+      offending.push(`${name}: ${String(error)}`);
+    }
+  }
+  expect(`${SENT_SCHEMAS.size} schemas sent, none carries a rejected keyword after the transform`, offending.length === 0, offending.slice(0, 5).join("; "));
+  const bounded = supportedSchema({ type: "object", properties: { n: { type: "integer", minimum: 0, maximum: 100 } }, required: ["n"], additionalProperties: false });
+  expect(
+    "a bound moved out of the schema is kept as words in the description",
+    /100/.test(String((bounded.properties as Record<string, { description?: string }>).n?.description ?? "")),
+    JSON.stringify(bounded),
+  );
 }
 
 console.log(

@@ -13,7 +13,7 @@
  *      common, and which is still a person answering.
  *
  * A message that matches none of these is stored as an inbound message with no
- * thread. It is not discarded: an unmatched reply is still a human being
+ * thread, and the model never reads it (AI-103). It is not discarded: an unmatched reply is still a human being
  * answering, and the inbox shows it. Silently dropping it would make the
  * product look like it loses mail, which is the one thing an inbox cannot do.
  *
@@ -63,6 +63,7 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
   let stored = 0;
   let matched = 0;
   let replies = 0;
+  let unmatched = 0;
   let skippedClassification: string | null = null;
 
   for (const incoming of sync.messages) {
@@ -105,7 +106,13 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
     /* Opt-outs and bounces first, by rule (P0-1): a request to stop is
        honoured with no API key, no quota and no model outage in the way. */
     let classification: ReplyClassification | null = preclassify(incoming);
-    if (!classification && !skippedClassification) {
+    /* AI-103: the model reads only replies on threads we started. The sync
+       reads the whole inbox, and an unmatched message is somebody's other
+       mail: classifying it spent the month's model runs on newsletters and
+       sent unrelated correspondence to a model provider. It is stored and
+       shown, unclassified, like any message nobody labelled. */
+    if (!threadId && !classification) unmatched++;
+    if (!classification && !skippedClassification && threadId) {
       try {
         const ourMessage = threadId ? await lastOutbound(ctx, threadId) : null;
         const run = await runForOrg(scope, classifyReply, {
@@ -176,6 +183,7 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
       stored,
       matched,
       replies,
+      ...(unmatched ? { unmatched_unclassified: unmatched } : {}),
       ...(skippedClassification ? { classification_skipped: skippedClassification } : {}),
     },
   };

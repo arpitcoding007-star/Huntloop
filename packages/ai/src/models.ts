@@ -179,7 +179,8 @@ interface Price {
 
 const PRICES: Record<ModelId, Price> = {
   [MODELS.opus]: { input: 4.0, output: 20.0, cacheRead: 0.2 },
-  [MODELS.sonnet]: { input: 2.0, output: 10.0, cacheRead: 0.2 },
+  // AI-112: Sonnet 5.5 cache reads list at $0.10, not the 0.1x-of-input rule.
+  [MODELS.sonnet]: { input: 2.0, output: 10.0, cacheRead: 0.1 },
   [MODELS.haiku]: {
     input: 0.1,
     output: 0.5,

@@ -67,6 +67,11 @@ export interface RunFinish {
   usage: TokenUsage;
   costCents: number;
   latencyMs: number;
+  /**
+   * AI-112: the model that answered, when it differs from the routed one (a
+   * server-side fallback). `ai_runs.model` was always the routed model.
+   */
+  servedModel?: string;
 }
 
 export type RunSpend = Pick<RunFinish, "usage" | "costCents">;

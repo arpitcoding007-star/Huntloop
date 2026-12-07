@@ -27,6 +27,7 @@
  * judgement and hide that the prompt is producing incoherent output.
  */
 import { assertValidClaim, type ClaimKind, type Confidence } from "../claims.ts";
+import { groundFact, onAllowedDomain } from "../grounding.ts";
 import { definePrompt } from "../prompt.ts";
 import type { LLMTask } from "../task.ts";
 import { UNTRUSTED_CONTENT_RULE, wrapUntrusted } from "../untrusted.ts";
@@ -263,9 +264,13 @@ time out.
 List what the verdict rests on, and what it does not.
 
   fact       You read this on their site, or it was given to you in the
-             observed evidence. Give the URL of the page. Every fact must cite
-             either this company's own domain or one of the source URLs in the
-             observed block — those are the only pages that have been read.
+             observed evidence. Give the URL of the page you read it on and,
+             as the excerpt, a sentence copied word for word from that page
+             (or from the observed quote). Every fact must cite either a page
+             of this company's site you fetched or one of the source URLs in
+             the observed block; those are the only pages that have been read.
+             A fact whose URL was not read, or whose excerpt is not on the
+             page, is stored as an inference.
   inference  You concluded it. Carries a confidence, no source needed.
   unknown    Something material you could not establish. No source, no
              confidence — state what is missing.
@@ -469,8 +474,8 @@ export const qualifyOpportunity: LLMTask<QualifyInput, Qualification> = {
   // there may be no company row at all — so the run is attributed by type.
   entity: () => ({ type: "company", id: null }),
 
-  parse: (json, input) => {
-    const { url, canonicalDomain } = normalizeUrl(input.url);
+  parse: (json, input, trail) => {
+    const { url, canonicalDomain, fetchDomains: fetchable } = normalizeUrl(input.url);
     if (!json || typeof json !== "object") {
       throw new Error("qualify_opportunity: response was not an object.");
     }
@@ -589,6 +594,14 @@ export const qualifyOpportunity: LLMTask<QualifyInput, Qualification> = {
         .map((e) => e.sourceUrl?.trim())
         .filter((u): u is string => Boolean(u)),
     );
+    /* What we hold for each supplied page: its excerpt, or nothing. */
+    const supplied = new Map<string, string | null>();
+    for (const e of input.observed ?? []) {
+      const at = e.sourceUrl?.trim();
+      if (!at) continue;
+      const known = [supplied.get(at), e.excerpt].filter(Boolean).join(" ");
+      supplied.set(at, known || null);
+    }
 
     if (!Array.isArray(raw.evidence)) {
       throw new Error("qualify_opportunity: response carried no evidence array.");
@@ -639,29 +652,25 @@ export const qualifyOpportunity: LLMTask<QualifyInput, Qualification> = {
        * "observed" mean observed *here*.
        */
       if (entry.kind === "fact") {
-        let citedDomain: string | null = null;
-        try {
-          citedDomain = normalizeUrl(entry.sourceUrl!).canonicalDomain;
-        } catch {
-          throw new Error(
-            `qualify_opportunity: a fact cites ${JSON.stringify(entry.sourceUrl)}, ` +
-              `which is not a URL.`,
-          );
-        }
-        /* The allowed set is the company's own domain plus the exact URLs of
-           the observations we supplied — not their domains. Widening to the
+        const cited = entry.sourceUrl!.trim();
+        /* The allowed set is the company's own domains (subdomains included,
+           as the fetch tool reads them: AI-108) plus the exact URLs of the
+           observations we supplied — not their domains. Widening to the
            domain would let one cited article from a publication license every
            other claim attributed to it, which is the fabrication this check
            exists to catch, one indirection later. */
-        if (citedDomain !== canonicalDomain && !readUrls.has(entry.sourceUrl!.trim())) {
-          throw new Error(
-            `qualify_opportunity: a fact cites ${citedDomain}, but only ` +
-              `${canonicalDomain} was fetched` +
-              (readUrls.size
-                ? ` and ${readUrls.size} observed page(s) were supplied`
-                : "") +
-              `. A source that was never read cannot support a fact (§7).`,
-          );
+        let observed = onAllowedDomain(cited, fetchable) || readUrls.has(cited);
+        /* AI-104: and the page was actually read, with the quoted words on
+           it. Only when the client reported what it fetched; the scripted
+           test clients that predate the trail do not. */
+        if (observed && trail) {
+          observed = groundFact(cited, entry.excerpt ?? "", { fetched: trail.fetched, supplied }) === "grounded";
+        }
+        /* A fact that fails is kept as an inference rather than failing the
+           whole paid run (AI-108): the claim may be right; it is not observed. */
+        if (!observed) {
+          entry.kind = "inference";
+          entry.confidence = "low";
         }
       }
 

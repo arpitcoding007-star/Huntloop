@@ -24,6 +24,18 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "**Company profiles read more of the site.** The free site check now looks at a company's pricing and contact or demo pages as well as its homepage, and each fact cites the page it was found on.",
           "**A company's site is read at most once a week.** Pages read from a company's website are kept for 7 days and reused, then removed (migration 0095)."
         ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "**Facts are checked against what was read.** A research or qualification \"fact\" now has to cite a page the model actually fetched, and a qualification fact's quote has to appear on that page. One that does not is kept as a low-confidence inference instead of being shown and emailed as fact. A fact on a company subdomain no longer fails the whole run. (AI-104, AI-108)",
+          "**AI requests stay inside their time limit.** A research or qualification run started from a screen now has one deadline for all its steps, instead of a fresh one per step. Schemas are adapted to what the API accepts before sending; each task still checks its own limits. (AI-101, AI-102)",
+          "**Only replies are read by the AI.** Mail in a connected inbox that is not on a thread Huntloop started is stored and shown, but no longer sent to the model to classify. (AI-103)",
+          "**\"Reach out now\" only for a recent trigger.** The recommended action calls a trigger recent only inside 90 days, the same window the Stale view uses, and \"Based on\" shows its age. \"Decision maker identified\" now needs someone flagged as one, or ranked as a strong fit. The demo reads every age from its own date, and a trigger like \"$12M Series A\" keeps its capitals in Needs you. (FLOW-001, MAP-002, FLOW-004, UX-105)",
+          "**Fewer full re-qualifications.** A scoring-rule change re-applies the rules to the last verdict without a model call where that verdict's priority is known. New evidence re-qualifies a company at most once a day; anything that arrives meanwhile joins that one run. (AI-106)",
+          "**Cost records.** Sonnet cache reads are priced at $0.10 per million tokens, and a run answered by a fallback model records that model. (AI-112)",
+          "**Docs and help.** The help page, compliance doc and legitimate-interests assessment no longer claim a per-company contact cap; it is stored but not enforced yet. The compliance doc now says where each send check runs. (OUT-001, OUT-002)"
+        ]
       }
     ]
   },

@@ -3,7 +3,7 @@ import type { SuppressionRow } from "@huntloop/db/contact";
 import type { EvidenceItem } from "@huntloop/ui";
 import { DEFAULT_QUIET_AFTER_BUSINESS_DAYS, parseOrgProfile } from "@huntloop/db/org-profile";
 import { NOW as FIXTURE_NOW, OPPORTUNITIES, findOpportunity } from "../fixtures/opportunities";
-import { nextAction } from "../needs-you/next-action";
+import { hasDecisionMaker, nextAction } from "../needs-you/next-action";
 import { currentViewer } from "./membership";
 import { currentUserId } from "./org";
 import { load, type Loaded } from "./source";
@@ -251,8 +251,8 @@ export async function getOpportunity(
       const action = nextAction({
         priority: fixture.priority,
         status: stage,
-        hasBuyer: fixture.buyers.length > 0,
-        hasTrigger: fixture.triggerDate !== null,
+        hasBuyer: hasDecisionMaker(fixture.buyers),
+        triggerDate: fixture.triggerDate,
         nextStep: null,
         lastTouch: null,
         replyClassification: null,

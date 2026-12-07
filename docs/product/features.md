@@ -263,7 +263,7 @@ Approvals, replies and deliverability safeguards.
 | Honour one-click unsubscribe | Built and tested |  |  |
 | Honour written opt-outs without AI | Built and tested | Google or Microsoft mailbox sign-in; Engine schedule (CRON_SECRET and a scheduler) |  |
 | Prevent duplicate sends | Built and tested |  |  |
-| Enforce daily, per-contact and per-company limits | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Enforce daily and per-contact limits (per-company: stored, not enforced) | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Warm up new mailboxes | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Check SPF, DKIM, DMARC and MX records | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Send only in the recipient’s business hours | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |

@@ -91,6 +91,7 @@ function recorder(scope: OrgScope): RunRecorder {
     async succeeded(runId: string, finish: RunFinish) {
       await scope.update("ai_runs", {
           status: "succeeded",
+          ...(finish.servedModel ? { model: finish.servedModel } : {}),
           input_tokens: finish.usage.inputTokens,
           output_tokens: finish.usage.outputTokens,
           cache_read_tokens: finish.usage.cacheReadTokens,

@@ -11,7 +11,8 @@
  *     *possible*. This is the seam. It is ~40 lines, not a provider framework.
  */
 import Anthropic from "@anthropic-ai/sdk";
-import { aiRequestTimeoutMs, anthropicApiKey, requestTimeoutMs } from "./env.ts";
+import { transformJSONSchema } from "@anthropic-ai/sdk/lib/transform-json-schema";
+import { aiRequestTimeoutMs, anthropicApiKey, hasAiDeadline, requestTimeoutMs, withAiDeadline } from "./env.ts";
 import { capabilities, type Effort, type ModelId, type TokenUsage } from "./models.ts";
 
 export interface ModelRequest {
@@ -35,11 +36,24 @@ export interface ModelRequest {
   fetchDomains?: string[];
 }
 
+/** A page the model read with `web_fetch` during the call, as the API returned it. */
+export interface FetchedPage {
+  url: string;
+  /** The page's text; empty for a PDF or a page the API returned as binary. */
+  text: string;
+}
+
 export interface ModelResult {
   /** The structured output, already parsed. Validation is the caller's job. */
   json: unknown;
   usage: TokenUsage;
   model: string;
+  /**
+   * AI-104: every page `web_fetch` returned, across all continuations. A task
+   * that cites sources checks each cited URL and quote against these, so a
+   * fact can only claim a page the model actually read and words it says.
+   */
+  fetched?: FetchedPage[];
 }
 
 export interface ModelClient {
@@ -91,112 +105,145 @@ export function createAnthropicClient(): ModelClient {
   });
 
   return {
-    async run(request: ModelRequest): Promise<ModelResult> {
-      const caps = capabilities(request.model);
-      const messages: Anthropic.Beta.BetaMessageParam[] = [
-        { role: "user", content: request.userContent },
-      ];
-
-      const tools =
-        request.fetchDomains && caps.webFetch
-          ? [
-              {
-                type: "web_fetch_20260209" as const,
-                name: "web_fetch" as const,
-                /* AI-011: bounded. Every fetched page is input tokens on this
-                   request and again on each pause_turn continuation; an
-                   uncapped page at Opus rates made one research run cost
-                   dollars. Five pages of ~20k tokens is what a company's own
-                   site needs to answer the research questions. */
-                max_uses: 5,
-                max_content_tokens: 20_000,
-                allowed_domains: request.fetchDomains,
-              },
-            ]
-          : undefined;
-
-      const usage: TokenUsage = {
-        inputTokens: 0,
-        outputTokens: 0,
-        cacheReadTokens: 0,
-        cacheWriteTokens: 0,
-      };
-      let message: Anthropic.Beta.BetaMessage | undefined;
-
-      try {
-        for (let attempt = 0; attempt <= MAX_CONTINUATIONS; attempt++) {
-          const stream = anthropic.beta.messages.stream({
-            model: request.model,
-            max_tokens: request.maxTokens,
-            // Server-side fallback: safety classifiers can decline a request, and
-            // for a tool that researches arbitrary companies that is a live
-            // scenario rather than a theoretical one — a security vendor's own
-            // website is exactly the kind of page a cyber classifier reacts to.
-            // "default" lets Anthropic route by refusal category instead of us
-            // pinning a substitute model that will later be deprecated.
-            ...(caps.serverFallback
-              ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
-              : {}),
-            system: [
-              {
-                type: "text",
-                text: request.system,
-                // §7.2's biggest lever. The system prompt is byte-identical
-                // across every company researched under one ICP, so this block
-                // should be billing at 0.1x from the second call onward. It only
-                // works if nothing per-call ever reaches `system` — see the
-                // contract on ModelRequest.
-                cache_control: { type: "ephemeral" },
-              },
-            ],
-            ...(caps.adaptiveThinking ? { thinking: { type: "adaptive" as const } } : {}),
-            output_config: {
-              ...(caps.effort ? { effort: request.effort } : {}),
-              format: { type: "json_schema" as const, schema: request.schema },
-            },
-            ...(tools ? { tools } : {}),
-            messages,
-          }, { timeout: requestTimeoutMs() });
-
-          message = await stream.finalMessage();
-          accumulate(usage, message.usage);
-
-          if (message.stop_reason === "refusal") {
-            throw new ModelRefusalError(message.stop_details?.category ?? null);
-          }
-          // A server tool hit its per-turn iteration cap. Re-send with the
-          // assistant turn appended and the server resumes where it stopped; do
-          // not add a "continue" message, which the API does not expect here.
-          if (message.stop_reason === "pause_turn") {
-            messages.push({ role: "assistant", content: message.content });
-            continue;
-          }
-          if (message.stop_reason === "max_tokens") {
-            throw new Error(
-              `Response hit max_tokens (${request.maxTokens}) before finishing. ` +
-                "On this model max_tokens caps thinking and output together, so " +
-                "raise it or lower the effort rather than parsing a truncated answer.",
-            );
-          }
-          break;
-        }
-
-        if (!message) throw new Error("No response from the model.");
-        if (message.stop_reason === "pause_turn") {
-          throw new Error(
-            `Still paused after ${MAX_CONTINUATIONS} continuations — the fetch ` +
-              "loop is not converging. Failing rather than billing indefinitely.",
-          );
-        }
-
-        return { json: parseStructuredOutput(message), usage, model: message.model };
-      } catch (error) {
-        /* AI-010: the tokens of a refused, truncated or unparseable answer
-           were billed. The error carries them so the run records the cost. */
-        throw withUsage(error, usage);
-      }
+    run(request: ModelRequest): Promise<ModelResult> {
+      /* AI-102: one deadline for the whole run. A job runner sets its own;
+         a Server Action set none, so each pause_turn continuation got a
+         fresh timeout and one research run could take five minutes. Now
+         every continuation shares what is left of the first one's. */
+      if (hasAiDeadline()) return runOnce(request);
+      return withAiDeadline(Date.now() + aiRequestTimeoutMs(), () => runOnce(request));
     },
   };
+
+  async function runOnce(request: ModelRequest): Promise<ModelResult> {
+    const caps = capabilities(request.model);
+    const messages: Anthropic.Beta.BetaMessageParam[] = [
+      { role: "user", content: request.userContent },
+    ];
+
+    const tools =
+      request.fetchDomains && caps.webFetch
+        ? [
+            {
+              type: "web_fetch_20260209" as const,
+              name: "web_fetch" as const,
+              /* AI-011: bounded. Every fetched page is input tokens on this
+                 request and again on each pause_turn continuation; an
+                 uncapped page at Opus rates made one research run cost
+                 dollars. Five pages of ~20k tokens is what a company's own
+                 site needs to answer the research questions. */
+              max_uses: 5,
+              max_content_tokens: 20_000,
+              allowed_domains: request.fetchDomains,
+            },
+          ]
+        : undefined;
+
+    const usage: TokenUsage = {
+      inputTokens: 0,
+      outputTokens: 0,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+    };
+    let message: Anthropic.Beta.BetaMessage | undefined;
+    const fetched: FetchedPage[] = [];
+
+    try {
+      for (let attempt = 0; attempt <= MAX_CONTINUATIONS; attempt++) {
+        const stream = anthropic.beta.messages.stream({
+          model: request.model,
+          max_tokens: request.maxTokens,
+          // Server-side fallback: safety classifiers can decline a request, and
+          // for a tool that researches arbitrary companies that is a live
+          // scenario rather than a theoretical one — a security vendor's own
+          // website is exactly the kind of page a cyber classifier reacts to.
+          // "default" lets Anthropic route by refusal category instead of us
+          // pinning a substitute model that will later be deprecated.
+          ...(caps.serverFallback
+            ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
+            : {}),
+          system: [
+            {
+              type: "text",
+              text: request.system,
+              // §7.2's biggest lever. The system prompt is byte-identical
+              // across every company researched under one ICP, so this block
+              // should be billing at 0.1x from the second call onward. It only
+              // works if nothing per-call ever reaches `system` — see the
+              // contract on ModelRequest.
+              cache_control: { type: "ephemeral" },
+            },
+          ],
+          ...(caps.adaptiveThinking ? { thinking: { type: "adaptive" as const } } : {}),
+          output_config: {
+            ...(caps.effort ? { effort: request.effort } : {}),
+            /* AI-101: structured outputs reject numeric bounds, string
+               lengths and most array constraints. The SDK's own transform
+               keeps what the API supports and moves the rest into the
+               description; each task's parse re-checks the bounds. */
+            format: { type: "json_schema" as const, schema: supportedSchema(request.schema) },
+          },
+          ...(tools ? { tools } : {}),
+          messages,
+        }, { timeout: requestTimeoutMs() });
+
+        message = await stream.finalMessage();
+        accumulate(usage, message.usage);
+        collectFetched(message, fetched);
+
+        if (message.stop_reason === "refusal") {
+          throw new ModelRefusalError(message.stop_details?.category ?? null);
+        }
+        // A server tool hit its per-turn iteration cap. Re-send with the
+        // assistant turn appended and the server resumes where it stopped; do
+        // not add a "continue" message, which the API does not expect here.
+        if (message.stop_reason === "pause_turn") {
+          messages.push({ role: "assistant", content: message.content });
+          continue;
+        }
+        if (message.stop_reason === "max_tokens") {
+          throw new Error(
+            `Response hit max_tokens (${request.maxTokens}) before finishing. ` +
+              "On this model max_tokens caps thinking and output together, so " +
+              "raise it or lower the effort rather than parsing a truncated answer.",
+          );
+        }
+        break;
+      }
+
+      if (!message) throw new Error("No response from the model.");
+      if (message.stop_reason === "pause_turn") {
+        throw new Error(
+          `Still paused after ${MAX_CONTINUATIONS} continuations — the fetch ` +
+            "loop is not converging. Failing rather than billing indefinitely.",
+        );
+      }
+
+      return { json: parseStructuredOutput(message), usage, model: message.model, fetched };
+    } catch (error) {
+      /* AI-010: the tokens of a refused, truncated or unparseable answer
+         were billed. The error carries them so the run records the cost. */
+      throw withUsage(error, usage);
+    }
+  }
+}
+
+/**
+ * The schema as structured outputs accepts it (AI-101). Exported so the task
+ * tests can prove every task's schema survives the transform.
+ */
+export function supportedSchema(schema: Record<string, unknown>): Record<string, unknown> {
+  return transformJSONSchema(schema) as Record<string, unknown>;
+}
+
+function collectFetched(message: Anthropic.Beta.BetaMessage, into: FetchedPage[]): void {
+  for (const block of message.content) {
+    if (block.type !== "web_fetch_tool_result") continue;
+    const result = block.content;
+    if (result.type !== "web_fetch_result") continue;
+    const source = result.content.source;
+    into.push({ url: result.url, text: source.type === "text" ? source.data : "" });
+  }
 }
 
 function accumulate(into: TokenUsage, usage: Anthropic.Beta.BetaUsage): void {

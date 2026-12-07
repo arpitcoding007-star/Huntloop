@@ -161,7 +161,7 @@ export const CATS = [
 ["Honour one-click unsubscribe","B","-","safe.unsub safe.suppressed"],
 ["Honour written opt-outs without AI","B","ME","safe.stop-rule"],
 ["Prevent duplicate sends","B","-","inbox.once suite:jobs"],
-["Enforce daily, per-contact and per-company limits","B","E","suite:jobs suite:db"],
+["Enforce daily and per-contact limits (per-company: stored, not enforced)","B","E","suite:jobs suite:db"],
 ["Warm up new mailboxes","B","E","suite:db"],
 ["Check SPF, DKIM, DMARC and MX records","B","E","mb.domain"],
 ["Send only in the recipient’s business hours","B","E","suite:jobs"],

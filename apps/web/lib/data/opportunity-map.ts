@@ -9,6 +9,7 @@ import {
 } from "@huntloop/db/contact";
 import { DEFAULT_QUIET_AFTER_BUSINESS_DAYS } from "@huntloop/db/org-profile";
 import {
+  hasDecisionMaker,
   legacyRecommendation,
   nextAction,
   type NextAction,
@@ -527,11 +528,11 @@ export function hostOf(url: string): string | undefined {
 export function recommendedAction(
   priority: Priority,
   hasBuyer: boolean,
-  hasTrigger = true,
+  triggerAge: number | null = 0,
 ): string {
   /* TRUST-005 and the four cases live in `needs-you/next-action.ts` now, as
      the fallback of the state-aware rule. One definition, two callers. */
-  return legacyRecommendation(priority, hasBuyer, hasTrigger);
+  return legacyRecommendation(priority, hasBuyer, triggerAge);
 }
 
 /* ── Mappers ─────────────────────────────────────────────────────────────── */
@@ -765,8 +766,8 @@ export function mapDetail(
   const action = nextAction({
     priority: r.priority,
     status: r.status,
-    hasBuyer: buyers.length > 0,
-    hasTrigger: triggers.length > 0,
+    hasBuyer: hasDecisionMaker(buyers),
+    triggerDate: triggers[0]?.event_date ?? null,
     nextStep,
     lastTouch: context.lastTouch,
     replyClassification: context.replyClassification,
