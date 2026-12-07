@@ -16,6 +16,7 @@ ship from.
 - **Opening the profile step no longer runs a model.** It used to draft your ideal customer profile with Opus the moment the page opened. It now opens on the form, and "Draft it from my website" drafts it on request. Signing up makes at most one model call: reading your website, and only when you tick "Read my website to fill in my profile" under it. The company step can be skipped ("Skip, I'll describe it myself"), and Home says the site was not read, as you chose, instead of reporting a failed read. (P1-7)
 
 ### UI and UX
+- **Text fields look like text fields in the light theme.** Every input, search box and composer was a pressed-in grey a step darker than its card, which read as disabled. They are now white, like the chips beside them. The dark theme is unchanged.
 - **Seven screens fixed for accessibility, found by checking them for the first time.** Inline links on Assistant context, Assistant settings, Usage and Memory settings are underlined, not only coloured, and the brand-blue text on Memory settings and Projects meets contrast in both themes. (TEST-101, TEST-102)
 
 ### Engineering

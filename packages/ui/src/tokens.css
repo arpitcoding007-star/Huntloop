@@ -621,9 +621,11 @@
   --hl-overlay: rgba(14, 17, 22, 0.4);
   --hl-ground: linear-gradient(180deg, #e6e9ec 0%, #d9dde2 100%);
 
-  /* The inside of a text input: a pressed-in well, a step below the card. */
-  --hl-field: #e5e8ec;
-  --hl-field-hover: #e0e4e8;
+  /* The inside of a text input: white, like the chips beside it, so a field
+     reads as something to type in. The pressed-in grey it was (#e5e8ec, a
+     step below the card) read as disabled. */
+  --hl-field: #ffffff;
+  --hl-field-hover: #fbfcfd;
   /* The tinted box inside a card (see Dark's note), the ground's own value
      so it reads as a window onto the page. Only ever inside a card. */
   --hl-well: #eaedf0;
