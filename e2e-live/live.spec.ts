@@ -1067,3 +1067,40 @@ test("Memory settings read the workspace's limit and the viewer's own choice, ne
   await sql(`delete from ai_memory_settings where org_id = $1`, [o!.id]);
   await clean("memory settings");
 });
+
+test("a person makes a list, adds someone from their page, takes them off and deletes the list (0086)", async ({ page, context }) => {
+  const maker = await person("lists");
+  const slug = `lists-${stamp}`;
+  const org = await workspace(maker, slug);
+  await signIn(context, maker);
+  const [c] = await sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, $2, 'List Co') returning id`, [org, `lists.${stamp}.test`]);
+  const [p] = await sql<{ id: string }>(`insert into people (org_id, company_id, first_name, last_name, title) values ($1, $2, 'Ada', 'Lovelace', 'CTO') returning id`, [org, c!.id]);
+
+  await page.goto(`/${slug}/contacts/lists`);
+  await page.getByLabel("New list").fill("Speakers");
+  await page.getByRole("button", { name: "Create list" }).click();
+  await expect(page.getByRole("heading", { name: "Speakers", level: 1 })).toBeVisible();
+  await expect(page.getByText("Nobody on this list yet")).toBeVisible();
+
+  await page.goto(`/${slug}/contacts/${p!.id}`);
+  await page.getByLabel("Add to list").selectOption({ label: "Speakers" });
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Speakers" })).toBeVisible();
+
+  await page.goto(`/${slug}/contacts/lists`);
+  await expect(page.getByText("1 person")).toBeVisible();
+  await page.getByRole("link", { name: "Speakers" }).click();
+  await expect(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
+  await expect(page.getByText("CTO · List Co")).toBeVisible();
+
+  await page.getByRole("button", { name: "Take Ada Lovelace off this list" }).click();
+  await expect(page.getByText("Nobody on this list yet")).toBeVisible();
+  expect((await sql<{ n: number }>(`select count(*)::int as n from list_members where org_id = $1`, [org]))[0]!.n).toBe(0);
+
+  await page.getByRole("button", { name: "Delete list" }).click();
+  await page.getByRole("button", { name: "Delete this list" }).click();
+  await expect(page).toHaveURL(new RegExp(`/${slug}/contacts/lists$`));
+  await expect(page.getByText("No lists yet.")).toBeVisible();
+  expect((await sql<{ n: number }>(`select count(*)::int as n from lists where org_id = $1 and kind = 'static' and deleted_at is not null`, [org]))[0]!.n).toBe(1);
+  await clean("people lists");
+});

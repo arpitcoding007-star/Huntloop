@@ -14,7 +14,7 @@ import { expect, test, type Page } from "@playwright/test";
  *   4. Contrast        – axe's colour-contrast rule, both themes.
  *   5. Dock            – the end of the page clears the dock (app-shell.spec.ts
  *                        covers it at every scroll position on Home).
- *   6. No sideways scroll at 320px.
+ *   6. No sideways scroll at 320px, nor at 390px with text at 200%.
  *   7. Screenshots     – key screens at three widths and two themes, compared
  *                        with `toHaveScreenshot` (update with
  *                        `--update-snapshots` after a deliberate change).
@@ -192,6 +192,19 @@ for (const p of PAGES) {
       await open(page, p.path);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(over, "page wider than the screen").toBeLessThanOrEqual(0);
+    });
+
+    /* WCAG 1.4.4: text at 200% still fits. Type is in rem, so doubling the
+       root size is what a phone's largest text setting does to it. */
+    test("no sideways scroll with text at 200%", async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await open(page, p.path);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
+      });
+      await page.waitForTimeout(100);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(over, "page wider than the screen at 200% text").toBeLessThanOrEqual(0);
     });
   });
 }

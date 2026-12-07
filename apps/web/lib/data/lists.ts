@@ -12,9 +12,9 @@ import { load, type Loaded } from "./source";
  * stay where people use them, on Opportunities and Companies, so only static
  * lists are read here.
  *
- * Counts are a plain narrow read of `list_members`, not a `list_members(count)`
- * embed: embedded aggregates are refused by the live test database and may be
- * off on Supabase (see the PERF-105 note in the changelog).
+ * Counts are head counts on `list_members`, one per list, not a
+ * `list_members(count)` embed: embedded aggregates are refused by the live
+ * test database and may be off on Supabase (see the PERF-105 note in the changelog).
  */
 export interface PeopleList {
   id: string;
@@ -63,20 +63,24 @@ export async function readPeopleLists(db: TenantClient, orgId: string): Promise<
   const lists = (data ?? []) as { id: string; name: string }[];
   if (lists.length === 0) return [];
 
-  const { data: members, error: membersError } = await db
-    .from("list_members")
-    .select("list_id")
-    .eq("org_id", orgId)
-    .in("list_id", lists.map((l) => l.id));
-  if (membersError) throw new Error(`listPeopleLists: ${membersError.message}`);
-  return withCounts(lists, (members ?? []) as { list_id: string }[]);
+  /* One head count per list: exact however long a list grows, and no rows
+     cross the wire. A count that fails reads as zero rather than failing the page. */
+  const counts = await Promise.all(
+    lists.map(async (l) => {
+      const { count } = await db
+        .from("list_members")
+        .select("list_id", { count: "exact", head: true })
+        .eq("org_id", orgId)
+        .eq("list_id", l.id);
+      return count ?? 0;
+    }),
+  );
+  return withCounts(lists, counts);
 }
 
 /** Pure: attach each list's member count. */
-export function withCounts(lists: { id: string; name: string }[], members: { list_id: string }[]): PeopleList[] {
-  const counts = new Map<string, number>();
-  for (const m of members) counts.set(m.list_id, (counts.get(m.list_id) ?? 0) + 1);
-  return lists.map((l) => ({ id: l.id, name: l.name, count: counts.get(l.id) ?? 0 }));
+export function withCounts(lists: { id: string; name: string }[], counts: number[]): PeopleList[] {
+  return lists.map((l, i) => ({ id: l.id, name: l.name, count: Math.max(0, counts[i] ?? 0) }));
 }
 
 /** One list and the people on it, or null when it is gone or not this workspace's. */

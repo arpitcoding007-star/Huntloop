@@ -6,13 +6,12 @@ vi.mock("./org", () => ({ currentUserId: async () => "me", requireOrgId: async (
 const { toMembers, withCounts } = await import("./lists");
 
 describe("withCounts", () => {
-  it("counts each list's members and gives an empty list zero", () => {
+  it("pairs each list with its count, and a missing count reads zero", () => {
     const lists = [
       { id: "a", name: "Speakers" },
       { id: "b", name: "Empty" },
     ];
-    const members = [{ list_id: "a" }, { list_id: "a" }, { list_id: "z" }];
-    expect(withCounts(lists, members)).toEqual([
+    expect(withCounts(lists, [2])).toEqual([
       { id: "a", name: "Speakers", count: 2 },
       { id: "b", name: "Empty", count: 0 },
     ]);
