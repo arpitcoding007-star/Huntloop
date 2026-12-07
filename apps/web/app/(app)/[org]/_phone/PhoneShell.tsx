@@ -34,7 +34,10 @@ import type { ResolvedDockAction } from "./dock-action";
 /**
  * The phone's top bar (design/mobile/PLAN.md §3.1), in the dock's material
  * (owner, 8 Dec): two capsules of smoked glass floating over the page, no
- * bar behind them and no line under it.
+ * bar behind them and no line under it. Like the dock, it is out of the
+ * flow: the page starts under it (`<main>`'s `--hl-phone-bar` top
+ * padding) and scrolls beneath the capsules, and the gap between them lets
+ * taps through.
  *
  *  · Left, where you are. Home: the workspace, which is also its switcher.
  *    A section's page: the mark and the section's name ("Discover"). Once
@@ -88,10 +91,10 @@ export function PhoneHeader({
   return (
     <header
       className={cn(
-        "relative z-(--hl-z-sticky) flex h-[calc(60px+env(safe-area-inset-top))] shrink-0 items-center justify-between gap-2 px-3 pt-[env(safe-area-inset-top)] lg:hidden print:hidden",
+        "pointer-events-none absolute inset-x-0 top-0 z-(--hl-z-sticky) flex h-(--hl-phone-bar) items-center justify-between gap-2 px-3 pt-[env(safe-area-inset-top)] lg:hidden print:hidden",
       )}
     >
-      <div data-theme="dark" className="flex min-w-0 text-fg">
+      <div data-theme="dark" className="pointer-events-auto flex min-w-0 text-fg">
         {parent?.href ? (
           <Link
             href={parent.href}
@@ -109,10 +112,10 @@ export function PhoneHeader({
             </span>
           </div>
         ) : (
-          <div className={cn(capsule, "pr-1 pl-1.5 [&_button]:h-9 [&_button]:rounded-full")}>{workspace}</div>
+          <div className={cn(capsule, "pr-1 pl-1.5 [&>button]:h-9 [&>button]:rounded-full")}>{workspace}</div>
         )}
       </div>
-      <div data-theme="dark" className={cn(capsule, "shrink-0 gap-0.5 px-1 text-fg")}>
+      <div data-theme="dark" className={cn(capsule, "pointer-events-auto shrink-0 gap-0.5 px-1 text-fg")}>
         <button
           type="button"
           onClick={onSearch}
@@ -122,7 +125,10 @@ export function PhoneHeader({
         >
           <Search className="size-5" strokeWidth={1.75} />
         </button>
-        <div className="[&_a]:size-9 [&_a]:rounded-full [&_button]:size-9 [&_button]:rounded-full [&_svg]:size-5">{bell}</div>
+        {/* Only the bell's own trigger (a direct child of its root), never
+            what it opens: its sheet renders inside the same element, and a
+            descendant rule turned every button in it into a 36px circle. */}
+        <div className="[&>div>button]:size-9 [&>div>button]:rounded-full [&>div>button>svg]:size-5">{bell}</div>
       </div>
     </header>
   );

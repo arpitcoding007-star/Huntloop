@@ -432,7 +432,7 @@
      slab one step up (.hl-slab), cards one more, chips one more. */
   --hl-slab: #1c1c1c;
   --hl-raised: #343434;
-  --hl-shadow-slab: 0 16px 40px -26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --hl-shadow-slab: 0 16px 40px -26px rgba(0, 0, 0, 0.45);
   --hl-panel: #1f1f1f;
   --hl-surface: #242424;
   --hl-surface-hover: #2a2a2a;
@@ -565,10 +565,10 @@
      Value does the lifting in Dark, and a one-pixel top highlight stands in
      for the light the reference's cards catch on their upper edge. Drop
      shadows are kept for things that float free of the layout. */
-  --hl-shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 24px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --hl-shadow-modal: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 56px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --hl-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --hl-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 6px 16px -12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --hl-shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 24px -8px rgba(0, 0, 0, 0.7);
+  --hl-shadow-modal: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 56px -16px rgba(0, 0, 0, 0.8);
+  --hl-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --hl-shadow-card: 0 6px 16px -12px rgba(0, 0, 0, 0.4);
   /* A track or well is pressed in, not lifted. */
   --hl-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.45);
   --hl-violet-surface: rgba(167, 139, 250, 0.13);
@@ -621,7 +621,7 @@
   --hl-canvas: #dfe3e7;      /* the stage: the ground under everything */
   --hl-slab: #eceef1;        /* the raised slab the work sits on */
   --hl-raised: #ffffff;      /* a chip or item lifted inside a card */
-  --hl-shadow-slab: 0 18px 44px -30px rgba(20, 28, 40, 0.16), 0 1px 3px rgba(20, 28, 40, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --hl-shadow-slab: 0 18px 44px -30px rgba(20, 28, 40, 0.16), 0 1px 3px rgba(20, 28, 40, 0.04);
   --hl-panel: #f7f8f9;       /* --card */
   --hl-surface: #f7f8f9;     /* --paper */
   --hl-surface-hover: #eceef1;
@@ -768,8 +768,8 @@
      A raised control (the selected segment, a ghost button) is a white chip
      with a tight shadow and a white top edge. A card is lifted by a wide
      faint shadow and the same white edge; the border stays a hairline. */
-  --hl-shadow-raised: 0 1px 2px rgba(20, 28, 40, 0.06), 0 2px 6px -3px rgba(20, 28, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --hl-shadow-card: 0 0 0 1px rgba(20, 28, 40, 0.04), 0 1px 2px rgba(20, 28, 40, 0.04), 0 8px 20px -14px rgba(20, 28, 40, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --hl-shadow-raised: 0 1px 2px rgba(20, 28, 40, 0.06), 0 2px 6px -3px rgba(20, 28, 40, 0.08);
+  --hl-shadow-card: 0 1px 2px rgba(20, 28, 40, 0.04), 0 8px 20px -14px rgba(20, 28, 40, 0.14);
   /* A track or well is pressed in, not lifted. */
   --hl-shadow-inset: inset 0 1px 2px rgba(20, 28, 40, 0.1), inset 0 0 0 1px rgba(20, 28, 40, 0.03);
 
@@ -780,8 +780,8 @@
   --hl-violet-text: #451aaf;
   --hl-tile-neutral: #e7eaee;
   --hl-tile-neutral-text: #3a3f46;
-  --hl-shadow-popover: 0 1px 2px rgba(20, 28, 40, 0.08), 0 12px 28px -10px rgba(20, 28, 40, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --hl-shadow-modal: 0 1px 2px rgba(20, 28, 40, 0.08), 0 28px 60px -18px rgba(20, 28, 40, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --hl-shadow-popover: 0 1px 2px rgba(20, 28, 40, 0.08), 0 12px 28px -10px rgba(20, 28, 40, 0.22);
+  --hl-shadow-modal: 0 1px 2px rgba(20, 28, 40, 0.08), 0 28px 60px -18px rgba(20, 28, 40, 0.32);
 
   /* ── Sidebar — the reference's frosted column ────────────────────────
      A lighter column beside the page. The active row is a blue chip with
@@ -1463,9 +1463,13 @@ body {
    anchored to it, and the motion says where they went when dismissed.
    ========================================================================== */
 :root {
-  /* The bar's height, and the key's: a circle the bar's height (Dock.tsx). */
-  --hl-dock-h: 60px;
+  /* The bar's height, and the key's: a circle the bar's height (Dock.tsx).
+     Slim, so it takes little of the screen (owner, 8 Dec). */
+  --hl-dock-h: 52px;
   --hl-dock-gap: 12px;
+  /* The phone header: its capsules float in this band at the top, over the
+     page, which starts beneath it (PhoneShell.tsx, OrgShell.tsx). */
+  --hl-phone-bar: calc(60px + env(safe-area-inset-top, 0px));
   --hl-safe-bottom: env(safe-area-inset-bottom, 0px);
   --hl-dock-space: calc(var(--hl-dock-h) + var(--hl-dock-gap) + var(--hl-safe-bottom) + 16px);
   --hl-z-dock: 45;
@@ -1485,7 +1489,6 @@ body {
   /* Near-black and nearly opaque, so the icons read on any page (owner,
      8 Dec: the lighter glass let busy pages wash them out). */
   --hl-smoke-glass: rgb(20 20 23 / 0.9);
-  --hl-smoke-rim: rgb(255 255 255 / 0.12);
   --hl-smoke-edge: rgb(255 255 255 / 0.08);
   /* The section in use: the signature blue on its icon, over a faint chip
      that only gives the selection its shape (owner, 8 Dec). */
@@ -1494,7 +1497,7 @@ body {
 }
 @utility hl-smoke {
   background: var(--hl-smoke-glass);
-  box-shadow: inset 0 1px 0 var(--hl-smoke-rim), inset 0 0 0 1px var(--hl-smoke-edge), var(--hl-shadow-modal);
+  box-shadow: inset 0 0 0 1px var(--hl-smoke-edge), var(--hl-shadow-modal);
 }
 
 @utility hl-smoke-blur {
@@ -1508,11 +1511,10 @@ body {
    · `--hl-dock-glass`   the bar and the action key, translucent
    · `--hl-dock-ink`     an unlit icon; `--hl-dock-ink-on` the lit one and the key's
    · `--hl-dock-chip`    the lit tab's capsule
-   · `--hl-dock-edge`    the hairline round both; `--hl-dock-rim` its brighter top
+   · `--hl-dock-edge`    the one hairline round both
    · `--hl-dock-ai-1..3` the colours the assistant's star turns through */
 [data-hl-dock] {
   --hl-dock-glass: var(--hl-smoke-glass);
-  --hl-dock-rim: var(--hl-smoke-rim);
   --hl-dock-edge: var(--hl-smoke-edge);
   --hl-dock-ink: #c9c9d1;
   --hl-dock-ink-on: #ffffff;
@@ -1534,7 +1536,7 @@ body {
   backdrop-filter: blur(20px) saturate(1.8);
 }
 .hl-dock-rim {
-  box-shadow: inset 0 1px 0 var(--hl-dock-rim), inset 0 0 0 1px var(--hl-dock-edge), var(--hl-dock-shadow);
+  box-shadow: inset 0 0 0 1px var(--hl-dock-edge), var(--hl-dock-shadow);
 }
 
 /* The assistant's star on the dock's key: its two gradient stops turn

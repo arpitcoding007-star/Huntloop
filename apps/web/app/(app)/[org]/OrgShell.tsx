@@ -551,8 +551,10 @@ export function OrgShell({
             tabIndex={-1}
             className={[
               "hl-deck-scroll @container relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain print:overflow-visible",
-              /* The last row scrolls clear of the dock (PLAN.md §3.4). */
+              /* The last row scrolls clear of the dock (PLAN.md §3.4), and
+                 the first starts under the floating header's capsules. */
               onAssistantPage ? "" : "max-lg:pb-(--hl-dock-space)",
+              "max-lg:pt-(--hl-phone-bar)",
             ].join(" ")}
           >
             <DockActionProvider onChange={setPageAction}>

@@ -79,10 +79,9 @@ export function Dock({ tabs, activeKey, action, onActionMenu, hidden, linkCompon
       data-hl-dock=""
       data-hidden={hidden ? "" : undefined}
       className={cn(
-        /* Clearly inside the cards' edges (12px in from the gutter), so it
-           reads as a floating island; edges that nearly match look like a
-           misalignment. */
-        "fixed inset-x-[calc(var(--hl-gutter)+12px)] bottom-[calc(var(--hl-dock-gap)+var(--hl-safe-bottom))] z-(--hl-z-dock) mx-auto max-w-[560px]",
+        /* 12px from the screen's edges, the same as the header's capsules
+           above, so the two floating bands frame the page alike (owner, 8 Dec). */
+        "fixed inset-x-3 bottom-[calc(var(--hl-dock-gap)+var(--hl-safe-bottom))] z-(--hl-z-dock) mx-auto max-w-[560px]",
         "transition-[transform,opacity] duration-(--hl-duration-spring) ease-(--hl-spring) motion-reduce:transition-opacity",
         "data-hidden:pointer-events-none data-hidden:translate-y-[calc(100%+var(--hl-dock-gap)+var(--hl-safe-bottom)+8px)] motion-reduce:data-hidden:opacity-0",
         "print:hidden",
@@ -123,7 +122,7 @@ function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Li
     </>
   );
   const cls = cn(
-    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-12 items-center justify-center rounded-full transition-colors duration-(--hl-duration-fast)",
+    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-10 items-center justify-center rounded-full transition-colors duration-(--hl-duration-fast)",
     active ? "bg-(--hl-dock-chip) text-(--hl-smoke-lit)" : "text-(--hl-dock-ink) active:text-(--hl-dock-ink-on)",
   );
   const a11y = count > 0 ? `${tab.label}, ${count} waiting` : tab.label;
