@@ -155,6 +155,20 @@ export default async function AnalyticsPage({
             tone={spend.failedCount > 0 ? "danger" : "neutral"}
             hint="Reported an error"
           />
+          {spend.economy.length > 0 && (() => {
+            const runs = spend.economy.reduce((n, e) => n + e.runs, 0);
+            const escalated = spend.economy.reduce((n, e) => n + e.escalated, 0);
+            const rate = Math.round((escalated / runs) * 100);
+            return (
+              <StatCard
+                label="Escalated to Opus"
+                value={`${rate}%`}
+                icon={Gauge}
+                tone={rate > 5 ? "warning" : "success"}
+                hint={`${escalated} of ${runs} economy run${runs === 1 ? "" : "s"} re-run on Opus`}
+              />
+            );
+          })()}
           <StatCard
             label="No outcome"
             value={spend.strandedCount}

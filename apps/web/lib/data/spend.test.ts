@@ -39,3 +39,25 @@ describe("spend summary — ML-55", () => {
     expect(summary.totalCents).toBe(3);
   });
 });
+
+describe("spend summary — economy routes (P1-2)", () => {
+  it("counts runs on a task's cheaper route and how many failed over to Opus", () => {
+    const at = (task: string, model: string, status: SpendRun["status"]): SpendRun => ({ ...run(status, 5_000), id: `${task}-${model}-${status}-${Math.random()}`, task, model });
+    const summary = summarise(
+      [
+        at("qualify_opportunity", "claude-sonnet-5-5", "succeeded"),
+        at("qualify_opportunity", "claude-sonnet-5-5", "succeeded"),
+        at("qualify_opportunity", "claude-sonnet-5-5", "failed"),
+        at("qualify_opportunity", "claude-opus-5-5", "succeeded"),
+        at("explain_why_now", "claude-sonnet-5-5", "failed"),
+      ],
+      false,
+      now,
+    );
+    expect(summary.economy).toEqual([{ task: "qualify_opportunity", runs: 3, escalated: 1 }]);
+  });
+
+  it("is empty when no economy route ran", () => {
+    expect(summarise([run("succeeded", 5_000)], false, now).economy).toEqual([]);
+  });
+});

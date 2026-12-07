@@ -1,3 +1,4 @@
+import { ECONOMY_ROUTES } from "@huntloop/ai";
 import type { TenantClient } from "@huntloop/db";
 import { load, type Loaded } from "./source";
 import { featureOf, summariseProviders, type Feature, type ProviderSpend } from "../spend-attribution";
@@ -67,6 +68,13 @@ export interface SpendSummary {
    * would find out.
    */
   cacheHitRate: number | null;
+  /**
+   * P1-2 / AI-1: economy routes, per task. `runs` ran on the task's cheaper
+   * route; `escalated` of those failed the task's own checks and were re-run
+   * on Opus. The cost model assumes a low rate: if it climbs, the saving is
+   * gone and the route should be switched back.
+   */
+  economy: { task: string; runs: number; escalated: number }[];
 }
 
 /** How far back the screen looks. Thirty days is a billing period. */
@@ -104,6 +112,7 @@ export function summarise(
   const byTask = new Map<string, { runs: number; cents: number }>();
   const byFeature = new Map<Feature, { runs: number; cents: number }>();
   const byModel = new Map<string, { runs: number; cents: number }>();
+  const economy = new Map<string, { runs: number; escalated: number }>();
 
   let totalCents = 0;
   let strandedCount = 0;
@@ -125,6 +134,12 @@ export function summarise(
     const feature = featureOf(run.task);
     const f = byFeature.get(feature) ?? { runs: 0, cents: 0 };
     byFeature.set(feature, { runs: f.runs + 1, cents: f.cents + run.costCents });
+
+    const cheaper = (ECONOMY_ROUTES as Record<string, { model: string } | undefined>)[run.task];
+    if (cheaper && run.model === cheaper.model) {
+      const e = economy.get(run.task) ?? { runs: 0, escalated: 0 };
+      economy.set(run.task, { runs: e.runs + 1, escalated: e.escalated + (run.status === "failed" ? 1 : 0) });
+    }
 
     const model = byModel.get(run.model) ?? { runs: 0, cents: 0 };
     byModel.set(run.model, { runs: model.runs + 1, cents: model.cents + run.costCents });
@@ -148,6 +163,7 @@ export function summarise(
     // about caching; "no data" is the truth, and §7 is the whole reason this
     // codebase distinguishes them.
     cacheHitRate: totalInput > 0 ? cachedInput / totalInput : null,
+    economy: [...economy].map(([task, v]) => ({ task, ...v })).sort((a, b) => b.runs - a.runs),
   };
 }
 
