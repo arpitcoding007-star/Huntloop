@@ -28,14 +28,14 @@ console.log("\n0088 — account deletion, onboarding and the audit trail need th
   await as(OWNER_A, "aal1");
   await expectRejectTx(db, "a first-step token cannot delete the account", `select public.delete_own_account()`);
   await expectRejectTx(db, "nor move the workspace's onboarding step", `select public.advance_onboarding($1, 'done')`, [A]);
-  await expectRejectTx(db, "nor write into its audit trail", `select public.write_audit_log($1, 'forged.entry')`, [A]);
+  await expectRejectTx(db, "nor write into its audit trail", `select public.write_audit_log($1, 'security.two_step_enabled')`, [A]);
   await engine();
   if ((await users(OWNER_A)) === 1) ok("the account is still there");
   else fail("the account is still there", "it was deleted");
 
   await as(OWNER_A, "aal2");
   try {
-    await db.query(`select public.write_audit_log($1, 'security.checked')`, [A]);
+    await db.query(`select public.write_audit_log($1, 'security.two_step_enabled')`, [A]);
     ok("after the second step the audit trail takes entries again");
   } catch (e) {
     fail("after the second step the audit trail takes entries again", e);

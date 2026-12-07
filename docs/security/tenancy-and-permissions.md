@@ -90,7 +90,7 @@ create policy thing_write on things for all
 | `hubspot_connections` | admin-only | It holds a customer credential |
 | `profiles` | readable only by co-members (`co_member_ids()`) | A name is personal data |
 | `public_research` | no tenant policy | Anonymous rows, claimed by `claim_research()` |
-| `audit_logs` | read within org; writes via `write_audit_log()` | |
+| `audit_logs` | read within org; writes via `write_audit_log()`, which takes only the actions the app records and the administrative ones only from an admin (0101) | |
 
 ## Projects
 

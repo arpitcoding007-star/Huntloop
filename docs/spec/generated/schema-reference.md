@@ -4,12 +4,12 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 100 migrations
-> (`0001_identity.sql` … `0100_exchange_switch_mfa_gates_external_key.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 101 migrations
+> (`0001_identity.sql` … `0101_audit_log_actions.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 110 tables · 6 views · 289 public functions · 10 enum types · 292 RLS policies · 412 indexes · 201 triggers.
+**Totals:** 110 tables · 6 views · 292 public functions · 10 enum types · 292 RLS policies · 412 indexes · 201 triggers.
 
 **RLS enabled on:** 110 of 110 tables.
 
@@ -5045,6 +5045,8 @@ RLS: **enabled**
 | `advance_recompute` | `p_request uuid, p_cursor text, p_seen integer, p_enqueued integer, p_done boolean` | text | yes |
 | `approve_join_request` | `p_request uuid` | uuid |  |
 | `assignment_email_wanted` | `p_org uuid, p_user uuid` | boolean | yes |
+| `audit_actions` |  | text[] |  |
+| `audit_admin_actions` |  | text[] |  |
 | `avatar_url_allowed` | `p_url text` | boolean |  |
 | `backfill_activities` | `p_org uuid` | jsonb | yes |
 | `backlog_cap` | `p_org uuid` | bigint | yes |
@@ -5261,6 +5263,7 @@ RLS: **enabled**
 | `migration_0098_applied` |  | boolean |  |
 | `migration_0099_applied` |  | boolean |  |
 | `migration_0100_applied` |  | boolean |  |
+| `migration_0101_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |

@@ -40,6 +40,7 @@ for (const subject of [
   "ai-spend-0098",
   "resolve-sweep-0099",
   "switch-gates-0100",
+  "audit-actions-0101",
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",

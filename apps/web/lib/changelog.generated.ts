@@ -17,6 +17,12 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
     "date": "2026-12-07",
     "sections": [
       {
+        "title": "Security",
+        "entries": [
+          "**The activity log takes only real entries, and administrative ones only from an admin.** Migration 0101 checks every entry a session writes against the actions the app records, and refuses admin actions (member removed, data exported, integration connected and the like) from anyone below admin. A member could otherwise plant a misleading entry through the API. (DB-006)"
+        ]
+      },
+      {
         "title": "UI and UX",
         "entries": [
           "**Seven screens fixed for accessibility, found by checking them for the first time.** Inline links on Assistant context, Assistant settings, Usage and Memory settings are underlined, not only coloured, and the brand-blue text on Memory settings and Projects meets contrast in both themes. (TEST-101, TEST-102)"
