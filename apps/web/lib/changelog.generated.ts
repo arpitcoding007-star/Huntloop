@@ -19,6 +19,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
+          "**Write instructions the assistant follows in every answer.** Learn → AI Assistant → Preferences & instructions now has a box for your own standing instructions (\"Answer in bullet points\"), private to you, and, for admins, one for the whole workspace. The assistant reads yours first, then the workspace's, then what it has learned about you. The page used to say this would arrive with a database update; that update (0087) was already applied.",
           "**A company can remove itself from Huntloop's shared company record, without an account.** At `/remove` the owner types the domain, publishes a short token as a DNS TXT record or as a file on the site, and presses one button. Huntloop checks the proof and then hides the company, drops it from search, retires its addresses and refuses to read the domain again, keeping only a one-way hash of it. Records a customer made in their own workspace are untouched. The privacy page links to it. Needs `HUNTLOOP_REMOVAL_SECRET` (or falls back to the service-role key). (KN-10)"
         ]
       },

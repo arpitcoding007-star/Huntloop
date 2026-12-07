@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import type { AssistantAction } from "@huntloop/ai";
 import { askWorkspace } from "../../../../lib/ai/workspace-assistant";
 import { gatherWorkspaceRecords } from "../../../../lib/ai/workspace-context";
+import { instructionLines, readInstructions } from "../../../../lib/data/assistant-instructions";
 import { getOnboardingState } from "../../../../lib/data/onboarding";
 import { canSpend, currentViewer } from "../../../../lib/data/membership";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../lib/data/org";
@@ -69,7 +70,7 @@ export async function askAssistantAction(
     if (!conversation) return fail("That conversation could not be opened. It may have been deleted.");
     const conversationId = conversation.id;
 
-    const [{ data: prior }, onboarding, gathered] = await Promise.all([
+    const [{ data: prior }, onboarding, gathered, instructions] = await Promise.all([
       db
         .from("conversation_messages")
         .select("role, content")
@@ -81,6 +82,7 @@ export async function askAssistantAction(
         .limit(40),
       getOnboardingState(org),
       gatherWorkspaceRecords(db, { orgSlug: org, orgId, userId, question: parsed.data, productId: conversation.productId }),
+      readInstructions(db, orgId, userId),
     ]);
 
     const history = [...((prior ?? []) as { role: string; content: string }[])].reverse()
@@ -101,7 +103,9 @@ export async function askAssistantAction(
       /* Memory off (0089) means no earlier turns either: each question stands alone. */
       history: gathered.useThread ? history : [],
       question: parsed.data,
-      preferences: gathered.preferences,
+      /* Written instructions (0087) first, the person's own before the
+         workspace's, then what was learned: the task lets earlier lines win. */
+      preferences: [...instructionLines(instructions), ...gathered.preferences],
       ...(gathered.memoryMode ? { memory: { mode: gathered.memoryMode, ids: gathered.appliedMemoryIds } } : {}),
     });
     if (!outcome.ok) return fail(outcome.error);

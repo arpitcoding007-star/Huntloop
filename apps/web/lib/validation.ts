@@ -767,6 +767,16 @@ export const agentQuestionSchema = z
   .min(1, "Ask something first.")
   .max(2000, "That question is longer than the agent will read. Trim it to 2 000 characters.");
 
+/**
+ * A standing instruction for the assistant (0087). Empty clears it. The
+ * 2 000-character cap is the column's own CHECK, repeated so the message is
+ * a sentence rather than a constraint name.
+ */
+export const assistantInstructionSchema = z.object({
+  scope: z.enum(["mine", "workspace"]),
+  body: z.string().trim().max(2000, "Keep instructions under 2 000 characters."),
+});
+
 /* ── Onboarding ────────────────────────────────────────────────────────────
  *
  * Every enum below is derived from `lib/onboarding/steps.ts` rather than

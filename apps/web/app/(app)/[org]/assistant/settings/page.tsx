@@ -12,7 +12,8 @@ import { routeMetadata } from "../../../../../lib/navigation/registry";
  * else, so this page states that plainly rather than showing switches for
  * abilities that do not exist. The table is the agreed policy each phase
  * ships under; the adjustable defaults live in
- * `organizations.assistant_permissions` (migration 0087, not yet applied).
+ * `organizations.assistant_permissions` (0087), read once the first write
+ * ability ships; nothing reads them while the assistant only answers.
  */
 const POLICY: { action: string; today: string; later: string; fixed?: boolean }[] = [
   { action: "Answer questions from your workspace", today: "On", later: "On" },
