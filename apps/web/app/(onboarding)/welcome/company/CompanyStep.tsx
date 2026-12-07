@@ -16,6 +16,7 @@ import { Globe, Pencil } from "lucide-react";
 import {
   researchCompanyAction,
   saveCompanyAction,
+  skipResearchAction,
   type ResearchState,
 } from "./actions";
 import { slugify } from "../../../../lib/slug";
@@ -103,6 +104,7 @@ export function CompanyStep({
   const router = useRouter();
   const [url, setUrl] = useState(prefill ?? "");
   const [skipping, startSkip] = useTransition();
+  const [skipError, setSkipError] = useState<string | null>(null);
 
   /**
    * Whose website is going in the box.
@@ -300,15 +302,21 @@ export function CompanyStep({
 
           {/* P1-7: reading the site is the person's choice, never a gate.
               Skipping makes no model call; the profile step asks instead. */}
-          {org && (
+          {!forClient && (
             <p className="mt-4 text-ui text-fg-muted">
               Rather not have it read?{" "}
               <button
                 type="button"
                 onClick={() =>
                   startSkip(async () => {
-                    await advanceStep(org, "goals");
-                    router.push(`/welcome/goals?org=${org}`);
+                    setSkipError(null);
+                    const skipped = await skipResearchAction(url, state.org ?? org);
+                    if (!skipped.ok) {
+                      setSkipError(skipped.error);
+                      return;
+                    }
+                    await advanceStep(skipped.data.org, "goals");
+                    router.push(`/welcome/goals?org=${skipped.data.org}`);
                   })
                 }
                 disabled={skipping}
@@ -316,6 +324,11 @@ export function CompanyStep({
               >
                 Skip, I&rsquo;ll describe it myself
               </button>
+            </p>
+          )}
+          {skipError && (
+            <p role="alert" className="mt-1.5 text-ui text-danger">
+              {skipError}
             </p>
           )}
         </form>

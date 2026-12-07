@@ -261,3 +261,30 @@ export async function requestJoinAction(
 
   return requestToJoin(parsed.value);
 }
+
+/**
+ * P1-7: carry on without having the site read. Reading it is a choice, never
+ * a gate. With no workspace yet, one is made from the address typed (the
+ * same thing research would have made) and nothing is read; the profile step
+ * asks instead. With no address and no workspace there is nothing to name a
+ * workspace after, so the screen sends the person back to "No company yet".
+ */
+export async function skipResearchAction(
+  url: string,
+  existingOrg?: string,
+): Promise<ActionResult<{ org: string }>> {
+  let slug: string;
+  if (existingOrg) {
+    const parsed = parseInput(orgSlugSchema, existingOrg, "organisation");
+    if (!parsed.ok) return fail(parsed.error);
+    slug = parsed.value;
+  } else {
+    const target = parseInput(urlInputSchema, url, "address");
+    if (!target.ok) return fail("Type your website first, so the workspace has a name. Or go back and choose “No company yet”.");
+    const created = await createWorkspace(target.value);
+    if (!created.ok) return fail(created.error);
+    slug = created.data.slug;
+  }
+  await captureForViewer("onboarding_step_completed", { step: "company", aiConfigured: false, item: "skipped_research" });
+  return { ok: true, data: { org: slug } };
+}
