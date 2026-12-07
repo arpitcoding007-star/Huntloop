@@ -2,7 +2,7 @@
 // audit:site DOC-CHANGELOG fails when this and CHANGELOG.md differ.
 
 /** The current release (MAJOR.MINOR.PATCH), and the day it was cut. */
-export const VERSION = "0.11.3";
+export const VERSION = "0.12.0";
 export const RELEASED_ON: string | null = "2026-12-07";
 
 export interface ChangelogRelease {
@@ -17,20 +17,26 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
     "date": null,
     "sections": [
       {
-        "title": "Security",
+        "title": "Added",
         "entries": [
-          "**The activity log takes only real entries, and administrative ones only from an admin.** Migration 0101 checks every entry a session writes against the actions the app records, and refuses admin actions (member removed, data exported, integration connected and the like) from anyone below admin. A member could otherwise plant a misleading entry through the API. (DB-006)"
+          "**A company can remove itself from Huntloop's shared company record, without an account.** At `/remove` the owner types the domain, publishes a short token as a DNS TXT record or as a file on the site, and presses one button. Huntloop checks the proof and then hides the company, drops it from search, retires its addresses and refuses to read the domain again, keeping only a one-way hash of it. Records a customer made in their own workspace are untouched. The privacy page links to it. Needs `HUNTLOOP_REMOVAL_SECRET` (or falls back to the service-role key). (KN-10)"
         ]
       },
       {
         "title": "Changed",
         "entries": [
-          "**A new phone dock: a glass capsule, icons only, with the action key in its own circle beside it.** The bar is frosted glass in the theme's opposite, smoked in light mode and milky in dark mode, so it stands off any page. The lit tab sits on a softer capsule that slides from tab to tab, and each tab keeps its name for screen readers and as a tooltip. The assistant's star on the key turns slowly through blue, violet and pink, and holds still when reduced motion is on. The notch and the glow under the key are gone.",
-          "**The phone dock's lit tab follows the dock's own curve.** Its corners were tighter than the bar's rounded ends, so the highlight looked out of shape. The lit tab and the highlight that slides between tabs are now rounded at the bar's radius less the 4px they sit inside it, set from one token.",
-          "**\"Why now\", source suggestions and the Exchange request reader no longer call a model.** \"Why now\" is worked out from the evidence on file: a change that names one of your buying triggers, or a change word such as raised, hired or launched, dated within 120 days. Unknowns never count, and a poor-fit verdict has no timing. Source suggestions come from a catalog of 32 public feeds, each checked to return a feed, matched to the words in your ICP and citing the part they come from. Requests typed into the Exchange are sorted into buy, sell or partner, and into a listed category, by a parser. All three are free, give the same answer for the same input, and work on a deployment with no AI key, where \"why now\" can now be saved. `HUNTLOOP_WHY_NOW_MODEL`, `HUNTLOOP_SOURCES_MODEL` and `HUNTLOOP_INTAKE_MODEL` set to `on` bring back the model versions for a comparison. (P1-3)",
-          "**Opening the profile step no longer runs a model.** It used to draft your ideal customer profile with Opus the moment the page opened. It now opens on the form, and \"Draft it from my website\" drafts it on request. Signing up makes at most one model call: reading your website, and only when you tick \"Read my website to fill in my profile\" under it. The company step can be skipped (\"Skip, I'll describe it myself\"), and Home says the site was not read, as you chose, instead of reporting a failed read. (P1-7)"
+          "**The phone dock, the desktop rail and the phone header share one dark smoked glass, in both themes.** The dock is a capsule of four icon tabs with the round action key beside it. The phone header is two floating capsules: the workspace on Home, the section's name elsewhere (the page's title once its heading scrolls away), and search with the bell. The section you are in shows as its icon in Huntloop blue; the marker on the rail's edge is gone, and so is the line beside the rail.",
+          "**One set of corner radii, built so nested shapes run parallel.** Controls 10, menus and wells 14, cards 20, modals 28 and sheets 24 (a step tighter on phones), each the one inside it plus the space between. Menus, segmented controls, sheets and the rail now nest cleanly, small rows and callouts no longer bulge, and modals, sheets and menus separate their parts with space instead of lines.",
+          "**Scrollbars stay out of sight until you need them.** A slim, round-ended thumb with no arrow buttons, shown while the pointer is over a box or focus is in it. Tables and wide content scroll only sideways, so a short table no longer grows a bar.",
+          "**Home's \"Needs you\" cards line up with the main column.** Its heading sits above the column, so the first cards' top edges match."
         ]
-      },
+      }
+    ]
+  },
+  {
+    "version": "0.12.0",
+    "date": "2026-12-07",
+    "sections": [
       {
         "title": "Added",
         "entries": [
@@ -45,9 +51,22 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         ]
       },
       {
+        "title": "Changed",
+        "entries": [
+          "**\"Why now\", source suggestions and the Exchange request reader no longer call a model.** \"Why now\" is worked out from the evidence on file: a change that names one of your buying triggers, or a change word such as raised, hired or launched, dated within 120 days. Unknowns never count, and a poor-fit verdict has no timing. Source suggestions come from a catalog of 32 public feeds, each checked to return a feed, matched to the words in your ICP and citing the part they come from. Requests typed into the Exchange are sorted into buy, sell or partner, and into a listed category, by a parser. All three are free, give the same answer for the same input, and work on a deployment with no AI key, where \"why now\" can now be saved. `HUNTLOOP_WHY_NOW_MODEL`, `HUNTLOOP_SOURCES_MODEL` and `HUNTLOOP_INTAKE_MODEL` set to `on` bring back the model versions for a comparison. (P1-3)",
+          "**Opening the profile step no longer runs a model.** It used to draft your ideal customer profile with Opus the moment the page opened. It now opens on the form, and \"Draft it from my website\" drafts it on request. Signing up makes at most one model call: reading your website, and only when you tick \"Read my website to fill in my profile\" under it. The company step can be skipped (\"Skip, I'll describe it myself\"), and Home says the site was not read, as you chose, instead of reporting a failed read. (P1-7)"
+        ]
+      },
+      {
         "title": "UI and UX",
         "entries": [
           "**Text fields look like text fields in the light theme.** Every input, search box and composer was a pressed-in grey a step darker than its card, which read as disabled. They are now white, like the chips beside them. The dark theme is unchanged."
+        ]
+      },
+      {
+        "title": "Security",
+        "entries": [
+          "**The activity log takes only real entries, and administrative ones only from an admin.** Migration 0101 checks every entry a session writes against the actions the app records, and refuses admin actions (member removed, data exported, integration connected and the like) from anyone below admin. A member could otherwise plant a misleading entry through the API. (DB-006)"
         ]
       }
     ]
