@@ -45,6 +45,21 @@ export { UNTRUSTED_CONTENT_RULE, wrapUntrusted } from "./untrusted.ts";
 export { InvalidUrlError, normalizeUrl, type NormalizedUrl } from "./url.ts";
 
 export { isMissingColumn, nullRecorder, runColumnAttempts, runMemoryColumns, type RunFinish, type RunRecorder, type RunSpend, type RunStart } from "./runs.ts";
+export {
+  anthropicBatchApi,
+  BATCH_DISCOUNT,
+  batchCostCents,
+  batchingEnabled,
+  collectBatch,
+  MAX_BATCH_ITEMS,
+  prepareBatched,
+  settleBatched,
+  submitBatch,
+  type BatchApi,
+  type BatchItem,
+  type BatchOutcome,
+  type PreparedRun,
+} from "./batch.ts";
 export { AiSpendRefused, spendHoldCents, spendMeter, withSpendMeter, type SpendMeter, type SpendRpc } from "./spend.ts";
 export { runTask, type LLMTask, type RunContext, type TaskResult } from "./task.ts";
 export { renderMemory, type RunMemory } from "./memory.ts";

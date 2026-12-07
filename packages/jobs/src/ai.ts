@@ -31,6 +31,12 @@
 import { pauseState } from "@huntloop/db/pause";
 import { readsMemory, resolveAiContext, type AiContextInput } from "@huntloop/db/ai-context";
 import {
+  AiSpendRefused,
+  prepareBatched,
+  ROUTES,
+  settleBatched,
+  type BatchOutcome,
+  type PreparedRun,
   isAiConfigured,
   isMissingColumn,
   runColumnAttempts,
@@ -170,6 +176,34 @@ export async function runForOrg<TInput, TOutput>(
   /** What the run may remember (0089). See `memoryForJob`. */
   memory?: RunMemory,
 ): Promise<TaskResult<TOutput>> {
+  await assertAiAvailable(scope);
+
+  /* AI-105: the money ceiling (0098), held before the call and settled with
+     the real cost, billed failures included. The engine fails open on an
+     unreadable meter, as it does on the run quota. */
+  const metered = withSpendMeter(
+    recorder(scope),
+    spendMeter((fn, args) => scope.rpc(fn, args), scope.orgId, { internal: true, failOpen: true }),
+    (e) => new AiUnavailable(e.message),
+  );
+  const result = await runTask(task, input, { orgId: scope.orgId, recorder: metered, ...(memory ? { memory } : {}) });
+
+  // Counted after the fact, and not awaited for its answer: the work is done,
+  // and a failed counter increment must not turn a completed run into an error.
+  await scope.rpc("increment_usage_internal", {
+    p_org: scope.orgId,
+    p_metric: "ai_runs",
+    p_amount: 1,
+  });
+
+  return result;
+}
+
+/**
+ * The gates every background model call passes: a key, no operator pause,
+ * and run quota left. Throws `AiUnavailable` with the reason.
+ */
+export async function assertAiAvailable(scope: OrgScope): Promise<void> {
   if (!isAiConfigured()) {
     throw new AiUnavailable(
       "ANTHROPIC_API_KEY is not set on this deployment, so nothing can be extracted, " +
@@ -191,26 +225,6 @@ export async function runForOrg<TInput, TOutput>(
         `this month. The plan limit resets at the start of next month.`,
     );
   }
-
-  /* AI-105: the money ceiling (0098), held before the call and settled with
-     the real cost, billed failures included. The engine fails open on an
-     unreadable meter, as it does on the run quota. */
-  const metered = withSpendMeter(
-    recorder(scope),
-    spendMeter((fn, args) => scope.rpc(fn, args), scope.orgId, { internal: true, failOpen: true }),
-    (e) => new AiUnavailable(e.message),
-  );
-  const result = await runTask(task, input, { orgId: scope.orgId, recorder: metered, ...(memory ? { memory } : {}) });
-
-  // Counted after the fact, and not awaited for its answer: the work is done,
-  // and a failed counter increment must not turn a completed run into an error.
-  await scope.rpc("increment_usage_internal", {
-    p_org: scope.orgId,
-    p_metric: "ai_runs",
-    p_amount: 1,
-  });
-
-  return result;
 }
 
 /**
@@ -248,5 +262,74 @@ export async function memoryForJob(
   } catch (error) {
     console.error(`memory unavailable for ${input.task}; running without it: ${error instanceof Error ? error.message : error}`);
     return undefined;
+  }
+}
+
+/* ── Batched background calls (plan P1-5) ──────────────────────────────── */
+
+/** One prepared run, as it is carried in a collect job's payload. */
+export interface BatchedRunRef {
+  customId: string;
+  runId: string | null;
+  /** Cents held on the spend meter at submission, settled at collection. */
+  held: number;
+}
+
+/**
+ * Records and meters one batched run, as `runForOrg` would before a
+ * streaming call: the run row first, the spend hold before that. The hold
+ * rides in the job payload, so the collect job settles what was held.
+ */
+export async function prepareForOrgBatch<TInput, TOutput>(
+  scope: OrgScope,
+  task: LLMTask<TInput, TOutput>,
+  input: TInput,
+  fallbackId: string,
+): Promise<BatchedRunRef & { request: PreparedRun["request"] }> {
+  const meter = spendMeter((fn, args) => scope.rpc(fn, args), scope.orgId, { internal: true, failOpen: true });
+  let held: number;
+  try {
+    held = await meter.reserve(ROUTES[task.name].model);
+  } catch (e) {
+    throw e instanceof AiSpendRefused ? new AiUnavailable(e.message) : e;
+  }
+  try {
+    const prepared = await prepareBatched(task, input, { orgId: scope.orgId, recorder: recorder(scope), fallbackId });
+    return { customId: prepared.customId, runId: prepared.runId, held, request: prepared.request };
+  } catch (e) {
+    await meter.settle(held, 0);
+    throw e;
+  }
+}
+
+/** Settles one batched run: parse, record, release the hold against the real (halved) cost, count it. */
+export async function settleForOrgBatch<TInput, TOutput>(
+  scope: OrgScope,
+  task: LLMTask<TInput, TOutput>,
+  input: TInput,
+  ref: BatchedRunRef,
+  submittedAt: number,
+  outcome: BatchOutcome | undefined,
+): Promise<TOutput> {
+  const meter = spendMeter((fn, args) => scope.rpc(fn, args), scope.orgId, { internal: true, failOpen: true });
+  const inner = recorder(scope);
+  let settledCents = 0;
+  const metered: RunRecorder = {
+    started: inner.started,
+    async succeeded(runId, finish) {
+      settledCents = finish.costCents;
+      await inner.succeeded(runId, finish);
+    },
+    async failed(runId, error, latencyMs, spent) {
+      settledCents = spent?.costCents ?? 0;
+      await inner.failed(runId, error, latencyMs, spent);
+    },
+  };
+  try {
+    const { output } = await settleBatched(task, input, { runId: ref.runId, submittedAt }, outcome, metered);
+    await scope.rpc("increment_usage_internal", { p_org: scope.orgId, p_metric: "ai_runs", p_amount: 1 });
+    return output;
+  } finally {
+    await meter.settle(ref.held, settledCents);
   }
 }

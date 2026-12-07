@@ -122,33 +122,8 @@ export function createAnthropicClient(): ModelClient {
   };
 
   async function runOnce(request: ModelRequest): Promise<ModelResult> {
-    const caps = capabilities(request.model);
-    const messages: Anthropic.Beta.BetaMessageParam[] = [
-      { role: "user", content: request.userContent },
-    ];
-
-    const tools =
-      request.fetchDomains && caps.webFetch
-        ? [
-            {
-              type: "web_fetch_20260209" as const,
-              name: "web_fetch" as const,
-              /* AI-011: bounded. Every fetched page is input tokens on this
-                 request and again on each pause_turn continuation; an
-                 uncapped page at Opus rates made one research run cost
-                 dollars. Five pages of ~20k tokens is what a company's own
-                 site needs to answer the research questions. */
-              max_uses: Math.max(1, Math.min(request.fetchMaxUses ?? 5, 5)),
-              max_content_tokens: 20_000,
-              allowed_domains: request.fetchDomains,
-              /* Only the model calls it, never code execution. Without this,
-                 the 20260209 tool's dynamic filtering makes the request
-                 ineligible for zero data retention (audit pass 24, file 08).
-                 Huntloop gives the model no code tool, so nothing is lost. */
-              allowed_callers: ["direct"] as Array<"direct">,
-            },
-          ]
-        : undefined;
+    const params = messageParams(request);
+    const messages = params.messages;
 
     const usage: TokenUsage = {
       inputTokens: 0,
@@ -161,42 +136,7 @@ export function createAnthropicClient(): ModelClient {
 
     try {
       for (let attempt = 0; attempt <= MAX_CONTINUATIONS; attempt++) {
-        const stream = anthropic.beta.messages.stream({
-          model: request.model,
-          max_tokens: request.maxTokens,
-          // Server-side fallback: safety classifiers can decline a request, and
-          // for a tool that researches arbitrary companies that is a live
-          // scenario rather than a theoretical one — a security vendor's own
-          // website is exactly the kind of page a cyber classifier reacts to.
-          // "default" lets Anthropic route by refusal category instead of us
-          // pinning a substitute model that will later be deprecated.
-          ...(caps.serverFallback
-            ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
-            : {}),
-          system: [
-            {
-              type: "text",
-              text: request.system,
-              // §7.2's biggest lever. The system prompt is byte-identical
-              // across every company researched under one ICP, so this block
-              // should be billing at 0.1x from the second call onward. It only
-              // works if nothing per-call ever reaches `system` — see the
-              // contract on ModelRequest.
-              cache_control: { type: "ephemeral" },
-            },
-          ],
-          ...(caps.adaptiveThinking ? { thinking: { type: "adaptive" as const } } : {}),
-          output_config: {
-            ...(caps.effort ? { effort: request.effort } : {}),
-            /* AI-101: structured outputs reject numeric bounds, string
-               lengths and most array constraints. The SDK's own transform
-               keeps what the API supports and moves the rest into the
-               description; each task's parse re-checks the bounds. */
-            format: { type: "json_schema" as const, schema: supportedSchema(request.schema) },
-          },
-          ...(tools ? { tools } : {}),
-          messages,
-        }, { timeout: requestTimeoutMs() });
+        const stream = anthropic.beta.messages.stream({ ...params, messages }, { timeout: requestTimeoutMs() });
 
         message = await stream.finalMessage();
         accumulate(usage, message.usage);
@@ -238,6 +178,61 @@ export function createAnthropicClient(): ModelClient {
     }
   }
 }
+
+/**
+ * The Messages API parameters for one request (plan P1-5): shared by the
+ * streaming client and the Batch API, so a batched request is the same
+ * request, at half the price. Everything the comments in `runOnce` used to
+ * explain is here: bounded `web_fetch`, server-side fallback, the cached
+ * system block, adaptive thinking, and the supported schema.
+ */
+export function messageParams(request: ModelRequest): Anthropic.Beta.MessageCreateParamsNonStreaming & { messages: Anthropic.Beta.BetaMessageParam[] } {
+  const caps = capabilities(request.model);
+  const tools =
+    request.fetchDomains && caps.webFetch
+      ? [
+          {
+            type: "web_fetch_20260209" as const,
+            name: "web_fetch" as const,
+            /* AI-011: bounded. Every fetched page is input tokens on this
+               request and again on each pause_turn continuation. */
+            max_uses: Math.max(1, Math.min(request.fetchMaxUses ?? 5, 5)),
+            max_content_tokens: 20_000,
+            allowed_domains: request.fetchDomains,
+            /* Only the model calls it, never code execution, which keeps the
+               request eligible for zero data retention (audit pass 24). */
+            allowed_callers: ["direct"] as Array<"direct">,
+          },
+        ]
+      : undefined;
+  return {
+    model: request.model,
+    max_tokens: request.maxTokens,
+    /* Server-side fallback: Anthropic routes a classifier refusal by
+       category instead of us pinning a substitute model. */
+    ...(caps.serverFallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+    system: [
+      {
+        type: "text",
+        text: request.system,
+        /* §7.2: the system prompt is byte-identical across calls, so it bills
+           at 0.1x from the second call on. Nothing per-call may reach it. */
+        cache_control: { type: "ephemeral" },
+      },
+    ],
+    ...(caps.adaptiveThinking ? { thinking: { type: "adaptive" as const } } : {}),
+    output_config: {
+      ...(caps.effort ? { effort: request.effort } : {}),
+      /* AI-101: the SDK's transform keeps what structured outputs support. */
+      format: { type: "json_schema" as const, schema: supportedSchema(request.schema) },
+    },
+    ...(tools ? { tools } : {}),
+    messages: [{ role: "user", content: request.userContent }],
+  } as Anthropic.Beta.MessageCreateParamsNonStreaming & { messages: Anthropic.Beta.BetaMessageParam[] };
+}
+
+/** Exported for the batch path: the same JSON extraction and usage tally. */
+export { accumulate as accumulateUsage, parseStructuredOutput };
 
 /**
  * The schema as structured outputs accepts it (AI-101). Exported so the task

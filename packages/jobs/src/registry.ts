@@ -38,6 +38,7 @@ export type JobOutcome =
 export type JobHandler = (ctx: JobContext) => Promise<JobOutcome>;
 
 import { scanSource } from "./handlers/scan-source.ts";
+import { collectSignalBatch } from "./handlers/collect-signal-batch.ts";
 import { scheduleScans } from "./handlers/schedule-scans.ts";
 import { researchCompanyJob } from "./handlers/research-company.ts";
 import { scoreOpportunity } from "./handlers/score-opportunity.ts";
@@ -86,6 +87,7 @@ import { checkScoreDrift } from "./score-drift.ts";
 export const HANDLERS: Record<JobName, JobHandler> = {
   schedule_scans: scheduleScans,
   scan_source: scanSource,
+  collect_signal_batch: collectSignalBatch,
   research_company: researchCompanyJob,
   score_opportunity: scoreOpportunity,
   enrich_person: enrichPerson,

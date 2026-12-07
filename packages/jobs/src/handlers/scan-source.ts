@@ -26,8 +26,8 @@
  * the scanner decide would put the qualification verdict in the one place with
  * the least context to make it.
  */
-import { extractSignals, type ExtractedSignal } from "@huntloop/ai";
-import { AiUnavailable, runForOrg } from "../ai.ts";
+import { anthropicBatchApi, batchingEnabled, extractSignals, submitBatch, type ExtractedSignal } from "@huntloop/ai";
+import { AiUnavailable, assertAiAvailable, prepareForOrgBatch, runForOrg } from "../ai.ts";
 import { canonicalize, urlHash, UnreadableContent } from "../extract.ts";
 import { FetchRefused } from "../fetch.ts";
 import { extractDocument, looksLikeJavaScriptShell, MAX_PDF_BYTES, politeFetch } from "../web/read.ts";
@@ -47,6 +47,51 @@ import type { JobContext, JobOutcome } from "../registry.ts";
  * month's quota before anyone sees the bill.
  */
 const MAX_EXTRACTIONS_PER_SCAN = 10;
+
+/** Per batch (P1-5): half price and no function deadline, so more than a direct scan reads. */
+const MAX_BATCH_EXTRACTIONS = 25;
+/** The extractor reads at most this much of a document; the payload carries no more. */
+const MAX_BATCH_TEXT = 24_000;
+/** First look at the batch; most end within minutes. */
+const FIRST_COLLECT_DELAY_MS = 5 * 60_000;
+
+export interface SignalBatchDoc {
+  customId: string;
+  runId: string | null;
+  held: number;
+  docId: string;
+  url: string;
+  title: string | null;
+  publishedAt: string | null;
+  text: string;
+}
+
+async function submitSignalBatch(
+  ctx: JobContext,
+  sourceId: string,
+  docs: { id: string; url: string; title: string | null; publishedAt: string | null; text: string }[],
+): Promise<{ batchId: string; documents: number } | null> {
+  if (!docs.length) return null;
+  await assertAiAvailable(ctx.scope);
+  const items: SignalBatchDoc[] = [];
+  const requests = [];
+  for (const doc of docs) {
+    const input = { url: doc.url, title: doc.title, publishedAt: doc.publishedAt, text: doc.text.slice(0, MAX_BATCH_TEXT) };
+    const prepared = await prepareForOrgBatch(ctx.scope, extractSignals, input, `doc${doc.id.replace(/-/g, "")}`);
+    items.push({ customId: prepared.customId, runId: prepared.runId, held: prepared.held, docId: doc.id, ...input });
+    requests.push({ customId: prepared.customId, request: prepared.request });
+  }
+  const batchId = await submitBatch(anthropicBatchApi(), requests);
+  await enqueue({
+    orgId: ctx.scope.orgId,
+    name: "collect_signal_batch",
+    payload: { sourceId, batchId, submittedAt: Date.now(), docs: items },
+    runAt: new Date(Date.now() + FIRST_COLLECT_DELAY_MS),
+    idempotencyKey: `batch:${batchId}`,
+    maxAttempts: 3,
+  });
+  return { batchId, documents: items.length };
+}
 
 export interface ScanPayload {
   sourceId: string;
@@ -207,7 +252,23 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
   /** Companies this scan wrote evidence about, for the dedupe pass below. */
   const touched = new Set<string>();
 
-  for (const doc of fresh.slice(0, MAX_EXTRACTIONS_PER_SCAN)) {
+  /* P1-5: with HUNTLOOP_AI_BATCH=on the documents are read through the
+     Batch API at half price, and `collect_signal_batch` records what they
+     said once the batch ends. The scan itself finishes without them. */
+  let batched: { batchId: string; documents: number } | null = null;
+  if (batchingEnabled()) {
+    try {
+      batched = await submitSignalBatch(ctx, sourceId, fresh.filter((d) => d.text.trim().length >= 200).slice(0, MAX_BATCH_EXTRACTIONS));
+    } catch (e) {
+      if (e instanceof AiUnavailable) skippedExtraction = e.message;
+      else {
+        /* A batch that cannot be submitted falls back to reading now. */
+        console.warn(`scan_source: batch submission failed, reading directly: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+  }
+
+  for (const doc of batched || skippedExtraction ? [] : fresh.slice(0, MAX_EXTRACTIONS_PER_SCAN)) {
     /* An empty document is a fetch that succeeded and produced nothing to read
        — a JS-rendered page, or a feed item with a title and no body. Sending
        it to the model would bill for the certainty that there is nothing
@@ -314,6 +375,7 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
       ...(pageChanged ? { page_changed: true } : {}),
       ...(renderPatch ? { rendered: renderPatch.rendered === true, needs_browser: renderPatch.needs_browser === true } : {}),
       ...(skippedExtraction ? { extraction_skipped: skippedExtraction } : {}),
+      ...(batched ? { batch_id: batched.batchId, batched_documents: batched.documents } : {}),
     },
   };
 }
@@ -356,7 +418,7 @@ async function liveCompanyId(ctx: JobContext, row: CompanyKey): Promise<string |
   return null;
 }
 
-async function recordSignal(
+export async function recordSignal(
   ctx: JobContext,
   sourceId: string,
   documentId: string,
