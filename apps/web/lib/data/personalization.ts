@@ -86,6 +86,26 @@ const ROLE_DEFAULTS: Record<UserRole, Omit<Personalization, "firstAction">> = {
     defaultFilter: "hot",
     lead: "This client's pipeline, and what needs you.",
   },
+  recruiting: {
+    order: ["signals", "whyNow", "counts", "capacity", "loop"],
+    defaultFilter: "hot-warm",
+    lead: "Companies that are hiring, and the people worth reaching there.",
+  },
+  partnerships: {
+    order: ["whyNow", "signals", "counts", "loop", "capacity"],
+    defaultFilter: "hot-warm",
+    lead: "Companies worth partnering with, and what just changed at each.",
+  },
+  procurement: {
+    order: ["counts", "signals", "whyNow", "loop", "capacity"],
+    defaultFilter: "all",
+    lead: "Suppliers that fit what you need, and what has changed with them.",
+  },
+  operations: {
+    order: ["loop", "counts", "whyNow", "signals", "capacity"],
+    defaultFilter: "all",
+    lead: "The whole picture, and where a decision is waiting.",
+  },
 };
 
 /**

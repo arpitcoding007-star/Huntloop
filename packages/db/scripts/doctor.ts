@@ -170,6 +170,7 @@ const MIGRATIONS: { file: string; probe: string; kind: "table" | "rpc" }[] = [
   { file: "0099_resolve_sweep.sql", probe: "migration_0099_applied", kind: "rpc" },
   { file: "0100_exchange_switch_mfa_gates_external_key.sql", probe: "migration_0100_applied", kind: "rpc" },
   { file: "0101_audit_log_actions.sql", probe: "migration_0101_applied", kind: "rpc" },
+  { file: "0102_professional_profile.sql", probe: "migration_0102_applied", kind: "rpc" },
 ];
 
 /**

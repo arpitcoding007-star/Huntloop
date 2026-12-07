@@ -132,7 +132,10 @@ export default function PrivacyPolicyPage() {
       <Section title="If you are a Huntloop user">
         <p>
           We hold your email address, your name if you give one, your role in
-          each workspace, and what you configure and write: your ideal
+          each workspace, the job title you give and what you choose to add to
+          it (department, seniority, employment type, specialisations), your
+          company&rsquo;s industry, size and type if you confirm them, and what
+          you configure and write: your ideal
           customer profile, product descriptions, scoring rules, notes and
           message drafts. There are no passwords, because Huntloop does not use
           them: you sign in with a one-time link or with Google.
@@ -140,6 +143,14 @@ export default function PrivacyPolicyPage() {
         <p>
           We process this to provide the product to you under our contract with
           you, and to keep it secure and working.
+        </p>
+        <p>
+          Your job title and its details are visible to the members of your
+          workspaces and are used to lay out your home screen. They never decide which parts of Huntloop you can use. Using
+          your title, department and seniority (never your name or email) to
+          improve matching across Huntloop happens only if you turn that on in{" "}
+          <span className="font-mono text-ui text-fg">Settings → You</span>,
+          and you can turn it off there at any time.
         </p>
         <p>
           You can export your workspace and delete your account from{" "}

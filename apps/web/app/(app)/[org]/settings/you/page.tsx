@@ -1,5 +1,6 @@
-import { getMyAuthenticators, getMyProfile } from "../../../../../lib/data/profile";
+import { getMyAuthenticators, getMyProfile, getMyProfileDetails } from "../../../../../lib/data/profile";
 import { ProfileForm } from "./ProfileForm";
+import { ProfileDetailsCard } from "./ProfileDetailsCard";
 import { notFound } from "next/navigation";
 import { currentViewer } from "../../../../../lib/data/membership";
 import { getMyLearning } from "../../../../../lib/data/personal-learning";
@@ -35,7 +36,7 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
   if (!viewer) notFound();
 
   const exchange = isExchangeEnabled();
-  const [{ source }, profile, authenticators, { data: muted }, { data: digest }, exchangePrefs, exchangeCategories] = await Promise.all([
+  const [{ source }, profile, authenticators, { data: muted }, { data: digest }, exchangePrefs, exchangeCategories, details] = await Promise.all([
     getMyLearning(org),
     getMyProfile(),
     getMyAuthenticators(),
@@ -43,6 +44,7 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
     getNotificationPreferences(org),
     exchange ? getExchangePrefs(org) : null,
     exchange ? listExchangeCategories() : null,
+    getMyProfileDetails(),
   ]);
 
   return (
@@ -51,6 +53,7 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
         <DemoFigures what="These are example preferences. With a database connected this page shows what Huntloop knows about how you work." />
       )}
       <ProfileForm org={org} profile={profile} live={source === "live"} />
+      {details && <ProfileDetailsCard org={org} details={details} live={source === "live"} />}
       <AppearanceCard />
       <CompanionCard />
       <TwoStepCard org={org} authenticators={authenticators} live={source === "live"} />

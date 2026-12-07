@@ -3,7 +3,8 @@
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@huntloop/ui";
-import { ROLE_OPTIONS, type UserRole } from "../../../lib/onboarding/steps";
+import type { UserRole } from "../../../lib/onboarding/steps";
+import { TitleField } from "./TitleField";
 import { saveAboutYou, type AboutYouResult } from "./actions";
 import type { ActionResult } from "../../../lib/data/org";
 
@@ -14,8 +15,9 @@ const LABEL = "block text-micro font-semibold tracking-label text-fg-muted upper
 /**
  * About you (redesign, screens 04–06): the only form onboarding asks for.
  *
- * Role is a row of chips, not seven paragraphs: the description of the one
- * picked appears under the row. The company is asked here, once, because the
+ * The job title is free text with search (0102): any profession, any custom
+ * title. Department, seniority and the Home layout are read from it in code
+ * and shown for correction; they order Home and never limit access. The company is asked here, once, because the
  * workspace is named after it and research starts from its website. The
  * website is optional, and "No company yet" turns both off (a personal
  * workspace; nothing is blocked).
@@ -23,6 +25,7 @@ const LABEL = "block text-micro font-semibold tracking-label text-fg-muted upper
 export function AboutYouForm({
   initialName,
   initialRole = null,
+  initialTitle = "",
   initialCompany,
   initialWebsite,
   prefilledFrom,
@@ -31,6 +34,7 @@ export function AboutYouForm({
 }: {
   initialName: string;
   initialRole?: UserRole | null;
+  initialTitle?: string;
   initialCompany: string;
   initialWebsite: string;
   /** Says where a pre-filled company came from, so it is never presented as typed. */
@@ -41,7 +45,7 @@ export function AboutYouForm({
 }) {
   const router = useRouter();
   const [name, setName] = useState(initialName);
-  const [role, setRole] = useState<UserRole | null>(initialRole);
+  const [title, setTitle] = useState(initialTitle);
   const [company, setCompany] = useState(initialCompany);
   const [website, setWebsite] = useState(initialWebsite);
   const [noCompany, setNoCompany] = useState(false);
@@ -58,8 +62,7 @@ export function AboutYouForm({
   }, [state, router]);
 
   const errors = state && !state.ok ? state.fieldErrors : undefined;
-  const picked = ROLE_OPTIONS.find((o) => o.value === role);
-  const ready = Boolean(name.trim()) && role !== null && (noCompany || Boolean(company.trim()));
+  const ready = Boolean(name.trim()) && Boolean(title.trim()) && (noCompany || Boolean(company.trim()));
 
   return (
     <form action={formAction} className="space-y-6" noValidate>
@@ -95,43 +98,12 @@ export function AboutYouForm({
         )}
       </div>
 
-      <fieldset>
-        <legend className={LABEL}>What do you do?</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {ROLE_OPTIONS.map((option) => {
-            const selected = role === option.value;
-            return (
-              <label
-                key={option.value}
-                className={[
-                  "hl-focusable-within inline-flex h-9 cursor-pointer items-center rounded-control border px-3.5 text-ui transition-colors duration-(--hl-duration-fast)",
-                  selected
-                    ? "border-brand-border bg-brand-surface font-medium text-brand-text"
-                    : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover",
-                ].join(" ")}
-              >
-                <input
-                  type="radio"
-                  name="role"
-                  value={option.value}
-                  checked={selected}
-                  onChange={() => setRole(option.value)}
-                  className="sr-only"
-                />
-                {option.label}
-              </label>
-            );
-          })}
-        </div>
-        <p className="mt-2 min-h-5 text-caption text-fg-muted" aria-live="polite">
-          {picked ? picked.description : "Decides what Home leads with. It never hides anything."}
-        </p>
-        {errors?.role && (
-          <p role="alert" className="mt-1 text-ui text-danger">
-            {errors.role}
-          </p>
-        )}
-      </fieldset>
+      <TitleField
+        initialTitle={initialTitle}
+        initialRole={initialRole}
+        error={errors?.jobTitle ?? errors?.role}
+        onTitleChange={setTitle}
+      />
 
       <div className="grid max-w-2xl gap-4 sm:grid-cols-2">
         <div>

@@ -147,14 +147,18 @@ test("onboarding makes a buyer's workspace, which opens on its requests", async 
   await signIn(context, fresh);
   await page.goto("/welcome?job=buy");
   await page.getByLabel("Your name").fill("Fay Fresh");
-  /* The radio is visually hidden inside its label, which takes the press. */
-  await page.locator("label", { hasText: "Founder or CEO" }).click();
-  await expect(page.getByRole("radio", { name: /Founder or CEO/ })).toBeChecked();
+  /* 0102: a job title, any title; department, seniority and Home's layout
+     are read from it in code and shown for correction. */
+  await page.getByRole("combobox", { name: "Your job title" }).fill("Head of Procurement");
+  await expect(page.getByLabel("Department")).toHaveValue("procurement");
+  await expect(page.getByLabel("Seniority")).toHaveValue("head");
+  await expect(page.getByLabel("Home leads with")).toHaveValue("procurement");
   await page.getByRole("button", { name: /continue|next/i }).first().click();
   /* Two screens (b83bec3): `?job=buy` already chose the job, so About you
      makes the workspace and opens it on its requests, with no start screen. */
   await page.waitForURL("**/exchange/new");
   expect((await sql<{ purpose: string }>(`select o.purpose from organizations o join memberships m on m.org_id = o.id where m.user_id = $1`, [fresh.id]))[0]!.purpose).toBe("buyer");
+  expect((await sql<{ job_title: string; department: string; seniority: string; role: string }>(`select job_title, department, seniority, role from profiles where id = $1`, [fresh.id]))[0]).toEqual({ job_title: "Head of Procurement", department: "procurement", seniority: "head", role: "procurement" });
   await page.goto("/orgs");
   await clean("onboarding");
 });

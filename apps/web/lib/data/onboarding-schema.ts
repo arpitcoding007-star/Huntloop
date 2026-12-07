@@ -75,3 +75,19 @@ export async function hasOnboardingSchema(db: TenantClient): Promise<boolean> {
 
   return false;
 }
+
+let profileDetails: boolean | null = null;
+
+/**
+ * Has `0102` (the professional profile) been applied? Same rules as above:
+ * cached once known, a transient error is "no" without caching. Before it,
+ * the title and its derived fields are not saved and the role falls back to
+ * one of the seven layouts the old CHECK allows.
+ */
+export async function hasProfileDetailsSchema(db: TenantClient): Promise<boolean> {
+  if (profileDetails !== null) return profileDetails;
+  const { error } = await db.from("profiles").select("id, job_title").limit(1);
+  if (!error) return (profileDetails = true);
+  if (error.code === "42703" || error.code === "PGRST204" || /job_title/i.test(error.message)) return (profileDetails = false);
+  return false;
+}

@@ -8,7 +8,11 @@ import { siteUrl } from "../../../../../lib/site-url";
 import { authOrigin } from "../../../../../lib/buyer-host";
 import { emailChangeOutcome } from "../../../../../lib/sign-in-outcome";
 import { cleanAvatarDataUrl } from "../../../../../lib/avatar";
-import { parseForm, youStepSchema } from "../../../../../lib/validation";
+import { parseForm, profileDetailsSchema, youStepSchema } from "../../../../../lib/validation";
+import { hasProfileDetailsSchema } from "../../../../../lib/data/onboarding-schema";
+
+/** The seven layouts the CHECK allowed before 0102. */
+const PRE_0102_ROLES = new Set(["founder", "sales", "sdr", "gtm_generalist", "revops", "marketing", "agency"]);
 
 /**
  * Your own name, kind of work and email address. The row is the caller's, so
@@ -25,9 +29,11 @@ export async function saveProfileAction(org: string, input: unknown): Promise<Ac
     async ({ db }) => {
       const { data: auth } = await db.auth.getUser();
       if (!auth.user) return fail("Your session expired. Sign in again.");
+      const role =
+        PRE_0102_ROLES.has(parsed.value.role) || (await hasProfileDetailsSchema(db)) ? parsed.value.role : "gtm_generalist";
       const { data, error } = await db
         .from("profiles")
-        .update({ full_name: parsed.value.fullName, role: parsed.value.role })
+        .update({ full_name: parsed.value.fullName, role })
         .eq("id", auth.user.id)
         .select("id")
         .maybeSingle();
@@ -102,6 +108,46 @@ export async function changeEmailAction(org: string, input: unknown): Promise<Ac
         undefined,
         `Check ${parsed.value.email}. If that address can be used, your account changes to it once you follow the link we sent.`,
       );
+    },
+    OWN,
+  );
+}
+
+/**
+ * The optional professional details (0102): title, department, seniority,
+ * employment type, specialisations, and whether they may improve matching
+ * across workspaces (never name or email; off until turned on here).
+ */
+export async function saveProfileDetailsAction(org: string, input: unknown): Promise<ActionResult<undefined>> {
+  const parsed = parseForm(profileDetailsSchema, input);
+  if (!parsed.ok) return fail(parsed.error, parsed.fieldErrors);
+  const v = parsed.value;
+  return mutate(
+    org,
+    "saveProfileDetails",
+    async ({ db }) => {
+      if (!(await hasProfileDetailsSchema(db))) return fail("These details can be saved once the latest database update is applied.");
+      const { data: auth } = await db.auth.getUser();
+      if (!auth.user) return fail("Your session expired. Sign in again.");
+      const specializations = [...new Set(v.specializations.map((s) => s.replace(/s+/g, " ")))];
+      const { data, error } = await db
+        .from("profiles")
+        .update({
+          job_title: v.jobTitle || null,
+          department: v.department,
+          seniority: v.seniority,
+          employment_type: v.employmentType,
+          specializations,
+          network_consent: v.networkConsent,
+          network_consent_at: v.networkConsent ? new Date().toISOString() : null,
+        })
+        .eq("id", auth.user.id)
+        .select("id")
+        .maybeSingle();
+      if (error) return fail(`Your details could not be saved: ${error.message}`);
+      if (!data) return fail("Your profile could not be found.");
+      revalidatePath(`/${org}/settings/you`);
+      return ok(undefined, "Details saved.");
     },
     OWN,
   );

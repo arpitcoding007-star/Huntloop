@@ -72,6 +72,12 @@ export const USER_ROLES = [
   "revops",
   "marketing",
   "agency",
+  /* 0102: the profile is no longer sales-only. Each is a Home layout, not a
+     permission: every module stays open to every focus. */
+  "recruiting",
+  "partnerships",
+  "procurement",
+  "operations",
 ] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
@@ -122,6 +128,26 @@ export const ROLE_OPTIONS: readonly {
     value: "agency",
     label: "Agency or consultant",
     description: "You sell on behalf of clients, each with their own market.",
+  },
+  {
+    value: "recruiting",
+    label: "Recruiting / Talent",
+    description: "You find people: hiring signals and who to reach.",
+  },
+  {
+    value: "partnerships",
+    label: "Partnerships / BD",
+    description: "You find companies to partner, integrate or resell with.",
+  },
+  {
+    value: "procurement",
+    label: "Buying / Procurement",
+    description: "You find suppliers and compare what they offer.",
+  },
+  {
+    value: "operations",
+    label: "Operations / Leadership",
+    description: "You watch the whole picture and step in where needed.",
   },
 ];
 

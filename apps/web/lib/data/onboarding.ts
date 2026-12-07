@@ -15,7 +15,8 @@ import { canonicalizeDomain } from "@huntloop/db/identity";
 import { fail, mutate, ok, requestUserId, type ActionResult } from "./org";
 import { currentViewer } from "./membership";
 import { resolveDataSource } from "./source";
-import { hasOnboardingSchema } from "./onboarding-schema";
+import { hasOnboardingSchema, hasProfileDetailsSchema } from "./onboarding-schema";
+import type { BusinessType, CompanySize, Department, Industry, Seniority } from "../onboarding/profile-taxonomy";
 import {
   ONBOARDING_STEPS as STEPS,
   OUTREACH_CHANNELS,
@@ -369,9 +370,20 @@ async function currentStep(db: TenantClient, orgId: string): Promise<OnboardingS
  * and *after* it exists for an invited teammate. Coupling it to an org would
  * make the first case impossible.
  */
+/** What the title step adds (0102). Absent fields are left as they are. */
+export interface ProfileDetails {
+  jobTitle: string | null;
+  department: Department | null;
+  seniority: Seniority | null;
+}
+
+/** The seven layouts the CHECK allowed before 0102. */
+const PRE_0102_ROLES: readonly UserRole[] = ["founder", "sales", "sdr", "gtm_generalist", "revops", "marketing", "agency"];
+
 export async function saveYouStep(
   fullName: string,
   role: UserRole,
+  details?: ProfileDetails,
 ): Promise<ActionResult<undefined>> {
   const { db } = await resolveDataSource();
   // Demo mode walks the flow without persisting. See `isDemoMode`.
@@ -387,12 +399,24 @@ export async function saveYouStep(
      because `profiles.role` is then null and `/welcome` reads null as
      never-asked rather than as declined. */
   const migrated = await hasOnboardingSchema(db);
+  /* Before 0102 the old CHECK refuses the four new layouts, and the title
+     columns do not exist: save the closest layout and the name, and the
+     title is asked again on Settings → You once the migration lands. */
+  const detailed = migrated && (await hasProfileDetailsSchema(db));
+  const savedRole = detailed || PRE_0102_ROLES.includes(role) ? role : "gtm_generalist";
 
   const { error } = await db
     .from("profiles")
     .update(
       migrated
-        ? { full_name: fullName, role, onboarded_at: new Date().toISOString() }
+        ? {
+            full_name: fullName,
+            role: savedRole,
+            onboarded_at: new Date().toISOString(),
+            ...(detailed && details
+              ? { job_title: details.jobTitle, department: details.department, seniority: details.seniority }
+              : {}),
+          }
         : { full_name: fullName },
     )
     .eq("id", auth.user.id);
@@ -1371,4 +1395,31 @@ export async function getObjectives(orgSlug: string): Promise<Objective[]> {
   if (saved.length) return saved;
   const goals = (Array.isArray(row.goals) ? row.goals : []).filter(isGoal);
   return objectivesFromGoals(goals);
+}
+
+/**
+ * The company facts (0102): industry, size and business type, prefilled on
+ * the company step from the site's own findings and confirmed by a person.
+ * Admin-only, like every other write to the organisation row. A database
+ * without 0102 skips the write rather than failing the step.
+ */
+export async function saveCompanyFacts(
+  orgSlug: string,
+  facts: { industry: Industry | null; companySize: CompanySize | null; businessType: BusinessType | null },
+): Promise<ActionResult<undefined>> {
+  if (await isDemoMode()) return ok(undefined);
+  return mutate(
+    orgSlug,
+    "saveCompanyFacts",
+    async ({ db, orgId }) => {
+      if (!(await hasProfileDetailsSchema(db))) return ok(undefined);
+      const { error } = await db
+        .from("organizations")
+        .update({ industry: facts.industry, company_size: facts.companySize, business_type: facts.businessType })
+        .eq("id", orgId);
+      if (error) return fail(`The company details could not be saved: ${error.message}`);
+      return ok(undefined);
+    },
+    { minRole: "admin" },
+  );
 }

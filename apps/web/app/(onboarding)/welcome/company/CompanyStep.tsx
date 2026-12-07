@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   Button,
@@ -20,6 +20,15 @@ import {
   type ResearchState,
 } from "./actions";
 import { slugify } from "../../../../lib/slug";
+import {
+  BUSINESS_TYPES,
+  BUSINESS_TYPE_LABELS,
+  COMPANY_SIZES,
+  COMPANY_SIZE_LABELS,
+  INDUSTRIES,
+  INDUSTRY_LABELS,
+  readCompany,
+} from "../../../../lib/onboarding/profile-taxonomy";
 import { JoinExisting } from "./JoinExisting";
 import { advanceStep, quickStart } from "../actions";
 import type { DiscoverableWorkspace } from "../../../../lib/data/directory";
@@ -129,6 +138,10 @@ export function CompanyStep({
   const [companyName, setCompanyName] = useState("");
   const [editing, setEditing] = useState<number | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  /* 0102: company facts, prefilled from the findings by `readCompany` (no model). */
+  const [industry, setIndustry] = useState<string>("");
+  const [companySize, setCompanySize] = useState<string>("");
+  const [businessType, setBusinessType] = useState<string>("");
   /* Which button was pressed: the short path, or the full setup. */
   const [mode, setMode] = useState<"quick" | "detailed">("quick");
   const [, startTransition] = useTransition();
@@ -147,6 +160,13 @@ export function CompanyStep({
       if (next.result) {
         setFindings(next.result.understanding.findings as Finding[]);
         setCompanyName(next.result.understanding.companyName);
+        const said = (next.result.understanding.findings as Finding[])
+          .filter((f) => f.kind !== "unknown" && (f.field === "sells" || f.field === "business_model" || f.field === "buyers"))
+          .map((f) => f.value)
+          .join(" ");
+        const guess = readCompany(said);
+        setIndustry(guess.industry ?? "");
+        setBusinessType(guess.businessType ?? "");
         setPhase("review");
       } else {
         // A failed run returns to the input step rather than to a demo profile.
@@ -177,6 +197,7 @@ export function CompanyStep({
         // the run that produced this. `0026` stores the flag so nothing
         // downstream promotes the labelled worked example to a real reading.
         state.liveSeal,
+        { industry, companySize, businessType },
       );
 
       if (!saved.ok) {
@@ -459,6 +480,18 @@ export function CompanyStep({
               )}
             </div>
           ))}
+
+          <div>
+            <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">Company details</span>
+            <p className="mt-1 text-caption text-fg-muted">
+              Guessed from the findings above where they say enough. Optional; correct anything that is wrong.
+            </p>
+            <div className="mt-2 grid gap-3 sm:grid-cols-3">
+              <FactSelect label="Industry" value={industry} onChange={setIndustry} options={INDUSTRIES.map((v) => [v, INDUSTRY_LABELS[v]])} />
+              <FactSelect label="Business type" value={businessType} onChange={setBusinessType} options={BUSINESS_TYPES.map((v) => [v, BUSINESS_TYPE_LABELS[v]])} />
+              <FactSelect label="Company size" value={companySize} onChange={setCompanySize} options={COMPANY_SIZES.map((v) => [v, COMPANY_SIZE_LABELS[v]])} />
+            </div>
+          </div>
         </CardBody>
       </Card>
 
@@ -519,4 +552,38 @@ function edited(
     sourceUrl: finding.sourceUrl ?? result?.understanding.url ?? null,
     confidence: "high",
   };
+}
+
+function FactSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: readonly (readonly [string, string])[];
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="block text-caption text-fg-secondary">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="hl-focusable mt-1 h-9 w-full rounded-md border border-line bg-field px-2.5 text-ui text-fg hover:border-line-strong"
+      >
+        <option value="">Not sure</option>
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 }

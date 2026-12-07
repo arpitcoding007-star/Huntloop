@@ -5,9 +5,9 @@ import type { ResearchResult } from "../../../../lib/ai/research";
 import { toFailureState } from "../../../../lib/ai/outcome";
 import { sealVerdict, verifyVerdict } from "../../../../lib/ai/seal";
 import type { CompanyUnderstanding } from "@huntloop/ai";
-import { orgSlugSchema, parseInput, urlInputSchema, uuidSchema } from "../../../../lib/validation";
+import { companyFactsSchema, orgSlugSchema, parseInput, urlInputSchema, uuidSchema } from "../../../../lib/validation";
 import { captureForViewer } from "../../../../lib/analytics";
-import { saveCompanyStep } from "../../../../lib/data/onboarding";
+import { saveCompanyFacts, saveCompanyStep } from "../../../../lib/data/onboarding";
 import { fail, requireOrgId, type ActionResult } from "../../../../lib/data/org";
 import { createWorkspace } from "../actions";
 import { claimResearch } from "../../../../lib/data/onboarding";
@@ -158,6 +158,8 @@ export async function saveCompanyAction(
   org: string,
   understanding: unknown,
   liveSeal: string | undefined,
+  /* 0102: industry, size and business type as the person confirmed them. */
+  facts?: unknown,
 ): Promise<ActionResult<{ productId: string }>> {
   const slug = parseInput(orgSlugSchema, org, "organisation");
   if (!slug.ok) return fail(slug.error);
@@ -173,7 +175,16 @@ export async function saveCompanyAction(
      example it is, never promoted to a live one. The content itself is not
      sealed — correcting it is what this step is for. */
   const isLive = verifyVerdict(slug.value, LIVE_READING, liveSeal);
-  return saveCompanyStep(slug.value, parsed, isLive);
+  const saved = await saveCompanyStep(slug.value, parsed, isLive);
+  if (saved.ok && facts !== undefined) {
+    const checked = companyFactsSchema.safeParse(facts);
+    /* The facts are optional extras: a failure here is logged, not a lost step. */
+    if (checked.success) {
+      const stored = await saveCompanyFacts(slug.value, checked.data);
+      if (!stored.ok) console.error(`saveCompanyFacts(${slug.value}): ${stored.error}`);
+    }
+  }
+  return saved;
 }
 
 /**

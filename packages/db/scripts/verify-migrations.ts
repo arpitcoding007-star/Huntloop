@@ -41,6 +41,7 @@ for (const subject of [
   "resolve-sweep-0099",
   "switch-gates-0100",
   "audit-actions-0101",
+  "professional-profile-0102",
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",

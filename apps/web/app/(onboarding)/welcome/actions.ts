@@ -436,12 +436,15 @@ export async function saveAboutYou(
   const parsed = parseForm(aboutYouSchema, {
     fullName: formData.get("fullName"),
     role: formData.get("role"),
+    jobTitle: formData.get("jobTitle") ?? "",
+    department: formData.get("department"),
+    seniority: formData.get("seniority"),
     companyName: formData.get("companyName") ?? "",
     website: formData.get("website") ?? "",
     noCompany: formData.get("noCompany") === "on",
   });
   if (!parsed.ok) return fail(parsed.error, parsed.fieldErrors);
-  const { fullName, role, companyName, website, noCompany } = parsed.value;
+  const { fullName, role, jobTitle, department, seniority, companyName, website, noCompany } = parsed.value;
 
   const domain = !noCompany && website ? canonicalizeDomain(website) : null;
   if (!noCompany && website && !domain) {
@@ -450,7 +453,7 @@ export async function saveAboutYou(
     });
   }
 
-  const saved = await saveYouStep(fullName, role as UserRole);
+  const saved = await saveYouStep(fullName, role as UserRole, { jobTitle, department, seniority });
   if (!saved.ok) return saved;
   await captureForViewer("onboarding_step_completed", { step: "about_you", hasWebsite: Boolean(domain), noCompany });
 

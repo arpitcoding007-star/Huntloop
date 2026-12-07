@@ -15,6 +15,17 @@ import {
   OUTREACH_CHANNELS,
   USER_ROLES,
 } from "./onboarding/steps";
+import {
+  BUSINESS_TYPES,
+  COMPANY_SIZES,
+  DEPARTMENTS,
+  EMPLOYMENT_TYPES,
+  INDUSTRIES,
+  MAX_SPECIALIZATION_CHARS,
+  MAX_SPECIALIZATIONS,
+  MAX_TITLE_CHARS,
+  SENIORITIES,
+} from "./onboarding/profile-taxonomy";
 import { PREFERENCE_CATEGORY_VALUES, PREFERENCE_TASK_VALUES } from "./learning/vocabulary";
 
 /**
@@ -787,7 +798,44 @@ export const youStepSchema = z.object({
  * The website is optional, and "No company yet" makes the company name
  * optional too: a personal workspace is made instead (SPEC §3).
  */
+/** "" from an unanswered select is "not said", stored as null. */
+const optionalOf = <T extends readonly [string, ...string[]]>(set: T) =>
+  z.preprocess((v) => (v === "" || v === null || v === undefined ? null : v), z.enum(set).nullable());
+
+/**
+ * The professional profile (0102). The title is the person's own words, any
+ * title at all; department and seniority are derived from it on the screen
+ * and may be corrected, so both are optional here.
+ */
+export const professionalSchema = z.object({
+  jobTitle: z
+    .string()
+    .trim()
+    .min(1, "What is your job title? Anything is fine: \"Founder\", \"Buyer\", \"Student\".")
+    .max(MAX_TITLE_CHARS, `Keep it under ${MAX_TITLE_CHARS} characters.`),
+  department: optionalOf(DEPARTMENTS),
+  seniority: optionalOf(SENIORITIES),
+});
+
+/** Settings → You: the optional details, asked after onboarding, never during it. */
+export const profileDetailsSchema = professionalSchema.extend({
+  jobTitle: z.string().trim().max(MAX_TITLE_CHARS).optional().default(""),
+  employmentType: optionalOf(EMPLOYMENT_TYPES),
+  specializations: z
+    .array(z.string().trim().min(1).max(MAX_SPECIALIZATION_CHARS))
+    .max(MAX_SPECIALIZATIONS, `At most ${MAX_SPECIALIZATIONS}.`),
+  networkConsent: z.boolean(),
+});
+
+/** The company facts (0102), prefilled from the site and confirmed by a person. */
+export const companyFactsSchema = z.object({
+  industry: optionalOf(INDUSTRIES),
+  companySize: optionalOf(COMPANY_SIZES),
+  businessType: optionalOf(BUSINESS_TYPES),
+});
+
 export const aboutYouSchema = youStepSchema
+  .merge(professionalSchema)
   .extend({
     companyName: z.string().trim().max(160).optional().default(""),
     website: z.string().trim().max(2048).optional().default(""),

@@ -4,12 +4,12 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 101 migrations
-> (`0001_identity.sql` … `0101_audit_log_actions.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 102 migrations
+> (`0001_identity.sql` … `0102_professional_profile.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 110 tables · 6 views · 292 public functions · 10 enum types · 292 RLS policies · 412 indexes · 201 triggers.
+**Totals:** 110 tables · 6 views · 293 public functions · 10 enum types · 292 RLS policies · 412 indexes · 201 triggers.
 
 **RLS enabled on:** 110 of 110 tables.
 
@@ -3698,12 +3698,18 @@ RLS: **enabled**
 | `purpose` | text | NOT NULL | `'seller'::text` |
 | `objectives` | text[] | NOT NULL | `'{}'::text[]` |
 | `assistant_permissions` | jsonb | NOT NULL | `'{"draft": true, "organize": true, "spend_without_asking": 5}'::jsonb` |
+| `industry` | text | null |  |
+| `company_size` | text | null |  |
+| `business_type` | text | null |  |
 
 **Constraints**
 
 - CHECK `organizations_assistant_permissions_shape`: `CHECK (((jsonb_typeof(assistant_permissions) = 'object'::text) AND (pg_column_size(assistant_permissions) <= 1024)))`
+- CHECK `organizations_business_type_check`: `CHECK (((business_type IS NULL) OR (business_type = ANY (ARRAY['saas'::text, 'manufacturer'::text, 'distributor'::text, 'reseller'::text, 'marketplace'::text, 'agency'::text, 'consultancy'::text, 'professional_services'::text, 'hardware'::text, 'ecommerce'::text, 'retail'::text, 'staffing'::text, 'nonprofit'::text, 'public_sector'::text, 'investor'::text, 'other'::text]))))`
+- CHECK `organizations_company_size_check`: `CHECK (((company_size IS NULL) OR (company_size = ANY (ARRAY['1'::text, '2-10'::text, '11-50'::text, '51-200'::text, '201-500'::text, '501-1000'::text, '1001-5000'::text, '5001+'::text]))))`
 - CHECK `organizations_contact_retention_days_check`: `CHECK (((contact_retention_days IS NULL) OR (contact_retention_days >= 30)))`
 - CHECK `organizations_goals_known`: `CHECK (((cardinality(goals) <= 2) AND (goals <@ ARRAY['discover'::text, 'qualify'::text, 'enrich'::text, 'reach_out'::text, 'learn'::text])))`
+- CHECK `organizations_industry_check`: `CHECK (((industry IS NULL) OR (industry = ANY (ARRAY['software'::text, 'fintech'::text, 'crypto'::text, 'cybersecurity'::text, 'ai_ml'::text, 'electronics'::text, 'semiconductors'::text, 'telecom'::text, 'ecommerce_retail'::text, 'consumer_goods'::text, 'manufacturing'::text, 'industrial_automation'::text, 'automotive'::text, 'aerospace_defense'::text, 'energy'::text, 'climate'::text, 'logistics'::text, 'real_estate'::text, 'construction'::text, 'healthcare'::text, 'biotech_pharma'::text, 'medical_devices'::text, 'financial_services'::text, 'insurance'::text, 'education'::text, 'media'::text, 'gaming'::text, 'travel_hospitality'::text, 'food_agriculture'::text, 'professional_services'::text, 'staffing_hr'::text, 'legal'::text, 'government'::text, 'nonprofit'::text, 'other'::text]))))`
 - CHECK `organizations_max_contacts_per_company_check`: `CHECK ((max_contacts_per_company >= 1))`
 - CHECK `organizations_max_sends_per_contact_30d_check`: `CHECK ((max_sends_per_contact_30d >= 0))`
 - CHECK `organizations_max_sends_per_day_check`: `CHECK (((max_sends_per_day IS NULL) OR (max_sends_per_day >= 0)))`
@@ -4070,13 +4076,25 @@ RLS: **enabled**
 | `learning_paused` | boolean | NOT NULL | `false` |
 | `objectives` | text[] | NOT NULL | `'{}'::text[]` |
 | `ui` | jsonb | NOT NULL | `'{}'::jsonb` |
+| `job_title` | text | null |  |
+| `department` | text | null |  |
+| `seniority` | text | null |  |
+| `employment_type` | text | null |  |
+| `specializations` | text[] | NOT NULL | `'{}'::text[]` |
+| `network_consent` | boolean | NOT NULL | `false` |
+| `network_consent_at` | timestamp with time zone | null |  |
 
 **Constraints**
 
 - CHECK `profiles_avatar_url_bounded`: `CHECK (avatar_url_allowed(avatar_url))`
+- CHECK `profiles_department_check`: `CHECK (((department IS NULL) OR (department = ANY (ARRAY['executive'::text, 'sales'::text, 'business_development'::text, 'marketing'::text, 'revenue_operations'::text, 'customer_success'::text, 'partnerships'::text, 'product'::text, 'engineering'::text, 'design'::text, 'data'::text, 'operations'::text, 'procurement'::text, 'supply_chain'::text, 'finance'::text, 'human_resources'::text, 'recruiting'::text, 'legal'::text, 'it_security'::text, 'consulting'::text, 'research'::text, 'investing'::text, 'education'::text, 'healthcare'::text, 'other'::text]))))`
+- CHECK `profiles_employment_type_check`: `CHECK (((employment_type IS NULL) OR (employment_type = ANY (ARRAY['full_time'::text, 'part_time'::text, 'contract'::text, 'freelance'::text, 'self_employed'::text, 'advisor'::text, 'student'::text, 'between_roles'::text]))))`
 - CHECK `profiles_goals_known`: `CHECK (((cardinality(goals) <= 2) AND (goals <@ ARRAY['discover'::text, 'qualify'::text, 'enrich'::text, 'reach_out'::text, 'learn'::text])))`
+- CHECK `profiles_job_title_check`: `CHECK (((job_title IS NULL) OR ((char_length(job_title) >= 1) AND (char_length(job_title) <= 120))))`
 - CHECK `profiles_objectives_known`: `CHECK (((cardinality(objectives) <= 8) AND (objectives <@ ARRAY['find_customers'::text, 'research'::text, 'work_list'::text, 'find_contacts'::text, 'write_outreach'::text, 'whats_working'::text, 'buy'::text, 'sell'::text])))`
-- CHECK `profiles_role_check`: `CHECK (((role IS NULL) OR (role = ANY (ARRAY['founder'::text, 'sales'::text, 'sdr'::text, 'gtm_generalist'::text, 'revops'::text, 'marketing'::text, 'agency'::text]))))`
+- CHECK `profiles_role_check`: `CHECK (((role IS NULL) OR (role = ANY (ARRAY['founder'::text, 'sales'::text, 'sdr'::text, 'gtm_generalist'::text, 'revops'::text, 'marketing'::text, 'agency'::text, 'recruiting'::text, 'partnerships'::text, 'procurement'::text, 'operations'::text]))))`
+- CHECK `profiles_seniority_check`: `CHECK (((seniority IS NULL) OR (seniority = ANY (ARRAY['owner'::text, 'c_level'::text, 'vp'::text, 'head'::text, 'director'::text, 'manager'::text, 'senior'::text, 'individual'::text, 'entry'::text, 'intern'::text]))))`
+- CHECK `profiles_specializations_check`: `CHECK ((cardinality(specializations) <= 8))`
 - CHECK `profiles_ui_small`: `CHECK (((jsonb_typeof(ui) = 'object'::text) AND (pg_column_size(ui) <= 4096)))`
 - FK `profiles_id_fkey`: `FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE`
 - PK `profiles_pkey`: `PRIMARY KEY (id)`
@@ -5264,6 +5282,7 @@ RLS: **enabled**
 | `migration_0099_applied` |  | boolean |  |
 | `migration_0100_applied` |  | boolean |  |
 | `migration_0101_applied` |  | boolean |  |
+| `migration_0102_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |

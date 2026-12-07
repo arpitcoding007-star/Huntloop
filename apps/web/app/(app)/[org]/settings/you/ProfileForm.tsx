@@ -132,7 +132,7 @@ export function ProfileForm({
           <Field label="Your name" required error={errors.fullName}>
             {(a) => <Input {...a} value={name} maxLength={120} disabled={!live || pending} onChange={(e) => setName(e.target.value)} />}
           </Field>
-          <Field label="Kind of work" hint="Orders your home screen. It hides nothing." error={errors.role}>
+          <Field label="Home leads with" hint="Orders your home screen. It hides nothing." error={errors.role}>
             {(a) => (
               <Select {...a} value={role} disabled={!live || pending} onChange={(e) => setRole(e.target.value)}>
                 {ROLE_OPTIONS.map((r) => (

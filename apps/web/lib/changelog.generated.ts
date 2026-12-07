@@ -30,6 +30,12 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         ]
       },
       {
+        "title": "Added",
+        "entries": [
+          "**Onboarding asks for a job title, any job title, not one of seven sales roles.** Type a title or pick one of about 140 common ones from search, across sales, marketing, partnerships, procurement, supply chain, recruiting, engineering, finance, legal, investing and more. Department, seniority and what Home leads with are filled in from the title by rules (no AI call) and can be changed. Home gains four layouts: recruiting, partnerships, procurement and operations. Nothing you choose limits which parts of Huntloop you can open. The company review screen adds industry, business type and size, guessed from your site's findings where they say enough, for you to confirm. Settings → You adds employment type, up to eight specialisations, and an off-by-default choice to let your title, department and seniority (never your name or email) improve matching across Huntloop. Migration 0102 adds the columns; until it is applied, sign-up works as before without saving the title. See `docs/product/professional-profile.md`."
+        ]
+      },
+      {
         "title": "UI and UX",
         "entries": [
           "**Text fields look like text fields in the light theme.** Every input, search box and composer was a pressed-in grey a step darker than its card, which read as disabled. They are now white, like the chips beside them. The dark theme is unchanged.",

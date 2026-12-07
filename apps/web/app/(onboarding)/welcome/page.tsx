@@ -5,6 +5,7 @@ import { JoinExisting } from "./company/JoinExisting";
 import { listDiscoverableWorkspaces, type DiscoverableWorkspace } from "../../../lib/data/directory";
 import { rootLabel } from "@huntloop/db/identity";
 import { isUserRole, type UserRole } from "../../../lib/onboarding/steps";
+import { hasProfileDetailsSchema } from "../../../lib/data/onboarding-schema";
 import { captureForViewer } from "../../../lib/analytics";
 import { resolveDataSource } from "../../../lib/data/source";
 import { listMemberships } from "../../../lib/data/destination";
@@ -47,6 +48,7 @@ export default async function WelcomePage({
 
   let initialName = "";
   let initialRole: UserRole | null = null;
+  let initialTitle = "";
   let emailDomain: string | null = null;
   let discoverable: DiscoverableWorkspace[] = [];
 
@@ -67,6 +69,11 @@ export default async function WelcomePage({
     initialName =
       typeof profile?.full_name === "string" ? profile.full_name : "";
     initialRole = isUserRole(profile?.role) ? profile.role : null;
+    /* The title column arrives with 0102; selecting it before would fail the read above. */
+    if (await hasProfileDetailsSchema(db)) {
+      const { data: details } = await db.from("profiles").select("job_title").eq("id", auth.user.id).maybeSingle();
+      initialTitle = typeof details?.job_title === "string" ? details.job_title : "";
+    }
     /* Free-mail domains canonicalise to null (identity.ts), so a gmail address
        pre-fills nothing rather than "Gmail". */
     emailDomain = canonicalizeDomain(auth.user.email?.split("@")[1] ?? null);
@@ -120,6 +127,7 @@ export default async function WelcomePage({
         <AboutYouForm
           initialName={initialName}
           initialRole={initialRole}
+          initialTitle={initialTitle}
           initialCompany={initialCompany}
           initialWebsite={prefillDomain ?? ""}
           prefilledFrom={domain ? "discover" : emailDomain ? "email" : null}
