@@ -265,7 +265,15 @@ export function setResearchSiteReaderForTests(reader: ((domain: string) => Promi
  * The company's site as research input, or null when it could not be read
  * (the run then fetches for itself, as before). Never throws.
  */
-export async function researchPagesFor(orgId: string, companyId: string, domain: string): Promise<ResearchPage[] | null> {
+export async function researchPagesFor(
+  orgId: string,
+  companyId: string | null,
+  domain: string,
+  entityType: "company" | "competitor" = "company",
+  /* False for public research: no workspace to bill a rendered page to, so
+     pages built in the browser are left to the model's own fetch. */
+  options: { render?: boolean } = {},
+): Promise<ResearchPage[] | null> {
   if (!domain) return null;
   try {
     const site = siteReaderOverride
@@ -274,7 +282,7 @@ export async function researchPagesFor(orgId: string, companyId: string, domain:
           want: RESEARCH_SITE_KINDS,
           maxPages: 6,
           cache: databaseSiteCache,
-          render: providerRenderer({ orgId, entity: { type: "company", id: companyId } }),
+          ...(options.render === false ? {} : { render: providerRenderer({ orgId, entity: companyId ? { type: entityType, id: companyId } : null }) }),
         });
     const pages = site.pages
       .filter((p) => p.markdown.trim())

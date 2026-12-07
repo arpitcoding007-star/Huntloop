@@ -88,7 +88,7 @@ export const MAX_SUPPLIED_TOTAL_CHARS = 60_000;
 export const SUPPLIED_FETCH_MAX_USES = 2;
 
 /** The supplied pages actually sent: on the company's domains, non-empty, within the caps. */
-export function suppliedResearchPages(input: ResearchCompanyInput): ResearchPage[] {
+export function suppliedResearchPages(input: { url: string; pages?: readonly ResearchPage[] }): ResearchPage[] {
   if (!input.pages?.length) return [];
   const { fetchDomains } = normalizeUrl(input.url);
   const out: ResearchPage[] = [];

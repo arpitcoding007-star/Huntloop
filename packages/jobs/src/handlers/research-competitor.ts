@@ -40,6 +40,7 @@ import {
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { parseCriteria } from "@huntloop/db/icp";
 import { AiUnavailable, memoryForJob, runForOrg } from "../ai.ts";
+import { researchPagesFor, researchReadsSite } from "./research-company.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
 export interface ResearchCompetitorPayload {
@@ -177,12 +178,22 @@ export async function researchCompetitorJob(ctx: JobContext): Promise<JobOutcome
     }
   }
 
+  /* The site reader, as for research_company and behind the same switch:
+     Huntloop reads the competitor's site itself (robots.txt, pacing, the
+     7-day cache) and the model's own fetching drops to two pages. A site
+     that cannot be read falls back to the model fetching. */
+  const sitePages = researchReadsSite() ? await researchPagesFor(scope.orgId, competitorId, domain, "competitor") : null;
+
   let profile;
   try {
     const run = await runForOrg(
       scope,
       researchCompetitor,
-      { url: `https://${domain}`, knownAs: String(competitor.name ?? "") || null },
+      {
+        url: `https://${domain}`,
+        knownAs: String(competitor.name ?? "") || null,
+        ...(sitePages?.length ? { pages: sitePages } : {}),
+      },
       await memoryForJob(scope, { task: "research_competitor" }),
     );
     profile = run.output;

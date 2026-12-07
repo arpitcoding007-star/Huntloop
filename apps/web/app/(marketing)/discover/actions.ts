@@ -7,6 +7,8 @@ import {
   publicResearchEnabled,
   recordPublicResearch,
   reserveAnonymousResearch,
+  researchPagesFor,
+  researchReadsSite,
 } from "@huntloop/jobs";
 import {
   isAiConfigured,
@@ -155,9 +157,12 @@ export async function discoverAction(input: string): Promise<DiscoverState> {
        calls — an unattributable run — and the difference here is that the
        spend is bounded by the allowance above rather than by a tenant's quota.
        The two mechanisms are doing the same job for different callers. */
+    /* The site reader, behind the same switch as the research job. No
+       rendering: there is no workspace to bill a rendered page to. */
+    const pages = researchReadsSite() ? await researchPagesFor("public", null, domain, "company", { render: false }) : null;
     const { output } = await runTask(
       researchCompany,
-      { url },
+      { url, ...(pages?.length ? { pages } : {}) },
       { orgId: "public", recorder: nullRecorder },
     );
 

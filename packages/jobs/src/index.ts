@@ -111,6 +111,8 @@ export {
   type Renderer,
 } from "./web/render.ts";
 export { databaseSiteCache } from "./web/site-cache.ts";
+/* The site reader for research started outside the queue (onboarding, public research). */
+export { researchPagesFor, researchReadsSite } from "./handlers/research-company.ts";
 
 
 export { AiUnavailable, runForOrg } from "./ai.ts";

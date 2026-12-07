@@ -8,6 +8,9 @@ ship from.
 
 ## [Unreleased]
 
+### Changed
+- **Competitor research, onboarding research and the public research page can read the site the same way company research does.** With `HUNTLOOP_RESEARCH_READS_SITE=1`, Huntloop reads the site itself (robots.txt, pacing, the 7-day cache) and hands the model the pages, and the model fetches at most two more. The public page never renders pages in a browser, because there is no workspace to bill. Still off by default until the comparison run.
+
 ## [0.11.0] – 2026-12-07
 
 ### Removed

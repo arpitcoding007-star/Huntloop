@@ -38,6 +38,7 @@ import { definePrompt } from "../prompt.ts";
 import type { LLMTask } from "../task.ts";
 import { UNTRUSTED_CONTENT_RULE, wrapUntrusted } from "../untrusted.ts";
 import { normalizeUrl } from "../url.ts";
+import { SUPPLIED_FETCH_MAX_USES, suppliedResearchPages, type ResearchPage } from "./research-company.ts";
 
 /**
  * The questions asked of a competitor's site. A closed set, and each one is
@@ -88,6 +89,12 @@ export interface ResearchCompetitorInput {
   url: string;
   /** The name the customer knows them by, which may differ from the site's. */
   knownAs: string | null;
+  /**
+   * Pages of the competitor's own site Huntloop has already read (the site
+   * reader, as for `research_company`). The model answers from them and its
+   * own fetching drops to two pages. Pages off the site's domains are dropped.
+   */
+  pages?: ResearchPage[];
 }
 
 const PROMPT = definePrompt(
@@ -98,6 +105,10 @@ themselves to the market. The person reading your answer sells against this
 company and will repeat what you write to their prospects.
 
 ${UNTRUSTED_CONTENT_RULE}
+
+When pages of the site are supplied with the request, they were read for you:
+answer from them, and cite a supplied page's URL as the source of a fact it
+states. Fetch a page yourself only when no supplied page answers a question.
 
 ## What you are answering
 
@@ -209,10 +220,25 @@ export const researchCompetitor: LLMTask<ResearchCompetitorInput, CompetitorProf
           "differs from the name above.",
       );
     }
+    const pages = suppliedResearchPages(input);
+    if (pages.length) {
+      lines.push(
+        "",
+        `${pages.length} page(s) of the site, already read:`,
+        ...pages.map((p) =>
+          wrapUntrusted(`page of the company's site (${p.kind}) at ${p.url}`, `${p.title ? `# ${p.title}\n\n` : ""}${p.markdown}`),
+        ),
+      );
+    }
     return lines.join("\n");
   },
 
   fetchDomains: (input) => normalizeUrl(input.url).fetchDomains,
+  fetchMaxUses: (input) => (suppliedResearchPages(input).length ? SUPPLIED_FETCH_MAX_USES : undefined),
+  suppliedPages: (input) => {
+    const pages = suppliedResearchPages(input);
+    return pages.length ? new Map(pages.map((p) => [p.url, p.markdown])) : undefined;
+  },
 
   entity: () => ({ type: "competitor", id: null }),
 

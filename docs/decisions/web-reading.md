@@ -110,7 +110,9 @@ Each phase ships on its own and leaves Huntloop working.
 >   grounded against it. A site that cannot be read falls back to the model
 >   fetching. Off until `npm run compare-research -- --file companies.txt`
 >   (20 known companies, both ways, cost and fact counts) says it is as good.
->   Competitor and public research still fetch for themselves.
+>   The same flag covers competitor research, onboarding research and the
+>   public research page (the public page reads without rendering: there is
+>   no workspace to bill a render to).
 > - **Careers pages off the four ATSs** are suggested as sources by
 >   `fetch_company_signals`: pending (`is_enabled = false`), never twice for
 >   one address.

@@ -7,6 +7,7 @@ import {
   runTask,
   type CompanyUnderstanding,
 } from "@huntloop/ai";
+import { researchPagesFor, researchReadsSite } from "@huntloop/jobs";
 import { exampleUnderstanding } from "./example-understanding";
 import { resolveRecorder } from "./recorder";
 import { memoryFor } from "./memory";
@@ -87,7 +88,14 @@ export async function research(
   if (!budget.allowed) return refusal(budget);
 
   try {
-    const { output } = await runTask(researchCompany, { url }, { orgId, recorder, memory: await memoryFor(db, { orgId, task: "research_company" }) });
+    /* The site reader, behind the same switch as the research job: Huntloop
+       reads the site and the model's own fetching drops to two pages. */
+    const pages = researchReadsSite() ? await researchPagesFor(orgId, null, normalizeUrl(url).canonicalDomain) : null;
+    const { output } = await runTask(
+      researchCompany,
+      { url, ...(pages?.length ? { pages } : {}) },
+      { orgId, recorder, memory: await memoryFor(db, { orgId, task: "research_company" }) },
+    );
 
     /* Counted after the fact. A refused or crashed call has not produced
        anything the org asked for, and its cost is already in `ai_runs`. */
