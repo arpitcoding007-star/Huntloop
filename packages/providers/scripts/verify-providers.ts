@@ -691,6 +691,33 @@ console.log("\nPROV-301 — a response we do not understand is a failure, not an
   expect("and through the call plumbing it is recorded failed, with 0 credits", ledger(calls)[0]?.p_outcome === "failed" && ledger(calls)[0]?.p_credits === 0);
   expect("and is not cached", !calls.some((c) => c.table === "provider_cache" && (c.verb === "upsert" || c.verb === "insert")));
 
+  /* PROV-101: the same rule for people search, job postings and enrichment. */
+  const unrecognised = async (label: string, run: () => Promise<unknown>) => {
+    try {
+      await run();
+      fail(label, "returned instead of throwing");
+    } catch (e) {
+      expect(label, e instanceof ProviderError && !e.retryable && /unrecognised/.test(e.message), String(e));
+    }
+  };
+  globalThis.fetch = (async () => new Response(JSON.stringify({ message: "maintenance" }), { status: 200 })) as typeof fetch;
+  await unrecognised("Apollo: a people search 200 with no people, contacts or pagination throws (PROV-101)", () =>
+    apolloAdapter("k").searchPeople!({ companyDomain: "acme.com", companyProviderId: null, titles: [], seniorities: [], departments: [], cursor: null, limit: 10 } as never),
+  );
+  await unrecognised("Apollo: a job-postings 200 with no list and no pagination throws, not 'not hiring'", () =>
+    apolloAdapter("k").searchSignals!({ companyDomain: null, companyName: null, companyProviderId: "org1", kinds: ["hiring"], cursor: null, limit: 10 } as never),
+  );
+  globalThis.fetch = (async () => new Response(JSON.stringify({ error: "invalid domain" }), { status: 200 })) as typeof fetch;
+  await unrecognised("Apollo: an enrichment 200 that names an error throws, not 'no such company'", () =>
+    apolloAdapter("k").enrichCompany!({ domain: "acme.com", name: null, providerId: null }),
+  );
+  globalThis.fetch = (async () => new Response(JSON.stringify({ pagination: { total_entries: 0, total_pages: 0 } }), { status: 200 })) as typeof fetch;
+  const nobody = await apolloAdapter("k").searchPeople!({ companyDomain: "acme.com", companyProviderId: null, titles: [], seniorities: [], departments: [], cursor: null, limit: 10 } as never);
+  expect("and a real empty people search (pagination, no rows) is still an answer", nobody.data.items.length === 0);
+  globalThis.fetch = (async () => new Response(JSON.stringify({}), { status: 200 })) as typeof fetch;
+  const miss = await apolloAdapter("k").enrichCompany!({ domain: "acme.com", name: null, providerId: null });
+  expect("and an empty enrichment object stays a miss", miss.data === null);
+
   globalThis.fetch = original;
 }
 

@@ -160,10 +160,15 @@ export function configuredProviders(): ConfiguredProvider[] {
  * fine, concludes the product does not work, and nobody sees an error at any
  * point.
  *
- * Called from the settings screen and from `npm run smoke`. Writes the result
- * to `provider_accounts.credential_status`, so the answer is visible without
- * re-running it and so the call path can refuse early on a known-bad key
- * rather than paying to discover it again.
+ * Writes the result to `provider_accounts.credential_status`, so the answer
+ * is visible without re-running it and so the call path can refuse early on
+ * a known-bad key rather than paying to discover it again.
+ *
+ * PROV-105: nothing in the product calls this yet. There is no Settings →
+ * Data providers screen, and `npm run live-check` checks each adapter's key
+ * directly without writing a row. Until a caller exists, a bad key shows up
+ * as failed calls on the ledger and opens the breaker; `credentialsKnownBad`
+ * only refuses for an org whose row somebody wrote.
  *
  * ── Why it is per-org even though the key is per-deployment ──────────────
  *

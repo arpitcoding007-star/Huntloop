@@ -495,10 +495,21 @@ export function apolloAdapter(apiKey: string): ProviderAdapter {
         return { data: null, credits: 0, httpStatus: null };
       }
 
-      const { body: response, status } = await post<{ organization?: ApolloOrganization }>(
+      const { body: response, status } = await post<{ organization?: ApolloOrganization; error?: unknown; errors?: unknown }>(
         "/organizations/enrich",
         body,
       );
+
+      /* PROV-101: an error carried in a 200 is not "no such company", which
+         would be cached for 30 days. Apollo's own "no match" body is not
+         confirmed, so only a body that is not an object or that names an
+         error is refused; an empty object stays a miss. */
+      if (!response || typeof response !== "object" || Array.isArray(response) || response.error || response.errors) {
+        throw new ProviderError(NAME, "Apollo's company enrichment returned an error or an unrecognised response.", {
+          httpStatus: status,
+          retryable: false,
+        });
+      }
 
       return {
         data: response.organization ? toCompany(response.organization) : null,
@@ -525,6 +536,16 @@ export function apolloAdapter(apiKey: string): ProviderAdapter {
         contacts?: ApolloPerson[];
         pagination?: { total_entries?: number; total_pages?: number };
       }>("/mixed_people/search", body);
+
+      /* PROV-101: as PRV-001 for company search. Without one of these keys the
+         body is not "nobody works there", and caching it as that for 7 days
+         would starve contact discovery for the company. */
+      if (!response || typeof response !== "object" || (!response.people && !response.contacts && !response.pagination)) {
+        throw new ProviderError(NAME, "Apollo's people search returned an unrecognised response.", {
+          httpStatus: status,
+          retryable: false,
+        });
+      }
 
       const rows = [...(response.people ?? []), ...(response.contacts ?? [])];
       const items = rows.map(toPerson).filter((p): p is ProviderPerson => p !== null);
@@ -589,6 +610,14 @@ export function apolloAdapter(apiKey: string): ProviderAdapter {
         page,
         per_page: perPage,
       });
+
+      /* PROV-101: no list and no pagination is not "not hiring". */
+      if (!response || typeof response !== "object" || (!response.job_postings && !response.pagination)) {
+        throw new ProviderError(NAME, "Apollo's job postings returned an unrecognised response.", {
+          httpStatus: status,
+          retryable: false,
+        });
+      }
 
       const items = (response.job_postings ?? [])
         .map(toSignal)

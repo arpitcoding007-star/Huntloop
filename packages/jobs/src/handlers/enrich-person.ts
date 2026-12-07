@@ -121,11 +121,7 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
       confidence: null,
       cost_cents: 0,
     });
-    await scope.rpc("increment_usage_internal", {
-      p_org: scope.orgId,
-      p_metric: "enrich",
-      p_amount: 1,
-    });
+    await countEnrichment(scope, match.meta.outcome);
     return { ok: true, result: { found: 0, provider, credits: match.meta.credits } };
   }
 
@@ -199,13 +195,23 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
     if (!upsertError) stored++;
   }
 
+  await countEnrichment(scope, match.meta.outcome);
+
+  return { ok: true, result: { found: candidates.length, stored, verified, provider, credits: match.meta.credits } };
+}
+
+/**
+ * PROV-104: an enrichment counts against the plan's `enrich` allowance only
+ * when a provider was paid for it. An answer from the provider cache cost
+ * nothing, and charging it made the allowance run out faster than the spend.
+ */
+async function countEnrichment(scope: JobContext["scope"], outcome: string): Promise<void> {
+  if (outcome === "cache_hit") return;
   await scope.rpc("increment_usage_internal", {
     p_org: scope.orgId,
     p_metric: "enrich",
     p_amount: 1,
   });
-
-  return { ok: true, result: { found: candidates.length, stored, verified, provider, credits: match.meta.credits } };
 }
 
 /**

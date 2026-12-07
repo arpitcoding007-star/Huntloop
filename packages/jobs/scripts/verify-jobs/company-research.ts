@@ -472,6 +472,30 @@ console.log("\nenrich_person — FLOW-108: a verified address is kept, and not r
     expect("the run succeeds", outcome.ok, outcome);
     expect("a deliverable address stays deliverable after a guessed match", point?.verification_status === "deliverable", point);
     expect("and the verifier is not paid to ask again", !hosts.some((h) => h.includes("zerobounce")), hosts);
+    expect("a paid enrichment counts against the enrich allowance", calls.some((c) => c.table === "increment_usage_internal"));
+
+    /* PROV-104: an answer from the provider cache cost nothing and is not counted. */
+    const cached = fakeClient({
+      "select:people": {
+        data: { id: "pp-2", first_name: "Sam", last_name: "Roe", title: "CFO", company_id: "c-1", companies: { canonical_domain: "acme.test", name: "Acme" } },
+        error: null,
+      },
+      "select:provider_cache": {
+        data: { body: { providerId: "p2", firstName: "Sam", lastName: "Roe", title: "CFO", contacts: [] }, fetched_at: new Date().toISOString(), expires_at: new Date(Date.now() + 86_400_000).toISOString() },
+        error: null,
+      },
+      "rpc:check_quota_internal": { data: [{ allowed: true, used: 0, quota: 100 }], error: null },
+    });
+    setAdminClientForTests(cached.client);
+    hosts.length = 0;
+    await enrichPerson({
+      scope: new OrgScope(ORG_A, cached.client),
+      payload: { personId: "pp-2" },
+      job: { id: "job-e2", org_id: ORG_A, job_name: "enrich_person" } as never,
+      now: new Date(),
+    });
+    expect("PROV-104: an enrichment answered from the cache calls no vendor", hosts.length === 0, hosts);
+    expect("and does not count against the enrich allowance", !cached.calls.some((c) => c.table === "increment_usage_internal"));
   } finally {
     globalThis.fetch = saved.f;
     if (saved.a === undefined) delete process.env.APOLLO_API_KEY; else process.env.APOLLO_API_KEY = saved.a;
