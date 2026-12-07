@@ -1,6 +1,7 @@
 "use server";
 
 import { IDENTITY } from "../../../lib/legal";
+import { parseInput, urlInputSchema } from "../../../lib/validation";
 import { REMOVAL_FILE_PATH, REMOVAL_TXT_PREFIX, removalAvailable, removalDomain, removalToken, removeOwnDomain } from "@huntloop/jobs";
 
 /**
@@ -22,10 +23,15 @@ export type ProofState =
   | { ok: true; domain: string; txtHost: string; txtValue: string; fileUrl: string; fileBody: string }
   | { ok: false; error: string };
 
+const NOT_A_DOMAIN = "That is not a domain. Type it like acme.com.";
+
+// public-action: a company with no account proves control of its own domain (DNS TXT or a file); nothing is read or written here
 export async function startRemoval(raw: string): Promise<ProofState> {
+  const input = parseInput(urlInputSchema, raw, "domain");
+  if (!input.ok) return { ok: false, error: NOT_A_DOMAIN };
   if (!removalAvailable()) return { ok: false, error: byHand() };
-  const domain = removalDomain(raw);
-  if (!domain) return { ok: false, error: "That is not a domain. Type it like acme.com." };
+  const domain = removalDomain(input.value);
+  if (!domain) return { ok: false, error: NOT_A_DOMAIN };
   const token = removalToken(domain)!;
   return {
     ok: true,
@@ -39,8 +45,11 @@ export async function startRemoval(raw: string): Promise<ProofState> {
 
 export type RemovalState = { ok: true; message: string } | { ok: false; error: string };
 
+// public-action: removal happens only after removeOwnDomain verifies the published DNS or file proof for that domain
 export async function finishRemoval(raw: string): Promise<RemovalState> {
-  const result = await removeOwnDomain(raw);
+  const input = parseInput(urlInputSchema, raw, "domain");
+  if (!input.ok) return { ok: false, error: NOT_A_DOMAIN };
+  const result = await removeOwnDomain(input.value);
   if (result.ok) {
     return {
       ok: true,
@@ -49,7 +58,7 @@ export async function finishRemoval(raw: string): Promise<RemovalState> {
   }
   switch (result.reason) {
     case "invalid_domain":
-      return { ok: false, error: "That is not a domain. Type it like acme.com." };
+      return { ok: false, error: NOT_A_DOMAIN };
     case "not_proven":
       return { ok: false, error: "We could not find the record or the file yet. DNS changes can take a few minutes; try again shortly." };
     case "unavailable":

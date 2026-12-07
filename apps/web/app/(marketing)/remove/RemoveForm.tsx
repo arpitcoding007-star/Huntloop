@@ -42,16 +42,16 @@ export function RemoveForm() {
           <div className="space-y-2">
             <p className="text-body font-medium text-fg">Add a DNS TXT record</p>
             <p className="text-caption text-fg-muted">Host</p>
-            <code className="block break-all rounded-md bg-surface-sunken px-3 py-2 text-caption text-fg">{proof.txtHost}</code>
+            <code className="block break-all rounded-md bg-well px-3 py-2 text-caption text-fg">{proof.txtHost}</code>
             <p className="text-caption text-fg-muted">Value</p>
-            <code className="block break-all rounded-md bg-surface-sunken px-3 py-2 text-caption text-fg">{proof.txtValue}</code>
+            <code className="block break-all rounded-md bg-well px-3 py-2 text-caption text-fg">{proof.txtValue}</code>
           </div>
           <div className="space-y-2">
             <p className="text-body font-medium text-fg">Or publish a file</p>
             <p className="text-caption text-fg-muted">At</p>
-            <code className="block break-all rounded-md bg-surface-sunken px-3 py-2 text-caption text-fg">{proof.fileUrl}</code>
+            <code className="block break-all rounded-md bg-well px-3 py-2 text-caption text-fg">{proof.fileUrl}</code>
             <p className="text-caption text-fg-muted">Containing</p>
-            <code className="block break-all rounded-md bg-surface-sunken px-3 py-2 text-caption text-fg">{proof.fileBody}</code>
+            <code className="block break-all rounded-md bg-well px-3 py-2 text-caption text-fg">{proof.fileBody}</code>
           </div>
           <Button
             variant="primary"
