@@ -1,5 +1,6 @@
 import type { TenantClient } from "@huntloop/db";
 import { load, type Loaded } from "./source";
+import { featureOf, summariseProviders, type Feature, type ProviderSpend } from "../spend-attribution";
 
 /**
  * What the model calls cost, read out of `ai_runs`.
@@ -52,6 +53,10 @@ export interface SpendSummary {
   failedCount: number;
   byTask: { task: string; runs: number; cents: number }[];
   byModel: { model: string; runs: number; cents: number }[];
+  /** P1-6: the same runs grouped by product feature (from the task name). */
+  byFeature: { feature: Feature; runs: number; cents: number }[];
+  /** P1-6: data-provider calls in the same window, with estimated cost. */
+  providers: ProviderSpend[];
   /**
    * Share of input tokens served from the prompt cache.
    *
@@ -90,8 +95,14 @@ const TABLE_ROWS = 100;
 export const STRANDED_AFTER_MS = 15 * 60_000;
 
 /** Exported for `spend.test.ts`. */
-export function summarise(runs: SpendRun[], truncated = false, now: Date = new Date()): SpendSummary {
+export function summarise(
+  runs: SpendRun[],
+  truncated = false,
+  now: Date = new Date(),
+  providerCalls: { provider: string; credits: number | string | null }[] = [],
+): SpendSummary {
   const byTask = new Map<string, { runs: number; cents: number }>();
+  const byFeature = new Map<Feature, { runs: number; cents: number }>();
   const byModel = new Map<string, { runs: number; cents: number }>();
 
   let totalCents = 0;
@@ -111,6 +122,10 @@ export function summarise(runs: SpendRun[], truncated = false, now: Date = new D
     const task = byTask.get(run.task) ?? { runs: 0, cents: 0 };
     byTask.set(run.task, { runs: task.runs + 1, cents: task.cents + run.costCents });
 
+    const feature = featureOf(run.task);
+    const f = byFeature.get(feature) ?? { runs: 0, cents: 0 };
+    byFeature.set(feature, { runs: f.runs + 1, cents: f.cents + run.costCents });
+
     const model = byModel.get(run.model) ?? { runs: 0, cents: 0 };
     byModel.set(run.model, { runs: model.runs + 1, cents: model.cents + run.costCents });
   }
@@ -127,6 +142,8 @@ export function summarise(runs: SpendRun[], truncated = false, now: Date = new D
     failedCount,
     byTask: rank([...byTask].map(([task, v]) => ({ task, ...v }))),
     byModel: rank([...byModel].map(([model, v]) => ({ model, ...v }))),
+    byFeature: rank([...byFeature].map(([feature, v]) => ({ feature, ...v }))),
+    providers: summariseProviders(providerCalls),
     // Null rather than 0 when nothing has run. "0% cache hit rate" is a claim
     // about caching; "no data" is the truth, and §7 is the whole reason this
     // codebase distinguishes them.
@@ -196,9 +213,25 @@ export async function getSpend(orgId: string): Promise<Loaded<SpendSummary>> {
         if ((data ?? []).length < PAGE_SIZE) break;
       }
 
-      return summarise(rows.map(toRun), rows.length >= MAX_ROWS);
+      /* P1-6: data-provider calls over the same window. Credits only; the
+         price is estimated in code (lib/spend-attribution.ts). */
+      const calls: { provider: string; credits: number | string | null }[] = [];
+      for (let from = 0; from < MAX_ROWS; from += PAGE_SIZE) {
+        const { data, error } = await db
+          .from("provider_calls")
+          .select("provider, credits")
+          .eq("org_id", orgId)
+          .gte("created_at", since)
+          .order("created_at", { ascending: false })
+          .range(from, from + PAGE_SIZE - 1);
+        if (error) throw new Error(`Could not read provider_calls: ${error.message}`);
+        calls.push(...((data ?? []) as typeof calls));
+        if ((data ?? []).length < PAGE_SIZE) break;
+      }
+
+      return summarise(rows.map(toRun), rows.length >= MAX_ROWS, new Date(), calls);
     },
-    () => summarise(DEMO_RUNS),
+    () => summarise(DEMO_RUNS, false, new Date(), DEMO_PROVIDER_CALLS),
   );
 }
 
@@ -283,4 +316,11 @@ const DEMO_RUNS: SpendRun[] = [
     latencyMs: 14_400,
     createdAt: "2026-08-11T11:20:00Z",
   },
+];
+
+/** Demo provider calls: a week of enrichment and page reads. */
+const DEMO_PROVIDER_CALLS: { provider: string; credits: number }[] = [
+  ...Array.from({ length: 12 }, () => ({ provider: "apollo", credits: 1 })),
+  ...Array.from({ length: 9 }, () => ({ provider: "zerobounce", credits: 1 })),
+  ...Array.from({ length: 40 }, () => ({ provider: "firecrawl", credits: 1 })),
 ];

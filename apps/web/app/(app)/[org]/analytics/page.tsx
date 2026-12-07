@@ -65,6 +65,18 @@ const TASK_LABELS: Record<string, string> = {
   classify_reply: "Reply classification",
   sales_agent: "Agent conversation",
   analyze_performance: "Performance analysis",
+  draft_icp: "Ideal customer draft",
+  draft_scoring_rules: "Scoring rules draft",
+  research_competitor: "Competitor research",
+  summarize_competitor: "Competitor summary",
+  workspace_assistant: "Ask Huntloop",
+  explain_performance: "Performance explanation",
+  cluster_demand: "Demand clustering",
+  infer_preferences: "Preference learning",
+  intake_classify: "Request sorting",
+  intake_turn: "Request questions",
+  explain_match: "Match explanation",
+  read_supply_page: "Supplier page reading",
 };
 
 const label = (task: string) => TASK_LABELS[task] ?? task;
@@ -152,6 +164,42 @@ export default async function AnalyticsPage({
           />
         </StatGrid>
       </section>
+
+      {(spend.runs.length > 0 || spend.providers.length > 0) && (
+        <div className="mt-section grid gap-stack @4xl:grid-cols-2">
+          {spend.byFeature.length > 0 && (
+            <Card>
+              <CardHeader title="Spend by feature" description="Model spend grouped by the part of Huntloop that asked." />
+              <BreakdownList
+                className="mt-3"
+                items={spend.byFeature.map((entry) => ({
+                  label: `${entry.feature} · ${entry.runs} run${entry.runs === 1 ? "" : "s"}`,
+                  value: entry.cents,
+                }))}
+                formatValue={money}
+              />
+            </Card>
+          )}
+          <Card>
+            <CardHeader
+              title="Data providers (estimated)"
+              description="Credits used in the same 30 days, priced at list-price estimates. Your invoice from each provider is the real figure."
+            />
+            {spend.providers.length === 0 ? (
+              <p className="mt-3 text-ui text-fg-muted">No data-provider calls in the last 30 days.</p>
+            ) : (
+              <BreakdownList
+                className="mt-3"
+                items={spend.providers.map((entry) => ({
+                  label: `${entry.provider.charAt(0).toUpperCase()}${entry.provider.slice(1)} · ${entry.credits.toLocaleString()} credit${entry.credits === 1 ? "" : "s"}${entry.estimatedCents === null ? " · no estimate" : ""}`,
+                  value: entry.estimatedCents ?? 0,
+                }))}
+                formatValue={money}
+              />
+            )}
+          </Card>
+        </div>
+      )}
 
       {spend.runs.length > 0 && (
         <div className="mt-section grid gap-stack @4xl:grid-cols-2">
