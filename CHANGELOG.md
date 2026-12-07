@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.11.3] – 2026-12-07
+
 ### UI and UX
 - **Seven screens fixed for accessibility, found by checking them for the first time.** Inline links on Assistant context, Assistant settings, Usage and Memory settings are underlined, not only coloured, and the brand-blue text on Memory settings and Projects meets contrast in both themes. (TEST-101, TEST-102)
 
