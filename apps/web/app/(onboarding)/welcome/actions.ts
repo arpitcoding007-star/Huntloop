@@ -45,6 +45,7 @@ import { RESERVED_SLUGS, slugify } from "../../../lib/slug";
 import { capture, captureForViewer } from "../../../lib/analytics";
 import { draftToPayload, missingForSearch, QUICK_START_GOALS } from "../../../lib/onboarding/quick-start";
 import { draftIcpAction } from "./icp/actions";
+import { readTitle } from "../../../lib/onboarding/profile-taxonomy";
 import { recommendSourcesAction } from "./sources/actions";
 
 /**
@@ -453,7 +454,15 @@ export async function saveAboutYou(
     });
   }
 
-  const saved = await saveYouStep(fullName, role as UserRole, { jobTitle, department, seniority });
+  /* The two selects appear once the title field is left; a form sent from
+     inside it (Enter) carries neither, so they are read from the title here.
+     "Not sure" arrives as "" and stays null. */
+  const derived = readTitle(jobTitle);
+  const saved = await saveYouStep(fullName, role as UserRole, {
+    jobTitle,
+    department: formData.get("department") === null ? derived.department : department,
+    seniority: formData.get("seniority") === null ? derived.seniority : seniority,
+  });
   if (!saved.ok) return saved;
   await captureForViewer("onboarding_step_completed", { step: "about_you", hasWebsite: Boolean(domain), noCompany });
 
