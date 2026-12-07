@@ -61,6 +61,7 @@ import { enforceRetention } from "./handlers/enforce-retention.ts";
 import { recomputeScores } from "./handlers/recompute-scores.ts";
 import { scheduleRecomputes } from "./handlers/schedule-recomputes.ts";
 import { scheduleSignalFetches } from "./handlers/schedule-signal-fetches.ts";
+import { scheduleResolutions } from "./handlers/schedule-resolutions.ts";
 import { fetchCompanySignals } from "./handlers/fetch-company-signals.ts";
 import { syncHubspot } from "./handlers/sync-hubspot.ts";
 import { scheduleFollowups } from "./handlers/schedule-followups.ts";
@@ -105,6 +106,7 @@ export const HANDLERS: Record<JobName, JobHandler> = {
   recompute_scores: recomputeScores,
   schedule_recomputes: scheduleRecomputes,
   schedule_signal_fetches: scheduleSignalFetches,
+  schedule_resolutions: scheduleResolutions,
   fetch_company_signals: fetchCompanySignals,
   sync_hubspot: syncHubspot,
   schedule_followups: scheduleFollowups,

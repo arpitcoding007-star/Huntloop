@@ -1554,6 +1554,12 @@ function check(phase, id, title, ok, sev, detail) {
   const undocumented = [...used].filter((n) => !documented.has(n) && !PLATFORM.has(n));
   check(6, "ENV-C8", "Every environment variable the code reads is in .env.example", undocumented.length === 0, "fail", undocumented.join(", "));
 
+  /* PROD-011: the Edge runtime is deprecated; Node is the default. */
+  const edgePinned = walk("apps/web/app")
+    .filter((f) => /\.(ts|tsx)$/.test(f))
+    .filter((f) => /export\s+const\s+runtime\s*=\s*["']edge["']/.test(stripComments(read(f) ?? "")));
+  check(6, "PROD-011", "No route or image pins the deprecated Edge runtime", edgePinned.length === 0, "fail", edgePinned.join(", "));
+
   /* C9, C10 are tests; these fail when somebody deletes them. */
   const jobsTests = jobsSuite();
   check(6, "TEST-C9", "Enrol, then start: released, and a full quota waits instead of stranding mail",

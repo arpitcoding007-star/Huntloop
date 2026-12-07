@@ -385,6 +385,55 @@ console.log("\nschedule_signal_fetches — Phase 4.3: only companies someone is 
   setAdminClientForTests(null);
 }
 
+console.log("\nschedule_resolutions — FLOW-003: every company gets the duplicate check, whatever created it");
+{
+  const { client, calls } = fakeClient({ "select:companies": { data: [{ id: "c-imported", org_id: ORG_A }], error: null } });
+  setAdminClientForTests(client);
+  const outcome = await HANDLERS.schedule_resolutions!({
+    scope: OrgScope.global() as never,
+    payload: {},
+    job: { id: "j", org_id: null, job_name: "schedule_resolutions" } as never,
+    now: new Date(),
+  });
+  const read = calls.find((c) => c.table === "companies" && c.verb === "select");
+  const has = (k: string, v?: unknown) => Boolean(read?.filters.some(([f, x]) => f === k && (v === undefined || x === v)));
+  expect("it reads companies that have never been checked, live and unmerged", has("is:resolve_checked_at", null) && has("is:deleted_at", null) && has("is:merged_into_id", null));
+  const job = calls.find((c) => c.table === "job_executions" && c.verb === "insert");
+  const row = (Array.isArray(job?.payload) ? job?.payload[0] : job?.payload) as Record<string, unknown> | undefined;
+  expect(
+    "and queues resolve_entity under the key discovery uses",
+    outcome.ok && row?.job_name === "resolve_entity" && row?.idempotency_key === "resolve:company:c-imported",
+    JSON.stringify(row),
+  );
+
+  const missing = fakeClient({ "select:companies": { data: null, error: { message: 'column companies.resolve_checked_at does not exist', code: "42703" } } });
+  setAdminClientForTests(missing.client);
+  const before = await HANDLERS.schedule_resolutions!({
+    scope: OrgScope.global() as never,
+    payload: {},
+    job: { id: "j", org_id: null, job_name: "schedule_resolutions" } as never,
+    now: new Date(),
+  });
+  expect("before 0099 it skips instead of failing every tick", before.ok && JSON.stringify(before).includes("0099"));
+  setAdminClientForTests(null);
+
+  const resolved = fakeClient({
+    "select:companies": (r: { filters: Array<[string, unknown]> }) =>
+      r.filters.some(([f]) => f === "neq:id")
+        ? { data: [], error: null }
+        : { data: { id: "c-imported", name: "Acme", canonical_domain: "acme.co", country: null, merged_into_id: null }, error: null },
+    "select:external_ids": { data: [], error: null },
+  });
+  await HANDLERS.resolve_entity!({
+    scope: new OrgScope(ORG_A, resolved.client),
+    payload: { entityType: "company", entityId: "c-imported" },
+    job: { id: "j", org_id: ORG_A, job_name: "resolve_entity" } as never,
+    now: new Date(),
+  });
+  const stamp = resolved.calls.find((c) => c.table === "companies" && c.verb === "update");
+  expect("resolve_entity stamps the company as checked, so it is asked once", Boolean((stamp?.payload as Record<string, unknown> | undefined)?.resolve_checked_at), JSON.stringify(stamp));
+}
+
 console.log("\nenrich_person — FLOW-108: a verified address is kept, and not re-verified");
 {
   const saved = { a: process.env.APOLLO_API_KEY, v: process.env.EMAIL_VERIFICATION_API_KEY, f: globalThis.fetch };

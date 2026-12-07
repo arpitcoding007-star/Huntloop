@@ -33,6 +33,7 @@ for (const subject of [
   "company-cap-0096",
   "web-render-0097",
   "ai-spend-0098",
+  "resolve-sweep-0099",
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",

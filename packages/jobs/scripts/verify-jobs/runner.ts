@@ -371,6 +371,7 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
       /* 0044: each person's habits. Hourly; the model only for new notes. */
       "schedule_preferences",
       "schedule_recomputes",
+      "schedule_resolutions",
       "schedule_scans",
       "schedule_sends",
       /* Added with the signal capability. Same reasoning as `schedule_discovery`

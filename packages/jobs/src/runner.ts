@@ -264,6 +264,10 @@ const SWEEPERS: ReadonlySet<JobName> = new Set<JobName>([
      but nothing ever calls them — exactly the silent gap `sweep()`'s own
      header warns a missing entry here produces. */
   "schedule_signal_fetches",
+  /* FLOW-003 (0099): the duplicate check for every company, not only those
+     discovery created. Spends nothing; at most 50 per tick, oldest first,
+     and `resolve_entity` stamps each one so it is asked once. */
+  "schedule_resolutions",
   /* MAP-001. The producer of sync_hubspot, rank_contacts and enrichment
      refresh. Spends through the provider seam, which enforces each org's
      budget; bounded per tick, and every branch sets a marker so it never asks

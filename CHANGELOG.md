@@ -17,6 +17,10 @@ ship from.
 
 ### Fixed
 - **Model spend has a monthly ceiling in money.** Until now the AI allowance counted runs, so an expensive run counted the same as a cheap one, a billed run that failed was not counted, and parallel runs could all pass the same check. Each call now holds an estimate before it runs, under a lock, and is settled at its real cost afterwards, failed-but-billed calls included. The starting ceilings are $5 a month on Free, $40 on Growth and $120 on Scale, which an operator can change (migration 0098). (AI-105)
+- **Every company gets the duplicate check.** Finding likely duplicates ran only for companies found by discovery. Companies from scans, CSV imports, Analyze, competitor prospecting and Exchange introductions now get it too, and so do companies that existed before, a few at a time (migration 0099). (FLOW-003)
+- **Exporting a project needs an admin.** Any member, viewers included, could download a whole project, while exporting the workspace was already admin-only. The export button now shows for admins only. (SEC-003)
+- **AI memory limits fail closed.** When a workspace's memory setting could not be read, every task got full workspace memory. It now gets none until the setting can be read. (SEC-005)
+- **The share image no longer uses the deprecated Edge runtime**, and an audit check keeps it that way. (PROD-011)
 - **Apollo's signals key status is recorded.** The provider settings table did not accept the signals capability, so its credential check was never saved (migration 0097).
 - **AI page reading is eligible for zero data retention.** The research tool that reads company pages is now limited to direct model calls.
 

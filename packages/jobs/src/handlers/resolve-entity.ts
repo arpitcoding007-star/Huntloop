@@ -71,6 +71,7 @@ export async function resolveEntity(ctx: JobContext): Promise<JobOutcome> {
   if (error) return { ok: false, error: `resolve_entity: ${error.message}` };
   if (!subject) return { ok: true, result: { skipped: "the company no longer exists" } };
   if (subject.merged_into_id) {
+    await markChecked(scope, entityId);
     return { ok: true, result: { skipped: "this company has already been merged into another" } };
   }
 
@@ -171,7 +172,17 @@ export async function resolveEntity(ctx: JobContext): Promise<JobOutcome> {
     proposed++;
   }
 
+  await markChecked(scope, entityId);
   return { ok: true, result: { compared: (others ?? []).length, proposed, merged, skipped } };
+}
+
+/**
+ * FLOW-003 (0099): this company has had its duplicate check, so
+ * `schedule_resolutions` does not queue it again. A database without the
+ * column ignores the stamp; the result above is what matters.
+ */
+async function markChecked(scope: OrgScope, companyId: string): Promise<void> {
+  await scope.update("companies", { resolve_checked_at: new Date().toISOString() }).eq("id", companyId);
 }
 
 async function providerIds(scope: OrgScope, companyId: string): Promise<Record<string, string>> {

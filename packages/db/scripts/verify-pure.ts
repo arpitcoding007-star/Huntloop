@@ -1023,6 +1023,27 @@ console.log("\nstyle — habits are counted, not guessed (0044)");
   const projOnly = await resolveAiContext(fake, { orgId: "o", userId: "u", task: "draft_icp", projectId: "j1", productId: "p1", override: "project" });
   expectEqual("project mode keeps the workspace note out and the project's product in", [projOnly.mode, [...projOnly.memoryIds].sort()], ["project", ["m-proj", "m-prod"].sort()]);
   expectEqual("project sits between workspace and product", narrower("project", "workspace"), "project");
+
+  /* SEC-005: an unreadable limit closes memory; only a missing table (no 0089) keeps the old behaviour. */
+  const failing = (error: { message: string; code?: string }) => ({
+    from(table: string) {
+      const q = {
+        select: () => q,
+        eq: () => q,
+        is: () => q,
+        or: () => q,
+        order: () => q,
+        limit: () => q,
+        then: (ok: (v: unknown) => unknown) =>
+          ok(table === "ai_memory_settings" ? { data: null, error } : { data: rows[table] ?? [], error: null }),
+      };
+      return q;
+    },
+  });
+  const unreadable = await resolveAiContext(failing({ message: "statement timeout", code: "57014" }), { orgId: "o", userId: "u", task: "draft_icp" });
+  expectEqual("SEC-005: a memory limit that cannot be read means memory is off, not everything", [unreadable.mode, unreadable.memoryIds], ["off", []]);
+  const noTable = await resolveAiContext(failing({ message: 'relation "ai_memory_settings" does not exist', code: "42P01" }), { orgId: "o", userId: "u", task: "draft_icp" });
+  expectEqual("but a database without 0089 behaves as before", noTable.mode, "workspace");
 }
 
 /* ── PROD-010: a laptop pointed at production ─────────────────────────── */

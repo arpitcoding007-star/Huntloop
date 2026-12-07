@@ -1,5 +1,5 @@
 import { recordAudit } from "../../../../../../../lib/data/audit";
-import { currentViewer } from "../../../../../../../lib/data/membership";
+import { canAdmin, currentViewer } from "../../../../../../../lib/data/membership";
 import { resolveDataSource } from "../../../../../../../lib/data/source";
 
 /**
@@ -21,6 +21,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ org
   const viewer = await currentViewer(org);
   if (!viewer) return new Response("Not found", { status: 404 });
   if (viewer.kind !== "member") return new Response("The demo workspace has no project data to export.", { status: 409 });
+  /* SEC-003: the same role workspace export needs (export_organization is admin-only). */
+  if (!canAdmin(viewer)) return new Response("Only an admin can export a project.", { status: 403 });
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("Not found", { status: 404 });
 
   const { db } = await resolveDataSource();

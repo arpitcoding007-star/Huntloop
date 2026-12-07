@@ -72,6 +72,8 @@ export type JobName =
   /* The signal capability: hiring/job-posting evidence, refreshed on its own
      48-hour cadence rather than piggybacking on enrich_company's 30-day one. */
   | "schedule_signal_fetches"
+  /* FLOW-003 (0099): the duplicate check for companies no discovery run created. */
+  | "schedule_resolutions"
   | "fetch_company_signals"
   /* CRM sync: push an opportunity to HubSpot and record what came back. */
   | "sync_hubspot"

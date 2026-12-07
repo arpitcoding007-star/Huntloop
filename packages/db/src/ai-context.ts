@@ -184,12 +184,18 @@ export async function readMemoryPolicies(
   context: { orgId: string; userId?: string | null },
 ): Promise<MemoryPolicies> {
   const empty = { workspace: {}, personal: {} };
+  /* SEC-005: a limit that cannot be read is not "no limit". Failing open
+     gave every task full workspace memory whenever the read failed, which
+     is exactly when nobody can see what the workspace chose. Only a missing
+     table (a database without 0089) keeps the old behaviour. */
+  const closed: MemoryPolicies = { workspace: { default: "off" }, personal: {} };
   try {
     const { data, error } = await db
       .from("ai_memory_settings")
       .select("user_id, policy")
       .eq("org_id", context.orgId);
-    if (error || !Array.isArray(data)) return empty;
+    if (error) return missingTable(error) ? empty : closed;
+    if (!Array.isArray(data)) return empty;
     const rows = data as Array<{ user_id: string | null; policy: unknown }>;
     const workspace = rows.find((r) => r.user_id === null);
     const personal = context.userId ? rows.find((r) => r.user_id === context.userId) : undefined;
@@ -198,8 +204,12 @@ export async function readMemoryPolicies(
       personal: parseMemoryPolicy(personal?.policy),
     };
   } catch {
-    return empty;
+    return closed;
   }
+}
+
+function missingTable(error: { message?: string; code?: string }): boolean {
+  return error.code === "42P01" || error.code === "PGRST205" || /does not exist|could not find the table/i.test(error.message ?? "");
 }
 
 export interface AiContextInput extends Omit<PreferenceContext, "scopes"> {

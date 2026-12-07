@@ -307,7 +307,7 @@ function ProjectRow({
               Edit
             </Button>
           )}
-          {live && (
+          {live && isAdmin && (
             <Button size="sm" variant="ghost" icon={Download} href={`/${org}/settings/projects/${project.id}/export`}>
               Export
             </Button>
