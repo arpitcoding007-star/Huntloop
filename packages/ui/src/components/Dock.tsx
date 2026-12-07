@@ -96,15 +96,15 @@ export function Dock({ tabs, activeKey, action, onActionMenu, hidden, linkCompon
       <div className="relative h-[calc(var(--hl-dock-h)+var(--hl-dock-notch))]">
         {/* The shadow, on its own: a filter or shadow on the glass itself
             would cut the blur off from the page behind it. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-1 bottom-0 h-(--hl-dock-h) rounded-lg shadow-(--hl-dock-shadow)" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-1 bottom-0 h-(--hl-dock-h) rounded-(--hl-dock-radius) shadow-(--hl-dock-shadow)" />
         <div aria-hidden className="pointer-events-none absolute inset-0 flex">
-          <div className="hl-dock-slab mt-(--hl-dock-notch) min-w-0 flex-1 rounded-l-[20px] border border-r-0 border-(--hl-dock-line)" />
+          <div className="hl-dock-slab mt-(--hl-dock-notch) min-w-0 flex-1 rounded-l-(--hl-dock-radius) border border-r-0 border-(--hl-dock-line)" />
           <div className="hl-dock-slab hl-dock-notch relative w-36 shrink-0">
             <svg viewBox="0 0 144 70" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" fill="none">
               <path d="M0 14.5C15 14.5 20 2.5 38 2.5H106C124 2.5 129 14.5 144 14.5M0 69.5H144" stroke="var(--hl-dock-line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
             </svg>
           </div>
-          <div className="hl-dock-slab mt-(--hl-dock-notch) min-w-0 flex-1 rounded-r-[20px] border border-l-0 border-(--hl-dock-line)" />
+          <div className="hl-dock-slab mt-(--hl-dock-notch) min-w-0 flex-1 rounded-r-(--hl-dock-radius) border border-l-0 border-(--hl-dock-line)" />
         </div>
         {/* The key's light on the bar's bottom edge. */}
         <span aria-hidden className="pointer-events-none absolute -bottom-2 left-1/2 h-4 w-40 -translate-x-1/2 rounded-full bg-(--hl-dock-key) opacity-(--hl-dock-glow) blur-xl" />
@@ -115,7 +115,7 @@ export function Dock({ tabs, activeKey, action, onActionMenu, hidden, linkCompon
           ref={thumbRef}
           aria-hidden
           data-axis="x"
-          className="hl-liquid rounded-md bg-[color-mix(in_oklab,var(--hl-dock-key)_16%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
+          className="hl-liquid rounded-(--hl-dock-chip-radius) bg-[color-mix(in_oklab,var(--hl-dock-key)_16%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
         />
         <Tab tab={a} active={lit === a.key} Link={Link} onPress={press(a)} />
         <Tab tab={b} active={lit === b.key} Link={Link} onPress={press(b)} />
@@ -148,7 +148,7 @@ function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Li
     </>
   );
   const cls = cn(
-    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-12 flex-col items-center justify-center gap-0.5 rounded-md",
+    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-12 flex-col items-center justify-center gap-0.5 rounded-(--hl-dock-chip-radius)",
     active ? "bg-[color-mix(in_oklab,var(--hl-dock-key)_16%,transparent)] text-brand-text" : "text-fg-muted active:text-fg",
   );
   const a11y = count > 0 ? `${tab.label}, ${count} waiting` : tab.label;

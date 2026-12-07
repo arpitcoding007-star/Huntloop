@@ -1462,6 +1462,11 @@ body {
   --hl-safe-bottom: env(safe-area-inset-bottom, 0px);
   /* The notch that rises behind the action key (Dock.tsx). */
   --hl-dock-notch: 14px;
+  /* The bar's ends, and the lit tab's chip inside them: the chip sits
+     (56 - 48) / 2 = 4px in, so its corners are the bar's less 4px and follow
+     the same curve (concentric), not a tighter one. */
+  --hl-dock-radius: 20px;
+  --hl-dock-chip-radius: calc(var(--hl-dock-radius) - 4px);
   --hl-dock-space: calc(var(--hl-dock-h) + var(--hl-dock-gap) + var(--hl-safe-bottom) + 22px);
   --hl-z-dock: 45;
   --hl-dock-surface: color-mix(in srgb, var(--hl-panel) 82%, transparent);
