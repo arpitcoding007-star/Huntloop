@@ -9,7 +9,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
-import { BaselineRequired, migrate, type Executor } from "./migrate.ts";
+import { BaselineRequired, checksum, migrate, MigrationEdited, type Executor } from "./migrate.ts";
 
 let checks = 0;
 let failures = 0;
@@ -28,10 +28,10 @@ function pglite(db: PGlite): Executor {
       const r = await db.query<Record<string, unknown>>(sql);
       return r.rows.map((row) => String(Object.values(row)[0] ?? "")).filter((v) => v !== "" && v !== "null");
     },
-    async apply(file, sql) {
+    async apply(file, sql, hash) {
       await db.transaction(async (tx) => {
         await tx.exec(sql);
-        await tx.query(`insert into public.schema_migrations (filename) values ($1)`, [file]);
+        await tx.query(`insert into public.schema_migrations (filename, checksum) values ($1, $2)`, [file, hash]);
       });
     },
   };
@@ -86,6 +86,45 @@ console.log("\nmigrate — a database migrated by hand");
   expect("with MIGRATIONS_BASELINE=2, only 0003 runs", JSON.stringify(applied) === JSON.stringify(["0003_broken.sql"]), applied);
   const recorded = await db.query<{ n: number }>(`select count(*)::int as n from public.schema_migrations`);
   expect("and 0001–0002 are recorded without being run", recorded.rows[0]?.n === 3, recorded.rows[0]);
+}
+
+console.log("\nmigrate — DB-004: an applied migration is immutable");
+{
+  const edir = await mkdtemp(path.join(tmpdir(), "huntloop-migrate-edit-"));
+  const original = "create table public.organizations (id int primary key);\n";
+  const changed = "create table public.organizations (id int primary key, name text);\n";
+  await writeFile(path.join(edir, "0001_orgs.sql"), original);
+  const db = new PGlite();
+  await migrate(pglite(db), edir, null, quiet);
+  const stored = await db.query<{ checksum: string }>(`select checksum from public.schema_migrations where filename = '0001_orgs.sql'`);
+  expect("the ledger keeps each applied file's checksum", stored.rows[0]?.checksum === checksum(original), stored.rows[0]);
+  expect("line endings do not change it", checksum("a;\r\nb;\r\n") === checksum("a;\nb;\n"));
+
+  await writeFile(path.join(edir, "0001_orgs.sql"), changed);
+  let edited: unknown = null;
+  try {
+    await migrate(pglite(db), edir, null, quiet);
+  } catch (e) {
+    edited = e;
+  }
+  expect(
+    "an applied file that was edited is refused, not skipped as up to date",
+    edited instanceof MigrationEdited && /0001_orgs\.sql/.test((edited as Error).message),
+    String(edited),
+  );
+
+  const accepted = await migrate(pglite(db), edir, null, quiet, new Set(["0001_orgs.sql"]));
+  const after = await db.query<{ checksum: string }>(`select checksum from public.schema_migrations where filename = '0001_orgs.sql'`);
+  expect(
+    "MIGRATIONS_ACCEPT_EDITED records the new checksum without running the file",
+    accepted.length === 0 && after.rows[0]?.checksum === checksum(changed),
+    after.rows[0],
+  );
+
+  await db.query(`update public.schema_migrations set checksum = null`);
+  const adopted = await migrate(pglite(db), edir, null, quiet);
+  const back = await db.query<{ checksum: string | null }>(`select checksum from public.schema_migrations where filename = '0001_orgs.sql'`);
+  expect("a row from before checksums is adopted on the next run", adopted.length === 0 && Boolean(back.rows[0]?.checksum), back.rows[0]);
 }
 
 console.log(`\n${failures === 0 ? "PASS" : "FAIL"} — ${checks - failures}/${checks} checks passed\n`);

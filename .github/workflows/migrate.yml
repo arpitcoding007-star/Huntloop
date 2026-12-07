@@ -16,6 +16,8 @@ name: Migrate database
 #   Secret    DATABASE_URL         the production connection string (Supabase → Connect → session pooler)
 #   Variable  MIGRATIONS_BASELINE  first run only, on a database migrated by hand: the last
 #                                  migration it already has, e.g. 0045. Remove it afterwards.
+#   Variable  MIGRATIONS_ACCEPT_EDITED  rare: an applied file edited in a way no database sees
+#                                  (a comment); records its new checksum (DB-004). Remove afterwards.
 #
 # Deliberately not part of CI: a pull request must never touch production.
 
@@ -55,6 +57,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           MIGRATIONS_BASELINE: ${{ vars.MIGRATIONS_BASELINE }}
+          MIGRATIONS_ACCEPT_EDITED: ${{ vars.MIGRATIONS_ACCEPT_EDITED }}
         run: |
           # OPS-101: red, not a green warning. A migration job that applies
           # nothing and passes is how production fell behind the code before.

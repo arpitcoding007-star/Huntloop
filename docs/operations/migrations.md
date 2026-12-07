@@ -1,18 +1,25 @@
 ---
-description: How schema changes are written, applied and verified, and the biggest operational risk in the project.
+description: How schema changes are written, applied and verified.
 ---
 
 # Migrations
 
 > **Layer:** Internal · **Audience:** operations, engineering
 
-{% hint style="danger" %}
-**Migrations are applied to hosted projects by hand, in the Supabase SQL
-editor.** There is no automated step, no `schema_migrations` ledger, and
-therefore no fact of the matter about what has run, only a belief.
+{% hint style="warning" %}
+**Migrations are applied by the pipeline.** After CI passes on a push to
+`main`, the Migrate workflow (`.github/workflows/migrate.yml`) runs
+`packages/db/scripts/migrate.ts` against production. It applies what the
+`public.schema_migrations` ledger does not list, each file in one
+transaction with its ledger row, so **a push that adds a migration changes
+production.** Commits that add one wait for the owner's go-ahead.
 
-This is the **largest operational risk in the project.** Automating it is the
-highest-value infrastructure work available.
+The ledger keeps each applied file's SHA-256 (DB-004). A file edited after
+it was applied stops the run with the file named, instead of being skipped
+as up to date. Put the change in a new migration. For an edit no database
+would see (a comment), `MIGRATIONS_ACCEPT_EDITED=<file>` records the new
+checksum without running it. Rows from before checksums are adopted on the
+next run.
 {% endhint %}
 
 ## The rules
