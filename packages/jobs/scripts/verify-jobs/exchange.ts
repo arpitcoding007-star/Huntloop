@@ -194,7 +194,8 @@ console.log("\nexchange matching — hard filters, named dimensions, unknown is 
     expect("candidates come from text recall over the category (0062)", (recall?.payload as { p_need?: string })?.p_need === "n1", recall);
     const offeringsRead = live.calls.find((c) => c.verb === "select" && c.table === "exchange_offerings");
     expect("and only the recalled offerings are read", !!offeringsRead?.filters.some(([k]) => k === "in:id"), offeringsRead?.filters);
-    expect("with no model the measured dimensions stand", (out.ok ? (out.result as { explained?: string }).explained : null) === "no", out);
+    /* No must-haves here, so the model is not even asked (AI-3). */
+    expect("with nothing for a model to judge the measured dimensions stand", (out.ok ? (out.result as { explained?: string }).explained : null) === "not_needed", out);
   } finally {
     setAdminClientForTests(null);
   }
@@ -373,6 +374,40 @@ console.log("\nmatch_needs — paused offerings are cleared, unchanged explanati
   expect("the key ignores order and follows content", key === explainKey({ ...input, candidates: [...input.candidates].reverse() }) && key !== explainKey({ ...input, need: { ...input.need, summary: "Other" } }));
   expectEqual("one candidate without a stored answer asks for all of them", reusableExplanations("k", ["a", "b"], new Map([["a", { key: "k", candidate: null }]])), null);
   expectEqual("a stored 'nothing to say' is an answer", reusableExplanations("k", ["a"], new Map([["a", { key: "k", candidate: null }]])), []);
+}
+
+console.log("\nmatch_needs — AI-3: no model call when it has nothing to judge");
+{
+  const need = (mustHaves: string | null) => ({
+    "select:exchange_needs": {
+      data: { id: "n1", org_id: "buyer", category_id: "gpu", quantity: 200, budget_min: null, budget_max: null, currency: null, country: "DE", status: "open", deleted_at: null, summary: "Cards", requirement: mustHaves ? { must_haves: { value: mustHaves, kind: "fact" } } : {}, exchange_categories: { name: "GPUs", matching_enabled: true, active: true, attributes: [] } },
+      error: null,
+    },
+  });
+  const offering = { id: "o1", org_id: "seller", category_id: "gpu", title: "Cards", description: null, price_from: null, price_to: null, currency: null, moq: 10, availability: null, availability_as_of: null, serves_global: false, serves_countries: ["DE"], exchange_provider_profiles: { name: "NW", claimed_at: null, verified_at: null, deleted_at: null } };
+  const go = async (over: Record<string, unknown>) => {
+    const { client } = fakeClient({
+      "rpc:exchange_recall_offerings": { data: ["o1"], error: null },
+      "upsert:exchange_matches": { data: null, error: null },
+      "select:exchange_matches": { data: [], error: null },
+      "select:exchange_offerings": { data: [offering], error: null },
+      ...over,
+    });
+    setAdminClientForTests(client);
+    try {
+      const out = await matchNeeds({ scope: new OrgScope(ORG_A, client), payload: { needId: "n1" }, job: { id: "j-ai3", org_id: ORG_A, job_name: "match_needs" } as never, now: new Date("2026-11-24T00:00:00Z") });
+      return out.ok ? (out.result as { explained?: string }).explained : out;
+    } finally {
+      setAdminClientForTests(null);
+    }
+  };
+  expectEqual("a request with no must-haves is explained by the measured reasons alone", await go(need(null)), "not_needed");
+  expectEqual("so is one where no supplier published evidence", await go({ ...need("authorised partner"), "select:exchange_offering_evidence": { data: [], error: null } }), "not_needed");
+  expectEqual(
+    "with must-haves and evidence the model is still asked (here, none configured)",
+    await go({ ...need("authorised partner"), "select:exchange_offering_evidence": { data: [{ id: "e1", offering_id: "o1", kind: "fact", claim: "Authorised partner", source_url: "https://x.test" }], error: null } }),
+    "no",
+  );
 }
 
 console.log("\nexplain_match folded in — requirement from citations, unknown without evidence");

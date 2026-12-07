@@ -150,7 +150,8 @@ export async function matchNeeds(ctx: JobContext): Promise<JobOutcome> {
   }
 
   results = rankMatches(results);
-  const explained = await explain(row, category, results, text, new Map(existing.map((m) => [m.offering_id, m.explained])));
+  const answer = await explain(row, category, results, text, new Map(existing.map((m) => [m.offering_id, m.explained])));
+  const explained = answer === NOT_NEEDED ? null : answer;
   if (explained) results = rankMatches(explained.results);
 
   if (results.length) {
@@ -183,7 +184,7 @@ export async function matchNeeds(ctx: JobContext): Promise<JobOutcome> {
       candidates: recalledIds.size,
       matched: results.length,
       removed: stale.length,
-      explained: explained ? (explained.reused ? "unchanged" : "yes") : "no",
+      explained: answer === NOT_NEEDED ? "not_needed" : explained ? (explained.reused ? "unchanged" : "yes") : "no",
     },
   };
 }
@@ -206,13 +207,21 @@ export function explainKey(input: ExplainMatchInput): string {
  * (keep the deterministic result) when there is nothing to explain or no
  * model to explain it with; a model failure is logged, not fatal.
  */
+/**
+ * AI-3: the cases the model has nothing to add to. With no must-haves, or no
+ * published evidence on any candidate, the requirement dimension is unknown
+ * whatever the model says (`requirementFit`), and the measured reasons code
+ * already wrote are the explanation. No call, no cost.
+ */
+const NOT_NEEDED = Symbol("not_needed");
+
 async function explain(
   need: { id: string; org_id: string; summary: string | null; requirement: Requirement | null },
   category: { name: string; attributes: unknown },
   ranked: MatchResult[],
   text: Map<string, { title: string; description: string | null; provider: string }>,
   previous: Map<string, StoredExplanation | null>,
-): Promise<{ results: MatchResult[]; stored: Map<string, StoredExplanation>; reused: boolean } | null> {
+): Promise<{ results: MatchResult[]; stored: Map<string, StoredExplanation>; reused: boolean } | typeof NOT_NEEDED | null> {
   const top = ranked.filter((r) => r.score !== null).slice(0, MAX_EXPLAIN_CANDIDATES);
   if (!top.length) return null;
 
@@ -258,6 +267,8 @@ async function explain(
       evidence: evidence.get(r.offeringId) ?? [],
     })),
   };
+
+  if (!mustHaves.length || input.candidates.every((c) => !c.evidence.length)) return NOT_NEEDED;
 
   const key = explainKey(input);
   const counts = new Map(input.candidates.map((c) => [c.offeringId, c.evidence.length]));
