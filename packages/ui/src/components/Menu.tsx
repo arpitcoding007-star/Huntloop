@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import {
   useCallback,
   useEffect,
@@ -132,6 +133,12 @@ export function Menu({
 
   const triggerEl = useRef<HTMLElement | null>(null);
   const menuEl = useRef<HTMLDivElement>(null);
+  /* Where the panel renders: the app shell (so its phone measures still
+     apply), else the body. Found once mounted; nothing renders on the server. */
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setPortalTarget(triggerEl.current?.closest<HTMLElement>(".hl-app") ?? document.body);
+  }, []);
   const stopEls = useRef<(HTMLElement | null)[]>([]);
 
   const stops: Stop[] = [];
@@ -310,6 +317,12 @@ export function Menu({
         "aria-controls": open ? id : undefined,
       })}
 
+      {/* In the document's body, not where the trigger is: an ancestor with a
+          transform, a filter or a backdrop-filter (the phone header's glass
+          capsules) would otherwise become the containing block of this
+          `fixed` panel, and an ancestor's z-index would cap it under the dock. */}
+      {portalTarget && createPortal(
+      <>
       {open && sheet && (
         <div aria-hidden className="hl-enter-fade fixed inset-0 z-(--hl-z-popover) bg-overlay" onPointerDown={() => close(false)} />
       )}
@@ -350,7 +363,7 @@ export function Menu({
             </div>
           )}
           {header && (
-            <div role="none" className="border-b border-line-subtle px-2 pt-1.5 pb-2.5 mb-1">
+            <div role="none" className="px-2 pt-1.5 pb-2 mb-1">
               {header}
             </div>
           )}
@@ -462,6 +475,9 @@ export function Menu({
             );
           })}
         </div>
+      )}
+      </>,
+        portalTarget,
       )}
     </>
   );

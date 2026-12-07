@@ -31,6 +31,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "**Every card, menu and modal has one thin edge.** A card drew its border and, just outside it, a second 1px ring in its shadow, plus a lighter line along its top, so some edges looked twice as thick as others (more so at 125% display scaling). The border is now the only line; shadows give depth and nothing else.",
           "**The phone dock is slimmer and runs 12px from the screen's edges,** like the header's capsules above it.",
           "**The notifications sheet on a phone is readable again.** The header's styling for its bell reached every button and link inside the sheet the bell opens, squeezing each into a small circle; it now styles the bell alone.",
+          "**Menus open in the right place from anywhere.** The workspace switcher's menu opened as a cut-off strip under the phone header, because the header's glass captured it. Menus now render at the top of the app, so no container can move, clip or hide them, and the phone sheet sits above the dock. A menu's heading no longer has a line under it.",
           "**The phone header floats.** Its two capsules sit over the page like the dock, with no band behind them, and the page scrolls underneath.",
           "**Home's \"Needs you\" cards line up with the main column.** Its heading sits above the column, so the first cards' top edges match."
         ]

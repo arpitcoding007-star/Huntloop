@@ -86,7 +86,7 @@ export function PhoneHeader({
   /* What the left capsule says on a section's page: the section, then the
      page once its heading has gone under the bar. */
   const here = scrolled && title ? title : section;
-  const capsule = "hl-smoke hl-smoke-blur flex h-11 min-w-0 items-center rounded-full";
+  const capsule = "hl-smoke-float flex h-11 min-w-0 items-center rounded-full";
 
   return (
     <header
