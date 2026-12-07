@@ -2,7 +2,7 @@
 // audit:site DOC-CHANGELOG fails when this and CHANGELOG.md differ.
 
 /** The current release (MAJOR.MINOR.PATCH), and the day it was cut. */
-export const VERSION = "0.11.3";
+export const VERSION = "0.12.0";
 export const RELEASED_ON: string | null = "2026-12-07";
 
 export interface ChangelogRelease {
@@ -13,13 +13,14 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
-    "version": "Unreleased",
-    "date": null,
+    "version": "0.12.0",
+    "date": "2026-12-07",
     "sections": [
       {
-        "title": "Security",
+        "title": "Added",
         "entries": [
-          "**The activity log takes only real entries, and administrative ones only from an admin.** Migration 0101 checks every entry a session writes against the actions the app records, and refuses admin actions (member removed, data exported, integration connected and the like) from anyone below admin. A member could otherwise plant a misleading entry through the API. (DB-006)"
+          "**Onboarding asks for a job title, any job title, not one of seven sales roles.** Type a title or pick one of about 140 common ones from search, across sales, marketing, partnerships, procurement, supply chain, recruiting, engineering, finance, legal, investing and more. Department, seniority and what Home leads with are filled in from the title by rules (no AI call) and can be changed. Home gains four layouts: recruiting, partnerships, procurement and operations. Nothing you choose limits which parts of Huntloop you can open. The company review screen adds industry, business type and size, guessed from your site's findings where they say enough, for you to confirm. Settings → You adds employment type, up to eight specialisations, and an off-by-default choice to let your title, department and seniority (never your name or email) improve matching across Huntloop. Migration 0102 adds the columns; until it is applied, sign-up works as before without saving the title. See `docs/product/professional-profile.md`.",
+          "**AI spend shows which feature spent it, and what data providers cost.** Settings → AI spend groups the last 30 days of model spend by feature (onboarding, discovery, qualification, timing, outreach, replies, assistant, competitors, Exchange, learning) and adds the data-provider credits used in the same window, priced at list-price estimates and labelled as estimates. No migration: the feature comes from each run's task, and the prices are in `apps/web/lib/spend-attribution.ts`. (P1-6)"
         ]
       },
       {
@@ -30,16 +31,15 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         ]
       },
       {
-        "title": "Added",
-        "entries": [
-          "**Onboarding asks for a job title, any job title, not one of seven sales roles.** Type a title or pick one of about 140 common ones from search, across sales, marketing, partnerships, procurement, supply chain, recruiting, engineering, finance, legal, investing and more. Department, seniority and what Home leads with are filled in from the title by rules (no AI call) and can be changed. Home gains four layouts: recruiting, partnerships, procurement and operations. Nothing you choose limits which parts of Huntloop you can open. The company review screen adds industry, business type and size, guessed from your site's findings where they say enough, for you to confirm. Settings → You adds employment type, up to eight specialisations, and an off-by-default choice to let your title, department and seniority (never your name or email) improve matching across Huntloop. Migration 0102 adds the columns; until it is applied, sign-up works as before without saving the title. See `docs/product/professional-profile.md`.",
-          "**AI spend shows which feature spent it, and what data providers cost.** Settings → AI spend groups the last 30 days of model spend by feature (onboarding, discovery, qualification, timing, outreach, replies, assistant, competitors, Exchange, learning) and adds the data-provider credits used in the same window, priced at list-price estimates and labelled as estimates. No migration: the feature comes from each run's task, and the prices are in `apps/web/lib/spend-attribution.ts`. (P1-6)"
-        ]
-      },
-      {
         "title": "UI and UX",
         "entries": [
           "**Text fields look like text fields in the light theme.** Every input, search box and composer was a pressed-in grey a step darker than its card, which read as disabled. They are now white, like the chips beside them. The dark theme is unchanged."
+        ]
+      },
+      {
+        "title": "Security",
+        "entries": [
+          "**The activity log takes only real entries, and administrative ones only from an admin.** Migration 0101 checks every entry a session writes against the actions the app records, and refuses admin actions (member removed, data exported, integration connected and the like) from anyone below admin. A member could otherwise plant a misleading entry through the API. (DB-006)"
         ]
       }
     ]
