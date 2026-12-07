@@ -178,6 +178,24 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
     await stop(scope, enrollmentId, "They replied. Sequences stop when somebody answers.");
     return "stopped";
   }
+  /* OS-2: the company, not only the person. Somebody else at the same company
+     answering another opportunity (a colleague, another product) means a
+     conversation is open there; a second cold sequence into that company now
+     reads as not listening. A "lost" elsewhere does not stop this one: no to
+     one product is not no to all. */
+  if (opportunity?.company_id) {
+    const { data: answered } = await scope
+      .select("opportunities", "id, status")
+      .eq("company_id", String(opportunity.company_id))
+      .neq("id", String(opportunity.id))
+      .in("status", ["replied", "meeting", "proposal", "won"])
+      .is("deleted_at", null)
+      .limit(1);
+    if (Array.isArray(answered) ? answered.length > 0 : Boolean(answered)) {
+      await stop(scope, enrollmentId, "Someone else at this company replied, so sequences into the company stop while that conversation is open.");
+      return "stopped";
+    }
+  }
   /* Closed by a person — "Not a fit" archives the opportunity (0037). A
      sequence that kept writing to a company somebody had just ruled out would
      be the product overruling the one judgement it most needs to respect. */

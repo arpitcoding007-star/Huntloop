@@ -375,3 +375,28 @@ console.log("\nadvance_enrollments — JOB-202: workspaces take turns (0056)");
   setAdminClientForTests(null);
 }
 
+
+console.log("\nadvance_enrollments — OS-2: a reply anywhere at the company stops the sequence");
+{
+  const enrollment = {
+    data: {
+      id: "enr-9", campaign_id: "camp-1", opportunity_id: "opp-9", current_step: 1, mailbox_id: null,
+      campaigns: { id: "camp-1", name: "C", status: "active", autonomy_level: 0, product_id: null },
+      opportunities: { id: "opp-9", company_id: "co-9", primary_person_id: null, outreach_angle: null, status: "contacted" },
+    },
+    error: null,
+  };
+  const colleague = fakeClient({
+    "select:enrollments": enrollment,
+    "select:opportunities": (r: Recorded) =>
+      r.filters.some(([k, v]) => k === "eq:company_id" && v === "co-9") && r.filters.some(([k, v]) => k === "neq:id" && v === "opp-9")
+        ? { data: [{ id: "opp-8", status: "replied" }], error: null }
+        : { data: [], error: null },
+  });
+  const outcome = await advanceOne(new OrgScope(ORG_A, colleague.client), "enr-9");
+  const stopped = colleague.calls.find((c) => c.table === "enrollments" && c.verb === "update")?.payload as Record<string, unknown> | undefined;
+  expect("another opportunity at the company that replied stops this one", outcome === "stopped" && stopped?.status === "stopped" && String(stopped.parked_reason).includes("Someone else at this company"), { outcome, stopped });
+  const lookedFor = colleague.calls.find((c) => c.table === "opportunities")?.filters.find(([k]) => k === "in:status")?.[1];
+  expectEqual("a lost opportunity elsewhere does not count", lookedFor, ["replied", "meeting", "proposal", "won"]);
+  expect("and nothing is drafted", !colleague.calls.some((c) => c.table === "messages" && c.verb === "insert"));
+}

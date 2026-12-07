@@ -4,7 +4,7 @@ import { sendExchangeNotifications } from "../../src/handlers/send-exchange-noti
 import { HANDLERS } from "../../src/registry.ts";
 import { bounceHealth, contactAllowedAfter, repliedSinceLastSend, sendMessage } from "../../src/handlers/send-message.ts";
 import { preclassify } from "../../src/mailbox/preclassify.ts";
-import { bareDomain, checkContent } from "../../src/gate.ts";
+import { bareDomain, checkContent, MAX_BODY_WORDS } from "../../src/gate.ts";
 import { inBusinessHours, nextBusinessWindow, zoneForCountry } from "../../src/business-hours.ts";
 import { assessDomain, checkMailboxDomain } from "../../src/handlers/check-mailbox-domain.ts";
 import { gmail } from "../../src/mailbox/gmail.ts";
@@ -894,6 +894,10 @@ console.log("\npre-send gate — what an unreviewed message may not carry");
   expectEqual("the recipient's own address is fine", checkContent({ ...base, body: "Or reply to dana@acme.co" }).length, 0);
   expectEqual("bareDomain strips scheme, www, port and path", bareDomain("https://WWW.Acme.co:443/x"), "acme.co");
   expectEqual("bareDomain reads an address", bareDomain("dana@acme.co"), "acme.co");
+  expect("OS-1: a banned phrase in the body is caught", checkContent({ ...base, body: "Just following up on my note." }).some((i) => i.includes("just following up")));
+  expect("OS-1: and in the subject", checkContent({ ...base, subject: "Let's touch base" }).some((i) => i.includes("touch base")));
+  expect("OS-1: a body over the word cap is caught", checkContent({ ...base, body: "word ".repeat(MAX_BODY_WORDS + 1) }).some((i) => i.includes("words")));
+  expectEqual("OS-1: a body at the cap passes", checkContent({ ...base, body: "word ".repeat(MAX_BODY_WORDS) }).length, 0);
 }
 
 /** `select:messages` answered by which query it is, so the send-time checks can be fed. */

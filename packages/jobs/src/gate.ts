@@ -12,6 +12,8 @@
  * approval queue with these reasons on it.
  */
 
+import { findBannedPhrase } from "@huntloop/ai";
+
 export interface GateInput {
   subject: string;
   body: string;
@@ -20,6 +22,13 @@ export interface GateInput {
 }
 
 export const MAX_BODY_CHARS = 5000;
+/**
+ * OS-1: words, not characters, are what a reader feels. A generated draft is
+ * held to 900 characters (about 150 words) when it is written; this is the
+ * ceiling at the last look, with room for a person's edit, so a long message
+ * that reached autonomy 2+ by another road still goes back to a person.
+ */
+export const MAX_BODY_WORDS = 250;
 
 /* `{{name}}`, `{first_name}`, `[First Name]`, `[Company]` — every shape a template
    placeholder takes when nothing filled it in. */
@@ -38,6 +47,15 @@ export function checkContent(input: GateInput): string[] {
   if (body.length > MAX_BODY_CHARS) {
     issues.push(`The body is ${body.length} characters; the limit for an unreviewed send is ${MAX_BODY_CHARS}.`);
   }
+  const words = body ? body.split(/\s+/).filter(Boolean).length : 0;
+  if (words > MAX_BODY_WORDS) {
+    issues.push(`The body is ${words} words; an unreviewed send is at most ${MAX_BODY_WORDS}.`);
+  }
+  /* OS-1: the same list the drafting task refuses (one list, in @huntloop/ai),
+     checked again here because a person's edit, a template or an older draft
+     never passed through that task. Subject included: it is read first. */
+  const phrase = findBannedPhrase(`${subject}\n${body}`);
+  if (phrase) issues.push(`It says "${phrase}", a phrase Huntloop never sends unreviewed.`);
   if (MERGE_TAG.test(subject) || MERGE_TAG.test(body)) {
     issues.push("It contains a placeholder that was never filled in.");
   }
