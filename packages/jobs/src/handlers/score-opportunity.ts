@@ -42,7 +42,7 @@
  * can actually ask — whether the *model* was right — because a customer's rule
  * being wrong is not evidence about the model.
  */
-import { briefColumns, qualifyOpportunity, type ObservedEvidence } from "@huntloop/ai";
+import { briefColumns, isMissingColumn, qualifyOpportunity, type ObservedEvidence } from "@huntloop/ai";
 import {
   applyRules,
   validateExpression,
@@ -375,6 +375,9 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
 
   const { error: scoreError } = await scope.insert("opportunity_scores", {
     opportunity_id: opportunityId,
+    /* AI-106 (0096): the model's own priority, so a rule change can be
+       re-applied to it later without asking the model again. */
+    model_priority: qualification.priority,
     model_version: `qualify_opportunity@${new Date().toISOString().slice(0, 10)}`,
     prompt_version: promptVersion,
     icp_version_id: icp.versionId,
@@ -796,15 +799,19 @@ async function lastModelScoreAt(ctx: JobContext, companyId: string, icpId: strin
 const VETO_PREFIX = /^Excluded by your rule “[^”]*”\. Huntloop's own read: /;
 
 /**
- * The model's priority behind a stored score, recovered only when nothing
- * could have changed it: no floor or veto in the trace, and no priority a
- * person set. Null means it is not known, and the caller asks the model.
+ * The model's priority behind a stored score: the column (0096) when it was
+ * written, else recovered only when nothing could have changed it: no floor
+ * or veto in the trace, and no priority a person set. Null means it is not
+ * known, and the caller asks the model.
  */
 export function storedModelPriority(
-  score: { rule_trace?: unknown },
+  score: { model_priority?: unknown; rule_trace?: unknown },
   opportunity: { priority: unknown; priority_set_by: unknown },
 ): RulePriority | null {
   const PRIORITIES = ["hot", "warm", "watch", "ignore"];
+  if (typeof score.model_priority === "string" && PRIORITIES.includes(score.model_priority)) {
+    return score.model_priority as RulePriority;
+  }
   if (opportunity.priority_set_by === "user") return null;
   const trace = Array.isArray(score.rule_trace) ? (score.rule_trace as { effect?: string; heldOut?: boolean }[]) : [];
   if (trace.some((t) => !t.heldOut && (t.effect === "floor" || t.effect === "veto"))) return null;
@@ -833,12 +840,15 @@ async function reapplyRules(
 
   /* The latest score of any kind: a rule-change row carries the same model
      verdict forward, with the trace of the rules as they stood. */
-  const read = await scope
-    .select("opportunity_scores", SCORE_COPY)
-    .eq("opportunity_id", String(existing.id))
-    .order("computed_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const latest = (columns: string) =>
+    scope
+      .select("opportunity_scores", columns)
+      .eq("opportunity_id", String(existing.id))
+      .order("computed_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+  let read = await latest(`${SCORE_COPY}, model_priority`);
+  if (read.error && isMissingColumn(read.error)) read = await latest(SCORE_COPY);
   const stored = read.data as Record<string, unknown> | null;
   if (read.error || !stored || stored.model_score === null || stored.model_score === undefined) return null;
 
@@ -873,10 +883,11 @@ async function reapplyRules(
   }
 
   const { data: rulesVersion } = await scope.rpc("active_rules_version", { p_org: scope.orgId });
-  const { rule_trace: _rt, model_score: _ms, ...copied } = stored;
+  const { model_priority: _mp, rule_trace: _rt, model_score: _ms, ...copied } = stored;
   const { error } = await scope.insert("opportunity_scores", {
     ...copied,
     opportunity_id: String(existing.id),
+    model_priority: modelPriority,
     rules_version: rulesVersion ? String(rulesVersion) : null,
     computed_reason: "rule_change",
     score: ruled.score,

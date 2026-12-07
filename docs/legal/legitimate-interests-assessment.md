@@ -44,7 +44,7 @@ This page is the first, written so customers can adapt it.
 | Nature of data | Work identity only; not sensitive |
 | Reasonable expectation | **[DECIDE]** Senior B2B roles generally expect relevant vendor contact; junior roles and sole traders less so. Consider seniority limits |
 | Source | Business data providers and public business pages. Every claim stored with its source URL |
-| Impact | An email. Frequency capped by default: at least 2 days between messages, at most 6 in 30 days (a per-company limit is stored but not yet enforced) |
+| Impact | An email. Frequency capped by default: at least 2 days between messages, at most 6 in 30 days, at most 3 people per company in 30 days |
 | Control | One-click unsubscribe, suppressed across the workspace, survives erasure. Replies asking to stop are recognised. Human approval of each message by default |
 | Transparency | Privacy Policy section for non-users first; **[DECIDE]** whether the default email footer links to the sender's privacy notice (register P-3) |
 | Retention | Customer-set window for never-messaged contacts, minimum 30 days |

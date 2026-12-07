@@ -164,6 +164,7 @@ const MIGRATIONS: { file: string; probe: string; kind: "table" | "rpc" }[] = [
   { file: "0093_erasure_drops_plaintext_suppression.sql", probe: "migration_0093_applied", kind: "rpc" },
   { file: "0094_project_privacy.sql", probe: "migration_0094_applied", kind: "rpc" },
   { file: "0095_site_reads.sql", probe: "migration_0095_applied", kind: "rpc" },
+  { file: "0096_company_cap_and_model_priority.sql", probe: "migration_0096_applied", kind: "rpc" },
 ];
 
 /**

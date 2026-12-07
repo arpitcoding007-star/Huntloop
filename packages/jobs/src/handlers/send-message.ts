@@ -686,6 +686,7 @@ const SETUP_RECHECK_MS = 60 * 60_000;
  *   org_daily_cap   the next UTC midnight, which is when `can_contact` resets
  *                   its count (`date_trunc('day', now())` on a UTC database)
  *   frequency_cap   a day; the 30-day window's start is not in the detail
+ *   company_saturated  a day, for the same reason (0096)
  *   anything else   15 minutes, the same as an unreadable pause state —
  *                   including `unavailable`, where the check itself failed
  */
@@ -709,7 +710,7 @@ export function contactAllowedAfter(
     midnight.setUTCHours(24, 1, 0, 0);
     return midnight;
   }
-  if (reason === "frequency_cap") return new Date(now.getTime() + 24 * 60 * minute);
+  if (reason === "frequency_cap" || reason === "company_saturated") return new Date(now.getTime() + 24 * 60 * minute);
   return new Date(now.getTime() + 15 * minute);
 }
 
@@ -1015,6 +1016,11 @@ export function refusalMessage(reason: string, detail?: Record<string, unknown>)
       return (
         `Not sent: this organisation has sent ${detail?.sentToday ?? "its"} messages today, ` +
         `which is its daily ceiling of ${detail?.cap ?? "sends"}. It resumes tomorrow.`
+      );
+    case "company_saturated":
+      return (
+        `Not sent: ${detail?.contacted30d ?? "several"} other people at this company were written to in the ` +
+        `last 30 days, and the cap is ${detail?.cap ?? "lower"} per company.`
       );
     case "invalid_address":
       return "Not sent: the recipient address is empty or malformed.";

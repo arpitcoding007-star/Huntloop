@@ -4,12 +4,12 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 95 migrations
-> (`0001_identity.sql` … `0095_site_reads.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 96 migrations
+> (`0001_identity.sql` … `0096_company_cap_and_model_priority.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 110 tables · 6 views · 276 public functions · 10 enum types · 250 RLS policies · 411 indexes · 201 triggers.
+**Totals:** 110 tables · 6 views · 277 public functions · 10 enum types · 250 RLS policies · 411 indexes · 201 triggers.
 
 **RLS enabled on:** 110 of 110 tables.
 
@@ -3585,6 +3585,7 @@ RLS: **enabled**
 | `icp_version_id` | uuid | null |  |
 | `rules_version` | text | null |  |
 | `computed_reason` | text | null |  |
+| `model_priority` | text | null |  |
 
 **Constraints**
 
@@ -3593,6 +3594,7 @@ RLS: **enabled**
 - CHECK `opportunity_scores_decision_maker_accessibility_check`: `CHECK (((decision_maker_accessibility >= 0) AND (decision_maker_accessibility <= 100)))`
 - CHECK `opportunity_scores_evidence_strength_check`: `CHECK (((evidence_strength >= 0) AND (evidence_strength <= 100)))`
 - CHECK `opportunity_scores_icp_fit_check`: `CHECK (((icp_fit >= 0) AND (icp_fit <= 100)))`
+- CHECK `opportunity_scores_model_priority_check`: `CHECK (((model_priority IS NULL) OR (model_priority = ANY (ARRAY['hot'::text, 'warm'::text, 'watch'::text, 'ignore'::text]))))`
 - CHECK `opportunity_scores_model_score_check`: `CHECK (((model_score >= 0) AND (model_score <= 100)))`
 - CHECK `opportunity_scores_problem_severity_check`: `CHECK (((problem_severity >= 0) AND (problem_severity <= 100)))`
 - CHECK `opportunity_scores_product_relevance_check`: `CHECK (((product_relevance >= 0) AND (product_relevance <= 100)))`
@@ -5207,6 +5209,7 @@ RLS: **enabled**
 | `migration_0093_applied` |  | boolean |  |
 | `migration_0094_applied` |  | boolean |  |
 | `migration_0095_applied` |  | boolean |  |
+| `migration_0096_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |

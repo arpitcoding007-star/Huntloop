@@ -34,7 +34,9 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "**\"Reach out now\" only for a recent trigger.** The recommended action calls a trigger recent only inside 90 days, the same window the Stale view uses, and \"Based on\" shows its age. \"Decision maker identified\" now needs someone flagged as one, or ranked as a strong fit. The demo reads every age from its own date, and a trigger like \"$12M Series A\" keeps its capitals in Needs you. (FLOW-001, MAP-002, FLOW-004, UX-105)",
           "**Fewer full re-qualifications.** A scoring-rule change re-applies the rules to the last verdict without a model call where that verdict's priority is known. New evidence re-qualifies a company at most once a day; anything that arrives meanwhile joins that one run. (AI-106)",
           "**Cost records.** Sonnet cache reads are priced at $0.10 per million tokens, and a run answered by a fallback model records that model. (AI-112)",
-          "**Docs and help.** The help page, compliance doc and legitimate-interests assessment no longer claim a per-company contact cap; it is stored but not enforced yet. The compliance doc now says where each send check runs. (OUT-001, OUT-002)"
+          "**Docs and help.** The compliance doc now says where each send check runs. (OUT-002)",
+          "**The per-company contact cap is enforced.** A message to a new person at a company where the workspace has already written to its limit of other people in the last 30 days (3 by default) now waits instead of sending. Somebody already written to stays reachable. Until now the limit was stored and advertised but never checked (migration 0096). (OUT-001)",
+          "**Rule changes never re-run the AI.** A score now keeps the model's own priority, so changing a scoring rule re-applies the rules to every stored verdict without a model call (migration 0096). (AI-106)"
         ]
       }
     ]

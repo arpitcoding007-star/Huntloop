@@ -12,7 +12,7 @@ description: The controls that stop Huntloop being a spam cannon, and where each
 **There is one send path: the `send_message` job.** `advance_enrollments`,
 `schedule_sends` and a manual reply all queue it, and nothing else calls a
 mail provider. It asks `can_contact` before every send, so the rules about
-an *address* (suppression, cadence, the 30-day cap, the org's daily ceiling)
+an *address* (suppression, cadence, the 30-day cap, the per-company cap, the org's daily ceiling)
 live in the database and cannot be skipped by a second caller. The checks in
 [Checked in `send_message`](#checked-in-send_message) live in the handler.
 {% endhint %}
@@ -36,7 +36,7 @@ already behaving reasonably and a hard stop for one who is not**.
 |---|---|---|
 | `min_days_between_contacts` | 2 | Minimum days between two outbound messages to one address, across every campaign |
 | `max_sends_per_contact_30d` | 6 | Maximum messages to one address in a rolling 30 days |
-| `max_contacts_per_company` | 3 | Maximum people at one company contacted in 30 days. **Stored, not yet enforced** (OUT-001): `can_contact` has no per-company check, so the product does not claim one |
+| `max_contacts_per_company` | 3 | Maximum other people at one company written to in 30 days (`0096`). Somebody already written to stays reachable. Stops the "email nine people at once" pattern, which is the fastest route to a domain block |
 | `max_sends_per_day` | `NULL` | Org-wide daily ceiling above the per-mailbox caps. `NULL` keeps the pre-existing behaviour |
 
 ## `can_contact()`
@@ -55,6 +55,7 @@ flowchart TD
   B -->|suppressed| R1[Refused: unsubscribed or bounced]
   B -->|too soon| R2[Refused: min_days_between_contacts]
   B -->|too many in 30d| R3[Refused: max_sends_per_contact_30d]
+  B -->|company saturated| R6[Waits: max_contacts_per_company]
   B -->|org ceiling| R4[Refused: max_sends_per_day]
   B -->|ok| C{claim_mailbox_send}
   C -->|allowance spent| R5[Refused: mailbox daily cap]

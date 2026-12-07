@@ -30,6 +30,7 @@ for (const subject of [
   "erasure-0093",
   "projects-0094",
   "site-reads-0095",
+  "company-cap-0096",
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",
