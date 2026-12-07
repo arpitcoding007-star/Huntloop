@@ -8,7 +8,7 @@ import type { CompanyUnderstanding } from "@huntloop/ai";
 import { orgSlugSchema, parseInput, urlInputSchema, uuidSchema } from "../../../../lib/validation";
 import { captureForViewer } from "../../../../lib/analytics";
 import { saveCompanyStep } from "../../../../lib/data/onboarding";
-import { fail, type ActionResult } from "../../../../lib/data/org";
+import { fail, requireOrgId, type ActionResult } from "../../../../lib/data/org";
 import { createWorkspace } from "../actions";
 import { claimResearch } from "../../../../lib/data/onboarding";
 import { canonicalizeDomain } from "@huntloop/db/identity";
@@ -277,6 +277,12 @@ export async function skipResearchAction(
   if (existingOrg) {
     const parsed = parseInput(orgSlugSchema, existingOrg, "organisation");
     if (!parsed.ok) return fail(parsed.error);
+    /* Only a member may move a workspace's setup on. */
+    try {
+      await requireOrgId(parsed.value, "skipResearch");
+    } catch {
+      return fail("You are not a member of this workspace.");
+    }
     slug = parsed.value;
   } else {
     const target = parseInput(urlInputSchema, url, "address");
