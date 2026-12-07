@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.11.2] – 2026-12-07
+
 ### Security
 - **The Exchange is switched off in the database, not only on screen.** Migration 0100 adds `exchange_policy.enabled`, off by default. While it is off, every Exchange function a person calls refuses and sessions cannot write any Exchange table, so a member's own token can no longer post needs or request introductions behind the hidden screens. To turn the Exchange on, set `HUNTLOOP_EXCHANGE=on` and the database switch. (SEC-006)
 - **Seeing co-workers, quotas and seats, and spending rate limits, now need the second sign-in step,** for people who have an authenticator. These were the five checks migration 0088 did not reach. (SEC-007)
