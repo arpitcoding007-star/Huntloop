@@ -7,36 +7,10 @@ import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
+import { SUPABASE_STUBS } from "../supabase-stubs.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const migrationsDir = path.join(here, "..", "..", "migrations");
-
-/**
- * Supabase supplies `auth.users` and `auth.uid()`; PGlite does not. These are
- * the minimum stubs the migrations reference. `auth.uid()` reads a GUC so a
- * test can impersonate a user, which is exactly how PostgREST does it.
- */
-const SUPABASE_STUBS = `
-create schema if not exists auth;
-
-create table if not exists auth.users (
-  id                 uuid primary key default gen_random_uuid(),
-  email              text unique,
-  -- Supabase sets this once the address is proven (magic link, OAuth). A
-  -- fixture user is a confirmed one unless a test says otherwise.
-  email_confirmed_at timestamptz default now()
-);
-create table if not exists auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, factor_type text not null default 'totp', status text not null default 'unverified', created_at timestamptz not null default now());
-create or replace function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
-
-create or replace function auth.uid()
-returns uuid
-language sql
-stable
-as $$
-  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
-$$;
-`;
 
 let failures = 0;
 let checks = 0;

@@ -1425,6 +1425,25 @@ function check(phase, id, title, ok, sev, detail) {
     unknownFilters.length ? unknownFilters.slice(0, 12).join("; ") : `${filters} filters checked`,
   );
 
+  /* DB-003 (pass 24). 0089, 0090 and 0091 shipped with no database test, and
+     DB-001, SEC-001 and SEC-002 went to production through that gap. From
+     0088 on, every migration is named in some database test file. */
+  {
+    const migrations = readdirSync(join(ROOT, "packages/db/migrations"))
+      .map((f) => /^(\d{4})_.+\.sql$/.exec(f)?.[1])
+      .filter((n) => n && Number(n) >= 88);
+    const tests = walk("packages/db/scripts").filter((f) => /\.ts$/.test(f)).map((f) => read(f) ?? "").join("\n");
+    const untested = migrations.filter((n) => !tests.includes(n));
+    check(
+      6,
+      "DB-TESTED",
+      "Every migration from 0088 on has a database test",
+      untested.length === 0,
+      "fail",
+      untested.length ? `add a block under packages/db/scripts/verify-migrations/ for ${untested.join(", ")}` : `${migrations.length} migrations covered`,
+    );
+  }
+
   /* C12 (pass 22, V-01, V-02). Both rows of a stored turn need the same keys:
      an array insert sends null for the ones a row lacks. */
   const turns = files.filter((f) => {

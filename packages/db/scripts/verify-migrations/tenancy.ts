@@ -41,14 +41,15 @@ console.log("\nhas_org_role — enum ordinal direction");
 // whole suite (plan D2 calls the isolation test non-negotiable).
 console.log("\nTenant isolation — org A cannot read org B");
 await db.exec(`
-  create role authenticated nologin;
+  -- The role exists already: supabase-stubs.ts makes it before the
+  -- migrations, as Supabase does (DB-002).
   grant usage on schema public to authenticated;
   grant select, insert, update, delete on all tables in schema public to authenticated;
-  -- Deliberately NO blanket grant on functions. Postgres gives every function
-  -- EXECUTE to PUBLIC on creation, which \`authenticated\` inherits, so the
-  -- grant would be redundant — and worse than redundant: it would re-grant
-  -- what a migration had just REVOKEd, making 0008's job-queue lockdown
-  -- untestable while appearing to hold.
+  -- Deliberately NO blanket grant on functions. Supabase's default
+  -- privileges (supabase-stubs.ts) already granted EXECUTE on each one as it
+  -- was created, before the migration's own REVOKE ran; a grant here would
+  -- undo those REVOKEs and make 0008's job-queue lockdown untestable while
+  -- appearing to hold.
   grant usage on schema auth to authenticated;
   grant select on auth.users to authenticated;
 `);

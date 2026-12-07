@@ -20,31 +20,10 @@ import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
+import { SUPABASE_STUBS } from "./supabase-stubs.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const migrationsDir = path.join(here, "..", "migrations");
-
-const SUPABASE_STUBS = `
-create schema if not exists auth;
-
-create table if not exists auth.users (
-  id                 uuid primary key default gen_random_uuid(),
-  email              text unique,
-  -- Supabase sets this once the address is proven (magic link, OAuth). A
-  -- fixture user is a confirmed one unless a test says otherwise.
-  email_confirmed_at timestamptz default now()
-);
-create table if not exists auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, factor_type text not null default 'totp', status text not null default 'unverified', created_at timestamptz not null default now());
-create or replace function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
-
-create or replace function auth.uid()
-returns uuid
-language sql
-stable
-as $$
-  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
-$$;
-`;
 
 const db = new PGlite();
 await db.exec(SUPABASE_STUBS);
@@ -58,11 +37,10 @@ for (const f of files) {
 await db.exec(`update plans set limits = limits || '{"seats": 1000}'::jsonb where id = 'free'`);
 console.log(`Applied ${files.length} migrations`);
 
-// What PostgREST runs as. Functions keep their default PUBLIC EXECUTE, as on
-// Supabase, so a migration's REVOKE is what decides who may call them.
+// What PostgREST runs as. The roles and Supabase's default privileges were made
+// before the migrations (supabase-stubs.ts, DB-002), so a migration's REVOKE
+// is what decides who may call a function, exactly as in production.
 await db.exec(`
-  create role authenticated nologin;
-  create role anon nologin;
   grant usage on schema public to authenticated, anon;
   grant select, insert, update, delete on all tables in schema public to authenticated;
   grant usage on schema auth to authenticated, anon;

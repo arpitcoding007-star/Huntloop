@@ -19,6 +19,9 @@ import { report } from "./verify-migrations/harness.ts";
 
 for (const subject of [
   "invariants",
+  /* DB-002: first after the invariants, so it reads the migrations' own
+     functions before any block creates test objects. */
+  "anon-definer",
   "tenancy",
   "sending",
   "hardening-0049-0051",
@@ -27,6 +30,8 @@ for (const subject of [
   "budgets-and-queue-0011-0058",
   "exchange-0059-0069",
   "passes-0070-0072",
+  "memory-0089",
+  "projects-0090",
   "erasure-0093",
   "projects-0094",
   "site-reads-0095",
