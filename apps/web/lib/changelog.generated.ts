@@ -20,6 +20,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         "title": "Fixed",
         "entries": [
           "**Releases.** Database migrations now run only after CI passes on the same commit. Until now they ran on any push that touched a migration, alongside CI rather than after it. (PROD-001)",
+          "**Projects.** Creating a project works again: it failed for everyone with a permission error. Whoever creates a members-only project can always see it. A members-only project's emails, threads, activities, enrollments, scores, AI memories and AI run logs are now hidden from workspace members outside the project, as its opportunities and campaigns already were. Nobody outside the project can add to them either (migration 0094). (DB-001, SEC-001)",
           "**Local development.** The engine routes refuse to run, and the health check and `db:doctor` warn, when a local process points at the production database. Set `HUNTLOOP_I_KNOW_THIS_IS_PRODUCTION=1` to run against it on purpose. (PROD-010)"
         ]
       }

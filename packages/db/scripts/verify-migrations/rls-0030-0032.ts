@@ -188,7 +188,7 @@ console.log("\n0031 — tenant write hardening");
     const del = await asUser(OWNER_A, `delete from ${table} where org_id = $1`, [ORG_A]);
     const policies = await db.query<{ n: number }>(
       `select count(*)::int as n from pg_policies
-        where tablename = $1 and cmd in ('ALL', 'INSERT', 'UPDATE', 'DELETE')`,
+        where tablename = $1 and permissive = 'PERMISSIVE' and cmd in ('ALL', 'INSERT', 'UPDATE', 'DELETE')`,
       [table],
     );
     if (policies.rows[0]!.n === 0 && !del.error && del.count === 0)

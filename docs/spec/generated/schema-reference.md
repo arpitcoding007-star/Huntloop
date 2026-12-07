@@ -4,12 +4,12 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 93 migrations
-> (`0001_identity.sql` … `0093_erasure_drops_plaintext_suppression.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 94 migrations
+> (`0001_identity.sql` … `0094_project_privacy.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 109 tables · 6 views · 272 public functions · 10 enum types · 211 RLS policies · 409 indexes · 201 triggers.
+**Totals:** 109 tables · 6 views · 274 public functions · 10 enum types · 250 RLS policies · 409 indexes · 201 triggers.
 
 **RLS enabled on:** 109 of 109 tables.
 
@@ -81,6 +81,7 @@ RLS: **enabled**
 **Policies**
 
 - `activities_insert_manual`: INSERT WITH CHECK `(has_org_role(org_id, 'member'::org_role) AND (origin = 'manual'::text) AND (actor_id = auth.uid()))`
+- `activities_opportunity_id_project`: ALL USING `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = activities.opportunity_id))))` WITH CHECK `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = activities.opportunity_id))))`
 - `activities_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `activities_update_manual`: UPDATE USING `((origin = 'manual'::text) AND has_org_role(org_id, 'member'::org_role) AND ((actor_id = auth.uid()) OR has_org_role(org_id, 'admin'::org_role)))` WITH CHECK `((origin = 'manual'::text) AND has_org_role(org_id, 'member'::org_role) AND ((actor_id = auth.uid()) OR has_org_role(org_id, 'admin'::org_role)))`
 
@@ -216,6 +217,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `ai_runs_project_access`: ALL USING `((project_id IS NULL) OR (project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids)))` WITH CHECK `((project_id IS NULL) OR (project_id IN ( SELECT accessible_project_ids() AS accessible_project_ids)))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -302,6 +304,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `assistant_runs_conversation_id_project`: ALL USING `((conversation_id IS NULL) OR (EXISTS ( SELECT 1    FROM conversations p   WHERE (p.id = assistant_runs.conversation_id))))` WITH CHECK `((conversation_id IS NULL) OR (EXISTS ( SELECT 1    FROM conversations p   WHERE (p.id = assistant_runs.conversation_id))))`
 - `assistant_runs_own_insert`: INSERT WITH CHECK `((user_id = auth.uid()) AND has_org_role(org_id, 'member'::org_role))`
 - `assistant_runs_own_read`: SELECT USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 - `assistant_runs_own_update`: UPDATE USING `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((user_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
@@ -521,6 +524,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `company_competitor_signals_competitor_id_project`: ALL USING `((competitor_id IS NULL) OR (EXISTS ( SELECT 1    FROM competitors p   WHERE (p.id = company_competitor_signals.competitor_id))))` WITH CHECK `((competitor_id IS NULL) OR (EXISTS ( SELECT 1    FROM competitors p   WHERE (p.id = company_competitor_signals.competitor_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -717,6 +721,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `competitor_evidence_competitor_id_project`: ALL USING `((competitor_id IS NULL) OR (EXISTS ( SELECT 1    FROM competitors p   WHERE (p.id = competitor_evidence.competitor_id))))` WITH CHECK `((competitor_id IS NULL) OR (EXISTS ( SELECT 1    FROM competitors p   WHERE (p.id = competitor_evidence.competitor_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -760,6 +765,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `competitor_profiles_competitor_id_project`: ALL USING `((competitor_id IS NULL) OR (EXISTS ( SELECT 1    FROM competitors p   WHERE (p.id = competitor_profiles.competitor_id))))` WITH CHECK `((competitor_id IS NULL) OR (EXISTS ( SELECT 1    FROM competitors p   WHERE (p.id = competitor_profiles.competitor_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -873,6 +879,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `contact_fit_scores_icp_id_project`: ALL USING `((icp_id IS NULL) OR (EXISTS ( SELECT 1    FROM icps p   WHERE (p.id = contact_fit_scores.icp_id))))` WITH CHECK `((icp_id IS NULL) OR (EXISTS ( SELECT 1    FROM icps p   WHERE (p.id = contact_fit_scores.icp_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -1015,6 +1022,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `conversation_messages_conversation_id_project`: ALL USING `((conversation_id IS NULL) OR (EXISTS ( SELECT 1    FROM conversations p   WHERE (p.id = conversation_messages.conversation_id))))` WITH CHECK `((conversation_id IS NULL) OR (EXISTS ( SELECT 1    FROM conversations p   WHERE (p.id = conversation_messages.conversation_id))))`
 - `conversation_messages_owner`: ALL USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND (conversation_id IN ( SELECT conversations.id    FROM conversations   WHERE (conversations.user_id = auth.uid()))))` WITH CHECK `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND (conversation_id IN ( SELECT conversations.id    FROM conversations   WHERE (conversations.user_id = auth.uid()))))`
 
 **Triggers**
@@ -1109,6 +1117,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `demand_signals_opportunity_id_project`: ALL USING `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = demand_signals.opportunity_id))))` WITH CHECK `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = demand_signals.opportunity_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -1284,6 +1293,8 @@ RLS: **enabled**
 
 **Policies**
 
+- `discovery_results_query_id_project`: ALL USING `((query_id IS NULL) OR (EXISTS ( SELECT 1    FROM discovery_queries p   WHERE (p.id = discovery_results.query_id))))` WITH CHECK `((query_id IS NULL) OR (EXISTS ( SELECT 1    FROM discovery_queries p   WHERE (p.id = discovery_results.query_id))))`
+- `discovery_results_run_id_project`: ALL USING `((run_id IS NULL) OR (EXISTS ( SELECT 1    FROM discovery_runs p   WHERE (p.id = discovery_results.run_id))))` WITH CHECK `((run_id IS NULL) OR (EXISTS ( SELECT 1    FROM discovery_runs p   WHERE (p.id = discovery_results.run_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -1349,6 +1360,8 @@ RLS: **enabled**
 
 **Policies**
 
+- `discovery_runs_query_id_project`: ALL USING `((query_id IS NULL) OR (EXISTS ( SELECT 1    FROM discovery_queries p   WHERE (p.id = discovery_runs.query_id))))` WITH CHECK `((query_id IS NULL) OR (EXISTS ( SELECT 1    FROM discovery_queries p   WHERE (p.id = discovery_runs.query_id))))`
+- `discovery_runs_source_id_project`: ALL USING `((source_id IS NULL) OR (EXISTS ( SELECT 1    FROM sources p   WHERE (p.id = discovery_runs.source_id))))` WITH CHECK `((source_id IS NULL) OR (EXISTS ( SELECT 1    FROM sources p   WHERE (p.id = discovery_runs.source_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -1436,6 +1449,8 @@ RLS: **enabled**
 
 **Policies**
 
+- `enrollments_campaign_id_project`: ALL USING `((campaign_id IS NULL) OR (EXISTS ( SELECT 1    FROM campaigns p   WHERE (p.id = enrollments.campaign_id))))` WITH CHECK `((campaign_id IS NULL) OR (EXISTS ( SELECT 1    FROM campaigns p   WHERE (p.id = enrollments.campaign_id))))`
+- `enrollments_opportunity_id_project`: ALL USING `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = enrollments.opportunity_id))))` WITH CHECK `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = enrollments.opportunity_id))))`
 - `tenant_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_update`: UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
@@ -1530,6 +1545,8 @@ RLS: **enabled**
 
 **Policies**
 
+- `evidence_source_id_project`: ALL USING `((source_id IS NULL) OR (EXISTS ( SELECT 1    FROM sources p   WHERE (p.id = evidence.source_id))))` WITH CHECK `((source_id IS NULL) OR (EXISTS ( SELECT 1    FROM sources p   WHERE (p.id = evidence.source_id))))`
+- `evidence_subject_project`: ALL USING ` CASE subject_type     WHEN 'opportunity'::text THEN (EXISTS ( SELECT 1        FROM opportunities p       WHERE (p.id = evidence.subject_id)))     WHEN 'competitor'::text THEN (EXISTS ( SELECT 1        FROM competitors p       WHERE (p.id = evidence.subject_id)))     ELSE true END` WITH CHECK ` CASE subject_type     WHEN 'opportunity'::text THEN (EXISTS ( SELECT 1        FROM opportunities p       WHERE (p.id = evidence.subject_id)))     WHEN 'competitor'::text THEN (EXISTS ( SELECT 1        FROM competitors p       WHERE (p.id = evidence.subject_id)))     ELSE true END`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -1567,6 +1584,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `evidence_citations_source_id_project`: ALL USING `((source_id IS NULL) OR (EXISTS ( SELECT 1    FROM sources p   WHERE (p.id = evidence_citations.source_id))))` WITH CHECK `((source_id IS NULL) OR (EXISTS ( SELECT 1    FROM sources p   WHERE (p.id = evidence_citations.source_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 ## exchange_categories
@@ -2321,6 +2339,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `experiment_exposures_opportunity_id_project`: ALL USING `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = experiment_exposures.opportunity_id))))` WITH CHECK `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = experiment_exposures.opportunity_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 ## external_ids
@@ -2433,6 +2452,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `human_overrides_score_id_project`: ALL USING `((score_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunity_scores p   WHERE (p.id = human_overrides.score_id))))` WITH CHECK `((score_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunity_scores p   WHERE (p.id = human_overrides.score_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -2476,6 +2496,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `icp_versions_icp_id_project`: ALL USING `((icp_id IS NULL) OR (EXISTS ( SELECT 1    FROM icps p   WHERE (p.id = icp_versions.icp_id))))` WITH CHECK `((icp_id IS NULL) OR (EXISTS ( SELECT 1    FROM icps p   WHERE (p.id = icp_versions.icp_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 ## icps
@@ -2892,6 +2913,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `list_members_list_id_project`: ALL USING `((list_id IS NULL) OR (EXISTS ( SELECT 1    FROM lists p   WHERE (p.id = list_members.list_id))))` WITH CHECK `((list_id IS NULL) OR (EXISTS ( SELECT 1    FROM lists p   WHERE (p.id = list_members.list_id))))`
 - `list_members_member_delete`: DELETE USING `has_org_role(org_id, 'member'::org_role)`
 - `list_members_member_write`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 - `list_members_tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
@@ -3110,6 +3132,7 @@ RLS: **enabled**
 
 - `memories_project_access`: ALL USING `(((scope)::text <> 'project'::text) OR (scope_id IN ( SELECT accessible_project_ids() AS accessible_project_ids)))` WITH CHECK `(((scope)::text <> 'project'::text) OR (scope_id IN ( SELECT accessible_project_ids() AS accessible_project_ids)))`
 - `memories_read`: SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND ((scope <> 'user'::memory_scope) OR (scope_id = auth.uid()) OR ((shared_at IS NOT NULL) AND has_org_role(org_id, 'admin'::org_role))))`
+- `memories_subject_project`: ALL USING ` CASE (scope)::text     WHEN 'opportunity'::text THEN (EXISTS ( SELECT 1        FROM opportunities p       WHERE (p.id = memories.scope_id)))     WHEN 'product'::text THEN (EXISTS ( SELECT 1        FROM products p       WHERE (p.id = memories.scope_id)))     ELSE true END` WITH CHECK ` CASE (scope)::text     WHEN 'opportunity'::text THEN (EXISTS ( SELECT 1        FROM opportunities p       WHERE (p.id = memories.scope_id)))     WHEN 'product'::text THEN (EXISTS ( SELECT 1        FROM products p       WHERE (p.id = memories.scope_id)))     ELSE true END`
 - `memories_write_own`: ALL USING `((scope = 'user'::memory_scope) AND (scope_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))` WITH CHECK `((scope = 'user'::memory_scope) AND (scope_id = auth.uid()) AND (org_id IN ( SELECT user_org_ids() AS user_org_ids)))`
 - `memories_write_shared`: ALL USING `((scope <> 'user'::memory_scope) AND has_org_role(org_id, 'member'::org_role))` WITH CHECK `((scope <> 'user'::memory_scope) AND has_org_role(org_id, 'member'::org_role))`
 
@@ -3219,6 +3242,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `message_events_message_id_project`: ALL USING `((message_id IS NULL) OR (EXISTS ( SELECT 1    FROM messages p   WHERE (p.id = message_events.message_id))))` WITH CHECK `((message_id IS NULL) OR (EXISTS ( SELECT 1    FROM messages p   WHERE (p.id = message_events.message_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
 **Triggers**
@@ -3325,6 +3349,10 @@ RLS: **enabled**
 
 **Policies**
 
+- `messages_enrollment_id_project`: ALL USING `((enrollment_id IS NULL) OR (EXISTS ( SELECT 1    FROM enrollments p   WHERE (p.id = messages.enrollment_id))))` WITH CHECK `((enrollment_id IS NULL) OR (EXISTS ( SELECT 1    FROM enrollments p   WHERE (p.id = messages.enrollment_id))))`
+- `messages_opportunity_id_project`: ALL USING `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = messages.opportunity_id))))` WITH CHECK `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = messages.opportunity_id))))`
+- `messages_step_id_project`: ALL USING `((step_id IS NULL) OR (EXISTS ( SELECT 1    FROM sequence_steps p   WHERE (p.id = messages.step_id))))` WITH CHECK `((step_id IS NULL) OR (EXISTS ( SELECT 1    FROM sequence_steps p   WHERE (p.id = messages.step_id))))`
+- `messages_thread_id_project`: ALL USING `((thread_id IS NULL) OR (EXISTS ( SELECT 1    FROM threads p   WHERE (p.id = messages.thread_id))))` WITH CHECK `((thread_id IS NULL) OR (EXISTS ( SELECT 1    FROM threads p   WHERE (p.id = messages.thread_id))))`
 - `tenant_insert`: INSERT WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_update`: UPDATE USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
@@ -3585,6 +3613,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `opportunity_scores_opportunity_id_project`: ALL USING `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = opportunity_scores.opportunity_id))))` WITH CHECK `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = opportunity_scores.opportunity_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -3701,6 +3730,9 @@ RLS: **enabled**
 
 **Policies**
 
+- `outcomes_campaign_id_project`: ALL USING `((campaign_id IS NULL) OR (EXISTS ( SELECT 1    FROM campaigns p   WHERE (p.id = outcomes.campaign_id))))` WITH CHECK `((campaign_id IS NULL) OR (EXISTS ( SELECT 1    FROM campaigns p   WHERE (p.id = outcomes.campaign_id))))`
+- `outcomes_competitor_id_project`: ALL USING `((competitor_id IS NULL) OR (EXISTS ( SELECT 1    FROM competitors p   WHERE (p.id = outcomes.competitor_id))))` WITH CHECK `((competitor_id IS NULL) OR (EXISTS ( SELECT 1    FROM competitors p   WHERE (p.id = outcomes.competitor_id))))`
+- `outcomes_opportunity_id_project`: ALL USING `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = outcomes.opportunity_id))))` WITH CHECK `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = outcomes.opportunity_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -3802,6 +3834,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `personas_icp_id_project`: ALL USING `((icp_id IS NULL) OR (EXISTS ( SELECT 1    FROM icps p   WHERE (p.id = personas.icp_id))))` WITH CHECK `((icp_id IS NULL) OR (EXISTS ( SELECT 1    FROM icps p   WHERE (p.id = personas.icp_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -4084,9 +4117,9 @@ RLS: **enabled**
 
 **Policies**
 
-- `projects_manage`: UPDATE USING `((id IN ( SELECT accessible_project_ids() AS accessible_project_ids)) AND ((created_by = auth.uid()) OR has_org_role(org_id, 'admin'::org_role)))` WITH CHECK `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+- `projects_manage`: UPDATE USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND ((created_by = auth.uid()) OR has_org_role(org_id, 'admin'::org_role)))` WITH CHECK `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `projects_member_insert`: INSERT WITH CHECK `((created_by = auth.uid()) AND (NOT is_default) AND has_org_role(org_id, 'member'::org_role))`
-- `projects_read`: SELECT USING `(id IN ( SELECT accessible_project_ids() AS accessible_project_ids))`
+- `projects_read`: SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND ((visibility = 'workspace'::text) OR (created_by = auth.uid()) OR has_org_role(org_id, 'admin'::org_role) OR is_project_member(id)))`
 
 **Triggers**
 
@@ -4443,6 +4476,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `score_recompute_requests_icp_id_project`: ALL USING `((icp_id IS NULL) OR (EXISTS ( SELECT 1    FROM icps p   WHERE (p.id = score_recompute_requests.icp_id))))` WITH CHECK `((icp_id IS NULL) OR (EXISTS ( SELECT 1    FROM icps p   WHERE (p.id = score_recompute_requests.icp_id))))`
 - `tenant_cancel`: UPDATE USING `(has_org_role(org_id, 'member'::org_role) AND (status = ANY (ARRAY['pending'::text, 'running'::text])))` WITH CHECK `(has_org_role(org_id, 'member'::org_role) AND (status = 'cancelled'::text))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 
@@ -4493,6 +4527,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `scoring_rules_icp_id_project`: ALL USING `((icp_id IS NULL) OR (EXISTS ( SELECT 1    FROM icps p   WHERE (p.id = scoring_rules.icp_id))))` WITH CHECK `((icp_id IS NULL) OR (EXISTS ( SELECT 1    FROM icps p   WHERE (p.id = scoring_rules.icp_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -4534,6 +4569,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `sequence_steps_sequence_id_project`: ALL USING `((sequence_id IS NULL) OR (EXISTS ( SELECT 1    FROM sequences p   WHERE (p.id = sequence_steps.sequence_id))))` WITH CHECK `((sequence_id IS NULL) OR (EXISTS ( SELECT 1    FROM sequences p   WHERE (p.id = sequence_steps.sequence_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -4614,6 +4650,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `source_documents_source_id_project`: ALL USING `((source_id IS NULL) OR (EXISTS ( SELECT 1    FROM sources p   WHERE (p.id = source_documents.source_id))))` WITH CHECK `((source_id IS NULL) OR (EXISTS ( SELECT 1    FROM sources p   WHERE (p.id = source_documents.source_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -4657,6 +4694,7 @@ RLS: **enabled**
 
 **Policies**
 
+- `source_events_source_document_id_project`: ALL USING `((source_document_id IS NULL) OR (EXISTS ( SELECT 1    FROM source_documents p   WHERE (p.id = source_events.source_document_id))))` WITH CHECK `((source_document_id IS NULL) OR (EXISTS ( SELECT 1    FROM source_documents p   WHERE (p.id = source_events.source_document_id))))`
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
 
@@ -4826,6 +4864,7 @@ RLS: **enabled**
 
 - `tenant_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
 - `tenant_write`: ALL USING `has_org_role(org_id, 'member'::org_role)` WITH CHECK `has_org_role(org_id, 'member'::org_role)`
+- `threads_opportunity_id_project`: ALL USING `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = threads.opportunity_id))))` WITH CHECK `((opportunity_id IS NULL) OR (EXISTS ( SELECT 1    FROM opportunities p   WHERE (p.id = threads.opportunity_id))))`
 
 **Triggers**
 
@@ -5063,6 +5102,7 @@ RLS: **enabled**
 | `hubspot_status` | `p_org uuid` | TABLE(hub_id text, connected_at timestamp with time zone, last_synced_at timestamp with time zone, last_sync_error text, is_enabled boolean) | yes |
 | `increment_usage` | `p_org uuid, p_metric text, p_amount bigint` | TABLE(used bigint, quota bigint, allowed boolean) | yes |
 | `increment_usage_internal` | `p_org uuid, p_metric text, p_amount bigint` | TABLE(used bigint, quota bigint, allowed boolean) | yes |
+| `is_project_member` | `p_project uuid` | boolean | yes |
 | `is_suppressed` | `p_org uuid, p_email text` | boolean |  |
 | `issue_unsubscribe_token` |  | trigger | yes |
 | `jsonb_keys_within` | `p_obj jsonb, p_allowed text[]` | boolean |  |
@@ -5138,6 +5178,7 @@ RLS: **enabled**
 | `migration_0091_applied` |  | boolean |  |
 | `migration_0092_applied` |  | boolean |  |
 | `migration_0093_applied` |  | boolean |  |
+| `migration_0094_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |

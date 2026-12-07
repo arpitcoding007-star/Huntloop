@@ -307,7 +307,7 @@ await lead("3b. Every tenant-to-tenant reference a session can write is guarded"
      where fk.dst <> 'organizations'
        and exists (select 1 from pg_attribute a where a.attrelid = fk.conrelid and a.attname = 'org_id')
        and exists (select 1 from pg_attribute a where a.attrelid = fk.dst::regclass and a.attname = 'org_id')
-       and exists (select 1 from pg_policy p where p.polrelid = fk.conrelid and p.polcmd in ('a', 'w', '*')
+       and exists (select 1 from pg_policy p where p.polrelid = fk.conrelid and p.polpermissive and p.polcmd in ('a', 'w', '*')
                      and pg_get_expr(p.polqual, p.polrelid) is distinct from 'false')
   `);
   const missing = r.rows.filter((x) => !x.guarded).map((x) => `${x.src}.${x.col} → ${x.dst}`);
