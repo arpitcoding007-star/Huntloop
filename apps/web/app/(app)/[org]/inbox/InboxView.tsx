@@ -22,10 +22,13 @@ import {
   SectionLabel,
   Select,
   Textarea,
+  PHONE_QUERY,
+  useMedia,
 } from "@huntloop/ui";
 import { AlarmClock, AlertTriangle, ArrowUpRight, Check, CircleCheck, Inbox as InboxIcon, Pencil, RefreshCw, Reply as ReplyIcon, X } from "lucide-react";
 import type { Draft, Message, MessageEventKind, Thread } from "../../../../lib/data/inbox";
 import { WrittenWith } from "../WrittenWith";
+import { PhoneDraftEditor } from "./PhoneDraftEditor";
 import {
   approveMessageAction,
   assignThreadAction,
@@ -660,12 +663,30 @@ function DraftCard({
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
+  /* On a phone the edit takes the whole screen, with Save and Approve riding
+     on the keyboard (PhoneDraftEditor); wider screens edit in place. */
+  const phone = useMedia(PHONE_QUERY);
+  /* While the phone editor is open the card underneath keeps its read-mode
+     buttons, so focus can return to Edit when it closes. */
+  const bar = phone && mode === "edit" ? "read" : mode;
 
   const report = (res: { ok: true; message?: string } | { ok: false; error: string; fieldErrors?: Record<string, string> }) => {
     onResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
     if (!res.ok) setErrors(res.fieldErrors ?? {});
     return res.ok;
   };
+  const cancelEdit = () => {
+    setSubject(draft.subject ?? "");
+    setBody(draft.bodyText ?? "");
+    setErrors({});
+    setMode("read");
+  };
+  const saveEdit = (thenApprove: boolean) =>
+    start(async () => {
+      if (!report(await editDraftAction(org, draft.id, { subject, body }))) return;
+      setMode("read");
+      if (thenApprove) report(await approveMessageAction(org, draft.id));
+    });
 
   return (
     <Card tone="item" id={`draft-${draft.id}`} className="scroll-mt-6">
@@ -726,7 +747,22 @@ function DraftCard({
           {draft.campaign && <> · {draft.campaign}</>}
         </div>
 
-        {mode === "edit" ? (
+        {mode === "edit" && phone && (
+          <PhoneDraftEditor
+            to={draft.toEmail}
+            subject={subject}
+            body={body}
+            errors={errors}
+            pending={pending}
+            canApprove={Boolean(draft.toEmail)}
+            onSubject={setSubject}
+            onBody={setBody}
+            onCancel={cancelEdit}
+            onSave={() => saveEdit(false)}
+            onSaveAndApprove={() => saveEdit(true)}
+          />
+        )}
+        {mode === "edit" && !phone ? (
           <div className="space-y-2">
             <Field label="Subject" error={errors.subject}>
               {(field) => (
@@ -772,7 +808,7 @@ function DraftCard({
 
         {canWrite && (
           <div className="flex flex-wrap items-center gap-2">
-            {mode === "read" && (
+            {bar === "read" && (
               <>
                 <Button
                   size="sm"
@@ -799,36 +835,22 @@ function DraftCard({
                 <span className="text-caption text-fg-muted">Only you can approve this. Nothing is sent until you do.</span>
               </>
             )}
-            {mode === "edit" && (
+            {bar === "edit" && (
               <>
                 <Button
                   size="sm"
                   variant="primary"
                   disabled={pending}
-                  onClick={() =>
-                    start(async () => {
-                      if (report(await editDraftAction(org, draft.id, { subject, body }))) setMode("read");
-                    })
-                  }
+                  onClick={() => saveEdit(false)}
                 >
                   {pending ? "Saving…" : "Save changes"}
                 </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={pending}
-                  onClick={() => {
-                    setSubject(draft.subject ?? "");
-                    setBody(draft.bodyText ?? "");
-                    setErrors({});
-                    setMode("read");
-                  }}
-                >
+                <Button size="sm" variant="ghost" disabled={pending} onClick={cancelEdit}>
                   Cancel
                 </Button>
               </>
             )}
-            {mode === "redraft" && (
+            {bar === "redraft" && (
               <>
                 <Button
                   size="sm"
@@ -843,7 +865,7 @@ function DraftCard({
                 </Button>
               </>
             )}
-            {mode === "reject" && (
+            {bar === "reject" && (
               <>
                 <Button
                   size="sm"

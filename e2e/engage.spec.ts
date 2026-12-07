@@ -252,6 +252,28 @@ test.describe("inbox", () => {
     const replies = page.getByRole("button", { name: /^reply$/i });
     await expect(replies.nth(1)).toHaveAttribute("aria-disabled", "true");
   });
+
+  test("on a phone a draft is edited full screen, with Approve on the bar", async ({ page, isMobile }) => {
+    // Mobile audit §4: the draft review becomes a full-screen editor with
+    // Approve in the keyboard bar. Wider screens keep editing in place.
+    await page.goto(`/${ORG}/inbox`);
+    await page.getByRole("button", { name: /^edit$/i }).first().click();
+
+    const editor = page.getByRole("dialog", { name: "Edit draft" });
+    if (!isMobile) {
+      await expect(editor).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
+      return;
+    }
+    await expect(editor).toBeVisible();
+    await expect(editor.getByRole("textbox", { name: "Body" })).toBeFocused();
+    const bar = editor.getByRole("toolbar", { name: "Draft actions" });
+    await expect(bar.getByRole("button", { name: /save and approve/i })).toBeInViewport();
+
+    await page.keyboard.press("Escape");
+    await expect(editor).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^edit$/i }).first()).toBeFocused();
+  });
 });
 
 test.describe("intelligence", () => {
