@@ -626,6 +626,7 @@ function ReplyBox({
         <Button size="sm" variant="ghost" disabled={pending} onClick={onDone}>
           Cancel
         </Button>
+        <span className="text-caption text-fg-muted">Only you send replies. Huntloop queues it when you press the button.</span>
       </div>
     </div>
   );
@@ -794,6 +795,8 @@ function DraftCard({
                 <Button size="sm" variant="ghost" icon={X} disabled={pending} onClick={() => setMode("reject")}>
                   Reject
                 </Button>
+                {/* OS-3: who sends is never in doubt. Approval happens here, by a person, and nowhere else. */}
+                <span className="text-caption text-fg-muted">Only you can approve this. Nothing is sent until you do.</span>
               </>
             )}
             {mode === "edit" && (
