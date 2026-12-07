@@ -8,15 +8,15 @@ ship from.
 
 ## [Unreleased]
 
-## [0.11.1] – 2026-12-07
-
-### Changed
-- **Competitor research, onboarding research and the public research page can read the site the same way company research does.** With `HUNTLOOP_RESEARCH_READS_SITE=1`, Huntloop reads the site itself (robots.txt, pacing, the 7-day cache) and hands the model the pages, and the model fetches at most two more. The public page never renders pages in a browser, because there is no workspace to bill. Still off by default until the comparison run.
-
 ### Security
 - **The Exchange is switched off in the database, not only on screen.** Migration 0100 adds `exchange_policy.enabled`, off by default. While it is off, every Exchange function a person calls refuses and sessions cannot write any Exchange table, so a member's own token can no longer post needs or request introductions behind the hidden screens. To turn the Exchange on, set `HUNTLOOP_EXCHANGE=on` and the database switch. (SEC-006)
 - **Seeing co-workers, quotas and seats, and spending rate limits, now need the second sign-in step,** for people who have an authenticator. These were the five checks migration 0088 did not reach. (SEC-007)
 - **A HubSpot company and contact with the same id no longer overwrite each other's link.** External ids are unique per object type. (CRM-105)
+
+## [0.11.1] – 2026-12-07
+
+### Changed
+- **Competitor research, onboarding research and the public research page can read the site the same way company research does.** With `HUNTLOOP_RESEARCH_READS_SITE=1`, Huntloop reads the site itself (robots.txt, pacing, the 7-day cache) and hands the model the pages, and the model fetches at most two more. The public page never renders pages in a browser, because there is no workspace to bill. Still off by default until the comparison run.
 
 ## [0.11.0] – 2026-12-07
 
