@@ -4,10 +4,16 @@ import { enrichPerson } from "../../src/handlers/enrich-person.ts";
 import { resetRegistryForTests } from "@huntloop/providers";
 import { HANDLERS } from "../../src/registry.ts";
 import { ENRICH_TOP, rankContactsJob } from "../../src/handlers/rank-contacts.ts";
-import { boardBelongsTo, boardSignals, fetchCompanySignals } from "../../src/handlers/fetch-company-signals.ts";
+import { boardBelongsTo, boardSignals, fetchCompanySignals, setBoardFetcherForTests } from "../../src/handlers/fetch-company-signals.ts";
 import { atsApiUrl, findAtsBoards, parseAtsPostings } from "../../src/ats.ts";
 import { detectSiteFacts, profileCompany } from "../../src/handlers/profile-company.ts";
-import { onCompanySite, problemRows } from "../../src/handlers/research-company.ts";
+import {
+  onCompanySite,
+  problemRows,
+  researchPagesFor,
+  researchReadsSite,
+  setResearchSiteReaderForTests,
+} from "../../src/handlers/research-company.ts";
 import { expect, expectEqual, fakeClient, ORG_A } from "./harness.ts";
 import { OPPORTUNITY_ID } from "./fixtures.ts";
 
@@ -208,6 +214,87 @@ console.log("\njob boards — P2-5: hiring signals from the company's own ATS");
     },
   );
   expectEqual("an unreachable site is no signals, not a failure", none.found, 0);
+  expectEqual("and no careers page to suggest", none.careersPage, null);
+}
+
+console.log("\nresearch_company — web-reading phase 3: the site is read first, behind a flag");
+{
+  const before = process.env.HUNTLOOP_RESEARCH_READS_SITE;
+  delete process.env.HUNTLOOP_RESEARCH_READS_SITE;
+  expect("off unless an operator turns it on", !researchReadsSite());
+  process.env.HUNTLOOP_RESEARCH_READS_SITE = "1";
+  expect("on with HUNTLOOP_RESEARCH_READS_SITE=1", researchReadsSite());
+  if (before === undefined) delete process.env.HUNTLOOP_RESEARCH_READS_SITE;
+  else process.env.HUNTLOOP_RESEARCH_READS_SITE = before;
+
+  setResearchSiteReaderForTests(async (domain) => ({
+    domain,
+    readAt: new Date().toISOString(),
+    pages: [
+      { url: `https://${domain}/`, kind: "home", title: "Acme", markdown: "We sell ledgers.", contentHash: "h1" },
+      { url: `https://${domain}/pricing`, kind: "pricing", title: "Pricing", markdown: "  ", contentHash: "h2" },
+    ],
+    missing: [],
+    fromCache: false,
+    needsBrowser: false,
+  }));
+  const pages = await researchPagesFor(ORG_A, "co1", "acme.co");
+  expectEqual("the site's pages with text become research input", pages?.map((p) => p.kind), ["home"]);
+  setResearchSiteReaderForTests(async () => {
+    throw new Error("robots.txt closes the site");
+  });
+  expectEqual("a site that cannot be read falls back to the model fetching", await researchPagesFor(ORG_A, "co1", "acme.co"), null);
+  expectEqual("no domain, no read", await researchPagesFor(ORG_A, "co1", ""), null);
+  setResearchSiteReaderForTests(null);
+}
+
+console.log("\nfetch_company_signals — a careers page with no job board is suggested as a source");
+{
+  const ctxFor = (client: never) => ({
+    scope: new OrgScope(ORG_A, client),
+    payload: {},
+    job: { id: "j", org_id: ORG_A, job_name: "fetch_company_signals" } as never,
+    now: new Date(),
+  });
+  const plain = fakeClient();
+  const found = await boardSignals(ctxFor(plain.client as never), "c1", "acme.co", async (url) =>
+    url === "https://acme.co/careers" ? { status: 200, body: "<h1>Join us</h1><p>Email jobs@acme.co</p>" } : { status: 404, body: "" },
+  );
+  expectEqual("a careers page with no board is returned for a suggestion", found.careersPage, "https://acme.co/careers");
+  const homeOnly = await boardSignals(ctxFor(plain.client as never), "c1", "acme.co", async (url) =>
+    url === "https://acme.co/" ? { status: 200, body: "<h1>Acme</h1>" } : { status: 404, body: "" },
+  );
+  expectEqual("the homepage is never suggested as a careers page", homeOnly.careersPage, null);
+
+  const { client, calls } = fakeClient({
+    "select:companies": { data: { id: "co1", canonical_domain: "acme.co", name: "Acme" }, error: null },
+    "select:external_ids": { data: [], error: null },
+    "select:sources": { data: [], error: null },
+  });
+  setBoardFetcherForTests(async (url) =>
+    url === "https://acme.co/careers" ? { status: 200, body: "<h1>Join us</h1>" } : { status: 404, body: "" },
+  );
+  const outcome = await fetchCompanySignals({ ...ctxFor(client as never), payload: { companyId: "co1" } });
+  const insert = calls.find((c) => c.table === "sources" && c.verb === "insert");
+  const row = (Array.isArray(insert?.payload) ? insert?.payload[0] : insert?.payload) as Record<string, unknown> | undefined;
+  expect(
+    "the job writes a pending suggestion, never an enabled source",
+    row?.is_enabled === false && row?.recommended_by === "system" && row?.kind === "jobs" && row?.url === "https://acme.co/careers",
+    row,
+  );
+  expect("and says so in its result", outcome.ok && JSON.stringify(outcome.result).includes("careers_page_suggested"), outcome);
+
+  const again = fakeClient({
+    "select:companies": { data: { id: "co1", canonical_domain: "acme.co", name: "Acme" }, error: null },
+    "select:external_ids": { data: [], error: null },
+    "select:sources": { data: [{ id: "s-old" }], error: null },
+  });
+  await fetchCompanySignals({ ...ctxFor(again.client as never), payload: { companyId: "co1" } });
+  expect(
+    "an address already on the list (or removed from it) is not suggested again",
+    !again.calls.some((c) => c.table === "sources" && c.verb === "insert"),
+  );
+  setBoardFetcherForTests(null);
 }
 
 console.log("\nprofile_company — P2-4: what a homepage says about itself, without a model");

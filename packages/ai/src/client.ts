@@ -34,6 +34,12 @@ export interface ModelRequest {
    * model to a host we never intended it to visit.
    */
   fetchDomains?: string[];
+  /**
+   * How many pages the model may fetch. Default 5. A task that already
+   * supplies the site's pages in `userContent` lowers it to an escape hatch
+   * (web-reading plan, phase 3).
+   */
+  fetchMaxUses?: number;
 }
 
 /** A page the model read with `web_fetch` during the call, as the API returned it. */
@@ -132,7 +138,7 @@ export function createAnthropicClient(): ModelClient {
                  uncapped page at Opus rates made one research run cost
                  dollars. Five pages of ~20k tokens is what a company's own
                  site needs to answer the research questions. */
-              max_uses: 5,
+              max_uses: Math.max(1, Math.min(request.fetchMaxUses ?? 5, 5)),
               max_content_tokens: 20_000,
               allowed_domains: request.fetchDomains,
               /* Only the model calls it, never code execution. Without this,

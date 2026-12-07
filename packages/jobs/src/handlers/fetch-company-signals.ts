@@ -58,6 +58,13 @@ export async function fetchCompanySignals(ctx: JobContext): Promise<JobOutcome> 
   /* P2-5: the company's own job board first. Free, needs no provider key,
      and cites the board itself. Apollo below still runs when an id exists. */
   const board = await boardSignals(ctx, companyId, String(company.canonical_domain ?? ""), undefined, String(company.name ?? "") || null);
+  const careersSuggested = board.careersPage
+    ? await suggestCareersSource(
+        ctx,
+        { id: companyId, name: String(company.name ?? "") || null, domain: String(company.canonical_domain ?? "") },
+        board.careersPage,
+      )
+    : false;
 
   /* The job-postings resource is scoped to a provider id, not a domain (see
      the adapter). No id, no call — and no credit spent finding that out. */
@@ -79,7 +86,11 @@ export async function fetchCompanySignals(ctx: JobContext): Promise<JobOutcome> 
       ok: true,
       result: board.found
         ? { found: board.found, boards: board.boards, apollo: "no provider id on file" }
-        : { skipped: "no job board linked from the company site and no provider id on file", boards: board.boards },
+        : {
+            skipped: "no job board linked from the company site and no provider id on file",
+            boards: board.boards,
+            ...(careersSuggested ? { careers_page_suggested: board.careersPage } : {}),
+          },
     };
   }
 
@@ -188,19 +199,26 @@ export async function boardSignals(
   domain: string,
   fetcher: BoardFetcher = boardFetcher,
   companyName: string | null = null,
-): Promise<{ found: number; boards: string[] }> {
-  if (!domain) return { found: 0, boards: [] };
+): Promise<{ found: number; boards: string[]; careersPage: string | null }> {
+  if (!domain) return { found: 0, boards: [], careersPage: null };
   let boards: AtsBoard[] = [];
+  /* A careers page that answered but links to none of the four boards: the
+     web-reading plan suggests it as a source the user can watch. Never the
+     homepage, which is not a careers page. */
+  let careersPage: string | null = null;
   for (const page of careersPages(domain)) {
     try {
       const res = await fetcher(page);
-      if (res.status < 400) boards = findAtsBoards(res.body);
+      if (res.status < 400) {
+        boards = findAtsBoards(res.body);
+        if (!boards.length && !careersPage && new URL(page).pathname !== "/" && res.body.trim()) careersPage = page;
+      }
     } catch {
       continue;
     }
     if (boards.length) break;
   }
-  if (!boards.length) return { found: 0, boards: [] };
+  if (!boards.length) return { found: 0, boards: [], careersPage };
 
   /* `observed_at` is when we looked; the posting's own date is `event_date`. */
   const observedAt = new Date().toISOString();
@@ -248,7 +266,7 @@ export async function boardSignals(
       onConflict: "org_id,subject_type,subject_id,field,live_source_key",
       ignoreDuplicates: false,
     });
-    if (error) return { found: 0, boards: boards.map((b) => `${b.kind}:${b.slug}`) };
+    if (error) return { found: 0, boards: boards.map((b) => `${b.kind}:${b.slug}`), careersPage: null };
   }
 
   /* TRUST-103: a posting the board no longer lists is a filled or withdrawn
@@ -268,7 +286,33 @@ export async function boardSignals(
     }
   }
 
-  return { found: rows.length, boards: boards.map((b) => `${b.kind}:${b.slug}`) };
+  return { found: rows.length, boards: boards.map((b) => `${b.kind}:${b.slug}`), careersPage: null };
+}
+
+/**
+ * Suggest a careers page as a source (web-reading plan, phase 3): a pending
+ * recommendation (`is_enabled = false`, `recommended_by = 'system'`), the
+ * same state "Suggest sources" writes, so nothing is read from it until the
+ * user accepts. Never twice for one address, removed rows included: a
+ * suggestion the user removed stays removed. The project is filled by the
+ * table's trigger (0090), as every insert without one is.
+ */
+export async function suggestCareersSource(
+  ctx: JobContext,
+  company: { id: string; name: string | null; domain: string },
+  url: string,
+): Promise<boolean> {
+  const { data: existing, error } = await ctx.scope.select("sources", "id").eq("url", url).limit(1);
+  if (error || (Array.isArray(existing) && existing.length)) return false;
+  const { error: insertError } = await ctx.scope.insert("sources", {
+    name: `${company.name || company.domain} careers page`.slice(0, 200),
+    kind: "jobs",
+    url,
+    is_enabled: false,
+    recommended_by: "system",
+    config: { suggested_from: "careers_page", company_id: company.id },
+  });
+  return !insertError;
 }
 
 const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");

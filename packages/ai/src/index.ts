@@ -52,10 +52,13 @@ export {
   FIELD_LABELS,
   RESEARCH_FIELDS,
   researchCompany,
+  suppliedResearchPages,
+  SUPPLIED_FETCH_MAX_USES,
   type CompanyUnderstanding,
   type ResearchCompanyInput,
   type ResearchField,
   type ResearchFinding,
+  type ResearchPage,
 } from "./tasks/research-company.ts";
 
 /**

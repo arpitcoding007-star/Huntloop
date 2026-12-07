@@ -20,7 +20,10 @@
  * `last_researched_at` is therefore the gate: a company researched inside the
  * window is skipped, and the job says so rather than silently doing nothing.
  */
-import { FIELD_LABELS, researchCompany, type ResearchFinding } from "@huntloop/ai";
+import { FIELD_LABELS, researchCompany, type ResearchFinding, type ResearchPage } from "@huntloop/ai";
+import { readSite, type SiteRead } from "../web/site.ts";
+import { databaseSiteCache } from "../web/site-cache.ts";
+import { providerRenderer } from "../web/render.ts";
 import { AiUnavailable, memoryForJob, runForOrg } from "../ai.ts";
 import { enqueue } from "../queue.ts";
 import { refusesExchange } from "../firewall.ts";
@@ -73,12 +76,22 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
     }
   }
 
+  /* Web-reading plan, phase 3: with the flag on, Huntloop reads the site
+     itself (robots.txt, pacing, the 7-day cache) and hands the model the
+     pages; the model's own fetching drops to two pages. Off by default until
+     the 20-company comparison (`npm run compare-research`) says it is as
+     good. A site that cannot be read falls back to the model fetching. */
+  const sitePages = researchReadsSite() ? await researchPagesFor(scope.orgId, companyId, String(company.canonical_domain ?? "")) : null;
+
   let understanding;
   try {
     const run = await runForOrg(
       scope,
       researchCompany,
-      { url: String(company.website || `https://${company.canonical_domain}`) },
+      {
+        url: String(company.website || `https://${company.canonical_domain}`),
+        ...(sitePages?.length ? { pages: sitePages } : {}),
+      },
       await memoryForJob(scope, { task: "research_company", accountId: companyId }),
     );
     understanding = run.output;
@@ -222,8 +235,48 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
       fields: [...findings.keys()],
       evidence: evidenceRows.length,
       problems: problems.length,
+      ...(sitePages ? { site_pages: sitePages.length } : {}),
     },
   };
+}
+
+/** `HUNTLOOP_RESEARCH_READS_SITE=1`: research is given the site's pages (phase 3). */
+export function researchReadsSite(): boolean {
+  return /^(1|true|on|yes)$/i.test(process.env.HUNTLOOP_RESEARCH_READS_SITE?.trim() ?? "");
+}
+
+/** The kinds of page research's five questions are answered from. */
+export const RESEARCH_SITE_KINDS = ["about", "pricing", "customers", "integrations", "security"] as const;
+
+let siteReaderOverride: ((domain: string) => Promise<SiteRead>) | null = null;
+
+/** For tests: answer site reads without the network. */
+export function setResearchSiteReaderForTests(reader: ((domain: string) => Promise<SiteRead>) | null): void {
+  siteReaderOverride = reader;
+}
+
+/**
+ * The company's site as research input, or null when it could not be read
+ * (the run then fetches for itself, as before). Never throws.
+ */
+export async function researchPagesFor(orgId: string, companyId: string, domain: string): Promise<ResearchPage[] | null> {
+  if (!domain) return null;
+  try {
+    const site = siteReaderOverride
+      ? await siteReaderOverride(domain)
+      : await readSite(domain, {
+          want: RESEARCH_SITE_KINDS,
+          maxPages: 6,
+          cache: databaseSiteCache,
+          render: providerRenderer({ orgId, entity: { type: "company", id: companyId } }),
+        });
+    const pages = site.pages
+      .filter((p) => p.markdown.trim())
+      .map((p) => ({ url: p.url, kind: p.kind, title: p.title, markdown: p.markdown }));
+    return pages.length ? pages : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Whether `url` is a page on `domain` or one of its subdomains. */

@@ -64,6 +64,43 @@ export interface CompanyUnderstanding {
 export interface ResearchCompanyInput {
   /** Whatever the user typed. Normalised before use. */
   url: string;
+  /**
+   * Pages of the company's own site Huntloop has already read (web-reading
+   * plan, phase 3), as Markdown. When present the model is given them and its
+   * own fetching shrinks to an escape hatch of two pages. Pages off the
+   * company's domains are dropped: the input may only carry its own site.
+   */
+  pages?: ResearchPage[];
+}
+
+export interface ResearchPage {
+  url: string;
+  /** What the page is: home, pricing, about, customers… */
+  kind: string;
+  title: string | null;
+  markdown: string;
+}
+
+/** Per page and in all: enough for a company site, bounded like `web_fetch`. */
+export const MAX_SUPPLIED_PAGE_CHARS = 12_000;
+export const MAX_SUPPLIED_TOTAL_CHARS = 60_000;
+/** The model's own fetch budget once it has been given the site. */
+export const SUPPLIED_FETCH_MAX_USES = 2;
+
+/** The supplied pages actually sent: on the company's domains, non-empty, within the caps. */
+export function suppliedResearchPages(input: ResearchCompanyInput): ResearchPage[] {
+  if (!input.pages?.length) return [];
+  const { fetchDomains } = normalizeUrl(input.url);
+  const out: ResearchPage[] = [];
+  let total = 0;
+  for (const page of input.pages) {
+    const markdown = page.markdown.trim().slice(0, MAX_SUPPLIED_PAGE_CHARS);
+    if (!markdown || !onAllowedDomain(page.url, fetchDomains)) continue;
+    if (total + markdown.length > MAX_SUPPLIED_TOTAL_CHARS) break;
+    total += markdown.length;
+    out.push({ ...page, markdown });
+  }
+  return out;
 }
 
 const PROMPT = definePrompt(
@@ -77,6 +114,10 @@ ${UNTRUSTED_CONTENT_RULE}
 Fetch the given URL. Follow at most a few links on the same site where they
 clearly answer one of the questions below — an about, product, pricing, or
 customers page. Do not fetch anything else.
+
+When pages of the site are supplied with the request, they were read for you:
+answer from them, and cite a supplied page's URL as the source of a fact it
+states. Fetch a page yourself only when no supplied page answers a question.
 
 Answer exactly these five questions, once each:
 
@@ -166,14 +207,29 @@ export const researchCompany: LLMTask<ResearchCompanyInput, CompanyUnderstanding
 
   renderInput: (input) => {
     const { url } = normalizeUrl(input.url);
+    const pages = suppliedResearchPages(input);
     return [
       `Research this company: ${url}`,
       "",
       wrapUntrusted("URL supplied by the user", url),
+      ...(pages.length
+        ? [
+            "",
+            `${pages.length} page(s) of the site, already read:`,
+            ...pages.map((p) =>
+              wrapUntrusted(`page of the company's site (${p.kind}) at ${p.url}`, `${p.title ? `# ${p.title}\n\n` : ""}${p.markdown}`),
+            ),
+          ]
+        : []),
     ].join("\n");
   },
 
   fetchDomains: (input) => normalizeUrl(input.url).fetchDomains,
+  fetchMaxUses: (input) => (suppliedResearchPages(input).length ? SUPPLIED_FETCH_MAX_USES : undefined),
+  suppliedPages: (input) => {
+    const pages = suppliedResearchPages(input);
+    return pages.length ? new Map(pages.map((p) => [p.url, p.markdown])) : undefined;
+  },
 
   // The company row does not exist yet at research time — resolution (§59) is
   // a later step — so the run is attributed to the entity *type* only.

@@ -24,6 +24,7 @@
     "audit:bundle": "node scripts/bundle-budget.mjs",
     "release": "node scripts/release.mjs",
     "live-check": "node --experimental-strip-types scripts/live-check.ts",
+    "compare-research": "node --experimental-strip-types scripts/compare-research.ts",
     "eval:drafts": "node --experimental-strip-types --no-warnings packages/ai/evals/personalize-message/run-eval.mjs",
     "load:rate-limit": "node scripts/load-rate-limit.mjs"
   },

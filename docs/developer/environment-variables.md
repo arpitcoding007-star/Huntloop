@@ -54,6 +54,7 @@ Use the **Transaction pooler** connection string for serverless.
 | Variable | Purpose |
 |---|---|
 | `ANTHROPIC_API_KEY` | All 12 tasks. Without it each screen shows a worked example **labelled as one**, not a refusal, and nothing is charged |
+| `HUNTLOOP_RESEARCH_READS_SITE` | `1` gives company research the pages Huntloop read from the site (robots.txt, 7-day cache) and cuts the model's own fetching to two pages. Off by default; turn on after `npm run compare-research` on 20 known companies |
 
 ## Data providers
 

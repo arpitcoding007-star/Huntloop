@@ -101,10 +101,19 @@ Each phase ships on its own and leaves Huntloop working.
 >   decompression-bomb guard has one home.
 > - **`profile_company`** reads the homepage, pricing and contact/demo pages
 >   fresh (it needs markup the cache does not keep) and refreshes the cache.
-> - **Not switched yet:** the research jobs still use Claude's `web_fetch`.
->   The plan asks for a 20-company comparison of cost and quality first, which
->   needs production keys. `readSite` is exported and ready for it. Careers
->   pages off the four ATSs are not yet suggested as sources.
+> - **Research site-first is built, behind a flag:** with
+>   `HUNTLOOP_RESEARCH_READS_SITE=1`, `research_company` reads the site with
+>   `readSite` (about, pricing, customers, integrations, security; 6 pages,
+>   the 7-day cache, up to 3 renders) and gives the model the pages as
+>   untrusted blocks (12,000 characters a page, 60,000 in all); its own
+>   `web_fetch` drops to `max_uses: 2`. A fact citing a supplied page is
+>   grounded against it. A site that cannot be read falls back to the model
+>   fetching. Off until `npm run compare-research -- --file companies.txt`
+>   (20 known companies, both ways, cost and fact counts) says it is as good.
+>   Competitor and public research still fetch for themselves.
+> - **Careers pages off the four ATSs** are suggested as sources by
+>   `fetch_company_signals`: pending (`is_enabled = false`), never twice for
+>   one address.
 > - **`site_reads`** is migration 0095. Until it is applied, every site read
 >   is a cache miss and nothing else changes.
 

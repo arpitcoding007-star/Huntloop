@@ -36,6 +36,14 @@ export interface LLMTask<TInput, TOutput> {
   renderInput: (input: TInput) => string;
   /** Hosts the model may fetch, derived from the input. Omit to forbid fetching. */
   fetchDomains?: (input: TInput) => string[];
+  /** Fetch budget for this input; omitted means the client's default. */
+  fetchMaxUses?: (input: TInput) => number | undefined;
+  /**
+   * Pages the input already carries (read by Huntloop, not by the model), by
+   * URL with their text. Added to the read trail, so a fact citing one of
+   * them is grounded exactly as a fetched page is.
+   */
+  suppliedPages?: (input: TInput) => Map<string, string | null> | undefined;
   /**
    * Turns the raw JSON into the task's output type, and rejects anything that
    * violates §7. Throwing here fails the run and writes the reason to
@@ -104,13 +112,19 @@ export async function runTask<TInput, TOutput>(
       userContent: task.renderInput(input) + memoryText,
       schema: typeof task.schema === "function" ? task.schema(input) : task.schema,
       fetchDomains: task.fetchDomains?.(input),
+      fetchMaxUses: task.fetchMaxUses?.(input),
     });
     usage = result.usage;
 
     // Parse and validate *inside* the try, so a §7 violation is recorded as a
     // failed run rather than escaping as an unattributed exception. The tokens
     // were spent either way; the bill should say so.
-    const output = task.parse(result.json, input, result.fetched ? { fetched: result.fetched } : undefined);
+    const supplied = task.suppliedPages?.(input);
+    const output = task.parse(
+      result.json,
+      input,
+      result.fetched || supplied?.size ? { fetched: result.fetched ?? [], ...(supplied?.size ? { supplied } : {}) } : undefined,
+    );
 
     const latencyMs = Date.now() - startedAt;
     const costCents = estimateCostCents(pricedModel(result.model, route.model), result.usage);

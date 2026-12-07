@@ -11,6 +11,8 @@ ship from.
 ### Added
 - **Pages built in the browser can be read.** When a source, a company page or a pasted link turns out to be a JavaScript app that sends no text, Huntloop can render it through a page-rendering service (Firecrawl) and read the result. It is off until the service is configured, uses one rendered-page credit per page, counts against the plan's own rendered-page allowance (migration 0097), and is reused for a day. It never reads pages behind a login and never gets around a site that refuses automated reading: a page the service fetched through an anti-blocking proxy is thrown away.
 - **Sources say when a page needs a browser.** A source whose page is built in the browser shows that it is rendered on each scan, or why it was not, with a switch to stop or allow rendering for that source. The ops screen lists pages that need a browser and pages closed by robots.txt.
+- **Company research can read the site first.** With `HUNTLOOP_RESEARCH_READS_SITE=1`, research is given the pages Huntloop has already read from a company's site (honouring robots.txt and the weekly cache) and the model fetches at most two more pages itself. It is off by default; `npm run compare-research` runs a list of companies both ways and compares cost and grounded facts before it is turned on.
+- **Careers pages are suggested as sources.** When a company's careers page links to none of the job boards Huntloop reads, the page is added to Sources as a suggestion. Nothing is read from it until you accept it, and a suggestion you remove is not made again.
 
 ### Fixed
 - **Apollo's signals key status is recorded.** The provider settings table did not accept the signals capability, so its credential check was never saved (migration 0097).
