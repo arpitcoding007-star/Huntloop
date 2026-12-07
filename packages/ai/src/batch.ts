@@ -22,7 +22,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { accumulateUsage, messageParams, ModelRefusalError, parseStructuredOutput, type ModelRequest } from "./client.ts";
 import { anthropicApiKey } from "./env.ts";
-import { estimateCostCents, pricedModel, ROUTES, type ModelId, type TokenUsage } from "./models.ts";
+import { estimateCostCents, pricedModel, routeFor, type ModelId, type TokenUsage } from "./models.ts";
 import { inputHash } from "./prompt.ts";
 import type { RunRecorder } from "./runs.ts";
 import type { LLMTask } from "./task.ts";
@@ -148,7 +148,7 @@ export async function prepareBatched<TInput, TOutput>(
   ctx: { orgId: string; recorder: RunRecorder; fallbackId: string },
 ): Promise<PreparedRun> {
   if (task.fetchDomains?.(input)?.length) throw new Error(`${task.name}: fetches pages, so it cannot be batched.`);
-  const route = ROUTES[task.name];
+  const route = routeFor(task.name);
   const entity = task.entity?.(input);
   const runId = await ctx.recorder.started({
     orgId: ctx.orgId,
@@ -190,7 +190,7 @@ export async function settleBatched<TInput, TOutput>(
   outcome: BatchOutcome | undefined,
   recorder: RunRecorder,
 ): Promise<{ output: TOutput; costCents: number; model: string }> {
-  const route = ROUTES[task.name];
+  const route = routeFor(task.name);
   const latencyMs = Date.now() - run.submittedAt;
   const fail = async (message: string, usage?: TokenUsage, model?: string) => {
     if (run.runId) {

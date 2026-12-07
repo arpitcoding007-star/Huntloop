@@ -10,7 +10,7 @@
  * non-negotiable live where a task author cannot forget them.
  */
 import { createAnthropicClient, usageOf, type ModelClient } from "./client.ts";
-import { estimateCostCents, pricedModel, ROUTES, type TaskName, type TokenUsage } from "./models.ts";
+import { estimateCostCents, pricedModel, routeFor, type TaskName, type TokenUsage } from "./models.ts";
 import type { ReadTrail } from "./grounding.ts";
 import { inputHash, type Prompt } from "./prompt.ts";
 import type { RunRecorder } from "./runs.ts";
@@ -67,6 +67,8 @@ export interface RunContext {
   memory?: RunMemory;
   /** Defaults to the real Anthropic client. Tests pass a scripted one. */
   client?: ModelClient;
+  /** P1-2: run on the task's full route (Opus) even when its economy route is on. */
+  escalate?: boolean;
 }
 
 export interface TaskResult<TOutput> {
@@ -82,7 +84,7 @@ export async function runTask<TInput, TOutput>(
   input: TInput,
   ctx: RunContext,
 ): Promise<TaskResult<TOutput>> {
-  const route = ROUTES[task.name];
+  const route = routeFor(task.name, { escalate: ctx.escalate });
   const client = ctx.client ?? createAnthropicClient();
   const entity = task.entity?.(input);
   const memoryText = renderMemory(ctx.memory);
@@ -103,6 +105,9 @@ export async function runTask<TInput, TOutput>(
 
   const startedAt = Date.now();
   let usage: TokenUsage | null = null;
+  /* Set once the model has answered: a failure after this is the answer
+     failing the task's own checks, which an escalation can fix. */
+  let answered = false;
   try {
     const result = await client.run({
       model: route.model,
@@ -115,6 +120,7 @@ export async function runTask<TInput, TOutput>(
       fetchMaxUses: task.fetchMaxUses?.(input),
     });
     usage = result.usage;
+    answered = true;
 
     // Parse and validate *inside* the try, so a §7 violation is recorded as a
     // failed run rather than escaping as an unattributed exception. The tokens
@@ -155,6 +161,9 @@ export async function runTask<TInput, TOutput>(
         spent ? { usage: spent, costCents: estimateCostCents(route.model, spent) } : undefined,
       );
     }
+    /* P1-2: an economy answer that failed the task's checks gets one try on
+       the full route. Both runs are recorded, so the cost of escalating shows. */
+    if (route.economy && answered) return runTask(task, input, { ...ctx, escalate: true });
     throw error;
   }
 }

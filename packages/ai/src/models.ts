@@ -131,6 +131,42 @@ export const ROUTES: Record<TaskName, Route> = {
 };
 
 /**
+ * Plan P1-2: the cheaper routes these five tasks move to once the eval shows
+ * parity (qualify: priority-band agreement of at least 90% with Opus; drafts
+ * at least level in a blind test). Off by default; `ROUTES` above stays the
+ * route until then.
+ *
+ *   HUNTLOOP_AI_ROUTES=economy                      all five
+ *   HUNTLOOP_AI_ROUTES=economy:qualify_opportunity  only the tasks listed
+ *
+ * Opus stays one flag away: a caller passes `escalate` to run a task on its
+ * `ROUTES` entry, and `runTask` escalates once by itself when an economy
+ * answer fails the task's own checks.
+ */
+export const ECONOMY_ROUTES: Partial<Record<TaskName, Route>> = {
+  qualify_opportunity: { model: MODELS.sonnet, effort: "high" },
+  personalize_message: { model: MODELS.sonnet, effort: "medium" },
+  draft_icp: { model: MODELS.sonnet, effort: "high" },
+  draft_scoring_rules: { model: MODELS.sonnet, effort: "high" },
+  sales_agent: { model: MODELS.sonnet, effort: "medium" },
+};
+
+/** Which tasks the economy routes are switched on for (none by default). */
+export function economyTasks(env: string | undefined = process.env.HUNTLOOP_AI_ROUTES): Set<TaskName> {
+  const value = (env ?? "").trim();
+  if (value === "economy") return new Set(Object.keys(ECONOMY_ROUTES) as TaskName[]);
+  if (!value.startsWith("economy:")) return new Set();
+  const listed = value.slice("economy:".length).split(",").map((t) => t.trim());
+  return new Set(listed.filter((t): t is TaskName => t in ECONOMY_ROUTES));
+}
+
+/** The route a task runs on now: its economy route when switched on and not escalated. */
+export function routeFor(task: TaskName, opts: { escalate?: boolean } = {}): Route & { economy: boolean } {
+  const economy = !opts.escalate && economyTasks().has(task) ? ECONOMY_ROUTES[task] : undefined;
+  return economy ? { ...economy, economy: true } : { ...ROUTES[task], economy: false };
+}
+
+/**
  * What each model's request surface accepts.
  *
  * This exists because the differences are 400 errors, not degradations.

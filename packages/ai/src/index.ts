@@ -12,6 +12,9 @@ export { AiDeadlineError, isAiConfigured, sourcesUseModel, whyNowUsesModel, with
 export {
   MODELS,
   ROUTES,
+  ECONOMY_ROUTES,
+  economyTasks,
+  routeFor,
   capabilities,
   estimateCostCents,
   pricedModel,

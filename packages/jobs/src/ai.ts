@@ -33,7 +33,7 @@ import { readsMemory, resolveAiContext, type AiContextInput } from "@huntloop/db
 import {
   AiSpendRefused,
   prepareBatched,
-  ROUTES,
+  routeFor,
   settleBatched,
   type BatchOutcome,
   type PreparedRun,
@@ -289,7 +289,7 @@ export async function prepareForOrgBatch<TInput, TOutput>(
   const meter = spendMeter((fn, args) => scope.rpc(fn, args), scope.orgId, { internal: true, failOpen: true });
   let held: number;
   try {
-    held = await meter.reserve(ROUTES[task.name].model);
+    held = await meter.reserve(routeFor(task.name).model);
   } catch (e) {
     throw e instanceof AiSpendRefused ? new AiUnavailable(e.message) : e;
   }
