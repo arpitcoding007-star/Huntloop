@@ -8,6 +8,7 @@ import { FetchRefused, type FetchedPage, type FetchOptions } from "../../src/fet
 import { HANDLERS } from "../../src/registry.ts";
 import { OrgScope, setAdminClientForTests } from "../../src/scope.ts";
 import { semanticQuery, webResultCompany } from "../../src/handlers/discover-companies.ts";
+import { makesTrigger } from "../../src/handlers/scan-source.ts";
 import { resetRegistryForTests } from "@huntloop/providers";
 import { htmlToMarkdown } from "../../src/web/markdown.ts";
 import { paced, resetPacing, setPacingSleepForTests } from "../../src/web/pace.ts";
@@ -313,6 +314,12 @@ console.log("\nreadSite — the pages that matter, once a week");
   expect("a homepage that redirects to another domain is refused", moved instanceof FetchRefused, moved);
   setWebFetcherForTests(null);
 }
+
+console.log("\nscan_source — only a stated, dated, timed event becomes a trigger (TRUST-003)");
+expect("a dated funding fact becomes a trigger", makesTrigger({ kind: "fact", eventDate: "2026-11-01", eventType: "funding" }));
+expect("an inferred funding round does not", !makesTrigger({ kind: "inference", eventDate: "2026-11-01", eventType: "funding" }));
+expect("an undated fact does not", !makesTrigger({ kind: "fact", eventDate: null, eventType: "funding" } as never));
+expect("an untimed type does not", !makesTrigger({ kind: "fact", eventDate: "2026-11-01", eventType: "other" } as never));
 
 console.log("\nscan_source — a path robots.txt disallows is refused, permanently, and says why");
 

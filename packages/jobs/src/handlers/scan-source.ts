@@ -443,8 +443,12 @@ async function recordSignal(
   /* Only event types that are genuinely *timed* become triggers. A trigger
      with no date cannot be aged, and §81's whole point is that old evidence
      stops counting as current — a trigger that is always fresh is worse than
-     no trigger, because it scores. */
-  if (signal.eventDate && TRIGGER_TYPES.has(signal.eventType)) {
+     no trigger, because it scores.
+
+     TRUST-003: and only what the source states. An inferred event is kept as
+     the evidence it is, but it does not become a dated "why now" that the
+     score and the recommended action treat as observed. */
+  if (makesTrigger(signal)) {
     await scope.insert("company_triggers", {
       company_id: companyId,
       trigger_type: signal.eventType,
@@ -509,3 +513,8 @@ const TRIGGER_TYPES = new Set<string>([
  * is: how sure the extractor was that the event happened at all.
  */
 const STRENGTH: Record<string, number> = { high: 80, medium: 55, low: 30 };
+
+/** A signal becomes a trigger only when it is a stated fact, dated, and of a timed type (TRUST-003). */
+export function makesTrigger(signal: Pick<ExtractedSignal, "kind" | "eventDate" | "eventType">): boolean {
+  return signal.kind === "fact" && Boolean(signal.eventDate) && TRIGGER_TYPES.has(signal.eventType);
+}

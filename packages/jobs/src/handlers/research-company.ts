@@ -129,7 +129,13 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
     }
   };
 
-  set("description", "sells");
+  /* AI-109: "What they do" is rendered as the company's own description, so
+     only a fact read on the company's own site fills it. An inference stays
+     in the evidence list below, labelled as one. */
+  const sells = findings.get("sells");
+  if (sells?.kind === "fact" && onCompanySite(sells.sourceUrl, String(company.canonical_domain))) {
+    set("description", "sells");
+  }
   set("business_model", "business_model");
 
   // The company's own name, when the site gave a better one than the domain we

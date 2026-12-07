@@ -60,6 +60,8 @@ export interface OpportunityRow {
   scoreExplanation: string;
   confidence: "high" | "medium" | "low";
   dimensions: ScoreDimension[];
+  /** When the latest score was computed (TRUST-001). Null when unscored. */
+  scoredAt: string | null;
   status: string;
   trigger: string;
   /** Null when no trigger is on file — never the date the company was first seen. */
@@ -110,6 +112,10 @@ export interface OpportunityDetail {
   scoreExplanation: string;
   confidence: "high" | "medium" | "low";
   dimensions: ScoreDimension[];
+  /** When the latest score was computed (TRUST-001). Null when unscored. */
+  scoredAt: string | null;
+  /** The customer's rules changed the model's score (TRUST-001). */
+  scoreWithRules: boolean;
   /** Every scoring of this opportunity, newest first, with what moved (ML-35). */
   scoreHistory: ScoreChange[];
   /** The profile's personas and who covers each (ML-36). Empty when the profile has none. */
@@ -129,6 +135,12 @@ export interface OpportunityDetail {
   triggerDate: string | null;
   whyThisCompany: string | null;
   whatTheyDo: string | null;
+  /**
+   * TRUST-002 / AI-109: where "What they do" came from, when research wrote
+   * it. Null for a description a provider or a person supplied, which carries
+   * no claim kind.
+   */
+  whatTheyDoClaim: { kind: "fact" | "inference" | "unknown"; sourceUrl: string | null } | null;
   identifiedProblem: string | null;
   potentialGap: string | null;
   currentApproach: string | null;
@@ -185,7 +197,14 @@ export interface OpportunityDetail {
     fitReason: string | null;
   }[];
   evidence: EvidenceItem[];
-  triggers: { type: string; date: string; strength: number | null }[];
+  /** TRUST-003: each with its type, its claim kind and the host that reported it. */
+  triggers: {
+    type: string;
+    date: string;
+    strength: number | null;
+    kind: "fact" | "inference" | "unknown" | null;
+    source: string | null;
+  }[];
   /** Optional, typed by a person (0040). Null means nobody said. */
   estimatedValueCents: number | null;
 }
@@ -212,6 +231,8 @@ export interface ScoreRow {
   buying_likelihood: number | null;
   product_relevance: number | null;
   decision_maker_accessibility: number | null;
+  /** 0010: the customer's rules that fired. Selected on the detail page only. */
+  rule_trace?: unknown[] | null;
 }
 
 export interface TriggerRow {
@@ -219,6 +240,13 @@ export interface TriggerRow {
   event_date: string;
   strength?: number | null;
   deleted_at: string | null;
+  /** The evidence behind the trigger. Selected on the detail page only. */
+  evidence?: TriggerEvidence | TriggerEvidence[] | null;
+}
+
+interface TriggerEvidence {
+  kind: "fact" | "inference" | "unknown";
+  source_url: string | null;
 }
 
 export interface ListQueryRow {
@@ -504,6 +532,46 @@ export function liveTriggers(triggers: TriggerRow[]): TriggerRow[] {
     .sort((a, b) => Date.parse(b.event_date) - Date.parse(a.event_date));
 }
 
+/**
+ * The evidence prefix research writes for its `sells` finding:
+ * `FIELD_LABELS.sells` in @huntloop/ai, pinned by a test so the two cannot
+ * drift. Kept here so the mapper does not pull the AI package into the page.
+ */
+export const SELLS_CLAIM_PREFIX = "What you sell: ";
+
+/**
+ * TRUST-002 / AI-109: when research wrote the company's description, the
+ * same words are on file as evidence with a kind and a source. A description
+ * with no such row came from a provider or a person.
+ */
+export function describedBy(
+  description: string | null,
+  evidence: readonly EvidenceItem[],
+): OpportunityDetail["whatTheyDoClaim"] {
+  const text = description?.trim();
+  if (!text) return null;
+  const row = evidence.find((e) => e.claim.trim() === `${SELLS_CLAIM_PREFIX}${text}`);
+  return row ? { kind: row.kind, sourceUrl: row.sourceUrl ?? null } : null;
+}
+
+/** "product_launch" → "Product launch". A fixture's already-written label passes through. */
+export function triggerLabel(type: string): string {
+  const words = type.replace(/_/g, " ").trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : "Trigger";
+}
+
+/** TRUST-003: a trigger row with its claim kind and reporting host. */
+export function triggerView(t: TriggerRow): OpportunityDetail["triggers"][number] {
+  const ev = one(t.evidence);
+  return {
+    type: t.trigger_type,
+    date: t.event_date,
+    strength: t.strength ?? null,
+    kind: ev?.kind ?? null,
+    source: ev?.source_url ? (hostOf(ev.source_url) ?? null) : null,
+  };
+}
+
 /** "techcrunch.com" from a URL, or undefined if it will not parse. */
 export function hostOf(url: string): string | undefined {
   try {
@@ -622,6 +690,7 @@ export function mapListRow(
     scoreExplanation: score?.explanation ?? "Not scored yet.",
     confidence: score?.confidence ?? "low",
     dimensions: dimensionsOf(score),
+    scoredAt: score?.computed_at ?? null,
     status: statusLabel(r.status),
     /* The "Why now" column. With no trigger on file the honest answer is that
        nothing has been seen, and no date: TRUST-005 — the first-seen date
@@ -792,6 +861,8 @@ export function mapDetail(
     scoreExplanation: score?.explanation ?? "Not scored yet.",
     confidence: score?.confidence ?? r.confidence ?? "low",
     dimensions: dimensionsOf(score),
+    scoredAt: score?.computed_at ?? null,
+    scoreWithRules: Array.isArray(score?.rule_trace) && score.rule_trace.length > 0,
     scoreHistory: scoreHistory(r.opportunity_scores),
     personaCoverage: personaCoverage(personas, r.companies.people, suppressions),
     status: statusLabel(r.status),
@@ -810,6 +881,7 @@ export function mapDetail(
         : Number(r.estimated_value_cents),
     whyThisCompany: r.why_this_company,
     whatTheyDo: r.companies.description,
+    whatTheyDoClaim: describedBy(r.companies.description, evidence),
     identifiedProblem: r.identified_problem,
     potentialGap: r.potential_gap,
     currentApproach: r.current_approach,
@@ -823,11 +895,7 @@ export function mapDetail(
     nextStep,
     buyers,
     evidence,
-    triggers: triggers.map((t) => ({
-      type: t.trigger_type,
-      date: t.event_date,
-      strength: t.strength ?? null,
-    })),
+    triggers: triggers.map(triggerView),
   };
 }
 

@@ -65,11 +65,29 @@ export interface ScorePillProps {
   factors?: ScoreFactor[];
   /** §16: how much to trust the number itself. */
   confidence?: Confidence;
+  /**
+   * TRUST-001: when the score was computed. The number is the model's
+   * judgement, so the panel says so and says when; a months-old score must
+   * not read as current.
+   */
+  scoredAt?: string | Date | null;
+  /** Customer rules were applied on top of the model's score. */
+  withRules?: boolean;
   size?: "sm" | "md";
   className?: string;
 }
 
 type Band = "poor" | "fair" | "good" | "excellent";
+
+/** "Scored by Huntloop's model · 12 Aug 2026" (TRUST-001). */
+export function scoreOrigin(scoredAt: string | Date | null | undefined, withRules = false): string {
+  const who = withRules ? "Scored by Huntloop's model, then your rules" : "Scored by Huntloop's model";
+  if (!scoredAt) return who;
+  const d = new Date(scoredAt);
+  if (Number.isNaN(d.getTime())) return who;
+  const when = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return `${who} · ${when}`;
+}
 
 function band(score: number): Band {
   if (score >= 90) return "excellent";
@@ -140,9 +158,12 @@ export function ScorePill({
   dimensions,
   factors,
   confidence,
+  scoredAt,
+  withRules = false,
   size = "md",
   className,
 }: ScorePillProps) {
+  const origin = scoreOrigin(scoredAt, withRules);
   if (score === null) {
     return (
       <HoverPanel
@@ -179,7 +200,7 @@ export function ScorePill({
       // Everything a sighted user gets from the panel, in one accessible name.
       label={`Score ${score} of 100. ${BAND_LABEL[b]}.${
         confidence ? ` ${confidence} confidence.` : ""
-      } ${explanation}`}
+      } ${explanation} ${origin}.`}
       width={288}
       /* The reference pill (board 04): ink on its band’s tint, no outline. */
       triggerClassName={cn(
@@ -208,7 +229,7 @@ export function ScorePill({
           </span>
 
           {dimensions && dimensions.length > 0 && (
-            <span className="mt-2.5 block border-t border-line-subtle pt-2.5">
+            <span className="mt-3 block">
               {dimensions.map((d) => (
                 <span key={d.label} className="block py-0.5">
                   <span className="flex items-center justify-between gap-3 text-caption">
@@ -242,7 +263,7 @@ export function ScorePill({
           )}
 
           {factors && factors.length > 0 && (
-            <span className="mt-2.5 block border-t border-line-subtle pt-2.5">
+            <span className="mt-3 block">
               {factors.map((f) => (
                 <span
                   key={f.label}
@@ -264,10 +285,12 @@ export function ScorePill({
           )}
 
           {confidence && (
-            <span className="mt-2.5 block border-t border-line-subtle pt-2 text-micro tracking-label text-fg-muted uppercase">
+            <span className="mt-3 block text-micro tracking-label text-fg-muted uppercase">
               {confidence} confidence in this score
             </span>
           )}
+
+          <span className="mt-3 block text-caption text-fg-muted">{origin}</span>
         </>
       }
     >

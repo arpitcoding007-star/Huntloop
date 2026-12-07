@@ -54,6 +54,8 @@ export interface WhyNow {
   scoreExplanation: string;
   confidence: "high" | "medium" | "low";
   dimensions: ScoreDimension[];
+  /** When the score was computed (TRUST-001). */
+  scoredAt: string | null;
   trigger: string;
   triggerDate: string | null;
   evidence: EvidenceItem[];
@@ -248,6 +250,7 @@ async function whyNowCards(db: TenantClient, orgId: string): Promise<WhyNow[]> {
         scoreExplanation: String(score?.explanation ?? ""),
         confidence: (score?.confidence ?? "low") as "high" | "medium" | "low",
         dimensions: dimensionsOf(score),
+        scoredAt: score?.computed_at ? String(score.computed_at) : null,
         trigger: trigger ? String(trigger.trigger_type) : "",
         triggerDate: trigger ? String(trigger.event_date) : null,
         evidence: [] as EvidenceItem[],
@@ -465,6 +468,7 @@ const DEMO: Dashboard = {
     scoreExplanation: o.scoreExplanation,
     confidence: o.confidence,
     dimensions: o.dimensions,
+    scoredAt: null,
     trigger: o.trigger,
     triggerDate: o.triggerDate,
     evidence: o.evidence,

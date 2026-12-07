@@ -306,6 +306,7 @@ export function OpportunityTable({
           explanation={o.scoreExplanation}
           confidence={o.confidence}
           dimensions={o.dimensions}
+          scoredAt={o.scoredAt}
           size="sm"
         />
       ),

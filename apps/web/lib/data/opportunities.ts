@@ -204,7 +204,8 @@ export async function getOpportunity(
            next_step, next_step_due_at, estimated_value_cents,
            companies!inner(name, origin, canonical_domain, industry, region,
              employee_count, description,
-             company_triggers(trigger_type, event_date, strength, deleted_at),
+             company_triggers(trigger_type, event_date, strength, deleted_at,
+               evidence(kind, source_url)),
              people(id, first_name, last_name, title, is_decision_maker,
                linkedin_url, deleted_at, persona_id,
                contact_points(kind, value, confidence, verification_status,
@@ -212,7 +213,7 @@ export async function getOpportunity(
            opportunity_scores(score, explanation, confidence, computed_at,
              icp_fit, problem_severity, evidence_strength, trigger_strength,
              trigger_freshness, buying_likelihood, product_relevance,
-             decision_maker_accessibility)`,
+             decision_maker_accessibility, rule_trace)`,
         )
         .eq("org_id", orgId)
         .eq("id", id)
@@ -277,6 +278,11 @@ export async function getOpportunity(
         /* A fixture has one score and no past ones; no invented history. */
         scoreHistory: [],
         personaCoverage: [],
+        /* Fixtures carry no score date, rule trace or provenance; none is invented. */
+        scoredAt: null,
+        scoreWithRules: false,
+        whatTheyDoClaim: null,
+        triggers: fixture.triggers.map((t) => ({ ...t, kind: null, source: null })),
       };
     },
   );
@@ -477,6 +483,7 @@ function toRow(o: (typeof OPPORTUNITIES)[number]): OpportunityRow {
     scoreExplanation: o.scoreExplanation,
     confidence: o.confidence,
     dimensions: o.dimensions,
+    scoredAt: null,
     status: o.status,
     trigger: o.trigger,
     triggerDate: o.triggerDate,

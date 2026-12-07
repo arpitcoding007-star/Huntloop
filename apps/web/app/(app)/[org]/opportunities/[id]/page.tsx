@@ -16,6 +16,7 @@ import {
 } from "@huntloop/ui";
 import { BriefcaseBusiness, ExternalLink, Mail } from "lucide-react";
 import { getOpportunity } from "../../../../../lib/data/opportunities";
+import { hostOf, triggerLabel } from "../../../../../lib/data/opportunity-map";
 import { hasHubspot, listCampaignTargets } from "../../../../../lib/data/outreach";
 import { listMembers } from "../../../../../lib/data/team";
 import { canSpend, canWrite, currentViewer } from "../../../../../lib/data/membership";
@@ -160,7 +161,9 @@ export default async function OpportunityPage({
             <span>{o.employees} employees</span>
             {/* With the company's facts rather than floating on its own line
                 under the recommendation, where it read as a footnote to it. */}
-            {o.triggerDate && <Freshness date={o.triggerDate} now={now} label="Trigger" />}
+            {o.triggers[0] && (
+              <Freshness date={o.triggers[0].date} now={now} label={triggerLabel(o.triggers[0].type)} />
+            )}
           </>
         }
         actions={
@@ -170,6 +173,8 @@ export default async function OpportunityPage({
             explanation={o.scoreExplanation}
             confidence={o.confidence}
             dimensions={o.dimensions}
+            scoredAt={o.scoredAt}
+            withRules={o.scoreWithRules}
           />
           <Badge variant="neutral">{o.status}</Badge>
           {/* Both used to carry a reason rather than a handler, and both reasons
@@ -224,7 +229,13 @@ export default async function OpportunityPage({
           {/* TRUST-003: the model wrote these, and they say so — the same badge
               the evidence list uses, rather than prose that reads like fact. */}
           <Prose title="Why this company" body={o.whyThisCompany} inferred />
-          <Prose title="What they do" body={o.whatTheyDo} />
+          {/* TRUST-002 / AI-109: research-written text carries its kind and source. */}
+          <Prose
+            title="What they do"
+            body={o.whatTheyDo}
+            inferred={o.whatTheyDoClaim !== null && o.whatTheyDoClaim.kind !== "fact"}
+            sourceUrl={o.whatTheyDoClaim?.sourceUrl ?? null}
+          />
           {intel && <FitCard org={org} intel={intel} />}
           <Prose title="Identified problem" body={o.identifiedProblem} inferred />
           <Prose title="Potential gap" body={o.potentialGap} inferred />
@@ -277,7 +288,11 @@ export default async function OpportunityPage({
                       key={`${t.type}-${t.date}`}
                       className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
                     >
-                      <span className="text-ui text-fg">{t.type}</span>
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="text-ui text-fg">{triggerLabel(t.type)}</span>
+                        {t.kind && t.kind !== "fact" && <ClaimBadge kind={t.kind} />}
+                        {t.source && <span className="text-caption text-fg-muted">{t.source}</span>}
+                      </span>
                       <div className="flex items-center gap-3">
                         {t.strength !== null && (
                           <span className="hl-tabular text-caption text-fg-muted">
@@ -552,6 +567,7 @@ function Prose({
   emphasis,
   inferred,
   writtenAt,
+  sourceUrl,
   children,
 }: {
   title: string;
@@ -562,8 +578,11 @@ function Prose({
   inferred?: boolean;
   /** TRUST-301: when the text was written. A timing argument without a date reads as current forever. */
   writtenAt?: string | null;
+  /** Where the text was read, shown as its host (TRUST-002). */
+  sourceUrl?: string | null;
   children?: React.ReactNode;
 }) {
+  const source = sourceUrl ? hostOf(sourceUrl) : undefined;
   const established = body !== null && body.trim() !== "";
   return (
     <section>
@@ -571,6 +590,16 @@ function Prose({
         <SectionLabel>{title}</SectionLabel>
         {!established && <ClaimBadge kind="unknown" />}
         {established && inferred && <ClaimBadge kind="inference" />}
+        {established && source && (
+          <a
+            href={sourceUrl ?? undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hl-focusable text-caption text-fg-muted hover:text-fg"
+          >
+            {source}
+          </a>
+        )}
         {established && writtenAt && (
           <span className="text-caption text-fg-muted">
             Written{" "}
