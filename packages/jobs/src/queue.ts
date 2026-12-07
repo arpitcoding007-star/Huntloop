@@ -39,6 +39,7 @@ export type JobName =
   | "scan_source"
   /* P1-5: the second half of a batched scan. */
   | "collect_signal_batch"
+  | "kn_ingest"
   | "research_company"
   | "score_opportunity"
   | "enrich_person"

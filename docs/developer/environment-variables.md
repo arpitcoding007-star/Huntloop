@@ -58,6 +58,7 @@ Use the **Transaction pooler** connection string for serverless.
 | `HUNTLOOP_WHY_NOW_MODEL`, `HUNTLOOP_SOURCES_MODEL`, `HUNTLOOP_INTAKE_MODEL` | `on` brings back the model version of "why now", source suggestions or the Exchange request reader. Off by default: all three run on rules with no model call (plan P1-3) |
 | `HUNTLOOP_AI_BATCH` | `on` reads a feed's new documents through the Message Batches API at half price; `collect_signal_batch` records them when the batch ends. Off by default and not yet run against the live API (plan P1-5) |
 | `HUNTLOOP_AI_ROUTES` | `economy` runs `qualify_opportunity`, `personalize_message`, `draft_icp`, `draft_scoring_rules` and `sales_agent` on Sonnet instead of Opus; `economy:<task>,<task>` switches only those. An economy answer that fails the task's own checks is retried once on Opus, and both runs are recorded. Empty (Opus) until the eval shows parity (plan P1-2) |
+| `HUNTLOOP_KN_INGEST` | `on` lets `profile_company` ask for the company's domain to be read into the shared Knowledge Network (`kn_ingest`): the homepage's JSON-LD and meta tags and `/.well-known/security.txt`, robots.txt first, no model and no paid provider. Requests coalesce in `kn_ingest_jobs`. Needs migration 0103. Off by default |
 
 ## Data providers
 

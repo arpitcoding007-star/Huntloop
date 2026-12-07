@@ -42,6 +42,7 @@ for (const subject of [
   "switch-gates-0100",
   "audit-actions-0101",
   "professional-profile-0102",
+  "knowledge-network-0103",
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",
