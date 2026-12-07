@@ -46,7 +46,7 @@ export function ScrollRegion({
       role="region"
       aria-label={label}
       tabIndex={0}
-      className={cn("hl-focusable overflow-x-auto", className)}
+      className={cn("hl-focusable overflow-x-auto overflow-y-hidden", className)}
     >
       {children}
     </div>

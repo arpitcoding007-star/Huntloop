@@ -88,50 +88,66 @@
   position: fixed;
 }
 
-/* Scrollbars, tuned to the Supabase chrome. In the base layer, so a
-   component's `[scrollbar-width:none]` utility wins: unlayered, this `*`
-   outranked every one of them, and segmented controls and tab strips
-   showed a thick bar under themselves on phones. */
-@layer base {
-  * {
-    scrollbar-color: var(--hl-border-strong) transparent;
-    scrollbar-width: thin;
+/* Scrollbars (owner, 8 Dec): a slim floating pill, never a bar with arrow
+   buttons, that shows only while the pointer is over the box or focus is
+   in it, as on a Mac. At rest a box that scrolls looks like one that does
+   not; the window's own bar stays, so a page's length is always readable.
+   The thumb's ends are fully round and its track stops short of the box's
+   ends (14px), so it never meets a rounded corner and looks cut off.
+
+   All in the base layer, so a component's `[scrollbar-width:none]` utility
+   still wins. Each engine gets one model only: Chromium ignores the
+   `::-webkit-scrollbar` pseudo-elements, and draws its native bar with
+   arrow buttons, whenever `scrollbar-color` or `scrollbar-width` is set on
+   the element, so those standard properties are for Firefox alone. */
+@supports not selector(::-webkit-scrollbar) {
+  @layer base {
+    * {
+      scrollbar-color: transparent transparent;
+      scrollbar-width: thin;
+    }
+    html,
+    :hover,
+    :focus-within {
+      scrollbar-color: color-mix(in srgb, var(--hl-text-faint) 70%, transparent) transparent;
+    }
   }
 }
 
-/* Chromium and Safari: a floating thumb, not a bar. The standard
-   properties above draw a square track flush with the scroller's edge,
-   which on a rounded deck or popover ran straight past the corners and read
-   as a line down the right side. Chromium ignores these pseudo-elements
-   while `scrollbar-color` or `scrollbar-width` is set, so they are reset to
-   `auto` here; a component's `[scrollbar-width:none]` utility still wins,
-   being in a later layer. The thumb is a pill inset 3px by a transparent
-   border, and the track stops short of the ends so a rounded corner never
-   cuts it (10px clears the 20px card radius). */
 @supports selector(::-webkit-scrollbar) {
   @layer base {
-    * {
-      scrollbar-color: auto;
-      scrollbar-width: auto;
-    }
     ::-webkit-scrollbar {
       width: 10px;
       height: 10px;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
     }
     ::-webkit-scrollbar-track,
     ::-webkit-scrollbar-corner {
       background: transparent;
     }
     ::-webkit-scrollbar-track {
-      margin: 10px;
+      margin: 14px;
     }
+    /* A 4px pill, 3px in from the edge; 6px while held or pointed at. */
     ::-webkit-scrollbar-thumb {
       border: 3px solid transparent;
       border-radius: 999px;
-      background: var(--hl-border-strong) padding-box;
+      background: transparent padding-box;
+      min-height: 40px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background-color: var(--hl-text-faint);
+    :hover::-webkit-scrollbar-thumb,
+    :focus-within::-webkit-scrollbar-thumb,
+    html::-webkit-scrollbar-thumb {
+      background-color: color-mix(in srgb, var(--hl-text-faint) 55%, transparent);
+    }
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      border-width: 2px;
+      background-color: color-mix(in srgb, var(--hl-text-muted) 70%, transparent);
     }
     /* The window's own bar runs the full height: it has no corners. */
     html::-webkit-scrollbar-track {
@@ -140,33 +156,11 @@
   }
 }
 
-/* A floating deck's scroller (the slab's <main>, the assistant panel):
-   the thumb appears only while the pointer is over it or focus is inside,
-   so the deck's edge stays a clean curve at rest. Its track clears the
-   28px deck radius. */
+/* A floating deck's scroller (the slab's <main>, the assistant panel): its
+   track clears the 28px deck radius. */
 @supports selector(::-webkit-scrollbar) {
   .hl-deck-scroll::-webkit-scrollbar-track {
-    margin-block: 18px;
-  }
-  .hl-deck-scroll::-webkit-scrollbar-thumb {
-    background-color: transparent;
-    transition: background-color 0.2s;
-  }
-  .hl-deck-scroll:hover::-webkit-scrollbar-thumb,
-  .hl-deck-scroll:focus-within::-webkit-scrollbar-thumb {
-    background-color: var(--hl-border-strong);
-  }
-  .hl-deck-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: var(--hl-text-faint);
-  }
-}
-@supports not selector(::-webkit-scrollbar) {
-  .hl-deck-scroll {
-    scrollbar-color: transparent transparent;
-  }
-  .hl-deck-scroll:hover,
-  .hl-deck-scroll:focus-within {
-    scrollbar-color: var(--hl-border-strong) transparent;
+    margin-block: 22px;
   }
 }
 

@@ -22,7 +22,7 @@ export interface DockTab {
 }
 
 export interface DockAction {
-  /** Said under the key and, with `description`, to a screen reader. */
+  /** The key's name; with `description`, what a screen reader says. */
   label: string;
   icon: IconType;
   /** The full name for assistive tech: "Draft outreach to Alphio AI". */
@@ -49,22 +49,18 @@ export interface DockProps {
 const LONG_PRESS_MS = 450;
 
 /**
- * The floating dock (design/mobile/PLAN.md §3.2): four tabs and the
- * contextual action key between them, floating above the home indicator.
+ * The floating dock (design/mobile/PLAN.md §3.2): four tabs in a capsule of
+ * smoked glass, and beside it, on its own, the round action key.
  *
- * Its shape is the owner's reference (6 Dec): a notch rises behind the
- * action key so the key sits in the bar rather than on it, and a blue line
- * glows along the bottom edge under the key. The lit tab is blue. Its
- * material is the desktop rail's solid slab, following the theme: a cool grey a
- * step darker than the white cards in light mode (so it never reads as one
- * more card), near-black with a light one in dark mode
- * (tokens.css, [data-hl-dock]). The bar is drawn in three
- * pieces that share that material: the two sides stretch, the notch keeps
- * its shape (an SVG mask, with its outline drawn on top).
+ * Its shape is the owner's reference (8 Dec): icons only (their names go to
+ * assistive tech), the lit tab on a lighter capsule that slides from tab to
+ * tab, the key a circle of the same glass with the assistant's star turning
+ * through its gradient (`hl-ai-flow`). No separators.
+ * The glass is the dark one in both themes (owner, 8 Dec): it stands off any
+ * page, light or dark. Its tokens are in tokens.css, `[data-hl-dock]`.
  *
- * A rounded rectangle, never a capsule (owner, 6 Dec). The action key re-pops
- * whenever what it does changes, so the change is noticed. It hides by
- * sliding down; it never fades over content.
+ * The action key re-pops whenever what it does changes, so the change is
+ * noticed. The dock hides by sliding down; it never fades over content.
  */
 export function Dock({ tabs, activeKey, action, onActionMenu, hidden, linkComponent: Link = Anchor, label = "Main sections", className }: DockProps) {
   const [a, b, c, d] = tabs;
@@ -93,36 +89,16 @@ export function Dock({ tabs, activeKey, action, onActionMenu, hidden, linkCompon
         className,
       )}
     >
-      <div className="relative h-[calc(var(--hl-dock-h)+var(--hl-dock-notch))]">
-        {/* The shadow, on its own: a filter or shadow on the glass itself
-            would cut the blur off from the page behind it. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-1 bottom-0 h-(--hl-dock-h) rounded-(--hl-dock-radius) shadow-(--hl-dock-shadow)" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 flex">
-          <div className="hl-dock-slab mt-(--hl-dock-notch) min-w-0 flex-1 rounded-l-(--hl-dock-radius) border border-r-0 border-(--hl-dock-line)" />
-          <div className="hl-dock-slab hl-dock-notch relative w-36 shrink-0">
-            <svg viewBox="0 0 144 70" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" fill="none">
-              <path d="M0 14.5C15 14.5 20 2.5 38 2.5H106C124 2.5 129 14.5 144 14.5M0 69.5H144" stroke="var(--hl-dock-line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            </svg>
-          </div>
-          <div className="hl-dock-slab mt-(--hl-dock-notch) min-w-0 flex-1 rounded-r-(--hl-dock-radius) border border-l-0 border-(--hl-dock-line)" />
+      <div className="flex h-(--hl-dock-h) items-center gap-2.5">
+        <div ref={rowRef} className="hl-dock-glass hl-dock-rim relative grid h-full min-w-0 flex-1 grid-cols-4 items-center rounded-full px-1.5">
+          {/* The lit tab's capsule, one for all four: it flows from tab to tab. */}
+          <span ref={thumbRef} aria-hidden data-axis="x" className="hl-liquid rounded-full bg-(--hl-dock-chip)" />
+          <Tab tab={a} active={lit === a.key} Link={Link} onPress={press(a)} />
+          <Tab tab={b} active={lit === b.key} Link={Link} onPress={press(b)} />
+          <Tab tab={c} active={lit === c.key} Link={Link} onPress={press(c)} />
+          <Tab tab={d} active={lit === d.key} Link={Link} onPress={press(d)} />
         </div>
-        {/* The key's light on the bar's bottom edge. */}
-        <span aria-hidden className="pointer-events-none absolute -bottom-2 left-1/2 h-4 w-40 -translate-x-1/2 rounded-full bg-(--hl-dock-key) opacity-(--hl-dock-glow) blur-xl" />
-        <span aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 h-px w-[56%] -translate-x-1/2 bg-[linear-gradient(90deg,transparent,var(--hl-dock-key),transparent)]" />
-        <div ref={rowRef} className="absolute inset-x-0 bottom-0 grid h-(--hl-dock-h) grid-cols-5 items-center px-1">
-        {/* The lit tab's chip, one for all four: it flows from tab to tab. */}
-        <span
-          ref={thumbRef}
-          aria-hidden
-          data-axis="x"
-          className="hl-liquid rounded-(--hl-dock-chip-radius) bg-[color-mix(in_oklab,var(--hl-dock-key)_16%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
-        />
-        <Tab tab={a} active={lit === a.key} Link={Link} onPress={press(a)} />
-        <Tab tab={b} active={lit === b.key} Link={Link} onPress={press(b)} />
         <ActionKey action={action} onMenu={onActionMenu} Link={Link} />
-        <Tab tab={c} active={lit === c.key} Link={Link} onPress={press(c)} />
-        <Tab tab={d} active={lit === d.key} Link={Link} onPress={press(d)} />
-        </div>
       </div>
     </nav>
   );
@@ -134,22 +110,21 @@ function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Li
   const body = (
     <>
       <span className="relative">
-        <Icon className="size-5" strokeWidth={active ? 2 : 1.6} />
+        <Icon className="size-6" strokeWidth={active ? 1.9 : 1.6} />
         {count > 0 && (
           <span
             key={count}
-            className="hl-badge-pop absolute -top-2 left-3.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--hl-dock-key) px-1 text-micro leading-none font-semibold text-white shadow-[0_2px_8px_-2px_var(--hl-dock-key)]"
+            className="hl-badge-pop absolute -top-2 left-3.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--hl-dock-key) px-1 text-micro leading-none font-semibold text-white"
           >
             {count > 99 ? "99+" : count}
           </span>
         )}
       </span>
-      <span className="text-micro leading-none font-medium">{tab.label}</span>
     </>
   );
   const cls = cn(
-    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-12 flex-col items-center justify-center gap-0.5 rounded-(--hl-dock-chip-radius)",
-    active ? "bg-[color-mix(in_oklab,var(--hl-dock-key)_16%,transparent)] text-brand-text" : "text-fg-muted active:text-fg",
+    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-12 items-center justify-center rounded-full transition-colors duration-(--hl-duration-fast)",
+    active ? "bg-(--hl-dock-chip) text-(--hl-dock-ink-on)" : "text-(--hl-dock-ink) active:text-(--hl-dock-ink-on)",
   );
   const a11y = count > 0 ? `${tab.label}, ${count} waiting` : tab.label;
   if (tab.href) {
@@ -175,7 +150,7 @@ function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Li
 }
 
 /**
- * The key in the middle. A tap does the screen's main job; holding it, or
+ * The round key beside the bar. A tap does the screen's main job; holding it, or
  * swiping up from it, opens everything else you can make (`onMenu`).
  */
 function ActionKey({ action, onMenu, Link }: { action: DockAction; onMenu?: () => void; Link: LinkComponent }) {
@@ -225,30 +200,23 @@ function ActionKey({ action, onMenu, Link }: { action: DockAction; onMenu?: () =
     : {};
 
   const face = (
-    <>
-      <span
-        key={action.label}
-        className="hl-dock-key flex size-[46px] items-center justify-center rounded-callout bg-(--hl-dock-key) bg-[linear-gradient(180deg,rgb(255_255_255/0.22),transparent_60%)] text-white shadow-(--hl-dock-key-shadow) [--hl-ai-grad-from:#ffffff] [--hl-ai-grad-to:#ddd6fe]"
-      >
-        <Icon className="size-[22px]" strokeWidth={1.9} />
-      </span>
-      <span key={`l-${action.label}`} className="hl-enter-fade max-w-full truncate px-0.5 text-micro leading-none font-semibold text-fg">
-        {action.label}
-      </span>
-    </>
+    <span key={action.label} className="hl-dock-key flex">
+      <Icon className="hl-ai-flow size-6" strokeWidth={1.8} />
+    </span>
   );
-  const cls = "hl-focusable hl-press relative -mt-2 flex select-none flex-col items-center gap-1 rounded-callout [-webkit-touch-callout:none]";
+  const cls =
+    "hl-dock-glass hl-dock-rim hl-focusable hl-press flex size-(--hl-dock-h) shrink-0 select-none items-center justify-center rounded-full text-(--hl-dock-ink-on) [-webkit-touch-callout:none]";
   const name = action.description ?? action.label;
   const described = onMenu ? "Hold for everything you can create" : undefined;
   if (action.href) {
     return (
-      <Link href={action.href} aria-label={name} title={described} className={cls} {...pointer}>
+      <Link href={action.href} aria-label={name} title={described ?? name} className={cls} {...pointer}>
         {face}
       </Link>
     );
   }
   return (
-    <button type="button" onClick={action.onPress} aria-label={name} title={described} className={cls} {...pointer}>
+    <button type="button" onClick={action.onPress} aria-label={name} title={described ?? name} className={cls} {...pointer}>
       {face}
     </button>
   );

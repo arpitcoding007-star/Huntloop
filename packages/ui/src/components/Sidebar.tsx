@@ -410,8 +410,8 @@ export function Sidebar({
     <>
       <nav aria-label="Primary" className={cn("relative flex h-full", className)} {...navPointer}>
         {/* ── Rail ── */}
-        {/* The reference's rail: a near-black capsule floating on the stage, in
-            both themes. `data-theme="dark"` re-declares every colour token
+        {/* The reference's rail: capsules of the phone dock's smoked glass
+            floating on the stage, in both themes (owner, 8 Dec). `data-theme="dark"` re-declares every colour token
             for this subtree, so the icons, captions and the blue selection
             inside it need no special casing. Below `lg` it is the drawer's
             plain column. */}
@@ -427,11 +427,11 @@ export function Sidebar({
             ref={railThumbRef}
             aria-hidden
             data-axis="y"
-            className="hl-liquid rounded-md bg-nav-active lg:rounded-tile lg:bg-surface-active lg:shadow-raised lg:before:absolute lg:before:top-1/2 lg:before:-left-2 lg:before:h-4 lg:before:w-[3px] lg:before:-translate-y-1/2 lg:before:rounded-full lg:before:bg-brand-vivid lg:before:shadow-[0_0_10px_1px_var(--hl-brand-vivid)] lg:before:content-['']"
+            className="hl-liquid rounded-md bg-nav-active lg:rounded-tile lg:bg-(--hl-smoke-chip) lg:before:absolute lg:before:top-1/2 lg:before:-left-2 lg:before:h-4 lg:before:w-[3px] lg:before:-translate-y-1/2 lg:before:rounded-full lg:before:bg-brand-vivid lg:before:shadow-[0_0_10px_1px_var(--hl-brand-vivid)] lg:before:content-['']"
           />
           <ul
             ref={railListRef}
-            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-lg lg:bg-surface lg:py-2 lg:shadow-modal"
+            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-lg lg:hl-smoke lg:py-2"
             /* The rail scrolls only on very short windows, and a scrollbar
                would eat a third of its width when it does. */
             style={{ scrollbarWidth: "none" }}
@@ -440,7 +440,7 @@ export function Sidebar({
           </ul>
           <span aria-hidden className="max-lg:hidden flex-1" />
           {(footerSections.length > 0 || railFooter) && (
-            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-lg lg:bg-surface lg:py-2 lg:shadow-modal">
+            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-lg lg:hl-smoke lg:py-2">
               <span aria-hidden className="mb-1 block h-px w-8 bg-line-subtle lg:hidden" />
               {footerSections.length > 0 && (
                 <ul className="flex w-full flex-col items-center gap-0.5">
@@ -573,7 +573,7 @@ function RailItem({
              selected tile is a raised grey chip in the black capsule, and
              the blue moves to a lit marker on the capsule's edge. */
           selected
-            ? "bg-nav-active text-brand-text lg:bg-surface-active lg:text-fg lg:shadow-raised"
+            ? "bg-nav-active text-brand-text lg:bg-(--hl-smoke-chip) lg:text-fg"
             : peeked
               ? "bg-nav-hover text-fg"
               : "text-fg-muted group-hover:bg-nav-hover group-hover:text-fg",

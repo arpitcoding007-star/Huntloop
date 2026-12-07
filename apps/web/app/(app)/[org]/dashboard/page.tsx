@@ -662,9 +662,12 @@ export default async function DashboardPage({
              width, and the rail's one-line "why now" rows (truncated, so
              nowrap) made that the full sentence — the whole page scrolled
              sideways below 1440px. */
-          className="order-[-1] flex min-w-0 flex-col gap-3 min-[1440px]:order-none"
+          className="relative order-[-1] flex min-w-0 flex-col gap-3 min-[1440px]:order-none"
         >
-          <div className="flex items-baseline justify-between gap-2">
+          {/* Beside the content, the heading hangs above the column, so the
+              first card's top edge lines up with the main column's first
+              card rather than sitting a label lower (owner, 8 Dec). */}
+          <div className="flex items-baseline justify-between gap-2 min-[1440px]:absolute min-[1440px]:inset-x-0 min-[1440px]:bottom-full min-[1440px]:mb-3">
             <h2 id="needs-you-rail" className="hl-label">
               Needs you · {attention.length}
             </h2>

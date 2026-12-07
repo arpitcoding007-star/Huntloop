@@ -423,7 +423,7 @@
      slab one step up (.hl-slab), cards one more, chips one more. */
   --hl-slab: #1c1c1c;
   --hl-raised: #343434;
-  --hl-shadow-slab: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 16px 40px -26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --hl-shadow-slab: 0 16px 40px -26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --hl-panel: #1f1f1f;
   --hl-surface: #242424;
   --hl-surface-hover: #2a2a2a;
@@ -612,7 +612,7 @@
   --hl-canvas: #dfe3e7;      /* the stage: the ground under everything */
   --hl-slab: #eceef1;        /* the raised slab the work sits on */
   --hl-raised: #ffffff;      /* a chip or item lifted inside a card */
-  --hl-shadow-slab: 0 0 0 1px rgba(20, 28, 40, 0.05), 0 18px 44px -30px rgba(20, 28, 40, 0.16), 0 1px 3px rgba(20, 28, 40, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --hl-shadow-slab: 0 18px 44px -30px rgba(20, 28, 40, 0.16), 0 1px 3px rgba(20, 28, 40, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --hl-panel: #f7f8f9;       /* --card */
   --hl-surface: #f7f8f9;     /* --paper */
   --hl-surface-hover: #eceef1;
@@ -1457,58 +1457,97 @@ body {
    anchored to it, and the motion says where they went when dismissed.
    ========================================================================== */
 :root {
-  --hl-dock-h: 56px;
+  /* The bar's height, and the key's: a circle the bar's height (Dock.tsx). */
+  --hl-dock-h: 60px;
   --hl-dock-gap: 12px;
   --hl-safe-bottom: env(safe-area-inset-bottom, 0px);
-  /* The notch that rises behind the action key (Dock.tsx). */
-  --hl-dock-notch: 14px;
-  /* The bar's ends, and the lit tab's chip inside them: the chip sits
-     (56 - 48) / 2 = 4px in, so its corners are the bar's less 4px and follow
-     the same curve (concentric), not a tighter one. */
-  --hl-dock-radius: 20px;
-  --hl-dock-chip-radius: calc(var(--hl-dock-radius) - 4px);
-  --hl-dock-space: calc(var(--hl-dock-h) + var(--hl-dock-gap) + var(--hl-safe-bottom) + 22px);
+  --hl-dock-space: calc(var(--hl-dock-h) + var(--hl-dock-gap) + var(--hl-safe-bottom) + 16px);
   --hl-z-dock: 45;
   --hl-dock-surface: color-mix(in srgb, var(--hl-panel) 82%, transparent);
-  /* The dock's key, its badge and its glow: one saturated blue in both
+  /* The dock's count badge: one saturated blue in both
      themes (the dark theme's brand-vivid is a pale tint, too weak under white). */
   --hl-dock-key: #2f6bff;
 }
 
-/* The dock's material: the desktop rail's, a solid slab with a faint edge,
-   an inset top highlight and the modal shadow beneath. No blur: like the
-   rail, it is a solid object on the page, not a window onto it. It follows
-   the theme: a white slab with a dark hairline in light mode, the rail's
-   near-black slab with a light hairline in dark mode. Declared on the dock
-   itself so `--hl-surface` and the shadow resolve in its own theme. */
-[data-hl-dock] {
-  /* A grey a step darker than the white cards, so the bar never reads as
-     one more card (owner, 6 Dec). */
-  --hl-dock-glass: #e4e8ed;
-  --hl-dock-sheen: rgb(255 255 255 / 0.55);
-  --hl-dock-line: rgb(15 23 42 / 0.12);
-  --hl-dock-shadow: var(--hl-shadow-modal);
-  --hl-dock-glow: 0.22;
-  --hl-dock-key-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 24px -8px color-mix(in srgb, var(--hl-dock-key) 60%, transparent);
+/* Smoked glass: the phone dock's material, and the desktop rail's (owner,
+   8 Dec). The same in both themes. `hl-smoke` paints it without a blur:
+   the desktop rail sits over the plain stage, where a blur shows nothing,
+   and a backdrop-filter would make each capsule a stacking context that
+   paints over the rail's sliding chip. `hl-smoke-blur` adds the blur, for
+   things content scrolls under (the phone header's capsules). */
+:root {
+  /* Near-black and nearly opaque, so the icons read on any page (owner,
+     8 Dec: the lighter glass let busy pages wash them out). */
+  --hl-smoke-glass: rgb(20 20 23 / 0.9);
+  --hl-smoke-rim: rgb(255 255 255 / 0.12);
+  --hl-smoke-edge: rgb(255 255 255 / 0.08);
+  /* The section in use: the brand blue, lit, under a white icon. */
+  --hl-smoke-chip: rgb(47 107 255 / 0.9);
 }
-[data-theme="dark"] [data-hl-dock] {
-  --hl-dock-glass: var(--hl-surface);
-  --hl-dock-sheen: rgb(255 255 255 / 0.04);
-  --hl-dock-line: rgb(255 255 255 / 0.06);
-  --hl-dock-glow: 0.5;
-  --hl-dock-key-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px rgb(255 255 255 / 0.06), 0 10px 30px -6px color-mix(in srgb, var(--hl-dock-key) 85%, transparent);
+@utility hl-smoke {
+  background: var(--hl-smoke-glass);
+  box-shadow: inset 0 1px 0 var(--hl-smoke-rim), inset 0 0 0 1px var(--hl-smoke-edge), var(--hl-shadow-modal);
 }
 
-/* One material for the dock's three pieces. The top highlight is measured
-   from the bar's top edge, so the notch (which starts 14px higher) carries
-   it 14px further and the seams do not show. */
-.hl-dock-slab {
-  background: linear-gradient(to bottom, var(--hl-dock-sheen), transparent 18px), var(--hl-dock-glass);
+@utility hl-smoke-blur {
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
 }
-.hl-dock-slab.hl-dock-notch {
-  background: linear-gradient(to bottom, var(--hl-dock-sheen) 14px, transparent 32px), var(--hl-dock-glass);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 70' preserveAspectRatio='none'%3E%3Cpath d='M0 14C15 14 20 2 38 2H106C124 2 129 14 144 14V70H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 70' preserveAspectRatio='none'%3E%3Cpath d='M0 14C15 14 20 2 38 2H106C124 2 129 14 144 14V70H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+
+/* The dock's material: smoked glass, the same in both themes (owner,
+   8 Dec), so the bar stands off any page, light or dark; the page shows
+   through, blurred. Light icons on it, the lit tab on a lighter capsule.
+   · `--hl-dock-glass`   the bar and the action key, translucent
+   · `--hl-dock-ink`     an unlit icon; `--hl-dock-ink-on` the lit one and the key's
+   · `--hl-dock-chip`    the lit tab's capsule
+   · `--hl-dock-edge`    the hairline round both; `--hl-dock-rim` its brighter top
+   · `--hl-dock-ai-1..3` the colours the assistant's star turns through */
+[data-hl-dock] {
+  --hl-dock-glass: var(--hl-smoke-glass);
+  --hl-dock-rim: var(--hl-smoke-rim);
+  --hl-dock-edge: var(--hl-smoke-edge);
+  --hl-dock-ink: #c9c9d1;
+  --hl-dock-ink-on: #ffffff;
+  --hl-dock-chip: var(--hl-smoke-chip);
+  --hl-dock-shadow: 0 14px 32px -10px rgb(15 23 42 / 0.45), 0 3px 8px -2px rgb(15 23 42 / 0.2);
+  --hl-dock-ai-1: #7aa7ff;
+  --hl-dock-ai-2: #b79cff;
+  --hl-dock-ai-3: #ff8fd0;
+}
+[data-theme="dark"] [data-hl-dock] {
+  --hl-dock-shadow: 0 14px 32px -8px rgb(0 0 0 / 0.65), 0 3px 8px -2px rgb(0 0 0 / 0.45);
+}
+
+/* The bar and the key: the glass, its edge, a brighter one along its top,
+   and the shadow beneath. */
+.hl-dock-glass {
+  background: var(--hl-dock-glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+.hl-dock-rim {
+  box-shadow: inset 0 1px 0 var(--hl-dock-rim), inset 0 0 0 1px var(--hl-dock-edge), var(--hl-dock-shadow);
+}
+
+/* The assistant's star on the dock's key: its two gradient stops turn
+   through three colours, a third of a turn apart, so the sweep moves across
+   the star. Still under reduced motion. */
+@keyframes hl-ai-flow {
+  0%, 100% { stop-color: var(--hl-dock-ai-1); }
+  33% { stop-color: var(--hl-dock-ai-2); }
+  66% { stop-color: var(--hl-dock-ai-3); }
+}
+.hl-ai-flow {
+  --hl-ai-grad-from: var(--hl-dock-ai-1);
+  --hl-ai-grad-to: var(--hl-dock-ai-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hl-ai-flow stop {
+    animation: hl-ai-flow 4s linear infinite;
+  }
+  .hl-ai-flow stop:last-child {
+    animation-delay: -1.33s;
+  }
 }
 
 @keyframes hl-sheet-rise {
@@ -1556,8 +1595,8 @@ body {
    Below `lg`, inside the app (`.hl-app`, the shell's root), the product is a
    phone app and takes its own measures. The public site is not affected.
    · Type: reading text 15/22, the UI size with it; a section heading 18.
-   · Radius: a card that stays a card 14, a control 10. Sheets 20, dock 18
-     (their own). Never two rounded borders nested.
+   · Radius: a card that stays a card 14, a control 10. Sheets 20, the dock a
+     capsule (its own). Never two rounded borders nested.
    · Surfaces, dark: cards one clear step off the ground, with a hairline
      rather than a shadow (there is no room for a shadow to read on a phone).
    · Sections are flat: a `Card` is a heading and its content on the page,

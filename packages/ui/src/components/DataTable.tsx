@@ -142,6 +142,10 @@ export function DataTable<T>({
         // min-width:auto, which lets the 640px table widen its flex/grid
         // parent and scroll the whole page sideways instead of itself.
         "min-w-0 overflow-x-auto rounded-lg border border-line-subtle bg-surface",
+        /* It scrolls sideways only; the page scrolls down. Without this the
+           checkboxes' and chips' invisible tap areas (`hl-hit`), a few px
+           past the last row, made a one-row table scroll and grow a bar. */
+        "overflow-y-hidden",
         /* Below `sm` each row is a card of its own (see PHONE_* below), so
            the frame steps back and nothing scrolls sideways. */
         "@max-2xl:overflow-visible @max-2xl:rounded-none @max-2xl:border-0 @max-2xl:bg-transparent",

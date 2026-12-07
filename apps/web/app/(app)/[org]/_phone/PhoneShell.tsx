@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import {
   AssistantIcon,
+  BrandMark,
   Dock,
   Sheet,
   SheetRow,
@@ -31,11 +32,18 @@ import type { ResolvedDockAction } from "./dock-action";
 /* ── The header ────────────────────────────────────────────────────────── */
 
 /**
- * The phone's top bar (design/mobile/PLAN.md §3.1). On a top-level screen it
- * carries the workspace; on a pushed screen, the way back. The page's own
- * `h1` is the large title; once it scrolls under this bar, the bar shows
- * the title small and centred, with a hairline beneath. Search and the bell
- * on the right, 44px targets.
+ * The phone's top bar (design/mobile/PLAN.md §3.1), in the dock's material
+ * (owner, 8 Dec): two capsules of smoked glass floating over the page, no
+ * bar behind them and no line under it.
+ *
+ *  · Left, where you are. Home: the workspace, which is also its switcher.
+ *    A section's page: the mark and the section's name ("Discover"). Once
+ *    the page's `h1` scrolls under the bar, the name gives way to the page's
+ *    own title, rising in. A pushed screen: `‹ Parent`, the way back.
+ *  · Right, search and the bell, 44px targets, in one capsule.
+ *
+ * The capsules are `data-theme="dark"`, like the dock and the desktop rail,
+ * so their text and the switcher read light on the glass in both themes.
  */
 export function PhoneHeader({
   trail,
@@ -71,47 +79,50 @@ export function PhoneHeader({
   }, [pathname, trail]);
 
   const parent = trail?.ancestors.filter((a) => a.href).at(-1);
+  const section = trail?.section?.label;
+  /* What the left capsule says on a section's page: the section, then the
+     page once its heading has gone under the bar. */
+  const here = scrolled && title ? title : section;
+  const capsule = "hl-smoke hl-smoke-blur flex h-11 min-w-0 items-center rounded-full";
+
   return (
     <header
-      data-scrolled={scrolled ? "" : undefined}
       className={cn(
-        "relative z-(--hl-z-sticky) grid h-[calc(52px+env(safe-area-inset-top))] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 bg-slab/85 px-1.5 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden print:hidden",
-        "border-b border-transparent transition-colors duration-200 data-scrolled:border-line-subtle",
+        "relative z-(--hl-z-sticky) flex h-[calc(60px+env(safe-area-inset-top))] shrink-0 items-center justify-between gap-2 px-3 pt-[env(safe-area-inset-top)] lg:hidden print:hidden",
       )}
     >
-      <div className="flex min-w-0 items-center">
+      <div data-theme="dark" className="flex min-w-0 text-fg">
         {parent?.href ? (
           <Link
             href={parent.href}
-            className="hl-focusable hl-press flex h-11 min-w-0 items-center gap-0.5 rounded-tile pr-2 pl-1 text-lead text-brand-text"
+            className={cn(capsule, "hl-focusable hl-press gap-0.5 pr-4 pl-1.5 text-ui font-medium")}
           >
-            <ChevronLeft className="size-6 shrink-0" strokeWidth={1.75} />
-            <span className="truncate">{parent.label}</span>
+            <ChevronLeft className="size-5 shrink-0" strokeWidth={1.9} />
+            <span className="truncate">{scrolled && title ? title : parent.label}</span>
           </Link>
+        ) : section ? (
+          <div className={cn(capsule, "gap-2 pr-4 pl-3")}>
+            <BrandMark aria-hidden className="size-5 shrink-0" />
+            {/* Keyed, so each change of name rises in rather than snapping. */}
+            <span key={here} className="truncate text-ui font-semibold tracking-[-0.01em] motion-safe:animate-[hl-crumb-in_var(--hl-duration-base)_ease-out]">
+              {here}
+            </span>
+          </div>
         ) : (
-          <div className="min-w-0 pl-1">{workspace}</div>
+          <div className={cn(capsule, "pr-1 pl-1.5 [&_button]:h-9 [&_button]:rounded-full")}>{workspace}</div>
         )}
       </div>
-      <p
-        aria-hidden
-        className={cn(
-          "max-w-[46vw] truncate text-center text-lead font-semibold text-fg transition-[opacity,transform] duration-200",
-          scrolled ? "opacity-100" : "translate-y-1 opacity-0",
-        )}
-      >
-        {title}
-      </p>
-      <div className="flex items-center justify-end gap-0.5 pr-0.5">
+      <div data-theme="dark" className={cn(capsule, "shrink-0 gap-0.5 px-1 text-fg")}>
         <button
           type="button"
           onClick={onSearch}
           aria-label="Search or jump to"
           aria-haspopup="dialog"
-          className="hl-focusable hl-press flex size-11 items-center justify-center rounded-tile text-fg-secondary active:bg-hover"
+          className="hl-focusable hl-press flex size-9 items-center justify-center rounded-full text-fg-secondary active:bg-hover"
         >
-          <Search className="size-[21px]" strokeWidth={1.75} />
+          <Search className="size-5" strokeWidth={1.75} />
         </button>
-        <div className="[&_a]:size-11 [&_a]:rounded-tile [&_svg]:size-[21px]">{bell}</div>
+        <div className="[&_a]:size-9 [&_a]:rounded-full [&_button]:size-9 [&_button]:rounded-full [&_svg]:size-5">{bell}</div>
       </div>
     </header>
   );
