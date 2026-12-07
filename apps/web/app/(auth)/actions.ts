@@ -199,11 +199,20 @@ export async function confirmEmailLink(formData: FormData): Promise<void> {
   const next = safeNextPath(typeof formData.get("next") === "string" ? String(formData.get("next")) : null);
 
   const supabase = await client();
+  /* SEC-004: who this browser was signed in as before the link replaced it. */
+  const before = (await supabase.auth.getUser()).data.user?.id ?? null;
   const { error } = await supabase.auth.verifyOtp({ token_hash: link.tokenHash, type: link.type });
   if (error) {
     // The code only, as everywhere here.
     console.error("[auth] email link refused", error.code ?? "unknown", error.status ?? "");
     redirect("/login?error=invalid_link");
   }
-  redirect(await landingPath(supabase, next));
+  const landing = await landingPath(supabase, next);
+  /* Confirming a new address keeps the same account. Every other link signs
+     this browser in as whoever it was sent to, so it stops on a page that
+     says which account that is before anything else happens (SEC-004). */
+  if (link.type === "email_change") redirect(landing);
+  const after = (await supabase.auth.getUser()).data.user?.id ?? null;
+  const switched = before !== null && before !== after;
+  redirect(`/login/signed-in?next=${encodeURIComponent(landing)}${switched ? "&switched=1" : ""}`);
 }

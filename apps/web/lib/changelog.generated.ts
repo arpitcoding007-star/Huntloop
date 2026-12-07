@@ -33,6 +33,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Fixed",
         "entries": [
+          "**An emailed sign-in link says which account it signed you into.** Someone could send you a sign-in link for their own account, and one click on the real site put you in their workspace. After a link is used, a page now says \"You're signed in as …\", says when it replaced the account the browser was in before, and offers \"Not me, sign out\" before anything else. The link's own page warns when the browser is already signed in. Confirming a new address goes straight on. (SEC-004)",
           "**Evidence marks on the opportunity list are complete.** The list read evidence in batches that the database caps at 1000 rows without saying so, so a workspace with many claims per opportunity showed fewer fact, inference and unknown marks than it had. The batches are now read page by page until the end, and run together rather than one after another. (PERF-104)",
           "**Contacts search finds a full name.** Searching \"Jane Smith\" found nobody, because the whole phrase had to match the first name, the last name or the title on its own. Each word is now matched separately and every word must match, so a full name works, and so does a name with a title (\"Smith CTO\"). (UX-103)"
         ]
