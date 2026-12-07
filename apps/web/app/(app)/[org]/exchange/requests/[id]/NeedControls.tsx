@@ -51,7 +51,7 @@ export function NeedControls({
         </Field>
         <div className="flex flex-wrap gap-2">
           {status === "open" ? (
-            <Button size="sm" variant="secondary" icon={Pause} disabled={pending} onClick={() => act(() => updateNeedAction(org, needId, { status: "paused" }))}>
+            <Button size="sm" variant="neutral" icon={Pause} disabled={pending} onClick={() => act(() => updateNeedAction(org, needId, { status: "paused" }))}>
               Pause
             </Button>
           ) : (

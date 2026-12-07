@@ -23,7 +23,7 @@ export function ResearchThisButton({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-3">
         <Button
-          variant="secondary"
+          variant="neutral"
           size="sm"
           icon={RefreshCw}
           disabled={pending || queued}

@@ -691,7 +691,7 @@ export function OpportunityTable({
             action={
               filtered ? (
                 <Button
-                  variant="secondary"
+                  variant="neutral"
                   onClick={() => {
                     setQuery("");
                     setPriority("all");
@@ -712,7 +712,7 @@ export function OpportunityTable({
                     Research a company
                   </Button>
                   <Button
-                    variant="secondary"
+                    variant="neutral"
                     icon={Radar}
                     href={`/${org}/sources`}
                     linkComponent={Link}

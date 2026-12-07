@@ -24,7 +24,7 @@ export function SessionsCard({ org, live }: { org: string; live: boolean }) {
       />
       <CardBody className="space-y-3">
         <Button
-          variant="secondary"
+          variant="neutral"
           icon={LogOut}
           disabled={!live || pending}
           onClick={() =>

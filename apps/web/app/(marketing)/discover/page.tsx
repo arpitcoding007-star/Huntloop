@@ -76,7 +76,7 @@ export default async function DiscoverPage({
           <BrandLink href="/" />
           <div className="ml-auto flex items-center justify-end gap-3">
             <ThemeToggle />
-            <Button variant="secondary" size="sm" href="/login" linkComponent={Link}>
+            <Button look="site" variant="secondary" size="sm" href="/login" linkComponent={Link}>
               Sign in
             </Button>
           </div>
@@ -101,7 +101,7 @@ export default async function DiscoverPage({
               description={state.error ?? "Something went wrong reading that address."}
             />
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Button
+              <Button look="site"
                 variant="primary"
                 size="lg"
                 icon={ArrowRight}
@@ -209,7 +209,7 @@ export default async function DiscoverPage({
                     You won&rsquo;t retype any of this. It carries over.
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
-                    <Button
+                    <Button look="site"
                       variant="primary"
                       size="lg"
                       icon={ArrowRight}

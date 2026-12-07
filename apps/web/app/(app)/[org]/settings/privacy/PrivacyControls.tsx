@@ -146,7 +146,7 @@ function AboutPeople({
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            variant="secondary"
+            variant="neutral"
             icon={Download}
             onClick={() => run("export")}
             disabled={disabled || !email.trim()}
@@ -250,7 +250,7 @@ function AboutWorkspace({
       />
       <CardBody className="space-y-4">
         <Button
-          variant="secondary"
+          variant="neutral"
           icon={Download}
           disabled={!canAdmin || !live || pending}
           onClick={() => {

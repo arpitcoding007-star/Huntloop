@@ -494,7 +494,7 @@ export default async function DashboardPage({
             <RefreshButton variant="secondary" />
             <Button
               icon={Database}
-              variant="secondary"
+              variant="neutral"
               href={`/${org}/sources`}
               linkComponent={Link}
               className="@max-2xl:w-8 @max-2xl:px-0"

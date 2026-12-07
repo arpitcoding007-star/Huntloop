@@ -25,7 +25,7 @@ export function WhyNowButton({
   return (
     <div className="mt-3 space-y-2">
       <Button
-        variant="secondary"
+        variant="neutral"
         size="sm"
         icon={RefreshCw}
         disabled={pending}

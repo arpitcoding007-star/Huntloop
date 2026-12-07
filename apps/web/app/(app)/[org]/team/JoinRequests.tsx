@@ -77,7 +77,7 @@ export function JoinRequests({
               <div className="flex shrink-0 items-center gap-2">
                 <Button
                   size="sm"
-                  variant="secondary"
+                  variant="neutral"
                   icon={X}
                   disabled={pending}
                   onClick={() => decide(request.id, declineJoinAction)}

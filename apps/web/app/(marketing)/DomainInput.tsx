@@ -117,7 +117,7 @@ export function DomainInput({
             ].join(" ")}
           />
         </div>
-        <Button
+        <Button look="site"
           type="submit"
           variant="primary"
           size={size === "lg" ? "xl" : "md"}

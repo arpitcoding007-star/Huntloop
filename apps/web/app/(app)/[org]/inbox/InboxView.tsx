@@ -535,7 +535,7 @@ function MessageRow({
           {canWrite && !message.withdrawn && (
             <Button
               size="sm"
-              variant="secondary"
+              variant="neutral"
               icon={RefreshCw}
               disabled={pending}
               onClick={() =>
@@ -784,7 +784,7 @@ function DraftCard({
                 >
                   {pending ? "Approving…" : "Approve"}
                 </Button>
-                <Button size="sm" variant="secondary" icon={Pencil} disabled={pending} onClick={() => setMode("edit")}>
+                <Button size="sm" variant="neutral" icon={Pencil} disabled={pending} onClick={() => setMode("edit")}>
                   Edit
                 </Button>
                 {draft.aiGenerated && draft.campaign && (

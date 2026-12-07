@@ -16,7 +16,7 @@ export function HuntNowButton({ org }: { org: string }) {
     <>
       <Button
         icon={Radar}
-        variant="secondary"
+        variant="neutral"
         size="md"
         className="@max-2xl:w-8 @max-2xl:px-0"
         title="Hunt now"

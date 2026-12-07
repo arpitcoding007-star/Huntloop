@@ -102,12 +102,12 @@ export function ProfileForm({
                 </Button>
               )}
               {chosen ? (
-                <Button disabled={pending} onClick={() => setChosen(null)}>
+                <Button variant="ghost" disabled={pending} onClick={() => setChosen(null)}>
                   Cancel
                 </Button>
               ) : (
                 picture && (
-                  <Button
+                  <Button variant="neutral"
                     icon={Trash2}
                     disabled={!live || pending}
                     onClick={() =>

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Plus, Search, Trash2 } from "lucide-react";
+import { Check, Copy, Download, PenLine, Plus, Reply, Search, SquareArrowOutUpRight, SquarePlus, Trash2, ZoomIn, ZoomOut } from "lucide-react";
 import {
+  ButtonGroup,
+  SplitButton,
   Badge,
   Button,
   Card,
@@ -105,7 +107,7 @@ const SHADOWS: [string, string][] = [
 
 const SPACING = [1, 2, 3, 4, 5, 6, 8, 10, 12];
 
-const VARIANTS: ButtonVariant[] = ["primary", "secondary", "ghost", "danger", "destructive"];
+const VARIANTS: ButtonVariant[] = ["primary", "secondary", "neutral", "ghost", "danger", "destructive"];
 const SIZES: ButtonSize[] = ["sm", "md", "lg"];
 const BADGES: BadgeVariant[] = ["neutral", "brand", "ai", "success", "warning", "danger", "info"];
 const NOTES: NoteTone[] = ["neutral", "quiet", "info", "success", "warning", "danger"];
@@ -328,9 +330,60 @@ export function Foundations() {
                 Pending, with a reason
               </Button>
               <Button variant="secondary" disabled>
-                Saving…
+                Disabled
+              </Button>
+              <Button variant="primary" loading>
+                Saving
+              </Button>
+              <Button variant="secondary" icon={Download} loading>
+                Exporting
+              </Button>
+              <Button variant="ghost" aria-pressed>
+                Selected
+              </Button>
+              <Button variant="secondary" icon={Copy} done>
+                Copied
               </Button>
               <ConfirmButton icon={Trash2} label="Remove the example" confirmLabel="Remove" onConfirm={() => undefined} />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-4">
+              <span className="w-8 font-mono text-caption text-fg-muted">flow</span>
+              <Button variant="primary" size="lg" icon={Reply}>
+                Reply
+              </Button>
+              <Button variant="secondary" size="lg" icon={SquareArrowOutUpRight}>
+                Open
+              </Button>
+              <Button variant="ghost" size="lg" icon={SquarePlus}>
+                Log touch
+              </Button>
+              <Button variant="neutral" size="lg" icon={PenLine}>
+                Draft
+              </Button>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 pt-4">
+              <span className="w-8 font-mono text-caption text-fg-muted">join</span>
+              <ButtonGroup label="Zoom">
+                <Button variant="neutral" icon={ZoomOut} aria-label="Zoom out" />
+                <Button variant="neutral" icon={ZoomIn} aria-label="Zoom in" />
+              </ButtonGroup>
+              <SplitButton
+                variant="primary"
+                icon={PenLine}
+                menuLabel="More ways to draft"
+                items={[{ label: "Draft a follow-up" }, { label: "Draft in Spanish" }]}
+              >
+                Draft
+              </SplitButton>
+              <SplitButton
+                variant="secondary"
+                size="sm"
+                icon={Download}
+                menuLabel="More export formats"
+                items={[{ label: "CSV" }, { label: "JSON" }]}
+              >
+                Export
+              </SplitButton>
             </div>
           </CardBody>
         </Card>

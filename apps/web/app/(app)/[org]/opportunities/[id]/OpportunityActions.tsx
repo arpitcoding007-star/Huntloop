@@ -97,7 +97,7 @@ export function OpportunityActions({
   return (
     <>
       <Button
-        variant="secondary"
+        variant="neutral"
         icon={UserPlus}
         onClick={() => toggle("assign")}
       >
@@ -122,14 +122,14 @@ export function OpportunityActions({
           product can receive, and a control they have to hunt for is one they
           use once. */}
       <Button
-        variant="secondary"
+        variant="neutral"
         icon={ThumbsDown}
         onClick={() => toggle("disagree")}
       >
         Disagree
       </Button>
       {!closed && (
-        <Button variant="secondary" icon={Ban} onClick={() => toggle("not-fit")}>
+        <Button variant="neutral" icon={Ban} onClick={() => toggle("not-fit")}>
           Not a fit
         </Button>
       )}

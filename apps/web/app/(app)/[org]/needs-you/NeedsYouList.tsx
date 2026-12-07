@@ -377,19 +377,12 @@ function ItemCard({
         </dl>
       )}
 
-      {/* Phone (AUDIT §4): the one action full width, Log touch and Draft as two
-          equal buttons under it. */}
-      <div className="mt-2.5 flex flex-wrap gap-1.5 max-lg:grid max-lg:grid-cols-2" data-primary>
-        {/* Full width in the dashboard's narrow rail and on a phone; its own
-            width beside the other actions in the queue's wide cards, where a
-            600px "Reply" bar outweighed the item it acts on. */}
-        <Button
-          size="sm"
-          variant="primary"
-          href={item.href}
-          linkComponent={Link}
-          className={compact ? "flex-1 max-lg:col-span-2" : "flex-1 max-lg:col-span-2 @2xl:min-w-28 @2xl:flex-none"}
-        >
+      {/* One row, each action at its own width, ranked by fill: the action
+          in blue, Log touch with no fill, Draft in grey. A full-width "Reply"
+          bar outweighed the item it acts on, on a phone as much as in the
+          queue's wide cards. */}
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5" data-primary>
+        <Button size="sm" variant="primary" href={item.href} linkComponent={Link} className="min-w-16">
           {item.actionLabel}
         </Button>
         {canWrite && reachable && opportunityHref && (
@@ -407,7 +400,7 @@ function ItemCard({
                 the box — not sent. Opening a page should not spend money. */}
             <Button
               size="sm"
-              variant="ghost"
+              variant="neutral"
               icon={PenLine}
               href={`${opportunityHref}?ask=write#ask`}
               linkComponent={Link}

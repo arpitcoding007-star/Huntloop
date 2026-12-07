@@ -15,7 +15,7 @@ export function ExportButton({ org }: { org: string }) {
     <div className="flex flex-wrap items-center gap-3">
       <Button
         size="sm"
-        variant="secondary"
+        variant="neutral"
         icon={Download}
         disabled={pending}
         pending={pending ? "Preparing…" : undefined}

@@ -99,7 +99,7 @@ export function TwoStepCard({ org, authenticators, live }: { org: string; authen
                         />
                       )}
                     </Field>
-                    <Button
+                    <Button variant="danger"
                       icon={Trash2}
                       disabled={pending || !code.trim()}
                       onClick={() =>

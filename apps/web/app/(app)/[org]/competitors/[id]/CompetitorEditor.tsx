@@ -81,7 +81,7 @@ export function CompetitorEditor({
           </p>
           {canSpend && competitor.status === "active" && (
             <Button
-              variant="secondary"
+              variant="neutral"
               icon={RefreshCw}
               disabled={pending || demo || !competitor.domain || Boolean(competitor.researchRequestedAt)}
               onClick={() => run(() => requestCompetitorResearchAction(org, competitor.id))}

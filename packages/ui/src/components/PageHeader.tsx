@@ -55,14 +55,10 @@ export function PageHeader({ title, badges, description, meta, align = "end", ac
       {/* `min-w-0 max-w-full`: a flex item's minimum is its content, so a wide
           control here (Performance's period switcher) pushed the header past a
           375px screen instead of scrolling in its own frame.
-          On a phone the actions are one full-width row under the title: icon
-          buttons keep their size and the primary takes the rest, so the row
-          ends on the page's edge instead of wrapping wherever it runs out.
-          `flex-1` lets the primary shrink, and on a phone the 44px touch floor
-          replaced the usual "no smaller than its content": tokens.css keeps
-          it at its label's width (`page-actions`, ML-41). */}
+          On a phone the actions wrap under the title at their own width: a
+          primary stretched across the screen shouted louder than the page. */}
       {actions && (
-        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 @max-2xl:w-full @max-2xl:[&_[data-variant=primary]]:flex-1" data-slot="page-actions">
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2" data-slot="page-actions">
           {actions}
         </div>
       )}

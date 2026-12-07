@@ -9,6 +9,8 @@ export { Button } from "./components/Button";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/Button";
 export { IconButton } from "./components/IconButton";
 export type { IconButtonProps } from "./components/IconButton";
+export { ButtonGroup, SplitButton } from "./components/ButtonGroup";
+export type { ButtonGroupProps, SplitButtonProps } from "./components/ButtonGroup";
 export { ConfirmButton } from "./components/ConfirmButton";
 export { ScrollRegion } from "./components/ScrollRegion";
 export type { ConfirmButtonProps } from "./components/ConfirmButton";

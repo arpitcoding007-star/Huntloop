@@ -22,7 +22,7 @@ export function FindForm({ next, cta }: { next: string; cta: string }) {
       <Field label="What do you need?" hint="For example: “200 NVIDIA H100 GPUs delivered to Munich this quarter”.">
         {(p) => <Textarea {...p} rows={3} value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} />}
       </Field>
-      <Button type="submit" variant="primary" size="lg" icon={ArrowRight} disabled={text.trim().length < 3}>
+      <Button look="site" type="submit" variant="primary" size="lg" icon={ArrowRight} disabled={text.trim().length < 3}>
         {cta}
       </Button>
       <p className="text-caption leading-normal text-fg-muted">

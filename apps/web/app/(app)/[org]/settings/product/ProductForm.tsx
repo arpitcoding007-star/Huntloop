@@ -165,7 +165,7 @@ export function ProductForm({
                 )}
               </Field>
               <Button
-                variant="secondary"
+                variant="neutral"
                 icon={Globe}
                 onClick={draft}
                 disabled={drafting || pending}

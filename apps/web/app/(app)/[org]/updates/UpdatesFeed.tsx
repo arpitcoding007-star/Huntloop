@@ -64,7 +64,7 @@ export function UpdatesFeed({
           {items.length === 0 ? "" : unread ? `${unread} unread` : "All read"}
         </p>
         {!archived && unread > 0 && (
-          <Button size="sm" variant="secondary" onClick={() => read(null)} disabled={pending}>
+          <Button size="sm" variant="neutral" onClick={() => read(null)} disabled={pending}>
             Mark all read
           </Button>
         )}

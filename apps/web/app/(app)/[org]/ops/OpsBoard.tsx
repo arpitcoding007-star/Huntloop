@@ -400,7 +400,7 @@ function RetryButton({
     <>
       <Button
         size="sm"
-        variant="secondary"
+        variant="neutral"
         icon={RotateCcw}
         disabled={pending}
         onClick={() =>

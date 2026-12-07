@@ -140,7 +140,7 @@ export function YouManager({
               onClick={() => run(() => setLearningPausedAction(org, !learning.learningPaused))}>
               {learning.learningPaused ? "Resume learning" : "Pause learning"}
             </Button>
-            <Button size="sm" variant="secondary" icon={Download} disabled={!live || pending}
+            <Button size="sm" variant="neutral" icon={Download} disabled={!live || pending}
               onClick={() => {
                 setResult(null);
                 start(async () => {

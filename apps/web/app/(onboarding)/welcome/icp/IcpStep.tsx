@@ -754,7 +754,7 @@ export function IcpStep({
           /* Development only — see DEV_BYPASS above. Skips this screen's
              completeness gate, not the server's schema: the save below is the
              same action, validated the same way. */
-          <Button variant="secondary" size="lg" disabled={saving} onClick={save}>
+          <Button variant="neutral" size="lg" disabled={saving} onClick={save}>
             Continue anyway (dev)
           </Button>
         )}

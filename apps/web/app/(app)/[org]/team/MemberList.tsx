@@ -303,7 +303,7 @@ function IssuedLink({ url, email, emailed = false }: { url: string; email: strin
         </code>
         <Button
           size="sm"
-          variant="secondary"
+          variant="neutral"
           icon={Copy}
           done={copied}
           doneNote={url.replace(/^https?:\/\//, "")}

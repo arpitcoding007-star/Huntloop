@@ -135,7 +135,7 @@ export function ErrorState({
       }
       action={
         onRetry && (
-          <Button variant="secondary" icon={RefreshCw} onClick={onRetry}>
+          <Button variant="neutral" icon={RefreshCw} onClick={onRetry}>
             Try again
           </Button>
         )

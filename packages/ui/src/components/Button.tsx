@@ -1,14 +1,20 @@
-import type { ButtonHTMLAttributes, ComponentType, ReactNode } from "react";
-import { Check } from "lucide-react";
+import type { ButtonHTMLAttributes, ComponentType, ReactNode, Ref } from "react";
+import { Check, LoaderCircle } from "lucide-react";
 import { cn, cnOverride } from "../utils/cn";
 import { Anchor, type LinkComponent } from "../utils/link";
 
 /**
- * `destructive` is the solid red of an armed two-step control (board 04,
- * "Click again to revoke") — the one place a red fill is the resting look.
- * Everything else that removes uses the `danger` tint.
+ * The app's actions, by how much they ask for (docs/product/button-system.md):
+ *
+ * - `primary`     solid blue. The one thing this screen is for; one per view.
+ * - `secondary`   blue tint. A real action beside the primary, or the lead
+ *                 action where a solid fill would shout (a card, a row).
+ * - `neutral`     grey tint. Tools and toggles: Filters, Export, a menu.
+ * - `ghost`       no fill until hovered. Tertiary: Cancel, Log touch, an icon.
+ * - `danger`      red tint. Removes something, asked first elsewhere.
+ * - `destructive` solid red. Only the armed second step (ConfirmButton).
  */
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "dashed" | "danger" | "destructive";
+export type ButtonVariant = "primary" | "secondary" | "neutral" | "ghost" | "danger" | "destructive";
 /** `xl` is the marketing-page CTA size; the app never uses it. */
 export type ButtonSize = "sm" | "md" | "lg" | "xl";
 
@@ -62,9 +68,82 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    * link that just went to the clipboard.
    */
   doneNote?: string;
+  /**
+   * Working on it. A spinner takes the icon's place (or sits over the
+   * label, which keeps its width), clicks are ignored and the button says
+   * it is busy. For a form's pending submit, a save, a send.
+   */
+  loading?: boolean;
+  /**
+   * The marketing site's buttons: the gel primary, the outline secondary,
+   * the larger CTA sizes. Kept as they were; the app's system is the default.
+   */
+  look?: "app" | "site";
+  /** The button element: a Menu trigger needs it to place the menu. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
+/* ── The app's buttons ─────────────────────────────────────────────────
+   Flat fills from --hl-btn-* (tokens.css): no border, no glow, no shadow.
+   Hierarchy is the fill alone: solid blue, blue tint, grey tint, nothing.
+   Disabled, every filled variant drops to the same quiet grey with muted
+   ink, so a control that cannot act never looks like it is asking. */
+const OFF = "disabled:bg-(--hl-btn-off) disabled:text-fg-muted aria-disabled:bg-(--hl-btn-off) aria-disabled:text-fg-muted";
 const VARIANTS: Record<ButtonVariant, string> = {
+  primary: cn(
+    "bg-(--hl-btn-primary) text-(--hl-btn-primary-ink) hover:bg-(--hl-btn-primary-hover) active:bg-(--hl-btn-primary-active)",
+    OFF,
+  ),
+  secondary: cn(
+    "bg-(--hl-btn-tint) text-(--hl-btn-tint-ink) hover:bg-(--hl-btn-tint-hover) active:bg-(--hl-btn-tint-active)",
+    OFF,
+  ),
+  neutral: cn(
+    "bg-(--hl-btn-neutral) text-fg hover:bg-(--hl-btn-neutral-hover) active:bg-(--hl-btn-neutral-active)",
+    /* An open menu's trigger stays pressed while the menu is up. */
+    "aria-expanded:bg-(--hl-btn-neutral-active)",
+    OFF,
+  ),
+  ghost: cn(
+    "bg-transparent text-fg-secondary hover:bg-(--hl-btn-quiet-hover) hover:text-fg active:bg-(--hl-btn-quiet-active)",
+    "aria-expanded:bg-(--hl-btn-quiet-active) aria-expanded:text-fg",
+    "disabled:text-fg-muted aria-disabled:text-fg-muted",
+  ),
+  danger: cn(
+    "bg-(--hl-btn-danger) text-danger-text hover:bg-(--hl-btn-danger-hover) active:bg-(--hl-btn-danger-active)",
+    OFF,
+  ),
+  /* White on #C22F36 is 5.6:1; in dark the fill is the brighter #EF4444,
+     where the ink is the inverse (#111, 5.5:1). */
+  destructive: "bg-danger text-fg-inverse font-semibold hover:bg-danger-text active:bg-danger-text",
+};
+
+/* Selected: a toggle that is on (aria-pressed) wears the blue tint, whatever
+   it rests as. The primary is never a toggle. */
+const SELECTED =
+  "aria-pressed:bg-(--hl-btn-tint) aria-pressed:text-(--hl-btn-tint-ink) aria-pressed:hover:bg-(--hl-btn-tint-hover)";
+
+/* Heights 28 / 32 / 40 for a mouse; a step up on a phone (32 / 36 / 44),
+   where tokens.css also grows the hit area to 44. The radius follows the
+   height: 8 on the small one, the control radius (10) from 32 up, so a
+   button and the input beside it match. */
+const SIZES: Record<ButtonSize, string> = {
+  sm: "h-7 gap-1.5 rounded-control-sm px-2.5 text-caption pointer-coarse:max-lg:h-8 pointer-coarse:max-lg:px-3",
+  md: "h-8 gap-1.5 rounded-control px-3 text-ui pointer-coarse:max-lg:h-9 pointer-coarse:max-lg:px-3.5",
+  lg: "h-10 gap-2 rounded-control px-4 text-ui pointer-coarse:max-lg:h-11",
+  xl: "h-11 gap-2 rounded-control px-5 text-ui",
+};
+const ICON_ONLY: Record<ButtonSize, string> = {
+  sm: "w-7 px-0 pointer-coarse:max-lg:w-8 pointer-coarse:max-lg:px-0",
+  md: "w-8 px-0 pointer-coarse:max-lg:w-9 pointer-coarse:max-lg:px-0",
+  lg: "w-10 px-0 pointer-coarse:max-lg:w-11 pointer-coarse:max-lg:px-0",
+  xl: "w-11 px-0",
+};
+/* The glyph: 14 beside a small label, 16 otherwise, 18 on the large one. */
+const GLYPH: Record<ButtonSize, string> = { sm: "size-3.5", md: "size-4", lg: "size-[18px]", xl: "size-[18px]" };
+
+/* ── The marketing site's buttons, unchanged ─────────────────────────── */
+const SITE_VARIANTS: Record<ButtonVariant, string> = {
   /* The one amber fill: brand ink on the brand (10.4:1 dark, 5.4:1 light).
      Disabled, it drops to a neutral fill rather than a faded amber: a
      control that cannot act is not asking for anything, and half-opacity
@@ -78,10 +157,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
      amber nav wash, which spent the accent on a pointer passing by. */
   secondary:
     "bg-surface text-fg border border-line shadow-raised hover:bg-hover active:bg-surface-active",
-  /* The reference's "Open run log": a dashed hairline on the ground, no
-     fill, no lift. It reads as a link that has been given a shape. */
-  dashed:
-    "bg-transparent text-fg border border-dashed border-line-control hover:bg-hover active:bg-surface-active",
+  neutral:
+    "bg-surface text-fg border border-line shadow-raised hover:bg-hover active:bg-surface-active",
   ghost:
     "bg-transparent text-fg border border-transparent hover:bg-hover active:bg-surface-active",
   // Hover fills with --hl-danger, so the label flips to the inverse ink:
@@ -96,7 +173,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
     "bg-danger text-fg-inverse border border-transparent font-semibold hover:bg-danger-text active:bg-danger-text",
 };
 
-const SIZES: Record<ButtonSize, string> = {
+const SITE_SIZES: Record<ButtonSize, string> = {
   /* 28px for a mouse; 32px where the primary pointer is a finger. Two hundred
      of these sit in list rows and card headers, where 28px is right for a
      cursor and small for a thumb. Only the touch case grows, so a desktop
@@ -114,7 +191,7 @@ const SIZES: Record<ButtonSize, string> = {
    nested ternary this replaces, which silently gave `xl` the `md` width
    the moment `xl` was added — the failure mode of a ternary chain with a
    default branch. */
-const ICON_ONLY: Record<ButtonSize, string> = {
+const SITE_ICON_ONLY: Record<ButtonSize, string> = {
   sm: "w-7 px-0 pointer-coarse:w-8 pointer-coarse:px-0",
   md: "w-8 px-0",
   lg: "w-[42px] px-0",
@@ -132,43 +209,65 @@ export function Button({
   linkComponent: Link = Anchor,
   done = false,
   doneNote,
+  loading = false,
+  look = "app",
   onClick,
   ...rest
 }: ButtonProps) {
   const iconOnly = !children;
+  const site = look === "site";
   /* Layered with `cnOverride`, each layer winning over the one before: the
-     base, then the size (`lg` has its own radius), then the icon-only shape
-     (no horizontal padding), then the variant, then the caller. Joined with
-     `cn` they collided — an icon-only button carried `px-3` and `px-0`, and
-     a large one `rounded-md` and its 12px radius, and CSS order decided. */
+     base, then the size, then the icon-only shape (no horizontal padding),
+     then the variant, then the caller. Joined with `cn` they collided — an
+     icon-only button carried `px-3` and `px-0`, and CSS order decided. */
   const base = cn(
-    "hl-focusable inline-flex shrink-0 items-center justify-center rounded-control font-medium whitespace-nowrap",
+    "hl-focusable inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap",
+    site ? "rounded-control" : "relative select-none",
     /* tokens.css: colours ease, the press springs (gives fast, returns
        with a small overshoot). Off under reduced motion. */
     "hl-press",
-    /* Primary repaints itself neutral when disabled (VARIANTS) and stays
-       fully opaque so its label is legible; the rest fade. No
-       pointer-events-none: a `pending` button explains itself on hover. */
-    "disabled:cursor-not-allowed disabled:opacity-50 data-[variant=primary]:disabled:opacity-100",
-    // The aria-disabled twin of the line above. Both are needed: `disabled`
-    // is still the right answer for a control that is momentarily busy, and
-    // `pending` is the right answer for one that has nothing to do yet.
-    "aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[variant=primary]:aria-disabled:opacity-100",
+    /* No pointer-events-none: a `pending` button explains itself on hover. */
+    "disabled:cursor-not-allowed aria-disabled:cursor-not-allowed",
+    /* The site's primary repaints itself neutral when disabled and stays
+       opaque so its label is legible; the rest fade. In the app every
+       filled variant repaints (OFF), so only the ghost needs to fade. */
+    site
+      ? "disabled:opacity-50 aria-disabled:opacity-50 data-[variant=primary]:disabled:opacity-100 data-[variant=primary]:aria-disabled:opacity-100"
+      : "data-[variant=ghost]:disabled:opacity-60 data-[variant=ghost]:aria-disabled:opacity-60",
+    loading && "cursor-progress",
   );
-  const sized = cnOverride(cnOverride(base, SIZES[size]), iconOnly ? ICON_ONLY[size] : undefined);
+  const sized = cnOverride(
+    cnOverride(base, (site ? SITE_SIZES : SIZES)[size]),
+    iconOnly ? (site ? SITE_ICON_ONLY : ICON_ONLY)[size] : undefined,
+  );
   const classes = cnOverride(
-    cn(sized, VARIANTS[variant], done && "hl-done border-transparent bg-done text-done-ink hover:bg-done active:bg-done"),
+    cn(
+      sized,
+      site ? SITE_VARIANTS[variant] : cn(VARIANTS[variant], variant !== "primary" && SELECTED),
+      done && "hl-done border-transparent bg-done text-done-ink hover:bg-done active:bg-done",
+    ),
     className,
   );
+  const glyph = site ? "size-4" : iconOnly && size === "sm" ? "size-4" : GLYPH[size];
+  /* With no icon to swap, the spinner sits over the label and the label
+     goes invisible, so the button keeps its width while it works. */
+  const overlaySpinner = loading && !Icon && !done;
 
   const content = (
     <>
       {done ? (
-        <Check aria-hidden className="size-4 shrink-0" strokeWidth={2.25} />
+        <Check aria-hidden className={cn(glyph, "shrink-0")} strokeWidth={2.25} />
+      ) : loading && Icon ? (
+        <LoaderCircle aria-hidden className={cn(glyph, "shrink-0 animate-spin")} strokeWidth={2} />
       ) : (
-        Icon && <Icon className="size-4 shrink-0" strokeWidth={1.75} />
+        Icon && <Icon className={cn(glyph, "shrink-0")} strokeWidth={1.75} />
       )}
-      {children}
+      {overlaySpinner ? <span className="invisible contents">{children}</span> : children}
+      {overlaySpinner && (
+        <span aria-hidden className="absolute inset-0 flex items-center justify-center">
+          <LoaderCircle className={cn(glyph, "animate-spin")} strokeWidth={2} />
+        </span>
+      )}
       {done && doneNote && (
         <span
           aria-hidden
@@ -185,9 +284,13 @@ export function Button({
   // never both meaningful — a link that goes somewhere is not pending.
   if (href && !pending) {
     return (
-      <Link href={href} data-variant={variant}
-      data-icon-only={iconOnly ? "" : undefined}
-      className={classes}>
+      <Link
+        href={href}
+        data-variant={variant}
+        data-icon-only={iconOnly ? "" : undefined}
+        data-hl-button={site ? undefined : ""}
+        className={classes}
+      >
         {content}
       </Link>
     );
@@ -198,6 +301,7 @@ export function Button({
       type="button"
       {...rest}
       aria-disabled={pending ? true : undefined}
+      aria-busy={loading || undefined}
       /* Exposed as the accessible description rather than folded into the
          name, so the control still announces as "Draft outreach" and the
          reason follows it. */
@@ -215,9 +319,10 @@ export function Button({
          nothing to prevent: a pending button has no behaviour by definition,
          and `type="button"` never submits a surrounding form.
       */
-      onClick={pending ? undefined : onClick}
+      onClick={pending || loading ? undefined : onClick}
       data-variant={variant}
       data-icon-only={iconOnly ? "" : undefined}
+      data-hl-button={site ? undefined : ""}
       className={classes}
     >
       {content}

@@ -100,6 +100,7 @@ export function Composer({
             icon={Send}
             aria-label={busy ? "Thinking" : "Send"}
             disabled={busy || !value.trim()}
+            loading={busy}
             onClick={onSend}
             pending={blocked}
             className="size-8"

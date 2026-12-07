@@ -223,7 +223,7 @@ export function Analyzer({
             onChange={(e) => setUrl(e.target.value)}
             aria-label="Company website"
             placeholder="https://company.com"
-            className="hl-focusable h-[42px] w-full rounded-callout border border-line bg-field pr-3 pl-9 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
+            className="hl-focusable h-10 w-full rounded-control border border-line bg-field pr-3 pl-9 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
           />
         </div>
         <Button

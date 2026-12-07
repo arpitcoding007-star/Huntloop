@@ -28,7 +28,7 @@ export function RemoveForm() {
         <Field label="Your company's domain" hint="The domain you control, like acme.com." error={proof && !proof.ok ? proof.error : undefined}>
           {(p) => <Input {...p} value={domain} maxLength={253} placeholder="acme.com" disabled={pending} onChange={(e) => setDomain(e.target.value)} />}
         </Field>
-        <Button type="submit" variant="secondary" disabled={pending || domain.trim().length < 4}>
+        <Button look="site" type="submit" variant="secondary" disabled={pending || domain.trim().length < 4}>
           {pending && !proof ? "Working…" : "Show me how to prove it"}
         </Button>
       </form>
@@ -53,7 +53,7 @@ export function RemoveForm() {
             <p className="text-caption text-fg-muted">Containing</p>
             <code className="block break-all rounded-md bg-well px-3 py-2 text-caption text-fg">{proof.fileBody}</code>
           </div>
-          <Button
+          <Button look="site"
             variant="primary"
             disabled={pending}
             onClick={() => start(async () => setDone(await finishRemoval(proof.domain)))}

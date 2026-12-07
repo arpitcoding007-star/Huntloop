@@ -37,7 +37,7 @@ export default async function MemoryPage({
         title="Memory"
         description={<>Standing instructions, and what Huntloop has concluded</>}
         actions={
-          <Button variant="secondary" icon={SlidersHorizontal} href={`/${org}/memory/settings`} linkComponent={Link}>
+          <Button variant="neutral" icon={SlidersHorizontal} href={`/${org}/memory/settings`} linkComponent={Link}>
             Memory settings
           </Button>
         }

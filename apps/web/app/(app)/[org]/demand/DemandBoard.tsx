@@ -66,7 +66,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
       <div className="flex flex-wrap items-center gap-3">
         {canWrite && (
           <Button
-            variant="secondary"
+            variant="neutral"
             icon={RefreshCw}
             disabled={pending || demand.unthemedCount === 0 || Boolean(demand.requestedAt)}
             onClick={() =>

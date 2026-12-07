@@ -165,7 +165,7 @@ export function SourceManager({
                 (engineDriven ? (
                   <Button
                     icon={RefreshCw}
-                    variant="secondary"
+                    variant="neutral"
                     disabled={scanning || monitored.length === 0}
                     onClick={() =>
                       startScan(async () => {
@@ -198,7 +198,7 @@ export function SourceManager({
                 ) : (
                   <Button
                     icon={RefreshCw}
-                    variant="secondary"
+                    variant="neutral"
                     pending={
                       engineRunning
                         ? "CRON_SECRET is set, so /api/jobs/tick would accept a caller, but nothing has called it and no job has ever run here. A queued scan would sit in the queue. Connect Inngest, or point a scheduler at it."
@@ -655,7 +655,7 @@ function RecommendationActions({
     <div className="flex items-center gap-2">
       <Button
         size="sm"
-        variant="secondary"
+        variant="neutral"
         disabled={pending}
         onClick={() =>
           start(async () => {

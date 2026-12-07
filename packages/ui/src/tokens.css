@@ -192,6 +192,8 @@
   /* Buttons, inputs, chips, menu items and icon tiles. One token, so the
      shape of every control is a one-line decision. */
   --hl-radius-control: 10px;
+  /* A 28px button: 8 keeps the same curve the 10 gives a 32-40px one. */
+  --hl-radius-control-sm: 8px;
 
   /* ── Density ─────────────────────────────────────────────────────────── */
   --hl-row-height: 44px;
@@ -518,6 +520,31 @@
   --hl-done: #4ade80;
   --hl-done-ink: #052e16;
 
+  /* ── Buttons (the app; the marketing site keeps --hl-action above).
+     Flat fills, no glow and no edge: the fill is the whole signal.
+       primary  #3460D4  white 5.6:1, and 3.3:1 against the canvas, so the
+                         shape itself passes the 3:1 for controls
+       tint     blue at 18%, ink #B9CBF3 at 8.8:1 (7.9:1 on hover)
+       neutral  white at 7%, the page's own ink
+       quiet    the hover of a borderless action */
+  --hl-btn-primary: #3460d4;
+  --hl-btn-primary-hover: color-mix(in srgb, #3460d4 90%, #ffffff);
+  --hl-btn-primary-active: color-mix(in srgb, #3460d4 82%, #0b0b0d);
+  --hl-btn-primary-ink: #ffffff;
+  --hl-btn-tint: rgb(84 122 214 / 0.18);
+  --hl-btn-tint-hover: rgb(84 122 214 / 0.26);
+  --hl-btn-tint-active: rgb(84 122 214 / 0.34);
+  --hl-btn-tint-ink: #b9cbf3;
+  --hl-btn-neutral: rgb(255 255 255 / 0.07);
+  --hl-btn-neutral-hover: rgb(255 255 255 / 0.1);
+  --hl-btn-neutral-active: rgb(255 255 255 / 0.14);
+  --hl-btn-quiet-hover: rgb(255 255 255 / 0.06);
+  --hl-btn-quiet-active: rgb(255 255 255 / 0.1);
+  --hl-btn-danger: color-mix(in srgb, var(--hl-danger) 16%, transparent);
+  --hl-btn-danger-hover: color-mix(in srgb, var(--hl-danger) 24%, transparent);
+  --hl-btn-danger-active: color-mix(in srgb, var(--hl-danger) 32%, transparent);
+  --hl-btn-off: rgb(255 255 255 / 0.05);
+
   /* ── Brand mark — the target dot. */
   --hl-mark-dot: #6e9bff;
 
@@ -717,6 +744,26 @@
   /* A finished action: deep green with white ink, 7:1. */
   --hl-done: #0a6743;
   --hl-done-ink: #ffffff;
+
+  /* ── Buttons (the app). primary #1F58F0 white 5.7:1; tint #E8EEFD with
+     ink #1D4FC0 6.2:1 (5.4:1 at its pressed #D3DFFB); neutral ink 16:1. */
+  --hl-btn-primary: #1f58f0;
+  --hl-btn-primary-hover: color-mix(in srgb, #1f58f0 90%, #0a0b0c);
+  --hl-btn-primary-active: color-mix(in srgb, #1f58f0 80%, #0a0b0c);
+  --hl-btn-primary-ink: #ffffff;
+  --hl-btn-tint: #e8eefd;
+  --hl-btn-tint-hover: #dfe8fc;
+  --hl-btn-tint-active: #d3dffb;
+  --hl-btn-tint-ink: #1d4fc0;
+  --hl-btn-neutral: rgb(10 11 12 / 0.055);
+  --hl-btn-neutral-hover: rgb(10 11 12 / 0.085);
+  --hl-btn-neutral-active: rgb(10 11 12 / 0.12);
+  --hl-btn-quiet-hover: rgb(10 11 12 / 0.05);
+  --hl-btn-quiet-active: rgb(10 11 12 / 0.085);
+  --hl-btn-danger: color-mix(in srgb, var(--hl-danger) 10%, transparent);
+  --hl-btn-danger-hover: color-mix(in srgb, var(--hl-danger) 16%, transparent);
+  --hl-btn-danger-active: color-mix(in srgb, var(--hl-danger) 22%, transparent);
+  --hl-btn-off: rgb(10 11 12 / 0.04);
 
   /* ── Status ──────────────────────────────────────────────────────────── */
   --hl-success: #2e9e67;          /* --pos */
@@ -1700,19 +1747,18 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
    tablet with a mouse do not move. The invisible `hl-hit` box grows to 44 too,
    centred on the control, for small controls that keep their look. */
 @media (max-width: 1023.98px) and (pointer: coarse) {
-  /* A button whose label hides on a phone is icon-only there, so the width
-     floor applies to every button; one with a visible label is wider anyway. */
-  .hl-app :is(button, a)[data-variant] {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  /* But a floor replaces flexbox's own "no smaller than the content", so a
-     button that may shrink (the page header's primary is `flex-1` on a
-     phone) shrank below its label: "Add to campaign" was 116px around 126px
-     of text and spilled past the page edge (ML-41). That primary always has
-     a visible label, so its label is its floor. */
-  .hl-app [data-slot="page-actions"] [data-variant="primary"] {
-    min-width: max-content;
+  /* Buttons grow a step on a phone (Button.tsx: 32 / 36 / 44) and the
+     rest of the 44px target is an invisible box around them, so a row of
+     small actions keeps its look and still takes a thumb. Not while a done
+     burst is using the same pseudo-element. */
+  .hl-app [data-hl-button]:not(.hl-done)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
   }
   .hl-app .hl-hit::after {
     inset: auto;
