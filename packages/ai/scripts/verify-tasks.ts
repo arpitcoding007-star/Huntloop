@@ -2917,6 +2917,14 @@ console.log("\nAI-101 — what reaches the API carries no keyword structured out
   );
 }
 
+console.log("\nAI-107 — every task leaves room for thinking, which shares max_tokens with the answer");
+{
+  const FLOOR = 2_000;
+  const tasks = [researchCompany, inferPreferences, classifyIntake, explainMatch, intakeTurn, explainWhyNow, salesAgent, workspaceAssistant, explainPerformance, summarizeCompetitor, draftScoringRules, draftIcp];
+  const low = tasks.filter((t) => t.maxTokens < FLOOR).map((t) => `${t.name}=${t.maxTokens}`);
+  expect(`no task on a thinking model asks for fewer than ${FLOOR} tokens`, low.length === 0, low.join(", "));
+}
+
 console.log("\nAI-105 — model spend is held before a call and settled with what it cost");
 {
   const meterFor = (answer: (fn: string, args: Record<string, unknown>) => { data: unknown; error: { message: string; code?: string } | null }, options = { internal: true, failOpen: true }) => {

@@ -66,7 +66,10 @@ Rules you must follow:
 export const summarizeCompetitor: LLMTask<SummarizeCompetitorInput, CompetitorSummaryNarrative> = {
   name: "summarize_competitor",
   prompt: PROMPT,
-  maxTokens: 900,
+  /* AI-107: thinking cannot be turned off on Sonnet 5.5 and shares this
+     budget with the answer; 900 left no room and failed, billed. Streaming
+     means an unused ceiling costs nothing. */
+  maxTokens: 4_000,
 
   schema: (input) => {
     if (input.facts.length < 2) {
