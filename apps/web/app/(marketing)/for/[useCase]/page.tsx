@@ -103,7 +103,7 @@ export default async function UseCasePage({
             Huntloop drafts yours from your website and shows which sentence
             each line came from. This is the shape it aims for.
           </p>
-          <dl className="mt-5 divide-y divide-line-subtle rounded-lg border border-line-subtle bg-panel">
+          <dl className="mt-5 rounded-lg border border-line-subtle bg-panel">
             {useCase.profile.map((row) => (
               <div key={row.label} className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-3">
                 <dt className="w-40 shrink-0 text-caption font-medium tracking-label text-fg-muted uppercase">

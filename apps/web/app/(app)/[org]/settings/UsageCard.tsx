@@ -31,7 +31,7 @@ export function UsageCard({ rows, planName }: { rows: UsageRow[]; planName: stri
             limit is reached, that action is refused until the count resets or the plan changes.
           </p>
         )}
-        <dl className="divide-y divide-line-subtle">
+        <dl>
           {rows.map((r) => {
             const level = usageLevel(r.used, r.limit, r.readable);
             const badge = level === "near" || level === "at" || level === "unknown" ? BADGE[level] : null;

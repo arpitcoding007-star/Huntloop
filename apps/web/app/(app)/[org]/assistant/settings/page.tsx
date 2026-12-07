@@ -50,7 +50,7 @@ export default async function AssistantSettingsPage({ params }: { params: Promis
                 <th scope="col" className="px-4 py-2.5">As abilities arrive</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line-subtle">
+            <tbody>
               {POLICY.map((p) => (
                 <tr key={p.action}>
                   <th scope="row" className="px-4 py-2.5 font-medium text-fg">{p.action}</th>

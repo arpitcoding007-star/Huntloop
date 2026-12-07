@@ -96,7 +96,7 @@ export default async function PeoplePage({
                   <th scope="col" className="px-4 py-2.5">Reach</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line-subtle">
+              <tbody>
                 {data.rows.map((p) => (
                   <tr key={p.id} className="hover:bg-hover">
                     <td className="px-4 py-2.5">

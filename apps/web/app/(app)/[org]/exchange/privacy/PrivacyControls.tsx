@@ -31,7 +31,7 @@ export function PrivacyControls({
     <>
       <Card>
         <CardHeader title="Your requests" description="Change who may see each one." />
-        <div className="mt-3 divide-y divide-line-subtle">
+        <div className="mt-3">
           {needs.length === 0 ? (
             <p className="py-2 text-ui text-fg-muted">You have not filed any requests.</p>
           ) : (

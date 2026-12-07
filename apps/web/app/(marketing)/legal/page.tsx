@@ -10,7 +10,7 @@ import { LegalPage } from "./LegalPage";
 export default function LegalIndexPage() {
   return (
     <LegalPage title="Legal" updated="6 December 2026">
-      <ul className="divide-y divide-line-subtle border-y border-line-subtle">
+      <ul>
         {LEGAL_PAGES.map((p) => (
           <li key={p.path} className="py-4">
             <Link href={p.path} className="hl-focusable rounded-sm text-body font-medium text-fg hover:text-brand-text">

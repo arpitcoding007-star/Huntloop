@@ -46,7 +46,7 @@ export function DimensionOutcomes({ dimensions }: { dimensions: Dimension[] }) {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-line-subtle">
+            <tbody>
               {dimensions.map((d) => (
                 <tr key={d.key} data-dimension={d.key}>
                   <th scope="row" className="py-2 pr-3 font-medium text-fg">{d.label}</th>

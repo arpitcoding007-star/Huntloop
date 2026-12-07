@@ -88,7 +88,7 @@ export default async function ComparePage({ params }: { params: Promise<{ org: s
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line-subtle">
+              <tbody>
                 {rows.map(([label, value]) => (
                   <tr key={label}>
                     <th scope="row" className="sticky left-0 bg-surface p-3 font-normal text-fg-muted">

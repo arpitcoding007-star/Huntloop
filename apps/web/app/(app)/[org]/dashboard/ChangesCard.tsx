@@ -56,7 +56,7 @@ export function ChangesCard({
           {stat(changes.replies, "reply received", "replies received", "replies", `/${org}/needs-you`)}
         </div>
         {changes.recent.length > 0 && (
-          <ul className="divide-y divide-line-subtle border-t border-line-subtle px-card">
+          <ul className="px-card">
             {changes.recent.map((r, i) => (
               <li key={`${r.company}-${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5">
                 {r.companyId ? (

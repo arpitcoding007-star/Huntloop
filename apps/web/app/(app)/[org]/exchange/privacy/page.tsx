@@ -85,7 +85,7 @@ export default async function ExchangePrivacyPage({ params }: { params: Promise<
                     <th className="py-1 font-semibold">When</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line-subtle">
+                <tbody>
                   {reveals.map((r) => (
                     <tr key={`${r.needId}-${r.viewer}-${r.day}-${r.what}`}>
                       <td className="max-w-[260px] truncate py-2 pr-3 text-fg">{r.needSummary ?? "A removed request"}</td>

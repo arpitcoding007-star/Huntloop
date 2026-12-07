@@ -84,7 +84,7 @@ export default async function ComparePage({
               </thead>
               <tbody>
                 {approach.rows.map((row) => (
-                  <tr key={row.question} className="border-b border-line-subtle align-top">
+                  <tr key={row.question} className="align-top">
                     <th
                       scope="row"
                       className="py-3 pr-4 text-ui font-medium text-fg"

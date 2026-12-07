@@ -49,7 +49,7 @@ export function CompanionCard() {
         title="Companion"
         description="The little character in the corner. Click it for help with the page you are on. Changes apply at once in this browser."
       />
-      <CardBody className="divide-y divide-line-subtle py-0">
+      <CardBody className="py-0">
         <div className="flex flex-wrap items-center justify-between gap-3 py-4">
           <div className="min-w-0">
             <p id="companion-on" className="text-ui font-medium text-fg">Show the companion</p>

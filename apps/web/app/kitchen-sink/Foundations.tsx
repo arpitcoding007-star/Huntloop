@@ -213,7 +213,7 @@ export function Foundations() {
         <Card>
           <CardHeader title="Type scale" description="Outfit, with Geist Mono for labels. Size utilities set font size only; line height stays with the element." />
           <CardBody>
-            <dl className="divide-y divide-line-subtle">
+            <dl>
               {TYPE.map(([cls, px, role]) => (
                 <div key={cls} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-2 sm:grid-cols-[140px_minmax(0,1fr)_auto]">
                   <dt className="font-mono text-caption text-fg-muted max-sm:col-span-2">{cls}</dt>

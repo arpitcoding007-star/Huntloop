@@ -65,7 +65,7 @@ export default async function SendingRulesPage({ params }: { params: Promise<{ o
 
       <section className="rounded-lg border border-line-subtle bg-surface">
         <h2 className="border-b border-line-subtle px-4 py-3 text-ui font-semibold text-fg">Your rules</h2>
-        <ul className="divide-y divide-line-subtle">
+        <ul>
           {rules.map((r) => (
             <li key={r.title} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">

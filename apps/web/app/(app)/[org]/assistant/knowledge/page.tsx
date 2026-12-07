@@ -44,7 +44,7 @@ export default async function BusinessKnowledgePage({ params }: { params: Promis
               </Note>
             </div>
           ) : (
-            <ul className="divide-y divide-line-subtle">
+            <ul>
               {products.map((p) => (
                 <li key={p.id} className="px-4 py-3">
                   <p className="text-ui font-medium text-fg">{p.name}</p>
@@ -78,7 +78,7 @@ export default async function BusinessKnowledgePage({ params }: { params: Promis
               <Note>No customer profile yet. Huntloop suggests one from what you sell.</Note>
             </div>
           ) : (
-            <ul className="divide-y divide-line-subtle">
+            <ul>
               {icps.map((i) => (
                 <li key={i.id} className="px-4 py-3">
                   <p className="flex items-center gap-2 text-ui font-medium text-fg">

@@ -182,7 +182,7 @@ export default function PrivacyPolicyPage() {
             </thead>
             <tbody>
               {PROCESSORS.map((p) => (
-                <tr key={p.name} className="border-b border-line-subtle align-top">
+                <tr key={p.name} className="align-top">
                   <th scope="row" className="py-2.5 pr-3 font-medium text-fg-secondary">
                     {p.name}
                   </th>
@@ -243,7 +243,7 @@ export default function PrivacyPolicyPage() {
             </thead>
             <tbody>
               {COOKIES.map((c) => (
-                <tr key={c.name} className="border-b border-line-subtle align-top">
+                <tr key={c.name} className="align-top">
                   <th scope="row" className="py-2.5 pr-3 font-mono text-caption font-normal text-fg-secondary">
                     {c.name}
                   </th>

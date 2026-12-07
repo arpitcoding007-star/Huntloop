@@ -127,7 +127,7 @@ function SegmentRow({
 }) {
   return (
     <>
-      <tr className="border-b border-line-subtle last:border-0">
+      <tr>
         <td className="py-2 pr-3">
           <button
             type="button"
@@ -157,7 +157,7 @@ function SegmentRow({
         <td className="hl-tabular py-2 text-right text-fg-secondary">{s.won}</td>
       </tr>
       {expanded && (
-        <tr className="border-b border-line-subtle">
+        <tr>
           <td colSpan={6} className="pb-3 pl-5">
             <ul className="flex flex-wrap gap-x-3 gap-y-1">
               {s.companies.map((c) => (

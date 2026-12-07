@@ -202,7 +202,7 @@ function EditProject({
           {pickable.length === 0 ? (
             <p className="mt-1 text-caption text-fg-muted">Everyone else here is an owner or admin, and they see every project.</p>
           ) : (
-            <ul className="mt-2 divide-y divide-line-subtle">
+            <ul className="mt-2">
               {pickable.map((t) => (
                 <li key={t.userId}>
                   <label className="flex min-h-10 cursor-pointer items-center gap-3 py-1.5">
@@ -396,7 +396,7 @@ export function ProjectsManager({
           description="Switch between them from the top bar. Lists, the pipeline, campaigns and the assistant follow the project you're working in, and new work goes into it."
         />
         <CardBody className="py-0">
-          <ul className="divide-y divide-line-subtle">
+          <ul>
             {projects.map((p) => (
               <ProjectRow
                 key={p.id}

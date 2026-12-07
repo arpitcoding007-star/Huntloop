@@ -82,7 +82,7 @@ export default async function MailboxesPage({ params }: { params: Promise<{ org:
             </header>
 
             {report && (
-              <ul className="divide-y divide-line-subtle">
+              <ul>
                 {CHECKS.map((c) => {
                   const ok = passed(report, c.key);
                   return (

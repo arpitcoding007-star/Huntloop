@@ -42,7 +42,7 @@ export function ActivationCard({ summary }: { summary: ActivationSummary }) {
             of a phone's screen for five facts. */}
         <ol
           aria-label="Steps of the loop"
-          className="grid divide-y divide-line-subtle @md:grid-cols-3 @md:gap-2 @md:divide-y-0 @3xl:grid-cols-5"
+          className="grid @md:grid-cols-3 @md:gap-2 @3xl:grid-cols-5"
         >
           {steps.map((s) => {
             const done = s.at !== null;

@@ -271,7 +271,7 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
             {guide.faqs.length > 0 && (
               <section aria-label="Common questions" className="px-4 pt-3 pb-1">
                 <h2 className="text-micro font-medium tracking-wide text-fg-muted uppercase">Common questions</h2>
-                <ul className="mt-1 divide-y divide-line-subtle">
+                <ul className="mt-1">
                   {guide.faqs.map((f) => (
                     <li key={f.q}>
                       <details className="group py-2">

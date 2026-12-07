@@ -57,7 +57,7 @@ export function MergeReview({
         />
         <CardBody>
           <FormMessage result={message} />
-          <ul className="divide-y divide-[var(--border)]">
+          <ul>
             {open.map((c) => (
               <li key={c.id} className="flex flex-col gap-3 py-4 @3xl:flex-row @3xl:items-center @3xl:justify-between">
                 <div className="min-w-0">

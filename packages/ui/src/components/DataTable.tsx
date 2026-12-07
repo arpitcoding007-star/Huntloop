@@ -68,13 +68,13 @@ export interface DataTableProps<T> {
 /* ── The phone layout ────────────────────────────────────────────────────
    A 640px table on a 343px screen is a table you scroll sideways one column
    at a time and never see a whole row of. Below `sm` the same markup is
-   restyled as a stack of rows between hairlines (design/mobile/PLAN.md §6:
+   restyled as a stack of rows set apart by spacing (design/mobile/PLAN.md §6:
    no boxes on a phone): the first column is the row's title, the rest sit
    in two columns under it, each with its header as a small label.
    One DOM for both layouts, so selection, row actions, sorting state and
    the tests see exactly one table. */
 const PHONE_CARD =
-  "@max-2xl:relative @max-2xl:border-0 @max-2xl:border-b @max-2xl:border-line-subtle @max-2xl:px-0.5 @max-2xl:py-3.5";
+  "@max-2xl:relative @max-2xl:rounded-sm @max-2xl:px-2 @max-2xl:py-3.5";
 const PHONE_CELL = "@max-2xl:block @max-2xl:h-auto @max-2xl:min-w-0 @max-2xl:p-0 @max-2xl:text-left";
 const PHONE_TITLE = "@max-2xl:col-span-2 @max-2xl:text-body @max-2xl:font-medium @max-2xl:text-fg";
 const PHONE_LABELLED =
@@ -230,10 +230,10 @@ export function DataTable<T>({
           </tr>
         </thead>
 
-        <tbody className="@max-2xl:flex @max-2xl:flex-col @max-2xl:border-t @max-2xl:border-line-subtle">
+        <tbody className="@max-2xl:flex @max-2xl:flex-col @max-2xl:gap-1">
           {loading &&
             Array.from({ length: 5 }).map((_, i) => (
-              <tr key={`sk-${i}`} className={cn("border-b border-line-subtle", PHONE_CARD, "@max-2xl:block @max-2xl:space-y-2")}>
+              <tr key={`sk-${i}`} className={cn(PHONE_CARD, "@max-2xl:block @max-2xl:space-y-2")}>
                 {selectable && <td className="pr-1 pl-card @max-2xl:hidden" />}
                 {columns.map((col) => (
                   <td key={col.key} className="h-10 px-card @max-2xl:block @max-2xl:h-4 @max-2xl:p-0">
@@ -284,7 +284,7 @@ export function DataTable<T>({
                       : undefined
                   }
                   className={cn(
-                    "border-b border-line-subtle transition-colors duration-(--hl-duration-fast) last:border-b-0",
+                    "transition-colors duration-(--hl-duration-fast)",
                     PHONE_CARD,
                     "@max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:gap-x-4 @max-2xl:gap-y-2.5",
                     isSelected ? "bg-nav-active" : "hover:bg-hover",

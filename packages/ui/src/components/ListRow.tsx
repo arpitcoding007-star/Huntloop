@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 import { cn } from "../utils/cn";
 
 /**
- * A divided list inside a card (design-system roadmap item 2): the
- * `Card flush` + `divide-y` pattern ten screens built by hand, each with its
+ * A list inside a card (design-system roadmap item 2): the
+ * `Card flush` list pattern ten screens built by hand, each with its
  * own row padding. `inset` puts the rows at the card inset, for a flush card;
  * leave it off inside `CardBody`, which already carries it.
  */
 export function List({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
   return (
-    <ul aria-label={label} className={cn("divide-y divide-line-subtle", className)}>
+    <ul aria-label={label} className={className}>
       {children}
     </ul>
   );

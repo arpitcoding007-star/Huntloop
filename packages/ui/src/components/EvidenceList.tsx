@@ -70,7 +70,7 @@ export function EvidenceList({ items, now, className }: EvidenceListProps) {
       {items.map((item, i) => (
         <li
           key={`${item.claim}-${i}`}
-          className="flex flex-col gap-2 border-b border-line-subtle py-3 first:pt-0 last:border-b-0 last:pb-0"
+          className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0"
         >
           <div className="flex flex-wrap items-center gap-2">
             <ClaimBadge kind={item.kind} confidence={item.confidence} />

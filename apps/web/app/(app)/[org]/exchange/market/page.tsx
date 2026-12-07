@@ -71,7 +71,7 @@ export default async function MarketDemandPage({ params }: { params: Promise<{ o
                     <th className="py-1 text-right font-semibold">Ready to buy</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line-subtle">
+                <tbody>
                   {rows.map((r) => (
                     <tr key={r.region}>
                       <td className="py-2 pr-3 text-fg">{r.region}</td>

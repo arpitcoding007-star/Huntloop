@@ -235,7 +235,8 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 * A card built from `CardHeader` + `CardBody` takes its inset from those parts. A card with its own markup pads itself. A card mixing both stays padded, and its header drops its own inset.
 * `flush` is for tables and lists that own their row insets, which use `px-card`.
 * `CardHeader` actions wrap under the title on a phone.
-* One level of card only. Inside a card, use a `Note`, a divider or a `Well`, never another card and never a hand-built bordered box. An `EmptyState` inside a card drops its own frame automatically.
+* One level of card only. Inside a card, use a `Note`, spacing or a `Well`, never another card and never a hand-built bordered box.
+* No divider lines between list rows or panes. Rows are set apart by spacing, a tone change (hover, selected) or a raised card. A table keeps the one rule under its header row. The `DS-09` audit check enforces this. An `EmptyState` inside a card drops its own frame automatically.
 
 **Well.** A tinted box inside a card: `bg-well`, no border, the compact inset, the control radius (concentric with the card). `tone="danger"` for a destructive zone in a settings card. Use it for figure pairs, sequence steps, a persona block, a message in a thread. Selectable rows inside a card are wells too, with `bg-brand-surface` when selected. A well only ever sits inside a card: on the page ground it is the ground's own value and vanishes. Choice tiles that are controls (Getting started, the colour-vision picker, onboarding objectives) keep their border, because the border is the control's edge.
 

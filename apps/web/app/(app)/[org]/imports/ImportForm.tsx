@@ -305,7 +305,7 @@ function Preview({ preview }: { preview: PreviewData }) {
                 </thead>
                 <tbody>
                   {preview.rows.slice(0, MAX_PREVIEW).map((row, i) => (
-                    <tr key={i} className="border-b border-line-subtle last:border-0">
+                    <tr key={i}>
                       {preview.headers.map((h) => (
                         <td key={h} className="truncate px-2 py-1.5 text-fg-secondary">
                           {row[h]}

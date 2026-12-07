@@ -1743,6 +1743,16 @@ function check(phase, id, title, ok, sev, detail) {
     /(?<![\w-])(?:[a-z-]+:)*(?:bg|text|border|ring|fill|stroke|divide|outline|from|via|to)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}(?![\w-])/g,
     "use the semantic tokens (bg-surface, text-fg-muted, bg-brand, text-danger-text…)",
   );
+  /* DS-09 (UX-101). No divider lines between list rows: rows are set apart
+     by spacing, a tone change or a raised card. A table's header rule stays;
+     a rule under each body row (a keyed <tr>, or one that drops its rule on
+     the last row) does not. */
+  rule(
+    "DS-09",
+    "List and table rows have no divider lines",
+    /(?<![\w-])(?:[\w@-]+:)*divide-y(?![\w-])|last:border-(?:b-)?0(?![\w-])|<tr key=[^>]*\bborder-b\b/g,
+    "separate rows with spacing, a tone change or a raised card",
+  );
 }
 
 /* ── Report ─────────────────────────────────────────────────────────────── */

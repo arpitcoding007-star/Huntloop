@@ -50,7 +50,7 @@ export default async function SavedListsPage({ params }: { params: Promise<{ org
           .map((g) => (
             <section key={g.title} aria-label={g.title} className="rounded-lg border border-line-subtle bg-surface">
               <h2 className="border-b border-line-subtle px-4 py-3 text-ui font-semibold text-fg">{g.title}</h2>
-              <ul className="divide-y divide-line-subtle">
+              <ul>
                 {g.views.map((v) => (
                   <li key={v.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
                     <span className="text-ui text-fg">{v.name}</span>

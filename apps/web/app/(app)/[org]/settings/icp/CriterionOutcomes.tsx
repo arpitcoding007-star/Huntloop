@@ -29,7 +29,7 @@ export function CriterionOutcomes({ view }: { view: IcpOutcomesView }) {
                 <th scope="col" className="py-2 pr-3 font-medium">Win rate</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line-subtle">
+            <tbody>
               {view.rows.map((r) => (
                 <tr key={`${r.criterion}-${r.value}`}>
                   <th scope="row" className="py-2 pr-3 font-normal">

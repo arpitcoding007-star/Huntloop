@@ -83,7 +83,7 @@ export function LegalTable({
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-b border-line-subtle align-top">
+            <tr key={i} className="align-top">
               {row.map((cell, j) =>
                 j === 0 ? (
                   <th key={j} scope="row" className="py-2.5 pr-4 font-medium text-fg-secondary">

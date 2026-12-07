@@ -67,7 +67,7 @@ export default async function ActivityLogPage({
       {entries.length > 0 && (
         <Card>
           <CardBody className="p-0">
-            <ol aria-label="Activity, newest first" className="divide-y divide-line-subtle">
+            <ol aria-label="Activity, newest first">
               {entries.map((entry) => (
                 <li key={entry.id} className="flex flex-col gap-1 px-4 py-3 @2xl:flex-row @2xl:items-baseline @2xl:gap-4">
                   <time

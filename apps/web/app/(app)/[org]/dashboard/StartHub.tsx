@@ -163,7 +163,7 @@ export function StartHub({
           {actions.length > 0 && (
             <div>
               <h3 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Start with</h3>
-              <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3 max-lg:gap-0 max-lg:divide-y max-lg:divide-line-subtle max-lg:border-y max-lg:border-line-subtle">
+              <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3 max-lg:gap-0">
                 {actions.map((a, i) => (
                   <li key={a.key}>
                     <Link

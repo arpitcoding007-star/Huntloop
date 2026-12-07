@@ -87,7 +87,7 @@ export default async function SettingsOverviewPage({ params }: { params: Promise
       {attention.length > 0 ? (
         <section aria-label="Needs attention" className="rounded-lg border border-warning-border bg-warning-surface">
           <h2 className="px-4 pt-3 text-ui font-semibold text-fg">Needs attention</h2>
-          <ul className="divide-y divide-warning-border">
+          <ul>
             {attention.map((a) => (
               <li key={a.text} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
                 <span className="min-w-0 flex-1 text-ui text-fg-secondary">{a.text}</span>

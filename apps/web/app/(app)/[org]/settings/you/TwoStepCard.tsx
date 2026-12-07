@@ -76,7 +76,7 @@ export function TwoStepCard({ org, authenticators, live }: { org: string; authen
       />
       <CardBody className="space-y-4">
         {on && (
-          <ul className="divide-y divide-line-subtle">
+          <ul>
             {list.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 py-2.5 first:pt-0 last:pb-0">
                 <ShieldCheck aria-hidden className="size-4 shrink-0 text-brand-text" strokeWidth={1.75} />
