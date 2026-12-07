@@ -1,0 +1,371 @@
+/**
+ * Web-reading plan, phases 1–3 (docs/decisions/web-reading.md): robots.txt,
+ * per-host pacing, Markdown, PDFs and whole-site reads. No network: every
+ * request goes through `setWebFetcherForTests`.
+ */
+import { deflateSync } from "node:zlib";
+import { FetchRefused, type FetchedPage, type FetchOptions } from "../../src/fetch.ts";
+import { HANDLERS } from "../../src/registry.ts";
+import { OrgScope } from "../../src/scope.ts";
+import { htmlToMarkdown } from "../../src/web/markdown.ts";
+import { paced, resetPacing, setPacingSleepForTests } from "../../src/web/pace.ts";
+import { extractDocument, readPage, setWebFetcherForTests } from "../../src/web/read.ts";
+import { assertRobotsAllow, clearRobotsCache, isAllowed, parseRobots, RobotsRefused } from "../../src/web/robots.ts";
+import { readSite, scorePath, type SiteCache, type SitePage } from "../../src/web/site.ts";
+import { ORG_A, expect, expectEqual, fakeClient } from "./harness.ts";
+
+/* ── A fake web ─────────────────────────────────────────────────────────── */
+
+type Answer = { status?: number; type?: string; body?: string; bytes?: Uint8Array; url?: string };
+function fakeWeb(pages: Record<string, Answer>) {
+  const requested: string[] = [];
+  const fetcher = async (url: string, options: FetchOptions = {}): Promise<FetchedPage> => {
+    requested.push(url);
+    const answer = pages[url];
+    if (!answer) throw new FetchRefused(`${new URL(url).host} answered 404.`, false, 404);
+    const status = answer.status ?? 200;
+    if (status >= 400) throw new FetchRefused(`${new URL(url).host} answered ${status}.`, status >= 500, status);
+    const body = answer.body ?? "";
+    return {
+      url: answer.url ?? url,
+      status,
+      contentType: answer.type ?? "text/html; charset=utf-8",
+      body,
+      truncated: false,
+      ...(options.keepBytes ? { bytes: answer.bytes ?? new TextEncoder().encode(body) } : {}),
+    };
+  };
+  return { fetcher, requested };
+}
+
+const waits: number[] = [];
+setPacingSleepForTests(async (ms) => {
+  waits.push(ms);
+});
+
+console.log("\nrobots.txt — RFC 9309, the way the plan says to read it");
+
+{
+  const rules = parseRobots(`
+    # comments and blank lines are ignored
+    User-agent: *
+    Disallow: /private
+    Allow: /private/press$
+    Disallow: /*.pdf$
+    Disallow: /search?*q=
+    Crawl-delay: 2
+
+    User-agent: OtherBot
+    Disallow: /
+
+    Sitemap: https://acme.co/sitemap.xml
+  `);
+  expect("an unlisted path is allowed", isAllowed(rules, "/pricing"));
+  expect("a disallowed prefix is refused", !isAllowed(rules, "/private/team"));
+  expect("the longer Allow wins over the shorter Disallow", isAllowed(rules, "/private/press"));
+  expect("$ anchors the end: /private/press/old is still refused", !isAllowed(rules, "/private/press/old"));
+  expect("* matches any run: a PDF anywhere is refused", !isAllowed(rules, "/files/2026/deck.pdf"));
+  expect("…but only at the end ($)", isAllowed(rules, "/files/deck.pdf.html"));
+  expect("the query string counts", !isAllowed(rules, "/search?page=2&q=x") && isAllowed(rules, "/search?page=2"));
+  expectEqual("Crawl-delay is read", rules.crawlDelay, 2);
+  expectEqual("Sitemap lines are collected wherever they sit", rules.sitemaps, ["https://acme.co/sitemap.xml"]);
+
+  const own = parseRobots("User-agent: *\nDisallow: /\n\nUser-agent: HuntloopBot\nDisallow: /admin\n");
+  expect("a group naming HuntloopBot replaces the * group", isAllowed(own, "/pricing") && !isAllowed(own, "/admin"));
+  const merged = parseRobots("User-agent: huntloopbot\nDisallow: /a\n\nUser-agent: HUNTLOOPBOT\nDisallow: /b\n");
+  expect("groups for the same agent merge, case-insensitively", !isAllowed(merged, "/a") && !isAllowed(merged, "/b"));
+  const shared = parseRobots("User-agent: OtherBot\nUser-agent: *\nDisallow: /x\n");
+  expect("consecutive User-agent lines share one group", !isAllowed(shared, "/x"));
+  expect("an empty Disallow disallows nothing", isAllowed(parseRobots("User-agent: *\nDisallow:\n"), "/anything"));
+  expect("a tie between Allow and Disallow goes to Allow", isAllowed(parseRobots("User-agent: *\nDisallow: /page\nAllow: /page\n"), "/page"));
+  expectEqual("Crawl-delay is capped at 30 s", parseRobots("User-agent: *\nCrawl-delay: 86400\n").crawlDelay, 30);
+  expect("percent-encoding is compared fairly", !isAllowed(parseRobots("User-agent: *\nDisallow: /caf%c3%a9\n"), "/café"));
+
+  clearRobotsCache();
+  const web = fakeWeb({
+    "https://acme.co/robots.txt": { type: "text/plain", body: "User-agent: *\nDisallow: /internal\n" },
+    "https://down.example/robots.txt": { status: 503 },
+  });
+  let refused: unknown = null;
+  try {
+    await assertRobotsAllow("https://acme.co/internal/plan", web.fetcher);
+  } catch (e) {
+    refused = e;
+  }
+  expect(
+    "a disallowed page is refused, permanently, in words the user can act on",
+    refused instanceof RobotsRefused && !refused.retryable && /robots\.txt/.test(refused.message),
+    refused,
+  );
+  await assertRobotsAllow("https://acme.co/pricing", web.fetcher);
+  await assertRobotsAllow("https://acme.co/about", web.fetcher);
+  expectEqual("robots.txt is fetched once per origin, then cached", web.requested.filter((u) => u.endsWith("/robots.txt")).length, 1);
+  const missing = await assertRobotsAllow("https://none.example/page", web.fetcher).then(() => true, () => false);
+  expect("a robots.txt that 404s means no rules", missing);
+  let down: unknown = null;
+  try {
+    await assertRobotsAllow("https://down.example/page", web.fetcher);
+  } catch (e) {
+    down = e;
+  }
+  expect("a robots.txt that 503s refuses for now, retryably", down instanceof RobotsRefused && down.retryable, down);
+}
+
+console.log("\npacing — one request per host at a time, a second apart or the site's Crawl-delay");
+
+{
+  resetPacing();
+  waits.length = 0;
+  const order: string[] = [];
+  await Promise.all([
+    paced("acme.co", null, async () => void order.push("a1")),
+    paced("acme.co", null, async () => void order.push("a2")),
+    paced("other.co", 5, async () => void order.push("o1")),
+  ]);
+  expectEqual("requests to one host run in order", order.filter((x) => x.startsWith("a")), ["a1", "a2"]);
+  expect("each holds its host for at least a second", waits.filter((w) => w === 1000).length >= 2, waits);
+  expect("a Crawl-delay longer than a second is honoured", waits.includes(5000), waits);
+
+  let inFlight = 0;
+  let maxInFlight = 0;
+  resetPacing();
+  await Promise.all(
+    [1, 2, 3].map(() =>
+      paced("busy.co", null, async () => {
+        inFlight++;
+        maxInFlight = Math.max(maxInFlight, inFlight);
+        await new Promise((r) => setTimeout(r, 5));
+        inFlight--;
+      }),
+    ),
+  );
+  expectEqual("never two at once on one host", maxInFlight, 1);
+}
+
+console.log("\nMarkdown — the page's content kept, its furniture dropped");
+
+{
+  const marketing = htmlToMarkdown(
+    `<html><head><title>Acme</title></head><body>
+      <header><a href="/">Acme</a><nav><a href="/pricing">Pricing</a></nav></header>
+      <div class="cookie-banner">We use cookies. <button>Accept</button></div>
+      <h1>Ship faster with Acme</h1>
+      <p>Acme helps <strong>platform teams</strong> deploy &amp; roll back in seconds.</p>
+      <ul><li>Zero-downtime deploys</li><li>Audit log<ul><li>Exportable</li></ul></li></ul>
+      <a href="/demo">Book a demo</a>
+      <footer>© 2026 Acme · <a href="/privacy">Privacy</a></footer>
+      <script>track()</script>
+    </body></html>`,
+    "https://acme.co/",
+  );
+  expectEqual(
+    "a marketing page: heading, prose, nested list and link kept; header, nav, cookie banner, footer and script dropped",
+    marketing,
+    [
+      "# Ship faster with Acme",
+      "",
+      "Acme helps **platform teams** deploy & roll back in seconds.",
+      "",
+      "- Zero-downtime deploys",
+      "- Audit log",
+      "  - Exportable",
+      "",
+      "[Book a demo](https://acme.co/demo)",
+    ].join("\n"),
+  );
+
+  const pricing = htmlToMarkdown(
+    `<main><h2>Plans</h2><table><thead><tr><th>Plan</th><th>Price</th></tr></thead>
+       <tbody><tr><td>Starter</td><td>$49 / seat</td></tr><tr><td>Scale</td><td>Contact us</td></tr></tbody></table></main>`,
+    "https://acme.co/pricing",
+  );
+  expectEqual(
+    "a pricing table becomes a Markdown table",
+    pricing,
+    ["## Plans", "", "| Plan | Price |", "| --- | --- |", "| Starter | $49 / seat |", "| Scale | Contact us |"].join("\n"),
+  );
+
+  const post = htmlToMarkdown(
+    `<body><nav>Home</nav><article><header><h1>We raised our Series B</h1><time>7 Dec 2026</time></header>
+       <p>Today we announce <em>$40M</em>.</p><blockquote>Best quarter yet.</blockquote></article>
+       <aside>Related posts</aside><footer>Footer</footer></body>`,
+    "https://acme.co/blog/series-b",
+  );
+  expectEqual(
+    "a blog post: only the article; its own header (the title) is kept",
+    post,
+    ["# We raised our Series B", "", "7 Dec 2026", "", "Today we announce _$40M_ .", "", "> Best quarter yet."].join("\n"),
+  );
+
+  const docs = htmlToMarkdown(
+    `<main><h3>Install</h3><ol><li>Run the installer</li><li>Set the key</li></ol>
+       <pre><code>npm install acme
+acme login</code></pre><div role="navigation">On this page</div><p hidden>secret</p></main>`,
+    "https://docs.acme.co/install",
+  );
+  expectEqual(
+    "a docs page: numbered list and code block kept; role=navigation and hidden dropped",
+    docs,
+    ["### Install", "", "1. Run the installer", "2. Set the key", "", "```", "npm install acme", "acme login", "```"].join("\n"),
+  );
+  expect("a javascript: link loses its target but keeps its words", htmlToMarkdown('<p><a href="javascript:alert(1)">Click</a></p>', "https://a.co/") === "Click");
+}
+
+console.log("\nPDFs — read through the shared, bounded reader");
+
+{
+  const pdf = minimalPdf("Annual report 2026");
+  const extraction = await extractDocument({ url: "https://acme.co/report.pdf", status: 200, contentType: "application/pdf", body: "", truncated: false, bytes: pdf });
+  expect("a PDF becomes one document with its text", extraction.format === "pdf" && /Annual report 2026/.test(extraction.documents[0]?.text ?? ""), extraction.documents[0]);
+  const truncated = await extractDocument({ url: "https://acme.co/big.pdf", status: 200, contentType: "application/pdf", body: "", truncated: true, bytes: pdf }).then(
+    () => null,
+    (e: Error) => e,
+  );
+  expect("a PDF cut off at the size cap is refused, saying why", truncated !== null && /larger than 10 MB/.test(truncated.message), truncated);
+  const bomb = await extractDocument({ url: "https://acme.co/bomb.pdf", status: 200, contentType: "application/pdf", body: "", truncated: false, bytes: bombPdf() }).then(
+    () => null,
+    (e: Error) => e,
+  );
+  expect("the decompression-bomb guard applies to scanned PDFs too", bomb !== null && /expands to more/.test(bomb.message), bomb);
+}
+
+console.log("\nreadPage — robots first, then the page as text and Markdown");
+
+{
+  clearRobotsCache();
+  resetPacing();
+  const web = fakeWeb({
+    "https://acme.co/robots.txt": { type: "text/plain", body: "User-agent: *\nAllow: /\n" },
+    "https://acme.co/about": { body: "<html><head><title>About Acme</title></head><body><main><h1>About</h1><p>Founded in 2019 by two engineers who were tired of rollbacks taking all night long.</p></main></body></html>" },
+    "https://spa.example/robots.txt": { status: 404 },
+    "https://spa.example/": { body: '<html><head><title>App</title></head><body><div id="root"></div><script src="/a.js"></script></body></html>' },
+  });
+  setWebFetcherForTests(web.fetcher);
+  const about = await readPage("https://acme.co/about");
+  expect("title, Markdown and text all come back", about.title === "About Acme" && about.markdown.startsWith("# About") && /Founded in 2019/.test(about.text), about);
+  expect("robots.txt was asked before the page", web.requested.indexOf("https://acme.co/robots.txt") < web.requested.indexOf("https://acme.co/about"));
+  const spa = await readPage("https://spa.example/");
+  expect("an empty JavaScript shell is flagged needsBrowser, not guessed at", spa.needsBrowser && !about.needsBrowser, spa);
+  setWebFetcherForTests(null);
+}
+
+console.log("\nreadSite — the pages that matter, once a week");
+
+{
+  expect("/pricing beats /pricing/enterprise", scorePath("pricing", "https://a.co/pricing")! < scorePath("pricing", "https://a.co/pricing/enterprise")!);
+  expect("a locale prefix is looked through", scorePath("customers", "https://a.co/en/customers") !== null);
+  expect("a word inside a slug is not a section", scorePath("pricing", "https://a.co/blog/our-pricing-philosophy") === null);
+
+  clearRobotsCache();
+  resetPacing();
+  const home = `<html><head><title>Acme</title></head><body><main><h1>Acme</h1><p>Deploys for platform teams.</p>
+    <a href="/pricing">Pricing</a><a href="/customers">Customers</a><a href="https://twitter.com/acme">Twitter</a>
+    <a href="/internal/roadmap">Roadmap</a><a href="/logo.png">Logo</a></main></body></html>`;
+  const web = fakeWeb({
+    "https://acme.co/robots.txt": { type: "text/plain", body: "User-agent: *\nDisallow: /careers\nSitemap: https://acme.co/sitemap.xml\n" },
+    "https://acme.co/": { body: home },
+    "https://acme.co/sitemap.xml": {
+      type: "application/xml",
+      body: `<urlset><url><loc>https://acme.co/careers</loc></url><url><loc>https://acme.co/security</loc></url><url><loc>https://evil.example/pricing</loc></url></urlset>`,
+    },
+    "https://acme.co/pricing": { body: "<main><h1>Pricing</h1><p>Starter is $49 per seat each month, billed yearly, with every feature included.</p></main>" },
+    "https://acme.co/customers": { body: "<main><h1>Customers</h1><p>Teams at Northwind and Contoso ship every day with Acme deploys and audit logs.</p></main>" },
+    "https://acme.co/security": { body: "<main><h1>Security</h1><p>SOC 2 Type II, SSO and SCIM on every plan, with audit logs kept for a full year.</p></main>" },
+  });
+  setWebFetcherForTests(web.fetcher);
+
+  const store = new Map<string, { readAt: string; pages: SitePage[] }>();
+  const cache: SiteCache = {
+    async get(domain) {
+      return store.get(domain) ?? null;
+    },
+    async put(read) {
+      store.set(read.domain, { readAt: read.readAt, pages: read.pages });
+    },
+  };
+
+  const site = await readSite("acme.co", { want: ["pricing", "customers", "careers", "security"], cache });
+  const kinds = site.pages.map((p) => p.kind);
+  expectEqual("the homepage and each wanted kind it could find", kinds, ["home", "pricing", "customers", "security"]);
+  expect("a page robots.txt closes is reported missing, with the site's reason", site.missing.some((m) => m.kind === "careers" && /robots\.txt/.test(m.reason)), site.missing);
+  expect("the closed page was never requested", !web.requested.includes("https://acme.co/careers"));
+  expect("another site's URL in the sitemap is ignored", !web.requested.some((u) => u.includes("evil.example")));
+  expect("each page carries Markdown", site.pages.every((p) => p.markdown.length > 0));
+  expect("the cache holds no raw HTML", [...store.values()][0]!.pages.every((p) => !("html" in p)));
+
+  const before = web.requested.length;
+  const again = await readSite("acme.co", { want: ["pricing"], cache });
+  expect("a second read within the week comes from the cache, with no request", again.fromCache && web.requested.length === before && again.pages.some((p) => p.kind === "pricing"));
+
+  const withHtml = await readSite("acme.co", { want: ["pricing"], cache, html: true, maxPages: 2 });
+  expect("asking for HTML reads the site again and returns the markup", !withHtml.fromCache && withHtml.pages.every((p) => typeof p.html === "string"));
+
+  const capped = await readSite("acme.co", { maxPages: 2 });
+  expect("the page budget is a hard stop", capped.pages.length === 2 && capped.missing.some((m) => /budget/.test(m.reason)), capped.pages.map((p) => p.url));
+  expect("…and never above 15", (await readSite("acme.co", { maxPages: 99 })).pages.length <= 15);
+
+  const moved = await readSite("parked.example", {
+    reader: async () => ({ url: "https://sedo.example/", title: null, markdown: "", text: "", publishedAt: null, contentHash: "", via: "fetch", needsBrowser: false, truncated: false, html: "" }),
+  }).then(() => null, (e: Error) => e);
+  expect("a homepage that redirects to another domain is refused", moved instanceof FetchRefused, moved);
+  setWebFetcherForTests(null);
+}
+
+console.log("\nscan_source — a path robots.txt disallows is refused, permanently, and says why");
+
+{
+  clearRobotsCache();
+  resetPacing();
+  const web = fakeWeb({
+    "https://acme.co/robots.txt": { type: "text/plain", body: "User-agent: *\nDisallow: /members\n" },
+    "https://acme.co/members/feed.xml": { type: "application/rss+xml", body: "<rss><channel><item><title>x</title></item></channel></rss>" },
+  });
+  setWebFetcherForTests(web.fetcher);
+  const { client, calls } = fakeClient({
+    "select:sources": { data: { id: "s1", name: "Members", kind: "feed", url: "https://acme.co/members/feed.xml", is_enabled: true, config: {} }, error: null },
+  });
+  const outcome = await HANDLERS.scan_source({
+    scope: new OrgScope(ORG_A, client),
+    payload: { sourceId: "s1" },
+    job: { id: "j", org_id: ORG_A, job_name: "scan_source" } as never,
+    now: new Date(),
+  });
+  const failure = calls.find((c) => c.table === "record_source_failure" || (c.verb === "rpc" && c.table === "record_source_failure"));
+  expect("the scan fails permanently", !outcome.ok && (outcome as { permanent?: boolean }).permanent === true, outcome);
+  expect("the source row records the site's reason", failure !== undefined && /robots\.txt/.test(JSON.stringify(failure.payload)), calls.map((c) => `${c.verb}:${c.table}`));
+  expect("the feed itself was never requested", !web.requested.includes("https://acme.co/members/feed.xml"));
+  setWebFetcherForTests(null);
+}
+
+setPacingSleepForTests(null);
+
+/* ── Fixtures ───────────────────────────────────────────────────────────── */
+
+/** The smallest PDF with one line of text that a real reader opens. */
+function minimalPdf(text: string): Uint8Array {
+  const stream = `BT /F1 18 Tf 20 100 Td (${text}) Tj ET`;
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  let out = "%PDF-1.4\n";
+  const offsets: number[] = [];
+  objects.forEach((body, i) => {
+    offsets.push(out.length);
+    out += `${i + 1} 0 obj\n${body}\nendobj\n`;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}`;
+  out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new TextEncoder().encode(out);
+}
+
+/** A stream that inflates to 80 MB, past the 64 MB guard. */
+function bombPdf(): Uint8Array {
+  const data = deflateSync(Buffer.alloc(80 * 1024 * 1024));
+  const head = Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Length ${data.length} /Filter /FlateDecode >>\nstream\n`, "latin1");
+  return new Uint8Array(Buffer.concat([head, data, Buffer.from("\nendstream\nendobj\n%%EOF\n", "latin1")]));
+}

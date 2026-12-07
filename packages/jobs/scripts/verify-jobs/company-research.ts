@@ -227,19 +227,49 @@ console.log("\nprofile_company — P2-4: what a homepage says about itself, with
   expectEqual("a plain link to someone's Calendly page is not a booking widget", detectSiteFacts('<a href="https://calendly.com/dana/30min">Book</a>').length, 0);
   const stripe = detectSiteFacts('<script src="https://js.stripe.com/v3/"></script>')[0];
   expect("Stripe.js is recorded as an inference, not \"takes payments\"", stripe?.kind === "inference" && !/takes payments/i.test(stripe.claim), stripe);
+  /* readSite refuses a homepage that redirects off the site; the handler skips. */
   const moved = await profileCompany(
     { scope: new OrgScope(ORG_A, fakeClient({ "select:companies": { data: { id: "c1", canonical_domain: "acme.co" }, error: null } }).client), payload: { companyId: "c1" }, job: { id: "j", org_id: ORG_A, job_name: "profile_company" } as never, now: new Date() },
-    async () => ({ url: "https://parked-domains.example/", status: 200, body: html }),
+    async () => {
+      throw new Error("acme.co redirects to parked-domains.example, so its site was not read.");
+    },
   );
   expect("a homepage that redirected to another domain is not profiled", moved.ok && "skipped" in ((moved as { result: object }).result));
+  const site = (pages: { url: string; kind: "home" | "pricing" | "contact"; html: string }[]) => async () => ({
+    domain: "acme.co",
+    readAt: new Date().toISOString(),
+    pages: pages.map((p) => ({ ...p, title: null, markdown: "", contentHash: "h" })),
+    missing: [],
+    fromCache: false,
+    needsBrowser: false,
+  });
 
   const { client, calls } = fakeClient({
     "select:companies": { data: { id: "c1", canonical_domain: "acme.co" }, error: null },
   });
   const ctx = { scope: new OrgScope(ORG_A, client), payload: { companyId: "c1" }, job: { id: "j", org_id: ORG_A, job_name: "profile_company" } as never, now: new Date() };
-  const outcome = await profileCompany(ctx, async (url) => ({ url, status: 200, body: html }));
+  const outcome = await profileCompany(ctx, site([{ url: "https://acme.co/", kind: "home", html }]));
   const rows = calls.find((c) => c.table === "evidence" && c.verb === "upsert")?.payload as Record<string, unknown>[] | undefined;
   expect("each detection is a first-party fact citing the homepage", outcome.ok && rows?.length === 3 && rows.every((r) => r.kind === "fact" && r.source_url === "https://acme.co/"), rows);
+
+  /* Phase 3: the pricing and demo pages are read too, and a fact found there cites that page. */
+  const more = fakeClient({ "select:companies": { data: { id: "c1", canonical_domain: "acme.co" }, error: null } });
+  const wider = await profileCompany(
+    { ...ctx, scope: new OrgScope(ORG_A, more.client) },
+    site([
+      { url: "https://acme.co/", kind: "home", html: '<script src="//js.hs-scripts.com/1.js"></script>' },
+      { url: "https://acme.co/pricing", kind: "pricing", html: '<script src="https://js.stripe.com/v3/"></script><script src="//js.hs-scripts.com/1.js"></script>' },
+    ]),
+  );
+  const widerRows = more.calls.find((c) => c.table === "evidence" && c.verb === "upsert")?.payload as Record<string, unknown>[] | undefined;
+  const stripeRow = widerRows?.find((r) => r.field === "site:stripe");
+  const hubspotRow = widerRows?.find((r) => r.field === "site:hubspot");
+  expect(
+    "a tag found only on the pricing page cites the pricing page, and says so",
+    wider.ok && stripeRow?.source_url === "https://acme.co/pricing" && /pricing page/.test(String(stripeRow?.claim)),
+    stripeRow,
+  );
+  expect("a tag on both pages cites the homepage once", widerRows?.filter((r) => r.field === "site:hubspot").length === 1 && hubspotRow?.source_url === "https://acme.co/", hubspotRow);
 
   const down = await profileCompany(ctx, async () => {
     throw new Error("ENOTFOUND");

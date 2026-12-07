@@ -6,7 +6,7 @@ description: >-
 
 # Reading the web: our fetcher plus Firecrawl for the hard cases
 
-> **Layer:** Internal · **Audience:** engineering, owner · **Status:** ❓ Proposed (7 Dec 2026)
+> **Layer:** Internal · **Audience:** engineering, owner · **Status:** ✅ Accepted; phases 1–3 built (7 Dec 2026), 4–6 not started
 
 ## The decision in one paragraph
 
@@ -86,6 +86,27 @@ interface ReadPage {
 ## Phases
 
 Each phase ships on its own and leaves Huntloop working.
+
+> **Built (7 Dec 2026): phases 1–3,** in `packages/jobs/src/web/`. What
+> differs from the text below:
+>
+> - **robots.txt that answers 5xx or not at all** refuses the page for now
+>   (retryable), as RFC 9309 §2.3.1.4 requires, rather than allowing it. A 4xx
+>   still means "no rules".
+> - **Robots cache and pacing are per process,** not a table and not in the
+>   runner's claim step. One tick's jobs share them; two workers on the same
+>   host at once is a rare overlap of two polite crawlers.
+> - **The PDF reader** is the one Memory uploads already used, moved from
+>   `apps/web/lib/document-text.ts` to `@huntloop/jobs/pdf` so its
+>   decompression-bomb guard has one home.
+> - **`profile_company`** reads the homepage, pricing and contact/demo pages
+>   fresh (it needs markup the cache does not keep) and refreshes the cache.
+> - **Not switched yet:** the research jobs still use Claude's `web_fetch`.
+>   The plan asks for a 20-company comparison of cost and quality first, which
+>   needs production keys. `readSite` is exported and ready for it. Careers
+>   pages off the four ATSs are not yet suggested as sources.
+> - **`site_reads`** is migration 0095. Until it is applied, every site read
+>   is a cache miss and nothing else changes.
 
 ### Phase 1: Be a polite crawler (S)
 

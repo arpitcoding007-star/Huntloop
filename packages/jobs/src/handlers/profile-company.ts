@@ -1,7 +1,7 @@
 /**
  * `profile_company` — facts a page states about itself, without a model (P2-4).
  *
- * A homepage carries checkable facts in its markup: which marketing stack it
+ * A company's site carries checkable facts in its markup: which marketing stack it
  * runs, whether it advertises, whether it takes bookings, whether it sells
  * online. A regex finds each one for free, where asking a model costs a call
  * and returns an inference. Each detection becomes a `first_party` fact citing
@@ -12,9 +12,9 @@
  * embed host, never a word on the page, so "we integrate with HubSpot" in a
  * paragraph is not "runs HubSpot".
  */
-import { fetchPage } from "../fetch.ts";
-import { bareDomain } from "../gate.ts";
 import { refusesExchange } from "../firewall.ts";
+import { readSite, type SitePage, type SiteRead } from "../web/site.ts";
+import { databaseSiteCache } from "../web/site-cache.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
 export interface SiteFact {
@@ -46,16 +46,34 @@ const DETECTORS: { key: string; claim: string; kind: "fact" | "inference"; patte
   { key: "webflow", kind: "fact", claim: "Its homepage is served with Webflow markup.", pattern: /assets(?:-global)?\.website-files\.com|data-wf-site=/i },
 ];
 
-export function detectSiteFacts(html: string): SiteFact[] {
-  return DETECTORS.filter((d) => d.pattern.test(html)).map(({ key, claim, kind }) => ({ key, claim, kind }));
+/** How a claim names the page it was read on. */
+const PAGE_LABEL: Record<string, string> = {
+  home: "its homepage",
+  pricing: "its pricing page",
+  contact: "its contact or demo page",
+};
+
+export function detectSiteFacts(html: string, kind: SitePage["kind"] = "home"): SiteFact[] {
+  const label = PAGE_LABEL[kind] ?? "its website";
+  const Label = label[0]!.toUpperCase() + label.slice(1);
+  return DETECTORS.filter((d) => d.pattern.test(html)).map(({ key, claim, kind: k }) => ({
+    key,
+    claim: claim.replace("on its homepage", `on ${label}`).replace("Its homepage", Label),
+    kind: k,
+  }));
 }
 
-type PageFetcher = (url: string) => Promise<{ url: string; status: number; body: string }>;
+type SiteReader = (domain: string) => Promise<SiteRead>;
 
-export async function profileCompany(
-  ctx: JobContext,
-  fetcher: PageFetcher = (url) => fetchPage(url, { maxBytes: 2 * 1024 * 1024, accept: "text/html" }),
-): Promise<JobOutcome> {
+/* Web-reading plan, phase 3: the homepage, pricing and contact/demo pages,
+   not the homepage alone. Tags a company loads only where it sells (a
+   checkout, a booking widget) live on those pages. Read fresh, because the
+   detectors need markup the 7-day cache does not keep, and the read
+   refreshes that cache for the research jobs. */
+const defaultReader: SiteReader = (domain) =>
+  readSite(domain, { want: ["pricing", "contact"], maxPages: 3, html: true, cache: databaseSiteCache });
+
+export async function profileCompany(ctx: JobContext, reader: SiteReader = defaultReader): Promise<JobOutcome> {
   const { scope, payload } = ctx;
   const companyId = String(payload.companyId ?? "");
   if (!companyId) return { ok: false, permanent: true, error: "profile_company: no companyId in payload." };
@@ -72,23 +90,26 @@ export async function profileCompany(
   const refused = refusesExchange("profile_company", company, "company");
   if (refused) return refused;
 
-  let page;
+  /* `readSite` refuses a homepage that redirected to another domain, which
+     describes that domain, and a site that robots.txt closes to us. Either
+     is a skip, not a failure. */
+  let site: SiteRead;
   try {
-    page = await fetcher(`https://${company.canonical_domain}/`);
+    site = await reader(String(company.canonical_domain));
   } catch (e) {
     return { ok: true, result: { skipped: `the site could not be read: ${e instanceof Error ? e.message : String(e)}` } };
   }
-  if (page.status >= 400) return { ok: true, result: { skipped: `the site answered ${page.status}` } };
 
-  /* A homepage that redirected to another domain describes that domain. */
-  const finalHost = bareDomain(page.url);
-  const domain = String(company.canonical_domain);
-  if (!finalHost || (finalHost !== domain && !finalHost.endsWith(`.${domain}`) && !domain.endsWith(`.${finalHost}`))) {
-    return { ok: true, result: { skipped: `the homepage redirected to ${finalHost ?? "an unreadable address"}` } };
+  /* One fact per detector, cited to the first page it was found on (the homepage first). */
+  const found = new Map<string, SiteFact & { url: string }>();
+  for (const page of site.pages) {
+    if (!page.html) continue;
+    for (const fact of detectSiteFacts(page.html, page.kind)) {
+      if (!found.has(fact.key)) found.set(fact.key, { ...fact, url: page.url });
+    }
   }
-
-  const facts = detectSiteFacts(page.body);
-  if (!facts.length) return { ok: true, result: { found: 0 } };
+  const facts = [...found.values()];
+  if (!facts.length) return { ok: true, result: { found: 0, pages: site.pages.length } };
 
   const observedAt = new Date().toISOString();
   const { error: evidenceError } = await scope.upsert(
@@ -100,7 +121,7 @@ export async function profileCompany(
       kind: f.kind,
       confidence: f.kind === "fact" ? "high" : "medium",
       reliability: f.kind === "fact" ? "first_party" : "inferred",
-      source_url: page.url,
+      source_url: f.url,
       observed_at: observedAt,
       field: `site:${f.key}`,
     })),
@@ -108,5 +129,5 @@ export async function profileCompany(
   );
   if (evidenceError) return { ok: false, error: `profile_company evidence: ${evidenceError.message}` };
 
-  return { ok: true, result: { found: facts.length, facts: facts.map((f) => f.key) } };
+  return { ok: true, result: { found: facts.length, facts: facts.map((f) => f.key), pages: site.pages.length } };
 }

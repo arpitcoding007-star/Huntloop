@@ -48,7 +48,7 @@ export interface Extraction {
    * list reflecting it; the scanner records the suggestion instead.
    */
   discoveredFeeds: string[];
-  format: "rss" | "atom" | "jsonfeed" | "html" | "unknown";
+  format: "rss" | "atom" | "jsonfeed" | "html" | "pdf" | "unknown";
 }
 
 export class UnreadableContent extends Error {
@@ -371,7 +371,7 @@ const NAMED: Record<string, string> = {
   ldquo: "“",
 };
 
-function decodeEntities(value: string): string {
+export function decodeEntities(value: string): string {
   return value
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => safeCodePoint(parseInt(hex, 16)))
     .replace(/&#(\d+);/g, (_, dec) => safeCodePoint(parseInt(dec, 10)))
@@ -388,7 +388,7 @@ function safeCodePoint(code: number): string {
   }
 }
 
-function absolute(href: string | null | undefined, base: string): string | null {
+export function absolute(href: string | null | undefined, base: string): string | null {
   const value = href?.trim();
   if (!value) return null;
   try {

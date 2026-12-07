@@ -36,6 +36,7 @@ for (const subject of [
   "exchange",
   "page-change",
   "quota-email",
+  "web-reading",
 ]) {
   await import(`./verify-jobs/${subject}.ts`);
 }

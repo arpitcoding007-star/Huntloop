@@ -87,6 +87,21 @@ export {
   type Extraction,
 } from "./extract.ts";
 
+/* Reading the web politely: robots.txt, per-host pacing, Markdown, PDFs and
+   whole-site reads (docs/decisions/web-reading.md, phases 1–3). */
+export {
+  MAX_PDF_BYTES,
+  extractDocument,
+  looksLikeJavaScriptShell,
+  politeFetch,
+  readPage,
+  type ReadPage,
+} from "./web/read.ts";
+export { RobotsRefused, isAllowed, parseRobots } from "./web/robots.ts";
+export { htmlToMarkdown } from "./web/markdown.ts";
+export { SITE_KINDS, readSite, type SiteKind, type SitePage, type SiteRead } from "./web/site.ts";
+export { databaseSiteCache } from "./web/site-cache.ts";
+
 
 export { AiUnavailable, runForOrg } from "./ai.ts";
 

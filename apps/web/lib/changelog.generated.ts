@@ -13,6 +13,20 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "**Reading the web politely.** Huntloop now asks a site's robots.txt before reading any page (sources, pasted links, company sites) and does not read a path the site closes to crawlers; the source shows the site's reason. Requests to one site go one at a time, at least a second apart, or slower if the site asks.",
+          "**PDFs as sources and pasted links.** A source or a pasted link that serves a PDF (up to 10 MB) is now read instead of refused, through the same bounded reader Memory uploads use.",
+          "**Company profiles read more of the site.** The free site check now looks at a company's pricing and contact or demo pages as well as its homepage, and each fact cites the page it was found on."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.10",
     "date": "2026-12-07",
     "sections": [

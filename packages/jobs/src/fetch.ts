@@ -35,11 +35,14 @@ import { Agent, fetch as undiciFetch } from "undici";
 export class FetchRefused extends Error {
   /** True when retrying could plausibly succeed. */
   readonly retryable: boolean;
+  /** The HTTP status, when the refusal is the site's own answer. */
+  readonly status: number | null;
 
-  constructor(message: string, retryable: boolean) {
+  constructor(message: string, retryable: boolean, status: number | null = null) {
     super(message);
     this.name = "FetchRefused";
     this.retryable = retryable;
+    this.status = status;
   }
 }
 
@@ -51,6 +54,8 @@ export interface FetchedPage {
   body: string;
   /** True when the body was cut off at the cap rather than ending naturally. */
   truncated: boolean;
+  /** The raw body, when `keepBytes` was asked for (a PDF is not text). */
+  bytes?: Uint8Array;
 }
 
 export interface FetchOptions {
@@ -59,6 +64,10 @@ export interface FetchOptions {
   /** Sent as If-None-Match, so an unchanged feed costs a 304 and no body. */
   etag?: string | null;
   accept?: string;
+  /** Also return the undecoded body, for binary formats such as PDF. */
+  keepBytes?: boolean;
+  /** A larger cap for a response served as a PDF; others keep `maxBytes`. */
+  maxPdfBytes?: number;
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -309,13 +318,22 @@ export async function fetchPage(
       throw new FetchRefused(
         `${url.host} answered ${response.status}.`,
         response.status >= 500 || response.status === 429 || response.status === 408,
+        response.status,
       );
     }
 
     const contentType = response.headers.get("content-type") ?? "";
-    const { text, truncated } = await readCapped(response, maxBytes);
+    const cap = options.maxPdfBytes && /application\/pdf/i.test(contentType) ? options.maxPdfBytes : maxBytes;
+    const { text, truncated, bytes } = await readCapped(response, cap);
 
-    return { url: url.toString(), status: response.status, contentType, body: text, truncated };
+    return {
+      url: url.toString(),
+      status: response.status,
+      contentType,
+      body: text,
+      truncated,
+      ...(options.keepBytes ? { bytes } : {}),
+    };
   } catch (error) {
     if (error instanceof FetchRefused) throw error;
     const cause = (error as { cause?: { code?: string; message?: string } })?.cause;
@@ -348,12 +366,13 @@ export async function fetchPage(
 async function readCapped(
   response: Response,
   maxBytes: number,
-): Promise<{ text: string; truncated: boolean }> {
+): Promise<{ text: string; truncated: boolean; bytes: Uint8Array }> {
   const reader = response.body?.getReader();
-  if (!reader) return { text: "", truncated: false };
+  if (!reader) return { text: "", truncated: false, bytes: new Uint8Array() };
 
   const decoder = new TextDecoder("utf-8", { fatal: false });
   const chunks: string[] = [];
+  const raw: Uint8Array[] = [];
   let total = 0;
   let truncated = false;
 
@@ -365,14 +384,16 @@ async function readCapped(
     total += value.byteLength;
     if (total > maxBytes) {
       const keep = value.subarray(0, value.byteLength - (total - maxBytes));
+      raw.push(keep);
       chunks.push(decoder.decode(keep, { stream: true }));
       truncated = true;
       await reader.cancel();
       break;
     }
+    raw.push(value);
     chunks.push(decoder.decode(value, { stream: true }));
   }
 
   chunks.push(decoder.decode());
-  return { text: chunks.join(""), truncated };
+  return { text: chunks.join(""), truncated, bytes: Buffer.concat(raw) };
 }

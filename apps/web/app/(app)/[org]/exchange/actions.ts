@@ -1,7 +1,7 @@
 "use server";
 
 import type { ReadSupplyPageOutput } from "@huntloop/ai";
-import { extract, FetchRefused, fetchPage, UnreadableContent } from "@huntloop/jobs";
+import { extractDocument, FetchRefused, politeFetch, UnreadableContent } from "@huntloop/jobs";
 import { readPage } from "../../../../lib/ai/intake";
 import { revalidatePath } from "next/cache";
 import { recordAudit } from "../../../../lib/data/audit";
@@ -653,8 +653,8 @@ export async function readSupplyPageAction(org: string, url: string): Promise<Ac
     const categories = (await listExchangeCategories()).data;
     const result = await readPage(org, async () => {
       try {
-        const page = await fetchPage(parsed.data, { timeoutMs: 10_000, maxBytes: 1_000_000 });
-        const text = extract(page).documents.map((d) => [d.title, d.text].filter(Boolean).join("\n")).join("\n\n");
+        const page = await politeFetch(parsed.data, { timeoutMs: 10_000, maxBytes: 1_000_000, keepBytes: true, maxPdfBytes: 4_000_000 });
+        const text = (await extractDocument(page)).documents.map((d) => [d.title, d.text].filter(Boolean).join("\n")).join("\n\n");
         if (text.trim().length < 40) return { ok: false, error: "There is too little text on that page to read." };
         return { ok: true, input: { url: parsed.data, text, categories: categories.map((c) => ({ id: c.id, path: c.path })), attributes: [] } };
       } catch (error) {

@@ -85,13 +85,14 @@ slug which companies are customers. Applied consistently, `/api/jobs/tick` and
 It imports exactly one pure subpath (`@huntloop/db/rules`). Anything more would
 make it a second path around RLS.
 
-### ❓ Our own fetcher, with Firecrawl only for JavaScript pages
+### ✅ Our own fetcher, with Firecrawl only for JavaScript pages
 
 **Rejected:** a self-hosted headless browser; sending every page through Firecrawl.
 
 Huntloop keeps reading the web itself and adds robots.txt, multi-page site
 reads, Markdown and PDFs. A `web.render` provider is called only for pages
-that are JavaScript shells. Proposed 7 Dec 2026.
+that are JavaScript shells. Proposed 7 Dec 2026; phases 1–3 (robots.txt, pacing,
+Markdown, PDFs, whole-site reads) built the same day. Firecrawl is not yet added.
 
 [Reading the web](web-reading.md)
 

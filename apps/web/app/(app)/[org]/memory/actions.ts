@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { FetchRefused, UnreadableContent, extract, fetchPage } from "@huntloop/jobs";
+import { FetchRefused, MAX_PDF_BYTES, UnreadableContent, extractDocument, politeFetch } from "@huntloop/jobs";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../lib/data/org";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
 import {
@@ -235,8 +235,9 @@ export async function ingestMemoryAction(
       if (!gate.allowed) return fail("Too many pages read in the last hour. Try again later.");
 
       try {
-        const page = await fetchPage(value.url);
-        const extraction = extract(page);
+        /* robots.txt and pacing first; a PDF is read too (web-reading plan). */
+        const page = await politeFetch(value.url, { keepBytes: true, maxPdfBytes: MAX_PDF_BYTES });
+        const extraction = await extractDocument(page);
         /* The extractor returns one document for a page and many for a feed.
            Joining them is right for a feed pointed at deliberately — somebody
            ingesting a changelog wants the entries — and the titles are kept so

@@ -28,8 +28,9 @@
  */
 import { extractSignals, type ExtractedSignal } from "@huntloop/ai";
 import { AiUnavailable, runForOrg } from "../ai.ts";
-import { canonicalize, extract, urlHash, UnreadableContent } from "../extract.ts";
-import { FetchRefused, fetchPage } from "../fetch.ts";
+import { canonicalize, urlHash, UnreadableContent } from "../extract.ts";
+import { FetchRefused } from "../fetch.ts";
+import { extractDocument, MAX_PDF_BYTES, politeFetch } from "../web/read.ts";
 import { recordPageChange } from "../page-change.ts";
 import { enqueue } from "../queue.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
@@ -83,8 +84,13 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
 
   let page;
   try {
-    page = await fetchPage(String(source.url), {
+    /* Phase 1 of the web-reading plan: robots.txt is asked first and the
+       host is paced. A path the site disallows is a permanent refusal with a
+       message the user can act on. PDFs are kept as bytes, up to 10 MB. */
+    page = await politeFetch(String(source.url), {
       etag: (source.config as Record<string, unknown> | null)?.etag as string | undefined,
+      keepBytes: true,
+      maxPdfBytes: MAX_PDF_BYTES,
     });
   } catch (e) {
     const refusal = e instanceof FetchRefused ? e : null;
@@ -105,7 +111,7 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
 
   let extraction;
   try {
-    extraction = extract(page);
+    extraction = await extractDocument(page);
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     await scope.rpc("record_source_failure", { p_source: sourceId, p_error: message });
