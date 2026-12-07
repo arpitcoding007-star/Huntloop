@@ -26,6 +26,7 @@
     "live-check": "node --experimental-strip-types scripts/live-check.ts",
     "compare-research": "node --experimental-strip-types scripts/compare-research.ts",
     "eval:drafts": "node --experimental-strip-types --no-warnings packages/ai/evals/personalize-message/run-eval.mjs",
+    "eval:qualify": "node --experimental-strip-types --no-warnings packages/ai/evals/qualify-opportunity/run-eval.mjs",
     "load:rate-limit": "node scripts/load-rate-limit.mjs"
   },
   "engines": {

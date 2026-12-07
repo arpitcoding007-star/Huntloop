@@ -17,6 +17,7 @@ ship from.
 ### Engineering
 - **Every workspace screen is smoke-tested and accessibility-checked, in both themes.** The route list is read from the page files, so a new screen can't be left out. A dynamic route needs a demo fixture or a written reason. Fourteen screens added since the lists were written are now covered, and dark-theme contrast runs on every screen, not two. (TEST-101, TEST-102)
 - **Each exported server action must reach a membership check, or say why it is public.** The site audit used to pass a whole file when one function in it validated. The new check also confirms that every helper it trusts contains a guard. (TEST-105)
+- **An evaluation for which model should qualify leads** (`packages/ai/evals/qualify-opportunity`). 24 reviewed cases run through the real qualification task. Each is graded on the priority band, unknowns kept unknown, clean citations and, for a cheaper model, agreement with the frozen verdict of the current Opus route. Its self-test runs in `npm test` with no API call; `npm run eval:qualify -- --live` measures it once a key exists.
 
 ## [0.11.2] – 2026-12-07
 
