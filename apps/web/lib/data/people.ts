@@ -1,5 +1,6 @@
 import "server-only";
 import { requireOrgId } from "./org";
+import { peopleSearchFilters } from "./people-search";
 import { load, type Loaded } from "./source";
 
 /**
@@ -44,8 +45,7 @@ export async function listPeople(
         .order("updated_at", { ascending: false })
         .limit(LIMIT + 1);
       if (opts.decisionMakers) query = query.eq("is_decision_maker", true);
-      const q = opts.q?.trim().replace(/[%,()]/g, " ");
-      if (q) query = query.or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%,title.ilike.%${q}%`);
+      for (const filter of peopleSearchFilters(opts.q)) query = query.or(filter);
 
       const { data, error } = await query;
       if (error) throw new Error(`listPeople: ${error.message}`);

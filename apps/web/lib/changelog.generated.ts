@@ -21,6 +21,12 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         "entries": [
           "**Lists and tables have no divider lines.** Rows across the app (contacts, activity, mailboxes, sending, projects, the Exchange, memory, performance, settings, the shared table and list components) are now set apart by spacing and a hover or selected tone instead of a rule under every row. On a phone, table rows sit as separate rows with a small gap. A table keeps the one rule under its header. The design-system guide states the rule, and a new site-audit check (DS-09) keeps divider lines from coming back. (UX-101)"
         ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "**Contacts search finds a full name.** Searching \"Jane Smith\" found nobody, because the whole phrase had to match the first name, the last name or the title on its own. Each word is now matched separately and every word must match, so a full name works, and so does a name with a title (\"Smith CTO\"). (UX-103)"
+        ]
       }
     ]
   },
