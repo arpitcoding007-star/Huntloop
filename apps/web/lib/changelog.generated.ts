@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "UI and UX",
+        "entries": [
+          "**Seven screens fixed for accessibility, found by checking them for the first time.** Inline links on Assistant context, Assistant settings, Usage and Memory settings are underlined, not only coloured, and the brand-blue text on Memory settings and Projects meets contrast in both themes. (TEST-101, TEST-102)"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.11.2",
     "date": "2026-12-07",
     "sections": [

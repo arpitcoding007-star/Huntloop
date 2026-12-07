@@ -8,6 +8,13 @@ ship from.
 
 ## [Unreleased]
 
+### UI and UX
+- **Seven screens fixed for accessibility, found by checking them for the first time.** Inline links on Assistant context, Assistant settings, Usage and Memory settings are underlined, not only coloured, and the brand-blue text on Memory settings and Projects meets contrast in both themes. (TEST-101, TEST-102)
+
+### Engineering
+- **Every workspace screen is smoke-tested and accessibility-checked, in both themes.** The route list is read from the page files, so a new screen can't be left out. A dynamic route needs a demo fixture or a written reason. Fourteen screens added since the lists were written are now covered, and dark-theme contrast runs on every screen, not two. (TEST-101, TEST-102)
+- **Each exported server action must reach a membership check, or say why it is public.** The site audit used to pass a whole file when one function in it validated. The new check also confirms that every helper it trusts contains a guard. (TEST-105)
+
 ## [0.11.2] – 2026-12-07
 
 ### Security

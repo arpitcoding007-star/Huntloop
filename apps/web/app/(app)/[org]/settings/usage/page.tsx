@@ -35,7 +35,7 @@ export default async function UsagePage({ params }: { params: Promise<{ org: str
         {canAdmin(viewer) ? (
           <p className="mt-1 text-ui text-fg-secondary">
             Every change to members, campaigns, mailboxes and settings is recorded.{" "}
-            <Link href={`/${org}/settings/activity`} className="hl-focusable rounded-sm text-brand-text hover:underline">
+            <Link href={`/${org}/settings/activity`} className="hl-focusable rounded-sm text-brand-text underline underline-offset-2">
               Open the activity log
             </Link>
           </p>

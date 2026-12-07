@@ -252,6 +252,7 @@ function sameCompany(claimedDomain: string, entered: string): boolean {
  * crossing this boundary is: it turns a tampered value into a sentence instead
  * of Postgres error `22P02`.
  */
+// public-action: asks to join a workspace the caller is not in yet; request_to_join() reads auth.uid() and checks the domain
 export async function requestJoinAction(
   orgId: string,
 ): Promise<ActionResult<undefined>> {

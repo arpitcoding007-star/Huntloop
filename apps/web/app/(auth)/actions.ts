@@ -64,6 +64,7 @@ function client() {
   );
 }
 
+// public-action: signing in is what a visitor without a session does; rate-limited by Supabase Auth
 export async function sendMagicLink(
   _previous: AuthFormState,
   formData: FormData,
@@ -120,6 +121,7 @@ export async function sendMagicLink(
  * the bundle, and the redirect is a 303 from our origin rather than a
  * client-side `window.location` assignment.
  */
+// public-action: signing in is what a visitor without a session does
 export async function signInWithGoogle(formData: FormData): Promise<void> {
   const next = safeNextPath(
     typeof formData.get("next") === "string" ? String(formData.get("next")) : null,

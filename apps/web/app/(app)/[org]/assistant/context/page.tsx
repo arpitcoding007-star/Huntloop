@@ -38,7 +38,7 @@ export default async function AssistantContextPage({ params }: { params: Promise
           </ul>
           <p className="mt-3 text-caption text-fg-muted">
             Every answer lists what it rests on, so you can check it.{" "}
-            <Link href={`/${org}/assistant`} className="text-brand-text hover:underline">
+            <Link href={`/${org}/assistant`} className="text-brand-text underline underline-offset-2">
               Ask something
             </Link>
           </p>

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ORG_ROUTES } from "./org-routes";
 
 /**
  * Every route, loaded, in demo mode.
@@ -21,35 +22,8 @@ const ROUTES = [
   "/login",
   "/signup",
   "/kitchen-sink",
-  `/${ORG}/dashboard`,
-  `/${ORG}/opportunities`,
-  `/${ORG}/companies`,
-  `/${ORG}/analyze`,
-  `/${ORG}/imports`,
-  `/${ORG}/sources`,
-  `/${ORG}/outreach`,
-  `/${ORG}/inbox`,
-  `/${ORG}/pipeline`,
-  `/${ORG}/analytics`,
-  `/${ORG}/performance`,
-  `/${ORG}/needs-you`,
-  `/${ORG}/intelligence`,
-  `/${ORG}/learn`,
-  `/${ORG}/memory`,
-  `/${ORG}/team`,
-  `/${ORG}/team/assignments`,
-  `/${ORG}/settings`,
-  `/${ORG}/settings/icp`,
-  `/${ORG}/settings/product`,
-  `/${ORG}/settings/scoring`,
-  `/${ORG}/settings/integrations`,
-  /* Both added by the compliance work: the screens that let somebody set a
-     retention window, export a workspace and honour an erasure request. */
-  `/${ORG}/settings/privacy`,
-  /* The audit trail's reader. */
-  `/${ORG}/settings/activity`,
-  /* K2: one person's preferences and what Huntloop learned about them. */
-  `/${ORG}/settings/you`,
+  /* Every workspace screen, read from the page files (TEST-102). */
+  ...ORG_ROUTES.map((route) => `/${ORG}/${route}`),
   "/welcome",
   /* K1: the first-job fork between step one and company setup. */
   "/welcome/start",

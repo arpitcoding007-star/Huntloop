@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { ORG_ROUTES, REDIRECT_ROUTES } from "./org-routes";
 
 /**
  * Automated accessibility checks.
@@ -43,14 +44,7 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
  * a scroll region on the report. Components that live on one page are only
  * checked by checking that page. All of them together take about two minutes.
  */
-const ORG_ROUTES = [
-  "dashboard", "opportunities", "opportunities/alphio-ai", "companies", "companies/demo-company-1",
-  "competitors", "competitors/demo-competitor-1", "analytics", "analyze", "assistant", "demand",
-  "imports", "inbox", "intelligence", "learn", "memory", "needs-you", "ops", "outreach", "outreach/log",
-  "performance", "performance/report", "pipeline", "settings", "settings/icp", "settings/integrations",
-  "settings/activity", "settings/privacy", "settings/product", "settings/scoring", "settings/you", "sources", "team",
-  "team/assignments",
-];
+/* Read from the page files (TEST-102): see org-routes.ts. */
 
 const PAGES: { path: string; name: string }[] = [
   { path: "/", name: "the landing page" },
@@ -73,6 +67,11 @@ const PAGES: { path: string; name: string }[] = [
  */
 const PAGE_EXCEPTIONS: Record<string, string[]> = {
   "/demo/intelligence": ["scrollable-region-focusable"],
+  /* The same, for the screens TEST-102 added: in demo data they hold text
+     and no control, so `main` is their only scroll target. */
+  "/demo/learn/experiments": ["scrollable-region-focusable"],
+  "/demo/settings/projects": ["scrollable-region-focusable"],
+  "/demo/whats-new": ["scrollable-region-focusable"],
 };
 
 test.describe("accessibility", () => {
@@ -199,12 +198,14 @@ test.describe("accessibility", () => {
   /* The landing page too: Meridian's black bands are `data-theme="dark"`
      subtrees inside a light page, and in the dark theme the whole page
      inverts around them — two contrast situations one theme cannot show. */
-  const THEMED: { path: string; name: string }[] = [
-    { path: "/demo/opportunities", name: "the opportunity list" },
-    { path: "/", name: "the landing page" },
+  const THEMED: { path: string; name: string; themes: readonly ("light" | "dark")[] }[] = [
+    { path: "/", name: "the landing page", themes: ["light", "dark"] },
+    /* TEST-101: every workspace screen in dark too. Light is the default the
+       sweep above already scans with every rule. */
+    ...ORG_ROUTES.filter((route) => !REDIRECT_ROUTES.has(route)).map((route) => ({ path: `/demo/${route}`, name: `/demo/${route}`, themes: ["dark"] as const })),
   ];
 
-  for (const theme of ["light", "dark"] as const) for (const { path, name } of THEMED) {
+  for (const { path, name, themes } of THEMED) for (const theme of themes) {
     test(`${name} passes contrast in ${theme}`, async ({ page }) => {
       /* The hero tour loops; in full motion the scan reads whichever frame it
          lands on. Same reason as the page scan above. */

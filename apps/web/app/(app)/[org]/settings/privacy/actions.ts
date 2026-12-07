@@ -191,6 +191,7 @@ export async function deleteOrganizationAction(
  * function takes no arguments and can only ever reach `auth.uid()`, so there
  * is nothing here to authorise beyond having a session.
  */
+// public-action: acts on the caller's own account only; delete_own_account() reads auth.uid() and needs the second step (0088)
 export async function deleteOwnAccountAction(
   confirmation: string,
 ): Promise<ActionResult<undefined>> {

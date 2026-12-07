@@ -70,7 +70,7 @@ export default async function AssistantSettingsPage({ params }: { params: Promis
             ? "As each ability arrives, owners and admins can adjust its default here."
             : "Owners and admins will be able to adjust these defaults as each ability arrives."}{" "}
           What it reads is listed under{" "}
-          <Link href={`/${org}/assistant/context`} className="text-brand-text hover:underline">
+          <Link href={`/${org}/assistant/context`} className="text-brand-text underline underline-offset-2">
             AI context
           </Link>
           .

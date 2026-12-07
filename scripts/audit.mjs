@@ -801,6 +801,76 @@ function check(phase, id, title, ok, sev, detail) {
       ? "No action modules found — the detector is probably wrong."
       : `Unvalidated: ${unvalidated.join(", ")}`,
   );
+
+  /*
+   * TEST-105: the file-level check above passes a whole module when one
+   * function in it validates. Each exported action must itself reach a
+   * membership guard: directly (`mutate`, `currentViewer`, `auth.getUser`),
+   * through a function in the same file that does, or through one of the
+   * helpers below, each of which is checked here to contain a guard. An
+   * action that is public on purpose (sign-in, unsubscribe, a visitor's
+   * research) says why in a `// public-action:` comment above it.
+   */
+  const DIRECT_GUARD = /\bmutate\s*[<(]|\bcurrentViewer\s*\(|\bauth\.getUser\s*\(/;
+  const HELPER_GUARD = /\bmutate\s*[<(]|\bcurrentViewer\s*\(|\bauth\.getUser\s*\(|\bresolveRecorder\s*\(|\brequireOrgId\s*\(|\bload\s*[<(]/;
+  const GUARDED_HELPERS = [
+    // AI wrappers: resolveRecorder refuses a caller who is not a member.
+    "qualify", "whyNow", "summarizeBattlecard", "explain", "draft", "recommend", "research",
+    // Loaders: load() with requireOrgId, which resolves the org through the viewer's membership.
+    "requireOrgId", "getThreadMessages", "getCompetitor", "getPerformance",
+    // Writers built on mutate() or the signed-in user.
+    "approveJoinRequest", "declineJoinRequest", "saveGoalsStep", "saveIcpStep", "saveSourcesStep",
+    "completeOnboarding", "saveYouStep", "saveObjectivesStep", "saveCompanyStep", "setOnboardingStep",
+    "listMemberships",
+  ];
+  const libSources = walk("apps/web/lib").filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f));
+  const helperProblems = GUARDED_HELPERS.filter((name) => {
+    const def = new RegExp(`export\\s+(async\\s+)?function\\s+${name}\\s*[<(]`);
+    for (const f of libSources) {
+      const src = read(f) ?? "";
+      const m = def.exec(src);
+      if (!m) continue;
+      const rest = src.slice(m.index + 1);
+      const next = rest.search(/\nexport\s/);
+      return !HELPER_GUARD.test(next < 0 ? rest : rest.slice(0, next));
+    }
+    return true; // not found: the list names something that no longer exists
+  });
+  const unguardedActions = [];
+  for (const f of actionFiles) {
+    const src = (read(f) ?? "").replace(/\r\n/g, "\n");
+    const marks = [...src.matchAll(/^(export\s+)?(async\s+)?function\s+(\w+)|^(export\s+)?const\s+(\w+)\s*=/gm)].map(
+      (m) => ({ at: m.index, exported: Boolean(m[1] || m[4]), name: m[3] || m[5] }),
+    );
+    const bodies = new Map(
+      marks.map((m, k) => [m.name, { ...m, body: src.slice(m.at, k + 1 < marks.length ? marks[k + 1].at : src.length) }]),
+    );
+    const calls = (body, name) => new RegExp(`\\b${name}\\s*[<(]`).test(body);
+    const guarded = (name, seen = new Set()) => {
+      const b = bodies.get(name);
+      if (!b || seen.has(name)) return false;
+      seen.add(name);
+      if (DIRECT_GUARD.test(b.body) || GUARDED_HELPERS.some((h) => calls(b.body, h))) return true;
+      return [...bodies.keys()].some((other) => other !== name && calls(b.body, other) && guarded(other, seen));
+    };
+    for (const b of bodies.values()) {
+      if (!b.exported) continue;
+      const above = src.slice(0, b.at).split("\n").slice(-12).join("\n");
+      if (/\/\/\s*public-action:\s*\S/.test(above)) continue;
+      if (!guarded(b.name)) unguardedActions.push(`${f}:${b.name}`);
+    }
+  }
+  check(
+    5,
+    "SEC-ACTION-GUARD",
+    "Every exported Server Action reaches a membership guard, or says why it is public",
+    helperProblems.length === 0 && unguardedActions.length === 0,
+    "fail",
+    [
+      helperProblems.length ? `Listed helpers with no guard, or not found: ${helperProblems.join(", ")}` : "",
+      unguardedActions.length ? `Unguarded: ${unguardedActions.join(", ")}` : "",
+    ].filter(Boolean).join(" · ") || null,
+  );
 }
 
 /* ── Phase 8 — SEO ──────────────────────────────────────────────────────── */

@@ -21,6 +21,7 @@ export type UnsubscribeResult =
   | { ok: true }
   | { ok: false; error: string };
 
+// public-action: a recipient with no account; the signed token is the authority (record_unsubscribe)
 export async function unsubscribeAction(token: string): Promise<UnsubscribeResult> {
   const parsed = uuidSchema.safeParse(token);
   if (!parsed.success) return { ok: false, error: "That unsubscribe link is not valid." };

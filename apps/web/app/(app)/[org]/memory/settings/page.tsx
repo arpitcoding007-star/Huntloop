@@ -28,7 +28,7 @@ export default async function MemorySettingsPage({ params }: { params: Promise<{
         description={
           <>
             How much the AI may remember when it works. The notes themselves are on{" "}
-            <Link href={`/${org}/memory`} className="text-brand underline-offset-2 hover:underline">
+            <Link href={`/${org}/memory`} className="text-brand-text underline underline-offset-2">
               Memory
             </Link>
             .

@@ -60,6 +60,7 @@ export interface DiscoverState {
   refused?: "disabled" | "rate_limited" | "over_budget";
 }
 
+// public-action: the anonymous research page; off unless PUBLIC_RESEARCH_ENABLED, bounded by the per-IP and daily allowance
 export async function discoverAction(input: string): Promise<DiscoverState> {
   const parsed = parseInput(urlInputSchema, input, "address");
   if (!parsed.ok) return { error: parsed.error };
