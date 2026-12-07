@@ -29,6 +29,7 @@ for (const subject of [
   "passes-0070-0072",
   "erasure-0093",
   "projects-0094",
+  "site-reads-0095",
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",
