@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.8.0] – 2026-12-07
+
 ### Added
 - **Reading the web politely.** Huntloop now asks a site's robots.txt before reading any page (sources, pasted links, company sites) and does not read a path the site closes to crawlers; the source shows the site's reason. Requests to one site go one at a time, at least a second apart, or slower if the site asks.
 - **PDFs as sources and pasted links.** A source or a pasted link that serves a PDF (up to 10 MB) is now read instead of refused, through the same bounded reader Memory uploads use.
