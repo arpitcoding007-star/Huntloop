@@ -404,6 +404,20 @@ flowchart TD
 - **Elements:** Huntloop mark + wordmark → `/` · ThemeToggle · `/terms` body links to `/privacy` and `/acceptable-use`.
 - **Branch:** until every fact in `lib/legal.ts` is supplied, a "Draft, not in force" warning is shown, the pages are `noindex`, and they are **not linked** from the landing footer, pricing section, or sign-up form.
 
+### 2.5a Legal hub `/legal` and its pages (`app/(marketing)/legal`)
+`/legal` lists the legal pages. Under it: `/legal/ai` (how Huntloop uses AI: the model, what it is used for), `/legal/cookies` (cookies and device storage), `/legal/data-requests` (how to stop the emails, and requests from people who are not users), `/legal/dpa` (the Data Processing Agreement), `/legal/security` (how customer data is kept apart, what protects it) and `/legal/subprocessors` (where data is hosted, the list).
+- **Branch:** same rule as §2.5. While any fact in `lib/legal.ts` is PENDING (audit LEGAL-01), these pages are `noindex`, disallowed in robots.txt and unlinked.
+
+### 2.5b `/remove`: a company removes itself from the shared record (KN-10, `app/(marketing)/remove`)
+No account. Linked from the privacy page.
+
+| Element | Action |
+|---|---|
+| Your company's domain → **Show me how to prove it** | SA `startRemoval` (public; reads and writes nothing). Shows a DNS TXT record (`_huntloop.{domain}`) and, as an alternative, a file URL and its contents, both carrying a token signed with `HUNTLOOP_REMOVAL_SECRET` (or the service-role key) |
+| **Check and remove {domain}** | SA `finishRemoval` → `removeOwnDomain` checks the DNS record or the file, then `kn_remove_domain`: hides the entity, drops it from search, retires its channels, and keeps only a hash so ingest refuses the domain again. Customers' own workspace records are untouched |
+
+Branches: not a domain → "That is not a domain. Type it like acme.com."; proof not found yet → "try again shortly"; no secret on the deployment → "Removal is not available on this deployment", pointing at the privacy contact.
+
 ### 2.6 503 "temporarily unavailable" page (production, DB not ready)
 Plain HTML from `proxy.ts`; single link **Back to the home page** → `/`. Served for every path except `/` and `SERVED_WHILE_NOT_READY`.
 
@@ -451,6 +465,12 @@ flowchart LR
   D -- no --> R["resolveDestination: /demo/dashboard · /welcome · /orgs · /{org}/dashboard"]
 ```
 **First-time user** (no memberships) → `/welcome` (onboarding). **Returning single-workspace** → `/{org}/dashboard` (even if setup unfinished, SetupCard explains). **Multi-workspace** → `/orgs`.
+
+### 3.3b Emailed link `/login/confirm` (pass 23, A1/A2)
+What an emailed sign-in link opens. Nothing happens on load, because corporate mail filters open every link and would spend it. The button redeems the link, in whichever browser the email was opened in. Public.
+
+### 3.3c Signed in `/login/signed-in` (SEC-004)
+Where a redeemed link lands. It says which account this browser is now signed in to before anything else happens, so a link sent for someone else's account cannot quietly put you in their workspace. Public.
 
 ### 3.5 Second step `/login/verify?next=` (ML-2)
 **Reached from:** the proxy guard, for a signed-in person with a verified authenticator whose session is still first-step (`aal1`). Public (under `/login`), so it decides for itself: no database → `/login`; signed out → `/login?next=`; nothing to ask (no authenticator, or already `aal2`) → `next`.
@@ -509,8 +529,9 @@ Steps 3–7 **require `?org=`**; without it the page redirects to `/welcome/comp
 | Element | Action |
 |---|---|
 | Your name (required) | Prefilled from the account |
-| Role radio cards | Selects role (drives dashboard layout and agency copy later) |
+| Job title (required, `TitleField`) | Free text with search over common titles; any custom title is accepted (`0102`). Department, seniority and the Home layout are read from it in code and shown beneath for correction. They order Home and set the register of drafted emails (`senderGuidance`); they never limit access |
 | Company name · Website (optional) | Prefilled from `?d` (from `/discover`) or the email's domain; free-mail domains prefill nothing |
+| **Read my website to fill in my profile (one AI run)** (checkbox, shown once a website is typed; on by default) | Off: the website is kept and nothing is read until asked. The note under the field says which |
 | No company yet, or I'm exploring on my own | Turns both fields off: a personal workspace |
 | **Continue** (disabled until ready) | SA `saveAboutYou` (`welcome/actions.ts`). Saves the person; an existing membership is sent on as above. Otherwise `provision` a workspace: from the website's domain (research of the site runs in `after()`, never awaited on screen; Home shows it running) or a personal one ("{First name}'s workspace", `makePersonalWorkspace`). Sets the last-workspace cookie → `/welcome/objectives?org={slug}`; a buyer skips objectives → `/{slug}/exchange/new` |
 
@@ -899,6 +920,26 @@ Server-side refusals: no rows, no company column, company without domain column.
 
 ---
 
+### 7.5 Contacts
+**People `/{org}/contacts[?q=][&dm=1]`** (screen 58): everyone found at the companies you're working, with whether Huntloop can reach them. Search and the decision-maker filter are a plain GET form, so a filtered list is a shareable link. A name → the person's page; the company → the company.
+
+**Person `/{org}/contacts/{id}`** (UX-102): read-only. How to reach them (each address, whether it was checked, whether outreach will use it), the **Lists** card and their details. Not a UUID or not this workspace's → 404.
+
+| Element (Lists card) | Action |
+|---|---|
+| A list's name | → `/{org}/contacts/lists/{id}` |
+| **Take off** (`canWrite`) | SA `removeFromListAction` |
+| Add to list (select) → **Add** (`canWrite`) | SA `addToListAction`; already on it counts as done |
+
+**Saved lists `/{org}/contacts/lists`** (screen 59): hand-picked lists of people (0086, `lib/data/lists.ts`), shared with the workspace, then the saved filters from Opportunities and Companies (each opens its page).
+
+| Element | Action |
+|---|---|
+| New list → **Create list** (`canWrite`) | SA `createListAction` → the new list's page. Same name (ignoring case) → "A list with that name already exists." |
+| A list's name | → `/{org}/contacts/lists/{id}` |
+
+**List `/{org}/contacts/lists/{id}`**: everyone on it, newest first (up to 500). **Take off** per person (`canWrite`). **Delete list** (ConfirmButton; owner or admin, RLS `lists_owner_update`) → back to Saved lists; the people are untouched. Empty: "Nobody on this list yet", linking to People.
+
 ## 8. Engage
 
 ### 8.1 Outreach `/{org}/outreach[?mailbox_connected=|?mailbox_error=]`
@@ -1050,7 +1091,7 @@ CSV export (`performance/export/route.ts`): member check (404 otherwise); `&scop
 
 ### 9.1b AI spend `/{org}/analytics` (Operate rail)
 **Reached from:** Operate rail "AI spend", Performance "Full AI spend →", jump-to. **Read-only page.**
-Content: Last 30 days stat cards (Total spend, Cache hit rate, Failed, No outcome = stranded runs), "Spend by task" and "Spend by model" breakdowns, **Runs** DataTable (status badges Succeeded/Failed/No outcome). Empty: "No model calls yet". No links, filters or exports.
+Content: Last 30 days stat cards (Total spend, Cache hit rate, Failed, **Escalated to Opus** (only when economy routes have run: the share of economy runs re-run on Opus, warning above 5%), No outcome = stranded runs), **Spend by feature** (model spend grouped by the part of Huntloop that asked), **Data providers (estimated)** (provider credits at list-price estimates, labelled as estimates), "Spend by task" and "Spend by model" breakdowns, **Runs** DataTable (status badges Succeeded/Failed/No outcome). Empty: "No model calls yet". No links, filters or exports.
 
 ### 9.2 Intelligence `/{org}/intelligence`
 **Read-only.** Figures (Facts · Inferences · Open questions · Triggers); **Evidence** (EvidenceList with source links; empty "No evidence yet. Evidence arrives from a hunt or from Analyze a URL…"); **Triggers** (with "Happened" freshness); **Decisions and overrides** (with "Overruled by a human" badge). Demo → DemoFigures. No actions.
@@ -1094,6 +1135,9 @@ Daily, `evaluate_experiments` writes each live experiment's result, moves it to 
 
 The "tighten-icp" nudge's promise is kept on ICP settings (§10.3): **Suggested from your decisions** proposes additions drawn from the companies this workspace took on, each naming the companies behind it (M-12, fixed).
 
+### 9.3b Experiments `/{org}/learn/experiments`
+The experiments panel that sat at the foot of What we've learned, on its own page: changes being tested against what you do now, and what they showed.
+
 ### 9.4 Memory `/{org}/memory`
 **Reached from:** Learn rail, Learn "Memory" link after accepting a finding.
 
@@ -1107,6 +1151,9 @@ The "tighten-icp" nudge's promise is kept on ICP settings (§10.3): **Suggested 
 | Source link on card | External, new tab |
 
 Personal memories are not listed here at all. They live on Settings → You (§10.8), linked from the line under the figures; the scope picker offers **user** only on an existing user-scoped memory. Memories in status proposed / paused / rejected, and learned ones that have faded, are not applied to any prompt (`resolvePreferences`). "What Huntloop worked out" (derived memories): removable, **not editable**. Empty: "Nothing remembered yet". Scoped memory cards show their subject by name ("Removed or not loaded" when it is gone).
+
+### 9.4b Memory settings `/{org}/memory/settings` (0089)
+How much each AI feature may remember: the workspace's limit (admins) and each person's own choice under it. `resolveAiContext` applies both on every run; this page only stores them.
 
 ### 9.5 Ask Huntloop `/{org}/assistant[?c={conversationId}|new]`
 **Reached from:** Learn rail "Ask Huntloop" [AI], jump-to. The workspace co-pilot (§16.3-G). **Several saved conversations per person** (`0045`); `?c=` opens one, `?c=new` starts one, neither opens the most recent; an id that is not yours opens an empty new conversation. Layout ≥ lg: Conversations list and What it can see on the left, the conversation on the right; phones: list, conversation, then What it can see.
@@ -1124,6 +1171,12 @@ Personal memories are not listed here at all. They live on Settings → You (§1
 | **Written with N preferences** under a stored answer | Same disclosure as Inbox drafts (§8.2); ids stored in `conversation_messages.applied_memory_ids` |
 | **Delete conversation** (ConfirmButton "Delete it") | SA `deleteConversationAction` deletes its turns and soft-deletes it → `?c=new` |
 | No model key / demo | **Worked example** |
+
+### 9.5b Assistant pages `/{org}/assistant/{context|knowledge|preferences|settings}` (screens 60–63)
+- **AI context** `/assistant/context`: what the assistant reads before it answers (the same `WhatItCanSee` shown beside the chat), and what it does not read.
+- **Business knowledge** `/assistant/knowledge`: what you sell and who buys it, as the assistant, scoring and drafts read it. Editing stays on the two existing forms (Product, ICP), linked from here.
+- **Preferences & instructions** `/assistant/preferences`: what Huntloop has learned about how you work, plus written standing instructions (`assistant_instructions`, 0087): **Your instructions** (anyone, private to you) and **Workspace instructions** (admins) → **Save** (SA `saveInstructionsAction`; an empty box deletes the instruction). The assistant reads yours first, then the workspace's, then learned preferences.
+- **Assistant settings** `/assistant/settings`: states that the assistant only answers questions today, and the phased policy for write abilities (owner decision O-6). `organizations.assistant_permissions` is not read until the first write ability ships.
 
 ### 9.6 Prospect demand `/{org}/demand`
 **Reached from:** Learn rail "Prospect demand", jump-to. Data: `demand_signals`, `demand_themes` (`0042`).
@@ -1307,6 +1360,13 @@ Endpoint: connected → "Push to HubSpot" appears on every opportunity detail (�
 | **Workspace policy** (read-only) | Active organisation memories; "Adopted from a teammate" / "Learned" badges. "Where one of yours says otherwise, yours wins for you" |
 
 Empty states: "Nothing yet" (with examples) for You told us; "Nothing learned yet" for Learned.
+
+### 10.8b Other settings pages
+- **Overview** `/{org}/settings/overview` (screen 54): where the Settings rail opens. What needs attention now, read from the same data the pages below show, and a searchable map of every settings page.
+- **Mailboxes & domains** `/{org}/settings/mailboxes` (screen 56): the daily `check_mailbox_domain` result per sending domain (MX, SPF, DKIM, DMARC), each in plain words. Connecting and pausing mailboxes stays in Outreach, linked from here.
+- **Sending rules** `/{org}/settings/sending` (SPEC §7.2): every rule that decides whether and when Huntloop sends, as enforced. Each adjustable rule links to the one form that changes it; the fixed rules are the ones the send path enforces in code.
+- **Usage & activity** `/{org}/settings/usage` (screens 53, 57): what the top bar's usage chip opens. The same `listUsage` counters enforcement reads, so a limit shown is the limit that stops an action. Links to the activity log (§10.9) rather than copying it.
+- **Projects** `/{org}/settings/projects` (0090): projects are layers inside the workspace, each with its own products, ICPs, opportunities, campaigns, lists and AI memory; the team, mailboxes and do-not-contact list stay shared. Make them, choose who sees each, archive, export and delete.
 
 ### 10.9 Activity log `/{org}/settings/activity`
 **Reached from:** Settings panel. Owners and admins only; anyone else reads "Only owners and admins can see the activity log…" (the `audit_read` policy would return no rows, and an empty log would read as "nothing happened"). Loader `listAudit` (`lib/data/audit.ts`), newest 200: when (UTC), who ("A former member" / "Huntloop" when there is no actor), what (`describeAuditAction`), target type. Demo → DemoFigures; live and empty → "Nothing recorded yet…".

@@ -6,7 +6,7 @@ description: >-
 
 # Status
 
-> **Layer:** Internal · **Audience:** everyone · **Checked:** 6 Dec 2026
+> **Layer:** Internal · **Audience:** everyone · **Checked:** 8 Dec 2026
 
 {% hint style="info" %}
 This page replaced six older ones on 26 Nov 2026: *Implementation status*,
@@ -24,8 +24,8 @@ date.
 | Area | State |
 |---|---|
 | Code | Broadly built. The latest full check, [audit pass 22](../../audit/pass-22/README.md), classified 236 capabilities: 7 fully live, 194 built and tested but not live, 9 partial, 1 not working, 2 not implemented, 23 planned |
-| Production | `huntloop.pro` runs `main` (version 0.11.2, commit `efd51fb` on 7 Dec 2026) with the schema complete through migration 0100, per `/api/health`. The hourly production smoke check (`.github/workflows/smoke.yml`) asks the same question. The apex serves the site with a valid certificate, and `www` redirects to it (checked 28 Nov 2026) |
-| Health | `/api/health` answers `ok:false` (6 Dec 2026). No cron secret, Inngest, AI, data, mailbox, email or monitoring service is configured, credential encryption is off, and the engine heartbeat has never run |
+| Production | `huntloop.pro` runs `main` (version 0.12.0, commit `c5c248e` on 8 Dec 2026) with the schema complete through migration 0103; 0104 applies with the next push, per `/api/health`. The hourly production smoke check (`.github/workflows/smoke.yml`) asks the same question. The apex serves the site with a valid certificate, and `www` redirects to it (checked 28 Nov 2026) |
+| Health | `/api/health` answers `ok:false` (8 Dec 2026). No cron secret, Inngest, AI, data, mailbox, email or monitoring service is configured, credential encryption is off, and the engine heartbeat has never run |
 | Engine | Not running in production. Every scheduled "Engine tick" run fails (see [The heartbeat](../operations/heartbeat.md)) |
 | Tests | `npm run verify` and both Playwright suites run in CI on every push to `main`. CI was red from 4 to 6 Dec 2026 (accessibility contrast on the new home page, the DS-03 layer tokens, a random failure in the learning simulation); the fixes are in the CHANGELOG under Unreleased → Fixed |
 | Learning loop | Built end to end ([The learning loop](../architecture/learning-loop.md)): findings, tested changes with a holdout, daily verdicts, automatic revert, guardrails on bounces, unsubscribes and spam complaints, tests of hand-written rules and of habits learned from people's edits, a weekly check that scores still predict replies, and a ledger the next analysis reads. Validated in simulation against the real schema and handlers. Not yet run on live data: it needs the engine running and the AI key (migrations 0081 and 0082 apply on push) |

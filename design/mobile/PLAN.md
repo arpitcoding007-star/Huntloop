@@ -60,7 +60,7 @@ A floating bar:
 
 * **Position:** 12px from the sides, and 12px plus the safe-area inset from the bottom.
 * **Size:** 64px tall.
-* **Corners:** 18px. A rounded rectangle, not a capsule (owner's no-pill rule).
+* **Corners:** 18px. A rounded rectangle, not a capsule (owner's no-pill rule). *Superseded 8 Dec 2026: the owner's reference is a capsule of four icon tabs with the key beside it; see §12.*
 * **Surface:** frosted, with a hairline and a soft shadow.
 
 Five slots:
@@ -370,6 +370,7 @@ The owner approved the plan with its defaults:
 | Notifications as a sheet | The phone bell opens the same feed as the popover, in a half-height sheet, with View all updates at its foot. |
 | Opportunities filters | One sticky row: search plus a filter button with a count. Product, priority, stale, search field and saved views are in its sheet. |
 | Dock | `Dock`: owner's references (6 Dec). Shape: a notch behind the centre key; the key a saturated blue (`--hl-dock-key`) with a glow and a blue line on the bar's bottom edge; the lit tab blue, the count a blue rounded square. 56px tall, 14px notch, 12px inside the cards' edges so it reads as a floating island. Material: the desktop rail's solid slab, following the theme (a cool grey a step darker than the cards, with a dark hairline, in light, near-black with a light hairline in dark; tokens under `[data-hl-dock]` in `tokens.css`), opaque, no blur. |
+| Dock (8 Dec, replaces the row above) | `Dock`: owner's reference (8 Dec). Four icon-only tabs in a capsule of dark smoked glass, and the round action key on its own beside it. The same smoked glass, in both themes, as the desktop rail and the phone header's two floating capsules (workspace or section name, and search with the bell). The lit tab is its icon in Huntloop blue; the rail's edge marker and its divider line are gone. Slimmer than before, 12px from the screen's edges like the header. The notch and the blue edge line of 6 Dec are retired. |
 | Opportunity header actions | Owner, campaign, Disagree and Not a fit are in the action bar's ⋯ sheet. |
 
 ### Not built, by decision
