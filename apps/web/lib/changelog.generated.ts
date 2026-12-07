@@ -2,7 +2,7 @@
 // audit:site DOC-CHANGELOG fails when this and CHANGELOG.md differ.
 
 /** The current release (MAJOR.MINOR.PATCH), and the day it was cut. */
-export const VERSION = "0.10.0";
+export const VERSION = "0.11.0";
 export const RELEASED_ON: string | null = "2026-12-07";
 
 export interface ChangelogRelease {
@@ -13,15 +13,13 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
-    "version": "Unreleased",
-    "date": null,
+    "version": "0.11.0",
+    "date": "2026-12-07",
     "sections": [
       {
-        "title": "Security",
+        "title": "Removed",
         "entries": [
-          "**The health check no longer tells strangers what is missing.** `/api/health` answers anyone with only whether the deployment is healthy, its version and commit. The full report (which integrations and secrets are set) needs the cron secret; the production smoke check sends it. (PROD-007)",
-          "**Session cookies are Secure on an HTTPS site,** so a session is never sent over plain HTTP. The unused browser-side database client is gone from the package. (SEC-008)",
-          "**The credential encryption key can be rotated without anyone reconnecting.** Set the new key, move the old one to `MAILBOX_ENCRYPTION_KEY_PREVIOUS`, and each mailbox and HubSpot token is sealed again under the new key the next time a job reads it. (OUT-003)"
+          "**Dead code.** Three project helpers nothing called, and `scripts/check-queries.mjs`, whose copied queries had drifted from the real ones; the live browser suite covers what it did. The browser suite also no longer reuses whatever server is on its port unless `PW_REUSE_SERVER=1` asks. (MAP-003, DEBT-101, TEST-106)"
         ]
       },
       {
@@ -31,9 +29,11 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         ]
       },
       {
-        "title": "Removed",
+        "title": "Security",
         "entries": [
-          "**Dead code.** Three project helpers nothing called, and `scripts/check-queries.mjs`, whose copied queries had drifted from the real ones; the live browser suite covers what it did. The browser suite also no longer reuses whatever server is on its port unless `PW_REUSE_SERVER=1` asks. (MAP-003, DEBT-101, TEST-106)"
+          "**The health check no longer tells strangers what is missing.** `/api/health` answers anyone with only whether the deployment is healthy, its version and commit. The full report (which integrations and secrets are set) needs the cron secret; the production smoke check sends it. (PROD-007)",
+          "**Session cookies are Secure on an HTTPS site,** so a session is never sent over plain HTTP. The unused browser-side database client is gone from the package. (SEC-008)",
+          "**The credential encryption key can be rotated without anyone reconnecting.** Set the new key, move the old one to `MAILBOX_ENCRYPTION_KEY_PREVIOUS`, and each mailbox and HubSpot token is sealed again under the new key the next time a job reads it. (OUT-003)"
         ]
       }
     ]
