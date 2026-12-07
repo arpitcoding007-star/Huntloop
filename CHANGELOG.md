@@ -19,6 +19,7 @@ ship from.
 
 - **Hot opportunities cool off when their trigger gets old.** A verdict scored hot on a recent trigger stayed hot for ever. Every hour the engine now turns a hot opportunity warm once its newest trigger is past the 90-day window (or no trigger is left), and its priority reason says why. A priority you set yourself is never changed, and nothing calls the model. The vision and data-model docs now describe this as it works. (FLOW-002)
 
+- **Each person has a page.** A name in People now opens that person: every address with whether it was checked and whether outreach will use it (and why not, for a bounce, an opt-out or a blocked domain), their LinkedIn, the history of every touch with them, and the opportunities at their company. A contact used to lead only to their company. (UX-102)
 - **Faster pages.** Every page in the app asked the auth server who you are about six times and ran the full Needs-you queue, with the context of up to 150 opportunities, just to show the sidebar count. The shell now asks once per page, counts the queue without the context, and reads the onboarding state once instead of three times (PERF-101). The opportunity page starts its nudge and timeline alongside the opportunity rather than after it (PERF-102). The opportunity list and the dashboard ask for each opportunity's latest score and newest trigger only, instead of every rescoring and every trigger (PERF-103). The inbox lists each conversation's latest three messages, with "Show earlier messages" to load the rest (PERF-105).
 
 ### Fixed

@@ -10,8 +10,8 @@ import { DemoFigures } from "../DemoFigures";
  * Contacts → People (redesign, SPEC §5, screen 58): everyone Huntloop has
  * found or you have added, across every company. Search and the
  * decision-maker filter are a plain GET form, so a filtered list is a link
- * you can share. Opening a person goes to their company, where their contact
- * details and history already live.
+ * you can share. A name opens the person's own page (UX-102); the company
+ * opens the company.
  */
 const EMAIL = {
   verified: { label: "Verified email", variant: "success" },
@@ -101,7 +101,9 @@ export default async function PeoplePage({
                   <tr key={p.id} className="hover:bg-hover">
                     <td className="px-4 py-2.5">
                       <span className="flex items-center gap-2 font-medium text-fg">
-                        {p.name}
+                        <Link href={`/${org}/contacts/${p.id}`} className="hl-focusable rounded-sm hover:underline">
+                          {p.name}
+                        </Link>
                         {p.decisionMaker && <Badge variant="brand" size="sm">Decision maker</Badge>}
                       </span>
                       {p.title && <span className="block text-caption text-fg-muted">{p.title}</span>}

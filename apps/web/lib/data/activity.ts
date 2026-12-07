@@ -77,7 +77,7 @@ export async function getTimeline(
   orgSlug: string,
   /** An opportunity id, or a company id with `scope: "company"`. */
   subjectId: string,
-  options: { before?: string | null; scope?: "opportunity" | "company" } = {},
+  options: { before?: string | null; scope?: "opportunity" | "company" | "person" } = {},
 ): Promise<Loaded<Timeline>> {
   return load(
     async (db) => {
@@ -92,7 +92,7 @@ export async function getTimeline(
         .eq("org_id", orgId)
         /* A company's timeline is every opportunity's history at once — the
            relationship, across products and profiles. */
-        .eq(options.scope === "company" ? "company_id" : "opportunity_id", subjectId)
+        .eq(options.scope === "company" ? "company_id" : options.scope === "person" ? "person_id" : "opportunity_id", subjectId)
         .is("deleted_at", null)
         .order("occurred_at", { ascending: false })
         .limit(PAGE + 1);
