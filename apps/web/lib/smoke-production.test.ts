@@ -22,6 +22,10 @@ describe("healthProblems", () => {
     ]);
   });
 
+  it("asks for the secret when health gives only the public answer (PROD-007)", () => {
+    expect(healthProblems({ ok: false, version: "0.9.1", commit: "abc1234" })[0]).toMatch(/CRON_SECRET repository secret/);
+  });
+
   it("refuses an answer that is not health JSON", () => {
     expect(healthProblems(null)).toEqual(["/api/health did not answer with its usual JSON"]);
   });

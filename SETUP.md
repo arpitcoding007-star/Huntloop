@@ -71,6 +71,8 @@ What the code now guarantees about production (`VERCEL_ENV=production`):
   waited over 15 minutes. 200 when the core chain works and the queue is
   moving, 503 when it does not. Point an uptime monitor at it: it is the
   alarm for a tick that never arrives, which the tick cannot raise itself.
+  Without `Authorization: Bearer $CRON_SECRET` it answers only `ok`, the
+  version and the commit (PROD-007); the status code is the same either way.
 - **`npm run db:seed` refuses the production project** unless passed
   `--i-know-this-is-production`.
 

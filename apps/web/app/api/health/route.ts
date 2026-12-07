@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { VERSION } from "../../../lib/changelog.generated";
+import { presentsCronSecret } from "../../../lib/cron-auth";
 import { lastSweepSeconds, oldestDueSeconds } from "@huntloop/jobs";
 import { localProductionRefusal, localRunAgainstProduction } from "@huntloop/db/production-guard";
 import { LATEST_MIGRATION, isProductionDeployment, probeSchema, supabaseEnv } from "../../../lib/schema";
@@ -21,10 +22,12 @@ import {
  * go/no-go checklist in SETUP.md reads it.
  *
  * Never a value. Every field is `true`/`false` or a state name, except the
- * commit SHA and the Supabase host, both of which are already public (the
- * repository is public and the Supabase URL is compiled into the browser
- * bundle). A key's *presence* tells an attacker nothing they could not learn
- * by using the feature.
+ * commit SHA and the Supabase host.
+ *
+ * PROD-007: the full report — which integrations and secrets are missing —
+ * is a map of what is weak, so anyone else gets only `ok`, the version and
+ * the commit. Send `Authorization: Bearer $CRON_SECRET` for the rest (the
+ * production smoke check does).
  *
  * 200 when the core chain works (database migrated, jobs can authenticate,
  * site URL set, job queue moving), 503 otherwise — so an uptime monitor
@@ -37,7 +40,9 @@ export const dynamic = "force-dynamic";
 
 const has = (name: string) => Boolean(process.env[name]?.trim());
 
-export async function GET() {
+const DETAIL_HINT = "Send Authorization: Bearer $CRON_SECRET for the full report.";
+
+export async function GET(request: Request) {
   const env = supabaseEnv();
 
   let database: "unconfigured" | "unreachable" | "none" | "partial" | "complete" =
@@ -121,10 +126,10 @@ export async function GET() {
     report.credentialEncryption &&
     Boolean(report.siteUrl);
 
-  return NextResponse.json(
-    { ok, production: isProductionDeployment(), ...report },
-    { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } },
-  );
+  const body = presentsCronSecret(request.headers.get("authorization"))
+    ? { ok, production: isProductionDeployment(), ...report }
+    : { ok, production: isProductionDeployment(), version: report.version, commit: report.commit, detail: DETAIL_HINT };
+  return NextResponse.json(body, { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } });
 }
 
 /** A probe that has not answered in 3 s reads as unknown (null), never as healthy. */

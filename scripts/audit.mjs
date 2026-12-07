@@ -1444,6 +1444,42 @@ function check(phase, id, title, ok, sev, detail) {
     );
   }
 
+  /* MAP-001 (pass 24): the data-model table named writers that wrote nothing
+     there. Every job named as a writer must exist, and its handler must
+     mention one of the row's tables. */
+  {
+    const model = read("docs/architecture/data-model.md") ?? "";
+    const registry = read("packages/jobs/src/registry.ts") ?? "";
+    const handlerFile = new Map();
+    for (const m of registry.matchAll(/^\s+([a-z_]+): ([A-Za-z]+),$/gm)) {
+      const imp = registry.match(new RegExp(`import \\{[^}]*\\b${m[2]}\\b[^}]*\\} from "\\./(handlers/[^"]+)"`));
+      if (imp) handlerFile.set(m[1], `packages/jobs/src/${imp[1]}`);
+    }
+    const wrong = [];
+    for (const line of model.split(/\r?\n/)) {
+      const cells = line.split("|").map((c) => c.trim());
+      if (cells.length < 6 || !cells[1]?.startsWith("**")) continue;
+      const tables = [...cells[2].matchAll(/`([a-z_]+)`/g)].map((m) => m[1]);
+      for (const job of [...cells[3].matchAll(/`([a-z_]+)`/g)].map((m) => m[1])) {
+        /* SQL functions (handle_new_user) and AI calls (draft_icp) are named too; only jobs are checked. */
+        const file = handlerFile.get(job);
+        if (!file) continue;
+        const src = read(file) ?? "";
+        if (!tables.some((t) => src.includes(`"${t}"`))) wrong.push(`${job} never names ${tables.join("/")}`);
+      }
+    }
+    check(6, "DOC-WRITERS", "Every job the data-model doc names as a writer exists and touches that table", wrong.length === 0, "fail", wrong.join("; "));
+  }
+
+  /* PROD-006 (pass 24): the status page said 0.5.0 while production ran
+     0.7.9. A warning, because a release bumps the version before the page. */
+  {
+    const status = read("docs/status/README.md") ?? "";
+    const version = JSON.parse(read("apps/web/package.json") ?? "{}").version;
+    const stated = status.match(/runs `main` \(version ([0-9.]+)/)?.[1];
+    check(6, "DOC-STATUS", "The status page's production version is the current one", stated === version, "warn", `status page ${stated ?? "none"}, package ${version}`);
+  }
+
   /* C12 (pass 22, V-01, V-02). Both rows of a stored turn need the same keys:
      an array insert sends null for the ones a row lacks. */
   const turns = files.filter((f) => {

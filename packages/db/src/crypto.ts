@@ -42,6 +42,15 @@
  *
  * A version prefix, so the format can change without a migration that has to
  * decrypt everything first.
+ *
+ * ── Rotating the key (OUT-003) ───────────────────────────────────────────
+ *
+ * Set the new key as MAILBOX_ENCRYPTION_KEY and the old one as
+ * MAILBOX_ENCRYPTION_KEY_PREVIOUS. Everything new is sealed with the new key.
+ * A value sealed with the old one still opens (GCM's tag says which key fits),
+ * and the jobs that read a credential write it back under the new key
+ * (`rotateSecret`). Once every mailbox has synced and every HubSpot
+ * connection has run, remove the previous key.
  */
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
@@ -78,7 +87,17 @@ export function isEncryptionConfigured(): boolean {
 }
 
 function key(): Buffer {
-  const raw = process.env.MAILBOX_ENCRYPTION_KEY?.trim();
+  return keyFrom(process.env.MAILBOX_ENCRYPTION_KEY);
+}
+
+/** The key being rotated away from, or null when none is set. */
+function previousKey(): Buffer | null {
+  const raw = process.env.MAILBOX_ENCRYPTION_KEY_PREVIOUS?.trim();
+  return raw ? keyFrom(raw) : null;
+}
+
+function keyFrom(value: string | undefined): Buffer {
+  const raw = value?.trim();
   if (!raw) throw new EncryptionUnavailable();
 
   const bytes = /^[0-9a-f]{64}$/i.test(raw)
@@ -116,13 +135,37 @@ export function encryptSecret(plaintext: string): string {
  * reconnected, which is the truthful outcome.
  */
 export function decryptSecret(encoded: string): string {
+  return open(encoded).plaintext;
+}
+
+/**
+ * The value sealed again under the current key when it was sealed with the
+ * previous one, else null (OUT-003). A caller that gets a string writes it back.
+ */
+export function rotateSecret(encoded: string | null | undefined): string | null {
+  if (!encoded) return null;
+  const opened = open(encoded);
+  return opened.stale ? encryptSecret(opened.plaintext) : null;
+}
+
+function open(encoded: string): { plaintext: string; stale: boolean } {
+  try {
+    return { plaintext: openWith(encoded, key()), stale: false };
+  } catch (e) {
+    const previous = previousKey();
+    if (!previous || e instanceof EncryptionUnavailable) throw e;
+    return { plaintext: openWith(encoded, previous), stale: true };
+  }
+}
+
+function openWith(encoded: string, secretKey: Buffer): string {
   const parts = encoded.split(".");
   if (parts.length !== 4 || parts[0] !== VERSION) {
     throw new Error(`Cannot read this secret: it is not ${VERSION} format.`);
   }
 
   const [, ivPart, tagPart, cipherPart] = parts as [string, string, string, string];
-  const decipher = createDecipheriv(ALGORITHM, key(), Buffer.from(ivPart, "base64url"));
+  const decipher = createDecipheriv(ALGORITHM, secretKey, Buffer.from(ivPart, "base64url"));
   decipher.setAuthTag(Buffer.from(tagPart, "base64url"));
 
   return Buffer.concat([

@@ -55,7 +55,7 @@ import {
   type ContactSubject,
   type PersonaSpec,
 } from "../src/contact.ts";
-import { decryptSecret, encryptSecret, isEncryptionConfigured } from "../src/crypto.ts";
+import { decryptSecret, encryptSecret, isEncryptionConfigured, rotateSecret } from "../src/crypto.ts";
 import {
   LOCAL_PRODUCTION_OVERRIDE,
   isProductionDatabase,
@@ -774,6 +774,20 @@ console.log("\ncrypto — what a stolen row is worth");
   // everything in the system says it is.
   process.env.MAILBOX_ENCRYPTION_KEY = "too-short";
   expect("a key of the wrong length is a configuration error", isEncryptionConfigured() === false);
+
+  /* OUT-003: rotating the key. The old key moves to _PREVIOUS; old values
+     still open, and rotateSecret seals them again under the new key. */
+  process.env.MAILBOX_ENCRYPTION_KEY = keyA;
+  const underA = encryptSecret(token);
+  process.env.MAILBOX_ENCRYPTION_KEY = keyB;
+  process.env.MAILBOX_ENCRYPTION_KEY_PREVIOUS = keyA;
+  expect("a value sealed with the previous key still opens", decryptSecret(underA) === token);
+  const resealed = rotateSecret(underA);
+  expect("rotateSecret seals it again", typeof resealed === "string" && resealed !== underA);
+  delete process.env.MAILBOX_ENCRYPTION_KEY_PREVIOUS;
+  expect("and the new value opens with the current key alone", decryptSecret(resealed ?? "") === token);
+  expect("a value already under the current key is left alone", rotateSecret(encryptSecret(token)) === null);
+  expectThrows("without the previous key, the old value is refused", () => decryptSecret(underA));
 
   if (saved === undefined) delete process.env.MAILBOX_ENCRYPTION_KEY;
   else process.env.MAILBOX_ENCRYPTION_KEY = saved;

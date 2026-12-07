@@ -19,7 +19,7 @@
  * rate limit. No provider spend: a HubSpot private-app read is free.
  */
 import { CrmError, getDealStage, getHubId, getStageLabels } from "@huntloop/crm";
-import { decryptSecret } from "@huntloop/db";
+import { decryptSecret, rotateSecret } from "@huntloop/db";
 import { enqueue } from "../queue.ts";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
@@ -57,6 +57,8 @@ export async function readHubspotStages(ctx: JobContext): Promise<JobOutcome> {
   let token: string;
   try {
     token = decryptSecret(String(conn.access_token));
+    const rotated = rotateSecret(String(conn.access_token));
+    if (rotated) await scope.update("hubspot_connections", { access_token: rotated });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     await scope.update("hubspot_connections", { last_sync_error: message.slice(0, 1000) });

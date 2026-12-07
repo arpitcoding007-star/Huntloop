@@ -116,37 +116,10 @@ export const getProjectState = cache(async (orgSlug: string): Promise<ProjectSta
   return { available: projects.length > 0, projects, current, fallback };
 });
 
-/**
- * The project to filter a list on, or null for no filter ("All projects",
- * or a database without projects).
- */
-export async function projectFilter(orgSlug: string): Promise<string | null> {
-  const state = await getProjectState(orgSlug);
-  return state.available ? (state.current?.id ?? null) : null;
-}
-
 /** Narrows a query to the current project when there is one. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function inProject<Q extends { eq: (column: string, value: string) => any }>(query: Q, projectId: string | null): Q {
   return projectId ? (query.eq("project_id", projectId) as Q) : query;
-}
-
-/**
- * The `project_id` a new row should carry: the current project, or the
- * default under "All projects". Undefined before 0090, so the insert names
- * no column the database lacks.
- */
-export async function projectForWrite(orgSlug: string): Promise<{ project_id?: string }> {
-  const state = await getProjectState(orgSlug);
-  if (!state.available) return {};
-  const id = state.current?.id ?? state.fallback?.id;
-  return id ? { project_id: id } : {};
-}
-
-/** The current project's id for an AI run's memory, or null. */
-export async function projectIdForAi(orgSlug: string): Promise<string | null> {
-  const state = await getProjectState(orgSlug);
-  return state.available ? (state.current?.id ?? state.fallback?.id ?? null) : null;
 }
 
 /**

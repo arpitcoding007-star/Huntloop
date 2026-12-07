@@ -8,6 +8,20 @@ ship from.
 
 ## [Unreleased]
 
+### Security
+- **The health check no longer tells strangers what is missing.** `/api/health` answers anyone with only whether the deployment is healthy, its version and commit. The full report (which integrations and secrets are set) needs the cron secret; the production smoke check sends it. (PROD-007)
+- **Session cookies are Secure on an HTTPS site,** so a session is never sent over plain HTTP. The unused browser-side database client is gone from the package. (SEC-008)
+- **The credential encryption key can be rotated without anyone reconnecting.** Set the new key, move the old one to `MAILBOX_ENCRYPTION_KEY_PREVIOUS`, and each mailbox and HubSpot token is sealed again under the new key the next time a job reads it. (OUT-003)
+
+### UI and UX
+- **Small icon buttons are easy to hit on a phone.** The dialog's close button and the top bar's icon buttons now have a 44px touch target; they look the same. The dialog uses the shared icon button. (UX-104, DEBT-102)
+
+### Documentation
+- **The docs say what the code does.** The data model names the right writers for people and triggers; the vision page no longer says freshness decays on its own; the spec says migrations are applied by CI; the status page, the tick and Inngest routes and the heartbeat guide describe the real driver and capacity; `.env.example` lists the legacy names, the GitHub settings and script-only variables; the tenancy guide has a Projects section stating what members-only hides. Two new site-audit checks keep the data-model writers and the status page's version honest. (MAP-001, DB-005, PROD-006, PROD-008)
+
+### Removed
+- **Dead code.** Three project helpers nothing called, and `scripts/check-queries.mjs`, whose copied queries had drifted from the real ones; the live browser suite covers what it did. The browser suite also no longer reuses whatever server is on its port unless `PW_REUSE_SERVER=1` asks. (MAP-003, DEBT-101, TEST-106)
+
 ## [0.10.0] – 2026-12-07
 
 ### Added

@@ -115,7 +115,7 @@ action signatures. *Depended on by:* every screen.
 | Access | `@supabase/supabase-js` 2.112.3 + `@supabase/ssr` 0.5.2; **no ORM** (typed row interfaces + PostgREST queries + RPC) |
 | Schema | 45 ordered migrations → 79 tables, 9 views, 98 public functions, 10 enum types, 140 RLS policies, 233 indexes, 75 triggers. See [Schema](05-backend-database-schema.md) and [generated reference](generated/schema-reference.md) |
 | Tenancy | `org_id` on 75 of 79 tables; the four without are `organizations`, `plans`, `profiles`, `public_research` |
-| Migrations | Plain SQL, applied manually (Supabase SQL editor or `DATABASE_URL` with `pg`); `npm run db:doctor` probes which are applied and can emit a paste-ready bundle (`--bundle`, gitignored `pending-migrations.sql`). **No automated migration runner in CI/CD.** |
+| Migrations | Plain SQL. Applied by `.github/workflows/migrate.yml` after CI passes on every push to `main` (`packages/db/scripts/migrate.ts`, checksummed, so an applied file is never edited). `npm run db:doctor` probes which are applied. A commit that adds one waits for the owner's go-ahead before it is pushed |
 | Scheduling | `pg_cron` (when available) schedules exactly two jobs. `prune-rate-limits` (`0006`) and `prune-provider-cache` (`0011`); skipped under PGlite; "never run on a live project" caveat in `0006` header. Operator must confirm with `select * from cron.job` |
 | Extensions | `pg_cron` optional; `gen_random_uuid()` from core (no `pgcrypto`) |
 
@@ -346,7 +346,7 @@ and `.env*` are gitignored. `docs/developer/environment-variables.md` predates `
 | Item | CURRENT |
 |---|---|
 | Bundle budget | `scripts/bundle-budget.mjs`: shared client JS ≤ **275 kB gzipped** (measured 244.6 kB when set). Run in CI after build |
-| Query discipline | Bounded loaders (e.g. Needs-you reads ≤ 150 items; lists capped at 500); `scripts/check-queries.mjs`; 233 indexes, many partial |
+| Query discipline | Bounded loaders (e.g. Needs-you reads ≤ 150 items; lists capped at 500); the live browser suite runs every loader against a real schema; 233 indexes, many partial |
 | Serverless limits | `maxDuration = 60`; AI call timeout 55 s; tick deadline 55 s |
 | Rendering | RSC with streaming `loading.tsx`; marketing `robots`/`sitemap` force-static |
 | Observed Web Vitals | **Not measured** (no RUM; Sentry tracing excluded), UNCLEAR |

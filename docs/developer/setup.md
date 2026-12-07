@@ -136,7 +136,7 @@ discipline.
 | `scripts/dev-demo-prod.mjs` | The same against a production build |
 | `scripts/dev-session.mjs` | A dev session helper |
 | `scripts/query.mjs` | Ad-hoc query against the configured project |
-| `scripts/check-queries.mjs` | Checks every loader's query against the live project, not against the ERD |
+| `npm run test:e2e:live` | Opens every screen against a real schema with row security on, and drives the engine through `/api/jobs/tick` (replaced `scripts/check-queries.mjs`, whose copied selects had drifted: DEBT-101) |
 | `scripts/bundle-budget.mjs` | Budgets the shared client chunks after a build |
 
 ## Where things are

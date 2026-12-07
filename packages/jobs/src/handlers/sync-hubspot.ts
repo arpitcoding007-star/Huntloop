@@ -42,7 +42,7 @@ import {
   upsertContact,
   type CrmDealStage,
 } from "@huntloop/crm";
-import { decryptSecret } from "@huntloop/db";
+import { decryptSecret, rotateSecret } from "@huntloop/db";
 import { isPlaceholderEmail, isSendableEmail, isVerifiedEmail } from "@huntloop/db/contact";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
@@ -73,7 +73,11 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
   }
   let token: string;
   try {
-    token = decryptSecret(String((connection as { access_token: string }).access_token));
+    const sealed = String((connection as { access_token: string }).access_token);
+    token = decryptSecret(sealed);
+    /* OUT-003: sealed with the previous key → written back under the current one. */
+    const rotated = rotateSecret(sealed);
+    if (rotated) await scope.update("hubspot_connections", { access_token: rotated });
   } catch (e) {
     /* Every way this throws is permanent, which is why none of them are told
        apart here: a missing key, a rotated key, and a row written before the

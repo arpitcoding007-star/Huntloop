@@ -19,6 +19,10 @@ import { pathToFileURL } from "node:url";
 export function healthProblems(body) {
   if (!body || typeof body !== "object" || typeof body.ok !== "boolean") return ["/api/health did not answer with its usual JSON"];
   if (body.ok) return [];
+  /* PROD-007: without the secret, health says only ok/version/commit. */
+  if (!body.jobs && !body.database) {
+    return ["/api/health reports ok: false. Set the CRON_SECRET repository secret so this check can say why."];
+  }
   const problems = [];
   const db = body.database ?? {};
   const jobs = body.jobs ?? {};
@@ -35,10 +39,10 @@ export function healthProblems(body) {
   return problems;
 }
 
-async function get(base, path) {
+async function get(base, path, headers = {}) {
   const started = Date.now();
   try {
-    const r = await fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(20_000), headers: { "user-agent": "huntloop-smoke" } });
+    const r = await fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(20_000), headers: { "user-agent": "huntloop-smoke", ...headers } });
     const json = r.headers.get("content-type")?.includes("json") ? await r.json().catch(() => null) : null;
     return { status: r.status, ms: Date.now() - started, body: json };
   } catch (e) {
@@ -58,7 +62,8 @@ async function main() {
     console.log(`${path} → ${r.status} in ${r.ms} ms${r.error ? ` (${r.error})` : ""}`);
     if (r.status !== 200) problems.push(`${path} answered ${r.status || r.error}`);
   }
-  const health = await get(base, "/api/health");
+  const secret = process.env.CRON_SECRET?.trim();
+  const health = await get(base, "/api/health", secret ? { authorization: `Bearer ${secret}` } : {});
   console.log(`/api/health → ${health.status} in ${health.ms} ms`);
   if (health.body) console.log(JSON.stringify(health.body, null, 2).slice(0, 4000));
   problems.push(...healthProblems(health.body));

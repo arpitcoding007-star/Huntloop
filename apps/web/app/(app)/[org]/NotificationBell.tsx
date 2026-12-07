@@ -113,8 +113,9 @@ export function NotificationBell({
       )}
     </>
   );
+  /* `hl-hit`: a 44px target on a phone, the button unchanged (UX-104). */
   const iconButton =
-    "hl-focusable relative flex size-8 shrink-0 items-center justify-center rounded-md text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg";
+    "hl-focusable hl-hit relative flex size-8 shrink-0 items-center justify-center rounded-md text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg";
 
   /* One feed, two frames: the popover (md and up) and the phone's sheet. */
   const panel = (inSheet: boolean) => {

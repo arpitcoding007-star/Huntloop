@@ -55,7 +55,7 @@ untouched `model_score`.
 
 ## 3. Why now
 
-A strong opportunity has a recent trigger. Freshness decays: `Freshness` and
+A strong opportunity has a recent trigger, and age counts against it: `Freshness` and
 `freshnessBand` in `packages/ui` render age as a band, and
 `company_triggers` carries the timestamp that makes old evidence stop counting
 as current. One window, `TIMELY_TRIGGER_DAYS` (90 days, `@huntloop/db/org-profile`),

@@ -44,7 +44,7 @@ flowchart LR
   C --> J[advance_enrollments]
   C --> K[schedule_learning]
   C --> L[enforce_retention]
-  B --> M["tick() - run up to 5 due jobs"]
+  B --> M["tick() - up to 5 batches of 12 due jobs, 4 at a time"]
 ```
 
 Without it:
@@ -194,7 +194,8 @@ order by 1;
 | Growing `failed` count | Read `job_executions.error` and the Engine screen |
 
 **From outside:** `GET /api/health` carries two fields, and either one makes
-the response 503:
+the response 503. Anyone sees the status code; the fields need
+`Authorization: Bearer $CRON_SECRET` (PROD-007):
 
 | Field | Bad states | Meaning |
 |---|---|---|

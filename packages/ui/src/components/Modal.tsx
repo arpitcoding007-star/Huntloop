@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "../utils/cn";
+import { IconButton } from "./IconButton";
 
 export type ModalSize = "sm" | "md" | "lg";
 
@@ -184,14 +185,8 @@ export function Modal({
             )}
           </div>
           {dismissible && (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="hl-focusable -mt-1 -mr-1 flex size-7 pointer-coarse:size-8 shrink-0 items-center justify-center rounded-sm text-fg-muted transition-colors duration-(--hl-duration-fast) hover:bg-hover hover:text-fg"
-            >
-              <X className="size-4" strokeWidth={1.75} />
-            </button>
+            /* The shared icon button (DEBT-102): 44px on a phone (UX-104). */
+            <IconButton icon={X} label="Close" onClick={onClose} className="-mt-1 -mr-1 shrink-0" />
           )}
         </header>
 

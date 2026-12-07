@@ -21,7 +21,7 @@
  * makes the outreach screen say "reconnect this mailbox" instead of showing a
  * healthy mailbox whose every send fails.
  */
-import { decryptSecret, encryptSecret } from "@huntloop/db";
+import { decryptSecret, encryptSecret, rotateSecret } from "@huntloop/db";
 import type { OrgScope } from "../scope.ts";
 import { gmail } from "./gmail.ts";
 import { outlook } from "./outlook.ts";
@@ -89,6 +89,21 @@ export async function authorize(
       mailboxId,
       `${row.email} is ${row.status}. Reconnect it before anything can be sent from it.`,
     );
+  }
+
+  /* OUT-003: a token sealed with the previous key is written back under the
+     current one, so a key rotation finishes as mailboxes are used. */
+  const rotated = {
+    oauth_token_enc: rotateSecret(row.oauth_token_enc ? String(row.oauth_token_enc) : null),
+    refresh_token_enc: rotateSecret(row.refresh_token_enc ? String(row.refresh_token_enc) : null),
+  };
+  if (rotated.oauth_token_enc || rotated.refresh_token_enc) {
+    await scope
+      .update("mailboxes", {
+        ...(rotated.oauth_token_enc ? { oauth_token_enc: rotated.oauth_token_enc } : {}),
+        ...(rotated.refresh_token_enc ? { refresh_token_enc: rotated.refresh_token_enc } : {}),
+      })
+      .eq("id", mailboxId);
   }
 
   const provider = providerFor(String(row.provider));

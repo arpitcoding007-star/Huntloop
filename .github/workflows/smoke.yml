@@ -40,4 +40,7 @@ jobs:
       - name: Ask production
         env:
           HUNTLOOP_URL: ${{ vars.HUNTLOOP_URL || 'https://huntloop.pro' }}
+          # PROD-007: the full health report needs it; without it a red run
+          # can say only that production is unhealthy, not why.
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: node scripts/smoke-production.mjs "$HUNTLOOP_URL"

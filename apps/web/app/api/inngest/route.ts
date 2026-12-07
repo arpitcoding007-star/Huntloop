@@ -52,7 +52,8 @@ import { monitorEngineTick } from "../../../lib/engine-monitor";
  *
  * 404. Not "200, feature disabled": an endpoint that answers cheerfully while
  * doing nothing is how a scheduler ends up reporting green for a week of ticks
- * that never ran. Vercel Cron remains the default and needs nothing.
+ * that never ran. Without it, the GitHub workflow `tick.yml` calls
+ * `/api/jobs/tick` (vercel.json has no `crons` on the Hobby plan).
  */
 
 export const runtime = "nodejs";

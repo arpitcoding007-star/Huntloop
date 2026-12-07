@@ -92,6 +92,32 @@ create policy thing_write on things for all
 | `public_research` | no tenant policy | Anonymous rows, claimed by `claim_research()` |
 | `audit_logs` | read within org; writes via `write_audit_log()` | |
 
+## Projects
+
+A project groups a workspace's work (migrations 0090, 0094). It narrows
+access inside one workspace; it is never a second tenant boundary.
+
+- **Open project** (the default): every member of the workspace sees it.
+- **Members-only project**: only its members, the person who created it, and
+  the workspace's owners and admins see it. For everyone else its rows are
+  invisible and unwritable.
+
+What "its rows" covers is what the database enforces:
+
+- The 11 tables with a `project_id` (products, ICPs, opportunities, sources,
+  discovery queries, campaigns, sequences, conversations, competitors, lists,
+  saved views) carry a RESTRICTIVE `<table>_project_access` policy.
+- Every table that hangs off one of those (messages, threads, activities,
+  enrollments, scores, AI memories and AI run logs among them) carries a
+  RESTRICTIVE policy per foreign key: the row is visible only if its parent
+  is (0094). Chains such as message events → messages → opportunities follow
+  by themselves.
+- **Not covered, by design:** companies, people, contact points and the
+  facts about a company stay workspace-wide, because one company can be
+  pursued by several projects.
+
+Tested by `packages/db/scripts/verify-migrations/projects-0090.ts` (DB-005).
+
 ## The UI layer
 
 `lib/data/membership.ts` returns a `Viewer` and three predicates:

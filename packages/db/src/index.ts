@@ -7,17 +7,15 @@
  * it in a way that is trivially greppable and obvious in review.
  */
 
-export { createTenantClient, resolveMembership } from "./server.ts";
+export { createTenantClient, isHttpsSite, resolveMembership, sessionCookieOptions } from "./server.ts";
 export type { CookieStore, TenantClient } from "./server.ts";
-
-export { createClientSideClient } from "./browser.ts";
-export type { ClientSideClient } from "./browser.ts";
 
 export {
   EncryptionUnavailable,
   decryptSecret,
   encryptSecret,
   isEncryptionConfigured,
+  rotateSecret,
 } from "./crypto.ts";
 
 export * from "./types.ts";

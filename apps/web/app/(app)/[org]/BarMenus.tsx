@@ -27,9 +27,10 @@ import type { ShellAccess } from "./OrgShell";
 import { isTyping, setSingleKeys, singleKeysOn, useSingleKeys } from "../../../lib/shortcuts";
 
 /* The bar's icon strip (design/navigation/PLAN.md §5.10): square 28px
-   buttons, 32 on a coarse pointer, filled while their menu is open. */
+   buttons, 32 on a coarse pointer, filled while their menu is open. On a
+   phone `hl-hit` gives each a 44px target without the button growing (UX-104). */
 const STRIP_BUTTON =
-  "hl-focusable flex size-7 shrink-0 items-center justify-center rounded-tile text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg aria-expanded:bg-nav-active aria-expanded:text-fg pointer-coarse:size-8";
+  "hl-focusable hl-hit relative flex size-7 shrink-0 items-center justify-center rounded-tile text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg aria-expanded:bg-nav-active aria-expanded:text-fg pointer-coarse:size-8";
 
 interface CreateVerb {
   label: string;

@@ -61,6 +61,11 @@ the responsive drawer is real behaviour and a viewport project is the cheapest
 way to keep it working. Chromium only: the suite asserts routing, headers,
 focus order and responsive behaviour, none of which is engine-specific.
 
+The suite builds and starts its own server every run. To reuse one already on
+port 3102 (faster while iterating), ask for it: `PW_REUSE_SERVER=1 npx
+playwright test`. It no longer reuses one silently, because that tested
+whatever build happened to be running (TEST-106).
+
 | Spec | Covers |
 |---|---|
 | `smoke.spec.ts` | The app loads |

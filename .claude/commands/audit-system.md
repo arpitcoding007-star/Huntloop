@@ -47,7 +47,7 @@ Parse `$ARGUMENTS`:
 |---|---|---|
 | `flows` | User journeys and state machines | `apps/web/app/**`, `COMMAND.md`, server actions |
 | `api` | Routes, server actions, contracts | `apps/web/app/api/**`, `**/actions.ts`, `apps/web/proxy.ts` |
-| `db` | Schema, RLS, migrations, integrity | `packages/db/migrations/`, `packages/db/src/`, `pending-migrations.sql` |
+| `db` | Schema, RLS, migrations, integrity | `packages/db/migrations/`, `packages/db/src/`, the latest migration production reports (`/api/health` with the cron secret) |
 | `authz` | AuthN, sessions, roles, tenancy, IDOR | `apps/web/app/(auth)`, `app/auth`, `app/invite`, `docs/security/tenancy-and-permissions.md` |
 | `engine` | Discover→Qualify→Enrich→Prioritize logic | `packages/jobs/src/handlers/*`, `first-run`, `look-alike`, scoring |
 | `providers` | Apollo, Hunter, ZeroBounce, others | `packages/providers/src/**` (`budget`, `ledger`, `cache`, `call`) |
@@ -77,7 +77,7 @@ Parse `$ARGUMENTS`:
    npm run db:doctor            # read-only; no creds => UNVERIFIED
    npm audit --omit=dev --json  # summarize; don't paste
    ```
-   Also: count migrations vs `pending-migrations.sql` vs what the DB reports; `tsc` strictness flags; count of `any`, `as unknown as`, `@ts-ignore`, `eslint-disable`.
+   Also: count migrations vs the latest migration production reports (`/api/health` with the cron secret) vs what the DB reports; `tsc` strictness flags; count of `any`, `as unknown as`, `@ts-ignore`, `eslint-disable`.
 4. **Env inventory** (names only) from `.env.example`, `process.env.*`, `env.ts`, `vercel.json`, workflows: required vs optional, which feature dies without each, and whether code fails loud or silently degrades when it is absent.
 5. **Capability probe for `money`:** grep for Stripe/Razorpay/Paddle/checkout/webhook/plan/entitlement/quota/seat. If there is **no billing code**, say so plainly, then audit the *substitutes*: per-org spend caps, provider budget (`budget.ts`/`ledger.ts`), plan-like limits, and note billing as `Missing`; do not invent a billing design. Check docs for whether billing is intended.
 
@@ -200,7 +200,7 @@ Finish with a **short chat message**: audited commit, top 3 to 5 findings (linke
 
 **flows/api:** every route, server action, API handler with its auth requirement; unauthenticated-reachable list; actions callable with a forged org ID; response-shape consistency; redirect targets validated (open redirect); every `fetch`/`router.push` target exists.
 
-**db:** every table with owner column, RLS on/off, policies per command, indexes vs actual query patterns, unique constraints backing "dedupe" claims, FK and `ON DELETE` behavior, nullable columns that code assumes non-null, enum drift, triggers/functions (`SECURITY DEFINER` + `search_path`), migration ordering/idempotency/reversibility, `migrations/` vs `pending-migrations.sql` vs prod, service-role usage (`check-admin-imports`), seed/demo reachability, N+1 in loaders, unbounded queries (no `limit`), connection mode (pooled vs direct) and serverless connection exhaustion.
+**db:** every table with owner column, RLS on/off, policies per command, indexes vs actual query patterns, unique constraints backing "dedupe" claims, FK and `ON DELETE` behavior, nullable columns that code assumes non-null, enum drift, triggers/functions (`SECURITY DEFINER` + `search_path`), migration ordering/idempotency/reversibility, `migrations/` vs the latest migration production reports (`/api/health` with the cron secret) vs prod, service-role usage (`check-admin-imports`), seed/demo reachability, N+1 in loaders, unbounded queries (no `limit`), connection mode (pooled vs direct) and serverless connection exhaustion.
 
 **authz:** session cookie flags, expiry, rotation on privilege change, logout invalidates server-side, multi-device, invite token entropy/expiry/single-use/email-binding, role matrix vs enforcement, last-owner protection, removed member loses access immediately (incl. open sessions, jobs, share links), account enumeration on login/reset, reset token single-use, OAuth `state`/PKCE, suspended/deleted user behavior.
 

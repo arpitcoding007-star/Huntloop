@@ -29,12 +29,25 @@ export interface CookieStore {
  * script a refresh token good for as long as the token chain lives, and
  * bought nothing. `apps/web/proxy.ts` sets the same, because it writes
  * these cookies too and a refresh there would otherwise drop the flag.
+ *
+ * Secure (SEC-008) whenever the site is served over HTTPS, so the session is
+ * never sent over plain HTTP. Not on an http:// site (local development and
+ * the test suites), where a Secure cookie would not be sent back at all.
  */
-export const SESSION_COOKIE_OPTIONS = { httpOnly: true, sameSite: "lax", path: "/" } as const;
+export function sessionCookieOptions(
+  siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" : undefined),
+) {
+  return { httpOnly: true, sameSite: "lax", path: "/", secure: isHttpsSite(siteUrl) } as const;
+}
+
+/** True for an https:// site URL. Shared with `apps/web/proxy.ts`. */
+export function isHttpsSite(siteUrl: string | undefined): boolean {
+  return (siteUrl ?? "").trim().toLowerCase().startsWith("https://");
+}
 
 export function createTenantClient(cookies: CookieStore) {
   return createServerClient(supabaseUrl(), supabasePublishableKey(), {
-    cookieOptions: SESSION_COOKIE_OPTIONS,
+    cookieOptions: sessionCookieOptions(),
     cookies: {
       getAll: () => cookies.getAll(),
       setAll: (all: { name: string; value: string; options?: CookieOptions }[]) => {

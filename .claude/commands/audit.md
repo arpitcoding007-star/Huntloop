@@ -29,7 +29,7 @@ Parse `$ARGUMENTS`:
 | Key | Area | Start here (confirm the paths still exist; don't trust this list) |
 |---|---|---|
 | `map` | Architecture and system map | `apps/web/app/**`, `apps/web/proxy.ts`, `packages/*/src/index.ts`, `docs/architecture/` |
-| `db` | Database, RLS, migrations | `packages/db/migrations/`, `packages/db/pending-migrations.sql`, `packages/db/scripts/`, `packages/db/src/` |
+| `db` | Database, RLS, migrations | `packages/db/migrations/`, the latest migration production reports (`/api/health` with the cron secret), `packages/db/scripts/`, `packages/db/src/` |
 | `flow` | Core loop and lead intelligence | `packages/jobs/src/handlers/*`, `packages/jobs/src/{first-run,look-alike,reach}.ts`, `apps/web/app/(app)/**` |
 | `providers` | Apollo, Hunter, ZeroBounce and other providers | `packages/providers/src/{adapters,budget,cache,ledger,call,registry}.ts` |
 | `crm` | HubSpot | `packages/crm/src/`, `packages/jobs/src/handlers/sync-hubspot.ts`, `schedule-syncs.ts` |
@@ -75,7 +75,7 @@ Parse `$ARGUMENTS`:
    npm run audit:site
    npm run build && npm run audit:bundle
    npm run db:doctor            # read-only report; skip if it needs creds you don't have → UNVERIFIED
-   node scripts/check-queries.mjs   # only if Supabase creds are present in the env; SELECT-only
+   npm run test:e2e:live            # every screen and the engine journey against a real schema, isolated
    npm audit --omit=dev --json  # summarize, don't paste
    ```
    Read each script before running it and confirm it doesn't write. If one does, don't run it.
@@ -180,7 +180,7 @@ Treat these as prompts. Report only what you find evidence for; don't answer eve
 
 **map:** every route, server action and API route, with its auth requirement. For each major feature: entry point → UI → action/route → logic → tables → providers → response. Loading, empty and error states. **List everything that exists in code but isn't wired to anything.**
 
-**db:** every table, relation, index, constraint, enum, trigger, function and RLS policy. Duplicate concepts, dead tables, missing foreign keys or indexes (compare to the actual query patterns in loaders and handlers), unsafe `ON DELETE CASCADE`, nullability errors, migration ordering or idempotency problems, drift between `migrations/` and `pending-migrations.sql` and production. Where the service role is used and whether each use is justified (`check-admin-imports.ts`). Whether seed or demo data can reach production. Produce a **table → feature dependency map**.
+**db:** every table, relation, index, constraint, enum, trigger, function and RLS policy. Duplicate concepts, dead tables, missing foreign keys or indexes (compare to the actual query patterns in loaders and handlers), unsafe `ON DELETE CASCADE`, nullability errors, migration ordering or idempotency problems, drift between `migrations/` and the latest migration production reports (`/api/health` with the cron secret) and production. Where the service role is used and whether each use is justified (`check-admin-imports.ts`). Whether seed or demo data can reach production. Produce a **table → feature dependency map**.
 
 **flow:** how exactly a lead becomes Discovered → Qualified → Enriched → Prioritized → Recommended. For every score, rank, filter, fit, signal and recommendation, give: inputs, formula/rules/model, source, confidence, timestamp, whether it's deterministic or AI, whether the user can inspect the reasoning, whether stale values stay visible, and whether an unsupported claim can get in. Does the loop actually close? Do outcomes (replies, meetings, CRM stages) feed back into scoring (`analyze-performance`, `schedule-learning`)?
 

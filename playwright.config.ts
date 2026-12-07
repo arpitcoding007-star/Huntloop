@@ -84,7 +84,10 @@ export default defineConfig({
      */
     command: `npm run build --workspace @huntloop/web && npx next start apps/web -p ${PORT}`,
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    /* TEST-106: reusing whatever answers on the port tested a stale build,
+       or another branch, without saying so. Only when asked:
+       PW_REUSE_SERVER=1 npx playwright test. */
+    reuseExistingServer: process.env.PW_REUSE_SERVER === "1",
     timeout: 300_000,
     env: {
       NEXT_PUBLIC_SUPABASE_URL: "",

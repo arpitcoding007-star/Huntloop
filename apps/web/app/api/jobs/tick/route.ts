@@ -2,11 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { cronSecret, sweep, tick, TICK_DEFAULTS } from "@huntloop/jobs";
 import { localProductionRefusal, localRunAgainstProduction } from "@huntloop/db/production-guard";
 import { monitorEngineTick } from "../../../../lib/engine-monitor";
+/* `===` on a secret leaks its prefix through timing; see lib/cron-auth.ts. */
+import { safeEquals } from "../../../../lib/cron-auth";
 
 /**
  * The heartbeat.
  *
- * Vercel Cron calls this on a schedule (see `vercel.json`); it claims a few
+ * A scheduler calls this: today the GitHub workflow `tick.yml`, because
+ * `vercel.json` has no `crons` on the Hobby plan (see docs/operations/
+ * heartbeat.md for the drivers). It claims a few
  * jobs from `job_executions`, runs them, and reports. Nothing about the work
  * lives here — this is the thing that *starts* a tick, and the queue is in
  * Postgres either way. That separation is what lets the same engine be driven
@@ -110,17 +114,3 @@ function tickLimit(raw: string | null): number {
 export const GET = run;
 export const POST = run;
 
-/**
- * Constant-time-ish string comparison.
- *
- * `===` on a secret leaks its prefix through timing. The leak is small and the
- * fix is four lines, and the alternative argument — "nobody can measure that
- * over HTTP" — is the kind of claim that stops being true when somebody moves
- * the deployment somewhere with less jitter.
- */
-function safeEquals(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
