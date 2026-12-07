@@ -1,4 +1,9 @@
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
+
+/* TEST-104: vendor calls from the app go to the simulator, never the internet. */
+const VENDOR_FETCH = pathToFileURL(resolve("e2e-live/vendor-fetch.mjs")).href;
 
 /**
  * The web app against a real schema with row security on, signed in as
@@ -17,6 +22,8 @@ export default defineConfig({
   use: { baseURL: "http://127.0.0.1:3103", ...devices["Desktop Chrome"], screenshot: "only-on-failure" },
   webServer: [
     { command: "node --experimental-strip-types packages/db/testing/serve.ts", url: "http://127.0.0.1:3199/auth/v1/logout", timeout: 120_000, reuseExistingServer: false },
+    /* TEST-104: Gmail, the model and the other vendors, for the engine journey. */
+    { command: "node e2e-live/vendors.mjs", url: "http://127.0.0.1:3196/__state", timeout: 30_000, reuseExistingServer: false },
     {
       command: "npm run build --workspace @huntloop/web && npx next start apps/web -p 3103",
       url: "http://127.0.0.1:3103",
@@ -34,7 +41,11 @@ export default defineConfig({
         RESEND_API_KEY: "",
         INNGEST_EVENT_KEY: "",
         INNGEST_SIGNING_KEY: "",
-        CRON_SECRET: "",
+        /* TEST-104: the engine journey drives /api/jobs/tick with this. */
+        CRON_SECRET: "live-cron",
+        NODE_OPTIONS: `--import ${VENDOR_FETCH}`,
+        GOOGLE_CLIENT_ID: "live-google",
+        GOOGLE_CLIENT_SECRET: "live-google",
         NEXT_PUBLIC_POSTHOG_KEY: "",
         POSTHOG_KEY: "",
         SENTRY_DSN: "",

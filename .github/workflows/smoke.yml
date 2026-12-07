@@ -1,0 +1,43 @@
+name: Production smoke
+
+# TEST-103: nothing checked production after a deploy, so it could be down or
+# stalled while every badge was green. This asks production three questions
+# after each production deploy and every hour: does the home page answer, does
+# sign-in answer, and does /api/health say the deployment is healthy (which
+# includes the engine's heartbeat). Red names what is wrong; GitHub's failure
+# email is the alert. See scripts/smoke-production.mjs.
+#
+# Origin: the repository variable HUNTLOOP_URL, else https://huntloop.pro.
+
+on:
+  deployment_status:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: production-smoke
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    # After a deploy only when it is a successful production one (Vercel
+    # reports previews here too).
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       contains(fromJSON('["Production", "production"]'), github.event.deployment.environment))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Ask production
+        env:
+          HUNTLOOP_URL: ${{ vars.HUNTLOOP_URL || 'https://huntloop.pro' }}
+        run: node scripts/smoke-production.mjs "$HUNTLOOP_URL"

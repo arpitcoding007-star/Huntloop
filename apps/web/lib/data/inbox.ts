@@ -5,6 +5,7 @@ import { load, type Loaded } from "./source";
 import { draftBlocked } from "../inbox/draft-blocked";
 import { approverWarnings } from "../inbox/draft-checks";
 import type { TenantClient } from "@huntloop/db";
+import { inChunks, readAllPages } from "../in-chunks";
 
 /**
  * The inbox — `threads`, `messages` and `message_events` from `0004`.
@@ -109,25 +110,22 @@ export async function listThreads(orgSlug: string): Promise<Loaded<Thread[]>> {
 
       /* PERF-105: every body of every message in 200 threads was a megabyte
          or more of JSON, serialised again for the client. The list now
-         carries each thread's latest three messages and two counts: how many
-         messages there are, and how many arrived from the other side. */
+         carries each thread's latest three messages, and a second, narrow
+         read gives each thread's message count and whether anything came in.
+         Not a `messages(count)` embed: PostgREST answers that only with
+         aggregates switched on, and the live suite's backend refused it. */
       const { data, error } = await db
         .from("threads")
         .select(
           `id, subject, status, classification, opportunity_id, assignee_id, last_message_at,
            opportunities(companies(name)),
-           messages(${MESSAGE_COLUMNS}),
-           message_total:messages(count),
-           inbound_total:messages(count)`,
+           messages(${MESSAGE_COLUMNS})`,
         )
         .eq("org_id", orgId)
         .is("deleted_at", null)
         .is("messages.deleted_at", null)
         .order("created_at", { referencedTable: "messages", ascending: false })
         .limit(RECENT_MESSAGES, { referencedTable: "messages" })
-        .is("message_total.deleted_at", null)
-        .is("inbound_total.deleted_at", null)
-        .eq("inbound_total.direction", "inbound")
         // Newest conversation first: an inbox ordered any other way makes the
         // thing that just happened the thing you have to scroll for.
         .order("last_message_at", { ascending: false, nullsFirst: false })
@@ -135,7 +133,9 @@ export async function listThreads(orgSlug: string): Promise<Loaded<Thread[]>> {
         .limit(MAX_THREADS);
 
       if (error) throw new Error(`listThreads: ${error.message}`);
-      return (data ?? []).map(mapThread);
+      const rows = (data ?? []) as Array<{ id: string }>;
+      const totals = await threadTotals(db, orgId, rows.map((r) => String(r.id)));
+      return rows.map((r) => mapThread({ ...r, ...totals.get(String(r.id)) }));
     },
     () => DEMO,
   );
@@ -161,8 +161,43 @@ export async function getThreadMessages(orgSlug: string, threadId: string): Prom
   );
 }
 
-/** A `relation(count)` embed: `[{ count: n }]`, or an object on a to-one guess. */
+/** Each thread's live message count and inbound count, from one narrow read. */
+export async function threadTotals(
+  db: TenantClient,
+  orgId: string,
+  threadIds: string[],
+): Promise<Map<string, { message_total: number; inbound_total: number }>> {
+  const totals = new Map<string, { message_total: number; inbound_total: number }>();
+  if (threadIds.length === 0) return totals;
+  type Row = { thread_id: string; direction: string };
+  const { data, error } = await inChunks<Row>(threadIds, async (chunk) => ({
+    data: await readAllPages<Row>(async (from, to) => {
+      const page = await db
+        .from("messages")
+        .select("thread_id, direction")
+        .eq("org_id", orgId)
+        .in("thread_id", chunk)
+        .is("deleted_at", null)
+        .order("id")
+        .range(from, to);
+      if (page.error) throw new Error(`listThreads totals: ${page.error.message}`);
+      return (page.data ?? []) as Row[];
+    }),
+    error: null,
+  }));
+  if (error) throw new Error(`listThreads totals: ${error.message}`);
+  for (const m of data) {
+    const t = totals.get(String(m.thread_id)) ?? { message_total: 0, inbound_total: 0 };
+    t.message_total++;
+    if (m.direction === "inbound") t.inbound_total++;
+    totals.set(String(m.thread_id), t);
+  }
+  return totals;
+}
+
+/** A total from `threadTotals`, or the older `[{ count: n }]` embed shape. */
 function countOf(v: unknown): number | null {
+  if (typeof v === "number") return v;
   const row = Array.isArray(v) ? v[0] : v;
   const n = (row as { count?: unknown } | null | undefined)?.count;
   return typeof n === "number" ? n : null;

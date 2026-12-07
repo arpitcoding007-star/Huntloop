@@ -17,6 +17,13 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
     "date": null,
     "sections": [
       {
+        "title": "Added",
+        "entries": [
+          "**Production is checked after every deploy and every hour.** A new workflow asks whether the home page and sign-in answer and whether the health check says the deployment is healthy, and names what is wrong when it is not. It is red today: production has no CRON_SECRET or encryption key, so the engine has never run. (TEST-103)",
+          "**CI drives the engine the way production does.** A new live test follows one prospect through the real tick: the engine drafts the email, waits for approval, sends it once through a simulated Gmail, keeps the sequence waiting for its next step, and stops it when the reply comes in. (TEST-104)"
+        ]
+      },
+      {
         "title": "Fixed",
         "entries": [
           "**A HubSpot push can't make a second deal for one opportunity.** If HubSpot made the deal but the reply was lost, or Huntloop failed to record it, the retry now finds the deal by the Huntloop link it carries and updates it. (CRM-101)",
@@ -24,6 +31,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "**Connecting HubSpot checks the token can actually push.** A token that could read but not write used to show as connected, then fail later as \"rejected the token\". Connecting now names any missing scope, and a missing scope later says so instead of blaming the token. (CRM-103)",
           "**Won and lost deals in HubSpot come back on their own.** Once a day Huntloop reads the stage of every deal it pushed and records it on the opportunity. Before, a stage came back only when someone pushed again. This only reads from HubSpot. (CRM-104)",
           "**Reconnecting HubSpot can't keep links into the wrong portal.** Connecting is refused if HubSpot won't say which portal the token belongs to. The saved HubSpot links are cleared unless the old portal is known to be the same one. (CRM-105, part)",
+          "**The inbox opens again on the test backend, and no longer relies on a database feature that may be switched off.** The conversation list counted each thread's messages with a PostgREST aggregate that the live test suite's backend refused, so the inbox failed there and CI was red. The counts now come from one plain read. (PERF-105 follow-up)",
           "**People who bounced, opted out or are on your do-not-contact list are no longer pushed to HubSpot.** The deal and company still are. The DPA, the ROPA and the data-requests runbook now say that erasing someone in Huntloop doesn't erase them in a CRM you connected. (CRM-106)"
         ]
       }

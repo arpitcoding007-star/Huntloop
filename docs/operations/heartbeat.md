@@ -228,6 +228,16 @@ That is accurate: the engine is not keeping a five-minute heartbeat. It is
 one more reason to move to Inngest.
 {% endhint %}
 
+### The production smoke check
+
+Without Sentry too, `.github/workflows/smoke.yml` asks production after
+every production deploy and every hour whether `/` and `/login` answer and
+whether `/api/health` says it is healthy, heartbeat included
+(`scripts/smoke-production.mjs`, TEST-103). A red run lists what is wrong,
+such as "CRON_SECRET is not set", and GitHub emails the failure. It reads
+`HUNTLOOP_URL` (repository variable), else `https://huntloop.pro`. Run it by
+hand with `node scripts/smoke-production.mjs https://huntloop.pro`.
+
 In the product, `/[org]/ops`, the **Engine** screen, shows job and provider
 health and offers retry and cancel. The Sources screen shows the last tick time
 and states plainly when nothing is reading sources on a timer.
