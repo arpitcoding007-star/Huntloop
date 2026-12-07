@@ -65,13 +65,16 @@ export default async function SettingsOverviewPage({ params }: { params: Promise
     { href: p("/settings/you"), label: "You", group: "Workspace", description: "Your notifications and how you like to work. Private to you.", keywords: "profile notifications digest email me" },
     { href: p("/team"), label: "Team", group: "Workspace", description: "Members, invitations and roles.", keywords: "invite members roles seats people users" },
     { href: p("/settings/usage"), label: "Usage & activity", group: "Workspace", description: "This month's usage against the plan, and who changed what.", keywords: "plan limits quota billing activity log audit credits" },
+    { href: p("/settings/projects"), label: "Projects", group: "Workspace", description: "Separate efforts inside the workspace, who can see each, and their export.", keywords: "project projects access export separate" },
+    { href: p("/settings/product"), label: "What you sell", group: "Your market", description: "Your products and the problems they solve.", keywords: "product offer company pricing solution" },
+    { href: p("/settings/icp"), label: "Who buys it", group: "Your market", description: "The companies and people you sell to. Every score starts here.", keywords: "icp ideal customer profile persona segment buyer" },
+    { href: p("/settings/scoring"), label: "Scoring", group: "Your market", description: "How opportunities are weighed against each other.", keywords: "score weights priority fit intent" },
     { href: p("/settings/mailboxes"), label: "Mailboxes & domains", group: "Outbound", description: "Connected mailboxes and their DNS checks.", keywords: "dns spf dkim dmarc mx deliverability inbox spam warmup" },
     { href: p("/settings/sending"), label: "Sending rules", group: "Outbound", description: "Footer address, follow-up timing, daily limits and what is always on.", keywords: "address footer unsubscribe follow-up quiet limit approval" },
-    { href: p("/settings/scoring"), label: "Scoring", group: "Data", description: "How opportunities are weighed against each other.", keywords: "score weights priority fit intent" },
     { href: p("/settings/integrations"), label: "Integrations", group: "Data", description: "The CRM Huntloop keeps in sync with your pipeline.", keywords: "crm hubspot salesforce sync connect" },
     { href: p("/settings/privacy"), label: "Data & privacy", group: "Data", description: "What is kept, for how long, and how to take it back.", keywords: "export delete erasure gdpr retention" },
     { href: p("/assistant/settings"), label: "Assistant settings", group: "AI Assistant", description: "What the assistant may do on its own, and what it asks first.", keywords: "ai permissions assistant ask" },
-    { href: p("/assistant/knowledge"), label: "Business knowledge", group: "AI Assistant", description: "What you sell and who buys it, as the assistant uses it.", keywords: "product icp company offer customers" },
+    { href: p("/assistant/knowledge"), label: "Business knowledge", group: "AI Assistant", description: "What the assistant knows about your business, and where each part is edited.", keywords: "product icp company offer customers" },
   ];
   if (admin) {
     entries.push(

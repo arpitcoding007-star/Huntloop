@@ -33,6 +33,10 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "**The notifications sheet on a phone is readable again.** The header's styling for its bell reached every button and link inside the sheet the bell opens, squeezing each into a small circle; it now styles the bell alone.",
           "**Menus open in the right place from anywhere.** The workspace switcher's menu opened as a cut-off strip under the phone header, because the header's glass captured it. Menus now render at the top of the app, so no container can move, clip or hide them, and the phone sheet sits above the dock. A menu's heading no longer has a line under it.",
           "**The phone header floats.** Its two capsules sit over the page like the dock, with no band behind them, and the page scrolls underneath.",
+          "**What you sell and Who buys it are in Settings, under \"Your market\" with Scoring.** They set every score but lived under Learn → Business knowledge with no row of their own. Settings is now grouped Workspace, Your market, Outbound, Data and Admin, in the sidebar and on its overview, and the overview lists Projects too. Business knowledge still links to both.",
+          "**The phone header's controls are full-size and its section name does something.** Search and the bell are 44px touch targets (they were 36px), and tapping the section's name scrolls the page back to the top.",
+          "**No focus ring is left behind after a tap.** Closing a sheet returned focus to the button that opened it and the browser drew a ring on it; rings now show only after you use the keyboard, and text fields always keep theirs.",
+          "**The phone Menu sheet no longer repeats itself.** \"Workspace settings\" and \"Integrations\" rows duplicated the Settings tile above them.",
           "**Home's \"Needs you\" cards line up with the main column.** Its heading sits above the column, so the first cards' top edges match."
         ]
       }

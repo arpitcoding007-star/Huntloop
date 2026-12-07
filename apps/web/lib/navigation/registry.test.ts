@@ -62,8 +62,7 @@ describe("matchRoute", () => {
 
 describe("activeNavRoute", () => {
   it("lights the route's own row", () => {
-    /* Who buys it has no row of its own since the redesign: it lights its parent. */
-    expect(activeNavRoute("/acme/settings/icp")?.id).toBe("assistant.knowledge");
+    expect(activeNavRoute("/acme/settings/icp")?.id).toBe("settings.icp");
     expect(activeNavRoute("/acme/settings/mailboxes")?.id).toBe("settings.mailboxes");
     expect(activeNavRoute("/acme/settings")?.id).toBe("settings");
   });
@@ -155,9 +154,11 @@ describe("buildNav", () => {
           "Projects /acme/settings/projects",
           "Team /acme/team",
           "Usage & activity /acme/settings/usage",
+          "What you sell /acme/settings/product",
+          "Who buys it /acme/settings/icp [AI]",
+          "Scoring /acme/settings/scoring",
           "Mailboxes & domains /acme/settings/mailboxes",
           "Sending rules /acme/settings/sending",
-          "Scoring /acme/settings/scoring",
           "Integrations /acme/settings/integrations",
           "Data & privacy /acme/settings/privacy",
           "Engine /acme/ops",
@@ -173,6 +174,8 @@ describe("buildNav", () => {
     expect(learn.items.find((i) => i.href.endsWith("/assistant"))?.group).toBe("AI Assistant");
     const settings = footerSections.find((s) => s.id === "settings")!;
     expect(settings.items.find((i) => i.href.endsWith("/settings/mailboxes"))?.group).toBe("Outbound");
+    expect(settings.items.find((i) => i.href.endsWith("/settings/product"))?.group).toBe("Your market");
+    expect(settings.items.find((i) => i.href.endsWith("/settings/integrations"))?.group).toBe("Data");
   });
 
   it("leaves the Exchange out entirely while its flag is off", () => {
@@ -219,8 +222,8 @@ describe("trailFor (the location trail, PLAN.md §5.3)", () => {
   });
 
   it("links a parent that is not a prefix of its child, and ignores a lit section that does not hold the page", () => {
-    expect(show("/acme/settings/icp")).toEqual(["Learn", "Business knowledge /acme/assistant/knowledge", "Who buys it /acme/settings/icp"]);
-    expect(show("/acme/settings/icp", "settings")?.[0]).toBe("Learn");
+    expect(show("/acme/settings/activity")).toEqual(["Settings", "Usage & activity /acme/settings/usage", "Activity log /acme/settings/activity"]);
+    expect(show("/acme/settings/activity", "learn")?.[0]).toBe("Settings");
     expect(show("/acme/opportunities", "settings")?.[0]).toBe("Discover");
   });
 

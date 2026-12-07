@@ -159,6 +159,7 @@ export {
   useKeyboardOpen,
   useMedia,
 } from "./utils/phone";
+export { useInputModality } from "./utils/modality";
 
 export { ToastProvider, useToast } from "./components/Toast";
 export type { ToastOptions, ToastTone } from "./components/Toast";

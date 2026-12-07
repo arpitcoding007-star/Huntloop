@@ -43,7 +43,8 @@ import type { ResolvedDockAction } from "./dock-action";
  *    A section's page: the mark and the section's name ("Discover"). Once
  *    the page's `h1` scrolls under the bar, the name gives way to the page's
  *    own title, rising in. A pushed screen: `‹ Parent`, the way back.
- *  · Right, search and the bell, 44px targets, in one capsule.
+ *  · Right, search and the bell, each a full 44px target, in one capsule.
+ *    The section's name is a button: a tap scrolls back to the top.
  *
  * The capsules are `data-theme="dark"`, like the dock and the desktop rail,
  * so their text and the switcher read light on the glass in both themes.
@@ -104,31 +105,38 @@ export function PhoneHeader({
             <span className="truncate">{scrolled && title ? title : parent.label}</span>
           </Link>
         ) : section ? (
-          <div className={cn(capsule, "gap-2 pr-4 pl-3")}>
+          /* A tap goes back to the top of the page, as a phone's title bar
+             does; otherwise the capsule looked like a control and did nothing. */
+          <button
+            type="button"
+            onClick={() => mainRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label={`${here ?? ""}. Back to top`}
+            className={cn(capsule, "hl-focusable hl-press gap-2 pr-4 pl-3")}
+          >
             <BrandMark aria-hidden className="size-5 shrink-0" />
             {/* Keyed, so each change of name rises in rather than snapping. */}
             <span key={here} className="truncate text-ui font-semibold tracking-[-0.01em] motion-safe:animate-[hl-crumb-in_var(--hl-duration-base)_ease-out]">
               {here}
             </span>
-          </div>
+          </button>
         ) : (
           <div className={cn(capsule, "pr-1 pl-1.5 [&>button]:h-9 [&>button]:rounded-full")}>{workspace}</div>
         )}
       </div>
-      <div data-theme="dark" className={cn(capsule, "pointer-events-auto shrink-0 gap-0.5 px-1 text-fg")}>
+      <div data-theme="dark" className={cn(capsule, "pointer-events-auto shrink-0 text-fg")}>
         <button
           type="button"
           onClick={onSearch}
           aria-label="Search or jump to"
           aria-haspopup="dialog"
-          className="hl-focusable hl-press flex size-9 items-center justify-center rounded-full text-fg-secondary active:bg-hover"
+          className="hl-focusable hl-press flex size-11 items-center justify-center rounded-full text-fg-secondary active:bg-hover"
         >
           <Search className="size-5" strokeWidth={1.75} />
         </button>
         {/* Only the bell's own trigger (a direct child of its root), never
             what it opens: its sheet renders inside the same element, and a
             descendant rule turned every button in it into a 36px circle. */}
-        <div className="[&>div>button]:size-9 [&>div>button]:rounded-full [&>div>button>svg]:size-5">{bell}</div>
+        <div className="[&>div>button]:size-11 [&>div>button]:rounded-full [&>div>button>svg]:size-5">{bell}</div>
       </div>
     </header>
   );
@@ -254,6 +262,7 @@ function MenuSheet({
     if (!open) setDrill(null);
   }, [open]);
   const shown = all.find((s) => s.id === drill);
+  const tileHrefs = new Set(all.flatMap((s) => s.items.map((i) => i.href)));
   const go = (href: string) => {
     router.push(href);
     onClose();
@@ -311,7 +320,12 @@ function MenuSheet({
             })}
           </div>
           <hr className="my-2 border-0" />
-          {[...account.items.slice(0, -1), ...moreItems, ...account.items.slice(-1)].map((item) => (
+          {/* A row whose page a tile above already opens is left out: the
+              sheet listed "Workspace settings" and "Integrations" under the
+              Settings tile that leads to both. */}
+          {[...account.items.slice(0, -1), ...moreItems, ...account.items.slice(-1)]
+            .filter((item) => !(item.href && tileHrefs.has(item.href)))
+            .map((item) => (
             <MenuItemRow key={item.label} item={item} go={go} />
           ))}
         </div>

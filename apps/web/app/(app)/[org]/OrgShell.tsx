@@ -19,6 +19,7 @@ import {
   TopBar,
   TopBarSearch,
   sectionHasPanel,
+  useInputModality,
   type JumpToGroup,
   type TopBarSide,
 } from "@huntloop/ui";
@@ -114,6 +115,8 @@ export function OrgShell({
    * nothing at all under reduced motion. Skipped on first paint.
    */
   const mainRef = useRef<HTMLElement>(null);
+  /* Focus rings for keyboard use, not after a tap (utils/modality.ts). */
+  useInputModality();
   const firstPath = useRef(true);
   useEffect(() => {
     if (firstPath.current) {
@@ -289,14 +292,13 @@ export function OrgShell({
   /* The bar's left block matches the sidebar at `lg`: both columns, the rail
      alone when the person hid the panel, or its own width on a section with
      no panel (Home), so the workspace name never disappears from the page
-     everyone lands on. Product and ICP sit in two sections, both with
-     panels, so which one is lit does not change the answer. */
+     everyone lands on. */
   const activeSection = [...sections, ...footerSections].find((s) =>
     s.items.some((i) => i.href === activeHref),
   );
   const side: TopBarSide = !sectionHasPanel(activeSection) ? "auto" : collapsed ? "rail" : "panel";
   /* Where this page is, from the same registry. The section is the one the
-     sidebar lit, for the pages that sit in two (Product, ICP). */
+     sidebar lit, should a page ever sit in two. */
   const trail = trailFor(pathname, activeSection?.id as SectionId | undefined);
   const compactSwitcher = side === "rail";
 

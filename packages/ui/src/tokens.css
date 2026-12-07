@@ -1037,6 +1037,15 @@ body {
   outline: none;
   box-shadow: var(--hl-focus-ring);
 }
+/* After a tap or click (useInputModality), a button or link keeps no ring:
+   focus a script handed back (a sheet closing) is not a keyboard user's
+   place. A text field keeps its ring, and the first Tab restores them all. */
+html[data-hl-input="pointer"] .hl-focusable:focus-visible:not(input, textarea, select, [contenteditable]) {
+  box-shadow: none;
+}
+html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
+  outline: none;
+}
 
 /* Table rows need their own, because the standard ring is a box-shadow and a
    box-shadow on a <tr> inside `border-collapse: collapse` is drawn

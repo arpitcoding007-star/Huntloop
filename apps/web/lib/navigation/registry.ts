@@ -214,9 +214,6 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "assistant.context", path: "/assistant/context", label: "AI context", section: "learn", icon: "eye" },
   { id: "assistant.preferences", path: "/assistant/preferences", label: "Preferences & instructions", section: "learn", icon: "sliders-horizontal" },
   { id: "assistant.settings", path: "/assistant/settings", label: "Assistant settings", section: "learn", icon: "settings-2" },
-  /* Product and ICP are edited from Business knowledge. No nav row. */
-  { id: "settings.product", path: "/settings/product", label: "What you sell", section: "learn", parent: "assistant.knowledge", icon: "package" },
-  { id: "settings.icp", path: "/settings/icp", label: "Who buys it", section: "learn", parent: "assistant.knowledge", icon: "target", badge: "ai" },
 
   // ── Exchange (build plan Phase 2), behind `HUNTLOOP_EXCHANGE`
   { id: "exchange", path: "/exchange", label: "My requests", section: "exchange", icon: "clipboard-list", flag: "exchange" },
@@ -243,6 +240,11 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "settings.usage", path: "/settings/usage", label: "Usage & activity", section: "settings", icon: "bar-chart-2" },
   /* Admins only; the page says so to anyone else. Reached from Usage. */
   { id: "settings.activity", path: "/settings/activity", label: "Activity log", section: "settings", parent: "settings.usage", icon: "history" },
+  /* What you sell and who buys it set every score, so they sit with
+     Scoring under "Your market". They lived under Learn → Business
+     knowledge with no nav row of their own; that page still links here. */
+  { id: "settings.product", path: "/settings/product", label: "What you sell", section: "settings", icon: "package" },
+  { id: "settings.icp", path: "/settings/icp", label: "Who buys it", section: "settings", icon: "target", badge: "ai" },
   { id: "settings.mailboxes", path: "/settings/mailboxes", label: "Mailboxes & domains", section: "settings", icon: "mail-check" },
   { id: "settings.sending", path: "/settings/sending", label: "Sending rules", section: "settings", icon: "send" },
   { id: "settings.scoring", path: "/settings/scoring", label: "Scoring", section: "settings", icon: "gauge" },
@@ -341,9 +343,11 @@ export const SECTIONS: readonly SectionDef[] = [
       "settings.projects",
       "team",
       "settings.usage",
+      "settings.product",
+      "settings.icp",
+      "settings.scoring",
       "settings.mailboxes",
       "settings.sending",
-      "settings.scoring",
       "settings.integrations",
       "settings.privacy",
       "ops",
@@ -351,8 +355,9 @@ export const SECTIONS: readonly SectionDef[] = [
     ],
     groups: {
       settings: "Workspace",
+      "settings.product": "Your market",
       "settings.mailboxes": "Outbound",
-      "settings.scoring": "Data",
+      "settings.integrations": "Data",
       ops: "Admin",
     },
   },
