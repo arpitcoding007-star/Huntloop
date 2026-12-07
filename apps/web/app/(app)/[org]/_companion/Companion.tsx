@@ -242,7 +242,7 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
       {tip && !open && (
         <div
           role="status"
-          className={["absolute w-56 rounded-lg border border-line bg-surface px-3 py-2 text-caption text-fg-secondary shadow-md", bubbleSide].join(" ")}
+          className={["absolute w-56 rounded-md border border-line bg-surface px-3 py-2 text-caption text-fg-secondary shadow-md", bubbleSide].join(" ")}
         >
           {guide.about}
         </div>

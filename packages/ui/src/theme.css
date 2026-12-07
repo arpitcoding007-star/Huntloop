@@ -159,6 +159,7 @@
   --radius-xl: var(--hl-radius-xl);
   --radius-2xl: var(--hl-radius-2xl);
   --radius-control: var(--hl-radius-control);
+  --radius-sheet: var(--hl-radius-sheet);
 
   /* Action — the primary button (ink in Light, lit blue in Dark) */
   --color-action: var(--hl-action);

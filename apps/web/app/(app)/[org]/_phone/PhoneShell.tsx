@@ -218,7 +218,7 @@ export function PhoneDock(p: PhoneDockProps) {
             p.onSearch();
           }}
         />
-        {p.verbs.length > 0 && <hr className="mx-3 my-1.5 border-line-subtle" />}
+        {p.verbs.length > 0 && <hr className="my-2 border-0" />}
         {p.verbs.map((v) => (
           <SheetRow key={v.href} icon={v.icon} label={v.label} onClick={() => router.push(v.href)} />
         ))}
@@ -258,7 +258,7 @@ function MenuSheet({
       {shown ? (
         <div>
           <SheetRow icon={ChevronLeft} label="All sections" onClick={() => setDrill(null)} />
-          <hr className="mx-3 my-1 border-line-subtle" />
+          <hr className="my-1 border-0" />
           {shown.items.map((item, i) => {
             const heading = item.group && item.group !== shown.items[i - 1]?.group ? item.group : null;
             return (
@@ -289,8 +289,10 @@ function MenuSheet({
                   onClick={() => (s.items.length === 1 ? go(s.items[0]!.href) : setDrill(s.id))}
                   aria-current={lit || undefined}
                   className={cn(
-                    "hl-focusable hl-press flex h-[84px] flex-col items-start justify-between rounded-callout border p-3 text-left",
-                    lit ? "border-brand-border bg-brand-surface text-brand-text" : "border-line-subtle bg-surface text-fg",
+                    "hl-focusable hl-press flex h-[84px] flex-col items-start justify-between rounded-md p-3 text-left",
+                    /* Tone, not outline: a tile is a step off the sheet; the
+                       section you are in is the brand's. */
+                    lit ? "bg-brand-surface text-brand-text" : "bg-surface-hover text-fg",
                   )}
                 >
                   <Icon className="size-5" strokeWidth={1.7} />
@@ -302,7 +304,7 @@ function MenuSheet({
               );
             })}
           </div>
-          <hr className="mx-3 my-1.5 border-line-subtle" />
+          <hr className="my-2 border-0" />
           {[...account.items.slice(0, -1), ...moreItems, ...account.items.slice(-1)].map((item) => (
             <MenuItemRow key={item.label} item={item} go={go} />
           ))}
@@ -314,7 +316,7 @@ function MenuSheet({
 
 /** A Menu item (href, action or inline choice) as a sheet row. */
 function MenuItemRow({ item, go }: { item: MenuItem; go: (href: string) => void }) {
-  const rule = item.separated ? <hr className="mx-3 my-1.5 border-line-subtle" /> : null;
+  const rule = item.separated ? <hr className="my-2 border-0" /> : null;
   if (item.choices) {
     const { options, value, onChange } = item.choices;
     const Icon = item.icon;
@@ -324,7 +326,7 @@ function MenuItemRow({ item, go }: { item: MenuItem; go: (href: string) => void 
         <div role="group" aria-label={item.label} className="flex min-h-[52px] items-center gap-3.5 px-3 text-lead text-fg">
           {Icon && <Icon className="size-5 shrink-0 text-fg-muted" strokeWidth={1.6} />}
           <span className="flex-1">{item.label}</span>
-          <div className="flex gap-1 rounded-tile bg-well p-1">
+          <div className="flex gap-1 rounded-md bg-well p-1">
             {options.map((o) => {
               const OIcon = o.icon;
               const on = value === o.value;

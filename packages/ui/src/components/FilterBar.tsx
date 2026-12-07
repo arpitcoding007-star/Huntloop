@@ -52,7 +52,7 @@ export function FilterBar({
     return (
       <div
         className={cn(
-          "flex h-12 items-center justify-between gap-3 rounded-lg border border-brand-border bg-brand-surface px-3",
+          "flex h-12 items-center justify-between gap-3 rounded-md border border-brand-border bg-brand-surface px-3",
           className,
         )}
       >

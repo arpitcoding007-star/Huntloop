@@ -179,7 +179,7 @@ export default async function PerformancePage({
         </h2>
         <ul className="mt-3 grid gap-3 @3xl:grid-cols-2">
           {p.insights.map((i) => (
-            <li key={i.id} className={`rounded-lg border px-card py-3 ${TONE[i.tone]}`}>
+            <li key={i.id} className={`rounded-md border px-card py-3 ${TONE[i.tone]}`}>
               <p className="text-body text-fg">{i.headline}</p>
               <p className="mt-1 text-caption text-fg-muted">{i.basis}</p>
               {i.breakdown && (
@@ -190,7 +190,7 @@ export default async function PerformancePage({
             </li>
           ))}
           {p.insights.length === 0 && (
-            <li className="rounded-lg border border-line-subtle px-card py-3 text-ui text-fg-muted">
+            <li className="rounded-md border border-line-subtle px-card py-3 text-ui text-fg-muted">
               Nothing stands out. No group differs from the rest by more than chance, and nothing is
               stalled.
             </li>

@@ -53,8 +53,8 @@ const LONG_PRESS_MS = 450;
  * smoked glass, and beside it, on its own, the round action key.
  *
  * Its shape is the owner's reference (8 Dec): icons only (their names go to
- * assistive tech), the lit tab on a lighter capsule that slides from tab to
- * tab, the key a circle of the same glass with the assistant's star turning
+ * assistive tech), the lit tab's icon in the signature blue over a faint
+ * capsule that slides from tab to tab, the key a circle of the same glass with the assistant's star turning
  * through its gradient (`hl-ai-flow`). No separators.
  * The glass is the dark one in both themes (owner, 8 Dec): it stands off any
  * page, light or dark. Its tokens are in tokens.css, `[data-hl-dock]`.
@@ -124,7 +124,7 @@ function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Li
   );
   const cls = cn(
     "hl-focusable hl-press relative z-(--hl-z-raised) flex h-12 items-center justify-center rounded-full transition-colors duration-(--hl-duration-fast)",
-    active ? "bg-(--hl-dock-chip) text-(--hl-dock-ink-on)" : "text-(--hl-dock-ink) active:text-(--hl-dock-ink-on)",
+    active ? "bg-(--hl-dock-chip) text-(--hl-smoke-lit)" : "text-(--hl-dock-ink) active:text-(--hl-dock-ink-on)",
   );
   const a11y = count > 0 ? `${tab.label}, ${count} waiting` : tab.label;
   if (tab.href) {

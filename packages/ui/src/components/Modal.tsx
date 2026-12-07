@@ -167,10 +167,10 @@ export function Modal({
           className,
           placement === "top"
             ? "max-sm:h-full max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:pt-[env(safe-area-inset-top)]"
-            : "max-sm:max-h-[92dvh] max-sm:max-w-none max-sm:rounded-none max-sm:rounded-t-[20px] max-sm:border-b-0 max-sm:pb-(--hl-safe-bottom)",
+            : "max-sm:max-h-[92dvh] max-sm:max-w-none max-sm:rounded-none max-sm:rounded-t-sheet max-sm:border-b-0 max-sm:pb-(--hl-safe-bottom)",
         )}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-line-subtle px-5 py-4">
+        <header className="flex items-start justify-between gap-4 px-5 pt-5 pb-2">
           <div className="min-w-0">
             <h2
               id={titleId}
@@ -197,7 +197,7 @@ export function Modal({
         )}
 
         {footer && (
-          <footer className="flex items-center justify-end gap-2 border-t border-line-subtle px-5 py-3">
+          <footer className="flex items-center justify-end gap-2 px-5 pt-2 pb-5">
             {footer}
           </footer>
         )}

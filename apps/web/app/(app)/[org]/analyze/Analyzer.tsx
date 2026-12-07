@@ -413,7 +413,7 @@ export function Analyzer({
               inferred from an absence. This is the limit a reader would never
               guess — the verdict is drawn from one website, because the scan
               pipeline that reads everything else does not run yet. */}
-          <p className="rounded-lg border border-line-subtle bg-surface px-card py-3 text-caption leading-prose text-fg-muted">
+          <p className="rounded-md border border-line-subtle bg-surface px-card py-3 text-caption leading-prose text-fg-muted">
             <span className="text-fg-secondary">What this verdict could see:</span>{" "}
             <span className="font-mono text-micro text-fg-secondary">
               {result?.readDomains.join(", ")}

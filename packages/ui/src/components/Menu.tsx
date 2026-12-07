@@ -288,8 +288,8 @@ export function Menu({
   const rowClasses = (item: MenuItem) =>
     cn(
       sheet
-        ? "hl-focusable hl-press flex h-12 w-full items-center gap-3.5 rounded-tile px-3 text-left text-lead"
-        : "hl-focusable flex h-8 w-full items-center gap-2.5 rounded-sm px-2 text-left text-ui",
+        ? "hl-focusable hl-press flex h-12 w-full items-center gap-3.5 rounded-md px-3 text-left text-lead"
+        : "hl-focusable flex h-8 w-full items-center gap-2.5 rounded-control px-2 text-left text-ui",
       "transition-colors duration-(--hl-duration-fast)",
       item.disabled
         ? "cursor-not-allowed text-fg-muted/60"
@@ -333,9 +333,9 @@ export function Menu({
           className={
             sheet
               ? /* The caller's width is for a dropdown; a sheet is the screen's width. */
-                "hl-sheet-rise fixed inset-x-0 bottom-0 z-(--hl-z-popover) mx-auto max-h-[85dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-[20px] border border-b-0 border-line bg-panel px-2 pt-2 pb-[calc(12px+var(--hl-safe-bottom))] shadow-modal outline-none"
+                "hl-sheet-rise fixed inset-x-0 bottom-0 z-(--hl-z-popover) mx-auto max-h-[85dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-sheet border border-b-0 border-line bg-panel px-2 pt-2 pb-[calc(12px+var(--hl-safe-bottom))] shadow-modal outline-none"
               : cn(
-                  "fixed z-(--hl-z-popover) min-w-[180px] overflow-y-auto overscroll-contain rounded-lg border border-line bg-panel p-1 shadow-popover outline-none",
+                  "fixed z-(--hl-z-popover) min-w-[180px] overflow-y-auto overscroll-contain rounded-md border border-line bg-panel p-1 shadow-popover outline-none",
                   // Hidden until measured, rather than rendered off-screen and
                   // moved: a menu that visibly jumps on open reads as a bug.
                   pos ? "hl-enter-pop origin-top opacity-100" : "opacity-0",
@@ -358,7 +358,7 @@ export function Menu({
           {items.map((item, i) => {
             const Icon = item.icon;
             const rule = item.separated && i > 0 && (
-              <hr aria-hidden className="my-1 border-0 border-t border-line-subtle" />
+              <hr aria-hidden className="my-1.5 border-0" />
             );
 
             if (item.choices) {
@@ -371,7 +371,7 @@ export function Menu({
                     <span aria-hidden className="min-w-0 flex-1 truncate">
                       {item.label}
                     </span>
-                    <div className="flex items-center gap-0.5 rounded-tile border border-line-subtle bg-surface p-0.5">
+                    <div className="flex items-center gap-0.5 rounded-[calc(var(--hl-radius-sm)+2px)] border border-line-subtle bg-surface p-0.5">
                       {options.map((option, c) => {
                         const at = stopIndex(i, c);
                         const checked = value === option.value;

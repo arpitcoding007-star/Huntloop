@@ -158,7 +158,7 @@ export function AssistantPanel({
             <ul
               role="listbox"
               aria-label="Your conversations"
-              className="absolute top-8 left-0 z-(--hl-z-popover) max-h-80 w-72 overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-lg"
+              className="absolute top-8 left-0 z-(--hl-z-popover) max-h-80 w-72 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-lg"
             >
               {(data?.conversations ?? []).length === 0 && (
                 <li className="px-2 py-1.5 text-caption text-fg-muted">

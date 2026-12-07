@@ -36,7 +36,7 @@ export function SegmentedNav({ label, items, linkComponent, className }: Segment
       className={cn(
         /* The reference's period picker: a pressed-in track with the current
            segment a raised chip sitting in it. */
-        "group/seg relative inline-flex max-w-full min-w-0 overflow-x-auto rounded-control border border-line-subtle bg-well p-0.5 shadow-inset",
+        "group/seg relative inline-flex max-w-full min-w-0 overflow-x-auto rounded-[calc(var(--hl-radius-control)+2px)] border border-line-subtle bg-well p-0.5 shadow-inset",
         /* The ring of a focused segment is drawn inside it, so the scroll
            container cannot clip it. */
         "[&>a:focus-visible]:shadow-[inset_0_0_0_2px_var(--hl-brand-vivid)]",

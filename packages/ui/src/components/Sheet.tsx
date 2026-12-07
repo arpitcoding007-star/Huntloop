@@ -226,7 +226,7 @@ export function Sheet({ open, onClose, title, hideTitle, description, children, 
       <div
         ref={panel}
         className={cn(
-          "hl-sheet-rise relative mx-auto flex w-full max-w-[640px] flex-col overflow-hidden rounded-t-[20px] border border-b-0 border-line bg-panel shadow-modal",
+          "hl-sheet-rise relative mx-auto flex w-full max-w-[640px] flex-col overflow-hidden rounded-t-sheet border border-b-0 border-line bg-panel shadow-modal",
           "pb-(--hl-safe-bottom)",
           HEIGHTS[size],
           className,
@@ -246,7 +246,7 @@ export function Sheet({ open, onClose, title, hideTitle, description, children, 
           </header>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3">{children}</div>
-        {footer && <footer className="flex shrink-0 items-center gap-2 border-t border-line-subtle px-4 py-3">{footer}</footer>}
+        {footer && <footer className="flex shrink-0 items-center gap-2 px-4 pt-2 pb-4">{footer}</footer>}
       </div>
     </dialog>
   );
@@ -280,7 +280,7 @@ export function SheetRow({
       {...rest}
       aria-current={selected || undefined}
       className={cn(
-        "hl-focusable hl-press flex min-h-[52px] w-full items-center gap-3.5 rounded-tile px-3 text-left text-lead",
+        "hl-focusable hl-press flex min-h-[52px] w-full items-center gap-3.5 rounded-md px-3 text-left text-lead",
         "active:bg-surface-active disabled:opacity-50",
         tone === "danger" ? "text-danger" : selected ? "text-brand-text" : "text-fg",
       )}

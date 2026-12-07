@@ -169,20 +169,29 @@
   --hl-gap-head: 0.5rem;      /* a heading to its content   8 */
 
   /* ── Radius ──────────────────────────────────────────────────────────── */
-  /* Meridian's 10 / 16 / 24. The whole chrome is built from these names,
-     so the curve of every button, input, card, badge and panel in the
-     product is set here and nowhere else. Concentric rule: a child's radius
-     is the parent's minus the padding between them. */
+  /* The curvature system (owner, 8 Dec). Five steps, each built from the
+     one inside it plus the padding between them, so nested curves run
+     parallel instead of pinching or bulging:
+
+       control 10 ─┬─ + 4  → md 14   a menu, popover or well around controls
+                   └─ + 10 → lg 20   a card (its controls sit further in)
+       lg 20 ─────── + 8  → xl 28   a modal or the slab around cards
+       sheet 24                       a bottom sheet's top corners
+
+     Everything in the product takes one of these names; a value typed
+     inline is a bug. Below lg the steps tighten (see the phone block).
+     `xs` and `sm` are for small marks only: a badge, a kbd, a bar. */
   --hl-radius-xs: 4px;
   --hl-radius-sm: 6px;
-  --hl-radius-md: 12px;  /* inputs, menus, inner panels */
-  --hl-radius-lg: 20px;  /* cards, panels — the reference's soft slabs */
-  --hl-radius-xl: 28px;  /* modals, drawers, product mocks */
-  --hl-radius-2xl: 28px; /* full-bleed marketing figures — same as xl now */
+  --hl-radius-md: 14px;  /* menus, popovers, wells, inner panels */
+  --hl-radius-lg: 20px;  /* cards */
+  --hl-radius-xl: 28px;  /* modals, drawers, the slab */
+  --hl-radius-2xl: 28px; /* full-bleed marketing figures — same as xl */
+  --hl-radius-sheet: 24px; /* a bottom sheet's top corners */
   --hl-radius-full: 9999px;
-  /* Buttons, segmented controls and chips: the reference's capsule. One
-     token, so the shape of every control is a one-line decision. */
-  --hl-radius-control: 8px;
+  /* Buttons, inputs, chips, menu items and icon tiles. One token, so the
+     shape of every control is a one-line decision. */
+  --hl-radius-control: 10px;
 
   /* ── Density ─────────────────────────────────────────────────────────── */
   --hl-row-height: 44px;
@@ -213,8 +222,8 @@
      Two roles between the steps above that the product draws again and
      again: the small square icon tile (8) and the callout / large control
      (12). Named for the role so a new tile does not guess a pixel value. */
-  --hl-radius-tile: 10px;
-  --hl-radius-callout: 14px;
+  --hl-radius-tile: var(--hl-radius-control);
+  --hl-radius-callout: var(--hl-radius-md);
 
   /* ── Layers ──────────────────────────────────────────────────────────────
      Every stacking context in the product, lowest first. A new overlay
@@ -1418,9 +1427,6 @@ body {
     background: transparent !important;
     box-shadow: none !important;
   }
-  [data-liquid-ready] [data-liquid-on] [data-liquid-mark] {
-    display: none;
-  }
   @media (prefers-reduced-motion: reduce) {
     .hl-liquid,
     .hl-liquid[data-dir] {
@@ -1481,8 +1487,10 @@ body {
   --hl-smoke-glass: rgb(20 20 23 / 0.9);
   --hl-smoke-rim: rgb(255 255 255 / 0.12);
   --hl-smoke-edge: rgb(255 255 255 / 0.08);
-  /* The section in use: the brand blue, lit, under a white icon. */
-  --hl-smoke-chip: rgb(47 107 255 / 0.9);
+  /* The section in use: the signature blue on its icon, over a faint chip
+     that only gives the selection its shape (owner, 8 Dec). */
+  --hl-smoke-chip: rgb(255 255 255 / 0.08);
+  --hl-smoke-lit: var(--hl-dock-key);
 }
 @utility hl-smoke {
   background: var(--hl-smoke-glass);
@@ -1595,8 +1603,8 @@ body {
    Below `lg`, inside the app (`.hl-app`, the shell's root), the product is a
    phone app and takes its own measures. The public site is not affected.
    · Type: reading text 15/22, the UI size with it; a section heading 18.
-   · Radius: a card that stays a card 14, a control 10. Sheets 20, the dock a
-     capsule (its own). Never two rounded borders nested.
+   · Radius: a card that stays a card 16, a control 10, a menu 14, sheets
+     and modals 24; the dock a capsule (its own). Never two rounded borders nested.
    · Surfaces, dark: cards one clear step off the ground, with a hairline
      rather than a shadow (there is no room for a shadow to read on a phone).
    · Sections are flat: a `Card` is a heading and its content on the page,
@@ -1609,11 +1617,10 @@ body {
     --hl-text-body: 0.9375rem;
     --hl-text-h2: 1rem;
     --hl-gap-head: 0.75rem;
-    --hl-radius-lg: 14px;
-    --hl-radius-md: 10px;
-    --hl-radius-control: 10px;
-    --hl-radius-tile: 10px;
-    --hl-radius-callout: 12px;
+    /* The same pairs, a step tighter: control 10, md 14, card 16, modal
+       and sheet 24. */
+    --hl-radius-lg: 16px;
+    --hl-radius-xl: 24px;
   }
   [data-theme="dark"] .hl-app {
     --hl-surface: #262626;

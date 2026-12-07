@@ -198,7 +198,7 @@ export function AssistantChat({
         <ol className="space-y-4" aria-live="polite">
           {turns.map((t, i) =>
             t.role === "user" ? (
-              <li key={i} className="ml-auto max-w-[85%] rounded-lg bg-brand-surface px-3.5 py-2.5 text-body text-fg">
+              <li key={i} className="ml-auto max-w-[85%] rounded-md bg-brand-surface px-3.5 py-2.5 text-body text-fg">
                 {t.content}
               </li>
             ) : (

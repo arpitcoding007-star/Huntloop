@@ -45,7 +45,7 @@ export function Tabs<K extends string>({ label, items, value, onChange, panelId,
       aria-label={label}
       className={cn("group/tabs relative -mx-1 flex gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}
     >
-      <SlideIndicator memoryKey={`tabs:${label}`} activeKey={value} className="rounded-md bg-brand-surface" />
+      <SlideIndicator memoryKey={`tabs:${label}`} activeKey={value} className="rounded-control bg-brand-surface" />
       {items.map((t, i) => {
         const on = t.key === value;
         return (
@@ -63,7 +63,7 @@ export function Tabs<K extends string>({ label, items, value, onChange, panelId,
             onClick={() => onChange(t.key)}
             onKeyDown={(e) => move(e, i)}
             className={cn(
-              "hl-press hl-focusable relative shrink-0 rounded-md px-3 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2",
+              "hl-press hl-focusable relative shrink-0 rounded-control px-3 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2",
               on
                 ? "bg-brand-surface font-medium text-brand-text group-data-slid/tabs:bg-transparent" : "text-fg-muted hover:text-fg-secondary",
             )}

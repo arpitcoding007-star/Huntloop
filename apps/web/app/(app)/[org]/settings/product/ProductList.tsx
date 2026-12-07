@@ -62,7 +62,7 @@ export function ProductList({
                 <li key={p.id}>
                   <article
                     className={[
-                      "flex h-full flex-col rounded-lg border p-3 transition-colors duration-(--hl-duration-fast)",
+                      "flex h-full flex-col rounded-md border p-3 transition-colors duration-(--hl-duration-fast)",
                       isSelected ? "border-brand-border bg-brand-surface" : "border-line-subtle bg-surface",
                     ].join(" ")}
                   >

@@ -39,7 +39,7 @@ export function Narrative({
   const factText = (id: string) => result?.facts.find((f) => f.id === id)?.text ?? id;
 
   return (
-    <div className="mt-4 rounded-lg border border-ai-border bg-ai-surface px-card py-3">
+    <div className="mt-4 rounded-md border border-ai-border bg-ai-surface px-card py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <AssistantIcon className="size-4 text-ai" strokeWidth={1.75} />

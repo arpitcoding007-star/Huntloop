@@ -28,7 +28,7 @@ export function BattlecardSummary({ org, id, canAsk }: { org: string; id: string
   const factText = (factId: string) => result?.facts.find((f) => f.id === factId)?.text ?? factId;
 
   return (
-    <div className="rounded-lg border border-ai-border bg-ai-surface px-card py-3" data-testid="battlecard-summary">
+    <div className="rounded-md border border-ai-border bg-ai-surface px-card py-3" data-testid="battlecard-summary">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <AssistantIcon className="size-4 text-ai" strokeWidth={1.75} />

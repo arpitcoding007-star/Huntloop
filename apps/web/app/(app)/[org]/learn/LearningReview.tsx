@@ -444,7 +444,7 @@ function FindingCard({
 function Proposal({ proposal }: { proposal: NonNullable<LearningFinding["proposal"]> }) {
   if (proposal.type === "memory") {
     return (
-      <div className="rounded-lg border border-line-subtle bg-surface px-3 py-2">
+      <div className="rounded-md border border-line-subtle bg-surface px-3 py-2">
         <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
           Accepting adds this to Memory
         </p>
@@ -454,7 +454,7 @@ function Proposal({ proposal }: { proposal: NonNullable<LearningFinding["proposa
   }
 
   return (
-    <div className="rounded-lg border border-line-subtle bg-surface px-3 py-2">
+    <div className="rounded-md border border-line-subtle bg-surface px-3 py-2">
       <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
         Accepting creates this rule, inactive
       </p>

@@ -155,7 +155,7 @@ export function BuildingStep({
           return (
             <li
               key={stage}
-              className="flex items-start gap-3 rounded-lg border border-line-subtle bg-surface px-3 py-2.5"
+              className="flex items-start gap-3 rounded-md border border-line-subtle bg-surface px-3 py-2.5"
             >
               <StageIcon status={s.status} />
               <div className="min-w-0 flex-1">

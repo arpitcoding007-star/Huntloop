@@ -27,7 +27,7 @@ export function ReachOutGoal({
   return (
     <section
       aria-label="Your reach-outs"
-      className="rounded-lg border border-line-subtle bg-surface px-card py-3"
+      className="rounded-md border border-line-subtle bg-surface px-card py-3"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="text-ui text-fg-secondary">

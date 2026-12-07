@@ -427,11 +427,11 @@ export function Sidebar({
             ref={railThumbRef}
             aria-hidden
             data-axis="y"
-            className="hl-liquid rounded-md bg-nav-active lg:rounded-tile lg:bg-(--hl-smoke-chip) lg:before:absolute lg:before:top-1/2 lg:before:-left-2 lg:before:h-4 lg:before:w-[3px] lg:before:-translate-y-1/2 lg:before:rounded-full lg:before:bg-brand-vivid lg:before:shadow-[0_0_10px_1px_var(--hl-brand-vivid)] lg:before:content-['']"
+            className="hl-liquid rounded-md bg-nav-active lg:rounded-tile lg:bg-(--hl-smoke-chip)"
           />
           <ul
             ref={railListRef}
-            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-lg lg:hl-smoke lg:py-2"
+            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:hl-smoke lg:py-2"
             /* The rail scrolls only on very short windows, and a scrollbar
                would eat a third of its width when it does. */
             style={{ scrollbarWidth: "none" }}
@@ -440,7 +440,7 @@ export function Sidebar({
           </ul>
           <span aria-hidden className="max-lg:hidden flex-1" />
           {(footerSections.length > 0 || railFooter) && (
-            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-lg lg:hl-smoke lg:py-2">
+            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:hl-smoke lg:py-2">
               <span aria-hidden className="mb-1 block h-px w-8 bg-line-subtle lg:hidden" />
               {footerSections.length > 0 && (
                 <ul className="flex w-full flex-col items-center gap-0.5">
@@ -569,24 +569,17 @@ function RailItem({
           /* The icon tile springs: a nudge up on hover, a squeeze on press. */
           "motion-safe:[transition:background-color_180ms_var(--hl-ease-out),color_180ms_var(--hl-ease-out),box-shadow_180ms_var(--hl-ease-out),transform_460ms_var(--hl-spring)]",
           "motion-safe:group-hover:-translate-y-px motion-safe:group-active:scale-[0.9]",
-          /* Below lg the drawer keeps the blue wash; from lg the reference's
-             selected tile is a raised grey chip in the black capsule, and
-             the blue moves to a lit marker on the capsule's edge. */
+          /* Below lg the drawer keeps the blue wash. From lg, on the smoked
+             glass, the selected section is the signature blue on its icon
+             over a faint chip; no marker on the capsule's edge (owner, 8 Dec). */
           selected
-            ? "bg-nav-active text-brand-text lg:bg-(--hl-smoke-chip) lg:text-fg"
+            ? "bg-nav-active text-brand-text lg:bg-(--hl-smoke-chip) lg:text-(--hl-smoke-lit)"
             : peeked
               ? "bg-nav-hover text-fg"
               : "text-fg-muted group-hover:bg-nav-hover group-hover:text-fg",
         )}
       >
         <Icon className="size-[19px]" strokeWidth={selected ? 1.9 : 1.6} />
-        {selected && (
-          <span
-            aria-hidden
-            data-liquid-mark=""
-            className="absolute top-1/2 -left-2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand-vivid shadow-[0_0_10px_1px_var(--hl-brand-vivid)] max-lg:hidden"
-          />
-        )}
         {summons && (
           <span
             aria-hidden

@@ -124,8 +124,8 @@ export function IntakeFlow({ org, categories }: { org: string; categories: Excha
                 <p
                   className={
                     t.role === "user"
-                      ? "max-w-[80%] rounded-lg bg-brand px-3 py-2 text-body text-brand-ink"
-                      : "max-w-[80%] rounded-lg bg-field px-3 py-2 text-body text-fg"
+                      ? "max-w-[80%] rounded-md bg-brand px-3 py-2 text-body text-brand-ink"
+                      : "max-w-[80%] rounded-md bg-field px-3 py-2 text-body text-fg"
                   }
                 >
                   {t.text}

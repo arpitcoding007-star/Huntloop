@@ -770,7 +770,7 @@ function ReachBar({ reach, pending }: { reach: ReachState | null; pending: boole
   if (!reach && !pending) return null;
 
   return (
-    <div className="mt-4 max-w-2xl rounded-lg border border-line-subtle bg-panel px-3 py-2.5">
+    <div className="mt-4 max-w-2xl rounded-md border border-line-subtle bg-panel px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-2">
         <AssistantIcon aria-hidden className="size-4 text-brand-vivid" strokeWidth={1.75} />
         {pending ? (
