@@ -21,9 +21,14 @@ export const MAX_RESOLUTIONS_PER_TICK = 50;
 
 export async function scheduleResolutions(_ctx: JobContext): Promise<JobOutcome> {
   const db = OrgScope.global();
-  /* eslint-disable-next-line @typescript-eslint/no-explicit-any --
-     The same reason every other handler gives: no generated Supabase types. */
-  const { data, error } = await (db.from("companies") as any)
+  /* No generated Supabase types: the few builder methods this read uses, typed. */
+  interface DueQuery {
+    is(column: string, value: null): DueQuery;
+    order(column: string, options: { ascending: boolean }): DueQuery;
+    limit(count: number): PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>;
+  }
+  const companies = db.from("companies") as unknown as { select(columns: string): DueQuery };
+  const { data, error } = await companies
     .select("id, org_id")
     .is("resolve_checked_at", null)
     .is("deleted_at", null)

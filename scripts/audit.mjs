@@ -490,16 +490,18 @@ function check(phase, id, title, ok, sev, detail) {
       const src = stripComments(read(file) ?? "");
       for (const vendor of VENDORS) {
         /* An import or re-export whose specifier names the vendor. */
+        /* Whole words only: "exa" is a vendor, "example-understanding" is not. */
         const imported = new RegExp(
-          `(?:^|\\n)\\s*(?:import|export)[^;\\n]*from\\s*["'][^"']*${vendor}[^"']*["']`,
+          `(?:^|\\n)\\s*(?:import|export)[^;\\n]*from\\s*["'][^"']*\\b${vendor}\\b[^"']*["']`,
           "i",
         ).test(src);
         /* A declared or annotated type carrying the vendor's name —
-           `interface ApolloPerson`, `type ApolloOrg`, `: ApolloThing`. */
-        const typed = new RegExp(
-          `(?:interface|type|class)\\s+${vendor}\\w*|:\\s*${vendor}\\w*\\s*[|&,;)>]`,
-          "i",
-        ).test(src);
+           `interface ApolloPerson`, `type ApolloOrg`, `: ApolloThing`. The
+           name must end where PascalCase starts the next word, so `ExaResult`
+           counts and `Example` does not. */
+        const typed = [
+          ...src.matchAll(new RegExp(`(?:interface|type|class)\\s+(${vendor})(\\w*)|:\\s*(${vendor})(\\w*)\\s*[|&,;)>]`, "gi")),
+        ].some((m) => !/^[a-z]/.test(m[2] ?? m[4] ?? ""));
 
         if (imported || typed) leaks.push(`${file} (${vendor})`);
       }

@@ -4,12 +4,12 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 96 migrations
-> (`0001_identity.sql` … `0096_company_cap_and_model_priority.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 99 migrations
+> (`0001_identity.sql` … `0099_resolve_sweep.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 110 tables · 6 views · 277 public functions · 10 enum types · 250 RLS policies · 411 indexes · 201 triggers.
+**Totals:** 110 tables · 6 views · 286 public functions · 10 enum types · 250 RLS policies · 412 indexes · 201 triggers.
 
 **RLS enabled on:** 110 of 110 tables.
 
@@ -449,6 +449,7 @@ RLS: **enabled**
 | `research_asked_at` | timestamp with time zone | null |  |
 | `origin` | text | NOT NULL | `'engine'::text` |
 | `enrich_requested_at` | timestamp with time zone | null |  |
+| `resolve_checked_at` | timestamp with time zone | null |  |
 
 **Constraints**
 
@@ -469,6 +470,7 @@ RLS: **enabled**
 - `companies_exchange_origin_idx`: `companies USING btree (org_id) WHERE (origin = 'exchange'::text)`
 - `companies_parent_idx`: `companies USING btree (org_id, parent_company_id) WHERE (parent_company_id IS NOT NULL)`
 - `companies_research_asked_idx`: `companies USING btree (research_asked_at) WHERE ((research_asked_at IS NOT NULL) AND (deleted_at IS NULL))`
+- `companies_resolve_due_idx`: `companies USING btree (created_at) WHERE ((resolve_checked_at IS NULL) AND (deleted_at IS NULL) AND (merged_into_id IS NULL))`
 - `companies_signal_stale_idx`: `companies USING btree (last_signal_checked_at) WHERE (deleted_at IS NULL)`
 - `companies_unresearched_idx`: `companies USING btree (research_requested_at NULLS FIRST) WHERE ((last_researched_at IS NULL) AND (deleted_at IS NULL))`
 
@@ -4148,7 +4150,7 @@ RLS: **enabled**
 
 **Constraints**
 
-- CHECK `provider_accounts_capability_check`: `CHECK ((capability = ANY (ARRAY['company.search'::text, 'company.enrich'::text, 'person.search'::text, 'person.match'::text, 'email.verify'::text])))`
+- CHECK `provider_accounts_capability_check`: `CHECK ((capability = ANY (ARRAY['company.search'::text, 'company.enrich'::text, 'person.search'::text, 'person.match'::text, 'email.verify'::text, 'company.signals'::text, 'web.render'::text, 'web.search'::text])))`
 - CHECK `provider_accounts_credential_status_check`: `CHECK ((credential_status = ANY (ARRAY['unverified'::text, 'valid'::text, 'invalid'::text])))`
 - CHECK `provider_accounts_monthly_credit_limit_check`: `CHECK (((monthly_credit_limit IS NULL) OR (monthly_credit_limit >= 0)))`
 - FK `provider_accounts_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
@@ -5210,6 +5212,9 @@ RLS: **enabled**
 | `migration_0094_applied` |  | boolean |  |
 | `migration_0095_applied` |  | boolean |  |
 | `migration_0096_applied` |  | boolean |  |
+| `migration_0097_applied` |  | boolean |  |
+| `migration_0098_applied` |  | boolean |  |
+| `migration_0099_applied` |  | boolean |  |
 | `notifications_archive` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_mark_read` | `p_org uuid, p_ids uuid[]` | integer | yes |
 | `notifications_set_muted` | `p_org uuid, p_categories text[]` | void | yes |
@@ -5236,6 +5241,7 @@ RLS: **enabled**
 | `projects_guard` |  | trigger |  |
 | `propagate_company_removal` |  | trigger |  |
 | `provider_budget_state` | `p_org uuid, p_provider text` | TABLE(used bigint, "limit" bigint, remaining bigint, allowed boolean) | yes |
+| `provider_budget_state` | `p_org uuid, p_provider text, p_metric text` | TABLE(used bigint, "limit" bigint, remaining bigint, allowed boolean) | yes |
 | `prune_job_executions` | `p_older_than interval` | integer |  |
 | `prune_provider_cache` |  | integer | yes |
 | `prune_rate_limits` | `p_older_than interval` | integer | yes |
@@ -5254,7 +5260,10 @@ RLS: **enabled**
 | `request_score_recompute` | `p_org uuid, p_icp uuid, p_reason text` | uuid | yes |
 | `request_to_join` | `p_org uuid` | text | yes |
 | `requeue_stalled_jobs` | `p_older_than interval` | integer |  |
+| `reserve_ai_spend` | `p_org uuid, p_cents integer` | TABLE(used bigint, "limit" bigint, allowed boolean) | yes |
+| `reserve_ai_spend_internal` | `p_org uuid, p_cents integer` | TABLE(used bigint, "limit" bigint, allowed boolean) | yes |
 | `reserve_provider_credit` | `p_org uuid, p_provider text, p_credits integer` | TABLE(used bigint, "limit" bigint, remaining bigint, allowed boolean) | yes |
+| `reserve_provider_credit` | `p_org uuid, p_provider text, p_credits integer, p_metric text` | TABLE(used bigint, "limit" bigint, remaining bigint, allowed boolean) | yes |
 | `reserve_public_research` | `p_ip_hash text, p_per_ip_hour integer, p_daily integer` | TABLE(allowed boolean, reason text) | yes |
 | `resolve_company` | `p_org uuid, p_domain text, p_provider text, p_provider_id text` | TABLE(company_id uuid, matched_on text) | yes |
 | `retire_discovery_for_deleted_icp` |  | trigger |  |
@@ -5262,6 +5271,8 @@ RLS: **enabled**
 | `saturated_org_ids` |  | SETOF uuid | yes |
 | `saved_views_cap` |  | trigger | yes |
 | `score_calibration` | `p_org uuid, p_from timestamp with time zone, p_to timestamp with time zone, p_observation_days integer, p_as_of timestamp with time zone` | TABLE(score integer, total integer, converted integer) | yes |
+| `settle_ai_spend` | `p_org uuid, p_delta integer` | void | yes |
+| `settle_ai_spend_internal` | `p_org uuid, p_delta integer` | void | yes |
 | `settle_provider_credit` | `p_org uuid, p_provider text, p_reserved integer` | void | yes |
 | `stop_outreach_for_deleted_opportunity` |  | trigger |  |
 | `touch_updated_at` |  | trigger |  |
