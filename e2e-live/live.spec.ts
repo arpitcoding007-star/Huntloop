@@ -150,6 +150,8 @@ test("onboarding makes a buyer's workspace, which opens on its requests", async 
   /* 0102: a job title, any title; department, seniority and Home's layout
      are read from it in code and shown for correction. */
   await page.getByRole("combobox", { name: "Your job title" }).fill("Head of Procurement");
+  /* The derived fields appear once the title is settled (the field is left). */
+  await page.getByRole("combobox", { name: "Your job title" }).press("Tab");
   await expect(page.getByLabel("Department")).toHaveValue("procurement");
   await expect(page.getByLabel("Seniority")).toHaveValue("head");
   await expect(page.getByLabel("Home leads with")).toHaveValue("procurement");
@@ -166,7 +168,9 @@ test("onboarding makes a buyer's workspace, which opens on its requests", async 
 test("the questionnaire asks, stops at its cap, and records what it spent", async ({ page, context }) => {
   await signIn(context, owner);
   await page.goto(`/${ACME}/exchange/new`);
-  await page.getByLabel("What do you need?").fill("Something synthetic");
+  /* P1-3: the request is placed in a category by a parser, which says "none
+     fits" rather than guessing, so the request names one. */
+  await page.getByLabel("What do you need?").fill("We need laptops for 40 new staff");
   await page.getByRole("button", { name: "Continue" }).click();
   for (let i = 0; i < 12; i++) {
     const answer = page.getByLabel("Your answer");
