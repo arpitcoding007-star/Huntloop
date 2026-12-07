@@ -56,6 +56,9 @@ export interface FetchedPage {
   truncated: boolean;
   /** The raw body, when `keepBytes` was asked for (a PDF is not text). */
   bytes?: Uint8Array;
+  /** Validators for the next conditional request (plan P3-1). Absent when the server sent none. */
+  etag?: string | null;
+  lastModified?: string | null;
 }
 
 export interface FetchOptions {
@@ -63,6 +66,8 @@ export interface FetchOptions {
   maxBytes?: number;
   /** Sent as If-None-Match, so an unchanged feed costs a 304 and no body. */
   etag?: string | null;
+  /** Sent as If-Modified-Since, for servers that give Last-Modified but no ETag. */
+  ifModifiedSince?: string | null;
   accept?: string;
   /** Also return the undecoded body, for binary formats such as PDF. */
   keepBytes?: boolean;
@@ -291,6 +296,7 @@ export async function fetchPage(
           "user-agent": USER_AGENT,
           accept: options.accept ?? "application/rss+xml, application/atom+xml, application/json;q=0.9, text/html;q=0.8, */*;q=0.5",
           ...(options.etag ? { "if-none-match": options.etag } : {}),
+          ...(options.ifModifiedSince ? { "if-modified-since": options.ifModifiedSince } : {}),
         },
       })) as unknown as Response;
 
@@ -307,7 +313,15 @@ export async function fetchPage(
     }
 
     if (response.status === 304) {
-      return { url: url.toString(), status: 304, contentType: "", body: "", truncated: false };
+      return {
+        url: url.toString(),
+        status: 304,
+        contentType: "",
+        body: "",
+        truncated: false,
+        etag: response.headers.get("etag"),
+        lastModified: response.headers.get("last-modified"),
+      };
     }
 
     if (response.status >= 400) {
@@ -333,6 +347,8 @@ export async function fetchPage(
       body: text,
       truncated,
       ...(options.keepBytes ? { bytes } : {}),
+      etag: response.headers.get("etag"),
+      lastModified: response.headers.get("last-modified"),
     };
   } catch (error) {
     if (error instanceof FetchRefused) throw error;

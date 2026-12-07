@@ -16,7 +16,7 @@ import { refusesExchange } from "../firewall.ts";
 import { readSite, type SitePage, type SiteRead } from "../web/site.ts";
 import { databaseSiteCache } from "../web/site-cache.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
-import { requestSharedRead } from "../ingest/kn-ingest.ts";
+import { requestSharedRead, shareSiteRead } from "../ingest/kn-ingest.ts";
 
 export interface SiteFact {
   key: string;
@@ -90,8 +90,6 @@ export async function profileCompany(ctx: JobContext, reader: SiteReader = defau
   /* Exchange firewall (0066): refused before a vendor, a model or the company's own site is read. */
   const refused = refusesExchange("profile_company", company, "company");
   if (refused) return refused;
-  /* Plan P2-4: ask for the shared record too (off unless HUNTLOOP_KN_INGEST=on). */
-  await requestSharedRead(ctx.scope, String(company.canonical_domain));
 
   /* `readSite` refuses a homepage that redirected to another domain, which
      describes that domain, and a site that robots.txt closes to us. Either
@@ -100,7 +98,15 @@ export async function profileCompany(ctx: JobContext, reader: SiteReader = defau
   try {
     site = await reader(String(company.canonical_domain));
   } catch (e) {
+    await requestSharedRead(ctx.scope, String(company.canonical_domain));
     return { ok: true, result: { skipped: `the site could not be read: ${e instanceof Error ? e.message : String(e)}` } };
+  }
+
+  /* Plan P2-4 / KN-1: the shared record (off unless HUNTLOOP_KN_INGEST=on).
+     The pages just read are handed over rather than fetched again; only when
+     none can be used (a cached read keeps no markup) is a separate read queued. */
+  if (!(await shareSiteRead(ctx.scope, String(company.canonical_domain), site.pages))) {
+    await requestSharedRead(ctx.scope, String(company.canonical_domain));
   }
 
   /* One fact per detector, cited to the first page it was found on (the homepage first). */

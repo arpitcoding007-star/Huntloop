@@ -43,6 +43,7 @@ for (const subject of [
   "audit-actions-0101",
   "professional-profile-0102",
   "knowledge-network-0103",
+  "kn-channels-0104",
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",
