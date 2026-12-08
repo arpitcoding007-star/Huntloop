@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.14.0] – 2026-12-08
+
 ### Added
 - **Decide, purpose by purpose, what Huntloop may share about you.** Settings → Your data & visibility shows what others would see of you and lists 15 separate permissions, each with its own on/off switch, scope (only you, people you work with, the whole network) and fields. They cover being findable, sharing a work email or business phone on request, matchmaking, introductions, contributing to the shared record, and the company-level equivalents for admins. Every change is recorded in a history you can read, takes effect at once, and withdrawing email sharing also removes the copies already given out. The page also lets you download all of your data. Needs database update 0105.
 - **Add your addresses and prove they are yours.** Each address is classed as work, business-designated, personal, company, or the phone equivalents. Personal ones are never shared, and a Gmail address cannot pass as a work address. The address you sign in with counts as confirmed; any other is confirmed by a six-digit code that the engine emails (a session never sees it). Removing an address can also block it from ever surfacing again. Phones cannot be confirmed yet.
