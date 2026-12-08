@@ -49,6 +49,14 @@ await signIn; const [pf] = await sql(`insert into exchange_provider_profiles(org
 const [of] = await sql(`insert into exchange_offerings(provider_id,category_id,title,status,serves_global) values($1,$2,'Monthly bookkeeping for startups','active',true) returning id`, [pf.id, cat.id]);
 const [n] = await sql(`insert into exchange_needs(org_id,created_by,category_id,summary,visibility,status) values($1,$2,$3,'Monthly bookkeeping for a 12-person startup',2,'open') returning id`, [bo.id, buyer.id, cat.id]);
 await sql(`insert into exchange_matches(need_id,offering_id,score) values($1,$2,82)`, [n.id, of.id]);
+// Your data & visibility (0105): a few choices, two addresses and their history, so the page shows what it does.
+await sql(`update profiles set job_title='Founder' where id=$1`, [p.id]).catch(() => {});
+await sql(`insert into contact_addresses(user_id,kind,value,class,org_id,ownership_verified_at,ownership_method,affiliation_verified_at) values($1,'email','alex@ledgerline.example','work',$2,now()-interval '2 days','code',now()-interval '2 days'),($1,'email','alex.rivera@gmail.com','personal',null,null,null,null)`, [p.id, o.id]).catch((e) => console.log("addresses", e.message));
+for (const [purpose, scope, surface, days] of [["profile_discoverable", "network", "onboarding", 3], ["matchmaking", "private", "onboarding", 3], ["work_email_shareable", "connections", "settings", 1]]) {
+  await sql(`insert into consent_grants(purpose,user_id,granted,scope,fields,purpose_version,surface,granted_at,updated_at) select key,$1,true,$2,fields,version,$3,now()-make_interval(days=>$4),now()-make_interval(days=>$4) from consent_purposes where key=$5`, [p.id, scope, surface, days, purpose]).catch((e) => console.log("grant", e.message));
+  await sql(`insert into consent_events(purpose,user_id,action,scope,fields,purpose_version,surface,actor_id,at) select key,$1,'granted',$2,fields,version,$3,$1,now()-make_interval(days=>$4) from consent_purposes where key=$5`, [p.id, scope, surface, days, purpose]).catch((e) => console.log("event", e.message));
+}
+await sql(`insert into consent_grants(purpose,user_id,granted,scope,fields,purpose_version,surface,withdrawn_at) select key,$1,false,'private','{}',version,'onboarding',now()-interval '3 days' from consent_purposes where key in ('intro_requests','marketing_email')`, [p.id]).catch((e) => console.log("declined", e.message));
 for (const t of ["light", "dark"]) {
   const { b, ctx, page } = await open(); await b.close();
   const { chromium } = await import("playwright"); const br = await chromium.launch(); const c2 = await br.newContext({ viewport: { width: 1240, height: 900 }, deviceScaleFactor: 2, colorScheme: t });
@@ -56,6 +64,7 @@ for (const t of ["light", "dark"]) {
   const shot = async (who, s, name, path) => { await signIn(c2, who); await c2.addCookies([{ name: "hl-theme", value: t, url: B }]); await pg.goto(`${B}/${s}${path}`, { waitUntil: "networkidle" }); await pg.evaluate((x) => document.documentElement.setAttribute("data-theme", x), t); await pg.waitForTimeout(500); await pg.screenshot({ path: `brochure/shots/${name}-${t}.png` }); };
   await shot(p, slug, "s-opps", "/opportunities"); await shot(p, slug, "s-opp", "/opportunities/" + ids[0]); await shot(p, slug, "s-pipe", "/pipeline"); await shot(p, slug, "s-inbox", "/inbox"); await shot(p, slug, "s-needs", "/needs-you?filter=everyone"); await shot(p, slug, "s-dash", "/dashboard"); await shot(p, slug, "s-supplier", "/exchange/supplier"); await shot(buyer, "by" + st, "s-request", "/exchange/requests/" + n.id);
   await shot(p, slug, "s-changelog", "/../changelog");
+  await shot(p, slug, "s-visibility", "/settings/visibility");
   await signIn(c2, p); await c2.addCookies([{ name: "hl-theme", value: t, url: B }]); await pg.goto(`${B}/${slug}/competitors/${cmp.id}`, { waitUntil: "networkidle" }); await pg.evaluate((x) => document.documentElement.setAttribute("data-theme", x), t);
   await pg.getByRole("button", { name: "Write the battlecard" }).click(); await pg.getByText("When they come up").waitFor(); await pg.waitForTimeout(400); await pg.screenshot({ path: `brochure/shots/s-battlecard-${t}.png` });
   await br.close();

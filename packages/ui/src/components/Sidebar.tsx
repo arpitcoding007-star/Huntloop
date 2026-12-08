@@ -410,11 +410,13 @@ export function Sidebar({
     <>
       <nav aria-label="Primary" className={cn("relative flex h-full", className)} {...navPointer}>
         {/* ── Rail ── */}
-        {/* The reference's rail: capsules of the phone dock's smoked glass
-            floating on the stage, in both themes (owner, 8 Dec). `data-theme="dark"` re-declares every colour token
-            for this subtree, so the icons, captions and the blue selection
-            inside it need no special casing. Below `lg` it is the drawer's
-            plain column. */}
+        {/* The rail: two capsules floating on the stage, dark in both themes
+            like the phone dock, in the side panel's own dark material (the
+            slab, its shadow, its selected-row chip), so in dark mode the rail
+            and panel read as one piece (owner, 8 Dec). `data-theme="dark"`
+            re-declares every colour token for this subtree. The section in use
+            is its icon in Huntloop blue. Below `lg` it is the drawer's plain
+            column. */}
         <div
           ref={railRef}
           data-theme="dark"
@@ -427,11 +429,11 @@ export function Sidebar({
             ref={railThumbRef}
             aria-hidden
             data-axis="y"
-            className="hl-liquid rounded-md bg-nav-active lg:rounded-tile lg:bg-(--hl-smoke-chip)"
+            className="hl-liquid rounded-md bg-nav-active lg:rounded-tile lg:bg-raised lg:shadow-raised"
           />
           <ul
             ref={railListRef}
-            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:hl-smoke lg:py-2"
+            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:bg-slab lg:shadow-slab lg:py-2"
             /* The rail scrolls only on very short windows, and a scrollbar
                would eat a third of its width when it does. */
             style={{ scrollbarWidth: "none" }}
@@ -440,7 +442,7 @@ export function Sidebar({
           </ul>
           <span aria-hidden className="max-lg:hidden flex-1" />
           {(footerSections.length > 0 || railFooter) && (
-            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:hl-smoke lg:py-2">
+            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:bg-slab lg:shadow-slab lg:py-2">
               <span aria-hidden className="mb-1 block h-px w-8 bg-line-subtle lg:hidden" />
               {footerSections.length > 0 && (
                 <ul className="flex w-full flex-col items-center gap-0.5">
@@ -569,11 +571,11 @@ function RailItem({
           /* The icon tile springs: a nudge up on hover, a squeeze on press. */
           "motion-safe:[transition:background-color_180ms_var(--hl-ease-out),color_180ms_var(--hl-ease-out),box-shadow_180ms_var(--hl-ease-out),transform_460ms_var(--hl-spring)]",
           "motion-safe:group-hover:-translate-y-px motion-safe:group-active:scale-[0.9]",
-          /* Below lg the drawer keeps the blue wash. From lg, on the smoked
-             glass, the selected section is the signature blue on its icon
-             over a faint chip; no marker on the capsule's edge (owner, 8 Dec). */
+          /* Below lg the drawer keeps the blue wash. From lg, on the slab,
+             the selected section is the signature blue on its icon over the
+             panel's raised chip; no marker on the capsule's edge (owner, 8 Dec). */
           selected
-            ? "bg-nav-active text-brand-text lg:bg-(--hl-smoke-chip) lg:text-(--hl-smoke-lit)"
+            ? "bg-nav-active text-brand-text lg:bg-raised lg:text-(--hl-smoke-lit)"
             : peeked
               ? "bg-nav-hover text-fg"
               : "text-fg-muted group-hover:bg-nav-hover group-hover:text-fg",

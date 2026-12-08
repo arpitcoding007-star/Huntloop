@@ -20,6 +20,14 @@ const PAGES: Record<string, { title: string; description: string }> = {
     title: "You",
     description: "How you like to work, and what Huntloop has learned about it. Private to you.",
   },
+  "/visibility": {
+    title: "Your data & visibility",
+    description: "What Huntloop may share about you, who can see it, and every choice you have made.",
+  },
+  "/projects": {
+    title: "Projects",
+    description: "Layers inside this workspace, each with its own products, profiles, opportunities and AI memory. The team and mailboxes stay shared.",
+  },
   "/product": {
     title: "What you sell",
     description: "What this organisation sells.",

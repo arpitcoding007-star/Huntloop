@@ -8,6 +8,43 @@
 
 ---
 
+## Update · 8 December 2026
+
+> This section was added on 8 December 2026. Where it and the sections below disagree on a figure, a status or the production state, this section is the current one; the rest of the report describes 7 December.
+
+### What is true on 8 December 2026
+
+Checked against the code on `main` and against `https://huntloop.pro/api/health` on 8 December 2026.
+
+| Item | Value |
+|---|---|
+| Production | Release **0.14.0**, database complete through migration **0105** (all 105 migrations applied by the Migrate database workflow) |
+| Production health | `ok:false`: no engine clock (`CRON_SECRET`), no AI, data, mailbox or email keys, credential encryption off. Nothing that depends on an outside service has run there |
+| Size | 1,628 tracked files, 540 commits, 105 migrations, about 130 tables, 21 AI tasks, 47 job handlers |
+| Tests (8 Dec) | Database 1,163 + pure 207, jobs 898 + 97, providers 169, web 739, live end-to-end 39; typecheck, lint and the site audit clean apart from the pending legal facts |
+
+### What shipped from 3 to 8 December 2026 (releases 0.8 to 0.14)
+
+Full detail is in [CHANGELOG.md](CHANGELOG.md) and at `/changelog`.
+
+- **Data consent and contribution (0105, release 0.14.0).** Settings → *Your data & visibility*: fifteen separate permissions (eight about a person, seven about a company), each with an audience and fields, an append-only history and a download of your data. Addresses are classified (work, business, personal, company; phones likewise) and confirmed by sign-in or an emailed code; personal ones are never shared. Withdrawal takes effect at once because every read checks the live permission. Design and status: [docs/data-intelligence](docs/data-intelligence/HUNTLOOP_DATA_INTELLIGENCE_MASTER_PLAN.md).
+- **Reveal work email.** The workspace's records, then a member who chose to share a confirmed address, then (queued) the company's own site, a licensed provider and verification. Each address shows its source. Provider data stays in the workspace that paid; every provider licence is marked unreviewed.
+- **Find professionals** (Contacts), a **"Who can find you"** card on the second onboarding screen, a note on the import screen that imports stay private, **replies confirm an address**, and a **weekly re-read** of a company's own site when the company asks for it.
+- **The Knowledge Network (0101–0104).** A shared, locked-down record of public company facts read only from a company's own site, with change detection; a company can remove itself at `/remove` with a DNS or file proof (release 0.13.0). Off in production until `HUNTLOOP_KN_INGEST=on`.
+- **Contacts.** A page for each person; hand-picked saved lists of people (0.13.0); contacts search finds full names.
+- **Professional profile (0102).** Any job title; department and seniority read from it; drafts take the sender's seniority into account.
+- **AI.** Standing instructions for the assistant (0087); several tasks no longer call a model; cheaper routes and the Batch API path (off until switched on); a monthly AI spend ceiling in money (0098); spend shown per feature; page reading eligible for zero data retention.
+- **Web reading.** Firecrawl for pages built in the browser (0097), one Exa plain-language search per discovery run, careers pages as sources, research reading the site first. Each needs its key and cap.
+- **Engine and integrity.** Every company gets the duplicate check (0099); hot opportunities cool off when their trigger ages; a reply from anyone at a company stops every sequence into it; unreviewed drafts with banned phrases or over 250 words are held; HubSpot read-back of won and lost deals.
+- **Look.** Dark smoked-glass dock, rail and header in both themes; a new button system; one set of corner radii; one thin edge per card; no divider lines in lists.
+- **Quality.** Every workspace screen smoke- and accessibility-tested in both themes; every exported server action must reach a membership check; production checked after every deploy and hourly.
+
+### Still waiting on the owner
+
+The engine clock and keys; the fifteen legal facts and counsel review; each provider's contract (recorded in `packages/providers/src/licence.ts`); F-5 and `HUNTLOOP_REVEAL_PUBLIC_SITE`; a text-message provider for phone confirmation; legal review of the permission wording; `organizations.is_discoverable` defaulting to true; and whether the repository stays public. The full list is [docs/status/owner-actions.md](docs/status/owner-actions.md).
+
+---
+
 ## 0. Audit metadata, method and confidence
 
 | Item | Value |

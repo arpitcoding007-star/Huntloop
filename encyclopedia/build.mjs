@@ -91,7 +91,7 @@ function block(b, ch) {
 const cover = `<section class="page cover" id="cover"><div class="wash"></div><div class="ring">${mark()}</div>
 <div class="ctop"><span class="lock">${mark()}Huntloop</span></div>
 <div class="cmid"><div class="eyebrow">Founder’s reference manual</div><h1>Product Encyclopedia &amp; Functional Guide</h1><p>Every part of Huntloop, explained from the ground up: what each element is, why it exists, how it works, how it connects to the rest, and whether it is running today.</p></div>
-<div class="cbot"><span>Edition 4 · 1 December 2026</span><span>Verified against <b>main</b> at commit 9696c47 (release 0.4.0 and the learning loop's 0082)</span><span>Written for readers with no technical or sales background</span></div></section>`;
+<div class="cbot"><span>Edition 5 · 8 December 2026</span><span>Verified against <b>main</b> at release 0.14.0 (database through migration 0105)</span><span>Written for readers with no technical or sales background</span></div></section>`;
 
 const chapters = BOOK.filter((c) => !c.appendix), appendices = BOOK.filter((c) => c.appendix);
 const tocRow = (id, label, cls) => `<a class="toc ${cls}" href="#${id}" data-ref="${id}"><span class="tl">${label}</span><span class="dots"></span><span class="pg"></span></a>`;
@@ -252,7 +252,7 @@ const DARK = `:root{--bg:#111111;--soft:#1a1a19;--line:#2a2a28;--line2:#454542;-
 .fig{background:linear-gradient(180deg,#151515,var(--soft))}.fig .crop{background:var(--bg)}.step .n{background:var(--bg)}
 .fig svg [fill="#fff"]{fill:var(--bg)}.fig svg [fill="#fafafa"]{fill:var(--soft)}
 .wash{background:radial-gradient(130mm 120mm at 88% 92%,rgba(125,151,204,.26),rgba(17,17,17,0) 70%),#111}.ring{color:#2b2f3a}`;
-const pageTpl = `<template id="pagetpl"><section class="page"><header class="run"><span class="lock">${mark()}Huntloop</span><span class="rc"></span></header><div class="fill"></div><footer><span>Huntloop Product Encyclopedia &amp; Functional Guide · Edition 4 · December 2026</span><span class="pn"></span></footer></section></template>`;
+const pageTpl = `<template id="pagetpl"><section class="page"><header class="run"><span class="lock">${mark()}Huntloop</span><span class="rc"></span></header><div class="fill"></div><footer><span>Huntloop Product Encyclopedia &amp; Functional Guide · Edition 5 · December 2026</span><span class="pn"></span></footer></section></template>`;
 if (missing.length) { console.error("Unresolved cross-references:", [...new Set(missing)].join(", ")); process.exit(1); }
 
 const root = resolve("encyclopedia");

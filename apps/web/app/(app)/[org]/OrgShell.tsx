@@ -15,6 +15,7 @@ import {
   Breadcrumbs,
   Sidebar,
   SidebarCollapseButton,
+  ThemeCycleButton,
   SidebarQuota,
   TopBar,
   TopBarSearch,
@@ -527,13 +528,17 @@ export function OrgShell({
               )
             }
             railFooter={
-              /* Only where the sidebar is in flow; inside the drawer the
-                 control would fight the drawer's own dismissal. */
-              <SidebarCollapseButton
-                collapsed={collapsed}
-                onToggle={togglePanel}
-                className="max-lg:hidden"
-              />
+              <>
+                {/* Day and night, under Settings (owner, 8 Dec). */}
+                <ThemeCycleButton />
+                {/* Only where the sidebar is in flow; inside the drawer the
+                    control would fight the drawer's own dismissal. */}
+                <SidebarCollapseButton
+                  collapsed={collapsed}
+                  onToggle={togglePanel}
+                  className="max-lg:hidden"
+                />
+              </>
             }
           />
         </div>

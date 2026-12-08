@@ -21,7 +21,7 @@ export const PART2 = [
     E("draft-product", "Draft a product from a website", "B", "A", {
       w: "An AI helper that reads a product page and fills in the product description.",
       s: "Built; needs the AI key.",
-      c: ["product", "onb-company"],
+      c: ["product", "onb-about"],
     }),
     H("tg-icp", "Your ideal customer profile"),
     E("icp", "Ideal customer profile (ICP) editor", "B", "", {
@@ -110,6 +110,12 @@ export const PART2 = [
       l: "“Go and find me customers, now.”",
       s: "Built. Refused, with a clear message, when over the plan’s daily limit.",
       c: ["discovery", "command-center", "quotas"],
+    }),
+    E("web-read", "Reading the web: browser pages and plain-language search", "B", "D", {
+      where: "web.render (Firecrawl, migration 0097) · web.search (Exa)",
+      w: "Pages that only appear in a browser can now be read, and discovery can run one plain-language web search per new run. Careers pages are suggested as sources, and research can read a company’s site first instead of paying a model to fetch it.",
+      s: "Built in December 2026; each service needs its key, a monthly cap and a data agreement from the owner.",
+      c: ["sources", "research"],
     }),
     E("saved-search", "Scheduled repeat searches", "B", "DE", {
       where: "job schedule_discovery",
@@ -258,6 +264,44 @@ export const PART2 = [
     E("linkedin-phone", "LinkedIn profile and phone", "B", "DE", {
       w: "Showing a person’s LinkedIn profile and phone number when the provider supplies them, so you can reach them outside email.",
       c: ["log-activity"],
+    }),
+    H("contact-dec", "People pages, lists and Reveal work email"),
+    E("person-page", "A page for each person", "B", "", {
+      where: "/[org]/contacts/[id]",
+      w: "Every person has a page: their company, role, the opportunities they belong to, every address with where it came from, the lists they are on, and the history of contact with them.",
+      l: "A card in the address book with everything about one person in one place.",
+      s: "Built; added on 7 December 2026.",
+      c: ["people", "people-lists", "reveal"],
+    }),
+    E("people-lists", "Saved lists of people", "B", "", {
+      where: "Contacts → Saved lists · /[org]/contacts/lists",
+      w: "Hand-picked lists of people, shared with the workspace (“Speakers at SaaStr”). Add someone from their page; take them off from the list’s page. Deleting a list is its owner’s or an admin’s, and leaves the people untouched.",
+      s: "Built; added in release 0.13.0 (8 December 2026).",
+      c: ["person-page", "saved-search"],
+    }),
+    E("reveal", "Reveal work email", "B", "DE", {
+      where: "Person page → Reveal work email · reveal_work_email (migration 0105) · job schedule_reveals",
+      w: "One button that finds a person’s work email in a fixed order: your workspace’s own records; a Huntloop member with that name at that company who chose to share a confirmed address with you; then, queued, the company’s own website, your data provider, and verification.",
+      l: "Asking the people who already know before paying anyone, and saying where the answer came from.",
+      y: "Paying a data provider for an address Huntloop already has, or that the person would happily share, is waste. Saying where each address came from lets you judge it.",
+      h: "The first two steps answer at once and cost nothing. Otherwise a pending request is recorded and the engine works through it within the workspace’s budget; one left unanswered for seven days is closed as not found. The company’s published role addresses (sales@, press@) are always offered as alternatives. People who came from an Exchange introduction cannot be revealed, a person may reveal at most 200 a day, and a suppressed or removed address is never shown. Each address on the person page says where it came from: shared by them on Huntloop, published on the company’s site (with the page), or from a named provider.",
+      s: "Built; added in release 0.14.0 (8 December 2026). The free steps work once 0105 is applied (it is, in production). The queued steps need the engine schedule and provider keys; reading the company’s website for this is off until the owner decides (F-5).",
+      c: ["find-email", "verify-email", "visibility-center", "licensed-data"],
+    }),
+    E("find-pros", "Find professionals", "B", "", {
+      where: "Contacts → Find professionals · /[org]/contacts/network",
+      w: "A search of the Huntloop members and companies who chose to be found, by name, job title or specialisation, showing only the fields each chose to show, and whether they share a confirmed work email on request or are open to introductions.",
+      l: "A directory of people who asked to be in it.",
+      h: "Results come from the live permissions every time, so someone who turns being found off is gone from the next search. A person’s address is never listed here, and nothing any workspace imported ever appears.",
+      s: "Built; added on 8 December 2026. Read-only for now: acting on a result (an introduction request, adding to a list) is the next step.",
+      c: ["visibility-center", "reveal"],
+    }),
+    E("reply-confirms", "A reply confirms an address", "B", "M", {
+      where: "job sync_mailbox · statusAfterReply",
+      w: "When someone answers an email, or their out-of-office does, the address it came from is marked verified in your workspace. A bounce marks an address undeliverable and adds it to the do-not-contact list, as before; a reply never lifts that.",
+      y: "A real answer is stronger evidence that a mailbox exists than any verifier’s check, and it costs nothing.",
+      s: "Built; added on 8 December 2026. Applies to your workspace’s own copy only.",
+      c: ["verify-email", "suppression", "bounce-pause"],
     }),
   ],
 },

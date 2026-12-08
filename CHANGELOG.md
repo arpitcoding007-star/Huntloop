@@ -9,6 +9,7 @@ ship from.
 ## [Unreleased]
 
 ### Added
+- **A day and night button in the rail.** Under Settings, at the bottom of the desktop rail, one click switches between light and dark, and the choice is remembered like the one in the account menu.
 - **Choose who can find you while setting up.** The second onboarding screen now has a "Who can find you" card: being found in member search, matchmaking, introduction requests and product news, each off until you turn it on, in the same words the permission history records. A second pass through onboarding starts from what you already chose, so it never quietly switches anything off. Sharing a work email still waits for a confirmed address, in Settings.
 - **Find professionals.** Contacts → Find professionals searches the Huntloop members and companies who chose to be found, by name, job title or specialisation, and shows only the fields each chose to show. It says when someone shares a confirmed work email on request or is open to introductions. No address of a person is ever listed, and nothing any workspace imported appears.
 - **Companies that ask for it have their site re-read weekly.** An admin who allows Huntloop to read the company website and turns on periodic updates gets a weekly re-read, which records only what changed. Withdrawing either stops it at the next run. Works when the shared company record is switched on (`HUNTLOOP_KN_INGEST`).
@@ -16,6 +17,10 @@ ship from.
 ### Changed
 - **A reply confirms an address.** When someone answers an email, or their out-of-office does, the address it came from is marked verified in your workspace, which is stronger evidence than any verifier's check. A bounce on record is never lifted this way.
 - **The import screen says that what you import stays in your workspace,** and is never shown to or shared with anyone else.
+- **The desktop rail wears the side panel's dark colours.** Its two capsules stay dark in both themes, like the phone dock, now with the panel's dark surface, shadow and selected-row chip instead of smoked glass, so in dark mode the rail and the panel read as one piece. The section you are in is still its icon in Huntloop blue.
+
+### Fixed
+- **Your data & visibility and Projects are headed with their own names.** Both settings pages were headed "General", with the workspace page's description.
 
 ## [0.14.0] – 2026-12-08
 

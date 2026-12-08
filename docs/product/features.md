@@ -22,13 +22,13 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-284 capabilities.
+296 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 244 |
-| Partial | 10 |
+| Built and tested | 253 |
+| Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
 | Planned | 9 |
@@ -80,6 +80,7 @@ From sign-up to a working workspace.
 | Receive AI source recommendations during setup | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Run a first search, with research and scoring, during setup | Built and tested | AI key (ANTHROPIC_API_KEY); Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
 | Resume an unfinished setup | Built and tested |  |  |
+| Choose who can find you during setup, each choice off until you turn it on | Built and tested |  |  |
 | Create and switch between workspaces | Built and tested |  |  |
 | Use a personal, one-person workspace | Built and tested |  |  |
 | Edit your name and kind of work | Built and tested |  |  |
@@ -137,6 +138,11 @@ Finding the right person and a deliverable address.
 | Show LinkedIn profile and phone when a provider supplies them | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
 | Reject guessed and placeholder addresses | Built and tested |  |  |
 | Show why a contact's address is not sent to: bounced, opted out, risky or undeliverable | Built and tested |  |  |
+| Open a page for each person, with every address and where it came from | Built and tested |  |  |
+| Keep hand-picked lists of people, shared with the workspace | Built and tested |  |  |
+| Reveal a work email: the workspace's records, then members who chose to share, then the company's site, a provider and verification | Partial | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) | The free steps work; reading the company's website for it is off until the owner decides (F-5) |
+| Search the professionals and companies who chose to be found | Partial |  | Read-only: a result cannot yet be acted on |
+| Mark an address verified when its owner replies | Built and tested | Google or Microsoft mailbox sign-in |  |
 | See which buying-group personas have someone with a usable address | Built and tested | Data provider keys |  |
 | Fall back to a second provider when the first fails | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
 
@@ -146,6 +152,7 @@ What is known, and how it is known.
 
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
+| Re-read a company's own site weekly when the company asks, recording only what changed | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Enrich size, industry, location, funding and technologies | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
 | Research a company’s own website | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Request fresh research on demand | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
@@ -277,6 +284,7 @@ Assistance that cites its sources.
 
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
+| Give the assistant standing instructions, your own and the workspace's | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Run background jobs on a schedule | Built and tested | Engine schedule (CRON_SECRET and a scheduler) | Every scheduled production run fails: the engine secret is not set |
 | Ask an agent about one opportunity | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Ask Huntloop about the workspace | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
@@ -447,6 +455,10 @@ Control over data and actions.
 
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
+| Choose, purpose by purpose, what Huntloop may share about you, with a history and a download of your data | Built and tested |  |  |
+| Classify your addresses and confirm them with an emailed code | Partial | Email sender (RESEND_API_KEY, EMAIL_FROM); Engine schedule (CRON_SECRET and a scheduler) | Phone numbers cannot be confirmed yet: no text-message provider |
+| Keep data bought from a provider in the workspace that paid for it | Built and tested |  |  |
+| Let a company remove itself from Huntloop's shared record without an account | Built and tested |  |  |
 | Isolate each workspace’s data in the database | Live |  |  |
 | Require approval for email by default | Built and tested |  |  |
 | Encrypt mailbox and CRM credentials | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY) |  |

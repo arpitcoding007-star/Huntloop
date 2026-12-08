@@ -147,12 +147,20 @@ unmeasured. It is idempotent and scoped to one organisation.
 
 ## Status
 
-Every screen is built, and so are the engine, twenty AI tasks, the data
+Every screen is built, and so are the engine, twenty-one AI tasks, the data
 providers, mailbox sending and reply reading, HubSpot sync and the Exchange.
 All of it is tested against stand-ins. Production runs none of it yet: no
 clock, AI, data, mailbox or email service is configured there. The current
 picture, and what only the owner can unblock, is in
 [docs/status](docs/status/README.md).
+
+Production runs release 0.14.0 with all 105 migrations applied (8 December
+2026). The newest parts are the shared company record (Knowledge Network,
+migrations 0101 to 0104, off until `HUNTLOOP_KN_INGEST=on`) and the data
+consent and contribution engine (0105): purpose-by-purpose permissions in
+Settings → Your data & visibility, confirmed addresses, Reveal work email and
+Find professionals. How contact data is gathered, shared and withdrawn is in
+[docs/data-intelligence](docs/data-intelligence/HUNTLOOP_DATA_INTELLIGENCE_MASTER_PLAN.md).
 
 Four things have never run, and it is worth knowing which:
 
@@ -178,8 +186,9 @@ this repository:
 
 **The legal pages are drafts.** `/privacy`, `/terms` and `/acceptable-use`
 exist and everything in them about what the software does is accurate and
-checked. Seven facts only the business can supply (entity name, registered
-address, jurisdiction, contact addresses, the lawful basis for prospect data)
+checked. Fifteen facts only the business can supply (entity name, registered
+address, jurisdiction, contact addresses, the lawful basis for prospect data
+and others listed by `LEGAL-01`)
 are marked `REQUIRES LEGAL REVIEW` rather than guessed. Until they are filled
 in, `apps/web/lib/legal.ts` keeps the pages out of the index and out of the
 footer, and `LEGAL-02` fails the build if that stops being true. Fill in

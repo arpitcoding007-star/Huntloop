@@ -1535,11 +1535,10 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   --hl-dock-key: #2f6bff;
 }
 
-/* Smoked glass: the phone dock's material, and the desktop rail's (owner,
-   8 Dec). The same in both themes. `hl-smoke` paints it without a blur:
-   the desktop rail sits over the plain stage, where a blur shows nothing,
-   and a backdrop-filter would make each capsule a stacking context that
-   paints over the rail's sliding chip. `hl-smoke-float` is the same glass,
+/* Smoked glass: the phone dock's material, the same in both themes. The
+   desktop rail used it too until the owner asked (8 Dec) for the rail to
+   wear the panel's dark slab instead (dark in both themes). `hl-smoke`
+   paints the glass without a blur; `hl-smoke-float` is the same glass,
    blurred, for things the page scrolls under (the phone header's capsules). */
 :root {
   /* Near-black and nearly opaque, so the icons read on any page (owner,

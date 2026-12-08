@@ -72,6 +72,19 @@ export const PART4 = [
       c: ["agent", "performance"],
     }),
     H("ai-memory", "Memory and learning"),
+    E("instructions", "Standing instructions", "B", "A", {
+      where: "Learn → AI Assistant → Preferences & instructions (migration 0087)",
+      w: "Your own instructions the assistant follows in every answer (“Answer in bullet points”), private to you, and, for admins, instructions for the whole workspace.",
+      h: "The assistant reads yours first, then the workspace’s, then what it has learned about you.",
+      s: "Built; added in release 0.13.0 (8 December 2026).",
+      c: ["memory"],
+    }),
+    E("ai-cost", "Keeping AI cost down", "B", "A", {
+      where: "ai_runs · HUNTLOOP_AI_ROUTES · the Batch API path · migration 0098",
+      w: "Several measures that cut the AI bill: tasks that no longer call a model at all (why-now, source suggestions, request reading), cheaper models for five tasks with an automatic return to the strongest model when an answer fails, background reading at half price through the Batch API, and a monthly spend ceiling in money.",
+      s: "Built in December 2026. The cheaper routes and the Batch API path are off until the owner switches them on; the ceiling applies once AI runs.",
+      c: ["ai-spend", "ai-tasks"],
+    }),
     E("memory", "Memory", "B", "", {
       where: "Learn → Memory · /[org]/memory · table memories · type memory_scope",
       w: "What Huntloop remembers about your business, at five levels: organisation, team, user, account (one company) and opportunity.",

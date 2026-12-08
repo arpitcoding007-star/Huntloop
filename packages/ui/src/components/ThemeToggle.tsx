@@ -160,3 +160,31 @@ export function ThemeToggle({ className }: { className?: string }) {
     </div>
   );
 }
+
+/**
+ * One button that switches between day and night, for the desktop rail's
+ * bottom capsule. Shows where a click goes: a sun while dark, a moon while
+ * light. Same pick, same cookie as every other theme control. The icon
+ * waits for the theme to be known, so it never flashes the wrong one.
+ */
+export function ThemeCycleButton({ className }: { className?: string }) {
+  const [theme, setTheme] = useThemeChoice();
+  const next = theme === "dark" ? "light" : "dark";
+  const label = next === "light" ? "Switch to light mode" : "Switch to dark mode";
+  const Icon = next === "light" ? Sun : Moon;
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(next)}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "hl-focusable flex h-8 w-11 shrink-0 items-center justify-center rounded-md text-fg-muted lg:size-11 lg:rounded-tile",
+        "transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg",
+        className,
+      )}
+    >
+      {theme && <Icon aria-hidden className="size-[18px]" strokeWidth={1.6} />}
+    </button>
+  );
+}
