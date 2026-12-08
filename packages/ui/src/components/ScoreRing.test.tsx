@@ -11,14 +11,14 @@ const arcClass = (score: number) => {
 };
 
 describe("ScoreRing", () => {
-  it("breaks at 75, which reproduces every ring in the Meridian comp", () => {
-    expect(SCORE_RING_THRESHOLD).toBe(75);
-    for (const green of [75, 78, 84, 89, 92]) {
+  it("breaks at 70, the same as every score band", () => {
+    expect(SCORE_RING_THRESHOLD).toBe(70);
+    for (const green of [70, 75, 84, 89, 92]) {
       cleanup();
       expect(arcClass(green)).toContain("stroke-success");
     }
     cleanup();
-    expect(arcClass(72)).toContain("stroke-warning");
+    expect(arcClass(69)).toContain("stroke-warning");
   });
 
   it("always prints the number, so the verdict is never colour alone", () => {

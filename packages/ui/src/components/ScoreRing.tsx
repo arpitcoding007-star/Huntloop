@@ -1,11 +1,8 @@
 import { cn } from "../utils/cn";
 
-/**
- * At or above this, a ring is green; below it, amber. The Meridian comps are
- * green at 78 / 84 / 89 / 92 and amber at 72, and 75 is the break that
- * reproduces every one of them.
- */
-export const SCORE_RING_THRESHOLD = 75;
+/** At or above this, a ring is green; below it, amber. The same 70 as every
+ *  score band (ScorePill, Home). */
+export const SCORE_RING_THRESHOLD = 70;
 
 export type ScoreRingSize = "sm" | "md" | "lg" | "xl";
 export type ScoreRingTone = "auto" | "neutral";

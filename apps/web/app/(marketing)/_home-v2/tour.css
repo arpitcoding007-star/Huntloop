@@ -337,7 +337,7 @@
     padding: 3px 8px;
     border: 1px solid var(--hl-border-default);
     border-radius: 7px;
-    color: var(--hl-text);
+    color: var(--hl-success-text);
     font-size: 13.5px;
     font-weight: 600;
     text-align: center;

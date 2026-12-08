@@ -435,7 +435,7 @@ function ItemCard({
  * there. The server revalidates this page, so a resolved item leaves the queue
  * because it is resolved, not because the browser hid it.
  */
-function LogTouch({
+export function LogTouch({
   org,
   opportunityId,
   company,
@@ -518,18 +518,18 @@ function LogTouch({
 
 /* ── Snooze times, in the viewer's own clock ─────────────────────────────── */
 
-function laterToday(): Date {
+export function laterToday(): Date {
   return new Date(Date.now() + 4 * 3600_000);
 }
 
-function tomorrowMorning(): Date {
+export function tomorrowMorning(): Date {
   const d = new Date();
   d.setDate(d.getDate() + 1);
   d.setHours(9, 0, 0, 0);
   return d;
 }
 
-function nextMonday(): Date {
+export function nextMonday(): Date {
   const d = new Date();
   const add = ((8 - d.getDay()) % 7) || 7;
   d.setDate(d.getDate() + add);

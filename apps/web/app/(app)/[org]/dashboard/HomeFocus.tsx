@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, ChevronRight, PenLine } from "lucide-react";
-import { Button, Card, ClaimBadge, PriorityWord } from "@huntloop/ui";
+import { useState, useTransition } from "react";
+import { ArrowRight, CalendarClock, ChevronRight, Clock, MessageSquarePlus, PenLine, Sunrise } from "lucide-react";
+import { Button, Card, ClaimBadge, FormMessage, Menu, PriorityWord } from "@huntloop/ui";
 import type { NeedsYouItem } from "../../../../lib/data/needs-you";
+import { snoozeAttentionAction } from "../needs-you/actions";
+import { laterToday, LogTouch, nextMonday, tomorrowMorning } from "../needs-you/NeedsYouList";
 
 /**
  * Home's first screen (design/interaction-and-depth/SPEC.md, mockup
@@ -20,6 +22,8 @@ import type { NeedsYouItem } from "../../../../lib/data/needs-you";
  *
  * Below the container's 4xl width the cards stack, the list first.
  */
+
+type Result = { ok: true; message?: string } | { ok: false; error: string } | null;
 
 type Counts = { hot: number; warm: number; watch: number; ignore: number };
 
@@ -83,11 +87,23 @@ export function HomeFocus({
   canWrite: boolean;
 }) {
   const [selectedKey, setSelectedKey] = useState(items[0]?.key ?? null);
-  const selected = items.find((i) => i.key === selectedKey) ?? items[0] ?? null;
+  /* Snoozed rows leave at once; the server catches up on the next load. */
+  const [snoozed, setSnoozed] = useState<ReadonlySet<string>>(new Set());
+  const [notice, setNotice] = useState<Result>(null);
+  const [pending, start] = useTransition();
+  const shown = items.filter((i) => !snoozed.has(i.key));
+  const selected = shown.find((i) => i.key === selectedKey) ?? shown[0] ?? null;
+
+  const snooze = (key: string, until: Date) =>
+    start(async () => {
+      const res = await snoozeAttentionAction(org, key, until.toISOString());
+      if (res.ok) setSnoozed((s) => new Set(s).add(key));
+      setNotice(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
+    });
 
   return (
     <section aria-label="Needs you" className="grid gap-5 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @4xl:items-stretch">
-      <Card className="flex min-w-0 flex-col p-5 @2xl:p-6">
+      <Card className="flex min-w-0 flex-col px-5 pt-2.5 pb-5 @2xl:px-6 @2xl:pt-3.5 @2xl:pb-6">
         <div className="flex min-h-8 items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-fg">Waiting for you · {total}</h2>
           <Link
@@ -101,7 +117,7 @@ export function HomeFocus({
 
         {/* Tiles, not bare numbers: each one filters the opportunity list
             (SPEC §2 rule 4). */}
-        <ul className="mt-4 grid grid-cols-2 gap-2 @md:grid-cols-4" aria-label="Opportunities by priority">
+        <ul className="mt-2.5 grid grid-cols-2 gap-2 @md:grid-cols-4" aria-label="Opportunities by priority">
           {PRIORITIES.map((p) => (
             <li key={p} className="min-w-0">
               <Link
@@ -120,7 +136,7 @@ export function HomeFocus({
         </ul>
 
         <ul className="mt-3 flex flex-col gap-2" aria-label="Waiting for you">
-          {items.map((item) => {
+          {shown.map((item) => {
             const on = item.key === selected?.key;
             const b = typeof item.score === "number" ? band(item.score) : null;
             return (
@@ -163,17 +179,53 @@ export function HomeFocus({
         </ul>
       </Card>
 
-      <Card id="home-why-now" aria-live="polite" className="flex min-w-0 flex-col p-5 @2xl:p-6">
+      <Card id="home-why-now" aria-live="polite" className="flex min-w-0 flex-col px-5 pt-2.5 pb-5 @2xl:px-6 @2xl:pt-3.5 @2xl:pb-6">
         <div className="flex min-h-8 items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-fg">Why now</h2>
+          {selected && (
+            <Menu
+              label={`Snooze ${selected.title}`}
+              align="end"
+              trigger={(props) => (
+                <button
+                  {...props}
+                  type="button"
+                  disabled={pending}
+                  aria-label={`Snooze ${selected.title}`}
+                  className="hl-focusable hl-hit inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-well text-fg-secondary hover:bg-surface-hover hover:text-fg disabled:opacity-50"
+                >
+                  <Clock aria-hidden className="size-4" strokeWidth={1.75} />
+                </button>
+              )}
+              items={[
+                { label: "Later today", icon: Clock, onSelect: () => snooze(selected.key, laterToday()) },
+                { label: "Tomorrow morning", icon: Sunrise, onSelect: () => snooze(selected.key, tomorrowMorning()) },
+                { label: "Next week", icon: CalendarClock, onSelect: () => snooze(selected.key, nextMonday()) },
+              ]}
+            />
+          )}
         </div>
-        {selected && <Detail org={org} item={selected} canWrite={canWrite} />}
+        <FormMessage result={notice} />
+        {selected && (
+          <Detail key={selected.key} org={org} item={selected} canWrite={canWrite} onNotice={setNotice} />
+        )}
       </Card>
     </section>
   );
 }
 
-function Detail({ org, item, canWrite }: { org: string; item: NeedsYouItem; canWrite: boolean }) {
+function Detail({
+  org,
+  item,
+  canWrite,
+  onNotice,
+}: {
+  org: string;
+  item: NeedsYouItem;
+  canWrite: boolean;
+  onNotice: (notice: Result) => void;
+}) {
+  const [logging, setLogging] = useState(false);
   const opportunityHref = item.opportunityId ? `/${org}/opportunities/${item.opportunityId}` : null;
   const whyNow = item.context?.whyNow ?? null;
   const writtenAt = item.context?.whyNowWrittenAt ?? null;
@@ -182,7 +234,7 @@ function Detail({ org, item, canWrite }: { org: string; item: NeedsYouItem; canW
   const showPriority = Boolean(item.priority) && item.group !== "workspace" && item.label.toLowerCase() !== item.priority;
 
   return (
-    <div className="mt-3 flex flex-1 flex-col">
+    <div className="mt-2.5 flex flex-1 flex-col">
       <p className="flex flex-wrap items-center gap-x-1.5 text-caption text-fg-muted">
         {showPriority && item.priority && <PriorityWord priority={item.priority} />}
         {showPriority && <span aria-hidden>·</span>}
@@ -243,7 +295,25 @@ function Detail({ org, item, canWrite }: { org: string; item: NeedsYouItem; canW
             Draft
           </Button>
         )}
+        {canWrite && item.context && opportunityHref && (
+          <Button variant="neutral" icon={MessageSquarePlus} aria-expanded={logging} onClick={() => setLogging((v) => !v)}>
+            Log touch
+          </Button>
+        )}
       </div>
+
+      {logging && item.opportunityId && (
+        <LogTouch
+          org={org}
+          opportunityId={item.opportunityId}
+          company={item.title}
+          onDone={(res) => {
+            setLogging(false);
+            onNotice(res);
+          }}
+          onCancel={() => setLogging(false)}
+        />
+      )}
     </div>
   );
 }

@@ -36,7 +36,8 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "**What you can click looks clickable.** Rows in Companies, Opportunities and Contacts open from anywhere on the row and end in a chevron, links inside sentences are underlined, and Home has one blue button (Hunt now), always labelled, with the others in grey.",
           "**The page, its cards and the items in them are clearly separate layers** in both themes; in light mode the main panel no longer blends into the background.",
           "**Every page starts at the same left edge.** Settings and other reading-width pages used to centre their column, so the heading jumped when you moved between sections.",
-          "**Bigger targets.** Checkboxes are the full 20px box everywhere, the phone dock’s tabs are 44px tall, and the priority word in a row has a 24px target."
+          "**Bigger targets.** Checkboxes are the full 20px box everywhere, the phone dock’s tabs are 44px tall, and the priority word in a row has a 24px target.",
+          "**Scores read the same everywhere.** A score ring turns green at 70, like every other score, and the sample scores on the homepage use their score colour instead of link blue."
         ]
       },
       {

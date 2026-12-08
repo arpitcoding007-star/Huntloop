@@ -152,9 +152,9 @@
   }
   .sv-kept em {
     flex: none;
-    /* Words, so the text blue: vivid is for graphics (tokens.css) and read
-       3.48:1 on the grey band. */
-    color: var(--hl-brand-text);
+    /* A score, so its band's colour: 70 and up is green. Blue is for
+       things you can press. */
+    color: var(--hl-success-text);
     font-size: 20px;
     font-style: normal;
     font-weight: 600;

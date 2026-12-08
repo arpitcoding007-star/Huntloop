@@ -89,12 +89,12 @@ test.describe("needs you", () => {
     await expect(page.locator("p[role=alert]").filter({ hasText: /no database connected/i })).toBeVisible();
   });
 
-  test("the dashboard rail shows the top of the same queue", async ({ page }) => {
+  test("the dashboard shows the top of the same queue", async ({ page }) => {
     await page.goto(`/${ORG}/dashboard`);
-    const rail = page.getByRole("complementary", { name: /needs you/i });
-    await expect(rail).toBeVisible();
-    await expect(rail.getByText("Positive reply")).toBeVisible();
-    await expect(rail.getByRole("link", { name: /open the queue|see all/i })).toHaveAttribute(
+    const queue = page.getByRole("region", { name: "Needs you" });
+    await expect(queue).toBeVisible();
+    await expect(queue.getByText("Positive reply").first()).toBeVisible();
+    await expect(queue.getByRole("link", { name: /open the queue|see all/i })).toHaveAttribute(
       "href",
       `/${ORG}/needs-you`,
     );
