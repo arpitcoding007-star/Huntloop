@@ -212,7 +212,9 @@
   @media (width >= 64rem) {
     --hl-canvas: var(--hl-slab);
     background: var(--hl-slab);
-    border-radius: var(--hl-radius-xl);
+    /* The rail capsules' curve, so the frame and the dock beside it match
+       (owner, 9 Dec 2026). */
+    border-radius: calc(var(--hl-radius-control) + 8px);
     box-shadow: var(--hl-shadow-slab);
   }
 }

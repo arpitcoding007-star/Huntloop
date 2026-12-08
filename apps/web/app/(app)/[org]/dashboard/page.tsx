@@ -255,7 +255,11 @@ export default async function DashboardPage({
           ) : (
             <div className="mt-4 flex flex-col gap-3">
               {whyNow.map((o) => (
-                <Card tone="item" key={o.id} flush>
+                /* The whole card opens the opportunity (owner, 9 Dec 2026:
+                   "plan what clicking inside the modal will lead you to"):
+                   the company link stretches over it, and only the score and
+                   the evidence toggle sit above it with their own actions. */
+                <Card tone="item" key={o.id} flush className="relative transition-shadow duration-(--hl-duration-fast) hover:shadow-raised">
                   {/* Two rows, each with its right-hand end: who and how they
                       scored, then why now and what backs it. The score and the
                       evidence count sit in one column at the card's edge, so
@@ -266,15 +270,16 @@ export default async function DashboardPage({
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                       <Link
                         href={`/${org}/opportunities/${o.id}`}
-                        className="hl-focusable hl-hit rounded-sm text-lead leading-6 font-semibold text-fg @2xl:text-base"
+                        className="hl-focusable rounded-sm text-lead leading-6 font-semibold text-fg after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] @2xl:text-base"
                       >
                         {o.company}
                       </Link>
-                      <PriorityBadge priority={o.priority} reason={o.priorityReason} />
+                      <span className="relative z-10"><PriorityBadge priority={o.priority} reason={o.priorityReason} /></span>
                       <span className="font-mono text-caption text-fg-muted @max-2xl:hidden">
                         {o.domain}
                       </span>
                     </div>
+                    <span className="relative z-10">
                     <ScorePill
                       score={o.score}
                       explanation={o.scoreExplanation}
@@ -282,6 +287,7 @@ export default async function DashboardPage({
                       dimensions={o.dimensions}
                       scoredAt={o.scoredAt}
                     />
+                    </span>
                   </div>
 
                   <details className="group px-card pt-1 pb-card">
@@ -296,7 +302,7 @@ export default async function DashboardPage({
                            evidence, not a blank space to fill with one. */
                         <span className="text-ui text-fg-muted">No trigger recorded yet</span>
                       )}
-                      <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-caption text-fg-muted transition-colors duration-(--hl-duration-fast) group-hover:text-fg-secondary">
+                      <span className="relative z-10 ml-auto inline-flex shrink-0 items-center gap-1 text-caption text-fg-muted transition-colors duration-(--hl-duration-fast) group-hover:text-fg-secondary">
                         Evidence ({o.evidence.length})
                         <ChevronDown
                           aria-hidden
@@ -306,13 +312,13 @@ export default async function DashboardPage({
                       </span>
                     </summary>
                     {o.evidence.length === 0 ? (
-                      <p className="mt-3 text-ui text-fg-muted">
+                      <p className="relative z-10 mt-3 text-ui text-fg-muted">
                         Nothing is attributed to this opportunity yet, so the score
                         above rests on the company research rather than on evidence
                         gathered for it.
                       </p>
                     ) : (
-                      <EvidenceList items={o.evidence} now={now} className="mt-3" />
+                      <EvidenceList items={o.evidence} now={now} className="relative z-10 mt-3" />
                     )}
                   </details>
                 </Card>

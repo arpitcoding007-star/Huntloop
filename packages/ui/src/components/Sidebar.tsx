@@ -462,7 +462,7 @@ export function Sidebar({
             /* From `lg` the panel is a floating card beside the rail. */
             /* The same sheet as the content slab beside it: same value, same
                radius, same shadow, same top and bottom edges. */
-            "lg:my-2 lg:h-[calc(100%-1rem)] lg:rounded-xl lg:bg-slab",
+            "lg:my-2 lg:h-[calc(100%-1rem)] lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:bg-slab",
             "transition-[width] duration-(--hl-duration-base) ease-out-hl motion-reduce:transition-none",
             panelVisible
               ? "w-(--hl-sidebar-panel) lg:shadow-slab max-lg:border-r max-lg:border-line-subtle lg:ml-2 lg:w-[calc(var(--hl-sidebar-panel)-0.5rem)]"
@@ -481,7 +481,7 @@ export function Sidebar({
         <div
           ref={peekRef}
           className={cn(
-            "absolute top-2 bottom-2 left-[calc(var(--hl-sidebar-rail)+0.5rem)] z-(--hl-z-drawer) overflow-hidden rounded-xl bg-slab shadow-modal max-lg:hidden",
+            "absolute top-2 bottom-2 left-[calc(var(--hl-sidebar-rail)+0.5rem)] z-(--hl-z-drawer) overflow-hidden rounded-[calc(var(--hl-radius-control)+8px)] bg-slab shadow-modal max-lg:hidden",
             "transition-[opacity,transform] duration-[200ms,460ms] ease-(--hl-spring) motion-reduce:transition-none",
             peekOpen ? "translate-x-0 opacity-100" : "pointer-events-none -translate-x-3 opacity-0",
           )}

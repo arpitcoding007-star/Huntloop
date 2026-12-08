@@ -58,11 +58,18 @@ export function ChangesCard({
         {changes.recent.length > 0 && (
           <ul className="px-card">
             {changes.recent.map((r, i) => (
-              <li key={`${r.company}-${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5">
+              /* A row with a company opens it from anywhere on the row. */
+              <li
+                key={`${r.company}-${i}`}
+                className={
+                  "relative -mx-3 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 rounded-md px-3 py-2.5" +
+                  (r.companyId ? " transition-colors duration-(--hl-duration-fast) hover:bg-hover" : "")
+                }
+              >
                 {r.companyId ? (
                   <Link
                     href={`/${org}/companies/${r.companyId}`}
-                    className="hl-focusable truncate rounded-sm text-ui font-semibold text-fg hover:underline"
+                    className="hl-focusable truncate rounded-sm text-ui font-semibold text-fg after:absolute after:inset-0 after:rounded-md after:content-['']"
                   >
                     {r.company}
                   </Link>

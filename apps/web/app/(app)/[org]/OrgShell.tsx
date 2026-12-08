@@ -14,7 +14,6 @@ import {
   AssistantIcon,
   Breadcrumbs,
   Sidebar,
-  SidebarCollapseButton,
   ThemeCycleButton,
   SidebarQuota,
   TopBar,
@@ -28,13 +27,13 @@ import type { ShellChrome } from "../../../lib/data/chrome";
 import { buildNav } from "../../../lib/navigation/nav";
 import { activeNavRoute, hrefFor, trailFor, type SectionId } from "../../../lib/navigation/registry";
 import { AccountMenu, useAccountMenu } from "./AccountMenu";
-import { CreateMenu, MoreMenu, createVerbs } from "./BarMenus";
+import { CreateMenu, MoreMenu, createVerbs, useHelpMenu } from "./BarMenus";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import { ProjectSwitcher, type SwitcherProject } from "./ProjectSwitcher";
 import { AssistantPanel } from "./AssistantPanel";
 import { UsageChip } from "./UsageChip";
 import dynamic from "next/dynamic";
-import { BookOpen, Home, Megaphone, MessageSquare, Plus } from "lucide-react";
+import { BookOpen, Home, Megaphone, MessageSquare, PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
 import { PullToRefresh, useMedia, type MenuItem } from "@huntloop/ui";
 import { PhoneDock, PhoneHeader } from "./_phone/PhoneShell";
 import { DockActionProvider, type ResolvedDockAction } from "./_phone/dock-action";
@@ -307,6 +306,7 @@ export function OrgShell({
      the dock's Menu sheet on a phone. */
   const accountProps = { org, chrome, access, onSignOut: () => signOutForm.current?.requestSubmit() };
   const account = useAccountMenu(accountProps);
+  const help = useHelpMenu(org);
   /* Help and the rest of More, for the phone's Menu sheet. */
   const helpHref = process.env.NEXT_PUBLIC_HELP_URL;
   const feedbackHref = process.env.NEXT_PUBLIC_FEEDBACK_URL;
@@ -460,20 +460,17 @@ export function OrgShell({
                 <span className="max-sm:sr-only">AI Assistant</span>
               </button>
             )}
+            {/* The bell is always last (owner, 9 Dec 2026: "the notification be
+                the rightmost"). From lg the avatar and help live in the rail
+                (AccountMenu place="rail"); below it, More and the avatar
+                stay here, before the bell. */}
             <div className="flex items-center gap-0.5">
               <div className="contents max-sm:hidden">
                 <CreateMenu org={org} access={access} section={trail?.section?.id} exchange={chrome.exchange} />
               </div>
-            <NotificationBell
-              org={org}
-              counts={counts.unread}
-              needsYou={needsYou}
-              exchange={chrome.exchange}
-              canAdmin={access.admin && !access.demo}
-              onChanged={refreshCounts}
-            />
+              <div className="contents lg:hidden">
               <MoreMenu
-                org={org}
+                help={help.items}
                 phone={{
                   header: account.header,
                   account: account.items,
@@ -487,11 +484,21 @@ export function OrgShell({
                   ],
                 }}
               />
+              </div>
+              <div className="contents max-sm:hidden lg:hidden">
+                <AccountMenu {...accountProps} />
+              </div>
+              <NotificationBell
+                org={org}
+                counts={counts.unread}
+                needsYou={needsYou}
+                exchange={chrome.exchange}
+                canAdmin={access.admin && !access.demo}
+                onChanged={refreshCounts}
+              />
             </div>
             <NotificationAnnouncer action={counts.unread?.action ?? null} />
-            <div className="contents max-sm:hidden">
-              <AccountMenu {...accountProps} />
-            </div>
+            {help.dialog}
           </>
         }
       />
@@ -536,13 +543,28 @@ export function OrgShell({
               <>
                 {/* Day and night, under Settings (owner, 8 Dec). */}
                 <ThemeCycleButton />
-                {/* Only where the sidebar is in flow; inside the drawer the
-                    control would fight the drawer's own dismissal. */}
-                <SidebarCollapseButton
-                  collapsed={collapsed}
-                  onToggle={togglePanel}
-                  className="max-lg:hidden"
-                />
+                {/* The account, at the rail's foot where the panel toggle was
+                    (owner, 9 Dec 2026). Its menu holds help and the panel
+                    toggle too; with the panel hidden, resting on a section
+                    still peeks it, with a pin to keep it open. */}
+                <div className="contents max-lg:hidden">
+                  <AccountMenu
+                    {...accountProps}
+                    place="rail"
+                    extra={[
+                      ...help.items,
+                      ...(sectionHasPanel(activeSection)
+                        ? [
+                            {
+                              label: collapsed ? "Show side panel" : "Hide side panel",
+                              icon: collapsed ? PanelLeftOpen : PanelLeftClose,
+                              onSelect: togglePanel,
+                            },
+                          ]
+                        : []),
+                    ]}
+                  />
+                </div>
               </>
             }
           />

@@ -156,9 +156,15 @@ export interface PhoneMenuExtras {
   account: MenuItem[];
 }
 
-export function MoreMenu({ org, phone }: { org: string; phone?: PhoneMenuExtras }) {
+/**
+ * Help, shortcuts, feedback, What’s new and the home page. From lg they sit
+ * at the foot of the account menu in the rail (owner, 9 Dec 2026: "plan all
+ * those drop down menus so we don’t have multiple things in the top nav
+ * bar"); below lg they open from More. Called once, in the shell, so the
+ * `?` key and the shortcuts dialog exist once whichever menu shows them.
+ */
+export function useHelpMenu(org: string): { items: MenuItem[]; dialog: ReactNode } {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const isPhone = usePhone();
   const helpHref = process.env.NEXT_PUBLIC_HELP_URL;
   const feedbackHref = process.env.NEXT_PUBLIC_FEEDBACK_URL;
   const touchOnly = useTouchOnly();
@@ -181,14 +187,21 @@ export function MoreMenu({ org, phone }: { org: string; phone?: PhoneMenuExtras 
           },
         ]),
     ...(feedbackHref ? [{ label: "Send feedback", icon: MessageSquare, href: feedbackHref, external: true }] : []),
+    { label: "What’s new", icon: Megaphone, href: `/${org}/whats-new` },
     /* The public site renders for signed-in visitors too, with a way back. */
-    { label: "What’s new", icon: Megaphone, href: `/${org}/whats-new`, separated: true },
     { label: "Huntloop home page", icon: Home, href: "/" },
   ];
+  return { items, dialog: <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} /> };
+}
 
-  /* On a phone the bar is the menu button, the workspace, search, the bell
-     and this. Everything else that lives in the bar on a wider screen is
-     here, in the order a person reaches for it: the bar's own tools, then
+/** More (⋯), below lg only: the help items, and on a phone everything else the bar has no room for. */
+export function MoreMenu({ help, phone }: { help: MenuItem[]; phone?: PhoneMenuExtras }) {
+  const isPhone = usePhone();
+  const items = help.map((item, i) => (i === help.length - 2 ? { ...item, separated: true } : item));
+
+  /* On a phone the bar is the menu button, the workspace, search, this and
+     the bell. Everything else that lives in the bar on a wider screen is
+     here, in the order a person reaches for it: the bar’s own tools, then
      their account and the workspace, then help, then leaving. */
   const phoneMode = Boolean(phone && isPhone);
   const shown: MenuItem[] = phoneMode && phone
@@ -201,24 +214,21 @@ export function MoreMenu({ org, phone }: { org: string; phone?: PhoneMenuExtras 
     : items;
 
   return (
-    <>
-      <Menu
-        label="More"
-        align="end"
-        linkComponent={Link}
-        className={phoneMode ? "w-[264px]" : "w-60"}
-        header={phoneMode ? phone?.header : undefined}
-        items={shown}
-        trigger={(props) => (
-          <Tooltip label="More" align="end">
-            <button type="button" {...props} aria-label="More" className={STRIP_BUTTON}>
-              <Ellipsis className="size-4" strokeWidth={1.75} />
-            </button>
-          </Tooltip>
-        )}
-      />
-      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-    </>
+    <Menu
+      label="More"
+      align="end"
+      linkComponent={Link}
+      className={phoneMode ? "w-[264px]" : "w-60"}
+      header={phoneMode ? phone?.header : undefined}
+      items={shown}
+      trigger={(props) => (
+        <Tooltip label="More" align="end">
+          <button type="button" {...props} aria-label="More" className={STRIP_BUTTON}>
+            <Ellipsis className="size-4" strokeWidth={1.75} />
+          </button>
+        </Tooltip>
+      )}
+    />
   );
 }
 

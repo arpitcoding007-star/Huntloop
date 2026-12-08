@@ -19,6 +19,9 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Changed",
         "entries": [
+          "**A quieter top bar.** It now holds search, the AI Assistant, Create and the bell, which is always rightmost. On a desktop your avatar sits at the foot of the rail, where the side-panel button was, and its menu also has help, keyboard shortcuts, What's new and hiding or showing the side panel.",
+          "**One curve for the frame.** The page, the side panel and the AI Assistant panel now round their corners like the rail beside them.",
+          "**Home's cards open where you expect.** A Why now card opens its opportunity from anywhere on the card (the score and Evidence keep their own actions), and a What changed row opens its company from anywhere on the row.",
           "**The AI Assistant button is blue.** The button at the top right is solid Huntloop blue with white words, and its star slowly turns through a soft gradient (still with reduced motion).",
           "**The rail, the AI Assistant panel and the phone header follow the theme:** white in light mode, dark in dark mode, with the section you are in still its icon in Huntloop blue. With the side panel closed, no line is drawn beside the rail.",
           "**Home's Why now card has a thin blue outline,** so the card the screen is about stands out from the others.",

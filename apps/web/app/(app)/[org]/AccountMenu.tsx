@@ -28,9 +28,11 @@ import type { ShellAccess } from "./OrgShell";
  *   · How does it look                — Theme
  *   · Leave                           — Sign out
  *
- * Help, keyboard shortcuts, feedback and the home page moved to the bar's
- * More menu (⋯), and "Switch workspace" to the switcher at the top left,
- * which is a menu now (R-4, D-3).
+ * "Switch workspace" is the switcher at the top left (R-4, D-3). From lg
+ * the avatar sits at the foot of the rail, where the panel toggle was, and
+ * its menu also holds help, shortcuts, What's new and showing or hiding the
+ * side panel (owner, 9 Dec 2026), so the top bar keeps only the assistant,
+ * Create and the bell. Below lg it stays in the bar and help is under More.
  *
  * ── Demo mode ────────────────────────────────────────────────────────────
  *
@@ -108,18 +110,33 @@ export function useAccountMenu({ org, chrome, access, onSignOut }: AccountMenuPr
 }
 
 /**
- * The avatar and its menu. On a phone the avatar is not in the bar: the same
- * header and items open from More (⋯) instead, so the bar keeps room for the
- * workspace name.
+ * The avatar and its menu. In the rail (`place="rail"`) it opens upward from
+ * the rail's foot, with `extra` (help, the panel toggle) before Sign out.
+ * On a phone the avatar is not in the bar: the same header and items open
+ * from More (⋯) instead, so the bar keeps room for the workspace name.
  */
-export function AccountMenu(props: AccountMenuProps) {
-  const { items, header } = useAccountMenu(props);
+export function AccountMenu({
+  place = "bar",
+  extra = [],
+  ...props
+}: AccountMenuProps & { place?: "bar" | "rail"; extra?: MenuItem[] }) {
+  const account_ = useAccountMenu(props);
+  const header = account_.header;
+  const items = extra.length
+    ? [
+        ...account_.items.slice(0, -1),
+        ...extra.map((item, i) => (i === 0 ? { ...item, separated: true } : item)),
+        ...account_.items.slice(-1),
+      ]
+    : account_.items;
   const account = props.chrome.account;
   const orgName = props.chrome.orgName;
+  const rail = place === "rail";
   return (
     <Menu
       label="Account"
-      align="end"
+      align={rail ? "start" : "end"}
+      side={rail ? "top" : "bottom"}
       linkComponent={Link}
       className="w-[264px]"
       header={header}
@@ -129,12 +146,16 @@ export function AccountMenu(props: AccountMenuProps) {
           type="button"
           {...props}
           aria-label={account ? `Account menu for ${account.name}` : "Account menu"}
-          className="hl-focusable hl-hit group flex shrink-0 items-center rounded-control transition-shadow duration-(--hl-duration-fast) aria-expanded:shadow-[0_0_0_3px_var(--hl-brand-surface)]"
+          className={
+            rail
+              ? "hl-focusable group flex size-11 shrink-0 items-center justify-center rounded-tile transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover aria-expanded:bg-nav-hover"
+              : "hl-focusable hl-hit group flex shrink-0 items-center rounded-control transition-shadow duration-(--hl-duration-fast) aria-expanded:shadow-[0_0_0_3px_var(--hl-brand-surface)]"
+          }
         >
           <Avatar
             initials={account?.name ?? orgName}
             src={account?.avatarUrl}
-            className="size-7 text-micro transition-[filter] duration-(--hl-duration-fast) group-hover:brightness-[0.96]"
+            className={(rail ? "size-8" : "size-7") + " text-micro transition-[filter] duration-(--hl-duration-fast) group-hover:brightness-[0.96]"}
           />
         </button>
       )}
