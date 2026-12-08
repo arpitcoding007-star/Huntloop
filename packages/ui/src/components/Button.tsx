@@ -262,7 +262,17 @@ export function Button({
       ) : (
         Icon && <Icon className={cn(glyph, "shrink-0")} strokeWidth={1.75} />
       )}
-      {overlaySpinner ? <span className="invisible contents">{children}</span> : children}
+      {/* `invisible` keeps the width but also takes the label out of the
+          accessibility tree, so a copy stays for screen readers: a busy
+          button still has its name (axe button-name). */}
+      {overlaySpinner ? (
+        <>
+          <span aria-hidden className="invisible contents">{children}</span>
+          <span className="sr-only">{children}</span>
+        </>
+      ) : (
+        children
+      )}
       {overlaySpinner && (
         <span aria-hidden className="absolute inset-0 flex items-center justify-center">
           <LoaderCircle className={cn(glyph, "animate-spin")} strokeWidth={2} />

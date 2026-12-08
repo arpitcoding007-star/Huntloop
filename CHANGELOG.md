@@ -31,6 +31,9 @@ ship from.
 - **The phone Menu sheet no longer repeats itself.** "Workspace settings" and "Integrations" rows duplicated the Settings tile above them.
 - **Home's "Needs you" cards line up with the main column.** Its heading sits above the column, so the first cards' top edges match.
 
+### Fixed
+- **A button that is saving keeps its name for screen readers.** While a button without an icon worked, its label was hidden to keep the width, and that also hid it from assistive technology, so it announced as an unnamed button until it finished.
+
 ## [0.12.0] – 2026-12-07
 
 ### Added

@@ -24,6 +24,7 @@ const FIXTURE_IDS: Record<string, string> = {
 /** Routes not opened in demo mode, each with its reason. */
 export const SKIPPED: Record<string, string> = {
   "contacts/[id]": "demo mode has no people; the live suite opens a real one",
+  "contacts/lists/[id]": "demo mode has no lists; the live suite makes one and opens it",
   "exchange/intros/[id]": "demo mode has no Exchange data; exchange.spec.ts checks the not-found state",
   "exchange/requests/[id]": "demo mode has no Exchange data; exchange.spec.ts checks the not-found state",
   "exchange/requests/[id]/compare": "demo mode has no Exchange data",

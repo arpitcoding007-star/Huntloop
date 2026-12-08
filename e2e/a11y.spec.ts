@@ -89,8 +89,10 @@ test.describe("accessibility", () => {
       /* ML-47: a streamed page can still show its loading skeleton when goto
          returns on a slow runner. The skeleton has nothing to focus, so on a
          phone, where it overflows `main`, axe flagged scrollable-region-focusable
-         on a page that, once loaded, passes. Scanned once nothing is busy. */
-      await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
+         on a page that, once loaded, passes. Scanned once no skeleton is left.
+         Only skeletons (role=status): a button showing its busy state, as the
+         gallery's examples do for good, is not a page still loading. */
+      await expect(page.locator('main [role="status"][aria-busy="true"]')).toHaveCount(0);
 
       const { violations } = await new AxeBuilder({ page })
         .withTags(TAGS)

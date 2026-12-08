@@ -66,6 +66,12 @@ describe("states", () => {
     expect(container.querySelector(".animate-spin")).not.toBeNull();
     button.click();
     expect(clicks).toBe(0);
+    /* jsdom applies no CSS, so check the structure: the label hidden to keep
+       the width (visibility: hidden drops it from the accessibility tree) is
+       aria-hidden, and a screen-reader copy carries the name. */
+    const hidden = container.querySelector(".invisible");
+    expect(hidden?.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector(".sr-only")?.textContent).toBe("Save");
   });
 });
 
