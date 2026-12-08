@@ -15,8 +15,8 @@ legal advice and is no substitute for reading the contracts.
 
 | Source | Path | Used for | May enter the shared record? | State |
 |---|---|---|---|---|
-| A member's own addresses and profile | Contributor | Discovery, Reveal | Only under the member's live grant | Done (0105), not in prod |
-| A company's own facts and role addresses | Contributor | Company card, alternatives | Yes, as `owner_published`, under `org_kn_contribution` | Done (0105), not in prod |
+| A member's own addresses and profile | Contributor | Discovery, Reveal | Only under the member's live grant | Done (0105), in prod; engine not running |
+| A company's own facts and role addresses | Contributor | Company card, alternatives | Yes, as `owner_published`, under `org_kn_contribution` | Done (0105), in prod; engine not running |
 | Company websites (own domain only) | Crawl | Role addresses, published work addresses, facts | Facts and role addresses with evidence: yes. Personal work addresses: only into the requesting workspace for now | Partial: on-demand only, flag off (F-5) |
 | Public registries (e.g. UK Companies House, GLEIF LEI) | Crawl / bulk | Company identity, legal names, numbers | Likely yes; licence to confirm | Proposed |
 | Apollo | Licensed | Person match, work email | No | Seam done, keys not set |

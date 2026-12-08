@@ -1,7 +1,7 @@
 # Data intelligence: implementation ledger
 
-Status as of 2026-12-08, on main locally (not pushed while it waits for the
-founder's go-ahead on migration 0105). Status words:
+Status as of 2026-12-08. Migration 0105 was applied in production on
+2026-12-08 (v0.14.0); the engine does not run there yet. Status words:
 
 - **Done**: built, and tests for it pass.
 - **Partial**: built, missing the named piece.
@@ -9,8 +9,7 @@ founder's go-ahead on migration 0105). Status words:
 - **Blocked**: waiting on the founder.
 - **Unverified**: built, never run against production.
 
-Everything that depends on 0105 is also **Unverified** until 0105 is applied
-in production and the engine runs.
+Everything that depends on the engine is also **Unverified** until the engine runs in production.
 
 ## Consent and contribution engine
 
@@ -63,7 +62,7 @@ in production and the engine runs.
 
 ## Founder decisions
 
-1. Approve pushing migration 0105, then apply it in production.
+1. ~~Approve pushing migration 0105~~ Done: applied in production 2026-12-08 (v0.14.0).
 2. F-5: the people-data posture, and whether to turn on
    `HUNTLOOP_REVEAL_PUBLIC_SITE`.
 3. Read the Apollo, Hunter and ZeroBounce contracts and record the results in

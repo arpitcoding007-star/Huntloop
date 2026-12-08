@@ -11,8 +11,8 @@ shares and stops sharing business contact data. The companion documents are:
 Status words are used strictly here. **Done** means built and covered by tests
 that pass. **Partial** means built but missing a named piece. **Proposed**
 means designed but not built. **Blocked** means waiting on an owner decision.
-**Unverified** means built but never run against production. Nothing in this
-plan is live in production: migration 0105 is not applied there yet.
+**Unverified** means built but never run against production. Migration 0105 was
+applied in production on 2026-12-08 (v0.14.0), but the engine does not run there yet, so queued work waits.
 
 ## 1. What Huntloop already had (before 0105)
 
@@ -83,8 +83,7 @@ never surfaces a suppressed or tombstoned address.
 
 ## 5. Build order from here
 
-1. **Apply 0105 in production** (founder go-ahead). Everything in this plan
-   waits on it.
+1. ~~Apply 0105 in production~~ Done 2026-12-08 (v0.14.0).
 2. Start the engine in production (`CRON_SECRET`, tick). Without it, pending
    reveals and verification codes are never processed.
 3. Add the consent card to onboarding (Proposed). The Center already does it

@@ -2,7 +2,7 @@
 
 Status as of 2026-12-08. This describes code that exists on main locally.
 Migration 0105 is tested on PGlite (`npm run verify:migrations`, 1163
-checks) and is **not applied in production**.
+checks) and was applied in production on 2026-12-08 (v0.14.0). The engine does not run there yet (no `CRON_SECRET`), so queued reveals and codes wait.
 
 ## 1. Pieces
 
