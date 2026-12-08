@@ -59,7 +59,7 @@ export function SetupCard({ state }: { state: OnboardingState }) {
   return (
     <section
       aria-labelledby="setup-heading"
-      className="mx-auto w-full max-w-[1600px] px-gutter pt-section"
+      className="w-full max-w-[1600px] px-gutter pt-section"
     >
       <div className="rounded-md border border-brand-border bg-brand-surface/30 p-4">
         <div className="flex flex-wrap items-start gap-4">

@@ -123,6 +123,8 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
     let t: ReturnType<typeof setTimeout> | undefined;
     const onScroll = () => {
       setScrolling(true);
+      /* The tip is over the page; reading on means it has been seen. */
+      setTip(false);
       if (t) clearTimeout(t);
       t = setTimeout(() => setScrolling(false), 900);
     };

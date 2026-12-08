@@ -23,11 +23,14 @@ export interface PriorityBadgeProps {
   className?: string;
 }
 
+/* A dot and a word in the priority's colour, no pill (owner, 8 Dec 2026;
+   design/interaction-and-depth/SPEC.md §5). The colour is back on every
+   verdict, and the word always travels with it. */
 const STYLES: Record<Priority, string> = {
-  hot: "bg-hot-surface border-hot-border text-hot",
-  warm: "bg-warm-surface border-warm-border text-warm",
-  watch: "bg-watch-surface border-watch-border text-watch",
-  ignore: "bg-ignore-surface border-ignore-border text-ignore",
+  hot: "text-hot",
+  warm: "text-warm",
+  watch: "text-watch",
+  ignore: "text-ignore",
 };
 
 const DOTS: Record<Priority, string> = {
@@ -64,11 +67,11 @@ export function PriorityBadge({
       className={className}
       label={`${MEANING[priority]}. ${reason}`}
       width={224}
-      /* The reference's priority chip (board 02): a pill, 12px / 600, a
-         filled 6px dot in the scale's fill and the word in its text leaf. */
+      /* The word opens the reason on hover or focus, so it carries a dotted
+         underline: the sign that there is more behind it. */
       triggerClassName={cn(
-        "inline-flex items-center gap-1.5 rounded-sm border font-semibold whitespace-nowrap",
-        size === "sm" ? "h-5 px-2 text-micro" : "h-6 px-2.5 text-caption",
+        "inline-flex items-center gap-1.5 rounded-sm font-semibold whitespace-nowrap",
+        size === "sm" ? "min-h-6 text-micro" : "min-h-6 text-caption",
         STYLES[priority],
       )}
       panel={
@@ -83,8 +86,22 @@ export function PriorityBadge({
       }
     >
       {/* The word carries the verdict; the dot only reinforces it. */}
-      <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", DOTS[priority])} />
-      {WORD[priority]}
+      <span aria-hidden className={cn("size-2 shrink-0 rounded-full", DOTS[priority])} />
+      <span className="underline decoration-current/35 decoration-dotted underline-offset-[3px]">{WORD[priority]}</span>
     </HoverPanel>
+  );
+}
+
+/**
+ * The verdict as a dot and a word, where there is no reason to show behind it
+ * (a second word on a queue card). Same colours as PriorityBadge; not a
+ * control, so no underline.
+ */
+export function PriorityWord({ priority, className }: { priority: Priority; className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 text-micro font-semibold whitespace-nowrap", STYLES[priority], className)}>
+      <span aria-hidden className={cn("size-2 shrink-0 rounded-full", DOTS[priority])} />
+      {WORD[priority]}
+    </span>
   );
 }

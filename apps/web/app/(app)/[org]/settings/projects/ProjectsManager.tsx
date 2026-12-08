@@ -290,7 +290,7 @@ function ProjectRow({
               {project.name}
               {project.isDefault && <span className="font-normal text-fg-muted"> · main project</span>}
               {project.archived && <span className="font-normal text-fg-muted"> · archived</span>}
-              {current && <span className="font-normal text-brand-text"> · working in it</span>}
+              {current && <span className="font-normal text-fg-muted"> · working in it</span>}
             </p>
             {project.description && <p className="text-caption text-fg-muted">{project.description}</p>}
             <p className="text-caption text-fg-muted">{access}</p>

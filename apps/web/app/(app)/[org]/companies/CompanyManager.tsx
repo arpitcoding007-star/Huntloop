@@ -84,7 +84,8 @@ export function CompanyManager({
         <div className="min-w-0">
           <Link
             href={`/${org}/companies/${c.id}`}
-            className="hl-focusable block truncate rounded-sm text-ui font-medium text-fg hover:underline"
+            data-row-link
+            className="hl-focusable block truncate rounded-sm text-ui font-medium text-fg"
           >
             {c.name}
           </Link>
@@ -231,6 +232,7 @@ export function CompanyManager({
 
       <div className="mt-4">
         <DataTable
+          linkedRows
           label="Companies"
           rows={rows}
           columns={columns}

@@ -14,7 +14,7 @@ export interface BadgeProps {
   children: ReactNode;
   variant?: BadgeVariant;
   size?: "sm" | "md";
-  /** Render a leading status dot instead of relying on color alone. */
+  /** @deprecated The dot is always drawn now (SPEC §5); kept so callers compile. */
   dot?: boolean;
   className?: string;
 }
@@ -29,32 +29,34 @@ export interface BadgeProps {
  * 3.6–4.4:1 on the tint behind it. The dark theme aliases the two back
  * together, so this is one token name either way.
  */
+/* A dot and a word, no pill (owner, 8 Dec 2026; design/interaction-and-
+   depth/SPEC.md §5). Blue means "you can press this", so neither `brand`
+   nor `info` paints a status blue any more: both are labels ("Decision
+   maker", "You", "Research queued") and read as plain text with a dot. */
 const VARIANTS: Record<BadgeVariant, string> = {
-  neutral: "bg-surface-hover border-line text-fg-secondary",
-  brand: "bg-brand-surface border-brand-border text-brand-text",
-  // Borderless: the Meridian AI chip is a tint and a word, nothing else.
-  ai: "bg-ai-surface border-transparent text-ai-text",
-  success: "bg-success-surface border-success-border text-success-text",
-  warning: "bg-warning-surface border-warning-border text-warning-text",
-  danger: "bg-danger-surface border-danger-border text-danger-text",
-  info: "bg-info-surface border-info-border text-info-text",
+  neutral: "text-fg-secondary",
+  brand: "text-fg",
+  ai: "text-ai-text",
+  success: "text-success-text",
+  warning: "text-warning-text",
+  danger: "text-danger-text",
+  info: "text-fg-secondary",
 };
 
 const DOTS: Record<BadgeVariant, string> = {
   neutral: "bg-fg-faint",
-  brand: "bg-brand-vivid",
+  brand: "bg-fg-secondary",
   ai: "bg-ai",
   success: "bg-success",
   warning: "bg-warning",
   danger: "bg-danger",
-  info: "bg-info",
+  info: "bg-fg-muted",
 };
 
 export function Badge({
   children,
   variant = "neutral",
   size = "sm",
-  dot = false,
   className,
 }: BadgeProps) {
   return (
@@ -65,18 +67,18 @@ export function Badge({
            step smaller for table rows and the sidebar. The claim chips —
            FACT / INFERENCE / UNKNOWN — stay in capitals; that is
            ClaimBadge, not this. */
-        "inline-flex items-center gap-1.5 rounded-sm border font-medium whitespace-nowrap",
-        size === "sm" ? "h-5 px-2 text-micro" : "h-6 px-2.5 text-caption",
+        "inline-flex items-center gap-1.5 font-medium whitespace-nowrap",
+        size === "sm" ? "min-h-5 text-micro" : "min-h-6 text-caption",
         VARIANTS[variant],
         className,
       )}
     >
-      {dot && (
-        <span
-          aria-hidden
-          className={cn("size-1.5 shrink-0 rounded-full", DOTS[variant])}
-        />
-      )}
+      {/* Always a dot now: without the pill, the dot is what marks this as a
+          status rather than loose text. `dot` stays for callers' sake. */}
+      <span
+        aria-hidden
+        className={cn("size-2 shrink-0 rounded-full", DOTS[variant])}
+      />
       {/* Sentence case without rewriting every caller: many pass a raw
           status value ("active", "paused"), which reads as "Active". */}
       <span className="inline-block first-letter:uppercase">{children}</span>

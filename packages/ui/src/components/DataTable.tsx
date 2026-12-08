@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 import { cn } from "../utils/cn";
 import { ROW_ACTION_TONE, useRowGestures, type RowAction } from "./RowGestures";
 import { Sheet, SheetRow } from "./Sheet";
@@ -37,6 +37,13 @@ export interface DataTableProps<T> {
    * which is a worse trade than leaving it a row.
    */
   onRowClick?: (row: T) => void;
+  /**
+   * Every row opens something: the link in a cell marked `data-row-link`
+   * stretches over the whole row, the row ends in a chevron, and the other
+   * controls in it stay on top and keep working (design/interaction-and-
+   * depth/SPEC.md §2: a row that opens something says so).
+   */
+  linkedRows?: boolean;
   loading?: boolean;
   empty?: ReactNode;
   /**
@@ -75,6 +82,10 @@ export interface DataTableProps<T> {
    the tests see exactly one table. */
 const PHONE_CARD =
   "@max-2xl:relative @max-2xl:rounded-sm @max-2xl:px-2 @max-2xl:py-3.5";
+/* A row that opens something: its marked link covers the row, everything
+   else interactive sits above that cover. */
+const LINKED_ROW =
+  "group/row relative cursor-pointer [&_[data-row-link]]:after:absolute [&_[data-row-link]]:after:inset-0 [&_[data-row-link]]:after:content-[''] [&_:is(a,button,input,label,select,summary):not([data-row-link])]:relative [&_:is(a,button,input,label,select,summary):not([data-row-link])]:z-(--hl-z-raised)";
 const PHONE_CELL = "@max-2xl:block @max-2xl:h-auto @max-2xl:min-w-0 @max-2xl:p-0 @max-2xl:text-left";
 const PHONE_TITLE = "@max-2xl:col-span-2 @max-2xl:text-body @max-2xl:font-medium @max-2xl:text-fg";
 const PHONE_LABELLED =
@@ -89,6 +100,7 @@ export function DataTable<T>({
   sort,
   onSortChange,
   onRowClick,
+  linkedRows = false,
   loading,
   empty,
   label = "Table",
@@ -231,6 +243,7 @@ export function DataTable<T>({
                 </th>
               );
             })}
+            {linkedRows && <th aria-hidden className="w-10 @max-2xl:hidden" />}
           </tr>
         </thead>
 
@@ -250,7 +263,7 @@ export function DataTable<T>({
           {!loading && rows.length === 0 && (
             <tr className={cn(PHONE_CARD, "@max-2xl:block")}>
               <td
-                colSpan={columns.length + (selectable ? 1 : 0)}
+                colSpan={columns.length + (selectable ? 1 : 0) + (linkedRows ? 1 : 0)}
                 className="px-4 py-10 text-center @2xl:py-14 @max-2xl:block @max-2xl:px-0 @max-2xl:py-6"
               >
                 {empty ?? (
@@ -293,6 +306,7 @@ export function DataTable<T>({
                     "@max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:gap-x-4 @max-2xl:gap-y-2.5",
                     isSelected ? "bg-nav-active" : "hover:bg-hover",
                     onRowClick && "hl-focusable-row cursor-pointer",
+                    linkedRows && LINKED_ROW,
                   )}
                 >
                   {selectable && (
@@ -326,6 +340,11 @@ export function DataTable<T>({
                       {col.render(row)}
                     </td>
                   ))}
+                  {linkedRows && (
+                    <td aria-hidden className="w-10 pr-card text-fg-muted @max-2xl:absolute @max-2xl:right-2 @max-2xl:bottom-3.5 @max-2xl:p-0">
+                      <ChevronRight className="ml-auto size-4 transition-transform duration-(--hl-duration-fast) group-hover/row:translate-x-0.5 group-hover/row:text-fg motion-reduce:transition-none" strokeWidth={1.75} />
+                    </td>
+                  )}
                 </GestureRow>
               );
             })}

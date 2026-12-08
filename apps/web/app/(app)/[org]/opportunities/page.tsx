@@ -85,7 +85,7 @@ export default async function OpportunitiesPage({
   return (
     <>
       {data.length >= LIST_LIMIT && (
-        <p role="status" className="mx-auto mt-section w-full max-w-[1200px] px-gutter text-ui text-fg-muted">
+        <p role="status" className="mt-section w-full max-w-[1200px] px-gutter text-ui text-fg-muted">
           Showing the {LIST_LIMIT} highest-priority opportunities. Search and filters look only within
           these; archive or close some to bring the next ones in.
         </p>

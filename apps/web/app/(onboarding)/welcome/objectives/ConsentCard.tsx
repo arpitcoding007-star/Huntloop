@@ -50,7 +50,7 @@ export function ConsentCard({
                 disabled={disabled}
                 onChange={(e) => onChange(c.key, e.target.checked)}
                 aria-describedby={`${id}-help`}
-                className="hl-focusable mt-0.5 size-4 shrink-0 cursor-pointer accent-[var(--color-brand)]"
+                className="hl-focusable mt-0.5 shrink-0 cursor-pointer"
               />
               <div>
                 <label htmlFor={id} className="block cursor-pointer text-ui text-fg">

@@ -58,7 +58,11 @@
    or a `pb-0` beside it. */
 @utility hl-page {
   width: 100%;
-  margin-inline: auto;
+  /* Left-aligned, never centred: every page starts at the slab's padding
+     edge, so moving between Settings and Discover does not make the heading
+     jump (design/interaction-and-depth/AUDIT.md finding 8). A reading-width
+     page caps its width and stays on that edge. */
+  margin-inline: 0;
   /* The spacing-by-role tokens in tokens.css: 16 / 20 / 24 at the sides. */
   padding: var(--hl-page-top) var(--hl-gutter) var(--hl-page-bottom);
 }
@@ -411,5 +415,22 @@
   to {
     opacity: 0;
     transform: translateX(20px);
+  }
+}
+
+/* A link inside running text is underlined, always (owner, 8 Dec 2026;
+   WCAG 1.4.1 and axe's link-in-text-block): beside muted prose the brand
+   text alone was 1.5:1 from the words around it, so only colour said "you
+   can press this". A standalone link keeps its plain blue, which only links
+   wear (design/interaction-and-depth/SPEC.md §2). */
+@layer base {
+  :where(p, li, dd, figcaption, blockquote, td) a[href]:where(.text-brand-text, .text-brand) {
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  :where(p, li, dd, figcaption, blockquote, td) a[href]:where(.text-brand-text, .text-brand):hover {
+    text-decoration-color: currentColor;
   }
 }

@@ -181,7 +181,7 @@ export function GoalsStep({
                   value={option.value}
                   checked={selected}
                   onChange={() => setChannel(option.value)}
-                  className="row-span-2 mt-0.5 size-4 shrink-0 self-start accent-[var(--color-brand)]"
+                  className="row-span-2 mt-0.5 shrink-0 self-start"
                 />
                 <span
                   className={[

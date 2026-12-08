@@ -122,7 +122,7 @@ function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Li
     </>
   );
   const cls = cn(
-    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-10 items-center justify-center rounded-full transition-colors duration-(--hl-duration-fast)",
+    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-11 items-center justify-center rounded-full transition-colors duration-(--hl-duration-fast)",
     active ? "bg-(--hl-dock-chip) text-(--hl-smoke-lit)" : "text-(--hl-dock-ink) active:text-(--hl-dock-ink-on)",
   );
   const a11y = count > 0 ? `${tab.label}, ${count} waiting` : tab.label;

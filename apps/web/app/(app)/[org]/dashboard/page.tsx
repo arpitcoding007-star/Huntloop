@@ -6,7 +6,7 @@ import Link from "next/link";
 import { canSpend, canWrite, currentViewer } from "../../../../lib/data/membership";
 import { getDashboard } from "../../../../lib/data/dashboard";
 import { getDefaultNeedsYou } from "../../../../lib/data/needs-you";
-import { NeedsYouList } from "../needs-you/NeedsYouList";
+import { HomeFocus } from "./HomeFocus";
 import { getOnboardingState } from "../../../../lib/data/onboarding";
 import { PersonalStartCard } from "./PersonalStartCard";
 import { StartHub } from "./StartHub";
@@ -158,7 +158,9 @@ export default async function DashboardPage({
    * nav item for.
    */
   const sections: Record<DashboardSection, ReactNode> = {
-    counts: (
+    /* With something waiting, the four counts are tiles in HomeFocus's
+       left card, so they are not shown twice. */
+    counts: attention.length > 0 ? null : (
       <>
         {/* §15 — the headline classification, above everything else.
             Each card deep-links into the list filtered to its bucket, which is
@@ -463,17 +465,12 @@ export default async function DashboardPage({
           be reserved unconditionally at ≥1440px, so a workspace with nothing
           waiting got its content squeezed into two thirds of the screen
           beside an empty column. */}
-      <div
-        className={[
-          "hl-page grid max-w-[1600px] gap-section",
-          attention.length > 0 ? "min-[1440px]:grid-cols-[minmax(0,1fr)_320px]" : "",
-        ].join(" ")}
-      >
+      <div className="hl-page grid max-w-[1600px] gap-section">
       {/* ── Title ─────────────────────────────────────────────────────────
           The title and its chips are one group, spanning both columns, and
           always first: stacked, the rail follows it rather than sitting
           above the page's own name. The grid's gap is the space under it. */}
-      <div className="order-[-2] min-w-0 min-[1440px]:col-span-full">
+      <div className="min-w-0">
         <div>
         <PageHeader
           align="start"
@@ -502,14 +499,17 @@ export default async function DashboardPage({
               <span className="@max-2xl:sr-only">Sources</span>
             </Button>
             {mayHunt && <HuntNowButton org={org} />}
+            {/* One solid blue per screen (design/interaction-and-depth/SPEC.md
+                §2): Hunt now is it, so this is a grey button. */}
             {mayHunt && (
               <Button
                 icon={Link2}
-                variant="primary"
+                variant="neutral"
                 href={`/${org}/analyze`}
                 linkComponent={Link}
               >
-                Research a company
+                <span className="@max-2xl:hidden">Research a company</span>
+                <span className="@2xl:hidden">Research</span>
               </Button>
             )}
             </>
@@ -568,6 +568,22 @@ export default async function DashboardPage({
         </div>
         </div>
       </div>
+
+      {/* ── Needs you ───────────────────────────────────────────────────
+          The queue and the selected item's why-now as two level cards, right
+          under the title (design/interaction-and-depth/SPEC.md). It replaced
+          the 320px right rail, which only sat beside the content at 1440px and
+          stacked under the title below it anyway. Rendered only when something
+          is actually waiting. */}
+      {attention.length > 0 && (
+        <HomeFocus
+          org={org}
+          items={attention.slice(0, RAIL_LIMIT)}
+          total={attention.length}
+          counts={counts}
+          canWrite={canWrite(viewer)}
+        />
+      )}
 
       {/* ── Main column ─────────────────────────────────────────────── */}
       <div className="min-w-0">
@@ -633,54 +649,6 @@ export default async function DashboardPage({
         </div>
       </div>
 
-      {/* ── Action rail ───────────────────────────────────────────────
-          Sits beside content at ≥1440px — the exact threshold plan §1.4 #9
-          names. It is never absolutely positioned, so it cannot overlay
-          anything at any width.
-
-          UX-11: below that threshold the grid collapses to one column, and
-          the rail used to stack *under* the main content — which put "Needs
-          you" roughly two thousand pixels down on a 1280px laptop, past the
-          verdict, the why-now cards, the weekly counts and two breakdowns.
-          A queue of things needing a person, reachable only by scrolling past
-          everything that does not, is a queue nobody works.
-
-          So it comes straight after the title when the layout is stacked
-          (never above it: a page that opens on a queue before saying what
-          page it is reads as misplaced) and returns to the
-          right-hand column when there is room for one. `order` rather than a
-          second copy of the markup: two rails in the DOM would be two rails
-          for a screen reader, and the one that is visually hidden is the one
-          it would read.
-
-          It renders at all only when something is actually waiting, so this
-          cannot push the page down for a workspace with nothing to do. */}
-      {attention.length > 0 && (
-        <aside
-          aria-labelledby="needs-you-rail"
-          /* `min-w-0`: a grid item's automatic minimum is its min-content
-             width, and the rail's one-line "why now" rows (truncated, so
-             nowrap) made that the full sentence — the whole page scrolled
-             sideways below 1440px. */
-          className="relative order-[-1] flex min-w-0 flex-col gap-3 min-[1440px]:order-none"
-        >
-          {/* Beside the content, the heading hangs above the column, so the
-              first card's top edge lines up with the main column's first
-              card rather than sitting a label lower (owner, 8 Dec). */}
-          <div className="flex items-baseline justify-between gap-2 min-[1440px]:absolute min-[1440px]:inset-x-0 min-[1440px]:bottom-full min-[1440px]:mb-3">
-            <h2 id="needs-you-rail" className="hl-label">
-              Needs you · {attention.length}
-            </h2>
-            <Link
-              href={`/${org}/needs-you`}
-              className="hl-focusable hl-hit rounded-sm text-caption text-fg-muted transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary"
-            >
-              {attention.length > RAIL_LIMIT ? `See all ${attention.length} →` : "Open the queue →"}
-            </Link>
-          </div>
-          <NeedsYouList org={org} items={attention.slice(0, RAIL_LIMIT)} canWrite={canWrite(viewer)} compact />
-        </aside>
-      )}
       </div>
     </>
   );

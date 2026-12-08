@@ -15,14 +15,22 @@ ship from.
 - **Choose who can find you while setting up.** The second onboarding screen now has a "Who can find you" card: being found in member search, matchmaking, introduction requests and product news, each off until you turn it on, in the same words the permission history records. A second pass through onboarding starts from what you already chose, so it never quietly switches anything off. Sharing a work email still waits for a confirmed address, in Settings.
 - **Find professionals.** Contacts → Find professionals searches the Huntloop members and companies who chose to be found, by name, job title or specialisation, and shows only the fields each chose to show. It says when someone shares a confirmed work email on request or is open to introductions. No address of a person is ever listed, and nothing any workspace imported appears.
 - **Companies that ask for it have their site re-read weekly.** An admin who allows Huntloop to read the company website and turns on periodic updates gets a weekly re-read, which records only what changed. Withdrawing either stops it at the next run. Works when the shared company record is switched on (`HUNTLOOP_KN_INGEST`).
+- **Home opens on what needs you, beside why.** The first thing under the title is two level cards: on the left, the four priority counts as tiles that open the filtered list, then the queue’s first items as rows; on the right, the why-now of the row you pick, who to reach, and its action. It replaces the narrow right-hand column, which only sat beside the page on wide screens.
 
 ### Changed
 - **A reply confirms an address.** When someone answers an email, or their out-of-office does, the address it came from is marked verified in your workspace, which is stronger evidence than any verifier's check. A bounce on record is never lifted this way.
 - **The import screen says that what you import stays in your workspace,** and is never shown to or shared with anyone else.
 - **The desktop rail wears the side panel's dark colours.** Its two capsules stay dark in both themes, like the phone dock, now with the panel's dark surface, shadow and selected-row chip instead of smoked glass, so in dark mode the rail and the panel read as one piece. The section you are in is still its icon in Huntloop blue.
+- **Statuses read at a glance, in one colour system.** Hot is red, Warm amber, Watch teal (it was blue, which also means “you can press this”), Ignore grey; positive and verified are green, inference violet. Every status is now a coloured dot and a word, never a filled pill, and blue is kept for things you can click.
+- **What you can click looks clickable.** Rows in Companies, Opportunities and Contacts open from anywhere on the row and end in a chevron, links inside sentences are underlined, and Home has one blue button (Hunt now), always labelled, with the others in grey.
+- **The page, its cards and the items in them are clearly separate layers** in both themes; in light mode the main panel no longer blends into the background.
+- **Every page starts at the same left edge.** Settings and other reading-width pages used to centre their column, so the heading jumped when you moved between sections.
+- **Bigger targets.** Checkboxes are the full 20px box everywhere, the phone dock’s tabs are 44px tall, and the priority word in a row has a 24px target.
 
 ### Fixed
 - **Your data & visibility and Projects are headed with their own names.** Both settings pages were headed "General", with the workspace page's description.
+- **What’s new can be scrolled with the keyboard,** and the companion’s tip closes as soon as you scroll instead of sitting over the page.
+- **“Working in it” on Projects is plain text,** not link blue.
 
 ## [0.14.0] – 2026-12-08
 

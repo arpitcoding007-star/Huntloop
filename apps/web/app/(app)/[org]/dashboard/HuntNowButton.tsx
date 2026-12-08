@@ -16,10 +16,11 @@ export function HuntNowButton({ org }: { org: string }) {
     <>
       <Button
         icon={Radar}
-        variant="neutral"
+        /* Home's one solid blue, and labelled on a phone too: an icon alone
+           hid the screen's main action (design/interaction-and-depth/AUDIT.md
+           finding 7). */
+        variant="primary"
         size="md"
-        className="@max-2xl:w-8 @max-2xl:px-0"
-        title="Hunt now"
         disabled={pending}
         onClick={() =>
           start(async () => {
@@ -28,7 +29,7 @@ export function HuntNowButton({ org }: { org: string }) {
           })
         }
       >
-        <span className="@max-2xl:sr-only">{pending ? "Starting…" : "Hunt now"}</span>
+        {pending ? "Starting…" : "Hunt now"}
       </Button>
       {result && <FormMessage result={result} className="basis-full" />}
     </>

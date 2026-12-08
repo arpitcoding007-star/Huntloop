@@ -26,7 +26,9 @@ export default async function WhatsNewPage({ params }: { params: Promise<{ org: 
           </>
         }
       />
-      <div className="mt-section">
+      {/* Focusable, so a keyboard can scroll the page: nothing else on it
+          takes focus (axe scrollable-region-focusable). */}
+      <div className="hl-focusable mt-section rounded-sm" tabIndex={0} role="region" aria-label="Releases">
         <ChangelogReleases releases={CHANGELOG} />
       </div>
     </div>

@@ -30,7 +30,7 @@ export function DemoFigures({ what }: { what: string }) {
      uses for "act on this" on a sentence nobody can act on (the amber
      budget, tokens.css). The bold lead and the flask carry it. */
   return (
-    <Note icon={FlaskConical} className="mx-auto w-full max-w-[1600px]">
+    <Note icon={FlaskConical} className="w-full max-w-[1600px]">
       {/* One run of text rather than a wrapping row of three spans, so it
           reads as a sentence on a phone instead of a stack of fragments. The
           closing clause is what the shell's demo banner already says, so a

@@ -33,7 +33,7 @@ export type {
 
 /* ── Intelligence primitives (master context §7, §15, §52, §81) ─────────── */
 
-export { PriorityBadge } from "./components/PriorityBadge";
+export { PriorityBadge, PriorityWord } from "./components/PriorityBadge";
 export type { Priority, PriorityBadgeProps } from "./components/PriorityBadge";
 
 export { ClaimBadge } from "./components/ClaimBadge";

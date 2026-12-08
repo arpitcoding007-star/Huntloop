@@ -277,10 +277,13 @@
   --hl-priority-warm-border: var(--hl-warning-border);
   --hl-priority-warm-dot: var(--hl-warning);
 
-  --hl-priority-watch: var(--hl-info-text);
-  --hl-priority-watch-dot: var(--hl-info);
-  --hl-priority-watch-surface: var(--hl-info-surface);
-  --hl-priority-watch-border: var(--hl-info-border);
+  /* Teal, not the info blue (owner, 8 Dec 2026): blue means "you can press
+     this", so a status must not wear it. The colour-vision themes point it
+     back at their own info value. */
+  --hl-priority-watch: var(--hl-watch-text);
+  --hl-priority-watch-dot: var(--hl-watch);
+  --hl-priority-watch-surface: var(--hl-watch-surface);
+  --hl-priority-watch-border: var(--hl-watch-border);
 
   --hl-priority-ignore: var(--hl-text-muted);
   /* surface-hover rather than surface-active: muted text is 4.48:1 on
@@ -429,14 +432,17 @@
   /* The reference's dark: a near-black with a cool cast (#0A0B0D), cards a
      step up, hairlines doing the structure. Ground carries a faint blue
      bloom from the top, the way the reference's stage is lit. */
-  --hl-canvas: #141414;
+  /* Each layer a visible step (owner, 8 Dec 2026: "the slab is invisible").
+     Canvas → slab 1.12:1 plus a light edge, because a shadow cannot show on
+     near-black; slab → card 1.13:1; card → chip 1.4:1. Was 1.08 and 1.03. */
+  --hl-canvas: #080808;
   /* The stage the app sits on is --hl-canvas; the work sits on a raised
      slab one step up (.hl-slab), cards one more, chips one more. */
-  --hl-slab: #1c1c1c;
+  --hl-slab: #171717;
   --hl-raised: #343434;
-  --hl-shadow-slab: 0 16px 40px -26px rgba(0, 0, 0, 0.45);
+  --hl-shadow-slab: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.04), 0 16px 40px -26px rgba(0, 0, 0, 0.6);
   --hl-panel: #1f1f1f;
-  --hl-surface: #242424;
+  --hl-surface: #222222;
   --hl-surface-hover: #2a2a2a;
   --hl-surface-active: #303030;
   --hl-overlay: rgba(0, 0, 0, 0.6);
@@ -566,6 +572,10 @@
   --hl-danger-border: #5e2424;
 
   --hl-info: #60a5fa;
+  --hl-watch: #2dd4bf;
+  --hl-watch-text: #2dd4bf;
+  --hl-watch-surface: #0f2724;
+  --hl-watch-border: #1d4a44;
   --hl-info-surface: #14213a;
   --hl-info-border: #24406b;
 
@@ -595,7 +605,8 @@
   --hl-shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 24px -8px rgba(0, 0, 0, 0.7);
   --hl-shadow-modal: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 56px -16px rgba(0, 0, 0, 0.8);
   --hl-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --hl-shadow-card: 0 6px 16px -12px rgba(0, 0, 0, 0.4);
+  /* A top highlight does in dark what the shadow does in light. */
+  --hl-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 16px -12px rgba(0, 0, 0, 0.5);
   /* A track or well is pressed in, not lifted. */
   --hl-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.45);
   --hl-violet-surface: rgba(167, 139, 250, 0.13);
@@ -645,12 +656,15 @@
      step lighter (#F7F8F9) that are lifted by a soft wide shadow and a
      white top edge, not by a border. Cool greys throughout: the warm
      paper tint is gone. */
-  --hl-canvas: #dfe3e7;      /* the stage: the ground under everything */
-  --hl-slab: #eceef1;        /* the raised slab the work sits on */
+  /* Each layer a visible step (owner, 8 Dec 2026): stage → slab 1.22:1,
+     slab → card 1.12:1 plus the card shadow. Was 1.11 and 1.09, and a chip
+     on a card 1.06. */
+  --hl-canvas: #d8dce1;      /* the stage: the ground under everything */
+  --hl-slab: #f1f3f5;        /* the raised slab the work sits on */
   --hl-raised: #ffffff;      /* a chip or item lifted inside a card */
-  --hl-shadow-slab: 0 18px 44px -30px rgba(20, 28, 40, 0.16), 0 1px 3px rgba(20, 28, 40, 0.04);
-  --hl-panel: #f7f8f9;       /* --card */
-  --hl-surface: #f7f8f9;     /* --paper */
+  --hl-shadow-slab: 0 18px 44px -28px rgba(20, 28, 40, 0.24), 0 1px 3px rgba(20, 28, 40, 0.06);
+  --hl-panel: #ffffff;       /* --card */
+  --hl-surface: #ffffff;     /* --paper */
   --hl-surface-hover: #eceef1;
   /* The sunk step. `--hl-text-muted` is 5.4:1 on this. */
   --hl-surface-active: #e0e4e8;
@@ -780,6 +794,10 @@
   --hl-danger-border: #f5c2c1;
 
   --hl-info: #1a63bd;
+  --hl-watch: #0d9488;
+  --hl-watch-text: #0f766e;
+  --hl-watch-surface: #e3f5f2;
+  --hl-watch-border: #b4e3dc;
   --hl-info-surface: #e8f0fc;
   --hl-info-border: #c2d9f7;
 
@@ -1232,6 +1250,10 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
    own surface. */
 [data-vision="red-green"][data-theme="light"],
 [data-vision="red-green"] [data-theme="light"] {
+  --hl-watch: var(--hl-info);
+  --hl-watch-text: var(--hl-info-text);
+  --hl-watch-surface: var(--hl-info-surface);
+  --hl-watch-border: var(--hl-info-border);
   --hl-success: #0072b2;
   --hl-success-surface: #e6f1f8;
   --hl-success-border: #b3d4e8;
@@ -1255,6 +1277,10 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
 }
 [data-vision="red-green"][data-theme="dark"],
 [data-vision="red-green"] [data-theme="dark"] {
+  --hl-watch: var(--hl-info);
+  --hl-watch-text: var(--hl-info-text);
+  --hl-watch-surface: var(--hl-info-surface);
+  --hl-watch-border: var(--hl-info-border);
   --hl-success: #56b4e9;
   --hl-success-surface: #102230;
   --hl-success-border: #1f4560;
@@ -1278,6 +1304,10 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
 }
 [data-vision="blue-yellow"][data-theme="light"],
 [data-vision="blue-yellow"] [data-theme="light"] {
+  --hl-watch: var(--hl-info);
+  --hl-watch-text: var(--hl-info-text);
+  --hl-watch-surface: var(--hl-info-surface);
+  --hl-watch-border: var(--hl-info-border);
   --hl-success: #00796b;
   --hl-success-surface: #e0f2f0;
   --hl-success-border: #a7d7d1;
@@ -1301,6 +1331,10 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
 }
 [data-vision="blue-yellow"][data-theme="dark"],
 [data-vision="blue-yellow"] [data-theme="dark"] {
+  --hl-watch: var(--hl-info);
+  --hl-watch-text: var(--hl-info-text);
+  --hl-watch-surface: var(--hl-info-surface);
+  --hl-watch-border: var(--hl-info-border);
   --hl-success: #4db6ac;
   --hl-success-surface: #0f2422;
   --hl-success-border: #1f4a46;

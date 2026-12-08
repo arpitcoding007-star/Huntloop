@@ -254,6 +254,7 @@ export function OpportunityTable({
         <div className="min-w-0">
           <Link
             href={`/${org}/opportunities/${o.id}`}
+            data-row-link
             className="hl-focusable block min-w-0 rounded-sm pointer-coarse:-my-1 pointer-coarse:py-1"
           >
             <div className="truncate font-medium text-fg">{o.company}</div>
@@ -654,6 +655,7 @@ export function OpportunityTable({
       </PageToolbar>
 
       <DataTable
+        linkedRows
         label="Opportunities"
         className="mt-3"
         rows={rows}

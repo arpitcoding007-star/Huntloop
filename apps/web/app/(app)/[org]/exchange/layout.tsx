@@ -19,7 +19,7 @@ export default async function ExchangeLayout({ children, params }: { children: R
   return (
     <>
       {suspension && (
-        <div className="mx-auto w-full max-w-[1100px] px-gutter pt-section">
+        <div className="w-full max-w-[1100px] px-gutter pt-section">
           <Note tone="danger">
             This workspace is suspended from the Exchange: {suspension}. Your requests and offerings are hidden, and new introductions and messages are paused. Reply to the email from Huntloop, or contact support, to appeal.
           </Note>

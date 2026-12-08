@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type KeyboardEvent } from "react";
-import { Badge, Button, ClaimBadge, Field, FormMessage, Menu, Select, SwipeRow, Textarea } from "@huntloop/ui";
+import { Badge, Button, ClaimBadge, Field, FormMessage, Menu, PriorityWord, Select, SwipeRow, Textarea } from "@huntloop/ui";
 import { ArrowRight, CalendarClock, Clock, MessageSquarePlus, MoreHorizontal, PenLine, Sunrise } from "lucide-react";
 import { DockAction } from "../_phone/dock-action";
 import type { NeedsYouItem } from "../../../../lib/data/needs-you";
@@ -291,9 +291,7 @@ function ItemCard({
             {item.priority &&
               item.priority !== "watch" &&
               item.group !== "workspace" &&
-              item.label.toLowerCase() !== item.priority && (
-                <span className="text-micro text-fg-muted capitalize">{item.priority}</span>
-              )}
+              item.label.toLowerCase() !== item.priority && <PriorityWord priority={item.priority} />}
           </div>
           <div className="mt-1.5 truncate text-ui font-medium text-fg">{item.title}</div>
         </div>
@@ -382,7 +380,9 @@ function ItemCard({
           bar outweighed the item it acts on, on a phone as much as in the
           queue's wide cards. */}
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5" data-primary>
-        <Button size="sm" variant="primary" href={item.href} linkComponent={Link} className="min-w-16">
+        {/* The blue tint, not the solid fill: a column of solid blue buttons
+            drowned the screen's one main action (SPEC §2). It still leads. */}
+        <Button size="sm" variant="secondary" href={item.href} linkComponent={Link} className="min-w-16 font-semibold">
           {item.actionLabel}
         </Button>
         {canWrite && reachable && opportunityHref && (

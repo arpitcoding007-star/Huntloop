@@ -23,13 +23,26 @@ export interface ClaimBadgeProps {
   className?: string;
 }
 
-/* The reference’s epistemic chips (boards 02 and 04): green = observed at a
-   source, the AI blue tint = a model produced this, grey = nothing on file.
-   Always the word, in capitals, so the colour is never the only carrier. */
+/* Green = observed at a source, violet = a model produced this, grey =
+   nothing on file. A dot and the word, no pill and no capitals (owner,
+   8 Dec 2026; design/interaction-and-depth/SPEC.md §5): the colour is never
+   the only carrier, and the word reads at a glance. */
 const STYLES: Record<ClaimKind, string> = {
-  fact: "bg-success-surface border-success-border text-success-text",
-  inference: "bg-ai-surface border-transparent text-ai-text",
-  unknown: "bg-surface-hover border-line text-fg-secondary",
+  fact: "text-success-text",
+  inference: "text-ai-text",
+  unknown: "text-fg-secondary",
+};
+
+const DOTS: Record<ClaimKind, string> = {
+  fact: "bg-success",
+  inference: "bg-ai",
+  unknown: "bg-fg-faint",
+};
+
+const WORD: Record<ClaimKind, string> = {
+  fact: "Fact",
+  inference: "Inference",
+  unknown: "Unknown",
 };
 
 const MEANING: Record<ClaimKind, string> = {
@@ -48,15 +61,15 @@ export function ClaimBadge({
     <span
       title={MEANING[kind]}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-sm border font-semibold",
-        "tracking-[0.08em] whitespace-nowrap uppercase",
-        size === "sm" ? "h-[18px] px-2 text-micro" : "h-[22px] px-2.5 text-micro",
+        "inline-flex items-center gap-1.5 font-semibold whitespace-nowrap",
+        size === "sm" ? "min-h-[18px] text-micro" : "min-h-[22px] text-caption",
         STYLES[kind],
         className,
       )}
     >
       <span className="sr-only">{MEANING[kind]}</span>
-      <span aria-hidden>{kind}</span>
+      <span aria-hidden className={cn("size-2 shrink-0 rounded-full", DOTS[kind])} />
+      <span aria-hidden>{WORD[kind]}</span>
       {/* Confidence is a word, not a number. §16: "do not create fake
           precision" — "medium" is honest where "63%" would not be. */}
       {confidence && (

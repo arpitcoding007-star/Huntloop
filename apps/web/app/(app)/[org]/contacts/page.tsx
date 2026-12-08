@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Badge, Note, PageHeader } from "@huntloop/ui";
 import { currentViewer } from "../../../../lib/data/membership";
@@ -59,7 +60,7 @@ export default async function PeoplePage({
             />
           </label>
           <label className="flex items-center gap-2 text-ui text-fg-secondary">
-            <input type="checkbox" name="dm" value="1" defaultChecked={decisionMakers} className="size-4 accent-[var(--color-brand)]" />
+            <input type="checkbox" name="dm" value="1" defaultChecked={decisionMakers}  />
             Decision makers only
           </label>
           <button type="submit" className="hl-focusable h-9 rounded-md border border-line px-3 text-ui text-fg hover:bg-hover">
@@ -94,14 +95,17 @@ export default async function PeoplePage({
                   <th scope="col" className="px-4 py-2.5">Name</th>
                   <th scope="col" className="px-4 py-2.5">Company</th>
                   <th scope="col" className="px-4 py-2.5">Reach</th>
+                  <th aria-hidden className="w-10" />
                 </tr>
               </thead>
               <tbody>
                 {data.rows.map((p) => (
-                  <tr key={p.id} className="hover:bg-hover">
+                  /* The whole row opens the person; the company link stays on
+                     top of that cover (design/interaction-and-depth/SPEC.md §2). */
+                  <tr key={p.id} className="group/row relative cursor-pointer hover:bg-hover">
                     <td className="px-4 py-2.5">
                       <span className="flex items-center gap-2 font-medium text-fg">
-                        <Link href={`/${org}/contacts/${p.id}`} className="hl-focusable rounded-sm hover:underline">
+                        <Link href={`/${org}/contacts/${p.id}`} className="hl-focusable rounded-sm after:absolute after:inset-0 after:content-['']">
                           {p.name}
                         </Link>
                         {p.decisionMaker && <Badge variant="brand" size="sm">Decision maker</Badge>}
@@ -109,7 +113,7 @@ export default async function PeoplePage({
                       {p.title && <span className="block text-caption text-fg-muted">{p.title}</span>}
                     </td>
                     <td className="px-4 py-2.5">
-                      <Link href={`/${org}/companies/${p.companyId}`} className="hl-focusable rounded-sm text-fg hover:underline">
+                      <Link href={`/${org}/companies/${p.companyId}`} className="hl-focusable relative z-(--hl-z-raised) rounded-sm text-fg underline decoration-fg-faint underline-offset-[3px] hover:decoration-current">
                         {p.companyName}
                       </Link>
                       {p.companyDomain && <span className="block text-caption text-fg-muted">{p.companyDomain}</span>}
@@ -117,6 +121,9 @@ export default async function PeoplePage({
                     <td className="px-4 py-2.5">
                       <Badge variant={EMAIL[p.email].variant} size="sm">{EMAIL[p.email].label}</Badge>
                       {p.hasLinkedIn && <span className="ml-2 text-caption text-fg-muted">LinkedIn</span>}
+                    </td>
+                    <td aria-hidden className="w-10 pr-4 text-fg-muted">
+                      <ChevronRight className="ml-auto size-4 transition-transform group-hover/row:translate-x-0.5 group-hover/row:text-fg motion-reduce:transition-none" strokeWidth={1.75} />
                     </td>
                   </tr>
                 ))}

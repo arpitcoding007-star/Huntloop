@@ -191,7 +191,7 @@ export function ProfileDetailsCard({ org, details, live }: { org: string; detail
             checked={consent}
             disabled={disabled}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 size-4 accent-[var(--color-brand)]"
+            className="mt-0.5"
           />
           <span>
             Let my title, department and seniority improve matching across Huntloop. Never my name, email or

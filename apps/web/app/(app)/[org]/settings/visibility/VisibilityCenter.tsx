@@ -217,7 +217,7 @@ function PurposeRow({ org, purpose, editable }: { org: string; purpose: PurposeV
           checked={granted}
           disabled={!editable || pending}
           onChange={(e) => save(e.target.checked)}
-          className="mt-0.5 size-4 accent-[var(--color-brand)]"
+          className="mt-0.5"
         />
         <span className="min-w-0">
           <span className="block text-ui font-medium text-fg">{purpose.label}</span>
@@ -267,7 +267,7 @@ function PurposeRow({ org, purpose, editable }: { org: string; purpose: PurposeV
                         setFields(next);
                         save(true, scope, next);
                       }}
-                      className="size-4 accent-[var(--color-brand)]"
+                      
                     />
                     {FIELD_LABEL[f] ?? f}
                   </label>
@@ -347,7 +347,7 @@ function Addresses({ org, center, isAdmin }: { org: string; center: Center; isAd
         </div>
         {!NEVER_SHARED.has(cls) && cls !== "company_email" && cls !== "company_phone" && (
           <label className="flex cursor-pointer items-start gap-2.5 text-ui text-fg-secondary">
-            <input type="checkbox" checked={link} disabled={pending} onChange={(e) => setLink(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-brand)]" />
+            <input type="checkbox" checked={link} disabled={pending} onChange={(e) => setLink(e.target.checked)} className="mt-0.5" />
             <span>This is how to reach me at this workspace&apos;s company. A confirmed work address at the company&apos;s domain also confirms where you work.</span>
           </label>
         )}

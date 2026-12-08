@@ -1,0 +1,56 @@
+
+DARK  layer steps (want 1.08+ or a shadow)
+  canvas #141414  vs  slab #1c1c1c  1.08
+  slab #1c1c1c  vs  panel #1f1f1f  1.03
+  slab #1c1c1c  vs  surface #242424  1.10
+  panel #1f1f1f  vs  raised #343434  1.32
+  surface #242424  vs  surface-hover #2a2a2a  1.08
+DARK  text contrast (want 4.5+; decor 3+)
+      text-muted #9e9e9e on slab #1c1c1c  6.36
+      text-muted #9e9e9e on surface #242424  5.79
+      text-muted #9e9e9e on raised #343434  4.65
+      text-secondary #c8c8c8 on surface #242424  9.28
+  LOW text-decor #6e6e6e on surface #242424  3.04
+      brand-text #aec2ea on surface #242424  8.65
+      brand-text #aec2ea on slab #1c1c1c  9.50
+      priority-hot #f87171 on surface #242424  5.61
+      priority-warm #fb923c on surface #242424  6.86
+      priority-watch #60a5fa on surface #242424  6.11
+      priority-ignore #9e9e9e on surface #242424  5.79
+      success-text #4ade80 on surface #242424  8.91
+      warning-text #fb923c on surface #242424  6.86
+      danger-text #f87171 on surface #242424  5.61
+      ai-text #c4b5fd on surface #242424  8.41
+      brand-ink #ffffff on brand #3f63bd  5.63
+      priority-hot #f87171 on priority-hot-surface #2a1414  6.28
+      priority-warm #fb923c on priority-warm-surface #2a1c10  7.29
+      success-text #4ade80 on success-surface #12241a  9.32
+  LOW ai-text #c4b5fd on ai-surface rgba(167, 139, 250, 0.14)  1.47
+
+LIGHT  layer steps (want 1.08+ or a shadow)
+  canvas #dfe3e7  vs  slab #eceef1  1.11
+  slab #eceef1  vs  panel #f7f8f9  1.09
+  slab #eceef1  vs  surface #f7f8f9  1.09
+  panel #f7f8f9  vs  raised #ffffff  1.06
+  surface #f7f8f9  vs  surface-hover #eceef1  1.09
+LIGHT  text contrast (want 4.5+; decor 3+)
+      text-muted #525961 on slab #eceef1  6.10
+      text-muted #525961 on surface #f7f8f9  6.67
+      text-muted #525961 on raised #ffffff  7.09
+      text-secondary #3a3f46 on surface #f7f8f9  9.98
+  LOW text-decor #9aa1a9 on surface #f7f8f9  2.45
+      brand-text #1d4fc0 on surface #f7f8f9  6.74
+      brand-text #1d4fc0 on slab #eceef1  6.16
+      priority-hot #ae1b22 on surface #f7f8f9  6.63
+      priority-warm #9a4a06 on surface #f7f8f9  5.88
+      priority-watch #0e57b1 on surface #f7f8f9  6.55
+      priority-ignore #525961 on surface #f7f8f9  6.67
+      success-text #0a6743 on surface #f7f8f9  6.51
+      warning-text #9a4a06 on surface #f7f8f9  5.88
+      danger-text #ae1b22 on surface #f7f8f9  6.63
+      ai-text #5b21b6 on surface #f7f8f9  8.45
+      brand-ink #ffffff on brand #1f58f0  5.66
+      priority-hot #ae1b22 on priority-hot-surface #fdeaea  6.09
+      priority-warm #9a4a06 on priority-warm-surface #fdeedd  5.50
+      success-text #0a6743 on success-surface #e5f4ed  6.10
+      ai-text #5b21b6 on ai-surface #f1ecfd  7.77

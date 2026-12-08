@@ -168,7 +168,7 @@ export function AboutYouForm({
                 name="readSite"
                 checked={readSite}
                 onChange={(e) => setReadSite(e.target.checked)}
-                className="size-4 accent-[var(--color-brand)]"
+                
               />
               Read my website to fill in my profile (one AI run)
             </label>
@@ -182,7 +182,7 @@ export function AboutYouForm({
           name="noCompany"
           checked={noCompany}
           onChange={(e) => setNoCompany(e.target.checked)}
-          className="size-4 accent-[var(--color-brand)]"
+          
         />
         No company yet, or I&rsquo;m exploring on my own
       </label>
