@@ -410,16 +410,15 @@ export function Sidebar({
     <>
       <nav aria-label="Primary" className={cn("relative flex h-full", className)} {...navPointer}>
         {/* ── Rail ── */}
-        {/* The rail: two capsules floating on the stage, dark in both themes
-            like the phone dock, in the side panel's own dark material (the
-            slab, its shadow, its selected-row chip), so in dark mode the rail
-            and panel read as one piece (owner, 8 Dec). `data-theme="dark"`
-            re-declares every colour token for this subtree. The section in use
+        {/* The rail: two capsules floating on the stage, in the side panel's
+            own material (the slab, its shadow, its selected-row chip), so the
+            rail and panel read as one piece. It follows the theme: white in
+            light mode, dark in dark (owner, 9 Dec 2026: "make all in white for
+            the light mode, dark elements in dark mode"). The section in use
             is its icon in Huntloop blue. Below `lg` it is the drawer's plain
             column. */}
         <div
           ref={railRef}
-          data-theme="dark"
           className="relative flex h-full w-(--hl-sidebar-rail) shrink-0 flex-col items-center bg-surface max-lg:border-r max-lg:border-line-subtle lg:my-2 lg:ml-2 lg:h-[calc(100%-1rem)] lg:w-[calc(var(--hl-sidebar-rail)-0.5rem)] lg:gap-2 lg:bg-transparent"
         >
           {/* From lg the rail is two capsules, as in the reference: the

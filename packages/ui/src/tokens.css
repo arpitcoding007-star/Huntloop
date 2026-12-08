@@ -1584,6 +1584,13 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   --hl-smoke-chip: rgb(255 255 255 / 0.08);
   --hl-smoke-lit: var(--hl-dock-key);
 }
+/* In light mode the glass is light too, with dark icons (owner, 9 Dec 2026:
+   "make all in white for the light mode, dark elements in dark mode"). */
+[data-theme="light"] {
+  --hl-smoke-glass: rgb(255 255 255 / 0.9);
+  --hl-smoke-edge: rgb(15 23 42 / 0.09);
+  --hl-smoke-chip: rgb(15 23 42 / 0.06);
+}
 @utility hl-smoke {
   background: var(--hl-smoke-glass);
   box-shadow: inset 0 0 0 1px var(--hl-smoke-edge), var(--hl-shadow-modal);
@@ -1631,6 +1638,11 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   --hl-dock-ai-1: #7aa7ff;
   --hl-dock-ai-2: #b79cff;
   --hl-dock-ai-3: #ff8fd0;
+}
+[data-theme="light"] [data-hl-dock] {
+  --hl-dock-ink: #4b4f5c;
+  --hl-dock-ink-on: #121317;
+  --hl-dock-shadow: 0 14px 32px -12px rgb(15 23 42 / 0.28), 0 3px 8px -2px rgb(15 23 42 / 0.12);
 }
 [data-theme="dark"] [data-hl-dock] {
   --hl-dock-shadow: 0 14px 32px -8px rgb(0 0 0 / 0.65), 0 3px 8px -2px rgb(0 0 0 / 0.45);

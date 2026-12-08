@@ -46,8 +46,8 @@ import type { ResolvedDockAction } from "./dock-action";
  *  · Right, search and the bell, each a full 44px target, in one capsule.
  *    The section's name is a button: a tap scrolls back to the top.
  *
- * The capsules are `data-theme="dark"`, like the dock and the desktop rail,
- * so their text and the switcher read light on the glass in both themes.
+ * The capsules are the dock's glass, which follows the theme: light in light
+ * mode, dark in dark (owner, 9 Dec 2026).
  */
 export function PhoneHeader({
   trail,
@@ -95,7 +95,7 @@ export function PhoneHeader({
         "pointer-events-none absolute inset-x-0 top-0 z-(--hl-z-sticky) flex h-(--hl-phone-bar) items-center justify-between gap-2 px-3 pt-[env(safe-area-inset-top)] lg:hidden print:hidden",
       )}
     >
-      <div data-theme="dark" className="pointer-events-auto flex min-w-0 text-fg">
+      <div className="pointer-events-auto flex min-w-0 text-fg">
         {parent?.href ? (
           <Link
             href={parent.href}
@@ -123,7 +123,7 @@ export function PhoneHeader({
           <div className={cn(capsule, "pr-1 pl-1.5 [&>button]:h-9 [&>button]:rounded-full")}>{workspace}</div>
         )}
       </div>
-      <div data-theme="dark" className={cn(capsule, "pointer-events-auto shrink-0 text-fg")}>
+      <div className={cn(capsule, "pointer-events-auto shrink-0 text-fg")}>
         <button
           type="button"
           onClick={onSearch}
