@@ -234,6 +234,8 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "settings", path: "/settings", label: "General", section: "settings", icon: "building" },
   /* K2: one person's profile and notifications. */
   { id: "settings.you", path: "/settings/you", label: "You", section: "settings", icon: "user-round" },
+  /* 0105: one person's permissions, addresses, preview, history and export. */
+  { id: "settings.visibility", path: "/settings/visibility", label: "Your data & visibility", section: "settings", icon: "eye" },
   /* 0090: projects inside the workspace, their access and their export. */
   { id: "settings.projects", path: "/settings/projects", label: "Projects", section: "settings", icon: "layers" },
   { id: "team", path: "/team", label: "Team", section: "settings", icon: "users" },
@@ -341,6 +343,7 @@ export const SECTIONS: readonly SectionDef[] = [
       "settings.overview",
       "settings",
       "settings.you",
+      "settings.visibility",
       "settings.projects",
       "team",
       "settings.usage",

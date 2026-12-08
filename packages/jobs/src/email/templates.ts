@@ -355,3 +355,20 @@ export function quotaEmail(input: {
     }),
   };
 }
+
+/* ── Address verification (0105) ─────────────────────────────────────────── */
+
+export function addressCodeEmail(input: { code: string; address: string }): RenderedEmail {
+  return {
+    subject: `${input.code} is your Huntloop verification code`,
+    ...render({
+      heading: `Your code: ${input.code}`,
+      paragraphs: [
+        `Enter this code in Huntloop to confirm that ${input.address} is yours. It works for 30 minutes.`,
+        "Confirming an address does not share it with anyone. What others may see is up to you, under Settings → Your data & visibility.",
+        "If you did not ask for this, ignore this email: nothing changes without the code.",
+      ],
+      footer: ["You receive this because someone added this address to a Huntloop profile."],
+    }),
+  };
+}

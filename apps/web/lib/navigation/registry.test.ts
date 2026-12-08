@@ -151,6 +151,7 @@ describe("buildNav", () => {
           "Overview /acme/settings/overview",
           "General /acme/settings",
           "You /acme/settings/you",
+          "Your data & visibility /acme/settings/visibility",
           "Projects /acme/settings/projects",
           "Team /acme/team",
           "Usage & activity /acme/settings/usage",

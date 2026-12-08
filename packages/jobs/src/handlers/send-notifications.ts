@@ -20,6 +20,7 @@
 import { isEmailConfigured, sendEmail } from "../email/resend.ts";
 import { joinApprovedEmail, joinRequestEmail, quotaEmail } from "../email/templates.ts";
 import { OrgScope } from "../scope.ts";
+import { sendAddressCodes } from "./send-address-codes.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
 const WINDOW_MS = 7 * 24 * 3600_000;
@@ -182,7 +183,10 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
     }
   }
 
-  return { ok: true, result: { requests, approvals, quota } };
+  /* 0105: verification codes people asked for. */
+  const addressCodes = await sendAddressCodes();
+
+  return { ok: true, result: { requests, approvals, quota, addressCodes } };
 }
 
 /* eslint-enable @typescript-eslint/no-explicit-any */

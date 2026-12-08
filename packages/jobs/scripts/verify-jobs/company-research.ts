@@ -595,3 +595,97 @@ console.log("\nenrich_person — ML-48: a bounced address keeps its status, and 
   }
 }
 
+
+console.log("\nReveal Work Email (0105) — the engine half: licensed answers stay in the workspace, tombstones win");
+{
+  const saved = { a: process.env.APOLLO_API_KEY, v: process.env.EMAIL_VERIFICATION_API_KEY, f: globalThis.fetch };
+  process.env.APOLLO_API_KEY = "test-apollo";
+  delete process.env.EMAIL_VERIFICATION_API_KEY;
+  resetRegistryForTests();
+  globalThis.fetch = (async () =>
+    new Response(
+      JSON.stringify({ person: { id: "p9", first_name: "Ada", last_name: "Lovelace", email: "ada@acme.test", email_status: "verified" } }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    )) as typeof fetch;
+  const person = {
+    data: { id: "pp-9", first_name: "Ada", last_name: "Lovelace", title: "CTO", company_id: "c-1", companies: { canonical_domain: "acme.test", name: "Acme" } },
+    error: null,
+  };
+  try {
+    const licensed = fakeClient({
+      "select:people": person,
+      "select:contact_points": { data: null, error: null },
+      "rpc:check_quota_internal": { data: [{ allowed: true, used: 0, quota: 100 }], error: null },
+      "rpc:migration_0105_applied": { data: true, error: null },
+      "rpc:kn_is_tombstoned": { data: false, error: null },
+    });
+    setAdminClientForTests(licensed.client);
+    const outcome = await enrichPerson({
+      scope: new OrgScope(ORG_A, licensed.client),
+      payload: { personId: "pp-9", revealId: "rv-1" },
+      job: { id: "job-r1", org_id: ORG_A, job_name: "enrich_person" } as never,
+      now: new Date(),
+    });
+    const up = licensed.calls.find((c) => c.table === "contact_points" && c.verb === "upsert")?.payload;
+    const point = (Array.isArray(up) ? up[0] : up) as Record<string, unknown> | undefined;
+    const settle = licensed.calls.find((c) => c.table === "contact_reveals" && c.verb === "update")?.payload as Record<string, unknown> | undefined;
+    expect("the run succeeds", outcome.ok, outcome);
+    expect("a licensed address is kept in this workspace, stamped with its provider", point?.source_class === "licensed" && point?.licence === "apollo", point);
+    expect("and the pending reveal is settled as licensed", settle?.outcome === "licensed", settle);
+
+    const stoned = fakeClient({
+      "select:people": person,
+      "select:contact_points": { data: null, error: null },
+      "rpc:check_quota_internal": { data: [{ allowed: true, used: 0, quota: 100 }], error: null },
+      "rpc:migration_0105_applied": { data: true, error: null },
+      "rpc:kn_is_tombstoned": { data: true, error: null },
+    });
+    setAdminClientForTests(stoned.client);
+    await enrichPerson({
+      scope: new OrgScope(ORG_A, stoned.client),
+      payload: { personId: "pp-9" },
+      job: { id: "job-r2", org_id: ORG_A, job_name: "enrich_person" } as never,
+      now: new Date(),
+    });
+    const stonedUp = stoned.calls.some((c) => c.table === "contact_points" && c.verb === "upsert");
+    const stonedSettle = stoned.calls.find((c) => c.table === "contact_reveals" && c.verb === "update")?.payload as Record<string, unknown> | undefined;
+    expect("an address a person asked never to surface is dropped, whoever sells it", !stonedUp);
+    expect("and the reveal is settled as not found", stonedSettle?.outcome === "not_found", stonedSettle);
+  } finally {
+    globalThis.fetch = saved.f;
+    if (saved.a === undefined) delete process.env.APOLLO_API_KEY; else process.env.APOLLO_API_KEY = saved.a;
+    if (saved.v === undefined) delete process.env.EMAIL_VERIFICATION_API_KEY; else process.env.EMAIL_VERIFICATION_API_KEY = saved.v;
+    resetRegistryForTests();
+    setAdminClientForTests(null);
+  }
+
+  const sweep = fakeClient({
+    "select:contact_reveals": { data: [{ id: "rv-2", org_id: ORG_A, person_id: "pp-9" }], error: null },
+    "insert:job_executions": { data: { id: "job-x" }, error: null },
+  });
+  setAdminClientForTests(sweep.client);
+  const swept = await HANDLERS.schedule_reveals!({
+    scope: OrgScope.global() as never,
+    payload: {},
+    job: { id: "j", org_id: null, job_name: "schedule_reveals" } as never,
+    now: new Date(),
+  });
+  const job = sweep.calls.find((c) => c.table === "job_executions" && c.verb === "insert");
+  const jobRow = (Array.isArray(job?.payload) ? job?.payload[0] : job?.payload) as Record<string, unknown> | undefined;
+  const stamped = sweep.calls.some((c) => c.table === "contact_reveals" && c.verb === "update" && Boolean((c.payload as Record<string, unknown>)?.queued_at));
+  expect(
+    "schedule_reveals queues one enrich_person per pending reveal, under the key contact ranking uses, and stamps it",
+    swept.ok && jobRow?.job_name === "enrich_person" && jobRow?.idempotency_key === "enrich:pp-9" && stamped,
+    JSON.stringify({ jobRow, stamped }),
+  );
+  const before = fakeClient({ "select:contact_reveals": { data: null, error: { message: 'relation "contact_reveals" does not exist', code: "42P01" } } });
+  setAdminClientForTests(before.client);
+  const early = await HANDLERS.schedule_reveals!({
+    scope: OrgScope.global() as never,
+    payload: {},
+    job: { id: "j", org_id: null, job_name: "schedule_reveals" } as never,
+    now: new Date(),
+  });
+  expect("before 0105 it skips instead of failing every tick", early.ok && JSON.stringify(early).includes("0105"));
+  setAdminClientForTests(null);
+}

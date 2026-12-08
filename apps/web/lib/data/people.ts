@@ -3,6 +3,8 @@ import { requireOrgId } from "./org";
 import { peopleSearchFilters } from "./people-search";
 import { isVerifiedEmail, unsendableReason, verificationLabel } from "@huntloop/db/contact";
 import { load, type Loaded } from "./source";
+import type { TenantClient } from "@huntloop/db";
+import { hasConsentSchema } from "./consent";
 
 /**
  * People across every company (redesign, Contacts → People, screen 58).
@@ -109,7 +111,17 @@ export interface PersonDetail {
     verified: boolean;
     /** Why outreach will not use it, or null when it may. */
     unsendable: string | null;
+    /** 0105: where the workspace got it (contact_points.source_class), null on older rows. */
+    origin: string | null;
+    /** The person themselves confirmed owning it (shared from their Huntloop profile). */
+    ownerConfirmed: boolean;
+    /** The page it was printed on, for an address read from the company's own site. */
+    evidenceUrl: string | null;
+    /** The provider whose terms it is held under, for a licensed address. */
+    licence: string | null;
   }[];
+  /** 0105: an address request still being worked on by the engine. */
+  revealPending: boolean;
   opportunities: { id: string; priority: string; reason: string; status: string; profile: string | null }[];
 }
 
@@ -145,6 +157,8 @@ export async function getPerson(orgSlug: string, id: string): Promise<Loaded<Per
       const emails = points.filter((p) => p.kind === "email" && p.value.includes("@")).map((p) => p.value.trim().toLowerCase());
       const domains = new Set(emails.map((e) => e.slice(e.lastIndexOf("@") + 1)));
       if (company?.canonical_domain) domains.add(String(company.canonical_domain).toLowerCase());
+
+      const provenance = await personProvenance(db, orgId, String(r.id));
 
       const [suppressionRes, opportunityRes] = await Promise.all([
         emails.length
@@ -185,7 +199,12 @@ export async function getPerson(orgSlug: string, id: string): Promise<Loaded<Per
             verification: verificationLabel(p.verification_status),
             verified: isVerifiedEmail(p.verification_status),
             unsendable: p.kind === "email" ? unsendableReason(p.value, p.verification_status, suppressions) : null,
+            origin: provenance.points.get(`${p.kind}:${p.value}`)?.origin ?? null,
+            ownerConfirmed: provenance.points.get(`${p.kind}:${p.value}`)?.ownerConfirmed ?? false,
+            evidenceUrl: provenance.points.get(`${p.kind}:${p.value}`)?.evidenceUrl ?? null,
+            licence: provenance.points.get(`${p.kind}:${p.value}`)?.licence ?? null,
           })),
+        revealPending: provenance.revealPending,
         opportunities: ((opportunityRes.data ?? []) as Record<string, unknown>[]).map((o) => {
           const icp = (Array.isArray(o.icps) ? o.icps[0] : o.icps) as { name?: string | null } | null;
           return {
@@ -200,4 +219,30 @@ export async function getPerson(orgSlug: string, id: string): Promise<Loaded<Per
     },
     () => null,
   );
+}
+
+/**
+ * 0105 provenance for one person's addresses, and whether a reveal is still
+ * pending. Empty before the migration, so the page renders as it did.
+ */
+async function personProvenance(
+  db: TenantClient,
+  orgId: string,
+  personId: string,
+): Promise<{ points: Map<string, { origin: string | null; ownerConfirmed: boolean; evidenceUrl: string | null; licence: string | null }>; revealPending: boolean }> {
+  const points = new Map<string, { origin: string | null; ownerConfirmed: boolean; evidenceUrl: string | null; licence: string | null }>();
+  if (!(await hasConsentSchema(db))) return { points, revealPending: false };
+  const [cp, rv] = await Promise.all([
+    db.from("contact_points").select("kind, value, source_class, ownership_verified_at, evidence_url, licence").eq("org_id", orgId).eq("person_id", personId).is("deleted_at", null),
+    db.from("contact_reveals").select("id").eq("org_id", orgId).eq("person_id", personId).eq("outcome", "pending").limit(1),
+  ]);
+  for (const row of (cp.data ?? []) as Record<string, unknown>[]) {
+    points.set(`${String(row.kind)}:${String(row.value)}`, {
+      origin: row.source_class ? String(row.source_class) : null,
+      ownerConfirmed: Boolean(row.ownership_verified_at),
+      evidenceUrl: row.evidence_url ? String(row.evidence_url) : null,
+      licence: row.licence ? String(row.licence) : null,
+    });
+  }
+  return { points, revealPending: Array.isArray(rv.data) && rv.data.length > 0 };
 }

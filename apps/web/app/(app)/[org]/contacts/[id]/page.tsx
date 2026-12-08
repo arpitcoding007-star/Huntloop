@@ -9,6 +9,8 @@ import { listIdsForPerson, listPeopleLists } from "../../../../../lib/data/lists
 import { PersonLists } from "../lists/ListControls";
 import { statusLabel } from "../../../../../lib/data/opportunity-map";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
+import { SOURCE_CLASS_LABEL } from "@huntloop/db/consent";
+import { RevealWorkEmail } from "./RevealWorkEmail";
 
 /**
  * One person (UX-102). A contact row used to lead only to their company, so
@@ -71,6 +73,21 @@ export default async function PersonPage({ params }: { params: Promise<{ org: st
                         )}
                       </span>
                       {c.unsendable && <p className="mt-0.5 text-caption text-fg-muted">{c.unsendable}</p>}
+                      {c.origin && (
+                        <p className="mt-0.5 text-caption text-fg-muted">
+                          {SOURCE_CLASS_LABEL[c.origin] ?? c.origin}
+                          {c.licence ? ` (${c.licence}, kept in this workspace only)` : ""}
+                          {c.ownerConfirmed ? " · confirmed by the person" : ""}
+                          {c.evidenceUrl && (
+                            <>
+                              {" · "}
+                              <a href={c.evidenceUrl} target="_blank" rel="noopener noreferrer" className="hl-focusable rounded-sm hover:underline">
+                                where it was printed
+                              </a>
+                            </>
+                          )}
+                        </p>
+                      )}
                     </li>
                   ))}
                   {person.linkedin && (
@@ -87,6 +104,11 @@ export default async function PersonPage({ params }: { params: Promise<{ org: st
                     </li>
                   )}
                 </ul>
+              )}
+              {canWrite(viewer) && !person.contactPoints.some((c) => c.kind === "email" && !c.unsendable) && (
+                <div className="mt-4">
+                  <RevealWorkEmail org={org} personId={person.id} pending={person.revealPending} />
+                </div>
               )}
             </CardBody>
           </Card>

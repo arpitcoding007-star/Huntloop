@@ -10,6 +10,7 @@ import { emailChangeOutcome } from "../../../../../lib/sign-in-outcome";
 import { cleanAvatarDataUrl } from "../../../../../lib/avatar";
 import { parseForm, profileDetailsSchema, youStepSchema } from "../../../../../lib/validation";
 import { hasProfileDetailsSchema } from "../../../../../lib/data/onboarding-schema";
+import { hasConsentSchema } from "../../../../../lib/data/consent";
 
 /** The seven layouts the CHECK allowed before 0102. */
 const PRE_0102_ROLES = new Set(["founder", "sales", "sdr", "gtm_generalist", "revops", "marketing", "agency"]);
@@ -129,7 +130,13 @@ export async function saveProfileDetailsAction(org: string, input: unknown): Pro
       if (!(await hasProfileDetailsSchema(db))) return fail("These details can be saved once the latest database update is applied.");
       const { data: auth } = await db.auth.getUser();
       if (!auth.user) return fail("Your session expired. Sign in again.");
-      const specializations = [...new Set(v.specializations.map((s) => s.replace(/s+/g, " ")))];
+      /* Whitespace runs collapse to one space. (This read /s+/ until 0105's
+         review, which replaced every letter "s" with a space.) */
+      const specializations = [...new Set(v.specializations.map((s) => s.trim().replace(/\s+/g, " ")).filter(Boolean))];
+      /* 0105: consent is recorded by consent_set, with its history, and
+         consent_set keeps network_consent in step. Before 0105 the column is
+         written directly, as it was. */
+      const engine = await hasConsentSchema(db);
       const { data, error } = await db
         .from("profiles")
         .update({
@@ -138,14 +145,26 @@ export async function saveProfileDetailsAction(org: string, input: unknown): Pro
           seniority: v.seniority,
           employment_type: v.employmentType,
           specializations,
-          network_consent: v.networkConsent,
-          network_consent_at: v.networkConsent ? new Date().toISOString() : null,
+          ...(engine
+            ? {}
+            : { network_consent: v.networkConsent, network_consent_at: v.networkConsent ? new Date().toISOString() : null }),
         })
         .eq("id", auth.user.id)
-        .select("id")
+        .select("id, network_consent")
         .maybeSingle();
       if (error) return fail(`Your details could not be saved: ${error.message}`);
       if (!data) return fail("Your profile could not be found.");
+      if (engine && (data as { network_consent?: boolean }).network_consent !== v.networkConsent) {
+        const { error: consentError } = await db.rpc("consent_set", {
+          p_purpose: "matchmaking",
+          p_granted: v.networkConsent,
+          p_scope: null,
+          p_fields: null,
+          p_surface: "profile",
+          p_org: null,
+        });
+        if (consentError) return fail("Your details were saved, but the matching choice could not be. Try again.");
+      }
       revalidatePath(`/${org}/settings/you`);
       return ok(undefined, "Details saved.");
     },

@@ -1095,6 +1095,35 @@ console.log("\nstyle — habits are counted, not guessed (0044)");
   expect("the refusal names the fix", /development project/.test(localProductionRefusal("run the engine")));
 }
 
+/* ── 0105: consent vocabulary, reveal parsing, published addresses ────────── */
+{
+  const consent = await import("../src/consent.ts");
+  const { readFile } = await import("node:fs/promises");
+  console.log("\nconsent — the vocabulary matches 0105, and nothing is guessed");
+  const sql = await readFile(new URL("../migrations/0105_consent_and_contribution.sql", import.meta.url), "utf8");
+  const free = /consent_is_free_mail[\s\S]*?in \(([\s\S]*?)\)\s*\$\$/.exec(sql)?.[1] ?? "";
+  const sqlFree = new Set([...free.matchAll(/'([^']+)'/g)].map((m) => m[1]!));
+  expect("the free-mail list equals consent_is_free_mail's", sqlFree.size > 10 && [...sqlFree].every((d) => consent.FREE_MAIL_DOMAINS.has(d)) && sqlFree.size === consent.FREE_MAIL_DOMAINS.size);
+  const purposeKeys = new Set([...sql.matchAll(/^\s+\('([a-z_]+)', '(person|organization)'/gm)].map((m) => m[1]!));
+  expect("every registered purpose is typed, and no typed purpose is missing", purposeKeys.size === consent.PERSON_PURPOSES.length + consent.ORG_PURPOSES.length && [...purposeKeys].every((k) => consent.isConsentPurpose(k)));
+  expect("a Gmail is suggested as business-designated, never work", consent.suggestEmailClass("ada@gmail.com", "a.test") === "business_designated");
+  expect("an address at the company domain is suggested as work", consent.suggestEmailClass("ada@eu.a.test", "a.test") === "work");
+  expect("personal classes are never shared", consent.NEVER_SHARED.has("personal") && consent.NEVER_SHARED.has("personal_phone") && !consent.NEVER_SHARED.has("work"));
+
+  const r = consent.parseRevealResult({ outcome: "member", email: "ada@a.test", owner_confirmed: true, alternatives: [{ kind: "email", purpose: "sales", value: "sales@a.test" }, { kind: "x", value: 1 }] });
+  expect("a reveal result keeps the address, its owner confirmation and only well-formed alternatives", r.outcome === "member" && r.email === "ada@a.test" && r.ownerConfirmed && r.alternatives.length === 1);
+  expect("a 'found' outcome without an address reads as not found", consent.parseRevealResult({ outcome: "licensed" }).outcome === "not_found");
+  expect("an unknown shape is not found, never a guess", consent.parseRevealResult("nonsense").outcome === "not_found" && consent.parseRevealResult(null).email === null);
+
+  const page = "Our team. Ada Lovelace, Head of Sales — ada.lovelace@a.test. Press: press@a.test. Contact grace@a.test for support.";
+  const hit = consent.findPublishedAddress(page, "a.test", "Ada", "Lovelace");
+  expect("a person's own address printed on the company's page is found, with the words around it", hit?.email === "ada.lovelace@a.test" && hit.quote.includes("Ada Lovelace"));
+  expect("an address on another domain is ignored", consent.findPublishedAddress("Ada Lovelace ada.lovelace@gmail.com", "a.test", "Ada", "Lovelace") === null);
+  expect("a bare first-name address counts only next to the full name", consent.findPublishedAddress("Write to ada@a.test", "a.test", "Ada", "Lovelace") === null && consent.findPublishedAddress("Ada Lovelace: ada@a.test", "a.test", "Ada", "Lovelace")?.email === "ada@a.test");
+  expect("another person's address is never taken for this one", consent.findPublishedAddress(page, "a.test", "Grace", "Hopper") === null);
+  expect("no name, no candidates", consent.nameLocalParts("", "Lovelace").length === 0);
+}
+
 console.log(
   `\n${failures === 0 ? "PASS" : "FAIL"} — ${checks - failures}/${checks} checks passed\n`,
 );

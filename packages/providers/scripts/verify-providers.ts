@@ -1049,6 +1049,19 @@ console.log("\nregistry — nothing is configured until a key says so");
   resetRegistryForTests();
 }
 
+/* ── Licensing: no paid answer may enter the shared record ──────────────── */
+{
+  const { PROVIDER_LICENCES, licenceFor, mayEnterSharedRecord } = await import("../src/licence.ts");
+  console.log("\nlicence — the strictest reading until a contract says otherwise");
+  for (const name of ["apollo", "hunter", "zerobounce", "firecrawl", "exa"]) {
+    expect(`${name} has a declared licence`, Boolean(PROVIDER_LICENCES[name]));
+    expect(`${name} answers stay out of the shared record`, !mayEnterSharedRecord(name));
+    expect(`${name} answers are not reused across workspaces`, licenceFor(name).crossWorkspaceReuse === false);
+  }
+  const unknown = licenceFor("brand-new-vendor");
+  expect("an undeclared provider gets the strictest reading", unknown.storage === "transient" && !unknown.sharedRecord && !unknown.crossWorkspaceReuse);
+}
+
 console.log(
   `\n${failures === 0 ? "PASS" : "FAIL"} — ${checks - failures}/${checks} checks passed\n`,
 );

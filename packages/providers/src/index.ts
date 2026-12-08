@@ -458,3 +458,4 @@ export {
   type ConfiguredProvider,
   type CredentialCheck,
 } from "./registry.ts";
+export { PROVIDER_LICENCES, licenceFor, mayEnterSharedRecord, type ProviderLicence } from "./licence.ts";

@@ -23,7 +23,8 @@
     "./style": "./src/style.ts",
     "./needs-you": "./src/needs-you.ts",
     "./pause": "./src/pause.ts",
-    "./experiments": "./src/experiments.ts"
+    "./experiments": "./src/experiments.ts",
+    "./consent": "./src/consent.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -1638,13 +1638,15 @@ function check(phase, id, title, ok, sev, detail) {
   /* Plan P2-6 (0103). The shared Knowledge Network is written only by the
      ingest code in packages/jobs/src/ingest/, and only through its service
      functions; screens may call kn_search and nothing else. A kn_* write from
-     anywhere else could copy a tenant's data into the shared record. */
+     anywhere else could copy a tenant's data into the shared record.
+     kn_is_tombstoned is a read (0105: enrichment drops an address a person
+     asked never to surface), so it is allowed too. */
   {
     const writers = [...walk("apps/web/app"), ...walk("apps/web/lib"), ...walk("packages")]
       .filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.|\/scripts\/|^packages\/jobs\/src\/ingest\//.test(f))
       .filter((f) => {
         const src = stripComments(read(f) ?? "");
-        return /\.from\(\s*["'`]kn_[a-z_]+["'`]\s*\)/.test(src) || /\.rpc\(\s*["'`]kn_(?!search["'`])[a-z_]+["'`]/.test(src);
+        return /\.from\(\s*["'`]kn_[a-z_]+["'`]\s*\)/.test(src) || /\.rpc\(\s*["'`]kn_(?!(?:search|is_tombstoned)["'`])[a-z_]+["'`]/.test(src);
       });
     check(6, "KN-WRITERS", "Only packages/jobs/src/ingest writes the shared Knowledge Network; screens only search it", writers.length === 0, "fail", writers.join("; "));
   }

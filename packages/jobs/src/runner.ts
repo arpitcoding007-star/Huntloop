@@ -268,6 +268,10 @@ const SWEEPERS: ReadonlySet<JobName> = new Set<JobName>([
      discovery created. Spends nothing; at most 50 per tick, oldest first,
      and `resolve_entity` stamps each one so it is asked once. */
   "schedule_resolutions",
+  /* 0105: Reveal Work Email. Spends only through enrich_person, which checks
+     the workspace's quota and provider budget itself; at most 25 reveals per
+     tick, each stamped so it is queued once. */
+  "schedule_reveals",
   /* FLOW-002: a hot verdict whose newest trigger is past the 90-day window
      becomes warm, with the reason recorded. No model call, no spend; at most
      200 rows read per tick, and a person's own priority is never touched. */

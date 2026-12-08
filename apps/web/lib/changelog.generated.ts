@@ -13,6 +13,27 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "**Decide, purpose by purpose, what Huntloop may share about you.** Settings → Your data & visibility shows what others would see of you and lists 15 separate permissions, each with its own on/off switch, scope (only you, people you work with, the whole network) and fields. They cover being findable, sharing a work email or business phone on request, matchmaking, introductions, contributing to the shared record, and the company-level equivalents for admins. Every change is recorded in a history you can read, takes effect at once, and withdrawing email sharing also removes the copies already given out. The page also lets you download all of your data. Needs database update 0105.",
+          "**Add your addresses and prove they are yours.** Each address is classed as work, business-designated, personal, company, or the phone equivalents. Personal ones are never shared, and a Gmail address cannot pass as a work address. The address you sign in with counts as confirmed; any other is confirmed by a six-digit code that the engine emails (a session never sees it). Removing an address can also block it from ever surfacing again. Phones cannot be confirmed yet.",
+          "**Reveal work email on a person's page.** Huntloop tries your workspace's records first, then a Huntloop member who has chosen to share their confirmed address with you, and otherwise queues a lookup: the company's own website (off for now), then your data provider, then verification. Each address shows where it came from, with the page it was published on or the provider that returned it. The company's role addresses are offered as alternatives. People who came from an Exchange introduction cannot be revealed, and there is a limit of 200 a day per person."
+        ]
+      },
+      {
+        "title": "Changed",
+        "entries": [
+          "**The matchmaking switch on your profile is now one of these permissions,** recorded with its history. It reads and writes the same way as before.",
+          "**Data bought from a provider stays in the workspace that paid for it.** Every provider's terms are marked as not yet reviewed, so nothing licensed is copied to another workspace or to the shared record."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.13.0",
     "date": "2026-12-08",
     "sections": [

@@ -26,13 +26,32 @@
  * "everybody does it".
  */
 import { isPlaceholderEmail } from "@huntloop/db/contact";
-import { ProviderRefused, matchPerson, verifyEmail } from "@huntloop/providers";
+import { findPublishedAddress } from "@huntloop/db/consent";
+import { ProviderRefused, licenceFor, matchPerson, verifyEmail } from "@huntloop/providers";
 import { OrgScope, embedded } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 import { refusesExchange } from "../firewall.ts";
+import { readSite } from "../web/site.ts";
+import { databaseSiteCache } from "../web/site-cache.ts";
 
 export interface EnrichPayload {
   personId: string;
+  /** Set when a person asked for the address (Reveal Work Email, 0105). */
+  revealId?: string;
+}
+
+/**
+ * 0105 · the order of the reveal waterfall's engine half:
+ *   1. the company's own about/team/contact pages (when
+ *      `HUNTLOOP_REVEAL_PUBLIC_SITE=on`): an address printed there for this
+ *      person, kept with the page and the words around it. No provider is paid;
+ *   2. a licensed provider through the provider seam, kept in this workspace
+ *      only, stamped with its provider (packages/providers/src/licence.ts).
+ * Every candidate is dropped if it is tombstoned (a person asked never to be
+ * surfaced again) or on this workspace's do-not-contact list.
+ */
+export function publicSiteRevealEnabled(): boolean {
+  return process.env.HUNTLOOP_REVEAL_PUBLIC_SITE?.trim().toLowerCase() === "on";
 }
 
 export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
@@ -59,7 +78,33 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
   if (companyRefused) return companyRefused;
   const domain = String(company?.canonical_domain ?? "");
   if (!domain) {
+    await settleReveals(scope, personId, "not_found", "the company has no domain");
     return { ok: false, permanent: true, error: "enrich_person: the company has no domain." };
+  }
+
+  const provenance = await hasProvenanceColumns(scope);
+
+  /* 1. The company's own pages: free, and evidence-backed. */
+  if (publicSiteRevealEnabled() && person.first_name && person.last_name) {
+    const published = await publishedAddress(domain, String(person.first_name), String(person.last_name));
+    if (published && !(await blocked(scope, published.email))) {
+      const { error: upsertError } = await scope.upsert(
+        "contact_points",
+        {
+          person_id: personId,
+          kind: "email",
+          value: published.email,
+          verification_status: "unverified",
+          provider: "own_site",
+          ...(provenance ? { source_class: "public_site", evidence_url: published.url, evidence_quote: published.quote } : {}),
+        },
+        { onConflict: "org_id,kind,value" },
+      );
+      if (!upsertError) {
+        await settleReveals(scope, personId, "public_site", `printed on ${published.url}`.slice(0, 200));
+        return { ok: true, result: { found: 1, stored: 1, provider: "own_site", credits: 0 } };
+      }
+    }
   }
 
   const quota = await scope.rpc("check_quota_internal", {
@@ -70,6 +115,7 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
     | { allowed?: boolean; used?: number; quota?: number | null }
     | undefined;
   if (quotaRow && quotaRow.allowed === false) {
+    await settleReveals(scope, personId, "limited", "the workspace's monthly enrichment allowance is used up");
     return {
       ok: true,
       result: {
@@ -97,16 +143,22 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
     });
   } catch (e) {
     if (e instanceof ProviderRefused) {
+      await settleReveals(scope, personId, "not_found", `no licensed provider answered (${e.meta.refusal})`);
       return { ok: true, result: { skipped: e.meta.refusal, detail: e.meta.error } };
     }
     throw e;
   }
 
   const provider = match.meta.provider;
-  const candidates = (match.data?.contacts ?? []).filter(
+  const licence = licenceFor(provider);
+  const candidates = [];
+  for (const c of match.data?.contacts ?? []) {
     // PROV-004: a locked placeholder is not an address.
-    (c) => !(c.kind === "email" && isPlaceholderEmail(c.value)),
-  );
+    if (c.kind === "email" && isPlaceholderEmail(c.value)) continue;
+    // 0105: a person who asked never to be surfaced again stays that way, whoever sells the address.
+    if (c.kind === "email" && (await tombstoned(scope, c.value))) continue;
+    candidates.push(c);
+  }
 
   if (candidates.length === 0) {
     /* Recorded as an answer, not as nothing — "we looked and found nothing"
@@ -122,6 +174,7 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
       cost_cents: 0,
     });
     await countEnrichment(scope, match.meta.outcome);
+    await settleReveals(scope, personId, "not_found", `${provider} had no address for this person`);
     return { ok: true, result: { found: 0, provider, credits: match.meta.credits } };
   }
 
@@ -189,6 +242,8 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
         confidence: candidate.confidence,
         provider,
         ...(verifiedAt ? { verified_at: verifiedAt } : {}),
+        /* 0105: a licensed answer stays in this workspace, stamped with whose terms it is held under. */
+        ...(provenance ? { source_class: "licensed", licence: licence.provider } : {}),
       },
       { onConflict: "org_id,kind,value" },
     );
@@ -196,8 +251,62 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
   }
 
   await countEnrichment(scope, match.meta.outcome);
+  const gotEmail = candidates.some((c) => c.kind === "email");
+  await settleReveals(
+    scope,
+    personId,
+    gotEmail && stored > 0 ? "licensed" : "not_found",
+    `${provider}${match.meta.outcome === "cache_hit" ? " (cached answer)" : ""}: ${match.meta.credits ?? 0} credit(s)`,
+  );
 
   return { ok: true, result: { found: candidates.length, stored, verified, provider, credits: match.meta.credits } };
+}
+
+/* ── 0105 helpers ──────────────────────────────────────────────────────── */
+
+let provenanceApplied: boolean | null = null;
+
+/** Whether 0105's provenance columns exist. Probed once per process; a failed probe is retried next time. */
+async function hasProvenanceColumns(scope: OrgScope): Promise<boolean> {
+  if (provenanceApplied !== null) return provenanceApplied;
+  const { data, error } = await scope.rpc("migration_0105_applied");
+  if (error || data !== true) return false;
+  /* Only "applied" is cached: the answer flips once, from no to yes. */
+  provenanceApplied = true;
+  return true;
+}
+
+/** Closes every pending reveal for this person in this workspace. A no-op before 0105. */
+async function settleReveals(scope: OrgScope, personId: string, outcome: string, detail: string): Promise<void> {
+  if (!(await hasProvenanceColumns(scope))) return;
+  await scope
+    .update("contact_reveals", { outcome, detail: detail.slice(0, 200), finished_at: new Date().toISOString() })
+    .eq("person_id", personId)
+    .eq("outcome", "pending");
+}
+
+async function tombstoned(scope: OrgScope, email: string): Promise<boolean> {
+  const { data, error } = await scope.rpc("kn_is_tombstoned", { p_scheme: "email", p_value: email.toLowerCase() });
+  return !error && data === true;
+}
+
+/** Tombstoned, or on this workspace's do-not-contact list. */
+async function blocked(scope: OrgScope, email: string): Promise<boolean> {
+  return (await tombstoned(scope, email)) || (await suppressed(scope, email));
+}
+
+/** An address for this person printed on the company's own about, team or contact pages. */
+async function publishedAddress(domain: string, first: string, last: string): Promise<{ email: string; quote: string; url: string } | null> {
+  try {
+    const site = await readSite(domain, { want: ["about", "contact"], maxPages: 3, cache: databaseSiteCache });
+    for (const page of site.pages) {
+      const hit = findPublishedAddress(page.markdown, domain, first, last);
+      if (hit) return { ...hit, url: page.url };
+    }
+  } catch {
+    /* An unreadable site is not an answer; the licensed step decides. */
+  }
+  return null;
 }
 
 /**

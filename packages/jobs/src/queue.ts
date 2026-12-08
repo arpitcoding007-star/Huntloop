@@ -77,6 +77,8 @@ export type JobName =
   | "schedule_signal_fetches"
   /* FLOW-003 (0099): the duplicate check for companies no discovery run created. */
   | "schedule_resolutions"
+  /* 0105: pending Reveal Work Email requests become enrich_person jobs. */
+  | "schedule_reveals"
   /* FLOW-002: a hot verdict whose newest trigger is past the window becomes warm. */
   | "age_priorities"
   | "fetch_company_signals"
