@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.15.0] – 2026-12-08
+
 ### Added
 - **A day and night button in the rail.** Under Settings, at the bottom of the desktop rail, one click switches between light and dark, and the choice is remembered like the one in the account menu.
 - **Choose who can find you while setting up.** The second onboarding screen now has a "Who can find you" card: being found in member search, matchmaking, introduction requests and product news, each off until you turn it on, in the same words the permission history records. A second pass through onboarding starts from what you already chose, so it never quietly switches anything off. Sharing a work email still waits for a confirmed address, in Settings.
