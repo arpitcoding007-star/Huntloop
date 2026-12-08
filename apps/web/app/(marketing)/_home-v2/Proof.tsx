@@ -1,11 +1,21 @@
 import { ExternalLink } from "lucide-react";
 import { ClaimBadge } from "@huntloop/ui";
+import { CursorTour, type TourStep } from "./CursorTour";
 
 /**
- * Proof (PLAN.md §3.2): a still copy of the product's why-now card. A fact
- * carries its source; the guess says it is one. Nothing here is clickable,
- * so nothing here looks it.
+ * Proof (PLAN.md §3.2): a copy of the product's why-now card. A fact
+ * carries its source; the guess says it is one. Nothing here is clickable;
+ * a pointer shows how it is read instead (CursorTour): it rests on the
+ * first fact, opens its source, reads the second, and points at the guess,
+ * which says what it rests on.
  */
+const TOUR: TourStep[] = [
+  { name: "r1", to: ".pf-l li:nth-child(1)", at: [0.3, 0.55], ms: 1500 },
+  { name: "x1", to: ".pf-l li:nth-child(1) .pf-x", ms: 1500, click: true },
+  { name: "r2", to: ".pf-l li:nth-child(2)", at: [0.3, 0.55], ms: 1600 },
+  { name: "inf", to: ".pf-inf", at: [0.4, 0.6], ms: 2600 },
+  { name: "", ms: 1400 },
+];
 const FACTS = [
   ["First finance hire, posted", "Careers page · 3 days ago"],
   ["Month-end on spreadsheets", "Job post, line 14"],
@@ -22,6 +32,7 @@ export function Proof() {
           </h2>
           <p className="lead">A fact has a source. A guess says it is one.</p>
         </div>
+        <CursorTour steps={TOUR}>
         <figure className="v3card v3pad" aria-label="An example reason, with its evidence">
           <p className="v3eye">
             <span className="v3tone" data-tone="hot">
@@ -33,7 +44,12 @@ export function Proof() {
           <p className="pf-t">Hiring its first Head of Finance</p>
           <p className="pf-b">
             Month-end still runs on spreadsheets, and the new hire will be asked to fix it.{" "}
-            <ClaimBadge kind="inference" size="md" className="ml-1 align-middle" />
+            <span className="pf-inf">
+              <ClaimBadge kind="inference" size="md" className="ml-1 align-middle" />
+              <span aria-hidden className="pf-tip">
+                A guess, from the two facts below
+              </span>
+            </span>
           </p>
           <ul className="pf-l">
             {FACTS.map(([what, source]) => (
@@ -46,6 +62,7 @@ export function Proof() {
             ))}
           </ul>
         </figure>
+        </CursorTour>
       </div>
     </section>
   );

@@ -294,7 +294,7 @@ The page is `_home-v2/HomeV2.tsx` (plan: `design/mockups/landing/PLAN.md`, built
 | **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href |
 | See it work | → `#problem` |
 | *Dev: open onboarded workspace* | Dev builds only → `GET /dev/onboarded` |
-| The loop (picture, no controls) | Six forward stages (Discover … Track), the learning engine under them (outlined in blue), outcomes down from Reach out and Track, better decisions back up the two blue lines to Discover and Qualify. Each stage glows as the turn reaches it, the engine glows while it learns, and each time a decision lands on Qualify the company card above it shows the next company, reason and score (`LeadCard.tsx`). The picture zooms to fit the frame's width and the screen's height (`FitZoom.tsx`); below 1024px it becomes a column with no lines |
+| The loop (picture, no controls) | Six forward stages (Discover … Track), the learning engine under them (outlined in blue), outcomes down from Reach out and Track, better decisions back up the two blue lines to Discover and Qualify. Each stage glows as the turn reaches it, the engine glows while it learns, and each time a decision lands on Qualify the company card above it shows the next company, reason and score (`LeadCard.tsx`). The picture always spans the frame (`LoopFlow.tsx`): the screen's height under the headline sets the zoom, and the width then sets how wide the diagram is drawn, so on a short screen the stages grow wider rather than the picture shrinking. Every section and the footer share the header's frame (1328px, 44px in from each side, 16px on a phone); below 1024px it becomes a column with no lines |
 
 The self-playing tour and the separate loop section were retired on 9 Dec 2026 (owner: "we can use this and remove the last loop section").
 
@@ -302,7 +302,7 @@ The self-playing tour and the separate loop section were retired on 9 Dec 2026 (
 "From everyone to the few with a reason": 1,000 companies in your market, 80 that fit, 6 with a reason this week, as dots. In motion (10s a turn, on screen only): a scan crosses the market and lights the dots it passes, six hop into the fit grid, which fills in as they land, and those six fly on to the last column, each flaring as it arrives. The second and third columns wait as faint ghosts while the scan runs.
 
 #### 3 · Proof (`#proof`) · 4 · Approval (`#approve`)
-A why-now card with its facts, sources and an inference marked as one; then a draft written from two facts, waiting for you. The draft's buttons are a picture: nothing in it takes focus.
+A why-now card with its facts, sources and an inference marked as one; then a draft written from two facts, waiting for you. The draft's buttons are a picture: nothing in it takes focus. A pointer shows each card in use (`CursorTour.tsx`, on screen only, never with reduced motion, hidden from assistive tech): on Proof it lifts the first fact, opens its source, reads the second and points at the inference, which shows "A guess, from the two facts below"; on Approval it highlights the line taken from the evidence, then "Written from 2 facts", then presses Approve and send, which turns green and says Sent.
 
 #### 5 · What it does (`#features`)
 Six groups: Find, Prove, Reach, Work, Learn, Trust. The Exchange says "soon"; while live services are off, a note says research and sending are not switched on yet.

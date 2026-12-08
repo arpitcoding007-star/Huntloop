@@ -26,9 +26,18 @@
   main > section.v3 {
     min-height: var(--scr);
   }
+  /* The header's frame (SITE_FRAME, SiteChrome.tsx): 1328px wide, 44px
+     in from each side (16px on a phone), so every section's edges sit
+     under the logo and the last button (owner, 9 Dec 2026: "everything
+     looks misaligned"). */
   main > section.v3 > .f {
-    max-width: 1520px;
-    padding-inline: clamp(20px, 6.6vw, 96px);
+    max-width: 1328px;
+    padding-inline: 44px;
+  }
+  @media (max-width: 699px) {
+    main > section.v3 > .f {
+      padding-inline: 16px;
+    }
   }
 
   /* ── Headings: the title, the lead under it ── */
@@ -581,7 +590,7 @@
 
   /* ── Narrower desktops: the diagram steps down as one piece, to the
         frame's width (the screen less its two margins of 6.6vw). With
-        script, FitZoom.tsx sets the exact zoom for the width and the
+        script, LoopFlow.tsx sets the exact zoom for the width and the
         height instead. ── */
   @media (max-width: 1439px) {
     .lh-zoom {
@@ -1090,8 +1099,7 @@
    behind it is the hero's ground too, so an overscroll past the footer
    shows no other colour. */
 .hm.v3p footer .hl-foot-frame {
-  max-width: 1520px;
-  padding-inline: clamp(20px, 6.6vw, 96px);
+  max-width: 1328px;
 }
 html[data-theme="dark"]:has(.hm.v3p),
 html[data-theme="dark"]:has(.hm.v3p) body {
@@ -1182,4 +1190,138 @@ html[data-theme="light"]:has(.hm.v3p) body {
       font-size: 13px;
     }
   }
+}
+
+/* ── A pointer that shows how the Proof and Approval cards are used
+   (CursorTour.tsx; owner, 9 Dec 2026: "make these 2 animated with
+   cursors"). The tour sets `data-step` on `.ct`; each step lights what the
+   pointer is on. With no script or reduced motion there is no tour and the
+   cards are still. ── */
+.ct {
+  position: relative;
+}
+.ct-ptr {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(92%, 104%);
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35));
+  transition:
+    transform 700ms cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 300ms ease;
+}
+.ct-ptr svg {
+  display: block;
+  transform-origin: 5px 3px;
+  transition: scale 120ms ease;
+}
+.ct-ptr[data-on="1"] {
+  opacity: 1;
+}
+.ct-ptr[data-press] svg {
+  scale: 0.82;
+}
+/* A ring where it presses. */
+.ct-ptr::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--hl-brand-vivid);
+  opacity: 0;
+  scale: 0.4;
+}
+.ct-ptr[data-press]::after {
+  animation: ct-ring 520ms ease-out;
+}
+@keyframes ct-ring {
+  0% { opacity: 0.9; scale: 0.4; }
+  100% { opacity: 0; scale: 1.3; }
+}
+
+/* Proof: the row under the pointer lifts; its source opens; the guess explains itself. */
+.ct .pf-l li {
+  transition: box-shadow 220ms ease, background-color 220ms ease;
+}
+.ct[data-step="r1"] .pf-l li:nth-child(1),
+.ct[data-step="x1"] .pf-l li:nth-child(1),
+.ct[data-step="r2"] .pf-l li:nth-child(2) {
+  background: var(--hl-raised);
+  box-shadow: var(--hl-shadow-raised);
+}
+.ct .pf-x {
+  transition: color 160ms ease;
+}
+.ct[data-step="x1"] .pf-l li:nth-child(1) .pf-x {
+  color: var(--hl-brand-text);
+}
+.pf-inf {
+  position: relative;
+  display: inline-block;
+}
+.pf-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 4px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--hl-text);
+  color: var(--hl-surface);
+  font-size: 12.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, translate 200ms ease;
+}
+.ct[data-step="inf"] .pf-tip {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* Approval: the line taken from the evidence lights, then what it was
+   written from, then the button is pressed and says Sent. */
+.ap-m {
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  transition: background-color 240ms ease, box-shadow 240ms ease;
+}
+.ct[data-step="read"] .ap-m,
+.ct[data-step="chip"] .ap-m {
+  background: var(--hl-ai-surface, rgb(139 92 246 / 0.16));
+  box-shadow: 0 0 0 2px var(--hl-ai-surface, rgb(139 92 246 / 0.16));
+}
+.ct .ap-n {
+  border-radius: 8px;
+  transition: box-shadow 220ms ease;
+}
+.ct[data-step="chip"] .ap-n {
+  box-shadow: 0 0 0 6px var(--hl-ai-surface, rgb(139 92 246 / 0.16));
+}
+.ct .ap-go {
+  transition: filter 160ms ease, background-color 240ms ease, scale 120ms ease;
+}
+.ct[data-step="hover"] .ap-go {
+  filter: brightness(1.12);
+}
+.ap-ok {
+  display: none;
+}
+.ct[data-step="sent"] .ap-go {
+  background: #1f8a55;
+  color: #fff;
+}
+.ct[data-step="sent"] .ap-l {
+  display: none;
+}
+.ct[data-step="sent"] .ap-ok {
+  display: inline;
 }

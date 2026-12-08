@@ -242,12 +242,19 @@ export function Sidebar({
 
   const panelVisible = panelOpen && hasPanel(shown);
 
-  /* The rail's selection is one liquid tile that flows between icons,
-     across both capsules (utils/liquid.ts). */
+  /* The rail's selection is a liquid tile that flows between icons
+     (utils/liquid.ts), one per capsule: it never leaves its capsule to
+     cross the gap (owner, 9 Dec 2026: "the animation shall not bounce to
+     the bottom dock, the docks shall have everything inside them"). Moving
+     to the other capsule, it appears where it lands. */
   const railRef = useRef<HTMLDivElement>(null);
+  const railTopRef = useRef<HTMLDivElement>(null);
   const railThumbRef = useRef<HTMLSpanElement>(null);
   const railListRef = useRef<HTMLUListElement>(null);
-  useLiquidThumb(railRef, railThumbRef, "y", shown?.id ?? null, [railListRef]);
+  const railFootRef = useRef<HTMLDivElement>(null);
+  const railFootThumbRef = useRef<HTMLSpanElement>(null);
+  useLiquidThumb(railTopRef, railThumbRef, "y", shown?.id ?? null, [railListRef]);
+  useLiquidThumb(railFootRef, railFootThumbRef, "y", shown?.id ?? null);
 
   /* ── Peek ───────────────────────────────────────────────────────────────
      With the panel hidden (collapsed, or a page with no panel), resting the
@@ -424,24 +431,38 @@ export function Sidebar({
           {/* From lg the rail is two capsules, as in the reference: the
               sections up top, hugging their content, and the footer
               (settings, the panel toggle) as its own capsule at the foot. */}
-          <span
-            ref={railThumbRef}
-            aria-hidden
-            data-axis="y"
-            className="hl-liquid rounded-md bg-nav-active lg:rounded-tile lg:bg-raised lg:shadow-raised"
-          />
-          <ul
-            ref={railListRef}
-            className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:flex-none lg:gap-1.5 lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:bg-slab lg:shadow-slab lg:py-2"
-            /* The rail scrolls only on very short windows, and a scrollbar
-               would eat a third of its width when it does. */
-            style={{ scrollbarWidth: "none" }}
+          <div
+            ref={railTopRef}
+            className="relative flex min-h-0 w-full flex-1 flex-col lg:flex-none lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:bg-slab lg:shadow-slab"
           >
-            {sections.map(renderRail)}
-          </ul>
+            <span
+              ref={railThumbRef}
+              aria-hidden
+              data-axis="y"
+              className="hl-liquid rounded-md bg-nav-active lg:rounded-tile lg:bg-raised lg:shadow-raised"
+            />
+            <ul
+              ref={railListRef}
+              className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-x-hidden overflow-y-auto overscroll-contain pt-2.5 pb-2 lg:gap-1.5 lg:py-2"
+              /* The rail scrolls only on very short windows, and a scrollbar
+                 would eat a third of its width when it does. */
+              style={{ scrollbarWidth: "none" }}
+            >
+              {sections.map(renderRail)}
+            </ul>
+          </div>
           <span aria-hidden className="max-lg:hidden flex-1" />
           {(footerSections.length > 0 || railFooter) && (
-            <div className="flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:bg-slab lg:shadow-slab lg:py-2">
+            <div
+              ref={railFootRef}
+              className="relative flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:bg-slab lg:shadow-slab lg:py-2"
+            >
+              <span
+                ref={railFootThumbRef}
+                aria-hidden
+                data-axis="y"
+                className="hl-liquid rounded-md bg-nav-active lg:rounded-tile lg:bg-raised lg:shadow-raised"
+              />
               <span aria-hidden className="mb-1 block h-px w-8 bg-line-subtle lg:hidden" />
               {footerSections.length > 0 && (
                 <ul className="flex w-full flex-col items-center gap-0.5">
