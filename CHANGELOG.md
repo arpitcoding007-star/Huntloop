@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.13.0] – 2026-12-08
+
 ### Added
 - **Keep hand-picked lists of people.** Contacts → Saved lists now makes lists of people, shared with the workspace ("Speakers at SaaStr"). Each list has its own page with everyone on it and a way to take someone off; a person's page shows the lists they are on and adds them to another. Deleting a list is its owner's or an admin's, and leaves the people untouched. Built on the lists tables that update 0086 already put in place; saved filters stay where they were, on Opportunities and Companies.
 - **Write instructions the assistant follows in every answer.** Learn → AI Assistant → Preferences & instructions now has a box for your own standing instructions ("Answer in bullet points"), private to you, and, for admins, one for the whole workspace. The assistant reads yours first, then the workspace's, then what it has learned about you. The page used to say this would arrive with a database update; that update (0087) was already applied.
