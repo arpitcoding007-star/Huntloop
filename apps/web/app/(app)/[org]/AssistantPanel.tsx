@@ -119,10 +119,14 @@ export function AssistantPanel({
   const expandHref = `/${org}/assistant${data?.conversationId ? `?c=${data.conversationId}` : "?c=new"}`;
 
   return (
+    /* The chat wears dark mode in both themes, like the rail (owner, 9 Dec
+       2026): data-theme scopes the dark tokens to it, and text-fg sets its
+       own text colour rather than inheriting the page's. */
     <aside
+      data-theme="dark"
       aria-label="AI Assistant"
       style={{ ["--hl-assistant-w" as string]: `${width}px` }}
-      className="fixed inset-0 z-(--hl-z-drawer) flex flex-col bg-panel lg:relative lg:inset-auto lg:my-2 lg:mr-2 lg:w-(--hl-assistant-w) lg:shrink-0 lg:rounded-xl lg:bg-slab lg:shadow-slab lg:[--hl-canvas:var(--hl-slab)] print:hidden"
+      className="fixed inset-0 z-(--hl-z-drawer) flex flex-col bg-panel text-fg lg:relative lg:inset-auto lg:my-2 lg:mr-2 lg:w-(--hl-assistant-w) lg:shrink-0 lg:rounded-xl lg:bg-slab lg:shadow-slab lg:[--hl-canvas:var(--hl-slab)] print:hidden"
     >
       {/* A button so it is reachable and announced; arrow keys resize. */}
       <button
