@@ -47,6 +47,17 @@ const PRIORITY_TEXT: Record<(typeof PRIORITIES)[number], string> = {
   ignore: "text-ignore",
 };
 
+/* Each tile wears its priority's tone, as a tinted surface with a thin edge
+   of the same tone (owner, 9 Dec 2026: "make the modals coloured as per the
+   hot, warm, and other"). Ignore stays neutral, and so does any tile with
+   nothing in it, so a colour always means something is waiting. */
+const PRIORITY_TILE: Record<(typeof PRIORITIES)[number], string> = {
+  hot: "bg-hot-surface ring-1 ring-inset ring-hot-border hover:bg-hot-surface",
+  warm: "bg-warm-surface ring-1 ring-inset ring-warm-border hover:bg-warm-surface",
+  watch: "bg-watch-surface ring-1 ring-inset ring-watch-border hover:bg-watch-surface",
+  ignore: "bg-well hover:bg-surface-hover",
+};
+
 /** The score's band, in the same steps and colours as ScorePill. */
 function band(score: number): { word: string; className: string } {
   if (score >= 90) return { word: "Exceptional", className: "text-[var(--hl-score-excellent-text)]" };
@@ -123,7 +134,7 @@ export function HomeFocus({
               <Link
                 href={`/${org}/opportunities?priority=${p}`}
                 aria-label={`${counts[p]} ${PRIORITY_WORD[p]}, open the list`}
-                className="hl-focusable flex min-h-16 flex-col justify-center gap-0.5 rounded-md bg-well px-3 py-2 transition-[background-color,box-shadow] duration-(--hl-duration-fast) hover:bg-surface-hover hover:shadow-raised active:shadow-inset"
+                className={`hl-focusable flex min-h-16 flex-col justify-center gap-0.5 rounded-md px-3 py-2 transition-[background-color,box-shadow,filter] duration-(--hl-duration-fast) hover:shadow-raised hover:brightness-[1.08] active:shadow-inset ${counts[p] > 0 ? PRIORITY_TILE[p] : "bg-well hover:bg-surface-hover"}`}
               >
                 <span className="hl-tabular text-xl leading-7 font-normal text-fg">{counts[p]}</span>
                 <span className={`inline-flex items-center gap-1.5 truncate text-caption font-medium ${PRIORITY_TEXT[p]}`}>
