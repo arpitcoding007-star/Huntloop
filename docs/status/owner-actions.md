@@ -11,7 +11,7 @@ description: >-
 The code cannot do any of these: each needs a key, a setting outside the
 repository, money, a lawyer or a product decision. Everything code alone could
 do has been done or is listed in the master-loop tracker. Production on
-8 Dec 2026 (`/api/health`): version 0.12.0, schema complete through 0104, `ok:false`, no cron secret, no Inngest, no
+8 Dec 2026 (`/api/health`): version 0.13.0, schema complete through 0104, `ok:false`, no cron secret, no Inngest, no
 AI, data, mail or monitoring keys, credential encryption off, the engine has
 never run.
 
