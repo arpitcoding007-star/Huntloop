@@ -12,6 +12,10 @@ ship from.
 
 ### Changed
 - **A new home page.** The hero shows how Huntloop works as one picture: the six stages, the learning engine under them, and the lines that carry what it learns back to Discover and Qualify, moving by itself, with the company it found called out above. Below it, one screen each: from a market of a thousand to the six with a reason, a why-now card with its sources, a draft that waits for you, everything Huntloop does in six groups, who it connects (and that consumer selling is not covered), questions, and a closing. Every company and number on it is an example, and it says so. Motion runs only on screen and never with reduced motion.
+- **The AI Assistant button is blue.** The button at the top right is solid Huntloop blue with white words, and its star slowly turns through a soft gradient (still with reduced motion).
+- **The rail, the AI Assistant panel and the phone header follow the theme:** white in light mode, dark in dark mode, with the section you are in still its icon in Huntloop blue. With the side panel closed, no line is drawn beside the rail.
+- **Home's Why now card has a thin blue outline,** so the card the screen is about stands out from the others.
+- **Home's priority tiles wear their tone:** Hot, Warm and Watch tiles are tinted red, amber and teal when they have something in them; Ignore and empty tiles stay plain.
 - **The home page's light mode** is a soft near-white with clearly edged cards, and the site is dark until a visitor picks light.
 
 ## [0.15.0] – 2026-12-08

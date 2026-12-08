@@ -447,11 +447,16 @@ export function OrgShell({
                 aria-keyshortcuts="Meta+J Control+J"
                 title="AI Assistant (⌘J)"
                 className={[
-                  "hl-focusable mr-1 inline-flex h-8 max-sm:hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-3 text-ui font-medium transition-[background-color,box-shadow] duration-(--hl-duration-fast)",
-                  askOpen ? "bg-brand-surface text-brand-text ring-1 ring-brand-border" : "bg-brand-surface text-brand-text ring-1 ring-brand-border/60 hover:ring-brand-border",
+                  /* Solid Huntloop blue, white words, and the star turning
+                     through light colours, the dock key's hl-ai-flow (owner,
+                     9 Dec 2026: "make the ai assistant color blue, the ai logo
+                     with gradient animating"). Open, it sits a step deeper. */
+                  "hl-focusable mr-1 inline-flex h-8 max-sm:hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-3 text-ui font-semibold text-(--hl-btn-primary-ink) transition-[background-color,box-shadow] duration-(--hl-duration-fast)",
+                  "[--hl-dock-ai-1:#ffffff] [--hl-dock-ai-2:#c4d5ff] [--hl-dock-ai-3:#ffc9ec]",
+                  askOpen ? "bg-(--hl-btn-primary-active)" : "bg-(--hl-btn-primary) hover:bg-(--hl-btn-primary-hover)",
                 ].join(" ")}
               >
-                <AssistantIcon aria-hidden className="size-3.5" />
+                <AssistantIcon aria-hidden className="hl-ai-flow size-4" strokeWidth={2} />
                 <span className="max-sm:sr-only">AI Assistant</span>
               </button>
             )}

@@ -190,7 +190,10 @@ export function HomeFocus({
         </ul>
       </Card>
 
-      <Card id="home-why-now" aria-live="polite" className="flex min-w-0 flex-col px-5 pt-2.5 pb-5 @2xl:px-6 @2xl:pt-3.5 @2xl:pb-6">
+      {/* The card this screen is about wears a hairline of Huntloop blue
+          (owner, 9 Dec 2026: "make the important things modal outline with
+          hairline blue color"). */}
+      <Card id="home-why-now" aria-live="polite" className="ring-1 ring-inset ring-brand-vivid flex min-w-0 flex-col px-5 pt-2.5 pb-5 @2xl:px-6 @2xl:pt-3.5 @2xl:pb-6">
         <div className="flex min-h-8 items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-fg">Why now</h2>
           {selected && (

@@ -536,7 +536,7 @@ export default async function DashboardPage({
         */}
         <div className="mt-4 flex flex-wrap gap-2 empty:hidden">
           {data.triggersLastDay > 0 && (
-            <span className="inline-flex h-8 items-center gap-2 rounded-md border border-warning-border bg-warning-surface px-3 text-ui text-warning-text">
+            <span className="inline-flex h-8 items-center gap-2 rounded-control border border-warning-border bg-warning-surface px-3 text-ui text-warning-text">
               <Zap className="size-3.5" strokeWidth={1.75} />
               {data.triggersLastDay} new{" "}
               {data.triggersLastDay === 1 ? "trigger" : "triggers"} in the last 24h
@@ -545,7 +545,7 @@ export default async function DashboardPage({
           {data.awaitingReview > 0 && (
             <Link
               href={`/${org}/opportunities`}
-              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-ui text-brand-text pointer-coarse:h-11 transition-colors duration-(--hl-duration-fast) hover:border-brand"
+              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-control border border-brand-border bg-brand-surface px-3 text-ui text-brand-text pointer-coarse:h-11 transition-colors duration-(--hl-duration-fast) hover:border-brand"
             >
               <AssistantIcon className="size-3.5" strokeWidth={1.75} />
               {data.awaitingReview}{" "}
