@@ -31,14 +31,15 @@ export const SITE_FRAME = "mx-auto w-full max-w-[1328px] px-4 min-[700px]:px-11"
 /** The one call to action, word for word, on every page. */
 export const CREATE = "Create a workspace";
 
-/** A home page section the header and footer link to. */
+/** A home page section the header and footer link to, or (a path) a page of its own. */
 export type SiteSection = { readonly hash: string; readonly label: string };
 
 const SECTIONS: readonly SiteSection[] = [
-  { hash: "#how", label: "How it works" },
-  { hash: "#features", label: "Why Huntloop" },
-  { hash: "#for", label: "Who it's for" },
+  { hash: "#problem", label: "How it works" },
+  { hash: "#features", label: "What it does" },
   { hash: "#faq", label: "FAQ" },
+  /* A page of its own since the home page's third pass (8 Dec 2026). */
+  { hash: "/for", label: "Who it's for" },
 ];
 
 /**
@@ -54,7 +55,7 @@ const USE_CASES = [
 ] as const satisfies readonly { slug: UseCase["slug"]; title: string }[];
 
 /** On the home page a section link is an in-page anchor; elsewhere it goes home first. */
-const sectionHref = (home: boolean, hash: string) => (home ? hash : `/${hash}`);
+const sectionHref = (home: boolean, hash: string) => (hash.startsWith("/") ? hash : home ? hash : `/${hash}`);
 
 function Logo({ home }: { home: boolean }) {
   return (
@@ -134,16 +135,15 @@ function FooterColumn({ label, children }: { label: string; children: ReactNode 
 const footerLink = "hl-focusable self-start rounded-sm text-fg-secondary transition-colors hover:text-fg";
 
 /**
- * The footer (owner, 6 Dec 2026: "make it look cool"). A brand-blue light
- * along the top edge, the mark and one line on the left with the "what's
- * new" link the hero used to carry, the link columns on the right, a thin
- * bottom bar, and the wordmark set huge and fading into the ground below.
- * No boxes: rules and type only, so it stays light on a phone.
+ * The footer, in the home page's design (owner, 9 Dec 2026): the hero's
+ * solid ground, no glow and no rules, edges on the sections' edges. The
+ * mark and one line on the left with the "what's new" link, the link
+ * columns on the right, and the wordmark set huge and fading into the ground below.
  */
 export function SiteFooter({ home = false, sections = SECTIONS }: { home?: boolean; sections?: readonly SiteSection[] }) {
   return (
-    <footer className="hl-foot relative overflow-hidden border-t border-line-subtle">
-      <div className={`${SITE_FRAME} relative pt-14 pb-6 sm:pt-16`}>
+    <footer className="hl-foot relative overflow-hidden">
+      <div className={`${SITE_FRAME} hl-foot-frame relative pt-14 pb-6 sm:pt-16`}>
         <div className="grid gap-12 text-ui lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
           <div className="flex max-w-[360px] flex-col items-start gap-5">
             <Logo home={home} />
@@ -212,7 +212,7 @@ export function SiteFooter({ home = false, sections = SECTIONS }: { home?: boole
           </div>
         </div>
 
-        <div className="mt-14 flex items-center justify-between gap-4 border-t border-line-subtle pt-5 text-ui text-fg-muted">
+        <div className="mt-10 flex items-center justify-between gap-4 text-ui text-fg-muted">
           <p>© {new Date().getFullYear()} Huntloop</p>
           {/* The header drops its toggle on phones; this one is always there. */}
           <ThemeToggle />

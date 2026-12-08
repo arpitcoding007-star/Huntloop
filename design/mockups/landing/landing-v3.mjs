@@ -62,15 +62,6 @@ function funnel(t) {
   </div>`;
 }
 
-const STAGES = [
-  ["Discover", "Companies that fit, from your profile"],
-  ["Research", "Their site, news and hiring, read for you"],
-  ["Qualify", "Scored eight ways, with the working shown"],
-  ["Find people", "The decision makers, and how to reach them"],
-  ["Reach out", "A first message written from the evidence"],
-  ["Track", "Replies, follow-ups and the pipeline"],
-  ["Learn", "What got replies moves up the list"],
-];
 const EVERYTHING = [
   ["Find", ["Discover from your profile", "Research any company from its website", "Import a list", "Watch the sources you choose", "Saved views"]],
   ["Prove", ["A score with its working", "Fact, inference or unknown on every claim", "Evidence with its source and date", "Why now, in one sentence"]],
@@ -79,35 +70,6 @@ const EVERYTHING = [
   ["Learn", ["Learns from every reply", "Changes tested against a held-back group", "An assistant that knows your business"]],
   ["Trust", ["Nothing sends without your approval", "Permissions you set one by one", "Your data stays in your workspace", "Introductions through the Exchange"]],
 ];
-
-const LEARNED = [
-  ["good", "Replies came from companies hiring a finance lead", "Finance hires now rank higher", "Tested against a held-back group, kept", "good"],
-  ["hot", "Two addresses bounced at one company", "Addresses there are verified before sending", "Rule added", "good"],
-  ["muted", "Long first lines went unanswered", "Shorter openings on half of new drafts", "Testing, 2 weeks left", "warm"],
-];
-
-// The loop as a ring: seven stages clockwise from the top, Learn in blue, and the
-// blue arc from Learn back to Discover is the part that makes it a loop.
-function loopRing(t) {
-  const S = 560, c = S / 2, r = 200, n = STAGES.length;
-  const at = (i, rr = r) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [c + rr * Math.cos(a), c + rr * Math.sin(a)]; };
-  const [lx, ly] = at(6), [dx, dy] = at(0);
-  const nodes = STAGES.map(([name], i) => {
-    const [x, y] = at(i), [tx, ty] = at(i, r + 38), learn = i === 6;
-    const anchor = Math.abs(tx - c) < 8 ? "middle" : tx > c ? "start" : "end";
-    return `<circle cx="${x}" cy="${y}" r="${learn ? 9 : 7}" fill="${learn ? t.blue : t.card}" stroke="${learn ? t.blue : t.muted}" stroke-width="2"/>
-      <text x="${tx}" y="${ty + 5}" text-anchor="${anchor}" font-size="15" font-weight="${learn ? 600 : 500}" fill="${learn ? t.fg : t.soft}">${name}</text>`;
-  }).join("");
-  return `<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" style="overflow:visible;font-family:M,system-ui">
-    <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${t.faint}" stroke-width="2"/>
-    <path d="M ${lx} ${ly} A ${r} ${r} 0 0 1 ${dx} ${dy}" fill="none" stroke="${t.blue}" stroke-width="3" stroke-linecap="round"/>
-    <path d="M ${dx - 11} ${dy - 7} L ${dx - 1} ${dy} L ${dx - 11} ${dy + 7}" fill="none" stroke="${t.blue}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    ${nodes}
-    <text x="${c}" y="${c - 6}" text-anchor="middle" font-size="44" font-weight="300" letter-spacing="-1.5" fill="${t.fg}">Week 8</text>
-    <text x="${c}" y="${c + 24}" text-anchor="middle" font-size="14.5" fill="${t.muted}">The eighth turn of your loop,</text>
-    <text x="${c}" y="${c + 44}" text-anchor="middle" font-size="14.5" fill="${t.muted}">built on the seven before it</text>
-  </svg>`;
-}
 
 const FWD = [
   ["Discover", "312 new", '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'],
@@ -265,4 +227,3 @@ for (const th of ["dark", "light"]) {
   await p.close();
 }
 await browser.close();
-console.log("rendered");

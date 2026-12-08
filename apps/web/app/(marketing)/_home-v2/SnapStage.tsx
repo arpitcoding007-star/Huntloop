@@ -14,7 +14,9 @@ export function SnapStage() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const root = document.querySelector<HTMLElement>(".hm.snap");
     if (!root) return;
-    const sections = [...root.querySelectorAll<HTMLElement>("main > section:not(:first-child)")];
+    /* The hero is watched too, only so its loop runs while it is on screen:
+       snap.css reveals only the sections after it. */
+    const sections = [...root.querySelectorAll<HTMLElement>("main > section")];
     const seen = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {

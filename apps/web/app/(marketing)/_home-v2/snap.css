@@ -48,72 +48,6 @@ html:has(.hm.snap) {
     scroll-snap-align: end;
   }
 
-  /* ── Why Huntloop: the stage no longer pins; the benefits take turns ── */
-  #features .fxw {
-    height: auto;
-    margin-top: 0;
-  }
-  /* A floor, not a fixed height: on a short screen the list and the example
-     need more than the screen leaves, and a fixed box let them run out of
-     its bottom (owner, 7 Dec 2026). The box grows instead, and the snap lets
-     the scroll run through a section taller than the screen. */
-  #features .fxk {
-    position: static;
-    height: auto;
-    min-height: min(520px, calc(var(--scr) - 250px));
-  }
-  @media (max-height: 820px) {
-    #features .fxl {
-      gap: 8px;
-    }
-    #features .fxl button {
-      padding-block: 12px;
-    }
-    #features .fxp {
-      padding-block: 16px;
-      gap: 10px;
-    }
-  }
-  #features .fxs {
-    min-height: 0;
-  }
-  #features .tf {
-    margin-top: 10px;
-  }
-  /* Taking turns needs a pause on a wide screen too (WCAG 2.2.2): the
-     phone's button, in the stage's lower left corner. */
-  @media (min-width: 900px) {
-    /* `top: auto`: features.css gives the pinned stage a sticky `top`, which
-       would shift it down once it is merely relative. */
-    #features .fxk {
-      position: relative;
-      top: auto;
-    }
-    #features .fxm {
-      position: absolute;
-      z-index: 2;
-      left: 24px;
-      bottom: 24px;
-      display: block;
-    }
-    #features .fxm p {
-      display: none;
-    }
-    #features .fxz {
-      display: grid;
-      width: 36px;
-      height: 36px;
-      place-items: center;
-      border: 1px solid var(--hl-border-default);
-      border-radius: 8px;
-      background: var(--hl-site-ground);
-      color: var(--hl-text-secondary);
-    }
-    #features .fxz:hover {
-      color: var(--hl-text);
-    }
-  }
-
   @media (max-width: 699px) {
     main > section:not(:first-child) {
       padding-block: 16px;
@@ -128,33 +62,6 @@ html:has(.hm.snap) {
     .hd {
       gap: 14px;
     }
-    #features .fxk {
-      height: auto;
-    }
-    #features .fxp {
-      padding: 8px 0;
-      gap: 8px;
-    }
-    #features .fxm {
-      min-height: 0;
-      padding-bottom: 6px;
-    }
-    #features .hd {
-      margin-bottom: 12px;
-    }
-    #features .tf {
-      margin-top: 4px;
-    }
-    /* Who it's for: the audience and its three points; the starting
-       profile stays on the audience's own page, a tap away. */
-    .aup {
-      min-height: 0;
-      padding-top: 18px;
-      gap: 16px;
-    }
-    .aup-p {
-      display: none;
-    }
     /* Questions: tighter rows. The count line stays: it is also where
        "No answers match" is said. */
     .faq {
@@ -168,66 +75,6 @@ html:has(.hm.snap) {
       margin-bottom: 0;
       font-size: 12.5px;
     }
-  }
-}
-
-/* ── The tour hero, inside one screen: the words above, the window takes
-      whatever is left. ── */
-.hm.snap .hzd {
-  display: flex;
-  flex-direction: column;
-  /* One screen where one screen is enough. On a short one the window keeps
-     the room its scenes need (below) and the hero grows past the fold,
-     rather than cutting off the opened score (owner, 6 Dec 2026). */
-  min-height: var(--scr);
-  overflow: hidden;
-
-  > .hx {
-    flex: none;
-    padding-top: clamp(16px, 4vh, 48px);
-    padding-bottom: clamp(16px, 3.4vh, 40px);
-    gap: clamp(10px, 1.8vh, 18px);
-  }
-  > .hx h1 {
-    font-size: clamp(36px, min(5vw, 7.2vh), 72px);
-  }
-  > .band {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  > .band > .f {
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-  }
-  .tour {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  /* A short screen gives the words less room, so the window keeps the room
-     its tallest scene needs and the hero still fits one screen. */
-  @media (max-height: 820px) {
-    > .hx {
-      padding-top: clamp(6px, 1.2vh, 14px);
-      padding-bottom: clamp(8px, 1.4vh, 14px);
-      gap: clamp(4px, 0.9vh, 8px);
-    }
-    > .hx h1 {
-      font-size: clamp(30px, min(5vw, 5.4vh), 56px);
-    }
-  }
-  .t-win {
-    flex: 1;
-    /* The tallest scene: Evidence opened, with its bars, three sourced facts
-       and the unknown line (about 370px). */
-    min-height: 384px;
-    height: auto;
   }
 }
 
@@ -281,8 +128,7 @@ html:has(.hm.snap) {
     .hm.snap main > section {
       view-timeline: --hm-sec block;
     }
-    .hm.snap main > section > .f,
-    .hm.snap main > section > .band {
+    .hm.snap main > section > .f {
       animation: hm-snap-out linear forwards;
       animation-timeline: --hm-sec;
       animation-range: exit 0% exit 100%;

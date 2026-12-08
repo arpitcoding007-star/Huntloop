@@ -463,11 +463,12 @@ export function Sidebar({
             /* From `lg` the panel is a floating card beside the rail. */
             /* The same sheet as the content slab beside it: same value, same
                radius, same shadow, same top and bottom edges. */
-            "lg:my-2 lg:h-[calc(100%-1rem)] lg:rounded-xl lg:bg-slab lg:shadow-slab",
+            "lg:my-2 lg:h-[calc(100%-1rem)] lg:rounded-xl lg:bg-slab",
             "transition-[width] duration-(--hl-duration-base) ease-out-hl motion-reduce:transition-none",
             panelVisible
-              ? "w-(--hl-sidebar-panel) max-lg:border-r max-lg:border-line-subtle lg:ml-2 lg:w-[calc(var(--hl-sidebar-panel)-0.5rem)]"
-              : "w-0",
+              ? "w-(--hl-sidebar-panel) lg:shadow-slab max-lg:border-r max-lg:border-line-subtle lg:ml-2 lg:w-[calc(var(--hl-sidebar-panel)-0.5rem)]"
+              : /* Closed, it is zero wide but its shadow's ring would still draw a line beside the rail (owner, 9 Dec 2026). */
+                "w-0",
           )}
           aria-hidden={!panelVisible || undefined}
           inert={!panelVisible || undefined}

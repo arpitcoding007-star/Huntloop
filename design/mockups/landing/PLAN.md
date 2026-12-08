@@ -318,3 +318,21 @@ Ask only if they block you. Otherwise use the default.
    linked from the nav (`/for`) and the footer.
 2. **The counts in the forward row** (312, 267, 84, 186, 92, 28) are examples. Default: keep them, under the
    "illustrative" footnote.
+
+## 11. As built (9 Dec 2026)
+
+Built on `main`. Where the owner changed the plan while it was being built:
+
+- **The loop is the hero.** The self-playing tour and the separate loop section are gone; the hero is the
+  headline over the loop (`LoopHero.tsx`, mockup `hero-options.mjs` option C). The learned card went with
+  the loop section. The stages glow in turn, the engine glows while it learns and is outlined in blue all
+  round, and the company card over Qualify shows the next company each time a decision lands there.
+- **No slabs.** Every section sits on one solid ground (dark `#1c1c1c`, light `#f7f7f5`, where cards get a
+  thin edge), still one screen each, still snapping.
+- **The funnel moves.** A scan lights the market's dots, six hop into the fit grid, then fly to the last
+  column; the second and third columns wait as ghosts until their dots arrive (`FunnelMotion.tsx`).
+- **Who it connects** is a section of its own (`Connects.tsx`): B2B, teams, agencies, the Exchange (soon),
+  B2C (not covered), and who sells with it. The footer was restyled to match, with no lines.
+- **Shared tops.** In Proof and Approval the heading and the card share a top edge; the pair is centred.
+- The nav's How it works goes to `#problem`; See it work in the hero does too, and the closing one goes
+  back to the top. Tests: `e2e/home.spec.ts`, `e2e/home-screens.spec.ts` (was `home-tour.spec.ts`).

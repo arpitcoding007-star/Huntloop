@@ -1,0 +1,1185 @@
+/* The home page's third pass (design/mockups/landing/PLAN.md, 8 Dec 2026):
+   every section below the hero is one screen on the hero's own solid
+   ground, and tells its part with one piece of the product. Scoped under
+   .hm.v3p; colours, shadows and radii are packages/ui tokens. Layers:
+   ground, then card (--hl-surface), then well. No divider lines. */
+
+.hm.v3p {
+  /* The hero's ground, under every section. */
+  [data-theme="dark"] & {
+    background: #1c1c1c;
+  }
+  /* In light, a soft near-white instead of the cool grey canvas (owner,
+     9 Dec 2026): the white cards still stand off it by their shadow. */
+  [data-theme="light"] & {
+    --v3-ground: #f7f7f5;
+    background: var(--v3-ground);
+    /* On a near-white ground a card needs an edge, not only a shadow, and
+       the wells inside it a touch more tone (owner, 9 Dec 2026). */
+    --hl-shadow-card: 0 0 0 1px rgb(17 24 39 / 0.09), 0 1px 2px rgb(17 24 39 / 0.06), 0 10px 28px -14px rgb(17 24 39 / 0.18);
+    --hl-well: #e7eaee;
+  }
+
+  /* ── The sections: one solid ground, the hero's, edge to edge (owner,
+     9 Dec 2026: no rounded slabs). Each is one screen and the scroll snaps
+     from one to the next (snap.css). ── */
+  main > section.v3 {
+    min-height: var(--scr);
+  }
+  main > section.v3 > .f {
+    max-width: 1520px;
+    padding-inline: clamp(20px, 6.6vw, 96px);
+  }
+
+  /* ── Headings: the title, the lead under it ── */
+  section.v3 .v3h {
+    display: block;
+    margin-bottom: 0;
+  }
+  section.v3 h2 {
+    max-width: none;
+    font-size: clamp(30px, min(3.7vw, 6vh), 52px);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+  }
+  section.v3 .v3h .lead {
+    max-width: 520px;
+    margin-top: clamp(12px, 2.2vh, 20px);
+    font-size: clamp(16px, 2.1vh, 19px);
+    line-height: 1.55;
+    color: var(--hl-text-muted);
+  }
+  section.v3 .v3note {
+    margin-top: clamp(14px, 3vh, 32px);
+    font-size: 13px;
+    color: var(--hl-text-muted);
+  }
+
+  /* ── Meaning: a dot and a word, never colour alone ── */
+  .v3dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 1px;
+  }
+  [data-tone="hot"] {
+    color: var(--hl-priority-hot);
+  }
+  [data-tone="warm"] {
+    color: var(--hl-warning-text);
+  }
+  [data-tone="watch"] {
+    color: var(--hl-watch-text);
+  }
+  [data-tone="good"] {
+    color: var(--hl-success-text);
+  }
+  [data-tone="ai"] {
+    color: var(--hl-ai-text);
+  }
+
+  /* ── Cards ── */
+  .v3card {
+    margin: 0;
+    border-radius: 20px;
+    background: var(--hl-surface);
+    box-shadow: var(--hl-shadow-card);
+  }
+  .v3pad {
+    padding: 32px 34px;
+  }
+  .v3eye {
+    font-size: 13.5px;
+    letter-spacing: 0.01em;
+    color: var(--hl-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Proof and Approval: the words on the left, the piece of product on the right. */
+  .v3act {
+    display: grid;
+    grid-template-columns: 420px minmax(0, 1fr);
+    gap: 96px;
+    /* The heading and the card share a top edge, and the pair sits in the
+       middle of the screen (owner, 9 Dec 2026). */
+    align-items: start;
+  }
+
+  /* ── Funnel ── */
+  .fn {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.8fr);
+    /* One set of rows for all three: the numbers share a line, and so do the
+       captions, however many lines a caption takes. */
+    grid-template-rows: 1fr auto auto;
+    gap: 0 64px;
+    min-height: min(330px, 40vh);
+    margin: clamp(32px, 9vh, 96px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fn li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    /* Its own one column may not grow past it, or the dots would run into the next. */
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  /* The dots scale with their column, so a narrow screen shrinks the grid
+     instead of letting it run into the next one; the count stays the same. */
+  .fn-dots {
+    display: block;
+    align-self: start;
+    max-width: 100%;
+    background-repeat: repeat;
+    background-image: radial-gradient(circle closest-side, var(--dot) 55%, transparent 62%);
+  }
+  /* 50 × 20 dots of 5px, 4px apart. */
+  .fn-all {
+    --dot: var(--hl-text-decor);
+    width: 450px;
+    aspect-ratio: 450 / 180;
+    background-size: 2% 5%;
+  }
+  /* 16 × 5. */
+  .fn-fit {
+    --dot: var(--hl-text-muted);
+    width: 144px;
+    aspect-ratio: 144 / 45;
+    background-size: 6.25% 20%;
+  }
+  .fn-six {
+    display: grid;
+    grid-template-columns: repeat(3, 14px);
+    gap: 12px;
+    align-self: start;
+  }
+  .fn-six i {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .fn-n {
+    margin-top: 24px;
+    font-size: clamp(48px, min(6.7vw, 10.5vh), 96px);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .fn-c {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--hl-text-muted);
+  }
+
+  /* ── Proof ── */
+  .pf-t {
+    margin-top: 10px;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .pf-b {
+    margin: 12px 0 22px;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--hl-text-secondary);
+  }
+  .pf-l {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pf-l li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    min-height: 54px;
+    padding: 12px 16px 12px 20px;
+    border-radius: 14px;
+    background: var(--hl-well);
+  }
+  .pf-w {
+    flex: 1;
+    min-width: 12ch;
+    font-size: 14.5px;
+  }
+  .pf-s {
+    font-size: 13px;
+    color: var(--hl-text-muted);
+  }
+  .pf-x {
+    flex: none;
+    color: var(--hl-text-muted);
+  }
+
+  /* ── Approval ── */
+  .ap-s {
+    margin-top: 14px;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .ap-b {
+    margin-top: 12px;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: var(--hl-text-secondary);
+  }
+  .ap-f {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .ap-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  /* A picture of the product's buttons: no hover, no pointer. */
+  .ap-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: var(--hl-radius-control);
+    font-size: 14.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ap-go {
+    background: var(--hl-action);
+    color: var(--hl-action-ink);
+    box-shadow: var(--hl-action-shadow);
+  }
+  .ap-q {
+    background: var(--hl-raised);
+    color: var(--hl-text);
+    box-shadow: var(--hl-shadow-raised);
+  }
+  .ap-n {
+    margin-left: auto;
+    font-size: 13px;
+  }
+
+  /* ── The hero: the headline, then the loop as the picture (LoopHero.tsx) ── */
+  main > section.lh > .f {
+    display: flex;
+    min-height: var(--scr);
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(24px, 6vh, 72px);
+    padding-block: clamp(16px, 4vh, 48px);
+  }
+  .lh-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 430px);
+    gap: 64px;
+    align-items: start;
+  }
+  .lh-top h1 {
+    max-width: 12.5em;
+    font-size: clamp(38px, min(5.3vw, 8.4vh), 76px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .lh-side {
+    padding-top: clamp(4px, 1vh, 12px);
+  }
+  .lh-side .lead {
+    font-size: clamp(15px, 2vh, 17px);
+    line-height: 1.55;
+    color: var(--hl-text-muted);
+  }
+  .lh-side .row {
+    gap: 10px;
+    margin-top: clamp(16px, 2.8vh, 26px);
+  }
+  .lh-pic {
+    position: relative;
+  }
+  .lh-dash {
+    stroke-dasharray: 2 6;
+  }
+  /* The company the loop turned up, over Qualify. */
+  .lh-lead {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 20px;
+    border-radius: 18px;
+    background: var(--hl-surface);
+    box-shadow: var(--hl-shadow-card);
+  }
+  .lp-box .lh-lead {
+    position: absolute;
+  }
+  /* Each new company comes up into the card. */
+  .lh-lin {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 16px;
+    animation: lh-in 0.45s var(--hl-ease-out) both;
+  }
+  .lh-lt {
+    flex: 1;
+    min-width: 0;
+  }
+  .lh-ln {
+    font-size: 15.5px;
+    font-weight: 600;
+  }
+  .lh-lr {
+    margin-top: 3px;
+    overflow: hidden;
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--hl-text-muted);
+  }
+  .lh-ls {
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    color: var(--hl-success-text);
+    font-variant-numeric: tabular-nums;
+  }
+  /* The engine laid along the row: its name on the left, the four tiles on the right. */
+  .lh-en {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 22px;
+  }
+  .lh-en .lp-eh {
+    flex: 1;
+    min-width: 0;
+  }
+  .lh-en .lp-tiles {
+    flex: none;
+    grid-template-columns: repeat(4, 118px);
+    margin-top: 0;
+  }
+  .lh-en .lp-tiles li {
+    min-height: 52px;
+    font-size: 12.5px;
+  }
+  .lp-box {
+    position: relative;
+  }
+  .lp-box > svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+  .lp-mute path {
+    stroke: var(--hl-text-muted);
+    stroke-width: 1.6;
+  }
+  /* The only blue lines on the page: what makes it a loop. */
+  .lp-back path {
+    stroke: var(--hl-brand-vivid);
+    stroke-width: 2.4;
+  }
+  .lp-row,
+  .lp-grid,
+  .lp-tiles {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lp-st {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--hl-surface);
+    box-shadow: var(--hl-shadow-card);
+  }
+  .lp-row .lp-st {
+    position: absolute;
+    top: 0;
+  }
+  .lp-ic {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--hl-well);
+    color: var(--hl-text-secondary);
+  }
+  .lp-nm {
+    margin-top: auto;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .lp-ct {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--hl-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Not a pill: a small rounded rectangle on the slab. */
+  .lp-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 9px;
+    background: var(--hl-surface);
+    box-shadow: var(--hl-shadow-card);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--hl-text-secondary);
+  }
+  .lp-box .lp-tag {
+    position: absolute;
+    transform: translate(-50%, -50%);
+  }
+  .lp-tag.lp-blue {
+    color: var(--hl-brand-text);
+  }
+  .lp-at {
+    position: absolute;
+  }
+  .lp-en {
+    height: 100%;
+    padding: 24px 26px;
+    border-radius: 20px;
+    background: var(--hl-surface);
+    /* The one card outlined in blue, all the way round (owner, 9 Dec 2026). */
+    box-shadow:
+      var(--hl-shadow-card),
+      inset 0 0 0 1.5px var(--hl-brand-vivid);
+  }
+  .lp-eh {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .lp-spark {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex: none;
+    place-items: center;
+    border-radius: 13px;
+    background: var(--hl-action);
+    color: var(--hl-action-ink);
+  }
+  .lp-et {
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .lp-es {
+    margin-top: 3px;
+    font-size: 14px;
+    color: var(--hl-text-muted);
+  }
+  .lp-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .lp-tiles li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 58px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: var(--hl-well);
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--hl-text-secondary);
+  }
+  .lp-tiles svg {
+    flex: none;
+    color: var(--hl-text-muted);
+  }
+  .lp-stack {
+    display: none;
+  }
+
+  /* ── Everything ── */
+  .ev {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: clamp(24px, 5.5vh, 64px);
+  }
+  .ev-g {
+    padding: clamp(20px, 3vh, 28px) 30px clamp(22px, 3.2vh, 30px);
+  }
+  .ev-g h3 {
+    font-size: 19px;
+    font-weight: 500;
+  }
+  .ev-g ul {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.3vh, 12px);
+    margin: clamp(14px, 2.4vh, 22px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ev-g li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--hl-text-secondary);
+  }
+  .ev-g li svg {
+    flex: none;
+    margin-top: 3px;
+    color: var(--hl-success-text);
+  }
+  .ev-soon {
+    color: var(--hl-text-muted);
+  }
+
+  /* ── Closing ── */
+  .v3end > .f {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .v3end h2 {
+    font-size: clamp(34px, min(4.5vw, 7.4vh), 64px);
+  }
+  .v3end .lead {
+    margin: 22px auto 34px;
+    color: var(--hl-text-muted);
+  }
+
+  /* ── Narrower desktops: the diagram steps down as one piece, to the
+        frame's width (the screen less its two margins of 6.6vw). With
+        script, FitZoom.tsx sets the exact zoom for the width and the
+        height instead. ── */
+  @media (max-width: 1439px) {
+    .lh-zoom {
+      zoom: 0.9;
+    }
+  }
+  @media (max-width: 1299px) {
+    .lh-zoom {
+      zoom: 0.83;
+    }
+  }
+  @media (max-width: 1199px) {
+    .lh-zoom {
+      zoom: 0.76;
+    }
+  }
+  @media (max-width: 1099px) {
+    .lh-zoom {
+      zoom: 0.7;
+    }
+  }
+  @media (max-width: 1199px) {
+    .v3act {
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 56px;
+    }
+  }
+  /* ── Tablets and phones: the loop as a column, no lines ── */
+  @media (max-width: 1023px) {
+    .lh-top {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+    .lh-flow {
+      display: none;
+    }
+    .lp-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .lp-stack > .lp-en,
+    .lp-stack > .lh-lead {
+      width: 100%;
+    }
+    .lp-stack > .lh-lead {
+      min-height: 68px;
+    }
+    .lp-grid {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .lp-grid .lp-st {
+      min-height: 96px;
+      padding: 14px;
+    }
+    .lp-tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .v3act {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+    .ev {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 699px) {
+    main > section.v3:not(:first-child) {
+      padding-block: 32px;
+    }
+    section.v3 h2 {
+      font-size: clamp(28px, 8.4vw, 34px);
+    }
+    section.v3 .v3h .lead {
+      font-size: 16px;
+    }
+    .v3pad {
+      padding: 22px 20px;
+    }
+    .pf-t {
+      font-size: 21px;
+    }
+    .ap-n {
+      margin-left: 0;
+    }
+    .fn {
+      gap: 0 16px;
+      min-height: 0;
+    }
+    /* 25 × 40 and 8 × 10: still a thousand and eighty, in columns that fit. */
+    .fn-all {
+      width: 125px;
+      aspect-ratio: 125 / 200;
+      background-size: 4% 2.5%;
+    }
+    .fn-fit {
+      width: 72px;
+      aspect-ratio: 72 / 90;
+      background-size: 12.5% 10%;
+    }
+    .fn-six {
+      grid-template-columns: repeat(3, 10px);
+      gap: 8px;
+    }
+    .fn-six i {
+      width: 10px;
+      height: 10px;
+    }
+    .fn-n {
+      margin-top: 16px;
+      font-size: 40px;
+    }
+    .fn-c {
+      font-size: 13px;
+    }
+    .ev {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ev-g {
+      padding: 20px;
+    }
+  }
+}
+
+/* The funnel in motion (owner, 9 Dec 2026). Everything is drawn first;
+   then, in one turn of 10 seconds, a scan runs across the market from left
+   to right and lights the dots it passes, six of them hop into the ones that
+   fit and light there, and those six fly on to the last column, which flares
+   as each lands. FunnelMotion.tsx places the pieces and gives each its start
+   (--d). Only on screen and never under reduced motion. */
+.hm.v3p #problem {
+  .fn-wrap {
+    position: relative;
+  }
+  .fn-all,
+  .fn-fit {
+    position: relative;
+  }
+  .fn-fx {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .fn-fx i {
+    position: absolute;
+    border-radius: 50%;
+    translate: -50% -50%;
+    opacity: 0;
+  }
+  .fn-gm,
+  .fn-gf,
+  .fn-hop {
+    background: var(--hl-text);
+    box-shadow: 0 0 10px 2px color-mix(in srgb, var(--hl-text) 50%, transparent);
+  }
+  .fn-hop,
+  .fn-fly {
+    left: 0;
+    top: 0;
+    width: 8px;
+    height: 8px;
+  }
+  .fn-fly {
+    width: 9px;
+    height: 9px;
+    background: currentColor;
+    box-shadow: 0 0 14px 3px color-mix(in srgb, currentColor 60%, transparent);
+  }
+  /* The scan: a bright edge with a soft trail behind it. */
+  .fn-scan {
+    position: absolute;
+    overflow: hidden;
+  }
+  .fn-scan b {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    left: 0;
+    width: 64px;
+    translate: -100% 0;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hl-brand-vivid) 22%, transparent));
+    box-shadow: inset -2px 0 0 color-mix(in srgb, var(--hl-brand-vivid) 85%, transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hm.v3p.snap[data-stage] #problem[data-in] {
+    .fn-fx {
+      display: block;
+    }
+    .fn-scan b {
+      animation: fn-scan 10s linear var(--d) infinite;
+    }
+    .fn-gm {
+      animation: fn-pick 10s var(--hl-ease-out) var(--d) infinite;
+    }
+    .fn-hop,
+    .fn-fly {
+      animation: fn-fly 10s cubic-bezier(0.45, 0, 0.3, 1) var(--d) infinite;
+    }
+    .fn-gf {
+      animation: fn-hold 10s var(--hl-ease-out) var(--d) infinite;
+    }
+    /* The next two wait as ghosts while the scan runs: the ones that fit
+       fill in as the dots hop in, and each of the six appears as its own
+       dot lands (owner, 9 Dec 2026: "why are the other 2 already there
+       while the scan is going"). Before its first turn each holds its
+       first frame, the ghost. */
+    .fn-fit {
+      animation: fn-fill 10s var(--hl-ease-out) 3.35s infinite backwards;
+    }
+    .fn-six i {
+      animation: fn-land 10s var(--hl-ease-out) var(--d, 6s) infinite backwards;
+    }
+  }
+}
+@keyframes fn-scan {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  1.5% {
+    opacity: 1;
+  }
+  16% {
+    left: 100%;
+    opacity: 1;
+  }
+  19%,
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+/* A market dot is found: it pops, glows a while, then lets go. */
+@keyframes fn-pick {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  3% {
+    opacity: 1;
+    scale: 1.35;
+  }
+  6%,
+  22% {
+    opacity: 1;
+    scale: 1;
+  }
+  28%,
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+/* A dot that fits holds its light until it sets off for the last column. */
+@keyframes fn-hold {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  3% {
+    opacity: 1;
+    scale: 1.35;
+  }
+  6%,
+  16% {
+    opacity: 1;
+    scale: 1;
+  }
+  18%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes fn-fly {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x0), var(--y0));
+  }
+  1% {
+    opacity: 1;
+  }
+  8.5% {
+    opacity: 1;
+    transform: translate(var(--x1), var(--y1));
+  }
+  10%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--x1), var(--y1));
+  }
+}
+/* Starts the moment the hops land; dims again just before the next scan. */
+@keyframes fn-fill {
+  0% {
+    opacity: 0.14;
+  }
+  7%,
+  55% {
+    opacity: 1;
+  }
+  62%,
+  100% {
+    opacity: 0.14;
+  }
+}
+/* Starts the moment its dot lands: it pops in, glows, holds, and dims again
+   just before the next scan. */
+@keyframes fn-land {
+  0% {
+    opacity: 0.14;
+    scale: 0.6;
+    box-shadow: 0 0 0 0 transparent;
+  }
+  3% {
+    opacity: 1;
+    scale: 1.4;
+    box-shadow: 0 0 16px 3px color-mix(in srgb, currentColor 70%, transparent);
+  }
+  9% {
+    scale: 1;
+    box-shadow: 0 0 10px 1px color-mix(in srgb, currentColor 45%, transparent);
+  }
+  22%,
+  32% {
+    opacity: 1;
+    scale: 1;
+    box-shadow: 0 0 0 0 transparent;
+  }
+  37%,
+  100% {
+    opacity: 0.14;
+    scale: 1;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* ── The loop in motion (owner, 9 Dec 2026: "animated to show the loop").
+      One turn of 5.6 seconds (owner: 1.6 times the first nine): the stages light one after another, the
+      outcomes ride down from Reach out and Track into the engine, its four
+      tiles tick, and the better decisions ride the blue lines back to
+      Discover and Qualify, which light in blue as they land. Every pulse
+      travels on a line the diagram already draws, so nothing crosses
+      anything. It runs only while the section is on screen, and never under
+      reduced motion (SnapStage does not mark the page then). ── */
+.hm.v3p {
+  .lp-pulse {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--hl-text-secondary);
+    offset-rotate: 0deg;
+    offset-distance: 0%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .lp-pulse.lp-pb {
+    width: 9px;
+    height: 9px;
+    background: var(--hl-brand-vivid);
+  }
+  .lp-land::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.5px var(--hl-brand-vivid);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hm.v3p.snap[data-stage] .lh[data-in] {
+    .lp-row .lp-st {
+      animation: lp-lit 5.6s var(--hl-ease-out) calc(var(--i) * 0.34s) infinite;
+    }
+    .lp-row .lp-st .lp-ic {
+      animation: lp-lit-ic 5.6s var(--hl-ease-out) calc(var(--i) * 0.34s) infinite;
+    }
+    .lp-pulse {
+      animation: lp-ride 5.6s cubic-bezier(0.45, 0, 0.35, 1) 2s infinite;
+    }
+    .lp-pulse.lp-pb {
+      animation-delay: 3.7s;
+    }
+    .lp-tiles li svg {
+      animation: lp-tick 5.6s var(--hl-ease-out) calc(2.9s + var(--i) * 0.19s) infinite;
+    }
+    .lp-land::after {
+      animation: lp-land 5.6s var(--hl-ease-out) 4.55s infinite;
+    }
+    /* The engine glows while it learns: from the moment the outcomes reach
+       it, through the tiles ticking, until the decisions set off back up. */
+    .lp-en {
+      animation: lp-glow 5.6s var(--hl-ease-out) 2.75s infinite;
+    }
+    .lp-spark {
+      animation: lp-glow-ic 5.6s var(--hl-ease-out) 2.75s infinite;
+    }
+  }
+}
+/* A stage glows as the turn reaches it, the way the engine glows while it
+   learns (owner, 9 Dec 2026). */
+@keyframes lp-lit {
+  0%,
+  16%,
+  100% {
+    box-shadow: var(--hl-shadow-card);
+  }
+  3%,
+  10% {
+    box-shadow:
+      var(--hl-shadow-card),
+      inset 0 0 0 1px color-mix(in srgb, var(--hl-brand-vivid) 70%, transparent),
+      0 0 28px -4px color-mix(in srgb, var(--hl-brand-vivid) 45%, transparent);
+  }
+}
+@keyframes lp-lit-ic {
+  0%,
+  14%,
+  100% {
+    color: var(--hl-text-secondary);
+  }
+  2%,
+  10% {
+    color: var(--hl-brand-text);
+  }
+}
+@keyframes lp-ride {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  2%,
+  13% {
+    opacity: 1;
+  }
+  15.5%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes lp-tick {
+  0%,
+  14%,
+  100% {
+    color: var(--hl-text-muted);
+  }
+  3%,
+  10% {
+    color: var(--hl-brand-text);
+  }
+}
+@keyframes lp-glow {
+  0%,
+  30%,
+  100% {
+    box-shadow:
+      var(--hl-shadow-card),
+      inset 0 0 0 1.5px var(--hl-brand-vivid);
+  }
+  4%,
+  20% {
+    box-shadow:
+      var(--hl-shadow-card),
+      inset 0 0 0 1.5px var(--hl-brand-vivid),
+      inset 0 0 0 1px color-mix(in srgb, var(--hl-brand-vivid) 70%, transparent),
+      0 0 40px -4px color-mix(in srgb, var(--hl-brand-vivid) 45%, transparent);
+  }
+}
+@keyframes lp-glow-ic {
+  0%,
+  30%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  4%,
+  20% {
+    box-shadow: 0 0 22px 2px color-mix(in srgb, var(--hl-brand-vivid) 60%, transparent);
+  }
+}
+@keyframes lp-land {
+  0%,
+  16%,
+  100% {
+    opacity: 0;
+  }
+  3%,
+  12% {
+    opacity: 1;
+  }
+}
+
+/* The footer on the home page: its edges on the sections' edges. The page
+   behind it is the hero's ground too, so an overscroll past the footer
+   shows no other colour. */
+.hm.v3p footer .hl-foot-frame {
+  max-width: 1520px;
+  padding-inline: clamp(20px, 6.6vw, 96px);
+}
+html[data-theme="dark"]:has(.hm.v3p),
+html[data-theme="dark"]:has(.hm.v3p) body {
+  background: #1c1c1c;
+}
+html[data-theme="light"]:has(.hm.v3p),
+html[data-theme="light"]:has(.hm.v3p) body {
+  background: #f7f7f5;
+}
+
+/* ── Who it connects: five cards, then who sells with it as tags (small
+      rounded rectangles in the well tone, never pills). What is not on
+      says so with a dot and a word. ── */
+.hm.v3p {
+  .cx {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin: clamp(24px, 5vh, 56px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cx > li {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(20px, 3vh, 26px) 24px;
+  }
+  .cx h3,
+  .cx-sl h3 {
+    font-size: 19px;
+    font-weight: 500;
+  }
+  .cx p {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--hl-text-secondary);
+  }
+  .cx > li[data-state="no"] :is(h3, p) {
+    color: var(--hl-text-muted);
+  }
+  .cx-s {
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hl-text-muted);
+  }
+  .cx-sl {
+    margin-top: 12px;
+    padding: clamp(20px, 3vh, 26px) 24px;
+  }
+  .cx-sl ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cx-sl li {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: var(--hl-well);
+    font-size: 14px;
+    color: var(--hl-text-secondary);
+  }
+  @media (max-width: 1199px) {
+    .cx {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 767px) {
+    .cx {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 479px) {
+    .cx {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cx-sl li {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+  }
+}

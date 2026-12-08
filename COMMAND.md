@@ -279,59 +279,48 @@ All public pages are reachable without a session. Signed-in visitors see the sam
 | Element | Action → Destination | Notes |
 |---|---|---|
 | Logo "Huntloop" | → `#top` (back to the top of this page) | aria-label "Huntloop, back to the top" |
-| How it works · Why Huntloop · Who it's for · FAQ | In-page anchors `#how` · `#features` · `#for` · `#faq` | From lg; below lg in MobileNav. No Pricing (owner, 30 Nov 2026: onboarding first) |
-| ThemeToggle | Theme switch | From lg (footer copy always present) |
+| How it works · What it does · FAQ · Who it's for | `#problem` · `#features` · `#faq` · the `/for` page | From lg; below lg in MobileNav. No Pricing (owner, 30 Nov 2026: onboarding first) |
+| ThemeToggle | Theme switch | From lg (footer copy always present). Dark until a visitor picks light |
 | Sign in | → `/login` | Anonymous only |
 | **Create a workspace** | → `/signup` | Anonymous only |
 | **Continue setup / Open workspace** | → `continueTarget` href | Signed-in only; replaces both above |
 
-A jump lands the section's top under the header (`scroll-padding-top: 56px`); every section follows the site theme (no fixed dark bands since 1 Dec 2026); every section is one screen: it fits under the header and the scroll snaps from one section to the next (`_home-v2/snap.css`, driven by `SnapStage.tsx`; owner, 6 Dec 2026). Reduced motion keeps the sizes and drops the snapping.
+The page is `_home-v2/HomeV2.tsx` (plan: `design/mockups/landing/PLAN.md`, built 9 Dec 2026). Every section is one screen on one solid ground (dark `#1c1c1c`, light `#f7f7f5`, where cards carry a thin edge), it fits under the header and the scroll snaps from one to the next (`_home-v2/snap.css`, driven by `SnapStage.tsx`, which also marks the section on screen so its motion runs only there). Reduced motion keeps the sizes and drops the snapping and every animation. Every company, person and number shown is invented, and each section that shows numbers says so.
 
-#### 1 · Hero (`#top`, `_home-v2/TourHero.tsx`)
+#### 1 · Hero (`#top`, `_home-v2/LoopHero.tsx`)
 | Element | Action |
 |---|---|
-| **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href (glows: primary buttons only) |
-| See it work | → `#how` |
+| **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href |
+| See it work | → `#problem` |
 | *Dev: open onboarded workspace* | Dev builds only → `GET /dev/onboarded` |
-| Tour tabs: Needs you · Evidence · Outreach | Tablist; a tab jumps to its scene; the active tab rides a liquid thumb. The tour (`ProductTour.tsx`) plays by itself with a drawn cursor and a collaborator's pointer, and ends on Approve, never on "Sent" |
-| Pause / Play the tour | Stops or resumes the tour; it also pauses off screen. Reduced motion shows each scene's last frame |
+| The loop (picture, no controls) | Six forward stages (Discover … Track), the learning engine under them (outlined in blue), outcomes down from Reach out and Track, better decisions back up the two blue lines to Discover and Qualify. Each stage glows as the turn reaches it, the engine glows while it learns, and each time a decision lands on Qualify the company card above it shows the next company, reason and score (`LeadCard.tsx`). The picture zooms to fit the frame's width and the screen's height (`FitZoom.tsx`); below 1024px it becomes a column with no lines |
 
-Every company and person in the tour is invented, and it says so. The particle hero was retired on 6 Dec 2026.
+The self-playing tour and the separate loop section were retired on 9 Dec 2026 (owner: "we can use this and remove the last loop section").
 
-#### 2 · Problem (`#problem`)
-"A list has names. You need reasons." The scatter of invented companies **sorts itself** 0.9s after 60% of it is on screen (the three with a reason come forward) and resets when scrolled out of view. **Find the reasons / Back to the list** toggles it by hand; using it stops the scroll from driving it for the visit.
+#### 2 · Funnel (`#problem`, `Funnel.tsx`, `FunnelMotion.tsx`)
+"From everyone to the few with a reason": 1,000 companies in your market, 80 that fit, 6 with a reason this week, as dots. In motion (10s a turn, on screen only): a scan crosses the market and lights the dots it passes, six hop into the fit grid, which fills in as they land, and those six fly on to the last column, each flaring as it arrives. The second and third columns wait as faint ghosts while the scan runs.
 
-#### 3 · How it works (`#how`) · 4 · Why Huntloop (`#features`)
-The seven-stage carousel, then the showcase of five differentiators, which take turns by themselves at every width (no pinning, so the section fits one screen): Scores you can question · Nothing goes out without you · It remembers your business (Memory: four limits as a radiogroup) · Replies become direction · Learning it can prove (Proof: two held-back tests, one kept, one switched off by its guardrail). See `e2e/home.spec.ts`.
+#### 3 · Proof (`#proof`) · 4 · Approval (`#approve`)
+A why-now card with its facts, sources and an inference marked as one; then a draft written from two facts, waiting for you. The draft's buttons are a picture: nothing in it takes focus.
 
-**Autoplay** (shared `useAutoplay` in `_home/motion.ts`): only while on screen and hovered, 6s after the last press or key inside it; off under reduced motion; `aria-live` is off while it plays by itself.
+#### 5 · What it does (`#features`)
+Six groups: Find, Prove, Reach, Work, Learn, Trust. The Exchange says "soon"; while live services are off, a note says research and sending are not switched on yet.
 
-| Element | Action |
-|---|---|
-| Showcase list | Press a name to bring its demo to the stage |
-| Pause / Play the benefits | Stops or resumes the showcase (aria-pressed) |
-| Loop | Stages play in turn; never accepts or activates the rule; the next round starts by itself once nobody holds the loop |
-| Pause / Play the loop | Stops or resumes the loop (aria-pressed) |
-
-#### 5 · Who it's for (`#for`)
-Tablist of the four use cases (arrow, Home and End keys), copy read from `for/use-cases.ts`: headline, subhead, link to `/for/<slug>`, the three fit headings and a starting profile.
-
-#### 6 · Comparison (`#compare`)
-Static table: list tools, conventional CRM, Huntloop, across who, why now, what you send and gets better. Links to `/compare/list-tools` and `/compare/ai-sdr`. No plans or prices on the page.
+#### 6 · Who it connects (`#connects`)
+B2B, teams, agencies, the Exchange (soon) and B2C (not covered), then who sells with it, from the onboarding business types.
 
 #### 7 · Questions (`#faq`)
 | Element | Action |
 |---|---|
-| Layout | Heading, search and topics in the left column (sticky on wide screens); questions alone on the right, so the 8 most asked fit on one screen |
-| Search box | Filters all 43 questions by every word typed, in question or answer; matches open |
-| Topic chips | Popular (default, the 8 marked `top`) · All · eleven topics; a second click returns to Popular |
+| Search box | Filters every question by every word typed, in question or answer; matches open |
+| Topic buttons | Popular (default) · All · each topic |
 | Question rows | Native `<details>`, one answer each (`_home/help-items.ts`) |
 
 #### 8 · Closing
 | Element | Action |
 |---|---|
 | **Create a workspace** / signed-in CTA | → `/signup` or `continueTarget` href |
-| Watch the loop again | → `#how` |
+| See it work | → `#top` |
 
 #### Footer (`_site/SiteChrome.tsx` `SiteFooter`, `_site/footer.css`; the same on every public page)
 A brand-blue light along the top edge, no boxes, and a large fading "Huntloop" wordmark behind the bottom.

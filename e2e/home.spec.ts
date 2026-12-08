@@ -1,63 +1,50 @@
 import { expect, test } from "@playwright/test";
 
-/** The home page's demonstrations, driven the way a visitor drives them. */
+/** The home page (design/mockups/landing/PLAN.md), read the way a visitor reads it. */
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  /* The tour's tabs are placed on hydration, so this also waits for it. */
-  await expect(page.locator(".tabs[data-ready]")).toHaveCount(1);
 });
 
-test("each differentiator responds", async ({ page }) => {
-  const tiles = page.locator("#features");
-  /* One benefit is on the stage at a time: pressing its name in the list
-     brings it there. A demo plays only under a resting mouse, and a press
-     holds it for 6s, so a toggle the test presses is never one autoplay
-     already pressed. */
-  /* Reduced motion: a pick jumps instead of gliding, and nothing plays by
-     itself, so the stage cannot move on under a click. With motion, a click
-     that lands mid-glide hits the next benefit. */
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const pick = async (name: string) => {
-    await tiles.getByRole("list", { name: "What you get" }).getByRole("button", { name: new RegExp(`^${name}`) }).click();
-    await expect(tiles.locator(".fxp.on")).toHaveAttribute("aria-label", name);
-  };
-  await pick("Scores you can question");
-  await tiles.getByRole("button", { name: "Senior Accountant role" }).click();
-  await tiles.getByRole("button", { name: "Series B in October" }).click();
-  await expect(tiles.getByRole("img", { name: "Score 41" })).toBeVisible();
-  await expect(tiles.getByText("Unknown", { exact: true })).toHaveCount(3);
-
-  await pick("Nothing goes out without you");
-  await tiles.getByRole("radio", { name: /^Level 2/ }).click();
-  await expect(tiles.getByText("Approve the first. Follow-ups then send.")).toBeVisible();
-
-  await pick("It remembers your business");
-  await tiles.getByRole("radio", { name: "Nothing" }).click();
-  await expect(tiles.getByText("No memory. A plain draft from the evidence alone.")).toBeVisible();
-  await expect(tiles.getByText("Not used")).toHaveCount(3);
-
-  await pick("Replies become direction");
-  await tiles.getByRole("button", { name: /Gather three replies/ }).click();
-  await expect(tiles.getByText("Three replies, one theme.")).toBeVisible();
-
-  await pick("Learning it can prove");
-  await tiles.getByRole("radio", { name: "A writing habit" }).click();
-  await expect(tiles.getByText("Switched off by itself", { exact: true })).toBeVisible();
+test("the funnel narrows the market to the few with a reason", async ({ page }) => {
+  const funnel = page.locator("#problem");
+  for (const n of ["1,000", "80", "6"]) await expect(funnel.getByText(n, { exact: true })).toBeAttached();
+  /* The dots are decoration: the numbers and captions carry the meaning. */
+  await expect(funnel.locator(".fn-dots, .fn-six").first()).toHaveAttribute("aria-hidden", "true");
 });
 
-test("the loop waits for a person, then closes", async ({ page }) => {
-  const loop = page.locator("#how");
-  /* No bar: a card is pressed to open it. */
-  await loop.getByRole("button", { name: "Show Learn, stage 7 of 7" }).click();
-  await expect(page.getByTestId("loop-status")).toHaveText("Waiting for you");
-  await loop.getByRole("button", { name: "Accept finding" }).click();
-  await expect(loop.getByText("Nothing changes yet")).toBeVisible();
-  await loop.getByRole("button", { name: "Activate rule" }).click();
-  await expect(page.getByTestId("loop-status")).toHaveText("The loop is closed");
-  /* The next round starts by itself once nobody is holding the loop. */
-  await page.mouse.move(0, 0);
-  await expect(page.getByTestId("loop-status")).toHaveText("Round 2, with your rule", { timeout: 15000 });
+test("the hero shows the loop: six forward stages, the learning engine and both tags", async ({ page }) => {
+  const loop = page.locator("#top");
+  /* The diagram on a wide screen, the column on a phone: one of them shows. */
+  const stages = loop.getByRole("list", { name: "Forward stages" }).getByRole("listitem").filter({ visible: true });
+  await expect(stages).toHaveCount(6);
+  for (const name of ["Discover", "Research", "Qualify", "Find people", "Reach out", "Track"])
+    await expect(stages.getByText(name, { exact: true })).toBeVisible();
+  await expect(loop.getByText("Learning engine", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(loop.getByText("Outcomes in", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(loop.getByText(/^Better decisions out/).filter({ visible: true })).toBeVisible();
+  await expect(loop.getByText("Halden Health").filter({ visible: true })).toBeVisible();
+  /* Every number on the loop is an example, and the page says so. */
+  await expect(loop.getByText("An example workspace. The names and numbers are illustrative.")).toBeVisible();
+});
+
+test("everything Huntloop does is listed in six groups", async ({ page }) => {
+  const all = page.locator("#features");
+  await expect(all.getByRole("heading", { level: 3 })).toHaveText(["Find", "Prove", "Reach", "Work", "Learn", "Trust"]);
+  /* What is not switched on says so. */
+  await expect(all.getByText("Introductions through the Exchange")).toContainText("soon");
+});
+
+test("the draft's buttons are a picture: nothing in it takes focus", async ({ page }) => {
+  const draft = page.locator("#approve figure");
+  await expect(draft.getByText("Approve and send")).toBeVisible();
+  await expect(draft.getByRole("button")).toHaveCount(0);
+  expect(await draft.locator("a, button, input, [tabindex]").count()).toBe(0);
+});
+
+test("there are no step numbers on the page", async ({ page }) => {
+  const text = await page.locator("main").innerText();
+  expect(text).not.toMatch(/(^|\s)0[1-9](\s|$)/m);
 });
 
 test("pricing is on neither the page nor the nav: onboarding comes first", async ({ page }) => {
@@ -65,40 +52,12 @@ test("pricing is on neither the page nor the nav: onboarding comes first", async
   await expect(page.getByRole("link", { name: "Pricing" })).toHaveCount(0);
 });
 
-test("the benefit on stage plays by itself, and the pause holds it", async ({ page }) => {
-  const tiles = page.locator("#features");
-  const scores = tiles.locator("article").first();
-  await scores.scrollIntoViewIfNeeded();
-  await page.mouse.move(0, 0);
-  /* On stage and untouched: it steps by itself (owner, 6 Dec 2026). */
-  await expect(scores.getByRole("img", { name: "Score 71" })).toBeVisible({ timeout: 7000 });
-  /* The pause holds the benefits and the example on stage. */
-  await tiles.getByRole("button", { name: "Pause the benefits" }).click();
-  await page.mouse.move(0, 0);
-  const held = await scores.getByRole("img").first().getAttribute("aria-label");
-  await page.waitForTimeout(3500);
-  await expect(scores.getByRole("img").first()).toHaveAttribute("aria-label", held!);
-});
-
-test("the loop walks itself to the approval and never approves", async ({ page }) => {
-  const loop = page.locator("#how");
-  await loop.locator(".bx").scrollIntoViewIfNeeded();
-  const stage = loop.getByTestId("loop-stage");
-  await expect(stage).toHaveText("Discover");
-  /* Discover's own clock (4.8s) runs only while the section is on screen. */
-  await expect(stage).toHaveText("Research", { timeout: 10000 });
-  await loop.getByRole("button", { name: "Pause the loop" }).click();
-  await page.waitForTimeout(4500);
-  await expect(stage).toHaveText("Research");
-  await expect(loop.getByRole("button", { name: "Play the loop" })).toHaveAttribute("aria-pressed", "true");
-});
-
-test("the loop follows the site theme", async ({ page }) => {
+test("the hero follows the site theme", async ({ page }) => {
   /* Dark by default; the theme is the page's, not the device's. */
   for (const scheme of ["light", "dark"] as const) {
     await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), scheme);
     await page.waitForTimeout(400); // the colour transition
-    const ink = await page.locator("#how h2").evaluate((el) => {
+    const ink = await page.locator("#top h1").evaluate((el) => {
       const [r, g, b] = getComputedStyle(el).color.match(/\d+/g)!.map(Number);
       return (0.2126 * r! + 0.7152 * g! + 0.0722 * b!) / 255;
     });
@@ -106,41 +65,6 @@ test("the loop follows the site theme", async ({ page }) => {
     if (scheme === "light") expect(ink).toBeLessThan(0.4);
     else expect(ink).toBeGreaterThan(0.6);
   }
-});
-
-test("the list is read row by row while the section is on screen, round after round", async ({ page }) => {
-  await page.locator("#problem").scrollIntoViewIfNeeded();
-  const found = page.locator(".sv-kept li").first();
-  /* The scan reaches Northwind and it moves to the found column; the
-     round ends, and it starts again from the unread list. */
-  await expect(found).toHaveAttribute("data-on", "", { timeout: 4000 });
-  await expect(found).toContainText("Hiring its first finance lead");
-  await expect(page.locator(".sv-kept .sv-head")).toContainText("28 of 28 read", { timeout: 6000 });
-  await expect(found).not.toHaveAttribute("data-on", "", { timeout: 8000 });
-  /* Readers get the outcome as one sentence rather than the moving list. */
-  await expect(page.locator("#problem .sr-only")).toContainText("Northwind Systems, hiring its first finance lead");
-});
-
-test("a lit company's dot keeps its whole halo, and the rows have no rules", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.locator("#problem").scrollIntoViewIfNeeded();
-  const hit = page.locator('.sv-grid li[data-s="hit"]').first();
-  await expect(hit).toBeVisible();
-  /* The row clips, and the dot sat on its edge: the 4px halo was cut (owner, 7 Dec 2026). */
-  const { room, rule } = await hit.evaluate((li) => ({
-    room: li.querySelector("i")!.getBoundingClientRect().left - li.getBoundingClientRect().left,
-    rule: getComputedStyle(li).borderBottomWidth,
-  }));
-  expect(room).toBeGreaterThanOrEqual(4);
-  expect(rule).toBe("0px");
-});
-
-test("with reduced motion the list shows the finished read", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  await page.locator("#problem").scrollIntoViewIfNeeded();
-  await expect(page.locator(".sv-kept li[data-on]")).toHaveCount(3);
-  await expect(page.locator(".sv-kept .sv-head")).toContainText("28 of 28 read");
 });
 
 test("a nav link lands its section under the header, and the logo goes back to the top", async ({ page, isMobile }) => {
@@ -163,15 +87,22 @@ test("the questions can be searched and filtered by topic", async ({ page }) => 
   await expect(help.getByRole("heading", { name: "Exchange" })).toHaveCount(0);
 });
 
-test("each audience tab shows its own page, by mouse and by keys", async ({ page }) => {
-  const forWhom = page.locator("#for");
-  const tabs = forWhom.getByRole("tab");
-  await expect(tabs).toHaveCount(4);
-  await tabs.nth(1).click();
-  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("ArrowRight");
-  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
-  await expect(forWhom.getByRole("tabpanel").getByRole("link", { name: /agenc/i })).toBeVisible();
+test("the funnel's motion lands each of the six on its dot", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator("#problem").scrollIntoViewIfNeeded();
+  /* Where a flyer ends must be where a dot of the last column sits. */
+  await expect(page.locator("#problem .fn-fly")).toHaveCount(6);
+  const off = await page.locator("#problem .fn-wrap").evaluate((wrap) => {
+    const fly = [...wrap.querySelectorAll<HTMLElement>(".fn-fly")];
+    const six = [...wrap.querySelectorAll<HTMLElement>(".fn-six i")];
+    return Math.max(
+      ...fly.map((f, i) => {
+        const d = six[i]!;
+        return Math.hypot(parseFloat(f.style.getPropertyValue("--x1")) - (d.offsetLeft + d.offsetWidth / 2), parseFloat(f.style.getPropertyValue("--y1")) - (d.offsetTop + d.offsetHeight / 2));
+      }),
+    );
+  });
+  expect(off, isMobile ? "phone" : "desktop").toBeLessThanOrEqual(1);
 });
 
 test("nothing overflows sideways", async ({ page }) => {
@@ -186,6 +117,8 @@ for (const width of [360, 800, 1280])
     const header = page.locator("header");
     await expect(header.getByRole("link", { name: "FAQ" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(header.getByRole("link", { name: "Who it's for" })).toHaveAttribute("href", "/for");
+    await expect(header.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "#problem");
   });
 
 test("the site is dark until a visitor picks light", async ({ page }) => {

@@ -13,6 +13,19 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Changed",
+        "entries": [
+          "**A new home page.** The hero shows how Huntloop works as one picture: the six stages, the learning engine under them, and the lines that carry what it learns back to Discover and Qualify, moving by itself, with the company it found called out above. Below it, one screen each: from a market of a thousand to the six with a reason, a why-now card with its sources, a draft that waits for you, everything Huntloop does in six groups, who it connects (and that consumer selling is not covered), questions, and a closing. Every company and number on it is an example, and it says so. Motion runs only on screen and never with reduced motion.",
+          "**The home page's light mode** is a soft near-white with clearly edged cards, and the site is dark until a visitor picks light."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.15.0",
     "date": "2026-12-08",
     "sections": [
