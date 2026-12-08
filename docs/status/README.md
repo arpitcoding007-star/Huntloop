@@ -24,7 +24,7 @@ date.
 | Area | State |
 |---|---|
 | Code | Broadly built. The latest full check, [audit pass 22](../../audit/pass-22/README.md), classified 236 capabilities: 7 fully live, 194 built and tested but not live, 9 partial, 1 not working, 2 not implemented, 23 planned |
-| Production | `huntloop.pro` runs `main` (version 0.12.0, commit `ca912fc` on 8 Dec 2026) with the schema complete through migration 0104, per `/api/health`. The hourly production smoke check (`.github/workflows/smoke.yml`) asks the same question. The apex serves the site with a valid certificate, and `www` redirects to it (checked 28 Nov 2026) |
+| Production | `huntloop.pro` runs `main` (version 0.13.0, released 8 Dec 2026) with the schema complete through migration 0104, per `/api/health`. The hourly production smoke check (`.github/workflows/smoke.yml`) asks the same question. The apex serves the site with a valid certificate, and `www` redirects to it (checked 28 Nov 2026) |
 | Health | `/api/health` answers `ok:false` (8 Dec 2026). No cron secret, Inngest, AI, data, mailbox, email or monitoring service is configured, credential encryption is off, and the engine heartbeat has never run |
 | Engine | Not running in production. Every scheduled "Engine tick" run fails (see [The heartbeat](../operations/heartbeat.md)) |
 | Tests | `npm run verify` and both Playwright suites run in CI on every push to `main`. CI was red from 4 to 6 Dec 2026 (accessibility contrast on the new home page, the DS-03 layer tokens, a random failure in the learning simulation); the fixes are in the CHANGELOG under Unreleased → Fixed |
