@@ -228,3 +228,119 @@ export async function exportMyData(db: TenantClient, userId: string): Promise<Re
     times_your_shared_address_was_given_out: counts.data ?? [],
   };
 }
+
+/* ── Onboarding ─────────────────────────────────────────────────────────── */
+
+/**
+ * The choices onboarding asks about. Sharing a work email or phone needs a
+ * confirmed address first, and company permissions need an admin, so those
+ * stay in the Center; onboarding asks only what a new person can answer.
+ */
+export const ONBOARDING_PURPOSES = ["profile_discoverable", "matchmaking", "intro_requests", "marketing_email"] as const;
+export type OnboardingPurpose = (typeof ONBOARDING_PURPOSES)[number];
+
+export interface OnboardingChoice {
+  key: OnboardingPurpose;
+  label: string;
+  description: string;
+  /** The person's current answer; false when they have never answered. */
+  granted: boolean;
+}
+
+/**
+ * The onboarding consent card's state: the purposes' current wording and the
+ * person's own answers, so a second pass through onboarding (a new workspace)
+ * starts from what they already chose instead of quietly switching it off.
+ * Null when 0105 is not applied: the card is not shown.
+ */
+export async function getOnboardingConsent(db: TenantClient, userId: string): Promise<OnboardingChoice[] | null> {
+  if (!(await hasConsentSchema(db))) return null;
+  const keys: string[] = [...ONBOARDING_PURPOSES];
+  const [purposes, grants] = await Promise.all([
+    db.from("consent_purposes").select("key, label, description, sort").in("key", keys).order("sort").limit(ONBOARDING_PURPOSES.length),
+    db.from("consent_grants").select("purpose, granted").eq("user_id", userId).in("purpose", keys).limit(ONBOARDING_PURPOSES.length),
+  ]);
+  if (purposes.error || grants.error) return null;
+  const granted = new Map((grants.data ?? []).map((g: { purpose: string; granted: boolean }) => [g.purpose, g.granted]));
+  return (purposes.data ?? []).map((p: { key: OnboardingPurpose; label: string; description: string }) => ({
+    key: p.key,
+    label: p.label,
+    description: p.description,
+    granted: granted.get(p.key) === true,
+  }));
+}
+
+/* ── Find professionals ─────────────────────────────────────────────────── */
+
+export interface ProfessionalCard {
+  name: string | null;
+  jobTitle: string | null;
+  department: string | null;
+  seniority: string | null;
+  specializations: string[];
+  company: string | null;
+  companyVerified: boolean;
+  workEmailAvailable: boolean;
+  acceptsIntros: boolean;
+}
+
+export interface CompanyCard {
+  name: string | null;
+  website: string | null;
+  industry: string | null;
+  domainVerified: boolean;
+  channels: { kind: string; value: string }[];
+}
+
+export interface NetworkSearch {
+  available: boolean;
+  people: ProfessionalCard[];
+  companies: CompanyCard[];
+  error: boolean;
+}
+
+const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
+
+/**
+ * Searches the people and companies who chose to be found (0105
+ * `network_professionals`, `network_companies`). Both functions read live
+ * grants and return only the fields each person or company allowed, never an
+ * address of a person; a withdrawal takes them out of the next search.
+ */
+export async function searchNetwork(query: string): Promise<NetworkSearch> {
+  const empty: NetworkSearch = { available: false, people: [], companies: [], error: false };
+  const { db } = await resolveDataSource();
+  if (!db || !(await hasConsentSchema(db))) return empty;
+  const q = query.trim().slice(0, 80);
+  if (q.length < 2) return { ...empty, available: true };
+  const [people, companies] = await Promise.all([
+    db.rpc("network_professionals", { p_query: q, p_limit: 25 }),
+    db.rpc("network_companies", { p_query: q, p_limit: 10 }),
+  ]);
+  const cards = (rows: unknown): Row[] =>
+    (Array.isArray(rows) ? rows : []).map((r: Row) => (r && typeof r === "object" && "card" in r ? r.card : r)).filter(Boolean);
+  return {
+    available: true,
+    error: Boolean(people.error || companies.error),
+    people: cards(people.data).map((c) => ({
+      name: str(c.name),
+      jobTitle: str(c.job_title),
+      department: str(c.department),
+      seniority: str(c.seniority),
+      specializations: Array.isArray(c.specializations) ? c.specializations.filter((s: unknown) => typeof s === "string") : [],
+      company: str(c.company),
+      companyVerified: c.company_verified === true,
+      workEmailAvailable: c.work_email_available === true,
+      acceptsIntros: c.accepts_intros === true,
+    })),
+    companies: cards(companies.data).map((c) => ({
+      name: str(c.name),
+      website: str(c.website),
+      industry: str(c.industry),
+      domainVerified: c.domain_verified === true,
+      channels: Array.isArray(c.channels)
+        ? c.channels.filter((x: Row) => typeof x?.kind === "string" && typeof x?.value === "string").map((x: Row) => ({ kind: x.kind, value: x.value }))
+        : [],
+    })),
+  };
+}

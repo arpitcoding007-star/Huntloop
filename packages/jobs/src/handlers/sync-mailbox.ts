@@ -29,6 +29,7 @@ import { classifyReply, type ReplyClassification } from "@huntloop/ai";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import { MailboxUnavailable, authorize, type IncomingMessage } from "../mailbox/index.ts";
 import { preclassify } from "../mailbox/preclassify.ts";
+import { statusAfterReply } from "@huntloop/db/contact";
 import type { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -314,6 +315,11 @@ export async function applyClassification(
     }
   }
 
+  /* The other half of that fact: an answer from the address proves it
+     receives mail. Recorded on this workspace's own copy only; a signal from
+     one workspace's mailbox never changes another's records. */
+  if (label !== "bounce") await confirmByReply(scope, input.from);
+
   if (label === "unsubscribe") {
     await scope.upsert(
       "suppressions",
@@ -411,6 +417,29 @@ async function opportunityFor(ctx: JobContext, threadId: string): Promise<string
 }
 
 /** The recipient of our latest outbound message on this thread — the address a bounce is about. */
+/**
+ * Marks this workspace's copies of a replying address deliverable
+ * (`statusAfterReply`). Best effort: a failed read or write leaves the
+ * address as it was and never stops the rest of the reply's handling.
+ */
+async function confirmByReply(scope: OrgScope, from: string | null | undefined): Promise<void> {
+  const email = from?.trim().toLowerCase();
+  if (!email || !email.includes("@")) return;
+  const { data, error } = await scope
+    .select("contact_points", "id, verification_status")
+    .eq("kind", "email")
+    .eq("value", email)
+    .is("deleted_at", null);
+  if (error || !Array.isArray(data)) return;
+  const ids = (data as { id: string; verification_status: string | null }[])
+    .filter((p) => statusAfterReply(p.verification_status) !== null)
+    .map((p) => p.id);
+  if (!ids.length) return;
+  await scope
+    .update("contact_points", { verification_status: "deliverable", verified_at: new Date().toISOString() })
+    .in("id", ids);
+}
+
 async function bouncedRecipient(scope: OrgScope, threadId: string | null | undefined): Promise<string | null> {
   if (!threadId) return null;
   const { data } = await scope

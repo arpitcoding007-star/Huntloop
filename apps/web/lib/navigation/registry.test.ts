@@ -104,7 +104,7 @@ describe("buildNav", () => {
           "Searches & sources /acme/sources",
         ],
       ],
-      ["contacts", ["People /acme/contacts", "Saved lists /acme/contacts/lists"]],
+      ["contacts", ["People /acme/contacts", "Saved lists /acme/contacts/lists", "Find professionals /acme/contacts/network"]],
       [
         "outreach",
         [

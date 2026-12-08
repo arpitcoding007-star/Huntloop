@@ -272,6 +272,10 @@ const SWEEPERS: ReadonlySet<JobName> = new Set<JobName>([
      the workspace's quota and provider budget itself; at most 25 reveals per
      tick, each stamped so it is queued once. */
   "schedule_reveals",
+  /* 0105: companies that granted periodic updates have their own site read
+     again weekly, through kn_ingest's change detection. Daily (below); no
+     model, no provider, nothing while HUNTLOOP_KN_INGEST is off. */
+  "schedule_site_refresh",
   /* FLOW-002: a hot verdict whose newest trigger is past the 90-day window
      becomes warm, with the reason recorded. No model call, no spend; at most
      200 rows read per tick, and a person's own priority is never touched. */
@@ -360,6 +364,7 @@ const DAILY: ReadonlySet<JobName> = new Set<JobName>([
   "evaluate_experiments",
   "check_score_drift",
   "schedule_crm_readback",
+  "schedule_site_refresh",
 ]);
 
 /**

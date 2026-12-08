@@ -14,7 +14,7 @@ import {
   researchReadsSite,
   setResearchSiteReaderForTests,
 } from "../../src/handlers/research-company.ts";
-import { expect, expectEqual, fakeClient, ORG_A } from "./harness.ts";
+import { expect, expectEqual, fakeClient, ORG_A, ORG_B } from "./harness.ts";
 import { OPPORTUNITY_ID } from "./fixtures.ts";
 import { agedReason } from "../../src/handlers/age-priorities.ts";
 
@@ -688,4 +688,58 @@ console.log("\nReveal Work Email (0105) — the engine half: licensed answers st
   });
   expect("before 0105 it skips instead of failing every tick", early.ok && JSON.stringify(early).includes("0105"));
   setAdminClientForTests(null);
+}
+
+console.log("\nschedule_site_refresh — 0105: a company's own site is re-read only while it asks");
+{
+  const purposeOf = (r: { filters: [string, unknown][] }) => r.filters.find(([f]) => f === "eq:purpose")?.[1];
+  const responses = {
+    "select:consent_grants": (r: { filters: [string, unknown][] }) =>
+      purposeOf(r) === "periodic_updates"
+        ? { data: [{ org_id: ORG_A }, { org_id: ORG_B }], error: null }
+        : { data: [{ org_id: ORG_A }], error: null }, // only A still lets Huntloop read its site
+    "select:organizations": { data: [{ id: ORG_A, primary_domain: "www.acme.co" }], error: null },
+    "rpc:kn_read_due": { data: true, error: null },
+    "rpc:kn_enqueue_ingest": { data: "job-1", error: null },
+  };
+  const run = async () => {
+    const { client, calls } = fakeClient(responses);
+    setAdminClientForTests(client);
+    const outcome = await HANDLERS.schedule_site_refresh!({
+      scope: OrgScope.global() as never,
+      payload: {},
+      job: { id: "j", org_id: null, job_name: "schedule_site_refresh" } as never,
+      now: new Date(),
+    });
+    setAdminClientForTests(null);
+    return { calls, outcome };
+  };
+
+  const before = process.env.HUNTLOOP_KN_INGEST;
+  delete process.env.HUNTLOOP_KN_INGEST;
+  const off = await run();
+  expect("with the shared-record reader off it reads nothing at all", off.calls.length === 0 && off.outcome.ok);
+
+  process.env.HUNTLOOP_KN_INGEST = "on";
+  const on = await run();
+  const orgRead = on.calls.find((c) => c.table === "organizations");
+  expect(
+    "it looks up only companies that still allow reading their site",
+    JSON.stringify(orgRead?.filters ?? []).includes(ORG_A) && !JSON.stringify(orgRead?.filters ?? []).includes(ORG_B),
+    orgRead?.filters,
+  );
+  const due = on.calls.find((c) => c.verb === "rpc" && c.table === "kn_read_due");
+  expect("asks whether the last read is a week old, for the bare domain", (due?.payload as { p_domain?: string; p_hours?: number })?.p_domain === "acme.co" && (due?.payload as { p_hours?: number })?.p_hours === 168, due?.payload);
+  const asked = on.calls.find((c) => c.verb === "rpc" && c.table === "kn_enqueue_ingest");
+  expect("and queues the read as the owner's own request", (asked?.payload as { p_reason?: string })?.p_reason === "owner_request", asked?.payload);
+  expect("reporting one company asked for", on.outcome.ok && (on.outcome.result as { requested?: number })?.requested === 1, on.outcome);
+
+  const fresh = fakeClient({ ...responses, "rpc:kn_read_due": { data: false, error: null } });
+  setAdminClientForTests(fresh.client);
+  await HANDLERS.schedule_site_refresh!({ scope: OrgScope.global() as never, payload: {}, job: { id: "j", org_id: null, job_name: "schedule_site_refresh" } as never, now: new Date() });
+  setAdminClientForTests(null);
+  expect("a site read within the week is not queued again", !fresh.calls.some((c) => c.table === "kn_enqueue_ingest"));
+
+  if (before === undefined) delete process.env.HUNTLOOP_KN_INGEST;
+  else process.env.HUNTLOOP_KN_INGEST = before;
 }

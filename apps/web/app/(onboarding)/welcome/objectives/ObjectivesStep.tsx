@@ -6,6 +6,8 @@ import { ChartLine, Check, Compass, Globe, PenLine, Search, Store, Upload, UserS
 import { Button } from "@huntloop/ui";
 import { OBJECTIVE_OPTIONS, type Objective } from "../../../../lib/onboarding/steps";
 import { saveObjectivesAction } from "../actions";
+import type { OnboardingChoice } from "../../../../lib/data/consent";
+import { ConsentCard } from "./ConsentCard";
 
 const ICONS: Record<string, LucideIcon> = {
   compass: Compass,
@@ -27,15 +29,21 @@ export function ObjectivesStep({
   org,
   initial,
   exchange,
+  consent = null,
 }: {
   org: string;
   initial: Objective[];
   exchange: boolean;
+  /** The visibility choices (0105); null hides the card. */
+  consent?: OnboardingChoice[] | null;
 }) {
   const router = useRouter();
   const [picked, setPicked] = useState<Objective[]>(initial);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [choices, setChoices] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries((consent ?? []).map((c) => [c.key, c.granted])),
+  );
 
   const options = OBJECTIVE_OPTIONS.filter((o) => exchange || (o.value !== "buy" && o.value !== "sell"));
 
@@ -46,7 +54,7 @@ export function ObjectivesStep({
   function submit(objectives: Objective[]) {
     setError(null);
     startTransition(async () => {
-      const result = await saveObjectivesAction(org, objectives);
+      const result = await saveObjectivesAction(org, objectives, consent ? choices : undefined);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -91,6 +99,15 @@ export function ObjectivesStep({
           })}
         </div>
       </fieldset>
+
+      {consent && consent.length > 0 && (
+        <ConsentCard
+          choices={consent}
+          value={choices}
+          disabled={pending}
+          onChange={(key, granted) => setChoices((c) => ({ ...c, [key]: granted }))}
+        />
+      )}
 
       {error && (
         <p role="alert" className="text-ui text-danger">

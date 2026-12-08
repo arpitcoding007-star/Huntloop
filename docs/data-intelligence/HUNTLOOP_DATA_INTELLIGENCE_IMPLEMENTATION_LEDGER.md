@@ -24,11 +24,11 @@ Everything that depends on the engine is also **Unverified** until the engine ru
 | Affiliation by domain | Done | 0105 |
 | Phone verification | Blocked | No SMS provider chosen |
 | Discovery functions (card, preview, professionals, companies) | Done | consent-0105.ts |
-| Professional search screen | Proposed | The function exists, no screen |
+| Professional search screen | Done (read-only; no action from a card yet) | `/contacts/network` |
 | Privacy, Data & Visibility Center | Done | `/settings/visibility` |
 | JSON export of a person's data | Done | `/settings/visibility/export` |
-| Onboarding consent card | Proposed | — |
-| Notice on the import screen that uploads stay private | Proposed | — |
+| Onboarding consent card | Done | `/welcome/objectives`, `ConsentCard.tsx`; surface `onboarding` |
+| Notice on the import screen that uploads stay private | Done | `/imports` |
 | Legal review of purpose wording | Blocked | Founder |
 
 ## Universal data intelligence engine
@@ -42,8 +42,8 @@ Everything that depends on the engine is also **Unverified** until the engine ru
 | Public-site step | Blocked (built, behind `HUNTLOOP_REVEAL_PUBLIC_SITE`, off) | F-5 |
 | Licence table with strictest defaults | Done | licence.ts; verify-providers |
 | Licence review per provider | Blocked | Founder |
-| Scheduled re-crawl with change detection for companies that authorise it | Proposed | Grants exist; no job yet |
-| Bounces and replies folded into address confidence | Proposed | — |
+| Scheduled re-crawl with change detection for companies that authorise it | Done in code; off with `HUNTLOOP_KN_INGEST` | `schedule_site_refresh` (daily sweep, weekly per company) → `kn_ingest` |
+| Bounces and replies folded into address confidence | Done (tenant-only) | Bounce → undeliverable + suppressed (existing); reply → deliverable (`statusAfterReply`, sync-mailbox) |
 | Public registries as a source | Proposed | Licence unconfirmed |
 | Bulk licensed datasets | Not proposed | Founder decision, no purchase made |
 

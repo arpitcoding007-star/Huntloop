@@ -385,6 +385,8 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
          adding a credit-spending cross-tenant job to the sweep a change this
          test actually has to notice. */
       "schedule_signal_fetches",
+      /* 0105: weekly re-reads for companies that asked; daily, no spend. */
+      "schedule_site_refresh",
       "schedule_syncs",
       /* 0040: product email. Listed by hand like every other sweeper; both
          send nothing without RESEND_API_KEY. */
@@ -420,7 +422,8 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
           row.job_name !== "age_priorities" &&
           row.job_name !== "evaluate_experiments" &&
           row.job_name !== "check_score_drift" &&
-          row.job_name !== "schedule_crm_readback",
+          row.job_name !== "schedule_crm_readback" &&
+          row.job_name !== "schedule_site_refresh",
       )
       .every((row) => row.idempotency_key === row.job_name),
     JSON.stringify(enqueued.map((row) => row.idempotency_key)),

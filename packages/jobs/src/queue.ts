@@ -79,6 +79,8 @@ export type JobName =
   | "schedule_resolutions"
   /* 0105: pending Reveal Work Email requests become enrich_person jobs. */
   | "schedule_reveals"
+  /* 0105: weekly re-reads of a company's own site, for companies that asked. */
+  | "schedule_site_refresh"
   /* FLOW-002: a hot verdict whose newest trigger is past the window becomes warm. */
   | "age_priorities"
   | "fetch_company_signals"

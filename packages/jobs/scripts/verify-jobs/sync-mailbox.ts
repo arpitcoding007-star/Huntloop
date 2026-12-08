@@ -283,3 +283,39 @@ function stopped(calls: Recorded[]): boolean {
   );
 }
 
+
+console.log("\nsync_mailbox — a reply confirms the address it came from");
+
+{
+  const calls = await classify("positive", {
+    "select:contact_points": { data: [{ id: "cp-1", verification_status: "unverified" }], error: null },
+  });
+  const confirmed = calls.find(
+    (c) =>
+      c.table === "contact_points" &&
+      c.verb === "update" &&
+      (c.payload as { verification_status?: string })?.verification_status === "deliverable",
+  );
+  expect("a reply marks the replying address deliverable", Boolean(confirmed));
+  expect("on the address it came from, in this workspace only", JSON.stringify(confirmed?.filters ?? []).includes("cp-1"));
+}
+
+{
+  const calls = await classify("out_of_office", {
+    "select:contact_points": { data: [{ id: "cp-2", verification_status: "risky" }], error: null },
+  });
+  expect(
+    "an out-of-office proves the mailbox exists too",
+    calls.some((c) => c.table === "contact_points" && c.verb === "update" && JSON.stringify(c.filters).includes("cp-2")),
+  );
+}
+
+{
+  const calls = await classify("positive", {
+    "select:contact_points": { data: [{ id: "cp-3", verification_status: "undeliverable" }], error: null },
+  });
+  expect(
+    "but a reply never overrides a bounce on record; lifting that is a person's call",
+    !calls.some((c) => c.table === "contact_points" && c.verb === "update"),
+  );
+}

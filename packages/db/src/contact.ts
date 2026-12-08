@@ -734,6 +734,19 @@ export function unsendableReason(
   return null;
 }
 
+/**
+ * What a reply from an address says about it. A person (or their mail
+ * server, for an out-of-office) answering from it proves the mailbox exists
+ * and receives mail, which is stronger than any verifier's guess, so it
+ * becomes "deliverable". A bounce on record is left alone: the address is
+ * suppressed, and lifting that is a person's decision, not the sync's.
+ * Returns null when nothing should change.
+ */
+export function statusAfterReply(prior: string | null | undefined): VerificationStatus | null {
+  if (prior === "deliverable" || prior === "undeliverable") return null;
+  return "deliverable";
+}
+
 /** The words a person reads for each status. */
 export function verificationLabel(status: string | null | undefined): string {
   switch (status) {

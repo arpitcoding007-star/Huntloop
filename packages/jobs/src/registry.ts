@@ -65,6 +65,7 @@ import { scheduleRecomputes } from "./handlers/schedule-recomputes.ts";
 import { scheduleSignalFetches } from "./handlers/schedule-signal-fetches.ts";
 import { scheduleResolutions } from "./handlers/schedule-resolutions.ts";
 import { scheduleReveals } from "./handlers/schedule-reveals.ts";
+import { scheduleSiteRefresh } from "./handlers/schedule-site-refresh.ts";
 import { agePriorities } from "./handlers/age-priorities.ts";
 import { fetchCompanySignals } from "./handlers/fetch-company-signals.ts";
 import { syncHubspot } from "./handlers/sync-hubspot.ts";
@@ -115,6 +116,7 @@ export const HANDLERS: Record<JobName, JobHandler> = {
   schedule_signal_fetches: scheduleSignalFetches,
   schedule_resolutions: scheduleResolutions,
   schedule_reveals: scheduleReveals,
+  schedule_site_refresh: scheduleSiteRefresh,
   age_priorities: agePriorities,
   fetch_company_signals: fetchCompanySignals,
   sync_hubspot: syncHubspot,

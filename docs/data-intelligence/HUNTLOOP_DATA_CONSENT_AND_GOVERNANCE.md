@@ -120,8 +120,8 @@ company's. A person may hold at most 10 addresses.
 | Company | Company purposes and addresses, admins only | Done |
 | History | The consent events, newest first | Done |
 | Your data | Download everything as JSON (`/settings/visibility/export`), and links to correct the profile, disconnect integrations and delete data | Done; deletion reuses the existing Data & privacy page |
-| Onboarding card | The same choices met at sign-up | **Proposed** |
-| Contact-upload notice | Telling the uploader their list stays private | Partial: true by design, not yet said on the import screen |
+| Onboarding card | Being found, matchmaking, introductions and product news, met on the second onboarding screen | Done |
+| Contact-upload notice | Telling the uploader their list stays private | Done (`/imports`) |
 
 ## 7. Open governance questions (founder)
 

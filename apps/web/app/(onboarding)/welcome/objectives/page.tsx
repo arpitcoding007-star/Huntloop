@@ -6,6 +6,7 @@ import { resolveDataSource } from "../../../../lib/data/source";
 import { listMemberships } from "../../../../lib/data/destination";
 import { getObjectives } from "../../../../lib/data/onboarding";
 import { orgSlugSchema, parseInput } from "../../../../lib/validation";
+import { getOnboardingConsent, type OnboardingChoice } from "../../../../lib/data/consent";
 
 /**
  * Screen 2 of 2: "What do you want to do?" (redesign, screens 07–08). The
@@ -23,6 +24,7 @@ export default async function ObjectivesPage({
   const parsed = org ? parseInput(orgSlugSchema, org, "organisation") : null;
   const asked = parsed && parsed.ok ? parsed.value : null;
   let value = asked ?? "demo";
+  let consent: OnboardingChoice[] | null = null;
 
   if (db) {
     const { data: auth } = await db.auth.getUser();
@@ -31,6 +33,7 @@ export default async function ObjectivesPage({
     const target = asked ? memberships.find((m) => m.slug === asked) : memberships[0];
     if (!target) redirect("/welcome");
     value = target.slug;
+    consent = await getOnboardingConsent(db, auth.user.id);
   }
 
   const initial = db ? await getObjectives(value) : [];
@@ -43,7 +46,7 @@ export default async function ObjectivesPage({
         Pick any. You still get everything; this only decides what you see first.
       </p>
       <div className="mt-6">
-        <ObjectivesStep org={value} initial={initial} exchange={isExchangeEnabled()} />
+        <ObjectivesStep org={value} initial={initial} exchange={isExchangeEnabled()} consent={consent} />
       </div>
     </>
   );

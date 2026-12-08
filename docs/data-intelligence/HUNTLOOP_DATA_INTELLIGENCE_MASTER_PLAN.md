@@ -57,9 +57,9 @@ threads, nothing else. That is unchanged and is not touched by this work.
 | # | Path | State |
 |---|---|---|
 | 1 | **Contributor network**: members and companies share their own business details for named purposes. | Done in code (0105). Unverified in prod. No onboarding card yet (Partial). |
-| 2 | **Independent crawl** of company sites with change detection. | Partial. Reads a company site on demand for Reveal (`HUNTLOOP_REVEAL_PUBLIC_SITE`, off). Scheduled re-crawl for companies that grant `site_crawl_authorized` + `periodic_updates` is Proposed. The existing research jobs already read sites for company facts. |
+| 2 | **Independent crawl** of company sites with change detection. | Partial. Reads a company site on demand for Reveal (`HUNTLOOP_REVEAL_PUBLIC_SITE`, off). Companies that grant `site_crawl_authorized` + `periodic_updates` are re-read weekly by `schedule_site_refresh` through `kn_ingest` (Done in code, off with `HUNTLOOP_KN_INGEST`). The existing research jobs already read sites for company facts. |
 | 3 | **Licensed providers on demand**, under explicit licence terms. | Done (seam plus licence table). Every licence is marked unreviewed, so licensed results never leave the workspace that paid. Keys are not set. |
-| 4 | **Verification and engagement signals**: SMTP verification, bounces, replies, owner verification codes. | Partial. Email verify (ZeroBounce) and ownership codes are built. Reply and bounce signals are not yet folded back into confidence (Proposed). Phone verification is Blocked (no SMS provider). |
+| 4 | **Verification and engagement signals**: SMTP verification, bounces, replies, owner verification codes. | Partial. Email verify (ZeroBounce) and ownership codes are built. A bounce marks an address undeliverable and suppresses it; a reply marks it deliverable (tenant-only, Done). Phone verification is Blocked (no SMS provider). |
 
 ## 4. Reveal Work Email
 
@@ -86,15 +86,14 @@ never surfaces a suppressed or tombstoned address.
 1. ~~Apply 0105 in production~~ Done 2026-12-08 (v0.14.0).
 2. Start the engine in production (`CRON_SECRET`, tick). Without it, pending
    reveals and verification codes are never processed.
-3. Add the consent card to onboarding (Proposed). The Center already does it
-   all, but new members should meet the choice at the start.
-4. Add the professional search screen over `network_professionals` (the
-   function exists, the screen does not).
+3. ~~Consent card in onboarding~~ Done (second onboarding screen).
+4. ~~Professional search screen~~ Done (Contacts → Find professionals,
+   read-only). Next: act from a card (request an introduction, add to a list).
 5. Licence review per provider, then decide whether any licensed field may
    enter the shared record.
-6. Scheduled re-crawl for companies that authorised it, with change detection
-   (the diff of facts per crawl).
-7. Fold bounces and replies into the confidence of an address.
+6. ~~Scheduled re-crawl for companies that authorised it~~ Done in code
+   (`schedule_site_refresh`); runs once `HUNTLOOP_KN_INGEST` is on.
+7. ~~Fold bounces and replies into address confidence~~ Done, per workspace.
 8. SMS provider, then phone verification.
 
 ## 6. What this plan will not do

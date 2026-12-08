@@ -52,6 +52,7 @@ import {
   classifyTitle,
   rankContacts,
   scoreContactFit,
+  statusAfterReply,
   type ContactSubject,
   type PersonaSpec,
 } from "../src/contact.ts";
@@ -1124,7 +1125,18 @@ console.log("\nstyle — habits are counted, not guessed (0044)");
   expect("no name, no candidates", consent.nameLocalParts("", "Lovelace").length === 0);
 }
 
+replyChecks();
+
 console.log(
   `\n${failures === 0 ? "PASS" : "FAIL"} — ${checks - failures}/${checks} checks passed\n`,
 );
 process.exit(failures === 0 ? 0 : 1);
+
+function replyChecks() {
+  console.log("\ncontact — what a reply says about an address");
+  expectEqual("a reply confirms an unverified address", statusAfterReply("unverified"), "deliverable");
+  expectEqual("and one nobody checked", statusAfterReply(null), "deliverable");
+  expectEqual("and one a verifier called risky", statusAfterReply("risky"), "deliverable");
+  expectEqual("but never lifts a bounce", statusAfterReply("undeliverable"), null);
+  expectEqual("and leaves a confirmed one alone", statusAfterReply("deliverable"), null);
+}

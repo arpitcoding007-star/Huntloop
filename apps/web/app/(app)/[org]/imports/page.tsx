@@ -48,6 +48,14 @@ export default async function ImportsPage({
       <div className="mt-section">
         <ImportForm org={org} canWrite={canWrite(viewer)} />
       </div>
+
+      {/* Third-party contacts are private by structure (0105): no shared
+          function reads a workspace's people or their addresses. Said here,
+          where the list is handed over. */}
+      <p className="mt-section max-w-prose text-caption leading-normal text-fg-muted">
+        What you import stays in this workspace. No other workspace can see the people or details on your list, and
+        Huntloop never shares them or adds them to anyone else&rsquo;s results.
+      </p>
     </div>
   );
 }

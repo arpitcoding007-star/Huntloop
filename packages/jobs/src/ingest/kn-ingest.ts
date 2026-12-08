@@ -275,3 +275,24 @@ export async function knIngest(ctx: JobContext): Promise<JobOutcome> {
   }
   return { ok: true, result: { leased: (jobs ?? []).length, done, unchanged, skipped, failed } };
 }
+
+/** How old a read must be before a company that asked for periodic updates is read again. */
+const PERIODIC_HOURS = 24 * 7;
+
+/**
+ * Asks for a weekly re-read of a company's own site, for a company that
+ * granted `periodic_updates` (`schedule_site_refresh`). Same queue and same
+ * change detection as every other read; returns whether a read was asked for.
+ */
+export async function requestPeriodicRead(scope: OrgScope, domain: string): Promise<boolean> {
+  if (!knIngestEnabled()) return false;
+  const d = normalise(domain);
+  if (!DOMAIN.test(d)) return false;
+  const { data: due, error: dueError } = await scope.rpc("kn_read_due", { p_domain: d, p_hours: PERIODIC_HOURS });
+  if (!dueError && due === false) return false;
+  const { data, error } = await scope.rpc("kn_enqueue_ingest", { p_target: `domain:${d}`, p_reason: "owner_request", p_priority: 1 });
+  if (error || !data) return false;
+  const minute = Math.floor(Date.now() / 60_000);
+  await enqueue({ orgId: scope.orgId, name: "kn_ingest", payload: {}, idempotencyKey: `kn_ingest:${minute}`, maxAttempts: 2 });
+  return true;
+}

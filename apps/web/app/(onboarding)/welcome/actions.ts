@@ -25,7 +25,9 @@ import {
   type UserRole,
 } from "../../../lib/data/onboarding";
 import type { ActionResult } from "../../../lib/data/org";
-import { fail, ok } from "../../../lib/data/org";
+import { fail, mutate, ok } from "../../../lib/data/org";
+import { z } from "zod";
+import { hasConsentSchema, ONBOARDING_PURPOSES } from "../../../lib/data/consent";
 import {
   aboutYouSchema,
   objectivesSchema,
@@ -538,17 +540,55 @@ export async function saveAboutYou(
   return ok({ next: `/welcome/objectives?org=${slug}` });
 }
 
+/** The onboarding consent card: one optional yes or no per purpose it shows. */
+const onboardingConsentSchema = z
+  .object(Object.fromEntries(ONBOARDING_PURPOSES.map((k) => [k, z.boolean().optional()])) as Record<(typeof ONBOARDING_PURPOSES)[number], z.ZodOptional<z.ZodBoolean>>)
+  .strict();
+
 /* ── Redesign · Objectives (screens 07–08) ───────────────────────────────── */
 
 /** Saves the objectives (or none: "Skip for now") and opens the workspace. */
 export async function saveObjectivesAction(
   org: string,
   objectives: string[],
+  consent?: unknown,
 ): Promise<ActionResult<{ next: string }>> {
   const slug = parseInput(orgSlugSchema, org, "organisation");
   if (!slug.ok) return fail(slug.error);
   const parsed = parseForm(objectivesSchema, { objectives });
   if (!parsed.ok) return fail(parsed.error);
+
+  /* The consent card's answers are saved first: a choice somebody made must
+     not be lost because the next screen opened. Each answer goes through
+     consent_set, which records an explicit "no" as well as a "yes" and does
+     nothing for an answer that has not changed. */
+  if (consent !== undefined) {
+    const choices = parseForm(onboardingConsentSchema, consent);
+    if (!choices.ok) return fail(choices.error);
+    const saved = await mutate(
+      slug.value,
+      "onboardingConsent",
+      async ({ db }) => {
+        if (!(await hasConsentSchema(db))) return ok(undefined);
+        for (const key of ONBOARDING_PURPOSES) {
+          const granted = choices.value[key];
+          if (granted === undefined) continue;
+          const { error } = await db.rpc("consent_set", {
+            p_purpose: key,
+            p_granted: granted,
+            p_scope: null,
+            p_fields: null,
+            p_surface: "onboarding",
+            p_org: null,
+          });
+          if (error) return fail("Your visibility choices could not be saved. Try again, or change them later in Settings.");
+        }
+        return ok(undefined);
+      },
+      { minRole: "viewer" },
+    );
+    if (!saved.ok) return saved;
+  }
 
   const picked = parsed.value.objectives.filter((o) => isExchangeEnabled() || !EXCHANGE_OBJECTIVES.includes(o));
   const result = await saveObjectivesStep(slug.value, picked);
