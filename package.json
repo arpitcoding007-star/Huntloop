@@ -1,7 +1,7 @@
 {
   "name": "huntloop",
   "private": true,
-  "version": "0.15.1",
+  "version": "0.15.2",
   "author": "Chandra Mani Sharma",
   "workspaces": [
     "apps/*",

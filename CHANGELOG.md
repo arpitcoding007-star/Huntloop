@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.15.2] – 2026-12-08
+
 ### Changed
 - **The AI Assistant button is blue.** The button at the top right is solid Huntloop blue with white words, and its star slowly turns through a soft gradient (still with reduced motion).
 - **The rail, the AI Assistant panel and the phone header follow the theme:** white in light mode, dark in dark mode, with the section you are in still its icon in Huntloop blue. With the side panel closed, no line is drawn beside the rail.
