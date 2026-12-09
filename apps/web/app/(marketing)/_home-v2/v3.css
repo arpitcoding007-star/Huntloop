@@ -21,11 +21,8 @@
   }
 
   /* ── The sections: one solid ground, the hero's, edge to edge (owner,
-     9 Dec 2026: no rounded slabs). Each is one screen and the scroll snaps
-     from one to the next (snap.css). ── */
-  main > section.v3 {
-    min-height: var(--scr);
-  }
+     9 Dec 2026: no rounded slabs). Each is as tall as what it holds, and
+     the page scrolls normally (flow.css). ── */
   /* The header's frame (SITE_FRAME, SiteChrome.tsx): 1328px wide, 44px
      in from each side (16px on a phone), so every section's edges sit
      under the logo and the last button (owner, 9 Dec 2026: "everything
@@ -126,8 +123,8 @@
        captions, however many lines a caption takes. */
     grid-template-rows: 1fr auto auto;
     gap: 0 64px;
-    min-height: min(330px, 40vh);
-    margin: clamp(32px, 9vh, 96px) 0 0;
+    min-height: min(300px, 36vh);
+    margin: clamp(32px, 5vh, 56px) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -783,7 +780,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hm.v3p.snap[data-stage] #problem[data-in] {
+  .hm.v3p.flow[data-stage] #problem[data-in] {
     .fn-fx {
       display: block;
     }
@@ -942,7 +939,7 @@
       Discover and Qualify, which light in blue as they land. Every pulse
       travels on a line the diagram already draws, so nothing crosses
       anything. It runs only while the section is on screen, and never under
-      reduced motion (SnapStage does not mark the page then). ── */
+      reduced motion (FlowStage does not mark the page then). ── */
 .hm.v3p {
   .lp-pulse {
     position: absolute;
@@ -973,7 +970,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hm.v3p.snap[data-stage] .lh[data-in] {
+  .hm.v3p.flow[data-stage] .lh[data-in] {
     .lp-row .lp-st {
       animation: lp-lit 5.6s var(--hl-ease-out) calc(var(--i) * 0.34s) infinite;
     }

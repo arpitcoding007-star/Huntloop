@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 /**
  * The home page's screens (apps/web/app/(marketing)/_home-v2/). The hero is
  * the loop (LoopHero.tsx), which replaced the self-playing tour on 9 Dec
- * 2026; every screen fits under the header and the scroll snaps between them.
+ * 2026. The hero fills the first screen; the sections below it are as tall
+ * as what they hold, and the page scrolls normally (no snapping).
  */
 
 test("the hero fits a short laptop screen", async ({ page, isMobile }) => {
@@ -26,23 +27,27 @@ test("reduced motion shows the loop still: no pulses ride", async ({ page }) => 
   for (const n of names) expect(n).toBe("none");
 });
 
+test("the page scrolls normally: nothing snaps", async ({ page }) => {
+  await page.goto("/");
+  const types = await page.evaluate(() => [document.documentElement, document.body].map((e) => getComputedStyle(e).scrollSnapType));
+  for (const t of types) expect(t).toBe("none");
+});
+
 for (const [width, height] of [
   [1440, 900],
   [1280, 800],
+  [390, 844],
 ] as const)
-  test(`every section below the hero fits one screen at ${width}×${height}`, async ({ page }) => {
+  test(`no section below the hero is padded out to a screen at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    /* Each section is one screen under the header. */
-    const sizes = await page.locator(".hm main > section").evaluateAll((els) =>
-      els.map((e) => ({
-        h: e.getBoundingClientRect().height,
-        gap: parseFloat(getComputedStyle(e).marginTop),
-        inner: (e.firstElementChild as HTMLElement).scrollHeight,
-      })),
+    /* Each section is its content plus its padding, nothing more. */
+    const slack = await page.locator(".hm main > section:not(:first-child)").evaluateAll((els) =>
+      els.map((e) => {
+        const cs = getComputedStyle(e);
+        const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+        return Math.round(e.getBoundingClientRect().height - pad - (e.firstElementChild as HTMLElement).getBoundingClientRect().height);
+      }),
     );
-    const screen = height - 56;
-    for (const { h, gap } of sizes) expect(Math.round(h + gap)).toBe(screen);
-    /* And nothing inside runs past it. */
-    for (const { h, inner } of sizes) expect(inner).toBeLessThanOrEqual(Math.ceil(h));
+    for (const s of slack) expect(s).toBeLessThanOrEqual(1);
   });

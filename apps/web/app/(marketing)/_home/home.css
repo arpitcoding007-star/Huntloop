@@ -1,24 +1,14 @@
 /* The home page. Everything is nested under `.hm`, so none of these short
    class names can reach another route. Colours come from packages/ui tokens. */
 
-/* One scroll between the hero and the problem. Touch screens get the browser's
-   own gentle snapping; a wheel scrolls as it always does. */
+/* Normal scroll everywhere, touch included (owner, 9 Dec 2026: no snapping). */
 html:has(.hm) {
   scroll-behavior: smooth;
   scroll-padding-top: 56px;
 }
-@media (pointer: coarse) {
-  html:has(.hm) {
-    scroll-snap-type: y proximity;
-  }
-  .hm :is(#top, #problem) {
-    scroll-snap-align: start;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   html:has(.hm) {
     scroll-behavior: auto;
-    scroll-snap-type: none;
   }
 }
 

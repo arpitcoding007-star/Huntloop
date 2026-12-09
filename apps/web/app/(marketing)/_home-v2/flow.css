@@ -1,0 +1,87 @@
+/* Normal scroll (owner, 9 Dec 2026: "remove snap scroll and use normal
+   scroll"; the one-screen sections left a lot of empty space). Each section
+   below the hero is as tall as what it holds, with the same air above and
+   below; the hero alone still fills the first screen. Only `.hm.flow` (the
+   home page's root) reads any of this. */
+
+.hm.flow {
+  /* The screen under the 56px header: the hero's height (v3.css). */
+  --scr: calc(100svh - 56px);
+
+  main > section:not(:first-child) {
+    padding-block: clamp(64px, 9vh, 112px);
+  }
+  /* The hero's last row and the first section's heading are already apart
+     by the hero's own padding. */
+  main > section:nth-child(2) {
+    padding-top: clamp(40px, 6vh, 72px);
+  }
+  main > section > .f {
+    width: 100%;
+  }
+  .hd {
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 699px) {
+    main > section:not(:first-child) {
+      padding-block: 48px;
+    }
+    .lead {
+      font-size: 14.5px;
+      line-height: 1.45;
+    }
+    .hd {
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .faq {
+      gap: 12px;
+    }
+    .faq summary {
+      padding: 9px 0;
+      font-size: 15px;
+    }
+    .help .hc {
+      margin-bottom: 0;
+      font-size: 12.5px;
+    }
+  }
+}
+
+/* ── Arriving: FlowStage.tsx marks a section [data-seen] the first time it
+      comes into view, and its heading, lead and demo come up one after
+      another, once. With no script or with reduced motion nothing waits:
+      FlowStage only marks the page when it runs. ── */
+.hm.flow[data-stage] main > section:not(:first-child) {
+  /* The heading's own reveal (home.css .rise) would fight this one. */
+  .rise {
+    animation: none;
+  }
+  > .f > .hd > *,
+  > .f > :not(.hd) {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.55s var(--hl-ease-out),
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: 0s;
+  }
+  > .f > .hd > :nth-child(2) {
+    --at: 90ms;
+  }
+  > .f > :not(.hd):nth-child(2) {
+    --at: 180ms;
+  }
+  > .f > :not(.hd):nth-child(n + 3) {
+    --at: 260ms;
+  }
+  &[data-seen] {
+    > .f > .hd > *,
+    > .f > :not(.hd) {
+      opacity: 1;
+      transform: none;
+      transition-delay: var(--at, 0ms);
+    }
+  }
+}

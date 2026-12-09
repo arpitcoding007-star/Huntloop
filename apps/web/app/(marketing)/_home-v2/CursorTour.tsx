@@ -45,7 +45,7 @@ export function CursorTour({ steps, children }: { steps: TourStep[]; children: R
     let turn = 0;
 
     /* Where a target sits inside the wrapper, in the wrapper's own pixels:
-       a snap transform on the section scales both rects alike. */
+       a transform on the section scales both rects alike. */
     const place = (step: TourStep) => {
       if (!step.to) return;
       const el = root.querySelector<HTMLElement>(step.to);

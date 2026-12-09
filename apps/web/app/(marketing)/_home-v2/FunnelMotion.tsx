@@ -17,7 +17,7 @@ import {
  * adds the light on top.
  *
  * The dots are backgrounds, so this measures where each picked cell sits and
- * places a glowing dot there. Offsets rather than client rects, so a snap
+ * places a glowing dot there. Offsets rather than client rects, so a
  * transform mid-entry does not skew the positions; the wrapper is the only
  * positioned box above the dots. Each piece carries its own start (`--d`, in
  * seconds) on one 10-second turn; CSS runs it (v3.css, "The funnel in

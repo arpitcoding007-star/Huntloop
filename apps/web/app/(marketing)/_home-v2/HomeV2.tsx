@@ -1,4 +1,4 @@
-import { SnapStage } from "./SnapStage";
+import { FlowStage } from "./FlowStage";
 import { Help } from "../_home/Help";
 import { helpItems } from "../_home/help-items";
 import { LIVE } from "../_home/live";
@@ -14,7 +14,7 @@ import { Proof } from "./Proof";
 import { StartLink } from "./StartLink";
 import { LoopHero } from "./LoopHero";
 import "../_home/home.css";
-import "./snap.css";
+import "./flow.css";
 import "./v3.css";
 
 /**
@@ -31,8 +31,8 @@ import "./v3.css";
  *   faq           fair questions
  *   closing       start
  *
- * Each section below the hero is a slab on the canvas, one screen tall, and
- * the scroll snaps between them (snap.css). Every company is invented, the
+ * The hero fills the first screen; each section below it is as tall as what
+ * it holds, and the page scrolls normally (flow.css). Every company is invented, the
  * loop's numbers are labelled as an example, nothing is priced, and what is
  * not switched on says so (`LIVE`).
  *
@@ -41,7 +41,7 @@ import "./v3.css";
  */
 export function HomeV2({ next }: { next: ContinueTarget | null }) {
   return (
-    <div className="hm v2 v3p snap">
+    <div className="hm v2 v3p flow">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeStructuredData(siteUrl().toString(), helpItems(LIVE))) }} />
       <SiteHeader next={next} home />
       <main id="main">
@@ -55,7 +55,7 @@ export function HomeV2({ next }: { next: ContinueTarget | null }) {
         <Closing next={next} />
       </main>
       <SiteFooter home />
-      <SnapStage />
+      <FlowStage />
     </div>
   );
 }
