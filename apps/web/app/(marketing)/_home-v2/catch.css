@@ -1,0 +1,401 @@
+/* The home hero, "the catch" (CatchHero.tsx; owner, 10 Dec 2026). The
+   headline centred, then one lead's life in three columns. The server draws
+   the finished story; CatchHero marks the stage [data-run] while it plays it.
+   Colours, shadows and radii are packages/ui tokens. No divider lines. */
+
+.hm.v3p {
+  main > section.ch > .f {
+    display: flex;
+    min-height: var(--scr);
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(20px, 4.5vh, 52px);
+    padding-block: clamp(16px, 4vh, 48px);
+  }
+  .ch-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .ch-top h1 {
+    max-width: 13em;
+    font-size: clamp(38px, min(5vw, 7.4vh), 70px);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .ch-top .lead {
+    max-width: 640px;
+    margin-top: clamp(12px, 2.2vh, 20px);
+    font-size: clamp(15px, 2vh, 18px);
+    line-height: 1.5;
+    color: var(--hl-text-muted);
+  }
+  .ch-top .row {
+    justify-content: center;
+    gap: 10px;
+    margin-top: clamp(16px, 2.8vh, 28px);
+  }
+  .ch-fit {
+    display: flex;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  /* ── The stage: three heads over three columns ── */
+  .ch-stage {
+    position: relative;
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr) minmax(0, 0.82fr);
+    grid-template-rows: auto 372px;
+    gap: 14px 56px;
+    text-align: left;
+  }
+  .ch-stage p {
+    margin: 0;
+  }
+  .ch-h {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--hl-text-muted);
+  }
+  .ch-n {
+    display: inline-grid;
+    width: 20px;
+    height: 20px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--hl-brand-vivid);
+    color: #fff;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+    transition: background 0.3s;
+  }
+  .ch-stage[data-run] .ch-n {
+    background: var(--hl-text-decor);
+  }
+  .ch-stage[data-step="1"] .ch-h:nth-child(1) .ch-n,
+  .ch-stage[data-step="2"] .ch-h:nth-child(2) .ch-n,
+  .ch-stage[data-step="3"] .ch-h:nth-child(3) .ch-n {
+    background: var(--hl-brand-vivid);
+  }
+  .ch-sub {
+    font-size: 12.5px;
+    color: var(--hl-text-muted);
+  }
+  .ch-nm {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .ch-txt {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--hl-text-secondary);
+  }
+  .ch-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ch-grow {
+    min-width: 0;
+    flex: 1;
+  }
+  .ch-av {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--hl-well);
+    color: var(--hl-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* 1 · The stream: what the market publishes, drifting up. */
+  /* It clips what drifts past top and bottom, with room at the sides so the
+     caught card's ring and glow are never cut (owner, 10 Dec 2026). */
+  .ch-stream {
+    position: relative;
+    overflow: hidden;
+    margin-inline: -28px;
+    padding-inline: 28px;
+    -webkit-mask: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+    mask: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  }
+  .ch-frag {
+    position: absolute;
+    top: calc(var(--i, 0) * 74px + 10px);
+    left: 28px;
+    width: calc(100% - 56px);
+    height: 54px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: var(--hl-surface);
+    box-shadow: var(--hl-shadow-card);
+    opacity: 0.5;
+  }
+  .ch-fc {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .ch-fk {
+    margin-top: 2px !important;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--hl-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The caught post sits on the stage itself, above the columns, so it can
+     travel out of the stream into the card without being cut off. */
+  .ch-frag.ch-caught {
+    z-index: 2;
+    top: 0;
+    left: 0;
+    width: 300px;
+    opacity: 0;
+    transform-origin: left top;
+    box-shadow:
+      var(--hl-shadow-card),
+      0 0 0 calc(var(--ring, 0) * 2px) var(--hl-brand-vivid),
+      0 0 calc(var(--ring, 0) * 30px) -4px var(--hl-brand-vivid);
+  }
+
+  /* 2 · The card: the one worth writing to. While it grows out of the caught
+     post, CatchHero fades its first row, bar and footer in with --in. */
+  .ch-card > .ch-row:first-child,
+  .ch-card > .ch-bar,
+  .ch-card > .ch-foot {
+    opacity: var(--in, 1);
+  }
+  .ch-caught > * {
+    opacity: var(--txt, 1);
+  }
+  .ch-card {
+    align-self: start;
+    padding: 20px 22px;
+    border-radius: 18px;
+    background: var(--hl-surface);
+    box-shadow: var(--hl-shadow-card);
+  }
+  .ch-logo {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    place-items: center;
+    border-radius: 11px;
+    background: var(--hl-well);
+    font-weight: 600;
+  }
+  .ch-co {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .ch-score {
+    text-align: right;
+  }
+  .ch-sc {
+    font-size: 34px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--hl-success-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .ch-fit-l {
+    margin-top: 3px !important;
+    font-size: 11px;
+    color: var(--hl-text-muted);
+  }
+  .ch-bar {
+    height: 4px;
+    margin-top: 14px;
+    border-radius: 2px;
+    background: var(--hl-well);
+  }
+  .ch-bar i {
+    display: block;
+    width: 92%;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--hl-success-text);
+  }
+  .ch-pp {
+    margin-top: 16px;
+  }
+  .ch-chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .ch-dr {
+    min-height: 124px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--hl-well);
+  }
+  .ch-dr .ch-txt {
+    margin-top: 5px;
+  }
+  .ch-caret {
+    display: inline-block;
+    width: 2px;
+    height: 15px;
+    margin-left: 1px;
+    background: var(--hl-brand-vivid);
+    vertical-align: -3px;
+    opacity: 0;
+  }
+  .ch-foot {
+    margin-top: 14px;
+  }
+  .ch-st {
+    margin-right: auto;
+    font-size: 12px;
+    color: var(--hl-text-muted);
+  }
+  /* A picture of the Approve button: no hover, no pointer. */
+  .ch-ok {
+    display: inline-flex;
+    height: 34px;
+    align-items: center;
+    gap: 7px;
+    padding: 0 13px;
+    border-radius: var(--hl-radius-control);
+    background: var(--hl-action);
+    color: var(--hl-action-ink);
+    box-shadow: var(--hl-action-shadow);
+    font-size: 13px;
+    font-weight: 600;
+    transition:
+      background 0.2s,
+      transform 0.12s;
+  }
+  .ch-ok-b,
+  [data-ok] .ch-ok-a {
+    display: none;
+  }
+  [data-ok] .ch-ok-b {
+    display: inline;
+  }
+  [data-ok] .ch-ok {
+    background: var(--hl-success);
+    color: #fff;
+  }
+
+  /* 3 · What comes back. */
+  .ch-back {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ch-sent {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 2px;
+    font-size: 13px;
+    color: var(--hl-text-secondary);
+  }
+  .ch-reply,
+  .ch-learn {
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: var(--hl-surface);
+    box-shadow: var(--hl-shadow-card);
+  }
+  .ch-reply .ch-txt {
+    margin-top: 10px;
+  }
+  .ch-learn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow:
+      var(--hl-shadow-card),
+      0 0 0 calc(var(--glow, 0) * 1.5px) var(--hl-brand-vivid),
+      0 0 calc(var(--glow, 0) * 28px) -6px var(--hl-brand-vivid);
+  }
+  .ch-spark {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--hl-action);
+    color: var(--hl-action-ink);
+  }
+  .ch-learn b {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* The envelope in flight and the pointer: only while the story plays. */
+  .ch-env,
+  .ch-cur {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ch-env {
+    color: var(--hl-brand-vivid);
+  }
+
+  /* ── Tablets and phones: the three columns stacked, each under its head ── */
+  @media (max-width: 1023px) {
+    main > section.ch > .f {
+      min-height: 0;
+    }
+    .ch-stage {
+      max-width: 560px;
+      margin-inline: auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      gap: 12px;
+    }
+    .ch-h:nth-child(1) {
+      order: 1;
+    }
+    .ch-stream {
+      order: 2;
+      height: 150px;
+    }
+    .ch-h:nth-child(2) {
+      order: 3;
+      margin-top: 8px;
+    }
+    .ch-card {
+      order: 4;
+    }
+    .ch-h:nth-child(3) {
+      order: 5;
+      margin-top: 8px;
+    }
+    .ch-back {
+      order: 6;
+    }
+  }
+  @media (max-width: 699px) {
+    .ch-top h1 {
+      font-size: clamp(34px, 10vw, 42px);
+    }
+    .ch-card {
+      padding: 18px;
+    }
+  }
+}

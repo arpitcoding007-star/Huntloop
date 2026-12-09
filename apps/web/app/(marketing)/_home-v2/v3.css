@@ -282,14 +282,12 @@
     font-size: 13px;
   }
 
-  /* ── The hero: the headline, then the loop as the picture (LoopHero.tsx) ── */
+  /* ── How it works: the heading, then the loop as the picture (LoopHero.tsx).
+        It was the hero until 10 Dec 2026; now a section like the others. ── */
   main > section.lh > .f {
     display: flex;
-    min-height: var(--scr);
     flex-direction: column;
-    justify-content: center;
-    gap: clamp(24px, 6vh, 72px);
-    padding-block: clamp(16px, 4vh, 48px);
+    gap: clamp(24px, 5vh, 56px);
   }
   .lh-top {
     display: grid;
@@ -297,12 +295,8 @@
     gap: 64px;
     align-items: start;
   }
-  .lh-top h1 {
+  .lh-top h2 {
     max-width: 12.5em;
-    font-size: clamp(38px, min(5.3vw, 8.4vh), 76px);
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.05em;
     text-wrap: balance;
   }
   .lh-side {

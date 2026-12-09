@@ -1,18 +1,16 @@
-import Link from "next/link";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import type { ContinueTarget } from "../../../lib/data/destination";
 import { LeadCard } from "./LeadCard";
 import { LoopFlow } from "./LoopFlow";
 import { Engine, STAGES, Stage, Tag } from "./loop-parts";
-import { StartLink } from "./StartLink";
 
 /**
- * The home hero (owner, 9 Dec 2026: mockup option C, "we can use this and
- * remove the last loop section"). The headline and the call to action, then
- * the product as one picture: the six forward stages, the learning engine
+ * How it works: the loop, as its own section under the hero (owner, 10 Dec
+ * 2026: "push the loop to another section"; it was the hero from 9 Dec, when
+ * the owner picked mockup option C). A heading and a lead, then the product as
+ * one picture: the six forward stages, the learning engine
  * under them, the blue lines that carry its decisions back to Discover and
  * Qualify, and the one company that came out of it called out over Qualify.
- * It replaced the self-playing tour and the separate loop section.
+ * The hero is now the catch (CatchHero.tsx).
  *
  * The loop runs by itself once the page is drawn: each stage glows in turn,
  * the outcomes ride down into the engine, which glows while it learns, and
@@ -48,36 +46,18 @@ function Stack() {
   );
 }
 
-export function LoopHero({ next }: { next: ContinueTarget | null }) {
+export function LoopSection() {
   return (
-    <section className="v3 lh" id="top">
+    <section className="v3 lh" id="how">
       <div className="f">
         <div className="lh-top">
-          <h1>Know who needs you before you reach out.</h1>
+          <h2>One loop that gets better with every reply.</h2>
           <div className="lh-side">
             <p className="lead">
-              Huntloop finds the companies with a dated, sourced reason to talk,
-              drafts the first message for your approval, and learns from every
-              reply.
+              Six steps find and research the companies, qualify them, find the
+              people, reach out and track what comes back. Every outcome teaches
+              the learning engine, which sharpens what Huntloop looks for next.
             </p>
-            <div className="row wrap">
-              <StartLink next={next} />
-              <a className="btn s" href="#problem">
-                See it work
-              </a>
-              {/* Development only — see app/dev/onboarded/route.ts. `next build`
-                  inlines NODE_ENV, so this link is dead code in every deployed
-                  bundle; it must stay a comparison here for that to happen. */}
-              {process.env.NODE_ENV === "development" && (
-                <Link
-                  href="/dev/onboarded"
-                  prefetch={false}
-                  className="hl-focusable rounded-sm border border-dashed border-line px-2 py-1 text-ui text-fg-muted max-sm:hidden"
-                >
-                  Dev: open onboarded workspace
-                </Link>
-              )}
-            </div>
           </div>
         </div>
         <div className="lh-pic">

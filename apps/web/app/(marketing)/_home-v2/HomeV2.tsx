@@ -12,17 +12,20 @@ import { Everything } from "./Everything";
 import { Funnel } from "./Funnel";
 import { Proof } from "./Proof";
 import { StartLink } from "./StartLink";
-import { LoopHero } from "./LoopHero";
+import { CatchHero } from "./CatchHero";
+import { LoopSection } from "./LoopHero";
 import "../_home/home.css";
 import "./flow.css";
 import "./v3.css";
+import "./catch.css";
 
 /**
  * The home page (third pass, design/mockups/landing/PLAN.md, 8 Dec 2026):
  * minimal, with room to breathe and a story, told by one real piece of the
  * product per screen instead of paragraphs:
  *
- *   hero          what is it, how does it work?    (the loop as the picture, LoopHero.tsx)
+ *   hero          what is it?                      (one lead caught, written, approved, CatchHero.tsx)
+ *   how           how does it work?                (the loop as the picture, LoopHero.tsx)
  *   problem       from everyone to the few          (the funnel)
  *   proof         why believe a reason?             (a why-now card)
  *   approve       who sends?                        (a draft waiting for you)
@@ -45,7 +48,8 @@ export function HomeV2({ next }: { next: ContinueTarget | null }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeStructuredData(siteUrl().toString(), helpItems(LIVE))) }} />
       <SiteHeader next={next} home />
       <main id="main">
-        <LoopHero next={next} />
+        <CatchHero next={next} />
+        <LoopSection />
         <Funnel />
         <Proof />
         <Approval />

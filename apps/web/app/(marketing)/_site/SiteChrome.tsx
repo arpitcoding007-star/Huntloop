@@ -35,7 +35,7 @@ export const CREATE = "Create a workspace";
 export type SiteSection = { readonly hash: string; readonly label: string };
 
 const SECTIONS: readonly SiteSection[] = [
-  { hash: "#problem", label: "How it works" },
+  { hash: "#how", label: "How it works" },
   { hash: "#features", label: "What it does" },
   { hash: "#faq", label: "FAQ" },
   /* A page of its own since the home page's third pass (8 Dec 2026). */
