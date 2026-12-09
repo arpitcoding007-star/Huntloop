@@ -19,6 +19,8 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Changed",
         "entries": [
+          "**A new home hero: one lead, start to finish.** Under \"Know who needs you before you reach out\", the market's news drifts past, one job post is caught, and it becomes a card: the fit counts up, the right person is checked, the first message writes itself and is approved. Then the reply comes back and the learning engine takes its lesson, which stays on screen long enough to read. It plays only while you can see it, and with reduced motion it shows the finished story.",
+          "**How it works is its own section.** The loop, the hero until now, sits just under it with its own heading, and the header's How it works link goes there.",
           "**A quieter top bar.** It now holds search, the AI Assistant, Create and the bell, which is always rightmost. On a desktop your avatar sits at the foot of the rail, where the side-panel button was, and its menu also has help, keyboard shortcuts, What's new and hiding or showing the side panel.",
           "**One curve for the frame.** The page, the side panel and the AI Assistant panel now round their corners like the rail beside them.",
           "**Home's cards open where you expect.** A Why now card opens its opportunity from anywhere on the card (the score and Evidence keep their own actions), and a What changed row opens its company from anywhere on the row.",

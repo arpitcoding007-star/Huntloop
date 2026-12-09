@@ -274,12 +274,12 @@ export default async function DashboardPage({
                       >
                         {o.company}
                       </Link>
-                      <span className="relative z-10"><PriorityBadge priority={o.priority} reason={o.priorityReason} /></span>
+                      <span className="relative z-(--hl-z-raised)"><PriorityBadge priority={o.priority} reason={o.priorityReason} /></span>
                       <span className="font-mono text-caption text-fg-muted @max-2xl:hidden">
                         {o.domain}
                       </span>
                     </div>
-                    <span className="relative z-10">
+                    <span className="relative z-(--hl-z-raised)">
                     <ScorePill
                       score={o.score}
                       explanation={o.scoreExplanation}
@@ -302,7 +302,7 @@ export default async function DashboardPage({
                            evidence, not a blank space to fill with one. */
                         <span className="text-ui text-fg-muted">No trigger recorded yet</span>
                       )}
-                      <span className="relative z-10 ml-auto inline-flex shrink-0 items-center gap-1 text-caption text-fg-muted transition-colors duration-(--hl-duration-fast) group-hover:text-fg-secondary">
+                      <span className="relative z-(--hl-z-raised) ml-auto inline-flex shrink-0 items-center gap-1 text-caption text-fg-muted transition-colors duration-(--hl-duration-fast) group-hover:text-fg-secondary">
                         Evidence ({o.evidence.length})
                         <ChevronDown
                           aria-hidden
@@ -312,13 +312,13 @@ export default async function DashboardPage({
                       </span>
                     </summary>
                     {o.evidence.length === 0 ? (
-                      <p className="relative z-10 mt-3 text-ui text-fg-muted">
+                      <p className="relative z-(--hl-z-raised) mt-3 text-ui text-fg-muted">
                         Nothing is attributed to this opportunity yet, so the score
                         above rests on the company research rather than on evidence
                         gathered for it.
                       </p>
                     ) : (
-                      <EvidenceList items={o.evidence} now={now} className="relative z-10 mt-3" />
+                      <EvidenceList items={o.evidence} now={now} className="relative z-(--hl-z-raised) mt-3" />
                     )}
                   </details>
                 </Card>
