@@ -1,0 +1,122 @@
+import { Pencil } from "lucide-react";
+import type { CSSProperties } from "react";
+
+/**
+ * Why trust it (owner, 10 Dec 2026): the two things only the old "Why
+ * Huntloop" section said, as two cards side by side, no tabs. The rest of
+ * that section (scores, approval, replies) is told by Proof, Approval and the
+ * hero.
+ *
+ *   Memory   what you sell, who buys, what worked: each note says whether you
+ *            wrote it or Huntloop concluded it (memories.source, user or
+ *            derived), and you can edit it.
+ *   Proof    every learned change is tested against a held-back group
+ *            (packages/db/src/experiments.ts). A person decides what to keep;
+ *            a change that does harm is reverted automatically unless the
+ *            workspace turned that off.
+ *
+ * The bars grow once, when the section first comes into view (flow.css marks
+ * it [data-seen]); with no script or reduced motion they are simply drawn.
+ * Every note and number is an example, and the note says so.
+ */
+const NOTES = [
+  ["We sell month-end close software to clinic groups of 50 to 500 people.", "user"],
+  ["Finance leads reply most in their first 90 days in the role.", "derived"],
+  ["Never write to anyone at a company we already work with.", "user"],
+] as const;
+
+export function Trust() {
+  return (
+    <section className="v3" id="trust">
+      <div className="f">
+        <div className="hd">
+          <h2>Built to be trusted.</h2>
+          <p className="lead">It remembers what you teach it, and it tests every change before it keeps it.</p>
+        </div>
+        <div className="tr">
+          <figure className="v3card v3pad tr-c" aria-label="An example of Huntloop's memory">
+            <p className="v3eye">Memory</p>
+            <h3 className="tr-t">It remembers your business.</h3>
+            <p className="tr-b">
+              What you sell, who buys and what worked. Every note says who wrote it, and you can change or remove it.
+            </p>
+            <ul className="tr-notes">
+              {NOTES.map(([text, source]) => (
+                <li key={text}>
+                  <p>{text}</p>
+                  <p className="tr-by">
+                    <span className="v3tone" data-tone={source === "user" ? "good" : "ai"}>
+                      <i aria-hidden className="v3dot" />
+                      {source === "user" ? "Written by you" : "Concluded by Huntloop"}
+                    </span>
+                    <span aria-hidden className="tr-edit">
+                      <Pencil size={13} />
+                      Edit
+                    </span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </figure>
+
+          <figure className="v3card v3pad tr-c" aria-label="An example of a learned change being tested">
+            <p className="v3eye">Learning</p>
+            <h3 className="tr-t">It proves what it learns.</h3>
+            <p className="tr-b">
+              A change it learns is tried on most companies and held back from the rest. You see the difference and decide; a
+              change that does harm is undone by itself.
+            </p>
+            <div className="tr-test">
+              <p className="tr-h">
+                <span className="tr-hn">Rank finance-lead job posts higher</span>
+                <span className="tr-hs">412 companies · 3 weeks</span>
+              </p>
+              <dl className="tr-bars">
+                <div style={{ "--w": "94%" } as CSSProperties}>
+                  <dt>With the change</dt>
+                  <dd>
+                    <span className="tr-bar tr-on">
+                      <i />
+                    </span>
+                    <b>9.4%</b>
+                  </dd>
+                </div>
+                <div style={{ "--w": "61%" } as CSSProperties}>
+                  <dt>Held back</dt>
+                  <dd>
+                    <span className="tr-bar">
+                      <i />
+                    </span>
+                    <b>6.1%</b>
+                  </dd>
+                </div>
+              </dl>
+              <p className="tr-cap">Replies, with the change and without it</p>
+            </div>
+            <ul className="tr-out">
+              <li>
+                <span className="v3tone" data-tone="good">
+                  <i aria-hidden className="v3dot" />
+                  More replies, clear enough to trust
+                </span>
+              </li>
+              <li>
+                <span className="v3tone" data-tone="good">
+                  <i aria-hidden className="v3dot" />
+                  Bounces and complaints: no rise
+                </span>
+              </li>
+              <li>
+                <span className="v3tone" data-tone="ai">
+                  <i aria-hidden className="v3dot" />
+                  Waiting for you to keep it
+                </span>
+              </li>
+            </ul>
+          </figure>
+        </div>
+        <p className="v3note">An example workspace. The notes and numbers are illustrative.</p>
+      </div>
+    </section>
+  );
+}

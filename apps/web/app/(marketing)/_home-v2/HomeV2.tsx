@@ -12,12 +12,14 @@ import { Everything } from "./Everything";
 import { Funnel } from "./Funnel";
 import { Proof } from "./Proof";
 import { StartLink } from "./StartLink";
+import { Trust } from "./Trust";
 import { CatchHero } from "./CatchHero";
 import { LoopSection } from "./LoopHero";
 import "../_home/home.css";
 import "./flow.css";
 import "./v3.css";
 import "./catch.css";
+import "./trust.css";
 
 /**
  * The home page (third pass, design/mockups/landing/PLAN.md, 8 Dec 2026):
@@ -29,6 +31,7 @@ import "./catch.css";
  *   problem       from everyone to the few          (the funnel)
  *   proof         why believe a reason?             (a why-now card)
  *   approve       who sends?                        (a draft waiting for you)
+ *   trust         why trust it over time?           (memory with its authors, a tested change, Trust.tsx)
  *   features      what does it do?                  (six groups)
  *   connects      who is it for?                    (what it connects, and what not)
  *   faq           fair questions
@@ -53,6 +56,7 @@ export function HomeV2({ next }: { next: ContinueTarget | null }) {
         <Funnel />
         <Proof />
         <Approval />
+        <Trust />
         <Everything />
         <Connects />
         <Faq />

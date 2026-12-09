@@ -55,6 +55,19 @@ test("the hero's story plays while it is on screen", async ({ page }) => {
   await expect(stage.locator(".ch-sc")).toHaveText("92", { timeout: 8000 });
 });
 
+test("why trust it: memory says who wrote each note, and a change is tested against a held-back group", async ({ page }) => {
+  await page.goto("/");
+  const trust = page.locator("#trust");
+  await trust.scrollIntoViewIfNeeded();
+  await expect(trust.getByText("Written by you").first()).toBeVisible();
+  await expect(trust.getByText("Concluded by Huntloop")).toBeVisible();
+  await expect(trust.getByText("Held back", { exact: true })).toBeVisible();
+  /* The bars have grown to their values once the section has been seen. */
+  await expect
+    .poll(() => trust.locator(".tr-bar.tr-on i").evaluate((el) => el.getBoundingClientRect().width / (el.parentElement as HTMLElement).getBoundingClientRect().width))
+    .toBeGreaterThan(0.9);
+});
+
 test("the page scrolls normally: nothing snaps", async ({ page }) => {
   await page.goto("/");
   const types = await page.evaluate(() => [document.documentElement, document.body].map((e) => getComputedStyle(e).scrollSnapType));

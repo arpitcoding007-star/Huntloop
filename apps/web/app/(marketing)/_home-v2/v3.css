@@ -1272,9 +1272,45 @@ html[data-theme="light"]:has(.hm.v3p) body {
   pointer-events: none;
   transition: opacity 200ms ease, translate 200ms ease;
 }
-.ct[data-step="inf"] .pf-tip {
+.ct[data-step="inf"] .pf-tip,
+.ct[data-step="gone"] .pf-tip {
   opacity: 1;
   translate: -50% 0;
+}
+/* Taking a fact away (owner, 10 Dec 2026): a remove mark shows on the
+   second fact, it is pressed, the fact fades and is struck through, and the
+   guess says it now stands on one fact. */
+.pf-rm {
+  display: none;
+  flex: none;
+  color: var(--hl-text-muted);
+}
+.ct[data-step="rm"] .pf-l li:nth-child(2) .pf-rm {
+  display: block;
+  color: var(--hl-priority-hot);
+}
+.ct[data-step="rm"] .pf-l li:nth-child(2) .pf-x {
+  display: none;
+}
+.ct .pf-l li {
+  transition: box-shadow 220ms ease, background-color 220ms ease, opacity 300ms ease;
+}
+.ct[data-step="rm"] .pf-l li:nth-child(2) {
+  background: var(--hl-raised);
+  box-shadow: var(--hl-shadow-raised);
+}
+.ct[data-step="gone"] .pf-l li:nth-child(2) {
+  opacity: 0.4;
+}
+.ct[data-step="gone"] .pf-l li:nth-child(2) .pf-w {
+  text-decoration: line-through;
+}
+.pf-tip-b,
+.ct[data-step="gone"] .pf-tip-a {
+  display: none;
+}
+.ct[data-step="gone"] .pf-tip-b {
+  display: inline;
 }
 
 /* Approval: the line taken from the evidence lights, then what it was
