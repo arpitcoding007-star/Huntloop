@@ -357,12 +357,9 @@
     text-overflow: ellipsis;
     color: var(--hl-text-muted);
   }
+  /* The score slab (ScoreSlab) sizes and colours itself. */
   .lh-ls {
-    font-size: 32px;
-    font-weight: 300;
-    letter-spacing: -0.03em;
-    color: var(--hl-success-text);
-    font-variant-numeric: tabular-nums;
+    flex: none;
   }
   /* The engine laid along the row: its name on the left, the four tiles on the right. */
   .lh-en {
@@ -567,18 +564,88 @@
   }
 
   /* ── Closing ── */
+  /* The closing: the words on the left, the Huntloop mark on the right. */
   .v3end > .f {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     align-items: center;
-    text-align: center;
+    gap: clamp(24px, 5vw, 80px);
+    text-align: left;
   }
   .v3end h2 {
     font-size: clamp(34px, min(4.5vw, 7.4vh), 64px);
   }
   .v3end .lead {
-    margin: 22px auto 34px;
+    margin: 22px 0 34px;
     color: var(--hl-text-muted);
+  }
+  .v3end-m {
+    position: relative;
+    display: grid;
+    aspect-ratio: 1;
+    width: min(100%, 380px);
+    justify-self: center;
+    place-items: center;
+  }
+  .v3end-s {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    color: var(--hl-text);
+  }
+  .v3end-s path {
+    stroke-dasharray: 90;
+    stroke-dashoffset: 0;
+  }
+  .v3end-s circle {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Only once ClosingMark has seen it on screen. */
+    .v3end-m[data-play] .v3end-s path {
+      animation: v3end-draw 6s var(--hl-ease-out, ease-out) infinite;
+    }
+    .v3end-m[data-play] .v3end-s circle {
+      animation: v3end-dot 6s ease-in-out infinite;
+    }
+  }
+  @keyframes v3end-draw {
+    0% {
+      stroke-dashoffset: 90;
+    }
+    35%,
+    88% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: -90;
+    }
+  }
+  @keyframes v3end-dot {
+    0%,
+    30% {
+      transform: scale(0);
+    }
+    42% {
+      transform: scale(1.5);
+    }
+    52%,
+    88% {
+      transform: scale(1);
+    }
+    100% {
+      transform: scale(0);
+    }
+  }
+  @media (max-width: 899px) {
+    .v3end > .f {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .v3end-m {
+      width: min(60%, 240px);
+      justify-self: start;
+    }
   }
 
   /* ── Narrower desktops: the diagram steps down as one piece, to the

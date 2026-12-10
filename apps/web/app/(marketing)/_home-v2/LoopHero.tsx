@@ -27,7 +27,7 @@ import { Engine, STAGES, Stage, Tag } from "./loop-parts";
 function Stack() {
   return (
     <div className="lp-stack">
-      <LeadCard />
+      <LeadCard start={3} />
       <ol className="lp-grid" aria-label="Forward stages">
         {STAGES.map(([name, count, Icon]) => (
           <Stage key={name} name={name} count={count} Icon={Icon} />

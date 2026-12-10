@@ -281,6 +281,8 @@ export default async function DashboardPage({
                     </div>
                     <span className="relative z-(--hl-z-raised)">
                     <ScorePill
+                      variant="slab"
+                      size="sm"
                       score={o.score}
                       explanation={o.scoreExplanation}
                       confidence={o.confidence}

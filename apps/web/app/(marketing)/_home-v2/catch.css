@@ -192,7 +192,6 @@
   /* 2 · The card: the one worth writing to. While it grows out of the caught
      post, CatchHero fades its first row, bar and footer in with --in. */
   .ch-card > .ch-row:first-child,
-  .ch-card > .ch-bar,
   .ch-card > .ch-foot {
     opacity: var(--in, 1);
   }

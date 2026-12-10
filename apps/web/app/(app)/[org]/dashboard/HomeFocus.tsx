@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { ArrowRight, CalendarClock, ChevronRight, Clock, MessageSquarePlus, PenLine, Sunrise } from "lucide-react";
-import { Button, Card, ClaimBadge, FormMessage, Menu, PriorityWord } from "@huntloop/ui";
+import { Button, Card, ClaimBadge, FormMessage, Menu, PriorityWord, ScoreSlab } from "@huntloop/ui";
 import type { NeedsYouItem } from "../../../../lib/data/needs-you";
 import { snoozeAttentionAction } from "../needs-you/actions";
 import { laterToday, LogTouch, nextMonday, tomorrowMorning } from "../needs-you/NeedsYouList";
@@ -173,8 +173,8 @@ export function HomeFocus({
                     </span>
                   </span>
                   {b && (
-                    <span className={`shrink-0 text-right leading-tight ${b.className}`}>
-                      <span className="hl-tabular block text-ui font-semibold">{item.score}</span>
+                    <span className={`flex shrink-0 flex-col items-end gap-1 leading-tight ${b.className}`}>
+                      <ScoreSlab score={item.score as number} size="sm" decorative />
                       <span className="block text-micro font-medium">{b.word}</span>
                     </span>
                   )}

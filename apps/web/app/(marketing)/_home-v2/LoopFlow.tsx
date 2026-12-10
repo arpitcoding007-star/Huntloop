@@ -141,7 +141,7 @@ export function LoopFlow() {
               style={{ offsetPath: `path("${p.d}")` }}
             />
           ))}
-          <LeadCard rotate style={{ left: g.mid(2) - LW / 2, top: 0, width: LW, height: LH }} />
+          <LeadCard rotate start={3} style={{ left: g.mid(2) - LW / 2, top: 0, width: LW, height: LH }} />
           <ol className="lp-row" aria-label="Forward stages">
             {STAGES.map(([name, count, Icon], i) => (
               <Stage

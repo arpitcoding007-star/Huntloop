@@ -66,6 +66,70 @@
     opacity: 1;
   }
 
+  /* One screen (owner, 11 Dec 2026: "things shall fit in a screen"): on a
+     desktop the section, its heading and the longest card all sit inside the
+     screen under the header, so every space scales with the screen's height. */
+  @media (min-width: 1024px) {
+    .hd {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+      align-items: end;
+      gap: 32px;
+      margin-bottom: clamp(12px, 2.4vh, 24px);
+    }
+    .hd .lead {
+      margin-top: 0;
+      font-size: clamp(14px, 1.9vh, 17px);
+      line-height: 1.45;
+    }
+    .rs {
+      gap: clamp(16px, 2.4vh, 24px);
+    }
+    .rs-b {
+      padding: clamp(8px, 1.6vh, 13px) 18px;
+    }
+    .rs-c {
+      padding: clamp(16px, 2.8vh, 28px) 30px;
+    }
+    .rs-c .pk-logo {
+      width: 36px;
+      height: 36px;
+    }
+    .rs-c .pk-what {
+      margin-top: clamp(10px, 1.8vh, 20px);
+      font-size: clamp(20px, 2.8vh, 24px);
+    }
+    .rs-c .pk-why {
+      margin-top: clamp(10px, 2vh, 22px);
+      gap: 12px 28px;
+    }
+    .rs-c .pk-why dd {
+      font-size: clamp(13px, 1.7vh, 14.5px);
+      line-height: 1.4;
+    }
+    .rs-c .pk-ev {
+      gap: clamp(3px, 0.6vh, 6px);
+      margin-top: clamp(10px, 2vh, 22px);
+    }
+    .rs-c .pk-ev li {
+      padding: clamp(6px, 1.1vh, 11px) 14px;
+    }
+    .rs-c .pk-next {
+      margin-top: clamp(8px, 1.6vh, 18px);
+      font-size: clamp(13px, 1.7vh, 14.5px);
+      line-height: 1.4;
+    }
+    .v3note {
+      margin-top: clamp(8px, 1.6vh, 16px);
+    }
+  }
+  /* The section's own air: enough to read, never more than the screen allows. */
+  @media (min-width: 1024px) {
+    :where(main) > section#reasons {
+      padding-block: clamp(20px, 3.5vh, 44px);
+    }
+  }
+
   @media (max-width: 1023px) {
     .rs {
       grid-template-columns: minmax(0, 1fr);

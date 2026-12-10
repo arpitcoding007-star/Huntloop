@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { ScoreSlab } from "@huntloop/ui";
 import { PICKS } from "../_site/picks";
 
 /**
@@ -15,12 +16,16 @@ import { PICKS } from "../_site/picks";
 export function LeadCard({
   style,
   rotate = false,
+  start = 0,
 }: {
   style?: CSSProperties;
   rotate?: boolean;
+  /** Which pick it opens on. The hero shows the first, so the sections below
+   *  open on others: a different business, a different number. */
+  start?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(start % PICKS.length);
 
   useEffect(() => {
     const box = rotate ? ref.current?.closest(".lp-box") : null;
@@ -59,13 +64,7 @@ export function LeadCard({
             </span>
           </p>
         </div>
-        <p className="lh-ls">
-          {l.score}
-          <span className="sr-only">
-            {" "}
-            out of 100, {l.score >= 85 ? "a strong fit" : "a good fit"}
-          </span>
-        </p>
+        <ScoreSlab score={l.score} size="sm" className="lh-ls" />
       </div>
     </div>
   );

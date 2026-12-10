@@ -27,6 +27,7 @@ import {
   QuotaBarGroup,
   ScorePill,
   ScoreRing,
+  ScoreSlab,
   SectionLabel,
   StatCard,
   StatGrid,
@@ -683,6 +684,9 @@ export default function KitchenSink() {
             <ScoreRing score={82} label="Score 82" />
             <ScoreRing score={61} label="Score 61" />
             <ScoreRing score={null} />
+            <ScoreSlab score={92} label="Fit" size="lg" />
+            <ScoreSlab score={67} label="Fit" size="md" />
+            <ScoreSlab score={45} size="sm" />
             {[34, 52, 64, 78, 91].map((s) => (
               <ScorePill
                 key={s}

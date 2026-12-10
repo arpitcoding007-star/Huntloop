@@ -36,30 +36,6 @@
   }
 }
 
-/* The wordmark, as wide as the page, fading into the ground and cut off
-   by the footer's bottom edge. */
-.hl-foot-word {
-  position: relative;
-  margin: 0 0 -0.1em;
-  text-align: center;
-  font-weight: 600;
-  font-size: clamp(72px, 19vw, 300px);
-  line-height: 0.9;
-  letter-spacing: -0.06em;
-  white-space: nowrap;
-  user-select: none;
-  pointer-events: none;
-  color: transparent;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--hl-text) 16%, transparent) 0%,
-    color-mix(in oklab, var(--hl-text) 3%, transparent) 75%,
-    transparent 100%
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hl-foot-dot::after {
     animation: none;

@@ -72,7 +72,7 @@ test("How it works shows the loop: six forward stages, the learning engine and b
   await expect(loop.getByText("Learning engine", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(loop.getByText("Outcomes in", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(loop.getByText(/^Better decisions out/).filter({ visible: true })).toBeVisible();
-  await expect(loop.getByText("Halden Health").filter({ visible: true })).toBeVisible();
+  await expect(loop.getByText("Tallis Group").filter({ visible: true })).toBeVisible();
   /* Every number on the loop is an example, and the page says so. */
   await expect(loop.getByText("An example workspace. The names and numbers are illustrative.")).toBeVisible();
 });

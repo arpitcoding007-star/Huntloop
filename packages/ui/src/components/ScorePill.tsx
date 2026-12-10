@@ -1,6 +1,7 @@
 import { cn } from "../utils/cn";
 import type { Confidence } from "./ClaimBadge";
 import { HoverPanel } from "./HoverPanel";
+import { ScoreSlab } from "./ScoreSlab";
 
 /**
  * The eight dimensions master context §16/§51 scores an opportunity on.
@@ -74,6 +75,12 @@ export interface ScorePillProps {
   /** Customer rules were applied on top of the model's score. */
   withRules?: boolean;
   size?: "sm" | "md";
+  /**
+   * `slab` draws the score as the ring-and-number slab (ScoreSlab), for a page's
+   * one headline score. Same explanation panel, same accessible name; only
+   * the trigger changes. A null score still draws the dashed "Unknown" pill.
+   */
+  variant?: "pill" | "slab";
   className?: string;
 }
 
@@ -161,6 +168,7 @@ export function ScorePill({
   scoredAt,
   withRules = false,
   size = "md",
+  variant = "pill",
   className,
 }: ScorePillProps) {
   const origin = scoreOrigin(scoredAt, withRules);
@@ -202,17 +210,26 @@ export function ScorePill({
         confidence ? ` ${confidence} confidence.` : ""
       } ${explanation} ${origin}.`}
       width={288}
-      /* The reference pill (board 04): ink on its band’s tint, no outline. */
+      /* The reference pill (board 04): ink on its band’s tint, no outline. The
+         slab is its own surface, so the trigger only rounds to match it. */
       triggerClassName={cn(
-        "hl-tabular inline-flex items-center justify-center rounded-sm font-semibold",
-        size === "sm"
-          ? "h-5 min-w-[28px] px-2 text-micro"
-          : "h-6 min-w-[34px] px-2.5 text-caption",
+        variant === "slab"
+          ? "inline-flex rounded-full"
+          : cn(
+              "hl-tabular inline-flex items-center justify-center rounded-sm font-semibold",
+              size === "sm"
+                ? "h-5 min-w-[28px] px-2 text-micro"
+                : "h-6 min-w-[34px] px-2.5 text-caption",
+            ),
       )}
-      triggerStyle={{
-        color: BAND_INK[b],
-        backgroundColor: BAND_SURFACE[b],
-      }}
+      triggerStyle={
+        variant === "slab"
+          ? undefined
+          : {
+              color: BAND_INK[b],
+              backgroundColor: BAND_SURFACE[b],
+            }
+      }
       panel={
         <>
           <span className="flex items-center justify-between gap-2">
@@ -294,7 +311,7 @@ export function ScorePill({
         </>
       }
     >
-      {score}
+      {variant === "slab" ? <ScoreSlab score={score} label="Fit" size={size} decorative /> : score}
     </HoverPanel>
   );
 }

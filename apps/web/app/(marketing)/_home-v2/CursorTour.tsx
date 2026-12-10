@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef } from "react";
+import { CursorArrow } from "./CursorArrow";
 
 /**
  * A pointer that shows how a still card is used (owner, 9 Dec 2026: "make
@@ -109,15 +110,7 @@ export function CursorTour({ steps, children }: { steps: TourStep[]; children: R
     <div ref={host} className="ct">
       {children}
       <span ref={pointer} aria-hidden className="ct-ptr">
-        <svg viewBox="0 0 24 24" width="22" height="22">
-          <path
-            d="M5 3.2v15.6c0 .5.6.8 1 .4l3.7-3.6 2.5 5.6c.2.4.6.6 1 .4l2-.9c.4-.2.6-.6.4-1l-2.5-5.5h5.2c.5 0 .8-.6.4-1L6 2.8c-.4-.3-1-.1-1 .4Z"
-            fill="#fff"
-            stroke="#111"
-            strokeWidth="1.3"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <CursorArrow />
       </span>
     </div>
   );

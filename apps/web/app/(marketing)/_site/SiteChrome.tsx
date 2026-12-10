@@ -218,10 +218,6 @@ export function SiteFooter({ home = false, sections = SECTIONS }: { home?: boole
           <ThemeToggle />
         </div>
       </div>
-
-      <p aria-hidden className="hl-foot-word">
-        Huntloop
-      </p>
     </footer>
   );
 }

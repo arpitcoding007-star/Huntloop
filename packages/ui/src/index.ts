@@ -97,6 +97,8 @@ export {
 } from "./components/Sidebar";
 export type { CountTone, NavItem, NavSection, SidebarProps } from "./components/Sidebar";
 
+export { ScoreSlab } from "./components/ScoreSlab";
+export type { ScoreSlabProps, ScoreSlabSize } from "./components/ScoreSlab";
 export { ScoreRing, SCORE_RING_THRESHOLD } from "./components/ScoreRing";
 export type { ScoreRingProps, ScoreRingSize, ScoreRingTone } from "./components/ScoreRing";
 

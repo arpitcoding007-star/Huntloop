@@ -185,6 +185,7 @@ export default async function OpportunityPage({
         actions={
           <>
           <ScorePill
+            variant="slab"
             score={o.score}
             explanation={o.scoreExplanation}
             confidence={o.confidence}

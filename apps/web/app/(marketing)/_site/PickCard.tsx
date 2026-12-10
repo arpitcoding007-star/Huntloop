@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { ClaimBadge, type ClaimKind } from "@huntloop/ui";
+import { ClaimBadge, ScoreSlab, type ClaimKind } from "@huntloop/ui";
 import "./pick.css";
 import type { Pick } from "./picks";
 
@@ -16,7 +16,7 @@ const list = (ns: readonly number[]) =>
  * query, pick.css), not the screen's, because it sits beside a list on one
  * page and in a reading column on the other.
  */
-export function PickCard({ pick: p }: { pick: Pick }) {
+export function PickCard({ pick: p, active = true }: { pick: Pick; active?: boolean }) {
   const rows: { mark?: number; what: string; source: string; kind: ClaimKind }[] = [
     ...p.facts.map((f, i) => ({ mark: i + 1, what: f.what, source: f.source, kind: "fact" as const })),
     { what: p.guess.text, source: `From ${list(p.guess.from)} · ${p.guess.confidence} confidence`, kind: "inference" },
@@ -32,11 +32,7 @@ export function PickCard({ pick: p }: { pick: Pick }) {
           <h3 className="pk-name">{p.name}</h3>
           <p className="pk-line">{p.line}</p>
         </div>
-        <p className="pk-score">
-          {p.score}
-          <span className="sr-only"> out of 100</span>
-          <span className="pk-fit">fit</span>
-        </p>
+        <ScoreSlab score={p.score} label="Fit" size="md" active={active} className="pk-score" />
       </div>
 
       <p className="pk-what">{p.headline}</p>

@@ -1,3 +1,4 @@
+import { ClosingMark } from "./ClosingMark";
 import { FlowStage } from "./FlowStage";
 import { Help } from "../_home/Help";
 import { helpItems } from "../_home/help-items";
@@ -92,21 +93,25 @@ function Closing({ next }: { next: ContinueTarget | null }) {
   return (
     <section className="v3 v3end">
       <div className="f">
-        <h2>
-          Someone needs what you sell
-          <br /> this week. Find them first.
-        </h2>
-        <p className="lead">
-          {LIVE
-            ? "Create a workspace, set up your profile and see who has a reason to hear from you."
-            : "Create a workspace and set up your profile. Research begins when live services are switched on."}
-        </p>
-        <div className="row wrap justify-center">
-          <StartLink next={next} />
-          <a className="btn s" href="#top">
-            See it work
-          </a>
+        <div className="v3end-t">
+          <h2>
+            Someone needs what you sell
+            <br /> this week. Find them first.
+          </h2>
+          <p className="lead">
+            {LIVE
+              ? "Create a workspace, set up your profile and see who has a reason to hear from you."
+              : "Create a workspace and set up your profile. Research begins when live services are switched on."}
+          </p>
+          <div className="row wrap">
+            <StartLink next={next} />
+            <a className="btn s" href="#top">
+              See it work
+            </a>
+          </div>
         </div>
+        {/* The mark, large: the loop draws itself in and closes on its dot. */}
+        <ClosingMark />
       </div>
     </section>
   );

@@ -1,6 +1,8 @@
 "use client";
 
 import { Check, Mail, Sparkles } from "lucide-react";
+import { ScoreSlab } from "@huntloop/ui";
+import { CursorArrow } from "./CursorArrow";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import type { ContinueTarget } from "../../../lib/data/destination";
 import { STORIES } from "../_site/picks";
@@ -130,8 +132,9 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
     const stream = q(".ch-stream");
     const caught = q(".ch-caught");
     const card = q(".ch-card");
-    const score = q(".ch-sc");
-    const bar = q(".ch-bar i");
+    const score = q("[data-ss-n]");
+    const arcs = [...stage.querySelectorAll<SVGElement>("[data-ss-arc]")];
+    const slab = score.closest<HTMLElement>(".ch-slab")!;
     const person = q(".ch-pp");
     const draft = q(".ch-dr");
     const typed = q(".ch-typed");
@@ -144,7 +147,7 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
     const reply = q(".ch-reply");
     const learn = q(".ch-learn");
     const plus = q(".ch-plus");
-    const touched = [...frags, caught, card, bar, person, draft, caret, cursor, env, sent, reply, learn];
+    const touched = [...frags, caught, card, person, draft, caret, cursor, env, sent, reply, learn];
     const show = (el: HTMLElement, o: number, dy = 0) => {
       el.style.opacity = String(o);
       el.style.transform = `translateY(${(1 - o) * dy}px)`;
@@ -186,7 +189,12 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
         el.style.top = "0px";
         el.style.transform = `translateY(${y}px)`;
       });
-      const out = 1 - seg(t, 13.2, 13.9);
+      // The end: a wipe from right to left (owner, 11 Dec 2026). The right
+      // column clears first, then the card; nothing goes see-through.
+      const wipe = (el: HTMLElement, a: number, b: number, r: number) => {
+        const k = ease(seg(t, a, b));
+        el.style.clipPath = k > 0 ? `inset(0 ${k * 100}% 0 0 round ${r}px)` : "";
+      };
       // An event rises through the stream, is caught, and crosses into the card.
       const ring = seg(t, 0.9, 1.3);
       // It rises inside the stream, travels to the card's corner, and becomes the card:
@@ -201,12 +209,12 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
       caught.style.setProperty("--ring", String(ring));
       // The same box grows from the post's size to the card's, then fills in.
       const grow = ease(seg(t, 2.4, 2.95));
-      card.style.opacity = String((t >= 2.4 ? 1 : 0) * out);
+      card.style.opacity = t >= 2.4 ? "1" : "0";
       card.style.clipPath = grow < 1 ? `inset(0 ${(1 - grow) * (g.c.w - g.fw)}px ${(1 - grow) * (g.c.h - g.fh)}px 0 round ${lerp(12, 18, grow)}px)` : "";
       card.style.setProperty("--in", String(seg(t, 2.75, 3.1)));
       const s = ease(seg(t, 2.9, 3.7));
       score.textContent = String(Math.round(pick.score * s));
-      bar.style.width = `${pick.score * s}%`;
+      for (const a of arcs) a.setAttribute("stroke-dasharray", `${Math.max(0.01, pick.score * s)} 100`);
       show(person, seg(t, 3.6, 4.0), 8);
       show(draft, seg(t, 3.8, 4.1), 8);
       const ty = seg(t, 4.1, 6.3);
@@ -225,9 +233,13 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
       const e = inout(seg(t, 7.5, 8.2));
       env.style.opacity = t > 7.5 && t < 8.25 ? "1" : "0";
       env.style.transform = `translate(${lerp(g.b.x + 10, g.sent.x, e)}px, ${lerp(g.b.y, g.sent.y, e) - Math.sin(e * Math.PI) * 70}px)`;
-      show(sent, seg(t, 8.1, 8.4) * out, 6);
-      show(reply, seg(t, 8.8, 9.3) * out, 14);
-      show(learn, seg(t, 9.5, 9.9) * out, 14);
+      show(sent, seg(t, 8.1, 8.4), 6);
+      show(reply, seg(t, 8.8, 9.3), 14);
+      show(learn, seg(t, 9.5, 9.9), 14);
+      wipe(sent, 13.35, 13.6, 8);
+      wipe(reply, 13.35, 13.6, 16);
+      wipe(learn, 13.4, 13.65, 16);
+      if (t > 13.5) wipe(card, 13.55, 13.85, 18);
       // The lesson lands: the weight counts up and the card glows once.
       plus.textContent = `+${Math.round(points * ease(seg(t, 10.0, 10.8)))}`;
       learn.style.setProperty("--glow", String(Math.sin(Math.PI * seg(t, 10.0, 11.6))));
@@ -273,6 +285,7 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
       stage.removeAttribute("data-ok");
       const left = STORIES[shownStory]!;
       score.textContent = String(left.pick.score);
+      for (const a of arcs) a.setAttribute("stroke-dasharray", `${left.pick.score} 100`);
       typed.textContent = left.draft;
       status.textContent = "Approved by you · sending";
       plus.textContent = `+${left.points}`;
@@ -362,13 +375,7 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
                     </span>
                   </p>
                 </div>
-                <div className="ch-score">
-                  <p className="ch-sc">{story.pick.score}</p>
-                  <p className="ch-fit-l">fit</p>
-                </div>
-              </div>
-              <div className="ch-bar" style={{ "--fit": `${story.pick.score}%` } as CSSProperties}>
-                <i />
+                <ScoreSlab score={story.pick.score} label="Fit" size="md" driven decorative className="ch-slab" />
               </div>
               <div className="ch-row ch-pp">
                 <span className="ch-av">{initials(story.pick.person.name)}</span>
@@ -436,9 +443,7 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
             <span className="ch-env">
               <Mail size={20} strokeWidth={1.8} />
             </span>
-            <svg className="ch-cur" width="22" height="26" viewBox="0 0 22 26">
-              <path d="M2 2l18 11-8 1.5L8 23z" fill="#fff" stroke="#111" strokeWidth="1.5" strokeLinejoin="round" />
-            </svg>
+            <CursorArrow className="ch-cur" />
           </div>
         </div>
         <p className="v3note">An example workspace. Names, dates and numbers are illustrative.</p>

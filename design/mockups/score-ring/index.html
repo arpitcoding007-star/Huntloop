@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Score ring: five placements</title>
+<style>
+:root{--bg:#1c1c1c;--card:#262626;--well:#303030;--text:#f2f2f0;--muted:#9a9a96;--green:#5eeaa0;--blue:#6b8cff;--amber:#ffb057;--hot:#ff6b6b}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif;padding:40px 44px 80px}
+h1{font-size:28px;font-weight:500;letter-spacing:-.03em}
+.sub{color:var(--muted);margin:6px 0 36px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.frame{background:#222;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px;min-height:380px}
+.frame>h2{font-size:13px;font-weight:600;color:var(--muted)}
+.frame>h2 b{color:var(--text)}
+.stage{flex:1;background:var(--bg);border-radius:16px;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.note{font-size:13px;color:var(--muted)}
+/* the score: a rounded slab with a ring, number and label */
+.sc{--s:1;display:inline-flex;align-items:center;gap:calc(18px*var(--s));padding:calc(14px*var(--s)) calc(30px*var(--s)) calc(14px*var(--s)) calc(16px*var(--s));border-radius:999px;background:linear-gradient(180deg,#4a4543,#3a3634);box-shadow:0 18px 40px -16px #000a, inset 0 1px 0 #ffffff14}
+.sc svg{width:calc(72px*var(--s));height:calc(72px*var(--s));transform:rotate(-90deg);flex:none}
+.sc circle{fill:none;stroke-width:9;stroke-linecap:round}
+.sc .t{stroke:#ffffff10}
+.sc .v{stroke:var(--c,var(--green));stroke-dasharray:226;stroke-dashoffset:226;filter:drop-shadow(0 0 6px var(--c,var(--green)))}
+.sc.go .v{transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1);stroke-dashoffset:calc(226 - 226*var(--p)/100)}
+.sc .n{font-size:calc(34px*var(--s));font-weight:500;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.sc .l{font-size:calc(14px*var(--s));color:#b9b2ad;margin-top:3px}
+.sc.sm{--s:.5;padding-right:calc(22px)}
+.sc.xs{--s:.36;padding:6px 14px 6px 7px;gap:9px}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:14px;padding:10px 14px}
+.row .nm{font-weight:600}.row .ds{font-size:13px;color:var(--muted)}.row .gr{flex:1;min-width:0}
+.kv{display:flex;gap:18px;flex-wrap:wrap}
+.hot{--c:var(--hot)}.amb{--c:var(--amber)}.blu{--c:var(--blue)}
+.fn{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fn{display:flex;flex-wrap:wrap}
+.fn .sc{--s:.62;padding-right:16px;gap:10px}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.bar i{display:block;height:6px;border-radius:3px;background:var(--blue)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.fn{grid-template-columns:1fr}body{padding:24px 16px}}
+button{background:var(--well);color:var(--text);border:0;border-radius:10px;padding:9px 16px;font:inherit;margin-top:24px;cursor:pointer}
+</style></head><body>
+<h1>The score as a ring: five places</h1>
+<p class="sub">Each ring draws itself and the number counts up when it scrolls into view. Press Replay to watch again. Size steps down: large, medium, small, tiny.</p>
+
+<div class="grid">
+
+<section class="frame"><h2><b>1 · Landing, the pick card</b> (Reasons, PickCard) replaces the plain "92 fit"</h2>
+<div class="stage">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+    <div><div style="font-weight:600">Halden Health</div><div class="note">Clinic group · 210 people</div></div>
+    <div class="sc" style="--p:92"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n" data-n="92">0</div><div class="l">Fit</div></div></div>
+  </div>
+  <div style="font-size:22px;font-weight:500;letter-spacing:-.015em">Bought three clinics</div>
+</div></section>
+
+<section class="frame"><h2><b>2 · Home, the lead list</b> one small ring per row, colour by priority</h2>
+<div class="stage">
+  <div class="row"><div class="gr"><div class="nm">Halden Health</div><div class="ds">Acquisition · 3 days ago</div></div><div class="sc xs" style="--p:92"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n" data-n="92">0</div></div></div></div>
+  <div class="row"><div class="gr"><div class="nm">Orbitline</div><div class="ds">Funding · Series B</div></div><div class="sc xs amb" style="--p:81"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n" data-n="81">0</div></div></div></div>
+  <div class="row"><div class="gr"><div class="nm">Norland Housing</div><div class="ds">Open tender</div></div><div class="sc xs amb" style="--p:74"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n" data-n="74">0</div></div></div></div>
+  <div class="row"><div class="gr"><div class="nm">Kestrel Freight</div><div class="ds">System change</div></div><div class="sc xs blu" style="--p:63"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n" data-n="63">0</div></div></div></div>
+</div></section>
+
+<section class="frame"><h2><b>3 · Landing, the funnel</b> 1,000 → 80 → 6 as three rings, each filled by its share</h2>
+<div class="stage">
+  <div class="fn">
+    <div class="sc" style="--p:100"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n" data-n="1000" data-c>0</div><div class="l">In market</div></div></div>
+    <div class="sc blu" style="--p:8"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n" data-n="80">0</div><div class="l">Fit</div></div></div>
+    <div class="sc hot" style="--p:6"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n" data-n="6">0</div><div class="l">A reason</div></div></div>
+  </div>
+  <div class="note">Rings are shares of the market. Replaces the three big bare numbers.</div>
+</div></section>
+
+<section class="frame"><h2><b>4 · App, company page header</b> big fit score, with what it is made of</h2>
+<div class="stage">
+  <div style="display:flex;gap:26px;align-items:center;flex-wrap:wrap">
+    <div class="sc" style="--s:1.15;--p:92"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n" data-n="92">0</div><div class="l">Fit for you</div></div></div>
+    <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:9px">
+      <div class="bar" style="justify-content:space-between">Size and sector<span style="width:55%"><i style="width:94%"></i></span></div>
+      <div class="bar" style="justify-content:space-between">Timing<span style="width:55%"><i style="width:98%"></i></span></div>
+      <div class="bar" style="justify-content:space-between">Person<span style="width:55%"><i style="width:84%"></i></span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="frame" style="grid-column:1/-1;min-height:0"><h2><b>5 · App, Today / weekly summary</b> goals and workspace health as a row of rings</h2>
+<div class="stage"><div class="kv">
+  <div class="sc" style="--s:.9;--p:67"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n"><span data-n="67">0</span>%</div><div class="l">Replied to</div></div></div>
+  <div class="sc blu" style="--s:.9;--p:82"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n"><span data-n="82">0</span>%</div><div class="l">Facts sourced</div></div></div>
+  <div class="sc amb" style="--s:.9;--p:45"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n"><span data-n="45">0</span>%</div><div class="l">Weekly goal</div></div></div>
+  <div class="sc hot" style="--s:.9;--p:30"><svg viewBox="0 0 80 80"><circle class="t" cx="40" cy="40" r="36"/><circle class="v" cx="40" cy="40" r="36"/></svg><div><div class="n"><span data-n="3">0</span></div><div class="l">Due today</div></div></div>
+</div></div></section>
+</div>
+<button id="re">Replay</button>
+<script>
+const ease=t=>1-Math.pow(1-t,3);
+function run(sc){sc.classList.remove('go');void sc.offsetWidth;sc.classList.add('go');
+ sc.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,c=el.hasAttribute('data-c'),t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/1400),v=Math.round(to*ease(k));el.textContent=c?v.toLocaleString('en'):v;if(k<1)requestAnimationFrame(f)})(t0)})}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){run(e.target);io.unobserve(e.target)}}),{threshold:.4});
+document.querySelectorAll('.sc').forEach(s=>io.observe(s));
+document.getElementById('re').onclick=()=>document.querySelectorAll('.sc').forEach(run);
+</script></body></html>

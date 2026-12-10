@@ -83,7 +83,7 @@ export function Reasons() {
                 className="rs-p"
                 data-on={i === on || undefined}
               >
-                <PickCard pick={p} />
+                <PickCard pick={p} active={i === on} />
               </div>
             ))}
           </div>
