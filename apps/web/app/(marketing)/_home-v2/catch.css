@@ -98,6 +98,25 @@
     line-height: 1.5;
     color: var(--hl-text-secondary);
   }
+  /* The longest story's words, unseen, hold the box open (Steady). */
+  .ch-steady {
+    display: grid;
+  }
+  .ch-steady > span {
+    min-width: 0;
+    grid-area: 1 / 1;
+  }
+  .ch-ghost {
+    visibility: hidden;
+  }
+  .ch-when i {
+    font-style: normal;
+  }
+  .ch-one {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .ch-row {
     display: flex;
     align-items: center;
@@ -225,7 +244,7 @@
   }
   .ch-bar i {
     display: block;
-    width: 92%;
+    width: var(--fit, 92%);
     height: 100%;
     border-radius: 2px;
     background: var(--hl-success-text);
@@ -392,6 +411,14 @@
     }
   }
   @media (max-width: 699px) {
+    /* The date on its own line: every story then takes the same two lines. */
+    .ch-when {
+      display: block;
+      padding-left: 16px;
+    }
+    .ch-when i {
+      display: none;
+    }
     .ch-top h1 {
       font-size: clamp(34px, 10vw, 42px);
     }

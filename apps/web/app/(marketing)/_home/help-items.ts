@@ -46,8 +46,9 @@ export function helpItems(live: boolean): HelpItem[] {
     /* ── Evidence and research ── */
     { topic: "Evidence and research", top: true, q: "Where does the data come from?", a: "Company websites, public job boards, feeds you choose, your own files, and licensed data providers once they are connected. Every fact carries its source." },
     { topic: "Evidence and research", q: "What is the difference between a fact, an inference and an unknown?", a: "A fact was observed at a source, with a link. An inference was concluded from evidence, with a confidence. An unknown was looked for and not established. Huntloop never shows one as another." },
-    { topic: "Evidence and research", q: "What is a buying signal?", a: "A dated event that may mean a company needs you now: funding, hiring, a launch, a new leader, expansion, a partnership, an acquisition, and similar. Old signals expire, so stale evidence stops counting." },
+    { topic: "Evidence and research", q: "What is a buying signal?", a: "A dated event that may mean a company needs you now: an acquisition, funding, a launch, a new leader, a system change, a partnership, a new market, a new rule, a public incident, hiring, and similar. Old signals expire, so stale evidence stops counting." },
     { topic: "Evidence and research", q: "What does \"why now\" mean?", a: "For each opportunity, a short explanation of why the timing matters, written only from evidence on file and dated when it was written." },
+    { topic: "Evidence and research", q: "Why does it suggest this company and this person?", a: "Every opportunity says which parts of your customer profile the company matched, what changed and when, and how the person fits the buyer you described. Each fact has its source. A conclusion is marked as one, and what could not be established is listed as unknown." },
     { topic: "Evidence and research", q: "Can the AI make things up?", a: "A claim that cites no supplied evidence fails validation and is left out. Quoted excerpts are checked against the page they came from, and web content is treated as untrusted input." },
 
     /* ── Scores and priorities ── */

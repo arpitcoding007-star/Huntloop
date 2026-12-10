@@ -10,6 +10,14 @@ ship from.
 
 ### Added
 - **Use Claude, ChatGPT or another assistant with your workspace.** Under Settings, Connected assistants, an owner or admin turns it on; each person then connects their own, and it sees only what they can see. It can read opportunities, companies, the evidence behind them and what needs you, and save drafts, notes and next steps. It never sends or approves a message, sees an email address or phone number, spends, deletes or changes a setting. You see what it asked for, and can disconnect it at any time. Off until you turn it on.
+- **Six companies, six different reasons, on the home page.** The six dots the funnel ends on now open up: an acquisition, a funding round, an open tender, a new finance chief, a product launch and a system change. For each you read why this company, why now and why this person, three facts with their sources, the conclusion and which facts it rests on, what Huntloop could not find out, and the next step, which is sometimes to wait. Choose one with a click or the arrow keys.
+- **A worked example on every "Who it's for" page.** Founder-led sales, outbound teams, agencies and account-based selling each show one company picked for that kind of seller, for a reason of its own: a partnership, a move upmarket, a new rule and public incidents.
+
+### Changed
+- **The home page stops leaning on job posts.** The hero plays four leads in turn instead of one, each with its own reason, message, reply and lesson, and the loop, the proof, the draft and the learning example each show a different kind of reason.
+
+### Fixed
+- **The home page on a phone.** The note on the proof card stays on the screen, the loop's company card shows its whole reason, the headings have room above their text, and the page no longer moves while the hero's message is being written.
 
 ## [0.15.3] – 2026-12-10
 

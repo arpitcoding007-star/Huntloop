@@ -7,6 +7,8 @@ import { Check } from "lucide-react";
 import { DomainInput } from "../../DomainInput";
 import { USE_CASES, findUseCase } from "../use-cases";
 import { continueTarget, resolveVisitorDestination } from "../../../../lib/data/destination";
+import { PickCard } from "../../_site/PickCard";
+import { USE_CASE_PICKS } from "../../_site/picks";
 import { SitePage } from "../../_site/SiteChrome";
 
 /**
@@ -41,6 +43,7 @@ export default async function UseCasePage({
      the app, which left the site's own content unreadable once you had an
      account. The header adapts instead — see SiteHeader. */
   const destination = await resolveVisitorDestination();
+  const example = USE_CASE_PICKS[useCase.slug];
 
   return (
     <SitePage next={continueTarget(destination)}>
@@ -63,6 +66,28 @@ export default async function UseCasePage({
             {useCase.problem.body}
           </p>
         </section>
+
+        {/* One pick worked through for this reader's own kind of selling, with
+            a kind of reason the other pages do not show (_site/picks.ts). */}
+        {example && (
+          <section className="mt-12" id="example">
+            <h2 className="text-title-sm leading-8 font-semibold text-fg">
+              What a reason looks like
+            </h2>
+            <p className="mt-2 max-w-2xl text-body leading-prose text-fg-muted">
+              {example.seller} Here is one company Huntloop would put in front of
+              you, and everything behind the choice.
+            </p>
+            <Card flush className="mt-5">
+              <div className="p-4 sm:p-6">
+                <PickCard pick={example.pick} />
+              </div>
+            </Card>
+            <p className="mt-3 text-ui text-fg-muted">
+              An example. The company, the person and the sources are invented.
+            </p>
+          </section>
+        )}
 
         <section className="mt-12">
           <h2 className="text-title-sm leading-8 font-semibold text-fg">

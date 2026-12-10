@@ -1,4 +1,5 @@
 import { Check, Pencil } from "lucide-react";
+import { pickOf } from "../_site/picks";
 import { CursorTour, type TourStep } from "./CursorTour";
 
 /**
@@ -9,7 +10,8 @@ import { CursorTour, type TourStep } from "./CursorTour";
  *
  * A pointer shows the decision (CursorTour): it reads the line the draft
  * took from the evidence, checks what it was written from, and approves;
- * the button answers "Sent".
+ * the button answers "Sent". The draft is for one of the site's picks
+ * (_site/picks.ts), and the line it took is why this person: their own talk.
  */
 const TOUR: TourStep[] = [
   { name: "read", to: ".ap-m", at: [0.5, 0.7], ms: 1700 },
@@ -18,6 +20,8 @@ const TOUR: TourStep[] = [
   { name: "sent", ms: 2400 },
   { name: "", ms: 1400 },
 ];
+const PICK = pickOf("tallis");
+
 export function Approval() {
   return (
     <section className="v3" id="approve">
@@ -31,11 +35,12 @@ export function Approval() {
         </div>
         <CursorTour steps={TOUR}>
         <figure className="v3card v3pad" aria-label="An example draft, waiting for approval">
-          <p className="v3eye">To Maya Chen, Head of Finance · Halden Health</p>
-          <p className="ap-s">Your month-end</p>
+          <p className="v3eye">To {PICK.person.name}, {PICK.person.title} · {PICK.name}</p>
+          <p className="ap-s">What would you keep?</p>
           <p className="ap-b">
-            Hi Maya, congratulations on the new role. The job post mentioned <mark className="ap-m">month-end runs on spreadsheets</mark>. If fixing
-            that is on your list, I would be glad to show you how we handle it, in fifteen minutes.
+            Hi Priya, I came across <mark className="ap-m">your talk on changing finance systems</mark>. With nine companies to
+            close each month at Tallis, what would you keep, and what would you change first? I would be glad to compare
+            notes, in fifteen minutes.
           </p>
           <div className="ap-f">
             <span aria-hidden className="ap-btns">

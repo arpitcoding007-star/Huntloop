@@ -151,7 +151,7 @@
       font-size: 21px;
     }
     .tr-bars > div {
-      grid-template-columns: 92px minmax(0, 1fr);
+      grid-template-columns: 104px minmax(0, 1fr);
     }
   }
 }

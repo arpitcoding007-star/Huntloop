@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { PICKS } from "../_site/picks";
 
 /**
  * The company the loop turned up, over Qualify (LoopHero.tsx). Each time a
@@ -8,53 +9,9 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
  * next company comes up with its own reason and score (owner, 9 Dec 2026:
  * "every time a new company shall come up with different reason and
  * number"). With no animation running (reduced motion, no script, the phone
- * column) it stays on the first. Every company is invented.
+ * column) it stays on the first. The companies are the site's six picks
+ * (_site/picks.ts), so each comes with a different kind of reason.
  */
-const LEADS = [
-  {
-    name: "Halden Health",
-    reason: "Hiring a Head of Finance",
-    source: "Job post · 3 days ago",
-    score: 92,
-    tone: "hot",
-  },
-  {
-    name: "Orbitline",
-    reason: "Raised a Series B",
-    source: "Press release · yesterday",
-    score: 90,
-    tone: "hot",
-  },
-  {
-    name: "Tallis Group",
-    reason: "Named a new CRO",
-    source: "Company blog · 4 days ago",
-    score: 88,
-    tone: "warm",
-  },
-  {
-    name: "Brightwell Labs",
-    reason: "Opened a Berlin office",
-    source: "News · 5 days ago",
-    score: 84,
-    tone: "warm",
-  },
-  {
-    name: "Kestrel Freight",
-    reason: "Moving off its old ERP",
-    source: "Job post · last week",
-    score: 79,
-    tone: "watch",
-  },
-  {
-    name: "Norland Studio",
-    reason: "Hiring two accountants",
-    source: "Job post · 6 days ago",
-    score: 76,
-    tone: "warm",
-  },
-] as const;
-
 export function LeadCard({
   style,
   rotate = false,
@@ -75,7 +32,7 @@ export function LeadCard({
         a.animationName === "lp-land" &&
         (a.target as Element).matches(".lp-st:nth-child(3)")
       )
-        setI((n) => (n + 1) % LEADS.length);
+        setI((n) => (n + 1) % PICKS.length);
     };
     box.addEventListener("animationstart", next);
     box.addEventListener("animationiteration", next);
@@ -85,7 +42,7 @@ export function LeadCard({
     };
   }, [rotate]);
 
-  const l = LEADS[i]!;
+  const l = PICKS[i]!;
   return (
     <div ref={ref} className="lh-lead" style={style}>
       <div key={i} className="lh-lin">
@@ -94,9 +51,12 @@ export function LeadCard({
           <p className="lh-lr">
             <span className="v3tone" data-tone={l.tone}>
               <i aria-hidden className="v3dot" />
-              {l.reason}
+              {l.headline}
             </span>
-            <span> · {l.source}</span>
+            <span>
+              {" "}
+              · {l.source}, {l.when}
+            </span>
           </p>
         </div>
         <p className="lh-ls">

@@ -80,7 +80,7 @@ export const USE_CASES: readonly UseCase[] = [
     profile: [
       { label: "Segments", value: "The two or three markets you have actually closed in" },
       { label: "Company size", value: "One band. Narrower than feels comfortable" },
-      { label: "Triggers", value: "Funding, a relevant hire, a launch that implies the problem" },
+      { label: "Triggers", value: "A partnership, a launch or a new rule that creates the problem you solve" },
       { label: "Never a fit", value: "The deals you regret taking" },
     ],
     caveat:
@@ -163,7 +163,7 @@ export const USE_CASES: readonly UseCase[] = [
       "Huntloop watches every account you name and surfaces the week one becomes reachable, instead of you checking.",
     problem: {
       heading: "The list is not the hard part",
-      body: "You already know the two hundred companies. What you cannot do is read all of their news, job boards and filings every week, so timing becomes luck, and the account you had been nursing for a year signs with somebody who happened to email in the right month.",
+      body: "You already know the two hundred companies. What you cannot do is read all of their news, status pages and filings every week, so timing becomes luck, and the account you had been nursing for a year signs with somebody who happened to email in the right month.",
     },
     fit: [
       {
@@ -186,7 +186,7 @@ export const USE_CASES: readonly UseCase[] = [
       { label: "Discovery", value: "Off, if the list is the whole market" },
     ],
     caveat:
-      "Huntloop cannot see inside an account. Everything it reports is public (news, hiring, filings, releases) so it complements whatever you know from relationships rather than replacing it.",
+      "Huntloop cannot see inside an account. Everything it reports is public (news, filings, product pages, incidents, job posts) so it complements whatever you know from relationships rather than replacing it.",
   },
 ];
 

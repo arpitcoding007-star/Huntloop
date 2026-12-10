@@ -1,0 +1,102 @@
+/* The six, opened up (Reasons.tsx): the list on the left, the chosen pick on
+   the right. Colours, shadows and radii are packages/ui tokens. No lines. */
+
+.hm.v3p {
+  .rs {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .rs-l {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rs-b {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+    padding: 13px 18px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--hl-text);
+    font: inherit;
+    text-align: left;
+    transition: background-color 160ms ease;
+  }
+  .rs-b:hover {
+    background: var(--hl-well);
+  }
+  .rs-b[aria-selected="true"] {
+    background: var(--hl-surface);
+    box-shadow: var(--hl-shadow-card);
+  }
+  .rs-n {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .rs-k,
+  .rs-h {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .rs-h {
+    color: var(--hl-text-muted);
+  }
+
+  /* Every card in one cell, so the longest sets the height for all. */
+  .rs-c {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 30px;
+  }
+  .rs-p {
+    min-width: 0;
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .rs-p[data-on] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  @media (max-width: 1023px) {
+    .rs {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    .rs-l {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 699px) {
+    .rs-l {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .rs-b {
+      padding: 10px 12px;
+    }
+    /* The card under the list says it. */
+    .rs-h {
+      display: none;
+    }
+    .rs-n {
+      font-size: 14px;
+    }
+    .rs-c {
+      padding: 20px 16px;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hm.v3p .rs-p[data-on] {
+    transition: opacity 0.28s var(--hl-ease-out);
+  }
+}

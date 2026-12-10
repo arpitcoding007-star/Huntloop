@@ -1,8 +1,9 @@
 "use client";
 
 import { Check, Mail, Sparkles } from "lucide-react";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import type { ContinueTarget } from "../../../lib/data/destination";
+import { STORIES } from "../_site/picks";
 import { StartLink } from "./StartLink";
 
 /**
@@ -12,7 +13,7 @@ import { StartLink } from "./StartLink";
  * three columns:
  *
  *   1  Everything that happens   what the market publishes drifts past;
- *                                 one job post rises and is caught
+ *                                 one event rises and is caught
  *   2  The one worth writing to  it lands as a card: the fit counts up, the
  *                                 person is checked, the draft types itself,
  *                                 a pointer presses Approve
@@ -21,7 +22,10 @@ import { StartLink } from "./StartLink";
  *
  * The server draws the finished story (every card shown, the draft whole,
  * approved), which is what reduced motion and no script keep. With script,
- * the story plays in a 14-second loop while the hero is on screen. On wide
+ * the story plays in 14 seconds while the hero is on screen, and each turn is
+ * another lead with another kind of reason: an acquisition, a funding round, a
+ * new leader, a launch (_site/picks.ts, STORIES). The text changes while the
+ * stage is clear, between turns. On wide
  * screens the three columns are zoomed as one to fit the screen under the
  * headline; tablets and phones stack them. Every company and person is
  * invented, and the note says so.
@@ -31,19 +35,37 @@ const DESIGN_W = 1180; // the width the three columns are drawn for
 const DESIGN_H = 410; // their heads and the 372px row under them
 
 const FRAGS = [
-  ["Webinar", "Norland Studio", "Hosting a design talk"],
-  ["News", "Kestrel Freight", "New warehouse in Leeds"],
+  ["Partnership", "Quill Analytics", "Joined an app store"],
   ["Award", "Pell & Co", "Best workplace 2026"],
-  ["Job post", "Brightwell Labs", "Hiring a sales intern"],
-  ["Blog", "Tallis Group", "Named a new CRO"],
-  ["Press", "Orbitline", "Raised a Series B"],
-  ["Podcast", "Fenwick Dental", "CEO interview"],
-  ["Job post", "Arden Logistics", "Hiring drivers"],
-  ["News", "Quill Analytics", "New logo"],
+  ["New rule", "Fenwick Foods", "Packaging by weight"],
+  ["Webinar", "Lumen Studio", "Hosting a design talk"],
+  ["Status page", "Arden Pay", "Four-hour incident"],
+  ["News", "Corvane", "New logo"],
+  ["Pricing page", "Marlow Desk", "Added Enterprise"],
+  ["Podcast", "Osprey Dental", "CEO interview"],
+  ["Job post", "Hartwell Logistics", "Hiring drivers"],
 ] as const;
 
-const DRAFT =
-  "Hi Maya, congratulations on the new role. Your job post says month-end still runs on spreadsheets. We moved two clinic groups your size off them in under a quarter. Worth a short call?";
+/** One line of text in a box that always fits the longest story's, so a new
+    turn or a half-typed draft never moves what is under it. */
+function Steady({ all, children }: { all: readonly string[]; children: ReactNode }) {
+  return (
+    <span className="ch-steady">
+      {all.map((t) => (
+        <span key={t} className="ch-ghost">
+          {t}
+        </span>
+      ))}
+      <span>{children}</span>
+    </span>
+  );
+}
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((w) => w[0])
+    .join("");
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
@@ -67,6 +89,8 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
   const fitRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<{ w: number; z: number } | null>(null);
+  const [turn, setTurn] = useState(0);
+  const story = STORIES[turn]!;
 
   /* Wide screens: zoom the three columns as one, so the hero fits the screen
      under the 56px header with its headline and note (as LoopFlow.tsx did). */
@@ -127,6 +151,8 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
     };
 
     let g: ReturnType<typeof geometry> | null = null;
+    let shownStory = 0; // the story on stage
+    let settle = 0; // frames left to measure again after it changes
     function geometry() {
       const b = at(btn, stage);
       const s = at(stream, stage);
@@ -138,6 +164,17 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
     }
 
     function frame(t: number, T: number) {
+      const due = Math.floor(T / LOOP) % STORIES.length;
+      if (due !== shownStory) {
+        shownStory = due;
+        settle = 3; // React draws the new words before the next frame
+        setTurn(due);
+      }
+      if (settle > 0) {
+        settle--;
+        g = null;
+      }
+      const { pick, draft: words, points } = STORIES[shownStory]!;
       g ??= geometry();
       const H = g.sh;
       const cycle = FRAGS.length * 74;
@@ -150,7 +187,7 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
         el.style.transform = `translateY(${y}px)`;
       });
       const out = 1 - seg(t, 13.2, 13.9);
-      // A job post rises through the stream, is caught, and crosses into the card.
+      // An event rises through the stream, is caught, and crosses into the card.
       const ring = seg(t, 0.9, 1.3);
       // It rises inside the stream, travels to the card's corner, and becomes the card:
       // one box the whole way, its words clearing as it arrives (owner, 10 Dec 2026).
@@ -168,12 +205,12 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
       card.style.clipPath = grow < 1 ? `inset(0 ${(1 - grow) * (g.c.w - g.fw)}px ${(1 - grow) * (g.c.h - g.fh)}px 0 round ${lerp(12, 18, grow)}px)` : "";
       card.style.setProperty("--in", String(seg(t, 2.75, 3.1)));
       const s = ease(seg(t, 2.9, 3.7));
-      score.textContent = String(Math.round(92 * s));
-      bar.style.width = `${92 * s}%`;
+      score.textContent = String(Math.round(pick.score * s));
+      bar.style.width = `${pick.score * s}%`;
       show(person, seg(t, 3.6, 4.0), 8);
       show(draft, seg(t, 3.8, 4.1), 8);
       const ty = seg(t, 4.1, 6.3);
-      typed.textContent = DRAFT.slice(0, Math.floor(DRAFT.length * ty));
+      typed.textContent = words.slice(0, Math.floor(words.length * ty));
       caret.style.opacity = (ty > 0 && ty < 1) || (t > 4.1 && t < 7.3 && Math.floor(t * 2.5) % 2) ? "1" : "0";
       // A pointer comes in and presses Approve.
       const m = inout(seg(t, 6.4, 7.2));
@@ -192,7 +229,7 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
       show(reply, seg(t, 8.8, 9.3) * out, 14);
       show(learn, seg(t, 9.5, 9.9) * out, 14);
       // The lesson lands: the weight counts up and the card glows once.
-      plus.textContent = `+${Math.round(4 * ease(seg(t, 10.0, 10.8)))}`;
+      plus.textContent = `+${Math.round(points * ease(seg(t, 10.0, 10.8)))}`;
       learn.style.setProperty("--glow", String(Math.sin(Math.PI * seg(t, 10.0, 11.6))));
       stage.dataset.step = t < 2.2 ? "1" : t < 8.1 ? "2" : "3";
     }
@@ -234,10 +271,11 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
       delete stage.dataset.run;
       delete stage.dataset.step;
       stage.removeAttribute("data-ok");
-      score.textContent = "92";
-      typed.textContent = DRAFT;
+      const left = STORIES[shownStory]!;
+      score.textContent = String(left.pick.score);
+      typed.textContent = left.draft;
       status.textContent = "Approved by you · sending";
-      plus.textContent = "+4";
+      plus.textContent = `+${left.points}`;
     };
   }, []);
 
@@ -261,11 +299,13 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
 
         <div className="ch-fit" ref={fitRef}>
           <p className="sr-only">
-            An example of one lead: Halden Health posts a job for a Head of
-            Finance. Huntloop catches it, scores the fit 92 out of 100, checks
-            Maya Chen&apos;s work email and drafts a first message quoting the
-            post. You approve it, it is sent, Maya replies, and the learning
-            engine ranks posts like this higher.
+            An example of one lead: Halden Health buys three clinics. Huntloop
+            catches the press release, scores the fit 92 out of 100, finds Maya
+            Chen, who leads the finance side of the move, checks the work email
+            and drafts a first message from two sourced facts. You approve it,
+            it is sent, Maya replies, and the learning engine ranks recent
+            acquisitions higher. Other examples follow: a funding
+            round, a new finance chief and a product launch.
           </p>
           <div
             ref={stageRef}
@@ -296,42 +336,45 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
             </div>
             {/* Outside the stream, so nothing clips it on its way into the card. */}
             <div className="ch-frag ch-caught">
-              <p className="ch-fc">Halden Health</p>
+              <p className="ch-fc">{story.pick.name}</p>
               <p className="ch-fk">
-                <span data-tone="hot">
+                <span data-tone={story.pick.tone}>
                   <i className="v3dot" />
-                  Job post
+                  {story.pick.word}
                 </span>{" "}
-                · Hiring a Head of Finance
+                · {story.pick.headline}
               </p>
             </div>
 
             <div className="ch-card">
               <div className="ch-row">
-                <span className="ch-logo">H</span>
+                <span className="ch-logo">{story.pick.name[0]}</span>
                 <div className="ch-grow">
-                  <p className="ch-co">Halden Health</p>
-                  <p className="ch-sub">
-                    <span data-tone="hot">
+                  <p className="ch-co">{story.pick.name}</p>
+                  <p className="ch-sub ch-one">
+                    <span data-tone={story.pick.tone}>
                       <i className="v3dot" />
-                      Hiring a Head of Finance
+                      {story.pick.headline}
                     </span>{" "}
-                    · Job post · 3 days ago
+                    <span className="ch-when">
+                      <i>· </i>
+                      {story.pick.when}
+                    </span>
                   </p>
                 </div>
                 <div className="ch-score">
-                  <p className="ch-sc">92</p>
+                  <p className="ch-sc">{story.pick.score}</p>
                   <p className="ch-fit-l">fit</p>
                 </div>
               </div>
-              <div className="ch-bar">
+              <div className="ch-bar" style={{ "--fit": `${story.pick.score}%` } as CSSProperties}>
                 <i />
               </div>
               <div className="ch-row ch-pp">
-                <span className="ch-av">MC</span>
+                <span className="ch-av">{initials(story.pick.person.name)}</span>
                 <div className="ch-grow">
-                  <p className="ch-nm">Maya Chen</p>
-                  <p className="ch-sub">Incoming Head of Finance</p>
+                  <p className="ch-nm">{story.pick.person.name}</p>
+                  <p className="ch-sub">{story.pick.person.title}</p>
                 </div>
                 <span className="ch-chk" data-tone="good">
                   <Check size={13} strokeWidth={2.4} />
@@ -339,10 +382,12 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
                 </span>
               </div>
               <div className="ch-dr">
-                <p className="ch-sub">Draft · written from 1 sourced fact</p>
+                <p className="ch-sub">Draft · written from {story.uses} sourced facts</p>
                 <p className="ch-txt">
-                  <span className="ch-typed">{DRAFT}</span>
-                  <i className="ch-caret" />
+                  <Steady all={STORIES.map((s) => s.draft)}>
+                    <span className="ch-typed">{story.draft}</span>
+                    <i className="ch-caret" />
+                  </Steady>
                 </p>
               </div>
               <div className="ch-row ch-foot">
@@ -358,19 +403,18 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
             <div className="ch-back">
               <p className="ch-sent">
                 <Mail size={16} strokeWidth={1.8} />
-                Sent to Maya Chen · Tue 9:14
+                Sent to {story.pick.person.name} · Tue 9:14
               </p>
               <div className="ch-reply">
                 <div className="ch-row">
-                  <span className="ch-av">MC</span>
+                  <span className="ch-av">{initials(story.pick.person.name)}</span>
                   <div>
-                    <p className="ch-nm">Maya Chen replied</p>
+                    <p className="ch-nm">{story.pick.person.name} replied</p>
                     <p className="ch-sub">Tue 11:02</p>
                   </div>
                 </div>
                 <p className="ch-txt">
-                  Good timing. We&apos;re choosing a system this month. Does
-                  Thursday work?
+                  <Steady all={STORIES.map((s) => s.reply)}>{story.reply}</Steady>
                 </p>
               </div>
               <div className="ch-learn">
@@ -379,10 +423,12 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
                 </span>
                 <div className="ch-grow">
                   <p className="ch-nm">Learning engine</p>
-                  <p className="ch-sub">Finance-lead job posts now rank higher</p>
+                  <p className="ch-sub">
+                    <Steady all={STORIES.map((s) => s.lesson)}>{story.lesson}</Steady>
+                  </p>
                 </div>
                 <b className="ch-plus" data-tone="good">
-                  +4
+                  {`+${story.points}`}
                 </b>
               </div>
             </div>

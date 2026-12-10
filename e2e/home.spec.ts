@@ -13,6 +13,55 @@ test("the funnel narrows the market to the few with a reason", async ({ page }) 
   await expect(funnel.locator(".fn-dots, .fn-six").first()).toHaveAttribute("aria-hidden", "true");
 });
 
+test("the six picks each have their own kind of reason, and answer all three whys", async ({ page }) => {
+  const reasons = page.locator("#reasons");
+  const tabs = reasons.getByRole("tab");
+  await expect(tabs).toHaveCount(6);
+  const kinds = await reasons.locator(".rs-k").allInnerTexts();
+  expect(new Set(kinds).size).toBe(6);
+
+  const height = () => reasons.evaluate((el) => (el as HTMLElement).offsetHeight);
+  const before = await height();
+  for (let i = 0; i < 6; i++) {
+    await tabs.nth(i).click();
+    const panel = reasons.getByRole("tabpanel"); // the others are hidden, so there is one
+    await expect(panel).toHaveCount(1);
+    for (const q of ["Why this company", "Why now", "Why this person"]) await expect(panel.getByText(q, { exact: true })).toBeVisible();
+    /* Facts, the conclusion drawn from them, and what is not known: three kinds, never blurred. */
+    await expect(panel.getByText("Fact", { exact: true })).toHaveCount(3);
+    await expect(panel.getByText("Inference", { exact: true })).toHaveCount(1);
+    await expect(panel.getByText("Unknown", { exact: true })).toHaveCount(1);
+  }
+  /* Choosing another company never moves the page under it. */
+  expect(await height()).toBe(before);
+  await expect(reasons.getByText("The companies, people and sources are invented.")).toBeVisible();
+});
+
+test("the arrow keys move between the six picks", async ({ page }) => {
+  const tabs = page.locator("#reasons").getByRole("tab");
+  await tabs.first().focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  await expect(tabs.nth(5)).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(tabs.first()).toBeFocused();
+});
+
+test("each use-case page works one example through, with its own kind of reason", async ({ page }) => {
+  const kinds = new Set<string>();
+  for (const slug of ["founder-led-sales", "outbound-teams", "agencies", "account-based"]) {
+    await page.goto(`/for/${slug}`);
+    const example = page.locator("#example");
+    await expect(example.getByText("Why this person", { exact: true })).toBeVisible();
+    await expect(example.getByText("The company, the person and the sources are invented.")).toBeVisible();
+    kinds.add(await example.locator(".pk-what").innerText());
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  expect(kinds.size).toBe(4);
+});
+
 test("How it works shows the loop: six forward stages, the learning engine and both tags", async ({ page }) => {
   const loop = page.locator("#how");
   /* The diagram on a wide screen, the column on a phone: one of them shows. */

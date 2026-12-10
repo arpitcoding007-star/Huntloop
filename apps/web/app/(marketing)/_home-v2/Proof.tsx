@@ -1,5 +1,6 @@
 import { ExternalLink, X } from "lucide-react";
 import { ClaimBadge } from "@huntloop/ui";
+import { pickOf } from "../_site/picks";
 import { CursorTour, type TourStep } from "./CursorTour";
 
 /**
@@ -10,7 +11,9 @@ import { CursorTour, type TourStep } from "./CursorTour";
  * which says what it rests on. Then it takes the second fact away, and the
  * guess says it now stands on less (owner, 10 Dec 2026: the "scores you can
  * question" idea from the old Why Huntloop section). The fact comes back as
- * the tour starts again.
+ * the tour starts again. The reason is one of the site's picks
+ * (_site/picks.ts): a launch that changes how a company bills, whose
+ * conclusion rests on exactly the two facts shown.
  */
 const TOUR: TourStep[] = [
   { name: "r1", to: ".pf-l li:nth-child(1)", at: [0.3, 0.55], ms: 1500 },
@@ -21,10 +24,8 @@ const TOUR: TourStep[] = [
   { name: "gone", to: ".pf-inf", at: [0.4, 0.6], ms: 3000 },
   { name: "", ms: 1400 },
 ];
-const FACTS = [
-  ["First finance hire, posted", "Careers page · 3 days ago"],
-  ["Month-end on spreadsheets", "Job post, line 14"],
-] as const;
+const PICK = pickOf("brightwell");
+const FACTS = PICK.guess.from.map((n) => PICK.facts[n - 1]!);
 
 export function Proof() {
   return (
@@ -40,15 +41,15 @@ export function Proof() {
         <CursorTour steps={TOUR}>
         <figure className="v3card v3pad" aria-label="An example reason, with its evidence">
           <p className="v3eye">
-            <span className="v3tone" data-tone="hot">
+            <span className="v3tone" data-tone={PICK.tone}>
               <i aria-hidden className="v3dot" />
-              Hot
+              {PICK.word}
             </span>{" "}
-            · Halden Health
+            · {PICK.name}
           </p>
-          <p className="pf-t">Hiring its first Head of Finance</p>
+          <p className="pf-t">{PICK.headline}</p>
           <p className="pf-b">
-            Month-end still runs on spreadsheets, and the new hire will be asked to fix it.{" "}
+            {PICK.guess.text}{" "}
             <span className="pf-inf">
               <ClaimBadge kind="inference" size="md" className="ml-1 align-middle" />
               <span aria-hidden className="pf-tip">
@@ -58,7 +59,7 @@ export function Proof() {
             </span>
           </p>
           <ul className="pf-l">
-            {FACTS.map(([what, source]) => (
+            {FACTS.map(({ what, source }) => (
               <li key={what}>
                 <span className="pf-w">{what}</span>
                 <ClaimBadge kind="fact" size="md" />

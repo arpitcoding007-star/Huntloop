@@ -2,12 +2,12 @@
  * The funnel (design/mockups/landing/PLAN.md §3.1): the whole market as
  * dots, the ones that fit, then the six with a reason. The dots are
  * decoration, drawn as one repeating background each rather than a thousand
- * elements; the numbers and their captions carry the meaning.
+ * elements; the numbers and their captions carry the meaning. The six are
+ * the picks the next section opens (Reasons.tsx), in the same order.
  */
 import type { CSSProperties } from "react";
+import { PICKS } from "../_site/picks";
 import { FunnelMotion } from "./FunnelMotion";
-
-const TONES = ["hot", "hot", "warm", "warm", "watch", "warm"] as const;
 
 export function Funnel() {
   return (
@@ -36,10 +36,10 @@ export function Funnel() {
             </li>
             <li>
               <span aria-hidden className="fn-six">
-                {TONES.map((t, i) => (
+                {PICKS.map((p, i) => (
                   <i
-                    key={i}
-                    data-tone={t}
+                    key={p.slug}
+                    data-tone={p.tone}
                     style={{ "--i": i } as CSSProperties}
                   />
                 ))}

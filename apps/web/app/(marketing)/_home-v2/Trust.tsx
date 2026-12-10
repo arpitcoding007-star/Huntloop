@@ -1,5 +1,6 @@
 import { Pencil } from "lucide-react";
 import type { CSSProperties } from "react";
+import { SELLER } from "../_site/picks";
 
 /**
  * Why trust it (owner, 10 Dec 2026): the two things only the old "Why
@@ -20,8 +21,8 @@ import type { CSSProperties } from "react";
  * Every note and number is an example, and the note says so.
  */
 const NOTES = [
-  ["We sell month-end close software to clinic groups of 50 to 500 people.", "user"],
-  ["Finance leads reply most in their first 90 days in the role.", "derived"],
+  [`We sell ${SELLER}.`, "user"],
+  ["Finance leaders reply most when the first line is about their own work.", "derived"],
   ["Never write to anyone at a company we already work with.", "user"],
 ] as const;
 
@@ -68,7 +69,7 @@ export function Trust() {
             </p>
             <div className="tr-test">
               <p className="tr-h">
-                <span className="tr-hn">Rank finance-lead job posts higher</span>
+                <span className="tr-hn">Rank recent acquisitions higher</span>
                 <span className="tr-hs">412 companies · 3 weeks</span>
               </p>
               <dl className="tr-bars">

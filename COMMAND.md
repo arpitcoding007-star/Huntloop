@@ -301,6 +301,16 @@ The self-playing tour and the separate loop section were retired on 9 Dec 2026 (
 #### 2 · Funnel (`#problem`, `Funnel.tsx`, `FunnelMotion.tsx`)
 "From everyone to the few with a reason": 1,000 companies in your market, 80 that fit, 6 with a reason this week, as dots. In motion (10s a turn, on screen only): a scan crosses the market and lights the dots it passes, six hop into the fit grid, which fills in as they land, and those six fly on to the last column, each flaring as it arrives. The second and third columns wait as faint ghosts while the scan runs.
 
+#### 2b · Reasons (`#reasons`, `Reasons.tsx`)
+"Six companies, six different reasons": the funnel's six dots, opened. Every example company on the public site comes from one file, `_site/picks.ts`, where each pick has its own kind of event (the signal extractor's `EVENT_TYPES`; `lib/site-picks.test.ts` fails if a kind, company or sentence repeats, or if a fact has no source).
+
+| Element | Action |
+|---|---|
+| Six company tabs | Show that company's card (`_site/PickCard.tsx`). Arrow keys, Home and End move between them. All cards share one cell, so the page never moves |
+| The card (no controls) | Why this company · Why now · Why this person · three facts with their sources · the inference, its confidence and the facts it rests on · the unknown · the next step |
+
+The hero plays four of the six in turn, 14 seconds each (`STORIES`); the loop's company card goes through all six; Proof uses Brightwell Labs and Approval uses Tallis Group. Each `/for/*` page shows one more pick of its own (`USE_CASE_PICKS`, `#example`).
+
 #### 3 · Proof (`#proof`) · 4 · Approval (`#approve`)
 A why-now card with its facts, sources and an inference marked as one; then a draft written from two facts, waiting for you. The draft's buttons are a picture: nothing in it takes focus. A pointer shows each card in use (`CursorTour.tsx`, on screen only, never with reduced motion, hidden from assistive tech): on Proof it lifts the first fact, opens its source, reads the second and points at the inference, which shows "A guess, from the two facts below"; on Approval it highlights the line taken from the evidence, then "Written from 2 facts", then presses Approve and send, which turns green and says Sent.
 

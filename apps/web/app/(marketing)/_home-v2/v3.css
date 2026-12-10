@@ -51,7 +51,9 @@
   }
   section.v3 .v3h .lead {
     max-width: 520px;
-    margin-top: clamp(12px, 2.2vh, 20px);
+    /* From the heading's baseline (both are trimmed to their letters), so it
+       clears the descenders. */
+    margin-top: clamp(24px, 3.4vh, 32px);
     font-size: clamp(16px, 2.1vh, 19px);
     line-height: 1.55;
     color: var(--hl-text-muted);
@@ -630,6 +632,24 @@
     }
     .lp-stack > .lh-lead {
       min-height: 68px;
+      padding-block: 12px;
+    }
+    /* There is room for two lines here, so nothing is cut short. */
+    .lp-stack .lh-lr {
+      white-space: normal;
+    }
+    .lp-stack .lp-tag {
+      max-width: 100%;
+      height: auto;
+      min-height: 30px;
+      padding-block: 5px;
+      white-space: normal;
+    }
+    .lp-stack .lp-tag svg {
+      flex: none;
+    }
+    .lp-grid .lp-nm {
+      font-size: clamp(14px, 4.2vw, 16px);
     }
     .lp-grid {
       display: grid;
@@ -1276,6 +1296,27 @@ html[data-theme="light"]:has(.hm.v3p) body {
 .ct[data-step="gone"] .pf-tip {
   opacity: 1;
   translate: -50% 0;
+}
+/* On a phone the badge can sit at the card's edge, so the words line up with
+   the paragraph's right side instead of the badge's middle, one line above
+   the badge, which is always on the last line. */
+@media (max-width: 699px) {
+  .pf-b {
+    position: relative;
+  }
+  .pf-inf {
+    position: static;
+  }
+  .pf-tip {
+    right: 0;
+    bottom: calc(1.6em + 14px);
+    left: auto;
+    translate: 0 4px;
+  }
+  .ct[data-step="inf"] .pf-tip,
+  .ct[data-step="gone"] .pf-tip {
+    translate: 0 0;
+  }
 }
 /* Taking a fact away (owner, 10 Dec 2026): a remove mark shows on the
    second fact, it is pressed, the fact fades and is struck through, and the
