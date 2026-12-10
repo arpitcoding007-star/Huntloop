@@ -13,8 +13,8 @@ test("the funnel narrows the market to the few with a reason", async ({ page }) 
   await expect(funnel.locator(".fn-dots, .fn-six").first()).toHaveAttribute("aria-hidden", "true");
 });
 
-test("the hero shows the loop: six forward stages, the learning engine and both tags", async ({ page }) => {
-  const loop = page.locator("#top");
+test("How it works shows the loop: six forward stages, the learning engine and both tags", async ({ page }) => {
+  const loop = page.locator("#how");
   /* The diagram on a wide screen, the column on a phone: one of them shows. */
   const stages = loop.getByRole("list", { name: "Forward stages" }).getByRole("listitem").filter({ visible: true });
   await expect(stages).toHaveCount(6);
@@ -118,7 +118,7 @@ for (const width of [360, 800, 1280])
     await expect(header.getByRole("link", { name: "FAQ" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Who it's for" })).toHaveAttribute("href", "/for");
-    await expect(header.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "#problem");
+    await expect(header.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "#how");
   });
 
 test("the site is dark until a visitor picks light", async ({ page }) => {

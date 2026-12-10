@@ -140,8 +140,8 @@
     padding: 9px 14px;
     border-radius: 12px;
     background: var(--hl-surface);
+    /* Readable at rest (reduced motion); CatchHero dims it while it drifts. */
     box-shadow: var(--hl-shadow-card);
-    opacity: 0.5;
   }
   .ch-fc {
     font-size: 13px;
@@ -291,8 +291,9 @@
     display: inline;
   }
   [data-ok] .ch-ok {
-    background: var(--hl-success);
-    color: #fff;
+    /* The text green under the surface colour: readable in both themes. */
+    background: var(--hl-success-text);
+    color: var(--hl-surface);
   }
 
   /* 3 · What comes back. */
