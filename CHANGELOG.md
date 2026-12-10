@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.15.3] – 2026-12-10
+
 ### Changed
 - **A new home hero: one lead, start to finish.** Under "Know who needs you before you reach out", the market's news drifts past, one job post is caught, and it becomes a card: the fit counts up, the right person is checked, the first message writes itself and is approved. Then the reply comes back and the learning engine takes its lesson, which stays on screen long enough to read. It plays only while you can see it, and with reduced motion it shows the finished story.
 - **Built to be trusted, on the home page.** After the draft waiting for you, two cards show what the rest of the page doesn't: Memory, where every note says whether you wrote it or Huntloop concluded it, and Learning, where a learned change is tested against a held-back group before you decide to keep it (one that does harm is undone by itself).
