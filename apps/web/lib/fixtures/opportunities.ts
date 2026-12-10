@@ -121,7 +121,7 @@ export const OPPORTUNITIES: OpportunityFixture[] = [
         emailStatus: "verified",
         linkedin: "https://www.linkedin.com/",
         fitScore: 86,
-        fitReason: "Named the custody blocker publicly and signs for infrastructure.",
+        fitReason: "Title matches Technical buyer, at the Founder level the persona asks for, verified email.",
       },
       {
         name: "Marta Kovacs",
@@ -151,7 +151,7 @@ export const OPPORTUNITIES: OpportunityFixture[] = [
       },
       {
         claim:
-          "The founder describes permissioning as the blocker to institutional onboarding.",
+          "Dana Okonkwo, co-founder and CTO, describes permissioning as the blocker to institutional onboarding.",
         kind: "fact",
         confidence: "high",
         source: "Alphio engineering blog",

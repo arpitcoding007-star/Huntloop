@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "**Why this person, with the evidence.** When something on file names a decision maker, such as a press release that quotes them or a notice they signed, the opportunity now shows that claim beside them, marked as a fact or an inference, with its date and a link to its source. Only a full name counts: a surname alone, or two people with the same name, is never matched. When nothing on file names them, you see how they fit your profile, as before."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.16.0",
     "date": "2026-12-10",
     "sections": [

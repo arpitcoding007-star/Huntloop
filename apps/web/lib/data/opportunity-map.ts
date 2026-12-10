@@ -1,10 +1,12 @@
 import type { EvidenceItem, Priority, ScoreDimension } from "@huntloop/ui";
 import {
+  evidenceNaming,
   isPlaceholderEmail,
   isSendableEmail,
   isVerifiedEmail,
   unsendableReason,
   verificationLabel,
+  type PersonName,
   type SuppressionRow,
 } from "@huntloop/db/contact";
 import { DEFAULT_QUIET_AFTER_BUSINESS_DAYS } from "@huntloop/db/org-profile";
@@ -90,6 +92,18 @@ export interface AlsoFit {
   /** The product's name, or the profile's when the profile has no product. */
   label: string;
   priority: Priority;
+}
+
+/** A claim that names a buyer, with what it takes to check it. */
+export interface NamedIn {
+  claim: string;
+  kind: "fact" | "inference";
+  /** Only the source's own words name them; the claim drawn from it does not. */
+  inSourceText: boolean;
+  source: string | null;
+  /** Http(s) only. Null when the claim has no link, as an inference may not. */
+  sourceUrl: string | null;
+  date: string | null;
 }
 
 export interface OpportunityDetail {
@@ -195,6 +209,8 @@ export interface OpportunityDetail {
     fitScore: number | null;
     /** Why that number. Never optional when a score exists — `0016` again. */
     fitReason: string | null;
+    /** The strongest claim on file that gives their full name, or null. */
+    namedIn: NamedIn | null;
   }[];
   evidence: EvidenceItem[];
   /** TRUST-003: each with its type, its claim kind and the host that reported it. */
@@ -351,6 +367,8 @@ export interface EvidenceQueryRow {
   observed_at: string | null;
   /** 0020's reliability band; absent on loaders that do not select it. */
   reliability?: string | null;
+  /** 0020: another source disagrees. */
+  contradicted?: boolean | null;
   /**
    * The citations behind a merged claim (0022): either the rows themselves
    * (`evidence_citations(source_id, source_url)`, counted as distinct sources
@@ -627,7 +645,33 @@ export function mapEvidence(rows: EvidenceQueryRow[]): EvidenceItem[] {
        nothing read it. Two outlets saying the same thing is corroboration a
        reader should see; one is the default and needs no label. */
     sightings: sightingsOf(e.evidence_citations),
+    ...(e.contradicted ? { contradicted: true } : {}),
   }));
+}
+
+/**
+ * The claim on file that names this person, by the ranking job's own rule.
+ *
+ * Read from the evidence on the page rather than from `why_this_person`: the
+ * job usually runs once, before most research has arrived, and a stored
+ * sentence would go on citing a claim that has since been superseded.
+ */
+export function namedIn(
+  person: PersonName,
+  evidence: readonly EvidenceItem[],
+  everyone: readonly PersonName[],
+): NamedIn | null {
+  const named = evidenceNaming(person, evidence, everyone);
+  if (!named) return null;
+  const { claim, source, sourceUrl, eventDate } = named.evidence;
+  return {
+    claim,
+    kind: named.kind,
+    inSourceText: named.where === "excerpt",
+    source: source ?? null,
+    sourceUrl: sourceUrl && /^https?:\/\//i.test(sourceUrl) ? sourceUrl : null,
+    date: eventDate ? new Date(eventDate).toISOString() : null,
+  };
 }
 
 /**
@@ -768,8 +812,11 @@ export function mapDetail(
   const score = latestScore(r.opportunity_scores);
   const triggers = liveTriggers(r.companies.company_triggers);
 
-  const buyers = r.companies.people
-    .filter((p) => p.deleted_at === null)
+  const livePeople = r.companies.people.filter((p) => p.deleted_at === null);
+  const names = new Map(livePeople.map((p) => [p.id, { firstName: p.first_name, lastName: p.last_name }]));
+  const everyone = [...names.values()];
+
+  const buyers = livePeople
     .map((p) => {
       const contacts = p.contact_points.filter((c) => c.deleted_at === null);
       /* §78 forbids fabricating contact details, and the migration models the
@@ -803,6 +850,7 @@ export function mapDetail(
         linkedin: linkedin?.value ?? null,
         fitScore: ranked?.score ?? null,
         fitReason: ranked?.explanation ?? null,
+        namedIn: namedIn(names.get(p.id)!, evidence, everyone),
       };
     })
     /*

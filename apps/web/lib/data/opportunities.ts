@@ -13,6 +13,7 @@ import {
   mapDetail,
   mapEvidence,
   mapListRow,
+  namedIn,
   type ContactFit,
   type DetailContext,
   type DetailQueryRow,
@@ -296,7 +297,15 @@ export async function getOpportunity(
         nextStep: null,
         nextAction: action,
         recommendedAction: action.text,
-        buyers: fixture.buyers.map((b, i) => ({ ...b, skippedEmail: null, id: `${fixture.id}-buyer-${i}` })),
+        buyers: fixture.buyers.map((b, i) => {
+          const [firstName = "", ...rest] = b.name.split(" ");
+          return {
+            ...b,
+            skippedEmail: null,
+            id: `${fixture.id}-buyer-${i}`,
+            namedIn: namedIn({ firstName, lastName: rest.join(" ") }, fixture.evidence, []),
+          };
+        }),
         /* A fixture has one score and no past ones; no invented history. */
         scoreHistory: [],
         personaCoverage: [],
@@ -474,7 +483,7 @@ async function evidenceFor(
 ): Promise<EvidenceItem[]> {
   const { data, error } = await db
     .from("evidence")
-    .select("claim, kind, confidence, source_url, excerpt, event_date, observed_at, reliability, evidence_citations(source_id, source_url)")
+    .select("claim, kind, confidence, source_url, excerpt, event_date, observed_at, reliability, contradicted, evidence_citations(source_id, source_url)")
     .eq("org_id", orgId)
     .or(
       `and(subject_type.eq.opportunity,subject_id.eq.${opportunityId}),` +

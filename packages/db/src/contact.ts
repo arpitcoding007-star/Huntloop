@@ -30,6 +30,15 @@
  * second, differently-shaped scoring system would be a second set of the
  * mistakes this one already avoids.
  */
+import { evidenceNaming, explainPersonEvidence, type EvidenceClaim, type PersonEvidence } from "./person-evidence.ts";
+
+export {
+  evidenceNaming,
+  explainPersonEvidence,
+  type EvidenceClaim,
+  type PersonEvidence,
+  type PersonName,
+} from "./person-evidence.ts";
 
 /* ── Seniority ─────────────────────────────────────────────────────────── */
 
@@ -304,7 +313,13 @@ export interface ContactFit {
   personaId: string | null;
   personaName: string | null;
   confidence: "low" | "medium" | "high";
+  /** Why this person, for one opportunity: evidence naming them, then the match. */
   reason: string;
+  /**
+   * The match alone (title, level, reachability). What a score row keeps: it
+   * belongs to the person, while the evidence belongs to one opportunity.
+   */
+  matchReason: string;
   /** True when something disqualifies this person outright. */
   vetoed: boolean;
 }
@@ -334,11 +349,18 @@ export interface ContactFit {
  * remove the person from consideration, because a 40 and "do not contact" are
  * different states and averaging them would let a strong title outweigh an
  * instruction.
+ *
+ * ── Evidence that names them ────────────────────────────────────────────
+ *
+ * `named` changes the reason and never the score. How much being quoted
+ * should count against a title is a policy nobody has set, and a person is
+ * not a better buyer because a press release happened to name them.
  */
 export function scoreContactFit(
   subject: ContactSubject,
   personas: readonly PersonaSpec[],
   now: Date = new Date(),
+  named: PersonEvidence | null = null,
 ): ContactFit {
   const classification = classifyTitle(subject.title);
   const title = (subject.title ?? "").toLowerCase();
@@ -351,6 +373,7 @@ export function scoreContactFit(
       personaName: null,
       confidence: "high",
       reason: "This person has left the company.",
+      matchReason: "This person has left the company.",
       vetoed: true,
     };
   }
@@ -361,13 +384,15 @@ export function scoreContactFit(
     for (const excluded of persona.excludeTitles) {
       const needle = excluded.toLowerCase().trim();
       if (needle && title.includes(needle)) {
+        const reason = `"${subject.title}" matches the excluded title "${excluded}" on ${persona.name}.`;
         return {
           score: 0,
           dimensions: { titleMatch: null, seniorityFit: null, departmentFit: null, personaMatch: null, contactability: null, recency: null },
           personaId: persona.id,
           personaName: persona.name,
           confidence: "high",
-          reason: `"${subject.title}" matches the excluded title "${excluded}" on ${persona.name}.`,
+          reason,
+          matchReason: reason,
           vetoed: true,
         };
       }
@@ -436,7 +461,8 @@ export function scoreContactFit(
     personaId: chosen.persona?.id ?? null,
     personaName: chosen.persona?.name ?? null,
     confidence: fitConfidence(subject, chosen.persona, chosen.dims),
-    reason: explainFit(subject, chosen.persona, chosen.dims, classification),
+    reason: explainFit(subject, chosen.persona, chosen.dims, classification, named),
+    matchReason: explainFit(subject, chosen.persona, chosen.dims, classification),
     vetoed: false,
   };
 }
@@ -572,12 +598,17 @@ function fitConfidence(
  * blindly. It names what was matched rather than restating the score, because
  * "82" is not a reason and "Matches Technical Buyer on title and seniority"
  * is.
+ *
+ * When something on file names the person, that comes first, quoted with its
+ * kind and source: it is about this company now, where the match would be the
+ * same at any company. With nothing on file it is the match alone.
  */
 function explainFit(
   subject: ContactSubject,
   persona: PersonaSpec | null,
   dims: FitDimensions,
   c: TitleClassification,
+  named: PersonEvidence | null = null,
 ): string {
   const parts: string[] = [];
 
@@ -610,7 +641,8 @@ function explainFit(
   }
 
   const sentence = parts.join(", ");
-  return sentence.charAt(0).toUpperCase() + sentence.slice(1) + ".";
+  const match = sentence.charAt(0).toUpperCase() + sentence.slice(1) + ".";
+  return named ? `${explainPersonEvidence(subject, named)} ${match}` : match;
 }
 
 /**
@@ -630,9 +662,13 @@ export function rankContacts<T extends ContactSubject>(
   people: readonly T[],
   personas: readonly PersonaSpec[],
   now: Date = new Date(),
+  evidence: readonly EvidenceClaim[] = [],
 ): Array<RankedContact<T>> {
   return people
-    .map((subject) => ({ subject, fit: scoreContactFit(subject, personas, now) }))
+    .map((subject) => ({
+      subject,
+      fit: scoreContactFit(subject, personas, now, evidenceNaming(subject, evidence, people)),
+    }))
     .sort((a, b) => {
       if (a.fit.vetoed !== b.fit.vetoed) return a.fit.vetoed ? 1 : -1;
       if (b.fit.score !== a.fit.score) return b.fit.score - a.fit.score;

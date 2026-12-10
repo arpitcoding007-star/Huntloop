@@ -26,6 +26,8 @@ export interface EvidenceItem {
   excerpt?: string;
   /** How many distinct sources reported this claim. Shown only above one. */
   sightings?: number;
+  /** Another source on file disagrees (0020). Never cited as support for anything else. */
+  contradicted?: boolean;
   /**
    * What the claim is about, for lists that mix subjects (Intelligence).
    * "Raised a Series B" means nothing without the company it is about.

@@ -266,7 +266,7 @@ export default async function OpportunityPage({
           {intel && <ProblemsCard intel={intel} />}
 
           {/* Evidence, before the pitch. */}
-          <Card flush>
+          <Card flush id="evidence" className="scroll-mt-20">
             <CardHeader
               title="Evidence"
               description="Every claim above traces to one of these."
@@ -439,6 +439,38 @@ export default async function OpportunityPage({
                           )}
                         </div>
                       </div>
+                      {/* Why them, this time: the claim on file that names
+                          them, with its kind and its source. Above the match,
+                          which would read the same at any company. */}
+                      {b.namedIn && (
+                        <div className="mt-1.5 space-y-1" data-testid="named-in">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-fg-muted">
+                            <ClaimBadge kind={b.namedIn.kind} />
+                            <span>{b.namedIn.inSourceText ? "Named in the source of" : "Named in"}</span>
+                            {b.namedIn.sourceUrl ? (
+                              <a
+                                href={b.namedIn.sourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer nofollow"
+                                className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-brand-text underline-offset-2 hover:underline"
+                              >
+                                {b.namedIn.source ?? "Source"}
+                                <ExternalLink aria-hidden className="size-3" strokeWidth={1.75} />
+                                <span className="sr-only"> (opens in a new tab)</span>
+                              </a>
+                            ) : (
+                              <a
+                                href="#evidence"
+                                className="hl-focusable hl-hit rounded-sm text-brand-text underline-offset-2 hover:underline"
+                              >
+                                the evidence on this page
+                              </a>
+                            )}
+                            {b.namedIn.date && <Freshness date={b.namedIn.date} now={now} />}
+                          </div>
+                          <p className="text-caption leading-snug text-fg-secondary">{b.namedIn.claim}</p>
+                        </div>
+                      )}
                       {b.fitReason && (
                         <p className="mt-1 text-caption leading-snug text-fg-muted">
                           {b.fitReason}

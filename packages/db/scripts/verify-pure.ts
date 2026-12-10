@@ -50,8 +50,10 @@ import {
 } from "../src/identity.ts";
 import {
   classifyTitle,
+  evidenceNaming,
   rankContacts,
   scoreContactFit,
+  type EvidenceClaim,
   statusAfterReply,
   type ContactSubject,
   type PersonaSpec,
@@ -595,6 +597,91 @@ console.log("\ncontact — ranking is stable and shows its rejects");
     "and ties break on name rather than row order",
     ranked[0]?.subject.lastName === "Ay" && ranked[1]?.subject.lastName === "Bee",
   );
+}
+
+console.log("\nperson evidence — who a claim on file names, and how the reason says it");
+{
+  const claim = (over: Partial<EvidenceClaim>): EvidenceClaim => ({
+    claim: "Acme is closing its Leeds plant.", kind: "fact", excerpt: null,
+    sourceUrl: "https://www.acme.com/news/leeds", eventDate: "2026-12-03T00:00:00Z", ...over,
+  });
+  const dana = { firstName: "Dana", lastName: "Ortiz" };
+  const names = (text: string, who = dana, everyone: { firstName: string | null; lastName: string | null }[] = []) =>
+    evidenceNaming(who, [claim({ claim: text })], everyone) !== null;
+
+  for (const text of [
+    "Dana Ortiz signed the closure notice.",
+    "Acme appoints Dana Ortiz as COO",
+    "Acme Names Dana Ortiz Chief Operating Officer",
+    "The notice was signed by COO Dana Ortiz, who joined in May.",
+    "Dana Ortiz's talk covered the move.",
+    "Acme's Dana M. Ortiz spoke at the summit.",
+  ]) expect(`names them: "${text}"`, names(text));
+  expect("accents and typographic apostrophes do not hide a name",
+    names("José O’Brien-Núñez signed it.", { firstName: "Jose", lastName: "O'Brien-Nunez" }));
+
+  for (const text of [
+    "Ortiz signed the closure notice.",
+    "Dana signed the closure notice.",
+    "D. Ortiz signed the closure notice.",
+    "Dana Ortiz Garcia signed the closure notice.",
+    "Dana Ortiz-Garcia signed the closure notice.",
+    "Maria Dana Ortiz signed the closure notice.",
+    "Dana Maria Ortiz signed the closure notice.",
+    "Signed by Lee Dana, Ortiz and others.",
+    "Acme is closing its Leeds plant.",
+  ]) expect(`does not name them: "${text}"`, !names(text));
+  expect("a lower-case phrase is words, not a name", !names("They mark page two.", { firstName: "Mark", lastName: "Page" }));
+  expect("a different middle initial is a different person", !names("Dana M. Ortiz signed.", { firstName: "Dana R.", lastName: "Ortiz" }));
+  expect("an initial or a masked surname on file never matches",
+    !names("D Ortiz signed.", { firstName: "D", lastName: "Ortiz" }) && !names("Dana Or Z signed.", { firstName: "Dana", lastName: "Or***z" }));
+
+  /* Two people who share a surname, and two who share a whole name. */
+  const luis = { firstName: "Luis", lastName: "Ortiz" };
+  expect("sharing a surname, only the one named is cited",
+    names("Luis Ortiz signed the notice.", luis, [dana, luis]) && !names("Luis Ortiz signed the notice.", dana, [dana, luis]));
+  expect("a surname alone cites neither", !names("Ortiz signed the notice.", luis, [dana, luis]) && !names("Ortiz signed the notice.", dana, [dana, luis]));
+  expect("two people with the same full name: neither is cited", !names("Dana Ortiz signed.", dana, [dana, { ...dana }]));
+
+  /* Which claim, when several name them. */
+  const inference = claim({ claim: "Dana Ortiz probably owns the budget.", kind: "inference", sourceUrl: null, eventDate: "2026-12-09T00:00:00Z" });
+  const excerpt = claim({ claim: "The plant closes in May.", excerpt: "“We close in May,” said Dana Ortiz.", eventDate: "2026-12-08T00:00:00Z" });
+  const older = claim({ claim: "Dana Ortiz spoke at the summit.", eventDate: "2026-11-01T00:00:00Z" });
+  const newer = claim({ claim: "Dana Ortiz signed the notice." });
+  expectEqual("a fact beats a newer inference, the claim beats its excerpt, then the newest wins",
+    evidenceNaming(dana, [inference, excerpt, older, newer])?.evidence.claim, newer.claim);
+  expectEqual("only the quoted source names them", evidenceNaming(dana, [inference, excerpt])?.where, "excerpt");
+  expect("an unknown and a contradicted claim are never cited",
+    evidenceNaming(dana, [{ ...newer, kind: "unknown" }, { ...newer, contradicted: true }]) === null);
+
+  /* The sentence, and the score beside it. */
+  const subject = (who: { firstName: string; lastName: string }): ContactSubject => ({
+    ...who, title: "COO", bestContactKind: "email", bestContactConfidence: "high", emailVerified: true,
+    employmentStatus: "current", lastVerifiedAt: new Date("2026-12-01"),
+  });
+  const now = new Date("2026-12-10");
+  const reasonFor = (evidence: EvidenceClaim[]) => rankContacts([subject(dana)], [], now, evidence)[0]!.fit;
+  const plainFit = scoreContactFit(subject(dana), [], now);
+
+  const cited = reasonFor([newer]);
+  expectEqual("the reason quotes the claim with its kind, source and date, then the match",
+    cited.reason,
+    `Named in a fact on file (acme.com, 3 Dec 2026): “[this person] signed the notice.” ${plainFit.reason}`);
+  expect("and the score does not move", cited.score === plainFit.score && cited.matchReason === plainFit.reason);
+  expectEqual("an inference says it is one, and that it has no source",
+    reasonFor([inference]).reason,
+    `Named in an inference on file, not a confirmed fact (no source link on file, 9 Dec 2026): “[this person] probably owns the budget.” ${plainFit.reason}`);
+  expect("a provider's record is called provider-reported",
+    reasonFor([{ ...newer, reliability: "provider_attested" }]).reason.includes("acme.com, provider-reported, 3 Dec 2026"));
+  expect("a name found only in the source text is said to be",
+    reasonFor([excerpt]).reason.startsWith("Named in the source text behind a fact on file"));
+  expectEqual("with nothing naming them the wording is today's", reasonFor([claim({})]).reason, plainFit.reason);
+  expect("a long claim is cut so the match still fits",
+    reasonFor([claim({ claim: `Dana Ortiz ${"said a great deal ".repeat(60)}` })]).reason.length < 600);
+
+  const both = rankContacts([subject(dana), subject(luis)], [], now, [claim({ claim: "Luis Ortiz signed the notice." })]);
+  expectEqual("ranked together, only the person named carries the claim",
+    both.map((r) => [r.subject.firstName, r.fit.reason.startsWith("Named in")]), [["Dana", false], ["Luis", true]]);
 }
 
 /* ════ discovery.ts ══════════════════════════════════════════════════════ */

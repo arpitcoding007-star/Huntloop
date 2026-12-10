@@ -98,6 +98,13 @@ console.log("\nrank_contacts — Phase 0.3: the best unverified contacts go to e
       ],
       error: null,
     },
+    "select:evidence": {
+      data: [
+        { claim: "Dana Lee announced a new plant.", kind: "fact", excerpt: null, source_url: "https://acme.co/news",
+          event_date: "2026-12-03T00:00:00Z", reliability: "first_party", contradicted: false },
+      ],
+      error: null,
+    },
   });
   setAdminClientForTests(client);
   const outcome = await rankContactsJob({
@@ -112,7 +119,60 @@ console.log("\nrank_contacts — Phase 0.3: the best unverified contacts go to e
   expect("ranking succeeds", outcome.ok);
   expectEqual(`at most ${ENRICH_TOP} are sent for enrichment`, queued.length, ENRICH_TOP);
   expect("a contact already verified is not sent", !queued.includes("p-cto"));
+
+  /* Why this person: the claim that names them, read for this opportunity and its company. */
+  const read = calls.find((c) => c.table === "evidence" && c.verb === "select");
+  expect(
+    "evidence is read for the opportunity and the company, inside the org",
+    Boolean(read?.filters.some(([f]) => f.includes(OPPORTUNITY_ID) && f.includes("subject_id.eq.c1"))) &&
+      Boolean(read?.filters.some(([f, v]) => f === "eq:org_id" && v === ORG_A)),
+    read?.filters,
+  );
+  const scores = calls.find((c) => c.table === "contact_fit_scores" && c.verb === "insert")?.payload as { person_id: string; reason: string }[];
+  expect("the score row keeps the match alone", scores.length === 4 && scores.every((r) => !r.reason.startsWith("Named in")), scores);
+  const chosen = calls.find((c) => c.table === "opportunities" && c.verb === "update")?.payload as { primary_person_id: string; why_this_person: string };
+  expectEqual("the evidence does not change who is chosen", chosen.primary_person_id, "p-cto");
+  expect("a person nothing names keeps the plain reason", !chosen.why_this_person.startsWith("Named in"), chosen);
   setAdminClientForTests(null);
+}
+
+{
+  const run = async (evidence: unknown) => {
+    const { client, calls } = fakeClient({
+      "select:opportunities": {
+        data: {
+          id: OPPORTUNITY_ID, company_id: "c1", icp_id: null, primary_person_id: null, contact_selected_by: null,
+          companies: { id: "c1", name: "Acme", canonical_domain: "acme.co" },
+        },
+        error: null,
+      },
+      "select:people": {
+        data: [{ id: "p-ceo", first_name: "Dana", last_name: "Lee", title: "CEO", employment_status: "current", last_verified_at: null, contact_points: [] }],
+        error: null,
+      },
+      "select:evidence": evidence,
+    });
+    setAdminClientForTests(client);
+    const outcome = await rankContactsJob({
+      scope: new OrgScope(ORG_A, client),
+      payload: { opportunityId: OPPORTUNITY_ID },
+      job: { id: "job-r2", org_id: ORG_A, job_name: "rank_contacts" } as never,
+      now: new Date(),
+    });
+    setAdminClientForTests(null);
+    return { outcome, calls };
+  };
+  const named = await run({
+    data: [{ claim: "Dana Lee announced a new plant.", kind: "fact", excerpt: null, source_url: "https://acme.co/news", event_date: "2026-12-03T00:00:00Z", reliability: "first_party", contradicted: false }],
+    error: null,
+  });
+  const why = (named.calls.find((c) => c.table === "opportunities" && c.verb === "update")?.payload as { why_this_person: string }).why_this_person;
+  expect("the chosen person named on file is saved with the claim and its source",
+    why.startsWith("Named in a fact on file (acme.co, 3 Dec 2026): “[this person] announced a new plant.”"), why);
+
+  const failed = await run({ data: null, error: { message: "boom" } });
+  expect("evidence that cannot be read is retried, and nothing is written",
+    !failed.outcome.ok && !failed.calls.some((c) => c.verb === "insert" || c.verb === "update"), failed.outcome);
 }
 
 console.log("\njob boards — P2-5: hiring signals from the company's own ATS");

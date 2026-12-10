@@ -17,8 +17,9 @@
  * The angle is deliberately not produced here. "Given this person and this
  * evidence, what is worth saying" is a genuine judgement and belongs with the
  * other model tasks, where it can be evidence-checked. What this handler
- * writes is `why_this_person`, which is a statement of fact about the match
- * and needs no model at all.
+ * writes is `why_this_person`: how the person matches, and, when a claim on
+ * file names them, that claim quoted with its kind and source. Finding a full
+ * name in a text needs no model at all (`@huntloop/db` person-evidence).
  *
  * ── Idempotency ─────────────────────────────────────────────────────────
  *
@@ -41,6 +42,7 @@ import {
   isVerifiedEmail,
   rankContacts as rank,
   type ContactSubject,
+  type EvidenceClaim,
   type PersonaSpec,
 } from "@huntloop/db/contact";
 import { OrgScope } from "../scope.ts";
@@ -107,6 +109,10 @@ export async function rankContactsJob(ctx: JobContext): Promise<JobOutcome> {
      says so in the reason — rather than pretending to know. */
   const personas = await loadPersonas(scope, opportunity.icp_id ? String(opportunity.icp_id) : null);
 
+  /* Before discovery, so a failed read is retried without paying twice. */
+  const evidence = await loadEvidence(scope, opportunityId, company.id);
+  if (!evidence.ok) return { ok: false, error: `rank_contacts: ${evidence.error}` };
+
   /* ── Discovery ───────────────────────────────────────────────────────
      Only when asked. Ranking who we already have is free; asking a provider
      costs credits, and doing it on every rescore would bill for a question
@@ -149,6 +155,8 @@ export async function rankContactsJob(ctx: JobContext): Promise<JobOutcome> {
   const ranked = rank(
     people.map((p) => p.subject),
     personas,
+    new Date(),
+    evidence.claims,
   );
 
   const now = new Date().toISOString();
@@ -163,7 +171,9 @@ export async function rankContactsJob(ctx: JobContext): Promise<JobOutcome> {
       dimensions: entry.fit.dimensions,
       rule_trace: [],
       confidence: entry.fit.confidence,
-      reason: entry.fit.reason,
+      /* The match alone. This row is the person's, read on every opportunity
+         at the company; the evidence is one opportunity's. */
+      reason: entry.fit.matchReason,
       computed_at: now,
     };
   }).filter((r) => r.person_id !== null);
@@ -242,6 +252,45 @@ export async function rankContactsJob(ctx: JobContext): Promise<JobOutcome> {
 }
 
 /* ── Loading ─────────────────────────────────────────────────────────────── */
+
+/** Newest claims read per run. Well past what one company has on file. */
+const EVIDENCE_LIMIT = 500;
+
+/**
+ * The live claims about the opportunity and its company, the same set the
+ * opportunity page lists, so a reason never cites a claim the page lacks.
+ */
+async function loadEvidence(
+  scope: OrgScope,
+  opportunityId: string,
+  companyId: string,
+): Promise<{ ok: true; claims: EvidenceClaim[] } | { ok: false; error: string }> {
+  const { data, error } = await scope
+    .select("evidence", "claim, kind, excerpt, source_url, event_date, reliability, contradicted")
+    .or(
+      `and(subject_type.eq.opportunity,subject_id.eq.${opportunityId}),` +
+        `and(subject_type.eq.company,subject_id.eq.${companyId})`,
+    )
+    .neq("kind", "unknown")
+    .is("deleted_at", null)
+    .is("superseded_by", null)
+    .order("event_date", { ascending: false, nullsFirst: false })
+    .limit(EVIDENCE_LIMIT);
+  if (error) return { ok: false, error: error.message };
+
+  return {
+    ok: true,
+    claims: ((data ?? []) as unknown as Array<Record<string, unknown>>).map((row) => ({
+      claim: String(row.claim ?? ""),
+      kind: row.kind as EvidenceClaim["kind"],
+      excerpt: (row.excerpt as string) ?? null,
+      sourceUrl: (row.source_url as string) ?? null,
+      eventDate: (row.event_date as string) ?? null,
+      reliability: (row.reliability as string) ?? null,
+      contradicted: row.contradicted === true,
+    })),
+  };
+}
 
 async function loadPersonas(scope: OrgScope, icpId: string | null): Promise<PersonaSpec[]> {
   if (!icpId) return [];

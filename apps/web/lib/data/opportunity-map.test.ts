@@ -504,6 +504,64 @@ describe("mapDetail", () => {
     ...over,
   });
 
+  describe("namedIn: the claim on file that names a buyer", () => {
+    const rows = (claim: string, over: Partial<Parameters<typeof mapEvidence>[0][number]> = {}) =>
+      mapEvidence([
+        {
+          claim,
+          kind: "fact",
+          confidence: "high",
+          source_url: "https://www.alphio.ai/news",
+          excerpt: null,
+          event_date: "2026-08-08T00:00:00Z",
+          observed_at: null,
+          ...over,
+        },
+      ]);
+    const named = (evidence: ReturnType<typeof mapEvidence>, people = [person()]) =>
+      mapDetail(detail({ companies: { ...detail().companies, people } }), evidence, null).buyers.map((b) => [b.name, b.namedIn]);
+
+    it("carries the claim, its kind and a link to its source", () => {
+      expect(named(rows("Dana Okonkwo signed the filing."))).toEqual([
+        [
+          "Dana Okonkwo",
+          {
+            claim: "Dana Okonkwo signed the filing.",
+            kind: "fact",
+            inSourceText: false,
+            source: "alphio.ai",
+            sourceUrl: "https://www.alphio.ai/news",
+            date: "2026-08-08T00:00:00.000Z",
+          },
+        ],
+      ]);
+    });
+
+    it("is null when nothing on file names them", () => {
+      expect(named(rows("The founder signed the filing."))).toEqual([["Dana Okonkwo", null]]);
+    });
+
+    it("gives it to one of two people who share a surname, and to neither on the surname alone", () => {
+      const people = [person(), person({ first_name: "Marta" })];
+      expect(named(rows("Marta Okonkwo signed the filing."), people).map(([n, e]) => [n, e !== null])).toEqual([
+        ["Dana Okonkwo", false],
+        ["Marta Okonkwo", true],
+      ]);
+      expect(named(rows("Okonkwo signed the filing."), people).every(([, e]) => e === null)).toBe(true);
+    });
+
+    it("keeps an inference an inference, and links only to a web address", () => {
+      const [[, inference]] = named(rows("Dana Okonkwo likely owns this.", { kind: "inference", source_url: null })) as [[string, { kind: string; sourceUrl: string | null }]];
+      expect([inference.kind, inference.sourceUrl]).toEqual(["inference", null]);
+      const [[, odd]] = named(rows("Dana Okonkwo signed it.", { source_url: "javascript:alert(1)" })) as [[string, { sourceUrl: string | null }]];
+      expect(odd.sourceUrl).toBeNull();
+    });
+
+    it("never cites a claim another source contradicts", () => {
+      expect(named(rows("Dana Okonkwo is the CEO.", { contradicted: true }))).toEqual([["Dana Okonkwo", null]]);
+    });
+  });
+
   it("keeps an unestablished field null, so the page can say so", () => {
     // The alternative — storing or substituting "Not established" — turns the
     // absence of a finding into a claim in the database.
