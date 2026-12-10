@@ -161,6 +161,7 @@ describe("buildNav", () => {
           "Mailboxes & domains /acme/settings/mailboxes",
           "Sending rules /acme/settings/sending",
           "Integrations /acme/settings/integrations",
+          "Connected assistants /acme/settings/assistants",
           "Data & privacy /acme/settings/privacy",
           "Engine /acme/ops",
           "AI spend /acme/analytics",

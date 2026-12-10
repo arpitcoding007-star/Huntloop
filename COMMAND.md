@@ -1313,6 +1313,19 @@ Empty: "No suggestions waiting…".
 
 Endpoint: connected → "Push to HubSpot" appears on every opportunity detail (§7.1.2). Mailboxes are **not** here (they are on Outreach §8.1).
 
+### 10.6b Connected assistants `/{org}/settings/assistants` (`0106`)
+**Reached from:** Settings panel; `/connect` when assistants are off. Loader `getAssistantAccess` (`lib/data/agents.ts`). How it works: `docs/developer/mcp-server.md`.
+
+| Element | Action |
+|---|---|
+| **Turn on** / **Turn off** (ConfirmButton; disconnects everyone) (owner/admin) | SA `setAssistantAccessAction` → RPC `agent_set_access` |
+| **Let assistants save drafts, notes and next steps** (checkbox, owner/admin) | Same action |
+| **Connect yours**: the address + **Copy** | Clipboard; shown while on |
+| **Connected now** (your own; everyone's for an admin) → **Disconnect** | SA `disconnectAssistantAction` → RPC `agent_disconnect` |
+| **What they asked for**: the latest 30 calls | – |
+
+**Consent page `/connect`** (opened by the assistant; signs in first): workspace, what it can and cannot do, **Let it also save drafts, notes and next steps** → **Connect** (SA `approveAssistantAction` → back to the assistant) / **Cancel** (back with `access_denied`).
+
 ### 10.7 Data & privacy `/{org}/settings/privacy`
 **Reached from:** Settings panel, account menu "Account & privacy". Controls disabled in demo mode (`live=false`) and for non-admins (Note shown).
 

@@ -24,6 +24,10 @@ const PAGES: Record<string, { title: string; description: string }> = {
     title: "Your data & visibility",
     description: "What Huntloop may share about you, who can see it, and every choice you have made.",
   },
+  "/assistants": {
+    title: "Connected assistants",
+    description: "Use Claude, ChatGPT or another assistant with this workspace, and see what it does.",
+  },
   "/projects": {
     title: "Projects",
     description: "Layers inside this workspace, each with its own products, profiles, opportunities and AI memory. The team and mailboxes stay shared.",

@@ -7,7 +7,7 @@
  * it in a way that is trivially greppable and obvious in review.
  */
 
-export { createTenantClient, isHttpsSite, resolveMembership, sessionCookieOptions } from "./server.ts";
+export { createAnonymousClient, createTenantClient, isHttpsSite, resolveMembership, sessionCookieOptions } from "./server.ts";
 export type { CookieStore, TenantClient } from "./server.ts";
 
 export {

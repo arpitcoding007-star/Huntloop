@@ -62,6 +62,9 @@ export async function enforceRetention(_ctx: JobContext): Promise<JobOutcome> {
      stale; requests past their decide-by date lapse (0063). */
   const { data: exchangeExpired, error: expireError } = await db.rpc("exchange_expire", {});
   const { data: noticesPruned } = await db.rpc("exchange_prune_notifications", {});
+  /* 0106: what connected assistants asked for goes after 90 days, with the
+     sign-in codes and tokens nobody can use any more. */
+  const { data: assistantCalls, error: assistantError } = await db.rpc("agent_prune", {});
   /* Off unless the deployment has decided its recovery period (pass 22,
      V-19). The database refuses fewer than 30 days whatever is set here. */
   const purgeDays = Number(process.env.WORKSPACE_PURGE_DAYS);
@@ -96,7 +99,7 @@ export async function enforceRetention(_ctx: JobContext): Promise<JobOutcome> {
   if (!configured.length) {
     /* The common case on most deployments, and not worth an audit row or a
        failure. Nobody has asked for anything to be deleted. */
-    return { ok: true, result: { orgs: 0, removed: 0, jobs_pruned: pruneJobsError ? `failed: ${pruneJobsError.message}` : Number(prunedJobs ?? 0), exchange, workspaces_purged: workspacesPurged } };
+    return { ok: true, result: { orgs: 0, removed: 0, jobs_pruned: pruneJobsError ? `failed: ${pruneJobsError.message}` : Number(prunedJobs ?? 0), exchange, assistant_calls_pruned: assistantError ? `failed: ${assistantError.message}` : Number(assistantCalls ?? 0), workspaces_purged: workspacesPurged } };
   }
 
   let removed = 0;
@@ -143,6 +146,7 @@ export async function enforceRetention(_ctx: JobContext): Promise<JobOutcome> {
       removed,
       jobs_pruned: pruneJobsError ? `failed: ${pruneJobsError.message}` : Number(prunedJobs ?? 0),
       exchange,
+      assistant_calls_pruned: assistantError ? `failed: ${assistantError.message}` : Number(assistantCalls ?? 0),
       workspaces_purged: workspacesPurged,
       ...(failures.length ? { failures } : {}),
     },

@@ -54,6 +54,7 @@
 * [Development setup](developer/setup.md)
 * [Environment variables](developer/environment-variables.md)
 * [HTTP endpoints](developer/http-endpoints.md)
+* [Connected assistants and the MCP server](developer/mcp-server.md)
 * [Server actions](developer/server-actions.md)
 * [Testing](developer/testing.md)
 * [Code conventions](developer/conventions.md)

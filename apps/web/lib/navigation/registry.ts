@@ -253,6 +253,8 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "settings.sending", path: "/settings/sending", label: "Sending rules", section: "settings", icon: "send" },
   { id: "settings.scoring", path: "/settings/scoring", label: "Scoring", section: "settings", icon: "gauge" },
   { id: "settings.integrations", path: "/settings/integrations", label: "Integrations", section: "settings", icon: "plug" },
+  /* 0106: Claude, ChatGPT and other outside assistants. Huntloop's own is under Learn. */
+  { id: "settings.assistants", path: "/settings/assistants", label: "Connected assistants", section: "settings", icon: "messages-square" },
   { id: "settings.privacy", path: "/settings/privacy", label: "Data & privacy", section: "settings", icon: "shield-check" },
   /* `JOB-01`. It answers "why has nothing happened": admins only. */
   { id: "ops", path: "/ops", label: "Engine", section: "settings", icon: "activity" },
@@ -354,6 +356,7 @@ export const SECTIONS: readonly SectionDef[] = [
       "settings.mailboxes",
       "settings.sending",
       "settings.integrations",
+      "settings.assistants",
       "settings.privacy",
       "ops",
       "analytics",

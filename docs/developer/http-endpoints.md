@@ -1,5 +1,5 @@
 ---
-description: The eight HTTP routes that exist, why each one had to be a route, and how it authenticates.
+description: The HTTP routes that exist, why each one had to be a route, and how it authenticates.
 ---
 
 # HTTP endpoints
@@ -20,6 +20,9 @@ client, a browser reporting a violation, an OAuth provider.
 | `/api/mailboxes/[provider]/callback` | GET | OAuth `state` cookie | No |
 | `/auth/callback` | GET | Supabase auth code | Yes |
 | `/auth/signout` | POST | Session | No |
+| `/api/mcp` | POST | An assistant's own token ([Connected assistants](mcp-server.md)) | No |
+| `/api/oauth/register`, `/token`, `/revoke` | POST | None, a one-time code with its PKCE verifier, the token itself | Yes |
+| `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server` | GET | None (public facts) | Yes |
 | `/llms.txt` | GET | None (static, outside the guard) | Yes |
 | `/.well-known/security.txt` | GET | None (outside the guard); 404 until `IDENTITY.contactEmail` is set | Yes |
 

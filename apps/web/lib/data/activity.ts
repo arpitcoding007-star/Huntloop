@@ -203,6 +203,8 @@ function detailFor(
   if (kind === "override_recorded" || kind === "draft_rejected") {
     return typeof payload.reason === "string" && payload.reason.trim() ? `“${payload.reason.trim()}”` : null;
   }
+  // 0106: an outside assistant wrote it for the person whose name is on it.
+  if (kind === "note" && typeof payload.assistant === "string") return `Written through ${payload.assistant}`;
   if (kind === "stage_changed" && payload.reconstructed) {
     return "Reconstructed from a recorded outcome";
   }

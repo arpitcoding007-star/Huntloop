@@ -50,7 +50,7 @@ export const WORKSPACE_SECTIONS = [
 ] as const;
 
 /** Signed-in-only prefixes that are not inside a workspace. */
-const ACCOUNT_PREFIXES = ["/orgs", "/welcome", "/invite", "/api"];
+const ACCOUNT_PREFIXES = ["/orgs", "/welcome", "/invite", "/connect", "/api"];
 
 const SECTIONS = new Set<string>(WORKSPACE_SECTIONS);
 

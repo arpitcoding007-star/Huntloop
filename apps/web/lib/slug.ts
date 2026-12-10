@@ -68,6 +68,8 @@ export const RESERVED_SLUGS = new Set([
   "remove",
   "legal",
   "dev",
+  /* Where an outside assistant sends somebody to agree (app/connect). */
+  "connect",
   /* The email header's mark (app/email-mark.png). `slugify` can never
      produce a dot, so this is listed only to keep the route census whole. */
   "email-mark.png",

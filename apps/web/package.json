@@ -16,6 +16,7 @@
     "@huntloop/db": "*",
     "@huntloop/jobs": "*",
     "@huntloop/ui": "*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@sentry/nextjs": "11.11.0",
     "@supabase/ssr": "^0.12.7",
     "lucide-react": "^1.81.0",

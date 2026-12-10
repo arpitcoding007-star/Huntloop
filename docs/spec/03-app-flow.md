@@ -200,6 +200,7 @@ Cross-cutting: progress dots, "Finish later. Open workspace", resumable via `org
 | R-45 | `settings/icp` | main | ICP, personas, preview | – | `canWrite` |
 | R-46 | `settings/scoring` | main | Rules | – | `canWrite` |
 | R-47 | `settings/integrations` | main | HubSpot | – | admin |
+| R-47b | `settings/assistants` | main | Outside assistants: switch, address, connected, calls | – | all roles (own); switch: admin |
 | R-48 | `settings/privacy` | main | Subject requests, exports, deletes | `/orgs`, `/login` | admin; delete workspace owner |
 | R-49 | `sources` | main | Sources | `/opportunities`, `/settings` | `canWrite` |
 | R-50 | `competitors` | **PR#2** | Competitors | detail | `canWrite` |

@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-296 capabilities.
+297 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 253 |
+| Built and tested | 254 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
@@ -395,6 +395,7 @@ Connected services.
 | Use Apollo, Hunter and ZeroBounce for business data | Built and tested | Data provider keys |  |
 | Use Gmail and Microsoft 365 mailboxes | Built and tested | Google or Microsoft mailbox sign-in; Encryption key (MAILBOX_ENCRYPTION_KEY) |  |
 | Use Anthropic Claude for AI tasks | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Connect Claude, ChatGPT or another assistant to read the workspace and save drafts | Built and tested |  | Off until an owner or admin turns it on; not yet tried with the hosted claude.ai or ChatGPT apps |
 | Synchronize with a CRM in both directions | Under consideration |  |  |
 | Use a public API and webhooks | Under consideration |  |  |
 

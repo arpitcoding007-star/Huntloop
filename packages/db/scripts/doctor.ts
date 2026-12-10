@@ -174,6 +174,7 @@ const MIGRATIONS: { file: string; probe: string; kind: "table" | "rpc" }[] = [
   { file: "0103_knowledge_network_core.sql", probe: "migration_0103_applied", kind: "rpc" },
   { file: "0104_kn_documents_channels.sql", probe: "migration_0104_applied", kind: "rpc" },
   { file: "0105_consent_and_contribution.sql", probe: "migration_0105_applied", kind: "rpc" },
+  { file: "0106_agent_access.sql", probe: "migration_0106_applied", kind: "rpc" },
 ];
 
 /**

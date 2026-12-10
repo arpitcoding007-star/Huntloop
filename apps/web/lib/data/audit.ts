@@ -85,7 +85,10 @@ export type AuditAction =
   | "icp.proposal_applied"
   | "security.two_step_enabled"
   | "security.two_step_removed"
-  | "security.signed_out_elsewhere";
+  | "security.signed_out_elsewhere"
+  | "assistant.connected"
+  | "assistant.disconnected"
+  | "assistant.access_changed";
 
 export interface AuditEntry {
   action: AuditAction;

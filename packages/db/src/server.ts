@@ -1,4 +1,5 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { supabasePublishableKey, supabaseUrl } from "./env.ts";
 
 /**
@@ -60,6 +61,19 @@ export function createTenantClient(cookies: CookieStore) {
         }
       },
     },
+  });
+}
+
+/**
+ * Nobody: the public key, no session, and no way to read or write a cookie.
+ *
+ * For callers that are not signed-in people and whose authority is an
+ * argument the database checks itself (an assistant's token, 0106). RLS sees
+ * an anonymous visitor, so this reaches only what anybody could.
+ */
+export function createAnonymousClient() {
+  return createClient(supabaseUrl(), supabasePublishableKey(), {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 }
 

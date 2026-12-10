@@ -8,6 +8,9 @@ ship from.
 
 ## [Unreleased]
 
+### Added
+- **Use Claude, ChatGPT or another assistant with your workspace.** Under Settings, Connected assistants, an owner or admin turns it on; each person then connects their own, and it sees only what they can see. It can read opportunities, companies, the evidence behind them and what needs you, and save drafts, notes and next steps. It never sends or approves a message, sees an email address or phone number, spends, deletes or changes a setting. You see what it asked for, and can disconnect it at any time. Off until you turn it on.
+
 ## [0.15.3] – 2026-12-10
 
 ### Changed
@@ -15,6 +18,7 @@ ship from.
 - **Built to be trusted, on the home page.** After the draft waiting for you, two cards show what the rest of the page doesn't: Memory, where every note says whether you wrote it or Huntloop concluded it, and Learning, where a learned change is tested against a held-back group before you decide to keep it (one that does harm is undone by itself).
 - **The proof card takes a fact away.** After reading the evidence, the pointer removes the second fact, and the guess says it now rests on only one, so you see what a claim still stands on.
 - **How it works is its own section.** The loop, the hero until now, sits just under it with its own heading, and the header's How it works link goes there.
+- **Easier to read on the home page.** The passing market news and the approved button in the hero have enough contrast in both themes.
 - **A quieter top bar.** It now holds search, the AI Assistant, Create and the bell, which is always rightmost. On a desktop your avatar sits at the foot of the rail, where the side-panel button was, and its menu also has help, keyboard shortcuts, What's new and hiding or showing the side panel.
 - **One curve for the frame.** The page, the side panel and the AI Assistant panel now round their corners like the rail beside them.
 - **Home's cards open where you expect.** A Why now card opens its opportunity from anywhere on the card (the score and Evidence keep their own actions), and a What changed row opens its company from anywhere on the row.

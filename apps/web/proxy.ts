@@ -120,6 +120,16 @@ const PUBLIC_PREFIXES = [
      check belongs. */
   "/api/jobs/tick",
   "/api/inngest",
+  /* Outside assistants (0106). Each carries its own proof, a bearer token, a
+     one-time code or nothing but public facts, and none has a session; behind
+     the guard they were a redirect no assistant can follow. The consent page
+     itself, /connect, is not here: it needs the person signed in. */
+  "/api/mcp",
+  "/api/oauth/register",
+  "/api/oauth/token",
+  "/api/oauth/revoke",
+  "/.well-known/oauth-protected-resource",
+  "/.well-known/oauth-authorization-server",
   /* Booleans about configuration, never values. See the route. */
   "/api/health",
   /* The development-only jump into the workspace. Public here so a signed-out
@@ -391,6 +401,9 @@ export async function proxy(request: NextRequest) {
     // `lib/safe-next.ts` is the other half, where the value is consumed.
     /* FLOW-003: the query too (`?url=…&run=1`), still path-relative;
        `safeNextPath` validates the whole value on the way back. */
+    /* Only in `next`: left on the address too, the page the person was after
+       could set the sign-in page’s own parameters. */
+    login.search = "";
     login.searchParams.set("next", path + request.nextUrl.search);
     return sealCsp(NextResponse.redirect(login), responseHeader, policy);
   }

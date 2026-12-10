@@ -4,18 +4,18 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 105 migrations
-> (`0001_identity.sql` … `0105_consent_and_contribution.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 106 migrations
+> (`0001_identity.sql` … `0106_agent_access.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
 > carries the interpretation. Re-generate rather than editing.
 
-**Totals:** 129 tables · 7 views · 339 public functions · 10 enum types · 298 RLS policies · 471 indexes · 202 triggers.
+**Totals:** 134 tables · 7 views · 369 public functions · 10 enum types · 303 RLS policies · 488 indexes · 203 triggers.
 
-**RLS enabled on:** 129 of 129 tables.
+**RLS enabled on:** 134 of 134 tables.
 
 ## Contents
 
-[`activities`](#activities) · [`ai_decisions`](#ai_decisions) · [`ai_memory_settings`](#ai_memory_settings) · [`ai_runs`](#ai_runs) · [`assistant_instructions`](#assistant_instructions) · [`assistant_runs`](#assistant_runs) · [`attention_snoozes`](#attention_snoozes) · [`audit_logs`](#audit_logs) · [`campaigns`](#campaigns) · [`companies`](#companies) · [`company_competitor_signals`](#company_competitor_signals) · [`company_domains`](#company_domains) · [`company_merges`](#company_merges) · [`company_problems`](#company_problems) · [`company_triggers`](#company_triggers) · [`competitor_evidence`](#competitor_evidence) · [`competitor_profiles`](#competitor_profiles) · [`competitors`](#competitors) · [`consent_events`](#consent_events) · [`consent_grants`](#consent_grants) · [`consent_purposes`](#consent_purposes) · [`contact_address_codes`](#contact_address_codes) · [`contact_addresses`](#contact_addresses) · [`contact_fit_scores`](#contact_fit_scores) · [`contact_frequency`](#contact_frequency) · [`contact_points`](#contact_points) · [`contact_reveals`](#contact_reveals) · [`contact_send_lanes`](#contact_send_lanes) · [`conversation_messages`](#conversation_messages) · [`conversations`](#conversations) · [`demand_signals`](#demand_signals) · [`demand_state`](#demand_state) · [`demand_themes`](#demand_themes) · [`discovery_queries`](#discovery_queries) · [`discovery_results`](#discovery_results) · [`discovery_runs`](#discovery_runs) · [`enrichment_records`](#enrichment_records) · [`enrollments`](#enrollments) · [`events`](#events) · [`evidence`](#evidence) · [`evidence_citations`](#evidence_citations) · [`exchange_categories`](#exchange_categories) · [`exchange_intake_sessions`](#exchange_intake_sessions) · [`exchange_intros`](#exchange_intros) · [`exchange_matches`](#exchange_matches) · [`exchange_messages`](#exchange_messages) · [`exchange_needs`](#exchange_needs) · [`exchange_notifications`](#exchange_notifications) · [`exchange_offering_evidence`](#exchange_offering_evidence) · [`exchange_offerings`](#exchange_offerings) · [`exchange_outcomes`](#exchange_outcomes) · [`exchange_policy`](#exchange_policy) · [`exchange_provider_profiles`](#exchange_provider_profiles) · [`exchange_reports`](#exchange_reports) · [`exchange_reveal_log`](#exchange_reveal_log) · [`exchange_suspensions`](#exchange_suspensions) · [`experiment_exposures`](#experiment_exposures) · [`external_ids`](#external_ids) · [`hubspot_connections`](#hubspot_connections) · [`human_overrides`](#human_overrides) · [`icp_versions`](#icp_versions) · [`icps`](#icps) · [`invitations`](#invitations) · [`job_executions`](#job_executions) · [`join_requests`](#join_requests) · [`kn_aliases`](#kn_aliases) · [`kn_attributes`](#kn_attributes) · [`kn_channels`](#kn_channels) · [`kn_contributions`](#kn_contributions) · [`kn_documents`](#kn_documents) · [`kn_entities`](#kn_entities) · [`kn_entity_versions`](#kn_entity_versions) · [`kn_facts`](#kn_facts) · [`kn_identifiers`](#kn_identifiers) · [`kn_ingest_jobs`](#kn_ingest_jobs) · [`kn_search`](#kn_search) · [`kn_sources`](#kn_sources) · [`kn_tombstones`](#kn_tombstones) · [`learning_experiments`](#learning_experiments) · [`learning_findings`](#learning_findings) · [`learning_runs`](#learning_runs) · [`list_members`](#list_members) · [`lists`](#lists) · [`mailboxes`](#mailboxes) · [`memberships`](#memberships) · [`memories`](#memories) · [`memory_evidence`](#memory_evidence) · [`merge_candidates`](#merge_candidates) · [`message_events`](#message_events) · [`message_unsubscribe_tokens`](#message_unsubscribe_tokens) · [`messages`](#messages) · [`notification_preferences`](#notification_preferences) · [`notifications`](#notifications) · [`opportunities`](#opportunities) · [`opportunity_scores`](#opportunity_scores) · [`organizations`](#organizations) · [`outcomes`](#outcomes) · [`people`](#people) · [`personas`](#personas) · [`plans`](#plans) · [`platform_pauses`](#platform_pauses) · [`preference_signals`](#preference_signals) · [`preference_state`](#preference_state) · [`products`](#products) · [`profiles`](#profiles) · [`project_members`](#project_members) · [`projects`](#projects) · [`provider_accounts`](#provider_accounts) · [`provider_breakers`](#provider_breakers) · [`provider_cache`](#provider_cache) · [`provider_calls`](#provider_calls) · [`public_research`](#public_research) · [`public_research_attempts`](#public_research_attempts) · [`rate_limits`](#rate_limits) · [`saved_views`](#saved_views) · [`score_health`](#score_health) · [`score_recompute_requests`](#score_recompute_requests) · [`scoring_rules`](#scoring_rules) · [`sequence_steps`](#sequence_steps) · [`sequences`](#sequences) · [`site_reads`](#site_reads) · [`source_documents`](#source_documents) · [`source_events`](#source_events) · [`sources`](#sources) · [`subscriptions`](#subscriptions) · [`suppressions`](#suppressions) · [`threads`](#threads) · [`usage_counters`](#usage_counters) · [`user_questions`](#user_questions)
+[`activities`](#activities) · [`agent_auth_codes`](#agent_auth_codes) · [`agent_grants`](#agent_grants) · [`agent_requests`](#agent_requests) · [`agent_settings`](#agent_settings) · [`agent_tokens`](#agent_tokens) · [`ai_decisions`](#ai_decisions) · [`ai_memory_settings`](#ai_memory_settings) · [`ai_runs`](#ai_runs) · [`assistant_instructions`](#assistant_instructions) · [`assistant_runs`](#assistant_runs) · [`attention_snoozes`](#attention_snoozes) · [`audit_logs`](#audit_logs) · [`campaigns`](#campaigns) · [`companies`](#companies) · [`company_competitor_signals`](#company_competitor_signals) · [`company_domains`](#company_domains) · [`company_merges`](#company_merges) · [`company_problems`](#company_problems) · [`company_triggers`](#company_triggers) · [`competitor_evidence`](#competitor_evidence) · [`competitor_profiles`](#competitor_profiles) · [`competitors`](#competitors) · [`consent_events`](#consent_events) · [`consent_grants`](#consent_grants) · [`consent_purposes`](#consent_purposes) · [`contact_address_codes`](#contact_address_codes) · [`contact_addresses`](#contact_addresses) · [`contact_fit_scores`](#contact_fit_scores) · [`contact_frequency`](#contact_frequency) · [`contact_points`](#contact_points) · [`contact_reveals`](#contact_reveals) · [`contact_send_lanes`](#contact_send_lanes) · [`conversation_messages`](#conversation_messages) · [`conversations`](#conversations) · [`demand_signals`](#demand_signals) · [`demand_state`](#demand_state) · [`demand_themes`](#demand_themes) · [`discovery_queries`](#discovery_queries) · [`discovery_results`](#discovery_results) · [`discovery_runs`](#discovery_runs) · [`enrichment_records`](#enrichment_records) · [`enrollments`](#enrollments) · [`events`](#events) · [`evidence`](#evidence) · [`evidence_citations`](#evidence_citations) · [`exchange_categories`](#exchange_categories) · [`exchange_intake_sessions`](#exchange_intake_sessions) · [`exchange_intros`](#exchange_intros) · [`exchange_matches`](#exchange_matches) · [`exchange_messages`](#exchange_messages) · [`exchange_needs`](#exchange_needs) · [`exchange_notifications`](#exchange_notifications) · [`exchange_offering_evidence`](#exchange_offering_evidence) · [`exchange_offerings`](#exchange_offerings) · [`exchange_outcomes`](#exchange_outcomes) · [`exchange_policy`](#exchange_policy) · [`exchange_provider_profiles`](#exchange_provider_profiles) · [`exchange_reports`](#exchange_reports) · [`exchange_reveal_log`](#exchange_reveal_log) · [`exchange_suspensions`](#exchange_suspensions) · [`experiment_exposures`](#experiment_exposures) · [`external_ids`](#external_ids) · [`hubspot_connections`](#hubspot_connections) · [`human_overrides`](#human_overrides) · [`icp_versions`](#icp_versions) · [`icps`](#icps) · [`invitations`](#invitations) · [`job_executions`](#job_executions) · [`join_requests`](#join_requests) · [`kn_aliases`](#kn_aliases) · [`kn_attributes`](#kn_attributes) · [`kn_channels`](#kn_channels) · [`kn_contributions`](#kn_contributions) · [`kn_documents`](#kn_documents) · [`kn_entities`](#kn_entities) · [`kn_entity_versions`](#kn_entity_versions) · [`kn_facts`](#kn_facts) · [`kn_identifiers`](#kn_identifiers) · [`kn_ingest_jobs`](#kn_ingest_jobs) · [`kn_search`](#kn_search) · [`kn_sources`](#kn_sources) · [`kn_tombstones`](#kn_tombstones) · [`learning_experiments`](#learning_experiments) · [`learning_findings`](#learning_findings) · [`learning_runs`](#learning_runs) · [`list_members`](#list_members) · [`lists`](#lists) · [`mailboxes`](#mailboxes) · [`memberships`](#memberships) · [`memories`](#memories) · [`memory_evidence`](#memory_evidence) · [`merge_candidates`](#merge_candidates) · [`message_events`](#message_events) · [`message_unsubscribe_tokens`](#message_unsubscribe_tokens) · [`messages`](#messages) · [`notification_preferences`](#notification_preferences) · [`notifications`](#notifications) · [`opportunities`](#opportunities) · [`opportunity_scores`](#opportunity_scores) · [`organizations`](#organizations) · [`outcomes`](#outcomes) · [`people`](#people) · [`personas`](#personas) · [`plans`](#plans) · [`platform_pauses`](#platform_pauses) · [`preference_signals`](#preference_signals) · [`preference_state`](#preference_state) · [`products`](#products) · [`profiles`](#profiles) · [`project_members`](#project_members) · [`projects`](#projects) · [`provider_accounts`](#provider_accounts) · [`provider_breakers`](#provider_breakers) · [`provider_cache`](#provider_cache) · [`provider_calls`](#provider_calls) · [`public_research`](#public_research) · [`public_research_attempts`](#public_research_attempts) · [`rate_limits`](#rate_limits) · [`saved_views`](#saved_views) · [`score_health`](#score_health) · [`score_recompute_requests`](#score_recompute_requests) · [`scoring_rules`](#scoring_rules) · [`sequence_steps`](#sequence_steps) · [`sequences`](#sequences) · [`site_reads`](#site_reads) · [`source_documents`](#source_documents) · [`source_events`](#source_events) · [`sources`](#sources) · [`subscriptions`](#subscriptions) · [`suppressions`](#suppressions) · [`threads`](#threads) · [`usage_counters`](#usage_counters) · [`user_questions`](#user_questions)
 
 ---
 
@@ -92,6 +92,174 @@ RLS: **enabled**
 - `activities_guard_authorship`
 - `activities_same_org`
 - `activities_touch`
+
+## agent_auth_codes
+
+RLS: **enabled**
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `code_hash` | text | NOT NULL |  |
+| `org_id` | uuid | NOT NULL |  |
+| `user_id` | uuid | NOT NULL |  |
+| `client_hash` | text | NOT NULL |  |
+| `client_name` | text | NOT NULL |  |
+| `redirect_hash` | text | NOT NULL |  |
+| `redirect_host` | text | NOT NULL |  |
+| `scopes` | text[] | NOT NULL |  |
+| `aal` | text | NOT NULL |  |
+| `code_challenge` | text | NOT NULL |  |
+| `created_at` | timestamp with time zone | NOT NULL | `now()` |
+| `expires_at` | timestamp with time zone | NOT NULL |  |
+| `used_at` | timestamp with time zone | null |  |
+| `grant_id` | uuid | null |  |
+
+**Constraints**
+
+- FK `agent_auth_codes_grant_id_fkey`: `FOREIGN KEY (grant_id) REFERENCES agent_grants(id) ON DELETE CASCADE`
+- FK `agent_auth_codes_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `agent_auth_codes_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `agent_auth_codes_pkey`: `PRIMARY KEY (code_hash)`
+
+**Indexes**
+
+- `agent_auth_codes_grant_idx`: `agent_auth_codes USING btree (grant_id)`
+- `agent_auth_codes_org_idx`: `agent_auth_codes USING btree (org_id)`
+- `agent_auth_codes_user_idx`: `agent_auth_codes USING btree (user_id)`
+
+**Policies**
+
+- `agent_auth_codes_nobody`: ALL USING `false` WITH CHECK `false`
+
+## agent_grants
+
+RLS: **enabled**
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `id` | uuid | NOT NULL | `gen_random_uuid()` |
+| `org_id` | uuid | NOT NULL |  |
+| `user_id` | uuid | NOT NULL |  |
+| `client_hash` | text | NOT NULL |  |
+| `client_name` | text | NOT NULL |  |
+| `redirect_host` | text | NOT NULL |  |
+| `scopes` | text[] | NOT NULL |  |
+| `aal` | text | NOT NULL | `'aal1'::text` |
+| `created_at` | timestamp with time zone | NOT NULL | `now()` |
+| `expires_at` | timestamp with time zone | NOT NULL |  |
+| `last_used_at` | timestamp with time zone | null |  |
+| `revoked_at` | timestamp with time zone | null |  |
+| `revoked_reason` | text | null |  |
+
+**Constraints**
+
+- CHECK `agent_grants_aal_check`: `CHECK ((aal = ANY (ARRAY['aal1'::text, 'aal2'::text])))`
+- CHECK `agent_grants_client_name_check`: `CHECK (((char_length(client_name) >= 1) AND (char_length(client_name) <= 80)))`
+- CHECK `agent_grants_redirect_host_check`: `CHECK (((char_length(redirect_host) >= 1) AND (char_length(redirect_host) <= 255)))`
+- CHECK `agent_grants_revoked_reason_check`: `CHECK (((revoked_reason IS NULL) OR (revoked_reason = ANY (ARRAY['person'::text, 'admin'::text, 'switched_off'::text, 'left_workspace'::text, 'token_reused'::text, 'client'::text]))))`
+- CHECK `agent_grants_scopes_check`: `CHECK (((scopes <@ ARRAY['read'::text, 'write'::text]) AND ('read'::text = ANY (scopes))))`
+- FK `agent_grants_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `agent_grants_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `agent_grants_pkey`: `PRIMARY KEY (id)`
+
+**Indexes**
+
+- `agent_grants_org_idx`: `agent_grants USING btree (org_id, created_at DESC)`
+- `agent_grants_user_idx`: `agent_grants USING btree (user_id)`
+
+**Policies**
+
+- `agent_grants_read`: SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND ((user_id = auth.uid()) OR has_org_role(org_id, 'admin'::org_role)))`
+
+## agent_requests
+
+RLS: **enabled**
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `id` | uuid | NOT NULL | `gen_random_uuid()` |
+| `org_id` | uuid | NOT NULL |  |
+| `grant_id` | uuid | NOT NULL |  |
+| `user_id` | uuid | NOT NULL |  |
+| `tool` | text | NOT NULL |  |
+| `outcome` | text | NOT NULL |  |
+| `target_id` | uuid | null |  |
+| `created_at` | timestamp with time zone | NOT NULL | `now()` |
+
+**Constraints**
+
+- CHECK `agent_requests_outcome_check`: `CHECK ((outcome = ANY (ARRAY['ok'::text, 'refused'::text, 'limited'::text, 'invalid'::text, 'not_found'::text, 'failed'::text])))`
+- CHECK `agent_requests_tool_check`: `CHECK (((char_length(tool) >= 1) AND (char_length(tool) <= 60)))`
+- FK `agent_requests_grant_id_fkey`: `FOREIGN KEY (grant_id) REFERENCES agent_grants(id) ON DELETE CASCADE`
+- FK `agent_requests_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `agent_requests_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE`
+- PK `agent_requests_pkey`: `PRIMARY KEY (id)`
+
+**Indexes**
+
+- `agent_requests_grant_idx`: `agent_requests USING btree (grant_id, created_at DESC)`
+- `agent_requests_org_idx`: `agent_requests USING btree (org_id, created_at DESC)`
+- `agent_requests_user_idx`: `agent_requests USING btree (user_id)`
+
+**Policies**
+
+- `agent_requests_read`: SELECT USING `((org_id IN ( SELECT user_org_ids() AS user_org_ids)) AND ((user_id = auth.uid()) OR has_org_role(org_id, 'admin'::org_role)))`
+
+## agent_settings
+
+RLS: **enabled**
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `org_id` | uuid | NOT NULL |  |
+| `enabled` | boolean | NOT NULL | `false` |
+| `allow_writes` | boolean | NOT NULL | `true` |
+| `updated_by` | uuid | null |  |
+| `updated_at` | timestamp with time zone | NOT NULL | `now()` |
+
+**Constraints**
+
+- FK `agent_settings_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- FK `agent_settings_updated_by_fkey`: `FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- PK `agent_settings_pkey`: `PRIMARY KEY (org_id)`
+
+**Indexes**
+
+- `agent_settings_updated_by_idx`: `agent_settings USING btree (updated_by)`
+
+**Policies**
+
+- `agent_settings_read`: SELECT USING `(org_id IN ( SELECT user_org_ids() AS user_org_ids))`
+
+## agent_tokens
+
+RLS: **enabled**
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `id` | uuid | NOT NULL | `gen_random_uuid()` |
+| `grant_id` | uuid | NOT NULL |  |
+| `access_hash` | text | NOT NULL |  |
+| `refresh_hash` | text | NOT NULL |  |
+| `access_expires_at` | timestamp with time zone | NOT NULL |  |
+| `refresh_expires_at` | timestamp with time zone | NOT NULL |  |
+| `rotated_at` | timestamp with time zone | null |  |
+| `created_at` | timestamp with time zone | NOT NULL | `now()` |
+
+**Constraints**
+
+- FK `agent_tokens_grant_id_fkey`: `FOREIGN KEY (grant_id) REFERENCES agent_grants(id) ON DELETE CASCADE`
+- PK `agent_tokens_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `agent_tokens_access_hash_key`: `UNIQUE (access_hash)`
+- UNIQUE `agent_tokens_refresh_hash_key`: `UNIQUE (refresh_hash)`
+
+**Indexes**
+
+- `agent_tokens_grant_idx`: `agent_tokens USING btree (grant_id)`
+
+**Policies**
+
+- `agent_tokens_nobody`: ALL USING `false` WITH CHECK `false`
 
 ## ai_decisions
 
@@ -3723,6 +3891,7 @@ RLS: **enabled**
 
 - `memberships_guard_owner`
 - `memberships_notify_joined`
+- `memberships_revoke_agents`
 - `memberships_seat_limit`
 - `memberships_touch`
 
@@ -5675,6 +5844,35 @@ RLS: **enabled**
 | `active_rules_version` | `p_org uuid` | text | yes |
 | `advance_onboarding` | `p_org uuid, p_step text, p_goals text[]` | text | yes |
 | `advance_recompute` | `p_request uuid, p_cursor text, p_seen integer, p_enqueued integer, p_done boolean` | text | yes |
+| `agent_approve` | `p_org uuid, p_client_id text, p_client_name text, p_redirect_uri text, p_redirect_host text, p_scopes text[], p_code_challenge text` | text | yes |
+| `agent_call` | `p_token text, p_tool text, p_args jsonb` | jsonb | yes |
+| `agent_close` |  | void |  |
+| `agent_disconnect` | `p_org uuid, p_grant uuid` | boolean | yes |
+| `agent_do_add_note` | `p_org uuid, p_client text, p_args jsonb` | jsonb | yes |
+| `agent_do_draft_message` | `p_org uuid, p_args jsonb` | jsonb | yes |
+| `agent_do_get_company` | `p_org uuid, p_id uuid, p_domain text` | jsonb | yes |
+| `agent_do_get_opportunity` | `p_org uuid, p_id uuid` | jsonb | yes |
+| `agent_do_list_opportunities` | `p_org uuid, p_args jsonb` | jsonb | yes |
+| `agent_do_needs_me` | `p_org uuid, p_args jsonb` | jsonb | yes |
+| `agent_do_search_companies` | `p_org uuid, p_args jsonb` | jsonb | yes |
+| `agent_do_set_next_step` | `p_org uuid, p_args jsonb` | jsonb | yes |
+| `agent_evidence` | `p_org uuid, p_type text, p_subject uuid, p_limit integer` | jsonb | yes |
+| `agent_exchange_code` | `p_code text, p_verifier text, p_client_id text, p_redirect_uri text` | jsonb | yes |
+| `agent_hash` | `p_value text` | text |  |
+| `agent_issue_tokens` | `p_grant uuid` | jsonb | yes |
+| `agent_open` | `p_token text, OUT o_grant uuid, OUT o_org uuid, OUT o_user uuid, OUT o_client text, OUT o_slug text, OUT o_name text, OUT o_scopes text[]` | record | yes |
+| `agent_opportunity_ids` | `p_org uuid` | SETOF uuid | yes |
+| `agent_person` | `p_org uuid, p_person uuid` | jsonb | yes |
+| `agent_prune` |  | integer | yes |
+| `agent_refresh` | `p_refresh text, p_client_id text` | jsonb | yes |
+| `agent_revoke_on_leave` |  | trigger | yes |
+| `agent_revoke_token` | `p_token text` | void | yes |
+| `agent_secret` | `p_prefix text` | text |  |
+| `agent_session` | `p_token text` | jsonb | yes |
+| `agent_set_access` | `p_org uuid, p_enabled boolean, p_allow_writes boolean` | integer | yes |
+| `agent_text` | `p_value text, p_max integer` | text |  |
+| `agent_tool_scope` | `p_tool text` | text |  |
+| `agent_uuid` | `p_value text` | uuid |  |
 | `approve_join_request` | `p_request uuid` | uuid |  |
 | `assignment_email_wanted` | `p_org uuid, p_user uuid` | boolean | yes |
 | `audit_actions` |  | text[] |  |
@@ -5936,6 +6134,7 @@ RLS: **enabled**
 | `migration_0103_applied` |  | boolean |  |
 | `migration_0104_applied` |  | boolean |  |
 | `migration_0105_applied` |  | boolean |  |
+| `migration_0106_applied` |  | boolean |  |
 | `my_reveal_counts` |  | TABLE(address_id uuid, last_30_days bigint, total bigint) | yes |
 | `network_companies` | `p_query text, p_limit integer` | TABLE(card jsonb) | yes |
 | `network_professionals` | `p_query text, p_limit integer` | TABLE(card jsonb) | yes |

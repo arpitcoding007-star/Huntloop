@@ -17,6 +17,12 @@ import { db, ok, fail } from "./harness.ts";
 
 const ALLOWED = new Set<string>([
   "accept_invitation(p_token uuid)",
+  // 0106: an assistant has no session. The token or code it presents is the authority.
+  "agent_call(p_token text, p_tool text, p_args jsonb)",
+  "agent_exchange_code(p_code text, p_verifier text, p_client_id text, p_redirect_uri text)",
+  "agent_refresh(p_refresh text, p_client_id text)",
+  "agent_revoke_token(p_token text)",
+  "agent_session(p_token text)",
   "backlog_state_for_org(p_org uuid)",
   "bump_icp_version_for_org(p_org uuid, p_icp uuid, p_diff jsonb, p_quality integer)",
   "cancel_job(p_org uuid, p_job uuid)",
@@ -89,6 +95,20 @@ console.log("\nDB-002 — definer functions anon can execute are the reviewed li
   else fail("no definer function outside the list is executable by anon", `revoke from anon, or review and add: ${added.join(", ")}`);
   if (gone.length === 0) ok("every listed function still exists and is still executable by anon");
   else fail("every listed function still exists and is still executable by anon", `remove from the list: ${gone.join(", ")}`);
+
+  /* Before the tenancy block re-grants every table: what 0106 itself leaves. */
+  const open = (
+    await db.query<{ t: string }>(
+      `select t || ' to ' || r as t from unnest(array['agent_tokens','agent_auth_codes']) t, unnest(array['anon','authenticated']) r
+        where has_table_privilege(r, 'public.' || t, 'select')
+       union all
+       select t || ' writable by ' || r from unnest(array['agent_settings','agent_grants','agent_requests','agent_tokens','agent_auth_codes']) t,
+              unnest(array['anon','authenticated']) r
+        where has_table_privilege(r, 'public.' || t, 'insert, update, delete')`,
+    )
+  ).rows.map((r) => r.t);
+  if (open.length === 0) ok("no session can read an assistant's tokens or write its access records (0106)");
+  else fail("no session can read an assistant's tokens or write its access records (0106)", open.join(", "));
 
   const roles = (await db.query<{ n: number }>(`select count(*)::int as n from pg_roles where rolname in ('anon', 'authenticated', 'service_role')`)).rows[0]?.n;
   if (roles === 3) ok("the Supabase roles exist before the migrations, so their REVOKEs run");

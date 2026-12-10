@@ -263,6 +263,7 @@ export const CATS = [
 ["Use Apollo, Hunter and ZeroBounce for business data","B","D","onb.7-first-run suite:providers"],
 ["Use Gmail and Microsoft 365 mailboxes","B","MK","mb.gmail mb.outlook"],
 ["Use Anthropic Claude for AI tasks","B","A","suite:ai"],
+["Connect Claude, ChatGPT or another assistant to read the workspace and save drafts","B","-","suite:live suite:db","Off until an owner or admin turns it on; not yet tried with the hosted claude.ai or ChatGPT apps"],
 ["Synchronize with a CRM in both directions","C","","code:absent"],
 ["Use a public API and webhooks","C","","code:absent"],
 ]],
