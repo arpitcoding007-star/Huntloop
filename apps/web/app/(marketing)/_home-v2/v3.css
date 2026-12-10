@@ -1293,7 +1293,7 @@ html[data-theme="light"]:has(.hm.v3p) body {
 }
 .ct-ptr svg {
   display: block;
-  transform-origin: 5px 3px;
+  transform-origin: 2px 2px;
   transition: scale 120ms ease;
 }
 .ct-ptr[data-on="1"] {
@@ -1306,8 +1306,8 @@ html[data-theme="light"]:has(.hm.v3p) body {
 .ct-ptr::after {
   content: "";
   position: absolute;
-  top: -12px;
-  left: -12px;
+  top: -14px;
+  left: -14px;
   width: 30px;
   height: 30px;
   border-radius: 50%;
