@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.16.0] – 2026-12-10
+
 ### Added
 - **Use Claude, ChatGPT or another assistant with your workspace.** Under Settings, Connected assistants, an owner or admin turns it on; each person then connects their own, and it sees only what they can see. It can read opportunities, companies, the evidence behind them and what needs you, and save drafts, notes and next steps. It never sends or approves a message, sees an email address or phone number, spends, deletes or changes a setting. You see what it asked for, and can disconnect it at any time. Off until you turn it on.
 - **Six companies, six different reasons, on the home page.** The six dots the funnel ends on now open up: an acquisition, a funding round, an open tender, a new finance chief, a product launch and a system change. For each you read why this company, why now and why this person, three facts with their sources, the conclusion and which facts it rests on, what Huntloop could not find out, and the next step, which is sometimes to wait. Choose one with a click or the arrow keys.
