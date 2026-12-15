@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.20.0] – 2026-12-15
+
 ### Added
 - **Choose how deep Huntloop looks.** Under Searches & sources: a sorted list with no AI, the best few read each day, or many more for a short list of large accounts. Huntloop suggests the cheapest one that can answer your customer profile, says why, and shows the cost and what your plan covers before anything is spent.
 - **Every company sorted by fit, with no AI.** Matches now also lists the companies nobody has judged yet, ordered by what they do, where they are and how big they are, each with its reason. Select some to add to Opportunities or a campaign, have AI read up to 25 at a price you see first, or download the whole list.
