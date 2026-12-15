@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.19.0] – 2026-12-15
+
 ### Added
 - **Your week as one picture.** Home shows the loop as a track with six stops, from found to won, and what to do next in the middle. It replaces seven number cards.
 - **Why now, at a glance.** An opportunity opens with a timeline of what changed and how long ago, beside each part of its score. A part nobody has measured is shown as not known yet, never as zero. The longer explanations fold to their first line.
