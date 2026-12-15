@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BRIEF_TOPICS, type BriefKey } from "@huntloop/db/brief";
 import { CLAIM_KINDS, CONFIDENCES, PRIORITIES, SCORE_DIMENSIONS } from "@huntloop/ai";
 import { MIN_POSTAL_ADDRESS_LENGTH, ORG_TONES } from "@huntloop/db/org-profile";
 import {
@@ -216,6 +217,26 @@ export const productSchema = z.object({
   audience: z.string().trim().max(2000).optional(),
   positioning: z.string().trim().max(2000).optional(),
   aiNotes: longText.optional(),
+});
+
+/* ── The project brief ── */
+
+const briefText = z.string().trim().max(1500, "Keep it under 1 500 characters.");
+const briefKey = z.enum(BRIEF_TOPICS.map((t) => t.key) as [BriefKey, ...BriefKey[]]);
+
+/** The whole form, every topic. Empty clears a topic. */
+export const briefSaveSchema = z.object({
+  /** The project on screen, so a switch in another tab cannot redirect a save. */
+  projectId: uuidSchema.nullable(),
+  values: z.partialRecord(briefKey, briefText),
+});
+
+/** The conversation as it stands. Held by the page: nothing is stored until a save. */
+export const briefTurnSchema = z.object({
+  state: z.partialRecord(briefKey, z.object({ value: briefText.nullable(), kind: z.enum(["fact", "inference"]) })),
+  asked: briefKey.nullable(),
+  answer: z.string().trim().max(2000, "Keep the answer under 2 000 characters.").nullable(),
+  turns: z.number().int().min(0).max(50),
 });
 
 /**
@@ -668,6 +689,15 @@ export const nextStepSchema = z.object({
   text: z.string().trim().min(1, "Say what the next step is.").max(280),
   dueAt: z.iso.datetime({ offset: true }).nullable(),
 });
+
+/** How a meeting went (`@huntloop/db/meeting-review`). */
+export const meetingReviewSchema = z
+  .object({
+    held: z.boolean(),
+    worth: z.enum(["yes", "partly", "no"]).nullable(),
+    note: z.string().trim().max(1000, "Keep it under 1 000 characters.").optional().or(z.literal("")),
+  })
+  .refine((v) => !v.held || v.worth !== null, { message: "Say whether it was worth it.", path: ["worth"] });
 
 /** Why a deal ended, or why it was never a fit. */
 export const outcomeReasonSchema = z.object({

@@ -81,7 +81,7 @@ ${UNTRUSTED_CONTENT_RULE}
 `,
 );
 
-function schemaFor(input: IntakeTurnInput): Record<string, unknown> {
+export function turnSchema(input: Pick<IntakeTurnInput, "attributes">): Record<string, unknown> {
   const keys = input.attributes.map((a) => a.key);
   const keyEnum = keys.length ? keys : ["none"];
   return {
@@ -109,7 +109,7 @@ function schemaFor(input: IntakeTurnInput): Record<string, unknown> {
   };
 }
 
-function describeKnown(input: IntakeTurnInput): string[] {
+export function describeKnown(input: Pick<IntakeTurnInput, "attributes" | "known">): string[] {
   return input.attributes.map((a) => {
     const k = input.known[a.key];
     const state = !k
@@ -125,7 +125,7 @@ function describeKnown(input: IntakeTurnInput): string[] {
 export const intakeTurn: LLMTask<IntakeTurnInput, IntakeTurnOutput> = {
   name: "intake_turn",
   prompt: PROMPT,
-  schema: schemaFor,
+  schema: turnSchema,
   maxTokens: 2_000,
 
   renderInput: (input) =>
@@ -148,46 +148,53 @@ export const intakeTurn: LLMTask<IntakeTurnInput, IntakeTurnOutput> = {
 
   entity: () => ({ type: "exchange_intake", id: null }),
 
-  parse: (json, input) => {
-    if (!json || typeof json !== "object") throw new Error("intake_turn: response was not an object.");
-    const raw = json as Record<string, unknown>;
-    const keys = new Set(input.attributes.map((a) => a.key));
-
-    const extracted: IntakeTurnOutput["extracted"] = [];
-    const seen = new Set<string>();
-    for (const item of Array.isArray(raw.extracted) ? raw.extracted : []) {
-      if (!item || typeof item !== "object") continue;
-      const e = item as Record<string, unknown>;
-      const key = typeof e.key === "string" ? e.key : "";
-      const value = typeof e.value === "string" ? e.value.trim().replace(/\s+/g, " ") : "";
-      if (!keys.has(key) || !value || seen.has(key)) continue;
-      seen.add(key);
-      /* With no answer yet there is nothing they said: anything on the first
-         turn came from the profile, so it is an inference whatever the model
-         called it. */
-      const kind = e.kind === "fact" && input.lastAnswer ? "fact" : "inference";
-      extracted.push({ key, value: value.slice(0, MAX_VALUE_CHARS), kind });
-    }
-
-    const skipped = [
-      ...new Set(
-        (Array.isArray(raw.skipped) ? raw.skipped : [])
-          .filter((k): k is string => typeof k === "string" && keys.has(k) && !seen.has(k)),
-      ),
-    ];
-
-    const question = typeof raw.question === "string" ? raw.question.trim() : "";
-    if (!question) throw new Error("intake_turn: no question.");
-
-    const quickReplies = [
-      ...new Set(
-        (Array.isArray(raw.quickReplies) ? raw.quickReplies : [])
-          .filter((r): r is string => typeof r === "string")
-          .map((r) => r.trim())
-          .filter((r) => r.length > 0 && r.length <= 60),
-      ),
-    ].slice(0, MAX_QUICK_REPLIES);
-
-    return { extracted, skipped, question: question.slice(0, 400), quickReplies };
-  },
+  parse: (json, input) => readTurn(json, input),
 };
+
+/** The checks on a turn's answer, shared with `brief_turn`. */
+export function readTurn(
+  json: unknown,
+  input: Pick<IntakeTurnInput, "attributes" | "lastAnswer">,
+  maxValue: number = MAX_VALUE_CHARS,
+): IntakeTurnOutput {
+  if (!json || typeof json !== "object") throw new Error("intake_turn: response was not an object.");
+  const raw = json as Record<string, unknown>;
+  const keys = new Set(input.attributes.map((a) => a.key));
+
+  const extracted: IntakeTurnOutput["extracted"] = [];
+  const seen = new Set<string>();
+  for (const item of Array.isArray(raw.extracted) ? raw.extracted : []) {
+    if (!item || typeof item !== "object") continue;
+    const e = item as Record<string, unknown>;
+    const key = typeof e.key === "string" ? e.key : "";
+    const value = typeof e.value === "string" ? e.value.trim().replace(/\s+/g, " ") : "";
+    if (!keys.has(key) || !value || seen.has(key)) continue;
+    seen.add(key);
+    /* With no answer yet there is nothing they said: anything on the first
+       turn came from the profile, so it is an inference whatever the model
+       called it. */
+    const kind = e.kind === "fact" && input.lastAnswer ? "fact" : "inference";
+    extracted.push({ key, value: value.slice(0, maxValue), kind });
+  }
+
+  const skipped = [
+    ...new Set(
+      (Array.isArray(raw.skipped) ? raw.skipped : [])
+        .filter((k): k is string => typeof k === "string" && keys.has(k) && !seen.has(k)),
+    ),
+  ];
+
+  const question = typeof raw.question === "string" ? raw.question.trim() : "";
+  if (!question) throw new Error("intake_turn: no question.");
+
+  const quickReplies = [
+    ...new Set(
+      (Array.isArray(raw.quickReplies) ? raw.quickReplies : [])
+        .filter((r): r is string => typeof r === "string")
+        .map((r) => r.trim())
+        .filter((r) => r.length > 0 && r.length <= 60),
+    ),
+  ].slice(0, MAX_QUICK_REPLIES);
+
+  return { extracted, skipped, question: question.slice(0, 400), quickReplies };
+}

@@ -75,6 +75,7 @@ const TASK_LABELS: Record<string, string> = {
   infer_preferences: "Preference learning",
   intake_classify: "Request sorting",
   intake_turn: "Request questions",
+  brief_turn: "Project brief questions",
   explain_match: "Match explanation",
   read_supply_page: "Supplier page reading",
 };

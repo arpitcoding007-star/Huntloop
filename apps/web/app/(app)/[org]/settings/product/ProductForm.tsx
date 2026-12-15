@@ -81,6 +81,9 @@ export function ProductForm({
       setWebsite(res.data.website);
       setDescription(res.data.description);
       setValueProps(joinList(res.data.valueProps));
+      setProofPoints(joinList(res.data.proofPoints));
+      setAudience(res.data.audience);
+      setPositioning(res.data.positioning);
       setDraftResult({ ok: true, message: res.message });
     });
   }

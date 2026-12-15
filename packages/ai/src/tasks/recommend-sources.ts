@@ -72,6 +72,16 @@ export interface IcpSummary {
   regions: string[];
   triggers: string[];
   exclusions: string[];
+  /** The rest of the product profile, when it is on file. Read by the qualifier. */
+  offer?: IcpOffer;
+}
+
+/** What the seller has told Huntloop about the offer beyond one sentence. */
+export interface IcpOffer {
+  audience: string | null;
+  valueProps: string[];
+  positioning: string | null;
+  proofPoints: string[];
 }
 
 export interface SourceRecommendation {

@@ -14,7 +14,7 @@ import {
   Select,
   Textarea,
 } from "@huntloop/ui";
-import { Archive, ArchiveRestore, Download, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Download, Globe, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { PROJECT_SWATCH } from "../../ProjectSwitcher";
 import {
   archiveProjectAction,
@@ -300,6 +300,11 @@ function ProjectRow({
           {!current && !project.archived && (
             <Button size="sm" variant="secondary" disabled={!live || pending} onClick={() => run(() => setCurrentProjectAction(org, project.id))}>
               Work in it
+            </Button>
+          )}
+          {current && live && (
+            <Button size="sm" variant="ghost" icon={Globe} href={`/${org}/assistant/knowledge`}>
+              Website and brief
             </Button>
           )}
           {canManage && !editing && (

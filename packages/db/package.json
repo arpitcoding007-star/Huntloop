@@ -24,7 +24,10 @@
     "./needs-you": "./src/needs-you.ts",
     "./pause": "./src/pause.ts",
     "./experiments": "./src/experiments.ts",
-    "./consent": "./src/consent.ts"
+    "./consent": "./src/consent.ts",
+    "./brief": "./src/brief.ts",
+    "./meeting-review": "./src/meeting-review.ts",
+    "./icp-challenge": "./src/icp-challenge.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

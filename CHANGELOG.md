@@ -8,6 +8,19 @@ ship from.
 
 ## [Unreleased]
 
+### Added
+- **Connect your website, and Huntloop learns the business from it.** Each project now has one brief, under Learn, Business knowledge. Huntloop reads your website for what you sell, who for, how you charge, how you differ and what proves it, shows the source of each claim, and marks its own readings so you can check them. Then answer a few short questions about what the site doesn't say. Nothing counts until you save it.
+- **Let your own AI assistant write the first draft.** Copy a request into Claude, ChatGPT or another assistant that knows your work, and paste back what it writes. Huntloop fills in the brief for you to check and save.
+- **Matches: who to talk to next, and what each side gets.** A short list under Discover of companies nobody has contacted yet, ordered for the project you are in. Each one says why it fits, why now, who to write to, what they would get from talking to you, and whether it touches what you said is coming up.
+- **How did the meeting go?** After a meeting should have taken place, Needs you asks once whether it happened and was worth it. Your answers move similar companies up or down in Matches, and the weekly learning run reads them.
+- **Who buys it, questioned.** When a customer profile looks too broad or too early, Huntloop says why and what would sharpen it. It never stops you saving.
+
+### Changed
+- **Every match says what the other side gets.** Scoring and Exchange match reasons now name the benefit to the company, not only to you.
+
+### Fixed
+- **Background scoring knows your project.** Companies scored automatically are now judged on the project's own notes and on your value, audience, positioning and proof, as they already were when you asked for it yourself.
+
 ## [0.17.0] – 2026-12-10
 
 ### Added

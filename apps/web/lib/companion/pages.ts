@@ -34,7 +34,7 @@ const PAGES: Record<string, CompanionPage> = {
     about: "Your starting point: what changed, what needs you, and where to go next.",
     faqs: [
       { q: "What should I do first?", a: "Start with Needs you in Outreach: it lists the drafts, replies and decisions waiting on you, most urgent first." },
-      { q: "Where do I set up what I sell?", a: "Learn → Business knowledge → What you sell. Huntloop uses it to judge fit and write outreach." },
+      { q: "Where do I set up what I sell?", a: "Learn → Business knowledge. Connect your website, answer a few questions or paste a draft from your own AI assistant. Huntloop uses it to judge fit and write outreach." },
     ],
   },
   opportunities: {
@@ -43,6 +43,15 @@ const PAGES: Record<string, CompanionPage> = {
     faqs: [
       { q: "Where do these come from?", a: "From your searches and sources (Discover → Searches & sources), imports, and companies you research yourself." },
       { q: "Why is one scored higher than another?", a: "Open it: each score lists the signals and rules behind it. You can change the rules in Settings → Scoring." },
+      ASK,
+    ],
+  },
+  matches: {
+    activity: "fish",
+    about: "The few companies to talk to next for this project, with why, and what each side gets.",
+    faqs: [
+      { q: "How is this different from Opportunities?", a: "Opportunities is the whole list. Matches is the short one: nobody has contacted these yet, and they are ordered by fit, timing, your brief and how similar meetings went." },
+      { q: "How do I get better matches?", a: "Complete the brief under Learn → Business knowledge, mark the ones that are not a match, and say how your meetings went when asked." },
       ASK,
     ],
   },

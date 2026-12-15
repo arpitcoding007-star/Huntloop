@@ -98,6 +98,7 @@ describe("buildNav", () => {
         "discover",
         [
           "Opportunities /acme/opportunities",
+          "Matches /acme/matches",
           "Companies /acme/companies",
           "Research a company /acme/analyze",
           "Import a list /acme/imports",

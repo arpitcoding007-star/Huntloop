@@ -24,8 +24,10 @@ import { getConversation } from "../../../../../lib/data/conversation";
 import { getNudge } from "../../../../../lib/data/nudges";
 import { LearningNudge } from "../../dashboard/LearningNudge";
 import { getTimeline } from "../../../../../lib/data/activity";
+import { getMeetingToReview } from "../../../../../lib/data/meetings";
 import { AgentPanel } from "./AgentPanel";
 import { ActivityPanel } from "./ActivityPanel";
+import { MeetingReview } from "./MeetingReview";
 import { NextStepBar } from "./NextStepBar";
 import { OpportunityActions } from "./OpportunityActions";
 import { getCompanyIntel } from "../../../../../lib/data/company-intel";
@@ -134,6 +136,7 @@ export default async function OpportunityPage({
      opening this page needs; before that, the research is. */
   const engaged = !["discovered", "researching", "qualified"].includes(o.stage);
   const mayWrite = canWrite(viewer);
+  const meeting = mayWrite ? await getMeetingToReview(org, o.id, o.stage, o.nextStep) : null;
   const activity = (
     <ActivityPanel
       org={org}
@@ -233,6 +236,8 @@ export default async function OpportunityPage({
         nextStep={o.nextStep}
         canWrite={mayWrite}
       />
+
+      {meeting && <MeetingReview org={org} opportunityId={o.id} company={o.company} known={meeting.known} />}
 
       {streakNudge && <LearningNudge org={org} nudge={streakNudge} />}
 

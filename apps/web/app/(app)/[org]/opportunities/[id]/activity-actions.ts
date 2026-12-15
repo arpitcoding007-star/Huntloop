@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import type { TenantClient } from "@huntloop/db";
+import { MEETING_REVIEW, MEETING_STEP, meetingReviewSummary, type MeetingWorth } from "@huntloop/db/meeting-review";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
 import {
   logActivitySchema,
+  meetingReviewSchema,
   nextStepSchema,
   outcomeReasonSchema,
   parseForm,
@@ -345,6 +347,67 @@ export async function disqualifyAction(
 
     revalidateOpportunity(org, opp.id);
     return ok(undefined, "Marked not a fit. The reason goes to the learning loop with it.");
+  });
+}
+
+/**
+ * How a meeting went: did it happen, was it worth it, and why.
+ *
+ * A note on the timeline rather than a new outcome. The funnel already counts
+ * the meeting, and "worth it" is a judgement about it, not a further stage.
+ * The learning run and the matches read it from here.
+ */
+export async function reviewMeetingAction(
+  org: string,
+  opportunityId: string,
+  input: { held: boolean; worth: MeetingWorth | null; note?: string },
+): Promise<ActionResult<undefined>> {
+  const id = uuidSchema.safeParse(opportunityId);
+  const badId = id.success ? null : "That opportunity reference isn't valid.";
+  const parsed = parseForm(meetingReviewSchema, input);
+  if (!parsed.ok) return fail(parsed.error, parsed.fieldErrors);
+  const review = { held: parsed.value.held, worth: parsed.value.held ? parsed.value.worth : null };
+
+  return mutate(org, "reviewMeeting", async ({ db, orgId }) => {
+    if (badId || !id.success) return fail(badId ?? "That reference isn't valid.");
+    const opp = await readOpportunity(db, orgId, id.data);
+    if (!opp) return fail("That opportunity no longer exists.");
+    const userId = await currentUserId(db);
+    if (!userId) return fail("Your session expired. Sign in again.");
+
+    const { error } = await db.from("activities").insert({
+      org_id: orgId,
+      opportunity_id: opp.id,
+      company_id: opp.company_id,
+      kind: "note",
+      channel: "other",
+      direction: "internal",
+      actor_type: "user",
+      actor_id: userId,
+      occurred_at: new Date().toISOString(),
+      summary: meetingReviewSummary(review),
+      body: parsed.value.note || null,
+      payload: { [MEETING_REVIEW]: review },
+      origin: "manual",
+    });
+    if (error) return fail(`That could not be saved: ${error.message}`);
+
+    if (review.held) {
+      const moved = await advanceStage(db, orgId, opp.id, "meeting", BEFORE_MEETING);
+      if (moved) await recordOutcomeOnce(db, orgId, opp.id, "meeting");
+    }
+    /* The date held for it has done its job. */
+    if (opp.next_step === MEETING_STEP) {
+      await db
+        .from("opportunities")
+        .update({ next_step: null, next_step_due_at: null, next_step_set_by: null, next_step_set_at: null })
+        .eq("id", opp.id)
+        .eq("org_id", orgId);
+    }
+
+    revalidateOpportunity(org, opp.id);
+    revalidatePath(`/${org}/matches`);
+    return ok(undefined, review.held ? "Saved. Matches and the next learning run use it." : "Saved. Set a next step if you want to rebook it.");
   });
 }
 

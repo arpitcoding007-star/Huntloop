@@ -44,6 +44,7 @@ import { driftGuidance, ledgerGuidance, type DriftStatus, type LedgerEntry } fro
 import { embedded } from "../scope.ts";
 import { AiUnavailable, memoryForJob, runForOrg } from "../ai.ts";
 import type { RunMemory } from "@huntloop/ai";
+import { readMeetingReview } from "@huntloop/db/meeting-review";
 import { inChunks } from "../in-chunks.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -342,9 +343,10 @@ async function loadOutcomes(
     ),
   ];
 
-  const [scores, provenance] = await Promise.all([
+  const [scores, provenance, reviews] = await Promise.all([
     loadModelScores(ctx, opportunityIds),
     loadProvenance(ctx, opportunityIds),
+    loadMeetingReviews(ctx, opportunityIds),
   ]);
 
   const out: OutcomeRecord[] = [];
@@ -356,6 +358,7 @@ async function loadOutcomes(
 
     const opportunityId = String(opportunity.id);
     const source = provenance.get(opportunityId) ?? { id: null, name: null };
+    const review = row.kind === "meeting" ? reviews.get(opportunityId) : undefined;
     const firstSeen = opportunity.first_seen_at ? new Date(String(opportunity.first_seen_at)) : null;
 
     out.push({
@@ -378,9 +381,36 @@ async function loadOutcomes(
         company.employee_count === null || company.employee_count === undefined
           ? null
           : Number(company.employee_count),
+      ...(review ? { meetingWorth: review.worth, meetingNote: review.note } : {}),
     });
   }
 
+  return out;
+}
+
+/** What a person said about each opportunity's latest meeting. */
+async function loadMeetingReviews(
+  ctx: JobContext,
+  opportunityIds: string[],
+): Promise<Map<string, { worth: "yes" | "partly" | "no" | "not_held" | null; note: string | null }>> {
+  const out = new Map<string, { worth: "yes" | "partly" | "no" | "not_held" | null; note: string | null }>();
+  if (!opportunityIds.length) return out;
+  const { data } = await inChunks<Record<string, unknown>>(opportunityIds, (c) =>
+    ctx.scope
+      .select("activities", "opportunity_id, payload, body, occurred_at")
+      .in("opportunity_id", c)
+      .eq("kind", "note")
+      .not("payload->meeting_review", "is", null)
+      .is("deleted_at", null)
+      .order("occurred_at", { ascending: false }),
+  );
+  for (const row of (data ?? []) as Record<string, unknown>[]) {
+    const review = readMeetingReview(row.payload);
+    const id = String(row.opportunity_id);
+    // Ordered newest first, so the first row per opportunity wins.
+    if (!review || out.has(id)) continue;
+    out.set(id, { worth: review.held ? review.worth : "not_held", note: row.body ? String(row.body) : null });
+  }
   return out;
 }
 

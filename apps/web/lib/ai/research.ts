@@ -49,6 +49,8 @@ export type ResearchOutcome =
 export async function research(
   orgSlug: string,
   url: string,
+  /** The site is the person's own company: also ask what fills the brief. */
+  options: { ownSite?: boolean } = {},
 ): Promise<ResearchOutcome> {
   let normalized;
   try {
@@ -93,7 +95,7 @@ export async function research(
     const pages = researchReadsSite() ? await researchPagesFor(orgId, null, normalizeUrl(url).canonicalDomain) : null;
     const { output } = await runTask(
       researchCompany,
-      { url, ...(pages?.length ? { pages } : {}) },
+      { url, ...(options.ownSite ? { ownSite: true } : {}), ...(pages?.length ? { pages } : {}) },
       { orgId, recorder, memory: await memoryFor(db, { orgId, task: "research_company" }) },
     );
 

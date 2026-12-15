@@ -1,4 +1,5 @@
 import "server-only";
+import type { TenantClient } from "@huntloop/db";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 
@@ -202,3 +203,74 @@ const DEMO: Memory[] = [
     truncated: false,
   },
 ];
+
+/* ── Project notes kept under a key (the project brief) ──────────────────── */
+
+/**
+ * The stated notes a project holds under these keys. With no projects table
+ * (before 0090) the notes are the workspace's own. For the screen that edits
+ * them; an AI run gets them through `resolveAiContext`.
+ */
+export async function readKeyedNotes(
+  db: TenantClient,
+  orgId: string,
+  projectId: string | null,
+  keys: readonly string[],
+): Promise<Map<string, { id: string; content: string }>> {
+  let query = db
+    .from("memories")
+    .select("id, key, content")
+    .eq("org_id", orgId)
+    .eq("scope", projectId ? "project" : "organization")
+    .in("key", [...keys])
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  query = projectId ? query.eq("scope_id", projectId) : query.is("scope_id", null);
+  const { data, error } = await query;
+  if (error) throw new Error(`readKeyedNotes: ${error.message}`);
+  const out = new Map<string, { id: string; content: string }>();
+  for (const row of (data ?? []) as { id: string; key: string; content: string }[]) {
+    if (!out.has(row.key)) out.set(row.key, { id: String(row.id), content: String(row.content ?? "") });
+  }
+  return out;
+}
+
+/**
+ * Sets each keyed note to its text: changed in place, added, or removed when
+ * the text is empty. Returns the first error's message, or null.
+ */
+export async function writeKeyedNotes(
+  db: TenantClient,
+  orgId: string,
+  projectId: string | null,
+  notes: readonly { key: string; content: string; appliesTo: readonly string[] }[],
+): Promise<string | null> {
+  const before = await readKeyedNotes(db, orgId, projectId, notes.map((n) => n.key));
+  for (const note of notes) {
+    const current = before.get(note.key);
+    const content = note.content.trim();
+    if ((current?.content ?? "") === content) continue;
+    const { error } = current
+      ? await db
+          .from("memories")
+          .update(content ? { content } : { deleted_at: new Date().toISOString() })
+          .eq("id", current.id)
+          .eq("org_id", orgId)
+      : await db.from("memories").insert({
+          org_id: orgId,
+          scope: projectId ? "project" : "organization",
+          scope_id: projectId,
+          kind: "durable",
+          key: note.key,
+          content,
+          category: "context",
+          applies_to: [...note.appliesTo],
+          origin: "stated",
+          source: "user",
+          status: "active",
+        });
+    if (error) return error.message;
+  }
+  return null;
+}

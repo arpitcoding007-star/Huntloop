@@ -21,6 +21,7 @@
  * most-visited screen and could not say why one item outranks another.
  */
 
+import { MEETING_STEP, meetingToReview, readMeetingReview } from "./meeting-review.ts";
 import { DEFAULT_QUIET_AFTER_BUSINESS_DAYS, parseOrgProfile } from "./org-profile.ts";
 
 export type AttentionKind =
@@ -30,6 +31,8 @@ export type AttentionKind =
   | "quiet"
   | "hot-untouched"
   | "late-stage"
+  /* A meeting that should have happened by now: did it, and was it worth it? */
+  | "meeting-review"
   | "learning"
   | "discovery-paused"
   | "failing-sources"
@@ -115,6 +118,7 @@ const GROUP: Record<AttentionKind, AttentionGroup> = {
   "next-step": "follow-ups",
   quiet: "follow-ups",
   "late-stage": "follow-ups",
+  "meeting-review": "follow-ups",
   "exchange-intro": "conversations",
   "exchange-message": "conversations",
   "hot-untouched": "opportunities",
@@ -143,6 +147,7 @@ const BASE: Record<AttentionKind, number> = {
   quiet: 60,
   "hot-untouched": 55,
   "late-stage": 50,
+  "meeting-review": 65,
   "demand-shipped": 45,
   "discovery-paused": 40,
   learning: 30,
@@ -299,6 +304,13 @@ function describe(c: AttentionCandidate, now: Date, quietAfter: number) {
         actionLabel: "Set next step",
         label: "No next step",
         tone: "warning" as const,
+      };
+    case "meeting-review":
+      return {
+        why: `${c.detail === "known" ? `You met ${age === 0 ? "today" : `${agoLabel(age)} ago`}.` : `The meeting should have taken place by now.`} Say whether it was worth it, and matching learns which companies are.`,
+        actionLabel: "Say how it went",
+        label: "Meeting",
+        tone: "info" as const,
       };
     case "learning":
       return {
@@ -482,7 +494,7 @@ export async function gatherAttention(
   const staleBefore = new Date(now.getTime() - 90 * 24 * 3600_000).toISOString();
 
   const shippedSince = new Date(now.getTime() - 30 * 24 * 3600_000).toISOString();
-  const [org, threads, drafts, opps, touches, enrollments, findings, failing, stale, backlog, shipped] =
+  const [org, threads, drafts, opps, touches, enrollments, findings, failing, stale, backlog, shipped, booked, reviews] =
     await Promise.all([
       db.from("organizations").select("settings").eq("id", orgId).maybeSingle(),
       db
@@ -576,6 +588,26 @@ export async function gatherAttention(
           .gte("demand_themes.shipped_at", shippedSince)
           .limit(200),
       ).catch(() => ({ data: [] })),
+      db
+        .from("outcomes")
+        .select("opportunity_id, occurred_at")
+        .eq("org_id", orgId)
+        .eq("kind", "meeting")
+        .gte("occurred_at", since)
+        .not("opportunity_id", "is", null)
+        .order("occurred_at", { ascending: false })
+        .limit(BOUND.opportunities),
+      /* Answers to the meeting question are notes with a payload. */
+      db
+        .from("activities")
+        .select("opportunity_id, occurred_at, payload")
+        .eq("org_id", orgId)
+        .eq("kind", "note")
+        .not("payload->meeting_review", "is", null)
+        .gte("occurred_at", since)
+        .is("deleted_at", null)
+        .order("occurred_at", { ascending: false })
+        .limit(BOUND.opportunities),
     ]);
 
   /* PANEL-106: a failed read is not an empty queue. These decide what a person
@@ -647,6 +679,19 @@ export async function gatherAttention(
       });
     }
   }
+  /* ── Meetings: held, booked, and already asked about ──────────────────── */
+  const datesBy = (rows: any[] | null, keep: (r: any) => boolean = () => true) => {
+    const out = new Map<string, string[]>();
+    for (const r of rows ?? []) {
+      if (!r.opportunity_id || !keep(r)) continue;
+      const id = String(r.opportunity_id);
+      out.set(id, [...(out.get(id) ?? []), String(r.occurred_at)]);
+    }
+    return out;
+  };
+  const held = datesBy(touches.data, (a) => a.kind === "meeting");
+  const bookedBy = datesBy(booked.data);
+  const reviewed = datesBy(reviews.data, (r) => Boolean(readMeetingReview(r.payload)));
   const sequenced = new Set(((enrollments.data ?? []) as any[]).map((e) => String(e.opportunity_id)));
 
   /* ── Per-opportunity follow-ups ───────────────────────────────────────── */
@@ -669,7 +714,34 @@ export async function gatherAttention(
     const dueAt = o.next_step_due_at ? String(o.next_step_due_at) : null;
     const futureStep = Boolean(o.next_step) && (!dueAt || Date.parse(dueAt) > endOfToday.getTime());
 
-    if (o.next_step && dueAt && Date.parse(dueAt) <= endOfToday.getTime()) {
+    /* A failed read of any part asks nothing, rather than asking again
+       about a meeting already answered for. */
+    const meeting =
+      booked.error || reviews.error
+        ? null
+        : meetingToReview(
+            {
+              stage: base.stage,
+              loggedAt: held.get(id) ?? [],
+              bookedAt: bookedBy.get(id) ?? [],
+              reviewedAt: reviewed.get(id) ?? [],
+              nextStep: o.next_step ?? null,
+              nextStepDueAt: dueAt,
+            },
+            now,
+          );
+    if (meeting) {
+      candidates.push({
+        ...base,
+        kind: "meeting-review",
+        key: `meeting-review:${id}`,
+        href: `${base.href}#meeting-review`,
+        at: meeting.at,
+        detail: meeting.known ? "known" : null,
+      });
+    }
+
+    if (!(meeting && o.next_step === MEETING_STEP) && o.next_step && dueAt && Date.parse(dueAt) <= endOfToday.getTime()) {
       candidates.push({ ...base, kind: "next-step", key: `next-step:${id}`, at: dueAt, nextStep: String(o.next_step) });
     }
 

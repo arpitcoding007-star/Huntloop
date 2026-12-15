@@ -25,6 +25,8 @@ import { Check, Plus, Save, Trash2 } from "lucide-react";
 import type { IcpRecord, Persona } from "../../../../../lib/data/icp";
 import type { Product } from "../../../../../lib/data/product";
 import { LookAlikeResult } from "../../../../_components/LookAlikeResult";
+import { challengeIcp, type BusinessForChallenge } from "@huntloop/db/icp-challenge";
+import { IcpChallenges } from "./IcpChallenges";
 import type { LookAlikePreview } from "../../../../../lib/data/look-alike-preview";
 import { REGION_OPTIONS, SIZE_BANDS } from "../../../../../lib/onboarding/steps";
 import {
@@ -58,11 +60,14 @@ export function IcpEditor({
   org,
   icps,
   products,
+  business,
   canWrite,
 }: {
   org: string;
   icps: IcpRecord[];
   products: Product[];
+  /** What the profile is checked against: proof on file, and what the other side gets. */
+  business: BusinessForChallenge;
   canWrite: boolean;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(icps[0]?.id ?? null);
@@ -111,6 +116,7 @@ export function IcpEditor({
         org={org}
         icp={selected}
         products={products}
+        business={business}
         canWrite={canWrite}
         onCancelCreate={icps.length > 0 ? () => setCreating(false) : undefined}
         /* M-13: a created profile is selected for editing, so a second click
@@ -228,6 +234,7 @@ function IcpForm({
   org,
   icp,
   products,
+  business,
   canWrite,
   onCancelCreate,
   onCreated,
@@ -235,6 +242,7 @@ function IcpForm({
   org: string;
   icp: IcpRecord | null;
   products: Product[];
+  business: BusinessForChallenge;
   canWrite: boolean;
   onCancelCreate?: () => void;
   onCreated?: (id: string, message?: string) => void;
@@ -506,6 +514,27 @@ function IcpForm({
               ))}
             </ul>
           </div>
+        )}
+
+        {/* Live, so a question goes away as the form answers it. A blank form
+            has nothing to question yet. */}
+        {(icp || segments.trim()) && (
+          <IcpChallenges
+            org={org}
+            challenges={challengeIcp(
+              {
+                segments: splitList(segments),
+                industries: icp?.alsoOnProfile.find((e) => e.label === "Industries")?.values,
+                sizes,
+                regions,
+                triggers: splitList(triggers),
+                exclusions: splitList(exclusions),
+                exampleCompanies: splitList(examples),
+                personas: icp ? icp.personas.length : null,
+              },
+              business,
+            )}
+          />
         )}
 
         <FormMessage result={result} />

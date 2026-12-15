@@ -26,7 +26,7 @@ export async function getActiveIcp(orgId: string): Promise<Loaded<IcpSummary | n
     async (db) => {
       const { data, error } = await db
         .from("icps")
-        .select("criteria, negative_criteria, products(description)")
+        .select("criteria, negative_criteria, products(description, value_props, audience, positioning, proof_points)")
         .eq("org_id", orgId)
         .match(await projectMatchFor(db, orgId))
         .eq("is_active", true)
@@ -58,6 +58,16 @@ function mapIcp(row: any): IcpSummary {
     regions: strings(criteria.regions),
     triggers: strings(criteria.triggers),
     exclusions: strings(negative.exclusions),
+    ...(product
+      ? {
+          offer: {
+            audience: product.audience || null,
+            valueProps: strings(product.value_props),
+            positioning: product.positioning || null,
+            proofPoints: strings(product.proof_points),
+          },
+        }
+      : {}),
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

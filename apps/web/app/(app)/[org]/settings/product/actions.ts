@@ -6,6 +6,7 @@ import { canSpend, currentViewer } from "../../../../../lib/data/membership";
 import { fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
 import { parseForm, parseInput, productSchema, urlInputSchema, uuidSchema } from "../../../../../lib/validation";
 import { projectForWriteFor } from "../../../../../lib/data/projects";
+import { suggestionsFromSite } from "@huntloop/db/brief";
 
 /**
  * Product writes — master context §8.
@@ -25,6 +26,9 @@ export interface ProductDraft {
   website: string;
   description: string;
   valueProps: string[];
+  proofPoints: string[];
+  audience: string;
+  positioning: string;
   /** "unconfigured" when no model key is set: a worked example, labelled. */
   source: "live" | "unconfigured";
 }
@@ -46,25 +50,22 @@ export async function draftProductFromWebsiteAction(
   if (!target.ok) return fail(target.error);
   if (!canSpend(await currentViewer(org))) return fail("Your role is read-only, so it cannot run research.");
 
-  const outcome = await research(org, target.value);
+  const outcome = await research(org, target.value, { ownSite: true });
   if (!outcome.ok) return fail(outcome.error);
 
   const u = outcome.result.understanding;
-  const usable = (field: string) => {
-    const f = u.findings.find((x) => x.field === field);
-    return f && f.kind !== "unknown" ? f.value.trim() : "";
-  };
-  const sells = usable("sells");
-  const buyers = usable("buyers");
-  const problem = usable("problem");
+  /* The project brief's own mapping, so the two forms read a site alike. */
+  const site = suggestionsFromSite([...u.findings, ...(u.offer ?? [])]);
+  const lines = (text: string | undefined) => (text ? text.split("\n").filter(Boolean) : []);
   return ok(
     {
       name: u.companyName,
       website: u.url,
-      description: [sells, buyers ? `For ${buyers.charAt(0).toLowerCase()}${buyers.slice(1)}` : ""]
-        .filter(Boolean)
-        .join("\n\n"),
-      valueProps: problem ? [problem] : [],
+      description: site.sells?.value ?? "",
+      valueProps: lines(site.value?.value),
+      proofPoints: lines(site.proof?.value),
+      audience: site.audience?.value ?? "",
+      positioning: site.positioning?.value ?? "",
       source: outcome.result.source,
     },
     outcome.result.source === "live"

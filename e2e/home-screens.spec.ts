@@ -52,7 +52,7 @@ test("the hero's story plays while it is on screen", async ({ page }) => {
   const stage = page.locator("#top .ch-stage");
   await expect(stage).toHaveAttribute("data-run", "");
   /* The card lands and the fit counts up to 92. */
-  await expect(stage.locator(".ch-sc")).toHaveText("92", { timeout: 8000 });
+  await expect(stage.locator("[data-ss-n]")).toHaveText("92", { timeout: 8000 });
 });
 
 test("why trust it: memory says who wrote each note, and a change is tested against a held-back group", async ({ page }) => {

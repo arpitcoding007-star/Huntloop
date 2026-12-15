@@ -752,6 +752,7 @@ Ranked by `lib/needs-you/rank.ts` (pure, unit-tested): base weight per kind × p
 | Gone quiet | Latest touch outbound, stage in assigned/contacted/replied/meeting/proposal, **no active enrollment**, no future next step, ≥ N business days (workspace setting, default 4) |
 | Hot, untouched | HOT, stage before contact, no touch, no enrollment, trigger < 30 days or found < 14 days |
 | No next step | Stage meeting/proposal and no next step |
+| Meeting | A logged meeting, or one booked at least three days ago (or past the date given for it), with no answer yet to "was it worth it?". Not after 30 days. Opens `#meeting-review` on the opportunity → SA `reviewMeetingAction` |
 | Learning | Pending `learning_findings` |
 | Discovery paused | `backlog_state_for_org` saturated (open opportunities ≥ backlog cap) |
 | Sources failing / Old scores | As before (`last_error` set; `last_scored_at` > 90 days) |
@@ -859,6 +860,9 @@ Assign / Enrol / Disagree / Not a fit are one exclusive panel state (opening one
 - Suggested prompt chips (What should I write? · What should I not claim? · What do we actually know? · Prepare me for a meeting · Give me a different angle · Is this still a good opportunity?) → **fill the textarea only** (do not send).
 - Textarea + **Send** (icon) → SA `askAgentAction` → appends user + Huntloop turns; "Not established" box lists unresolved items; each answer has **Based on (n)** disclosure listing cited claims. Read-only role → Send aria-disabled "Your role is read-only…". Errors → FormMessage, draft kept.
 - Endpoint: answer rendered and saved to the conversation (reloads show history).
+
+### 7.1b Matches `/{org}/matches`
+**Reached from:** Discover rail. At most ten uncontacted opportunities of the current project (`getMatches`, ranked by `lib/matches/rank.ts`), each with Fit, Now, Person, Your plans, Your meetings (only those that apply) and What they get. **See the evidence** → the opportunity. **Not a match** (`canWrite`, two clicks) → SA `disqualifyAction` with `not_a_fit`. **Complete / Edit the brief** → Business knowledge. Empty: **Check your searches**, or **Connect your website** while the brief lacks its required parts. Links to Exchange introductions only when `HUNTLOOP_EXCHANGE=on`. Design: `docs/product/project-brief-and-matching.md`.
 
 ### 7.2 Companies `/{org}/companies`
 **Reached from:** Hunt rail, dashboard "Researched"/"Companies known", jump-to. Demo → DemoFigures banner.
@@ -1175,7 +1179,7 @@ How much each AI feature may remember: the workspace's limit (admins) and each p
 
 ### 9.5b Assistant pages `/{org}/assistant/{context|knowledge|preferences|settings}` (screens 60–63)
 - **AI context** `/assistant/context`: what the assistant reads before it answers (the same `WhatItCanSee` shown beside the chat), and what it does not read.
-- **Business knowledge** `/assistant/knowledge`: what you sell and who buys it, as the assistant, scoring and drafts read it. Editing stays on the two existing forms (Product, ICP), linked from here.
+- **Business knowledge** `/assistant/knowledge`: the current project's brief. **Connect and read** / **Read it again** → SA `connectWebsiteAction` (one research run). **Answer a few questions** → SA `briefTurnAction` (at most ten; short answers use no model). **Use a draft from my AI assistant** → copy a request, paste the answer, read by its headings in the browser. **Save the brief** → SA `saveBriefAction` (the project's first product, and project notes `brief.*`). **Draft who buys it** (no profile yet) → SA `draftProfileAction`, then **Create this profile** → `createDraftedProfileAction`. "Worth checking" questions from `challengeIcp` also show on Who buys it.
 - **Preferences & instructions** `/assistant/preferences`: what Huntloop has learned about how you work, plus written standing instructions (`assistant_instructions`, 0087): **Your instructions** (anyone, private to you) and **Workspace instructions** (admins) → **Save** (SA `saveInstructionsAction`; an empty box deletes the instruction). The assistant reads yours first, then the workspace's, then learned preferences.
 - **Assistant settings** `/assistant/settings`: states that the assistant only answers questions today, and the phased policy for write abilities (owner decision O-6). `organizations.assistant_permissions` is not read until the first write ability ships.
 

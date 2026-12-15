@@ -62,6 +62,10 @@ export const CATS = [
 ["Notice when a monitored page changes, and record it on the company","B","E","suite:jobs"],
 ["Pause discovery when the review backlog is full","B","E","suite:jobs"],
 ["Analyze a single company by URL","B","A","an.analyze an.save"],
+["Connect a project's website and fill its brief from it","B","A","suite:web"],
+["Complete the brief by answering questions, or from your own assistant's draft","B","-","suite:web suite:live"],
+["See the companies to talk to next, with what each side gets","B","-","suite:web suite:live"],
+["Be told when a customer profile looks too broad or too early","B","-","suite:web"],
 ]],
 ["Contact Discovery", "Finding the right person and a deliverable address", [
 ["Find people at a company by role","B","DE","onb.7-first-run suite:jobs"],
@@ -132,6 +136,7 @@ export const CATS = [
 ["CRM and Sales Pipeline", "Managing the deal after qualification", [
 ["Save your own filters as named views on Opportunities and Companies","B","-","suite:live"],
 ["Work a ranked daily queue in Needs you","B","-","needs.list"],
+["Say whether a meeting happened and was worth it","B","-","suite:web suite:live"],
 ["Work Needs you from the keyboard","B","-","suite:web"],
 ["Snooze items and bring them back","B","-","needs.snooze"],
 ["Log calls, meetings and LinkedIn touches","B","-","opp.log needs.touch"],

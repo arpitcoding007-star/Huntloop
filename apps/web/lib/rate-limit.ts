@@ -144,6 +144,8 @@ const LIMITS: Partial<Record<LimitedAction, Limit>> = {
      stays far inside these; a loop does not. */
   intake_classify: { perUser: 20, perOrg: 120, windowSeconds: 3600 },
   intake_turn: { perUser: 120, perOrg: 600, windowSeconds: 3600 },
+  /* The project brief's questions: at most ten a run (`MAX_BRIEF_TURNS`). */
+  brief_turn: { perUser: 60, perOrg: 300, windowSeconds: 3600 },
   /* One page per listing being written. Also bounds what the fetcher can be
      pointed at from a form. */
   read_supply_page: { perUser: 10, perOrg: 40, windowSeconds: 3600 },

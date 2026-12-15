@@ -162,6 +162,9 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "whats-new", path: "/whats-new", label: "What’s new", section: "home" },
 
   // ── Discover (was Hunt, plus Sources from Company)
+  /* The few to start with, for the project being worked in: a ranked view of
+     Opportunities, the brief and past meetings, not a second list. */
+  { id: "matches", path: "/matches", label: "Matches", section: "discover", icon: "handshake" },
   { id: "opportunities", path: "/opportunities", label: "Opportunities", section: "discover", icon: "flame" },
   { id: "opportunities.detail", path: "/opportunities/[id]", label: "Opportunity", section: "discover", parent: "opportunities" },
   { id: "companies", path: "/companies", label: "Companies", section: "discover", icon: "building-2" },
@@ -276,7 +279,7 @@ export const SECTIONS: readonly SectionDef[] = [
     description: "Find the companies worth pursuing.",
     icon: "compass",
     placement: "rail",
-    items: ["opportunities", "companies", "analyze", "imports", "sources"],
+    items: ["opportunities", "matches", "companies", "analyze", "imports", "sources"],
   },
   {
     id: "contacts",

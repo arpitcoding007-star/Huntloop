@@ -34,6 +34,21 @@ export const RESEARCH_FIELDS = [
 
 export type ResearchField = (typeof RESEARCH_FIELDS)[number];
 
+/**
+ * Four further questions, asked only when the site is the reader's own
+ * company: they fill the project brief. A prospect is not asked about, so the
+ * research job costs what it did.
+ */
+export const OWN_SITE_FIELDS = ["offerings", "value", "positioning", "proof"] as const;
+export type OwnSiteField = (typeof OWN_SITE_FIELDS)[number];
+
+const OWN_SITE_LABELS: Record<OwnSiteField, string> = {
+  offerings: "Products and services",
+  value: "Why customers buy",
+  positioning: "How you differ",
+  proof: "Proof on the site",
+};
+
 /** Labels the onboarding review step renders. Kept beside the field union so
  *  adding a field without labelling it is a type error, not a blank heading. */
 export const FIELD_LABELS: Record<ResearchField, string> = {
@@ -59,7 +74,11 @@ export interface CompanyUnderstanding {
   canonicalDomain: string;
   companyName: string;
   findings: ResearchFinding[];
+  /** The own-site answers. Present only when they were asked for. */
+  offer?: OfferFinding[];
 }
+
+export type OfferFinding = Omit<ResearchFinding, "field"> & { field: OwnSiteField };
 
 export interface ResearchCompanyInput {
   /** Whatever the user typed. Normalised before use. */
@@ -71,6 +90,8 @@ export interface ResearchCompanyInput {
    * company's domains are dropped: the input may only carry its own site.
    */
   pages?: ResearchPage[];
+  /** The site is the person's own company: ask the four offer questions too. */
+  ownSite?: boolean;
 }
 
 export interface ResearchPage {
@@ -127,6 +148,15 @@ Answer exactly these five questions, once each:
   problem         The problem their product removes for a buyer.
   trigger         What tends to make a buyer need this now.
 
+When the request says the site belongs to the reader's own company, answer
+these four as well, once each, in the same findings list and by the same rules:
+
+  offerings       The named products or services, and what each is for.
+  value           What a customer gets that they did not have before.
+  positioning     What they compare themselves with, and how they say they
+                  differ.
+  proof           Customers, numbers or results the site publishes.
+
 ## The rule that matters most
 
 Every answer carries a kind, and the kinds are not interchangeable:
@@ -160,7 +190,7 @@ For companyName, give the company's own name for itself, not the domain.
 
 const CLAIM_KINDS: ClaimKind[] = ["fact", "inference", "unknown"];
 
-const SCHEMA: Record<string, unknown> = {
+const schemaFor = (input: ResearchCompanyInput): Record<string, unknown> => ({
   type: "object",
   additionalProperties: false,
   required: ["companyName", "findings"],
@@ -173,7 +203,7 @@ const SCHEMA: Record<string, unknown> = {
         additionalProperties: false,
         required: ["field", "kind", "value", "sourceUrl", "confidence"],
         properties: {
-          field: { type: "string", enum: [...RESEARCH_FIELDS] },
+          field: { type: "string", enum: input.ownSite ? [...RESEARCH_FIELDS, ...OWN_SITE_FIELDS] : [...RESEARCH_FIELDS] },
           kind: { type: "string", enum: CLAIM_KINDS },
           value: { type: "string" },
           // Nullable is expressed as anyOf rather than `type: [...]`; the
@@ -186,7 +216,7 @@ const SCHEMA: Record<string, unknown> = {
       },
     },
   },
-};
+});
 
 interface RawFinding {
   field?: unknown;
@@ -199,7 +229,7 @@ interface RawFinding {
 export const researchCompany: LLMTask<ResearchCompanyInput, CompanyUnderstanding> = {
   name: "research_company",
   prompt: PROMPT,
-  schema: SCHEMA,
+  schema: schemaFor,
   // Generous, because adaptive thinking and the response share this budget on
   // Opus 5 and a truncated answer costs a full re-run. Streaming means the
   // ceiling costs nothing when it is not used.
@@ -210,6 +240,7 @@ export const researchCompany: LLMTask<ResearchCompanyInput, CompanyUnderstanding
     const pages = suppliedResearchPages(input);
     return [
       `Research this company: ${url}`,
+      ...(input.ownSite ? ["This is the reader's own company. Answer the four further questions as well."] : []),
       "",
       wrapUntrusted("URL supplied by the user", url),
       ...(pages.length
@@ -251,10 +282,10 @@ export const researchCompany: LLMTask<ResearchCompanyInput, CompanyUnderstanding
       throw new Error("research_company: response carried no findings array.");
     }
 
-    const byField = new Map<ResearchField, ResearchFinding>();
+    const byField = new Map<ResearchField | OwnSiteField, ResearchFinding | OfferFinding>();
     for (const item of raw.findings as RawFinding[]) {
       const field = item.field;
-      if (typeof field !== "string" || !isResearchField(field)) {
+      if (typeof field !== "string" || !(isResearchField(field) || (input.ownSite && isOwnSiteField(field)))) {
         throw new Error(
           `research_company: unexpected field ${JSON.stringify(field)}.`,
         );
@@ -271,9 +302,9 @@ export const researchCompany: LLMTask<ResearchCompanyInput, CompanyUnderstanding
         );
       }
 
-      const finding: ResearchFinding = {
+      const finding = {
         field,
-        label: FIELD_LABELS[field],
+        label: isResearchField(field) ? FIELD_LABELS[field] : OWN_SITE_LABELS[field as OwnSiteField],
         kind: kind as ClaimKind,
         value: typeof item.value === "string" ? item.value.trim() : "",
         sourceUrl: typeof item.sourceUrl === "string" && item.sourceUrl.trim()
@@ -284,7 +315,7 @@ export const researchCompany: LLMTask<ResearchCompanyInput, CompanyUnderstanding
           ["high", "medium", "low"].includes(item.confidence)
             ? (item.confidence as Confidence)
             : null,
-      };
+      } as ResearchFinding | OfferFinding;
 
       /* AI-002b: the fetch tool is restricted to the company's own domains,
          so a "fact" citing anywhere else cites a page that was never read —
@@ -333,10 +364,19 @@ export const researchCompany: LLMTask<ResearchCompanyInput, CompanyUnderstanding
       canonicalDomain,
       companyName,
       // Fixed order, so the review screen does not reshuffle between runs.
-      findings: RESEARCH_FIELDS.map((f) => byField.get(f)!),
+      findings: RESEARCH_FIELDS.map((f) => byField.get(f) as ResearchFinding),
+      /* An offer question left unanswered is left out, not refused: the brief
+         asks the person about every topic the site did not settle. */
+      ...(input.ownSite
+        ? { offer: OWN_SITE_FIELDS.map((f) => byField.get(f) as OfferFinding | undefined).filter((f) => f !== undefined) }
+        : {}),
     };
   },
 };
+
+function isOwnSiteField(value: string): value is OwnSiteField {
+  return (OWN_SITE_FIELDS as readonly string[]).includes(value);
+}
 
 function isResearchField(value: string): value is ResearchField {
   return (RESEARCH_FIELDS as readonly string[]).includes(value);

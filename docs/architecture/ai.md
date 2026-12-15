@@ -39,7 +39,7 @@ the user never wrote. `parse` re-checks it anyway. The schema turns a failed
 run into an impossible one, which is the difference between catching the error
 and paying for it.
 
-## The twelve tasks and their routing
+## The tasks and their routing
 
 | Task | Model | Effort | Why this route |
 |---|---|---|---|
@@ -53,6 +53,7 @@ and paying for it.
 | `explain_why_now` | Opus 5 | medium | |
 | `personalize_message` | Opus 5 | medium | The customer-visible artifact. A bad opener burns the prospect permanently |
 | `sales_agent` | Opus 5 | medium | |
+| `brief_turn` | Sonnet 5.5 | low | One question about one topic, checked by code, with a person waiting |
 | `extract_signals` | Haiku 4.5 | medium | Deterministic extraction into a normalised event |
 | `classify_reply` | Haiku 4.5 | low | Short input, fixed label set, high volume |
 

@@ -11,6 +11,9 @@ import {
   type IntakeTurnInput,
   type IntakeTurnOutput,
   type LLMTask,
+  briefTurn,
+  type BriefTurnInput,
+  type BriefTurnOutput,
   readSupplyPage,
   type ReadSupplyPageInput,
   type ReadSupplyPageOutput,
@@ -34,7 +37,7 @@ export type IntakeAi<T> = { ok: true; live: true; output: T } | { ok: true; live
 
 async function run<I, O>(
   orgSlug: string,
-  name: "intake_classify" | "intake_turn" | "read_supply_page",
+  name: "intake_classify" | "intake_turn" | "read_supply_page" | "brief_turn",
   task: LLMTask<I, O>,
   input: I,
   refusedMessage: string,
@@ -111,4 +114,9 @@ export function turn(orgSlug: string, input: IntakeTurnInput): Promise<IntakeAi<
     input,
     "The model declined that answer. You can fill in the rest in the form below.",
   );
+}
+
+/** One turn about the person's own business (`@huntloop/db/brief` decides what is asked). */
+export function askBrief(orgSlug: string, input: BriefTurnInput): Promise<IntakeAi<BriefTurnOutput>> {
+  return run(orgSlug, "brief_turn", briefTurn, input, "The model declined that answer. You can type it into the brief below.");
 }

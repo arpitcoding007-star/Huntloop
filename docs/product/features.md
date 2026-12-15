@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-297 capabilities.
+302 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 254 |
+| Built and tested | 259 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
@@ -124,6 +124,10 @@ Finding companies that match.
 | Notice when a monitored page changes, and record it on the company | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Pause discovery when the review backlog is full | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Analyze a single company by URL | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Connect a project's website and fill its brief from it | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Complete the brief by answering questions, or from your own assistant's draft | Built and tested |  |  |
+| See the companies to talk to next, with what each side gets | Built and tested |  |  |
+| Be told when a customer profile looks too broad or too early | Built and tested |  |  |
 
 ## Contact Discovery
 
@@ -224,6 +228,7 @@ Managing the deal after qualification.
 |---|---|---|---|
 | Save your own filters as named views on Opportunities and Companies | Built and tested |  |  |
 | Work a ranked daily queue in Needs you | Built and tested |  |  |
+| Say whether a meeting happened and was worth it | Built and tested |  |  |
 | Work Needs you from the keyboard | Built and tested |  |  |
 | Snooze items and bring them back | Built and tested |  |  |
 | Log calls, meetings and LinkedIn touches | Built and tested |  |  |

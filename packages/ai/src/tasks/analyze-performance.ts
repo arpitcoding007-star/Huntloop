@@ -85,6 +85,9 @@ export interface OutcomeRecord {
   triggerAgeDays: number | null;
   industry: string | null;
   employeeCount: number | null;
+  /** For a meeting: what the person said about it afterwards, and why. */
+  meetingWorth?: "yes" | "partly" | "no" | "not_held" | null;
+  meetingNote?: string | null;
 }
 
 /** A place a person disagreed with the product, or rated it. */
@@ -276,6 +279,11 @@ Patterns that connect something Huntloop *decided* to something that then
 *happened*. The decisions are the priority it assigned, the score it gave, the
 source a company came from, and the places a person overrode or rated the
 output. The outcomes are replies, meetings, proposals, wins and losses.
+
+A meeting may carry worth_it: what the person said afterwards. A meeting marked
+no or not_held is not a success, however good its score was, and a pattern in
+which companies' meetings were worth it is worth more than one in which
+companies agreed to meet. An unmarked meeting is unknown, not good.
 
 The useful shape is always the same: "opportunities with property X converted
 at a visibly different rate to the rest, and here are the ones I mean."
@@ -523,7 +531,9 @@ export const analyzePerformance: LLMTask<AnalyzeInput, PerformanceAnalysis> = {
               `huntloop_said=${o.priority ?? "?"}/${o.modelScore ?? "?"} ` +
               `source=${o.sourceId ?? "none"}${o.sourceName ? ` "${o.sourceName}"` : ""} ` +
               `industry=${o.industry ?? "?"} headcount=${o.employeeCount ?? "?"} ` +
-              `trigger_age_days=${o.triggerAgeDays ?? "?"}`,
+              `trigger_age_days=${o.triggerAgeDays ?? "?"}` +
+              (o.meetingWorth ? ` worth_it=${o.meetingWorth}` : "") +
+              (o.meetingNote ? ` note="${o.meetingNote.replace(/\s+/g, " ").replace(/"/g, "'").slice(0, 300)}"` : ""),
           )
           .join("\n")
       : "  (nothing recorded)";

@@ -74,9 +74,10 @@ For every candidate:
    item of THAT candidate which shows the offering meets it, or null when none
    of its evidence does. An offering's own title or description is not
    evidence. Never cite another candidate's evidence.
-2. reason — one sentence, at most 200 characters, on why this offering fits
-   or falls short of the request, using only the text given. Say plainly what
-   is not known. Do not invent prices, stock, certifications or locations.
+2. reason — one sentence, at most 200 characters, on what each side gets if
+   they talk: what the buyer gets from this offering, and why the request
+   suits this supplier. When it falls short, say where instead. Use only the
+   text given, and say plainly what is not known. Do not invent prices, stock, certifications or locations.
 
 Return every candidate exactly once.
 

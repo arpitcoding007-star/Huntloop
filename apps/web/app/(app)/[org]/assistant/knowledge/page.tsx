@@ -1,111 +1,95 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Note, PageHeader } from "@huntloop/ui";
+import { Badge, Card, CardBody, CardHeader, PageHeader } from "@huntloop/ui";
+import { challengeIcp } from "@huntloop/db/icp-challenge";
+import { getProjectBrief } from "../../../../../lib/data/brief";
 import { listIcps } from "../../../../../lib/data/icp";
-import { currentViewer } from "../../../../../lib/data/membership";
-import { listProducts } from "../../../../../lib/data/product";
+import { canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
 import { DemoFigures } from "../../DemoFigures";
+import { IcpChallenges } from "../../settings/icp/IcpChallenges";
+import { BriefWorkspace } from "./BriefWorkspace";
+import { DraftProfile, ProfileFacts } from "./DraftProfile";
 
 /**
- * Learn → AI Assistant → Business knowledge (redesign, screen 60).
+ * Learn → AI Assistant → Business knowledge: the current project's brief.
  *
- * What you sell and who buys it, summarised as the assistant and every draft
- * read it. Editing stays on the two existing forms (What you sell, Who buys
- * it), now filed under this page, so there is one editor for each.
+ * What the assistant, scoring, matches and every draft start from. The website
+ * reading, the conversation and a pasted draft all fill the one form here. It
+ * adds no store: what you sell is the project's product (edited in full under
+ * What you sell), the rest are project notes (listed under Memory), and who
+ * buys it is the customer profile.
  */
 export default async function BusinessKnowledgePage({ params }: { params: Promise<{ org: string }> }) {
   const { org } = await params;
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data: products, source }, { data: icps }] = await Promise.all([listProducts(org), listIcps(org)]);
+  const [{ data: brief, source }, { data: icps }] = await Promise.all([getProjectBrief(org), listIcps(org)]);
+  const write = canWrite(viewer);
+  const business = {
+    proofPoints: (brief.values.proof ?? "").split("\n").filter(Boolean),
+    otherSide: brief.values.other_side ?? null,
+  };
+  const active = icps.find((i) => i.isActive) ?? icps[0];
 
   return (
     <div className="hl-page max-w-[880px]">
       <PageHeader
         title="Business knowledge"
-        description="What you sell and who buys it. The assistant, scoring and every draft start from this."
+        description={`What Huntloop knows about ${brief.projectName}. Scoring, matches, drafts and the assistant start from this, and only work in this project reads it.`}
       />
       <div className="mt-section space-y-stack">
         {source !== "live" && <DemoFigures what="This is an example company's knowledge, not yours." />}
 
-        <section aria-labelledby="sell" className="rounded-lg border border-line-subtle bg-surface">
-          <header className="flex items-center justify-between gap-2 border-b border-line-subtle px-4 py-3">
-            <h2 id="sell" className="text-ui font-semibold text-fg">What you sell</h2>
-            <Link href={`/${org}/settings/product`} className="hl-focusable rounded-sm text-ui text-brand-text hover:underline">
-              Edit
-            </Link>
-          </header>
-          {products.length === 0 ? (
-            <div className="p-4">
-              <Note>
-                Nothing yet. Add your website and Huntloop drafts this for you to check.
-              </Note>
-            </div>
-          ) : (
-            <ul>
-              {products.map((p) => (
-                <li key={p.id} className="px-4 py-3">
-                  <p className="text-ui font-medium text-fg">{p.name}</p>
-                  {p.description && <p className="mt-0.5 text-ui text-fg-secondary">{p.description}</p>}
-                  {p.valueProps.length > 0 && (
-                    <ul className="mt-2 list-disc space-y-0.5 pl-5 text-caption text-fg-secondary">
-                      {p.valueProps.slice(0, 4).map((v) => (
-                        <li key={v}>{v}</li>
-                      ))}
-                    </ul>
-                  )}
-                  <p className="mt-2 text-caption text-fg-muted">
-                    {p.proofPoints.length} proof point{p.proofPoints.length === 1 ? "" : "s"}
-                    {p.updatedAt ? ` · updated ${p.updatedAt.slice(0, 10)}` : ""}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        {/* A new reading or a switch of project starts the form again. */}
+        <BriefWorkspace key={`${brief.projectId}:${brief.website?.readAt}`} org={org} brief={brief} canWrite={write} />
 
-        <section aria-labelledby="buys" className="rounded-lg border border-line-subtle bg-surface">
-          <header className="flex items-center justify-between gap-2 border-b border-line-subtle px-4 py-3">
-            <h2 id="buys" className="text-ui font-semibold text-fg">Who buys it</h2>
-            <Link href={`/${org}/settings/icp`} className="hl-focusable rounded-sm text-ui text-brand-text hover:underline">
-              Edit
+        {brief.productCount > 1 && (
+          <p className="text-caption text-fg-muted">
+            This project has {brief.productCount} products. The brief describes the first; the others are under{" "}
+            <Link href={`/${org}/settings/product`} className="text-brand-text underline underline-offset-2">
+              What you sell
             </Link>
-          </header>
-          {icps.length === 0 ? (
-            <div className="p-4">
-              <Note>No customer profile yet. Huntloop suggests one from what you sell.</Note>
-            </div>
-          ) : (
-            <ul>
-              {icps.map((i) => (
-                <li key={i.id} className="px-4 py-3">
-                  <p className="flex items-center gap-2 text-ui font-medium text-fg">
-                    {i.name}
-                    {!i.isActive && <Badge size="sm">Paused</Badge>}
-                  </p>
-                  <dl className="mt-1 grid gap-x-4 gap-y-0.5 text-caption @2xl:grid-cols-[auto_1fr]">
-                    {[
-                      ["Industries", i.segments],
-                      ["Size", i.sizes],
-                      ["Regions", i.regions],
-                      ["Buying signals", i.triggers],
-                      ["Roles", i.personas.map((p) => p.name).filter(Boolean)],
-                    ]
-                      .filter(([, v]) => (v as string[]).length > 0)
-                      .map(([k, v]) => (
-                        <div key={k as string} className="contents">
-                          <dt className="text-fg-muted">{k as string}</dt>
-                          <dd className="text-fg-secondary">{(v as string[]).join(", ")}</dd>
-                        </div>
-                      ))}
-                  </dl>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+            .
+          </p>
+        )}
+
+        <Card id="buyers">
+          <CardHeader
+            title="Who buys it"
+            description="The customer profile every company is judged against."
+            actions={
+              icps.length > 0 ? (
+                <Link href={`/${org}/settings/icp`} className="hl-focusable rounded-sm text-ui text-brand-text hover:underline">
+                  Edit
+                </Link>
+              ) : undefined
+            }
+          />
+          <CardBody className="space-y-4">
+            {icps.length === 0 ? (
+              write ? (
+                <DraftProfile org={org} business={business} />
+              ) : (
+                <p className="text-ui text-fg-secondary">No customer profile in this project yet.</p>
+              )
+            ) : (
+              <ul className="space-y-4">
+                {icps.map((i) => (
+                  <li key={i.id}>
+                    <p className="flex items-center gap-2 text-ui font-medium text-fg">
+                      {i.name}
+                      {!i.isActive && <Badge size="sm">Paused</Badge>}
+                    </p>
+                    <ProfileFacts {...i} roles={i.personas.map((p) => p.name).filter(Boolean)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {active && <IcpChallenges org={org} challenges={challengeIcp({ ...active, industries: active.alsoOnProfile.find((e) => e.label === "Industries")?.values, personas: active.personas.length }, business)} />}
+          </CardBody>
+        </Card>
       </div>
     </div>
   );

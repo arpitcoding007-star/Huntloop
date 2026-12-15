@@ -69,11 +69,14 @@ export { renderMemory, type RunMemory } from "./memory.ts";
 
 export {
   FIELD_LABELS,
+  OWN_SITE_FIELDS,
   RESEARCH_FIELDS,
   researchCompany,
   suppliedResearchPages,
   SUPPLIED_FETCH_MAX_USES,
   type CompanyUnderstanding,
+  type OfferFinding,
+  type OwnSiteField,
   type ResearchCompanyInput,
   type ResearchField,
   type ResearchFinding,
@@ -102,6 +105,7 @@ export {
   SOURCE_KINDS,
   icpElements,
   recommendSources,
+  type IcpOffer,
   type IcpSummary,
   type SourceKind,
   type SourceRecommendation,
@@ -308,6 +312,7 @@ export {
   type IntakeTurnInput,
   type IntakeTurnOutput,
 } from "./tasks/intake-turn.ts";
+export { briefTurn, MAX_BRIEF_ANSWER_CHARS, type BriefTurnInput, type BriefTurnOutput } from "./tasks/brief-turn.ts";
 
 export {
   MAX_EXPLAIN_CANDIDATES,

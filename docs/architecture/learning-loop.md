@@ -69,7 +69,9 @@ it happened. Every score row records:
 
 Results (`outcomes`: reply, positive, meeting, proposal, won, lost,
 disqualified, with a reason category and competitor) link back to the score
-that preceded them. Human feedback is recorded where it happens: priority
+that preceded them. A meeting also carries what the person said about it
+afterwards (held, worth it, why), a `meeting_review` note on `activities`: see
+[the project brief and matches](../product/project-brief-and-matching.md). Human feedback is recorded where it happens: priority
 overrides and ratings (`ai_decisions`), draft edits, redrafts, rejections and
 their notes (`preference_signals`). Cost is in `ai_runs` and the provider
 ledger. Drafts record which notes from memory they used

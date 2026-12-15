@@ -198,7 +198,14 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
       { url: String(company.website || `https://${company.canonical_domain}`), icp: icp.summary, observed, ...(sitePages?.length ? { pages: sitePages } : {}) },
       /* The opportunity row is written from this result, so the account is
          the narrowest subject there is yet. */
-      await memoryForJob(scope, { task: "qualify_opportunity", accountId: company.id ? String(company.id) : null }),
+      /* The profile names the project and product it belongs to, so what was
+         learned about that project (its brief, 0090) reaches the score. */
+      await memoryForJob(scope, {
+        task: "qualify_opportunity",
+        accountId: company.id ? String(company.id) : null,
+        projectId: icp.projectId,
+        productId: icp.productId,
+      }),
     );
     qualification = run.output;
     /* `SCO-01`. A prompt edit moves scores far more often than a model swap
@@ -498,6 +505,8 @@ async function loadIcp(
   id: string;
   /** The snapshot this profile currently stands at, for `SCO-01` provenance. */
   versionId: string | null;
+  projectId: string | null;
+  productId: string | null;
   summary: Parameters<typeof qualifyOpportunity.renderInput>[0]["icp"];
 } | null> {
   const { scope } = ctx;
@@ -505,7 +514,8 @@ async function loadIcp(
   let query = scope
     .select(
       "icps",
-      "id, name, current_version_id, criteria, negative_criteria, products(description, value_props)",
+      "id, name, current_version_id, project_id, product_id, criteria, negative_criteria, " +
+        "products(description, value_props, audience, positioning, proof_points)",
     )
     .is("deleted_at", null);
 
@@ -521,6 +531,8 @@ async function loadIcp(
   return {
     id: String(data.id),
     versionId: data.current_version_id ? String(data.current_version_id) : null,
+    projectId: data.project_id ? String(data.project_id) : null,
+    productId: data.product_id ? String(data.product_id) : null,
     summary: {
       sells: String(product?.description ?? "").trim() || String(data.name ?? ""),
       segments: strings(criteria.segments),
@@ -528,8 +540,22 @@ async function loadIcp(
       regions: strings(criteria.regions),
       triggers: strings(criteria.triggers),
       exclusions: strings(negative.exclusions ?? negative.segments),
+      ...(product
+        ? {
+            offer: {
+              audience: text(product.audience),
+              valueProps: strings(product.value_props),
+              positioning: text(product.positioning),
+              proofPoints: strings(product.proof_points),
+            },
+          }
+        : {}),
     },
   };
+}
+
+function text(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
 /**

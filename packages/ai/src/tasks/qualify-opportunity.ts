@@ -300,7 +300,12 @@ Null is expected and better than a guess; do not restate the profile.
                      addresses.
   currentApproach    How they appear to handle it today.
   potentialGap       What that approach leaves uncovered.
-  potentialUseCase   Where the seller's product would be used first.
+  potentialUseCase   Where the seller's product would be used first, and what
+                     this company would get from a first conversation, bought or
+                     not. When the seller has said what the other side gets,
+                     say what that means for this company. If it would get
+                     nothing you can name, say so in the recommendation: a
+                     meeting only one side wants is not worth asking for.
 
 ## Style
 
@@ -409,6 +414,19 @@ export function briefColumns(brief: QualificationBrief | undefined): Record<stri
   return Object.fromEntries(columns.filter((c): c is [string, string] => Boolean(c[1])));
 }
 
+/** The offer, only the parts that are on file: an empty heading invites a guess. */
+function offerLines(offer: IcpSummary["offer"]): string[] {
+  if (!offer) return [];
+  const bullets = (label: string, values: string[]) =>
+    values.length ? ["", `${label}:`, ...values.slice(0, 8).map((v) => `  - ${v}`)] : [];
+  return [
+    ...(offer.audience ? [`Who it is for: ${offer.audience}`] : []),
+    ...(offer.positioning ? [`How it differs: ${offer.positioning}`] : []),
+    ...bullets("Why customers buy", offer.valueProps),
+    ...bullets("Proof the seller can point to", offer.proofPoints),
+  ];
+}
+
 export const qualifyOpportunity: LLMTask<QualifyInput, Qualification> = {
   name: "qualify_opportunity",
   prompt: PROMPT,
@@ -425,6 +443,7 @@ export const qualifyOpportunity: LLMTask<QualifyInput, Qualification> = {
 
     const icp = [
       `What we sell: ${input.icp.sells || "(not stated)"}`,
+      ...offerLines(input.icp.offer),
       "",
       "Segments:",
       list(input.icp.segments),

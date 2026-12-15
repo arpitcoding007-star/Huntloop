@@ -9,6 +9,7 @@ import { getDiscoveryPreview } from "../../../../../lib/data/discovery-preview";
 import { getIcpProposal } from "../../../../../lib/data/icp-proposal";
 import { ProfileProposal } from "./ProfileProposal";
 import { CriterionOutcomes } from "./CriterionOutcomes";
+import { getProjectBrief } from "../../../../../lib/data/brief";
 import { getIcpOutcomes } from "../../../../../lib/data/icp-outcomes";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
 
@@ -31,13 +32,14 @@ export default async function IcpPage({
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data: icps, source }, { data: products }, searchPreview, proposal, outcomes] =
+  const [{ data: icps, source }, { data: products }, searchPreview, proposal, outcomes, { data: brief }] =
     await Promise.all([
       listIcps(org),
       listProducts(org),
       getDiscoveryPreview(org),
       getIcpProposal(org),
       getIcpOutcomes(org),
+      getProjectBrief(org),
     ]);
 
   return (
@@ -49,6 +51,10 @@ export default async function IcpPage({
         org={org}
         icps={icps}
         products={products}
+        business={{
+          proofPoints: (brief.values.proof ?? "").split("\n").filter(Boolean),
+          otherSide: brief.values.other_side ?? null,
+        }}
         canWrite={canWrite(viewer)}
       />
       {/* Under the editor, because it describes the consequence of what is

@@ -134,7 +134,6 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
     const card = q(".ch-card");
     const score = q("[data-ss-n]");
     const arcs = [...stage.querySelectorAll<SVGElement>("[data-ss-arc]")];
-    const slab = score.closest<HTMLElement>(".ch-slab")!;
     const person = q(".ch-pp");
     const draft = q(".ch-dr");
     const typed = q(".ch-typed");
@@ -214,7 +213,7 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
       card.style.setProperty("--in", String(seg(t, 2.75, 3.1)));
       const s = ease(seg(t, 2.9, 3.7));
       score.textContent = String(Math.round(pick.score * s));
-      for (const a of arcs) a.setAttribute("stroke-dasharray", `${Math.max(0.01, pick.score * s)} 100`);
+      for (const a of arcs) a.style.strokeDasharray = `${Math.max(0.01, pick.score * s)} 100`;
       show(person, seg(t, 3.6, 4.0), 8);
       show(draft, seg(t, 3.8, 4.1), 8);
       const ty = seg(t, 4.1, 6.3);
@@ -285,7 +284,7 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
       stage.removeAttribute("data-ok");
       const left = STORIES[shownStory]!;
       score.textContent = String(left.pick.score);
-      for (const a of arcs) a.setAttribute("stroke-dasharray", `${left.pick.score} 100`);
+      for (const a of arcs) a.style.strokeDasharray = `${left.pick.score} 100`;
       typed.textContent = left.draft;
       status.textContent = "Approved by you · sending";
       plus.textContent = `+${left.points}`;

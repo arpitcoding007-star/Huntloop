@@ -52,6 +52,7 @@ export type TaskName =
   | "infer_preferences"
   | "intake_classify"
   | "intake_turn"
+  | "brief_turn"
   | "explain_match"
   | "read_supply_page";
 
@@ -120,6 +121,9 @@ export const ROUTES: Record<TaskName, Route> = {
      the code, not the model, decides what is still required and when to
      stop (intake.ts), so the judgement here is phrasing. Mid-tier, low. */
   intake_turn: { model: MODELS.sonnet, effort: "low" },
+  /* The project brief's conversation: the same job as `intake_turn` about the
+     person's own business, and as latency-bound. */
+  brief_turn: { model: MODELS.sonnet, effort: "low" },
   /* Exchange matching (DN-44): judge up to twenty candidates' published
      evidence against the buyer's must-haves, citing from a closed set, and
      write one reason each. Reading comprehension over short texts; the

@@ -35,6 +35,7 @@ export const WORKSPACE_SECTIONS = [
   "inbox",
   "intelligence",
   "learn",
+  "matches",
   "memory",
   "needs-you",
   "opportunities",

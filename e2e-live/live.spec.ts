@@ -1104,3 +1104,79 @@ test("a person makes a list, adds someone from their page, takes them off and de
   expect((await sql<{ n: number }>(`select count(*)::int as n from lists where org_id = $1 and kind = 'static' and deleted_at is not null`, [org]))[0]!.n).toBe(1);
   await clean("people lists");
 });
+
+test("the brief is saved to the project, steers its matches, and learns from how a meeting went", async ({ page, context }) => {
+  const boss = await person("brief");
+  const slug = `brief-${stamp}`;
+  const org = await workspace(boss, slug);
+  await signIn(context, boss);
+  const main = page.getByRole("main");
+
+  /* A draft from the person's own assistant fills the form; saving is theirs. */
+  await page.goto(`/${slug}/assistant/knowledge`);
+  await main.getByRole("button", { name: "Use a draft from my AI assistant" }).click();
+  await main
+    .getByLabel("Your assistant's draft")
+    .fill("## What you sell\nRotas for clinics\n\n## What the other side gets\nA staffing benchmark\n\n## Proof you can point to\n- 40 clinics\n- 2 studies\n\n## What's coming up\nOpening in Portugal in March");
+  await main.getByRole("button", { name: "Fill in the brief" }).click();
+  await expect(main.getByLabel("What you sell")).toHaveValue("Rotas for clinics");
+  expect(await sql(`select 1 from products where org_id = $1`, [org])).toHaveLength(0);
+  await main.getByRole("button", { name: "Save the brief" }).click();
+  await expect(main.getByText("Brief saved.", { exact: false })).toBeVisible();
+  const [product] = await sql<{ description: string; proof_points: string[]; project_id: string }>(`select description, proof_points, project_id from products where org_id = $1`, [org]);
+  expect(product).toMatchObject({ description: "Rotas for clinics", proof_points: ["40 clinics", "2 studies"] });
+  const notes = () => sql<{ key: string; content: string; scope: string; scope_id: string }>(`select key, content, scope, scope_id from memories where org_id = $1 and key like 'brief.%' and deleted_at is null order by key`, [org]);
+  expect((await notes()).map((n) => n.key)).toEqual(["brief.coming_up", "brief.other_side"]);
+  for (const n of await notes()) expect(n).toMatchObject({ scope: "project", scope_id: product!.project_id });
+
+  /* Saving again updates the same notes, and an emptied topic is forgotten. */
+  await page.reload();
+  /* Interactive, not only drawn: an edit made mid-hydration is React's to undo. */
+  await page.waitForLoadState("networkidle");
+  await expect(main.getByLabel("What the other side gets")).toHaveValue("A staffing benchmark");
+  await main.getByLabel("What the other side gets").fill("");
+  await expect(main.getByLabel("What the other side gets")).toHaveValue("");
+  await main.getByLabel("What's coming up").fill("Opening in Portugal in April");
+  await main.getByRole("button", { name: "Save the brief" }).click();
+  await expect(main.getByText("Brief saved.", { exact: false })).toBeVisible();
+  expect(await notes()).toMatchObject([{ key: "brief.coming_up", content: expect.stringContaining("April") }]);
+
+  /* Matches: only companies nobody has contacted, the plans counted. */
+  const opp = async (name: string, country: string, status: string) => {
+    const [c] = await sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name, industry, country) values ($1, $2, $3, 'Clinics', $4) returning id`, [org, `${name.toLowerCase()}.${stamp}.test`, name, country]);
+    const [o] = await sql<{ id: string }>(`insert into opportunities (org_id, company_id, priority, priority_reason, status, project_id) values ($1, $2, 'warm', 'synthetic', $3::opportunity_status, $4) returning id`, [org, c!.id, status, product!.project_id]);
+    return o!.id;
+  };
+  await opp("Alpha", "Spain", "qualified");
+  await opp("Bravo", "Portugal", "qualified");
+  const met = await opp("Charlie", "Portugal", "meeting");
+  await page.goto(`/${slug}/matches`);
+  await expect(main.getByRole("article")).toHaveCount(2);
+  await expect(main.getByRole("article").first()).toContainText("Touches what you said is coming up: portugal.");
+  await expect(main.getByText("Charlie")).toHaveCount(0);
+
+  /* A meeting booked four days ago is asked about, once, where it belongs. */
+  await sql(`insert into outcomes (org_id, opportunity_id, kind, occurred_at) values ($1, $2, 'meeting', now() - interval '4 days')`, [org, met]);
+  await page.goto(`/${slug}/needs-you?filter=everyone`);
+  await expect(main.getByText("The meeting should have taken place by now.", { exact: false })).toBeVisible();
+  await page.goto(`/${slug}/opportunities/${met}`);
+  const ask = page.locator("#meeting-review");
+  await ask.getByRole("button", { name: "Yes, we met" }).click();
+  await ask.getByRole("button", { name: "Partly" }).click();
+  await ask.getByLabel("What was missing?").fill("No budget holder");
+  await ask.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(ask).toHaveCount(0);
+  const [answer] = await sql<{ payload: unknown; body: string }>(`select payload, body from activities where org_id = $1 and opportunity_id = $2 and payload ? 'meeting_review'`, [org, met]);
+  expect(answer).toMatchObject({ payload: { meeting_review: { held: true, worth: "partly" } }, body: "No budget holder" });
+  await page.goto(`/${slug}/needs-you?filter=everyone`);
+  await expect(main.getByText("The meeting should have taken place by now.", { exact: false })).toHaveCount(0);
+
+  /* Two good meetings with clinics lift the other clinics, and say so. */
+  await sql(`insert into activities (org_id, opportunity_id, company_id, kind, channel, direction, actor_type, actor_id, occurred_at, summary, payload, origin) select $1, o.id, o.company_id, 'note', 'other', 'internal', 'user', $3, now(), 'Met', '{"meeting_review": {"held": true, "worth": "yes"}}', 'manual' from opportunities o, generate_series(1, 2) where o.id = $2`, [org, met, boss.id]);
+  await page.goto(`/${slug}/matches`);
+  await expect(main.getByText("2 of your 2 meetings in Clinics were worth it.").first()).toBeVisible();
+  await main.getByRole("button", { name: "Alpha is not a match" }).click();
+  await main.getByRole("button", { name: "Not a match", exact: true }).click();
+  await expect(main.getByRole("article")).toHaveCount(1);
+  await clean("brief, matches and meeting review");
+});
