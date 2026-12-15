@@ -9,7 +9,10 @@ import { isExchangeEnabled } from "../../../../lib/exchange/flag";
 import type { MatchReason } from "../../../../lib/matches/rank";
 import { routeMetadata } from "../../../../lib/navigation/registry";
 import { DemoFigures } from "../DemoFigures";
+import { listCampaignTargets } from "../../../../lib/data/outreach";
+import { getDepth, getWaiting } from "../../../../lib/data/waiting";
 import { NotAMatch } from "./NotAMatch";
+import { WaitingList } from "./WaitingList";
 
 /**
  * Discover → Matches: the few companies to start with, for this project.
@@ -32,7 +35,12 @@ export default async function MatchesPage({ params }: { params: Promise<{ org: s
   const { org } = await params;
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
-  const { data, source } = await getMatches(org);
+  const [{ data, source }, { data: waiting }, { data: depth }, { data: campaigns }] = await Promise.all([
+    getMatches(org),
+    getWaiting(org),
+    getDepth(org),
+    listCampaignTargets(org),
+  ]);
   const { matches, considered, brief } = data;
   const gaps = briefGaps(brief.values);
   const write = canWrite(viewer);
@@ -75,7 +83,7 @@ export default async function MatchesPage({ params }: { params: Promise<{ org: s
           </CardBody>
         </Card>
 
-        {matches.length === 0 ? (
+        {matches.length === 0 && waiting.companies.length > 0 ? null : matches.length === 0 ? (
           <EmptyState
             preview="cards"
             icon={Handshake}
@@ -147,6 +155,10 @@ export default async function MatchesPage({ params }: { params: Promise<{ org: s
               </li>
             ))}
           </ol>
+        )}
+
+        {waiting.companies.length > 0 && (
+          <WaitingList org={org} waiting={waiting} campaigns={campaigns} cost={depth.cost} live={source === "live"} canWrite={write} />
         )}
 
         <p className="text-caption text-fg-muted">

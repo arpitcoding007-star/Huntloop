@@ -53,8 +53,10 @@ import {
 } from "@huntloop/providers";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { isExcluded, parseIcp, type Icp } from "@huntloop/db/icp";
+import { fitCompany } from "@huntloop/db/fit";
 import type { DiscoveryFilters } from "@huntloop/db/discovery";
 import { enqueue } from "../queue.ts";
+import { enoughWaiting, handOffBest, searchContext, waitingCompanies, type HandOff } from "../shortlist.ts";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -70,21 +72,16 @@ import type { JobContext, JobOutcome } from "../registry.ts";
 const DEFAULT_MAX_PAGES = 5;
 const PAGE_SIZE = 25;
 
-/**
- * How many companies one run will hand to research and scoring.
- *
- * Separate from the page cap, and lower. Finding a company is cheap; a model
- * call about it is not, and a run that discovered 500 companies and enqueued
- * 500 research jobs would put a four-figure model bill in a queue nobody
- * approved. The rest are still created as rows — they are real companies, and
- * a person can promote them — they simply do not trigger paid work on their
- * own.
- */
-const MAX_AUTO_RESEARCH = 25;
+/** New companies one run prepares (duplicates, homepage facts). The rest wait for a person or a later run. */
+const MAX_FOLLOW_THROUGH = 125;
 
 export interface DiscoverPayload {
   queryId: string;
   runId?: string;
+  /** Read fewer pages than the search allows. Setup reads one, inside a request. */
+  maxPages?: number;
+  /** False: find only. The caller decides what is read (`first-run.ts`). */
+  handOff?: boolean;
 }
 
 export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
@@ -112,7 +109,8 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
   }
 
   const filters = query.filters as DiscoveryFilters;
-  const maxPages = Number(query.max_pages ?? DEFAULT_MAX_PAGES);
+  const asked = Number(payload.maxPages);
+  const maxPages = Math.min(Number(query.max_pages ?? DEFAULT_MAX_PAGES), Number.isInteger(asked) && asked > 0 ? asked : Infinity);
   const creditBudget = Number(query.credit_budget ?? 100);
 
   /* ── The ICP, for exclusions ─────────────────────────────────────────
@@ -143,11 +141,32 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
     }
   }
 
+  /* ── What we already have, first ──────────────────────────────────────
+     Companies found earlier, imported, or found for another profile are
+     waiting for a verdict. With days of reading in hand, paying for more
+     pages only lengthens the queue, so today's reads are taken from it. */
+  const last = await lastRun(scope, queryId);
+  const context = payload.handOff === false ? null : await searchContext(scope, query.icp_id ? String(query.icp_id) : null);
+  if (context && !payload.runId) {
+    const waiting = (await waitingCompanies(scope, context, ctx.now)).filter((c) => c.fit.band !== "unlikely").length;
+    if (enoughWaiting(context.depth, waiting)) {
+      const handed = await handOffBest(scope, context, ctx.now);
+      return { ok: true, result: { searched: false, why: "enough companies are already waiting", created: 0, pages: 0, credits: 0, ...handed } };
+    }
+  }
+
+  /* Read to the end recently: the same pages would be bought again to find
+     out that nothing is new. Checked once a week, in case something is. */
+  if (!payload.runId && last?.status === "succeeded" && ctx.now.getTime() - Date.parse(last.created_at) < RECHECK_MS) {
+    const handed = context ? await handOffBest(scope, context, ctx.now) : null;
+    return { ok: true, result: { searched: false, why: "every match was read within the week", created: 0, pages: 0, credits: 0, ...(handed ?? {}) } };
+  }
+
   /* ── The run ─────────────────────────────────────────────────────────
      Resumed when the payload names one — a retry after a crash — and created
      otherwise. Resuming rather than starting fresh is what makes a retry cost
      only the pages it has not read. */
-  const run = await openRun(scope, queryId, String(payload.runId ?? "") || null);
+  const run = await openRun(scope, queryId, String(payload.runId ?? "") || null, last);
   if (!run) {
     /* The unique index refused: a run is already live for this query. Not a
        failure; the work is already happening. */
@@ -167,7 +186,7 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
   let stopReason: string | null = null;
   let status = "succeeded";
   let error: string | null = null;
-  const created: string[] = [];
+  let created = 0;
 
   try {
     while (pages < maxPages) {
@@ -207,9 +226,7 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
           icp,
           icpId: query.icp_id ? String(query.icp_id) : null,
         });
-        if (outcome === "new" && created.length < MAX_AUTO_RESEARCH) {
-          created.push(company.providerId);
-        }
+        if (outcome === "new") created++;
       }
 
       cursor = result.data.cursor;
@@ -271,7 +288,7 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
      They pass the same exclusions and dedup, and the research chain below
      reads each one on its own site before anything is claimed about it. */
   let webSearch: { found: number; error: string | null } | null = null;
-  const semantic = run.pages_fetched === 0 && providerFor("web.search") ? semanticQuery(filters) : null;
+  const semantic = run.pages_fetched === 0 && !run.page_cursor && providerFor("web.search") ? semanticQuery(filters) : null;
   if (semantic) {
     try {
       const result = await searchWeb(
@@ -293,6 +310,7 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
         });
         if (outcome === "new") found++;
       }
+      created += found;
       webSearch = { found, error: null };
     } catch (e) {
       webSearch = {
@@ -312,6 +330,8 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
   });
 
   /* ── Hand off ────────────────────────────────────────────────────────
+     Duplicates and free homepage facts for what is new; then the best of
+     everything waiting, up to the depth's allowance (`shortlist.ts`).
      Research, not scoring. `research_company` gathers the evidence and
      enqueues `score_opportunity` itself, so the pipeline stays one chain
      rather than two things racing to write the same opportunity. */
@@ -320,20 +340,9 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
     .eq("run_id", run.id)
     .eq("outcome", "new")
     .not("company_id", "is", null)
-    .limit(MAX_AUTO_RESEARCH);
+    .limit(MAX_FOLLOW_THROUGH);
 
-  let enqueued = 0;
   for (const row of (newCompanies ?? []) as Array<{ company_id: string }>) {
-    const { created: didCreate } = await enqueue({
-      orgId: scope.orgId,
-      name: "research_company",
-      payload: { companyId: row.company_id, icpId: query.icp_id ?? null },
-      /* Keyed on the company rather than the run: the same company found by
-         two searches should be researched once. */
-      idempotencyKey: `research:${scope.orgId}:${row.company_id}`,
-    });
-    if (didCreate) enqueued++;
-
     /* Phase 0.2: the fuzzy second pass for duplicates the exact resolution
        at insert could not see. It only ever proposes, except on a fact
        (provider id or exact domain) — see `resolve_entity`. */
@@ -353,6 +362,8 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
     });
   }
 
+  const handed: HandOff | null = context ? await handOffBest(scope, context, ctx.now) : null;
+
   return {
     ok: status !== "failed",
     ...(status === "failed"
@@ -361,10 +372,12 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
           result: {
             status,
             stopReason,
+            searched: true,
+            created,
             pages,
             credits,
             total,
-            researchEnqueued: enqueued,
+            ...(handed ?? {}),
             ...(error ? { refusal: error } : {}),
             ...(webSearch ? { webSearch } : {}),
           },
@@ -424,6 +437,28 @@ export function webResultCompany(hit: WebResult): ProviderCompany | null {
   };
 }
 
+/** How long a search that reached the end waits before it looks again. */
+const RECHECK_MS = 7 * 24 * 3600_000;
+
+interface LastRun {
+  status: string;
+  page_cursor: string | null;
+  total_available: number | null;
+  created_at: string;
+}
+
+/** The newest run that read anything: where the next one carries on from. */
+async function lastRun(scope: OrgScope, queryId: string): Promise<LastRun | null> {
+  const { data } = await scope
+    .select("discovery_runs", "status, page_cursor, total_available, created_at")
+    .eq("query_id", queryId)
+    .in("status", ["succeeded", "partial"])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (data as LastRun | null) ?? null;
+}
+
 interface OpenRun {
   id: string;
   page_cursor: string | null;
@@ -440,7 +475,7 @@ interface OpenRun {
  * null rather than throwing is how the handler reports "already in progress"
  * instead of failing and retrying into the same conflict.
  */
-async function openRun(scope: OrgScope, queryId: string, runId: string | null): Promise<OpenRun | null> {
+async function openRun(scope: OrgScope, queryId: string, runId: string | null, last: LastRun | null): Promise<OpenRun | null> {
   if (runId) {
     const { data } = await scope
       .select("discovery_runs", "id, page_cursor, pages_fetched, total_available")
@@ -449,12 +484,20 @@ async function openRun(scope: OrgScope, queryId: string, runId: string | null): 
     if (data) return data as OpenRun;
   }
 
+  /* A search that stopped at its page cap or budget carries on from there, in
+     a new run with a page allowance of its own. Every run used to start at
+     page one, so a daily search bought the same first pages for ever and a
+     market was never read past them. One that reached the end starts over,
+     which is how companies the provider has added since are found. */
+  const resumeAt = last?.status === "partial" ? (last.page_cursor ?? null) : null;
+
   const { data, error } = await scope
     .insert("discovery_runs", {
       channel: "provider",
       query_id: queryId,
       status: "queued",
       trigger: "scheduled",
+      ...(resumeAt ? { page_cursor: resumeAt, total_available: last?.total_available ?? null } : {}),
     })
     .select("id, page_cursor, pages_fetched, total_available")
     .maybeSingle();
@@ -530,6 +573,23 @@ async function absorb(
   },
 ): Promise<Absorbed> {
   const { company } = input;
+  /* Why it surfaced, beside the result: `matched_filters` was always empty. */
+  const fit = input.icp
+    ? fitCompany(
+        {
+          name: company.name,
+          domain: company.domain,
+          industry: company.industry,
+          country: company.country,
+          region: [company.city, company.region].filter(Boolean).join(", ") || null,
+          employeeCount: company.employeeCount,
+          description: company.description,
+          businessModel: null,
+          techStack: company.technologies,
+        },
+        input.icp,
+      )
+    : null;
   const domain = canonicalizeDomain(company.domain ?? company.website);
 
   const record = async (
@@ -550,7 +610,7 @@ async function absorb(
         outcome,
         exclusion_reason: exclusionReason,
         company_id: companyId,
-        matched_filters: [],
+        matched_filters: fit?.matched ?? [],
       },
       { onConflict: "run_id,provider,provider_id", ignoreDuplicates: true },
     );

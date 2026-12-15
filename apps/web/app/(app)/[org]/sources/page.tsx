@@ -10,8 +10,10 @@ import {
 } from "../../../../lib/data/engine";
 import { getDb } from "../../../../lib/data/org";
 import { listHuntSources } from "../../../../lib/data/hunt-source";
-import { canWrite, currentViewer } from "../../../../lib/data/membership";
+import { getDepth } from "../../../../lib/data/waiting";
+import { canAdmin, canWrite, currentViewer } from "../../../../lib/data/membership";
 import { DemoFigures } from "../DemoFigures";
+import { DepthCard } from "./DepthCard";
 import { SourceManager } from "./SourceManager";
 import { routeMetadata } from "../../../../lib/navigation/registry";
 
@@ -33,7 +35,7 @@ export default async function SourcesPage({
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const { data: sources, source } = await listHuntSources(org);
+  const [{ data: sources, source }, { data: depth }] = await Promise.all([listHuntSources(org), getDepth(org)]);
 
   /* The observed half of the engine's state. `isEngineRunning()` reads an
      environment variable and answers "would the endpoint accept a caller";
@@ -100,6 +102,9 @@ export default async function SourcesPage({
            the page is measured from the same instant. */
         now={new Date().toISOString()}
         notices={hasNotices ? notices : undefined}
+        depth={
+          <DepthCard key={depth.chosen ?? "suggested"} org={org} view={depth} canChange={canAdmin(viewer) && source === "live"} />
+        }
       />
     </>
   );

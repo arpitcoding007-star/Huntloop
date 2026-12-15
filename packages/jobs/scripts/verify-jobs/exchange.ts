@@ -291,12 +291,14 @@ console.log("\nfirewall (0066) — the company behind an Exchange opportunity");
     setAdminClientForTests(null);
   }
 
-  const sweep = fakeClient({});
+  const sweep = fakeClient({
+    "select:icps": (r: { payload?: unknown }) => (r.payload === "org_id" ? { data: [{ org_id: ORG_A }], error: null } : { data: { id: "icp-1", criteria: { segments: ["x"], triggers: ["y"] }, negative_criteria: {} }, error: null }),
+  });
   setAdminClientForTests(sweep.client);
   try {
     await HANDLERS.schedule_followups({ scope: OrgScope.global() as never, payload: {}, job: {} as never, now: new Date() });
     const reads = sweep.calls.filter((c) => c.verb === "select" && c.table === "companies");
-    expect("schedule_followups never picks one for research", reads.length === 2 && reads.every((c) => c.filters.some(([k, v]) => k === "neq:origin" && v === "exchange")), reads.map((c) => c.filters));
+    expect("schedule_followups never picks one for research", reads.length === 3 && reads.filter((c) => !c.filters.some(([k]) => k === "gte:research_requested_at")).every((c) => c.filters.some(([k, v]) => k === "neq:origin" && v === "exchange")), reads.map((c) => c.filters));
     const enrich = sweep.calls.find((c) => c.table === "opportunities" && String(c.payload).includes("companies!inner"));
     expect("nor for enrichment", !!enrich?.filters.some(([k, v]) => k === "neq:companies.origin" && v === "exchange"), enrich?.filters);
   } finally {

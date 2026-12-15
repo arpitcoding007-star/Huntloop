@@ -1,3 +1,5 @@
+import { DEPTHS, MAX_READ_AT_ONCE } from "@huntloop/db/depth";
+import { MAX_VERSIONS } from "@huntloop/db/message-template";
 import { z } from "zod";
 import { BRIEF_TOPICS, type BriefKey } from "@huntloop/db/brief";
 import { CLAIM_KINDS, CONFIDENCES, PRIORITIES, SCORE_DIMENSIONS } from "@huntloop/ai";
@@ -382,7 +384,28 @@ export const sequenceStepSchema = z.object({
   delayHours: z.number().int().min(0).max(24 * 365),
   subject: z.string().trim().max(400).regex(ONE_LINE, "A subject is one line.").optional(),
   body: z.string().trim().max(20_000).optional(),
+  mode: z.enum(["ai", "template"]).optional(),
+  versions: z
+    .array(
+      z.object({
+        industry: z.string().trim().min(1, "Say which industry this version is for.").max(200),
+        subject: z.string().trim().max(400).regex(ONE_LINE, "A subject is one line."),
+        body: z.string().trim().min(1, "A version needs its own message.").max(20_000),
+      }),
+    )
+    .max(MAX_VERSIONS)
+    .optional(),
 });
+
+/** Companies picked from the sorted list on Matches. */
+export const pickedCompaniesSchema = z.object({
+  companyIds: z.array(uuidSchema).min(1, "Select at least one company first.").max(200, "Choose up to 200 at a time."),
+  campaignId: uuidSchema.nullable(),
+});
+export const readCompaniesSchema = z.object({
+  companyIds: z.array(uuidSchema).min(1, "Select at least one company first.").max(MAX_READ_AT_ONCE, `Choose up to ${MAX_READ_AT_ONCE} at a time.`),
+});
+export const depthSchema = z.object({ depth: z.enum(DEPTHS).nullable() });
 
 export const memorySchema = z.object({
   id: uuidSchema.optional(),

@@ -65,6 +65,9 @@ export const CATS = [
 ["Connect a project's website and fill its brief from it","B","A","suite:web"],
 ["Complete the brief by answering questions, or from your own assistant's draft","B","-","suite:web suite:live"],
 ["See the companies to talk to next, with what each side gets","B","-","suite:web suite:live"],
+["Sort every company by fit without AI, and download the list","B","-","suite:web suite:live"],
+["Choose how deep searches look, with the cost shown first","B","-","suite:web suite:live suite:jobs"],
+["Carry a search on past its first pages until every match is read","B","DE","suite:jobs"],
 ["Be told when a customer profile looks too broad or too early","B","-","suite:web"],
 ]],
 ["Contact Discovery", "Finding the right person and a deliverable address", [
@@ -152,6 +155,7 @@ export const CATS = [
 ]],
 ["Outreach and Campaign Management", "Reaching out with control", [
 ["Create campaigns and multi-step sequences","B","-","camp.create camp.sequence"],
+["Send one message to a whole campaign, with details filled in and versions by industry","B","-","suite:web suite:live suite:jobs"],
 ["Draft each email from evidence, with citations","B","AE","camp.draft"],
 ["Choose one of six autonomy levels per campaign","P","-","camp.activate auto.first-held auto.followup code:advance-enrollments","Levels 0–1 behave alike, and levels 3–5 behave alike"],
 ["Restrict unattended sending to administrators","B","-","safe.autonomy-admin"],

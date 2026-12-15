@@ -27,7 +27,10 @@
     "./consent": "./src/consent.ts",
     "./brief": "./src/brief.ts",
     "./meeting-review": "./src/meeting-review.ts",
-    "./icp-challenge": "./src/icp-challenge.ts"
+    "./icp-challenge": "./src/icp-challenge.ts",
+    "./fit": "./src/fit.ts",
+    "./depth": "./src/depth.ts",
+    "./message-template": "./src/message-template.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

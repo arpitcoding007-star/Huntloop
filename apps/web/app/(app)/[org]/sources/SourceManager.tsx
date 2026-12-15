@@ -91,6 +91,7 @@ export function SourceManager({
   lastTickAt,
   now,
   notices,
+  depth,
 }: {
   org: string;
   sources: HuntSources;
@@ -127,6 +128,8 @@ export function SourceManager({
    * container, so they sat over the title and ran wider than the content.
    */
   notices?: ReactNode;
+  /** How many of the companies a search finds AI reads (`DepthCard`). */
+  depth?: ReactNode;
 }) {
   /* Configured is not the same as running, and this is the difference.
      Inngest owns a schedule, so its presence is enough; otherwise the only
@@ -346,6 +349,8 @@ export function SourceManager({
           </p>
         )}
       </section>
+
+      {depth}
 
       {/* ML-21: what each saved search found, from `discovery_performance` (0018). */}
       {(sources.searches?.length ?? 0) > 0 && (

@@ -1748,7 +1748,9 @@ function check(phase, id, title, ok, sev, detail) {
   /* The sweepers must filter too: an unfiltered batch fills with companies
      the handlers then refuse. One filter per company query they run. */
   const sweepers = [
-    ["packages/jobs/src/handlers/schedule-followups.ts", 3],
+    ["packages/jobs/src/handlers/schedule-followups.ts", 2],
+    /* Which companies a model reads, for the searches and the sweeper alike. */
+    ["packages/jobs/src/shortlist.ts", 1],
     ["packages/jobs/src/handlers/schedule-signal-fetches.ts", 1],
   ];
   const unfiltered = sweepers

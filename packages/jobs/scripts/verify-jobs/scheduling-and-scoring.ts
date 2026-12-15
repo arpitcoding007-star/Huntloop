@@ -517,13 +517,19 @@ console.log("\nschedule_followups — MAP-001: the producer the orphans never ha
     "select:companies": (record: { filters: [string, unknown][] }) =>
       record.filters.some(([f]) => f === "not:research_asked_at")
         ? { data: [], error: null }
-        : {
-            data: [
-              { id: "33333333-0036-0036-0036-000000000003", org_id: ORG_A, opportunities: [] },
-              { id: "44444444-0036-0036-0036-000000000004", org_id: ORG_A, opportunities: [{ id: OPP }] },
-            ],
-            error: null,
-          },
+        : record.filters.some(([f]) => f === "gte:research_requested_at")
+          ? { data: [], error: null }
+          : {
+              data: [
+                { id: "33333333-0036-0036-0036-000000000003", opportunities: [], industry: "Software" },
+                { id: "44444444-0036-0036-0036-000000000004", opportunities: [{ icp_id: "icp-1" }], industry: "Software" },
+                { id: "55555555-0036-0036-0036-000000000005", opportunities: [], industry: "Software", country: "Japan" },
+                { id: "66666666-0036-0036-0036-000000000006", opportunities: [], industry: "Software", research_requested_at: new Date().toISOString() },
+              ],
+              error: null,
+            },
+    /* Read twice: which workspaces have a profile, then this one's. */
+    "select:icps": (record: { payload?: unknown }) => record.payload === "org_id" ? { data: [{ org_id: ORG_A }], error: null } : { data: { id: "icp-1", criteria: { segments: ["Software"], regions: ["Europe"], triggers: ["Opened an office"] }, negative_criteria: {} }, error: null },
     "insert:job_executions": { data: { id: "job_1" }, error: null },
   });
   setAdminClientForTests(client);
@@ -547,8 +553,16 @@ console.log("\nschedule_followups — MAP-001: the producer the orphans never ha
     ["enrich_company", "rank_contacts", "research_company", "sync_hubspot"],
   );
   expect(
-    "a company that already has an opportunity is not re-researched",
+    "a company that already has a verdict for this profile is not re-researched",
     !enqueued.some((row) => JSON.stringify(row.payload ?? {}).includes("44444444-0036")),
+  );
+  expect(
+    "nor one the profile rules out by place, or one asked for within the day",
+    !enqueued.some((row) => /55555555-0036|66666666-0036/.test(JSON.stringify(row.payload ?? {}))),
+  );
+  expect(
+    "and the profile it was chosen for travels with it",
+    enqueued.some((row) => row.job_name === "research_company" && JSON.stringify(row.payload).includes("icp-1")),
   );
   expect(
     "and an import is marked requested, so a refused run is retried daily, not every tick",

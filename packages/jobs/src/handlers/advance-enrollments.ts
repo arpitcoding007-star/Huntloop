@@ -38,6 +38,7 @@ import {
 } from "@huntloop/ai";
 import { parseOrgProfile, senderGuidance, voiceGuidance, type SenderProfile } from "@huntloop/db/org-profile";
 import { asGuidance, asReference, type Resolved } from "@huntloop/db/preferences";
+import { fillTemplate, readStepTemplate, versionFor, TEMPLATE_VARIABLES, type StepTemplate } from "@huntloop/db/message-template";
 import { resolveAiContext, type MemoryMode } from "@huntloop/db/ai-context";
 import { memoryHoldout } from "../experiments.ts";
 import { isSendableEmail, isVerifiedEmail } from "@huntloop/db/contact";
@@ -61,6 +62,9 @@ const MAX_EVIDENCE = 12;
 
 /** How long an enrollment holding for an unapproved draft waits before looking again. */
 export const APPROVAL_RECHECK_MS = 24 * 3600_000;
+
+/** How long a contact search is given before the enrollment looks again. */
+const CONTACT_SEARCH_MS = 3600_000;
 
 export async function advanceEnrollments(ctx: JobContext): Promise<JobOutcome> {
   /* The cross-tenant read, immediately fanned out per org — the same pattern
@@ -137,7 +141,7 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
       "enrollments",
       `id, campaign_id, opportunity_id, current_step, mailbox_id,
        campaigns!inner(id, name, status, autonomy_level, product_id),
-       opportunities!inner(id, origin, company_id, primary_person_id, outreach_angle, status, owner_id, deleted_at, companies(origin))`,
+       opportunities!inner(id, origin, company_id, primary_person_id, contacts_sought_at, outreach_angle, status, owner_id, deleted_at, companies(origin))`,
     )
     .eq("id", enrollmentId)
     .maybeSingle();
@@ -292,6 +296,22 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
     opportunity?.primary_person_id,
     verifiedOnly,
   );
+  if (!recipient && !opportunity?.contacts_sought_at) {
+    /* Nobody has looked for a person here yet. The sweep does that for hot and
+       warm opportunities only, so a company added from a plain list parked at
+       once. Putting it in a campaign is the request: look once, then come back. */
+    await scope.update("opportunities", { contacts_sought_at: new Date().toISOString() }).eq("id", String(opportunity?.id));
+    await enqueue({
+      orgId: scope.orgId,
+      name: "rank_contacts",
+      payload: { opportunityId: String(opportunity?.id), discover: true },
+      idempotencyKey: `contacts:${opportunity?.id}`,
+    });
+    await scope
+      .update("enrollments", { next_action_at: new Date(Date.now() + CONTACT_SEARCH_MS).toISOString() })
+      .eq("id", enrollmentId);
+    return "waited";
+  }
   if (!recipient) {
     await park(
       scope,
@@ -445,6 +465,7 @@ interface Step {
   delayHours: number;
   subject: string | null;
   body: string | null;
+  template: StepTemplate;
 }
 
 async function nextStep(
@@ -465,15 +486,16 @@ async function nextStep(
     .maybeSingle();
 
   if (!data) return null;
-  const template = (data.template ?? {}) as Record<string, unknown>;
+  const template = readStepTemplate(data.template);
 
   return {
     id: String(data.id),
     position: Number(data.position ?? 0),
     kind: String(data.kind ?? "email"),
     delayHours: Number(data.delay_hours ?? 0),
-    subject: typeof template.subject === "string" ? template.subject : null,
-    body: typeof template.body === "string" ? template.body : null,
+    subject: template.subject || null,
+    body: template.body || null,
+    template,
   };
 }
 
@@ -580,11 +602,16 @@ async function draftMessage(
   },
 ): Promise<Draft> {
   const { data: company } = await scope
-    .select("companies", "name")
+    .select("companies", "name, industry, region, country, description")
     .eq("id", input.opportunity.company_id)
     .maybeSingle();
 
   const companyName = String(company?.name ?? "this company");
+  const fromTemplate = (): Draft => writeFromTemplate(input.step.template, (company ?? {}) as Record<string, unknown>, companyName, input.recipient);
+
+  /* The words on the step are the message. One note to one draft still goes
+     to the model: "redraft this one" asks for something the template isn't. */
+  if (input.step.template.mode === "template" && !input.redraftNote) return fromTemplate();
 
   try {
     const evidence = await loadEvidence(scope, String(input.opportunity.id));
@@ -640,24 +667,45 @@ async function draftMessage(
       );
     }
 
-    return {
-      /* Substituted, not generated. Two placeholders, both filled from rows —
-         so the worst case is a template that reads a little flatly, never one
-         that asserts something about the recipient nobody established. */
-      subject: fill(input.step.subject, companyName, input.recipient.name),
-      body: fill(input.step.body, companyName, input.recipient.name),
-      citedEvidenceIds: [],
-      aiGenerated: false,
-      appliedMemoryIds: [],
-    };
+    return fromTemplate();
   }
 }
 
-function fill(template: string, company: string, name: string | null): string {
-  return template
-    .replace(/\{\{\s*company\s*\}\}/gi, company)
-    .replace(/\{\{\s*first_name\s*\}\}/gi, (name ?? "").split(" ")[0] ?? "there")
-    .replace(/\{\{\s*name\s*\}\}/gi, name ?? "there");
+/**
+ * Filled, not generated: every variable comes from a row, so a template can
+ * read a little flatly but never asserts something nobody established. One
+ * with nothing to put in a variable is not sent; the enrollment parks and
+ * says which, where the person running the campaign looks.
+ */
+export function writeFromTemplate(
+  template: StepTemplate,
+  company: Record<string, unknown>,
+  companyName: string,
+  recipient: { name: string | null; title: string | null },
+): Draft {
+  const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  const words = versionFor(template, { industry: text(company.industry), description: text(company.description) });
+  const values = {
+    company: companyName,
+    first_name: recipient.name?.split(" ")[0] ?? null,
+    name: recipient.name,
+    title: recipient.title,
+    industry: text(company.industry),
+    region: text(company.region),
+    country: text(company.country),
+  };
+  const subject = fillTemplate(words.subject, values);
+  const body = fillTemplate(words.body, values);
+  const missing = [...new Set([...subject.missing, ...body.missing])];
+  if (!subject.text.trim() || !body.text.trim()) throw new Error("This step has no subject or no body. Add both, then resume.");
+  if (missing.length) {
+    const first = missing[0]!;
+    throw new Error(
+      `This message needs ${missing.map((m) => TEMPLATE_VARIABLES[m]).join(" and ")}, and nothing is on file for ${companyName}. ` +
+        `Add it to the company, or give the step words to use instead, like {{${first}|your team}}. Then resume.`,
+    );
+  }
+  return { subject: subject.text, body: body.text, citedEvidenceIds: [], aiGenerated: false, appliedMemoryIds: [] };
 }
 
 async function loadEvidence(scope: OrgScope, opportunityId: string): Promise<MessageEvidence[]> {

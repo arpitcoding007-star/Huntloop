@@ -42,6 +42,8 @@ import { canonicalFilters, translateIcp, type DiscoveryFilters } from "@huntloop
 import { parseIcp, type Icp } from "@huntloop/db/icp";
 import { HANDLERS, type JobContext } from "./registry.ts";
 import { OrgScope, adminClient } from "./scope.ts";
+import { FIRST_RUN_READS } from "@huntloop/db/depth";
+import { searchContext, waitingCompanies } from "./shortlist.ts";
 import { expandWithLookAlikes, type LookAlikeResult } from "./look-alike.ts";
 import type { JobRow } from "./queue.ts";
 
@@ -75,7 +77,14 @@ export interface StageResult {
  * rather than a limit on what the user gets.
  */
 const FIRST_RUN_PAGES = 1;
-const FIRST_RUN_CREDITS = 40;
+
+/**
+ * What the saved search may read each time it runs afterwards: the defaults in
+ * 0014. It used to keep the first run's one page for good, so a market of
+ * thousands stopped at twenty-five companies.
+ */
+const SAVED_PAGES = 5;
+const SAVED_CREDITS = 100;
 
 /**
  * How many companies get a paid contact reveal on the first run.
@@ -217,6 +226,8 @@ export async function ensureDiscoveryQuery(
         icp_id: icpRow.id,
         icp_version_id: icpRow.current_version_id ?? null,
         unmappable: translation.unmapped,
+        credit_budget: SAVED_CREDITS,
+        max_pages: SAVED_PAGES,
         ...(options.runNow === false ? {} : { next_run_at: new Date().toISOString() }),
       })
       .eq("id", existing.id);
@@ -242,8 +253,8 @@ export async function ensureDiscoveryQuery(
          re-enumerated hourly at the customer's expense. */
       interval_minutes: 1440,
       next_run_at: new Date().toISOString(),
-      credit_budget: FIRST_RUN_CREDITS,
-      max_pages: FIRST_RUN_PAGES,
+      credit_budget: SAVED_CREDITS,
+      max_pages: SAVED_PAGES,
     })
     .select("id")
     .maybeSingle();
@@ -351,7 +362,13 @@ export async function stageDiscover(orgId: string): Promise<StageResult> {
     };
   }
 
-  const run = await runHandler(orgId, "discover_companies", { queryId: query.queryId });
+  const run = await runHandler(orgId, "discover_companies", {
+    queryId: query.queryId,
+    maxPages: FIRST_RUN_PAGES,
+    /* `stageScore` reads the best of them below. Queuing the same companies
+       here as well had each one paid for twice. */
+    handOff: false,
+  });
 
   if (!run.ok) {
     return {
@@ -364,7 +381,7 @@ export async function stageDiscover(orgId: string): Promise<StageResult> {
     };
   }
 
-  const created = Number(run.result.created ?? run.result.companies ?? 0);
+  const created = Number(run.result.created ?? 0);
 
   /*
    * What the example companies contributed, said out loud.
@@ -395,30 +412,22 @@ export async function stageDiscover(orgId: string): Promise<StageResult> {
 }
 
 /**
- * The companies worth spending a model call on, newest first.
+ * The companies worth spending on, best fit first (`shortlist.ts`).
  *
- * Bounded because every one of these becomes paid work. `discover_companies`
- * already caps what it auto-researches for the same reason; this is the
- * interactive equivalent.
+ * Bounded because every one of these becomes paid work. They used to be the
+ * newest ten, which is the order the provider happened to list them in.
  */
-async function recentCompanies(orgId: string, limit: number): Promise<{ id: string; domain: string; name: string }[]> {
+async function bestCompanies(orgId: string, limit?: number): Promise<{ id: string }[]> {
   const scope = new OrgScope(orgId, adminClient());
-  const { data } = await scope
-    .select("companies", "id, canonical_domain, name")
-    .is("deleted_at", null)
-    .order("created_at", { ascending: false })
-    .limit(limit);
-
-  return (data ?? []).map((c: { id: string; canonical_domain: string; name: string }) => ({
-    id: String(c.id),
-    domain: String(c.canonical_domain),
-    name: String(c.name ?? c.canonical_domain),
-  }));
+  const context = await searchContext(scope);
+  if (!context) return [];
+  const waiting = await waitingCompanies(scope, context, new Date());
+  return waiting.filter((c) => c.fit.band !== "unlikely").slice(0, limit ?? FIRST_RUN_READS[context.depth]);
 }
 
 /** Stage two: fill in what the provider knows about each company. */
 export async function stageEnrich(orgId: string, limit = 10): Promise<StageResult> {
-  const companies = await recentCompanies(orgId, limit);
+  const companies = await bestCompanies(orgId, limit);
   if (companies.length === 0) {
     return {
       stage: "enrich",
@@ -453,8 +462,8 @@ export async function stageEnrich(orgId: string, limit = 10): Promise<StageResul
  * company with only its search attributes is still judgeable — thinly, and it
  * says so in its own confidence.
  */
-export async function stageScore(orgId: string, limit = 10): Promise<StageResult> {
-  const companies = await recentCompanies(orgId, limit);
+export async function stageScore(orgId: string, limit?: number): Promise<StageResult> {
+  const companies = await bestCompanies(orgId, limit);
   if (companies.length === 0) {
     return { stage: "score", status: "skipped", detail: "Nothing to score yet.", count: 0 };
   }
@@ -463,6 +472,10 @@ export async function stageScore(orgId: string, limit = 10): Promise<StageResult
   const failures: string[] = [];
 
   for (const company of companies) {
+    /* Counts towards today's allowance, so the sweep does not read ten more behind it. */
+    await new OrgScope(orgId, adminClient())
+      .update("companies", { research_requested_at: new Date().toISOString() })
+      .eq("id", company.id);
     const run = await runHandler(orgId, "score_opportunity", { companyId: company.id });
     if (run.ok) scored++;
     else if (failures.length < 1) failures.push(run.detail);

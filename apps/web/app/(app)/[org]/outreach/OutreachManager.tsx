@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_VERSIONS, type MessageMode, type TemplateVersion } from "@huntloop/db/message-template";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -592,6 +593,8 @@ function StepEditor({
   const [delayHours, setDelayHours] = useState(String(step?.delayHours ?? 0));
   const [subject, setSubject] = useState(step?.subject ?? "");
   const [body, setBody] = useState(step?.body ?? "");
+  const [mode, setMode] = useState<MessageMode>(step?.mode ?? "ai");
+  const [versions, setVersions] = useState<TemplateVersion[]>(step?.versions ?? []);
   const [open, setOpen] = useState(step === null);
   const [pending, start] = useTransition();
 
@@ -613,6 +616,11 @@ function StepEditor({
         ) : (
           <span className="min-w-0 flex-1 truncate text-ui text-fg-secondary">
             {step.subject || "No subject"}
+          </span>
+        )}
+        {step.kind === "email" && (
+          <span className="text-caption text-fg-muted">
+            {step.mode === "ai" ? "AI writes each one" : step.versions.length ? `Your words, ${step.versions.length + 1} versions` : "Your words"}
           </span>
         )}
         {canWrite && (
@@ -667,6 +675,21 @@ function StepEditor({
           box would invite filling it in and then silently discard it. */}
       {kind === "email" && (
         <>
+          <Field
+            label="Who writes it"
+            hint={
+              mode === "template"
+                ? "Everyone gets your words, with their details filled in. No AI, so it costs nothing to write."
+                : "AI writes a different message for each company from what Huntloop found. One AI run per message."
+            }
+          >
+            {(a) => (
+              <Select {...a} value={mode} onChange={(e) => setMode(e.target.value as MessageMode)} disabled={!canWrite || pending}>
+                <option value="template">I do: one message for everyone</option>
+                <option value="ai">AI: a message for each company</option>
+              </Select>
+            )}
+          </Field>
           <Field label="Subject">
             {(a) => (
               <Input
@@ -679,7 +702,11 @@ function StepEditor({
           </Field>
           <Field
             label="Body"
-            hint="Every personalised claim has to name the evidence behind it before this can send (§62)."
+            hint={
+              mode === "template"
+                ? "Fill in with {{first_name}}, {{company}}, {{title}}, {{industry}}, {{region}} or {{country}}. Add words for when one is missing: {{industry|your market}}."
+                : "A starting point for the AI. Every claim it adds has to name its evidence."
+            }
           >
             {(a) => (
               <Textarea
@@ -691,6 +718,7 @@ function StepEditor({
               />
             )}
           </Field>
+          {mode === "template" && <StepVersions versions={versions} onChange={setVersions} disabled={!canWrite || pending} />}
         </>
       )}
 
@@ -711,6 +739,8 @@ function StepEditor({
                   delayHours: Number(delayHours) || 0,
                   subject,
                   body,
+                  mode,
+                  versions: mode === "template" ? versions : [],
                 });
                 onResult(
                   res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error },
@@ -754,6 +784,43 @@ function StepEditor({
             Cancel
           </Button>
         </div>
+      )}
+    </div>
+  );
+}
+
+/** The same message in another industry's words. First match wins; everyone else gets the message above. */
+function StepVersions({
+  versions,
+  onChange,
+  disabled,
+}: {
+  versions: TemplateVersion[];
+  onChange: (next: TemplateVersion[]) => void;
+  disabled: boolean;
+}) {
+  const set = (i: number, patch: Partial<TemplateVersion>) => onChange(versions.map((v, n) => (n === i ? { ...v, ...patch } : v)));
+  return (
+    <div className="space-y-4">
+      {versions.map((v, i) => (
+        <fieldset key={i} className="space-y-3" disabled={disabled}>
+          <legend className="text-ui font-medium text-fg">Version {i + 2}</legend>
+          <Field label="For companies in" hint="Words from their industry or description, separated by commas.">
+            {(a) => <Input {...a} value={v.industry} maxLength={200} placeholder="restaurants, catering" onChange={(e) => set(i, { industry: e.target.value })} />}
+          </Field>
+          <Field label="Subject" hint="Leave empty to use the one above.">
+            {(a) => <Input {...a} value={v.subject} onChange={(e) => set(i, { subject: e.target.value })} />}
+          </Field>
+          <Field label="Body">{(a) => <Textarea {...a} rows={4} value={v.body} onChange={(e) => set(i, { body: e.target.value })} />}</Field>
+          <Button size="sm" variant="ghost" onClick={() => onChange(versions.filter((_, n) => n !== i))}>
+            Remove this version
+          </Button>
+        </fieldset>
+      ))}
+      {versions.length < MAX_VERSIONS && (
+        <Button size="sm" variant="secondary" disabled={disabled} onClick={() => onChange([...versions, { industry: "", subject: "", body: "" }])}>
+          Add a version for an industry
+        </Button>
       )}
     </div>
   );

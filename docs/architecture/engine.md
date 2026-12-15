@@ -168,6 +168,18 @@ everything.
 | `sync_mailbox` | `schedule_syncs` | Reads replies, classifies them |
 | `analyze_performance` | `schedule_learning` | Opus; writes findings |
 
+### Which companies a model reads
+
+`shortlist.ts` decides it for every way a company arrives: a search, an import
+or a hand-typed domain. Companies with no verdict for the active profile are
+sorted by rule (`@huntloop/db/fit`), and the best are queued up to the day's
+allowance for the workspace's depth (`@huntloop/db/depth`). `discover_companies`
+and `schedule_followups` both go through it. `research_requested_at` marks a
+company asked for, counts towards the allowance, and stops it being asked again
+within a day. A search carries on from its last page cursor, rests for a week
+once it has read every match, and is skipped while five days of reading are
+already waiting. See [Research depth](../product/research-depth.md).
+
 ### Registered, tested, and never enqueued
 
 | Handler | Consequence |

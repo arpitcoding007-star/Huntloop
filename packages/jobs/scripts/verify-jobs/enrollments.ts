@@ -100,6 +100,73 @@ for (const [label, level, opening, queued] of [
   setAdminClientForTests(null);
 }
 
+console.log("\nadvance_enrollments — your own words, with no model, and a person looked for once");
+{
+  const world = (over: { template?: object; people?: unknown[]; sought?: string | null; company?: object } = {}) =>
+    fakeClient({
+      "select:enrollments": {
+        data: {
+          id: "enr-4", campaign_id: "camp-1", opportunity_id: "opp-4", current_step: 0, mailbox_id: "mb-1",
+          campaigns: { id: "camp-1", name: "C", status: "active", autonomy_level: 0, product_id: null },
+          opportunities: { id: "opp-4", company_id: "co-4", primary_person_id: null, outreach_angle: null, status: "discovered", contacts_sought_at: over.sought ?? null },
+        },
+        error: null,
+      },
+      "select:sequence_steps": {
+        data: {
+          id: "step-1", position: 0, kind: "email", delay_hours: 72,
+          template: over.template ?? { mode: "template", subject: "Fresh fish for {{company}}", body: "Hi {{first_name}}", versions: [{ industry: "hotel", subject: "", body: "For your kitchen, {{first_name}}" }] },
+        },
+        error: null,
+      },
+      "select:people": {
+        data: over.people ?? [{ id: "p1", first_name: "Asha", last_name: "Rao", title: null, is_decision_maker: true, contact_points: [{ kind: "email", value: "a@acme.co", verification_status: "deliverable" }] }],
+        error: null,
+      },
+      "select:companies": { data: { name: "Blue Bay", industry: "Seafood", region: null, country: "India", description: null, ...over.company }, error: null },
+      "select:messages": { data: null, error: null },
+      "insert:messages": { data: { id: "new-4" }, error: null },
+      "insert:job_executions": { data: { id: "job-4" }, error: null },
+      "rpc:is_suppressed": { data: false, error: null },
+    });
+  const run = async (w: ReturnType<typeof world>) => {
+    setAdminClientForTests(w.client);
+    try {
+      return await advanceOne(new OrgScope(ORG_A, w.client), "enr-4");
+    } catch (e) {
+      return e instanceof Error ? e.message : String(e);
+    } finally {
+      setAdminClientForTests(null);
+    }
+  };
+  const written = (w: ReturnType<typeof world>) => {
+    const p = w.calls.find((c) => c.table === "messages" && c.verb === "insert")?.payload;
+    return (Array.isArray(p) ? p[0] : p) as Record<string, unknown> | undefined;
+  };
+
+  const savedKey = process.env.ANTHROPIC_API_KEY;
+  process.env.ANTHROPIC_API_KEY = "set, so only the step's own mode keeps the model out";
+  const plain = world();
+  expectEqual("the message is drafted for approval", await run(plain), "drafted");
+  expect("in the step's words, filled in", written(plain)?.subject === "Fresh fish for Blue Bay" && written(plain)?.body_text === "Hi Asha", JSON.stringify(written(plain)));
+  expect("not marked as written by AI, and no model run is recorded", written(plain)?.ai_generated === false && !plain.calls.some((c) => c.table === "ai_runs"));
+  const hotel = world({ company: { industry: "Hotels" } });
+  await run(hotel);
+  expectEqual("an industry with its own version gets it, under the shared subject", [written(hotel)?.subject, written(hotel)?.body_text], ["Fresh fish for Blue Bay", "For your kitchen, Asha"]);
+  const gap = world({ template: { mode: "template", subject: "Hello", body: "Best in {{region}}" } });
+  expect("a variable with nothing on file stops that message and says which", /its state or region.*nothing is on file for Blue Bay/.test(String(await run(gap))));
+  expect("and nothing is drafted with a gap in it", written(gap) === undefined);
+  if (savedKey === undefined) delete process.env.ANTHROPIC_API_KEY;
+  else process.env.ANTHROPIC_API_KEY = savedKey;
+
+  const nobody = world({ people: [] });
+  expectEqual("with nobody on file, it waits instead of parking", await run(nobody), "waited");
+  expect("having asked for a person, once", nobody.calls.filter((c) => c.table === "job_executions" && c.verb === "insert").length === 1);
+  const looked = world({ people: [], sought: "2026-12-01T00:00:00Z" });
+  expectEqual("and parks when the search found nobody", await run(looked), "stopped");
+  expect("without paying for a second search", !looked.calls.some((c) => c.table === "job_executions" && c.verb === "insert"));
+}
+
 console.log("\nadvance_enrollments — OUT-201: the sequence is not finished while its last email waits");
 for (const [label, pending, finished] of [
   ["an approved last step still waiting to send", { id: "msg-last" }, false],

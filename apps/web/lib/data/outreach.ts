@@ -1,4 +1,5 @@
 import "server-only";
+import { readStepTemplate, type MessageMode, type TemplateVersion } from "@huntloop/db/message-template";
 import { mailboxDailyCap } from "../mailbox-cap";
 import { HEALTH_DAYS, mailboxHealth, type MailboxHealth } from "../outreach/mailbox-health";
 import { stepResults, type StepResult } from "../outreach/step-results";
@@ -35,6 +36,9 @@ export interface SequenceStep {
   delayHours: number;
   subject: string | null;
   body: string | null;
+  /** Who writes it: a model for each company, or the words on the step (`message-template`). */
+  mode: MessageMode;
+  versions: TemplateVersion[];
   /** What happened after this step was sent (ML-16); null when it never was. */
   results: StepResult | null;
 }
@@ -299,6 +303,7 @@ function mapStep(row: any, results: Map<string, StepResult>): SequenceStep {
      are the two keys anything reads; both degrade to null rather than
      throwing on a row written by an older version. */
   const template = (row.template ?? {}) as Record<string, unknown>;
+  const { mode, versions } = readStepTemplate(row.template);
   return {
     id: String(row.id),
     position: Number(row.position ?? 0),
@@ -308,6 +313,8 @@ function mapStep(row: any, results: Map<string, StepResult>): SequenceStep {
     delayHours: Number(row.delay_hours ?? 0),
     subject: typeof template.subject === "string" ? template.subject : null,
     body: typeof template.body === "string" ? template.body : null,
+    mode,
+    versions,
     results: results.get(String(row.id)) ?? null,
   };
 }
@@ -365,6 +372,8 @@ const DEMO: Outreach = {
               delayHours: 0,
               subject: "The policy layer your agents are missing",
               body: "Saw you shipped an agent that moves funds last month. How are you gating it today?",
+              mode: "ai",
+              versions: [],
               results: null,
             },
             {
@@ -374,6 +383,8 @@ const DEMO: Outreach = {
               delayHours: 72,
               subject: null,
               body: null,
+              mode: "ai",
+              versions: [],
               results: null,
             },
             {
@@ -383,6 +394,8 @@ const DEMO: Outreach = {
               delayHours: 0,
               subject: "One more thought",
               body: "Following up with the two questions most teams ask us at this stage.",
+              mode: "ai",
+              versions: [],
               results: null,
             },
           ],

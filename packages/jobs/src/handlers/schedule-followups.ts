@@ -12,10 +12,10 @@
  *      be found for costs one search, not one per tick.
  *   3. Provider enrichment for companies behind a live opportunity, when it
  *      has never run or is older than `staleBefore()` — `last_enriched_at`.
- *   4. Research, and so a score, for companies that have never been
- *      researched and have no opportunity — CSV imports and hand-added
- *      companies above all (FLOW-007) — `research_requested_at`, at most
- *      once a day each.
+ *   4. Research, and so a score, for the best-fitting companies with no
+ *      verdict yet — CSV imports and hand-added companies above all
+ *      (FLOW-007) — within the day's allowance for the workspace's depth.
+ *      `research_requested_at` marks each, at most once a day.
  *
  * Cross-tenant like every sweeper, and for the same reason: "who has asked"
  * is not a question inside one org. Every enqueued job carries its org, and
@@ -24,6 +24,7 @@
 import { enqueue } from "../queue.ts";
 import { OrgScope } from "../scope.ts";
 import { EXCHANGE_ORIGIN } from "../firewall.ts";
+import { handOffBest, searchContext } from "../shortlist.ts";
 import { staleBefore } from "./enrich-company.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -32,7 +33,10 @@ const MAX_CONTACTS_PER_TICK = 10;
 const MAX_ENRICH_PER_TICK = 10;
 const MAX_RESEARCH_PER_TICK = 5;
 const MAX_COMPETITOR_PER_TICK = 5;
-const RESEARCH_RETRY_MS = 24 * 3600_000;
+/** Workspaces whose waiting companies are looked at in one tick, and how often the turn moves on. */
+const WORKSPACES_PER_TICK = 10;
+const TURN_MS = 5 * 60_000;
+const MAX_WORKSPACES = 1000;
 /** ENG-002: an enrichment asked for and not answered is asked again after this. */
 const ENRICH_RETRY_MS = 24 * 3600_000;
 
@@ -125,34 +129,24 @@ export async function scheduleFollowups(ctx: JobContext): Promise<JobOutcome> {
     counts.enrich++;
   }
 
-  // 4. Companies nobody has qualified — imports and hand-added ones.
-  const retryBefore = new Date(ctx.now.getTime() - RESEARCH_RETRY_MS).toISOString();
-  const { data: unresearched, error: researchError } = await db
-    .from("companies")
-    .select("id, org_id, opportunities(id)")
-    .is("last_researched_at", null)
-    .neq("origin", EXCHANGE_ORIGIN)
+  // 4. Companies nobody has qualified: imports, hand-added ones and what a
+  //    search left waiting. The best fits first, up to the day's allowance for
+  //    the workspace's depth (`shortlist.ts`). Workspaces take turns.
+  const { data: profiles, error: researchError } = await db
+    .from("icps")
+    .select("org_id")
+    .eq("is_active", true)
     .is("deleted_at", null)
-    .or(`research_requested_at.is.null,research_requested_at.lt.${retryBefore}`)
-    .order("research_requested_at", { ascending: true, nullsFirst: true })
-    .limit(MAX_RESEARCH_PER_TICK * 4);
+    .order("org_id", { ascending: true })
+    .limit(MAX_WORKSPACES);
   if (researchError) return { ok: false, error: `schedule_followups: ${researchError.message}` };
 
-  const due = ((unresearched ?? []) as { id: string; org_id: string; opportunities: unknown[] | null }[])
-    .filter((c) => !c.opportunities?.length)
-    .slice(0, MAX_RESEARCH_PER_TICK);
-  for (const company of due) {
-    await enqueue({
-      orgId: company.org_id,
-      name: "research_company",
-      payload: { companyId: company.id },
-      idempotencyKey: `research:${company.id}`,
-    });
-    await db
-      .from("companies")
-      .update({ research_requested_at: ctx.now.toISOString() })
-      .eq("id", company.id);
-    counts.research++;
+  const orgs = [...new Set(((profiles ?? []) as { org_id: string }[]).map((p) => p.org_id))];
+  const turn = Math.floor(ctx.now.getTime() / TURN_MS) * WORKSPACES_PER_TICK;
+  for (let i = 0; i < Math.min(WORKSPACES_PER_TICK, orgs.length); i++) {
+    const scope = new OrgScope(orgs[(turn + i) % orgs.length]!, db);
+    const context = await searchContext(scope);
+    if (context) counts.research += (await handOffBest(scope, context, ctx.now)).queued;
   }
 
   // 4b. "Research this" on an opportunity's brief (0040). Forced, because the

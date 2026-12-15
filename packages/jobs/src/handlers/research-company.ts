@@ -31,6 +31,8 @@ import type { JobContext, JobOutcome } from "../registry.ts";
 
 export interface ResearchPayload {
   companyId: string;
+  /** The profile this was found for, so the verdict is made against that one. */
+  icpId?: string | null;
   /** Re-research even if it was done recently. Set by the Re-research button. */
   force?: boolean;
 }
@@ -231,7 +233,7 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
   await enqueue({
     orgId: scope.orgId,
     name: "score_opportunity",
-    payload: { companyId },
+    payload: { companyId, ...(payload.icpId ? { icpId: String(payload.icpId) } : {}) },
     idempotencyKey: `score:${companyId}`,
   });
 

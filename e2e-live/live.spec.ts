@@ -1180,3 +1180,67 @@ test("the brief is saved to the project, steers its matches, and learns from how
   await expect(main.getByRole("article")).toHaveCount(1);
   await clean("brief, matches and meeting review");
 });
+
+test("a plain list: sorted with no AI, downloaded, and put in a campaign in the person's own words", async ({ page, context }) => {
+  const boss = await person("plain");
+  const slug = `plain-${stamp}`;
+  const org = await workspace(boss, slug);
+  await signIn(context, boss);
+  const main = page.getByRole("main");
+  const [icp] = await sql<{ id: string }>(`insert into icps (org_id, name, is_active, criteria, negative_criteria) values ($1, 'Seafood in Delhi', true, '{"segments": ["Seafood"], "regions": ["Delhi, India"]}', '{}') returning id`, [org]);
+  const add = (name: string, industry: string, region: string, country: string) =>
+    sql(`insert into companies (org_id, canonical_domain, name, industry, region, country) values ($1, $2, $3, $4, $5, $6)`, [org, `${name.toLowerCase().replace(/ /g, "")}.${stamp}.test`, name, industry, region, country]);
+  await add("Blue Bay", "Seafood wholesale", "Delhi", "India");
+  await add("Grand Hotel", "Hospitality", "Delhi", "India");
+  await add("Tokyo Fish", "Seafood wholesale", "Tokyo", "Japan");
+
+  /* The depth follows the profile until an admin says otherwise. */
+  await page.goto(`/${slug}/sources`);
+  await page.waitForLoadState("networkidle");
+  const depth = page.locator("#depth");
+  await expect(depth).toContainText("Huntloop suggests “List only”");
+  await depth.getByLabel("Best few").check();
+  await depth.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(depth.getByText("Saved: Best few.", { exact: false })).toBeVisible();
+  const settings = async () => (await sql<{ settings: { engine?: { depth?: string } } }>(`select settings from organizations where id = $1`, [org]))[0]!.settings;
+  expect((await settings()).engine?.depth).toBe("smart");
+
+  /* The campaign: one message, in their words. A typo is caught before it can be sent. */
+  const [campaign] = await sql<{ id: string }>(`insert into campaigns (org_id, name, status) values ($1, 'Fish', 'draft') returning id`, [org]);
+  const [sequence] = await sql<{ id: string }>(`insert into sequences (org_id, campaign_id, name) values ($1, $2, 'First') returning id`, [org, campaign!.id]);
+  await sql(`insert into sequence_steps (org_id, sequence_id, position, kind, template) values ($1, $2, 0, 'email', '{"subject": "Hello", "body": "Hi"}')`, [org, sequence!.id]);
+  await page.goto(`/${slug}/outreach`);
+  await page.waitForLoadState("networkidle");
+  await expect(main.getByText("AI writes each one")).toBeVisible();
+  await main.getByRole("button", { name: "Edit", exact: true }).last().click();
+  await main.getByLabel("Who writes it").selectOption("template");
+  await main.getByLabel("Body").fill("Hi {{fist_name}}");
+  await main.getByRole("button", { name: "Save step" }).click();
+  await expect(main.getByText("Huntloop doesn't know {{fist_name}}", { exact: false })).toBeVisible();
+  await main.getByLabel("Body").fill("Hi {{first_name}}, fresh stock for {{company}}");
+  await main.getByRole("button", { name: "Save step" }).click();
+  await expect(main.getByText("Your words", { exact: true })).toBeVisible();
+  const [step] = await sql<{ template: { mode: string } }>(`select template from sequence_steps where org_id = $1`, [org]);
+  expect(step!.template.mode).toBe("template");
+
+  /* The list: best first, the wrong country left out with a reason in the download. */
+  await page.goto(`/${slug}/matches`);
+  await page.waitForLoadState("networkidle");
+  const list = page.locator("#list");
+  await expect(list).toContainText("1 look right, 1 might, 1 don't fit");
+  await expect(list.getByRole("listitem")).toHaveCount(2);
+  await expect(list.getByRole("listitem").first()).toContainText("Blue Bay");
+  const csv = await (await page.request.get(`/${slug}/matches/export`)).text();
+  expect(csv).toContain("It is in Japan, not Delhi, India.");
+  await list.getByRole("checkbox", { name: /Blue Bay/ }).check();
+  await expect(list).toContainText("Reading uses 2 AI runs");
+  await list.getByLabel("Put them in a campaign").selectOption({ label: "Fish" });
+  await list.getByRole("button", { name: "Add 1" }).click();
+  await expect(list.getByText("Added 1 company to Opportunities.", { exact: false })).toBeVisible();
+  const made = await sql<{ priority: string; icp_id: string; discovered_via: string; enrolled: number }>(
+    `select o.priority, o.icp_id, o.discovered_via, (select count(*)::int from enrollments e where e.opportunity_id = o.id) as enrolled from opportunities o where o.org_id = $1`, [org]);
+  expect(made).toEqual([{ priority: "watch", icp_id: icp!.id, discovered_via: "list", enrolled: 1 }]);
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  expect(await sql(`select 1 from ai_runs where org_id = $1`, [org])).toEqual([]);
+  await clean("plain list");
+});

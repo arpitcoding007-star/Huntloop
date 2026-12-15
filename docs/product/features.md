@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-302 capabilities.
+306 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 259 |
+| Built and tested | 263 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
@@ -127,6 +127,9 @@ Finding companies that match.
 | Connect a project's website and fill its brief from it | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Complete the brief by answering questions, or from your own assistant's draft | Built and tested |  |  |
 | See the companies to talk to next, with what each side gets | Built and tested |  |  |
+| Sort every company by fit without AI, and download the list | Built and tested |  |  |
+| Choose how deep searches look, with the cost shown first | Built and tested |  |  |
+| Carry a search on past its first pages until every match is read | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
 | Be told when a customer profile looks too broad or too early | Built and tested |  |  |
 
 ## Contact Discovery
@@ -249,6 +252,7 @@ Reaching out with control.
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
 | Create campaigns and multi-step sequences | Built and tested |  |  |
+| Send one message to a whole campaign, with details filled in and versions by industry | Built and tested |  |  |
 | Draft each email from evidence, with citations | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Choose one of six autonomy levels per campaign | Partial |  | Levels 0–1 behave alike, and levels 3–5 behave alike |
 | Restrict unattended sending to administrators | Built and tested |  |  |

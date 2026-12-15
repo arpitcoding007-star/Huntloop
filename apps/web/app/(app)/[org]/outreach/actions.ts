@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { TEMPLATE_VARIABLES, unknownVariables, type MessageMode, type TemplateVersion } from "@huntloop/db/message-template";
 import { CAMPAIGN_NOT_RUNNING } from "@huntloop/jobs";
 import { fail, mutate, ok, requireOrgId, type ActionResult } from "../../../../lib/data/org";
 import { recordAudit } from "../../../../lib/data/audit";
@@ -267,6 +268,8 @@ export interface StepInput {
   delayHours: number;
   subject?: string;
   body?: string;
+  mode?: MessageMode;
+  versions?: TemplateVersion[];
 }
 
 export async function saveStepAction(
@@ -289,9 +292,16 @@ export async function saveStepAction(
          ever disagree: nothing errors, the body is just never there. */
       template:
         value.kind === "email"
-          ? { subject: value.subject ?? "", body: value.body ?? "" }
+          ? { subject: value.subject ?? "", body: value.body ?? "", mode: value.mode ?? "ai", versions: value.versions ?? [] }
           : {},
     };
+    if (value.kind === "email" && value.mode === "template") {
+      if (!value.subject || !value.body) return fail("A message you write yourself needs a subject and a body.");
+      const bad = unknownVariables(value.subject, value.body, ...(value.versions ?? []).flatMap((v) => [v.subject, v.body]));
+      if (bad.length) {
+        return fail(`Huntloop doesn't know ${bad.join(", ")}. Use one of: ${Object.keys(TEMPLATE_VARIABLES).map((n) => `{{${n}}}`).join(", ")}.`);
+      }
+    }
 
     if (value.id) {
       const { data: saved, error } = await db

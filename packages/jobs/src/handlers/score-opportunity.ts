@@ -182,7 +182,8 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
     }
   }
 
-  const observed = await loadObservations(ctx, companyId);
+  const listed = onFile(company);
+  const observed = [...(listed ? [listed] : []), ...(await loadObservations(ctx, companyId))];
   /* AI-5 (plan P1-4): the site as read by Huntloop's own reader (cached for
      seven days and shared with research), so the model reads supplied pages
      instead of paying for `web_fetch`. Same switch as research; when the
@@ -551,6 +552,30 @@ async function loadIcp(
           }
         : {}),
     },
+  };
+}
+
+/**
+ * What the company row says, for the qualifier. It was given the website's
+ * address and nothing else on file, so a company whose site could not be read
+ * was judged blind while its industry, place and size sat in the row.
+ *
+ * An inference, never a fact: it comes from a listing, an import or a person,
+ * with no page to cite.
+ */
+export function onFile(company: Record<string, unknown>): ObservedEvidence | null {
+  const size = typeof company.employee_count === "number" ? `about ${company.employee_count} people` : null;
+  const place = [text(company.region), text(company.country)].filter(Boolean).join(", ") || null;
+  const parts = [text(company.industry), text(company.business_model), place, size].filter(Boolean);
+  const about = text(company.description)?.slice(0, 400);
+  if (!parts.length && !about) return null;
+  return {
+    claim: `On file for ${text(company.name) ?? "this company"}, not verified: ${[parts.join("; "), about].filter(Boolean).join(". ")}`,
+    kind: "inference",
+    confidence: "low",
+    sourceUrl: null,
+    excerpt: null,
+    eventDate: null,
   };
 }
 

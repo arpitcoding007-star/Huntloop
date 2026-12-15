@@ -549,6 +549,27 @@ console.log("\ndiscover_companies — plain-language web search adds candidates 
     JSON.stringify(outcome),
   );
 
+  /* The search carries on from its last page, and rests once it has read them all. */
+  const again = async (last: Record<string, unknown> | null) => {
+    const w = fakeClient({
+      "select:discovery_queries": { data: { id: "q1", name: "Cold chain", icp_id: null, filters: { keywords: ["cold chain"], industries: [], locations: [], employeeMin: null, employeeMax: null, revenueBands: [], technologies: [], excludeDomains: [] }, max_pages: 1, credit_budget: 10, is_enabled: true }, error: null },
+      "select:discovery_runs": { data: last, error: null },
+      "insert:discovery_runs": { data: { id: "run2", page_cursor: last?.page_cursor ?? null, pages_fetched: 0, total_available: null }, error: null },
+      "rpc:resolve_company": { data: [], error: null },
+      "upsert:companies": { data: { id: "co-new" }, error: null },
+    });
+    setAdminClientForTests(w.client);
+    const out = await HANDLERS.discover_companies!({ scope: new OrgScope(ORG_A, w.client), payload: { queryId: "q1" }, job: { id: "j", org_id: ORG_A, job_name: "discover_companies" } as never, now: new Date() });
+    const opened = w.calls.find((c) => c.table === "discovery_runs" && c.verb === "insert")?.payload;
+    return { out, opened: (Array.isArray(opened) ? opened[0] : opened) as Record<string, unknown> | undefined };
+  };
+  const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+  expectEqual("a search stopped by its page cap carries on from that page", (await again({ status: "partial", page_cursor: "6", total_available: 900, created_at: ago(1) })).opened?.page_cursor, "6");
+  const rested = await again({ status: "succeeded", page_cursor: null, total_available: 3, created_at: ago(1) });
+  expect("one that read every page rests for a week", rested.opened === undefined && JSON.stringify(rested.out).includes("every match was read"), JSON.stringify(rested));
+  const due = await again({ status: "succeeded", page_cursor: null, total_available: 3, created_at: ago(8) });
+  expect("then starts again from the first page", due.opened !== undefined && !("page_cursor" in due.opened), JSON.stringify(due.opened));
+
   globalThis.fetch = originalFetch;
   setAdminClientForTests(null);
   if (saved.exa === undefined) delete process.env.EXA_API_KEY;

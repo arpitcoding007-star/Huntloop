@@ -13,6 +13,36 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "**Choose how deep Huntloop looks.** Under Searches & sources: a sorted list with no AI, the best few read each day, or many more for a short list of large accounts. Huntloop suggests the cheapest one that can answer your customer profile, says why, and shows the cost and what your plan covers before anything is spent.",
+          "**Every company sorted by fit, with no AI.** Matches now also lists the companies nobody has judged yet, ordered by what they do, where they are and how big they are, each with its reason. Select some to add to Opportunities or a campaign, have AI read up to 25 at a price you see first, or download the whole list.",
+          "**Write one message for a whole campaign.** Each email step can now be your own words, with names and details filled in, and a different version for an industry. If a detail is missing, that message waits and says what it needs instead of going out with a gap. AI still writes a message for each company when you choose that."
+        ]
+      },
+      {
+        "title": "Changed",
+        "entries": [
+          "**What Huntloop already has comes first.** Companies found or imported earlier are considered before a search pays for more, including for a new project. AI reads the best fits first, not the first ones listed.",
+          "**A large import no longer sets off a large bill.** Imported companies join the same sorted list and the same daily limit, where each one used to be researched by AI.",
+          "**A company added to a campaign gets one search for someone to write to** when nobody is on file, instead of stopping straight away."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "**Searches go past the first page.** A saved search read the same 25 companies every day. It now carries on where it stopped until it has read every match, then checks again weekly.",
+          "**Scoring knows what is on file.** A company's listed industry, place and size now reach the verdict, marked as unverified. Before, it saw only the website address.",
+          "**Setup reports what it found,** instead of saying every time that nothing was new, and no longer has the same companies read twice."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.19.0",
     "date": "2026-12-15",
     "sections": [

@@ -25,6 +25,8 @@
  * and nothing else.
  */
 
+import { isDepth, type ResearchDepth } from "./depth.ts";
+
 /**
  * How outreach should sound.
  *
@@ -55,6 +57,8 @@ export interface OrgEngineSettings {
    * deliberately distinguishable from "not set".
    */
   backlogCap: number | null;
+  /** How many found companies a model reads (`depth.ts`). Null: Huntloop recommends one from the profile. */
+  depth: ResearchDepth | null;
 }
 
 /**
@@ -168,7 +172,7 @@ export function parseOrgProfile(settings: unknown): OrgProfile {
       competitors: strings(voice.competitors),
       targetRegions: strings(voice.targetRegions),
     },
-    engine: { backlogCap: cap(engine.backlogCap) },
+    engine: { backlogCap: cap(engine.backlogCap), depth: isDepth(engine.depth) ? engine.depth : null },
     compliance: { postalAddress: address(compliance.postalAddress) },
     followup: { quietAfterBusinessDays: quietAfter(followup.quietAfterBusinessDays) },
     goals: {
@@ -197,6 +201,7 @@ export function serializeOrgProfile(profile: OrgProfile): Record<string, unknown
 
   const engine: Record<string, unknown> = {};
   if (profile.engine.backlogCap !== null) engine.backlogCap = profile.engine.backlogCap;
+  if (profile.engine.depth) engine.depth = profile.engine.depth;
 
   const compliance: Record<string, unknown> = {};
   if (profile.compliance.postalAddress) {
