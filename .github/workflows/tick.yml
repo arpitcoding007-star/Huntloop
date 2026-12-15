@@ -1,6 +1,11 @@
-name: Engine tick
+name: Engine tick (by hand)
 
-# The job queue's heartbeat, for a deployment on Vercel Hobby.
+# Run one engine tick on demand. Since 16 Dec 2026 the scheduled heartbeat is
+# Vercel Cron (`crons` in apps/web/vercel.json, every five minutes, Vercel Pro),
+# so this workflow no longer has a schedule: two clocks would only double-drive
+# the queue. It stays for a manual tick from the Actions tab.
+#
+# History: the job queue's heartbeat, for a deployment on Vercel Hobby.
 #
 # Vercel Cron drove /api/jobs/tick every five minutes until commit 59f7942
 # removed it: Hobby refuses any schedule more frequent than daily, and the
@@ -27,8 +32,6 @@ name: Engine tick
 # run then skips. Steps: docs/operations/heartbeat.md.
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -41,7 +44,6 @@ permissions:
 
 jobs:
   tick:
-    if: github.event_name == 'workflow_dispatch' || vars.ENGINE_DRIVER == '' || vars.ENGINE_DRIVER == 'github'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:

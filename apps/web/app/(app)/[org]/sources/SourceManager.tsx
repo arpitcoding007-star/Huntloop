@@ -231,10 +231,10 @@ export function SourceManager({
 
           Two states, not one, and the second is the one that used to be
           missing. `CRON_SECRET` being set means `/api/jobs/tick` would accept
-          a caller — it has never meant one exists. While a cron sat in
-          `vercel.json` those were the same thing in practice; that cron is
-          gone (OPS-04), so "configured and nothing is calling it" is now the
-          ordinary state and the screen has to be able to say it. */}
+          a caller — it has never meant one exists. Even with the Vercel cron
+          in `vercel.json`, a paused cron or a failed deploy leaves
+          "configured and nothing is calling it", and the screen has to be
+          able to say it. */}
       {monitored.length > 0 && !engineDriven && (
         <div data-boxed className="mt-section flex items-start gap-2.5 rounded-md border border-line bg-surface px-card py-3">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-fg-muted" strokeWidth={1.75} />

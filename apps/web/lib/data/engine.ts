@@ -115,9 +115,9 @@ export async function requestRecompute(
  * `vercel.json` — set the secret, and Vercel was already scheduling the
  * request.
  *
- * That cron is gone (see OPS-04: Hobby allows one run a day, and a daily tick
- * is a queue that never drains). So "the secret is set" now routinely means
- * "the endpoint is reachable and nothing is reaching it", and a screen that
+ * The cron is back (16 Dec 2026, Vercel Pro), but a cron in a file is still
+ * not proof of a caller: a plan downgrade, a paused cron or a failed deploy
+ * all mean "the endpoint is reachable and nothing is reaching it", and a screen that
  * treats the two as the same would report a working engine to somebody whose
  * sources are never scanned. §7 aimed at ourselves.
  *

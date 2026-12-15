@@ -252,7 +252,7 @@ Product metrics for the owner: AI spend (`ai_runs`), provider ledger, job health
 
 | Concern | CURRENT |
 |---|---|
-| **Engine driver** | One of: `GET /api/jobs/tick` with bearer secret from a scheduler, or Inngest. **Committed driver: `.github/workflows/tick.yml`. GitHub Actions cron every 5 minutes**; needs repo secret `CRON_SECRET` + variable `HUNTLOOP_URL` (GitHub scheduled runs can lag and pause after 60 days of inactivity). `apps/web/vercel.json` contains **no** `crons` block (it was removed because Vercel Hobby rejects sub-daily schedules). |
+| **Engine driver** | One of: `GET /api/jobs/tick` with bearer secret from a scheduler, or Inngest. **Committed driver (16 Dec 2026): Vercel Cron every 5 minutes**, from the `crons` block in `apps/web/vercel.json`; needs the project on Vercel Pro and `CRON_SECRET` set there. `.github/workflows/tick.yml` is kept for a manual tick only. |
 | **Production status** | `/api/health`: `cronSecret:false`, `inngest:false` → **nothing drives the engine in production** (DEF-01) |
 | pg_cron | Housekeeping only (prune); not the engine driver |
 | Webhooks in | None except Inngest. No Stripe, no Resend, no Gmail push. Mailbox sync is **polling** (`sync_mailbox`) |

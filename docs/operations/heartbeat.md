@@ -7,17 +7,14 @@ description: >-
 # The heartbeat
 
 {% hint style="info" %}
-**Current state (audited 24 Nov 2026): the engine does not run in production.**
-`CRON_SECRET` is not a GitHub secret, so every "Engine tick" run fails, and
-GitHub starts this 5-minute schedule only every 4 to 8 hours. **Move to Inngest
-(B) or a paid Vercel cron (C); treat GitHub Actions as a stopgap.** The steps are
-in [Switching to Inngest](#switching-to-inngest). The committed driver is
-`.github/workflows/tick.yml`: GitHub Actions calls `/api/jobs/tick` every five
-minutes. It does nothing until the repository has the secret `CRON_SECRET` and
-the variable `HUNTLOOP_URL`. `apps/web/vercel.json` has no `crons` block
-(Vercel Cron was removed in `59f7942` because Hobby refuses it). Whether
-production is actually being ticked can only be read from production: see
-[Verifying it actually runs](#verifying-it-actually-runs).
+**Current state (16 Dec 2026): the committed driver is Vercel Cron (C).**
+`apps/web/vercel.json` schedules `/api/jobs/tick` every five minutes. This needs
+the Vercel project on **Pro** (Hobby refuses the deploy) and `CRON_SECRET` set on
+the project; Vercel then sends the bearer token itself. `.github/workflows/tick.yml`
+no longer has a schedule and is kept for a manual tick. Whether production is
+actually being ticked can only be read from production: see
+[Verifying it actually runs](#verifying-it-actually-runs). Done means a job has
+run unattended for 24 hours.
 {% endhint %}
 
 
@@ -67,7 +64,7 @@ members who may spend. Everything else in the table waits for the clock.
 
 Pick one.
 
-### A: GitHub Actions (committed; a stopgap)
+### A: GitHub Actions (by hand only since 16 Dec 2026)
 
 `.github/workflows/tick.yml` runs every five minutes and calls the tick the way
 Vercel Cron did: `GET /api/jobs/tick` with `Authorization: Bearer $CRON_SECRET`.
@@ -123,9 +120,10 @@ One without the other is a half-wired integration that fails at the first
 invocation, so the app treats either-alone as **not configured** and the route
 returns 404.
 
-### C: Vercel Cron (paid plans only)
+### C: Vercel Cron (committed; paid plans only)
 
-Put a `crons` block back in `apps/web/vercel.json` and retire `tick.yml`:
+The `crons` block in `apps/web/vercel.json` (restored 16 Dec 2026), with
+`tick.yml`'s schedule removed:
 
 ```json
 {
@@ -263,8 +261,8 @@ queue depth, not that anything is broken.
 
 From git: `3bff281` (19 Aug 2026) added a Vercel cron in `apps/web/vercel.json`;
 `59f7942` (20 Aug) removed it after Hobby refused the deploy; `dd67aff`
-(27 Sep) re-created the file with only `$schema`. `tick.yml` is the driver
-since. Older pages that say a one-minute cron was committed on 2026-09-15
+(27 Sep) re-created the file with only `$schema`. `tick.yml` was the driver
+until 16 Dec 2026, when the move to Vercel Pro put the `crons` block back. Older pages that say a one-minute cron was committed on 2026-09-15
 describe nothing that is in the history.
 `docs/OPERATIONS.md`'s section *"What drives the tick, and why no cron is
 committed"* is accurate again on that question. Its reasoning about Hobby limits
