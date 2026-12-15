@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.21.0] – 2026-12-15
+
 ### Added
 - **Find local businesses at no cost.** Searches for a kind of business in a city, such as dentists in Austin, can now read open map data from the Overture Maps Foundation: no key, no credits. Only businesses with their own website are listed. Anything wider goes to the next provider, or Huntloop says what the search needs.
 - **A low-cost mode for the whole product.** One switch runs the AI on smaller models, at about a cent to read a company, and has Huntloop read the website itself. An answer that fails its checks is tried once more on a stronger model.
