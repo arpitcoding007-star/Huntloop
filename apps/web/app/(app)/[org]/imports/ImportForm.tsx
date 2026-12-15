@@ -227,7 +227,7 @@ function Preview({ preview }: { preview: PreviewData }) {
         </Figures>
 
         {(preview.unusable > 0 || preview.malformed > 0 || preview.truncated) && (
-          <div className="flex items-start gap-2.5 rounded-md border border-warning-border bg-warning-surface px-card py-3">
+          <div data-boxed className="flex items-start gap-2.5 rounded-md border border-warning-border bg-warning-surface px-card py-3">
             <AlertTriangle
               className="mt-0.5 size-4 shrink-0 text-warning-text"
               strokeWidth={1.75}

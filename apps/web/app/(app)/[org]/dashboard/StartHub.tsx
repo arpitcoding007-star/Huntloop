@@ -64,7 +64,7 @@ export function StartHub({
     >
       <header className="flex items-center gap-3 px-card py-3 max-lg:px-0">
         <div className="min-w-0 flex-1">
-          <h2 id="start-hub" className="text-body font-semibold text-fg">
+          <h2 id="start-hub" className="text-body font-semibold text-fg max-lg:text-[1.125rem]">
             Getting started
           </h2>
           {milestones.length > 0 && (
@@ -99,7 +99,7 @@ export function StartHub({
             label="Getting started"
             align="end"
             trigger={(props) => (
-              <button {...props} type="button" aria-label="Getting started options" className={`${ICON} size-11`}>
+              <button {...props} type="button" aria-label="Getting started options" className={`${ICON.replace("size-7", "size-11")} -mr-3`}>
                 <MoreHorizontal className="size-5" />
               </button>
             )}
@@ -172,7 +172,7 @@ export function StartHub({
           {actions.length > 0 && (
             <div>
               <h3 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Start with</h3>
-              <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3 max-lg:gap-0">
+              <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3 max-lg:gap-x-8 max-lg:gap-y-0">
                 {actions.map((a, i) => (
                   <li key={a.key}>
                     <Link
@@ -181,7 +181,7 @@ export function StartHub({
                         "hl-lift hl-focusable block h-full rounded-md border px-3 py-2.5 transition-colors duration-(--hl-duration-fast)",
                         "max-lg:flex max-lg:items-center max-lg:gap-3 max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:px-0 max-lg:py-3",
                         i === 0
-                          ? "border-brand-border bg-brand-surface hover:border-brand-vivid max-lg:border-l-2 max-lg:border-l-brand-vivid max-lg:pl-3"
+                          ? "border-brand-border bg-brand-surface hover:border-brand-vivid max-lg:-ml-(--hl-gutter) max-lg:border-l-2 max-lg:border-l-brand-vivid max-lg:pl-[calc(var(--hl-gutter)-2px)]"
                           : "border-line hover:border-brand-border hover:bg-hover",
                       ].join(" ")}
                     >

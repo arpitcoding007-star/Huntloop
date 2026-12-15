@@ -148,7 +148,7 @@ function FeedRow({
       <span
         aria-hidden
         className={[
-          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md",
+          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control",
           action ? "bg-brand-surface text-brand-text" : system ? "bg-warning-surface text-warning-text" : "bg-surface-hover text-fg-secondary",
         ].join(" ")}
       >
@@ -183,7 +183,7 @@ function FeedRow({
               type="button"
               onClick={() => onMarkRead(item)}
               aria-label={`Mark read: ${item.title}`}
-              className="hl-focusable hl-hit flex size-7 items-center justify-center rounded-md text-fg-muted hover:bg-surface hover:text-fg"
+              className="hl-focusable hl-hit flex size-7 items-center justify-center rounded-control text-fg-muted hover:bg-surface hover:text-fg"
             >
               <Check className="size-4" strokeWidth={1.75} />
             </button>
@@ -193,7 +193,7 @@ function FeedRow({
               type="button"
               onClick={() => onArchive(item)}
               aria-label={`Archive: ${item.title}`}
-              className="hl-focusable hl-hit flex size-7 items-center justify-center rounded-md text-fg-muted hover:bg-surface hover:text-fg"
+              className="hl-focusable hl-hit flex size-7 items-center justify-center rounded-control text-fg-muted hover:bg-surface hover:text-fg"
             >
               <Archive className="size-4" strokeWidth={1.75} />
             </button>

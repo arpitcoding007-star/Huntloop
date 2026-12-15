@@ -158,7 +158,7 @@
      the page. `compact` is for chips and callouts that are not aligned to
      anything. Phone values are the base; the media queries below step them
      up. */
-  --hl-gutter: 1rem;          /* page side gutter          16 → 20 → 24 */
+  --hl-gutter: 0.75rem;       /* page side gutter          12 → 20 → 24 */
   --hl-page-top: 1rem;        /* above the page title      16 → 20 → 24 */
   --hl-page-bottom: 2rem;     /* room under the last block 32 → 40 */
   --hl-inset-card: 1rem;      /* inside a card, a row      16 (was 12 on phones: design/mobile/AUDIT.md A1) */
@@ -370,7 +370,7 @@
    public site) they never match and the window rules above apply. */
 @container (width < 40rem) {
   .hl-page {
-    --hl-gutter: 1rem;
+    --hl-gutter: 0.75rem;
     --hl-page-top: 1rem;
     --hl-page-bottom: 2rem;
     --hl-inset-card: 1rem;
@@ -579,6 +579,13 @@
   --hl-info-surface: #14213a;
   --hl-info-border: #24406b;
 
+  /* The score badge's ground (ScoreSlab). It follows the theme (owner, 15 Dec 2026). */
+  --hl-score-slab: linear-gradient(180deg, #4b4644, #383432);
+  --hl-score-slab-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 14px 30px -16px rgb(0 0 0 / 0.55);
+  --hl-score-slab-ink: #f4f2f0;
+  --hl-score-slab-label: #bdb5b0;
+  --hl-score-slab-track: rgb(255 255 255 / 0.09);
+  --hl-score-slab-glow: 0.6;
   --hl-score-excellent-leaf: #34d399;  /* 90+, --hl-score-excellent's source */
 
   --hl-danger-text: #f87171;
@@ -801,6 +808,12 @@
   --hl-info-surface: #e8f0fc;
   --hl-info-border: #c2d9f7;
 
+  --hl-score-slab: linear-gradient(180deg, #f8f9fb, #eaedf1);
+  --hl-score-slab-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgb(20 28 40 / 0.08), 0 6px 14px -8px rgb(20 28 40 / 0.28);
+  --hl-score-slab-ink: var(--hl-text);
+  --hl-score-slab-label: var(--hl-text-secondary);
+  --hl-score-slab-track: rgb(20 28 40 / 0.1);
+  --hl-score-slab-glow: 0.25;
   --hl-score-excellent-leaf: #0b6b50;  /* 90+, --hl-score-excellent's source */
 
   /* ── Status text leaves ──────────────────────────────────────────────
@@ -1473,11 +1486,15 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
     transition-duration: 90ms;
   }
 
+}
+
   /* The liquid thumb (utils/liquid.ts), after the home page's tour tabs:
      one surface glides to the chosen item. Going forward its far edge leaps
      and its near edge follows; going back the other way round, so it
      stretches toward the choice and settles. It takes the chosen item's
-     background; until it is placed, the item keeps its own. */
+     background; until it is placed, the item keeps its own.
+     Outside the motion query: with reduced motion it must still be placed,
+     or it takes a cell of the dock's grid and pushes Menu off the bar. */
   .hl-liquid {
     position: absolute;
     pointer-events: none;
@@ -1519,11 +1536,10 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   }
   @media (prefers-reduced-motion: reduce) {
     .hl-liquid,
-    .hl-liquid[data-dir] {
+    .hl-liquid[data-axis][data-dir] {
       transition: opacity 160ms var(--hl-ease-out);
     }
   }
-}
 
 /* Loading: a soft sheen travelling across, rather than the whole block
    blinking. Under reduced motion it is a still grey bar. */
@@ -1553,8 +1569,9 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
    anchored to it, and the motion says where they went when dismissed.
    ========================================================================== */
 :root {
-  /* The bar's height, and the key's: a circle the bar's height (Dock.tsx).
-     Slim, so it takes little of the screen (owner, 8 Dec). */
+  /* The bar's height, and the key's: a rounded square the bar's height (Dock.tsx).
+     Slim, so it takes little of the screen (owner, 8 Dec). Both, and the header capsules, take the md
+     curve with control-curved chips inside, never a full round (owner, 15 Dec). */
   --hl-dock-h: 52px;
   --hl-dock-gap: 12px;
   /* The phone header: its capsules float in this band at the top, over the

@@ -22,6 +22,63 @@ import { Button } from "./Button";
  * in prose.
  */
 
+/** What the screen will look like once it has something in it. */
+export type EmptyPreview = "list" | "cards" | "chat" | "chart" | "steps";
+
+const PREVIEW_BAR = "rounded-full bg-surface-active";
+
+/**
+ * A faded sketch of the filled screen, where the icon would be. Grey shapes
+ * only, with no words or numbers, so it cannot be taken for data; and still,
+ * because a moving grey shape means "loading".
+ */
+function PreviewPicture({ kind }: { kind: EmptyPreview }) {
+  return (
+    <div aria-hidden data-slot="empty-preview" className="mb-2 h-28 w-full max-w-[280px] overflow-hidden [mask-image:linear-gradient(#000_35%,transparent)]">
+      {kind === "list" &&
+        [64, 48, 56].map((w) => (
+          <div key={w} className="flex h-10 items-center gap-3">
+            <span className="size-7 shrink-0 rounded-control bg-surface-active" />
+            <span className={cn(PREVIEW_BAR, "h-2.5")} style={{ width: `${w}%` }} />
+            <span className={cn(PREVIEW_BAR, "ml-auto h-2.5 w-8")} />
+          </div>
+        ))}
+      {kind === "cards" && (
+        <div className="grid grid-cols-2 gap-2.5">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="h-16 space-y-2 rounded-control bg-surface-active/60 p-2.5">
+              <span className={cn(PREVIEW_BAR, "block h-2.5 w-3/5")} />
+              <span className={cn(PREVIEW_BAR, "block h-2 w-full")} />
+            </div>
+          ))}
+        </div>
+      )}
+      {kind === "chat" && (
+        <div className="space-y-2.5">
+          <span className="block h-9 w-3/5 rounded-control bg-surface-active" />
+          <span className="ml-auto block h-9 w-1/2 rounded-control bg-brand-surface" />
+          <span className="block h-9 w-2/5 rounded-control bg-surface-active" />
+        </div>
+      )}
+      {kind === "chart" && (
+        <div className="flex h-full items-end gap-2.5">
+          {[38, 55, 46, 72, 64, 90].map((h) => (
+            <span key={h} className="flex-1 rounded-control bg-surface-active" style={{ height: `${h}%` }} />
+          ))}
+        </div>
+      )}
+      {kind === "steps" &&
+        [52, 38, 46].map((w, i) => (
+          <div key={w} className="relative flex h-10 items-center gap-3">
+            {i < 2 && <span className="absolute top-1/2 left-3.5 h-10 w-0.5 -translate-x-1/2 bg-surface-active" />}
+            <span className="relative size-7 shrink-0 rounded-control bg-surface-active" />
+            <span className={cn(PREVIEW_BAR, "h-2.5")} style={{ width: `${w}%` }} />
+          </div>
+        ))}
+    </div>
+  );
+}
+
 function StateFrame({
   icon: Icon,
   tone = "neutral",
@@ -29,7 +86,9 @@ function StateFrame({
   description,
   action,
   className,
+  preview,
 }: {
+  preview?: EmptyPreview;
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
   tone?: "neutral" | "danger" | "warning";
   title: ReactNode;
@@ -54,8 +113,10 @@ function StateFrame({
         className,
       )}
     >
+      {preview && <PreviewPicture kind={preview} />}
       <span
         className={cn(
+          preview && "hidden",
           "flex size-11 items-center justify-center rounded-callout max-lg:size-8 max-lg:bg-transparent",
           tone === "danger" && "bg-danger-surface text-danger-text",
           tone === "warning" && "bg-warning-surface text-warning-text",
@@ -80,6 +141,11 @@ export interface EmptyStateProps {
   title: ReactNode;
   description?: ReactNode;
   icon?: ComponentType<{ className?: string; strokeWidth?: number }>;
+  /**
+   * Sketches the filled screen in place of the icon. For a screen that has
+   * never had anything in it; a search with no match keeps its icon.
+   */
+  preview?: EmptyPreview;
   action?: ReactNode;
   className?: string;
 }
@@ -88,12 +154,14 @@ export function EmptyState({
   title,
   description,
   icon = Inbox,
+  preview,
   action,
   className,
 }: EmptyStateProps) {
   return (
     <StateFrame
       icon={icon}
+      preview={preview}
       title={title}
       description={description}
       action={action}

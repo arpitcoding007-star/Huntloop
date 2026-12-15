@@ -22,6 +22,8 @@ import {
   ScorePill,
   Select,
   Sheet,
+  CompanyMark,
+  EvidenceBar,
   type Column,
   type Priority,
   type RowAction,
@@ -32,6 +34,7 @@ import { isStale, STALE_AFTER_DAYS } from "../../../../lib/opportunities/stale";
 import type { CampaignTarget } from "../../../../lib/data/outreach";
 import { archiveOpportunitiesAction, enrollOpportunitiesAction } from "./actions";
 import { RefreshButton } from "../RefreshButton";
+import { countKinds } from "../../../../lib/pictures/evidence";
 import { useRememberList } from "../../../../lib/record-pager";
 
 /**
@@ -251,7 +254,9 @@ export function OpportunityTable({
       width: "26%",
       sortable: true,
       render: (o) => (
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-start gap-3">
+          <CompanyMark name={o.company} className="mt-0.5" />
+          <div className="min-w-0">
           <Link
             href={`/${org}/opportunities/${o.id}`}
             data-row-link
@@ -280,6 +285,7 @@ export function OpportunityTable({
               ))}
             </div>
           )}
+          </div>
         </div>
       ),
     },
@@ -298,11 +304,12 @@ export function OpportunityTable({
     {
       key: "score",
       header: "Score",
-      width: "80px",
+      width: "104px",
       align: "center",
       sortable: true,
       render: (o) => (
         <ScorePill
+          variant="slab"
           score={o.score}
           explanation={o.scoreExplanation}
           confidence={o.confidence}
@@ -319,19 +326,16 @@ export function OpportunityTable({
       render: (o) => (
         <div className="min-w-0">
           <div className="truncate text-fg-secondary">{o.trigger}</div>
-          {o.triggerDate && <Freshness date={o.triggerDate} now={now} />}
+          {o.triggerDate && <Freshness meter date={o.triggerDate} now={now} />}
         </div>
       ),
     },
     {
       key: "evidence",
       header: "Evidence",
-      width: "128px",
+      width: "160px",
       render: (o) => (
-        <span className="text-caption text-fg-muted">
-          {o.evidence.filter((e) => e.kind === "fact").length} fact ·{" "}
-          {o.evidence.filter((e) => e.kind === "unknown").length} unknown
-        </span>
+        <EvidenceBar short counts={countKinds(o.evidence)} className="max-w-40" />
       ),
     },
     {
@@ -424,7 +428,7 @@ export function OpportunityTable({
               aria-pressed={priority === f.value}
               onClick={() => setPriority(f.value)}
               className={[
-                "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-ui whitespace-nowrap",
+                "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border px-3 text-ui whitespace-nowrap",
                 "transition-colors duration-(--hl-duration-fast)",
                 priority === f.value
                   ? "border-brand-border bg-brand-surface text-brand-text"
@@ -449,7 +453,7 @@ export function OpportunityTable({
             }}
             title={`Found ${STALE_AFTER_DAYS}+ days ago, never contacted, no trigger in 90 days`}
             className={[
-              "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-ui whitespace-nowrap",
+              "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border px-3 text-ui whitespace-nowrap",
               "transition-colors duration-(--hl-duration-fast)",
               staleOnly
                 ? "border-brand-border bg-brand-surface text-brand-text"
@@ -669,6 +673,7 @@ export function OpportunityTable({
         rowTitle={(o) => o.company}
         empty={
           <EmptyState
+            preview={filtered ? undefined : "list"}
             className="border-0 bg-transparent"
             title={
               filtered

@@ -58,7 +58,7 @@ export function PageHeader({ title, badges, description, meta, align = "end", ac
           On a phone the actions wrap under the title at their own width: a
           primary stretched across the screen shouted louder than the page. */}
       {actions && (
-        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2" data-slot="page-actions">
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 has-[>[data-fill]]:max-lg:w-full" data-slot="page-actions">
           {actions}
         </div>
       )}
@@ -111,7 +111,7 @@ export function PageToolbar({ leading, children, trailing, className }: PageTool
           className,
         )}
       >
-        {leading && <div className="flex min-w-0 shrink-0 items-center overflow-x-auto">{leading}</div>}
+        {leading && <div className="flex max-w-full min-w-0 shrink-0 items-center overflow-x-auto">{leading}</div>}
         {children && <div className="flex min-w-0 basis-40 flex-1 flex-wrap items-center gap-2">{children}</div>}
         {trailing && <div className="ml-auto flex shrink-0 items-center gap-2">{trailing}</div>}
       </div>

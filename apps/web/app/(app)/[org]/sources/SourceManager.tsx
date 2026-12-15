@@ -233,7 +233,7 @@ export function SourceManager({
           gone (OPS-04), so "configured and nothing is calling it" is now the
           ordinary state and the screen has to be able to say it. */}
       {monitored.length > 0 && !engineDriven && (
-        <div className="mt-section flex items-start gap-2.5 rounded-md border border-line bg-surface px-card py-3">
+        <div data-boxed className="mt-section flex items-start gap-2.5 rounded-md border border-line bg-surface px-card py-3">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-fg-muted" strokeWidth={1.75} />
           <div>
             <p className="text-ui text-fg">
@@ -263,7 +263,7 @@ export function SourceManager({
       {/* §58, stated where it changes what the numbers mean: a degraded source
           silently returning fewer results would make the hunt look complete. */}
       {failing.length > 0 && (
-        <div className="mt-section flex items-start gap-2.5 rounded-md border border-warning-border bg-warning-surface px-card py-3">
+        <div data-boxed className="mt-section flex items-start gap-2.5 rounded-md border border-warning-border bg-warning-surface px-card py-3">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" strokeWidth={1.75} />
           <div>
             <p className="text-ui text-warning-text">

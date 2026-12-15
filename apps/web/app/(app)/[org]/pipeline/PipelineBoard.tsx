@@ -7,6 +7,7 @@ import {
   Badge,
   Button,
   Card,
+  CompanyMark,
   Field,
   FormMessage,
   Input,
@@ -193,13 +194,16 @@ export function PipelineBoard({
         viewport projects — which is what turns this from a comment into
         something that stays true. It was the mobile project that caught it.
       */}
+      <PipelineShape
+        stages={stages.map((s) => ({ key: s.key, label: s.label, count: (columns.get(s.key) ?? []).length }))}
+      />
       <ScrollRegion label="Pipeline stages" className="relative snap-x snap-mandatory pb-4 @max-2xl:scroll-px-0">
         <div className="flex min-w-max gap-3">
           {[...STAGES, { key: "closed", label: "Closed" } as const].map((stage) => {
             const cards = columns.get(stage.key) ?? [];
             const value = cards.reduce((s, o) => s + (extras[o.id]?.valueCents ?? 0), 0);
             return (
-              <section key={stage.key} className="w-[260px] shrink-0 snap-start @max-2xl:w-[calc(100cqw-3.5rem)]">
+              <section key={stage.key} id={`stage-${stage.key}`} className="w-[260px] shrink-0 snap-start @max-2xl:w-[calc(100cqw-3.5rem)]">
                 <header className="flex items-center justify-between px-1 pb-2">
                   <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">
                     {stage.label}
@@ -216,6 +220,42 @@ export function PipelineBoard({
           })}
         </div>
       </ScrollRegion>
+    </div>
+  );
+}
+
+/**
+ * Where deals are piling up, over the board that cannot show all ten stages
+ * at once. Each bar is a stage, to scale with the fullest, and brings its
+ * column into view. A phone's pager already carries the counts on its tabs.
+ */
+function PipelineShape({ stages }: { stages: { key: string; label: string; count: number }[] }) {
+  /* At least four, so one deal in each stage does not draw as ten full piles. */
+  const max = Math.max(4, ...stages.map((s) => s.count));
+  const show = (key: string) => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(`stage-${key}`)?.scrollIntoView({ behavior: still ? "auto" : "smooth", inline: "start", block: "nearest" });
+  };
+  return (
+    <div role="group" aria-label="Deals in each stage" data-testid="pipeline-shape" className="grid auto-cols-fr grid-flow-col gap-1.5">
+      {stages.map((s) => (
+        <button
+          key={s.key}
+          type="button"
+          onClick={() => show(s.key)}
+          aria-label={`${s.label}: ${s.count}. Show this stage`}
+          className="hl-focusable group/bar flex min-w-0 flex-col rounded-control p-1 text-left hover:bg-hover"
+        >
+          <span aria-hidden className="flex h-20 items-end">
+            <span
+              className={`w-full rounded-sm transition-[height] duration-(--hl-duration-base) ${s.count > 0 ? "bg-brand-vivid" : "bg-surface-active"}`}
+              style={{ height: s.count > 0 ? `${Math.max(10, (s.count / max) * 100)}%` : "4px" }}
+            />
+          </span>
+          <span aria-hidden className="hl-tabular mt-1.5 text-ui leading-5 font-semibold text-fg">{s.count}</span>
+          <span aria-hidden className="truncate text-caption text-fg-muted group-hover/bar:text-fg-secondary">{s.label}</span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -255,9 +295,10 @@ function PipelineCard({
     <Card tone="item" className="p-3">
       <Link
         href={`/${org}/opportunities/${opportunity.id}`}
-        className="hl-focusable block truncate text-ui font-medium text-fg underline-offset-2 hover:underline pointer-coarse:-my-3 pointer-coarse:py-3"
+        className="hl-focusable flex min-w-0 items-center gap-2 rounded-sm text-ui font-medium text-fg underline-offset-2 hover:underline pointer-coarse:-my-2 pointer-coarse:py-2"
       >
-        {opportunity.company}
+        <CompanyMark name={opportunity.company} size="sm" />
+        <span className="truncate">{opportunity.company}</span>
       </Link>
 
       <div className="mt-2 flex flex-wrap items-center gap-1.5">

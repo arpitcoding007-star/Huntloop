@@ -50,11 +50,11 @@ export function SettingsIndex({ entries }: { entries: SettingsEntry[] }) {
         </p>
       )}
 
-      <div className="mt-5 grid gap-5 @2xl:grid-cols-2">
+      <div className="mt-5 grid gap-x-8 gap-y-5 @2xl:grid-cols-2">
         {groups.map((g) => (
           <section key={g} aria-label={g}>
             <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">{g}</h2>
-            <ul className="mt-2 space-y-1">
+            <ul className="-mx-3 mt-2 space-y-1">
               {shown
                 .filter((e) => e.group === g)
                 .map((e) => (

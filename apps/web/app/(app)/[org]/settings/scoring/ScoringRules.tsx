@@ -108,7 +108,7 @@ export function ScoringRules({
         {canWrite && (
           <Button
             size="sm"
-            variant="ghost"
+            variant="neutral"
             icon={AssistantIcon}
             disabled={drafting}
             onClick={() =>
@@ -130,7 +130,7 @@ export function ScoringRules({
              from before and after the change, ranked together. */
           <Button
             size="sm"
-            variant="ghost"
+            variant="neutral"
             icon={RefreshCw}
             disabled={rescoring}
             onClick={() =>
@@ -316,7 +316,7 @@ function RuleCard({
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted">
           <span>{ORIGIN_LABEL[rule.origin]}</span>
-          {rule.basis && <span>· from “{rule.basis}”</span>}
+          {rule.basis && <span>from “{rule.basis}”</span>}
         </div>
 
         {canWrite && !demo && (

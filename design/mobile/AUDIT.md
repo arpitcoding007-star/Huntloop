@@ -35,7 +35,7 @@ All rules apply below `lg` (1024px), and are measured at 320, 360, 375, 390, 414
 
 | Token (phone) | Today | Proposed |
 |---|---|---|
-| `--hl-gutter` (page sides) | 16 | 16 |
+| `--hl-gutter` (page sides) | 16 | 12 (15 Dec: owner found 16 too wide) |
 | `--hl-inset-card` | 12 | **16** |
 | `--hl-gap-stack` (between items) | 12 | 12 |
 | `--hl-gap-section` (between sections) | 16 | **24** |
@@ -43,7 +43,7 @@ All rules apply below `lg` (1024px), and are measured at 320, 360, 375, 390, 414
 | Heading → content | 8–12, varies | **12** |
 | Button gap | 6–8 | 8 |
 
-**One left edge.** Page title, section headings, row text, stats, chart labels and bars all start at the gutter (16px), or at gutter + inset (32px) inside the few cards that stay. Further indentation is allowed only for a real parent and child.
+**One left edge.** Page title, section headings, row text, stats, chart labels and bars all start at the gutter (12px), or at gutter + inset (28px) inside the few cards that stay. Further indentation is allowed only for a real parent and child.
 
 **Type on a phone.**
 

@@ -140,6 +140,7 @@ export function LearningReview({
         <Card>
           <CardBody>
             <EmptyState
+              preview="cards"
               icon={Lightbulb}
               title="Nothing analysed yet"
               description="Once you've recorded a handful of outcomes on opportunities (replies, meetings, wins, losses) Huntloop can look for what the ones that worked had in common."

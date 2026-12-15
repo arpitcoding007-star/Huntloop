@@ -80,7 +80,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
           </Button>
         )}
         {canWrite && (
-          <Button variant="ghost" icon={Plus} onClick={() => setCreating((v) => !v)}>
+          <Button variant="neutral" icon={Plus} onClick={() => setCreating((v) => !v)}>
             Name a theme yourself
           </Button>
         )}
@@ -104,6 +104,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
 
       {live.length === 0 && proposed.length === 0 ? (
         <EmptyState
+          preview="cards"
           icon={Layers}
           title="No themes yet"
           description="When prospects reply with a need or an objection, or a deal is closed with a reason, the statement lands here. Once a few have arrived, Huntloop proposes themes for you to accept."

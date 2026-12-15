@@ -114,6 +114,7 @@ export function CompetitorList({
 
       {active.length === 0 && proposed.length === 0 ? (
         <EmptyState
+          preview="cards"
           icon={Swords}
           title="No competitors yet"
           description="Add the companies you lose deals to. Huntloop reads their site, finds where they show up among your prospects, and lets your scoring rules act on it."
@@ -153,7 +154,7 @@ export function CompetitorList({
       )}
 
       {dismissed.length > 0 && (
-        <details className="rounded-md border border-line-subtle bg-surface px-card py-3">
+        <details data-boxed className="rounded-md border border-line-subtle bg-surface px-card py-3">
           <summary className="hl-focusable cursor-pointer text-ui text-fg-secondary">
             Dismissed ({dismissed.length})
           </summary>

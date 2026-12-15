@@ -12,7 +12,7 @@ export function IcpChallenges({ org, challenges }: { org: string; challenges: Ic
   const broad = challenges.some((c) => c.kind === "broad");
   const early = challenges.some((c) => c.kind === "early");
   return (
-    <section aria-labelledby="icp-challenges" className="rounded-lg bg-well p-card">
+    <section aria-labelledby="icp-challenges" data-boxed className="rounded-lg bg-well p-card">
       <h3 id="icp-challenges" className="flex items-center gap-2 text-ui font-semibold text-fg">
         <CircleHelp aria-hidden className="size-4 text-brand-text" strokeWidth={1.75} />
         {broad && early ? "This looks broad, and early" : broad ? "This looks broad" : "It's early for this profile"}

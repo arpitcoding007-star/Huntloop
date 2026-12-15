@@ -54,7 +54,7 @@ const LONG_PRESS_MS = 450;
  *
  * Its shape is the owner's reference (8 Dec): icons only (their names go to
  * assistive tech), the lit tab's icon in the signature blue over a faint
- * capsule that slides from tab to tab, the key a circle of the same glass with the assistant's star turning
+ * capsule that slides from tab to tab, the key a rounded square of the same glass with the assistant's star turning
  * through its gradient (`hl-ai-flow`). No separators.
  * The glass is the dark one in both themes (owner, 8 Dec): it stands off any
  * page, light or dark. Its tokens are in tokens.css, `[data-hl-dock]`.
@@ -79,9 +79,9 @@ export function Dock({ tabs, activeKey, action, onActionMenu, hidden, linkCompon
       data-hl-dock=""
       data-hidden={hidden ? "" : undefined}
       className={cn(
-        /* 12px from the screen's edges, the same as the header's capsules
-           above, so the two floating bands frame the page alike (owner, 8 Dec). */
-        "fixed inset-x-3 bottom-[calc(var(--hl-dock-gap)+var(--hl-safe-bottom))] z-(--hl-z-dock) mx-auto max-w-[560px]",
+        /* On the page's own gutter, the same as the header's capsules
+           above, so the two floating bands and the content share one left and right edge (owner, 15 Dec). */
+        "fixed inset-x-(--hl-gutter) bottom-[calc(var(--hl-dock-gap)+var(--hl-safe-bottom))] z-(--hl-z-dock) mx-auto max-w-[560px]",
         "transition-[transform,opacity] duration-(--hl-duration-spring) ease-(--hl-spring) motion-reduce:transition-opacity",
         "data-hidden:pointer-events-none data-hidden:translate-y-[calc(100%+var(--hl-dock-gap)+var(--hl-safe-bottom)+8px)] motion-reduce:data-hidden:opacity-0",
         "print:hidden",
@@ -89,9 +89,9 @@ export function Dock({ tabs, activeKey, action, onActionMenu, hidden, linkCompon
       )}
     >
       <div className="flex h-(--hl-dock-h) items-center gap-2.5">
-        <div ref={rowRef} className="hl-dock-glass hl-dock-rim relative grid h-full min-w-0 flex-1 grid-cols-4 items-center rounded-full px-1.5">
+        <div ref={rowRef} className="hl-dock-glass hl-dock-rim relative grid h-full min-w-0 flex-1 grid-cols-4 items-center rounded-md px-1">
           {/* The lit tab's capsule, one for all four: it flows from tab to tab. */}
-          <span ref={thumbRef} aria-hidden data-axis="x" className="hl-liquid rounded-full bg-(--hl-dock-chip)" />
+          <span ref={thumbRef} aria-hidden data-axis="x" className="hl-liquid rounded-control bg-(--hl-dock-chip)" />
           <Tab tab={a} active={lit === a.key} Link={Link} onPress={press(a)} />
           <Tab tab={b} active={lit === b.key} Link={Link} onPress={press(b)} />
           <Tab tab={c} active={lit === c.key} Link={Link} onPress={press(c)} />
@@ -122,7 +122,7 @@ function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Li
     </>
   );
   const cls = cn(
-    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-11 items-center justify-center rounded-full transition-colors duration-(--hl-duration-fast)",
+    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-11 items-center justify-center rounded-control transition-colors duration-(--hl-duration-fast)",
     active ? "bg-(--hl-dock-chip) text-(--hl-smoke-lit)" : "text-(--hl-dock-ink) active:text-(--hl-dock-ink-on)",
   );
   const a11y = count > 0 ? `${tab.label}, ${count} waiting` : tab.label;
@@ -149,7 +149,7 @@ function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Li
 }
 
 /**
- * The round key beside the bar. A tap does the screen's main job; holding it, or
+ * The square key beside the bar. A tap does the screen's main job; holding it, or
  * swiping up from it, opens everything else you can make (`onMenu`).
  */
 function ActionKey({ action, onMenu, Link }: { action: DockAction; onMenu?: () => void; Link: LinkComponent }) {
@@ -204,7 +204,7 @@ function ActionKey({ action, onMenu, Link }: { action: DockAction; onMenu?: () =
     </span>
   );
   const cls =
-    "hl-dock-glass hl-dock-rim hl-focusable hl-press flex size-(--hl-dock-h) shrink-0 select-none items-center justify-center rounded-full text-(--hl-dock-ink-on) [-webkit-touch-callout:none]";
+    "hl-dock-glass hl-dock-rim hl-focusable hl-press flex size-(--hl-dock-h) shrink-0 select-none items-center justify-center rounded-md text-(--hl-dock-ink-on) [-webkit-touch-callout:none]";
   const name = action.description ?? action.label;
   const described = onMenu ? "Hold for everything you can create" : undefined;
   if (action.href) {

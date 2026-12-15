@@ -59,7 +59,7 @@ function ColorPicker({ value, onChange, disabled, name }: { value: string; onCha
         {COLORS.map((c) => (
           <label
             key={c}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-md border border-line has-[:checked]:border-fg has-[:focus-visible]:shadow-[0_0_0_2px_var(--hl-brand-vivid)]"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-control border border-line has-[:checked]:border-fg has-[:focus-visible]:shadow-[0_0_0_2px_var(--hl-brand-vivid)]"
           >
             <input
               type="radio"

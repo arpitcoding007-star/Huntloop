@@ -50,11 +50,26 @@ export function PhoneOpportunityBar({ company }: { company: string }) {
       >
         <MoreHorizontal className="size-5" strokeWidth={1.7} />
       </button>
-      <Button variant="secondary" icon={MessageCircleQuestion} className="h-11 shrink-0" onClick={() => askInPage("")}>
-        Ask
+      <Button
+        variant="secondary"
+        size="lg"
+        icon={MessageCircleQuestion}
+        aria-label="Ask"
+        className="max-[24rem]:w-11 max-[24rem]:px-0"
+        onClick={() => askInPage("")}>
+        <span className="max-[24rem]:sr-only">Ask</span>
       </Button>
-      <Button variant="primary" icon={PenLine} className="h-11 flex-1" onClick={() => askInPage("What should I write?")}>
-        Draft outreach
+      <Button
+        variant="primary"
+        size="lg"
+        icon={PenLine}
+        aria-label="Draft outreach"
+        onClick={() => askInPage("What should I write?")}
+        className="min-w-0 flex-1 max-[22rem]:px-2 max-[22rem]:pointer-coarse:px-2 max-[22rem]:[&>svg]:hidden"
+      >
+        <span>
+          Draft<span className="max-[18rem]:hidden"> outreach</span>
+        </span>
       </Button>
     </ActionBar>
   );

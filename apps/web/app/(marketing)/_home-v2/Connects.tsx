@@ -1,50 +1,101 @@
+import { Building2, FileText, Handshake, Layers, UserPlus, Users } from "lucide-react";
+import { BrandMark } from "@huntloop/ui";
 import { BUSINESS_TYPE_LABELS } from "../../../lib/onboarding/profile-taxonomy";
 
 /**
- * Who it connects (owner, 9 Dec 2026), between what Huntloop does and the
- * questions. Said plainly, with what it does not do: it finds companies, so
- * every live connection is business to business; the Exchange is a preview
- * that is switched off (HUNTLOOP_EXCHANGE); consumers are out of scope
+ * Who it connects (owner, 9 Dec 2026), drawn (15 Dec): the people who sell on
+ * the left, the companies with a reason on the right, Huntloop between. Said
+ * plainly, with what it does not do: it finds companies, so every live
+ * connection is business to business; the Exchange is a preview that is
+ * switched off (HUNTLOOP_EXCHANGE); consumers are out of scope
  * (docs/product/discovery-network-brief.md: "The plan excludes consumers").
  */
-type State = "soon" | "no";
-const CONNECTS: readonly { name: string; line: string; state?: State }[] = [
-  { name: "B2B", line: "You and the companies that need what you sell, each with a sourced reason." },
-  { name: "Teams", line: "Founders, outbound teams and account-based sellers, in one workspace." },
-  { name: "Agencies", line: "An agency and each client’s market, one project apiece." },
-  { name: "Exchange", line: "A buyer with a need and the suppliers who fit, introduced only when both agree.", state: "soon" },
-  { name: "B2C", line: "Huntloop finds companies, not consumers.", state: "no" },
-];
-const STATE_WORD: Record<State, string> = { soon: "Soon", no: "Not covered" };
+const SELLING = [
+  { icon: Users, name: "Founders and sales teams", line: "In one workspace" },
+  { icon: Layers, name: "Outbound and account-based teams", line: "Working named accounts" },
+  { icon: Handshake, name: "Agencies", line: "One project for each client" },
+] as const;
+
+const NEEDING = [
+  { icon: Building2, name: "One that just bought a rival", line: "Two sets of systems to join" },
+  { icon: FileText, name: "One that opened a tender", line: "A need, in writing" },
+  { icon: UserPlus, name: "One with a new leader", line: "Looking at what to change" },
+] as const;
 
 /** The kinds of business that sell with it: the onboarding list, word for word. */
 const SELLERS = Object.entries(BUSINESS_TYPE_LABELS)
   .filter(([k]) => k !== "other")
   .map(([, label]) => label);
 
+function Tile({ icon: Icon, name, line }: { icon: typeof Users; name: string; line: string }) {
+  return (
+    <li className="v3card cn-t">
+      <Icon aria-hidden size={22} strokeWidth={1.6} />
+      <div>
+        <b>{name}</b>
+        <span>{line}</span>
+      </div>
+    </li>
+  );
+}
+
+/** Three lines that meet at Huntloop; `out` runs them the other way. */
+function Wires({ out }: { out?: boolean }) {
+  return (
+    <div aria-hidden className="cn-w">
+      <svg viewBox="0 0 100 288" preserveAspectRatio="none">
+        {[44, 144, 244].map((y) => (
+          <path key={y} d={out ? `M0 144 C50 144 50 ${y} 100 ${y}` : `M0 ${y} C50 ${y} 50 144 100 144`} />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 export function Connects() {
   return (
     <section className="v3" id="connects">
       <div className="f">
         <div className="hd v3h">
-          <h2>
-            Who it connects.
-          </h2>
+          <h2>Who it connects.</h2>
           <p className="lead">Anyone who sells to businesses, and the companies that need them.</p>
         </div>
-        <ul className="cx">
-          {CONNECTS.map((c) => (
-            <li key={c.name} className="v3card" data-state={c.state}>
-              <h3>{c.name}</h3>
-              <p>{c.line}</p>
-              {c.state && (
-                <span className="v3tone cx-s">
-                  <i aria-hidden className="v3dot" />
-                  {STATE_WORD[c.state]}
-                </span>
-              )}
-            </li>
-          ))}
+        <div className="cn">
+          <ul className="cn-col" aria-label="Who sells">
+            <li className="cn-h">You sell</li>
+            {SELLING.map((t) => (
+              <Tile key={t.name} {...t} />
+            ))}
+          </ul>
+          <Wires />
+          <div className="cn-hub">
+            <span className="v3card">
+              <BrandMark className="size-14" title="Huntloop" />
+            </span>
+          </div>
+          <Wires out />
+          <ul className="cn-col" aria-label="Who needs them">
+            <li className="cn-h">A company has a reason</li>
+            {NEEDING.map((t) => (
+              <Tile key={t.name} {...t} />
+            ))}
+          </ul>
+        </div>
+        <ul className="cn-also">
+          <li className="v3card">
+            Exchange: a buyer with a need meets suppliers who fit, only when both agree.
+            <span className="v3tone">
+              <i aria-hidden className="v3dot" />
+              Soon
+            </span>
+          </li>
+          <li className="v3card">
+            Consumers: Huntloop finds companies, not people shopping for themselves.
+            <span className="v3tone">
+              <i aria-hidden className="v3dot" />
+              Not covered
+            </span>
+          </li>
         </ul>
         <div className="v3card cx-sl">
           <h3>Who sells with it</h3>

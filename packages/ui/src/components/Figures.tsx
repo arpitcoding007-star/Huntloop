@@ -39,7 +39,7 @@ export function Figure({ label, value }: { label: ReactNode; value: ReactNode })
     /* Phone (AUDIT §3.6): a 26px figure under a one-line label; at 320px one
        column, label and figure side by side. */
     <div className="flex min-w-0 flex-col max-[359px]:flex-row max-[359px]:items-baseline max-[359px]:justify-between max-[359px]:gap-3">
-      <dt className="hl-label truncate">{label}</dt>
+      <dt className="hl-label truncate max-lg:whitespace-normal">{label}</dt>
       <dd className="hl-tabular mt-auto pt-0.5 text-heading leading-7 font-semibold tracking-[-0.01em] text-fg max-lg:text-metric-sm max-lg:leading-8 max-[359px]:mt-0">
         {value}
       </dd>

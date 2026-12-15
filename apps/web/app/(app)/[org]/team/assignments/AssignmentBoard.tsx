@@ -108,6 +108,7 @@ export function AssignmentBoard({
           {assigned.length === 0 ? (
             <CardBody>
               <EmptyState
+                preview="list"
                 icon={UserCheck}
                 title="Nothing is assigned yet"
                 description="Give an opportunity an owner above and it moves here, and its status moves to assigned."

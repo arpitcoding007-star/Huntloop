@@ -240,7 +240,7 @@ function WebsiteCard({ org, brief, canWrite }: { org: string; brief: ProjectBrie
                 <Input {...a} inputMode="url" value={url} placeholder="https://example.com" disabled={pending} onChange={(e) => setUrl(e.target.value)} />
               )}
             </Field>
-            <Button type="submit" variant={readIt ? "secondary" : "primary"} icon={readIt ? RefreshCw : Globe} disabled={pending || !url.trim()}>
+            <Button type="submit" size="lg" variant={readIt ? "secondary" : "primary"} icon={readIt ? RefreshCw : Globe} disabled={pending || !url.trim()}>
               {pending ? "Reading the site…" : readIt ? "Read it again" : "Connect and read"}
             </Button>
           </form>

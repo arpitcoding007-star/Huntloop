@@ -89,7 +89,7 @@ export function SavedViews<S extends Record<string, unknown>>({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Hot, this quarter"
-            className="hl-focusable h-7 w-44 rounded-md border border-line bg-surface px-2 text-caption text-fg"
+            className="hl-focusable h-7 w-44 rounded-control border border-line bg-surface px-2 text-caption text-fg"
           />
           <Button size="sm" type="submit" disabled={pending || !name.trim()}>
             Save

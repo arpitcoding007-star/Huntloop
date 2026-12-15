@@ -21,6 +21,7 @@ export function HuntNowButton({ org }: { org: string }) {
            finding 7). */
         variant="primary"
         size="md"
+        data-fill=""
         disabled={pending}
         onClick={() =>
           start(async () => {
@@ -28,6 +29,7 @@ export function HuntNowButton({ org }: { org: string }) {
             setResult(outcome.ok ? { ok: true, message: outcome.message } : outcome);
           })
         }
+        className="@max-lg:flex-1 @max-[22rem]:px-2 @max-[22rem]:pointer-coarse:px-2 @max-[22rem]:[&>svg]:hidden"
       >
         {pending ? "Starting…" : "Hunt now"}
       </Button>

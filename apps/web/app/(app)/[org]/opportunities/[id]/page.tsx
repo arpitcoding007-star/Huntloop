@@ -8,13 +8,12 @@ import {
   EmptyState,
   EvidenceList,
   Freshness,
-  List,
   PageHeader,
   PriorityBadge,
   ScorePill,
   SectionLabel,
 } from "@huntloop/ui";
-import { BriefcaseBusiness, ExternalLink, Mail } from "lucide-react";
+import { BriefcaseBusiness, ChevronDown, ExternalLink, Mail } from "lucide-react";
 import { getOpportunity } from "../../../../../lib/data/opportunities";
 import { hostOf, triggerLabel } from "../../../../../lib/data/opportunity-map";
 import { hasHubspot, listCampaignTargets } from "../../../../../lib/data/outreach";
@@ -26,6 +25,7 @@ import { LearningNudge } from "../../dashboard/LearningNudge";
 import { getTimeline } from "../../../../../lib/data/activity";
 import { getMeetingToReview } from "../../../../../lib/data/meetings";
 import { AgentPanel } from "./AgentPanel";
+import { AtAGlance } from "./AtAGlance";
 import { ActivityPanel } from "./ActivityPanel";
 import { MeetingReview } from "./MeetingReview";
 import { NextStepBar } from "./NextStepBar";
@@ -45,7 +45,9 @@ import { clockFor } from "../../../../../lib/data/source";
  *
  * Section order follows §47 exactly, and the order is the argument: what the
  * verdict is, why this company, what they do, what's wrong, *what proves it*,
- * why now, who to talk to, what to say. Evidence sits above the outreach
+ * why now, who to talk to, what to say. One exception (owner, 15 Dec 2026):
+ * the dated triggers and the score's parts come first, as pictures, and the
+ * longer explanations fold under their first line. Evidence sits above the outreach
  * angle rather than below it, because a user who reads the angle first has
  * already accepted the claim.
  *
@@ -241,6 +243,20 @@ export default async function OpportunityPage({
 
       {streakNudge && <LearningNudge org={org} nudge={streakNudge} />}
 
+      {/* The case at a glance, as pictures, before the prose that argues it. */}
+      <AtAGlance
+        triggers={o.triggers}
+        dimensions={o.dimensions}
+        now={now}
+        whyNow={
+          <Prose title="Why it matters" body={o.whyNow} emphasis inferred writtenAt={o.whyNowWrittenAt}>
+            {canSpend(viewer) && (
+              <WhyNowButton org={org} opportunityId={o.id} hasText={Boolean(o.whyNow?.trim())} />
+            )}
+          </Prose>
+        }
+      />
+
       {/* Two columns from xl, not lg: at 1024px the workspace sidebar and a
           360px side column left the brief about 240px wide — narrower than
           its own forms. Below xl the side column stacks under the brief. */}
@@ -253,15 +269,17 @@ export default async function OpportunityPage({
           <Prose title="Why this company" body={o.whyThisCompany} inferred />
           {/* TRUST-002 / AI-109: research-written text carries its kind and source. */}
           <Prose
+            fold
             title="What they do"
             body={o.whatTheyDo}
             inferred={o.whatTheyDoClaim !== null && o.whatTheyDoClaim.kind !== "fact"}
             sourceUrl={o.whatTheyDoClaim?.sourceUrl ?? null}
           />
           {intel && <FitCard org={org} intel={intel} />}
-          <Prose title="Identified problem" body={o.identifiedProblem} inferred />
-          <Prose title="Potential gap" body={o.potentialGap} inferred />
+          <Prose fold title="Identified problem" body={o.identifiedProblem} inferred />
+          <Prose fold title="Potential gap" body={o.potentialGap} inferred />
           <Prose
+            fold
             title="Current approach"
             body={o.currentApproach}
             inferred
@@ -292,50 +310,7 @@ export default async function OpportunityPage({
             </CardBody>
           </Card>
 
-          <Card flush>
-            <CardHeader
-              title="Recent triggers"
-              description="Newest first. Age is why-now, not decoration."
-            />
-            <CardBody>
-              {o.triggers.length === 0 ? (
-                <p className="text-ui text-fg-muted">
-                  No triggers on file. Nothing has changed at this company that we
-                  can see.
-                </p>
-              ) : (
-                <List>
-                  {o.triggers.map((t) => (
-                    <li
-                      key={`${t.type}-${t.date}`}
-                      className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
-                    >
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-ui text-fg">{triggerLabel(t.type)}</span>
-                        {t.kind && t.kind !== "fact" && <ClaimBadge kind={t.kind} />}
-                        {t.source && <span className="text-caption text-fg-muted">{t.source}</span>}
-                      </span>
-                      <div className="flex items-center gap-3">
-                        {t.strength !== null && (
-                          <span className="hl-tabular text-caption text-fg-muted">
-                            strength {t.strength}
-                          </span>
-                        )}
-                        <Freshness date={t.date} now={now} />
-                      </div>
-                    </li>
-                  ))}
-                </List>
-              )}
-            </CardBody>
-          </Card>
-
-          <Prose title="Why now" body={o.whyNow} emphasis inferred writtenAt={o.whyNowWrittenAt}>
-            {canSpend(viewer) && (
-              <WhyNowButton org={org} opportunityId={o.id} hasText={Boolean(o.whyNow?.trim())} />
-            )}
-          </Prose>
-          <Prose title="Potential use case" body={o.potentialUseCase} inferred />
+          <Prose fold title="Potential use case" body={o.potentialUseCase} inferred />
 
           <Card flush>
             <CardHeader
@@ -486,7 +461,7 @@ export default async function OpportunityPage({
                         {b.email ? (
                           <a
                             href={`mailto:${b.email}`}
-                            className="hl-focusable inline-flex h-7 pointer-coarse:h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2 text-caption text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
+                            className="hl-focusable inline-flex h-7 pointer-coarse:h-8 items-center gap-1.5 rounded-control border border-line bg-surface px-2 text-caption text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
                           >
                             <Mail className="size-3" strokeWidth={1.75} />
                             {b.email}
@@ -499,7 +474,7 @@ export default async function OpportunityPage({
                         ) : b.unverifiedEmail ? (
                           /* TRUST-004: an address outreach would use, shown for
                              what it is — text, not a link, with its status. */
-                          <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-warning-border px-2 text-caption text-fg-secondary">
+                          <span className="inline-flex h-7 items-center gap-1.5 rounded-control border border-dashed border-warning-border px-2 text-caption text-fg-secondary">
                             <Mail className="size-3" strokeWidth={1.75} />
                             {b.unverifiedEmail}
                             <span className="text-warning-text">· {b.emailStatus ?? "unverified"}</span>
@@ -519,7 +494,7 @@ export default async function OpportunityPage({
                         ) : (
                           /* No address is a real answer. Rendering a guessed
                              one would be the §78 failure this avoids. */
-                          <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-line px-2 text-caption text-fg-muted">
+                          <span className="inline-flex h-7 items-center gap-1.5 rounded-control border border-dashed border-line px-2 text-caption text-fg-muted">
                             <Mail className="size-3" strokeWidth={1.75} />
                             No verified address
                           </span>
@@ -530,7 +505,7 @@ export default async function OpportunityPage({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`${b.name} on LinkedIn`}
-                            className="hl-focusable inline-flex size-7 pointer-coarse:size-8 items-center justify-center rounded-md border border-line bg-surface text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
+                            className="hl-focusable inline-flex size-7 pointer-coarse:size-8 items-center justify-center rounded-control border border-line bg-surface text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
                           >
                             <BriefcaseBusiness className="size-3" strokeWidth={1.75} />
                           </a>
@@ -622,6 +597,7 @@ function Prose({
   inferred,
   writtenAt,
   sourceUrl,
+  fold = false,
   children,
 }: {
   title: string;
@@ -634,10 +610,44 @@ function Prose({
   writtenAt?: string | null;
   /** Where the text was read, shown as its host (TRUST-002). */
   sourceUrl?: string | null;
+  /** Shows the first line only, and the rest on a press. */
+  fold?: boolean;
   children?: React.ReactNode;
 }) {
   const source = sourceUrl ? hostOf(sourceUrl) : undefined;
   const established = body !== null && body.trim() !== "";
+  const text = established ? body : (fallback ?? "Not established by the evidence on file.");
+  if (fold) {
+    return (
+      <details className="group">
+        <summary className="hl-focusable block cursor-pointer list-none rounded-sm [&::-webkit-details-marker]:hidden">
+          <div className="flex items-center gap-2">
+            <SectionLabel>{title}</SectionLabel>
+            {!established && <ClaimBadge kind="unknown" />}
+            {established && inferred && <ClaimBadge kind="inference" />}
+            <ChevronDown
+              aria-hidden
+              className="ml-auto size-4 shrink-0 text-fg-muted transition-transform duration-(--hl-duration-fast) group-open:rotate-180"
+              strokeWidth={1.75}
+            />
+          </div>
+          <span className="mt-1 line-clamp-1 text-body leading-prose text-fg-muted group-open:hidden">{text}</span>
+        </summary>
+        <p className={`mt-2 text-body leading-prose ${established ? "text-fg-secondary" : "text-fg-muted"}`}>{text}</p>
+        {established && source && (
+          <a
+            href={sourceUrl ?? undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hl-focusable mt-1 inline-block rounded-sm text-caption text-fg-muted hover:text-fg"
+          >
+            {source}
+          </a>
+        )}
+        {children}
+      </details>
+    );
+  }
   return (
     <section>
       <div className="flex items-center gap-2">
@@ -675,7 +685,7 @@ function Prose({
             : "mt-2 text-body leading-prose text-fg-muted"
         }
       >
-        {established ? body : (fallback ?? "Not established by the evidence on file.")}
+        {text}
       </p>
       {children}
     </section>

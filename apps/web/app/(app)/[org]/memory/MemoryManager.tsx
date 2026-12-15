@@ -127,7 +127,7 @@ export function MemoryManager({
               {!ingesting && (
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant="neutral"
                   icon={FileUp}
                   onClick={() => setIngesting(true)}
                 >
@@ -171,6 +171,7 @@ export function MemoryManager({
             <Card>
               <CardBody>
                 <EmptyState
+                  preview="cards"
                   icon={Brain}
                   title="Nothing remembered yet"
                   description="Standing instructions: how you write, what never to say, which segments to leave alone. Everything Huntloop drafts is written against these."

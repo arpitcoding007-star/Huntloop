@@ -3,6 +3,7 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { Plus, Search } from "lucide-react";
 import { HELP_TOPICS, type HelpItem } from "./help-items";
+import { HELP_STEPS } from "./help-steps";
 
 /**
  * Questions and answers, searchable and grouped by topic.
@@ -92,6 +93,18 @@ export function Help({ items, intro }: { items: HelpItem[]; intro: ReactNode }) 
                   <Plus aria-hidden className="size-5" strokeWidth={1.8} />
                 </summary>
                 <p>{a}</p>
+                {HELP_STEPS[q] && (
+                  <ol className="hp" data-ordered={HELP_STEPS[q].ordered || undefined}>
+                    {HELP_STEPS[q].steps.map(([Icon, label]) => (
+                      <li key={label}>
+                        <span aria-hidden>
+                          <Icon size={20} strokeWidth={1.6} />
+                        </span>
+                        {label}
+                      </li>
+                    ))}
+                  </ol>
+                )}
               </details>
             ))}
           </div>

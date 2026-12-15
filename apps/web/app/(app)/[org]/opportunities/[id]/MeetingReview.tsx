@@ -42,7 +42,7 @@ export function MeetingReview({
   ];
 
   return (
-    <section id="meeting-review" aria-labelledby="meeting-review-title" className="mt-4 scroll-mt-20 rounded-lg border border-line-subtle bg-surface p-card shadow-card">
+    <section id="meeting-review" aria-labelledby="meeting-review-title" data-boxed className="mt-4 scroll-mt-20 rounded-lg border border-line-subtle bg-surface p-card shadow-card">
       <h2 id="meeting-review-title" className="text-ui font-semibold text-fg">
         {step === "held" ? `Did the meeting with ${company} happen?` : step === "date" ? "When is it?" : `Was meeting ${company} worth it?`}
       </h2>

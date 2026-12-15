@@ -29,7 +29,7 @@ export function FilterFold({ active, children, className }: FilterFoldProps) {
         aria-controls={id}
         onClick={() => setOpen(!open)}
         className={cn(
-          "hl-focusable inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-ui @3xl:hidden",
+          "hl-focusable inline-flex h-8 items-center gap-1.5 rounded-control border px-3 text-ui @3xl:hidden",
           active > 0 || open ? "border-brand-border bg-brand-surface text-brand-text" : "border-line bg-surface text-fg-secondary",
         )}
       >

@@ -1,7 +1,7 @@
 import { cn } from "../utils/cn";
 import type { Confidence } from "./ClaimBadge";
 import { HoverPanel } from "./HoverPanel";
-import { ScoreSlab } from "./ScoreSlab";
+import { SCORE_SLAB_RADIUS, ScoreSlab } from "./ScoreSlab";
 
 /**
  * The eight dimensions master context §16/§51 scores an opportunity on.
@@ -214,7 +214,7 @@ export function ScorePill({
          slab is its own surface, so the trigger only rounds to match it. */
       triggerClassName={cn(
         variant === "slab"
-          ? "inline-flex rounded-full"
+          ? cn("inline-flex", SCORE_SLAB_RADIUS[size])
           : cn(
               "hl-tabular inline-flex items-center justify-center rounded-sm font-semibold",
               size === "sm"

@@ -81,7 +81,7 @@ export interface DataTableProps<T> {
    One DOM for both layouts, so selection, row actions, sorting state and
    the tests see exactly one table. */
 const PHONE_CARD =
-  "@max-2xl:relative @max-2xl:rounded-sm @max-2xl:px-2 @max-2xl:py-3.5";
+  "@max-2xl:relative @max-2xl:-mx-2 @max-2xl:rounded-sm @max-2xl:px-2 @max-2xl:py-3.5";
 /* A row that opens something: its marked link covers the row, everything
    else interactive sits above that cover. */
 const LINKED_ROW =
@@ -182,7 +182,7 @@ export function DataTable<T>({
                     negative margin so the row height does not move. A bare
                     box was under WCAG 2.2's 24px floor and hard to hit on a
                     phone. */}
-                <label className="hl-hit -m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle @max-2xl:m-0 @max-2xl:h-9 @max-2xl:w-auto @max-2xl:gap-2 @max-2xl:px-1">
+                <label className="hl-hit -m-1.5 inline-flex size-8 cursor-pointer items-center justify-center align-middle @max-2xl:m-0 @max-2xl:h-9 @max-2xl:w-auto @max-2xl:gap-2 @max-2xl:px-0">
                   <input
                     type="checkbox"
                     aria-label="Select all rows"

@@ -109,6 +109,7 @@ export function InboxView({
       <Card>
         <CardBody>
           <EmptyState
+            preview="chat"
             icon={InboxIcon}
             title="Nothing here yet"
             description="Replies to your outreach arrive here. Nothing has been sent, so there is nothing to reply to."
@@ -139,7 +140,7 @@ export function InboxView({
       </p>
 
       {failing.length > 0 && (
-        <div className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-surface px-card py-3">
+        <div data-boxed className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-surface px-card py-3">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.75} />
           <div>
             <p className="text-ui text-danger">
@@ -824,11 +825,11 @@ function DraftCard({
                   Edit
                 </Button>
                 {draft.aiGenerated && draft.campaign && (
-                  <Button size="sm" variant="ghost" icon={RefreshCw} disabled={pending} onClick={() => setMode("redraft")}>
+                  <Button size="sm" variant="neutral" icon={RefreshCw} disabled={pending} onClick={() => setMode("redraft")}>
                     Redraft with a note
                   </Button>
                 )}
-                <Button size="sm" variant="ghost" icon={X} disabled={pending} onClick={() => setMode("reject")}>
+                <Button size="sm" variant="neutral" icon={X} disabled={pending} onClick={() => setMode("reject")}>
                   Reject
                 </Button>
                 {/* OS-3: who sends is never in doubt. Approval happens here, by a person, and nowhere else. */}

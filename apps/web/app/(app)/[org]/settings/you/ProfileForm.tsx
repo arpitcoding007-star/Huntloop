@@ -147,11 +147,11 @@ export function ProfileForm({
         <Button variant="primary" icon={Save} disabled={!live || pending} onClick={() => run(() => saveProfileAction(org, { fullName: name, role }))}>
           Save profile
         </Button>
-        <div className="flex flex-wrap items-center gap-3 border-t border-line-subtle pt-4">
-          <Field label="Sign-in email" hint="You confirm a new address by email before it changes." error={errors.email} className="min-w-[260px] flex-1">
+        <div className="flex flex-wrap items-start gap-3 border-t border-line-subtle pt-4">
+          <Field label="Sign-in email" hint="You confirm a new address by email before it changes." error={errors.email} className="min-w-0 flex-1 basis-full @lg:basis-65">
             {(a) => <Input {...a} type="email" value={email} disabled={!live || pending} onChange={(e) => setEmail(e.target.value)} />}
           </Field>
-          <Button disabled={!live || pending || !email.trim() || email.trim().toLowerCase() === profile.email.toLowerCase()} onClick={() => run(() => changeEmailAction(org, { email }))}>
+          <Button size="lg" className="@lg:mt-5.5" disabled={!live || pending || !email.trim() || email.trim().toLowerCase() === profile.email.toLowerCase()} onClick={() => run(() => changeEmailAction(org, { email }))}>
             Change email
           </Button>
         </div>

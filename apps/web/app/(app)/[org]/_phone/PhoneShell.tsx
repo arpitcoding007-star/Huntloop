@@ -87,12 +87,12 @@ export function PhoneHeader({
   /* What the left capsule says on a section's page: the section, then the
      page once its heading has gone under the bar. */
   const here = scrolled && title ? title : section;
-  const capsule = "hl-smoke-float flex h-11 min-w-0 items-center rounded-full";
+  const capsule = "hl-smoke-float flex h-11 min-w-0 items-center rounded-md";
 
   return (
     <header
       className={cn(
-        "pointer-events-none absolute inset-x-0 top-0 z-(--hl-z-sticky) flex h-(--hl-phone-bar) items-center justify-between gap-2 px-3 pt-[env(safe-area-inset-top)] lg:hidden print:hidden",
+        "pointer-events-none absolute inset-x-0 top-0 z-(--hl-z-sticky) flex h-(--hl-phone-bar) items-center justify-between gap-2 px-(--hl-gutter) pt-[env(safe-area-inset-top)] lg:hidden print:hidden",
       )}
     >
       <div className="pointer-events-auto flex min-w-0 text-fg">
@@ -120,7 +120,7 @@ export function PhoneHeader({
             </span>
           </button>
         ) : (
-          <div className={cn(capsule, "pr-1 pl-1.5 [&>button]:h-9 [&>button]:rounded-full")}>{workspace}</div>
+          <div className={cn(capsule, "px-1 [&>button]:h-9 [&>button]:rounded-control")}>{workspace}</div>
         )}
       </div>
       <div className={cn(capsule, "pointer-events-auto shrink-0 text-fg")}>
@@ -129,14 +129,14 @@ export function PhoneHeader({
           onClick={onSearch}
           aria-label="Search or jump to"
           aria-haspopup="dialog"
-          className="hl-focusable hl-press flex size-11 items-center justify-center rounded-full text-fg-secondary active:bg-hover"
+          className="hl-focusable hl-press flex size-11 items-center justify-center rounded-md text-fg-secondary active:bg-hover"
         >
           <Search className="size-5" strokeWidth={1.75} />
         </button>
         {/* Only the bell's own trigger (a direct child of its root), never
             what it opens: its sheet renders inside the same element, and a
             descendant rule turned every button in it into a 36px circle. */}
-        <div className="[&>div>button]:size-11 [&>div>button]:rounded-full [&>div>button>svg]:size-5">{bell}</div>
+        <div className="[&>div>button]:size-11 [&>div>button]:rounded-md [&>div>button>svg]:size-5 [&>div>span>button]:size-11 [&>div>span>button]:rounded-md [&>div>span>button>svg]:size-5">{bell}</div>
       </div>
     </header>
   );

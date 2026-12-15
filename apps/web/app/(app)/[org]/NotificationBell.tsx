@@ -115,7 +115,7 @@ export function NotificationBell({
   );
   /* `hl-hit`: a 44px target on a phone, the button unchanged (UX-104). */
   const iconButton =
-    "hl-focusable hl-hit relative flex size-8 shrink-0 items-center justify-center rounded-md text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg";
+    "hl-focusable hl-hit relative flex size-8 shrink-0 items-center justify-center rounded-control text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg";
 
   /* One feed, two frames: the popover (md and up) and the phone's sheet. */
   const panel = (inSheet: boolean) => {
@@ -131,14 +131,14 @@ export function NotificationBell({
               setUnreadOnly(!unreadOnly);
               load(category, !unreadOnly);
             }}
-            className="hl-focusable h-7 pointer-coarse:h-11 rounded-md px-2 text-caption text-fg-secondary hover:bg-hover aria-pressed:bg-brand-surface aria-pressed:text-brand-text"
+            className="hl-focusable h-7 pointer-coarse:h-11 rounded-control px-2 text-caption text-fg-secondary hover:bg-hover aria-pressed:bg-brand-surface aria-pressed:text-brand-text"
           >
             Unread
           </button>
           <button
             type="button"
             onClick={() => read(null)}
-            className="hl-focusable h-7 pointer-coarse:h-11 rounded-md px-2 text-caption text-fg-secondary hover:bg-hover"
+            className="hl-focusable h-7 pointer-coarse:h-11 rounded-control px-2 text-caption text-fg-secondary hover:bg-hover"
           >
             Mark all read
           </button>
@@ -146,7 +146,7 @@ export function NotificationBell({
             href={`/${org}/settings/you#notifications`}
             aria-label="Notification settings"
             onClick={() => close()}
-            className="hl-focusable flex size-7 pointer-coarse:size-11 items-center justify-center rounded-md text-fg-muted hover:bg-hover hover:text-fg"
+            className="hl-focusable flex size-7 pointer-coarse:size-11 items-center justify-center rounded-control text-fg-muted hover:bg-hover hover:text-fg"
           >
             <Settings className="size-4" strokeWidth={1.75} />
           </Link>

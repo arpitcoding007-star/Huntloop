@@ -143,6 +143,7 @@ export function OutreachManager({
             <Card>
               <CardBody>
                 <EmptyState
+                  preview="steps"
                   icon={Send}
                   title="No campaigns yet"
                   description="A campaign is a sequence plus the opportunities enrolled in it. New ones start as a draft at autonomy 0, so nothing sends until you say so."
@@ -409,7 +410,7 @@ function SequenceList({
 
       {canWrite && (
         <div className="flex flex-wrap items-end gap-2">
-          <Field label="Add a sequence" className="min-w-[220px] flex-1">
+          <Field label="Add a sequence" className="min-w-0 flex-1 basis-40">
             {(a) => (
               <Input
                 {...a}
@@ -422,6 +423,7 @@ function SequenceList({
           </Field>
           <Button
             variant="secondary"
+            size="lg"
             icon={Plus}
             disabled={pending || !name.trim()}
             pending={!name.trim() ? "Give the sequence a name first." : undefined}

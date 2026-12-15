@@ -120,6 +120,7 @@ export function SpendTable({
       empty={
         <EmptyState
           className="border-0 bg-transparent"
+          preview="chart"
           icon={Zap}
           title="No model calls yet"
           description="Analyze a company or run onboarding, and every call will be recorded here with what it cost."

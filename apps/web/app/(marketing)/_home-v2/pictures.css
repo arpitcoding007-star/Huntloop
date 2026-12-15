@@ -1,0 +1,325 @@
+/* The small pictures in "Everything Huntloop does" and the lines in "Who it
+   connects" (owner, 15 Dec 2026). Every colour is a packages/ui token, so
+   both themes follow. Each picture is drawn finished; motion only replays how
+   it got there, three times, and only while the section has been seen. */
+.hm.v3p {
+  .pc {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    background: var(--hl-well);
+  }
+  .pc-card {
+    fill: var(--hl-raised);
+  }
+  .pc-bar {
+    fill: color-mix(in srgb, var(--hl-text-muted) 34%, transparent);
+  }
+  .pc-tint {
+    fill: color-mix(in srgb, var(--hl-brand-vivid) 35%, transparent);
+  }
+  .pc-dim {
+    fill: color-mix(in srgb, var(--hl-text-muted) 50%, transparent);
+  }
+  .pc-fill {
+    fill: var(--hl-brand-vivid);
+  }
+  .pc-off {
+    fill: color-mix(in srgb, var(--hl-text-muted) 45%, transparent);
+  }
+  .pc-knob {
+    fill: #fff;
+  }
+  .pc-good {
+    fill: var(--hl-success);
+  }
+  .pc-ai {
+    fill: var(--hl-ai);
+  }
+  .pc-wash {
+    fill: color-mix(in srgb, var(--hl-brand-vivid) 22%, transparent);
+  }
+  .pc :is(.pc-line, .pc-soft, .pc-ink, .pc-open, .pc-dash, .pc-good-line) {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pc-line {
+    stroke: color-mix(in srgb, var(--hl-text-muted) 30%, transparent);
+  }
+  .pc .pc-soft {
+    stroke: color-mix(in srgb, var(--hl-text-muted) 60%, transparent);
+    stroke-width: 4;
+  }
+  .pc-ink {
+    stroke: var(--hl-brand-vivid);
+  }
+  .pc .pc-bold {
+    stroke-width: 5;
+  }
+  .pc .pc-good-line {
+    stroke: var(--hl-success);
+    stroke-width: 3;
+  }
+  .pc-open {
+    stroke: var(--hl-text-muted);
+  }
+  .pc-dash {
+    stroke: color-mix(in srgb, var(--hl-text-muted) 60%, transparent);
+    stroke-dasharray: 4 5;
+  }
+
+  /* ── Who it connects: sellers, Huntloop, the companies that need them ── */
+  .cn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(56px, 150px) auto minmax(56px, 150px) minmax(0, 1fr);
+    align-items: stretch;
+    margin-top: clamp(24px, 5vh, 56px);
+  }
+  .cn-col {
+    display: grid;
+    grid-template-rows: auto repeat(3, 88px);
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cn-h {
+    font-size: 14px;
+    color: var(--hl-text-muted);
+  }
+  .cn-t {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 20px;
+  }
+  .cn-t svg {
+    flex: none;
+    color: var(--hl-brand-text);
+  }
+  .cn-t b {
+    display: block;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .cn-t span {
+    display: block;
+    margin-top: 2px;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--hl-text-muted);
+  }
+  /* The lines run beside the tiles only, so they sit under the same heading row. */
+  .cn-w {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 12px;
+  }
+  .cn-w::before {
+    content: "\00a0";
+    font-size: 14px;
+  }
+  .cn-w svg {
+    display: block;
+    width: 100%;
+    /* Three 88px tiles and two 12px gaps. A fixed height, or the drawing's
+       own shape would stretch the row. */
+    height: 288px;
+    overflow: visible;
+  }
+  .cn-w path {
+    fill: none;
+    stroke: color-mix(in srgb, var(--hl-brand-vivid) 45%, transparent);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .cn-hub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-top: 33px;
+    text-align: center;
+  }
+  .cn-hub > span {
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    border-radius: 24px;
+    color: var(--hl-text);
+  }
+  .cn-also {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cn-also li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 18px 20px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--hl-text-secondary);
+  }
+  .cn-also .v3tone {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hl-text-muted);
+  }
+
+  /* Stacked: the same three parts top to bottom, one straight line between. */
+  @media (max-width: 899px) {
+    .cn {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: stretch;
+    }
+    .cn-col {
+      grid-template-rows: none;
+      gap: 8px;
+    }
+    .cn-t {
+      min-height: 68px;
+      padding: 12px 16px;
+    }
+    .cn-w {
+      display: block;
+      height: 32px;
+    }
+    .cn-w::before {
+      content: none;
+    }
+    .cn-w svg {
+      display: none;
+    }
+    .cn-w {
+      width: 2px;
+      margin: 0 auto;
+      background: color-mix(in srgb, var(--hl-brand-vivid) 45%, transparent);
+    }
+    .cn-hub {
+      padding-top: 0;
+    }
+    .cn-hub > span {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+    }
+    .cn-w + .cn-col {
+      margin-top: 12px;
+    }
+    .cn-also {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hm.v3p.flow[data-stage] section[data-seen] {
+    .pc-sweep {
+      transform-origin: 160px 75px;
+      animation: pc-sweep 4.5s linear 3;
+    }
+    .pc-pop {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pc-pop 4.5s var(--hl-ease-out) 3;
+    }
+    .pc-draw {
+      stroke-dasharray: 1;
+      animation: pc-draw 4.5s var(--hl-ease-out) 3;
+    }
+    .pc-type {
+      transform-box: fill-box;
+      transform-origin: left;
+      animation: pc-type 4.5s var(--hl-ease-out) 3 backwards;
+    }
+    .pc-move {
+      animation: pc-move 4.5s var(--hl-ease-out) 3;
+    }
+    .pc-switch {
+      animation: pc-switch 4.5s var(--hl-ease-out) 3;
+    }
+    .cn-w path {
+      stroke-dasharray: 5 7;
+      animation: cn-run 1.4s linear 12;
+    }
+  }
+}
+@keyframes pc-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pc-pop {
+  0%,
+  42% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  52%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pc-draw {
+  0%,
+  8% {
+    stroke-dashoffset: 1;
+  }
+  44%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pc-type {
+  0% {
+    transform: scaleX(0);
+  }
+  14%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes pc-move {
+  0%,
+  14% {
+    transform: translateX(-168px);
+  }
+  30%,
+  42% {
+    transform: translate(-84px, 32px);
+  }
+  60%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes pc-switch {
+  0%,
+  30% {
+    transform: translateX(-16px);
+  }
+  42%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes cn-run {
+  to {
+    stroke-dashoffset: -12;
+  }
+}

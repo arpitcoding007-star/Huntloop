@@ -97,7 +97,7 @@ export function ProjectSwitcher({
           aria-label={`Project: ${label}. Switch project`}
           aria-busy={pending || undefined}
           className={[
-            "hl-focusable flex h-8 max-w-[14rem] min-w-0 items-center gap-2 rounded-md pr-1.5 pl-2 transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover aria-expanded:bg-nav-active",
+            "hl-focusable flex h-8 max-w-[14rem] min-w-0 items-center gap-2 rounded-control pr-1.5 pl-2 transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover aria-expanded:bg-nav-active",
             hideOnPhone ? "max-md:hidden" : "",
             pending ? "opacity-70" : "",
           ].join(" ")}

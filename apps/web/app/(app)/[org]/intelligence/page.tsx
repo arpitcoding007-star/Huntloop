@@ -1,13 +1,14 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   Badge,
   Card,
   CardBody,
   CardHeader,
+  CompanyMark,
   EmptyState,
+  EvidenceBar,
   EvidenceList,
-  Figure,
-  Figures,
   Freshness,
   List,
   ListRow,
@@ -17,6 +18,7 @@ import {
 } from "@huntloop/ui";
 import { Lightbulb } from "lucide-react";
 import { getIntelligence } from "../../../../lib/data/intelligence";
+import { countBySubject } from "../../../../lib/pictures/evidence";
 import { currentViewer } from "../../../../lib/data/membership";
 import { DemoFigures } from "../DemoFigures";
 import { routeMetadata } from "../../../../lib/navigation/registry";
@@ -51,6 +53,7 @@ export default async function IntelligencePage({
 
   const { data, source } = await getIntelligence(org);
   const now = new Date();
+  const subjects = countBySubject(data.evidence);
   const total = data.counts.fact + data.counts.inference + data.counts.unknown;
 
   return (
@@ -66,12 +69,39 @@ export default async function IntelligencePage({
         </div>
       )}
 
-      <Figures className="mt-section">
-        <Figure label="Facts" value={data.counts.fact} />
-        <Figure label="Inferences" value={data.counts.inference} />
-        <Figure label="Open questions" value={data.counts.unknown} />
-        <Figure label="Triggers" value={data.triggers.length} />
-      </Figures>
+      {/* The ratio, as a picture: how much is established, concluded, or still open. */}
+      <Card className="mt-section">
+        <CardHeader title="How much is established" description="Every live claim, by kind." />
+        <CardBody>
+          <EvidenceBar size="lg" counts={data.counts} />
+          {subjects.length > 1 && (
+            <>
+              <p className="mt-6 text-ui font-medium text-fg">By company</p>
+              <ul className="mt-3 grid gap-x-8 gap-y-4 @2xl:grid-cols-2" data-testid="evidence-by-company">
+                {subjects.slice(0, 8).map((s) => (
+                  <li key={s.subject} className="flex min-w-0 items-start gap-3">
+                    <CompanyMark name={s.subject} />
+                    <div className="min-w-0 flex-1">
+                      {s.href ? (
+                        <Link href={s.href} className="hl-focusable block truncate rounded-sm text-ui text-fg hover:underline">
+                          {s.subject}
+                        </Link>
+                      ) : (
+                        <span className="block truncate text-ui text-fg">{s.subject}</span>
+                      )}
+                      <EvidenceBar counts={s.counts} className="mt-1.5" />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {/* The loader reads the latest 50 claims, so this is not the account's total. */}
+              {total > data.evidence.length && (
+                <p className="mt-4 text-caption text-fg-muted">From the latest {data.evidence.length} of {total} claims.</p>
+              )}
+            </>
+          )}
+        </CardBody>
+      </Card>
 
       {total > 0 && data.counts.fact === 0 && (
         /* Worth saying out loud rather than leaving to be inferred from a
@@ -79,7 +109,7 @@ export default async function IntelligencePage({
            account looks like before anything has been verified at a source —
            and it changes how much weight the rest of the product's output
            deserves. */
-        <p className="mt-4 rounded-md border border-warning-border bg-warning-surface px-card py-3 text-ui text-warning-text">
+        <p data-boxed className="mt-4 rounded-md border border-warning-border bg-warning-surface px-card py-3 text-ui text-warning-text">
           Nothing here is established at a source yet. Every claim below is an
           inference, so treat the priorities built on them as provisional.
         </p>
@@ -95,6 +125,7 @@ export default async function IntelligencePage({
           <CardBody>
             {data.evidence.length === 0 ? (
               <EmptyState
+                preview="list"
                 icon={Lightbulb}
                 title="No evidence yet"
                 description="Evidence arrives from a hunt or from Research a company. Each claim carries its kind, its confidence and where it came from."
@@ -126,7 +157,7 @@ export default async function IntelligencePage({
                   meta={
                     <>
                       <Badge variant="neutral">{t.triggerType}</Badge>
-                      <Freshness date={t.eventDate} now={now} label="Happened" />
+                      <Freshness meter date={t.eventDate} now={now} label="Happened" />
                     </>
                   }
                   /* §78: a null strength is UNKNOWN, and rendering it as 0

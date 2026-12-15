@@ -122,7 +122,7 @@ export function YouManager({
   return (
     <div className="space-y-section">
       {/* ── Controls ─────────────────────────────────────────────────────── */}
-      <section aria-labelledby="you-learning" className="rounded-md border border-line-subtle bg-surface p-card">
+      <section aria-labelledby="you-learning" data-boxed className="rounded-md border border-line-subtle bg-surface p-card">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 max-w-xl">
             <h2 id="you-learning" className="text-body font-semibold text-fg">

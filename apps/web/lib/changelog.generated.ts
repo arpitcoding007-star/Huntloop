@@ -13,6 +13,39 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "**Your week as one picture.** Home shows the loop as a track with six stops, from found to won, and what to do next in the middle. It replaces seven number cards.",
+          "**Why now, at a glance.** An opportunity opens with a timeline of what changed and how long ago, beside each part of its score. A part nobody has measured is shown as not known yet, never as zero. The longer explanations fold to their first line.",
+          "**See where deals pile up.** The pipeline board has a chart of every stage on top; pick a bar to bring that stage into view.",
+          "**How much is established.** Intelligence shows facts, inferences and open questions to scale, for the workspace and for each company.",
+          "**Empty screens show what is coming.** Most empty screens now sketch what will appear there."
+        ]
+      },
+      {
+        "title": "Changed",
+        "entries": [
+          "**Performance reads as a funnel.** The period's counts are one shape, from found to won. It shows no percentages between steps, because the counts are events in the period rather than one group followed through it. The reply and meeting rates under it do follow one group.",
+          "**Lists you can scan.** Opportunities and companies carry initials, and opportunities show a score ring, how fresh the reason is, and how much of the evidence is fact.",
+          "**The home page shows more and says less.** What Huntloop does is six small pictures, who it connects is a diagram, memory is one lesson from your edit to the next draft, and the most asked questions carry a row of pictures.",
+          "**Squarer corners.** The phone's dock, the header buttons and the score badge are rounded rectangles, and the score badge is light in the light theme.",
+          "**More room on a phone.** The space at the sides is 12px, and the header, the page and the dock share the same edges."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "**The phone dock with reduced motion.** With reduced motion turned on, the tabs moved one place to the right and Menu fell off the bar.",
+          "**Alignment on phones and tablets.** Headings, rows, buttons and filters line up from the narrowest phone to a tablet, upright or sideways."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.18.0",
     "date": "2026-12-15",
     "sections": [

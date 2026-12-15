@@ -668,7 +668,7 @@ function PersonaForm({
   }
 
   return (
-    <div className="space-y-4 rounded-md bg-well p-card">
+    <div data-boxed className="space-y-4 rounded-md bg-well p-card">
       <Field label="Persona" required error={fieldErrors.name}>
         {(a) => (
           <Input
@@ -803,7 +803,7 @@ function PresetField({
               onClick={() => toggle(option)}
               title={options.includes(option) ? undefined : "Saved earlier as free text"}
               className={[
-                "hl-focusable h-8 rounded-md border px-3 text-ui transition-colors duration-(--hl-duration-fast) disabled:opacity-60",
+                "hl-focusable h-8 rounded-control border px-3 text-ui transition-colors duration-(--hl-duration-fast) disabled:opacity-60",
                 on
                   ? "border-brand-border bg-brand-surface text-brand-text"
                   : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg",

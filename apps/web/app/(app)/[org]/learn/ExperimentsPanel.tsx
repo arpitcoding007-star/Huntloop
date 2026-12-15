@@ -111,6 +111,7 @@ export function ExperimentsPanel({
         <Card>
           <CardBody>
             <EmptyState
+              preview="chart"
               icon={FlaskConical}
               title="Nothing is being tested yet"
               description="When you approve a finding that changes scoring or writing, or test a rule from Settings → Scoring, it starts here as an experiment."

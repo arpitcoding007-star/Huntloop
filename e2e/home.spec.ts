@@ -80,8 +80,9 @@ test("How it works shows the loop: six forward stages, the learning engine and b
 test("everything Huntloop does is listed in six groups", async ({ page }) => {
   const all = page.locator("#features");
   await expect(all.getByRole("heading", { level: 3 })).toHaveText(["Find", "Prove", "Reach", "Work", "Learn", "Trust"]);
-  /* What is not switched on says so. */
-  await expect(all.getByText("Introductions through the Exchange")).toContainText("soon");
+  /* What is not switched on says so, in the one place that names it. */
+  await expect(all.getByText(/exchange/i)).toHaveCount(0);
+  await expect(page.locator("#connects").getByRole("listitem").filter({ hasText: /^Exchange/ })).toContainText("Soon");
 });
 
 test("the draft's buttons are a picture: nothing in it takes focus", async ({ page }) => {

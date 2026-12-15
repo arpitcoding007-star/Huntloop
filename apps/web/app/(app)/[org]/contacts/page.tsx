@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { notFound } from "next/navigation";
-import { Badge, Note, PageHeader } from "@huntloop/ui";
+import { Badge, Button, CompanyMark, EmptyState, Note, PageHeader } from "@huntloop/ui";
 import { currentViewer } from "../../../../lib/data/membership";
 import { listPeople } from "../../../../lib/data/people";
 import { routeMetadata } from "../../../../lib/navigation/registry";
@@ -63,7 +63,7 @@ export default async function PeoplePage({
             <input type="checkbox" name="dm" value="1" defaultChecked={decisionMakers}  />
             Decision makers only
           </label>
-          <button type="submit" className="hl-focusable h-9 rounded-md border border-line px-3 text-ui text-fg hover:bg-hover">
+          <button type="submit" className="hl-focusable h-9 rounded-control border border-line px-3 text-ui text-fg hover:bg-hover">
             Apply
           </button>
           {filtered && (
@@ -73,17 +73,20 @@ export default async function PeoplePage({
           )}
         </form>
 
-        {source === "live" && data.rows.length === 0 && (
-          <Note>
-            {filtered
-              ? "Nobody matches. Try a shorter search, or clear the filter."
-              : "No people yet. They are found when you research a company or import a list."}{" "}
-            {!filtered && (
-              <Link href={`/${org}/analyze`} className="text-brand-text hover:underline">
+        {source === "live" && filtered && data.rows.length === 0 && (
+          <Note>Nobody matches. Try a shorter search, or clear the filter.</Note>
+        )}
+        {!filtered && data.rows.length === 0 && (
+          <EmptyState
+            preview="list"
+            title="No people yet"
+            description="They are found when you research a company or import a list."
+            action={
+              <Button variant="secondary" href={`/${org}/analyze`} linkComponent={Link}>
                 Research a company
-              </Link>
-            )}
-          </Note>
+              </Button>
+            }
+          />
         )}
 
         {data.rows.length > 0 && (
@@ -104,6 +107,9 @@ export default async function PeoplePage({
                      top of that cover (design/interaction-and-depth/SPEC.md §2). */
                   <tr key={p.id} className="group/row relative cursor-pointer hover:bg-hover">
                     <td className="px-4 py-2.5">
+                      <div className="flex items-center gap-3">
+                      <CompanyMark name={p.name} />
+                      <div>
                       <span className="flex items-center gap-2 font-medium text-fg">
                         <Link href={`/${org}/contacts/${p.id}`} className="hl-focusable rounded-sm after:absolute after:inset-0 after:content-['']">
                           {p.name}
@@ -111,6 +117,8 @@ export default async function PeoplePage({
                         {p.decisionMaker && <Badge variant="brand" size="sm">Decision maker</Badge>}
                       </span>
                       {p.title && <span className="block text-caption text-fg-muted">{p.title}</span>}
+                      </div>
+                      </div>
                     </td>
                     <td className="px-4 py-2.5">
                       <Link href={`/${org}/companies/${p.companyId}`} className="hl-focusable relative z-(--hl-z-raised) rounded-sm text-fg underline decoration-fg-faint underline-offset-[3px] hover:decoration-current">

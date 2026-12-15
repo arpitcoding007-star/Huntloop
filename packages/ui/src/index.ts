@@ -42,6 +42,8 @@ export type { ClaimBadgeProps, ClaimKind, Confidence } from "./components/ClaimB
 export { EvidenceList } from "./components/EvidenceList";
 export type { EvidenceItem, EvidenceListProps } from "./components/EvidenceList";
 
+export { CompanyMark } from "./components/CompanyMark";
+export { EvidenceBar, evidenceWords, type EvidenceCounts } from "./components/EvidenceBar";
 export { Freshness, elapsedLabel, freshnessBand } from "./components/Freshness";
 export type { FreshnessBand, FreshnessProps } from "./components/Freshness";
 

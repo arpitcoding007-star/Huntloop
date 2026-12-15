@@ -50,7 +50,7 @@ export function CreateListForm({ org, live }: { org: string; live: boolean }) {
             />
           )}
         </Field>
-        <Button type="submit" variant="primary" disabled={!live || pending || !name.trim()}>
+        <Button type="submit" size="lg" variant="primary" disabled={!live || pending || !name.trim()}>
           {pending ? "Creating…" : "Create list"}
         </Button>
       </div>

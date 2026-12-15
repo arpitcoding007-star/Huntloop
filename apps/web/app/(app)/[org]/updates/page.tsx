@@ -68,7 +68,7 @@ export default async function UpdatesPage({
           </Link>
         ))}
       </nav>
-      <nav aria-label="Show" className="mt-2 flex gap-2">
+      <nav aria-label="Show" className="mt-2 flex flex-wrap gap-2">
         {views.map((v) => (
           <Link
             key={v.label}

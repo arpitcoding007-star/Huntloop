@@ -160,6 +160,15 @@
   }
 }
 
+/* On a phone the page's scroller gives no width to a bar: the 10px it took
+   pushed everything in from the right edge alone, so the page sat off
+   centre under the dock and the header (owner, 15 Dec). */
+@media (max-width: 1023.98px) {
+  #main::-webkit-scrollbar {
+    width: 0;
+  }
+}
+
 /* A floating deck's scroller (the slab's <main>, the assistant panel): its
    track clears the 28px deck radius. */
 @supports selector(::-webkit-scrollbar) {

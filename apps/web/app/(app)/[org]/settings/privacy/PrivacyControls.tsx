@@ -159,7 +159,7 @@ function AboutPeople({
           </span>
         </div>
 
-        <div className="space-y-3 rounded-md bg-danger-surface p-card">
+        <div data-boxed className="space-y-3 rounded-md bg-danger-surface p-card">
           <p className="flex items-center gap-2 text-ui font-medium text-danger-text">
             <AlertTriangle className="size-4" strokeWidth={1.75} />
             Erasure cannot be undone
@@ -294,7 +294,7 @@ function DangerZone({ org, canOwn, live }: { org: string; canOwn: boolean; live:
         description="Both of these end access for real. Neither is offered with an undo."
       />
       <CardBody className="space-y-stack">
-        <div className="space-y-3 rounded-md bg-danger-surface p-card">
+        <div data-boxed className="space-y-3 rounded-md bg-danger-surface p-card">
           <p className="text-ui font-medium text-danger-text">Delete this workspace</p>
           <p className="text-caption leading-prose text-fg-secondary">
             Every member loses access, all outreach stops, and every scheduled
@@ -339,7 +339,7 @@ function DangerZone({ org, canOwn, live }: { org: string; canOwn: boolean; live:
           </Button>
         </div>
 
-        <div className="space-y-3 rounded-md bg-danger-surface p-card">
+        <div data-boxed className="space-y-3 rounded-md bg-danger-surface p-card">
           <p className="text-ui font-medium text-danger-text">Delete your account</p>
           <p className="text-caption leading-prose text-fg-secondary">
             Removes your sign-in and your membership of every workspace. If you

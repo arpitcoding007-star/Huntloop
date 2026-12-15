@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 import type { SavedView } from "../../../../lib/data/saved-views";
 import { SavedViews } from "../SavedViews";
 import {
@@ -19,6 +19,7 @@ import {
   PageHeader,
   PriorityBadge,
   Textarea,
+  CompanyMark,
   type Column,
 } from "@huntloop/ui";
 import { Building2, Pencil, Plus, Save, Trash2 } from "lucide-react";
@@ -45,12 +46,15 @@ export function CompanyManager({
   companies,
   canWrite,
   savedViews = [],
+  notice: pageNotice,
 }: {
   org: string;
   companies: Company[];
   canWrite: boolean;
   /** ML-25: the viewer's own saved views for this screen. */
   savedViews?: SavedView[];
+  /** Shown under the title, e.g. that the figures are examples. */
+  notice?: ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState("name");
@@ -81,7 +85,9 @@ export function CompanyManager({
       key: "name",
       header: "Company",
       render: (c) => (
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-3">
+          <CompanyMark name={c.name} />
+          <div className="min-w-0">
           <Link
             href={`/${org}/companies/${c.id}`}
             data-row-link
@@ -92,6 +98,7 @@ export function CompanyManager({
           <span className="block truncate font-mono text-caption text-fg-muted">
             {c.canonicalDomain}
           </span>
+          </div>
         </div>
       ),
     },
@@ -182,6 +189,7 @@ export function CompanyManager({
           </>
         }
       />
+      {pageNotice && <div className="mt-section">{pageNotice}</div>}
 
       {(editing === "new" || editingCompany) && (
         <div className="mt-6">
@@ -239,6 +247,7 @@ export function CompanyManager({
           rowKey={(c) => c.id}
           empty={
             <EmptyState
+              preview={query ? undefined : "list"}
               icon={Building2}
               title={query ? "No company matches that" : "No companies yet"}
               description={

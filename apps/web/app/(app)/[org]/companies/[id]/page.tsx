@@ -92,6 +92,7 @@ export default async function CompanyPage({
             <CardBody>
               {relations.opportunities.length === 0 ? (
                 <EmptyState
+                  preview="list"
                   icon={Target}
                   title="Not qualified yet"
                   description="Once research and scoring run, the opportunity appears here."
@@ -172,7 +173,7 @@ export default async function CompanyPage({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`${p.name} on LinkedIn`}
-                            className="hl-focusable inline-flex size-7 pointer-coarse:size-8 items-center justify-center rounded-md border border-line bg-surface text-fg-secondary hover:bg-hover"
+                            className="hl-focusable inline-flex size-7 pointer-coarse:size-8 items-center justify-center rounded-control border border-line bg-surface text-fg-secondary hover:bg-hover"
                           >
                             <BriefcaseBusiness className="size-3" strokeWidth={1.75} />
                           </a>

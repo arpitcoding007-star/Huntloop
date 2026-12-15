@@ -7,6 +7,7 @@ import { canSpend, canWrite, currentViewer } from "../../../../lib/data/membersh
 import { getDashboard } from "../../../../lib/data/dashboard";
 import { getDefaultNeedsYou } from "../../../../lib/data/needs-you";
 import { HomeFocus } from "./HomeFocus";
+import { LoopPicture } from "./LoopPicture";
 import { getOnboardingState } from "../../../../lib/data/onboarding";
 import { PersonalStartCard } from "./PersonalStartCard";
 import { StartHub } from "./StartHub";
@@ -28,6 +29,7 @@ import {
   BreakdownList,
   Button,
   Card,
+  CardBody,
   CardHeader,
   ClaimBadge,
   EmptyState,
@@ -43,21 +45,16 @@ import {
   StatGrid,
 } from "@huntloop/ui";
 import {
+  ArrowRight,
   Binoculars,
-  CalendarCheck,
   ChevronDown,
   Eye,
   FileText,
   Flame,
   Database,
   Link2,
-  MessageSquareText,
-  Radar,
-  Reply,
   Search,
-  Target,
   Thermometer,
-  Trophy,
   Zap,
 } from "lucide-react";
 import { routeMetadata } from "../../../../lib/navigation/registry";
@@ -227,7 +224,7 @@ export default async function DashboardPage({
           <SectionLabel>Why now</SectionLabel>
           {whyNow.length === 0 ? (
             <Card className="mt-3">
-              <div className="p-5">
+              <div className="p-card">
                 {/* An empty state that names the one next thing to do, rather
                     than describing what would be here if there were anything.
                     A first-run user cannot tell "nothing has arrived yet" from
@@ -237,6 +234,7 @@ export default async function DashboardPage({
                     not a menu, because somebody who has just answered five
                     questions has spent their decision budget. */}
                 <EmptyState
+                  preview="list"
                   icon={Search}
                   title="Nothing is waiting for a verdict"
                   description="Why now lists the opportunities nobody has triaged yet. When a scan or a search turns up a company that fits, it appears here with the evidence behind it."
@@ -296,7 +294,7 @@ export default async function DashboardPage({
                     <summary className="hl-focusable flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-sm [&::-webkit-details-marker]:hidden">
                       {o.trigger ? (
                         <>
-                          <span className="min-w-0 text-ui text-fg-secondary">{o.trigger}</span>
+                          <span className="min-w-0 text-ui text-fg-secondary @max-md:basis-full">{o.trigger}</span>
                           {o.triggerDate && <Freshness date={o.triggerDate} now={now} />}
                         </>
                       ) : (
@@ -332,87 +330,26 @@ export default async function DashboardPage({
     ),
     loop: (
       <>
-        {/* Activity, demoted below the verdict it produces. Each card now has
-            the screen its number came from, because each of those screens
-            exists — they were `href="#"` when they did not. */}
+        {/* Activity, demoted below the verdict it produces: one picture of the
+            week instead of seven number cards. Each stop opens the screen its
+            number came from. */}
         <section className="mt-section">
-          <SectionLabel>Loop this week</SectionLabel>
-          <StatGrid className="mt-4">
-            <StatCard
-              label="Discovered"
-              value={loop.discovered}
-              icon={Target}
-              tone="success"
-              href={`/${org}/opportunities`}
-              linkLabel="Open opportunities"
-              linkComponent={Link}
-            />
-            <StatCard
-              label="Researched"
-              value={loop.researched}
-              icon={Search}
-              tone="ai"
+          <div className="flex items-baseline justify-between gap-3">
+            <SectionLabel>Loop this week</SectionLabel>
+            {/* No denominator: there is no plan ceiling in the schema for one
+                to have come from. */}
+            <Link
               href={`/${org}/companies`}
-              linkLabel="Open companies"
-              linkComponent={Link}
-              aiGenerated
-            />
-            {/* Sent, not drafted. A message with no send time has not reached
-                anybody, and §78 is that distinction stated as a rule. */}
-            <StatCard
-              label="Contacted"
-              value={loop.contacted}
-              icon={MessageSquareText}
-              tone="violet"
-              href={`/${org}/outreach`}
-              linkLabel="Open outreach"
-              linkComponent={Link}
-              hint="Messages that actually left"
-            />
-            <StatCard
-              label="Replied"
-              value={loop.replied}
-              icon={Reply}
-              tone="brand"
-              href={`/${org}/inbox`}
-              linkLabel="Open inbox"
-              linkComponent={Link}
-            />
-          </StatGrid>
-
-          <SectionLabel className="mt-section">Outcomes</SectionLabel>
-          <StatGrid className="mt-4" columns={3}>
-            <StatCard
-              label="Meetings"
-              value={outcomes.meetings}
-              icon={CalendarCheck}
-              tone="success"
-              href={`/${org}/pipeline`}
-              linkLabel="Open pipeline"
-              linkComponent={Link}
-            />
-            <StatCard
-              label="Won"
-              value={outcomes.won}
-              icon={Trophy}
-              tone="violet"
-              href={`/${org}/pipeline`}
-              linkLabel="Open pipeline"
-              linkComponent={Link}
-            />
-            {/* No denominator. It used to read "of 1,000 on the Growth plan",
-                and there is no plan ceiling in the schema for that number to
-                have come from — an invented denominator is the same failure as
-                an invented numerator. */}
-            <StatCard
-              label="Companies known"
-              value={outcomes.companies}
-              icon={Radar}
-              href={`/${org}/companies`}
-              linkLabel="Open companies"
-              linkComponent={Link}
-            />
-          </StatGrid>
+              className="hl-focusable hl-hit rounded-sm text-caption text-fg-muted hover:text-fg-secondary"
+            >
+              {outcomes.companies} {outcomes.companies === 1 ? "company" : "companies"} known
+            </Link>
+          </div>
+          <Card className="mt-4">
+            <div className="p-card">
+              <LoopPicture org={org} counts={{ ...loop, meetings: outcomes.meetings, won: outcomes.won }} />
+            </div>
+          </Card>
         </section>
       </>
     ),
@@ -440,13 +377,13 @@ export default async function DashboardPage({
               title="Signals by type"
               description="What the sources actually produced this week."
             />
-            <div className="p-5">
+            <CardBody>
               {data.signalsByType.length === 0 ? (
                 <BreakdownEmpty>No triggers were recorded this week.</BreakdownEmpty>
               ) : (
                 <BreakdownList items={data.signalsByType} />
               )}
-            </div>
+            </CardBody>
           </Card>
 
           <Card flush>
@@ -454,13 +391,13 @@ export default async function DashboardPage({
               title="Source performance"
               description="Evidence attributed, not articles scraped."
             />
-            <div className="p-5">
+            <CardBody>
               {data.sourcePerformance.length === 0 ? (
                 <BreakdownEmpty>No evidence has been attributed to a source this week.</BreakdownEmpty>
               ) : (
                 <BreakdownList items={data.sourcePerformance} />
               )}
-            </div>
+            </CardBody>
           </Card>
         </section>
       </>
@@ -502,7 +439,7 @@ export default async function DashboardPage({
               variant="neutral"
               href={`/${org}/sources`}
               linkComponent={Link}
-              className="@max-2xl:w-8 @max-2xl:px-0"
+              className="@max-2xl:w-8 @max-2xl:px-0 @max-2xl:pointer-coarse:w-9 @max-2xl:pointer-coarse:px-0"
             >
               <span className="@max-2xl:sr-only">Sources</span>
             </Button>
@@ -515,6 +452,9 @@ export default async function DashboardPage({
                 variant="neutral"
                 href={`/${org}/analyze`}
                 linkComponent={Link}
+                /* On a phone the two labelled buttons share what the icons
+                   leave, so the row ends on the page's right edge. */
+                className="@max-lg:flex-1 @max-[22rem]:px-2 @max-[22rem]:pointer-coarse:px-2 @max-[22rem]:[&>svg]:hidden"
               >
                 <span className="@max-2xl:hidden">Research a company</span>
                 <span className="@2xl:hidden">Research</span>
@@ -553,12 +493,13 @@ export default async function DashboardPage({
           {data.awaitingReview > 0 && (
             <Link
               href={`/${org}/opportunities`}
-              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-control border border-brand-border bg-brand-surface px-3 text-ui text-brand-text pointer-coarse:h-11 transition-colors duration-(--hl-duration-fast) hover:border-brand"
+              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-control border border-brand-border bg-brand-surface px-3 text-ui text-brand-text @max-lg:w-full pointer-coarse:h-11 transition-colors duration-(--hl-duration-fast) hover:border-brand"
             >
-              <AssistantIcon className="size-3.5" strokeWidth={1.75} />
-              {data.awaitingReview}{" "}
-              {data.awaitingReview === 1 ? "opportunity" : "opportunities"} awaiting your
-              review →
+              <AssistantIcon className="size-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="min-w-0 truncate">
+                {data.awaitingReview} {data.awaitingReview === 1 ? "opportunity" : "opportunities"} awaiting your review
+              </span>
+              <ArrowRight aria-hidden className="ml-auto size-3.5 shrink-0" strokeWidth={2} />
             </Link>
           )}
           {/* Only for someone without the header's "Analyze a URL" button.
@@ -567,7 +508,7 @@ export default async function DashboardPage({
           {!mayHunt && (
             <Link
               href={`/${org}/analyze`}
-              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-md border border-line bg-surface px-3 text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
+              className="hl-focusable inline-flex h-8 items-center gap-2 rounded-control border border-line bg-surface px-3 text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
             >
               <Search className="size-3.5" strokeWidth={1.75} />
               Research a company →

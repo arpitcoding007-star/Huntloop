@@ -128,7 +128,7 @@ export function OutreachLogTable({
 
   return (
     <>
-      <div className="mt-4 flex flex-wrap items-end gap-3" aria-busy={navigating}>
+      <div className="mt-4 grid grid-cols-2 items-end gap-3 @2xl:flex @2xl:flex-wrap" aria-busy={navigating}>
         <FilterSelect
           label="Period"
           value={String(filters.days)}
@@ -179,6 +179,7 @@ export function OutreachLogTable({
         empty={
           <EmptyState
             className="border-0 bg-transparent"
+            preview={filtered ? undefined : "list"}
             icon={Send}
             title={filtered ? "No reach-outs match these filters" : "No reach-outs in this period"}
             description={
@@ -210,7 +211,7 @@ function FilterSelect({
   options: [string, string][];
 }) {
   return (
-    <Field label={label} className="min-w-[140px]">
+    <Field label={label} className="min-w-0 @2xl:min-w-[140px]">
       {(field) => (
         <Select {...field} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 text-ui">
           {options.map(([v, l]) => (

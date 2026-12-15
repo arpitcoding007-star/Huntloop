@@ -40,14 +40,11 @@ export default async function CompaniesPage({
           Showing the first {COMPANY_LIST_LIMIT.toLocaleString("en")} companies by name. Search looks only within these.
         </p>
       )}
-      {source !== "live" && (
-        <div className="px-gutter pt-section">
-          <DemoFigures what="These are example companies, not the ones on your account." />
-        </div>
-      )}
       <MergeReview org={org} candidates={duplicates} canWrite={canWrite(viewer)} />
       <RecentMerges org={org} merges={merges} />
-      <CompanyManager org={org} companies={companies} canWrite={canWrite(viewer)} savedViews={savedViews} />
+      <CompanyManager org={org} companies={companies} canWrite={canWrite(viewer)} savedViews={savedViews}
+        notice={source !== "live" && <DemoFigures what="These are example companies, not the ones on your account." />}
+      />
     </>
   );
 }

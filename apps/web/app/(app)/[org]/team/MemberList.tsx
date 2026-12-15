@@ -165,7 +165,7 @@ export function MemberList({
         <CardBody>
           <dl className="space-y-2">
             {(Object.keys(ROLE_HELP) as Role[]).map((role) => (
-              <div key={role} className="flex flex-wrap items-baseline gap-2">
+              <div key={role} className="flex flex-col gap-0.5 @2xl:flex-row @2xl:flex-wrap @2xl:items-baseline @2xl:gap-2">
                 <dt>
                   <Badge variant={role === "viewer" ? "neutral" : "brand"}>{role}</Badge>
                 </dt>

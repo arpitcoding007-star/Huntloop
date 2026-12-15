@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  AssistantIcon,
   BreakdownList,
   Card,
   CardBody,
@@ -10,18 +9,8 @@ import {
   Note,
   PageHeader,
   SegmentedNav,
-  StatCard,
-  StatGrid,
 } from "@huntloop/ui";
-import {
-  CalendarCheck,
-  Download,
-  Flame,
-  MessageSquareReply,
-  Send,
-  ThumbsUp,
-  Trophy,
-} from "lucide-react";
+import { Download } from "lucide-react";
 import { canAdmin, canSpend, currentViewer } from "../../../../lib/data/membership";
 import { getOnboardingState } from "../../../../lib/data/onboarding";
 import { getPerformance, type PerformanceScope } from "../../../../lib/data/performance";
@@ -38,6 +27,7 @@ import { DemoFigures } from "../DemoFigures";
 import { ActivationCard } from "./ActivationCard";
 import { Breakdowns } from "./Breakdowns";
 import { DimensionOutcomes } from "./DimensionOutcomes";
+import { FunnelPicture } from "./FunnelPicture";
 import { GoalsCard } from "./GoalsCard";
 import { Narrative } from "./Narrative";
 import { routeMetadata } from "../../../../lib/navigation/registry";
@@ -179,7 +169,7 @@ export default async function PerformancePage({
         </h2>
         <ul className="mt-3 grid gap-3 @3xl:grid-cols-2">
           {p.insights.map((i) => (
-            <li key={i.id} className={`rounded-md border px-card py-3 ${TONE[i.tone]}`}>
+            <li key={i.id} data-boxed className={`rounded-md border px-card py-3 ${TONE[i.tone]}`}>
               <p className="text-body text-fg">{i.headline}</p>
               <p className="mt-1 text-caption text-fg-muted">{i.basis}</p>
               {i.breakdown && (
@@ -190,7 +180,7 @@ export default async function PerformancePage({
             </li>
           ))}
           {p.insights.length === 0 && (
-            <li className="rounded-md border border-line-subtle px-card py-3 text-ui text-fg-muted">
+            <li data-boxed className="rounded-md border border-line-subtle px-card py-3 text-ui text-fg-muted">
               Nothing stands out. No group differs from the rest by more than chance, and nothing is
               stalled.
             </li>
@@ -209,15 +199,21 @@ export default async function PerformancePage({
             <Download className="size-3" strokeWidth={1.75} /> CSV
           </a>
         </div>
-        <StatGrid className="mt-3">
-          <StatCard label="Found" value={f.discovered} icon={AssistantIcon} hint={delta(f.discovered, prev.discovered)} />
-          <StatCard label="Qualified (hot or warm)" value={f.qualified} icon={Flame} tone="hot" hint={delta(f.qualified, prev.qualified)} />
-          <StatCard label="First contacted" value={f.contacted} icon={Send} tone="brand" hint={delta(f.contacted, prev.contacted)} />
-          <StatCard label="First replied" value={f.replied} icon={MessageSquareReply} tone="info" hint={delta(f.replied, prev.replied)} />
-          <StatCard label="Positive replies" value={f.positive} icon={ThumbsUp} tone="success" hint={delta(f.positive, prev.positive)} />
-          <StatCard label="Meetings" value={f.meetings} icon={CalendarCheck} tone="violet" hint={delta(f.meetings, prev.meetings)} />
-          <StatCard label="Won" value={f.won} icon={Trophy} tone="success" hint={delta(f.won, prev.won)} />
-        </StatGrid>
+        <Card className="mt-3">
+          <div className="p-card">
+            <FunnelPicture
+              stages={[
+                { key: "found", label: "Found", value: f.discovered, change: delta(f.discovered, prev.discovered) },
+                { key: "qualified", label: "Hot or warm", value: f.qualified, change: delta(f.qualified, prev.qualified) },
+                { key: "contacted", label: "Contacted", value: f.contacted, change: delta(f.contacted, prev.contacted) },
+                { key: "replied", label: "Replied", value: f.replied, change: delta(f.replied, prev.replied) },
+                { key: "positive", label: "Positive", value: f.positive, change: delta(f.positive, prev.positive) },
+                { key: "meetings", label: "Meetings", value: f.meetings, change: delta(f.meetings, prev.meetings) },
+                { key: "won", label: "Won", value: f.won, change: delta(f.won, prev.won) },
+              ]}
+            />
+          </div>
+        </Card>
 
         <div className="mt-4 grid gap-4 @4xl:grid-cols-3">
           <Card flush>

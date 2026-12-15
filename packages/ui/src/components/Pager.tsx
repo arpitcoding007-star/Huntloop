@@ -93,10 +93,10 @@ export function Pager({ pages, label, memoryKey, initial, className }: PagerProp
         ref={tabs}
         role="tablist"
         aria-label={label}
-        className="relative flex shrink-0 gap-1 overflow-x-auto border-b border-line-subtle px-(--hl-gutter) [scrollbar-width:none]"
+        className="relative flex shrink-0 gap-1 overflow-x-auto border-b border-line-subtle px-[calc(var(--hl-gutter)-0.625rem)] [scrollbar-width:none]"
       >
         <span ref={indicator} aria-hidden className="pointer-events-none absolute top-0 left-0 opacity-0">
-          <span className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-brand-vivid" />
+          <span className="absolute inset-x-2.5 bottom-0 h-[2px] rounded-full bg-brand-vivid" />
         </span>
         {pages.map((p, i) => (
           <button

@@ -32,6 +32,8 @@ export interface ScoreSlabProps {
 /* The ring, the type and the slab's padding all come from one number, so a
    size can never be half-scaled. */
 const RING: Record<ScoreSlabSize, number> = { sm: 28, md: 52, lg: 72 };
+/** Rounded rectangles, never a full round (owner, 15 Dec); ScorePill's trigger wears the same curve. */
+export const SCORE_SLAB_RADIUS: Record<ScoreSlabSize, string> = { sm: "rounded-control", md: "rounded-md", lg: "rounded-lg" };
 
 /** The same four bands as ScorePill (poor under 40, fair, good from 70, excellent from 90). */
 function bandColor(score: number) {
@@ -44,7 +46,7 @@ function bandColor(score: number) {
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
 /**
- * The score as a slab: a rounded dark card with a glowing ring and the number
+ * The score as a slab: a rounded card with a glowing ring and the number
  * counting up beside it.
  *
  * Server markup is the finished slab, so with no script, or with reduced
@@ -52,8 +54,8 @@ const ease = (t: number) => 1 - Math.pow(1 - t, 3);
  * is on screen the ring draws and the number counts from 0 to the score in
  * 1.2s, on the same clock, so they never disagree.
  *
- * The slab is dark in both themes on purpose: it is a figure, like a photo,
- * and its ink is fixed against its own ground, not the page's.
+ * It follows the theme: a dark card on dark, a light one on light (owner,
+ * 15 Dec; it was dark in both). Its colours are the `--hl-score-slab*` tokens.
  */
 export function ScoreSlab({
   score,
@@ -121,8 +123,9 @@ export function ScoreSlab({
       ref={ref}
       style={style}
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full text-[#f4f2f0]",
-        "bg-[linear-gradient(180deg,#4b4644,#383432)] shadow-[inset_0_1px_0_rgb(255_255_255/0.09),0_14px_30px_-16px_rgb(0_0_0/0.55)]",
+        "inline-flex shrink-0 items-center text-(--hl-score-slab-ink)",
+        SCORE_SLAB_RADIUS[size],
+        "[background:var(--hl-score-slab)] [box-shadow:var(--hl-score-slab-shadow)]",
         size === "sm" ? "gap-2 py-1 pr-3 pl-1" : size === "md" ? "gap-3.5 py-2.5 pr-6 pl-2.5" : "gap-4 py-3 pr-8 pl-3",
         className,
       )}
@@ -133,7 +136,7 @@ export function ScoreSlab({
         <svg
           viewBox="0 0 80 80"
           className="absolute inset-0 size-full"
-          style={{ transform: "rotate(-90deg)", filter: "blur(calc(var(--ss) * 0.1))", opacity: 0.6 }}
+          style={{ transform: "rotate(-90deg)", filter: "blur(calc(var(--ss) * 0.1))", opacity: "var(--hl-score-slab-glow)" }}
         >
           <circle
             cx="40"
@@ -155,7 +158,7 @@ export function ScoreSlab({
               <stop offset="1" style={{ stopColor: "var(--ss-ink)" }} />
             </linearGradient>
           </defs>
-          <circle cx="40" cy="40" r="34" fill="none" stroke="rgb(255 255 255 / 0.09)" strokeWidth="9" />
+          <circle cx="40" cy="40" r="34" fill="none" stroke="var(--hl-score-slab-track)" strokeWidth="9" />
           <circle
             cx="40"
             cy="40"
@@ -181,7 +184,7 @@ export function ScoreSlab({
         </span>
         {!decorative && <span className="sr-only">{`${final} out of 100`}</span>}
         {label && size !== "sm" && (
-          <span className="mt-1 text-[#bdb5b0]" style={{ fontSize: `max(12px, calc(var(--ss) * 0.2))`, lineHeight: 1.2 }}>
+          <span className="mt-1 text-(--hl-score-slab-label)" style={{ fontSize: `max(12px, calc(var(--ss) * 0.2))`, lineHeight: 1.2 }}>
             {label}
           </span>
         )}

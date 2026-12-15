@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, Card, CardBody, CardHeader, ClaimBadge, EmptyState, PageHeader, PriorityBadge, ScoreRing } from "@huntloop/ui";
+import { Button, Card, CardBody, CardHeader, ClaimBadge, CompanyMark, EmptyState, PageHeader, PriorityBadge, ScoreRing } from "@huntloop/ui";
 import { Handshake } from "lucide-react";
 import { briefGaps } from "@huntloop/db/brief";
 import { getMatches } from "../../../../lib/data/matches";
@@ -77,6 +77,7 @@ export default async function MatchesPage({ params }: { params: Promise<{ org: s
 
         {matches.length === 0 ? (
           <EmptyState
+            preview="cards"
             icon={Handshake}
             title="No matches yet"
             description={
@@ -97,7 +98,9 @@ export default async function MatchesPage({ params }: { params: Promise<{ org: s
                 <Card tone="item">
                   <article aria-labelledby={`match-${m.id}`} className="space-y-4">
                     <header className="flex items-start justify-between gap-4">
-                      <div className="min-w-0">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <CompanyMark name={m.company} />
+                        <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 id={`match-${m.id}`} className="text-body font-semibold text-fg">
                             <Link href={`/${org}/opportunities/${m.id}`} className="hl-focusable rounded-sm hover:underline">
@@ -107,6 +110,7 @@ export default async function MatchesPage({ params }: { params: Promise<{ org: s
                           <PriorityBadge priority={m.priority} reason={m.priorityReason} size="sm" />
                         </div>
                         <p className="mt-0.5 text-caption text-fg-muted">{[m.domain, m.industry, m.place].filter(Boolean).join(" · ")}</p>
+                        </div>
                       </div>
                       {m.score !== null && <ScoreRing score={m.score} size="sm" />}
                     </header>

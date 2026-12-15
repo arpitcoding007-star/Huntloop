@@ -531,36 +531,23 @@
     gap: 12px;
     margin-top: clamp(24px, 5.5vh, 64px);
   }
-  .ev-g {
-    padding: clamp(20px, 3vh, 28px) 30px clamp(22px, 3.2vh, 30px);
-  }
-  .ev-g h3 {
-    font-size: 19px;
-    font-weight: 500;
-  }
-  .ev-g ul {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(8px, 1.3vh, 12px);
-    margin: clamp(14px, 2.4vh, 22px) 0 0;
+  .ev {
     padding: 0;
     list-style: none;
   }
-  .ev-g li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
+  .ev-g {
+    padding: 14px 14px clamp(20px, 3vh, 26px);
+  }
+  .ev-g h3 {
+    margin: 18px 10px 0;
+    font-size: 19px;
+    font-weight: 500;
+  }
+  .ev-g p {
+    margin: 6px 10px 0;
     font-size: 15px;
-    line-height: 1.45;
+    line-height: 1.5;
     color: var(--hl-text-secondary);
-  }
-  .ev-g li svg {
-    flex: none;
-    margin-top: 3px;
-    color: var(--hl-success-text);
-  }
-  .ev-soon {
-    color: var(--hl-text-muted);
   }
 
   /* ── Closing ── */
@@ -793,7 +780,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
     .ev-g {
-      padding: 20px;
+      padding: 12px 12px 20px;
     }
   }
 }
@@ -1188,43 +1175,12 @@ html[data-theme="light"]:has(.hm.v3p) body {
   background: #f7f7f5;
 }
 
-/* ── Who it connects: five cards, then who sells with it as tags (small
-      rounded rectangles in the well tone, never pills). What is not on
-      says so with a dot and a word. ── */
+/* ── Who sells with it, as tags (small rounded rectangles in the well tone,
+      never pills). The diagram above them is pictures.css. ── */
 .hm.v3p {
-  .cx {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 12px;
-    margin: clamp(24px, 5vh, 56px) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .cx > li {
-    display: flex;
-    flex-direction: column;
-    padding: clamp(20px, 3vh, 26px) 24px;
-  }
-  .cx h3,
   .cx-sl h3 {
     font-size: 19px;
     font-weight: 500;
-  }
-  .cx p {
-    margin-top: 10px;
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--hl-text-secondary);
-  }
-  .cx > li[data-state="no"] :is(h3, p) {
-    color: var(--hl-text-muted);
-  }
-  .cx-s {
-    margin-top: auto;
-    padding-top: 16px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--hl-text-muted);
   }
   .cx-sl {
     margin-top: 12px;
@@ -1248,20 +1204,7 @@ html[data-theme="light"]:has(.hm.v3p) body {
     font-size: 14px;
     color: var(--hl-text-secondary);
   }
-  @media (max-width: 1199px) {
-    .cx {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 767px) {
-    .cx {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
   @media (max-width: 479px) {
-    .cx {
-      grid-template-columns: minmax(0, 1fr);
-    }
     .cx-sl li {
       height: 28px;
       padding: 0 10px;

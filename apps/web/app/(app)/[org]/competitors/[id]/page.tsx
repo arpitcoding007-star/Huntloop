@@ -89,6 +89,7 @@ export default async function CompetitorPage({
             <CardBody>
               {competitor.companies.length === 0 ? (
                 <EmptyState
+                  preview="list"
                   icon={Building2}
                   title="Not seen among your prospects yet"
                   description="When a source says a prospect uses, is evaluating or left them, it appears here."

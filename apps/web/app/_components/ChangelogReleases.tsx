@@ -41,7 +41,7 @@ function inline(text: string): ReactNode {
   const parts = text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
   return parts.map((p, i) =>
     p.startsWith("`") && p.endsWith("`") ? (
-      <code key={i} className="rounded-xs bg-surface-hover px-1 font-mono text-caption text-fg">
+      <code key={i} className="[overflow-wrap:anywhere] rounded-xs bg-surface-hover px-1 font-mono text-caption text-fg">
         {p.slice(1, -1)}
       </code>
     ) : p.startsWith("**") && p.endsWith("**") ? (

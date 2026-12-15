@@ -114,9 +114,9 @@ export function HomeFocus({
 
   return (
     <section aria-label="Needs you" className="grid gap-5 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @4xl:items-stretch">
-      <Card className="flex min-w-0 flex-col px-5 pt-2.5 pb-5 @2xl:px-6 @2xl:pt-3.5 @2xl:pb-6">
+      <Card className="flex min-w-0 flex-col pt-2.5 pb-5 lg:px-5 lg:@2xl:px-6 @2xl:pt-3.5 @2xl:pb-6">
         <div className="flex min-h-8 items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-fg">Waiting for you · {total}</h2>
+          <h2 className="text-base font-semibold text-fg max-lg:text-[1.125rem]">Waiting for you · {total}</h2>
           <Link
             href={`/${org}/needs-you`}
             className="hl-focusable hl-hit inline-flex items-center gap-1.5 rounded-sm text-ui font-medium text-brand-text hover:underline hover:underline-offset-3"
@@ -134,7 +134,7 @@ export function HomeFocus({
               <Link
                 href={`/${org}/opportunities?priority=${p}`}
                 aria-label={`${counts[p]} ${PRIORITY_WORD[p]}, open the list`}
-                className={`hl-focusable flex min-h-16 flex-col justify-center gap-0.5 rounded-md px-3 py-2 transition-[background-color,box-shadow,filter] duration-(--hl-duration-fast) hover:shadow-raised hover:brightness-[1.08] active:shadow-inset ${counts[p] > 0 ? PRIORITY_TILE[p] : "bg-well hover:bg-surface-hover"}`}
+                className={`hl-focusable flex min-h-16 flex-col justify-center gap-0.5 rounded-md px-4 py-2 transition-[background-color,box-shadow,filter] duration-(--hl-duration-fast) hover:shadow-raised hover:brightness-[1.08] active:shadow-inset ${counts[p] > 0 ? PRIORITY_TILE[p] : "bg-well hover:bg-surface-hover"}`}
               >
                 <span className="hl-tabular text-xl leading-7 font-normal text-fg">{counts[p]}</span>
                 <span className={`inline-flex items-center gap-1.5 truncate text-caption font-medium ${PRIORITY_TEXT[p]}`}>
@@ -173,7 +173,7 @@ export function HomeFocus({
                     </span>
                   </span>
                   {b && (
-                    <span className={`flex shrink-0 flex-col items-end gap-1 leading-tight ${b.className}`}>
+                    <span className={`flex shrink-0 flex-col items-center gap-1 leading-tight ${b.className}`}>
                       <ScoreSlab score={item.score as number} size="sm" decorative />
                       <span className="block text-micro font-medium">{b.word}</span>
                     </span>
@@ -193,9 +193,9 @@ export function HomeFocus({
       {/* The card this screen is about wears a hairline of Huntloop blue
           (owner, 9 Dec 2026: "make the important things modal outline with
           hairline blue color"). */}
-      <Card id="home-why-now" aria-live="polite" className="ring-1 ring-inset ring-brand-vivid flex min-w-0 flex-col px-5 pt-2.5 pb-5 @2xl:px-6 @2xl:pt-3.5 @2xl:pb-6">
+      <Card id="home-why-now" aria-live="polite" className="ring-1 ring-inset ring-brand-vivid flex min-w-0 flex-col pt-2.5 pb-5 lg:px-5 lg:@2xl:px-6 @2xl:pt-3.5 @2xl:pb-6">
         <div className="flex min-h-8 items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-fg">Why now</h2>
+          <h2 className="text-base font-semibold text-fg max-lg:text-[1.125rem]">Why now</h2>
           {selected && (
             <Menu
               label={`Snooze ${selected.title}`}
@@ -206,7 +206,7 @@ export function HomeFocus({
                   type="button"
                   disabled={pending}
                   aria-label={`Snooze ${selected.title}`}
-                  className="hl-focusable hl-hit inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-well text-fg-secondary hover:bg-surface-hover hover:text-fg disabled:opacity-50"
+                  className="hl-focusable hl-hit inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-well text-fg-secondary hover:bg-surface-hover hover:text-fg disabled:opacity-50"
                 >
                   <Clock aria-hidden className="size-4" strokeWidth={1.75} />
                 </button>

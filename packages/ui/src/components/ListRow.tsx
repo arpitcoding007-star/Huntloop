@@ -39,7 +39,7 @@ export function ListRow({ title, meta, leading, trailing, inset = false, wrapTit
         <div className={cn("text-ui font-medium text-fg", !wrapTitle && "truncate")}>{title}</div>
         {meta && <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted">{meta}</div>}
       </div>
-      {trailing && <div className="flex shrink-0 flex-wrap items-center gap-2">{trailing}</div>}
+      {trailing && <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">{trailing}</div>}
     </li>
   );
 }
