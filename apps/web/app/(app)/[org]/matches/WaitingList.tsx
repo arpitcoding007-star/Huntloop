@@ -161,6 +161,20 @@ export function WaitingList({
           </div>
         )}
         <FormMessage result={result} />
+        {companies.some((c) => c.openData) && (
+          <p className="text-caption text-fg-muted">
+            Some listings are from{" "}
+            <a
+              href="https://overturemaps.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hl-focusable rounded-sm text-brand-text underline underline-offset-2"
+            >
+              Overture Maps Foundation
+            </a>
+            .
+          </p>
+        )}
       </CardBody>
     </Card>
   );

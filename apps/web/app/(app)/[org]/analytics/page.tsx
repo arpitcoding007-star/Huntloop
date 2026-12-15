@@ -162,11 +162,11 @@ export default async function AnalyticsPage({
             const rate = Math.round((escalated / runs) * 100);
             return (
               <StatCard
-                label="Escalated to Opus"
+                label="Needed a second try"
                 value={`${rate}%`}
                 icon={Gauge}
                 tone={rate > 5 ? "warning" : "success"}
-                hint={`${escalated} of ${runs} economy run${runs === 1 ? "" : "s"} re-run on Opus`}
+                hint={`${escalated} of ${runs} economy run${runs === 1 ? "" : "s"} failed a check and went to a stronger model`}
               />
             );
           })()}

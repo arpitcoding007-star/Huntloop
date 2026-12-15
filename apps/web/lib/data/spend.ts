@@ -1,4 +1,4 @@
-import { ECONOMY_ROUTES } from "@huntloop/ai";
+import { ECONOMY_ROUTES, firstRoute, leanRoutes } from "@huntloop/ai";
 import type { TenantClient } from "@huntloop/db";
 import { load, type Loaded } from "./source";
 import { featureOf, summariseProviders, type Feature, type ProviderSpend } from "../spend-attribution";
@@ -135,7 +135,9 @@ export function summarise(
     const f = byFeature.get(feature) ?? { runs: 0, cents: 0 };
     byFeature.set(feature, { runs: f.runs + 1, cents: f.cents + run.costCents });
 
-    const cheaper = (ECONOMY_ROUTES as Record<string, { model: string } | undefined>)[run.task];
+    const cheaper = leanRoutes()
+      ? firstRoute(run.task as Parameters<typeof firstRoute>[0])
+      : (ECONOMY_ROUTES as Record<string, { model: string } | undefined>)[run.task];
     if (cheaper && run.model === cheaper.model) {
       const e = economy.get(run.task) ?? { runs: 0, escalated: 0 };
       economy.set(run.task, { runs: e.runs + 1, escalated: e.escalated + (run.status === "failed" ? 1 : 0) });

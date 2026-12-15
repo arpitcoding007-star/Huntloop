@@ -41,6 +41,8 @@ export const RUNS_PER_READ = 2;
  * (`audit/pass-24/07_COSTS.md`).
  */
 export const ESTIMATED_READ_CENTS = 64;
+/** The same two runs on the lean routes: about 35,000 tokens in and 9,000 out on Haiku. */
+export const LEAN_READ_CENTS = 1;
 
 export const DEPTH_TEXT: Record<ResearchDepth, { label: string; what: string }> = {
   standard: {

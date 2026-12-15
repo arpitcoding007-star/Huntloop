@@ -84,8 +84,25 @@ async function withFallback<T>(
   ctx: CallContext,
   capability: Capability,
   attempt: (adapter: ProviderAdapter) => Promise<ProviderResult<T>>,
+  accepts: (adapter: ProviderAdapter) => boolean = () => true,
 ): Promise<ProviderResult<T>> {
-  const chain = adaptersFor(capability);
+  const configured = adaptersFor(capability);
+  const chain = configured.filter(accepts);
+
+  if (configured.length > 0 && chain.length === 0) {
+    throw new ProviderRefused({
+      provider: configured[0]!.name,
+      capability,
+      outcome: "refused",
+      credits: 0,
+      latencyMs: null,
+      httpStatus: null,
+      attempts: 0,
+      cachedAt: null,
+      error: configured.map((a) => a.needs).filter(Boolean).join(" ") || `No configured provider can answer this ${capability}.`,
+      refusal: "capability_unsupported",
+    });
+  }
 
   if (chain.length === 0) {
     throw new ProviderRefused({
@@ -165,7 +182,7 @@ export async function searchCompanies(
       fromCache: (body) => body as CompanySearchResult,
       toCache: (data) => data,
     });
-  });
+  }, (adapter) => adapter.accepts?.(query) ?? true);
 }
 
 /* ── company.enrich ────────────────────────────────────────────────────── */

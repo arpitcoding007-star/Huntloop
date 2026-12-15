@@ -14,6 +14,8 @@ export {
   ROUTES,
   ECONOMY_ROUTES,
   economyTasks,
+  firstRoute,
+  leanRoutes,
   routeFor,
   capabilities,
   estimateCostCents,

@@ -1,8 +1,9 @@
 import "server-only";
-import { depthFor, ESTIMATED_READ_CENTS, recommendDepth, type ResearchDepth } from "@huntloop/db/depth";
+import { depthFor, ESTIMATED_READ_CENTS, LEAN_READ_CENTS, recommendDepth, type ResearchDepth } from "@huntloop/db/depth";
 import { byFit, fitCompany, fitSentence, subjectOf, type FitBand } from "@huntloop/db/fit";
 import { parseIcp, type Icp } from "@huntloop/db/icp";
 import { parseOrgProfile } from "@huntloop/db/org-profile";
+import { leanRoutes } from "@huntloop/ai";
 import type { TenantClient } from "@huntloop/db";
 import { requireOrgId } from "./org";
 import { projectMatchFor } from "./projects";
@@ -23,6 +24,8 @@ export interface WaitingCompany {
   employees: number | null;
   band: FitBand;
   why: string;
+  /** From Overture's open map data, which asks to be named. */
+  openData: boolean;
 }
 
 export interface Waiting {
@@ -72,7 +75,7 @@ export async function readWaiting(db: TenantClient, orgId: string): Promise<Wait
     }
     const { data, error } = await db
       .from("companies")
-      .select("id, name, canonical_domain, industry, country, region, employee_count, description, business_model, tech_stack, opportunities(icp_id)")
+      .select("id, name, canonical_domain, industry, country, region, employee_count, description, business_model, tech_stack, discovered_via, opportunities(icp_id)")
       .eq("org_id", orgId)
       .neq("origin", "exchange")
       .is("deleted_at", null)
@@ -100,6 +103,7 @@ export async function readWaiting(db: TenantClient, orgId: string): Promise<Wait
         employees: s.employeeCount,
         band: fit.band,
         why: fitSentence(fit),
+        openData: r.discovered_via === "provider:overture",
       };
     });
   return { icpId: profile.id, companies, counts, truncated };
@@ -136,6 +140,8 @@ export interface DepthView {
   monthlyReads: number | null;
 }
 
+const estimate = () => (leanRoutes() ? LEAN_READ_CENTS : ESTIMATED_READ_CENTS);
+
 /** Enough runs of each kind for an average to mean something. */
 const MIN_RUNS = 10;
 
@@ -155,7 +161,7 @@ async function readCost(db: TenantClient, orgId: string): Promise<ReadCost> {
   const [research, verdict] = await Promise.all([average("research_company"), average("qualify_opportunity")]);
   return research !== null && verdict !== null
     ? { cents: research + verdict, measured: true }
-    : { cents: ESTIMATED_READ_CENTS, measured: false };
+    : { cents: estimate(), measured: false };
 }
 
 export async function getDepth(orgSlug: string): Promise<Loaded<DepthView>> {
@@ -182,7 +188,7 @@ export async function getDepth(orgSlug: string): Promise<Loaded<DepthView>> {
       current: "smart",
       recommended: "smart",
       reason: "Your profile asks about needs or events, which a listing doesn't show. Reading the best matches is enough.",
-      cost: { cents: ESTIMATED_READ_CENTS, measured: false },
+      cost: { cents: estimate(), measured: false },
       monthlyReads: 62,
     }),
   );
@@ -193,8 +199,8 @@ const DEMO: Waiting = {
   counts: { likely: 2, possible: 1, unlikely: 4 },
   truncated: false,
   companies: [
-    { id: "demo-w1", name: "Keelson Labs", domain: "keelson.example", industry: "AI infrastructure", place: "Toronto, Canada", employees: 42, band: "likely", why: "Matches AI infrastructure, in Toronto and 42 people." },
-    { id: "demo-w2", name: "Marrow Trading", domain: "marrow.example", industry: "Crypto trading desks", place: "London, United Kingdom", employees: 65, band: "likely", why: "Matches crypto trading desks, in London and 65 people." },
-    { id: "demo-w3", name: "Pilotfish", domain: "pilotfish.example", industry: "Developer tools", place: "Berlin, Germany", employees: 18, band: "possible", why: "Matches in Berlin and 18 people. Not known: whether it does what you look for." },
+    { id: "demo-w1", name: "Keelson Labs", domain: "keelson.example", industry: "AI infrastructure", place: "Toronto, Canada", employees: 42, band: "likely", why: "Matches AI infrastructure, in Toronto and 42 people.", openData: false },
+    { id: "demo-w2", name: "Marrow Trading", domain: "marrow.example", industry: "Crypto trading desks", place: "London, United Kingdom", employees: 65, band: "likely", why: "Matches crypto trading desks, in London and 65 people.", openData: false },
+    { id: "demo-w3", name: "Pilotfish", domain: "pilotfish.example", industry: "Developer tools", place: "Berlin, Germany", employees: 18, band: "possible", why: "Matches in Berlin and 18 people. Not known: whether it does what you look for.", openData: false },
   ],
 };

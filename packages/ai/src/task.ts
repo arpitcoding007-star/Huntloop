@@ -84,7 +84,9 @@ export async function runTask<TInput, TOutput>(
   input: TInput,
   ctx: RunContext,
 ): Promise<TaskResult<TOutput>> {
-  const route = routeFor(task.name, { escalate: ctx.escalate });
+  const supplied = task.suppliedPages?.(input);
+  const needsWeb = Boolean(task.fetchDomains?.(input)?.length) && !supplied?.size;
+  const route = routeFor(task.name, { escalate: ctx.escalate, needsWeb });
   const client = ctx.client ?? createAnthropicClient();
   const entity = task.entity?.(input);
   const memoryText = renderMemory(ctx.memory);
@@ -125,7 +127,6 @@ export async function runTask<TInput, TOutput>(
     // Parse and validate *inside* the try, so a §7 violation is recorded as a
     // failed run rather than escaping as an unattributed exception. The tokens
     // were spent either way; the bill should say so.
-    const supplied = task.suppliedPages?.(input);
     const output = task.parse(
       result.json,
       input,

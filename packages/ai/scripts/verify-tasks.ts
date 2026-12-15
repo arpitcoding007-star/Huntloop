@@ -2995,7 +2995,9 @@ console.log("\nAI-105 — model spend is held before a call and settled with wha
     expectEqual("the engine reserves through the service-role function", calls[0]?.fn, "reserve_ai_spend_internal");
     expectEqual("with the model's hold", calls[0]?.args.p_cents, spendHoldCents(MODELS.opus));
     const settle = calls.find((c) => c.fn === "settle_ai_spend_internal");
-    expectEqual("and settles the difference between the real cost and the hold", settle?.args.p_delta, Math.round(result.costCents) - spendHoldCents(MODELS.opus));
+    /* A part of a cent is settled as a chance of one (`wholeCents`), so either side of it is right. */
+    const delta = Number(settle?.args.p_delta) + spendHoldCents(MODELS.opus);
+    expect("and settles the difference between the real cost and the hold", delta === Math.floor(result.costCents) || delta === Math.ceil(result.costCents), JSON.stringify({ delta, cost: result.costCents }));
   }
 
   {

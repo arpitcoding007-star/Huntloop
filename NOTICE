@@ -104,6 +104,19 @@ or development-time only:
       transitive dependency of eslint-plugin-jsx-a11y and is also used
       directly by the accessibility test in `e2e/a11y.spec.ts`.
 
+  hyparquet, hyparquet-compressors      MIT
+      Read Overture's open files.
+
+  Overture Maps places data             CDLA-Permissive-2.0 and Apache-2.0
+      Read at run time when HUNTLOOP_OPEN_PLACES is on; not redistributed in
+      this repository. Attribution: Overture Maps Foundation,
+      overturemaps.org. Sources include Meta, Microsoft and Foursquare
+      (Copyright Foursquare Labs, Inc., Apache-2.0).
+
+  packages/providers/src/data/cities.ts CC-BY-4.0
+      City names, positions and populations from GeoNames, geonames.org,
+      reduced to cities of 20,000 people or more.
+
   caniuse-lite                          CC-BY-4.0
       Browser-support data, consumed at build time. Attribution: the
       caniuse.com database, by Alexis Deveria and contributors.

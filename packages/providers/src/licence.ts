@@ -75,6 +75,18 @@ export const PROVIDER_LICENCES: Record<string, ProviderLicence> = {
     reviewed: false,
     termsUrl: "https://www.firecrawl.dev/terms-of-service",
   },
+  overture: {
+    provider: "overture",
+    /* CDLA-Permissive-2.0 and Apache-2.0: keeping, sharing and selling are all
+       allowed, with the source named (NOTICE). Not a signed agreement, so
+       `reviewed` waits for a person, and nothing is shared until then. */
+    storage: "workspace",
+    crossWorkspaceReuse: true,
+    sharedRecord: true,
+    retentionDays: null,
+    reviewed: false,
+    termsUrl: "https://docs.overturemaps.org/attribution/",
+  },
   exa: {
     provider: "exa",
     storage: "transient",

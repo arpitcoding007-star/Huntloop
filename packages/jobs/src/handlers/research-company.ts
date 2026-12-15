@@ -20,7 +20,7 @@
  * `last_researched_at` is therefore the gate: a company researched inside the
  * window is skipped, and the job says so rather than silently doing nothing.
  */
-import { FIELD_LABELS, researchCompany, type ResearchFinding, type ResearchPage } from "@huntloop/ai";
+import { FIELD_LABELS, leanRoutes, researchCompany, type ResearchFinding, type ResearchPage } from "@huntloop/ai";
 import { readSite, type SiteRead } from "../web/site.ts";
 import { databaseSiteCache } from "../web/site-cache.ts";
 import { providerRenderer } from "../web/render.ts";
@@ -250,7 +250,9 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
 
 /** `HUNTLOOP_RESEARCH_READS_SITE=1`: research is given the site's pages (phase 3). */
 export function researchReadsSite(): boolean {
-  return /^(1|true|on|yes)$/i.test(process.env.HUNTLOOP_RESEARCH_READS_SITE?.trim() ?? "");
+  const flag = process.env.HUNTLOOP_RESEARCH_READS_SITE?.trim() ?? "";
+  /* Lean routes read with a model that has no web tool, so they need this on. */
+  return /^(1|true|on|yes)$/i.test(flag) || (flag === "" && leanRoutes());
 }
 
 /** The kinds of page research's five questions are answered from. */

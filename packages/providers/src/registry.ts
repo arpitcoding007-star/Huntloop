@@ -38,6 +38,9 @@
  *   EMAIL_VERIFICATION_API_KEY   email.verify  (ZeroBounce)
  *   FIRECRAWL_API_KEY            web.render    (Firecrawl; JavaScript pages
  *                                only, see adapters/firecrawl.ts)
+ *   HUNTLOOP_OPEN_PLACES=on      company.search  (Overture Maps: open data, no
+ *                                key and no charge, cities only, see
+ *                                adapters/overture.ts)
  *   EXA_API_KEY                  web.search    (Exa; plain-language company
  *                                search, candidates only, see adapters/exa.ts)
  *
@@ -53,6 +56,7 @@ import { apolloAdapter } from "./adapters/apollo.ts";
 import { exaAdapter } from "./adapters/exa.ts";
 import { firecrawlAdapter } from "./adapters/firecrawl.ts";
 import { hunterAdapter } from "./adapters/hunter.ts";
+import { overtureAdapter } from "./adapters/overture.ts";
 import { zerobounceAdapter } from "./adapters/zerobounce.ts";
 import { CAPABILITIES, type Capability, type ProviderAdapter } from "./contract.ts";
 
@@ -97,6 +101,8 @@ function build(): Map<Capability, ProviderAdapter[]> {
     }
   };
 
+  /* Free, so it is asked first for what it can answer; Apollo gets the rest. */
+  if (/^(1|true|on|yes)$/i.test(process.env.HUNTLOOP_OPEN_PLACES?.trim() ?? "")) register(overtureAdapter());
   if (enrichmentKey) register(hunterAdapter(enrichmentKey));
   if (apolloKey) register(apolloAdapter(apolloKey));
   if (verifyKey) register(zerobounceAdapter(verifyKey));

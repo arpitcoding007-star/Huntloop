@@ -22,12 +22,12 @@ code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.
 
 ## Summary
 
-306 capabilities.
+307 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 263 |
+| Built and tested | 264 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
@@ -130,6 +130,7 @@ Finding companies that match.
 | Sort every company by fit without AI, and download the list | Built and tested |  |  |
 | Choose how deep searches look, with the cost shown first | Built and tested |  |  |
 | Carry a search on past its first pages until every match is read | Built and tested | Data provider keys; Engine schedule (CRON_SECRET and a scheduler) |  |
+| Find local businesses in open map data, with no key or credits | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Be told when a customer profile looks too broad or too early | Built and tested |  |  |
 
 ## Contact Discovery

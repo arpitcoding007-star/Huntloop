@@ -164,8 +164,63 @@ export function economyTasks(env: string | undefined = process.env.HUNTLOOP_AI_R
   return new Set(listed.filter((t): t is TaskName => t in ECONOMY_ROUTES));
 }
 
-/** The route a task runs on now: its economy route when switched on and not escalated. */
-export function routeFor(task: TaskName, opts: { escalate?: boolean } = {}): Route & { economy: boolean } {
+/**
+ * `HUNTLOOP_AI_ROUTES=lean`: the whole product for a few dollars a month.
+ *
+ * Haiku reads and judges, for about a cent a company where Opus costs about
+ * sixty. That needs Huntloop to read the site itself, because Haiku has no web
+ * tool, so lean turns that reader on (`leanRoutes`). Words a customer sees, and
+ * policy that later judgements rest on, stay on Sonnet.
+ *
+ * An answer that fails its task's checks gets one try on `LEAN_SECOND`, never
+ * Opus. A site Huntloop could not read goes there at once, with the web tool.
+ *
+ * Quality against Opus is not measured yet: run `npm run eval:qualify` with
+ * `--model` before relying on the verdicts.
+ */
+const LEAN_ROUTES: Partial<Record<TaskName, Route>> = {
+  research_company: { model: MODELS.haiku, effort: "medium" },
+  qualify_opportunity: { model: MODELS.haiku, effort: "high" },
+  research_competitor: { model: MODELS.haiku, effort: "medium" },
+  explain_why_now: { model: MODELS.haiku, effort: "medium" },
+  recommend_sources: { model: MODELS.haiku, effort: "medium" },
+  explain_performance: { model: MODELS.haiku, effort: "medium" },
+  summarize_competitor: { model: MODELS.haiku, effort: "medium" },
+  cluster_demand: { model: MODELS.haiku, effort: "medium" },
+  infer_preferences: { model: MODELS.haiku, effort: "medium" },
+  intake_turn: { model: MODELS.haiku, effort: "low" },
+  brief_turn: { model: MODELS.haiku, effort: "low" },
+  explain_match: { model: MODELS.haiku, effort: "medium" },
+  read_supply_page: { model: MODELS.haiku, effort: "medium" },
+  personalize_message: { model: MODELS.sonnet, effort: "low" },
+  draft_icp: { model: MODELS.sonnet, effort: "medium" },
+  draft_scoring_rules: { model: MODELS.sonnet, effort: "medium" },
+  sales_agent: { model: MODELS.sonnet, effort: "low" },
+  workspace_assistant: { model: MODELS.sonnet, effort: "low" },
+  analyze_performance: { model: MODELS.sonnet, effort: "medium" },
+};
+const LEAN_SECOND: Route = { model: MODELS.sonnet, effort: "medium" };
+
+export function leanRoutes(env: string | undefined = process.env.HUNTLOOP_AI_ROUTES): boolean {
+  return (env ?? "").trim() === "lean";
+}
+
+/** The cheaper first route a task has now, if any: what the spend screen counts second tries against. */
+export function firstRoute(task: TaskName): Route | undefined {
+  return leanRoutes() ? LEAN_ROUTES[task] : economyTasks().has(task) ? ECONOMY_ROUTES[task] : undefined;
+}
+
+/**
+ * The route a task runs on now: its economy or lean route when switched on and
+ * not escalated. `needsWeb` is a task that must fetch pages itself.
+ */
+export function routeFor(task: TaskName, opts: { escalate?: boolean; needsWeb?: boolean } = {}): Route & { economy: boolean } {
+  if (leanRoutes()) {
+    const lean = LEAN_ROUTES[task];
+    if (!lean) return { ...ROUTES[task], economy: false };
+    if (opts.escalate || (opts.needsWeb && !capabilities(lean.model).webFetch)) return { ...LEAN_SECOND, economy: false };
+    return { ...lean, economy: lean.model !== LEAN_SECOND.model };
+  }
   const economy = !opts.escalate && economyTasks().has(task) ? ECONOMY_ROUTES[task] : undefined;
   return economy ? { ...economy, economy: true } : { ...ROUTES[task], economy: false };
 }

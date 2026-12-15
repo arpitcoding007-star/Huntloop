@@ -13,6 +13,27 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "**Find local businesses at no cost.** Searches for a kind of business in a city, such as dentists in Austin, can now read open map data from the Overture Maps Foundation: no key, no credits. Only businesses with their own website are listed. Anything wider goes to the next provider, or Huntloop says what the search needs.",
+          "**A low-cost mode for the whole product.** One switch runs the AI on smaller models, at about a cent to read a company, and has Huntloop read the website itself. An answer that fails its checks is tried once more on a stronger model.",
+          "**Nightly encrypted backups you own.** For databases on a plan without backups: each copy is checked by opening it again before it is stored."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "**Spending limits count small AI calls.** A call costing less than half a cent was counted as free, so on small models a monthly limit would never have been reached.",
+          "**Old cached pages are deleted.** Website text kept for a week's reuse stayed in the database for good. It now goes after two weeks."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.20.0",
     "date": "2026-12-15",
     "sections": [

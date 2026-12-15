@@ -68,6 +68,7 @@ export const CATS = [
 ["Sort every company by fit without AI, and download the list","B","-","suite:web suite:live"],
 ["Choose how deep searches look, with the cost shown first","B","-","suite:web suite:live suite:jobs"],
 ["Carry a search on past its first pages until every match is read","B","DE","suite:jobs"],
+["Find local businesses in open map data, with no key or credits","B","E","suite:providers"],
 ["Be told when a customer profile looks too broad or too early","B","-","suite:web"],
 ]],
 ["Contact Discovery", "Finding the right person and a deliverable address", [

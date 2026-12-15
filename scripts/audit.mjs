@@ -1110,7 +1110,10 @@ function check(phase, id, title, ok, sev, detail) {
         ...walk("packages/providers/src/adapters"),
         ...walk("packages/crm/src").filter((f) => /hubspot|salesforce|pipedrive|attio/i.test(f)),
       ].filter((f) => f.endsWith(".ts") && !/\.test\.ts$/.test(f));
-      const uncited = integrations.filter((f) => !evidence.some((e) => f === e || f.startsWith(`${e}/`)));
+      /* Downloads public files and sends nothing about anybody, so nobody is
+         processing personal data for us: the PUBLIC_SOURCES case, as an adapter. */
+      const PUBLIC_ADAPTERS = ["packages/providers/src/adapters/overture.ts"];
+      const uncited = integrations.filter((f) => !PUBLIC_ADAPTERS.includes(f) && !evidence.some((e) => f === e || f.startsWith(`${e}/`)));
 
       /* Host → the PROCESSORS name it belongs to. PUBLIC_SOURCES are pages
          and APIs Huntloop reads as public data (job boards); they receive no

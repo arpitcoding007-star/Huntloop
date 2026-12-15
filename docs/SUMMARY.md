@@ -82,6 +82,7 @@
 
 * [Deployment](operations/deployment.md)
 * [The heartbeat](operations/heartbeat.md)
+* [Running Huntloop for $30 to $40 a month](operations/low-cost.md)
 * [Migrations](operations/migrations.md)
 * [Restore drill](operations/restore-drill.md)
 * [Releases and the changelog](operations/releases.md)

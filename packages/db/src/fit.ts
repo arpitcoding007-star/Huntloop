@@ -49,7 +49,7 @@ export interface Fit {
 }
 
 /** Words that say "a business" rather than which kind. */
-const GENERIC = new Set(
+export const GENERIC = new Set(
   ("agency agencies and app apps based brand brands business businesses co companies company consultancy corporate customers enterprise enterprises " +
     "firm firms for group in industry limited ltd market markets of office organisation organization organisations organizations platform platforms " +
     "product products provider providers sector seller sellers service services software solution solutions startup startups store stores " +
@@ -58,13 +58,13 @@ const GENERIC = new Set(
 
 const fold = (s: string | null | undefined) =>
   (s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const wordsOf = (s: string) => fold(s).split(/[^\p{L}\p{N}+#.]+/u).map((w) => w.replace(/^\.+|\.+$/g, "")).filter(Boolean);
+export const wordsOf = (s: string) => fold(s).split(/[^\p{L}\p{N}+#.]+/u).map((w) => w.replace(/^\.+|\.+$/g, "")).filter(Boolean);
 /** "suppliers", "supplies" and "supplier" are one word here; "bus" stays "bus". */
-const stem = (w: string) =>
+export const stem = (w: string) =>
   w.length > 4 ? w.replace(/ies$/, "y").replace(/(?<!s)s$/, "").replace(/(ing|er|ers)$/, "") : w;
 
 /** Whether every telling word of `term` is in `have`. A term of generic words needs all of them. */
-function says(have: ReadonlySet<string>, term: string): boolean {
+export function says(have: ReadonlySet<string>, term: string): boolean {
   const all = wordsOf(term).map((w) => [w, stem(w)] as const);
   if (!all.length) return false;
   const telling = all.filter(([w]) => !GENERIC.has(w));

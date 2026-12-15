@@ -1,0 +1,66 @@
+name: Database backup
+
+# A nightly copy of the database, for a Supabase plan without backups.
+#
+# The Free plan keeps none. This dumps the database, encrypts the dump before it
+# touches a disk anyone else can read, and puts it in a bucket you own
+# (Cloudflare R2's free 10 GB is enough for months of these). The repository is
+# public, so nothing is ever kept as a workflow artifact or printed.
+#
+# Off until all of these are set. Settings → Secrets and variables → Actions:
+#   Secret    BACKUP_DATABASE_URL   Supabase → Connect → Session pooler
+#   Secret    BACKUP_PASSPHRASE     long and random. Keep a copy elsewhere:
+#                                   without it no backup can be opened
+#   Secret    BACKUP_S3_KEY_ID, BACKUP_S3_SECRET   an R2 token for this bucket only
+#   Variable  BACKUP_S3_ENDPOINT    https://<account>.r2.cloudflarestorage.com
+#   Variable  BACKUP_BUCKET
+# Delete old copies with a lifecycle rule on the bucket (30 days is sensible).
+#
+# To restore: docs/operations/low-cost.md.
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: vars.BACKUP_BUCKET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Dump, encrypt and store
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET }}
+          AWS_DEFAULT_REGION: auto
+          ENDPOINT: ${{ vars.BACKUP_S3_ENDPOINT }}
+          BUCKET: ${{ vars.BACKUP_BUCKET }}
+        run: |
+          set -euo pipefail
+          umask 077
+          for v in DATABASE_URL PASSPHRASE AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY ENDPOINT; do
+            [ -n "${!v}" ] || { echo "::error::$v is not set, so nothing was backed up."; exit 1; }
+          done
+          name="huntloop-$(date -u +%Y-%m-%d).dump.gpg"
+          # pg_dump must be at least as new as the server, and the runner's own may not be.
+          docker run --rm -e DATABASE_URL postgres:17-alpine \
+            sh -c 'pg_dump "$DATABASE_URL" --format=custom --no-owner --schema=public --schema=auth' \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 3 -o "$name" 3<<<"$PASSPHRASE"
+          size=$(stat -c %s "$name")
+          # An empty or cut-off dump is worse than none: it looks like a backup.
+          [ "$size" -gt 20000 ] || { echo "::error::The dump is only $size bytes."; exit 1; }
+          gpg --batch --quiet --decrypt --passphrase-fd 3 "$name" 3<<<"$PASSPHRASE" \
+            | docker run --rm -i postgres:17-alpine pg_restore --list | grep -c "TABLE DATA public organizations" > /dev/null \
+            || { echo "::error::The encrypted dump does not read back."; exit 1; }
+          aws s3 cp "$name" "s3://$BUCKET/$name" --endpoint-url "$ENDPOINT" --only-show-errors
+          echo "Stored $name ($((size / 1024)) KB)."

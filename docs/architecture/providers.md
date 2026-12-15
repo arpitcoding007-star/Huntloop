@@ -44,8 +44,14 @@ not.
 | Apollo | `APOLLO_API_KEY` | `company.search`, `company.enrich`, `person.search`, `person.match`, `company.signals` |
 | Hunter | `ENRICHMENT_API_KEY` | `person.match` |
 | ZeroBounce | `EMAIL_VERIFICATION_API_KEY` | `email.verify` |
+| Overture Maps | `HUNTLOOP_OPEN_PLACES=on` (no key) | `company.search`, for a kind of business in a city |
 | Firecrawl | `FIRECRAWL_API_KEY` | `web.render` |
 | Exa | `EXA_API_KEY` | `web.search` |
+
+**Overture is open data, not a vendor.** It is asked first because it costs
+nothing, and only for searches it can answer: an adapter's `accepts` is routing,
+so a "no" writes nothing to the ledger and never opens the breaker. Limits,
+licence and what it skips are in [Running Huntloop for $30 to $40 a month](../operations/low-cost.md).
 
 **`web.render` is used only for a JavaScript shell our own fetcher could not
 read** (`looksLikeJavaScriptShell`), after `assertFetchable` and robots.txt,

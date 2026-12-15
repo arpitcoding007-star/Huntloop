@@ -7,6 +7,7 @@
 import type { ModelClient, ModelRequest } from "../src/client.ts";
 import { ECONOMY_ROUTES, MODELS, ROUTES, economyTasks, routeFor } from "../src/models.ts";
 import type { RunRecorder } from "../src/runs.ts";
+import { wholeCents } from "../src/spend.ts";
 import { runTask } from "../src/task.ts";
 import { classifyIntake } from "../src/tasks/intake-classify.ts";
 import type { LLMTask } from "../src/task.ts";
@@ -36,6 +37,27 @@ process.env.HUNTLOOP_AI_ROUTES = "economy:qualify_opportunity";
 check("on: the economy route", routeFor("qualify_opportunity").model === MODELS.sonnet && routeFor("qualify_opportunity").economy);
 check("escalated: the full route", routeFor("qualify_opportunity", { escalate: true }).model === MODELS.opus);
 check("other tasks unchanged", routeFor("personalize_message").model === MODELS.opus);
+
+console.log("routes: lean");
+process.env.HUNTLOOP_AI_ROUTES = "lean";
+check("lean reads and judges on Haiku", routeFor("research_company").model === MODELS.haiku && routeFor("qualify_opportunity").model === MODELS.haiku);
+check("a site Huntloop could not read goes to a model with a web tool", routeFor("research_company", { needsWeb: true }).model === MODELS.sonnet);
+check("a second try is Sonnet, never Opus", routeFor("qualify_opportunity", { escalate: true }).model === MODELS.sonnet);
+check("what a customer reads is written by Sonnet", routeFor("personalize_message").model === MODELS.sonnet);
+check("and is not retried on the model that just failed", !routeFor("personalize_message").economy);
+check("no task is left on Opus", (Object.keys(ROUTES) as (keyof typeof ROUTES)[]).every((t) => routeFor(t).model !== MODELS.opus), (Object.keys(ROUTES) as (keyof typeof ROUTES)[]).filter((t) => routeFor(t).model === MODELS.opus));
+check("lean is a mode of its own, not an economy list", economyTasks("lean").size === 0);
+process.env.HUNTLOOP_AI_ROUTES = "economy:qualify_opportunity";
+
+console.log("spend: fractions of a cent");
+check("a whole-cent cost is exact", wholeCents(3, () => 0.99) === 3 && wholeCents(0, () => 0) === 0);
+check("a fraction is sometimes a cent and sometimes nothing", wholeCents(0.4, () => 0.39) === 1 && wholeCents(0.4, () => 0.41) === 0);
+{
+  let i = 0;
+  let total = 0;
+  for (; i < 1000; i++) total += wholeCents(0.4, () => (i % 100) / 100);
+  check("so a thousand calls of 0.4 cents count as 400, not nothing", total === 400, total);
+}
 
 console.log("routes: escalating");
 const runs: { model: string; status: string }[] = [];

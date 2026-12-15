@@ -48,6 +48,18 @@ function missingFunction(error: RpcError): boolean {
   return error.code === "42883" || error.code === "PGRST202" || /does not exist|could not find the function/i.test(error.message);
 }
 
+/**
+ * The meter counts whole cents and a Haiku call costs a fraction of one, so
+ * plain rounding counted a thousand of them as nothing and no ceiling was ever
+ * reached. The fraction becomes the chance of one cent more: each call is off by
+ * less than a cent, and the month adds up.
+ */
+export function wholeCents(cents: number, chance: () => number = Math.random): number {
+  const spent = Math.max(cents, 0);
+  const whole = Math.floor(spent);
+  return whole + (chance() < spent - whole ? 1 : 0);
+}
+
 export interface SpendMeter {
   /** Holds the estimate for one call; returns the cents held. Throws `AiSpendRefused`. */
   reserve(model: string): Promise<number>;
@@ -83,7 +95,7 @@ export function spendMeter(rpc: SpendRpc, orgId: string, options: { internal: bo
     },
 
     async settle(held, actualCents) {
-      const delta = Math.round(Math.max(actualCents, 0)) - held;
+      const delta = wholeCents(actualCents) - held;
       if (delta === 0) return;
       const { error } = await rpc(`settle_ai_spend${suffix}`, { p_org: orgId, p_delta: delta });
       /* A failed settle leaves the hold counted: the meter errs high, never low. */

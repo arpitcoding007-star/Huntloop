@@ -390,6 +390,15 @@ export interface ProviderAdapter {
    */
   credits?: Partial<Record<Capability, number>>;
 
+  /**
+   * Whether this adapter can answer a search at all. Missing means any. A "no"
+   * is routing, not a failure: the next adapter is asked, nothing is written to
+   * the ledger and the breaker doesn't count it.
+   */
+  accepts?(query: CompanySearchQuery): boolean;
+  /** What `accepts` is looking for, in words, for when no adapter can answer. */
+  readonly needs?: string;
+
   searchCompanies?(query: CompanySearchQuery): Promise<RawCall<CompanySearchResult>>;
   enrichCompany?(input: { domain: string | null; name: string | null; providerId: string | null }): Promise<RawCall<ProviderCompany | null>>;
   searchPeople?(query: PersonSearchQuery): Promise<RawCall<PersonSearchResult>>;

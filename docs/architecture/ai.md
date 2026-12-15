@@ -57,6 +57,13 @@ and paying for it.
 | `extract_signals` | Haiku 4.5 | medium | Deterministic extraction into a normalised event |
 | `classify_reply` | Haiku 4.5 | low | Short input, fixed label set, high volume |
 
+**Lean routes.** `HUNTLOOP_AI_ROUTES=lean` moves every task off Opus: Haiku
+reads and judges, Sonnet writes what customers see and the policy later
+judgements rest on. A failed check gets one try on Sonnet. Because Haiku has no
+web tool, lean turns on Huntloop's own site reader, and a site it cannot read
+goes straight to Sonnet. Quality against Opus is not measured yet. See
+[Running Huntloop for $30 to $40 a month](../operations/low-cost.md).
+
 **The routing rule:** Haiku only where the task is genuinely closed-set
 classification; everything whose output a customer eventually reads runs on
 Opus. The failure cost of a bad qualification or a tone-deaf opening line is
