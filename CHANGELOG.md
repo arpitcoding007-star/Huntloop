@@ -8,6 +8,8 @@ ship from.
 
 ## [Unreleased]
 
+## [0.18.0] – 2026-12-15
+
 ### Added
 - **Connect your website, and Huntloop learns the business from it.** Each project now has one brief, under Learn, Business knowledge. Huntloop reads your website for what you sell, who for, how you charge, how you differ and what proves it, shows the source of each claim, and marks its own readings so you can check them. Then answer a few short questions about what the site doesn't say. Nothing counts until you save it.
 - **Let your own AI assistant write the first draft.** Copy a request into Claude, ChatGPT or another assistant that knows your work, and paste back what it writes. Huntloop fills in the brief for you to check and save.
