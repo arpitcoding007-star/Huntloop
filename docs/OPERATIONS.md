@@ -15,9 +15,9 @@ reasoning is worth reading in full.
    after a Hobby-plan deploy failure. **Correction (2026-10-08):** a one-minute cron
    was committed in `apps/web/vercel.json` on 2026-09-15 but was gone again by
    commit `dd67aff` (2026-09-27); today `vercel.json` contains only `$schema`.
-   **Update (2026-12-16):** the committed driver is Vercel Cron again: a five-minute
-   `crons` block in `apps/web/vercel.json`, which needs the project on Vercel Pro
-   and `CRON_SECRET` set there. `.github/workflows/tick.yml` is now by hand only.
+   The committed driver is the GitHub Actions workflow `.github/workflows/tick.yml`
+   (every 5 minutes), which does nothing until the repository has a `CRON_SECRET`
+   secret and a `HUNTLOOP_URL` variable, and production reports no `CRON_SECRET`.
    The argument about Hobby limits and about why a daily cron would be a lie
    remains correct. See [The heartbeat](operations/heartbeat.md) and the
    [Specification Pack](spec/README.md) (Gap Report DEF-01, CON-02).

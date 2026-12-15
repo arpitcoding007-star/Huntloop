@@ -8,8 +8,8 @@ import { safeEquals } from "../../../../lib/cron-auth";
 /**
  * The heartbeat.
  *
- * A scheduler calls this: Vercel Cron, every five minutes, from the `crons`
- * block in `apps/web/vercel.json` (Vercel Pro; see docs/operations/
+ * A scheduler calls this: today the GitHub workflow `tick.yml`, because
+ * `vercel.json` has no `crons` on the Hobby plan (see docs/operations/
  * heartbeat.md for the drivers). It claims a few
  * jobs from `job_executions`, runs them, and reports. Nothing about the work
  * lives here — this is the thing that *starts* a tick, and the queue is in
