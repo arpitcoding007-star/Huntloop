@@ -225,38 +225,55 @@ export function PipelineBoard({
 }
 
 /**
- * Where deals are piling up, over the board that cannot show all ten stages
- * at once. Each bar is a stage, to scale with the fullest, and brings its
- * column into view. A phone's pager already carries the counts on its tabs.
+ * Where deals are piling up, as a line of stops: one round count per stage,
+ * in order, each bringing its column into view.
+ *
+ * It replaced ten equal bars (owner, 16 Dec 2026), which squeezed with the
+ * window until the names read "Di…" and drew as pills. Each stop keeps a
+ * minimum width, so a narrow window scrolls the line sideways rather than
+ * cutting a name, and a wide one spreads it out. A phone never sees it: there
+ * the stages are pager tabs that already carry their counts.
  */
 function PipelineShape({ stages }: { stages: { key: string; label: string; count: number }[] }) {
-  /* At least four, so one deal in each stage does not draw as ten full piles. */
-  const max = Math.max(4, ...stages.map((s) => s.count));
   const show = (key: string) => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById(`stage-${key}`)?.scrollIntoView({ behavior: still ? "auto" : "smooth", inline: "start", block: "nearest" });
   };
   return (
-    <div role="group" aria-label="Deals in each stage" data-testid="pipeline-shape" className="grid auto-cols-fr grid-flow-col gap-1.5">
-      {stages.map((s) => (
-        <button
-          key={s.key}
-          type="button"
-          onClick={() => show(s.key)}
-          aria-label={`${s.label}: ${s.count}. Show this stage`}
-          className="hl-focusable group/bar flex min-w-0 flex-col rounded-control p-1 text-left hover:bg-hover"
-        >
-          <span aria-hidden className="flex h-20 items-end">
-            <span
-              className={`w-full rounded-sm transition-[height] duration-(--hl-duration-base) ${s.count > 0 ? "bg-brand-vivid" : "bg-surface-active"}`}
-              style={{ height: s.count > 0 ? `${Math.max(10, (s.count / max) * 100)}%` : "4px" }}
-            />
-          </span>
-          <span aria-hidden className="hl-tabular mt-1.5 text-ui leading-5 font-semibold text-fg">{s.count}</span>
-          <span aria-hidden className="truncate text-caption text-fg-muted group-hover/bar:text-fg-secondary">{s.label}</span>
-        </button>
-      ))}
-    </div>
+    <ScrollRegion label="Deals in each stage" className="relative pb-1">
+      <div role="group" aria-label="Deals in each stage" data-testid="pipeline-shape" className="relative flex min-w-max">
+        {stages.map((s, i) => {
+          const tone =
+            s.count === 0
+              ? "border-2 border-line bg-surface text-fg-faint"
+              : s.key === "won"
+                ? "bg-success-surface text-success-text ring-2 ring-success-border"
+                : "bg-brand text-brand-ink";
+          return (
+            <button
+              key={s.key}
+              type="button"
+              onClick={() => show(s.key)}
+              aria-label={`${s.label}: ${s.count}. Show this stage`}
+              className="hl-focusable group/stop relative flex w-[4.5rem] flex-1 flex-col items-center gap-1.5 rounded-control px-1 py-1 hover:bg-hover"
+            >
+              {/* The route between stops: each stop draws the half towards its neighbours. */}
+              {i > 0 && <span aria-hidden className="pointer-events-none absolute top-[1.375rem] left-0 right-1/2 h-0.5 bg-line" />}
+              {i < stages.length - 1 && <span aria-hidden className="pointer-events-none absolute top-[1.375rem] left-1/2 right-0 h-0.5 bg-line" />}
+              <span
+                aria-hidden
+                className={`relative hl-tabular flex size-9 items-center justify-center rounded-full text-ui font-semibold shadow-[0_0_0_4px_var(--hl-canvas)] ${tone}`}
+              >
+                {s.count}
+              </span>
+              <span aria-hidden className="text-caption whitespace-nowrap text-fg-muted group-hover/stop:text-fg-secondary">
+                {s.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </ScrollRegion>
   );
 }
 

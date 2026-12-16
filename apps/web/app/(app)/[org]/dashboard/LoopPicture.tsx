@@ -4,9 +4,15 @@ import { ArrowRight, CalendarCheck, MessageSquareText, Reply, Search, Target, Tr
 import { nextStop, type LoopCounts, type LoopStop } from "../../../../lib/pictures/loop";
 
 /**
- * The week as one picture: a closed track with six stops, in the order work
- * moves through them, and the next thing to do in the middle. It replaced
- * seven number cards (owner, 15 Dec 2026).
+ * The week as one picture: a straight track with six stops, in the order work
+ * moves through them, blue as far as the week got, and the next thing to do
+ * under the first stop it did not reach. It replaced seven number cards
+ * (owner, 15 Dec 2026), and on 16 Dec a closed loop whose empty middle wasted
+ * a desktop's width and crowded a phone's.
+ *
+ * One list, two layouts, chosen by the card's own width: a row of six where
+ * there is room for six names (`@xl`), a column on anything narrower, so a
+ * stop never has to shorten its name or number.
  *
  * The figures are the week's own events, so a later stop can be larger than
  * an earlier one. That is why the track only says whether a stop was reached,
@@ -34,93 +40,82 @@ const STOPS: readonly Stop[] = [
   { key: "won", label: "Won", path: "pipeline", icon: Trophy, next: "No deal won yet", cta: "Open pipeline" },
 ];
 
-/* Each stop's place on the track: along the top, then back along the bottom. */
-const PLACE = [
-  "col-start-1 row-start-1",
-  "col-start-2 row-start-1",
-  "col-start-3 row-start-1",
-  "col-start-3 row-start-3",
-  "col-start-2 row-start-3",
-  "col-start-1 row-start-3",
-];
-
-/* The piece of track that leads into each stop. The first is the way back
-   round from Won to Found. Positions are the columns' centres: 1/6, 3/6, 5/6. */
-const TRACK = [
-  "top-0 bottom-0 left-2 right-[83.333%] rounded-l-lg border-y-4 border-l-4",
-  "top-0 left-[16.667%] right-1/2 border-t-4",
-  "top-0 left-1/2 right-[16.667%] border-t-4",
-  "top-0 bottom-0 left-[83.333%] right-2 rounded-r-lg border-y-4 border-r-4",
-  "bottom-0 left-1/2 right-[16.667%] border-t-4",
-  "bottom-0 left-[16.667%] right-1/2 border-t-4",
-];
-
 export function LoopPicture({ org, counts }: { org: string; counts: LoopCounts }) {
   const next = nextStop(counts);
-  const nextInfo = STOPS.find((s) => s.key === next);
+  const nextIndex = STOPS.findIndex((s) => s.key === next);
+  const reached = (i: number) => counts[STOPS[i]!.key] > 0;
+
+  const callout = (info: Stop | undefined, align: string) => (
+    <div className={`flex flex-col gap-0.5 rounded-md bg-surface-active/60 px-4 py-3 ${align}`}>
+      <p className="text-ui leading-5 font-semibold text-fg">{info ? info.next : "Every step moved this week"}</p>
+      <Link
+        href={`/${org}/${info?.nextPath ?? info?.path ?? "pipeline"}`}
+        className="hl-focusable hl-hit inline-flex items-center gap-1 self-start rounded-sm text-ui font-medium text-brand-text hover:underline @xl:self-center"
+      >
+        {info?.cta ?? "Open pipeline"}
+        <ArrowRight aria-hidden className="size-3.5" strokeWidth={2} />
+      </Link>
+    </div>
+  );
+
+  /* Under the next stop on a row, kept inside the card at either end. */
+  const rowAlign =
+    nextIndex === 0
+      ? "@xl:left-0"
+      : nextIndex === STOPS.length - 1
+        ? "@xl:right-0"
+        : "@xl:left-1/2 @xl:-translate-x-1/2";
 
   return (
-    <div data-testid="loop-picture" className="relative">
-      {/* 4.875rem is a stop's words plus half its tile, so the track runs
-          through the middle of the tiles. */}
-      <div aria-hidden className="absolute inset-x-0 top-[calc(4.875rem-2px)] bottom-[calc(4.875rem-2px)]">
-        {TRACK.map((cls, i) => {
-          const reached = i === 0 ? counts.won > 0 : counts[STOPS[i]!.key] > 0;
-          return (
-            <span
-              key={cls}
-              className={`absolute ${cls} transition-[border-color,opacity] duration-(--hl-duration-base) motion-safe:starting:opacity-0 ${
-                reached ? "border-brand-vivid" : "border-surface-active"
-              }`}
-              style={{ transitionDelay: `${i * 90}ms` }}
-            />
-          );
-        })}
-      </div>
-
-      <ol className="relative grid grid-cols-3 grid-rows-[auto_minmax(6.5rem,auto)_auto]">
+    <div data-testid="loop-picture" className="@container">
+      <ol className={`relative flex flex-col @xl:grid @xl:grid-cols-6 ${nextIndex >= 0 ? "@xl:pb-24" : ""}`}>
         {STOPS.map((s, i) => {
           const value = counts[s.key];
-          const top = i < 3;
           const Icon = s.icon;
+          const isNext = i === nextIndex;
+          const into = i > 0 && reached(i);
+          const outOf = i < STOPS.length - 1 && reached(i + 1);
           return (
-            <li key={s.key} className={`min-w-0 ${PLACE[i]}`}>
+            <li key={s.key} className="relative min-w-0">
+              {/* The track: the half leading in and the half leading out,
+                  blue where the stop at its far end was reached. Vertical in
+                  a column, horizontal in a row. */}
+              {i > 0 && (
+                <span aria-hidden className={`absolute left-[1.375rem] top-0 h-7 w-1 -translate-x-1/2 @xl:left-0 @xl:top-[1.375rem] @xl:h-1 @xl:w-1/2 @xl:translate-x-0 @xl:-translate-y-1/2 ${into ? "bg-brand-vivid" : "bg-surface-active"}`} />
+              )}
+              {i < STOPS.length - 1 && (
+                <span aria-hidden className={`absolute left-[1.375rem] top-7 bottom-0 w-1 -translate-x-1/2 @xl:bottom-auto @xl:left-1/2 @xl:top-[1.375rem] @xl:h-1 @xl:w-1/2 @xl:translate-x-0 @xl:-translate-y-1/2 ${outOf ? "bg-brand-vivid" : "bg-surface-active"}`} />
+              )}
               <Link
                 href={`/${org}/${s.path}`}
-                className={`hl-focusable group/stop flex items-center rounded-md ${top ? "flex-col" : "flex-col-reverse"}`}
+                className="hl-focusable group/stop relative flex min-h-14 items-center gap-3 rounded-md py-1.5 @xl:flex-col @xl:gap-2 @xl:py-0"
               >
-                <span className="flex h-13.5 flex-col items-center justify-center">
-                  <span className={`hl-tabular text-metric-sm leading-7 font-medium ${value > 0 ? "text-fg" : "text-fg-muted"}`}>{value}</span>
-                  <span className="text-caption text-fg-secondary group-hover/stop:text-fg">{s.label}</span>
-                </span>
                 <span
-                  className={`flex size-12 items-center justify-center rounded-md transition-colors duration-(--hl-duration-fast) ${
+                  className={`relative flex size-11 shrink-0 items-center justify-center rounded-md transition-colors duration-(--hl-duration-fast) ${
                     value > 0
                       ? "bg-brand text-brand-ink"
-                      : s.key === next
+                      : isNext
                         ? "bg-panel text-brand-text ring-2 ring-brand-vivid ring-inset"
                         : "bg-surface-active text-fg-secondary group-hover/stop:text-fg"
                   }`}
                 >
                   <Icon className="size-5" strokeWidth={1.75} />
                 </span>
+                <span className="flex flex-1 items-center justify-between gap-3 @xl:flex-col-reverse @xl:gap-0">
+                  <span className="text-ui text-fg-secondary group-hover/stop:text-fg @xl:text-caption">{s.label}</span>
+                  <span className={`hl-tabular text-metric-sm leading-7 font-medium ${value > 0 ? "text-fg" : "text-fg-muted"}`}>{value}</span>
+                </span>
               </Link>
+              {isNext && (
+                <div className={`pb-2 pl-14 @xl:absolute @xl:top-full @xl:w-60 @xl:pt-4 @xl:pb-0 @xl:pl-0 @xl:text-center ${rowAlign}`}>
+                  {callout(STOPS[i], "")}
+                </div>
+              )}
             </li>
           );
         })}
       </ol>
-
-      {/* The middle sits over the grid's empty row, inside the track. */}
-      <div className="absolute inset-x-6 top-1/2 flex -translate-y-1/2 flex-col items-center gap-1 text-center">
-        <p className="text-lead leading-6 font-semibold text-fg">{nextInfo ? nextInfo.next : "Every step moved this week"}</p>
-        <Link
-          href={`/${org}/${nextInfo?.nextPath ?? nextInfo?.path ?? "pipeline"}`}
-          className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-ui font-medium text-brand-text hover:underline"
-        >
-          {nextInfo?.cta ?? "Open pipeline"}
-          <ArrowRight aria-hidden className="size-3.5" strokeWidth={2} />
-        </Link>
-      </div>
+      {nextIndex < 0 && <div className="mt-4 flex justify-center">{callout(undefined, "items-center text-center")}</div>}
     </div>
   );
 }

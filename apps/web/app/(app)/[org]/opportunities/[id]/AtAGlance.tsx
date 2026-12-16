@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Card, CardBody, CardHeader, ClaimBadge, Freshness, type ScoreDimension } from "@huntloop/ui";
+import { Card, CardBody, CardHeader, ClaimBadge, type ScoreDimension } from "@huntloop/ui";
 import { triggerLabel } from "../../../../../lib/data/opportunity-map";
 import type { OpportunityDetail } from "../../../../../lib/data/opportunity-map";
 import { timelineOf } from "../../../../../lib/pictures/timeline";
@@ -10,7 +10,23 @@ import { timelineOf } from "../../../../../lib/pictures/timeline";
  *
  * The timeline took over the "Recent triggers" list, so each row keeps what
  * that list said: the kind of claim, its source, its strength and its age.
+ *
+ * 16 Dec 2026: the age moved out of the row's right edge, where a phone cut
+ * it off, into a column of its own at the left, large, so it is read first.
+ * Strength is five square steps beside its number. Score parts lost their
+ * pill ends and sit in two columns wherever the card has room.
  */
+
+const DAY_MS = 86_400_000;
+
+/** The age as a large figure and the words under it. */
+function ageOf(date: string, now: Date): { figure: string; words: string; recent: boolean } {
+  const days = Math.max(0, Math.floor((now.getTime() - Date.parse(date)) / DAY_MS));
+  if (days === 0) return { figure: "Today", words: "", recent: true };
+  if (days < 60) return { figure: String(days), words: days === 1 ? "day ago" : "days ago", recent: days <= 7 };
+  const months = Math.round(days / 30);
+  return { figure: String(months), words: "months ago", recent: false };
+}
 export function AtAGlance({
   triggers,
   dimensions,
@@ -22,7 +38,7 @@ export function AtAGlance({
   now: Date;
   whyNow: ReactNode;
 }) {
-  const { rows, startLabel } = timelineOf(triggers, now);
+  const { rows } = timelineOf(triggers, now);
 
   return (
     <div className="mt-section grid gap-stack @4xl:grid-cols-2">
@@ -34,35 +50,37 @@ export function AtAGlance({
               No triggers on file. Nothing has changed at this company that we can see.
             </p>
           ) : (
-            <div>
-              <ul className="space-y-4" data-testid="trigger-timeline">
-                {rows.map((t) => (
-                  <li key={`${t.type}-${t.date}`}>
-                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                      <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-                        <span className="text-ui text-fg">{triggerLabel(t.type)}</span>
+            <ul className="space-y-2" data-testid="trigger-timeline">
+              {rows.map((t) => {
+                const age = ageOf(t.date, now);
+                const steps = t.strength === null ? 0 : Math.round(t.strength / 20);
+                return (
+                  <li key={`${t.type}-${t.date}`} className="flex gap-3 rounded-md bg-surface-active/50 p-3">
+                    <time dateTime={t.date} className="flex w-14 shrink-0 flex-col">
+                      <span className={`hl-tabular text-metric-sm leading-7 font-medium ${age.recent ? "text-brand-text" : "text-fg"}`}>{age.figure}</span>
+                      {age.words && <span className="text-caption text-fg-muted">{age.words}</span>}
+                    </time>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-ui font-medium text-fg">{triggerLabel(t.type)}</span>
                         {t.kind && t.kind !== "fact" && <ClaimBadge kind={t.kind} />}
                         {t.source && <span className="text-caption text-fg-muted">{t.source}</span>}
-                      </span>
-                      <Freshness date={t.date} now={now} />
+                      </p>
+                      {t.strength !== null && (
+                        <p className="flex items-center gap-2 text-caption text-fg-muted">
+                          <span aria-hidden className="flex gap-0.5">
+                            {[0, 1, 2, 3, 4].map((k) => (
+                              <span key={k} className={`size-2.5 rounded-xs ${k < steps ? "bg-brand-vivid" : "bg-line"}`} />
+                            ))}
+                          </span>
+                          <span className="hl-tabular">Strength {t.strength} of 100</span>
+                        </p>
+                      )}
                     </div>
-                    {/* From the day it happened to today, on one scale for all rows. */}
-                    <div aria-hidden className="relative mt-2 h-2 rounded-full bg-surface-active">
-                      <span className="absolute inset-y-0 right-0 rounded-full bg-brand-vivid/35" style={{ left: `${t.at}%` }} />
-                      <span
-                        className="absolute top-1/2 size-3.5 -translate-y-1/2 rounded-full bg-brand-vivid"
-                        style={{ left: `calc(${t.at} * (100% - 0.875rem) / 100)` }}
-                      />
-                    </div>
-                    {t.strength !== null && <p className="hl-tabular mt-1.5 text-caption text-fg-muted">Strength {t.strength} of 100</p>}
                   </li>
-                ))}
-              </ul>
-              <div aria-hidden className="mt-2 flex justify-between text-caption text-fg-muted">
-                <span>{startLabel}</span>
-                <span>Today</span>
-              </div>
-            </div>
+                );
+              })}
+            </ul>
           )}
           {whyNow}
         </CardBody>
@@ -70,8 +88,8 @@ export function AtAGlance({
 
       <Card flush>
         <CardHeader title="What the score rests on" description="Each part out of 100. How they combine is in the score's own note." />
-        <CardBody>
-          <ul className="space-y-3.5" data-testid="score-parts">
+        <CardBody className="@container">
+          <ul className="grid gap-x-8 gap-y-3.5 @md:grid-cols-2" data-testid="score-parts">
             {dimensions.map((d) => (
               <li key={d.label}>
                 <div className="flex items-baseline justify-between gap-3 text-ui">
@@ -89,8 +107,8 @@ export function AtAGlance({
                     <span className="w-full border-t-2 border-dashed border-line-strong" />
                   </div>
                 ) : (
-                  <div aria-hidden className="mt-1.5 h-2 rounded-full bg-surface-active">
-                    <div className="h-full rounded-full bg-brand-vivid" style={{ width: `${Math.min(100, Math.max(0, d.value))}%` }} />
+                  <div aria-hidden className="mt-1.5 h-2 rounded-xs bg-surface-active">
+                    <div className="h-full rounded-xs bg-brand-vivid" style={{ width: `${Math.min(100, Math.max(0, d.value))}%` }} />
                   </div>
                 )}
               </li>
