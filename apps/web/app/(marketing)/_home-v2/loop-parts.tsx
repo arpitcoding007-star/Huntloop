@@ -22,7 +22,7 @@ export const STAGES: readonly [string, string, LucideIcon][] = [
   ["Qualify", "84 fit", Filter],
   ["Find people", "186 contacts", Users],
   ["Reach out", "92 sent", Send],
-  ["Track", "28 replies", BarChart3],
+  ["Track", "6 replies", BarChart3],
 ];
 
 export const ENGINE: readonly [string, LucideIcon][] = [

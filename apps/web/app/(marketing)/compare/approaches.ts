@@ -167,8 +167,8 @@ export const APPROACHES: readonly Approach[] = [
       {
         question: "Who builds the list?",
         other:
-          "Often the SDR. Commonly a third to a half of the week, which is an expensive researcher who also does outreach.",
-        huntloop: "Huntloop, continuously, from a profile the team can read and argue with.",
+          "Often the SDR, for a large share of the week, which makes them an expensive researcher who also does outreach.",
+        huntloop: "Huntloop, on the schedule you set, from a profile the team can read and argue with.",
       },
       {
         question: "What happens to what they learned when they leave?",
@@ -179,7 +179,7 @@ export const APPROACHES: readonly Approach[] = [
       {
         question: "How long until it is producing?",
         other: "Ramp. Usually measured in months.",
-        huntloop: "A first scored list on the day you set it up.",
+        huntloop: "A first scored list on the day you set it up, if your market can be searched with the sources you connect.",
       },
       {
         question: "Can it hold a conversation?",
@@ -213,7 +213,7 @@ export const APPROACHES: readonly Approach[] = [
         question: "How many companies can you cover?",
         other: "As many as you have hours for.",
         huntloop:
-          "The market your profile describes, watched continuously, with the ones that changed surfaced.",
+          "The market your profile describes, checked on a schedule, with the ones that changed surfaced.",
       },
       {
         question: "What happens in a busy month?",

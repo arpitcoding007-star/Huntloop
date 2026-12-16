@@ -8,6 +8,9 @@ ship from.
 
 ## [Unreleased]
 
+### Changed
+- **The website claims only what Huntloop can show.** The example numbers now match what outreach really gets: six replies from 92 messages, not 28, and a learning test whose numbers pass Huntloop's own significance check. One reply no longer appears to change the rankings. Every number is labelled as an example. "Nothing goes out without you", "every reply" and "Soon" are replaced with exact statements. The use-case and comparison pages say that research and sending are not switched on yet. New questions answer how many companies to expect each week, what reply rate to expect and how soon learning shows. The full audit is in `audit/site-claims-2026-12-16.md`.
+
 ## [0.21.0] – 2026-12-15
 
 ### Added

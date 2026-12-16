@@ -154,7 +154,7 @@ export function GoalsStep({
           How do you want to reach people?
         </legend>
         <p className="mt-1 text-ui text-fg-muted">
-          Nothing is ever sent without you approving it, whichever you pick.
+          Whichever you pick, nothing is sent until you say so.
         </p>
 
         {/* The label's two text spans are direct children rather than wrapped:

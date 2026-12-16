@@ -58,7 +58,7 @@ export const USE_CASES: readonly UseCase[] = [
     title: "Huntloop for founder-led sales",
     headline: "You are the pipeline, and you have four hours a week for it.",
     subhead:
-      "Huntloop is the research team you cannot hire yet. It arrives with a short list and the reason for every name on it.",
+      "Huntloop does the research you have no time for. It brings a short list and the reason for every name on it.",
     problem: {
       heading: "The problem is not finding companies",
       body: "It is finding the twenty minutes to work out which of them is worth an email this week, and then having something to say that is not obviously templated. Most tools give you more names. The names were never the bottleneck.",
@@ -95,7 +95,7 @@ export const USE_CASES: readonly UseCase[] = [
       "Start the day with a ranked queue where every entry already answers why this company and why now.",
     problem: {
       heading: "List building is not the job",
-      body: "An SDR spending half their week in a data tool is an expensive researcher who also does outreach. The research is the part a system can do. What it cannot do is the judgement about whether the research is any good, which is why most automated lists get worked once and abandoned.",
+      body: "An SDR spending much of their week in a data tool is an expensive researcher who also does outreach. The research is the part a system can do. What it cannot do is the judgement about whether the research is any good, which is why most automated lists get worked once and abandoned.",
     },
     fit: [
       {
@@ -152,15 +152,15 @@ export const USE_CASES: readonly UseCase[] = [
       { label: "Voice", value: "Kept in the client's own notes, so drafts sound like them" },
     ],
     caveat:
-      "Projects are built and switch on with the next database update; until then each client is a workspace of its own. There is no per-client invoice: Huntloop shows what was used so you can bill it on, but it will not produce one bill per client. If that is what you need, tell us and it moves up the list.",
+      "There is no per-client invoice: Huntloop shows what was used so you can bill it on, but it will not produce one bill per client. If that is what you need, tell us and it moves up the list.",
   },
   {
     slug: "account-based",
     label: "Account-based",
     title: "Huntloop for account-based selling",
-    headline: "Bring your target list. We will tell you when each one wakes up.",
+    headline: "Bring your target list. We will tell you when one shows a reason to talk.",
     subhead:
-      "Huntloop watches every account you name and surfaces the week one becomes reachable, instead of you checking.",
+      "Huntloop watches every account you name and surfaces the public signs that one may be ready, instead of you checking.",
     problem: {
       heading: "The list is not the hard part",
       body: "You already know the two hundred companies. What you cannot do is read all of their news, status pages and filings every week, so timing becomes luck, and the account you had been nursing for a year signs with somebody who happened to email in the right month.",

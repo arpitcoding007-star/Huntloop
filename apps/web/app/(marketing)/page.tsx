@@ -22,7 +22,7 @@ export const metadata = {
      Huntloop" in every tab and search result. */
   title: { absolute: "Huntloop: know who needs you before you reach out" },
   description:
-    "Huntloop watches for the moment a company needs what you sell, shows you the evidence, drafts the first message for your approval, and gets better with every reply.",
+    "Huntloop watches for the moment a company needs what you sell, shows you the evidence, drafts the first message for your approval, and learns from the replies.",
   alternates: { canonical: "/" },
 };
 

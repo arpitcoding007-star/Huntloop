@@ -76,12 +76,13 @@ export function Trust() {
             <h3 className="tr-t">It proves what it learns.</h3>
             <p className="tr-b">
               A change it learns is tried on most companies and held back from the rest. You see the difference and decide; a
-              change that does harm is undone by itself.
+              change the data shows does harm is undone by itself. A small list
+              often ends with no clear answer, and Huntloop says so.
             </p>
             <div className="tr-test">
               <p className="tr-h">
                 <span className="tr-hn">Rank recent acquisitions higher</span>
-                <span className="tr-hs">412 companies · 3 weeks</span>
+                <span className="tr-hs">3,200 companies · 10 weeks</span>
               </p>
               <dl className="tr-bars">
                 <div style={{ "--w": "94%" } as CSSProperties}>
@@ -103,13 +104,13 @@ export function Trust() {
                   </dd>
                 </div>
               </dl>
-              <p className="tr-cap">Replies, with the change and without it</p>
+              <p className="tr-cap">Replies: 241 of 2,560 with the change, 39 of 640 held back</p>
             </div>
             <ul className="tr-out">
               <li>
                 <span className="v3tone" data-tone="good">
                   <i aria-hidden className="v3dot" />
-                  More replies, clear enough to trust
+                  More replies, and unlikely to be chance
                 </span>
               </li>
               <li>

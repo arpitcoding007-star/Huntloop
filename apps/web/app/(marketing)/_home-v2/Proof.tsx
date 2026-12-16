@@ -34,7 +34,7 @@ export function Proof() {
         <div className="hd v3h">
           <h2>
             Every reason
-            <br /> comes with proof.
+            <br /> shows its source.
           </h2>
           <p className="lead">A fact has a source. A guess says what it rests on, so take a fact away and you see what is left.</p>
         </div>

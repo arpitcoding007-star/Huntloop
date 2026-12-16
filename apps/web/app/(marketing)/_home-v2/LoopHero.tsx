@@ -51,12 +51,13 @@ export function LoopSection() {
     <section className="v3 lh" id="how">
       <div className="f">
         <div className="lh-top">
-          <h2>One loop that gets better with every reply.</h2>
+          <h2>One loop that learns from what comes back.</h2>
           <div className="lh-side">
             <p className="lead">
               Six steps find and research the companies, qualify them, find the
-              people, reach out and track what comes back. Every outcome teaches
-              the learning engine, which sharpens what Huntloop looks for next.
+              people, reach out and track what comes back. Every outcome is
+              recorded; a weekly review proposes changes, and each one is
+              tested before it is kept.
             </p>
           </div>
         </div>

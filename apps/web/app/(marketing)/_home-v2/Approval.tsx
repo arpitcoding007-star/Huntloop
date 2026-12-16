@@ -29,7 +29,7 @@ export function Approval() {
         <div className="hd v3h">
           <h2>
             Nothing goes out
-            <br /> without you.
+            <br /> until you say so.
           </h2>
           <p className="lead">The first message is written from the evidence. You decide.</p>
         </div>

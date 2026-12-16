@@ -248,17 +248,17 @@ export const STORIES: readonly Story[] = [
     draft:
       "Hi Maya, I read that the three clinics join next month. Each files its own accounts today, so the first combined month-end could be a long one. We close groups like yours as one. Worth a short call?",
     reply: "Good timing. We’re planning that first close now. Does Thursday work?",
-    lesson: "Recent acquisitions now rank higher",
-    points: 4,
+    lesson: "Logged: a reply after an acquisition",
+    points: 1,
   },
   {
     pick: pickOf("orbitline"),
     uses: 2,
     draft:
       "Hi Daniel, a US launch and two new board members will want one set of numbers, and you already price in four currencies. We close them together each month. Shall I show you a sample board pack?",
-    reply: "The board asked for exactly that. Can you show me on Wednesday?",
-    lesson: "Funding for a new country ranks higher",
-    points: 3,
+    reply: "The board asked for exactly that. Can you show me on Friday?",
+    lesson: "Logged: a reply after a funding round",
+    points: 1,
   },
   {
     pick: pickOf("tallis"),
@@ -266,8 +266,8 @@ export const STORIES: readonly Story[] = [
     draft:
       "Hi Priya, I came across your talk on changing finance systems. With nine companies to close each month at Tallis, what would you keep, and what would you change first? Happy to compare notes.",
     reply: "You found the talk! Send me two times for next week.",
-    lesson: "Openers that cite a talk rank higher",
-    points: 5,
+    lesson: "Logged: a reply to an opener citing a talk",
+    points: 1,
   },
   {
     pick: pickOf("brightwell"),
@@ -275,8 +275,8 @@ export const STORIES: readonly Story[] = [
     draft:
       "Hi Tomas, Brightwell now sells by the month as well as by the instrument. How are you booking the first subscriptions? We close both together, and I can show you how in fifteen minutes.",
     reply: "In a spreadsheet, honestly. Show me how you would do it.",
-    lesson: "Launches that change billing rank higher",
-    points: 3,
+    lesson: "Logged: a reply after a billing change",
+    points: 1,
   },
 ];
 

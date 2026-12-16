@@ -10,6 +10,7 @@ import { continueTarget, resolveVisitorDestination } from "../../../../lib/data/
 import { PickCard } from "../../_site/PickCard";
 import { USE_CASE_PICKS } from "../../_site/picks";
 import { SitePage } from "../../_site/SiteChrome";
+import { LIVE } from "../../_home/live";
 
 /**
  * One page per audience.
@@ -53,6 +54,12 @@ export default async function UseCasePage({
         <p className="mt-4 max-w-xl text-subhead leading-prose text-fg-secondary">
           {useCase.subhead}
         </p>
+        {!LIVE && (
+          <p className="mt-3 max-w-xl text-ui leading-prose text-fg-muted">
+            Built and tested. Research and sending are not switched on yet, so this page describes how Huntloop works once
+            they are.
+          </p>
+        )}
 
         <div className="mt-8">
           <DomainInput size="md" canResearch={publicResearchEnabled()} />

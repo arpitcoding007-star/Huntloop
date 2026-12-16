@@ -86,7 +86,7 @@ export function Connects() {
             Exchange: a buyer with a need meets suppliers who fit, only when both agree.
             <span className="v3tone">
               <i aria-hidden className="v3dot" />
-              Soon
+              Preview, switched off
             </span>
           </li>
           <li className="v3card">

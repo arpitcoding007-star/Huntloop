@@ -86,7 +86,7 @@ const GROUPS: readonly { name: string; line: string; picture: ReactNode }[] = [
   },
   {
     name: "Learn",
-    line: "It learns from every reply, tests each change against a held-back group, and answers questions about your business.",
+    line: "It learns from replies and your edits, tests each change against a held-back group, and answers questions about your business.",
     picture: (
       <Scene>
         <path d="M40 124 H280" className="pc-line" />
@@ -98,7 +98,7 @@ const GROUPS: readonly { name: string; line: string; picture: ReactNode }[] = [
   },
   {
     name: "Trust",
-    line: "Nothing sends without your approval, you set permissions one by one, and your data stays in your workspace.",
+    line: "New campaigns send nothing you have not approved, you set permissions one by one, and your data is kept apart from every other workspace.",
     picture: (
       <Scene>
         {[28, 63, 98].map((y, i) => (

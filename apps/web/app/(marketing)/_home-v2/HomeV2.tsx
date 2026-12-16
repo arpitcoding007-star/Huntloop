@@ -95,8 +95,8 @@ function Closing({ next }: { next: ContinueTarget | null }) {
       <div className="f">
         <div className="v3end-t">
           <h2>
-            Someone needs what you sell
-            <br /> this week. Find them first.
+            Find the companies with a reason
+            <br /> to hear from you.
           </h2>
           <p className="lead">
             {LIVE

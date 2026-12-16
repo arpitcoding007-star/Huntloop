@@ -315,8 +315,8 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
             catches the press release, scores the fit 92 out of 100, finds Maya
             Chen, who leads the finance side of the move, checks the work email
             and drafts a first message from two sourced facts. You approve it,
-            it is sent, Maya replies, and the learning engine ranks recent
-            acquisitions higher. Other examples follow: a funding
+            it is sent, Maya replies the next day, and the reply is logged for
+            the learning engine's next weekly review. Other examples follow: a funding
             round, a new finance chief and a product launch.
           </p>
           <div
@@ -416,7 +416,7 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
                   <span className="ch-av">{initials(story.pick.person.name)}</span>
                   <div>
                     <p className="ch-nm">{story.pick.person.name} replied</p>
-                    <p className="ch-sub">Tue 11:02</p>
+                    <p className="ch-sub">Wed 15:40</p>
                   </div>
                 </div>
                 <p className="ch-txt">
@@ -445,7 +445,9 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
             <CursorArrow className="ch-cur" />
           </div>
         </div>
-        <p className="v3note">An example workspace. Names, dates and numbers are illustrative.</p>
+        <p className="v3note">
+          An example workspace. Names, dates and numbers are illustrative, and most first messages get no reply.
+        </p>
       </div>
     </section>
   );

@@ -8,6 +8,7 @@ import { APPROACHES, findApproach } from "../approaches";
 import { USE_CASES } from "../../for/use-cases";
 import { continueTarget, resolveVisitorDestination } from "../../../../lib/data/destination";
 import { SitePage } from "../../_site/SiteChrome";
+import { LIVE } from "../../_home/live";
 
 /**
  * One page per alternative *approach*.
@@ -46,6 +47,12 @@ export default async function ComparePage({
         <p className="mt-4 max-w-xl text-subhead leading-prose text-fg-secondary">
           {approach.subhead}
         </p>
+        {!LIVE && (
+          <p className="mt-3 max-w-xl text-ui leading-prose text-fg-muted">
+            Built and tested. Research and sending are not switched on yet, so this page describes how Huntloop works once
+            they are.
+          </p>
+        )}
 
         {/* First, and not grudging. See the header. */}
         <section className="mt-10 rounded-lg border border-line-subtle bg-panel p-5">

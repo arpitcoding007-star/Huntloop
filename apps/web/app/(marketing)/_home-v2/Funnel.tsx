@@ -45,10 +45,14 @@ export function Funnel() {
                 ))}
               </span>
               <span className="fn-n">6</span>
-              <span className="fn-c">have a reason this week</span>
+              <span className="fn-c">have a dated reason right now</span>
             </li>
           </ol>
         </FunnelMotion>
+        <p className="v3note">
+          An example. How many have a reason depends on your market and your
+          sources, and some weeks it is none.
+        </p>
       </div>
     </section>
   );
