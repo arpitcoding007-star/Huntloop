@@ -739,7 +739,7 @@ export function mapListRow(
     /* The "Why now" column. With no trigger on file the honest answer is that
        nothing has been seen, and no date: TRUST-005 — the first-seen date
        used to stand in, so discovery time read as the age of a buying signal. */
-    trigger: newest?.trigger_type ?? "No trigger on file",
+    trigger: newest ? triggerLabel(newest.trigger_type) : "No trigger on file",
     triggerDate: newest?.event_date ?? null,
     evidence,
   };

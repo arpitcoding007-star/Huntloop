@@ -16,7 +16,7 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ### UI and UX
 - **Campaign autonomy says what each level does.** "Notify only" and "Autonomous" now say they send the same way as "Approve exceptions" for now, instead of describing notices and adapting that do not exist. "Approve exceptions" says it sends only to verified addresses and hands back a draft that fails its checks.
-- **The opportunity list's Why now column no longer squeezes.** On a laptop it was left about 90px, so "3 days ago" broke over three lines and every row grew tall. It now has a fixed width and keeps the age on one line.
+- **The opportunity list's Why now column no longer squeezes.** On a laptop it was left about 90px, so "3 days ago" broke over three lines and every row grew tall. It now has a fixed width and keeps the age on one line. The four dots beside the age, which nothing explained, are gone: the age is written out, green when it is recent, with Stale on old ones, and the trigger reads "Hiring" rather than "hiring". The same dots left the Intelligence page.
 
 ### Security
 - **Public endpoints and logs say less about the deployment.** The job runner's endpoint no longer tells an anonymous caller why it is unavailable, and the scheduled production checks no longer print which settings are missing or any job's details into their logs.

@@ -330,7 +330,7 @@ export function OpportunityTable({
       render: (o) => (
         <div className="min-w-0">
           <div className="truncate text-fg-secondary">{o.trigger}</div>
-          {o.triggerDate && <Freshness meter date={o.triggerDate} now={now} className="whitespace-nowrap" />}
+          {o.triggerDate && <Freshness plain date={o.triggerDate} now={now} className="whitespace-nowrap" />}
         </div>
       ),
     },

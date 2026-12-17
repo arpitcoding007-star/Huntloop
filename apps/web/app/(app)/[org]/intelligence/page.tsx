@@ -157,7 +157,7 @@ export default async function IntelligencePage({
                   meta={
                     <>
                       <Badge variant="neutral">{t.triggerType}</Badge>
-                      <Freshness meter date={t.eventDate} now={now} label="Happened" />
+                      <Freshness plain date={t.eventDate} now={now} label="Happened" />
                     </>
                   }
                   /* §78: a null strength is UNKNOWN, and rendering it as 0

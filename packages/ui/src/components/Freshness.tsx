@@ -23,8 +23,12 @@ export interface FreshnessProps {
   now?: Date | string;
   /** Prefix, e.g. "Triggered" → "Triggered 3 days ago". */
   label?: string;
-  /** Draws the age as a four-step meter in place of the dot, for a column of ages read at a glance. */
-  meter?: boolean;
+  /**
+   * Words only, no dot: for a column of ages, where the colour and the
+   * "Stale" tag already say how old each one is. (A four-dot meter stood
+   * here once; nobody could tell what the dots meant.)
+   */
+  plain?: boolean;
   className?: string;
 }
 
@@ -58,10 +62,7 @@ export function elapsedLabel(days: number): string {
   return `${years} year${years === 1 ? "" : "s"} ago`;
 }
 
-/** Steps filled in the meter: the same four bands, so it can never disagree with the words. */
-const BAND_STEPS: Record<FreshnessBand, number> = { fresh: 4, recent: 3, aging: 2, stale: 1 };
-
-export function Freshness({ date, now, label, meter = false, className }: FreshnessProps) {
+export function Freshness({ date, now, label, plain = false, className }: FreshnessProps) {
   const at = date instanceof Date ? date : new Date(date);
   const ref = now ? (now instanceof Date ? now : new Date(now)) : new Date();
   const days = Math.floor((ref.getTime() - at.getTime()) / DAY_MS);
@@ -75,25 +76,19 @@ export function Freshness({ date, now, label, meter = false, className }: Freshn
         className,
       )}
     >
-      {meter ? (
-        <span aria-hidden className="flex shrink-0 gap-0.5">
-          {[1, 2, 3, 4].map((step) => (
-            <span key={step} className={cn("h-2 w-1.5 rounded-sm", step <= BAND_STEPS[band] ? "bg-current" : "bg-surface-active")} />
-          ))}
-        </span>
-      ) : (
-      /* Age is carried by the text; the dot only reinforces it. Fresh signals
-          get a filled dot, stale ones a hollow ring — never colour alone. */
-      <span
-        aria-hidden
-        className={cn(
-          "size-1.5 shrink-0 rounded-full",
-          band === "fresh" && "bg-brand",
-          band === "recent" && "bg-fg-secondary",
-          band === "aging" && "bg-fg-muted opacity-70",
-          band === "stale" && "border border-current",
-        )}
-      />
+      {/* Age is carried by the text; the dot only reinforces it. Fresh signals
+          get a filled dot, stale ones a hollow ring — never colour alone. */}
+      {!plain && (
+        <span
+          aria-hidden
+          className={cn(
+            "size-1.5 shrink-0 rounded-full",
+            band === "fresh" && "bg-brand",
+            band === "recent" && "bg-fg-secondary",
+            band === "aging" && "bg-fg-muted opacity-70",
+            band === "stale" && "border border-current",
+          )}
+        />
       )}
       {/* The exact instant stays machine-readable even though the visible
           string is rounded — a screen reader or a copy-paste gets the truth. */}
