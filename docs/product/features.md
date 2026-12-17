@@ -23,16 +23,16 @@ internal.
 
 ## Summary
 
-307 capabilities.
+312 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 264 |
+| Built and tested | 266 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
-| Planned | 9 |
+| Planned | 12 |
 | Under consideration | 13 |
 
 ## How to read it
@@ -62,7 +62,7 @@ What anyone can use without an account.
 | Compare approaches: list tools, AI SDRs, hiring, manual work | Live |  |  |
 | Switch between light, dark and system themes | Live |  |  |
 | Read terms, privacy and acceptable-use pages | Partial |  | Published as drafts, unindexed and unlinked; seven company facts and legal review outstanding |
-| Read any company’s website before signing up | Built and tested | AI key (ANTHROPIC_API_KEY) | Live page answers “That didn’t work”: the AI key and PUBLIC_RESEARCH_ENABLED are not set |
+| Read any company’s website before signing up | Built and tested | AI key (ANTHROPIC_API_KEY) | Switched off in production: /discover redirects to the home page until it is turned on |
 | Open the site at huntloop.pro without www | Live |  |  |
 | Describe the site to machines: structured data, llms.txt and security.txt | Partial |  | Structured data, the home page's FAQPage and llms.txt are live; security.txt answers 404 until the contact email is supplied |
 
@@ -514,6 +514,8 @@ Running the service.
 | Share engine capacity fairly between workspaces | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Monitor errors and product usage | Partial |  | Sentry and PostHog code is in place; neither is configured |
 | Alert when the engine stops | Built and tested | Engine schedule (CRON_SECRET and a scheduler) | Every tick checks in to a Sentry cron monitor and /api/health reports the last sweep; needs SENTRY_DSN and an alert rule |
+| Back up the database nightly, encrypted, to storage the owner controls | Built and tested |  | Each copy is encrypted before it leaves the runner and read back before it is kept |
+| Run on smaller AI models and open map data, with one switch (low-cost mode) | Built and tested | AI key (ANTHROPIC_API_KEY) | Off until switched on; quality against the larger models is not yet measured |
 | Test and document a database restore | Partial |  | The runbook and a read-only check of the restored copy are built; the drill itself has not been run |
 
 ## Future Capabilities
@@ -523,6 +525,9 @@ Confirmed plans and ideas under review.
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
 | Activate production services and prove one live loop | Planned |  |  |
+| Watch every company: weekly site re-read with change detection and dated news search | Planned |  |  |
+| A weekly “This week” list in the app and by email, with one-click actions | Planned |  |  |
+| A public price page, new plans and one spending ceiling across AI and data | Planned |  |  |
 | Complete legal review and open Exchange | Planned |  |  |
 | Add supplier invitations, with caps and consent | Planned |  |  |
 | Add payments and supplier plans | Planned |  |  |

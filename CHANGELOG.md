@@ -22,6 +22,7 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ### Documentation
 - **One public source of truth.** `docs/` now holds only public material, every page labelled Public. The status page says what is operational, built but switched off, planned and discontinued. The README, contributing guide, conventions, architecture counts, AI routes and engine handlers match the code. Internal runbooks, audits, decisions, plans, legal workings and superseded master documents moved out of the public repository.
+- **The capability catalogue and product screens are current.** The catalogue adds nightly backups, low-cost mode and three planned items, and says /discover is switched off; the product screens were recaptured on 17 December with a new one of Matches. The Product Overview's builder moved out of the public repository.
 
 ## [0.21.1] – 2026-12-16
 
