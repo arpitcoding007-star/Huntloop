@@ -12,7 +12,7 @@
     "build": "npm run build --workspace @huntloop/web",
     "start": "npm run start --workspace @huntloop/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present && node --test scripts/release-lib.test.mjs",
+    "test": "npm run test --workspaces --if-present && node --test scripts/release-lib.test.mjs && node --experimental-strip-types --no-warnings --test scripts/reason-test.test.ts",
     "lint": "eslint .",
     "db:doctor": "npm run doctor --workspace @huntloop/db --",
     "db:restore-check": "npm run restore-check --workspace @huntloop/db --",
@@ -27,7 +27,8 @@
     "compare-research": "node --experimental-strip-types scripts/compare-research.ts",
     "eval:drafts": "node --experimental-strip-types --no-warnings packages/ai/evals/personalize-message/run-eval.mjs",
     "eval:qualify": "node --experimental-strip-types --no-warnings packages/ai/evals/qualify-opportunity/run-eval.mjs",
-    "load:rate-limit": "node scripts/load-rate-limit.mjs"
+    "load:rate-limit": "node scripts/load-rate-limit.mjs",
+    "reason-test": "node --experimental-strip-types --no-warnings scripts/reason-test.ts"
   },
   "engines": {
     "node": ">=22.12"

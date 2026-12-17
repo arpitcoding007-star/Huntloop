@@ -112,6 +112,19 @@ const scripted = (answers: unknown[]): ModelClient & { seen: ModelRequest[] } =>
   check("a caller can ask for the full route directly", client.seen[0]!.model === MODELS.opus);
 }
 {
+  /* Master plan item 6: an evaluation pins the model, and nothing reroutes it. */
+  runs.length = 0;
+  const client = scripted([bad]);
+  let threw = false;
+  try {
+    await runTask(task, input, { orgId: "org", recorder, client, route: { model: MODELS.haiku, effort: "low" } });
+  } catch {
+    threw = true;
+  }
+  check("a pinned route runs on exactly that model and effort", client.seen[0]!.model === MODELS.haiku && client.seen[0]!.effort === "low", client.seen[0]);
+  check("a pinned route is never escalated", threw && client.seen.length === 1, client.seen.length);
+}
+{
   runs.length = 0;
   delete process.env.HUNTLOOP_AI_ROUTES;
   const client = scripted([bad]);

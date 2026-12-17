@@ -10,7 +10,7 @@
  * non-negotiable live where a task author cannot forget them.
  */
 import { createAnthropicClient, usageOf, type ModelClient } from "./client.ts";
-import { estimateCostCents, pricedModel, routeFor, type TaskName, type TokenUsage } from "./models.ts";
+import { estimateCostCents, pricedModel, routeFor, type Route, type TaskName, type TokenUsage } from "./models.ts";
 import type { ReadTrail } from "./grounding.ts";
 import { inputHash, type Prompt } from "./prompt.ts";
 import type { RunRecorder } from "./runs.ts";
@@ -69,6 +69,13 @@ export interface RunContext {
   client?: ModelClient;
   /** P1-2: run on the task's full route (Opus) even when its economy route is on. */
   escalate?: boolean;
+  /**
+   * Evaluation only: run on exactly this model and effort, whatever routing is
+   * switched on, with no economy retry. The 100-company test (master plan
+   * item 6) uses it to run one task on Haiku, Sonnet and Opus side by side.
+   * Product code never sets it.
+   */
+  route?: Route;
 }
 
 export interface TaskResult<TOutput> {
@@ -86,7 +93,7 @@ export async function runTask<TInput, TOutput>(
 ): Promise<TaskResult<TOutput>> {
   const supplied = task.suppliedPages?.(input);
   const needsWeb = Boolean(task.fetchDomains?.(input)?.length) && !supplied?.size;
-  const route = routeFor(task.name, { escalate: ctx.escalate, needsWeb });
+  const route = ctx.route ? { ...ctx.route, economy: false } : routeFor(task.name, { escalate: ctx.escalate, needsWeb });
   const client = ctx.client ?? createAnthropicClient();
   const entity = task.entity?.(input);
   const memoryText = renderMemory(ctx.memory);

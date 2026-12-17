@@ -1,0 +1,10 @@
+{
+  "alpha": {
+    "sells": "Bookkeeping and payroll for small software companies",
+    "segments": ["B2B software"],
+    "sizes": ["11-50", "51-200"],
+    "regions": ["United Kingdom"],
+    "triggers": ["Hiring a first finance person", "Raised a funding round", "Opened an office in a new country"],
+    "exclusions": ["Accounting firms"]
+  }
+}
