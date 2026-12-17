@@ -124,12 +124,59 @@ provider pay (Y/N, amount) · notes.
 - **Fewer than 30 responses in two weeks:** the problem is distribution, not
   product. Don't build. Try a second category or a different channel first.
 
-## 8. What to record when it's done
+## 8. Part two: introductions between any two members
 
-Write the results into this page (§9) with the date and who ran it, and update
+Decided by the owner on 17 December 2026: introductions are not only between buyers and
+providers but between **any two members** who opt in, as Boardy does. Run
+this part alongside the first, with the same privacy line and the same
+"nobody is introduced until both say yes" rule.
+
+**The form** (under two minutes):
+
+| # | Question | Type |
+|---|---|---|
+| 1 | Who do you want to meet in the next three months? (one sentence) | Short text |
+| 2 | What kind of connection is it? | Customer / Partner / Supplier / Investor / Hire / Other |
+| 3 | What would they get from meeting you? | Short text |
+| 4 | What do you offer, in one line? | Short text |
+| 5 | Company name, website and your role | Short text |
+| 6 | Work email | Email, used only for the introduction |
+| 7 | **May we introduce you to up to 3 members who fit, if they agree too?** | Yes, I'll choose which / Yes, any that fit / No |
+| 8 | **Would you pay $10 for five more introductions you both agreed to?** | Yes / No / Only at a lower price (say what) |
+
+Match by hand from the answers of both parts: a provider from part one can be a
+fit for a member in part two. Introduce only after both people say yes, and
+ask both a week later whether the meeting happened and was worth it.
+
+**Extra columns** on the tracking sheet: connection type · what the other side
+gets · both said yes (Y/N) · reported for spam (Y/N) · would pay for a pack (Y/N,
+amount).
+
+**Pass bar** (set now, before results):
+
+| Measure | Pass |
+|---|---|
+| Completed forms | ≥ 30 |
+| Proposed introductions accepted by both people | ≥ 20% |
+| Accepted introductions where a meeting happened | ≥ 30% |
+| Of those, "worth it" from both sides | ≥ 50% |
+| Members who'd pay for a pack of five | ≥ 30% |
+| Introductions reported as spam or selling | ≤ 5% |
+
+If buyers and providers pass but member-to-member fails, launch the Exchange
+without member introductions. If only one connection type passes (for example
+partners), launch with that type only.
+
+How the answers are used: introductions will be a monthly allowance of
+accepted introductions on every plan, with prepaid packs beyond it, not a
+separate subscription. Question 8 tests the pack price.
+
+## 9. What to record when it's done
+
+Write the results into this page (§10) with the date and who ran it, and update
 each decision in [decisions/exchange.md](../decisions/exchange.md) that the
 results settle. Then change this page's status to "Run on <date>".
 
-## 9. Results
+## 10. Results
 
 Not run yet.
