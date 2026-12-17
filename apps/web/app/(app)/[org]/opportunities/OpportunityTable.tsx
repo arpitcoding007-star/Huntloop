@@ -322,11 +322,15 @@ export function OpportunityTable({
     {
       key: "trigger",
       header: "Why now",
+      /* Every other column has a width, so without one this column took
+         what was left: about 90px on a laptop, where "3 days ago" broke
+         over three lines and the header over two. */
+      width: "160px",
       sortable: true,
       render: (o) => (
         <div className="min-w-0">
           <div className="truncate text-fg-secondary">{o.trigger}</div>
-          {o.triggerDate && <Freshness meter date={o.triggerDate} now={now} />}
+          {o.triggerDate && <Freshness meter date={o.triggerDate} now={now} className="whitespace-nowrap" />}
         </div>
       ),
     },
