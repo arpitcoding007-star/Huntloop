@@ -59,9 +59,14 @@ const AUTONOMY: { level: number; label: string; what: string }[] = [
   { level: 0, label: "Draft only", what: "Nothing sends. Messages are written and wait for you." },
   { level: 1, label: "Approve each", what: "Every message needs your approval before it goes." },
   { level: 2, label: "Approve the first", what: "You approve the opening message; follow-ups go on their own." },
-  { level: 3, label: "Approve exceptions", what: "Sends on its own, and stops for anything it is unsure about." },
-  { level: 4, label: "Notify only", what: "Sends on its own and tells you afterwards." },
-  { level: 5, label: "Autonomous", what: "Sends and adapts without telling you each time." },
+  { level: 3, label: "Approve exceptions", what: "Sends on its own to verified addresses. A draft that fails its checks comes back to you with the reasons." },
+  /* Levels 4 and 5 send exactly as level 3 does today (advance-enrollments.ts,
+     send-message.ts): there is no after-the-fact notice and no adapting. Their
+     descriptions said otherwise, which presented planned behaviour as built
+     (exposure and documentation audit, 17 Dec 2026). What they should become
+     is the owner's decision; until then they say what they do. */
+  { level: 4, label: "Notify only", what: "Sends on its own, the same as Approve exceptions for now." },
+  { level: 5, label: "Autonomous", what: "Sends on its own, the same as Approve exceptions for now." },
 ];
 
 const STATUSES: CampaignInput["status"][] = ["draft", "active", "paused", "archived"];

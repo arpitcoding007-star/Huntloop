@@ -4,19 +4,19 @@ description: How the system is put together, the dependency rules that hold it t
 
 # Architecture overview
 
-> **Layer:** Internal · **Audience:** engineering
+> **Layer:** Public · **Audience:** engineering
 
 ## The stack
 
 | Layer | Choice | Notes |
 |---|---|---|
 | Frontend | Next.js 16, App Router, Turbopack, React 19, TypeScript, Tailwind v4 | Server Components by default |
-| Backend | Server Actions + a handful of route handlers | No general REST API, [a decision](../decisions/README.md) |
-| Database | Supabase Postgres, tenant isolation by RLS | 28 migrations, 69 tables, 63 functions |
-| Queue | `job_executions`: a Postgres table | Not a hosted queue, [a decision](../decisions/README.md) |
-| Jobs driver | Vercel Cron, or Inngest, or any scheduler | `/api/jobs/tick` |
-| AI | Anthropic Claude: Opus 5, Sonnet 5, Haiku 4.5 | 12 routed tasks |
-| Data providers | Apollo, Hunter, ZeroBounce behind one seam | Capability-routed |
+| Backend | Server Actions + a handful of route handlers | No general REST API, a decision |
+| Database | Supabase Postgres, tenant isolation by RLS | 106 migrations, 134 tables (17 Dec 2026) |
+| Queue | `job_executions`: a Postgres table | Not a hosted queue, a decision |
+| Jobs driver | A GitHub Actions schedule today; Vercel Cron (paid plan) or Inngest when configured | `/api/jobs/tick` |
+| AI | Anthropic Claude: Opus 5.5, Sonnet 5.5, Haiku 5.5 | 22 routed tasks |
+| Data providers | Apollo, Hunter, ZeroBounce, Firecrawl, Exa and Overture Maps open data, behind one seam | Capability-routed; each optional |
 | CRM | HubSpot | Single vendor, by design |
 | Errors | Sentry | Optional; no-op without a DSN |
 | Analytics | PostHog, server-side only | Optional |
@@ -185,7 +185,7 @@ flowchart TD
 ```
 
 Everything in the `/api/jobs/tick` column depends on a clock.
-See [The heartbeat](../operations/heartbeat.md).
+See The heartbeat.
 
 ## Non-obvious choices worth knowing early
 
@@ -211,4 +211,4 @@ See [The heartbeat](../operations/heartbeat.md).
 * [The engine](engine.md)
 * [Database](database.md)
 * [Security model](../security/model.md)
-* [Decision log](../decisions/README.md)
+* Decision log

@@ -4,23 +4,17 @@ description: The standard this codebase holds itself to, and the mechanisms that
 
 # Code conventions
 
-> **Layer:** Developer · **Audience:** engineering, AI agents
+> **Layer:** Public · **Audience:** engineering, AI agents
 
 `CONTRIBUTING.md` at the repository root is the normative version. This page
 summarises it and adds what a new contributor most often gets wrong.
 
 ## Branching and commits
 
-`main` is the only long-lived branch and is always deployable. Branch from it,
-merge back to it. No `develop`, no release branches.
-
-```
-feat/nonce-csp      fix/rate-limit-partial-index
-chore/next-16       audit/phase-5-rerun
-```
-
-Keep branches under a few days old. A week-old branch in a codebase moving
-this fast is a merge conflict with the migrations directory.
+`main` is the only branch and is always deployable; every push deploys to
+production. Work is committed directly to `main`, with no feature branches or
+pull requests. Rebase on `origin/main` and run `npm run verify` before each
+push. `CONTRIBUTING.md` has the full checklist.
 
 Commit messages are **present tense, describing what the change does to the
 system**:
@@ -34,13 +28,13 @@ wastes the one slot where "why" fits.
 **One concern per commit.** A migration and the screen that reads it may share
 a commit; a migration and an unrelated lint fix may not.
 
-## Pull requests are required for
+## Changes that wait for the owner
 
-* `packages/db/migrations/**`: schema changes are the least reversible thing in
-  the repo
-* `apps/web/lib/ai/**` and `packages/ai/**`. These paths spend money
-* `proxy.ts`, `next.config.ts`, RLS policies, and the tenant-boundary lint rule:
-  the security boundary and the mechanisms guarding it
+* `packages/db/migrations/**`: a push to `main` applies a migration to
+  production, so a commit that adds one is pushed only on the owner's word
+* Anything that spends money (`apps/web/lib/ai/**`, `packages/ai/**`, new
+  providers) or moves the security boundary (`proxy.ts`, `next.config.ts`,
+  RLS policies, the tenant-boundary lint rule) is described to the owner first
 
 ## The two rules that are not optional
 

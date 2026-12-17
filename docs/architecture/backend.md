@@ -4,7 +4,7 @@ description: How writes happen. The Server Action contract, validation, the muta
 
 # Backend and server actions
 
-> **Layer:** Developer / Internal · **Audience:** engineering
+> **Layer:** Public · **Audience:** engineering
 
 Huntloop has **no general-purpose REST API**. Writes are Server Actions; the
 handful of HTTP routes that exist are there because something outside the app

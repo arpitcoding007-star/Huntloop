@@ -4,7 +4,7 @@ description: What each workspace owns, what it may depend on, and how it is test
 
 # The monorepo
 
-> **Layer:** Internal / Developer · **Audience:** engineering
+> **Layer:** Public · **Audience:** engineering
 
 npm workspaces. No Turborepo, no Nx. `npm run <script> --workspaces` is
 sufficient at this size and adds nothing to learn.
@@ -12,8 +12,8 @@ sufficient at this size and adds nothing to learn.
 ```
 apps/web              Next.js 16: marketing, auth, onboarding, product, admin
 packages/ui           Design system: tokens + 20 components
-packages/db           Schema (28 migrations), RLS, clients, pure domain logic
-packages/ai           12 AI tasks, prompt/claim validation, run ledger
+packages/db           Schema (migrations), RLS, clients, pure domain logic
+packages/ai           AI tasks, prompt/claim validation, run ledger
 packages/jobs         Queue, runner, 26 handlers, mailbox adapters, first-run
 packages/providers    Vendor seam: Apollo, Hunter, ZeroBounce + cost control
 packages/crm          HubSpot connector
@@ -70,18 +70,21 @@ The schema and everything that is *about* the shape of a row.
 The pure subpaths exist so both sides can share logic without the web app
 importing a database client to answer a question about a JSON object.
 
-Tests, all four gate `npm test`:
+`npm test` in this package runs, in order (see `packages/db/package.json`):
 
-| Script | What it proves | Assertions |
-|---|---|---|
-| `test:migrations` | Runs all 28 migrations against PGlite and asserts the rules the schema enforces, including cross-tenant isolation as a non-superuser | 236 |
-| `test:rules` | The rule evaluator | 59 |
-| `test:pure` | The pure domain modules | 121 |
-| `check:admin-imports` | `apps/` never imports the service-role client | – |
+| Script | What it proves |
+|---|---|
+| `test:migrations` | Every migration against PGlite, and the rules the schema enforces, including cross-tenant isolation as a non-superuser |
+| `test:migrate` | The migration runner the *Migrate database* workflow uses |
+| `test:security-leads`, `test:exchange-security` | Security properties of the contact-data and Exchange tables |
+| `test:rules`, `test:experiments`, `test:pure` | The rule evaluator, the learning experiments and the pure domain modules |
+| `check:admin-imports` | `apps/` never imports the service-role client |
+| `check:schema-reference` | The generated schema reference matches the migrations |
+| `check:types` | The hand-written database types match the schema |
 
 ### `packages/ai`: `@huntloop/ai`
 
-Twelve tasks, one runner, and the validation boundary. **Nothing here decides
+The AI tasks (22 on 17 Dec 2026, one file each in `src/tasks/`), one runner, and the validation boundary. **Nothing here decides
 whether a model may be called**. Callers check `isAiConfigured()` and choose
 what to show when it is false.
 

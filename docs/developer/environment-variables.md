@@ -4,7 +4,7 @@ description: Every variable the code reads, what breaks without it, and which ar
 
 # Environment variables
 
-> **Layer:** Developer / Internal · **Audience:** engineering, operations
+> **Layer:** Public · **Audience:** engineering, operations
 
 Copy `.env.example` to `apps/web/.env.local` and fill it in. Never commit the
 filled version.
@@ -53,7 +53,7 @@ Use the **Transaction pooler** connection string for serverless.
 
 | Variable | Purpose |
 |---|---|
-| `ANTHROPIC_API_KEY` | All 12 tasks. Without it each screen shows a worked example **labelled as one**, not a refusal, and nothing is charged |
+| `ANTHROPIC_API_KEY` | Every AI task. Without it each screen shows a worked example **labelled as one**, not a refusal, and nothing is charged |
 | `HUNTLOOP_RESEARCH_READS_SITE` | `1` gives company research (the job, onboarding and the public page) and competitor research the pages Huntloop read from the site (robots.txt, 7-day cache) and cuts the model's own fetching to two pages. Off by default; turn on after `npm run compare-research` on 20 known companies |
 | `HUNTLOOP_WHY_NOW_MODEL`, `HUNTLOOP_SOURCES_MODEL`, `HUNTLOOP_INTAKE_MODEL` | `on` brings back the model version of "why now", source suggestions or the Exchange request reader. Off by default: all three run on rules with no model call (plan P1-3) |
 | `HUNTLOOP_AI_BATCH` | `on` reads a feed's new documents through the Message Batches API at half price; `collect_signal_batch` records them when the batch ends. Off by default and not yet run against the live API (plan P1-5) |
@@ -156,5 +156,5 @@ Read but never set by hand: `CI`, `NODE_ENV`, `NEXT_RUNTIME`, `VERCEL_ENV`,
 
 ## Related
 
-* [Deployment](../operations/deployment.md)
+* Deployment
 * [Security model](../security/model.md)

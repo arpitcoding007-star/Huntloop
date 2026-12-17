@@ -43,4 +43,7 @@ jobs:
           # PROD-007: the full health report needs it; without it a red run
           # can say only that production is unhealthy, not why.
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          # Actions logs on a public repository are public: print how many
+          # problems, not which secrets are missing. Detail once it is private.
+          SMOKE_PUBLIC_LOG: ${{ github.event.repository.private != true }}
         run: node scripts/smoke-production.mjs "$HUNTLOOP_URL"

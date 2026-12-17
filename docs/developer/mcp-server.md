@@ -4,7 +4,7 @@ description: How outside assistants (Claude, ChatGPT, Cursor) connect to a works
 
 # Connected assistants and the MCP server
 
-> **Layer:** Developer · **Audience:** engineering, security
+> **Layer:** Public · **Audience:** engineering, security
 
 A person can connect their own assistant to a workspace and ask it what needs
 attention, what Huntloop knows about a company, or to save a draft. It is off

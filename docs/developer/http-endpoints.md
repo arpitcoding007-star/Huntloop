@@ -4,7 +4,7 @@ description: The HTTP routes that exist, why each one had to be a route, and how
 
 # HTTP endpoints
 
-> **Layer:** Developer · **Audience:** engineering, operations
+> **Layer:** Public · **Audience:** engineering, operations
 
 Huntloop deliberately has **no general-purpose REST API**. Every route below
 exists because something *outside* the app must call it: a cron platform, a mail
@@ -198,5 +198,5 @@ validates its input with Zod at the edge. See
 ## Related
 
 * [Backend and server actions](../architecture/backend.md)
-* [The heartbeat](../operations/heartbeat.md)
+* The heartbeat
 * [Security model](../security/model.md)

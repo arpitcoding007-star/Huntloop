@@ -113,8 +113,8 @@ description: Generated column-level schema reference, introspected from the migr
 
 > **Generated** by \`packages/db/scripts/schema-reference.ts\` by applying all ${files.length} migrations
 > (\`${files[0]}\` … \`${files.at(-1)}\`) to an in-memory Postgres (PGlite) and reading the catalog.
-> It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
-> carries the interpretation. Re-generate rather than editing.
+> The interpretation (what each table is for) is in Data model and Database
+> under docs/architecture. Re-generate rather than editing.
 
 **Totals:** ${base.length} tables · ${views.length} views · ${functions.length} public functions · ${enums.length} enum types · ${policies.length} RLS policies · ${indexes.length} indexes · ${triggers.length} triggers.
 

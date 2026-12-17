@@ -4,7 +4,7 @@ description: The load-bearing rules, where each one is enforced, and what breaks
 
 # Vision and principles
 
-> **Layer:** Product / Internal · **Audience:** everyone
+> **Layer:** Public · **Audience:** everyone
 
 Huntloop's differentiator is not a feature. It is a set of epistemic
 commitments that are enforced mechanically, so that they survive contact with
@@ -126,4 +126,4 @@ the alternative is discovering the unit economics on an invoice.
 * [Security model](../security/model.md)
 * [AI subsystem](../architecture/ai.md)
 * [Design system](../architecture/design-system.md)
-* [Decision log](../decisions/README.md)
+* Decision log

@@ -1,6 +1,6 @@
 /* eslint-disable */
 // Product screens for the brochure: a fictional workspace on the isolated backend, both themes.
-import { open, sql, person, signIn, B } from "../audit/pass-22/harness/lib.mjs";
+import { open, sql, person, signIn, B } from "../internal/audit/pass-22/harness/lib.mjs";
 const st = Date.now().toString(36), slug = "ledgerline" + st;
 const p = await person(`alex@${slug}.test`);
 const [o] = await sql(`insert into organizations(name,slug,onboarding_step,onboarding_completed_at) values('Ledgerline',$1,'done',now()) returning id`, [slug]);

@@ -6,8 +6,8 @@ description: Generated column-level schema reference, introspected from the migr
 
 > **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 106 migrations
 > (`0001_identity.sql` … `0106_agent_access.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
-> It is evidence for [05-backend-database-schema.md](../05-backend-database-schema.md); that document
-> carries the interpretation. Re-generate rather than editing.
+> The interpretation (what each table is for) is in Data model and Database
+> under docs/architecture. Re-generate rather than editing.
 
 **Totals:** 134 tables · 7 views · 369 public functions · 10 enum types · 303 RLS policies · 488 indexes · 203 triggers.
 

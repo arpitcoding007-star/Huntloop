@@ -2,11 +2,24 @@
 
 All notable changes to Huntloop are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
-[Semantic Versioning](https://semver.org/). Behaviour is documented screen by
-screen in [COMMAND.md](COMMAND.md); its §16 holds the roadmap these entries
-ship from.
+[Semantic Versioning](https://semver.org/). What exists today, and its status,
+is in `docs/status/README.md` and the generated feature reference. This file
+is published at /changelog and in What's new, with internal ids and file paths
+removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
+
+### Security
+- **Public endpoints and logs say less about the deployment.** The job runner's endpoint no longer tells an anonymous caller why it is unavailable, and the scheduled production checks no longer print which settings are missing or any job's details into their logs.
+
+### UI and UX
+- **Campaign autonomy says what each level does.** "Notify only" and "Autonomous" now say they send the same way as "Approve exceptions" for now, instead of describing notices and adapting that do not exist. "Approve exceptions" says it sends only to verified addresses and hands back a draft that fails its checks.
+
+### Changed
+- **The changelog reads as release notes.** Internal tracking ids and references to internal documents are left out of the public changelog and What's new.
+
+### Documentation
+- **One public source of truth.** `docs/` now holds only public material, every page labelled Public. The status page says what is operational, built but switched off, planned and discontinued. The README, contributing guide, conventions, architecture counts, AI routes and engine handlers match the code. Internal runbooks, audits, decisions, plans, legal workings and superseded master documents moved out of the public repository.
 
 ## [0.21.1] – 2026-12-16
 

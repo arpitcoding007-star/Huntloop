@@ -6,19 +6,20 @@ description: >-
 
 # Feature reference
 
-> **Layer:** Product / Internal · **Audience:** product, engineering, leadership
+> **Layer:** Public · **Audience:** product, engineering, customers' technical evaluators
 
 {% hint style="info" %}
 **Generated. Do not edit by hand.** This page is written by
 `node scripts/features-doc.mjs` from `brochure/catalogue.mjs`, the same list
-the Product Overview PDFs and audit pass 22 are built from. `npm run
+the Product Overview PDFs are built from. `npm run
 audit:site` fails (DOC-FEATURES) when the two disagree. To change a status,
 change the catalogue, then regenerate this page.
 {% endhint %}
 
 The code outranks this page on the question of what exists. Each row's
 evidence (a recorded end-to-end check, a test suite, a production probe or a
-code search) is listed in [audit pass 22's results](../../audit/pass-22/RESULTS.md).
+code search) is named in the catalogue; the audit records behind it are
+internal.
 
 ## Summary
 
@@ -533,6 +534,5 @@ Confirmed plans and ideas under review.
 
 ## Related
 
-* [Status](../status/README.md): where Huntloop stands and what only the owner can unblock
-* [Audit pass 22: plan](../../audit/pass-22/PLAN.md) and [findings](../../audit/pass-22/FINDINGS.md)
-* [Plans, quotas and billing](plans-and-quotas.md)
+* [Status](../status/README.md): what is operational, built but switched off, planned and discontinued
+* [What Huntloop is](what-it-is.md)

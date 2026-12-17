@@ -4,7 +4,7 @@ description: From a clean checkout to a running app, in three tiers of configura
 
 # Development setup
 
-> **Layer:** Developer · **Audience:** engineering
+> **Layer:** Public · **Audience:** engineering
 
 ## Prerequisites
 
@@ -61,11 +61,11 @@ npm run db:seed -- --reset
 Run `db:doctor`, not the app's own probe. The probe checks one table and will
 happily report a project missing the rate-limit migration as fully migrated.
 That is not hypothetical. It is a state this repo's configured project was
-found in. See [Migrations](../operations/migrations.md).
+found in.
 {% endhint %}
 
-The full walkthrough, including creating a login and setting up sign-in rate
-limits, is in [`SETUP.md`](https://github.com/) at the repository root.
+The production setup walkthrough (dashboard steps, email templates, sign-in
+rate limits) is an internal runbook and is not kept in this repository.
 
 ## Tier 3: the parts that cost money
 
@@ -73,7 +73,7 @@ Add these only when you want to exercise the thing they unlock.
 
 | Variable | Unlocks | Without it |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | All 12 AI tasks | Screens show a worked example, **labelled as one** |
+| `ANTHROPIC_API_KEY` | Every AI task | Screens show a worked example, **labelled as one** |
 | `APOLLO_API_KEY` | Discovery, enrichment, signals, reach count | Discovery finds nothing; the reach counter says "cannot count" rather than "0" |
 | `EMAIL_VERIFICATION_API_KEY` | ZeroBounce | Every address stays `unverified` |
 | `FIRECRAWL_API_KEY` | Page rendering (Firecrawl) | A page built in the browser is stored as it came and marked "needs a browser" |

@@ -4,7 +4,7 @@ description: The six subsystems that make up the loop, and exactly how each one 
 
 # Core workflows
 
-> **Layer:** Product / Internal · **Audience:** product, engineering
+> **Layer:** Public · **Audience:** product, engineering
 
 Six workflows. Each is described as it is implemented, with its trigger, its
 guards, and its current gaps.
@@ -193,8 +193,9 @@ stateDiagram-v2
 | Unsubscribed | `/unsubscribe/[token]`, `record_unsubscribe()` |
 
 **The autonomy ladder** (`campaigns.autonomy_level`, 0–5) is the only field on
-a campaign that can hurt somebody. At 0–1 the engine drafts and stops; at 2 it does so until a person approves the
-first message. There is
+a campaign that can hurt somebody. At 0–1 the engine drafts and stops for a person; at 2 it does so until a person
+approves the first message; at 3 and above it sends to verified addresses within
+every limit below. Levels 3, 4 and 5 behave the same today. There is
 deliberately **no way to enrol and raise autonomy in one call**.
 
 Safety, all enforced in Postgres (`0017`):
@@ -207,10 +208,7 @@ Safety, all enforced in Postgres (`0017`):
 
 Sending is idempotent; `messages.sent_at` is the proof.
 
-{% hint style="warning" %}
-**Gap.** The `emails` plan limit is incremented after each send but never
-*checked*. Nothing refuses a send for being over plan.
-{% endhint %}
+The `emails` plan limit is checked before every send (`send-message.ts`).
 
 ***
 

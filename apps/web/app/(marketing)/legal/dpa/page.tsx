@@ -161,8 +161,8 @@ export default function DpaPage() {
             what="breach notice period to customers"
             why="Customers under the GDPR must notify their regulator within 72 hours of becoming aware, so processors usually commit to 24 to 48 hours."
           />
-          , with what is known about it, and will keep them updated. The
-          internal procedure is docs/legal/incident-response.md.
+          , with what is known about it, and will keep them updated, following
+          its written incident procedure.
         </p>
         <p>
           Huntloop will also help with data-protection impact assessments and

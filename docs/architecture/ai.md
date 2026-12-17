@@ -1,12 +1,12 @@
 ---
-description: The 12 tasks, model routing, the validation boundary, prompt-injection containment, and cost accounting.
+description: The AI tasks, model routing, the validation boundary, prompt-injection containment, and cost accounting.
 ---
 
 # AI subsystem
 
-> **Layer:** Internal · **Audience:** engineering, product
+> **Layer:** Public · **Audience:** engineering, product
 
-`packages/ai` holds twelve tasks and one runner. The package's own rule:
+`packages/ai` holds 22 tasks (17 Dec 2026; `TaskName` in `src/models.ts` is the list) and one runner. The package's own rule:
 **nothing here decides whether a model may be called.** Callers ask
 `isAiConfigured()` and choose what to show when it is false. "No key" is a
 normal deployment state, and the honest answer to it is a screen that says so,
@@ -43,26 +43,33 @@ and paying for it.
 
 | Task | Model | Effort | Why this route |
 |---|---|---|---|
-| `research_company` | Opus 5 | high | Multi-source synthesis whose quality propagates into every later step |
-| `research_competitor` | Opus 5 | high | Output becomes sentences a seller repeats about a company not present to correct them |
-| `draft_icp` | Opus 5 | high | This is *policy*, not an answer about one company. High effort buys protection against the generic answer. "Series A to C, 50–500 employees, North America" is never obviously wrong enough to reject |
-| `draft_scoring_rules` | Opus 5 | high | Writes executable policy; a plausible-but-wrong proposal is more expensive than a wrong answer about one opportunity |
-| `qualify_opportunity` | Opus 5 | high | Decides where money goes, and must be willing to return `IGNORE` |
-| `analyze_performance` | Opus 5 | high | Drives rule proposals |
-| `recommend_sources` | Opus 5 | medium | |
-| `explain_why_now` | Opus 5 | medium | |
-| `personalize_message` | Opus 5 | medium | The customer-visible artifact. A bad opener burns the prospect permanently |
-| `sales_agent` | Opus 5 | medium | |
+| `research_company` | Opus 5.5 | high | Multi-source synthesis whose quality propagates into every later step |
+| `research_competitor` | Opus 5.5 | high | Output becomes sentences a seller repeats about a company not present to correct them |
+| `draft_icp` | Opus 5.5 | high | This is *policy*, not an answer about one company. High effort buys protection against the generic answer. "Series A to C, 50–500 employees, North America" is never obviously wrong enough to reject |
+| `draft_scoring_rules` | Opus 5.5 | high | Writes executable policy; a plausible-but-wrong proposal is more expensive than a wrong answer about one opportunity |
+| `qualify_opportunity` | Opus 5.5 | high | Decides where money goes, and must be willing to return `IGNORE` |
+| `analyze_performance` | Opus 5.5 | high | Drives rule proposals |
+| `recommend_sources` | Opus 5.5 | medium | |
+| `explain_why_now` | Opus 5.5 | medium | |
+| `personalize_message` | Opus 5.5 | medium | The customer-visible artifact. A bad opener burns the prospect permanently |
+| `sales_agent` | Opus 5.5 | medium | |
 | `brief_turn` | Sonnet 5.5 | low | One question about one topic, checked by code, with a person waiting |
-| `extract_signals` | Haiku 4.5 | medium | Deterministic extraction into a normalised event |
-| `classify_reply` | Haiku 4.5 | low | Short input, fixed label set, high volume |
+| `extract_signals` | Haiku 5.5 | medium | Deterministic extraction into a normalised event |
+| `classify_reply` | Haiku 5.5 | low | Short input, fixed label set, high volume |
+| `intake_classify` | Haiku 5.5 | low | A fixed label for one incoming statement |
+| `intake_turn` | Sonnet 5.5 | low | One conversational turn, checked by code |
+| `explain_performance`, `summarize_competitor` | Sonnet 5.5 | medium | Closed-list summaries a person reads |
+| `workspace_assistant` | Sonnet 5.5 | medium | Answers about the workspace, from its own records |
+| `cluster_demand` | Sonnet 5.5 | medium | Groups demand statements into themes |
+| `infer_preferences` | Sonnet 5.5 | medium | Proposes habits from one person's actions; each is tested before it counts |
+| `explain_match` | Sonnet 5.5 | medium | Why a match fits, for both sides |
+| `read_supply_page` | Sonnet 5.5 | medium | Reads what a supplier offers from its own page |
 
 **Lean routes.** `HUNTLOOP_AI_ROUTES=lean` moves every task off Opus: Haiku
 reads and judges, Sonnet writes what customers see and the policy later
 judgements rest on. A failed check gets one try on Sonnet. Because Haiku has no
 web tool, lean turns on Huntloop's own site reader, and a site it cannot read
-goes straight to Sonnet. Quality against Opus is not measured yet. See
-[Running Huntloop for $30 to $40 a month](../operations/low-cost.md).
+goes straight to Sonnet. Quality against Opus is not measured yet.
 
 **The routing rule:** Haiku only where the task is genuinely closed-set
 classification; everything whose output a customer eventually reads runs on
@@ -148,22 +155,17 @@ has a row; a run that was never recorded is a run nobody can attribute.
 
 ### Pricing
 
-List price per million tokens, in `models.ts`:
-
-| Model | Input | Output |
-|---|---|---|
-| Opus 5 | $5.00 | $25.00 |
-| Sonnet 5 | $3.00 | $15.00 |
-| Haiku 4.5 | $1.00 | $5.00 |
-
-Cache reads bill at ~0.1× input and cache writes at ~1.25×. That is why
+The prices Huntloop counts spend with are the `PRICES` table in
+`packages/ai/src/models.ts` (USD per million tokens, recorded 2026-10); it is
+the authority, and this page does not repeat the figures so they cannot drift.
+Cache reads are priced per model there, not derived from one ratio. That is why
 caching is the biggest cost lever: the ICP and product context are
 byte-identical across every opportunity in a campaign, so almost all of a
 mature campaign's input tokens should arrive at the 0.1× rate. **If they are
 not, the cache is broken and `/analytics` is how you find out.**
 
 {% hint style="warning" %}
-Sonnet 5 carries an introductory rate that expires. The **standard** rate is
+Where a model has an introductory rate, the **standard** rate is
 used here on purpose: a cost dashboard that quietly assumes a promotional price
 will understate the bill from the day it ends, without anyone changing a line
 of code.
@@ -223,6 +225,6 @@ evaluation above is how to measure it (`npm run eval:drafts -- --live`).
 
 ## Related
 
-* [Plans, quotas and billing](../product/plans-and-quotas.md)
+* Plans, quotas and billing
 * [Security model](../security/model.md)
-* [Observability](../operations/observability.md)
+* Observability

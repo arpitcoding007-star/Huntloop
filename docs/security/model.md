@@ -4,7 +4,7 @@ description: Every boundary, where it is enforced, and what the mechanism is tha
 
 # Security model
 
-> **Layer:** Internal · **Audience:** engineering, security review, operations
+> **Layer:** Public · **Audience:** engineering, security review, operations
 
 ## The one-sentence version
 
@@ -205,28 +205,21 @@ rows, passes no role gate in any SECURITY DEFINER function, and writes
 nothing. Their own `profiles` row stays readable. The engine (service role) is
 unaffected. Tested in `packages/db/scripts/verify-migrations/mfa-0077.ts`.
 
-## Known gaps
+## Limits by design
 
-| Gap | Severity | Status |
-|---|---|---|
-| CSP is report-only | Medium | Deliberate; flip after a quiet week |
-| No load test of the rate limiter | Medium | Proven at the database level only |
-| `audit_logs` covers application actions only | Low | Settings → Activity reads it and exports it as CSV (ML-9); sign-ins live in Supabase Auth's own log |
-| No SSO / SCIM | Low | Deferred |
-| No automated schema-drift check | Medium | `types.ts` is hand-maintained |
-| Two moderate dev-only advisories (`vitest`) | Low | `npm audit --audit-level=high` is clean |
+| Limit | Why |
+|---|---|
+| The Content Security Policy runs report-only until `CSP_ENFORCE=true` | A wrong policy half-breaks pages silently; it enforces once the report stream is quiet. The whole browser suite passes under enforcement |
+| `audit_logs` records application actions only | Sign-ins are in Supabase Auth's own log. Settings → Activity reads and exports the application log |
+| No SSO or SCIM | Deferred until a customer needs it; it is a paid add-on of the auth provider |
 
-{% hint style="info" %}
-`audit/full-system/28_MANUAL_ACTIONS_REQUIRED.md` (archived at the `pre-cleanup` tag) listed a critical Next.js RCE
-as the top item. **Re-verified on 2026-09-16: `npm audit --audit-level=high`
-exits 0.** Only two moderate `@vitest/mocker` advisories remain, in a dev
-dependency. That document is stale on this point.
-{% endhint %}
+Open findings from security reviews are tracked internally, not in this
+repository, until they are fixed; the fix is then described in the CHANGELOG.
 
 ## Verifying the posture
 
 ```bash
-npm run audit:site      # 19 of the 40 checks are security checks
+npm run audit:site      # includes the security checks
 npm test                # includes cross-tenant isolation and the admin-import scan
 npx playwright test     # includes the CSP suite
 npm audit --audit-level=high

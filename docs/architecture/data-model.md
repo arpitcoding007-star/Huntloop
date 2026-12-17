@@ -6,11 +6,11 @@ description: Every entity, who creates it, who reads it, how it lives and dies.
 
 {% hint style="danger" %}
 <!-- SPEC-PACK-BANNER -->
-**Out of date (2026-10-08).** Predates migrations `0029`–`0045` (activity ledger, products/ICP versions, competitors, demand, personal learning, assistant). The authoritative entity catalogue is [Backend / Database / Schema](../spec/05-backend-database-schema.md); column detail is generated from the migrations.
+**Out of date (2026-10-08).** Predates migrations `0029`–`0045` (activity ledger, products/ICP versions, competitors, demand, personal learning, assistant). The authoritative entity catalogue is Backend / Database / Schema; column detail is generated from the migrations.
 {% endhint %}
 
 
-> **Layer:** Internal · **Audience:** engineering, product
+> **Layer:** Public · **Audience:** engineering, product
 
 ## The core graph
 
@@ -79,7 +79,7 @@ erDiagram
 | **Rate limit** | `rate_limits` | `consume_rate_limit()` | – | read-only to tenants; no write policy |
 | **Public research** | `public_research` | `/discover` (anonymous) | `claim_research()` | expires; visitor addresses hashed |
 | **Audit** | `audit_logs` | `lib/data/audit.ts` | **nothing** | write-only today |
-| **Plans / usage** | `plans`, `usage_counters`, `subscriptions` | `0007` seed, `increment_usage` | pricing page, usage screen | `subscriptions` is unused |
+| **Plans / usage** | `plans`, `usage_counters`, `subscriptions` | `0007` seed, `increment_usage` | usage screen (limits only; there is no payment path) | `subscriptions` is unused |
 
 ## Evidence: the epistemic core
 

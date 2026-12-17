@@ -4,27 +4,26 @@ description: What is tested, what is deliberately not, and the gates that stand 
 
 # Testing
 
-> **Layer:** Developer / Internal · **Audience:** engineering
+> **Layer:** Public · **Audience:** engineering
 
-## The numbers
+## The suites
 
-Verified by running the suites on 2026-09-16.
+Counts change with every release, so they are not kept here: run the suite.
 
-| Suite | Runner | Count | Proves |
-|---|---|---|---|
-| `packages/db` migrations | PGlite | **236** | Schema rules, constraints, **cross-tenant isolation** |
-| `packages/db` rules | Node | **59** | The scoring-rule evaluator |
-| `packages/db` pure | Node | **121** | Identity, ICP, discovery translation, contact, crypto |
-| `packages/db` admin-import check | Node | – | `apps/` never imports the service-role client |
-| `packages/jobs` | Node | **199** | Queue, runner, handlers, mailbox adapters |
-| `packages/ai` | Node | **198** | Prompts, schemas, claim validation, all 12 tasks |
-| `packages/providers` | Node | **81** | Adapters, cache, budget, breaker, registry routing |
-| `packages/crm` | Node | **20** | HubSpot contract |
-| `apps/web` | Vitest | **108** | CSV, validation, rate limit, safe-next, ICP, opportunity map, spend guard |
-| `packages/ui` | Vitest + jsdom | **22** | Sidebar, DataTable, HoverPanel |
-| **Total `npm test`** | | **1,024** | |
-| `e2e/` | Playwright | **90** | Routing, headers, CSP, app shell, modules, engage |
-| `scripts/audit.mjs` | Node | **40** | Repository, security, SEO, routes |
+| Suite | Runner | Proves |
+|---|---|---|
+| `packages/db` migrations | PGlite | Schema rules, constraints, **cross-tenant isolation** |
+| `packages/db` rules | Node | The scoring-rule evaluator |
+| `packages/db` pure | Node | Identity, ICP, discovery translation, contact, crypto |
+| `packages/db` admin-import check | Node | `apps/` never imports the service-role client |
+| `packages/jobs` | Node | Queue, runner, handlers, mailbox adapters |
+| `packages/ai` | Node | Prompts, schemas, claim validation, every task |
+| `packages/providers` | Node | Adapters, cache, budget, breaker, registry routing |
+| `packages/crm` | Node | HubSpot contract |
+| `apps/web` | Vitest | CSV, validation, rate limit, safe-next, ICP, opportunity map, spend guard |
+| `packages/ui` | Vitest + jsdom | Sidebar, DataTable, HoverPanel |
+| `e2e/` | Playwright | Routing, headers, CSP, app shell, modules, engage |
+| `scripts/audit.mjs` | Node | Repository, security, SEO, routes |
 
 ## The isolation suite
 
@@ -34,7 +33,7 @@ The most important thing in the repository.
 npm test   # includes it
 ```
 
-It runs all 28 migrations against **PGlite**: Postgres in-process, no server
+It runs every migration against **PGlite**: Postgres in-process, no server
 and no Docker, then asserts the rules the schema is supposed to enforce:
 
 * A **fact cannot exist without a source**.

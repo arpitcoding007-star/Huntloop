@@ -4,7 +4,7 @@ description: Route structure, the data-loading contract, the three data states, 
 
 # Frontend
 
-> **Layer:** Internal / Developer · **Audience:** engineering, design
+> **Layer:** Public · **Audience:** engineering, design
 
 Next.js 16, App Router, Turbopack, React 19 Server Components by default.
 Client components exist only where interaction requires them.

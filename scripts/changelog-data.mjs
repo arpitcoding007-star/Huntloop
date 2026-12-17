@@ -49,8 +49,28 @@ export function parseChangelog(md) {
   /* Engineering and documentation notes are for the people building it. */
   for (const rel of releases) {
     rel.sections = rel.sections.filter((s) => !/engineering|documentation|database/i.test(s.title) && s.entries.length);
+    for (const s of rel.sections) s.entries = s.entries.map(publicEntry);
   }
   return releases.filter((r) => r.sections.length);
+}
+
+/**
+ * One entry as the public changelog and "What's new" show it.
+ *
+ * CHANGELOG.md is written for the team, so entries cite internal finding ids
+ * ("(SEC-007)") and point at files in the repository ("The full audit is in
+ * audit/…"). Neither means anything to a customer, and both describe internal
+ * process on a public page. The ids in brackets and any sentence that names a
+ * repository path are dropped here; CHANGELOG.md keeps them.
+ */
+export function publicEntry(entry) {
+  const ID = String.raw`[A-Z]{2,6}-\d+[a-z]?`;
+  return entry
+    .replace(new RegExp(String.raw`\s*\(${ID}\b[^()]*\)`, "g"), "")
+    .replace(/\s*\([^()]*\b[\w./-]+\.md\b[^()]*\)/g, "")
+    .replace(/(^|[.!?]\s+)[^.!?]*?(?:`?\b(?:audit|strategy|docs|design|internal|\.claude)\/[^\s`]*`?|\b[A-Z_][\w-]*\.md\b)[^.!?]*[.!?]/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
 export function renderChangelogModule() {

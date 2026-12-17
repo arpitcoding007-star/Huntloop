@@ -57,7 +57,7 @@ if (!url || !key) {
   console.error(
     "\n✗ No Supabase credentials.\n" +
       "  Fill in NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY at\n" +
-      "  apps/web/.env.local — see SETUP.md step 2.\n",
+      "  apps/web/.env.local — see docs/developer/setup.md.\n",
   );
   process.exit(1);
 }
@@ -304,7 +304,7 @@ if (missing > 0) {
   console.log(
     `\n${missing} migration${missing === 1 ? "" : "s"} not applied.\n\n` +
       `Apply the missing files in order, in the Supabase SQL editor —\n` +
-      `SETUP.md step 3. Until 0005 is applied every model call refuses, and\n` +
+      `docs/developer/setup.md. Until 0005 is applied every model call refuses, and\n` +
       `says so as a limit rather than a failure.\n`,
   );
   if (process.argv.includes("--bundle")) await writeBundle();

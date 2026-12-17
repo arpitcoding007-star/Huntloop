@@ -53,14 +53,18 @@ export const maxDuration = 60;
 async function run(request: NextRequest) {
   const secret = cronSecret();
   if (!secret) {
+    /* The reason goes to the server log, not the response: this route is
+       public, and "which secret is missing" is configuration a stranger has
+       no business reading (the same rule as /api/health, PROD-007). Still a
+       503, so a scheduler pointed here fails visibly. */
+    console.error(
+      "[jobs/tick] CRON_SECRET is not set on this deployment, so the job runner cannot " +
+        "authenticate its caller and refuses to run. Set it in the project's environment " +
+        "variables: Vercel Cron then sends it automatically.",
+    );
     return NextResponse.json(
-      {
-        error:
-          "CRON_SECRET is not set on this deployment, so the job runner cannot " +
-          "authenticate its caller and refuses to run. Set it in the project's " +
-          "environment variables: Vercel Cron then sends it automatically.",
-      },
-      { status: 503 },
+      { error: "unavailable" },
+      { status: 503, headers: { "cache-control": "no-store" } },
     );
   }
 

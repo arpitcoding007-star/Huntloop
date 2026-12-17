@@ -4,7 +4,7 @@ description: Symptoms, causes and fixes, in the order you are likely to hit them
 
 # Troubleshooting
 
-> **Layer:** Developer / Internal · **Audience:** engineering, operations
+> **Layer:** Public · **Audience:** engineering, operations
 
 ## "Nothing is happening"
 
@@ -38,7 +38,7 @@ retry and cancel.
 Expected, currently. The only callers of `discover_companies` are
 `first-run.ts` (inside the onboarding request) and the `schedule_discovery`
 sweeper. With no cron, discovery runs exactly once per workspace, during
-onboarding. See [The heartbeat](../operations/heartbeat.md).
+onboarding. See The heartbeat.
 
 ## "Everything is demo data"
 
@@ -129,7 +129,7 @@ GET that unsubscribed would remove people who never clicked anything.
 | Build fails in CI but not locally | CI builds with **empty** Supabase credentials. Something started reading the database at build time |
 | Playwright passes locally, fails in CI | The empty-string env overrides in `playwright.config.ts` are load-bearing; a real `.env.local` would otherwise change what is tested |
 | Sentry warns about source maps | `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` must **all** be set, or upload is skipped |
-| Vercel build succeeds but the app is broken | Root Directory is not `apps/web`. See [Deployment](../operations/deployment.md) |
+| Vercel build succeeds but the app is broken | Root Directory is not `apps/web`. See Deployment |
 | The cron never fires on Vercel | Hobby allows **one invocation per day**. Use Inngest or upgrade |
 
 ## Getting help
@@ -146,6 +146,6 @@ Include:
 
 ## Related
 
-* [The heartbeat](../operations/heartbeat.md)
-* [Operations runbook](../OPERATIONS.md)
-* [Observability](../operations/observability.md)
+* The heartbeat
+* Operations runbook
+* Observability

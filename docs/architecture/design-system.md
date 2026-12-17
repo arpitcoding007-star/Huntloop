@@ -4,7 +4,7 @@ description: The Huntloop design system. Tokens, layout, components, patterns, a
 
 # Design system
 
-> **Layer:** Developer / Product · **Audience:** design, engineering · **Status:** normative
+> **Layer:** Public · **Audience:** design, engineering · **Status:** normative
 
 This is the reference every screen and component follows. Where code and this page disagree, the code is a bug or this page is out of date. Fix one of them in the same pull request.
 
@@ -410,5 +410,5 @@ Next: rows with bespoke layouts (Sources, Members, Assignments, Engine) onto `Li
 ## Related
 
 * [Frontend](frontend.md)
-* [Design brief](../spec/04-design-brief.md)
+* Design brief
 * [Vision and principles](../product/vision-and-principles.md)

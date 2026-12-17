@@ -4,7 +4,7 @@ description: The HubSpot connector. What it pushes, what it refuses to do, and w
 
 # CRM integration
 
-> **Layer:** Internal / Developer · **Audience:** engineering, product
+> **Layer:** Public · **Audience:** engineering, product
 
 One destination: **HubSpot**. `packages/crm`.
 
@@ -134,7 +134,7 @@ HubSpot's stage is a real, citable fact about what a rep did in their CRM, and
 it is recorded with its source, **not silently promoted into overwriting a
 status Huntloop's own scoring engine is responsible for.**
 
-Whether that should change is [open decision #2](../decisions/README.md#open-decisions).
+Whether that should change is open decision #2.
 It needs a real rep's opinion and a source-of-truth table, written *before*
 inbound sync exists rather than after.
 

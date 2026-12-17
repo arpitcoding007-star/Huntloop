@@ -47,3 +47,15 @@ brochure/shots/*
 .claude/hillclimb/**/progress.txt
 encyclopedia/pages-dark/
 encyclopedia/encyclopedia-dark.html
+
+# Licensed third-party sample data, never commit
+data/doott-sample/
+
+# Internal and confidential material (2026-12-17 exposure audit). The
+# repository is public, so audits, owner actions, legal workings, runbooks,
+# plans and pricing live in internal/ on the owner's machine, like strategy/.
+# internal/README.md is the index and says what belongs there.
+internal/
+.claude/commands/
+# Generated PDFs (node brochure/build.mjs; the encyclopedia builder is in internal/).
+/Huntloop_*.pdf

@@ -4,7 +4,7 @@ description: All 71 server actions, grouped by surface, with the role each one r
 
 # Server actions
 
-> **Layer:** Developer · **Audience:** engineering
+> **Layer:** Public · **Audience:** engineering
 
 Every write in the product. All follow the same contract. See
 [Backend and server actions](../architecture/backend.md).

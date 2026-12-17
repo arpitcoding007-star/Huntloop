@@ -4,7 +4,7 @@ description: The vendor seam. Seven capabilities, four adapters, and the four la
 
 # Data providers
 
-> **Layer:** Internal · **Audience:** engineering, operations
+> **Layer:** Public · **Audience:** engineering, operations
 
 `packages/providers` is the only place in the codebase that knows a data vendor
 exists.
@@ -51,7 +51,7 @@ not.
 **Overture is open data, not a vendor.** It is asked first because it costs
 nothing, and only for searches it can answer: an adapter's `accepts` is routing,
 so a "no" writes nothing to the ledger and never opens the breaker. Limits,
-licence and what it skips are in [Running Huntloop for $30 to $40 a month](../operations/low-cost.md).
+licence and what it skips are in the low-cost runbook (internal).
 
 **`web.render` is used only for a JavaScript shell our own fetcher could not
 read** (`looksLikeJavaScriptShell`), after `assertFetchable` and robots.txt,
@@ -61,7 +61,7 @@ in Memory and Exchange. The adapter pins `proxy: "basic"` and discards any page
 the vendor reports fetching through another proxy, reports the site's own
 status (a 403 stays a 403), and never calls `/extract`, `/agent`, `/crawl` or
 JSON mode. Its spend counts against the plan's `render` allowance, not
-`enrich` (0097). See [the web-reading decision](../decisions/web-reading.md).
+`enrich` (0097). See the web-reading decision.
 
 **When both Apollo and Hunter are configured, Hunter wins `person.match`.** It
 is the specialist, it is cheaper per lookup, and preferring it leaves Apollo's
@@ -224,5 +224,5 @@ answer, empty included, and never after an operator pause). Today only
 ## Related
 
 * [CRM integration](crm.md): deliberately *not* shaped like this
-* [Plans, quotas and billing](../product/plans-and-quotas.md)
+* Plans, quotas and billing
 * [Environment variables](../developer/environment-variables.md)

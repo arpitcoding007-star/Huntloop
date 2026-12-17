@@ -1,29 +1,41 @@
 ---
-description: Where Huntloop's legal and compliance material lives, and where to start.
+description: Where Huntloop's public legal pages come from, and their status.
 ---
 
-# Legal and compliance
+# Legal pages
 
-> **Layer:** Internal · **Audience:** owner, counsel, engineering
+> **Layer:** Public · **Audience:** customers, procurement, counsel, engineering · **Checked:** 17 Dec 2026
 
-Start with the **[compliance register](compliance-register.md)**: what is
-done, and what is waiting for the owner or a lawyer.
+The public legal set is generated from one file, `apps/web/lib/legal.ts`: the
+company facts, the decisions, the sub-processors, the cookies and the list of
+pages. Changing a sub-processor or a cookie means changing that file, and
+`npm run audit:site` fails when the code uses an integration or writes a cookie
+the file does not declare.
 
-| Document | What it is |
+| Page | Path |
 |---|---|
-| [Compliance register](compliance-register.md) | Every gap, its status, and the facts and decisions still needed |
-| [Laws by market](markets.md) | Which laws apply to what Huntloop does, with sources |
-| [Record of processing](ropa.md) | GDPR Article 30 record, from the code |
-| [Legitimate interests assessment](legitimate-interests-assessment.md) | Draft LIA for prospect data, to complete and sign |
-| [Data requests](data-requests.md) | Runbook for access, erasure and objection requests |
-| [Incident response](incident-response.md) | What to do, and the legal clocks, when data may be exposed |
-| [Compliance loop](compliance-loop.md) | How it all stays current |
+| Terms of service | `/terms` |
+| Privacy policy | `/privacy` |
+| Acceptable use | `/acceptable-use` |
+| Data processing agreement | `/legal/dpa` |
+| Sub-processors | `/legal/subprocessors` |
+| Cookies | `/legal/cookies` |
+| AI | `/legal/ai` |
+| Security | `/legal/security` |
+| Data requests | `/legal/data-requests` |
 
-The public pages are generated from `apps/web/lib/legal.ts`, the single source
-for facts, decisions, sub-processors, cookies and the list of pages. Related:
-[privacy and data handling](../security/privacy.md),
-[outreach safety](../security/outreach-compliance.md),
-[security model](../security/model.md).
+**Status (17 Dec 2026): drafts.** Every page is reachable, says "Draft: not in
+force", is excluded from search engines and is not linked from the site. They
+publish with no code change once every company fact and decision in
+`apps/web/lib/legal.ts` is supplied (`legalIsComplete()`), after a lawyer has
+read them.
 
-Nothing here is legal advice. Every place a lawyer's judgement is needed is
-marked, never filled in with a guess.
+Related: [Privacy and data handling](../security/privacy.md),
+[Outreach safety](../security/outreach-compliance.md),
+[Security model](../security/model.md).
+
+The compliance register, records of processing, the legitimate-interests
+assessment and the incident and data-request runbooks are internal and are not
+kept in this public repository.
+
+Nothing here is legal advice.

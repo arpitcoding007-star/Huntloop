@@ -38,7 +38,7 @@ export default async function InvitePage({
         <p className="text-ui text-fg-secondary">
           This deployment is running on demo data, so there are no
           organisations to join. Connect Supabase and run the migrations
-          first. See SETUP.md.
+          first. See docs/developer/setup.md.
         </p>
       </Shell>
     );

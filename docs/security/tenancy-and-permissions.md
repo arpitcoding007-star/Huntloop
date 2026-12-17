@@ -4,7 +4,7 @@ description: Roles, what each may do, and the four layers between a request and 
 
 # Tenancy and permissions
 
-> **Layer:** Internal / Developer · **Audience:** engineering, security review
+> **Layer:** Public · **Audience:** engineering, security review
 
 ## The tenant root
 
@@ -85,7 +85,7 @@ create policy thing_write on things for all
 
 | Table | Policy | Why |
 |---|---|---|
-| `plans` | `using (true)` | The pricing page needs no session |
+| `plans` | `using (true)` | Plan tiers set limits and are read before a workspace exists; they hold no customer data |
 | `rate_limits` | **read only**, no write policy | Only the `SECURITY DEFINER` function may move the counter (`SEC-RATELIMIT-RLS`) |
 | `hubspot_connections` | admin-only | It holds a customer credential |
 | `profiles` | readable only by co-members (`co_member_ids()`) | A name is personal data |

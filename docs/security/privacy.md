@@ -4,7 +4,7 @@ description: What personal data the system holds, where it goes, what is deliber
 
 # Privacy and data handling
 
-> **Layer:** Internal · **Audience:** legal, operations, engineering
+> **Layer:** Public · **Audience:** legal, operations, engineering
 
 Huntloop processes personal data about **three different groups**, and the
 obligations differ for each.
@@ -124,24 +124,23 @@ not data *about* them in the sense the request means.
 customer's prospect database because the product picked 365 would be worse than
 not having the feature. Minimum accepted value is 30 days.
 
-## Unresolved, and needing a decision
+## Open legal decisions
 
-| # | Question | Why it cannot wait |
-|---|---|---|
-| 1 | **Lawful basis** for processing enriched personal data, GDPR Art. 6(1)(f) legitimate-interest assessment | Affects whether EU prospecting is viable at all |
-| 2 | CAN-SPAM / PECR content and sender-identification requirements | Unsubscribe and suppression are implemented; *content* rules are policy |
-| 3 | DPAs with every sub-processor above | Required before a customer's data is processed |
-| 4 | Privacy policy and a data-subject-request procedure | The erasure job exists; there is no intake |
-| 5 | Default retention periods per org | The SQL exists; the numbers are a policy choice |
+The lawful basis for prospect data, the retention periods, the data processing
+agreements with each sub-processor and the data-request intake are legal
+decisions that are tracked internally with counsel. Until they are made, the
+public legal pages stay drafts (see [Legal pages](../legal/README.md)).
 
 ## Backups
 
-Supabase-provided, plan-dependent. **Never rehearsed.** `docs/OPERATIONS.md`
-(DB-02) records what a restore involves and what is *not* backed up. Untested
-backups are a belief about backups, not backups.
+The database host keeps backups according to its plan. For a plan without
+them, `.github/workflows/backup.yml` makes a nightly copy that is encrypted
+before it leaves the runner, read back before it is stored, and kept in a
+bucket the owner controls; nothing is printed or kept as a workflow artifact.
+`npm run db:restore-check` checks that a copy can be restored.
 
 ## Related
 
 * [Outreach safety and compliance](outreach-compliance.md)
 * [Security model](model.md)
-* [Operations runbook](../OPERATIONS.md)
+* Operations runbook

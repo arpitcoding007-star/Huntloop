@@ -4,7 +4,7 @@ description: Who Huntloop is built for, taken from the roles the product actuall
 
 # Who it is for
 
-> **Layer:** Product · **Audience:** product, marketing, design
+> **Layer:** Public · **Audience:** product, marketing, design
 
 Huntloop does not guess at its audience. Onboarding asks, the answer is stored
 on `profiles`, and `apps/web/lib/data/personalization.ts` uses it to order the

@@ -1,30 +1,26 @@
 # Contributing
 
 Written down because it is currently one developer's habit, and a habit is not
-a process (audit REPO-07). The point of writing it now is that the second
+a process. The point of writing it now is that the second
 person should not have to reverse-engineer it from the commit log.
 
 ---
 
 ## Branching
 
-`main` is the only long-lived branch, and it is always deployable. Everything
-else is short-lived and named for what it does:
+`main` is the only branch, and it is always deployable: every push to it
+deploys to production. Since 29 Nov 2026 all work is committed directly to
+`main`. There are no feature branches, release branches or pull requests;
+a dozen parallel branches kept conflicting in `CHANGELOG.md` and the live test
+suite, and one person does not need them.
 
-```
-feat/nonce-csp
-fix/rate-limit-partial-index
-chore/next-16
-audit/phase-5-rerun
-```
+Before every push:
 
-**Branch from `main`, merge back to `main`.** No `develop`, no release
-branches. There is one environment that matters and continuous deployment to
-it; a staging branch would be a second thing to keep in sync for no benefit at
-this size.
-
-Keep branches under a few days old. A week-old branch in a codebase moving this
-fast is a merge conflict with the migrations directory.
+- `git pull --rebase origin main`: the Release workflow pushes
+  `chore(release): vX.Y.Z` commits to `main` after CI.
+- `npm run verify` (typecheck, lint, tests, site audit, build, bundle budget).
+- `npm run test:e2e:live` as well when the change touches a database query.
+- A `CHANGELOG.md` entry under `[Unreleased]` for anything that ships.
 
 ## Commits
 
@@ -40,20 +36,32 @@ wastes the one slot where "why" fits.
 **One concern per commit.** A migration and the screen that reads it can share
 a commit; a migration and an unrelated lint fix cannot.
 
-## Pull requests
+## The changelog
 
-Required for anything touching:
+Every shipped change gets an entry under `## [Unreleased]` in `CHANGELOG.md`,
+under one of these headings; the heading decides the version bump, and
+`npm run audit:site` (DOC-RELEASE) fails on any other.
 
-- `packages/db/migrations/**`: schema changes are the least reversible thing
-  in the repo
-- Anything under `apps/web/lib/ai/**` or `packages/ai/**`, these paths spend
-  money
-- `proxy.ts`, `next.config.ts`, RLS policies, or the ESLint tenant-boundary
-  rule: the security boundary and the two mechanisms guarding it
+| Heading | What goes there | Bump |
+|---|---|---|
+| `Breaking changes`, `Removed` | Something stops working, or a feature is gone | MAJOR (MINOR before 1.0) |
+| `Added`, `Deprecated` | A new feature; something that will be removed | MINOR |
+| `Changed`, `UI and UX`, `Performance`, `Security`, `Fixed` | Improvements and fixes | PATCH |
+| `Documentation`, `Engineering`, `Database` | For the people building Huntloop; not shown on the site | PATCH |
 
-Direct pushes to `main` are acceptable for documentation, copy, and additive UI
-work. This is a judgement call today and stops being one the moment there are
-two people.
+The rest is published at `/changelog` and in What's new (internal ids and file
+paths are stripped automatically). Write for customers, and never name a
+missing production secret, an open vulnerability or a cost.
+
+## Changes that need the owner first
+
+- **Migrations** (`packages/db/migrations/**`). A push to `main` applies them
+  to production (see Migrations below), so a commit that adds one is pushed only
+  after the owner says so, each time.
+- Anything that commits money (new paid providers, AI routes that spend more)
+  or changes the security boundary (`proxy.ts`, `next.config.ts`, RLS
+  policies, the ESLint tenant-boundary rule) is described to the owner before it
+  is pushed.
 
 ## What CI enforces
 
@@ -68,7 +76,7 @@ two people.
 | `npm audit --audit-level=high` | Reports only. A new advisory against an unchanged tree must not redden an unrelated PR |
 | `npm run build` | Production build, deliberately with **empty** Supabase credentials, to prove nothing reads the database at build time |
 | `npm run audit:bundle` | Gzipped shared client JS over budget. Next 16 stopped printing a First Load JS column, so this is the only place the number is visible |
-| `npx playwright test` | 68 browser tests across desktop and mobile, in a separate job so a browser download does not delay typecheck feedback |
+| `npx playwright test` | The browser suites across desktop and mobile, in a separate job so a browser download does not delay typecheck feedback |
 
 Run the whole set locally before pushing:
 
@@ -81,17 +89,11 @@ order, stopping at the first failure.
 
 ## Branch protection
 
-Not configured yet. This needs a repository admin in the GitHub UI and cannot
-be committed. Set on `main` when there is a second contributor:
-
-- [ ] Require a pull request before merging
-- [ ] Require the `verify` **and** `e2e` status checks to pass
-- [ ] Require branches to be up to date before merging
-- [ ] Block force pushes and deletion
-
-Until then, CI runs on pushes to `main` and reports after the fact rather than
-before. That is the actual state, and it is worth knowing which of the two you
-are relying on.
+`main` is protected (checked 17 Dec 2026): force pushes and deletion are
+blocked, and the rules apply to administrators too. No status check is required
+before a push, so CI reports after the fact rather than before; a red CI on
+`main` must be fixed first. Check it after each push with
+`gh run list --workflow ci.yml -L 3`.
 
 ## Migrations
 
@@ -104,18 +106,19 @@ Every migration runs against PGlite in `npm test`. If it needs an extension
 PGlite does not have, guard it the way `0006_prune_schedule.sql` does and say
 plainly in the file which half is therefore unverified.
 
-**They are applied to hosted projects by hand**, in the Supabase SQL editor,
-because `DATABASE_URL` is not set anywhere. That means there is no ledger of
-what has run, and "applied everywhere" is a belief rather than a fact. Two
-consequences worth holding on to:
+**They are applied to production by the pipeline.** The *Migrate database*
+workflow (`.github/workflows/migrate.yml`) runs after CI passes on a push to
+`main` and applies, each in its own transaction, only the files that
+`public.schema_migrations` does not already list. That is why a commit with a
+migration waits for the owner: pushing it changes the production schema.
 
-- Run `npm run db:doctor` against a project before assuming its schema is
-  current. It infers the state from what each file creates, and it exists
-  because a project with `0001`–`0004` applied looks fully migrated to the app.
-  See `DB-04` in [audit/FINDINGS.md](audit/FINDINGS.md).
+- Run `npm run db:doctor` against any other project before assuming its
+  schema is current. It infers the state from what each file creates.
 - When you add a migration, add its probe to the list in
-  `packages/db/scripts/doctor.ts`. Pick the *last* object the file creates, so
-  a half-run file reports as missing rather than as applied.
+  `packages/db/scripts/doctor.ts` (the *last* object the file creates, so a
+  half-run file reports as missing rather than as applied), and a verification
+  block under `packages/db/scripts/verify-migrations/`; `audit:site` fails
+  without one.
 
 ## Seeding
 

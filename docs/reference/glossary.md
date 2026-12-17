@@ -4,7 +4,7 @@ description: The vocabulary, and the words this product deliberately does not us
 
 # Glossary
 
-> **Layer:** Product / Developer · **Audience:** everyone
+> **Layer:** Public · **Audience:** everyone
 
 {% hint style="info" %}
 Vocabulary is load-bearing here. The nav says **Opportunities**, not Leads,
@@ -162,4 +162,4 @@ most:
 ## Related
 
 * [Data model](../architecture/data-model.md)
-* [Source document map](../spec/README.md)
+* Source document map

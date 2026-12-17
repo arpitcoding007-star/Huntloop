@@ -4,7 +4,7 @@ description: The controls that stop Huntloop being a spam cannon, and where each
 
 # Outreach safety and compliance
 
-> **Layer:** Internal / Product · **Audience:** engineering, product, legal
+> **Layer:** Public · **Audience:** engineering, product, legal
 
 ## The principle
 
@@ -156,7 +156,7 @@ somebody.
 |---|---|
 | 0–1 | The engine drafts and **stops**. A human approves in the Inbox |
 | 2 | The first message waits for a human; follow-ups then send within every limit above |
-| ≥ 3 | The engine sends within every limit above |
+| ≥ 3 | The engine sends within every limit above, to verified addresses only. Levels 3 to 5 behave the same today |
 
 There is deliberately **no way to enrol and raise autonomy in one call**, and the
 campaign *create* action does not accept an autonomy level at all.
@@ -169,9 +169,7 @@ campaign *create* action does not accept an autonomy level at all.
 | `contact_frequency` table | Written by the send path and read by `can_contact` (0017) for the cadence and 30-day caps |
 | GDPR erasure | ✅ Served by Settings → Data & privacy through `erase_contact_for_org`. The `purge_contact_data` job is the same function run from the queue and has no producer by design |
 | Removed or merged companies | ✅ 0049 stops their sequences and unschedules their unsent email in the database |
-| Lawful basis for enrichment and outreach in the EU | **Needs counsel.** Affects whether EU prospecting is viable at all |
-| CAN-SPAM / PECR content and sender-identification requirements | A policy matter, not an engineering one |
-| Data-processing agreements with Apollo, Hunter, ZeroBounce, Anthropic, HubSpot | Not in place |
+| Lawful basis, content rules by market, and processor agreements | Legal decisions, tracked internally with counsel; the legal pages stay drafts until they are made |
 
 ## What Huntloop deliberately does not do
 

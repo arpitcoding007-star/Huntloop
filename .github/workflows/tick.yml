@@ -61,7 +61,11 @@ jobs:
             -H "Authorization: Bearer $CRON_SECRET" \
             "${HUNTLOOP_URL%/}/api/jobs/tick")
           echo "HTTP $status"
-          head -c 2000 body.json; echo
+          # Counts only. The report's `jobs` array carries each job's error,
+          # which can name a customer's company or domain, and Actions logs on
+          # a public repository are public. Per-job detail: /ops and
+          # job_executions.error.
+          jq -c '{claimed, succeeded, failed, requeued, stoppedEarly, oldestDueSeconds}' body.json 2>/dev/null || echo "(no JSON report)"
           # 200 even when a job fails — failures are in the body and in
           # job_executions.error. Anything else means the tick itself did not run.
           [ "$status" = "200" ] || exit 1

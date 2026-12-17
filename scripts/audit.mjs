@@ -1174,20 +1174,26 @@ function check(phase, id, title, ok, sev, detail) {
       );
     }
 
-    /* LEGAL-FRESH: the compliance register has been reviewed within 90 days. */
+    /* LEGAL-FRESH: the compliance register has been reviewed within 90 days.
+       The register is confidential (it lists open legal gaps), so since the
+       2026-12-17 exposure audit it lives in internal/, which is not in the
+       public repository. A checkout without it (CI) cannot judge, and says so. */
     {
-      const register = read("docs/legal/compliance-register.md") ?? "";
-      const reviewed = register.match(/Last reviewed:\*\*\s*(\d{4}-\d{2}-\d{2})/)?.[1];
+      const path = "internal/legal/compliance-register.md";
+      const register = read(path);
+      const reviewed = register?.match(/Last reviewed:\*\*\s*(\d{4}-\d{2}-\d{2})/)?.[1];
       const age = reviewed ? (Date.now() - Date.parse(`${reviewed}T00:00:00Z`)) / 86_400_000 : Infinity;
       check(
         8,
         "LEGAL-FRESH",
         "The compliance register was reviewed in the last 90 days",
-        age <= 90,
+        register === null || age <= 90,
         "warn",
-        reviewed
-          ? `Last reviewed ${reviewed}, ${Math.floor(age)} days ago. Run /compliance-audit (docs/legal/compliance-loop.md).`
-          : "docs/legal/compliance-register.md is missing or has no 'Last reviewed' date.",
+        register === null
+          ? `${path} is not in this checkout (internal, kept off the public repository); run audit:site on the owner's machine to check it.`
+          : reviewed
+            ? `Last reviewed ${reviewed}, ${Math.floor(age)} days ago. Run /compliance-audit (internal/legal/compliance-loop.md).`
+            : `${path} has no 'Last reviewed' date.`,
       );
     }
   }

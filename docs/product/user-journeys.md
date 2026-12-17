@@ -4,7 +4,7 @@ description: End-to-end paths through the product, with the code that implements
 
 # User journeys
 
-> **Layer:** Product · **Audience:** product, design, engineering
+> **Layer:** Public · **Audience:** product, design, engineering
 
 Every journey below is traced against the routes and actions that implement it.
 Where a step depends on something the deployment must supply (a key, a cron),
@@ -123,7 +123,7 @@ sequenceDiagram
 ```
 
 **This journey is gated on a clock.** See
-[The heartbeat](../operations/heartbeat.md): the sweepers are the only thing
+The heartbeat: the sweepers are the only thing
 that puts periodic work into the queue, and nothing calls them without a cron.
 
 ***

@@ -4,7 +4,13 @@ description: The product in one page. What it does, why it exists, what makes it
 
 # What Huntloop is
 
-> **Layer:** Product · **Audience:** everyone
+> **Layer:** Public · **Audience:** everyone · **Checked:** 17 Dec 2026
+
+{% hint style="info" %}
+This page describes what Huntloop is built to do. Steps 2 to 8 below run in
+the engine, which is built and tested but **not yet running in production**:
+see [Status](../status/README.md) for what is operational today.
+{% endhint %}
 
 ## The problem
 
@@ -30,8 +36,10 @@ Huntloop treats an opportunity as a **claim that has to be evidenced**.
 5. It **qualifies** each company against your ICP with a model, producing eight
    named score dimensions, a priority, and a "why now" that cites evidence.
 6. It ranks the **buyers** inside that company by fit, not by seniority alone.
-7. It **drafts and sends** outreach through your own mailbox, at an autonomy
-   level you choose, and reads the replies back.
+7. It **drafts and sends** outreach through your own mailbox and reads the
+   replies back. Each campaign chooses how much needs a person: approve every
+   message, approve the first and let the follow-ups go, or send to verified
+   addresses without approval.
 8. It **learns** from outcomes and proposes changes a human approves, then
    **tests** each one against a held-back group and keeps it only if the data
    agrees. What failed is remembered, so the next round does not repeat it
@@ -63,7 +71,7 @@ trail of evidence rows that each say whether they are a **fact**, an
 | A single opaque "score" | Eight named dimensions, each shown, no invented weights |
 | Confident answers everywhere | "Unknown" is a valid answer and is rendered as one |
 | Personalisation by merge field | A message written from the specific trigger and evidence |
-| Automation you either trust or don't | A six-rung autonomy ladder, per campaign |
+| Automation you either trust or don't | Per campaign: approve every message, approve the first, or send unattended to verified addresses only |
 | Enrichment cost discovered on the invoice | Cache → budget → circuit breaker → append-only ledger, before the first call |
 
 ## What it is not
@@ -71,7 +79,7 @@ trail of evidence rows that each say whether they are a **fact**, an
 * **Not a CRM.** It pushes to HubSpot; it does not replace one.
 * **Not an email-sending service.** You connect your own Gmail or Outlook
   mailbox. There is no shared sending infrastructure and no deliverability
-  tooling: [deliberately](../decisions/README.md).
+  tooling, by design.
 * **Not a data vendor.** Providers are pluggable behind a seam
   (`packages/providers`); Huntloop owns the judgement, not the raw data.
 * **Not a lead database.** There is no `leads` table and there will not be one.

@@ -65,10 +65,23 @@ async function main() {
   const secret = process.env.CRON_SECRET?.trim();
   const health = await get(base, "/api/health", secret ? { authorization: `Bearer ${secret}` } : {});
   console.log(`/api/health → ${health.status} in ${health.ms} ms`);
-  if (health.body) console.log(JSON.stringify(health.body, null, 2).slice(0, 4000));
   problems.push(...healthProblems(health.body));
+  /* A public repository's Actions logs are public. The full health report and
+     the named problems say which secrets and integrations are missing, which
+     is exactly what PROD-007 keeps off the public endpoint, so a public log
+     gets the count only. smoke.yml sets SMOKE_PUBLIC_LOG unless the
+     repository is private; run this script locally for the detail. */
+  const publicLog = process.env.SMOKE_PUBLIC_LOG === "true";
+  if (health.body && !publicLog) console.log(JSON.stringify(health.body, null, 2).slice(0, 4000));
   if (problems.length) {
-    for (const p of problems) console.log(`::error::${p}`);
+    if (publicLog) {
+      console.log(
+        `::error::Production is not healthy (${problems.length} problem${problems.length === 1 ? "" : "s"}). ` +
+          `This log is public, so the detail is withheld: run node scripts/smoke-production.mjs ${base} locally with CRON_SECRET set.`,
+      );
+    } else {
+      for (const p of problems) console.log(`::error::${p}`);
+    }
     process.exit(1);
   }
   console.log("Production answers, and says it is healthy.");

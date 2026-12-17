@@ -100,7 +100,7 @@ function requiredEnv(name: string, alt?: string): string {
   if (!value) {
     console.error(
       `\n✗ Missing ${name}.\n` +
-        `  Fill it in at apps/web/.env.local — see SETUP.md step 2.\n`,
+        `  Fill it in at apps/web/.env.local — see docs/developer/setup.md.\n`,
     );
     process.exitCode = 1;
     // Before any request has been made, so `process.exit` is still safe here —

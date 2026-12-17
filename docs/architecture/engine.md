@@ -1,10 +1,10 @@
 ---
-description: The queue, the runner, the sweep, and all 26 job handlers.
+description: The queue, the runner, the sweep, and the job handlers.
 ---
 
 # The engine: queue, jobs, sweepers
 
-> **Layer:** Internal · **Audience:** engineering, operations
+> **Layer:** Public · **Audience:** engineering, operations
 
 Everything Huntloop does on its own happens here. The engine is
 `packages/jobs`, the queue is a Postgres table, and the only thing that starts
@@ -19,7 +19,7 @@ flowchart TD
   B --> D["tick() - claim and run up to 5 due jobs"]
   D --> E[(job_executions)]
   C --> E
-  E --> F[HANDLERS registry - 26 handlers]
+  E --> F[HANDLERS registry - 48 handlers]
   F --> G[OrgScope - service-role client bound to one org]
 ```
 
@@ -132,7 +132,11 @@ sweeper's own scope is given the nil UUID, a value that matches no row, so a
 sweeper that ever *did* read through its scope would read nothing rather than
 everything.
 
-## The 26 handlers
+## The handlers
+
+48 handlers are registered in `packages/jobs/src/registry.ts` (17 Dec 2026),
+which is the authority. The tables below describe the original set; the
+handlers added since are listed after them.
 
 ### Sweepers (cross-tenant, fan out)
 
@@ -180,16 +184,29 @@ within a day. A search carries on from its last page cursor, rests for a week
 once it has read every match, and is skipped while five days of reading are
 already waiting. See [Research depth](../product/research-depth.md).
 
+### Added since the tables above
+
+| Handler | What it does |
+|---|---|
+| `schedule_resolutions`, `resolve_entity` | Every company gets the duplicate check, whatever created it |
+| `age_priorities` | A hot verdict stops being hot when its trigger gets old |
+| `schedule_site_refresh` | Re-reads a company's own site periodically, only for companies that asked for it |
+| `schedule_reveals` | The engine half of Reveal work email (switched off on the public site) |
+| `schedule_crm_readback`, `read_hubspot_stages` | Reads HubSpot deal stages back once a day |
+| `prospect_competitor_customers` | Turns a competitor's named customers into companies to research; opt-in per competitor |
+| `send_notifications` | Huntloop's own email about join requests and usage limits |
+| `send_digests` | The daily "Needs you" email, in each person's own time zone |
+| `schedule_demand`, `cluster_demand` | Groups a workspace's demand signals into themes |
+| `schedule_preferences`, `learn_preferences` | Learns how one person works from their own actions, as habits that are tested before they count |
+| `collect_signal_batch` | The second half of a batched feed scan (`HUNTLOOP_AI_BATCH=on`) |
+| `kn_ingest` | Reads a profiled company's homepage into the shared company record (switched off) |
+| `schedule_matching`, `match_needs`, `create_intro_opportunities`, `send_exchange_notifications` | Exchange matching, introductions and alerts (switched off) |
+
 ### Registered, tested, and never enqueued
 
 | Handler | Consequence |
 |---|---|
-| `enrich_person` | Contact enrichment unreachable |
-| `resolve_entity` | Deduplication never runs |
-| `purge_contact_data` | GDPR erasure cannot be triggered |
-| `sync_hubspot` | CRM sync has no trigger |
-
-See [Technical debt](../status/README.md) for what each one needs.
+| `purge_contact_data` | No producer, by design: erasure is served by Settings → Data & privacy through `erase_contact_for_org`, the same function |
 
 ## First run: the exception
 
@@ -226,6 +243,6 @@ sits under Settings rather than being a top-level destination.
 
 ## Related
 
-* [The heartbeat](../operations/heartbeat.md): the operational side
+* The heartbeat: the operational side
 * [Core workflows](../product/core-workflows.md)
-* [Observability](../operations/observability.md)
+* Observability

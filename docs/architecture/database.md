@@ -4,16 +4,12 @@ description: Schema conventions, RLS design, the function catalogue, and how mig
 
 # Database
 
-{% hint style="danger" %}
-<!-- SPEC-PACK-BANNER -->
-**Counts are stale (2026-10-08).** Written for 28 migrations / 69 tables / 63 functions. Current: **45 / 79 / 98**, with a machine-generated column-level reference. See [Schema document](../spec/05-backend-database-schema.md) and the generated schema reference under `docs/spec/`.
-{% endhint %}
 
+> **Layer:** Public · **Audience:** engineering, operations
 
-> **Layer:** Internal · **Audience:** engineering, operations
-
-Supabase Postgres. **28 migrations · 69 tables · 63 functions.** Migrations are
-plain `.sql` files in `packages/db/migrations/`, numbered and applied in order.
+Supabase Postgres: 106 migrations, 134 tables, 369 public functions (17 Dec 2026; the [generated schema reference](../spec/generated/schema-reference.md) is current). Migrations are plain `.sql` files in
+`packages/db/migrations/`, numbered and applied in order by the *Migrate
+database* workflow after CI passes on `main`.
 
 ## Conventions
 
@@ -193,11 +189,11 @@ apart: a fresh trigger with a named decision maker, a contact with no verified
 address, and an opportunity with no buyer and three score dimensions left
 unmeasured. It is idempotent and scoped to one organisation.
 
-See [Migrations](../operations/migrations.md) for the operational procedure.
+See Migrations for the operational procedure.
 
 ## What the test suite proves
 
-`npm test` runs all 28 migrations against **PGlite**, Postgres in-process, no
+`npm test` runs every migration against **PGlite**, Postgres in-process, no
 server and no Docker, and asserts **236 checks**, including:
 
 * A fact cannot exist without a source.
@@ -222,5 +218,5 @@ no automated drift check in CI.
 ## Related
 
 * [Data model](data-model.md): entity by entity
-* [Migrations](../operations/migrations.md)
+* Migrations
 * [Tenancy and permissions](../security/tenancy-and-permissions.md)

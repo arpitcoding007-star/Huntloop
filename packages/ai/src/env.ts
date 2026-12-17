@@ -34,7 +34,7 @@ export function anthropicApiKey(): string {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) {
     throw new Error(
-      "Missing ANTHROPIC_API_KEY. Add it to apps/web/.env.local — see SETUP.md. " +
+      "Missing ANTHROPIC_API_KEY. Add it to apps/web/.env.local — see docs/developer/setup.md. " +
         "Callers that can degrade gracefully should check isAiConfigured() first " +
         "rather than catching this.",
     );

@@ -220,7 +220,7 @@ export async function consumeRateLimit(
     // would otherwise never find out. Sentry is the right audience.
     Sentry.captureMessage(
       "Rate limiting is unenforceable: a production deployment has an AI key " +
-        "and no database. Refusing model calls. See audit/BACKLOG.md RL-01.",
+        "and no database. Refusing model calls (RL-01).",
       "error",
     );
 
@@ -277,8 +277,8 @@ async function consumeOne(
     if (isMissingLimiterSchema(error)) {
       Sentry.captureMessage(
         "Rate limiting is unenforceable: consume_rate_limit() is missing. " +
-          "Apply packages/db/migrations/0005_rate_limits.sql. See SETUP.md " +
-          "step 3. Refusing model calls until then.",
+          "Apply packages/db/migrations/0005_rate_limits.sql. Run npm run db:doctor " +
+          "to see what else is missing. Refusing model calls until then.",
         "error",
       );
       return {
