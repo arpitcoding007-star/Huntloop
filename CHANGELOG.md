@@ -9,14 +9,16 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
-### Security
-- **Public endpoints and logs say less about the deployment.** The job runner's endpoint no longer tells an anonymous caller why it is unavailable, and the scheduled production checks no longer print which settings are missing or any job's details into their logs.
+## [0.21.2] – 2026-12-17
+
+### Changed
+- **The changelog reads as release notes.** Internal tracking ids and references to internal documents are left out of the public changelog and What's new.
 
 ### UI and UX
 - **Campaign autonomy says what each level does.** "Notify only" and "Autonomous" now say they send the same way as "Approve exceptions" for now, instead of describing notices and adapting that do not exist. "Approve exceptions" says it sends only to verified addresses and hands back a draft that fails its checks.
 
-### Changed
-- **The changelog reads as release notes.** Internal tracking ids and references to internal documents are left out of the public changelog and What's new.
+### Security
+- **Public endpoints and logs say less about the deployment.** The job runner's endpoint no longer tells an anonymous caller why it is unavailable, and the scheduled production checks no longer print which settings are missing or any job's details into their logs.
 
 ### Documentation
 - **One public source of truth.** `docs/` now holds only public material, every page labelled Public. The status page says what is operational, built but switched off, planned and discontinued. The README, contributing guide, conventions, architecture counts, AI routes and engine handlers match the code. Internal runbooks, audits, decisions, plans, legal workings and superseded master documents moved out of the public repository.

@@ -2,8 +2,8 @@
 // audit:site DOC-CHANGELOG fails when this and CHANGELOG.md differ.
 
 /** The current release (MAJOR.MINOR.PATCH), and the day it was cut. */
-export const VERSION = "0.21.1";
-export const RELEASED_ON: string | null = "2026-12-16";
+export const VERSION = "0.21.2";
+export const RELEASED_ON: string | null = "2026-12-17";
 
 export interface ChangelogRelease {
   version: string;
@@ -13,13 +13,13 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
-    "version": "Unreleased",
-    "date": null,
+    "version": "0.21.2",
+    "date": "2026-12-17",
     "sections": [
       {
-        "title": "Security",
+        "title": "Changed",
         "entries": [
-          "**Public endpoints and logs say less about the deployment.** The job runner's endpoint no longer tells an anonymous caller why it is unavailable, and the scheduled production checks no longer print which settings are missing or any job's details into their logs."
+          "**The changelog reads as release notes.** Internal tracking ids and references to internal documents are left out of the public changelog and What's new."
         ]
       },
       {
@@ -29,9 +29,9 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         ]
       },
       {
-        "title": "Changed",
+        "title": "Security",
         "entries": [
-          "**The changelog reads as release notes.** Internal tracking ids and references to internal documents are left out of the public changelog and What's new."
+          "**Public endpoints and logs say less about the deployment.** The job runner's endpoint no longer tells an anonymous caller why it is unavailable, and the scheduled production checks no longer print which settings are missing or any job's details into their logs."
         ]
       }
     ]
