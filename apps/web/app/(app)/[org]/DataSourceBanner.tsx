@@ -23,13 +23,17 @@ export function DataSourceBanner({ source }: { source: DataSource }) {
   const Icon = noSchema ? Database : FlaskConical;
 
   return (
+    /* On the page's gutter, so it lines up with the title under it. */
+    <div className="hl-band px-gutter pt-3">
     <div
       role="status"
       /* Neutral, on the chrome's panel value with a hairline: a fact about
          the deployment, not a warning (the amber budget, tokens.css). As an
          orange band it sat directly under the amber AI Assistant button and
-         the amber count, three warm things in the first 80px. */
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line-subtle bg-panel px-gutter py-1.5"
+         the amber count, three warm things in the first 80px. A rounded
+         chip rather than a square band across the column (owner, 19 Dec
+         2026: no pointed corners). */
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-control border border-line-subtle bg-panel px-3.5 py-2"
     >
       <Icon className="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.75} />
       <span className="text-caption font-semibold text-fg">Demo data.</span>
@@ -55,6 +59,7 @@ export function DataSourceBanner({ source }: { source: DataSource }) {
           </>
         )}
       </span>
+    </div>
     </div>
   );
 }

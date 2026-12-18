@@ -426,14 +426,16 @@ export function Sidebar({
             column. */}
         <div
           ref={railRef}
-          className="relative flex h-full w-(--hl-sidebar-rail) shrink-0 flex-col items-center bg-surface max-lg:border-r max-lg:border-line-subtle lg:my-2 lg:ml-2 lg:h-[calc(100%-1rem)] lg:w-[calc(var(--hl-sidebar-rail)-0.5rem)] lg:gap-2 lg:bg-transparent"
+          className="relative flex h-full w-(--hl-sidebar-rail) shrink-0 flex-col items-center bg-surface max-lg:border-r max-lg:border-line-subtle lg:my-2 lg:ml-2 lg:h-[calc(100%-1rem)] lg:w-[calc(var(--hl-sidebar-rail)-0.5rem)] lg:gap-2 lg:rounded-lg lg:bg-slab lg:shadow-slab"
         >
-          {/* From lg the rail is two capsules, as in the reference: the
-              sections up top, hugging their content, and the footer
-              (settings, the panel toggle) as its own capsule at the foot. */}
+          {/* From lg the rail is one full-height capsule, the same sheet as
+              the panel beside it (owner, 19 Dec 2026: "join the sidebar";
+              it was two capsules, sections up top and the footer at the
+              foot). The sections still sit at the top and the footer at the
+              bottom; each group keeps its own selection tile. */}
           <div
             ref={railTopRef}
-            className="relative flex min-h-0 w-full flex-1 flex-col lg:flex-none lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:bg-slab lg:shadow-slab"
+            className="relative flex min-h-0 w-full flex-1 flex-col lg:flex-none"
           >
             <span
               ref={railThumbRef}
@@ -455,7 +457,7 @@ export function Sidebar({
           {(footerSections.length > 0 || railFooter) && (
             <div
               ref={railFootRef}
-              className="relative flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:bg-slab lg:shadow-slab lg:py-2"
+              className="relative flex w-full shrink-0 flex-col items-center gap-0.5 pt-1.5 pb-2.5 lg:gap-1.5 lg:py-2"
             >
               <span
                 ref={railFootThumbRef}
@@ -483,7 +485,7 @@ export function Sidebar({
             /* From `lg` the panel is a floating card beside the rail. */
             /* The same sheet as the content slab beside it: same value, same
                radius, same shadow, same top and bottom edges. */
-            "lg:my-2 lg:h-[calc(100%-1rem)] lg:rounded-[calc(var(--hl-radius-control)+8px)] lg:bg-slab",
+            "lg:my-2 lg:h-[calc(100%-1rem)] lg:rounded-lg lg:bg-slab",
             "transition-[width] duration-(--hl-duration-base) ease-out-hl motion-reduce:transition-none",
             panelVisible
               ? "w-(--hl-sidebar-panel) lg:shadow-slab max-lg:border-r max-lg:border-line-subtle lg:ml-2 lg:w-[calc(var(--hl-sidebar-panel)-0.5rem)]"
@@ -502,7 +504,7 @@ export function Sidebar({
         <div
           ref={peekRef}
           className={cn(
-            "absolute top-2 bottom-2 left-[calc(var(--hl-sidebar-rail)+0.5rem)] z-(--hl-z-drawer) overflow-hidden rounded-[calc(var(--hl-radius-control)+8px)] bg-slab shadow-modal max-lg:hidden",
+            "absolute top-2 bottom-2 left-[calc(var(--hl-sidebar-rail)+0.5rem)] z-(--hl-z-drawer) overflow-hidden rounded-lg bg-slab shadow-modal max-lg:hidden",
             "transition-[opacity,transform] duration-[200ms,460ms] ease-(--hl-spring) motion-reduce:transition-none",
             peekOpen ? "translate-x-0 opacity-100" : "pointer-events-none -translate-x-3 opacity-0",
           )}

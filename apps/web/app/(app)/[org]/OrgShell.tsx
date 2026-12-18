@@ -14,6 +14,7 @@ import {
   AssistantIcon,
   Breadcrumbs,
   Sidebar,
+  SidebarCollapseButton,
   ThemeCycleButton,
   SidebarQuota,
   TopBar,
@@ -33,7 +34,7 @@ import { ProjectSwitcher, type SwitcherProject } from "./ProjectSwitcher";
 import { AssistantPanel } from "./AssistantPanel";
 import { UsageChip } from "./UsageChip";
 import dynamic from "next/dynamic";
-import { BookOpen, Home, Megaphone, MessageSquare, PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
+import { BookOpen, Home, Megaphone, MessageSquare, Plus } from "lucide-react";
 import { PullToRefresh, useMedia, type MenuItem } from "@huntloop/ui";
 import { PhoneDock, PhoneHeader } from "./_phone/PhoneShell";
 import { DockActionProvider, type ResolvedDockAction } from "./_phone/dock-action";
@@ -300,7 +301,6 @@ export function OrgShell({
   /* Where this page is, from the same registry. The section is the one the
      sidebar lit, should a page ever sit in two. */
   const trail = trailFor(pathname, activeSection?.id as SectionId | undefined);
-  const compactSwitcher = side === "rail";
 
   /* One account menu, opened from the avatar on wider screens and from
      the dock's Menu sheet on a phone. */
@@ -387,9 +387,10 @@ export function OrgShell({
            * top bar to tell them. What they do need, especially anyone in
            * more than one workspace, is which workspace they are looking
            * at and what it is paying for, so the header states both and
-           * doubles as the switcher. With the panel hidden it is the mark
-           * alone, centred over the rail; the name stays in its accessible
-           * name.
+           * doubles as the switcher. In every state it shows in full: with
+           * the panel hidden it used to be the mark alone squeezed into the
+           * rail's width, which cut it and the project off (owner, 19 Dec
+           * 2026).
            */
           <div className="flex min-w-0 items-center gap-0.5">
             <WorkspaceSwitcher
@@ -397,7 +398,9 @@ export function OrgShell({
               orgName={chrome.orgName}
               planLabel={chrome.planLabel}
               role={access.role}
-              compact={compactSwitcher}
+              /* The full name in every state: with the panel hidden the bar's
+                 left block grows to fit it (TopBar's SIDE). */
+              compact={false}
               hideOnPhone={Boolean(trail && trail.ancestors.length > 0)}
             />
             {projects && projects.list.length > 0 && (
@@ -543,27 +546,20 @@ export function OrgShell({
               <>
                 {/* Day and night, under Settings (owner, 8 Dec). */}
                 <ThemeCycleButton />
-                {/* The account, at the rail's foot where the panel toggle was
-                    (owner, 9 Dec 2026). Its menu holds help and the panel
-                    toggle too; with the panel hidden, resting on a section
-                    still peeks it, with a pin to keep it open. */}
-                <div className="contents max-lg:hidden">
-                  <AccountMenu
-                    {...accountProps}
-                    place="rail"
-                    extra={[
-                      ...help.items,
-                      ...(sectionHasPanel(activeSection)
-                        ? [
-                            {
-                              label: collapsed ? "Show side panel" : "Hide side panel",
-                              icon: collapsed ? PanelLeftOpen : PanelLeftClose,
-                              onSelect: togglePanel,
-                            },
-                          ]
-                        : []),
-                    ]}
+                {/* The panel toggle, back on the rail (owner, 19 Dec 2026).
+                    With the panel hidden, resting on a section still peeks
+                    it, with a pin to keep it open. */}
+                {sectionHasPanel(activeSection) && (
+                  <SidebarCollapseButton
+                    collapsed={collapsed}
+                    onToggle={togglePanel}
+                    className="max-lg:hidden"
                   />
+                )}
+                {/* The account, at the rail's foot (owner, 9 Dec 2026). Its
+                    menu holds help. */}
+                <div className="contents max-lg:hidden">
+                  <AccountMenu {...accountProps} place="rail" extra={help.items} />
                 </div>
               </>
             }

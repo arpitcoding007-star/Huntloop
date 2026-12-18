@@ -30,17 +30,20 @@ describe("TopBar", () => {
     expect(container.querySelector("header")).toBeTruthy();
   });
 
-  it("sizes its left block to the sidebar: both columns, the rail, or its own width", () => {
+  it("sizes its left block to the sidebar with the panel showing, otherwise to its own content", () => {
     const classes = (side: TopBarSide) => {
       const { container, unmount } = render(<TopBar side={side} start={<span>w</span>} />);
       const cls = startBlock(container).className;
       unmount();
       return cls;
     };
-    expect(classes("panel")).toContain("lg:w-[calc(var(--hl-sidebar-rail)_+_var(--hl-sidebar-panel))]");
-    expect(classes("panel")).toContain("lg:border-r");
-    expect(classes("rail")).toContain("lg:w-(--hl-sidebar-rail)");
-    expect(classes("rail")).toContain("lg:border-r");
+    /* 8px short of the sidebar: the floating bar starts 8px in. */
+    expect(classes("panel")).toContain("lg:w-[calc(var(--hl-sidebar-rail)_+_var(--hl-sidebar-panel)_-_0.5rem)]");
+    /* No divider lines in the bar. */
+    expect(classes("panel")).not.toContain("lg:border-r");
+    /* Panel hidden: the rail's 60px cut the workspace and project off, so
+       the block takes its content's width, like Home. */
+    expect(classes("rail")).not.toMatch(/lg:w-|lg:border-r/);
     /* Home has no panel: no fixed width, and no border pretending to continue one. */
     expect(classes("auto")).not.toMatch(/lg:w-|lg:border-r/);
   });

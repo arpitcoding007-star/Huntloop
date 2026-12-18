@@ -40,13 +40,24 @@ export interface TopBarProps {
   className?: string;
 }
 
-/* Width and border from `lg`. Padding sits here too, because `rail` centres
-   a single mark where the others start it 20px in: the mark's centre then
-   falls on the rail's centre line in every state. */
+/* Width and border from `lg`.
+
+   With the panel showing, the block is the sidebar's width, so the
+   location starts where the page does.
+   The floating bar starts 8px in, where the rail does, so the width is 8px
+   short of the sidebar's: the block still ends where the sidebar does.
+
+   Otherwise it is as wide as what is in it, and never narrower. It was the
+   rail's 60px with the panel hidden, and the workspace mark, the project
+   and their switchers do not fit in 60px: they were cut off at both ends
+   (owner, 19 Dec 2026). Nothing in the bar is ever clipped to line up with
+   something below it. */
 const SIDE: Record<TopBarSide, string> = {
   panel:
-    "lg:w-[calc(var(--hl-sidebar-rail)_+_var(--hl-sidebar-panel))] lg:border-r lg:border-line-subtle lg:pl-5",
-  rail: "lg:w-(--hl-sidebar-rail) lg:border-r lg:border-line-subtle lg:justify-center lg:px-0",
+    /* No divider: the width alone lines the location up with the page
+       (owner, 19 Dec 2026: "don't use the lines in between"). */
+    "lg:w-[calc(var(--hl-sidebar-rail)_+_var(--hl-sidebar-panel)_-_0.5rem)] lg:pl-5",
+  rail: "lg:pl-5",
   auto: "lg:pl-5",
 };
 
@@ -74,6 +85,9 @@ export function TopBar({
       data-hl-topbar=""
       className={cn(
         "grid h-(--hl-topbar-h) shrink-0 items-center border-b border-line-subtle bg-toolbar",
+        /* From lg a floating bar: a sheet like the rail and the panel below
+           it, 8px off the window's edges, no hairline (owner, 19 Dec 2026). */
+        "lg:mx-2 lg:mt-2 lg:overflow-hidden lg:rounded-lg lg:border-b-0 lg:bg-slab lg:shadow-slab",
         "grid-cols-[auto_minmax(0,1fr)_auto_auto] md:grid-cols-[auto_minmax(0,1fr)_auto_minmax(max-content,1fr)]",
         className,
       )}

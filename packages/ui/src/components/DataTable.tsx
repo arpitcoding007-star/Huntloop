@@ -176,7 +176,7 @@ export function DataTable<T>({
         >
           <tr className="border-b border-line-subtle @max-2xl:flex @max-2xl:border-0">
             {selectable && (
-              <th scope="col" className="w-9 py-2 pr-1 pl-card @2xl:w-10 @max-2xl:flex @max-2xl:w-auto @max-2xl:items-center @max-2xl:gap-1 @max-2xl:p-0">
+              <th scope="col" className="w-9 py-3 pr-1 pl-card @2xl:w-10 @max-2xl:flex @max-2xl:w-auto @max-2xl:items-center @max-2xl:gap-1 @max-2xl:p-0">
                 {/* The label is the tap target: 32px around the 20px box (the
                     rounded checkbox in tokens.css), pulled back with a
                     negative margin so the row height does not move. A bare
@@ -211,7 +211,7 @@ export function DataTable<T>({
                       : undefined
                   }
                   className={cn(
-                    "px-card py-2 text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase",
+                    "px-card py-3 text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase",
                     col.align === "right" && "text-right",
                     col.align === "center" && "text-center",
                     "@max-2xl:sr-only",
@@ -330,7 +330,10 @@ export function DataTable<T>({
                       key={col.key}
                       data-label={col.mobileLabel ?? (typeof col.header === "string" ? col.header : undefined)}
                       className={cn(
-                        "h-10 px-card text-ui text-fg-secondary",
+                        /* 14px above and below the cell's content: a 40px row
+                           around a 40px avatar tile had none (owner, 19 Dec
+                           2026: "so much less padding from the elements"). */
+                        "h-10 px-card py-3.5 text-ui text-fg-secondary",
                         col.align === "right" && "text-right",
                         col.align === "center" && "text-center",
                         PHONE_CELL,

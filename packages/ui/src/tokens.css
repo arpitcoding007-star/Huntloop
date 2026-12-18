@@ -178,22 +178,25 @@
        lg 20 ─────── + 8  → xl 28   a modal or the slab around cards
        sheet 24                       a bottom sheet's top corners
 
+     A boxy scale, every step close to the next (owner, 19 Dec 2026: "too
+     curvy, make every curve look similar"): 3 / 4 / 6 / 8 / 10 / 12.
+
      Everything in the product takes one of these names; a value typed
      inline is a bug. Below lg the steps tighten (see the phone block).
      `xs` and `sm` are for small marks only: a badge, a kbd, a bar. */
-  --hl-radius-xs: 4px;
-  --hl-radius-sm: 6px;
-  --hl-radius-md: 14px;  /* menus, popovers, wells, inner panels */
-  --hl-radius-lg: 20px;  /* cards */
-  --hl-radius-xl: 28px;  /* modals, drawers, the slab */
-  --hl-radius-2xl: 28px; /* full-bleed marketing figures — same as xl */
-  --hl-radius-sheet: 24px; /* a bottom sheet's top corners */
+  --hl-radius-xs: 3px;
+  --hl-radius-sm: 4px;
+  --hl-radius-md: 8px;   /* menus, popovers, wells, inner panels */
+  --hl-radius-lg: 10px;  /* cards, and the shell's sheets: rail, panel, assistant, top bar */
+  --hl-radius-xl: 12px;  /* modals, drawers */
+  --hl-radius-2xl: 12px; /* full-bleed marketing figures — same as xl */
+  --hl-radius-sheet: 12px; /* a bottom sheet's top corners */
   --hl-radius-full: 9999px;
   /* Buttons, inputs, chips, menu items and icon tiles. One token, so the
      shape of every control is a one-line decision. */
-  --hl-radius-control: 10px;
-  /* A 28px button: 8 keeps the same curve the 10 gives a 32-40px one. */
-  --hl-radius-control-sm: 8px;
+  --hl-radius-control: 6px;
+  /* A 28px button: 5 keeps the same curve the 6 gives a 32-40px one. */
+  --hl-radius-control-sm: 5px;
 
   /* ── Density ─────────────────────────────────────────────────────────── */
   --hl-row-height: 44px;
@@ -360,6 +363,9 @@
   :root {
     --hl-gutter: 1.5rem;
     --hl-page-top: 1.5rem;
+    /* 20 inside cards and table rows on a desktop: at 16 the content sat
+       tight against every edge (owner, 19 Dec 2026). */
+    --hl-inset-card: 1.25rem;
   }
 }
 
@@ -367,9 +373,17 @@
    assistant panel narrow, so a wide window can hold a phone-width page. The
    column is a size container (`@container` on <main>); these step the page's
    spacing back down by the room it actually has. Outside a container (the
-   public site) they never match and the window rules above apply. */
+   public site) they never match and the window rules above apply.
+
+   `.hl-band` is anything outside a page that must line up with its edge,
+   the demo-data note and the setup card above it.
+
+   And back up when the column is wide (the side panel hidden, no
+   assistant): the page has the room, so the work gets a wider margin
+   instead of running to the column's edges (owner, 19 Dec 2026). */
 @container (width < 40rem) {
-  .hl-page {
+  .hl-page,
+  .hl-band {
     --hl-gutter: 0.75rem;
     --hl-page-top: 1rem;
     --hl-page-bottom: 2rem;
@@ -380,9 +394,24 @@
   }
 }
 @container (40rem <= width < 56rem) {
-  .hl-page {
+  .hl-page,
+  .hl-band {
     --hl-gutter: 1.25rem;
     --hl-page-top: 1.25rem;
+  }
+}
+@container (76rem <= width < 100rem) {
+  .hl-page,
+  .hl-band {
+    --hl-gutter: 3rem;
+    --hl-page-top: 2rem;
+  }
+}
+@container (width >= 100rem) {
+  .hl-page,
+  .hl-band {
+    --hl-gutter: 4.5rem;
+    --hl-page-top: 2.5rem;
   }
 }
 
@@ -1756,10 +1785,8 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
     --hl-text-body: 0.9375rem;
     --hl-text-h2: 1rem;
     --hl-gap-head: 0.75rem;
-    /* The same pairs, a step tighter: control 10, md 14, card 16, modal
-       and sheet 24. */
-    --hl-radius-lg: 16px;
-    --hl-radius-xl: 24px;
+    /* One boxy scale at every width (owner, 19 Dec 2026: "too curvy"),
+       so the phone keeps the desktop's steps. */
   }
   [data-theme="dark"] .hl-app {
     --hl-surface: #262626;
