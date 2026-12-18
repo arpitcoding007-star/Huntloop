@@ -1,0 +1,138 @@
+// Mockup only: a minimal, story-led landing page. No illustrations: each act is told by one real piece of
+// the product (a row, a card, a draft), on the same layers and meaning colours as the app
+// (design/interaction-and-depth/SPEC.md). Run from the repo root: node design/mockups/landing/landing-v1.mjs
+import { readFileSync } from "node:fs";
+import { chromium } from "playwright";
+
+const out = "design/mockups/landing/landing-v1";
+const font = `@font-face{font-family:M;src:url(data:font/woff2;base64,${readFileSync("brochure/fonts/geist-latin.woff2").toString("base64")});font-weight:100 900}`;
+
+const T = {
+  dark: { canvas: "#080808", slab: "#151517", card: "#1f1f22", well: "#2a2a2e", fg: "#f4f4f6", soft: "#cfcfd6", muted: "#93939c", faint: "#3a3a40",
+    blue: "#2f6bff", link: "#86a8ff", hot: "#f87171", warm: "#fb923c", watch: "#2dd4bf", good: "#4ade80", ai: "#c4b5fd",
+    slabSh: "inset 0 1px 0 rgba(255,255,255,.05), 0 0 0 1px rgba(255,255,255,.035)", cardSh: "inset 0 1px 0 rgba(255,255,255,.05), 0 20px 40px -24px rgba(0,0,0,.7)", input: "#1f1f22" },
+  light: { canvas: "#d8dce1", slab: "#f4f5f7", card: "#ffffff", well: "#eef0f3", fg: "#121317", soft: "#33353b", muted: "#62646d", faint: "#c9ccd2",
+    blue: "#2f6bff", link: "#1d4fc0", hot: "#ae1b22", warm: "#9a4a06", watch: "#0f766e", good: "#0a6743", ai: "#5b21b6",
+    slabSh: "0 1px 2px rgba(20,28,40,.05), 0 20px 44px -30px rgba(20,28,40,.25)", cardSh: "0 1px 2px rgba(20,28,40,.06), 0 24px 48px -28px rgba(20,28,40,.3)", input: "#ffffff" },
+};
+
+const ico = (d, s = 16, w = 1.8) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = { arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', chev: '<path d="M9 6l6 6-6 6"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>' };
+
+const css = (t) => `${font}*{box-sizing:border-box;margin:0}body{background:${t.canvas};color:${t.fg};font-family:M,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.page{width:1440px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.slab{background:${t.slab};box-shadow:${t.slabSh};border-radius:28px;padding:0 96px;position:relative;overflow:hidden}
+.nav{height:88px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}.logo i{width:14px;height:14px;border-radius:4px;background:${t.blue}}
+.links{display:flex;gap:36px;font-size:14px;color:${t.muted}}
+.btn{height:44px;padding:0 20px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;white-space:nowrap}
+.btn.primary{background:${t.blue};color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn.quiet{background:${t.card};box-shadow:${t.cardSh};color:${t.fg}}
+.btn.sm{height:38px;padding:0 15px;font-size:13.5px}
+h1{font-size:84px;line-height:1.02;letter-spacing:-.045em;font-weight:500}
+h2{font-size:52px;line-height:1.06;letter-spacing:-.035em;font-weight:500}
+.lead{font-size:19px;line-height:1.55;color:${t.muted};max-width:520px}
+.eyebrow{font-size:13.5px;color:${t.muted};font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px}
+.card{background:${t.card};box-shadow:${t.cardSh};border-radius:20px}
+.row{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px 12px 20px;border-radius:14px;background:${t.well}}
+.row .tx{flex:1;display:flex;flex-direction:column;gap:4px}.row b{font-size:15px;font-weight:500}.row span{font-size:13px;color:${t.muted}}
+.score{font-size:17px;font-weight:600;text-align:right;line-height:1.15;font-variant-numeric:tabular-nums}.score small{display:block;font-size:12px;font-weight:500}
+.act{display:grid;grid-template-columns:420px 1fr;gap:96px;align-items:center;padding:140px 0}
+.act .copy p{margin-top:20px}
+.n{font-size:13.5px;color:${t.muted};margin-bottom:22px;font-variant-numeric:tabular-nums}
+.field{height:56px;width:560px;border-radius:16px;background:${t.input};box-shadow:${t.cardSh};display:flex;align-items:center;padding:6px 6px 6px 20px;gap:10px}
+.field span{flex:1;color:${t.muted};font-size:16px}
+.grid{display:grid;gap:7px;justify-content:start}.grid i{width:7px;height:7px;border-radius:50%;background:${t.faint};display:block}
+.big{font-size:96px;font-weight:300;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.cap{font-size:15px;color:${t.muted};margin-top:10px}`;
+
+const nav = (t) => `<div class="nav"><div class="logo"><i></i>Huntloop</div><div class="links"><span>How it works</span><span>Who it's for</span><span>Compare</span><span>Changelog</span></div><div style="display:flex;gap:18px;align-items:center"><span style="font-size:14px;color:${t.muted}">Sign in</span><div class="btn primary sm">Start with your website</div></div></div>`;
+
+// Act 1's picture: the whole market as dots, then the ones that fit, then the six with a reason.
+function funnel(t) {
+  const cols = 50, all = Array.from({ length: 1000 }, () => "<i style=\"width:5px;height:5px\"></i>").join("");
+  const fit = Array.from({ length: 80 }, () => `<i style="width:5px;height:5px;background:${t.muted}"></i>`).join("");
+  const six = [t.hot, t.hot, t.warm, t.warm, t.watch, t.warm].map((c) => `<i style="width:14px;height:14px;background:${c}"></i>`).join("");
+  const col = (dots, style, n, cap, numStyle = "") => `<div style="display:flex;flex-direction:column;justify-content:space-between;height:100%"><div class="grid" style="${style}">${dots}</div><div><div class="big" style="${numStyle}">${n}</div><div class="cap">${cap}</div></div></div>`;
+  return `<div style="display:grid;grid-template-columns:1.6fr 1fr .8fr;gap:64px;height:330px">
+    ${col(all, `grid-template-columns:repeat(${cols},5px);gap:4px`, "1,000", "companies in your market")}
+    ${col(fit, "grid-template-columns:repeat(16,5px);gap:4px", "80", "fit what you sell")}
+    ${col(six, "grid-template-columns:repeat(3,14px);gap:12px", "6", "have a reason this week", "")}
+  </div>`;
+}
+
+function page(th) {
+  const t = T[th];
+  return `<div class="page">
+  <section class="slab">
+    ${nav(t)}
+    <div style="padding:120px 0 72px">
+      <h1>Know who needs you<br>before you reach out.</h1>
+      <p class="lead" style="margin-top:28px">Huntloop finds the companies with a reason to hear from you this week, and shows you why.</p>
+      <div class="field" style="margin-top:44px"><span>yourcompany.com</span><div class="btn primary">Find my first company ${ico(I.arrow, 16, 2)}</div></div>
+      <p style="margin-top:14px;font-size:13px;color:${t.muted}">Free to start. Nothing is sent without you.</p>
+    </div>
+    <div style="padding:24px 0 96px">
+      <div class="eyebrow" style="margin-bottom:12px">This morning</div>
+      <div class="row" style="background:${t.card};box-shadow:${t.cardSh};max-width:760px;min-height:76px;padding:16px 20px 16px 24px">
+        <div class="tx"><b style="font-size:17px">Halden Health</b><span style="color:${t.hot};font-size:14px"><i class="dot"></i>Hot · hired a new CFO, 3 days ago</span></div>
+        <div class="score" style="color:${t.good}">92<small>Strong fit</small></div><span style="color:${t.muted}">${ico(I.chev, 18)}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="slab"><div style="padding:140px 0">
+    <div class="n">01</div>
+    <h2 style="max-width:760px">From everyone<br>to the few with a reason.</h2>
+    <div style="margin-top:96px">${funnel(t)}</div>
+  </div></section>
+
+  <section class="slab"><div class="act">
+    <div class="copy"><div class="n">02</div><h2>Every reason<br>comes with proof.</h2><p class="lead">A fact has a source. A guess says it is one.</p></div>
+    <div class="card" style="padding:32px 34px">
+      <div class="eyebrow"><span style="color:${t.hot}"><i class="dot"></i>Hot</span> · Halden Health</div>
+      <div style="font-size:26px;font-weight:500;letter-spacing:-.01em;margin-top:10px">Hired a new CFO</div>
+      <p style="font-size:15.5px;line-height:1.6;color:${t.soft};margin:12px 0 22px">A new finance lead usually reviews the tools in the first ninety days. <span style="color:${t.ai};font-weight:500;font-size:14px;margin-left:4px"><i class="dot"></i>Inference</span></p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${[["Announced on the company blog", "3 days ago"], ["Job post for a finance team lead", "2 weeks ago"]].map(([a, b]) => `<div class="row" style="min-height:54px"><div class="tx" style="flex-direction:row;justify-content:space-between;align-items:center"><b style="font-size:14.5px;font-weight:400">${a}</b><span><span style="color:${t.good};margin-right:14px"><i class="dot"></i>Fact</span>${b}</span></div><span style="color:${t.muted}">${ico(I.ext, 15)}</span></div>`).join("")}
+      </div>
+    </div>
+  </div></section>
+
+  <section class="slab"><div class="act">
+    <div class="copy"><div class="n">03</div><h2>Nothing goes out<br>without you.</h2><p class="lead">Huntloop writes the first message from the evidence. You decide.</p></div>
+    <div class="card" style="padding:32px 34px">
+      <div class="eyebrow">To Maya Chen, CFO · Halden Health</div>
+      <div style="font-size:17px;font-weight:500;margin-top:14px">Congratulations on the new role</div>
+      <div style="font-size:15.5px;line-height:1.7;color:${t.soft};margin-top:12px">Hi Maya, I saw the announcement last week. New finance leads often start by looking at how the month closes. If that is on your list, I would be glad to show you how we handle it, in fifteen minutes.</div>
+      <div style="display:flex;gap:10px;margin-top:28px;align-items:center"><div class="btn primary">${ico(I.check, 16, 2.2)}Approve and send</div><div class="btn quiet">${ico(I.pen, 15)}Edit</div><span style="margin-left:auto;font-size:13px;color:${t.ai}"><i class="dot"></i>Written from 2 facts</span></div>
+    </div>
+  </div></section>
+
+  <section class="slab"><div style="padding:140px 0">
+    <div class="n">04</div>
+    <h2>Every reply teaches the next one.</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:80px">
+      ${[["Watch", "Signals from the sources you choose"], ["Prove", "Every claim with its source"], ["Approve", "You send, or nothing does"], ["Learn", "What worked moves up the list"]].map(([a, b], i) => `<div class="card" style="padding:26px 26px 30px;${i === 3 ? "" : ""}"><div class="eyebrow">0${i + 1}</div><div style="font-size:24px;font-weight:500;letter-spacing:-.01em;margin-top:44px">${a}</div><div style="font-size:14.5px;color:${t.muted};margin-top:8px;line-height:1.5">${b}</div></div>`).join("")}
+    </div>
+  </div></section>
+
+  <section class="slab"><div style="padding:160px 0 150px;display:flex;flex-direction:column;align-items:center;text-align:center">
+    <h2 style="font-size:64px">Someone needs what you sell<br>this week. Find them first.</h2>
+    <div class="field" style="margin-top:48px"><span>yourcompany.com</span><div class="btn primary">Find my first company ${ico(I.arrow, 16, 2)}</div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;padding:0 0 36px;font-size:13px;color:${t.muted}"><span>© 2026 Huntloop</span><span style="display:flex;gap:28px"><span>Privacy</span><span>Terms</span><span>Changelog</span></span></div>
+  </section>
+  </div>`;
+}
+
+const browser = await chromium.launch();
+for (const th of ["dark", "light"]) {
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await p.setContent(`<!doctype html><html><head><style>${css(T[th])}</style></head><body>${page(th)}</body></html>`);
+  await p.screenshot({ path: `${out}-${th}.png`, fullPage: true });
+  await p.close();
+}
+await browser.close();
+console.log("rendered");

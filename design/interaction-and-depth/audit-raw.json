@@ -1,0 +1,6557 @@
+[
+ {
+  "page": "dashboard",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/dashboard",
+  "axe": [
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "n": 1,
+    "help": "Links must be distinguishable without relying on color",
+    "sample": [
+     {
+      "t": ".mt-2 > .hover\\:underline.text-brand-text",
+      "s": "  The link has insufficient color contrast of 1.49:1 with the surrounding text. (Minimum contrast is 3:1, link text: #aec2ea, surrounding text: #9e9e9e)",
+      "html": "<a class=\"text-brand-text hover:underline\" href=\"/ledgerlinemxex5yy4/assistant/knowledge\">Review or fix it</a>"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Set up sending 75x17",
+    "Brightwater Analytics 876x19",
+    "Summit Health 876x19",
+    "Pioneer Tech 876x19",
+    "Halcyon Cloud 876x19",
+    "Vertex Labs 876x19",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "northwind.example (opens in a new tab) 116x17",
+    "Watch: possible fit, insufficient evidence so far. 62x20",
+    "summithealth.example (opens in a new tab) 134x17",
+    "Dismiss this suggestion 18x18",
+    "Open the queue → 96x17"
+   ],
+   "smallN": 13,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    76
+   ]
+  }
+ },
+ {
+  "page": "needs-you",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/needs-you",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    324
+   ]
+  }
+ },
+ {
+  "page": "opportunities",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/opportunities",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Delete the view Fintech 24x20",
+    "Delete the view Hot this week 24x20",
+    "Select all rows 20x20",
+    "Company 62x16",
+    "Priority 74x16",
+    "Score 41x16",
+    "Why now 63x16",
+    "Select row b034d8f8-5cfd-4355-90f5-16742729c866 16x16",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Score 92 of 100. Exceptional opportunity. high con 29x20",
+    "Select row edc7ee31-e7a4-4655-94f7-f541929a9d55 16x16",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Score 89 of 100. Strong opportunity. high confiden 29x20",
+    "Select row 393f329d-4fab-4e1e-b044-8100de92a34e 16x16"
+   ],
+   "smallN": 26,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "companies",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/companies",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Brightwater Analytics 284x19",
+    "Warm: good fit, reasonable pain, weaker trigger. T 60x20",
+    "1 open 33x17",
+    "Halcyon Cloud 284x19",
+    "Warm: good fit, reasonable pain, weaker trigger. T 60x20",
+    "1 open 33x17",
+    "Northwind Systems 284x19",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "1 open 33x17",
+    "Pioneer Tech 284x19",
+    "Warm: good fit, reasonable pain, weaker trigger. T 60x20",
+    "1 open 33x17",
+    "Summit Health 284x19",
+    "Watch: possible fit, insufficient evidence so far. 62x20"
+   ],
+   "smallN": 19,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "contacts",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 16x16",
+    "Dana Okonkwo 87x19",
+    "Dana Okonkwo 87x19",
+    "Dana Okonkwo 87x19",
+    "Dana Okonkwo 87x19",
+    "Dana Okonkwo 87x19",
+    "Dana Okonkwo 87x19"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker"
+   ],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "contacts/network",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts/network",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "contacts/lists",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts/lists",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Open, then pick it from Views 151x17",
+    "Open, then pick it from Views 151x17"
+   ],
+   "smallN": 3,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "outreach",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/outreach",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    374
+   ]
+  }
+ },
+ {
+  "page": "inbox",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/inbox",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    374
+   ]
+  }
+ },
+ {
+  "page": "pipeline",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/pipeline",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Summit Health 234x19",
+    "Watch: possible fit, insufficient evidence so far. 62x20",
+    "Northwind Systems 234x19",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Vertex Labs 234x19",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Halcyon Cloud 234x19",
+    "Warm: good fit, reasonable pain, weaker trigger. C 60x20",
+    "Pioneer Tech 234x19",
+    "Warm: good fit, reasonable pain, weaker trigger. E 60x20",
+    "Brightwater Analytics 234x19",
+    "Warm: good fit, reasonable pain, weaker trigger. R 60x20"
+   ],
+   "smallN": 13,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    76
+   ]
+  }
+ },
+ {
+  "page": "demand",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/demand",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    324
+   ]
+  }
+ },
+ {
+  "page": "analyze",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/analyze",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    424
+   ]
+  }
+ },
+ {
+  "page": "sources",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/sources",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "competitors",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/competitors",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Ashford Ledger 95x20"
+   ],
+   "smallN": 2,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    324
+   ]
+  }
+ },
+ {
+  "page": "imports",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/imports",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "intelligence",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/intelligence",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    374
+   ]
+  }
+ },
+ {
+  "page": "memory",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/memory",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "learn",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/learn",
+  "axe": [
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "n": 1,
+    "help": "Links must be distinguishable without relying on color",
+    "sample": [
+     {
+      "t": ".mt-section:nth-child(3) > .hover\\:underline.text-brand-text",
+      "s": "  The link has insufficient color contrast of 1.49:1 with the surrounding text. (Minimum contrast is 3:1, link text: #aec2ea, surrounding text: #9e9e9e)",
+      "html": "<a class=\"text-brand-text hover:underline\" href=\"/ledgerlinemxex5yy4/learn/experiments\">Experiments</a>"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "learn/experiments",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/learn/experiments",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "INPUT 20x20"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "analytics",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/analytics",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "performance",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/performance",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Share report → 87x19",
+    "CSV 38x17",
+    "CSV 38x17",
+    "CSV 38x17"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "team",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/team",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "You",
+    "owner",
+    "admin",
+    "member"
+   ],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "exchange",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/exchange",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    324
+   ]
+  }
+ },
+ {
+  "page": "updates",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/updates",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Unread: Vertex Labs is now Hot 710x19",
+    "+ 1 more like this 82x17"
+   ],
+   "smallN": 3,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    304
+   ]
+  }
+ },
+ {
+  "page": "whats-new",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/whats-new",
+  "axe": [
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "n": 1,
+    "help": "Scrollable region must have keyboard access",
+    "sample": [
+     {
+      "t": "#main",
+      "s": "  Element should have focusable content",
+      "html": "<main id=\"main\" tabindex=\"-1\" class=\"hl-deck-scroll @container relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain print:ov"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    374
+   ]
+  }
+ },
+ {
+  "page": "ops",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/ops",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "assistant",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/assistant",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "New 23x17"
+   ],
+   "smallN": 2,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "settings",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/you",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/you",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "Male 1x1",
+    "Female 1x1",
+    "Animated 16x16",
+    "Reduced 16x16",
+    "Still 16x16",
+    "INPUT 16x16",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "INPUT 20x20"
+   ],
+   "smallN": 24,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/visibility",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/visibility",
+  "axe": [
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 2,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "sample": [
+     {
+      "t": ".space-y-2:nth-child(1) > .ml-\\[26px\\].sm\\:grid-cols-2.gap-3 > fieldset > .gap-y-1.gap-x-4.flex-wrap > .gap-1\\.5.inline-flex:nth-child(1) > .accent-\\[var\\(--color-brand\\)\\][type=\"checkbox\"]",
+      "s": "  Target has insufficient size (16px by 16px, should be at least 24px by 24px)",
+      "html": "<input type=\"checkbox\" class=\"size-4 accent-[var(--color-brand)]\" checked=\"\">"
+     },
+     {
+      "t": ".gap-1\\.5.inline-flex:nth-child(5) > .accent-\\[var\\(--color-brand\\)\\][type=\"checkbox\"]",
+      "s": "  Target has insufficient size (16px by 16px, should be at least 24px by 24px)",
+      "html": "<input type=\"checkbox\" class=\"size-4 accent-[var(--color-brand)]\" checked=\"\">"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16"
+   ],
+   "smallN": 27,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/projects",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/projects",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "blue 1x1",
+    "teal 1x1",
+    "green 1x1",
+    "amber 1x1",
+    "red 1x1",
+    "violet 1x1",
+    "slate 1x1"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "· working in it"
+   ],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/product",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/product",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "6 open opportunities → 121x17"
+   ],
+   "smallN": 2,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/icp",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/icp",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/scoring",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/scoring",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/integrations",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/integrations",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/mailboxes",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/mailboxes",
+  "axe": [
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "n": 1,
+    "help": "Links must be distinguishable without relying on color",
+    "sample": [
+     {
+      "t": "a[href$=\"outreach\"]",
+      "s": "  The link has insufficient color contrast of 1.07:1 with the surrounding text. (Minimum contrast is 3:1, link text: #aec2ea, surrounding text: #c8c8c8)",
+      "html": "<a class=\"text-brand-text hover:underline\" href=\"/ledgerlinemxex5yy4/outreach\">Connect a mailbox in Outreach</a>"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/sending",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/sending",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/usage",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/usage",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/privacy",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/privacy",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/activity",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/activity",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Usage & activity 90x19"
+   ],
+   "smallN": 2,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(20, 20, 20)",
+    "ratio": 1.081,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "public: home",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "How it works 77x21",
+    "Why Huntloop 87x21",
+    "Who it's for 69x21",
+    "FAQ 27x21",
+    "Huntloop for founder-led sales 231x24",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x20",
+    "How it works 71x20",
+    "Why Huntloop 80x20",
+    "Who it's for 64x20",
+    "FAQ 25x20",
+    "Compared to a list tool 127x20",
+    "Compared to an AI SDR 133x20",
+    "Founder-led sales 100x20",
+    "Outbound teams 94x20",
+    "Agencies and consultants 141x20"
+   ],
+   "smallN": 18,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace",
+    "Open workspace",
+    "Open workspace"
+   ],
+   "blueText": [
+    "92",
+    "89",
+    "84",
+    "3",
+    "Reason now"
+   ],
+   "pills": [],
+   "edges": [
+    0,
+    56
+   ]
+  }
+ },
+ {
+  "page": "public: find",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/find",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "How it works 77x20",
+    "Why Huntloop 87x20",
+    "Who it's for 69x20",
+    "FAQ 27x20",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19",
+    "Account-based 86x19"
+   ],
+   "smallN": 17,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    304,
+    325
+   ]
+  }
+ },
+ {
+  "page": "public: compare",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "How it works 77x21",
+    "Why Huntloop 87x21",
+    "Who it's for 69x21",
+    "FAQ 27x21",
+    "Huntloop for founder-led sales 231x24",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x20",
+    "How it works 71x20",
+    "Why Huntloop 80x20",
+    "Who it's for 64x20",
+    "FAQ 25x20",
+    "Compared to a list tool 127x20",
+    "Compared to an AI SDR 133x20",
+    "Founder-led sales 100x20",
+    "Outbound teams 94x20",
+    "Agencies and consultants 141x20"
+   ],
+   "smallN": 18,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace",
+    "Open workspace",
+    "Open workspace"
+   ],
+   "blueText": [
+    "92",
+    "89",
+    "84",
+    "3",
+    "Reason now"
+   ],
+   "pills": [],
+   "edges": [
+    0,
+    56
+   ]
+  }
+ },
+ {
+  "page": "public: privacy",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/privacy",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "How it works 77x20",
+    "Why Huntloop 87x20",
+    "Who it's for 69x20",
+    "FAQ 27x20",
+    "Sign in 39x20",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19"
+   ],
+   "smallN": 18,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Create a workspaceSign up"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    364,
+    381
+   ]
+  }
+ },
+ {
+  "page": "public: changelog",
+  "theme": "dark",
+  "view": "desktop",
+  "status": 200,
+  "url": "/changelog",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "How it works 77x20",
+    "Why Huntloop 87x20",
+    "Who it's for 69x20",
+    "FAQ 27x20",
+    "Sign in 39x20",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19"
+   ],
+   "smallN": 18,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Create a workspaceSign up"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    364,
+    453,
+    702
+   ]
+  }
+ },
+ {
+  "page": "dashboard",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/dashboard",
+  "axe": [
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "n": 1,
+    "help": "Links must be distinguishable without relying on color",
+    "sample": [
+     {
+      "t": ".mt-2 > .hover\\:underline.text-brand-text",
+      "s": "  The link has insufficient color contrast of 1.49:1 with the surrounding text. (Minimum contrast is 3:1, link text: #aec2ea, surrounding text: #9e9e9e)",
+      "html": "<a class=\"text-brand-text hover:underline\" href=\"/ledgerlinemxex5yy4/assistant/knowledge\">Review or fix it</a>"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Workspace: Ledgerline. Switch workspace 135x36",
+    "Refresh 36x36",
+    "Sources 32x36",
+    "Hunt now 32x36",
+    "Research a company 186x36",
+    "Set up sending 75x17",
+    "Brightwater Analytics 304x21",
+    "Summit Health 304x21",
+    "Pioneer Tech 304x21",
+    "Halcyon Cloud 304x21",
+    "Vertex Labs 304x21",
+    "Save 49x32",
+    "Not now 67x32",
+    "Don’t ask again 104x32"
+   ],
+   "smallN": 34,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "needs-you",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/needs-you",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Snooze Northwind Systems 32x32",
+    "Review draft 90x32",
+    "Snooze Pioneer Tech 32x32",
+    "Open 64x32",
+    "Log touch 95x32",
+    "Draft 73x32",
+    "Snooze Brightwater Analytics 32x32",
+    "Set next step 90x32",
+    "Log touch 95x32",
+    "Draft 73x32",
+    "Snooze Northwind Systems 32x32",
+    "Open 64x32",
+    "Log touch 95x32",
+    "Draft 73x32"
+   ],
+   "smallN": 19,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "opportunities",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/opportunities",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Research a company 186x36",
+    "Filters 32x32",
+    "Refresh 36x36",
+    "Select all rows 20x20",
+    "Company 62x16",
+    "Priority 74x16",
+    "Score 41x16",
+    "Why now 63x16",
+    "Select row b034d8f8-5cfd-4355-90f5-16742729c866 16x16",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Score 92 of 100. Exceptional opportunity. high con 29x20",
+    "Select row edc7ee31-e7a4-4655-94f7-f541929a9d55 16x16",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Score 89 of 100. Strong opportunity. high confiden 29x20"
+   ],
+   "smallN": 31,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "companies",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/companies",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Add a company 152x36",
+    "Save this view 96x32",
+    "Brightwater Analytics 342x21",
+    "Warm: good fit, reasonable pain, weaker trigger. T 60x20",
+    "1 open 33x17",
+    "Edit Brightwater Analytics 32x32",
+    "Halcyon Cloud 342x21",
+    "Warm: good fit, reasonable pain, weaker trigger. T 60x20",
+    "1 open 33x17",
+    "Edit Halcyon Cloud 32x32",
+    "Northwind Systems 342x21",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "1 open 33x17",
+    "Edit Northwind Systems 32x32"
+   ],
+   "smallN": 31,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "contacts",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 16x16",
+    "Apply 64x36",
+    "Dana Okonkwo 62x43",
+    "Dana Okonkwo 62x43",
+    "Dana Okonkwo 62x43",
+    "Dana Okonkwo 62x43",
+    "Dana Okonkwo 62x43",
+    "Dana Okonkwo 62x43",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 13,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "contacts/network",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts/network",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "contacts/lists",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts/lists",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Create list 95x36",
+    "Open, then pick it from Views 151x17",
+    "Open, then pick it from Views 151x17",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "outreach",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/outreach",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "New campaign 122x32",
+    "Edit 45x32",
+    "Add 77x36",
+    "Connect Gmail 121x32",
+    "Connect Outlook 132x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 10,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "inbox",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/inbox",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Save 49x32",
+    "Not now 67x32",
+    "Don’t ask again 104x32",
+    "Approve 89x32",
+    "Edit 65x32",
+    "Reject 76x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 11,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "pipeline",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/pipeline",
+  "axe": [
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "sample": [
+     {
+      "t": ".bg-watch-surface",
+      "s": "  Target has insufficient size (61.6px by 20px, should be at least 24px by 24px)",
+      "html": "<span tabindex=\"0\" role=\"button\" aria-label=\"Watch: possible fit,...\" aria-expanded=\"false\" class=\"hl-focusable hl-hit ...\">"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Watch: possible fit, insufficient evidence so far. 62x20",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Warm: good fit, reasonable pain, weaker trigger. C 60x20",
+    "Warm: good fit, reasonable pain, weaker trigger. E 60x20",
+    "Warm: good fit, reasonable pain, weaker trigger. R 60x20",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 11,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "demand",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/demand",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Group new statements 198x36",
+    "Name a theme yourself 201x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 7,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "analyze",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/analyze",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Save 49x32",
+    "Not now 67x32",
+    "Don’t ask again 104x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "sources",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/sources",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Scan now 112x36",
+    "Add a source 134x36",
+    "Suggest sources 127x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "competitors",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/competitors",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Add a competitor 164x36",
+    "Ashford Ledger 102x21",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 7,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "imports",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/imports",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Choose a file 134x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 6,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "intelligence",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/intelligence",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "memory",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/memory",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Memory settings 159x36",
+    "Add a document 129x32",
+    "Add a memory 121x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "learn",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/learn",
+  "axe": [
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "n": 1,
+    "help": "Links must be distinguishable without relying on color",
+    "sample": [
+     {
+      "t": ".mt-section:nth-child(3) > .hover\\:underline.text-brand-text",
+      "s": "  The link has insufficient color contrast of 1.49:1 with the surrounding text. (Minimum contrast is 3:1, link text: #aec2ea, surrounding text: #9e9e9e)",
+      "html": "<a class=\"text-brand-text hover:underline\" href=\"/ledgerlinemxex5yy4/learn/experiments\">Experiments</a>"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Run an analysis 149x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 6,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "learn/experiments",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/learn/experiments",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "Save 60x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 10,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "analytics",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/analytics",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "performance",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/performance",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Share report → 101x21",
+    "Summarise this period 139x32",
+    "CSV 38x17",
+    "CSV 38x17",
+    "First channel 107x37",
+    "Source 69x37",
+    "Trigger 72x37",
+    "Priority 72x37",
+    "Owner 69x37",
+    "CSV 38x17",
+    "Set goals 91x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40"
+   ],
+   "smallN": 16,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "Next"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "team",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/team",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Invite 73x32",
+    "Remove Alex Rivera 36x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 7,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "You",
+    "owner",
+    "admin",
+    "member"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "exchange",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/exchange",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "New request 132x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 6,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "updates",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/updates",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Workspace: Ledgerline. Switch workspace 135x36",
+    "All 43x32",
+    "For you 75x32",
+    "Replies & messages 151x32",
+    "Opportunities & signals 175x32",
+    "Exchange 90x32",
+    "Team 62x32",
+    "System 73x32",
+    "Everything 96x32",
+    "Unread 75x32",
+    "Archived 84x32",
+    "Mark all read 92x32",
+    "Unread: Vertex Labs is now Hot 216x21",
+    "Mark read: Vertex Labs is now Hot 28x28"
+   ],
+   "smallN": 21,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "whats-new",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/whats-new",
+  "axe": [
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "n": 1,
+    "help": "Scrollable region must have keyboard access",
+    "sample": [
+     {
+      "t": "#main",
+      "s": "  Element should have focusable content",
+      "html": "<main id=\"main\" tabindex=\"-1\" class=\"hl-deck-scroll @container relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain print:ov"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Workspace: Ledgerline. Switch workspace 135x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 6,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "ops",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/ops",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "assistant",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/assistant",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "New 23x17",
+    "What should I focus on today? 178x32",
+    "Where am I losing deals? 152x32",
+    "Which hot accounts has nobody touched? 237x32",
+    "How did the last 30 days go? 171x32",
+    "Ask 74x36"
+   ],
+   "smallN": 7,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Save changes 139x36",
+    "Save 82x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 7,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/you",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/you",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Save profile 127x36",
+    "Change email 118x36",
+    "Add 55x36",
+    "INPUT 16x16",
+    "Save details 128x36",
+    "Light 32x32",
+    "Dark 32x32",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "Male 1x1",
+    "Female 1x1",
+    "Animated 16x16"
+   ],
+   "smallN": 38,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/visibility",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/visibility",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16"
+   ],
+   "smallN": 37,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/projects",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/projects",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Edit 65x32",
+    "Export 79x32",
+    "blue 1x1",
+    "teal 1x1",
+    "green 1x1",
+    "amber 1x1",
+    "red 1x1",
+    "violet 1x1",
+    "slate 1x1",
+    "Create project 145x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 15,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "· working in it"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/product",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/product",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Add a product 118x32",
+    "6 open opportunities → 121x17",
+    "Remove this product 36x36",
+    "Save changes 139x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 9,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/icp",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/icp",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "1–10 54x32",
+    "11–50 62x32",
+    "51–200 74x32",
+    "201–1000 91x32",
+    "1001–5000 101x32",
+    "5000+ 71x32",
+    "North America 122x32",
+    "Europe 73x32",
+    "United Kingdom 131x32",
+    "APAC 64x32",
+    "Latin America 117x32",
+    "Middle East 102x32",
+    "Africa 66x32",
+    "Global 69x32"
+   ],
+   "smallN": 23,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/scoring",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/scoring",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Write a rule 104x32",
+    "Draft from my ICP 140x32",
+    "Rescore all opportunities 171x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/integrations",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/integrations",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Connect HubSpot 165x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 6,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/mailboxes",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/mailboxes",
+  "axe": [
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "n": 1,
+    "help": "Links must be distinguishable without relying on color",
+    "sample": [
+     {
+      "t": "a[href$=\"outreach\"]",
+      "s": "  The link has insufficient color contrast of 1.07:1 with the surrounding text. (Minimum contrast is 3:1, link text: #aec2ea, surrounding text: #c8c8c8)",
+      "html": "<a class=\"text-brand-text hover:underline\" href=\"/ledgerlinemxex5yy4/outreach\">Connect a mailbox in Outreach</a>"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/sending",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/sending",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/usage",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/usage",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/privacy",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/privacy",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Export everything held 198x36",
+    "Erase permanently 174x36",
+    "Export this workspace 194x36",
+    "Delete workspace 166x36",
+    "Delete my account 171x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 10,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 3,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/activity",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/activity",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "public: home",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Huntloop, back to the top 107x27",
+    "Open menu 36x36",
+    "Open workspace 136x40",
+    "Needs you 103x34",
+    "Evidence 103x34",
+    "Outreach 103x34",
+    "Pause the tour 34x34",
+    "Show Research, stage 2 of 7 14x530",
+    "Show Qualify, stage 3 of 7 14x530",
+    "Show Find contacts, stage 4 of 7 14x530",
+    "Show Reach out, stage 5 of 7 14x530",
+    "Show Track, stage 6 of 7 14x530",
+    "Show Learn, stage 7 of 7 14x530",
+    "Pause the loop 33x33",
+    "Pause the benefits 35x35"
+   ],
+   "smallN": 52,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace",
+    "Open workspace",
+    "Open workspace"
+   ],
+   "blueText": [
+    "92",
+    "89",
+    "84",
+    "3",
+    "Reason now"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "public: find",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/find",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Huntloop home 107x26",
+    "Open menu 36x36",
+    "Open workspace 136x40",
+    "Continue to your request 224x42",
+    "Huntloop home 107x26",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19"
+   ],
+   "smallN": 20,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    16,
+    33
+   ]
+  }
+ },
+ {
+  "page": "public: compare",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Huntloop, back to the top 107x27",
+    "Open menu 36x36",
+    "Open workspace 136x40",
+    "Needs you 103x34",
+    "Evidence 103x34",
+    "Outreach 103x34",
+    "Pause the tour 34x34",
+    "Show Research, stage 2 of 7 14x530",
+    "Show Qualify, stage 3 of 7 14x530",
+    "Show Find contacts, stage 4 of 7 14x530",
+    "Show Reach out, stage 5 of 7 14x530",
+    "Show Track, stage 6 of 7 14x530",
+    "Show Learn, stage 7 of 7 14x530",
+    "Pause the loop 33x33",
+    "Pause the benefits 35x35"
+   ],
+   "smallN": 52,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace",
+    "Open workspace",
+    "Open workspace"
+   ],
+   "blueText": [
+    "92",
+    "89",
+    "84",
+    "3",
+    "Reason now"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "public: privacy",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/privacy",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Huntloop home 107x26",
+    "Open menu 36x36",
+    "Create a workspaceSign up 78x40",
+    "Huntloop home 107x26",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19",
+    "Account-based 86x19"
+   ],
+   "smallN": 19,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Create a workspaceSign up"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    16,
+    33
+   ]
+  }
+ },
+ {
+  "page": "public: changelog",
+  "theme": "dark",
+  "view": "phone",
+  "status": 200,
+  "url": "/changelog",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Huntloop home 107x26",
+    "Open menu 36x36",
+    "Create a workspaceSign up 78x40",
+    "Huntloop home 107x26",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19",
+    "Account-based 86x19"
+   ],
+   "smallN": 19,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Create a workspaceSign up"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    16,
+    105
+   ]
+  }
+ },
+ {
+  "page": "dashboard",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/dashboard",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Set up sending 75x17",
+    "Brightwater Analytics 876x19",
+    "Summit Health 876x19",
+    "Pioneer Tech 876x19",
+    "Halcyon Cloud 876x19",
+    "Vertex Labs 876x19",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "northwind.example (opens in a new tab) 116x17",
+    "Watch: possible fit, insufficient evidence so far. 62x20",
+    "summithealth.example (opens in a new tab) 134x17",
+    "Dismiss this suggestion 18x18",
+    "Open the queue → 96x17"
+   ],
+   "smallN": 13,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Research a company",
+    "Open",
+    "Review draft",
+    "Open",
+    "Set next step"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    76
+   ]
+  }
+ },
+ {
+  "page": "needs-you",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/needs-you",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Review draft",
+    "Open",
+    "Set next step",
+    "Open"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    324
+   ]
+  }
+ },
+ {
+  "page": "opportunities",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/opportunities",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Delete the view Fintech 24x20",
+    "Delete the view Hot this week 24x20",
+    "Select all rows 20x20",
+    "Company 62x16",
+    "Priority 74x16",
+    "Score 41x16",
+    "Why now 63x16",
+    "Select row b034d8f8-5cfd-4355-90f5-16742729c866 16x16",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Score 92 of 100. Exceptional opportunity. high con 29x20",
+    "Select row edc7ee31-e7a4-4655-94f7-f541929a9d55 16x16",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Score 89 of 100. Strong opportunity. high confiden 29x20",
+    "Select row 393f329d-4fab-4e1e-b044-8100de92a34e 16x16"
+   ],
+   "smallN": 26,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Research a company"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "companies",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/companies",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Brightwater Analytics 284x19",
+    "Warm: good fit, reasonable pain, weaker trigger. T 60x20",
+    "1 open 33x17",
+    "Halcyon Cloud 284x19",
+    "Warm: good fit, reasonable pain, weaker trigger. T 60x20",
+    "1 open 33x17",
+    "Northwind Systems 284x19",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "1 open 33x17",
+    "Pioneer Tech 284x19",
+    "Warm: good fit, reasonable pain, weaker trigger. T 60x20",
+    "1 open 33x17",
+    "Summit Health 284x19",
+    "Watch: possible fit, insufficient evidence so far. 62x20"
+   ],
+   "smallN": 19,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Add a company"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "contacts",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 16x16",
+    "Dana Okonkwo 87x19",
+    "Dana Okonkwo 87x19",
+    "Dana Okonkwo 87x19",
+    "Dana Okonkwo 87x19",
+    "Dana Okonkwo 87x19",
+    "Dana Okonkwo 87x19"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker"
+   ],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "contacts/network",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts/network",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Search"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "contacts/lists",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts/lists",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Open, then pick it from Views 151x17",
+    "Open, then pick it from Views 151x17"
+   ],
+   "smallN": 3,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "outreach",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/outreach",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    374
+   ]
+  }
+ },
+ {
+  "page": "inbox",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/inbox",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Approve"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    374
+   ]
+  }
+ },
+ {
+  "page": "pipeline",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/pipeline",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Summit Health 234x19",
+    "Watch: possible fit, insufficient evidence so far. 62x20",
+    "Northwind Systems 234x19",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Vertex Labs 234x19",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Halcyon Cloud 234x19",
+    "Warm: good fit, reasonable pain, weaker trigger. C 60x20",
+    "Pioneer Tech 234x19",
+    "Warm: good fit, reasonable pain, weaker trigger. E 60x20",
+    "Brightwater Analytics 234x19",
+    "Warm: good fit, reasonable pain, weaker trigger. R 60x20"
+   ],
+   "smallN": 13,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    76
+   ]
+  }
+ },
+ {
+  "page": "demand",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/demand",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    324
+   ]
+  }
+ },
+ {
+  "page": "analyze",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/analyze",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Analyze"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    424
+   ]
+  }
+ },
+ {
+  "page": "sources",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/sources",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Add a source"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "competitors",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/competitors",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Ashford Ledger 95x20"
+   ],
+   "smallN": 2,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Add a competitor"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    324
+   ]
+  }
+ },
+ {
+  "page": "imports",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/imports",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "intelligence",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/intelligence",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    374
+   ]
+  }
+ },
+ {
+  "page": "memory",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/memory",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "learn",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/learn",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Run an analysis"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "learn/experiments",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/learn/experiments",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "INPUT 20x20"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "analytics",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/analytics",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "performance",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/performance",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Share report → 87x19",
+    "CSV 38x17",
+    "CSV 38x17",
+    "CSV 38x17"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "team",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/team",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "You",
+    "owner",
+    "admin",
+    "member"
+   ],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "exchange",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/exchange",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "New request"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    324
+   ]
+  }
+ },
+ {
+  "page": "updates",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/updates",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Unread: Vertex Labs is now Hot 710x19",
+    "+ 1 more like this 82x17"
+   ],
+   "smallN": 3,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    304
+   ]
+  }
+ },
+ {
+  "page": "whats-new",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/whats-new",
+  "axe": [
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "n": 1,
+    "help": "Scrollable region must have keyboard access",
+    "sample": [
+     {
+      "t": "#main",
+      "s": "  Element should have focusable content",
+      "html": "<main id=\"main\" tabindex=\"-1\" class=\"hl-deck-scroll @container relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain print:ov"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    374
+   ]
+  }
+ },
+ {
+  "page": "ops",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/ops",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "assistant",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/assistant",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "New 23x17"
+   ],
+   "smallN": 2,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    316
+   ]
+  }
+ },
+ {
+  "page": "settings",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Save changes",
+    "Save"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/you",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/you",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "Male 1x1",
+    "Female 1x1",
+    "Animated 16x16",
+    "Reduced 16x16",
+    "Still 16x16",
+    "INPUT 16x16",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "INPUT 20x20"
+   ],
+   "smallN": 24,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Save profile",
+    "Save details",
+    "Set up an authenticator app",
+    "Save",
+    "Save"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/visibility",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/visibility",
+  "axe": [
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 2,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "sample": [
+     {
+      "t": ".space-y-2:nth-child(1) > .ml-\\[26px\\].sm\\:grid-cols-2.gap-3 > fieldset > .gap-y-1.gap-x-4.flex-wrap > .gap-1\\.5.inline-flex:nth-child(1) > .accent-\\[var\\(--color-brand\\)\\][type=\"checkbox\"]",
+      "s": "  Target has insufficient size (16px by 16px, should be at least 24px by 24px)",
+      "html": "<input type=\"checkbox\" class=\"size-4 accent-[var(--color-brand)]\" checked=\"\">"
+     },
+     {
+      "t": ".gap-1\\.5.inline-flex:nth-child(5) > .accent-\\[var\\(--color-brand\\)\\][type=\"checkbox\"]",
+      "s": "  Target has insufficient size (16px by 16px, should be at least 24px by 24px)",
+      "html": "<input type=\"checkbox\" class=\"size-4 accent-[var(--color-brand)]\" checked=\"\">"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16"
+   ],
+   "smallN": 27,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/projects",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/projects",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "blue 1x1",
+    "teal 1x1",
+    "green 1x1",
+    "amber 1x1",
+    "red 1x1",
+    "violet 1x1",
+    "slate 1x1"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "· working in it"
+   ],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/product",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/product",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "6 open opportunities → 121x17"
+   ],
+   "smallN": 2,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Save changes"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/icp",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/icp",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [
+    "Save changes"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/scoring",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/scoring",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/integrations",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/integrations",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/mailboxes",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/mailboxes",
+  "axe": [
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "n": 1,
+    "help": "Links must be distinguishable without relying on color",
+    "sample": [
+     {
+      "t": "a[href$=\"outreach\"]",
+      "s": "  The link has insufficient color contrast of 1.48:1 with the surrounding text. (Minimum contrast is 3:1, link text: #1d4fc0, surrounding text: #3a3f46)",
+      "html": "<a class=\"text-brand-text hover:underline\" href=\"/ledgerlinemxex5yy4/outreach\">Connect a mailbox in Outreach</a>"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/sending",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/sending",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/usage",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/usage",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/privacy",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/privacy",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1"
+   ],
+   "smallN": 1,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "settings/activity",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/activity",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Usage & activity 90x19"
+   ],
+   "smallN": 2,
+   "overflowX": 0,
+   "slab": {
+    "slab": "rgb(28, 28, 28)",
+    "under": "rgb(223, 227, 231)",
+    "ratio": 13.211,
+    "shadow": true
+   },
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    434
+   ]
+  }
+ },
+ {
+  "page": "public: home",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "How it works 77x21",
+    "Why Huntloop 87x21",
+    "Who it's for 69x21",
+    "FAQ 27x21",
+    "Huntloop for founder-led sales 231x24",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x20",
+    "How it works 71x20",
+    "Why Huntloop 80x20",
+    "Who it's for 64x20",
+    "FAQ 25x20",
+    "Compared to a list tool 127x20",
+    "Compared to an AI SDR 133x20",
+    "Founder-led sales 100x20",
+    "Outbound teams 94x20",
+    "Agencies and consultants 141x20"
+   ],
+   "smallN": 18,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace",
+    "Open workspace",
+    "Open workspace"
+   ],
+   "blueText": [
+    "92",
+    "89",
+    "84",
+    "3",
+    "Reason now"
+   ],
+   "pills": [],
+   "edges": [
+    0,
+    56
+   ]
+  }
+ },
+ {
+  "page": "public: find",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/find",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "How it works 77x20",
+    "Why Huntloop 87x20",
+    "Who it's for 69x20",
+    "FAQ 27x20",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19",
+    "Account-based 86x19"
+   ],
+   "smallN": 17,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    304,
+    325
+   ]
+  }
+ },
+ {
+  "page": "public: compare",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "How it works 77x21",
+    "Why Huntloop 87x21",
+    "Who it's for 69x21",
+    "FAQ 27x21",
+    "Huntloop for founder-led sales 231x24",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x20",
+    "How it works 71x20",
+    "Why Huntloop 80x20",
+    "Who it's for 64x20",
+    "FAQ 25x20",
+    "Compared to a list tool 127x20",
+    "Compared to an AI SDR 133x20",
+    "Founder-led sales 100x20",
+    "Outbound teams 94x20",
+    "Agencies and consultants 141x20"
+   ],
+   "smallN": 18,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace",
+    "Open workspace",
+    "Open workspace"
+   ],
+   "blueText": [
+    "92",
+    "89",
+    "84",
+    "3",
+    "Reason now"
+   ],
+   "pills": [],
+   "edges": [
+    0,
+    56
+   ]
+  }
+ },
+ {
+  "page": "public: privacy",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/privacy",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "How it works 77x20",
+    "Why Huntloop 87x20",
+    "Who it's for 69x20",
+    "FAQ 27x20",
+    "Sign in 39x20",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19"
+   ],
+   "smallN": 18,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Create a workspaceSign up"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    364,
+    381
+   ]
+  }
+ },
+ {
+  "page": "public: changelog",
+  "theme": "light",
+  "view": "desktop",
+  "status": 200,
+  "url": "/changelog",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "How it works 77x20",
+    "Why Huntloop 87x20",
+    "Who it's for 69x20",
+    "FAQ 27x20",
+    "Sign in 39x20",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19"
+   ],
+   "smallN": 18,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Create a workspaceSign up"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    364,
+    453,
+    702
+   ]
+  }
+ },
+ {
+  "page": "dashboard",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/dashboard",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Workspace: Ledgerline. Switch workspace 135x36",
+    "Refresh 36x36",
+    "Sources 32x36",
+    "Hunt now 32x36",
+    "Research a company 186x36",
+    "Set up sending 75x17",
+    "Brightwater Analytics 304x21",
+    "Summit Health 304x21",
+    "Pioneer Tech 304x21",
+    "Halcyon Cloud 304x21",
+    "Vertex Labs 304x21",
+    "Save 49x32",
+    "Not now 67x32",
+    "Don’t ask again 104x32"
+   ],
+   "smallN": 34,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Research a company",
+    "Open"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "needs-you",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/needs-you",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Snooze Northwind Systems 32x32",
+    "Review draft 90x32",
+    "Snooze Pioneer Tech 32x32",
+    "Open 64x32",
+    "Log touch 95x32",
+    "Draft 73x32",
+    "Snooze Brightwater Analytics 32x32",
+    "Set next step 90x32",
+    "Log touch 95x32",
+    "Draft 73x32",
+    "Snooze Northwind Systems 32x32",
+    "Open 64x32",
+    "Log touch 95x32",
+    "Draft 73x32"
+   ],
+   "smallN": 19,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Review draft",
+    "Open",
+    "Set next step",
+    "Open"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "opportunities",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/opportunities",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Research a company 186x36",
+    "Filters 32x32",
+    "Refresh 36x36",
+    "Select all rows 20x20",
+    "Company 62x16",
+    "Priority 74x16",
+    "Score 41x16",
+    "Why now 63x16",
+    "Select row b034d8f8-5cfd-4355-90f5-16742729c866 16x16",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Score 92 of 100. Exceptional opportunity. high con 29x20",
+    "Select row edc7ee31-e7a4-4655-94f7-f541929a9d55 16x16",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Score 89 of 100. Strong opportunity. high confiden 29x20"
+   ],
+   "smallN": 31,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Research a company"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "companies",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/companies",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Add a company 152x36",
+    "Save this view 96x32",
+    "Brightwater Analytics 342x21",
+    "Warm: good fit, reasonable pain, weaker trigger. T 60x20",
+    "1 open 33x17",
+    "Edit Brightwater Analytics 32x32",
+    "Halcyon Cloud 342x21",
+    "Warm: good fit, reasonable pain, weaker trigger. T 60x20",
+    "1 open 33x17",
+    "Edit Halcyon Cloud 32x32",
+    "Northwind Systems 342x21",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "1 open 33x17",
+    "Edit Northwind Systems 32x32"
+   ],
+   "smallN": 31,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Add a company"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "contacts",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 16x16",
+    "Apply 64x36",
+    "Dana Okonkwo 62x43",
+    "Dana Okonkwo 62x43",
+    "Dana Okonkwo 62x43",
+    "Dana Okonkwo 62x43",
+    "Dana Okonkwo 62x43",
+    "Dana Okonkwo 62x43",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 13,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker",
+    "Decision maker"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "contacts/network",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts/network",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Search"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "contacts/lists",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/contacts/lists",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Create list 95x36",
+    "Open, then pick it from Views 151x17",
+    "Open, then pick it from Views 151x17",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "outreach",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/outreach",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "New campaign 122x32",
+    "Edit 45x32",
+    "Add 77x36",
+    "Connect Gmail 121x32",
+    "Connect Outlook 132x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 10,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "inbox",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/inbox",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Save 49x32",
+    "Not now 67x32",
+    "Don’t ask again 104x32",
+    "Approve 89x32",
+    "Edit 65x32",
+    "Reject 76x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 11,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Approve"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "pipeline",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/pipeline",
+  "axe": [
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "sample": [
+     {
+      "t": ".bg-watch-surface",
+      "s": "  Target has insufficient size (61.6px by 20px, should be at least 24px by 24px)",
+      "html": "<span tabindex=\"0\" role=\"button\" aria-label=\"Watch: possible fit,...\" aria-expanded=\"false\" class=\"hl-focusable hl-hit ...\">"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Watch: possible fit, insufficient evidence so far. 62x20",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Hot: strong fit, strong pain, strong recent trigge 48x20",
+    "Warm: good fit, reasonable pain, weaker trigger. C 60x20",
+    "Warm: good fit, reasonable pain, weaker trigger. E 60x20",
+    "Warm: good fit, reasonable pain, weaker trigger. R 60x20",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 11,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "demand",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/demand",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Group new statements 198x36",
+    "Name a theme yourself 201x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 7,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "analyze",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/analyze",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Save 49x32",
+    "Not now 67x32",
+    "Don’t ask again 104x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Analyze"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "sources",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/sources",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Scan now 112x36",
+    "Add a source 134x36",
+    "Suggest sources 127x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Add a source"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "competitors",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/competitors",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Add a competitor 164x36",
+    "Ashford Ledger 102x21",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 7,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Add a competitor"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "imports",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/imports",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Choose a file 134x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 6,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "intelligence",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/intelligence",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "memory",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/memory",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Memory settings 159x36",
+    "Add a document 129x32",
+    "Add a memory 121x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "learn",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/learn",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Run an analysis 149x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 6,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Run an analysis"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "learn/experiments",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/learn/experiments",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "INPUT 20x20",
+    "Save 60x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 10,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 4,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "analytics",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/analytics",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "performance",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/performance",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Share report → 101x21",
+    "Summarise this period 139x32",
+    "CSV 38x17",
+    "CSV 38x17",
+    "First channel 107x37",
+    "Source 69x37",
+    "Trigger 72x37",
+    "Priority 72x37",
+    "Owner 69x37",
+    "CSV 38x17",
+    "Set goals 91x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40"
+   ],
+   "smallN": 16,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "Next"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "team",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/team",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Invite 73x32",
+    "Remove Alex Rivera 36x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 7,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "You",
+    "owner",
+    "admin",
+    "member"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "exchange",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/exchange",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "New request 132x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 6,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "New request"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "updates",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/updates",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Workspace: Ledgerline. Switch workspace 135x36",
+    "All 43x32",
+    "For you 75x32",
+    "Replies & messages 151x32",
+    "Opportunities & signals 175x32",
+    "Exchange 90x32",
+    "Team 62x32",
+    "System 73x32",
+    "Everything 96x32",
+    "Unread 75x32",
+    "Archived 84x32",
+    "Mark all read 92x32",
+    "Unread: Vertex Labs is now Hot 216x21",
+    "Mark read: Vertex Labs is now Hot 28x28"
+   ],
+   "smallN": 21,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "whats-new",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/whats-new",
+  "axe": [
+   {
+    "id": "scrollable-region-focusable",
+    "impact": "serious",
+    "n": 1,
+    "help": "Scrollable region must have keyboard access",
+    "sample": [
+     {
+      "t": "#main",
+      "s": "  Element should have focusable content",
+      "html": "<main id=\"main\" tabindex=\"-1\" class=\"hl-deck-scroll @container relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain print:ov"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Workspace: Ledgerline. Switch workspace 135x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 6,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "ops",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/ops",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "assistant",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/assistant",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "New 23x17",
+    "What should I focus on today? 178x32",
+    "Where am I losing deals? 152x32",
+    "Which hot accounts has nobody touched? 237x32",
+    "How did the last 30 days go? 171x32",
+    "Ask 74x36"
+   ],
+   "smallN": 7,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Save changes 139x36",
+    "Save 82x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 7,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Save changes",
+    "Save"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/you",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/you",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Save profile 127x36",
+    "Change email 118x36",
+    "Add 55x36",
+    "INPUT 16x16",
+    "Save details 128x36",
+    "Light 32x32",
+    "Dark 32x32",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "Male 1x1",
+    "Female 1x1",
+    "Animated 16x16"
+   ],
+   "smallN": 38,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Save profile",
+    "Save details",
+    "Set up an authenticator app",
+    "Save",
+    "Save"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/visibility",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/visibility",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16",
+    "INPUT 16x16"
+   ],
+   "smallN": 37,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/projects",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/projects",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Edit 65x32",
+    "Export 79x32",
+    "blue 1x1",
+    "teal 1x1",
+    "green 1x1",
+    "amber 1x1",
+    "red 1x1",
+    "violet 1x1",
+    "slate 1x1",
+    "Create project 145x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 15,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [
+    "· working in it"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/product",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/product",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Add a product 118x32",
+    "6 open opportunities → 121x17",
+    "Remove this product 36x36",
+    "Save changes 139x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 9,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Save changes"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/icp",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/icp",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "1–10 54x32",
+    "11–50 62x32",
+    "51–200 74x32",
+    "201–1000 91x32",
+    "1001–5000 101x32",
+    "5000+ 71x32",
+    "North America 122x32",
+    "Europe 73x32",
+    "United Kingdom 131x32",
+    "APAC 64x32",
+    "Latin America 117x32",
+    "Middle East 102x32",
+    "Africa 66x32",
+    "Global 69x32"
+   ],
+   "smallN": 23,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 1,
+   "primaries": [
+    "Save changes"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/scoring",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/scoring",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Write a rule 104x32",
+    "Draft from my ICP 140x32",
+    "Rescore all opportunities 171x32",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 8,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/integrations",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/integrations",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Connect HubSpot 165x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 6,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/mailboxes",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/mailboxes",
+  "axe": [
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "n": 1,
+    "help": "Links must be distinguishable without relying on color",
+    "sample": [
+     {
+      "t": "a[href$=\"outreach\"]",
+      "s": "  The link has insufficient color contrast of 1.48:1 with the surrounding text. (Minimum contrast is 3:1, link text: #1d4fc0, surrounding text: #3a3f46)",
+      "html": "<a class=\"text-brand-text hover:underline\" href=\"/ledgerlinemxex5yy4/outreach\">Connect a mailbox in Outreach</a>"
+     }
+    ]
+   }
+  ],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/sending",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/sending",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/usage",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/usage",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/privacy",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/privacy",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Export everything held 198x36",
+    "Erase permanently 174x36",
+    "Export this workspace 194x36",
+    "Delete workspace 166x36",
+    "Delete my account 171x36",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 10,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 3,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "settings/activity",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/ledgerlinemxex5yy4/settings/activity",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Skip to content 1x1",
+    "Home 73x40",
+    "Discover 73x40",
+    "Outreach, 4 waiting 73x40",
+    "Menu 73x40"
+   ],
+   "smallN": 5,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "public: home",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Huntloop, back to the top 107x27",
+    "Open menu 36x36",
+    "Open workspace 136x40",
+    "Needs you 103x34",
+    "Evidence 103x34",
+    "Outreach 103x34",
+    "Pause the tour 34x34",
+    "Show Research, stage 2 of 7 14x530",
+    "Show Qualify, stage 3 of 7 14x530",
+    "Show Find contacts, stage 4 of 7 14x530",
+    "Show Reach out, stage 5 of 7 14x530",
+    "Show Track, stage 6 of 7 14x530",
+    "Show Learn, stage 7 of 7 14x530",
+    "Pause the loop 33x33",
+    "Pause the benefits 35x35"
+   ],
+   "smallN": 52,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace",
+    "Open workspace",
+    "Open workspace"
+   ],
+   "blueText": [
+    "92",
+    "89",
+    "84",
+    "3",
+    "Reason now"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "public: find",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/find",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Huntloop home 107x26",
+    "Open menu 36x36",
+    "Open workspace 136x40",
+    "Continue to your request 224x42",
+    "Huntloop home 107x26",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19"
+   ],
+   "smallN": 20,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    16,
+    33
+   ]
+  }
+ },
+ {
+  "page": "public: compare",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Huntloop, back to the top 107x27",
+    "Open menu 36x36",
+    "Open workspace 136x40",
+    "Needs you 103x34",
+    "Evidence 103x34",
+    "Outreach 103x34",
+    "Pause the tour 34x34",
+    "Show Research, stage 2 of 7 14x530",
+    "Show Qualify, stage 3 of 7 14x530",
+    "Show Find contacts, stage 4 of 7 14x530",
+    "Show Reach out, stage 5 of 7 14x530",
+    "Show Track, stage 6 of 7 14x530",
+    "Show Learn, stage 7 of 7 14x530",
+    "Pause the loop 33x33",
+    "Pause the benefits 35x35"
+   ],
+   "smallN": 52,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Open workspace",
+    "Open workspace",
+    "Open workspace"
+   ],
+   "blueText": [
+    "92",
+    "89",
+    "84",
+    "3",
+    "Reason now"
+   ],
+   "pills": [],
+   "edges": [
+    0
+   ]
+  }
+ },
+ {
+  "page": "public: privacy",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/privacy",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Huntloop home 107x26",
+    "Open menu 36x36",
+    "Create a workspaceSign up 78x40",
+    "Huntloop home 107x26",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19",
+    "Account-based 86x19"
+   ],
+   "smallN": 19,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Create a workspaceSign up"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    16,
+    33
+   ]
+  }
+ },
+ {
+  "page": "public: changelog",
+  "theme": "light",
+  "view": "phone",
+  "status": 200,
+  "url": "/changelog",
+  "axe": [],
+  "custom": {
+   "fake": [],
+   "fakeN": 0,
+   "small": [
+    "Huntloop home 107x26",
+    "Open menu 36x36",
+    "Create a workspaceSign up 78x40",
+    "Huntloop home 107x26",
+    "See what’s new in Huntloopv0.14.0 · Changelog ↗ 299x19",
+    "How it works 71x19",
+    "Why Huntloop 80x19",
+    "Who it's for 64x19",
+    "FAQ 25x19",
+    "Compared to a list tool 127x19",
+    "Compared to an AI SDR 133x19",
+    "Founder-led sales 100x19",
+    "Outbound teams 94x19",
+    "Agencies and consultants 141x19",
+    "Account-based 86x19"
+   ],
+   "smallN": 19,
+   "overflowX": 0,
+   "slab": null,
+   "flatLayers": 0,
+   "primaries": [
+    "Create a workspaceSign up"
+   ],
+   "blueText": [],
+   "pills": [],
+   "edges": [
+    16,
+    105
+   ]
+  }
+ }
+]
