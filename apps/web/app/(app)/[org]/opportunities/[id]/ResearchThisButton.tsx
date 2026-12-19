@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button, FormMessage } from "@huntloop/ui";
 import { RefreshCw } from "lucide-react";
 import { askResearchAction } from "./brief-actions";
+import { trackLoop } from "../../../../../lib/loop/bus";
 
 export function ResearchThisButton({
   org,
@@ -29,7 +30,7 @@ export function ResearchThisButton({
           disabled={pending || queued}
           onClick={() =>
             start(async () => {
-              const res = await askResearchAction(org, opportunityId);
+              const res = await trackLoop("researching", askResearchAction(org, opportunityId), (r) => (r.ok ? "queued" : "error"));
               setResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
             })
           }

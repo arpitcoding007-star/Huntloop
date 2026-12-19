@@ -450,7 +450,8 @@ export interface StorageRow {
  * Browser storage that is not a cookie. The ePrivacy rule on device storage
  * (Article 5(3)) covers these too, so they are disclosed the same way. Every
  * one remembers a layout choice the person made, never anything about them,
- * and none is read by a server.
+ * and none is read by a server, except Loop's appearance, which is also
+ * saved to the person's own account so it follows them to other devices.
  */
 export const DEVICE_STORAGE: StorageRow[] = [
   { key: "hl:assistant-width", kind: "localStorage", purpose: "The width you dragged the assistant panel to" },
@@ -458,7 +459,8 @@ export const DEVICE_STORAGE: StorageRow[] = [
   { key: "hl:assistant-open", kind: "localStorage", purpose: "Whether the assistant panel was open" },
   { key: "hl:sidebar-panel", kind: "localStorage", purpose: "Whether the sidebar was collapsed" },
   { key: "Dismissed dashboard cards", kind: "localStorage", purpose: "That you closed a tip card, so it stays closed" },
-  { key: "hl:companion-tip:*", kind: "sessionStorage", purpose: "That a page's one-line tip was shown this session" },
+  { key: "hl:loop", kind: "localStorage", purpose: "How Loop, the mascot, appears (full, reduced, paused, static or hidden), its corner and tips. Also kept with your account so it follows you to other devices" },
+  { key: "hl:loop-tip:*", kind: "sessionStorage", purpose: "That a page's one-line tip was shown this session" },
   { key: "Onboarding progress", kind: "sessionStorage", purpose: "How far through setup you got, for the progress bar" },
 ];
 

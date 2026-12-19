@@ -36,6 +36,7 @@ import { archiveOpportunitiesAction, enrollOpportunitiesAction } from "./actions
 import { RefreshButton } from "../RefreshButton";
 import { countKinds } from "../../../../lib/pictures/evidence";
 import { useRememberList } from "../../../../lib/record-pager";
+import { LoopArt } from "../../../_components/loop/LoopArt";
 
 /**
  * The opportunity list.
@@ -677,6 +678,7 @@ export function OpportunityTable({
         rowTitle={(o) => o.company}
         empty={
           <EmptyState
+            art={<LoopArt kind={filtered ? "noResults" : "empty"} />}
             preview={filtered ? undefined : "list"}
             className="border-0 bg-transparent"
             title={

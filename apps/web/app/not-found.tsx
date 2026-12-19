@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EmptyState } from "@huntloop/ui";
 import { SearchX } from "lucide-react";
+import { LoopArt } from "./_components/loop/LoopArt";
 
 /**
  * The 404.
@@ -24,6 +25,7 @@ export default function NotFound() {
           top-level heading for screen-reader navigation. */}
       <h1 className="sr-only">Page not found</h1>
       <EmptyState
+        art={<LoopArt kind="noResults" />}
         icon={SearchX}
         title="Not found"
         description="There is nothing at this address."

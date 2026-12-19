@@ -13,6 +13,7 @@ import { listCampaignTargets } from "../../../../lib/data/outreach";
 import { getDepth, getWaiting } from "../../../../lib/data/waiting";
 import { NotAMatch } from "./NotAMatch";
 import { WaitingList } from "./WaitingList";
+import { LoopArt } from "../../../_components/loop/LoopArt";
 
 /**
  * Discover → Matches: the few companies to start with, for this project.
@@ -85,6 +86,7 @@ export default async function MatchesPage({ params }: { params: Promise<{ org: s
 
         {matches.length === 0 && waiting.companies.length > 0 ? null : matches.length === 0 ? (
           <EmptyState
+            art={<LoopArt />}
             preview="cards"
             icon={Handshake}
             title="No matches yet"

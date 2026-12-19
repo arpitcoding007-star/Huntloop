@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
 import { ErrorState } from "@huntloop/ui";
+import { LoopArt } from "../../_components/loop/LoopArt";
 
 /**
  * Error boundary for a workspace screen.
@@ -32,6 +33,7 @@ export default function WorkspaceError({
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 py-12">
       <ErrorState
+        art={<LoopArt kind="error" />}
         description="This screen failed to load. Nothing was changed."
         detail={error.digest ? `Reference: ${error.digest}` : undefined}
         onRetry={reset}

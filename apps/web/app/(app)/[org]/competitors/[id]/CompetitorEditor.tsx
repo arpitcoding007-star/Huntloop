@@ -23,6 +23,7 @@ import {
   updateCompetitorAction,
 } from "../actions";
 import { TIER_LABEL } from "../CompetitorList";
+import { trackLoop } from "../../../../../lib/loop/bus";
 
 type Result = { ok: true; message?: string } | { ok: false; error: string } | null;
 
@@ -84,7 +85,7 @@ export function CompetitorEditor({
               variant="neutral"
               icon={RefreshCw}
               disabled={pending || demo || !competitor.domain || Boolean(competitor.researchRequestedAt)}
-              onClick={() => run(() => requestCompetitorResearchAction(org, competitor.id))}
+              onClick={() => run(() => trackLoop("researching", requestCompetitorResearchAction(org, competitor.id), (r) => (r.ok ? "queued" : "error")))}
             >
               {competitor.lastResearchedAt ? "Research again" : "Research"}
             </Button>

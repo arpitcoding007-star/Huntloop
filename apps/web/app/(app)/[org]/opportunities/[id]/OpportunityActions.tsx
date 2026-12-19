@@ -9,6 +9,7 @@ import { assignOpportunityAction } from "../../team/actions";
 import { enrollOpportunitiesAction } from "../actions";
 import { overridePriorityAction, requestCrmPushAction } from "./actions";
 import { disqualifyAction } from "./activity-actions";
+import { trackLoop } from "../../../../../lib/loop/bus";
 
 /**
  * The three things a person does from this page: give it an owner, put it into
@@ -140,7 +141,7 @@ export function OpportunityActions({
           disabled={pushing}
           onClick={() =>
             startPush(async () => {
-              const outcome = await requestCrmPushAction(org, opportunityId);
+              const outcome = await trackLoop("addingToCrm", requestCrmPushAction(org, opportunityId), (r) => (r.ok ? "queued" : "error"));
               setResult(outcome.ok ? { ok: true, message: outcome.message } : outcome);
             })
           }

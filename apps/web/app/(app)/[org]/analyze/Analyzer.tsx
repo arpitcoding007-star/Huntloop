@@ -31,6 +31,7 @@ import {
   type AnalyzeState,
   type WhyNowState,
 } from "./actions";
+import { trackLoop } from "../../../../lib/loop/bus";
 
 /**
  * §17 — paste a company URL, get a verdict.
@@ -141,7 +142,7 @@ export function Analyzer({
        "Acme saved" under a fresh analysis of somebody else. */
     setSaved(null);
     startTransition(async () => {
-      const next = await analyzeUrlAction(org, target);
+      const next = await trackLoop("researching", analyzeUrlAction(org, target), (n) => (n.result ? "done" : "error"));
       setState(next);
       // A failed run returns to the input state rather than to a demo verdict.
       // Substituting the worked example here would put an invented assessment

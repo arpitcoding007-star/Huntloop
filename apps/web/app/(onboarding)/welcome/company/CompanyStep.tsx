@@ -32,6 +32,7 @@ import {
 import { JoinExisting } from "./JoinExisting";
 import { advanceStep, quickStart } from "../actions";
 import type { DiscoverableWorkspace } from "../../../../lib/data/directory";
+import { trackLoop } from "../../../../lib/loop/bus";
 
 /**
  * §8 — the first real input is a company website, and Huntloop researches it.
@@ -155,7 +156,7 @@ export function CompanyStep({
     setPhase("researching");
     setState({});
     startTransition(async () => {
-      const next = await researchCompanyAction(url, workspace);
+      const next = await trackLoop("researching", researchCompanyAction(url, workspace), (n) => (n.result ? "done" : "error"));
       setState(next);
       if (next.result) {
         setFindings(next.result.understanding.findings as Finding[]);

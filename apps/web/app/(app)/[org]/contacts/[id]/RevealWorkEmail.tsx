@@ -5,6 +5,7 @@ import { MailSearch } from "lucide-react";
 import { Button, FormMessage } from "@huntloop/ui";
 import { SOURCE_CLASS_LABEL, type RevealResult } from "@huntloop/db/consent";
 import { revealWorkEmailAction } from "./actions";
+import { trackLoop } from "../../../../../lib/loop/bus";
 
 type Result = { ok: true; message?: string } | { ok: false; error: string } | null;
 
@@ -27,7 +28,10 @@ export function RevealWorkEmail({ org, personId, pending: initiallyPending }: { 
 
   const reveal = () =>
     start(async () => {
-      const r = await revealWorkEmailAction(org, { personId });
+      /* Found now → done; looked up later → queued; neither → nothing found. */
+      const r = await trackLoop("findingContacts", revealWorkEmailAction(org, { personId }), (x) =>
+        !x.ok ? "error" : x.data.email ? "done" : x.data.outcome === "pending" ? "queued" : x.data.outcome === "limited" ? "error" : "empty",
+      );
       if (r.ok) {
         setAnswer(r.data);
         setResult(r.message ? { ok: true, message: r.message } : null);

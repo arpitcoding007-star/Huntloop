@@ -4,117 +4,99 @@ import { useEffect, useRef, useState } from "react";
 import { AssistantIcon } from "@huntloop/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Mail, Settings2, X } from "lucide-react";
-import { guideFor } from "../../../../lib/companion/pages";
-import { useCompanionPrefs, type Corner } from "../../../../lib/companion/prefs";
-import { ACTIVITIES, HOP, IDLE, STAGE_H, STAGE_W, paint, type Frame } from "../../../../lib/companion/sprites";
+import { ChevronRight, Mail, Pause, Play, Settings2, X } from "lucide-react";
+import { LoopMascot } from "../../../_components/loop/LoopMascot";
+import { guideFor } from "../../../../lib/loop/pages";
+import { pullLoopPrefs, useLoopPrefs, type Corner } from "../../../../lib/loop/prefs";
+import { clearLoopOutcomes, settleLoop, sleepLoop, useLoopMachine, wakeLoop } from "../../../../lib/loop/bus";
+import { isEventful, request } from "../../../../lib/loop/machine";
+import { loopStatus } from "../../../../lib/loop/status";
 
 /**
- * The Huntloop companion: a small pixel-art character in a corner of the page
- * that does something fitting for the page it is on, and opens help when
- * clicked.
+ * Loop in the corner of every workspace page: shows the work the person
+ * started while it runs and how it ended, rests otherwise, dozes after a long
+ * quiet and wakes when they come back. Click for help with the page.
  *
- * Where it sits: inside the content column, not the window, so it can never
- * cover the sidebar, the top bar or the assistant panel — when the panel
- * opens, the column narrows and the companion moves with it. It steps aside
- * while the page scrolls, can be dragged to any corner or tucked into a tab,
- * and is turned off, switched or stilled from Settings → You.
- *
- * Cost: one 24 × 16 canvas repainted a few times a second, only while the tab
- * is visible, and not at all when the person or their device asks for still.
+ * Where it sits: inside the content column, so it never covers the sidebar,
+ * the top bar or the assistant panel. It steps aside while the page scrolls,
+ * can be dragged to any corner or tucked into a tab, and Settings → You → Loop
+ * sets how it appears. Hidden means not rendered: no space, no timers, no
+ * listeners.
  */
 
-const ACTIVE_MS = 6000;
-const REST_MS = 12000;
-const ACTIVE_STEP = 200;
-const REST_STEP = 450;
+/** Quiet this long and Loop dozes. Only while the tab is visible. */
+const DOZE_MS = 3 * 60_000;
 
 const POSITION: Record<Corner, string> = {
-  "bottom-right": "right-5 bottom-4",
-  "bottom-left": "left-4 bottom-4",
-  "top-right": "right-5 top-4",
-  "top-left": "left-4 top-4",
+  "bottom-right": "right-3 bottom-2",
+  "bottom-left": "left-3 bottom-2",
+  "top-right": "right-3 top-2",
+  "top-left": "left-3 top-2",
 };
 
 export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
-  const pathname = usePathname();
-  const [prefs, setPrefs] = useCompanionPrefs();
-  const guide = guideFor(pathname);
-  const activity = ACTIVITIES[guide.activity];
+  const [prefs, setPrefs] = useLoopPrefs();
+  if (!prefs || prefs.mode === "hidden") return null;
+  return <LoopCorner org={org} onAsk={onAsk} prefs={prefs} setPrefs={setPrefs} />;
+}
 
-  const canvas = useRef<HTMLCanvasElement>(null);
+type Prefs = NonNullable<ReturnType<typeof useLoopPrefs>[0]>;
+
+function LoopCorner({
+  org,
+  onAsk,
+  prefs,
+  setPrefs,
+}: {
+  org: string;
+  onAsk: () => void;
+  prefs: Prefs;
+  setPrefs: (p: Partial<Prefs>) => void;
+}) {
+  const pathname = usePathname();
+  const guide = guideFor(pathname);
+  const machine = useLoopMachine();
+  const req = request(machine);
+  const status = loopStatus(machine);
+
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [tip, setTip] = useState(false);
   const [scrolling, setScrolling] = useState(false);
-  const [hop, setHop] = useState(0);
-  const [deviceStill, setDeviceStill] = useState(false);
 
-  /* The device's own reduced-motion setting counts as "reduced". */
+  /* The account's copy of the settings, once per load. */
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const set = () => setDeviceStill(mq.matches);
-    set();
-    mq.addEventListener("change", set);
-    return () => mq.removeEventListener("change", set);
+    void pullLoopPrefs();
   }, []);
 
-  const motion = prefs?.motion === "full" && deviceStill ? "reduced" : (prefs?.motion ?? "still");
-  const variant = prefs?.variant ?? "male";
-  const visible = Boolean(prefs?.on) && !prefs?.tucked;
-
-  /* The animation: the page's activity, then a rest, then again. */
+  /* A new page: outcomes still waiting belong to the page that left. */
   useEffect(() => {
-    const ctx = canvas.current?.getContext("2d");
-    if (!ctx || !visible) return;
-    const draw = (f: Frame) => paint(ctx, f, variant);
+    clearLoopOutcomes();
+  }, [pathname]);
 
-    if (motion === "still") {
-      draw(activity.frames[0]!);
-      return;
-    }
-
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let phase: "hop" | "active" | "rest" = hop ? "hop" : "active";
-    let i = 0;
-    let phaseStart = performance.now();
-
-    const tick = () => {
-      if (document.hidden) {
-        timer = setTimeout(tick, 1000);
-        return;
-      }
-      const now = performance.now();
-      if (phase === "hop") {
-        draw(HOP[i]!);
-        i++;
-        if (i >= HOP.length) [phase, i, phaseStart] = ["active", 0, now];
-        timer = setTimeout(tick, 120);
-        return;
-      }
-      if (phase === "active") {
-        draw(activity.frames[i % activity.frames.length]!);
-        i++;
-        const cycleDone = i % activity.frames.length === 0;
-        /* Reduced: one pass on arrival, then it holds still. */
-        if (motion === "reduced" && cycleDone) {
-          draw(activity.frames[0]!);
-          return;
-        }
-        if (now - phaseStart > ACTIVE_MS && cycleDone) [phase, i, phaseStart] = ["rest", 0, now];
-        timer = setTimeout(tick, ACTIVE_STEP);
-        return;
-      }
-      draw(IDLE[i % IDLE.length]!);
-      i++;
-      if (now - phaseStart > REST_MS) [phase, i, phaseStart] = ["active", 0, now];
-      timer = setTimeout(tick, REST_STEP);
+  /* Doze after a long quiet; wake on the person's return. Off while paused or static, where nothing moves anyway. */
+  const moving = prefs.mode === "full" || prefs.mode === "reduced";
+  useEffect(() => {
+    if (!moving) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const arm = () => {
+      if (t) clearTimeout(t);
+      if (!document.hidden) t = setTimeout(sleepLoop, DOZE_MS);
     };
-    tick();
+    const back = () => {
+      wakeLoop();
+      arm();
+    };
+    const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    for (const e of events) window.addEventListener(e, back, { passive: true });
+    document.addEventListener("visibilitychange", arm);
+    arm();
     return () => {
-      if (timer) clearTimeout(timer);
+      if (t) clearTimeout(t);
+      for (const e of events) window.removeEventListener(e, back);
+      document.removeEventListener("visibilitychange", arm);
     };
-  }, [activity, variant, motion, visible, hop]);
+  }, [moving]);
 
   /* Out of the way while the page scrolls; back once it settles. */
   useEffect(() => {
@@ -123,7 +105,6 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
     let t: ReturnType<typeof setTimeout> | undefined;
     const onScroll = () => {
       setScrolling(true);
-      /* The tip is over the page; reading on means it has been seen. */
       setTip(false);
       if (t) clearTimeout(t);
       t = setTimeout(() => setScrolling(false), 900);
@@ -139,8 +120,8 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
   useEffect(() => {
     setOpen(false);
     setTip(false);
-    if (!prefs?.on || prefs.tucked || !prefs.tips) return;
-    const key = `hl:companion-tip:${guide.label}`;
+    if (prefs.tucked || !prefs.tips) return;
+    const key = `hl:loop-tip:${guide.label}`;
     try {
       if (sessionStorage.getItem(key)) return;
       sessionStorage.setItem(key, "1");
@@ -153,7 +134,7 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
       clearTimeout(show);
       clearTimeout(hide);
     };
-  }, [pathname, prefs?.on, prefs?.tucked, prefs?.tips, guide.label]);
+  }, [pathname, prefs.tucked, prefs.tips, guide.label]);
 
   /* Escape and a click elsewhere close help. */
   useEffect(() => {
@@ -192,7 +173,6 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
     if (!d.moved) {
       setTip(false);
       setOpen((o) => !o);
-      setHop((h) => h + 1);
       return;
     }
     const box = root.current?.parentElement?.getBoundingClientRect();
@@ -202,7 +182,8 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
     setPrefs({ corner: `${bottom ? "bottom" : "top"}-${right ? "right" : "left"}` as Corner });
   };
 
-  if (!prefs?.on) return null;
+  /* "Only when something is happening": nothing in the corner while all is quiet. */
+  if (prefs.presence === "contextual" && !isEventful(machine) && !open) return null;
 
   const corner = prefs.corner;
   const onRight = corner.endsWith("right");
@@ -210,14 +191,17 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
   const contactHref =
     process.env.NEXT_PUBLIC_SUPPORT_URL ?? process.env.NEXT_PUBLIC_FEEDBACK_URL ?? process.env.NEXT_PUBLIC_HELP_URL;
   const helpHref = process.env.NEXT_PUBLIC_HELP_URL;
+  const paused = prefs.mode === "paused";
+  const togglePause = () =>
+    paused ? setPrefs({ mode: prefs.resume }) : setPrefs({ mode: "paused", resume: prefs.mode === "paused" ? prefs.resume : (prefs.mode as Prefs["resume"]) });
 
   if (prefs.tucked) {
     return (
       <button
         type="button"
         onClick={() => setPrefs({ tucked: false })}
-        title="Bring back the companion"
-        aria-label="Bring back the Huntloop companion"
+        title="Bring Loop back"
+        aria-label="Bring Loop back"
         className={[
           "hl-focusable absolute z-(--hl-z-sticky) flex h-8 w-4 items-center justify-center border border-line-subtle bg-surface text-fg-muted shadow-sm hover:text-fg print:hidden",
           onTop ? "top-4" : "bottom-4",
@@ -241,9 +225,14 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
         scrolling && !open ? "pointer-events-none opacity-0" : "opacity-100",
       ].join(" ")}
     >
+      {/* What Loop is showing, for people who can't see it: the art is never the only signal. */}
+      <p role="status" className="sr-only">
+        {status}
+      </p>
+
       {tip && !open && (
         <div
-          role="status"
+          role="note"
           className={["absolute w-56 rounded-md border border-line bg-surface px-3 py-2 text-caption text-fg-secondary shadow-md", bubbleSide].join(" ")}
         >
           {guide.about}
@@ -259,7 +248,7 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
             bubbleSide,
           ].join(" ")}
         >
-          <header className="flex items-start gap-2 border-b border-line-subtle px-4 py-3">
+          <header className="flex items-start gap-2 px-4 pt-3 pb-2">
             <div className="min-w-0 flex-1">
               <p className="text-ui font-semibold text-fg">{guide.label}</p>
               <p className="mt-0.5 text-caption text-fg-muted">{guide.about}</p>
@@ -271,7 +260,7 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
 
           <div className="min-h-0 flex-1 overflow-y-auto">
             {guide.faqs.length > 0 && (
-              <section aria-label="Common questions" className="px-4 pt-3 pb-1">
+              <section aria-label="Common questions" className="px-4 pt-1 pb-1">
                 <h2 className="text-micro font-medium tracking-wide text-fg-muted uppercase">Common questions</h2>
                 <ul className="mt-1">
                   {guide.faqs.map((f) => (
@@ -290,7 +279,7 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
             )}
           </div>
 
-          <div className="space-y-1 border-t border-line-subtle p-2">
+          <div className="space-y-1 p-2">
             <button
               type="button"
               onClick={() => {
@@ -315,10 +304,14 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
                 <span className="flex-1">Help & docs</span>
               </a>
             )}
+            <button type="button" onClick={togglePause} className={ROW}>
+              {paused ? <Play aria-hidden className="size-4 text-fg-muted" /> : <Pause aria-hidden className="size-4 text-fg-muted" />}
+              <span className="flex-1">{paused ? "Resume Loop" : "Pause Loop"}</span>
+            </button>
             <div className="flex items-center gap-1 pt-1">
-              <Link href={`/${org}/settings/you#companion`} onClick={() => setOpen(false)} className={`${ROW} flex-1 text-fg-muted`}>
+              <Link href={`/${org}/settings/you#loop`} onClick={() => setOpen(false)} className={`${ROW} flex-1 text-fg-muted`}>
                 <Settings2 aria-hidden className="size-4" />
-                <span className="whitespace-nowrap">Companion settings</span>
+                <span className="whitespace-nowrap">Loop settings</span>
               </Link>
               <button
                 type="button"
@@ -337,10 +330,10 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
 
       <button
         type="button"
-        aria-label={`Huntloop companion, ${activity.doing}. Open help for this page.`}
+        aria-label={`Loop: ${status}. Open help for this page.`}
         aria-expanded={open}
         aria-haspopup="dialog"
-        title="Help for this page — drag to move"
+        title={paused ? "Loop is paused — click for help or to resume" : "Help for this page — drag to move"}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -353,14 +346,16 @@ export function Companion({ org, onAsk }: { org: string; onAsk: () => void }) {
         }}
         className="hl-focusable block touch-none rounded-md select-none"
       >
-        <canvas
-          ref={canvas}
-          width={STAGE_W}
-          height={STAGE_H}
-          aria-hidden
-          className="block h-8 w-12 sm:h-12 sm:w-18 [image-rendering:pixelated]"
+        <LoopMascot
+          action={req.action}
+          outcome={req.outcome}
+          taskId={req.taskId}
+          dozing={req.dozing}
+          size={96}
           /* Faces into the page: the art faces right, so it turns round on the right. */
-          style={onRight ? { transform: "scaleX(-1)" } : undefined}
+          direction={onRight ? "left" : "right"}
+          onComplete={settleLoop}
+          className="block"
         />
       </button>
     </div>

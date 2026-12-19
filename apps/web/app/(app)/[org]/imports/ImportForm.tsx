@@ -25,6 +25,7 @@ import {
 } from "../../../../lib/csv";
 import { normalizeDomain } from "../../../../lib/domain";
 import { importCsvAction, type ImportSummary } from "./actions";
+import { trackLoop } from "../../../../lib/loop/bus";
 
 /**
  * The CSV importer — master context §59, §60.
@@ -90,7 +91,7 @@ export function ImportForm({ org, canWrite }: { org: string; canWrite: boolean }
     setResult(null);
     setSummary(null);
     start(async () => {
-      const res = await importCsvAction(org, csv);
+      const res = await trackLoop("processing", importCsvAction(org, csv), (r) => (!r.ok ? "error" : r.data.companiesAdded + r.data.companiesAlreadyPresent + r.data.peopleAdded > 0 ? "done" : "empty"));
       if (res.ok) {
         setResult({ ok: true, message: res.message });
         setSummary(res.data);

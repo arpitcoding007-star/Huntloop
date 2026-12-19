@@ -440,3 +440,27 @@
     text-decoration-color: currentColor;
   }
 }
+
+/* ── Loop, the mascot (app/_components/loop/LoopMascot.tsx) ─────────────
+   One sprite strip per state; the component steps background-position.
+   The dark-ground strip carries a soft rim so the navy coat doesn't sink. */
+.hl-loop {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  background-repeat: no-repeat;
+  background-image: var(--hl-loop-light);
+  image-rendering: pixelated;
+  contain: strict;
+}
+[data-theme="dark"] .hl-loop {
+  background-image: var(--hl-loop-dark);
+}
+.hl-loop[data-smooth] {
+  image-rendering: auto;
+}
+@media print {
+  .hl-loop {
+    display: none;
+  }
+}

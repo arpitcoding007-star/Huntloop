@@ -35,6 +35,7 @@ import {
   suggestSourcesAction,
 } from "./actions";
 import { useOpenFromQuery } from "../../../../lib/use-open-from-query";
+import { trackLoop } from "../../../../lib/loop/bus";
 
 /**
  * Source management — master context §10, §58.
@@ -174,7 +175,7 @@ export function SourceManager({
                       startScan(async () => {
                         setResult(null);
                         const outcomes = await Promise.all(
-                          monitored.map((s) => scanSourceNowAction(org, s.id)),
+                          monitored.map((s) => trackLoop("websiteScanning", scanSourceNowAction(org, s.id), (r) => (r.ok ? "queued" : "error"))),
                         );
                         const failed = outcomes.find((o) => !o.ok);
                         if (failed && !failed.ok) {

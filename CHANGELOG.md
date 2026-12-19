@@ -9,6 +9,11 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### Added
+- **Loop, Huntloop's detective, replaces the corner companion.** A pixel-art detective in a navy coat and a brand-blue scarf now sits in the corner of every workspace page. It shows the work you start while it runs (researching with a magnifier, scanning a website, finding contacts, adding to your CRM, sending) and how it ended, and otherwise rests. A finish such as a check being drawn or a message being launched plays only once the app has the answer; work that is only queued for the background ends with a small flag, not a celebration. It dozes after a long quiet and wakes when you return. Click it for help with the page.
+- **Choose how Loop appears.** Settings → You → Loop offers Full motion, Reduced motion, Paused (with Resume), Static and Hidden, and whether the corner shows it always or only while something is happening. Your device's reduced-motion setting is respected. The choice is saved to your account, so it follows you to other devices. Hidden removes Loop everywhere, with nothing left running.
+- **Loop in more places.** It thinks while Ask Huntloop writes an answer and appears in empty, no-results and error states.
+
 ## [0.21.2] – 2026-12-17
 
 ### Changed

@@ -19,6 +19,7 @@ import {
 import { Globe, Save, Trash2 } from "lucide-react";
 import type { Product } from "../../../../../lib/data/product";
 import { deleteProductAction, draftProductFromWebsiteAction, saveProductAction } from "./actions";
+import { trackLoop } from "../../../../../lib/loop/bus";
 
 /**
  * The product editor — master context §8.
@@ -72,7 +73,7 @@ export function ProductForm({
   function draft() {
     setDraftResult(null);
     startDraft(async () => {
-      const res = await draftProductFromWebsiteAction(org, draftUrl);
+      const res = await trackLoop("websiteScanning", draftProductFromWebsiteAction(org, draftUrl));
       if (!res.ok) {
         setDraftResult({ ok: false, error: res.error });
         return;

@@ -13,6 +13,7 @@ import { ClearSnoozesButton } from "./ClearSnoozesButton";
 import { ReachOutGoal } from "./ReachOutGoal";
 import { routeMetadata } from "../../../../lib/navigation/registry";
 import { PageCommands } from "../../../../lib/page-commands";
+import { LoopArt } from "../../../_components/loop/LoopArt";
 
 /**
  * "Needs you" — the whole queue. COMMAND.md §16.3-B.
@@ -102,6 +103,7 @@ export default async function NeedsYouPage({
           <Card>
             <CardBody>
               <EmptyState
+                art={<LoopArt />}
                 icon={CheckCircle2}
                 title="Nothing needs you right now"
                 description={

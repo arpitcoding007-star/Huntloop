@@ -26,6 +26,7 @@ import { Building2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import type { Company } from "../../../../lib/data/company";
 import { deleteCompanyAction, saveCompanyAction } from "./actions";
 import { useOpenFromQuery } from "../../../../lib/use-open-from-query";
+import { LoopArt } from "../../../_components/loop/LoopArt";
 
 /**
  * Companies — master context §12.
@@ -247,6 +248,7 @@ export function CompanyManager({
           rowKey={(c) => c.id}
           empty={
             <EmptyState
+              art={query ? <LoopArt kind="noResults" /> : undefined}
               preview={query ? undefined : "list"}
               icon={Building2}
               title={query ? "No company matches that" : "No companies yet"}

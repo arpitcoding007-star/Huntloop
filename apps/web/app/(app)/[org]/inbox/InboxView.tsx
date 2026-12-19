@@ -41,6 +41,7 @@ import {
   relabelThreadAction,
   setThreadStatusAction,
 } from "./actions";
+import { trackLoop } from "../../../../lib/loop/bus";
 
 /** `classify_reply`'s labels; the action checks against the task's own list. */
 const REPLY_LABELS = ["positive", "neutral", "negative", "unsubscribe", "out_of_office", "bounce", "wrong_person"] as const;
@@ -544,7 +545,8 @@ function MessageRow({
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  const res = await retrySendAction(org, message.id);
+                  /* A retry puts the message back in the send queue: queued, not sent. */
+                  const res = await trackLoop("outreach", retrySendAction(org, message.id), (r) => (r.ok ? "queued" : "error"));
                   onResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
                 })
               }

@@ -87,8 +87,10 @@ function StateFrame({
   action,
   className,
   preview,
+  art,
 }: {
   preview?: EmptyPreview;
+  art?: ReactNode;
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
   tone?: "neutral" | "danger" | "warning";
   title: ReactNode;
@@ -113,10 +115,16 @@ function StateFrame({
         className,
       )}
     >
-      {preview && <PreviewPicture kind={preview} />}
+      {preview && !art && <PreviewPicture kind={preview} />}
+      {art && (
+        <span data-slot="state-art" className="flex justify-center empty:hidden">
+          {art}
+        </span>
+      )}
       <span
         className={cn(
-          preview && "hidden",
+          preview && !art && "hidden",
+          "[[data-slot=state-art]:not(:empty)+&]:hidden",
           "flex size-11 items-center justify-center rounded-callout max-lg:size-8 max-lg:bg-transparent",
           tone === "danger" && "bg-danger-surface text-danger-text",
           tone === "warning" && "bg-warning-surface text-warning-text",
@@ -146,6 +154,11 @@ export interface EmptyStateProps {
    * never had anything in it; a search with no match keeps its icon.
    */
   preview?: EmptyPreview;
+  /**
+   * A picture in place of the icon (the app passes Loop, its mascot). When
+   * it renders nothing — Loop hidden — the icon shows instead.
+   */
+  art?: ReactNode;
   action?: ReactNode;
   className?: string;
 }
@@ -155,6 +168,7 @@ export function EmptyState({
   description,
   icon = Inbox,
   preview,
+  art,
   action,
   className,
 }: EmptyStateProps) {
@@ -162,6 +176,7 @@ export function EmptyState({
     <StateFrame
       icon={icon}
       preview={preview}
+      art={art}
       title={title}
       description={description}
       action={action}
@@ -176,6 +191,8 @@ export interface ErrorStateProps {
   /** Shown verbatim under the description — the operator-facing detail. */
   detail?: string;
   onRetry?: () => void;
+  /** A picture in place of the warning icon; see EmptyState. */
+  art?: ReactNode;
   className?: string;
 }
 
@@ -184,11 +201,13 @@ export function ErrorState({
   description = "The request failed. Nothing was changed.",
   detail,
   onRetry,
+  art,
   className,
 }: ErrorStateProps) {
   return (
     <StateFrame
       icon={AlertTriangle}
+      art={art}
       tone="danger"
       title={title}
       description={
