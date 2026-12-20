@@ -9,6 +9,11 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### Added
+- **Deals pushed to HubSpot carry the score taken apart.** A new "Huntloop: score reasons" property says which dimension is strongest, which is weakest and which were not measured, such as "Strongest: Trigger freshness (96). Weakest: Decision-maker accessibility (71). Not measured: Buying likelihood." A rep sees why the number is what it is without opening Huntloop.
+- **Push a selection to HubSpot in one press.** On Opportunities, tick the ones worth a CRM record and choose Push to HubSpot (shown only when HubSpot is connected). Each is pushed as its own deal over the next few minutes, exactly as from its own page; introductions are never pushed.
+- **Needs you spots a stalled deal with a fresh reason.** A contacted deal nobody has touched for two weeks, at a company with a new signal since that last touch, now appears as "Fresh reason": how long it has been still, what is new, and how recent. It replaces "Gone quiet" for that deal, because there is now something new to say.
+
 ## [0.22.0] – 2026-12-20
 
 ### Added
@@ -16,9 +21,6 @@ removed; never name a missing production secret or an open vulnerability here.
 - **Choose how Loop appears.** Settings → You → Loop offers Full motion, Reduced motion, Paused (with Resume), Static and Hidden, and whether the corner shows it always or only while something is happening. Your device's reduced-motion setting is respected. The choice is saved to your account, so it follows you to other devices. Hidden removes Loop everywhere, with nothing left running.
 - **Loop in more places.** It thinks while Ask Huntloop writes an answer and appears in empty, no-results and error states.
 - **Deals pushed to HubSpot carry the signal's date.** A new "Huntloop: signal date" property holds the date of the newest signal behind the opportunity, so a rep can see how old the reason is and filter or sort deals by it in HubSpot. It is set on every push and never cleared.
-- **Deals pushed to HubSpot carry the score taken apart.** A new "Huntloop: score reasons" property says which dimension is strongest, which is weakest and which were not measured, such as "Strongest: Trigger freshness (96). Weakest: Decision-maker accessibility (71). Not measured: Buying likelihood." A rep sees why the number is what it is without opening Huntloop.
-- **Push a selection to HubSpot in one press.** On Opportunities, tick the ones worth a CRM record and choose Push to HubSpot (shown only when HubSpot is connected). Each is pushed as its own deal over the next few minutes, exactly as from its own page; introductions are never pushed.
-- **Needs you spots a stalled deal with a fresh reason.** A contacted deal nobody has touched for two weeks, at a company with a new signal since that last touch, now appears as "Fresh reason": how long it has been still, what is new, and how recent. It replaces "Gone quiet" for that deal, because there is now something new to say.
 - **A score's strongest and weakest dimension, in one line.** The score panel now starts with them, such as "Strongest: Trigger freshness (96). Weakest: Decision-maker accessibility (71)", above the full breakdown.
 
 ### Fixed
