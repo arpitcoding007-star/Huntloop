@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.24.0] – 2026-12-20
+
 ### Added
 - **Condition steps that check something.** A sequence can again have a Condition step, and now it is checked: continue only if the company has a new signal within a number of days, only if the opportunity is still hot or warm, or only if the recipient's address is verified. If it does not hold, that contact's sequence stops there and says why; if it holds, the next step follows after the delay. Condition steps saved before this are still plain waits and are shown as waits.
 
