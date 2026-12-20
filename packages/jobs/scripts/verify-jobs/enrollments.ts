@@ -221,6 +221,52 @@ console.log("\nadvance_enrollments — an opportunity closed as not a fit stops 
   );
 }
 
+console.log("\nadvance_enrollments — a condition step is a gate: continue with a reason, stop without one");
+{
+  const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 3600_000).toISOString();
+  const world = (conditions: unknown, extra: Record<string, unknown>, priority = "warm") =>
+    fakeClient({
+      "select:enrollments": {
+        data: {
+          id: "enr-c", campaign_id: "camp-1", opportunity_id: "opp-1", current_step: 1, mailbox_id: null,
+          campaigns: { id: "camp-1", name: "C", status: "active", autonomy_level: 0, product_id: null },
+          opportunities: { id: "opp-1", company_id: "co-1", primary_person_id: null, outreach_angle: null, status: "contacted", priority },
+        },
+        error: null,
+      },
+      "select:sequence_steps": { data: { id: "step-c", position: 1, kind: "condition", delay_hours: 48, template: {}, conditions }, error: null },
+      ...extra,
+    });
+  const update = (calls: Recorded[]) =>
+    calls.find((c) => c.table === "enrollments" && c.verb === "update")?.payload as Record<string, unknown> | undefined;
+
+  {
+    const { client, calls } = world({ check: "fresh_evidence", withinDays: 14 }, { "select:company_triggers": { data: { event_date: daysAgo(3) }, error: null } });
+    expectEqual("a signal 3 days old: the sequence continues", await advanceOne(new OrgScope(ORG_A, client), "enr-c"), "waited");
+    const p = update(calls);
+    expect("past the gate, after its delay", p?.current_step === 2 && Math.abs(Date.parse(String(p?.next_action_at)) - (Date.now() + 48 * 3600_000)) < 60_000, JSON.stringify(p));
+  }
+  {
+    const { client, calls } = world({ check: "fresh_evidence", withinDays: 14 }, { "select:company_triggers": { data: { event_date: daysAgo(40) }, error: null } });
+    expectEqual("a signal 40 days old: the sequence stops", await advanceOne(new OrgScope(ORG_A, client), "enr-c"), "stopped");
+    const p = update(calls);
+    expect("with the reason on the enrollment", p?.status === "stopped" && /no new signal/.test(String(p?.parked_reason)), JSON.stringify(p));
+  }
+  {
+    const { client } = world({ check: "still_priority" }, {}, "watch");
+    expectEqual("an opportunity cooled to watch: stops", await advanceOne(new OrgScope(ORG_A, client), "enr-c"), "stopped");
+  }
+  {
+    const { client } = world({ check: "address_verified" }, { "select:people": { data: [{ id: "p1", first_name: "Ana", last_name: "R", title: null, is_decision_maker: true, contact_points: [{ kind: "email", value: "ana@acme.com", verification_status: "risky" }] }], error: null } });
+    expectEqual("only a risky address on file: stops", await advanceOne(new OrgScope(ORG_A, client), "enr-c"), "stopped");
+  }
+  {
+    const { client, calls } = world({}, {});
+    expectEqual("a condition step saved before 21 Dec (empty) is still a wait", await advanceOne(new OrgScope(ORG_A, client), "enr-c"), "waited");
+    expect("and moves on", update(calls)?.current_step === 2);
+  }
+}
+
 console.log("\nadvance_enrollments — PANEL-301: a campaign not running parks with the reason that releases it");
 for (const status of ["draft", "paused", "archived"] as const) {
   const { client, calls } = fakeClient({

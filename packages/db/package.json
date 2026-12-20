@@ -30,7 +30,8 @@
     "./icp-challenge": "./src/icp-challenge.ts",
     "./fit": "./src/fit.ts",
     "./depth": "./src/depth.ts",
-    "./message-template": "./src/message-template.ts"
+    "./message-template": "./src/message-template.ts",
+    "./step-condition": "./src/step-condition.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

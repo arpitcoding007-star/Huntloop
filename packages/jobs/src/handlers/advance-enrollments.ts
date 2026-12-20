@@ -42,6 +42,7 @@ import { fillTemplate, readStepTemplate, versionFor, TEMPLATE_VARIABLES, type St
 import { resolveAiContext, type MemoryMode } from "@huntloop/db/ai-context";
 import { memoryHoldout } from "../experiments.ts";
 import { isSendableEmail, isVerifiedEmail } from "@huntloop/db/contact";
+import { evaluateCondition, readStepCondition } from "@huntloop/db/step-condition";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import { pickMailbox } from "../mailbox/index.ts";
 import { isMissingFunction } from "./send-message.ts";
@@ -141,7 +142,7 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
       "enrollments",
       `id, campaign_id, opportunity_id, current_step, mailbox_id,
        campaigns!inner(id, name, status, autonomy_level, product_id),
-       opportunities!inner(id, origin, company_id, primary_person_id, contacts_sought_at, outreach_angle, status, owner_id, deleted_at, companies(origin))`,
+       opportunities!inner(id, origin, company_id, primary_person_id, contacts_sought_at, outreach_angle, status, priority, owner_id, deleted_at, companies(origin))`,
     )
     .eq("id", enrollmentId)
     .maybeSingle();
@@ -243,6 +244,30 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
   /* A wait is not a step that does nothing — it is the step that makes the
      gap between two emails a property of the sequence rather than of when the
      scheduler happened to run. */
+  /* A condition step is a gate: checked when the enrollment reaches it, it
+     either lets the sequence continue (after the step's delay, like a wait)
+     or stops it with the reason on the enrollment. Empty conditions are a
+     plain wait, which is all a condition step did before 21 Dec 2026. */
+  const condition = step.kind === "condition" ? readStepCondition(step.conditions) : null;
+  if (condition) {
+    const result = evaluateCondition(
+      condition,
+      {
+        newestSignalAt: condition.check === "fresh_evidence" ? await newestSignalAt(scope, opportunity?.company_id ?? null) : null,
+        priority: opportunity?.priority ? String(opportunity.priority) : null,
+        recipientVerified:
+          condition.check === "address_verified"
+            ? await recipientVerified(scope, String(opportunity?.company_id), opportunity?.primary_person_id)
+            : null,
+      },
+      new Date(),
+    );
+    if (!result.holds) {
+      await stop(scope, enrollmentId, result.reason);
+      return "stopped";
+    }
+  }
+
   if (step.kind === "wait" || step.kind === "condition") {
     await scope
       .update("enrollments", {
@@ -463,6 +488,8 @@ interface Step {
   position: number;
   kind: string;
   delayHours: number;
+  /** `sequence_steps.conditions`, read by `readStepCondition` on a condition step. */
+  conditions: unknown;
   subject: string | null;
   body: string | null;
   template: StepTemplate;
@@ -476,7 +503,7 @@ async function nextStep(
   const { data } = await scope
     .select(
       "sequence_steps",
-      "id, position, kind, delay_hours, template, sequences!inner(campaign_id)",
+      "id, position, kind, delay_hours, template, conditions, sequences!inner(campaign_id)",
     )
     .eq("sequences.campaign_id", campaignId)
     .gte("position", position)
@@ -493,6 +520,7 @@ async function nextStep(
     position: Number(data.position ?? 0),
     kind: String(data.kind ?? "email"),
     delayHours: Number(data.delay_hours ?? 0),
+    conditions: data.conditions ?? null,
     subject: template.subject || null,
     body: template.body || null,
     template,
@@ -933,6 +961,32 @@ async function senderProfile(userId: string | null): Promise<SenderProfile | nul
   } catch {
     return null;
   }
+}
+
+/** The newest live trigger at the company, for a fresh-evidence condition. */
+async function newestSignalAt(scope: OrgScope, companyId: string | null): Promise<string | null> {
+  if (!companyId) return null;
+  const { data } = await scope
+    .select("company_triggers", "event_date")
+    .eq("company_id", companyId)
+    .is("deleted_at", null)
+    .order("event_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data ? String((data as { event_date: string }).event_date) : null;
+}
+
+/**
+ * Whether the next email would go to a verified address: the same choice of
+ * recipient the email step makes, asked twice. Null when nobody has an address.
+ */
+async function recipientVerified(
+  scope: OrgScope,
+  companyId: string,
+  personId: string | null | undefined,
+): Promise<boolean | null> {
+  if (await resolveRecipient(scope, companyId, personId, true)) return true;
+  return (await resolveRecipient(scope, companyId, personId, false)) ? false : null;
 }
 
 async function stop(scope: OrgScope, id: string, reason: string): Promise<void> {

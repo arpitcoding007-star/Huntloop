@@ -1,5 +1,6 @@
 "use server";
 
+import { DEFAULT_FRESH_DAYS } from "@huntloop/db/step-condition";
 import { revalidatePath } from "next/cache";
 import { TEMPLATE_VARIABLES, unknownVariables, type MessageMode, type TemplateVersion } from "@huntloop/db/message-template";
 import { CAMPAIGN_NOT_RUNNING } from "@huntloop/jobs";
@@ -266,6 +267,7 @@ export interface StepInput {
   position: number;
   kind: "email" | "wait" | "condition";
   delayHours: number;
+  condition?: { check: "fresh_evidence" | "still_priority" | "address_verified"; withinDays?: number };
   subject?: string;
   body?: string;
   mode?: MessageMode;
@@ -285,9 +287,15 @@ export async function saveStepAction(
       org_id: orgId,
       sequence_id: value.sequenceId,
       position: value.position,
-      /* No condition is evaluated anywhere (`advance-enrollments` runs one as
-         a wait), so one is stored as what it does rather than as a promise. */
-      kind: value.kind === "condition" ? "wait" : value.kind,
+      /* A condition step without a check would only wait, so it is stored as
+         the wait it is rather than as a promise (`advance-enrollments`). */
+      kind: value.kind === "condition" && !value.condition ? "wait" : value.kind,
+      conditions:
+        value.kind === "condition" && value.condition
+          ? value.condition.check === "fresh_evidence"
+            ? { check: "fresh_evidence", withinDays: value.condition.withinDays ?? DEFAULT_FRESH_DAYS }
+            : { check: value.condition.check }
+          : {},
       delay_hours: value.delayHours,
       /* Written under the keys `lib/data/outreach.ts` reads. Same contract
          arrangement as `icps.criteria`, and the same failure mode if the two

@@ -382,6 +382,13 @@ export const sequenceStepSchema = z.object({
   position: z.number().int().min(0).max(50),
   kind: z.enum(["email", "wait", "condition"]),
   delayHours: z.number().int().min(0).max(24 * 365),
+  /* A condition step's one check (`@huntloop/db/step-condition`). */
+  condition: z
+    .object({
+      check: z.enum(["fresh_evidence", "still_priority", "address_verified"]),
+      withinDays: z.number().int().min(1).max(365).optional(),
+    })
+    .optional(),
   subject: z.string().trim().max(400).regex(ONE_LINE, "A subject is one line.").optional(),
   body: z.string().trim().max(20_000).optional(),
   mode: z.enum(["ai", "template"]).optional(),

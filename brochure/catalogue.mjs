@@ -159,6 +159,7 @@ export const CATS = [
 ["Create campaigns and multi-step sequences","B","-","camp.create camp.sequence"],
 ["Send one message to a whole campaign, with details filled in and versions by industry","B","-","suite:web suite:live suite:jobs"],
 ["Draft each email from evidence, with citations","B","AE","camp.draft"],
+["Stop a sequence at a condition step: no new signal, no longer a priority, or an unverified address","B","E","suite:jobs suite:db suite:live"],
 ["Choose one of six autonomy levels per campaign","P","-","camp.activate auto.first-held auto.followup code:advance-enrollments","Levels 0–1 behave alike, and levels 3–5 behave alike"],
 ["Restrict unattended sending to administrators","B","-","safe.autonomy-admin"],
 ["Send from a connected Gmail account","B","MKE","mb.gmail inbox.approve"],

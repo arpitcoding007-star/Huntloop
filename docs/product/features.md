@@ -23,12 +23,12 @@ internal.
 
 ## Summary
 
-315 capabilities.
+316 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 269 |
+| Built and tested | 270 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
@@ -257,6 +257,7 @@ Reaching out with control.
 | Create campaigns and multi-step sequences | Built and tested |  |  |
 | Send one message to a whole campaign, with details filled in and versions by industry | Built and tested |  |  |
 | Draft each email from evidence, with citations | Built and tested | AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Stop a sequence at a condition step: no new signal, no longer a priority, or an unverified address | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Choose one of six autonomy levels per campaign | Partial |  | Levels 0–1 behave alike, and levels 3–5 behave alike |
 | Restrict unattended sending to administrators | Built and tested |  |  |
 | Send from a connected Gmail account | Built and tested | Google or Microsoft mailbox sign-in; Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |

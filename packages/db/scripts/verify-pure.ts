@@ -81,6 +81,7 @@ import {
   type PreferenceRow,
 } from "../src/preferences.ts";
 import { changeRatio, editFeatures, styleCandidates, type StyleSignal } from "../src/style.ts";
+import { describeCondition, evaluateCondition, readStepCondition } from "../src/step-condition.ts";
 import {
   effectiveMode,
   narrower,
@@ -1221,9 +1222,37 @@ console.log("\nstyle — habits are counted, not guessed (0044)");
 
 replyChecks();
 
+console.log("\nstep conditions — a gate that stops follow-ups with no reason behind them");
+{
+  const now = new Date("2026-12-21T12:00:00Z");
+  const days = (n: number) => new Date(now.getTime() - n * 24 * 3600_000).toISOString();
+  expectEqual("empty conditions are a plain wait, as every old step was", readStepCondition({}), null);
+  expectEqual("an unknown check is a plain wait too", readStepCondition({ check: "opened_email" }), null);
+  expectEqual("a fresh-evidence check defaults to 30 days", readStepCondition({ check: "fresh_evidence" }), { check: "fresh_evidence", withinDays: 30 });
+  expectEqual("and keeps a window it is given, capped at a year", readStepCondition({ check: "fresh_evidence", withinDays: 9999 }), { check: "fresh_evidence", withinDays: 365 });
+  const fresh = readStepCondition({ check: "fresh_evidence", withinDays: 14 })!;
+  expect("a signal 3 days old lets the sequence continue", evaluateCondition(fresh, { newestSignalAt: days(3), priority: "warm", recipientVerified: true }, now).holds);
+  const stale = evaluateCondition(fresh, { newestSignalAt: days(40), priority: "warm", recipientVerified: true }, now);
+  expect("one 40 days old stops it, and says why", !stale.holds && /no new signal .* last 14 days/.test(stale.reason));
+  expect("no signal at all stops it: unknown is not a reason", !evaluateCondition(fresh, { newestSignalAt: null, priority: "hot", recipientVerified: true }, now).holds);
+  expect("a signal dated in the future is not fresh", !evaluateCondition(fresh, { newestSignalAt: days(-5), priority: "hot", recipientVerified: true }, now).holds);
+  const priority = readStepCondition({ check: "still_priority" })!;
+  expect("hot continues", evaluateCondition(priority, { newestSignalAt: null, priority: "hot", recipientVerified: null }, now).holds);
+  const cooled = evaluateCondition(priority, { newestSignalAt: null, priority: "watch", recipientVerified: null }, now);
+  expect("watch stops, naming the priority", !cooled.holds && cooled.reason.includes("it is watch now"));
+  const verified = readStepCondition({ check: "address_verified" })!;
+  expect("a verified address continues", evaluateCondition(verified, { newestSignalAt: null, priority: null, recipientVerified: true }, now).holds);
+  const unverified = evaluateCondition(verified, { newestSignalAt: null, priority: null, recipientVerified: false }, now);
+  expect("an unverified one stops", !unverified.holds && unverified.reason.includes("not verified"));
+  const nobody = evaluateCondition(verified, { newestSignalAt: null, priority: null, recipientVerified: null }, now);
+  expect("no address at all stops, said differently", !nobody.holds && nobody.reason.includes("no address"));
+  expectEqual("each condition reads as one line", describeCondition(fresh), "Continue only if the company has a signal from the last 14 days");
+}
+
 console.log(
   `\n${failures === 0 ? "PASS" : "FAIL"} — ${checks - failures}/${checks} checks passed\n`,
 );
+
 process.exit(failures === 0 ? 0 : 1);
 
 function replyChecks() {

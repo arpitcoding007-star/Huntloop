@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_FRESH_DAYS, STEP_CHECKS, describeCondition, type StepCheck } from "@huntloop/db/step-condition";
 import { MAX_VERSIONS, type MessageMode, type TemplateVersion } from "@huntloop/db/message-template";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
@@ -594,10 +595,15 @@ function StepEditor({
   onResult: (r: Result) => void;
   onDone?: () => void;
 }) {
-  /* A saved "condition" step has only ever run as a wait (the engine checks no
-     condition), so the editor shows it as what it does. Saving turns it into a
-     wait for real. */
-  const [kind, setKind] = useState<SequenceStep["kind"]>(step?.kind === "condition" ? "wait" : step?.kind ?? "email");
+  /* A condition step with no check (saved before 21 Dec 2026) has only ever
+     waited, so the editor shows it as the wait it is. */
+  const [kind, setKind] = useState<SequenceStep["kind"]>(
+    step?.kind === "condition" && !step.condition ? "wait" : step?.kind ?? "email",
+  );
+  const [check, setCheck] = useState<StepCheck>(step?.condition?.check ?? "fresh_evidence");
+  const [withinDays, setWithinDays] = useState(
+    String(step?.condition?.check === "fresh_evidence" ? step.condition.withinDays : DEFAULT_FRESH_DAYS),
+  );
   const [delayHours, setDelayHours] = useState(String(step?.delayHours ?? 0));
   const [subject, setSubject] = useState(step?.subject ?? "");
   const [body, setBody] = useState(step?.body ?? "");
@@ -614,10 +620,14 @@ function StepEditor({
         {/* A fixed-width number column, so badges, titles and the results line
             below share one grid however many steps there are. */}
         <span className="w-5 shrink-0 font-mono text-caption text-fg-muted tabular-nums">{position + 1}</span>
-        <Badge variant="neutral">{step.kind === "condition" ? "wait" : step.kind}</Badge>
+        <Badge variant="neutral">{step.kind === "condition" && !step.condition ? "wait" : step.kind}</Badge>
         {/* Both kinds take the free width, so Edit sits at the row's end on
             every step rather than beside the shorter "wait" text. */}
-        {step.kind === "wait" || step.kind === "condition" ? (
+        {step.kind === "condition" && step.condition ? (
+          <span className="min-w-0 flex-1 text-ui text-fg-secondary">
+            {describeCondition(step.condition)}, otherwise stop; then wait {step.delayHours} hours
+          </span>
+        ) : step.kind === "wait" || step.kind === "condition" ? (
           <span className="min-w-0 flex-1 text-ui text-fg-secondary">
             wait {step.delayHours} hours
           </span>
@@ -654,6 +664,7 @@ function StepEditor({
             >
               <option value="email">Email</option>
               <option value="wait">Wait</option>
+              <option value="condition">Condition</option>
             </Select>
           )}
         </Field>
@@ -677,6 +688,41 @@ function StepEditor({
           )}
         </Field>
       </div>
+
+      {kind === "condition" && (
+        <div className="grid gap-3 @2xl:grid-cols-3">
+          <Field
+            label="Continue only if"
+            className="@2xl:col-span-2"
+            hint="Checked when a contact reaches this step. If it does not hold, their sequence stops here and the reason is shown on the enrollment. If it holds, the next step follows after the delay above."
+          >
+            {(a) => (
+              <Select {...a} value={check} onChange={(e) => setCheck(e.target.value as StepCheck)} disabled={!canWrite || pending}>
+                {STEP_CHECKS.map((c) => (
+                  <option key={c.check} value={c.check}>
+                    {c.label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          {check === "fresh_evidence" && (
+            <Field label="Within (days)">
+              {(a) => (
+                <Input
+                  {...a}
+                  type="number"
+                  min={1}
+                  max={365}
+                  value={withinDays}
+                  onChange={(e) => setWithinDays(e.target.value)}
+                  disabled={!canWrite || pending}
+                />
+              )}
+            </Field>
+          )}
+        </div>
+      )}
 
       {/* Only an email step has anything to write. A wait step with a subject
           box would invite filling it in and then silently discard it. */}
@@ -744,6 +790,10 @@ function StepEditor({
                   position,
                   kind,
                   delayHours: Number(delayHours) || 0,
+                  condition:
+                    kind === "condition"
+                      ? { check, withinDays: check === "fresh_evidence" ? Math.min(365, Math.max(1, Number(withinDays) || DEFAULT_FRESH_DAYS)) : undefined }
+                      : undefined,
                   subject,
                   body,
                   mode,

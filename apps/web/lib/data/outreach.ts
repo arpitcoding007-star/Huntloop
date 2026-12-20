@@ -1,3 +1,4 @@
+import { readStepCondition, type StepCondition } from "@huntloop/db/step-condition";
 import "server-only";
 import { readStepTemplate, type MessageMode, type TemplateVersion } from "@huntloop/db/message-template";
 import { mailboxDailyCap } from "../mailbox-cap";
@@ -41,6 +42,8 @@ export interface SequenceStep {
   versions: TemplateVersion[];
   /** What happened after this step was sent (ML-16); null when it never was. */
   results: StepResult | null;
+  /** A condition step's check (`@huntloop/db/step-condition`); null on every other step, and on an old condition step that only waits. */
+  condition: StepCondition | null;
 }
 
 export interface Sequence {
@@ -94,7 +97,7 @@ export async function getOutreach(orgSlug: string): Promise<Loaded<Outreach>> {
             `id, name, status, autonomy_level, icp_id, product_id, started_at, updated_at,
              enrollments(id, opportunity_id, deleted_at),
              sequences(id, name, version, deleted_at,
-               sequence_steps(id, position, kind, delay_hours, template, deleted_at))`,
+               sequence_steps(id, position, kind, delay_hours, template, conditions, deleted_at))`,
           )
           .eq("org_id", orgId)
           .match(await projectMatchFor(db, orgId))
@@ -316,6 +319,7 @@ function mapStep(row: any, results: Map<string, StepResult>): SequenceStep {
     mode,
     versions,
     results: results.get(String(row.id)) ?? null,
+    condition: row.kind === "condition" ? readStepCondition(row.conditions) : null,
   };
 }
 
@@ -375,6 +379,7 @@ const DEMO: Outreach = {
               mode: "ai",
               versions: [],
               results: null,
+              condition: null,
             },
             {
               id: "demo-step-2",
@@ -386,6 +391,7 @@ const DEMO: Outreach = {
               mode: "ai",
               versions: [],
               results: null,
+              condition: null,
             },
             {
               id: "demo-step-3",
@@ -397,6 +403,7 @@ const DEMO: Outreach = {
               mode: "ai",
               versions: [],
               results: null,
+              condition: null,
             },
           ],
         },

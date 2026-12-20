@@ -1308,3 +1308,27 @@ test("a contacted deal gone still, with a new signal since, asks to be written t
   await expect(main.getByText(/a new signal since/)).toHaveCount(1);
   await clean("a stalled deal with a fresh reason");
 });
+
+test("a condition step is saved with its check and shown as the gate it is", async ({ page, context }) => {
+  await signIn(context, owner);
+  const slug = `gate-${stamp}`;
+  const org = await workspace(owner, slug);
+  const [campaign] = await sql<{ id: string }>(`insert into campaigns (org_id, name, status) values ($1, 'Gate', 'draft') returning id`, [org]);
+  const [sequence] = await sql<{ id: string }>(`insert into sequences (org_id, campaign_id, name) values ($1, $2, 'First') returning id`, [org, campaign!.id]);
+  await sql(`insert into sequence_steps (org_id, sequence_id, position, kind, template) values ($1, $2, 0, 'email', '{"subject": "Hello", "body": "Hi"}')`, [org, sequence!.id]);
+  await sql(`insert into sequence_steps (org_id, sequence_id, position, kind, delay_hours) values ($1, $2, 1, 'condition', 24)`, [org, sequence!.id]);
+  await page.goto(`/${slug}/outreach`);
+  await page.waitForLoadState("networkidle");
+  const main = page.getByRole("main");
+  // An old condition step with no check is shown as the wait it always was.
+  await expect(main.getByText("wait 24 hours")).toBeVisible();
+  await main.getByRole("button", { name: "Edit", exact: true }).last().click();
+  await main.getByLabel("Step", { exact: true }).selectOption("condition");
+  await main.getByLabel("Continue only if").selectOption("fresh_evidence");
+  await main.getByLabel("Within (days)").fill("14");
+  await main.getByRole("button", { name: "Save step" }).click();
+  await expect(main.getByText("Continue only if the company has a signal from the last 14 days, otherwise stop; then wait 24 hours")).toBeVisible();
+  const [step] = await sql<{ kind: string; conditions: unknown }>(`select kind, conditions from sequence_steps where sequence_id = $1 and position = 1`, [sequence!.id]);
+  expect(step).toEqual({ kind: "condition", conditions: { check: "fresh_evidence", withinDays: 14 } });
+  await clean("a condition step");
+});
