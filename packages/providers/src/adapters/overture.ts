@@ -144,7 +144,36 @@ export function blocksIn(metadata: FileMetaData, box: Box): { start: number; end
  */
 export function inCategory(category: readonly string[], term: string): boolean {
   const wanted = wordsOf(term).filter((w) => !GENERIC.has(w)).map(stem).filter((w) => w.length >= 5);
-  return wanted.length > 0 && wanted.every((w) => category.some((c) => c.length >= 5 && shared(w, c) >= Math.max(4, Math.min(w.length, c.length) * 0.6)));
+  /* The shared start must also cover most of the searched word: "dentist"
+     and "dental" share 4 of 7, but "auditorium" and "audio" share 4 of 10, and
+     the second sent "auditorium seating" to music shops (18 Dec live run). */
+  return (
+    wanted.length > 0 &&
+    wanted.every((w) =>
+      category.some((c) => {
+        const n = shared(w, c);
+        return c.length >= 5 && n >= Math.max(4, Math.min(w.length, c.length) * 0.6) && n >= w.length * 0.55;
+      }),
+    )
+  );
+}
+
+/** Words that make a term a kind of product rather than a trade: "accounting software" is not an accountant. */
+const PRODUCT_HEADS = new Set(["software", "app", "apps", "saas", "platform", "platforms"]);
+/** What a software maker's category or name says, as stems. */
+const SOFTWARE_WORDS = new Set(["software", "computer", "technology", "information", "internet", "it", "app", "saas", "web", "develop", "development", "programm"]);
+
+/**
+ * A product term needs a software-shaped place. The product word is generic
+ * (it is dropped before matching), so without this "accounting software"
+ * matched every accountant in town (18 Dec live run).
+ */
+export function wantsSoftware(term: string): boolean {
+  return wordsOf(term).some((w) => PRODUCT_HEADS.has(w));
+}
+
+function looksLikeSoftware(words: readonly string[]): boolean {
+  return words.some((w) => SOFTWARE_WORDS.has(w) || SOFTWARE_WORDS.has(stem(w)));
 }
 
 function shared(a: string, b: string): number {
@@ -164,7 +193,8 @@ export function placeCompany(row: PlaceRow, box: Box, terms: readonly string[]):
   const kinds = [row.taxonomy?.primary, row.basic_category, ...(row.taxonomy?.hierarchy ?? [])].map(readable).filter((k): k is string => Boolean(k));
   const text = new Set(wordsOf(`${name} ${kinds.join(" ")}`).map(stem));
   const category = wordsOf(kinds.join(" ")).map(stem);
-  if (!terms.some((t) => says(text, t) || inCategory(category, t))) return null;
+  const softwareish = looksLikeSoftware(wordsOf(`${name} ${kinds.join(" ")}`));
+  if (!terms.some((t) => (says(text, t) || inCategory(category, t)) && (!wantsSoftware(t) || softwareish))) return null;
   const website = row.websites?.find((w) => canonicalizeDomain(w)) ?? null;
   const domain = canonicalizeDomain(website);
   if (!domain) return null;

@@ -54,6 +54,17 @@ expect("a page on a social site is not a website of its own", placeCompany(row({
 expect("closed, doubtful or outside the city is left out", [row({ operating_status: "permanently_closed" }), row({ confidence: 0.2 }), row({ bbox: { xmin: -80, ymin: 30.25 } })].every((r) => placeCompany(r, box, ["Dentists"]) === null));
 expect("a different trade is left out", placeCompany(row(), box, ["Restaurants"]) === null);
 expect("a word's family counts in the category", inCategory(["dental", "clinic"], "Dentists") && !inCategory(["restaurant"], "Rest homes") && !inCategory(["store"], "Store"));
+/* 18 Dec 2026 live run: two kinds of false match, both seen in real data. */
+const music = row({ names: { primary: "Kordz Musical" }, basic_category: "musical_instrument_store", taxonomy: { primary: "musical_instrument_store", hierarchy: ["retail", "audio_visual_equipment_store", "musical_instrument_store"] } });
+expect("a word sharing only its first letters is not family: auditorium seating is not a music shop", placeCompany(music, box, ["auditorium seating", "cinema seating"]) === null && !inCategory(["audio", "visual"], "auditorium"));
+const hall = row({ names: { primary: "Epicentre" }, basic_category: "auditorium", taxonomy: { primary: "auditorium", hierarchy: ["arts_and_entertainment", "auditorium"] } });
+expect("while an auditorium is still found by its own word", placeCompany(hall, box, ["auditorium seating"]) !== null);
+const accountants = row({ names: { primary: "Mehta & Co Chartered Accountants" }, basic_category: "accountant", taxonomy: { primary: "accountant", hierarchy: ["professional_services", "accountant"] } });
+expect("accounting software is not an accountant", placeCompany(accountants, box, ["accounting software"]) === null);
+expect("but an accountant is still an accountant", placeCompany(accountants, box, ["accountants"]) !== null);
+const maker = row({ names: { primary: "Ledgerly Accounting Software" }, basic_category: "software_development", taxonomy: { primary: "software_development", hierarchy: ["professional_services", "information_technology_company", "software_development"] } });
+expect("and a software maker that says accounting is found", placeCompany(maker, box, ["accounting software"]) !== null);
+expect("a dentist search still finds a dental clinic", placeCompany(row(), box, ["Dentists"]) !== null);
 
 console.log("\noverture: which blocks of a file are read");
 const group = (w: number | null, e: number, s: number, n: number) => ({
