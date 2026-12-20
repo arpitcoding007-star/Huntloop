@@ -133,6 +133,17 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
     .maybeSingle();
   const score = scoreRow ? (scoreRow as { score: number | null }).score : null;
 
+  /* The newest live signal at the company: the same "why now" the list shows
+     (PERF-103 in `apps/web/lib/data/opportunities.ts`). Its date goes to HubSpot. */
+  const { data: triggerRow } = await scope
+    .select("company_triggers", "event_date")
+    .eq("company_id", co.id)
+    .is("deleted_at", null)
+    .order("event_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const evidenceDate = triggerRow ? isoDay((triggerRow as { event_date: string | null }).event_date) : null;
+
   const primary = await loadPrimaryPerson(scope, opportunity.primary_person_id);
   const contact = primary ? await loadContact(scope, primary.id) : null;
   /* CRM-106: someone who bounced, opted out or is on the do-not-contact
@@ -168,6 +179,7 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
       score,
       whyNow: opportunity.why_now ?? "Not yet researched.",
       evidenceUrl,
+      evidenceDate,
     };
 
     const knownDeal = await mappedId(scope, "opportunity", opportunityId);
@@ -352,4 +364,11 @@ async function linkExternal(scope: OrgScope, entityType: string, entityId: strin
     .eq("provider", PROVIDER)
     .neq("provider_id", providerId);
   if (staleError) throw new CrmError(`external_ids cleanup failed: ${staleError.message}`, { reason: "failed", retryable: true });
+}
+
+/** A timestamp as the YYYY-MM-DD a HubSpot date property takes, or null. */
+export function isoDay(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
 }

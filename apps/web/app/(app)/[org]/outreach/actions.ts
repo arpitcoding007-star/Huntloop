@@ -285,7 +285,9 @@ export async function saveStepAction(
       org_id: orgId,
       sequence_id: value.sequenceId,
       position: value.position,
-      kind: value.kind,
+      /* No condition is evaluated anywhere (`advance-enrollments` runs one as
+         a wait), so one is stored as what it does rather than as a promise. */
+      kind: value.kind === "condition" ? "wait" : value.kind,
       delay_hours: value.delayHours,
       /* Written under the keys `lib/data/outreach.ts` reads. Same contract
          arrangement as `icps.criteria`, and the same failure mode if the two

@@ -245,6 +245,8 @@ export function ScorePill({
             {explanation}
           </span>
 
+          <StrongestWeakest dimensions={dimensions} />
+
           {dimensions && dimensions.length > 0 && (
             <span className="mt-3 block">
               {dimensions.map((d) => (
@@ -313,5 +315,37 @@ export function ScorePill({
     >
       {variant === "slab" ? <ScoreSlab score={score} label="Fit" size={size} decorative /> : score}
     </HoverPanel>
+  );
+}
+
+/**
+ * The for and against of a score in one line: the highest and the lowest
+ * measured dimension. Values only, never "helped most" — which dimension moved
+ * the number is a claim about weighting, and §51 records weighting as not
+ * defined. Unknown dimensions are left out, and with fewer than two measured
+ * there is no contrast to show.
+ */
+export function strongestWeakest(
+  dimensions: ScoreDimension[] | undefined,
+): { strongest: ScoreDimension & { value: number }; weakest: ScoreDimension & { value: number } } | null {
+  const known = (dimensions ?? []).filter((d): d is ScoreDimension & { value: number } => d.value !== "unknown");
+  if (known.length < 2) return null;
+  let strongest = known[0]!;
+  let weakest = known[0]!;
+  for (const d of known) {
+    if (d.value > strongest.value) strongest = d;
+    if (d.value < weakest.value) weakest = d;
+  }
+  if (strongest.value === weakest.value) return null;
+  return { strongest, weakest };
+}
+
+function StrongestWeakest({ dimensions }: { dimensions: ScoreDimension[] | undefined }) {
+  const pair = strongestWeakest(dimensions);
+  if (!pair) return null;
+  return (
+    <span className="mt-2 block text-caption leading-normal text-fg-secondary" data-testid="score-strongest-weakest">
+      Strongest: {pair.strongest.label} ({pair.strongest.value}). Weakest: {pair.weakest.label} ({pair.weakest.value}).
+    </span>
   );
 }

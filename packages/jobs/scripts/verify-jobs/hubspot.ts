@@ -44,6 +44,7 @@ function hubspotWorld(
       error: null,
     },
     "select:opportunity_scores": { data: { score: 78 }, error: null },
+    "select:company_triggers": { data: { event_date: "2026-12-14T09:30:00Z" }, error: null },
     "select:people": { data: { id: "pp1", first_name: "Dana", last_name: "Reed", title: "VP Sales" }, error: null },
     "select:contact_points": { data: [{ value: "dana@acme.com" }], error: null },
     ...(options.suppressed
@@ -56,12 +57,12 @@ function hubspotWorld(
   });
   setAdminClientForTests(client);
 
-  const http: Array<{ method: string; url: string }> = [];
+  const http: Array<{ method: string; url: string; body?: string }> = [];
   const original = globalThis.fetch;
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
     const u = String(url);
-    http.push({ method, url: u });
+    http.push({ method, url: u, body: typeof init?.body === "string" ? init.body : undefined });
 
     const json = (body: unknown, status = 200) =>
       new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -109,6 +110,12 @@ console.log("\nsync_hubspot — the first push creates, and records what it crea
     "a deal is created",
     world.http.some((c) => c.method === "POST" && /\/objects\/deals$/.test(c.url)),
     JSON.stringify(world.http),
+  );
+  const dealPost = world.http.find((c) => c.method === "POST" && /\/objects\/deals$/.test(c.url));
+  expectEqual(
+    "the newest signal's date rides along as huntloop_evidence_date",
+    (JSON.parse(dealPost?.body ?? "{}") as { properties?: Record<string, string> }).properties?.huntloop_evidence_date,
+    "2026-12-14",
   );
   expect(
     "the company is associated to it",

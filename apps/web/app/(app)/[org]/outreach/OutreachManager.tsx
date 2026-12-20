@@ -594,7 +594,10 @@ function StepEditor({
   onResult: (r: Result) => void;
   onDone?: () => void;
 }) {
-  const [kind, setKind] = useState<SequenceStep["kind"]>(step?.kind ?? "email");
+  /* A saved "condition" step has only ever run as a wait (the engine checks no
+     condition), so the editor shows it as what it does. Saving turns it into a
+     wait for real. */
+  const [kind, setKind] = useState<SequenceStep["kind"]>(step?.kind === "condition" ? "wait" : step?.kind ?? "email");
   const [delayHours, setDelayHours] = useState(String(step?.delayHours ?? 0));
   const [subject, setSubject] = useState(step?.subject ?? "");
   const [body, setBody] = useState(step?.body ?? "");
@@ -611,10 +614,10 @@ function StepEditor({
         {/* A fixed-width number column, so badges, titles and the results line
             below share one grid however many steps there are. */}
         <span className="w-5 shrink-0 font-mono text-caption text-fg-muted tabular-nums">{position + 1}</span>
-        <Badge variant="neutral">{step.kind}</Badge>
+        <Badge variant="neutral">{step.kind === "condition" ? "wait" : step.kind}</Badge>
         {/* Both kinds take the free width, so Edit sits at the row's end on
             every step rather than beside the shorter "wait" text. */}
-        {step.kind === "wait" ? (
+        {step.kind === "wait" || step.kind === "condition" ? (
           <span className="min-w-0 flex-1 text-ui text-fg-secondary">
             wait {step.delayHours} hours
           </span>
@@ -651,7 +654,6 @@ function StepEditor({
             >
               <option value="email">Email</option>
               <option value="wait">Wait</option>
-              <option value="condition">Condition</option>
             </Select>
           )}
         </Field>

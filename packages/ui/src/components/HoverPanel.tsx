@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import {
   useCallback,
   useEffect,
@@ -191,6 +192,15 @@ export function HoverPanel({
   }, [mode, close, measure]);
 
   const isOpen = mode !== "closed" && placement !== null;
+  /* Where the panel renders: the app shell, else the body, as `Menu` does.
+     Rendered in place, a `fixed` panel is positioned against the nearest
+     ancestor with a transform or size containment rather than the viewport —
+     the page's scrolling `main` has both — which dropped the score panel on
+     Opportunities ~400px below its trigger and off the screen. Only ever
+     resolved once open, which is after an interaction, so never on the server. */
+  const portalTarget = isOpen
+    ? (triggerRef.current?.closest<HTMLElement>(".hl-app") ?? document.body)
+    : null;
 
   return (
     <span className={cn("relative inline-flex", className)}>
@@ -219,7 +229,7 @@ export function HoverPanel({
         {children}
       </span>
 
-      {isOpen && (
+      {isOpen && portalTarget && createPortal(
         <span
           ref={panelRef}
           id={panelId}
@@ -248,7 +258,8 @@ export function HoverPanel({
           )}
         >
           {panel}
-        </span>
+        </span>,
+        portalTarget,
       )}
     </span>
   );

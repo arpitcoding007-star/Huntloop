@@ -13,6 +13,29 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "**Loop, Huntloop's detective, replaces the corner companion.** A pixel-art detective in a navy coat and a brand-blue scarf now sits in the corner of every workspace page. It shows the work you start while it runs (researching with a magnifier, scanning a website, finding contacts, adding to your CRM, sending) and how it ended, and otherwise rests. A finish such as a check being drawn or a message being launched plays only once the app has the answer; work that is only queued for the background ends with a small flag, not a celebration. It dozes after a long quiet and wakes when you return. Click it for help with the page.",
+          "**Choose how Loop appears.** Settings → You → Loop offers Full motion, Reduced motion, Paused (with Resume), Static and Hidden, and whether the corner shows it always or only while something is happening. Your device's reduced-motion setting is respected. The choice is saved to your account, so it follows you to other devices. Hidden removes Loop everywhere, with nothing left running.",
+          "**Loop in more places.** It thinks while Ask Huntloop writes an answer and appears in empty, no-results and error states.",
+          "**Deals pushed to HubSpot carry the signal's date.** A new \"Huntloop: signal date\" property holds the date of the newest signal behind the opportunity, so a rep can see how old the reason is and filter or sort deals by it in HubSpot. It is set on every push and never cleared.",
+          "**A score's strongest and weakest dimension, in one line.** The score panel now starts with them, such as \"Strongest: Trigger freshness (96). Weakest: Decision-maker accessibility (71)\", above the full breakdown."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "**The score and priority panels open beside their trigger.** On pages that scroll, such as Opportunities, the panel could open about 400px below the score, off the screen. It now always opens next to it.",
+          "**Sequences no longer offer a Condition step.** It was listed in the step editor but always behaved as a plain wait, because no condition was ever checked. Existing condition steps are shown, and saved, as the waits they are."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.21.2",
     "date": "2026-12-17",
     "sections": [

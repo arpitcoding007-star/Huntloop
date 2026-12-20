@@ -47,6 +47,12 @@ export interface CrmDealInput {
   whyNow: string;
   /** A link back to the opportunity in Huntloop, for a rep who wants the evidence. */
   evidenceUrl: string;
+  /**
+   * When the newest live signal behind the opportunity happened, as an ISO
+   * date (YYYY-MM-DD). Null when it has none. A rep weeks later sees how old
+   * the reason is without opening Huntloop; no CRM records that on its own.
+   */
+  evidenceDate?: string | null;
 }
 
 export interface CrmUpsertResult {

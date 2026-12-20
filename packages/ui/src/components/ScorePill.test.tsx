@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { ScorePill, scoreOrigin } from "./ScorePill";
+import { ScorePill, scoreOrigin, strongestWeakest } from "./ScorePill";
 
 afterEach(cleanup);
 
@@ -24,5 +24,24 @@ describe("ScorePill", () => {
     const pill = screen.getByRole("button", { name: /Score unknown\. Nothing on file yet\./ });
     expect(pill.textContent).toBe("Unknown");
     expect(pill.textContent).not.toContain("0");
+  });
+});
+
+describe("strongestWeakest", () => {
+  it("names the highest and lowest measured dimension and skips unknowns", () => {
+    const pair = strongestWeakest([
+      { label: "ICP fit", value: 70 },
+      { label: "Trigger freshness", value: 92 },
+      { label: "Decision-maker accessibility", value: "unknown" },
+      { label: "Evidence strength", value: 31 },
+    ]);
+    expect(pair?.strongest.label).toBe("Trigger freshness");
+    expect(pair?.weakest.label).toBe("Evidence strength");
+  });
+
+  it("shows nothing with fewer than two measured dimensions or no contrast", () => {
+    expect(strongestWeakest(undefined)).toBeNull();
+    expect(strongestWeakest([{ label: "ICP fit", value: 70 }, { label: "Trigger strength", value: "unknown" }])).toBeNull();
+    expect(strongestWeakest([{ label: "ICP fit", value: 50 }, { label: "Trigger strength", value: 50 }])).toBeNull();
   });
 });

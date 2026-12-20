@@ -186,26 +186,29 @@ console.log("\ncreateDeal — Huntloop's own fields ride along as custom propert
   const calls = fakeFetch(() => ({ status: 200, body: { id: "d1" } }));
   const result = await createDeal("t", {
     name: "Acme — opportunity", score: 78, whyNow: "Posted three AE roles this week.",
-    evidenceUrl: "https://app.huntloop.example/acme/opportunities/o1",
+    evidenceUrl: "https://app.huntloop.example/acme/opportunities/o1", evidenceDate: "2026-12-14",
   });
   expectEqual("the deal is created", result, { id: "d1", created: true });
   const posted = calls.find((c) => c.method === "POST")?.body as { properties?: Record<string, string> };
   expectEqual("the score rides along as huntloop_score", posted.properties?.huntloop_score, "78");
   expect("the evidence link rides along too", posted.properties?.huntloop_evidence_url?.includes("/opportunities/o1") === true);
+  expectEqual("the signal date rides along as huntloop_evidence_date", posted.properties?.huntloop_evidence_date, "2026-12-14");
 }
 {
   const calls = fakeFetch(() => ({ status: 200, body: { id: "d2" } }));
   await createDeal("t", { name: "Unscored", score: null, whyNow: "x", evidenceUrl: "y" });
   const posted = calls.find((c) => c.method === "POST")?.body as { properties?: Record<string, string> };
   expect("a null score is omitted, not sent as the string 'null'", !("huntloop_score" in (posted.properties ?? {})));
+  expect("no signal date is omitted, never sent empty", !("huntloop_evidence_date" in (posted.properties ?? {})));
 }
 
 console.log("\nensureDealProperties — a 409 is success, not a failure");
 {
   const calls = fakeFetch(() => ({ status: 409, body: { message: "already exists" } }));
   await ensureDealProperties("t");
-  ok("four calls (one group, three properties), none of them thrown");
-  expectEqual("one call per property plus the group", calls.length, 4);
+  ok("five calls (one group, four properties), none of them thrown");
+  expectEqual("one call per property plus the group", calls.length, 5);
+  expect("the signal date is made as a HubSpot date property", calls.some((c) => (c.body as { name?: string; type?: string } | undefined)?.name === "huntloop_evidence_date" && (c.body as { type?: string }).type === "date"));
 }
 
 console.log("\nassociate — the documented v4 default-association shape");
