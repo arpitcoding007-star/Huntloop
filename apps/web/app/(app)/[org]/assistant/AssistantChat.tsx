@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { LoopMascot } from "../../../_components/loop/LoopMascot";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card, CardBody, ConfirmButton, Field, FormMessage, Note, Select, Textarea } from "@huntloop/ui";
