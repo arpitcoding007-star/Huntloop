@@ -28,11 +28,12 @@ import {
   type Priority,
   type RowAction,
 } from "@huntloop/ui";
-import { Archive, ArrowUpRight, Binoculars, CheckSquare, Eye, Flame, Hourglass, Plus, Radar, Send, SlidersHorizontal, Thermometer } from "lucide-react";
+import { Archive, ArrowUpRight, Binoculars, CheckSquare, Eye, Flame, Hourglass, Plus, Radar, Send, SlidersHorizontal, Thermometer, UploadCloud } from "lucide-react";
 import type { OpportunityRow } from "../../../../lib/data/opportunities";
 import { isStale, STALE_AFTER_DAYS } from "../../../../lib/opportunities/stale";
 import type { CampaignTarget } from "../../../../lib/data/outreach";
-import { archiveOpportunitiesAction, enrollOpportunitiesAction } from "./actions";
+import { archiveOpportunitiesAction, enrollOpportunitiesAction, requestCrmPushManyAction } from "./actions";
+import { trackLoop } from "../../../../lib/loop/bus";
 import { RefreshButton } from "../RefreshButton";
 import { countKinds } from "../../../../lib/pictures/evidence";
 import { useRememberList } from "../../../../lib/record-pager";
@@ -72,6 +73,7 @@ export function OpportunityTable({
   canWrite,
   campaigns,
   savedViews = [],
+  crmConnected = false,
 }: {
   org: string;
   rows: OpportunityRow[];
@@ -110,6 +112,8 @@ export function OpportunityTable({
   campaigns: CampaignTarget[];
   /** ML-25: the viewer's own saved views for this screen. */
   savedViews?: SavedView[];
+  /** Whether HubSpot is connected, so a selection can be pushed to it. */
+  crmConnected?: boolean;
 }) {
   const [query, setQuery] = useState(initialQuery ?? "");
   const [scope, setScope] = useState("company");
@@ -194,6 +198,7 @@ export function OpportunityTable({
     return new Set(all.filter((o) => isStale(o, at)).map((o) => o.id));
   }, [all, now]);
   const [archiving, startArchive] = useTransition();
+  const [pushing, startPush] = useTransition();
   const [archiveError, setArchiveError] = useState<string | null>(null);
 
   /* Priority counts follow the product filter, so the chips describe the rows
@@ -618,6 +623,26 @@ export function OpportunityTable({
                   }
                 >
                   Add to campaign
+                </Button>
+              )}
+              {canWrite && crmConnected && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={UploadCloud}
+                  disabled={pushing}
+                  onClick={() =>
+                    startPush(async () => {
+                      const res = await trackLoop("addingToCrm", requestCrmPushManyAction(org, selected), (r) => (r.ok ? "queued" : "error"));
+                      if (res.ok) {
+                        setArchiveError(null);
+                        setSelected([]);
+                        setNotice(res.message ?? "Queued for HubSpot.");
+                      } else setArchiveError(res.error);
+                    })
+                  }
+                >
+                  {pushing ? "Queuing…" : "Push to HubSpot"}
                 </Button>
               )}
               {canWrite && (

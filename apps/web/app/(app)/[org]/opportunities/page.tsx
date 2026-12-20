@@ -1,6 +1,6 @@
 import type { Priority } from "@huntloop/ui";
 import { LIST_LIMIT, listOpportunities } from "../../../../lib/data/opportunities";
-import { listCampaignTargets } from "../../../../lib/data/outreach";
+import { hasHubspot, listCampaignTargets } from "../../../../lib/data/outreach";
 import { listSavedViews } from "../../../../lib/data/saved-views";
 import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { OpportunityTable } from "./OpportunityTable";
@@ -60,7 +60,7 @@ export default async function OpportunitiesPage({
 }) {
   const [{ org }, query] = await Promise.all([params, searchParams]);
 
-  const [{ data, source }, { data: campaigns }, onboarding, savedViews] = await Promise.all([
+  const [{ data, source }, { data: campaigns }, onboarding, savedViews, { data: crmConnected }] = await Promise.all([
     listOpportunities(org),
     /* Loaded here rather than in the table, because whether there is anything
        to add a selection to is a fact about the workspace and not a fact the
@@ -68,6 +68,8 @@ export default async function OpportunitiesPage({
     listCampaignTargets(org),
     getOnboardingState(org),
     listSavedViews(org, "opportunities"),
+    /* Whether "Push to HubSpot" is offered on a selection at all. */
+    hasHubspot(org),
   ]);
 
   /* The role's default view (§14.2: `defaultFilter` was computed and only
@@ -113,6 +115,7 @@ export default async function OpportunitiesPage({
         canWrite={canWrite(await currentViewer(org))}
         campaigns={campaigns}
         savedViews={savedViews}
+        crmConnected={crmConnected}
       />
     </>
   );

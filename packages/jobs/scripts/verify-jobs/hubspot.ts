@@ -43,7 +43,7 @@ function hubspotWorld(
       data: { id: "co1", name: "Acme", canonical_domain: "acme.com", industry: "SaaS", employee_count: 180 },
       error: null,
     },
-    "select:opportunity_scores": { data: { score: 78 }, error: null },
+    "select:opportunity_scores": { data: { score: 78, icp_fit: 82, trigger_freshness: 96, decision_maker_accessibility: 71, problem_severity: null }, error: null },
     "select:company_triggers": { data: { event_date: "2026-12-14T09:30:00Z" }, error: null },
     "select:people": { data: { id: "pp1", first_name: "Dana", last_name: "Reed", title: "VP Sales" }, error: null },
     "select:contact_points": { data: [{ value: "dana@acme.com" }], error: null },
@@ -116,6 +116,11 @@ console.log("\nsync_hubspot — the first push creates, and records what it crea
     "the newest signal's date rides along as huntloop_evidence_date",
     (JSON.parse(dealPost?.body ?? "{}") as { properties?: Record<string, string> }).properties?.huntloop_evidence_date,
     "2026-12-14",
+  );
+  expectEqual(
+    "the score taken apart rides along as huntloop_score_reasons, unmeasured named",
+    (JSON.parse(dealPost?.body ?? "{}") as { properties?: Record<string, string> }).properties?.huntloop_score_reasons,
+    "Strongest: Trigger freshness (96). Weakest: Decision-maker accessibility (71). Not measured: Problem severity, Evidence strength, Trigger strength, Buying likelihood, Product relevance.",
   );
   expect(
     "the company is associated to it",

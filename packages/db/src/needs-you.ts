@@ -30,6 +30,9 @@ export type AttentionKind =
   | "next-step"
   | "quiet"
   | "hot-untouched"
+  /* A contacted deal that has gone still, with a new signal since the last
+     touch: a reason to write again that did not exist before. */
+  | "fresh-reason"
   | "late-stage"
   /* A meeting that should have happened by now: did it, and was it worth it? */
   | "meeting-review"
@@ -75,6 +78,8 @@ export interface AttentionCandidate {
   nextStep?: string | null;
   /** A short fact the reason can quote — e.g. the trigger type. */
   detail?: string | null;
+  /** `fresh-reason`: when the deal was last touched, before the new signal. */
+  lastTouchAt?: string | null;
   /**
    * The opportunity's primary contact and their latest fit score (0–100,
    * null when never scored). Debt #12: the third ranking, beside priority and
@@ -118,6 +123,7 @@ const GROUP: Record<AttentionKind, AttentionGroup> = {
   "next-step": "follow-ups",
   quiet: "follow-ups",
   "late-stage": "follow-ups",
+  "fresh-reason": "follow-ups",
   "meeting-review": "follow-ups",
   "exchange-intro": "conversations",
   "exchange-message": "conversations",
@@ -144,6 +150,8 @@ const BASE: Record<AttentionKind, number> = {
   "exchange-message": 95,
   "exchange-intro": 90,
   "next-step": 80,
+  /* Above "gone quiet": the same stalled deal, but now with something to say. */
+  "fresh-reason": 70,
   quiet: 60,
   "hot-untouched": 55,
   "late-stage": 50,
@@ -266,6 +274,17 @@ function describe(c: AttentionCandidate, now: Date, quietAfter: number) {
         tone: "warning" as const,
       };
     }
+    case "fresh-reason": {
+      const still = wholeDays(c.lastTouchAt ?? null, now);
+      return {
+        why: `No touch for ${agoLabel(still)}, and a new signal since${c.detail ? `: ${c.detail}` : ""}${
+          c.at ? `, ${age === 0 ? "today" : `${agoLabel(age)} ago`}` : ""
+        }. A reason to write again that did not exist last time.${contactClause(c.contact)}`,
+        actionLabel: "Open",
+        label: "Fresh reason",
+        tone: "success" as const,
+      };
+    }
     case "exchange-intro":
       return {
         why: `Asked ${age === 0 ? "today" : `${agoLabel(age)} ago`} to talk about “${c.detail ?? "your request"}”. They do not know who you are unless you accept; it lapses after 14 days.`,
@@ -379,6 +398,7 @@ function scoreOf(c: AttentionCandidate, now: Date, quietAfter: number): number {
       break;
     }
     case "hot-untouched":
+    case "fresh-reason":
       // Fresher triggers first: a trigger loses most of its value in two weeks.
       s += Math.max(0, 14 - Math.min(age, 14));
       break;
@@ -468,6 +488,20 @@ export type AttentionClient = { from: (table: string) => any; rpc: (fn: string, 
 const ACTIVE_STAGES = ["assigned", "contacted", "replied", "meeting", "proposal"];
 /** Stages nobody has worked yet. */
 const UNTOUCHED_STAGES = ["discovered", "researching", "qualified", "assigned"];
+
+/** Stages where a conversation has started, so silence means the deal has stalled. */
+const STALLED_STAGES = ["contacted", "replied", "meeting", "proposal"];
+
+/** Calendar days without a touch before a contacted deal counts as stalled. */
+export const STALLED_DAYS = 14;
+
+/** A company's triggers that are not deleted, newest first. */
+function liveTriggers(rows: unknown): Array<{ trigger_type: string | null; event_date: string }> {
+  return ((Array.isArray(rows) ? rows : []) as Array<{ trigger_type: string | null; event_date: string | null; deleted_at: string | null }>)
+    .filter((t) => !t.deleted_at && t.event_date)
+    .map((t) => ({ trigger_type: t.trigger_type, event_date: String(t.event_date) }))
+    .sort((a, b) => b.event_date.localeCompare(a.event_date));
+}
 /** The kinds that count as a touch, on any channel. */
 const TOUCH_KINDS = ["email_sent", "email_received", "message", "call", "meeting", "connection_request"];
 
@@ -760,6 +794,34 @@ export async function gatherAttention(
       isQuiet(touch.at, now, quietAfter)
     ) {
       candidates.push({ ...base, kind: "quiet", key: `quiet:${id}`, at: touch.at, channel: touch.channel });
+    }
+
+    /* Stalled deal, fresh reason. A contacted deal nobody has touched for
+       STALLED_DAYS, at a company with a live signal newer than that last
+       touch and inside the 30-day window. Without the signal it is only
+       "gone quiet"; with it there is something new to say. A step already
+       planned for later means somebody has decided when to act. */
+    if (touch && STALLED_STAGES.includes(base.stage) && !futureStep && !sequenced.has(id)) {
+      const lastTouch = Date.parse(touch.at);
+      const newest = liveTriggers(o.companies?.company_triggers)[0];
+      const signalAt = newest ? Date.parse(String(newest.event_date)) : NaN;
+      if (
+        Number.isFinite(lastTouch) &&
+        Number.isFinite(signalAt) &&
+        lastTouch < now.getTime() - STALLED_DAYS * DAY_MS &&
+        signalAt > lastTouch &&
+        signalAt > now.getTime() - 30 * DAY_MS &&
+        signalAt <= now.getTime()
+      ) {
+        candidates.push({
+          ...base,
+          kind: "fresh-reason",
+          key: `fresh-reason:${id}:${String(newest!.event_date).slice(0, 10)}`,
+          at: String(newest!.event_date),
+          lastTouchAt: touch.at,
+          detail: newest!.trigger_type ? String(newest!.trigger_type).replace(/_/g, " ") : null,
+        });
+      }
     }
 
     if ((base.stage === "meeting" || base.stage === "proposal") && !o.next_step) {

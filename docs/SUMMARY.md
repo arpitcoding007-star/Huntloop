@@ -5,6 +5,7 @@
 * [Huntloop documentation](README.md)
 * [What Huntloop is](product/what-it-is.md)
 * [Status](status/README.md)
+* [Technical handbook](handbook/technical.md)
 
 ## Product
 

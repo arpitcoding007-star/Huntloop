@@ -37,6 +37,7 @@ import {
   getHubId,
   getDealStage,
   isNotFound,
+  scoreReasons,
   updateDealHuntloopFields,
   upsertCompany,
   upsertContact,
@@ -53,6 +54,18 @@ export interface SyncHubspotPayload {
 }
 
 const PROVIDER = "hubspot";
+
+/** The eight score columns of `opportunity_scores` and the labels the app shows for them. */
+const SCORE_DIMENSIONS: ReadonlyArray<readonly [string, string]> = [
+  ["icp_fit", "ICP fit"],
+  ["problem_severity", "Problem severity"],
+  ["evidence_strength", "Evidence strength"],
+  ["trigger_strength", "Trigger strength"],
+  ["trigger_freshness", "Trigger freshness"],
+  ["buying_likelihood", "Buying likelihood"],
+  ["product_relevance", "Product relevance"],
+  ["decision_maker_accessibility", "Decision-maker accessibility"],
+];
 
 export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
   const { scope, payload } = ctx;
@@ -126,12 +139,17 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
   const co = company as { id: string; name: string; canonical_domain: string | null; industry: string | null; employee_count: number | null };
 
   const { data: scoreRow } = await scope
-    .select("opportunity_scores", "score")
+    .select("opportunity_scores", `score, ${SCORE_DIMENSIONS.map(([column]) => column).join(", ")}`)
     .eq("opportunity_id", opportunityId)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const score = scoreRow ? (scoreRow as { score: number | null }).score : null;
+  const scoreData = (scoreRow ?? null) as Record<string, number | null> | null;
+  const score = scoreData ? (scoreData.score ?? null) : null;
+  /* The score taken apart for the rep: strongest, weakest, not measured. */
+  const reasons = scoreData
+    ? scoreReasons(SCORE_DIMENSIONS.map(([column, label]) => ({ label, value: typeof scoreData[column] === "number" ? scoreData[column] : null })))
+    : null;
 
   /* The newest live signal at the company: the same "why now" the list shows
      (PERF-103 in `apps/web/lib/data/opportunities.ts`). Its date goes to HubSpot. */
@@ -180,6 +198,7 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
       whyNow: opportunity.why_now ?? "Not yet researched.",
       evidenceUrl,
       evidenceDate,
+      scoreReasons: reasons,
     };
 
     const knownDeal = await mappedId(scope, "opportunity", opportunityId);

@@ -19,9 +19,9 @@ Three rules follow from that and are load-bearing everywhere in this repository:
 ## Where it stands
 
 **Read [docs/status](docs/status/README.md) before anything else.** In short, on
-17 December 2026:
+21 December 2026:
 
-- **Operational in production** (`huntloop.pro`, version 0.21.1): the website,
+- **Operational in production** (`huntloop.pro`, version 0.22.0): the website,
   sign-up and sign-in, and the workspace software itself.
 - **Built and tested, not yet running in production:** the engine that discovers,
   researches, scores, finds contacts, sends from the customer's own mailbox, reads

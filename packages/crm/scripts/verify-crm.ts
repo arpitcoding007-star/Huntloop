@@ -21,6 +21,7 @@ import {
   upsertContact,
   verifyHubspotToken,
 } from "../src/hubspot.ts";
+import { scoreReasons } from "../src/contract.ts";
 
 let failures = 0;
 let checks = 0;
@@ -181,18 +182,37 @@ console.log("\nupsertContact — same pattern, keyed on email");
   expectEqual("title maps to jobtitle, HubSpot's own name for it", posted.properties?.jobtitle, "VP");
 }
 
+console.log("\nscoreReasons — the score taken apart, unknown kept unknown");
+{
+  expectEqual(
+    "strongest, weakest and not measured, in one line",
+    scoreReasons([
+      { label: "ICP fit", value: 82 },
+      { label: "Trigger freshness", value: 96 },
+      { label: "Decision-maker accessibility", value: 71 },
+      { label: "Buying likelihood", value: null },
+    ]),
+    "Strongest: Trigger freshness (96). Weakest: Decision-maker accessibility (71). Not measured: Buying likelihood.",
+  );
+  expectEqual("nothing measured is nothing to say", scoreReasons([{ label: "ICP fit", value: null }]), null);
+  expectEqual("one measured has no contrast, only what is missing", scoreReasons([{ label: "ICP fit", value: 80 }, { label: "Problem severity", value: null }]), "Not measured: Problem severity.");
+  expectEqual("all equal has no contrast and nothing missing", scoreReasons([{ label: "A", value: 50 }, { label: "B", value: 50 }]), null);
+  expect("a zero is a measurement, not an unknown", scoreReasons([{ label: "A", value: 0 }, { label: "B", value: 40 }])?.includes("Weakest: A (0)") === true);
+}
+
 console.log("\ncreateDeal — Huntloop's own fields ride along as custom properties");
 {
   const calls = fakeFetch(() => ({ status: 200, body: { id: "d1" } }));
   const result = await createDeal("t", {
     name: "Acme — opportunity", score: 78, whyNow: "Posted three AE roles this week.",
-    evidenceUrl: "https://app.huntloop.example/acme/opportunities/o1", evidenceDate: "2026-12-14",
+    evidenceUrl: "https://app.huntloop.example/acme/opportunities/o1", evidenceDate: "2026-12-14", scoreReasons: "Strongest: A (90). Weakest: B (40).",
   });
   expectEqual("the deal is created", result, { id: "d1", created: true });
   const posted = calls.find((c) => c.method === "POST")?.body as { properties?: Record<string, string> };
   expectEqual("the score rides along as huntloop_score", posted.properties?.huntloop_score, "78");
   expect("the evidence link rides along too", posted.properties?.huntloop_evidence_url?.includes("/opportunities/o1") === true);
   expectEqual("the signal date rides along as huntloop_evidence_date", posted.properties?.huntloop_evidence_date, "2026-12-14");
+  expectEqual("the score reasons ride along", posted.properties?.huntloop_score_reasons, "Strongest: A (90). Weakest: B (40).");
 }
 {
   const calls = fakeFetch(() => ({ status: 200, body: { id: "d2" } }));
@@ -200,14 +220,16 @@ console.log("\ncreateDeal — Huntloop's own fields ride along as custom propert
   const posted = calls.find((c) => c.method === "POST")?.body as { properties?: Record<string, string> };
   expect("a null score is omitted, not sent as the string 'null'", !("huntloop_score" in (posted.properties ?? {})));
   expect("no signal date is omitted, never sent empty", !("huntloop_evidence_date" in (posted.properties ?? {})));
+  expect("no score reasons are omitted, never sent empty", !("huntloop_score_reasons" in (posted.properties ?? {})));
 }
 
 console.log("\nensureDealProperties — a 409 is success, not a failure");
 {
   const calls = fakeFetch(() => ({ status: 409, body: { message: "already exists" } }));
   await ensureDealProperties("t");
-  ok("five calls (one group, four properties), none of them thrown");
-  expectEqual("one call per property plus the group", calls.length, 5);
+  ok("six calls (one group, five properties), none of them thrown");
+  expectEqual("one call per property plus the group", calls.length, 6);
+  expect("the score reasons are made as a textarea", calls.some((c) => (c.body as { name?: string; fieldType?: string } | undefined)?.name === "huntloop_score_reasons" && (c.body as { fieldType?: string }).fieldType === "textarea"));
   expect("the signal date is made as a HubSpot date property", calls.some((c) => (c.body as { name?: string; type?: string } | undefined)?.name === "huntloop_evidence_date" && (c.body as { type?: string }).type === "date"));
 }
 

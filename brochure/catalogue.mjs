@@ -142,6 +142,7 @@ export const CATS = [
 ["Work a ranked daily queue in Needs you","B","-","needs.list"],
 ["Say whether a meeting happened and was worth it","B","-","suite:web suite:live"],
 ["Work Needs you from the keyboard","B","-","suite:web"],
+["See a contacted deal gone still for two weeks, with a new signal since its last touch, as a fresh reason to write again","B","E","suite:web suite:live"],
 ["Snooze items and bring them back","B","-","needs.snooze"],
 ["Log calls, meetings and LinkedIn touches","B","-","opp.log needs.touch"],
 ["Set next steps with due dates","B","-","opp.next-step"],
@@ -269,6 +270,8 @@ export const CATS = [
 ["Third-Party Integrations", "Connected services", [
 ["Connect HubSpot with an encrypted token","B","K","hs.connect"],
 ["Push companies, contacts and deals to HubSpot","B","KE","hs.push"],
+["Push a selection of opportunities to HubSpot in one press","B","KE","suite:live"],
+["Carry the signal's date and the score's strongest, weakest and unmeasured dimensions onto each HubSpot deal","B","KE","suite:crm suite:jobs"],
 ["Read the HubSpot deal stage back as evidence","B","KE","hs.readback"],
 ["Use Apollo, Hunter and ZeroBounce for business data","B","D","onb.7-first-run suite:providers"],
 ["Use Gmail and Microsoft 365 mailboxes","B","MK","mb.gmail mb.outlook"],

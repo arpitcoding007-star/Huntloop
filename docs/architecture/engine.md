@@ -19,7 +19,7 @@ flowchart TD
   B --> D["tick() - claim and run up to 5 due jobs"]
   D --> E[(job_executions)]
   C --> E
-  E --> F[HANDLERS registry - 48 handlers]
+  E --> F[HANDLERS registry - 50 handlers]
   F --> G[OrgScope - service-role client bound to one org]
 ```
 
@@ -134,7 +134,7 @@ everything.
 
 ## The handlers
 
-48 handlers are registered in `packages/jobs/src/registry.ts` (17 Dec 2026),
+50 handlers are registered in `packages/jobs/src/registry.ts` (21 Dec 2026),
 which is the authority. The tables below describe the original set; the
 handlers added since are listed after them.
 
@@ -188,6 +188,10 @@ already waiting. See [Research depth](../product/research-depth.md).
 
 | Handler | What it does |
 |---|---|
+| `enrich_person` | Finds and verifies a contact's address, from `rank_contacts` and `schedule_reveals` |
+| `profile_company` | Reads checkable facts from a company's own site markup (marketing stack, bookings, online sales) by pattern, no model, from `discover_companies` |
+| `check_mailbox_domain` | Reads a sending domain's MX, SPF, DKIM and DMARC records; a failing domain blocks cold sends. From `schedule_syncs` |
+| `sync_hubspot` | Pushes one opportunity to HubSpot (company, contact, deal and its Huntloop fields), from a push a person asked for, one at a time or as a selection |
 | `schedule_resolutions`, `resolve_entity` | Every company gets the duplicate check, whatever created it |
 | `age_priorities` | A hot verdict stops being hot when its trigger gets old |
 | `schedule_site_refresh` | Re-reads a company's own site periodically, only for companies that asked for it |

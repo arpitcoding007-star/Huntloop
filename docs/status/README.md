@@ -7,7 +7,7 @@ description: >-
 
 # Status
 
-> **Layer:** Public · **Audience:** everyone · **Checked:** 17 Dec 2026 against the code on `main` and against production
+> **Layer:** Public · **Audience:** everyone · **Checked:** 21 Dec 2026 against the code on `main` and against production
 
 **The rule:** the code outranks every document on the question of what exists.
 When this page and the code disagree, the code is right and this page is out of
@@ -16,11 +16,11 @@ date. The capability-by-capability list is the generated
 
 ## Production today
 
-`huntloop.pro` runs `main` (version 0.21.1, released 16 Dec 2026). The public
+`huntloop.pro` runs `main` (version 0.22.0, released 20 Dec 2026). The public
 `/api/health` answers `ok: false`: the deployment is up, but it is not yet
 configured to run the product's engine.
 
-| Part | State on 17 Dec 2026 |
+| Part | State on 21 Dec 2026 |
 |---|---|
 | Website (home, use-case and comparison pages, changelog) | **Operational** |
 | Sign-up and sign-in (email link, optional authenticator app) | **Operational**; Google sign-in is built and switched off |

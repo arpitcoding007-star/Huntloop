@@ -1244,3 +1244,67 @@ test("a plain list: sorted with no AI, downloaded, and put in a campaign in the 
   expect(await sql(`select 1 from ai_runs where org_id = $1`, [org])).toEqual([]);
   await clean("plain list");
 });
+
+test("a selection on Opportunities is queued for HubSpot in one press", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const picked = await sql<{ id: string; origin: string }>(
+    `select id, origin from opportunities where org_id = $1 and deleted_at is null and status in ('discovered', 'qualified') order by created_at limit 2`,
+    [o!.id],
+  );
+  await sql(`update opportunities set crm_sync_requested_at = null where org_id = $1`, [o!.id]);
+  await sql(`insert into hubspot_connections (org_id, access_token) values ($1, 'sealed-for-test')`, [o!.id]);
+  try {
+    await page.goto(`/${ACME}/opportunities?priority=all`);
+    for (const row of picked) await page.getByRole("checkbox", { name: `Select row ${row.id}` }).check();
+    await page.getByRole("button", { name: "Push to HubSpot" }).click();
+    await expect(page.getByText(/Queued 2 opportunities for HubSpot/)).toBeVisible();
+    const queued = await sql<{ id: string }>(
+      `select id from opportunities where org_id = $1 and crm_sync_requested_at is not null`,
+      [o!.id],
+    );
+    expect(queued.map((r) => r.id).sort()).toEqual(picked.map((r) => r.id).sort());
+    await clean("pushing a selection");
+  } finally {
+    await sql(`update opportunities set crm_sync_requested_at = null where org_id = $1`, [o!.id]);
+    await sql(`delete from hubspot_connections where org_id = $1`, [o!.id]);
+  }
+});
+
+test("without HubSpot connected, a selection offers no push", async ({ page, context }) => {
+  await signIn(context, owner);
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
+  const [row] = await sql<{ id: string }>(`select id from opportunities where org_id = $1 and deleted_at is null order by created_at limit 1`, [o!.id]);
+  await page.goto(`/${ACME}/opportunities?priority=all`);
+  await page.getByRole("checkbox", { name: `Select row ${row!.id}` }).check();
+  await expect(page.getByRole("button", { name: "Add to campaign" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Push to HubSpot" })).toHaveCount(0);
+});
+
+test("a contacted deal gone still, with a new signal since, asks to be written to again", async ({ page, context }) => {
+  await signIn(context, owner);
+  const org = await workspace(owner, `stalled-${stamp}`);
+  const [co] = await sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, $2, 'Stillwater Labs') returning id`, [org, `stillwater.${stamp}.test`]);
+  const [opp] = await sql<{ id: string }>(`insert into opportunities (org_id, company_id, priority, status, priority_reason) values ($1, $2, 'warm', 'contacted', 'synthetic') returning id`, [org, co!.id]);
+  const [quietCo] = await sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, $2, 'Quietford') returning id`, [org, `quietford.${stamp}.test`]);
+  const [quietOpp] = await sql<{ id: string }>(`insert into opportunities (org_id, company_id, priority, status, priority_reason) values ($1, $2, 'warm', 'contacted', 'synthetic') returning id`, [org, quietCo!.id]);
+  for (const id of [opp!.id, quietOpp!.id]) {
+    await sql(
+      `insert into activities (org_id, opportunity_id, kind, channel, direction, actor_type, origin, occurred_at, summary)
+       values ($1, $2, 'email_sent', 'email', 'outbound', 'user', 'backfill', now() - interval '20 days', 'Synthetic touch')`,
+      [org, id],
+    );
+  }
+  // A signal after the last touch at one; at the other, only one from before it.
+  await sql(`insert into company_triggers (org_id, company_id, trigger_type, event_date) values ($1, $2, 'hiring', now() - interval '3 days')`, [org, co!.id]);
+  await sql(`insert into company_triggers (org_id, company_id, trigger_type, event_date) values ($1, $2, 'hiring', now() - interval '25 days')`, [org, quietCo!.id]);
+
+  await page.goto(`/stalled-${stamp}/needs-you?filter=everyone`);
+  const main = page.getByRole("main");
+  await expect(main.getByText("Fresh reason").first()).toBeVisible();
+  await expect(main.getByText(/No touch for 20 days, and a new signal since: hiring, 3 days ago/)).toBeVisible();
+  // The other deal is only quiet: the same silence, but nothing new to say.
+  await expect(main.getByText(/Last touch was by email .* business days ago/)).toBeVisible();
+  await expect(main.getByText(/a new signal since/)).toHaveCount(1);
+  await clean("a stalled deal with a fresh reason");
+});

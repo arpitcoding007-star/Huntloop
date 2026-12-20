@@ -53,6 +53,45 @@ export interface CrmDealInput {
    * the reason is without opening Huntloop; no CRM records that on its own.
    */
   evidenceDate?: string | null;
+  /**
+   * The score taken apart in one line: the strongest and weakest measured
+   * dimension, and which were not measured. From `scoreReasons`. Null when
+   * there is nothing to say (no score, or nothing measured).
+   */
+  scoreReasons?: string | null;
+}
+
+/** One of the eight score dimensions, as `sync_hubspot` reads it. Null is UNKNOWN, never zero. */
+export interface CrmScoreDimension {
+  label: string;
+  value: number | null;
+}
+
+/**
+ * The for and against of a score, for a CRM field a rep reads without opening
+ * Huntloop. The same contrast the score panel shows (strongest and weakest
+ * measured dimension, values only: which dimension moved the number would be
+ * a claim about weighting, and weighting is not defined), plus what was not
+ * measured, so an absent dimension reads as unknown rather than as fine.
+ */
+export function scoreReasons(dimensions: CrmScoreDimension[]): string | null {
+  const known = dimensions.filter((d): d is { label: string; value: number } => typeof d.value === "number");
+  const unknown = dimensions.filter((d) => typeof d.value !== "number").map((d) => d.label);
+  const parts: string[] = [];
+  if (known.length >= 2) {
+    let strongest = known[0]!;
+    let weakest = known[0]!;
+    for (const d of known) {
+      if (d.value > strongest.value) strongest = d;
+      if (d.value < weakest.value) weakest = d;
+    }
+    if (strongest.value !== weakest.value) {
+      parts.push(`Strongest: ${strongest.label} (${strongest.value}).`, `Weakest: ${weakest.label} (${weakest.value}).`);
+    }
+  }
+  if (known.length === 0) return null;
+  if (unknown.length > 0) parts.push(`Not measured: ${unknown.join(", ")}.`);
+  return parts.length > 0 ? parts.join(" ") : null;
 }
 
 export interface CrmUpsertResult {

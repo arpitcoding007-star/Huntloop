@@ -23,12 +23,12 @@ internal.
 
 ## Summary
 
-312 capabilities.
+315 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 266 |
+| Built and tested | 269 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
@@ -235,6 +235,7 @@ Managing the deal after qualification.
 | Work a ranked daily queue in Needs you | Built and tested |  |  |
 | Say whether a meeting happened and was worth it | Built and tested |  |  |
 | Work Needs you from the keyboard | Built and tested |  |  |
+| See a contacted deal gone still for two weeks, with a new signal since its last touch, as a fresh reason to write again | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Snooze items and bring them back | Built and tested |  |  |
 | Log calls, meetings and LinkedIn touches | Built and tested |  |  |
 | Set next steps with due dates | Built and tested |  |  |
@@ -402,6 +403,8 @@ Connected services.
 |---|---|---|---|
 | Connect HubSpot with an encrypted token | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY) |  |
 | Push companies, contacts and deals to HubSpot | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Push a selection of opportunities to HubSpot in one press | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Carry the signal's date and the score's strongest, weakest and unmeasured dimensions onto each HubSpot deal | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Read the HubSpot deal stage back as evidence | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Use Apollo, Hunter and ZeroBounce for business data | Built and tested | Data provider keys |  |
 | Use Gmail and Microsoft 365 mailboxes | Built and tested | Google or Microsoft mailbox sign-in; Encryption key (MAILBOX_ENCRYPTION_KEY) |  |

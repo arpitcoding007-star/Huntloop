@@ -44,6 +44,9 @@ const DEAL_PROPERTIES = [
   /* How old the reason is. A date property, so HubSpot can filter and sort
      deals by it ("signal older than 30 days") with its own tools. */
   { name: "huntloop_evidence_date", label: "Huntloop: signal date", type: "date", fieldType: "date" },
+  /* The score taken apart: strongest, weakest, not measured. A rep sees why
+     the number is what it is without opening Huntloop. */
+  { name: "huntloop_score_reasons", label: "Huntloop: score reasons", type: "string", fieldType: "textarea" },
 ] as const;
 
 const GROUP_NAME = "huntloop";
@@ -327,6 +330,7 @@ export async function createDeal(token: string, input: CrmDealInput): Promise<Cr
   };
   if (input.score !== null) properties.huntloop_score = String(input.score);
   if (input.evidenceDate) properties.huntloop_evidence_date = input.evidenceDate;
+  if (input.scoreReasons) properties.huntloop_score_reasons = input.scoreReasons;
   /* CRM-102: a portal that requires a stage refuses a deal without one, as a
      permanent 400. The first stage of the default pipeline is where a new
      deal starts when a person makes it by hand. */
@@ -388,6 +392,7 @@ export async function updateDealHuntloopFields(token: string, dealId: string, in
   /* Only ever set, never cleared: an empty value would wipe a date the rep
      already relies on, for no better information. */
   if (input.evidenceDate) properties.huntloop_evidence_date = input.evidenceDate;
+  if (input.scoreReasons) properties.huntloop_score_reasons = input.scoreReasons;
   await request(token, "PATCH", `/crm/v3/objects/deals/${dealId}`, { properties });
 }
 

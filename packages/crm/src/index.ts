@@ -27,6 +27,8 @@ export {
 
 export {
   CrmError,
+  scoreReasons,
+  type CrmScoreDimension,
   type CrmCompanyInput,
   type CrmContactInput,
   type CrmDealInput,

@@ -14,7 +14,7 @@ apps/web              Next.js 16: marketing, auth, onboarding, product, admin
 packages/ui           Design system: tokens + 20 components
 packages/db           Schema (migrations), RLS, clients, pure domain logic
 packages/ai           AI tasks, prompt/claim validation, run ledger
-packages/jobs         Queue, runner, 26 handlers, mailbox adapters, first-run
+packages/jobs         Queue, runner, 50 handlers, mailbox adapters, first-run
 packages/providers    Vendor seam: Apollo, Hunter, ZeroBounce + cost control
 packages/crm          HubSpot connector
 ```
@@ -92,7 +92,7 @@ Tests: `scripts/verify-tasks.ts`. 198 checks against a scripted client.
 
 ### `packages/jobs`: `@huntloop/jobs`
 
-The engine. Queue, runner, sweep, 26 handlers, Gmail and Outlook adapters,
+The engine. Queue, runner, sweep, 50 handlers, Gmail and Outlook adapters,
 `first-run.ts`, the SSRF-checked fetcher, and `OrgScope`.
 
 Tests: `scripts/verify-jobs.ts`, which runs the twelve subject files in

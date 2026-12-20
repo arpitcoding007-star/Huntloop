@@ -108,11 +108,27 @@ an IV under GCM is not a weakness, it is a break.
 
 ## Two design decisions worth understanding
 
-### Per opportunity, never bulk
+### Per opportunity, never a whole table
 
 A HubSpot company or contact with **no opportunity behind it** is exactly the
 undifferentiated list this product exists not to produce. Sync is triggered per
-opportunity: a rep pushing the ones worth a CRM record.
+opportunity: a rep pushing the ones worth a CRM record, from the opportunity's
+page or as a selection on the Opportunities list (up to 200 at a time). Either
+way each opportunity becomes its own `sync_hubspot` job on the next ticks;
+introductions from the Exchange are never pushed.
+
+### What a deal carries
+
+| HubSpot property | What it holds |
+|---|---|
+| `huntloop_score` | The latest score, 0 to 100; left out when unknown |
+| `huntloop_why_now` | The opportunity's own reason, unedited |
+| `huntloop_evidence_url` | A link back to the opportunity and its evidence |
+| `huntloop_evidence_date` | The date of the newest live signal, so a rep can filter deals by how old the reason is |
+| `huntloop_score_reasons` | The score taken apart: strongest and weakest measured dimension, and which were not measured |
+
+Dates and reasons are only ever set, never cleared: an empty value would wipe
+something the rep already relies on.
 
 ### A deal is created exactly once
 

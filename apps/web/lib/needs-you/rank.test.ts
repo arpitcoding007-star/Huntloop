@@ -215,3 +215,34 @@ describe("the contact behind an item (debt #12)", () => {
     expect(ranked[0]?.title).toBe("better-deal");
   });
 });
+
+describe("fresh reason", () => {
+  const stalled = item({
+    kind: "fresh-reason",
+    opportunityId: "o1",
+    at: daysAgo(3),
+    lastTouchAt: daysAgo(20),
+    detail: "hiring",
+    stage: "contacted",
+  });
+
+  it("says how long the deal has been still, and what is new", () => {
+    const [first] = rank([stalled], options());
+    expect(first?.label).toBe("Fresh reason");
+    expect(first?.why).toMatch(/^No touch for 20 days, and a new signal since: hiring, 3 days ago\./);
+    expect(first?.group).toBe("follow-ups");
+  });
+
+  it("outranks the same deal merely gone quiet, and keeps one row for it", () => {
+    const quiet = item({ kind: "quiet", opportunityId: "o1", at: daysAgo(20), channel: "email", stage: "contacted" });
+    const ranked = rank([quiet, stalled], options());
+    expect(ranked).toHaveLength(1);
+    expect(ranked[0]?.kind).toBe("fresh-reason");
+  });
+
+  it("puts a fresher signal first", () => {
+    const older = { ...stalled, opportunityId: "o2", key: "fresh-reason:o2", title: "older", at: daysAgo(12) };
+    const newer = { ...stalled, title: "newer", at: daysAgo(1) };
+    expect(rank([older, newer], options())[0]?.title).toBe("newer");
+  });
+});

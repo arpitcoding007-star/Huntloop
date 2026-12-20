@@ -255,3 +255,52 @@ function describe(enrolled: number, alreadyIn: number, name: string, status: str
       : `. Nothing sends while the campaign is ${status}. Start it from Outreach.`;
   return `${added}${overlap}${next}`;
 }
+
+/**
+ * Push a selection to HubSpot — the list's "Push to HubSpot".
+ *
+ * One at a time from each opportunity's page was the only way (CRM report,
+ * build 4). This sets the same `crm_sync_requested_at` request the single
+ * push sets, so `schedule_followups` turns each into one `sync_hubspot` job on
+ * the next ticks, in the order asked, and a second press before then is the
+ * same request rather than a second deal. Exchange opportunities are left out
+ * here, as the job would refuse them anyway (the 0059 firewall), so the count
+ * reported is the count that will actually be pushed.
+ */
+export async function requestCrmPushManyAction(
+  org: string,
+  opportunityIds: string[],
+): Promise<ActionResult<{ queued: number }>> {
+  const ids = [...new Set(opportunityIds)];
+  if (ids.length === 0) return fail("Select at least one opportunity first.");
+  if (ids.length > MAX_PER_CALL) return fail(`Push at most ${MAX_PER_CALL} at a time.`);
+  if (!ids.every((id) => uuidSchema.safeParse(id).success)) return fail("One of those references isn't valid.");
+
+  return mutate(org, "requestCrmPushMany", async ({ db, orgId }) => {
+    const { data: connected } = await db.rpc("org_has_hubspot", { p_org: orgId });
+    if (connected !== true) {
+      return fail("HubSpot isn't connected. An admin can connect it under Settings → Integrations.");
+    }
+
+    const { data, error } = await db
+      .from("opportunities")
+      .update({ crm_sync_requested_at: new Date().toISOString() })
+      .eq("org_id", orgId)
+      .in("id", ids)
+      .neq("origin", "exchange")
+      .is("deleted_at", null)
+      .select("id");
+    if (error) return fail(`Those could not be queued for HubSpot: ${error.message}`);
+
+    const queued = data?.length ?? 0;
+    const left = ids.length - queued;
+    return ok(
+      { queued },
+      `Queued ${queued} ${queued === 1 ? "opportunity" : "opportunities"} for HubSpot. ` +
+        `They are pushed over the engine's next runs, usually within a few minutes.` +
+        (left > 0
+          ? ` ${left} ${left === 1 ? "was" : "were"} left out: deleted, or from an introduction, which is not pushed.`
+          : ""),
+    );
+  });
+}
