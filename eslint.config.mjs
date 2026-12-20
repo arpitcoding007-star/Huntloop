@@ -30,6 +30,10 @@ export default tseslint.config(
       // Throwaway capture scripts for design mockups: they mix Node and
       // in-page browser code, ship nothing, and run by hand.
       "design/mockups/**",
+      // Untracked, local-only folders (see .gitignore): report builders and
+      // evidence scripts that CI never sees, so local lint must not either.
+      "internal/**",
+      "strategy/**",
     ],
   },
 

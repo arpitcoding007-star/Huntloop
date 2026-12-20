@@ -376,6 +376,13 @@ console.log("\nidentity — a social profile is not a company identity");
   expect("so is a www linkedin", canonicalizeDomain("https://www.linkedin.com/company/acme") === null);
   expect("crunchbase is refused", canonicalizeDomain("crunchbase.com/organization/acme") === null);
   expect("a free mail host is refused", canonicalizeDomain("someone@gmail.com") === null);
+  // Seen in open map data: a shop whose "website" is a chat link, a short
+  // link or a marketplace page would merge with every other shop doing the same.
+  expect("a WhatsApp link is refused", canonicalizeDomain("https://wa.me/919800000000") === null);
+  expect("a short link is refused", canonicalizeDomain("https://bit.ly/acme") === null);
+  expect("a link-in-bio page is refused", canonicalizeDomain("linktr.ee/acme") === null);
+  expect("a marketplace storefront is refused", canonicalizeDomain("https://www.indiamart.com/acme-industries/") === null);
+  expect("a company's own subdomain site is kept", canonicalizeDomain("https://acme.business.site/") === "acme.business.site");
   expect("and a real company domain is not", canonicalizeDomain("https://acme.io/about") === "acme.io");
 }
 

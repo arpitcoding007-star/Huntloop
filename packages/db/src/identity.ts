@@ -66,6 +66,18 @@ const NON_IDENTITY_HOSTS = new Set([
   "outlook.com",
   "example.com",
   "localhost",
+  /* Seen as a business's "website" in open map data, 18 Dec 2026: a chat
+     link, link shorteners and link-in-bio pages, a video host, and
+     marketplaces where thousands of sellers share one host. */
+  "wa.me",
+  "api.whatsapp.com",
+  "bit.ly",
+  "linktr.ee",
+  "youtu.be",
+  "indiamart.com",
+  "amazon.ae",
+  "amazon.in",
+  "amazon.com",
 ]);
 
 export class InvalidDomainError extends Error {

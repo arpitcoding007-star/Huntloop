@@ -128,6 +128,11 @@ test("one prospect goes from enrolment to reply through the real tick (TEST-104)
     await page.getByRole("button", { name: /^approve$/i }).first().click();
     await expect.poll(async () => (await latest())!.approved_by).not.toBeNull();
     for (let i = 0; i < 4 && (await sent()).length === 0; i++) {
+      /* Enrichment by the simulator fills in a country, and the business-hours
+         gate then holds the send on that country's weekend or night: this
+         journey would pass or fail by the time it runs. Keep the company
+         without a country, as it was created. */
+      await sql(`update companies set country = null where org_id = $1`, [orgId]);
       await sql(`update messages set not_before = null where org_id = $1`, [orgId]);
       await tick(2);
     }
