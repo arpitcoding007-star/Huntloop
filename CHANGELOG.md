@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.23.0] – 2026-12-20
+
 ### Added
 - **Deals pushed to HubSpot carry the score taken apart.** A new "Huntloop: score reasons" property says which dimension is strongest, which is weakest and which were not measured, such as "Strongest: Trigger freshness (96). Weakest: Decision-maker accessibility (71). Not measured: Buying likelihood." A rep sees why the number is what it is without opening Huntloop.
 - **Push a selection to HubSpot in one press.** On Opportunities, tick the ones worth a CRM record and choose Push to HubSpot (shown only when HubSpot is connected). Each is pushed as its own deal over the next few minutes, exactly as from its own page; introductions are never pushed.
