@@ -47,6 +47,7 @@ for (const subject of [
   "consent-0105",
   "agent-access-0106",
   "people-merge-0107",
+  "outbound-0108",
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",

@@ -12,7 +12,7 @@ description: How the system is put together, the dependency rules that hold it t
 |---|---|---|
 | Frontend | Next.js 16, App Router, Turbopack, React 19, TypeScript, Tailwind v4 | Server Components by default |
 | Backend | Server Actions + a handful of route handlers | No general REST API, a decision |
-| Database | Supabase Postgres, tenant isolation by RLS | 107 migrations, 136 tables (21 Dec 2026) |
+| Database | Supabase Postgres, tenant isolation by RLS | 108 migrations, 138 tables (21 Dec 2026) |
 | Queue | `job_executions`: a Postgres table | Not a hosted queue, a decision |
 | Jobs driver | A GitHub Actions schedule today; Vercel Cron (paid plan) or Inngest when configured | `/api/jobs/tick` |
 | AI | Anthropic Claude: Opus 5.5, Sonnet 5.5, Haiku 5.5 | 22 routed tasks |

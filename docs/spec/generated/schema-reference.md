@@ -4,18 +4,18 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 107 migrations
-> (`0001_identity.sql` … `0107_people_merge.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 108 migrations
+> (`0001_identity.sql` … `0108_outbound_alerts.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > The interpretation (what each table is for) is in Data model and Database
 > under docs/architecture. Re-generate rather than editing.
 
-**Totals:** 136 tables · 7 views · 379 public functions · 10 enum types · 305 RLS policies · 499 indexes · 203 triggers.
+**Totals:** 138 tables · 7 views · 385 public functions · 10 enum types · 308 RLS policies · 507 indexes · 205 triggers.
 
-**RLS enabled on:** 136 of 136 tables.
+**RLS enabled on:** 138 of 138 tables.
 
 ## Contents
 
-[`activities`](#activities) · [`agent_auth_codes`](#agent_auth_codes) · [`agent_grants`](#agent_grants) · [`agent_requests`](#agent_requests) · [`agent_settings`](#agent_settings) · [`agent_tokens`](#agent_tokens) · [`ai_decisions`](#ai_decisions) · [`ai_memory_settings`](#ai_memory_settings) · [`ai_runs`](#ai_runs) · [`assistant_instructions`](#assistant_instructions) · [`assistant_runs`](#assistant_runs) · [`attention_snoozes`](#attention_snoozes) · [`audit_logs`](#audit_logs) · [`campaigns`](#campaigns) · [`companies`](#companies) · [`company_competitor_signals`](#company_competitor_signals) · [`company_domains`](#company_domains) · [`company_merges`](#company_merges) · [`company_problems`](#company_problems) · [`company_triggers`](#company_triggers) · [`competitor_evidence`](#competitor_evidence) · [`competitor_profiles`](#competitor_profiles) · [`competitors`](#competitors) · [`consent_events`](#consent_events) · [`consent_grants`](#consent_grants) · [`consent_purposes`](#consent_purposes) · [`contact_address_codes`](#contact_address_codes) · [`contact_addresses`](#contact_addresses) · [`contact_fit_scores`](#contact_fit_scores) · [`contact_frequency`](#contact_frequency) · [`contact_points`](#contact_points) · [`contact_reveals`](#contact_reveals) · [`contact_send_lanes`](#contact_send_lanes) · [`conversation_messages`](#conversation_messages) · [`conversations`](#conversations) · [`demand_signals`](#demand_signals) · [`demand_state`](#demand_state) · [`demand_themes`](#demand_themes) · [`discovery_queries`](#discovery_queries) · [`discovery_results`](#discovery_results) · [`discovery_runs`](#discovery_runs) · [`enrichment_records`](#enrichment_records) · [`enrollments`](#enrollments) · [`events`](#events) · [`evidence`](#evidence) · [`evidence_citations`](#evidence_citations) · [`exchange_categories`](#exchange_categories) · [`exchange_intake_sessions`](#exchange_intake_sessions) · [`exchange_intros`](#exchange_intros) · [`exchange_matches`](#exchange_matches) · [`exchange_messages`](#exchange_messages) · [`exchange_needs`](#exchange_needs) · [`exchange_notifications`](#exchange_notifications) · [`exchange_offering_evidence`](#exchange_offering_evidence) · [`exchange_offerings`](#exchange_offerings) · [`exchange_outcomes`](#exchange_outcomes) · [`exchange_policy`](#exchange_policy) · [`exchange_provider_profiles`](#exchange_provider_profiles) · [`exchange_reports`](#exchange_reports) · [`exchange_reveal_log`](#exchange_reveal_log) · [`exchange_suspensions`](#exchange_suspensions) · [`experiment_exposures`](#experiment_exposures) · [`external_ids`](#external_ids) · [`hubspot_connections`](#hubspot_connections) · [`human_overrides`](#human_overrides) · [`icp_versions`](#icp_versions) · [`icps`](#icps) · [`invitations`](#invitations) · [`job_executions`](#job_executions) · [`join_requests`](#join_requests) · [`kn_aliases`](#kn_aliases) · [`kn_attributes`](#kn_attributes) · [`kn_channels`](#kn_channels) · [`kn_contributions`](#kn_contributions) · [`kn_documents`](#kn_documents) · [`kn_entities`](#kn_entities) · [`kn_entity_versions`](#kn_entity_versions) · [`kn_facts`](#kn_facts) · [`kn_identifiers`](#kn_identifiers) · [`kn_ingest_jobs`](#kn_ingest_jobs) · [`kn_search`](#kn_search) · [`kn_sources`](#kn_sources) · [`kn_tombstones`](#kn_tombstones) · [`learning_experiments`](#learning_experiments) · [`learning_findings`](#learning_findings) · [`learning_runs`](#learning_runs) · [`list_members`](#list_members) · [`lists`](#lists) · [`mailboxes`](#mailboxes) · [`memberships`](#memberships) · [`memories`](#memories) · [`memory_evidence`](#memory_evidence) · [`merge_candidates`](#merge_candidates) · [`message_events`](#message_events) · [`message_unsubscribe_tokens`](#message_unsubscribe_tokens) · [`messages`](#messages) · [`notification_preferences`](#notification_preferences) · [`notifications`](#notifications) · [`opportunities`](#opportunities) · [`opportunity_scores`](#opportunity_scores) · [`organizations`](#organizations) · [`outcomes`](#outcomes) · [`people`](#people) · [`people_kept_apart`](#people_kept_apart) · [`person_merges`](#person_merges) · [`personas`](#personas) · [`plans`](#plans) · [`platform_pauses`](#platform_pauses) · [`preference_signals`](#preference_signals) · [`preference_state`](#preference_state) · [`products`](#products) · [`profiles`](#profiles) · [`project_members`](#project_members) · [`projects`](#projects) · [`provider_accounts`](#provider_accounts) · [`provider_breakers`](#provider_breakers) · [`provider_cache`](#provider_cache) · [`provider_calls`](#provider_calls) · [`public_research`](#public_research) · [`public_research_attempts`](#public_research_attempts) · [`rate_limits`](#rate_limits) · [`saved_views`](#saved_views) · [`score_health`](#score_health) · [`score_recompute_requests`](#score_recompute_requests) · [`scoring_rules`](#scoring_rules) · [`sequence_steps`](#sequence_steps) · [`sequences`](#sequences) · [`site_reads`](#site_reads) · [`source_documents`](#source_documents) · [`source_events`](#source_events) · [`sources`](#sources) · [`subscriptions`](#subscriptions) · [`suppressions`](#suppressions) · [`threads`](#threads) · [`usage_counters`](#usage_counters) · [`user_questions`](#user_questions)
+[`activities`](#activities) · [`agent_auth_codes`](#agent_auth_codes) · [`agent_grants`](#agent_grants) · [`agent_requests`](#agent_requests) · [`agent_settings`](#agent_settings) · [`agent_tokens`](#agent_tokens) · [`ai_decisions`](#ai_decisions) · [`ai_memory_settings`](#ai_memory_settings) · [`ai_runs`](#ai_runs) · [`assistant_instructions`](#assistant_instructions) · [`assistant_runs`](#assistant_runs) · [`attention_snoozes`](#attention_snoozes) · [`audit_logs`](#audit_logs) · [`campaigns`](#campaigns) · [`companies`](#companies) · [`company_competitor_signals`](#company_competitor_signals) · [`company_domains`](#company_domains) · [`company_merges`](#company_merges) · [`company_problems`](#company_problems) · [`company_triggers`](#company_triggers) · [`competitor_evidence`](#competitor_evidence) · [`competitor_profiles`](#competitor_profiles) · [`competitors`](#competitors) · [`consent_events`](#consent_events) · [`consent_grants`](#consent_grants) · [`consent_purposes`](#consent_purposes) · [`contact_address_codes`](#contact_address_codes) · [`contact_addresses`](#contact_addresses) · [`contact_fit_scores`](#contact_fit_scores) · [`contact_frequency`](#contact_frequency) · [`contact_points`](#contact_points) · [`contact_reveals`](#contact_reveals) · [`contact_send_lanes`](#contact_send_lanes) · [`conversation_messages`](#conversation_messages) · [`conversations`](#conversations) · [`demand_signals`](#demand_signals) · [`demand_state`](#demand_state) · [`demand_themes`](#demand_themes) · [`discovery_queries`](#discovery_queries) · [`discovery_results`](#discovery_results) · [`discovery_runs`](#discovery_runs) · [`enrichment_records`](#enrichment_records) · [`enrollments`](#enrollments) · [`events`](#events) · [`evidence`](#evidence) · [`evidence_citations`](#evidence_citations) · [`exchange_categories`](#exchange_categories) · [`exchange_intake_sessions`](#exchange_intake_sessions) · [`exchange_intros`](#exchange_intros) · [`exchange_matches`](#exchange_matches) · [`exchange_messages`](#exchange_messages) · [`exchange_needs`](#exchange_needs) · [`exchange_notifications`](#exchange_notifications) · [`exchange_offering_evidence`](#exchange_offering_evidence) · [`exchange_offerings`](#exchange_offerings) · [`exchange_outcomes`](#exchange_outcomes) · [`exchange_policy`](#exchange_policy) · [`exchange_provider_profiles`](#exchange_provider_profiles) · [`exchange_reports`](#exchange_reports) · [`exchange_reveal_log`](#exchange_reveal_log) · [`exchange_suspensions`](#exchange_suspensions) · [`experiment_exposures`](#experiment_exposures) · [`external_ids`](#external_ids) · [`hubspot_connections`](#hubspot_connections) · [`human_overrides`](#human_overrides) · [`icp_versions`](#icp_versions) · [`icps`](#icps) · [`invitations`](#invitations) · [`job_executions`](#job_executions) · [`join_requests`](#join_requests) · [`kn_aliases`](#kn_aliases) · [`kn_attributes`](#kn_attributes) · [`kn_channels`](#kn_channels) · [`kn_contributions`](#kn_contributions) · [`kn_documents`](#kn_documents) · [`kn_entities`](#kn_entities) · [`kn_entity_versions`](#kn_entity_versions) · [`kn_facts`](#kn_facts) · [`kn_identifiers`](#kn_identifiers) · [`kn_ingest_jobs`](#kn_ingest_jobs) · [`kn_search`](#kn_search) · [`kn_sources`](#kn_sources) · [`kn_tombstones`](#kn_tombstones) · [`learning_experiments`](#learning_experiments) · [`learning_findings`](#learning_findings) · [`learning_runs`](#learning_runs) · [`list_members`](#list_members) · [`lists`](#lists) · [`mailboxes`](#mailboxes) · [`memberships`](#memberships) · [`memories`](#memories) · [`memory_evidence`](#memory_evidence) · [`merge_candidates`](#merge_candidates) · [`message_events`](#message_events) · [`message_unsubscribe_tokens`](#message_unsubscribe_tokens) · [`messages`](#messages) · [`notification_preferences`](#notification_preferences) · [`notifications`](#notifications) · [`opportunities`](#opportunities) · [`opportunity_scores`](#opportunity_scores) · [`organizations`](#organizations) · [`outbound_deliveries`](#outbound_deliveries) · [`outbound_endpoints`](#outbound_endpoints) · [`outcomes`](#outcomes) · [`people`](#people) · [`people_kept_apart`](#people_kept_apart) · [`person_merges`](#person_merges) · [`personas`](#personas) · [`plans`](#plans) · [`platform_pauses`](#platform_pauses) · [`preference_signals`](#preference_signals) · [`preference_state`](#preference_state) · [`products`](#products) · [`profiles`](#profiles) · [`project_members`](#project_members) · [`projects`](#projects) · [`provider_accounts`](#provider_accounts) · [`provider_breakers`](#provider_breakers) · [`provider_cache`](#provider_cache) · [`provider_calls`](#provider_calls) · [`public_research`](#public_research) · [`public_research_attempts`](#public_research_attempts) · [`rate_limits`](#rate_limits) · [`saved_views`](#saved_views) · [`score_health`](#score_health) · [`score_recompute_requests`](#score_recompute_requests) · [`scoring_rules`](#scoring_rules) · [`sequence_steps`](#sequence_steps) · [`sequences`](#sequences) · [`site_reads`](#site_reads) · [`source_documents`](#source_documents) · [`source_events`](#source_events) · [`sources`](#sources) · [`subscriptions`](#subscriptions) · [`suppressions`](#suppressions) · [`threads`](#threads) · [`usage_counters`](#usage_counters) · [`user_questions`](#user_questions)
 
 ---
 
@@ -4377,6 +4377,7 @@ RLS: **enabled**
 - `opportunities_moved_to_exchange`
 - `opportunities_notify`
 - `opportunities_origin_permanent`
+- `opportunities_outbound`
 - `opportunities_project_activity`
 - `opportunities_same_org`
 - `opportunities_stop_outreach`
@@ -4519,6 +4520,100 @@ RLS: **enabled**
 - `organizations_default_project`
 - `organizations_guard_reserved`
 - `organizations_touch`
+
+## outbound_deliveries
+
+RLS: **enabled**
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `id` | uuid | NOT NULL | `gen_random_uuid()` |
+| `org_id` | uuid | NOT NULL |  |
+| `endpoint_id` | uuid | NOT NULL |  |
+| `event` | text | NOT NULL |  |
+| `opportunity_id` | uuid | null |  |
+| `dedupe_key` | text | NOT NULL |  |
+| `status` | text | NOT NULL | `'pending'::text` |
+| `attempts` | integer | NOT NULL | `0` |
+| `next_attempt_at` | timestamp with time zone | NOT NULL | `now()` |
+| `response_status` | integer | null |  |
+| `error` | text | null |  |
+| `created_at` | timestamp with time zone | NOT NULL | `now()` |
+| `delivered_at` | timestamp with time zone | null |  |
+
+**Constraints**
+
+- CHECK `outbound_deliveries_dedupe_key_check`: `CHECK (((length(dedupe_key) >= 1) AND (length(dedupe_key) <= 200)))`
+- CHECK `outbound_deliveries_error_check`: `CHECK (((error IS NULL) OR (length(error) <= 500)))`
+- CHECK `outbound_deliveries_event_check`: `CHECK ((event = ANY (ARRAY['opportunity.hot'::text, 'digest.daily'::text])))`
+- CHECK `outbound_deliveries_status_check`: `CHECK ((status = ANY (ARRAY['pending'::text, 'delivered'::text, 'failed'::text])))`
+- CHECK `outbound_deliveries_subject`: `CHECK (((event = 'opportunity.hot'::text) = (opportunity_id IS NOT NULL)))`
+- FK `outbound_deliveries_endpoint_id_fkey`: `FOREIGN KEY (endpoint_id) REFERENCES outbound_endpoints(id) ON DELETE CASCADE`
+- FK `outbound_deliveries_opportunity_id_fkey`: `FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE`
+- FK `outbound_deliveries_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `outbound_deliveries_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `outbound_deliveries_endpoint_id_dedupe_key_key`: `UNIQUE (endpoint_id, dedupe_key)`
+
+**Indexes**
+
+- `outbound_deliveries_due_idx`: `outbound_deliveries USING btree (next_attempt_at) WHERE (status = 'pending'::text)`
+- `outbound_deliveries_opportunity_idx`: `outbound_deliveries USING btree (opportunity_id) WHERE (opportunity_id IS NOT NULL)`
+- `outbound_deliveries_org_idx`: `outbound_deliveries USING btree (org_id, created_at DESC)`
+
+**Policies**
+
+- `tenant_read`: SELECT USING `has_org_role(org_id, 'admin'::org_role)`
+
+## outbound_endpoints
+
+RLS: **enabled**
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `id` | uuid | NOT NULL | `gen_random_uuid()` |
+| `org_id` | uuid | NOT NULL |  |
+| `kind` | text | NOT NULL |  |
+| `target_enc` | text | NOT NULL |  |
+| `target_host` | text | NOT NULL |  |
+| `secret_enc` | text | null |  |
+| `events` | text[] | NOT NULL |  |
+| `is_enabled` | boolean | NOT NULL | `true` |
+| `consecutive_failures` | integer | NOT NULL | `0` |
+| `last_delivered_at` | timestamp with time zone | null |  |
+| `last_error` | text | null |  |
+| `disabled_reason` | text | null |  |
+| `created_by` | uuid | null |  |
+| `created_at` | timestamp with time zone | NOT NULL | `now()` |
+| `updated_at` | timestamp with time zone | NOT NULL | `now()` |
+
+**Constraints**
+
+- CHECK `outbound_endpoints_consecutive_failures_check`: `CHECK ((consecutive_failures >= 0))`
+- CHECK `outbound_endpoints_disabled_reason_check`: `CHECK (((disabled_reason IS NULL) OR (length(disabled_reason) <= 300)))`
+- CHECK `outbound_endpoints_events_check`: `CHECK (((cardinality(events) > 0) AND (events <@ ARRAY['opportunity.hot'::text, 'digest.daily'::text])))`
+- CHECK `outbound_endpoints_kind_check`: `CHECK ((kind = ANY (ARRAY['webhook'::text, 'slack'::text])))`
+- CHECK `outbound_endpoints_last_error_check`: `CHECK (((last_error IS NULL) OR (length(last_error) <= 500)))`
+- CHECK `outbound_endpoints_secret_enc_check`: `CHECK (((secret_enc IS NULL) OR (secret_enc ~~ 'v1.%'::text)))`
+- CHECK `outbound_endpoints_target_enc_check`: `CHECK ((target_enc ~~ 'v1.%'::text))`
+- CHECK `outbound_endpoints_target_host_check`: `CHECK (((length(target_host) >= 1) AND (length(target_host) <= 253)))`
+- CHECK `outbound_endpoints_webhook_signed`: `CHECK (((kind <> 'webhook'::text) OR (secret_enc IS NOT NULL)))`
+- FK `outbound_endpoints_created_by_fkey`: `FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL`
+- FK `outbound_endpoints_org_id_fkey`: `FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE`
+- PK `outbound_endpoints_pkey`: `PRIMARY KEY (id)`
+- UNIQUE `outbound_endpoints_org_id_kind_key`: `UNIQUE (org_id, kind)`
+
+**Indexes**
+
+- `outbound_endpoints_created_by_idx`: `outbound_endpoints USING btree (created_by) WHERE (created_by IS NOT NULL)`
+
+**Policies**
+
+- `tenant_read`: SELECT USING `has_org_role(org_id, 'admin'::org_role)`
+- `tenant_write`: ALL USING `has_org_role(org_id, 'admin'::org_role)` WITH CHECK `has_org_role(org_id, 'admin'::org_role)`
+
+**Triggers**
+
+- `outbound_endpoints_touch`
 
 ## outcomes
 
@@ -5968,6 +6063,7 @@ RLS: **enabled**
 | `claim_due_recomputes` | `p_limit integer` | TABLE(id uuid, org_id uuid, icp_id uuid, reason text, cursor text) | yes |
 | `claim_job_executions` | `p_limit integer, p_worker text` | SETOF job_executions |  |
 | `claim_mailbox_send` | `p_mailbox uuid` | boolean |  |
+| `claim_outbound_deliveries` | `p_limit integer` | TABLE(id uuid, org_id uuid, kind text, event text, opportunity_id uuid, dedupe_key text, attempts integer, target_enc text, secret_enc text) | yes |
 | `claim_research` |  | TABLE(research_domain text, understanding jsonb, is_live boolean) | yes |
 | `co_member_ids` |  | SETOF uuid | yes |
 | `consent_connected` | `p_a uuid, p_b uuid` | boolean | yes |
@@ -6079,6 +6175,7 @@ RLS: **enabled**
 | `fail_recompute` | `p_request uuid, p_error text` | void | yes |
 | `fill_project_id` |  | trigger | yes |
 | `finish_discovery_run` | `p_run uuid, p_status text, p_stop_reason text, p_error text, p_cursor text, p_total bigint` | void | yes |
+| `finish_outbound_delivery` | `p_id uuid, p_ok boolean, p_status integer, p_error text` | text | yes |
 | `firewall_company_became_exchange` |  | trigger | yes |
 | `firewall_drop_exchange_company_job` |  | trigger | yes |
 | `firewall_mark_exchange_company` |  | trigger | yes |
@@ -6131,6 +6228,7 @@ RLS: **enabled**
 | `list_members_same_org` |  | trigger |  |
 | `mailbox_daily_cap` | `p_mailbox uuid` | integer |  |
 | `mailbox_remaining_today` | `p_mailbox uuid` | integer |  |
+| `may_leave_workspace` | `p_opportunity uuid` | boolean | yes |
 | `memories_origin_from_source` |  | trigger |  |
 | `merge_companies` | `p_org uuid, p_winner uuid, p_loser uuid, p_reason text, p_actor uuid, p_method text, p_confidence confidence` | uuid | yes |
 | `merge_companies_for_org` | `p_org uuid, p_winner uuid, p_loser uuid, p_reason text` | uuid | yes |
@@ -6216,6 +6314,7 @@ RLS: **enabled**
 | `migration_0105_applied` |  | boolean |  |
 | `migration_0106_applied` |  | boolean |  |
 | `migration_0107_applied` |  | boolean |  |
+| `migration_0108_applied` |  | boolean |  |
 | `my_reveal_counts` |  | TABLE(address_id uuid, last_30_days bigint, total bigint) | yes |
 | `network_companies` | `p_query text, p_limit integer` | TABLE(card jsonb) | yes |
 | `network_professionals` | `p_query text, p_limit integer` | TABLE(card jsonb) | yes |
@@ -6252,12 +6351,14 @@ RLS: **enabled**
 | `provider_budget_state` | `p_org uuid, p_provider text` | TABLE(used bigint, "limit" bigint, remaining bigint, allowed boolean) | yes |
 | `provider_budget_state` | `p_org uuid, p_provider text, p_metric text` | TABLE(used bigint, "limit" bigint, remaining bigint, allowed boolean) | yes |
 | `prune_job_executions` | `p_older_than interval` | integer |  |
+| `prune_outbound_deliveries` |  | integer | yes |
 | `prune_provider_cache` |  | integer | yes |
 | `prune_rate_limits` | `p_older_than interval` | integer | yes |
 | `prune_stale_contacts` | `p_org uuid` | integer | yes |
 | `purge_deleted_organizations` | `p_days integer, p_limit integer` | integer | yes |
 | `purge_expired_research` |  | integer | yes |
 | `put_site_read` | `p_domain text, p_read_at timestamp with time zone, p_pages jsonb` | integer | yes |
+| `queue_hot_opportunity` |  | trigger | yes |
 | `record_contact_reply` | `p_org uuid, p_email text` | void | yes |
 | `record_contact_send` | `p_org uuid, p_email text` | void | yes |
 | `record_override` | `p_org uuid, p_subject text, p_entity_type text, p_entity_id uuid, p_system text, p_human text, p_reason text, p_score uuid` | uuid | yes |

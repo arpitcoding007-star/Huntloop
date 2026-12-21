@@ -7,7 +7,7 @@ description: Schema conventions, RLS design, the function catalogue, and how mig
 
 > **Layer:** Public · **Audience:** engineering, operations
 
-Supabase Postgres: 107 migrations, 136 tables, 379 public functions (21 Dec 2026; the [generated schema reference](../spec/generated/schema-reference.md) is current). Migrations are plain `.sql` files in
+Supabase Postgres: 108 migrations, 138 tables, 385 public functions (21 Dec 2026; the [generated schema reference](../spec/generated/schema-reference.md) is current). Migrations are plain `.sql` files in
 `packages/db/migrations/`, numbered and applied in order by the *Migrate
 database* workflow after CI passes on `main`.
 
