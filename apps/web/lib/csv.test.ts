@@ -166,6 +166,12 @@ describe("normalizeDomain", () => {
     }
   });
 
+  it("refuses a page on somebody else's site, which would merge strangers", () => {
+    for (const input of ["https://www.linkedin.com/company/acme", "https://wa.me/919800000000", "indiamart.com/acme", "bit.ly/acme", "ana@gmail.com"]) {
+      expect(normalizeDomain(input), input).toBeNull();
+    }
+  });
+
   it("refuses a host longer than DNS allows", () => {
     expect(normalizeDomain(`${"a".repeat(250)}.com`)).toBeNull();
   });

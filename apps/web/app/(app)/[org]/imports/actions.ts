@@ -154,7 +154,7 @@ export async function importCsvAction(
 
   if (companies.size === 0) {
     return fail(
-      `None of those ${rows.length} rows had a usable company domain. Check that the domain column holds something like acme.com.`,
+      `None of those ${rows.length} rows had a usable company domain. Check that the domain column holds each company's own site, like acme.com, not a LinkedIn or marketplace page.`,
     );
   }
 

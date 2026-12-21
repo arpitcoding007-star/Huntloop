@@ -118,6 +118,11 @@ suppression too, **which makes the person contactable again.** `0017` keeps the
 suppression deliberately: it is the record that they asked not to be contacted,
 not data *about* them in the sense the request means.
 
+Erasure stops at Huntloop's edge. A contact pushed to the customer's HubSpot
+lives in the customer's own system, which may hold a relationship Huntloop knows
+nothing about, so it is not deleted from here. The result names the HubSpot
+contact so the admin can delete it there.
+
 ## Retention default
 
 `contact_retention_days` is `NULL`, keep indefinitely. Silently deleting a

@@ -16,7 +16,9 @@ date. The capability-by-capability list is the generated
 
 ## Production today
 
-`huntloop.pro` runs `main` (version 0.22.0, released 20 Dec 2026). The public
+`huntloop.pro` runs the latest release of `main`. Every push that changes the
+product becomes a numbered release, so the current number is in the site footer
+and the [changelog](https://huntloop.pro/changelog), not here. The public
 `/api/health` answers `ok: false`: the deployment is up, but it is not yet
 configured to run the product's engine.
 

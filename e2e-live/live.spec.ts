@@ -1332,3 +1332,22 @@ test("a condition step is saved with its check and shown as the gate it is", asy
   expect(step).toEqual({ kind: "condition", conditions: { check: "fresh_evidence", withinDays: 14 } });
   await clean("a condition step");
 });
+
+test("erasing a person says their copy in HubSpot is still there", async ({ page, context }) => {
+  await signIn(context, owner);
+  const slug = `erase-${stamp}`;
+  const org = await workspace(owner, slug);
+  const [co] = await sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, $2, 'Erase Co') returning id`, [org, `erase.${stamp}.test`]);
+  const [person] = await sql<{ id: string }>(`insert into people (org_id, company_id, first_name) values ($1, $2, 'Dee') returning id`, [org, co!.id]);
+  await sql(`insert into contact_points (org_id, person_id, kind, value) values ($1, $2, 'email', 'Dee_X@erase.test')`, [org, person!.id]);
+  await sql(`insert into external_ids (org_id, entity_type, entity_id, provider, provider_id) values ($1, 'person', $2, 'hubspot', '90210')`, [org, person!.id]);
+  await page.goto(`/${slug}/settings/privacy`);
+  await page.waitForLoadState("networkidle");
+  const main = page.getByRole("main");
+  await main.getByLabel("Email address").fill("dee_x@erase.test");
+  await main.getByLabel("Retype the address to confirm").first().fill("dee_x@erase.test");
+  await main.getByRole("button", { name: "Erase permanently" }).click();
+  await expect(main.getByText(/still there: delete contact 90210 in HubSpot/)).toBeVisible();
+  expect(await sql(`select 1 from contact_points where org_id = $1`, [org])).toEqual([]);
+  await clean("erasure with a HubSpot copy");
+});

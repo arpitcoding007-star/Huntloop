@@ -1,3 +1,5 @@
+import { canonicalizeDomain } from "@huntloop/db/identity";
+
 /**
  * Company domain normalization — master context §59.
  *
@@ -39,5 +41,8 @@ export function normalizeDomain(input: string): string | null {
   // for. 253 is the DNS maximum for a fully qualified name.
   if (bare.length > 253) return null;
   if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(bare)) return null;
-  return bare;
+  /* And the rule discovery uses: linkedin.com, a WhatsApp link or a
+     marketplace is where a company is listed, not who it is. Keyed on one,
+     every such row of a spreadsheet would be the same company. */
+  return canonicalizeDomain(bare);
 }

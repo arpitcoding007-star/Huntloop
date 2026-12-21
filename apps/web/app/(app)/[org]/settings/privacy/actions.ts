@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { TenantClient } from "@huntloop/db";
 import { recordAudit } from "../../../../../lib/data/audit";
 import { fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
 import { contactEmailSchema, parseForm } from "../../../../../lib/validation";
@@ -42,7 +43,7 @@ import { contactEmailSchema, parseForm } from "../../../../../lib/validation";
 export async function eraseContactAction(
   org: string,
   email: string,
-): Promise<ActionResult<{ contactPoints: number; messagesRedacted: number; people: number }>> {
+): Promise<ActionResult<{ contactPoints: number; messagesRedacted: number; people: number; hubspotCopies: number }>> {
   const parsed = parseForm(contactEmailSchema, { email });
   if (!parsed.ok) return fail(parsed.error, parsed.fieldErrors);
 
@@ -50,6 +51,10 @@ export async function eraseContactAction(
     org,
     "eraseContact",
     async ({ db, orgId }) => {
+      /* Asked first: afterwards the address that finds the person is gone. */
+      const copies = await hubspotCopies(db, orgId, parsed.value.email);
+      if (!copies.ok) return fail("Nothing was erased: Huntloop could not check whether a copy went to HubSpot. Try again.");
+
       const { data, error } = await db.rpc("erase_contact_for_org", {
         p_org: orgId,
         p_email: parsed.value.email,
@@ -71,14 +76,44 @@ export async function eraseContactAction(
          request, and it is the answer the requester is owed — see the same
          reasoning in `purge-contact-data.ts`. */
       return ok(
-        counts,
-        counts.contactPoints + counts.people === 0
+        { ...counts, hubspotCopies: copies.ids.length },
+        (counts.contactPoints + counts.people === 0
           ? "Nothing was held about that address. The suppression record stays, so they will not be contacted."
-          : `Erased. ${counts.contactPoints} contact point(s) removed, ${counts.messagesRedacted} message(s) redacted. They stay suppressed.`,
+          : `Erased. ${counts.contactPoints} contact point(s) removed, ${counts.messagesRedacted} message(s) redacted. They stay suppressed.`) +
+          (copies.ids.length
+            ? ` A copy was sent to your HubSpot and is still there: delete contact ${copies.ids.join(", ")} in HubSpot as well.`
+            : ""),
       );
     },
     { minRole: "admin" },
   );
+}
+
+/**
+ * The HubSpot contacts this person was pushed as. Huntloop does not delete
+ * them: that is the customer's own system, and may hold a relationship
+ * Huntloop knows nothing about. But the erasure request covers it, so the
+ * admin is told, with the ids to look for.
+ */
+async function hubspotCopies(db: TenantClient, orgId: string, email: string): Promise<{ ok: true; ids: string[] } | { ok: false }> {
+  const { data: points, error } = await db
+    .from("contact_points")
+    .select("person_id")
+    .eq("org_id", orgId)
+    .eq("kind", "email")
+    .ilike("value", email.trim().replace(/[\\%_]/g, "\\$&"));
+  if (error) return { ok: false };
+  const people = [...new Set(((points ?? []) as { person_id: string | null }[]).flatMap((p) => (p.person_id ? [p.person_id] : [])))];
+  if (people.length === 0) return { ok: true, ids: [] };
+  const { data: pushed, error: pushedError } = await db
+    .from("external_ids")
+    .select("provider_id")
+    .eq("org_id", orgId)
+    .eq("provider", "hubspot")
+    .eq("entity_type", "person")
+    .in("entity_id", people);
+  if (pushedError) return { ok: false };
+  return { ok: true, ids: ((pushed ?? []) as { provider_id: string }[]).map((p) => String(p.provider_id)) };
 }
 
 /** Everything held about one person, as JSON. The access half of the same right. */

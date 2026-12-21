@@ -99,7 +99,7 @@ packages never import the app. Details and the rules that enforce this:
    the reason, the signal's date and the score's strongest and weakest
    dimensions.
 5. HubSpot's stage is read back and stored as **evidence**, not as Huntloop's
-   own status.
+   own status, and never handed to the model that writes emails.
 
 Every feature follows this shape: **a click records intent; the engine does the
 work; the result is stored with its source.** Read

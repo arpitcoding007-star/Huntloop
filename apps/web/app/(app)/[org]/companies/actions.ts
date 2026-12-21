@@ -47,7 +47,7 @@ export async function saveCompanyAction(
   const domain = normalizeDomain(value.domain);
   if (!domain) {
     return fail("That domain isn't one we can use.", {
-      domain: "Enter a company domain, like acme.com.",
+      domain: "Enter the company's own domain, like acme.com. A LinkedIn, marketplace or chat link won't do.",
     });
   }
 
