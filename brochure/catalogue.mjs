@@ -128,6 +128,7 @@ export const CATS = [
 ["Import companies and contacts from CSV, with preview","B","-","imp.csv"],
 ["Add, edit and remove companies","B","-","co.add co.edit co.remove"],
 ["Detect and merge duplicate companies","B","E","co.merge co.dup-domain"],
+["Review and merge contacts held twice, with undo","B","-","suite:live suite:db"],
 ["Filter by product, priority and text","B","-","opp.list"],
 ["Identify stale opportunities","B","-","suite:web"],
 ["Archive in bulk","B","-","opp.bulk-archive"],

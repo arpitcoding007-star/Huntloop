@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Badge, Card, CardBody, CardHeader, PageHeader, PriorityBadge, type Priority } from "@huntloop/ui";
 import { ExternalLink } from "lucide-react";
+import { personMergedInto } from "../../../../../lib/data/duplicate-people";
 import { getPerson } from "../../../../../lib/data/people";
 import { getTimeline } from "../../../../../lib/data/activity";
 import { canWrite, currentViewer } from "../../../../../lib/data/membership";
@@ -33,7 +34,12 @@ export default async function PersonPage({ params }: { params: Promise<{ org: st
     listPeopleLists(org).catch(() => ({ data: [], source: "unconfigured" as const })),
     listIdsForPerson(org, id).catch(() => ({ data: [] as string[], source: "unconfigured" as const })),
   ]);
-  if (!person) notFound();
+  if (!person) {
+    /* A link from before a merge goes to the contact that was kept. */
+    const kept = await personMergedInto(org, id);
+    if (kept) redirect(`/${org}/contacts/${kept}`);
+    notFound();
+  }
   if ("error" in timelineResult) throw timelineResult.error;
   const timeline = timelineResult.value.data;
 

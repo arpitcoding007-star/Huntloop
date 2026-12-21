@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Badge, Button, CompanyMark, EmptyState, Note, PageHeader } from "@huntloop/ui";
 import { currentViewer } from "../../../../lib/data/membership";
+import { countDuplicatePeople, PAIR_LIMIT } from "../../../../lib/data/duplicate-people";
 import { listPeople } from "../../../../lib/data/people";
 import { routeMetadata } from "../../../../lib/navigation/registry";
 import { DemoFigures } from "../DemoFigures";
@@ -33,8 +34,11 @@ export default async function PeoplePage({
   if (!viewer) notFound();
 
   const decisionMakers = dm === "1";
-  const { data, source } = await listPeople(org, { q, decisionMakers });
   const filtered = Boolean(q.trim()) || decisionMakers;
+  const [{ data, source }, duplicates] = await Promise.all([
+    listPeople(org, { q, decisionMakers }),
+    filtered ? 0 : countDuplicatePeople(org),
+  ]);
 
   return (
     <div className="hl-page max-w-[1200px]">
@@ -46,6 +50,16 @@ export default async function PeoplePage({
       <div className="mt-section space-y-stack">
         {source !== "live" && (
           <DemoFigures what="People are read from a connected workspace; this deployment has none, so the list is empty." />
+        )}
+
+        {duplicates > 0 && (
+          <Note>
+            {duplicates > PAIR_LIMIT ? `More than ${PAIR_LIMIT}` : duplicates} {duplicates === 1 ? "pair" : "pairs"} of contacts may be
+            the same person.{" "}
+            <Link href={`/${org}/contacts/duplicates`} className="hl-focusable rounded-sm text-brand-text hover:underline">
+              Review duplicates
+            </Link>
+          </Note>
         )}
 
         <form method="get" className="flex flex-wrap items-center gap-3" role="search">

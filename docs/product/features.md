@@ -23,12 +23,12 @@ internal.
 
 ## Summary
 
-317 capabilities.
+318 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 271 |
+| Built and tested | 272 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
@@ -216,6 +216,7 @@ Keeping the list accurate.
 | Import companies and contacts from CSV, with preview | Built and tested |  |  |
 | Add, edit and remove companies | Built and tested |  |  |
 | Detect and merge duplicate companies | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
+| Review and merge contacts held twice, with undo | Built and tested |  |  |
 | Filter by product, priority and text | Built and tested |  |  |
 | Identify stale opportunities | Built and tested |  |  |
 | Archive in bulk | Built and tested |  |  |

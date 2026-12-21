@@ -31,7 +31,7 @@ async function clean(what: string) {
 }
 const broken = /something went wrong|couldn.t load|could not be loaded|application error/i;
 
-const SCREENS = ["dashboard", "analytics", "analyze", "assistant", "companies", "competitors", "demand", "exchange", "exchange/new", "exchange/intros", "exchange/updates", "updates", "exchange/supplier", "exchange/market", "exchange/privacy", "exchange/notifications", "imports", "inbox", "intelligence", "learn", "memory", "needs-you", "opportunities", "ops", "outreach", "performance", "pipeline", "settings", "sources", "team"];
+const SCREENS = ["dashboard", "analytics", "analyze", "assistant", "companies", "competitors", "contacts", "contacts/duplicates", "demand", "exchange", "exchange/new", "exchange/intros", "exchange/updates", "updates", "exchange/supplier", "exchange/market", "exchange/privacy", "exchange/notifications", "imports", "inbox", "intelligence", "learn", "memory", "needs-you", "opportunities", "ops", "outreach", "performance", "pipeline", "settings", "sources", "team"];
 
 let owner: Person, viewer: Person, seller: Person;
 test.beforeAll(async () => {
@@ -1350,4 +1350,84 @@ test("erasing a person says their copy in HubSpot is still there", async ({ page
   await expect(main.getByText(/still there: delete contact 90210 in HubSpot/)).toBeVisible();
   expect(await sql(`select 1 from contact_points where org_id = $1`, [org])).toEqual([]);
   await clean("erasure with a HubSpot copy");
+});
+
+test("one person held as two contacts: reviewed, merged, undone, and kept apart", async ({ page, context }) => {
+  await signIn(context, owner);
+  const slug = `twice-${stamp}`;
+  const org = await workspace(owner, slug);
+  const main = page.getByRole("main");
+  const [co] = await sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, $2, 'Northwind Systems') returning id`, [org, `twice.${stamp}.test`]);
+  const add = async (first: string, last: string, title: string | null, email: string, status: string) => {
+    const [p] = await sql<{ id: string }>(`insert into people (org_id, company_id, first_name, last_name, title, source) values ($1, $2, $3, $4, $5, 'import') returning id`, [org, co!.id, first, last, title]);
+    await sql(`insert into contact_points (org_id, person_id, kind, value, verification_status) values ($1, $2, 'email', $3, $4)`, [org, p!.id, email, status]);
+    return p!.id;
+  };
+  const kept = await add("Dana", "Okonkwo", "VP Finance", `dana@twice-${stamp}.test`, "deliverable");
+  const twin = await add("dana", "okonkwo", null, `d.okonkwo@twice-${stamp}.test`, "unverified");
+  await add("Lee", "Park", null, `lee@twice-${stamp}.test`, "unverified");
+  const [opp] = await sql<{ id: string }>(`insert into opportunities (org_id, company_id, priority, priority_reason, status, primary_person_id) values ($1, $2, 'warm', 'synthetic', 'qualified', $3) returning id`, [org, co!.id, twin]);
+
+  /* People says so, and labels a checked address as checked. */
+  await page.goto(`/${slug}/contacts`);
+  await expect(main.getByText("1 pair of contacts may be the same person.", { exact: false })).toBeVisible();
+  await expect(main.getByRole("row", { name: /Dana Okonkwo/ })).toContainText("Verified email");
+  await main.getByRole("link", { name: "Review duplicates" }).click();
+
+  /* The pair, with what tells them apart. */
+  await expect(main.getByRole("heading", { name: "Duplicate people" })).toBeVisible();
+  await expect(main.getByText("Same name at the same company")).toBeVisible();
+  const card = main.getByTestId("duplicate-side").filter({ hasText: "VP Finance" });
+  await expect(card).toContainText("More complete");
+  await expect(main.getByTestId("duplicate-side").filter({ hasText: "d.okonkwo@" })).toContainText("1 opportunity");
+  await expect(main.getByText("Lee Park")).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
+  if (process.env.SHOTS) {
+    for (const [name, size] of [["desktop", { width: 1240, height: 900 }], ["mobile", { width: 390, height: 844 }]] as const) {
+      await page.setViewportSize(size);
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${process.env.SHOTS}/dup-${name}-${theme}.png` });
+      }
+    }
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+    await page.setViewportSize({ width: 1280, height: 720 });
+  }
+  const { default: AxeBuilder } = await import("@axe-core/playwright");
+  expect((await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze()).violations.map((v) => v.id)).toEqual([]);
+
+  /* Merge, and the deal and address follow. */
+  await card.getByRole("button", { name: "Same person, keep this one" }).click();
+  await expect(main.getByText("Merged. Addresses, history and deals are together", { exact: false })).toBeVisible();
+  await expect(main.getByText("No duplicates to review")).toBeVisible();
+  expect(await sql(`select primary_person_id from opportunities where id = $1`, [opp!.id])).toEqual([{ primary_person_id: kept }]);
+  expect(await sql(`select count(*)::int as n from contact_points where person_id = $1`, [kept])).toEqual([{ n: 2 }]);
+
+  /* An old link still finds them. */
+  await page.goto(`/${slug}/contacts/${twin}`);
+  await expect(page).toHaveURL(new RegExp(`/contacts/${kept}$`));
+
+  /* Undo gives everything back, and the pair is not offered again. */
+  await page.goto(`/${slug}/contacts/duplicates`);
+  await main.getByRole("button", { name: /^Undo the merge of/ }).click();
+  await expect(main.getByText("Undone. They are two contacts again", { exact: false })).toBeVisible();
+  await expect(main.getByText("No duplicates to review")).toBeVisible();
+  expect(await sql(`select primary_person_id from opportunities where id = $1`, [opp!.id])).toEqual([{ primary_person_id: twin }]);
+  await page.goto(`/${slug}/contacts`);
+  await expect(main.getByText("may be the same person", { exact: false })).toHaveCount(0);
+  await clean("reviewing duplicate people");
+
+  /* Two people from the start: said once. And a viewer can look, not decide. */
+  await add("Lee", "Park", "CFO", `l.park@twice-${stamp}.test`, "unverified");
+  await sql(`insert into memberships (org_id, user_id, role) values ($1, $2, 'viewer')`, [org, viewer.id]);
+  await signIn(context, viewer);
+  await page.goto(`/${slug}/contacts/duplicates`);
+  await expect(main.getByText("l.park@", { exact: false })).toBeVisible();
+  await expect(main.getByRole("button", { name: "Same person, keep this one" })).toHaveCount(0);
+  await signIn(context, owner);
+  await page.goto(`/${slug}/contacts/duplicates`);
+  await main.getByRole("button", { name: "These are two different people" }).click();
+  await expect(main.getByText("Kept as two people.", { exact: false })).toBeVisible();
+  expect(await sql(`select count(*)::int as n from people_kept_apart where org_id = $1`, [org])).toEqual([{ n: 2 }]);
 });

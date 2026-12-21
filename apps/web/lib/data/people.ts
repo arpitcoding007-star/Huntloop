@@ -40,7 +40,7 @@ export async function listPeople(
       let query = db
         .from("people")
         .select(
-          "id, first_name, last_name, title, seniority, is_decision_maker, linkedin_url, source, company_id, companies(name, canonical_domain), contact_points(kind, verification_status)",
+          "id, first_name, last_name, title, seniority, is_decision_maker, linkedin_url, source, company_id, companies(name, canonical_domain), contact_points(kind, verification_status, deleted_at)",
         )
         .eq("org_id", orgId)
         .is("deleted_at", null)
@@ -57,10 +57,11 @@ export async function listPeople(
         const company = (Array.isArray(r.companies) ? r.companies[0] : r.companies) as
           | { name?: string; canonical_domain?: string | null }
           | null;
-        const points = (Array.isArray(r.contact_points) ? r.contact_points : []) as {
+        const points = ((Array.isArray(r.contact_points) ? r.contact_points : []) as {
           kind: string;
-          verification_status: string;
-        }[];
+          verification_status: string | null;
+          deleted_at: string | null;
+        }[]).filter((p) => p.deleted_at === null);
         const emails = points.filter((p) => p.kind === "email");
         const name = [r.first_name, r.last_name].filter(Boolean).join(" ").trim();
         return {
@@ -72,7 +73,7 @@ export async function listPeople(
           companyId: String(r.company_id),
           companyName: company?.name ?? "Unknown company",
           companyDomain: company?.canonical_domain ?? null,
-          email: emails.some((e) => e.verification_status === "verified")
+          email: emails.some((e) => isVerifiedEmail(e.verification_status))
             ? "verified"
             : emails.length > 0
               ? "unverified"

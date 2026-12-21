@@ -9,6 +9,12 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### Added
+- **One person, one contact.** When two contacts at one company share a name or a LinkedIn profile, People says so and opens Duplicates, where you see both side by side and keep the more complete one. Their addresses, history, lists and deals move to the one you keep, and an old link to the other still finds them. Undo puts everything back. Two people who only share a name can be kept apart, and are not suggested again.
+
+### Fixed
+- **Verified email on People.** The People list now counts an address as verified by the same rule as the rest of the app, and no longer counts an address that was removed.
+
 ## [0.25.1] – 2026-12-21
 
 ### Fixed
