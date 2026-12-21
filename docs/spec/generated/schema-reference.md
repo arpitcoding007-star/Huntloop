@@ -4,12 +4,12 @@ description: Generated column-level schema reference, introspected from the migr
 
 # Schema reference (generated)
 
-> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 108 migrations
-> (`0001_identity.sql` … `0108_outbound_alerts.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
+> **Generated** by `packages/db/scripts/schema-reference.ts` by applying all 109 migrations
+> (`0001_identity.sql` … `0109_one_outcome_per_deal.sql`) to an in-memory Postgres (PGlite) and reading the catalog.
 > The interpretation (what each table is for) is in Data model and Database
 > under docs/architecture. Re-generate rather than editing.
 
-**Totals:** 138 tables · 7 views · 385 public functions · 10 enum types · 308 RLS policies · 507 indexes · 205 triggers.
+**Totals:** 138 tables · 7 views · 387 public functions · 10 enum types · 308 RLS policies · 508 indexes · 206 triggers.
 
 **RLS enabled on:** 138 of 138 tables.
 
@@ -4655,6 +4655,7 @@ RLS: **enabled**
 **Indexes**
 
 - `outcomes_learning_idx`: `outcomes USING btree (org_id, kind, occurred_at DESC)`
+- `outcomes_once_per_deal`: `UNIQUE outcomes USING btree (org_id, opportunity_id, kind) WHERE ((opportunity_id IS NOT NULL) AND (kind = ANY (ARRAY['meeting'::text, 'proposal'::text, 'won'::text, 'lost'::text])))`
 - `outcomes_opportunity_fk_idx`: `outcomes USING btree (opportunity_id)`
 - `outcomes_score_idx`: `outcomes USING btree (org_id, score_id) WHERE (score_id IS NOT NULL)`
 
@@ -4669,6 +4670,7 @@ RLS: **enabled**
 **Triggers**
 
 - `outcomes_demand`
+- `outcomes_once`
 - `outcomes_project_activity`
 - `outcomes_same_org`
 - `outcomes_touch`
@@ -6315,6 +6317,7 @@ RLS: **enabled**
 | `migration_0106_applied` |  | boolean |  |
 | `migration_0107_applied` |  | boolean |  |
 | `migration_0108_applied` |  | boolean |  |
+| `migration_0109_applied` |  | boolean |  |
 | `my_reveal_counts` |  | TABLE(address_id uuid, last_30_days bigint, total bigint) | yes |
 | `network_companies` | `p_query text, p_limit integer` | TABLE(card jsonb) | yes |
 | `network_professionals` | `p_query text, p_limit integer` | TABLE(card jsonb) | yes |
@@ -6338,6 +6341,7 @@ RLS: **enabled**
 | `org_seats` | `p_org uuid` | TABLE(used bigint, quota bigint, allowed boolean) | yes |
 | `org_slug` | `p_org uuid` | text | yes |
 | `organizations_default_project` |  | trigger | yes |
+| `outcome_once` |  | trigger | yes |
 | `person_cluster` | `p_org uuid, p_people uuid[]` | uuid[] | yes |
 | `person_name_key` | `p_first text, p_last text` | text |  |
 | `platform_paused` | `p_scope text, p_org uuid` | text | yes |

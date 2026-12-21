@@ -124,7 +124,9 @@ export async function setOpportunityStatusAction(
         });
         /* The move stands either way (see above), but a lost outcome is a
            wrong figure on Performance: worth a line in the log. */
-        if (outcomeError) console.error("[pipeline] outcome not recorded", outcomeError.message);
+        /* 23505: a second press landed first (0109's unique index), so the
+           outcome is recorded once, as it should be. */
+        if (outcomeError && outcomeError.code !== "23505") console.error("[pipeline] outcome not recorded", outcomeError.message);
       } else if (reason?.ok) {
         /* Moved back and forward again with a reason this time: keep one
            outcome, and let it carry the reason that was finally given. */

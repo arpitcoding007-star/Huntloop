@@ -26,6 +26,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Fixed",
         "entries": [
+          "**A deal is won once.** Pressing Won twice in quick succession, or reporting the outcome of an Exchange introduction twice, could record the same win, loss, meeting or proposal twice, and Performance counted both. Each is now recorded once per opportunity, and any doubles already recorded were removed.",
           "**Verified email on People.** The People list now counts an address as verified by the same rule as the rest of the app, and no longer counts an address that was removed."
         ]
       }

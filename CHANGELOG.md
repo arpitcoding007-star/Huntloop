@@ -14,6 +14,7 @@ removed; never name a missing production secret or an open vulnerability here.
 - **Alerts in Slack or your own webhook.** Under Settings → Integrations, an owner or admin can connect one Slack channel and one webhook. Each is told when an opportunity turns hot and, if you choose, gets a daily summary of new hot and warm opportunities. Messages name the company and why it matters, never a person, and nothing is sent from members-only projects. Webhook requests are signed, so your service can check they came from Huntloop. An address inside a private network is refused, and an address that keeps failing is switched off with the reason shown.
 
 ### Fixed
+- **A deal is won once.** Pressing Won twice in quick succession, or reporting the outcome of an Exchange introduction twice, could record the same win, loss, meeting or proposal twice, and Performance counted both. Each is now recorded once per opportunity, and any doubles already recorded were removed.
 - **Verified email on People.** The People list now counts an address as verified by the same rule as the rest of the app, and no longer counts an address that was removed.
 
 ## [0.25.1] – 2026-12-21
