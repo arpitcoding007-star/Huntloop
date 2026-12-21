@@ -1392,6 +1392,17 @@ const signal = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+console.log("\nextract_signals — a page on somebody else's site is not the company's domain");
+{
+  const listed = JSON.parse(JSON.stringify(DOCUMENT).replace("Alphio AI has raised", "Alphio AI (linkedin.com/company/alphio) has raised"));
+  const parsed = extractSignals.parse(
+    { events: [signal({ companyDomain: "linkedin.com", excerpt: "in a Series A led by Northgate Ventures." })] },
+    listed,
+  );
+  expectEqual("the event survives", parsed.length, 1);
+  expectEqual("filed under the company's name, never under linkedin.com", [parsed[0]?.companyName, parsed[0]?.companyDomain], ["Alphio AI", null]);
+}
+
 console.log("\nextract_signals — AI-012: a domain the document never mentions is dropped");
 {
   const parsed = extractSignals.parse(

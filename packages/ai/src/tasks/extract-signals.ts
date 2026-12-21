@@ -28,6 +28,7 @@
  * Routed to Haiku (see `models.ts`): closed-set classification over text that
  * is already in front of it, at the highest volume of any task here.
  */
+import { canonicalizeDomain } from "@huntloop/db/identity";
 import { definePrompt } from "../prompt.ts";
 import type { LLMTask } from "../task.ts";
 import { UNTRUSTED_CONTENT_RULE, wrapUntrusted } from "../untrusted.ts";
@@ -353,7 +354,9 @@ function domain(value: unknown): string | null {
     ?.split("?")[0]
     ?.trim();
   if (!trimmed) return null;
-  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(trimmed) ? trimmed : null;
+  /* Then the one rule for what identifies a company: an article that links a
+     firm's LinkedIn or marketplace page must not file its news under that site. */
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(trimmed) ? canonicalizeDomain(trimmed) : null;
 }
 
 function isoDate(value: unknown): string | null {

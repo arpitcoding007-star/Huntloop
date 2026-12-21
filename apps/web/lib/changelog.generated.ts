@@ -25,7 +25,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Fixed",
         "entries": [
-          "**Imports no longer merge strangers.** A spreadsheet row whose website was a LinkedIn page, a WhatsApp link or a marketplace listing was filed under that site, so unrelated companies became one. Such rows are now counted as unusable, and Add company asks for the company's own domain.",
+          "**Imports no longer merge strangers.** A spreadsheet row whose website was a LinkedIn page, a WhatsApp link or a marketplace listing was filed under that site, so unrelated companies became one. Such rows are now counted as unusable, and Add company asks for the company's own domain. News that names a company through its LinkedIn page is now filed under the company, too.",
           "**Erasing a person mentions their copy in HubSpot.** If Huntloop had sent the contact to your HubSpot, the erasure now says so and gives the contact's number to delete there.",
           "**A contact you stop stays stopped.** If you stopped or paused someone at the moment the engine was working through its list, their next email could still be drafted. It now checks again just before writing.",
           "**What your CRM says stays with you.** The stage of a deal in HubSpot is kept as evidence on the opportunity, and AI-written emails could draw on it. They no longer can.",
