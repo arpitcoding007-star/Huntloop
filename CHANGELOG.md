@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.25.0] – 2026-12-21
+
 ### Added
 - **Already in your CRM? Checked before the first email.** With HubSpot connected, Huntloop asks it about a company before writing the opening message of a campaign. If the company is already a customer, or somebody has an open deal with it, nothing is written: the contact is held with the reason, and you choose Resume or Stop. Deals Huntloop pushed itself and lost deals do not hold anything, and a company you resume is not asked about again.
 
