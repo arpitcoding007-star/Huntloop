@@ -1,4 +1,5 @@
 /** What is learned about a company and its people: signals, job boards, site facts, ranking and enrichment. */
+import { readFileSync } from "node:fs";
 import { OrgScope, setAdminClientForTests } from "../../src/scope.ts";
 import { enrichPerson } from "../../src/handlers/enrich-person.ts";
 import { resetRegistryForTests } from "@huntloop/providers";
@@ -173,6 +174,59 @@ console.log("\nrank_contacts — Phase 0.3: the best unverified contacts go to e
   const failed = await run({ data: null, error: { message: "boom" } });
   expect("evidence that cannot be read is retried, and nothing is written",
     !failed.outcome.ok && !failed.calls.some((c) => c.verb === "insert" || c.verb === "update"), failed.outcome);
+}
+
+console.log("\nrefresh_person_reason — new evidence reaches a reason already saved");
+{
+  const person = (id: string, first: string) => ({
+    id, first_name: first, last_name: "Lee", title: "CEO", employment_status: "current", last_verified_at: null, contact_points: [],
+  });
+  const claim = { claim: "Dana Lee announced a new plant.", kind: "fact", excerpt: null, source_url: "https://acme.co/news", event_date: "2026-12-03T00:00:00Z", reliability: "first_party", contradicted: false };
+  const run = async (over: Record<string, unknown> = {}, saved: string | null = "Saved before the news.") => {
+    const { client, calls } = fakeClient({
+      "select:opportunities": { data: [{ id: OPPORTUNITY_ID, icp_id: null, primary_person_id: "p-dana", why_this_person: saved }], error: null },
+      "select:people": { data: [person("p-dana", "Dana"), person("p-sam", "Sam")], error: null },
+      "select:evidence": { data: [claim], error: null },
+      ...over,
+    });
+    setAdminClientForTests(client);
+    const outcome = await HANDLERS.refresh_person_reason({
+      scope: new OrgScope(ORG_A, client),
+      payload: { companyId: "c1" },
+      job: { id: "job-pr", org_id: ORG_A, job_name: "refresh_person_reason" } as never,
+      now: new Date("2026-12-21"),
+    }).catch((e: Error) => ({ ok: false as const, error: e.message }));
+    setAdminClientForTests(null);
+    return { outcome, calls, writes: calls.filter((c) => c.verb !== "select") };
+  };
+
+  const fresh = await run();
+  const write = fresh.writes[0];
+  const reason = (write?.payload as { why_this_person: string }).why_this_person;
+  expect("the saved reason now cites the claim that names them", reason.startsWith("Named in a fact on file (acme.co, 3 Dec 2026)"), reason);
+  expectEqual("that sentence is the only thing written: no score, no new contact, no job",
+    [fresh.writes.length, write?.table, write?.verb, Object.keys(write?.payload as object)], [1, "opportunities", "update", ["why_this_person"]]);
+  expect("and only while they are still the contact",
+    Boolean(write?.filters.some(([f, v]) => f === "eq:primary_person_id" && v === "p-dana") && write?.filters.some(([f, v]) => f === "eq:org_id" && v === ORG_A)), write?.filters);
+  const read = fresh.calls.find((c) => c.table === "opportunities" && c.verb === "select");
+  expect("a contact a person chose, and an Exchange buyer, are never read",
+    Boolean(read?.filters.some(([f, v]) => f === "eq:contact_selected_by" && v === "system") && read?.filters.some(([f, v]) => f === "neq:origin" && v === "exchange")), read?.filters);
+
+  /* The jobs that write claims with a name in them all call a model, so their
+     hand-over is checked in the source rather than by running one. */
+  for (const job of ["research-company", "scan-source", "score-opportunity"]) {
+    const source = readFileSync(new URL(`../../src/handlers/${job}.ts`, import.meta.url), "utf8");
+    expect(`${job} queues the refresh after writing evidence`,
+      source.lastIndexOf("queuePersonReason(") > source.lastIndexOf('insert("evidence"') && source.includes('insert("evidence"'));
+  }
+
+  expectEqual("an unchanged reason is not written again", (await run({}, reason)).writes.length, 0);
+  const replaced = (await run({ "select:evidence": { data: [], error: null } }, reason)).writes[0]?.payload as { why_this_person: string };
+  expect("a claim no longer on file stops being cited", !replaced.why_this_person.includes("Named in"), replaced);
+  for (const table of ["evidence", "people", "opportunities"]) {
+    const failed = await run({ [`select:${table}`]: { data: null, error: { message: "boom" } } });
+    expect(`${table} that cannot be read is retried, and nothing is written`, !failed.outcome.ok && failed.writes.length === 0, failed.outcome);
+  }
 }
 
 console.log("\njob boards — P2-5: hiring signals from the company's own ATS");

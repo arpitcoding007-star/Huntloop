@@ -34,6 +34,7 @@ import { extractDocument, looksLikeJavaScriptShell, MAX_PDF_BYTES, politeFetch }
 import { providerRenderer } from "../web/render.ts";
 import { recordPageChange } from "../page-change.ts";
 import { enqueue } from "../queue.ts";
+import { queuePersonReason } from "./refresh-person-reason.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
 /**
@@ -541,6 +542,7 @@ export async function recordSignal(
     payload: { companyId },
     idempotencyKey: `competitors:${companyId}`,
   });
+  await queuePersonReason(scope.orgId, companyId);
 
   return { recorded: true, companyCreated, companyId };
 }

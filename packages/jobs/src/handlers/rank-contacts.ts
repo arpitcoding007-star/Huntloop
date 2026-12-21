@@ -260,7 +260,7 @@ const EVIDENCE_LIMIT = 500;
  * The live claims about the opportunity and its company, the same set the
  * opportunity page lists, so a reason never cites a claim the page lacks.
  */
-async function loadEvidence(
+export async function loadEvidence(
   scope: OrgScope,
   opportunityId: string,
   companyId: string,
@@ -292,10 +292,10 @@ async function loadEvidence(
   };
 }
 
-async function loadPersonas(scope: OrgScope, icpId: string | null): Promise<PersonaSpec[]> {
+export async function loadPersonas(scope: OrgScope, icpId: string | null): Promise<PersonaSpec[]> {
   if (!icpId) return [];
 
-  const { data } = await scope
+  const { data, error } = await scope
     .select(
       "personas",
       "id, name, title_patterns, seniority, departments, exclude_titles, priority, is_primary",
@@ -303,6 +303,8 @@ async function loadPersonas(scope: OrgScope, icpId: string | null): Promise<Pers
     .eq("icp_id", icpId)
     .is("deleted_at", null)
     .order("priority");
+  /* Not "no personas": that would rank, and explain, as if none were defined. */
+  if (error) throw new Error(`personas: ${error.message}`);
 
   return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
     id: String(row.id),
@@ -329,8 +331,8 @@ interface LoadedPerson {
  * the N+1 the data-architecture audit asks about, in the one place a new
  * handler would naturally create it.
  */
-async function loadPeople(scope: OrgScope, companyId: string): Promise<LoadedPerson[]> {
-  const { data } = await scope
+export async function loadPeople(scope: OrgScope, companyId: string): Promise<LoadedPerson[]> {
+  const { data, error } = await scope
     .select(
       "people",
       "id, first_name, last_name, title, employment_status, last_verified_at, " +
@@ -339,6 +341,7 @@ async function loadPeople(scope: OrgScope, companyId: string): Promise<LoadedPer
     .eq("company_id", companyId)
     .is("deleted_at", null)
     .limit(200);
+  if (error) throw new Error(`people: ${error.message}`);
 
   return ((data ?? []) as Array<Record<string, unknown>>).map((row) => {
     const points = (row.contact_points ?? []) as Array<{

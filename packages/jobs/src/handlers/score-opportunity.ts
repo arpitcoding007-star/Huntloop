@@ -55,6 +55,7 @@ import { HOLDOUT_STATUSES, recordRuleExposures } from "../experiments.ts";
 import { AiUnavailable, memoryForJob, runForOrg } from "../ai.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 import { enqueue } from "../queue.ts";
+import { queuePersonReason } from "./refresh-person-reason.ts";
 import { researchPagesFor, researchReadsSite } from "./research-company.ts";
 
 /**
@@ -465,6 +466,10 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
         },
       };
     }
+
+    /* The claims were just replaced, so a reason quoting one may be stale.
+       Never fails the job: a retry would pay for the model again. */
+    await queuePersonReason(scope.orgId, companyId).catch(() => undefined);
   }
 
   /* Status follows the verdict, but only forward. An opportunity that has

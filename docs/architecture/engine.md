@@ -165,6 +165,7 @@ handlers added since are listed after them.
 | `research_company` | `discover_companies` | Opus, web fetch |
 | `research_competitor` | competitor screens | Fact-or-nothing; an unsourced strength is refused |
 | `resolve_competitor_mentions` | `scan_source` | Links what a source said to the competitor list |
+| `refresh_person_reason` | `research_company`, `scan_source`, `score_opportunity` | Rewrites a saved "why this person" when evidence that may name the contact changes. Never changes the contact, a score or what is spent |
 | `score_opportunity` | `research_company`, `scan_source`, `recompute_scores`, `resolve_competitor_mentions` | The qualification verdict |
 | `recompute_scores` | `schedule_recomputes` | Batches, re-enqueues itself to continue |
 | `rank_contacts` | first run | Writes `contact_fit_scores` |

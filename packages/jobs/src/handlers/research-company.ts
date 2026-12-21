@@ -26,6 +26,7 @@ import { databaseSiteCache } from "../web/site-cache.ts";
 import { providerRenderer } from "../web/render.ts";
 import { AiUnavailable, memoryForJob, runForOrg } from "../ai.ts";
 import { enqueue } from "../queue.ts";
+import { queuePersonReason } from "./refresh-person-reason.ts";
 import { refusesExchange } from "../firewall.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -227,6 +228,8 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
     payload: { companyId },
     idempotencyKey: `competitors:${companyId}`,
   });
+
+  await queuePersonReason(scope.orgId, companyId);
 
   // Research changes what the qualifier would conclude, so the verdict is
   // stale the moment this lands.

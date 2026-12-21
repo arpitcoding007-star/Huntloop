@@ -64,6 +64,8 @@ export type JobName =
      competitor list. */
   | "research_competitor"
   | "resolve_competitor_mentions"
+  /* "Why this person", rewritten when new evidence may name the contact. */
+  | "refresh_person_reason"
   /* 0021: compliance. `0017` built the erasure and retention SQL and nothing
      called it; these are the two jobs that do. */
   | "purge_contact_data"

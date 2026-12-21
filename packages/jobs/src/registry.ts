@@ -55,6 +55,7 @@ import { scheduleDiscovery } from "./handlers/schedule-discovery.ts";
 import { discoverCompanies } from "./handlers/discover-companies.ts";
 import { enrichCompanyJob } from "./handlers/enrich-company.ts";
 import { rankContactsJob } from "./handlers/rank-contacts.ts";
+import { refreshPersonReason } from "./handlers/refresh-person-reason.ts";
 import { resolveEntity } from "./handlers/resolve-entity.ts";
 import { researchCompetitorJob } from "./handlers/research-competitor.ts";
 import { resolveCompetitorMentions } from "./handlers/resolve-competitor-mentions.ts";
@@ -109,6 +110,7 @@ export const HANDLERS: Record<JobName, JobHandler> = {
   resolve_entity: resolveEntity,
   research_competitor: researchCompetitorJob,
   resolve_competitor_mentions: resolveCompetitorMentions,
+  refresh_person_reason: refreshPersonReason,
   purge_contact_data: purgeContactData,
   enforce_retention: enforceRetention,
   recompute_scores: recomputeScores,

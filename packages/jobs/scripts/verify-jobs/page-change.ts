@@ -56,6 +56,7 @@ console.log("\npage change — recorded on the company, once there is something 
     expectEqual("in words", evidence?.claim, "The pricing page changed between 1 Dec 2026 and 8 Dec 2026: with new prices.");
     expect("the next scan compares with this reading", (second.config.page_print as { at: string }).at === "2026-12-08T09:00:00.000Z");
     expect("and the company is rescored", calls.some((c) => c.table === "job_executions" || c.table === "enqueue_job"), JSON.stringify(calls.map((c) => `${c.verb}:${c.table}`)));
+    expect("and its saved contact reasons are refreshed", calls.some((c) => (c.payload as { job_name?: string } | undefined)?.job_name === "refresh_person_reason"));
   }
 
   {

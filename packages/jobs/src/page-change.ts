@@ -34,6 +34,7 @@
 import { createHash } from "node:crypto";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { enqueue } from "./queue.ts";
+import { queuePersonReason } from "./handlers/refresh-person-reason.ts";
 import type { OrgScope } from "./scope.ts";
 
 export const MIN_CHANGED = 3;
@@ -173,5 +174,6 @@ export async function recordPageChange(
   if (error) return { config, change, companyId, recorded: false };
 
   await enqueue({ orgId: scope.orgId, name: "score_opportunity", payload: { companyId }, idempotencyKey: `score:${companyId}` });
+  await queuePersonReason(scope.orgId, companyId);
   return { config, change, companyId, recorded: true };
 }
