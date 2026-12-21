@@ -9,13 +9,13 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### Fixed
+- **Open map data searches find the trade asked for.** A search for "auditorium seating" listed music and audio shops, because "auditorium" and "audio" start alike; a search for "accounting software" listed accountants, because "software" was set aside as a generic word. A shared beginning now has to cover most of the word searched for, and a search for a kind of software only lists places that make software. On the same data, the first search went from 142 places to the 17 auditoriums, and the second from 194 to 5; searches for dentists, cosmetics, machining and software companies are unchanged.
+
 ## [0.24.0] – 2026-12-20
 
 ### Added
 - **Condition steps that check something.** A sequence can again have a Condition step, and now it is checked: continue only if the company has a new signal within a number of days, only if the opportunity is still hot or warm, or only if the recipient's address is verified. If it does not hold, that contact's sequence stops there and says why; if it holds, the next step follows after the delay. Condition steps saved before this are still plain waits and are shown as waits.
-
-### Fixed
-- **Open map data searches find the trade asked for.** A search for "auditorium seating" listed music and audio shops, because "auditorium" and "audio" start alike; a search for "accounting software" listed accountants, because "software" was set aside as a generic word. A shared beginning now has to cover most of the word searched for, and a search for a kind of software only lists places that make software. On the same data, the first search went from 142 places to the 17 auditoriums, and the second from 194 to 5; searches for dentists, cosmetics, machining and software companies are unchanged.
 
 ## [0.23.0] – 2026-12-20
 
@@ -1523,8 +1523,6 @@ push.
 The first versioned release. Everything below shipped after `14cf749` (the
 last commit on `main` before it), and needs database migrations **0040–0045**,
 which were applied to production on 2026-10-08.
-
-### Added
 
 **Daily loop (§16.3-L, `37ebb22`)**
 - Opportunities: a product filter (`?product=`), "Also fits" chips linking the

@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Fixed",
+        "entries": [
+          "**Open map data searches find the trade asked for.** A search for \"auditorium seating\" listed music and audio shops, because \"auditorium\" and \"audio\" start alike; a search for \"accounting software\" listed accountants, because \"software\" was set aside as a generic word. A shared beginning now has to cover most of the word searched for, and a search for a kind of software only lists places that make software. On the same data, the first search went from 142 places to the 17 auditoriums, and the second from 194 to 5; searches for dentists, cosmetics, machining and software companies are unchanged."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.24.0",
     "date": "2026-12-20",
     "sections": [
@@ -20,12 +32,6 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
         "title": "Added",
         "entries": [
           "**Condition steps that check something.** A sequence can again have a Condition step, and now it is checked: continue only if the company has a new signal within a number of days, only if the opportunity is still hot or warm, or only if the recipient's address is verified. If it does not hold, that contact's sequence stops there and says why; if it holds, the next step follows after the delay. Condition steps saved before this are still plain waits and are shown as waits."
-        ]
-      },
-      {
-        "title": "Fixed",
-        "entries": [
-          "**Open map data searches find the trade asked for.** A search for \"auditorium seating\" listed music and audio shops, because \"auditorium\" and \"audio\" start alike; a search for \"accounting software\" listed accountants, because \"software\" was set aside as a generic word. A shared beginning now has to cover most of the word searched for, and a search for a kind of software only lists places that make software. On the same data, the first search went from 142 places to the 17 auditoriums, and the second from 194 to 5; searches for dentists, cosmetics, machining and software companies are unchanged."
         ]
       }
     ]
@@ -1183,26 +1189,6 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
     "version": "0.1.0",
     "date": "2026-10-08",
     "sections": [
-      {
-        "title": "Added",
-        "entries": [
-          "Opportunities: a product filter (`?product=`), \"Also fits\" chips linking the same company's opportunities under other profiles, and a **Stale** view with bulk **Archive** for opportunities found 60+ days ago, never contacted, with no recent trigger (only pre-contact rows are archived; nothing is taught to learning).",
-          "Needs you: \"Reached out today\" against the daily share of the weekly goal; each reach-out item shows its why-now and who to reach (or \"find one\"), with inline **Log touch** and **Draft**.",
-          "**Outreach log** (`/outreach/log`): every touch on every channel, filtered by period, channel, person and outcome; outcomes (replied / waiting / no response) derived from the activity ledger; one-click **Got a reply**.",
-          "Product settings as cards (what it does, who it is for, open opportunities) and **Draft from a website** for a new product.",
-          "Ask Huntloop: several saved conversations per person, an optional product focus per conversation, and a **What it can see** panel.",
-          "Performance: **Me / Everyone** (role default), a product breakdown, and pipeline value from deal values people entered; a printable **Share report** (Performance and competitors, browser save-as-PDF).",
-          "Pipeline cards: last touch, next step and when it is due, sequence progress, deal value; column value totals.",
-          "Sources: the review backlog split by customer profile.",
-          "Start from a task instead of company research (`/welcome/start`), personal workspaces, and Analyze `?url=&run=1`.",
-          "**Settings → You**: what Huntloop was told and learned about how you work: correct, pause, forget, share, export; \"Written with\" on drafts and answers.",
-          "Learning from edits, rejections, redrafts with a note, assistant corrections, score overrides and losses; style applies itself with undo, targeting is only proposed.",
-          "Just-in-time questions on the dashboard, Inbox, Ask Huntloop and Analyze; \"Your usual questions\"; \"Is it working?\" measurement.",
-          "Competitors and their research; opportunity brief sections and deal value; notifications and digests.",
-          "**Ask Huntloop**, the workspace assistant answering from the workspace's own records with citations.",
-          "Several products and the company page; prospect demand themes; PDF/DOCX Memory ingest; learning over competitors and demand."
-        ]
-      },
       {
         "title": "Changed",
         "entries": [
