@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.25.1] – 2026-12-21
+
 ### Fixed
 - **Why this person keeps up with the news.** The saved reason for a contact is now rewritten when new evidence names them, or when the claim it quoted is replaced, so an assistant you connect reads the same reason you see on the opportunity. The contact and their fit score stay as they were.
 
