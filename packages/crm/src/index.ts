@@ -21,6 +21,7 @@ export {
   updateDealHuntloopFields,
   associate,
   getDealStage,
+  companyStanding,
   getStageLabels,
   isNotFound,
 } from "./hubspot.ts";
@@ -33,6 +34,7 @@ export {
   type CrmContactInput,
   type CrmDealInput,
   type CrmDealStage,
+  type CrmStanding,
   type CrmErrorReason,
   type CrmUpsertResult,
 } from "./contract.ts";

@@ -273,6 +273,7 @@ export const CATS = [
 ["Push companies, contacts and deals to HubSpot","B","KE","hs.push"],
 ["Push a selection of opportunities to HubSpot in one press","B","KE","suite:live"],
 ["Carry the signal's date and the score's strongest, weakest and unmeasured dimensions onto each HubSpot deal","B","KE","suite:crm suite:jobs"],
+["Hold the first email to a company HubSpot already has as a customer or in an open deal, until a person resumes it","B","KE","suite:crm suite:jobs suite:live"],
 ["Read the HubSpot deal stage back as evidence","B","KE","hs.readback"],
 ["Use Apollo, Hunter and ZeroBounce for business data","B","D","onb.7-first-run suite:providers"],
 ["Use Gmail and Microsoft 365 mailboxes","B","MK","mb.gmail mb.outlook"],

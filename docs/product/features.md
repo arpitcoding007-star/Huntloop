@@ -23,12 +23,12 @@ internal.
 
 ## Summary
 
-316 capabilities.
+317 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 270 |
+| Built and tested | 271 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
@@ -406,6 +406,7 @@ Connected services.
 | Push companies, contacts and deals to HubSpot | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Push a selection of opportunities to HubSpot in one press | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Carry the signal's date and the score's strongest, weakest and unmeasured dimensions onto each HubSpot deal | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
+| Hold the first email to a company HubSpot already has as a customer or in an open deal, until a person resumes it | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Read the HubSpot deal stage back as evidence | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
 | Use Apollo, Hunter and ZeroBounce for business data | Built and tested | Data provider keys |  |
 | Use Gmail and Microsoft 365 mailboxes | Built and tested | Google or Microsoft mailbox sign-in; Encryption key (MAILBOX_ENCRYPTION_KEY) |  |

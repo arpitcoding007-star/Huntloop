@@ -101,6 +101,16 @@ export interface CrmUpsertResult {
   created: boolean;
 }
 
+/**
+ * What the customer's own CRM already says about a company, before a first
+ * cold email. Deals Huntloop pushed itself do not count as "open": they are
+ * the outreach, not a reason to stop it.
+ */
+export interface CrmStanding {
+  companyId: string;
+  standing: "customer" | "open_deal" | "known";
+}
+
 export interface CrmDealStage {
   stageId: string;
   stageLabel: string | null;

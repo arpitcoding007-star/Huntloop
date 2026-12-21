@@ -24,7 +24,7 @@
  * found by the `huntloop_evidence_url` it carries, which is one per
  * opportunity (CRM-101).
  */
-import { CrmError, type CrmCompanyInput, type CrmContactInput, type CrmDealInput, type CrmDealStage, type CrmUpsertResult } from "./contract.ts";
+import { CrmError, type CrmCompanyInput, type CrmContactInput, type CrmDealInput, type CrmDealStage, type CrmStanding, type CrmUpsertResult } from "./contract.ts";
 
 const BASE = "https://api.hubapi.com";
 
@@ -410,6 +410,53 @@ export async function associate(
   toId: string,
 ): Promise<void> {
   await request(token, "PUT", `/crm/v4/objects/${fromType}/${fromId}/associations/default/${toType}/${toId}`);
+}
+
+/** Deals read per company. A company with more is judged on the first hundred. */
+const MAX_STANDING_DEALS = 100;
+
+/**
+ * Whether the portal already holds this company, and as what. Null when it
+ * does not. Reads only, with the scopes a push already needs.
+ *
+ * Customer: HubSpot's own lifecycle stage says so, or any deal is won.
+ * Open deal: a deal somebody else is working, that Huntloop did not create.
+ */
+export async function companyStanding(token: string, domain: string): Promise<CrmStanding | null> {
+  const found = await request<{ results?: { id: string; properties?: { lifecyclestage?: string | null } }[] }>(
+    token,
+    "POST",
+    "/crm/v3/objects/companies/search",
+    {
+      filterGroups: [{ filters: [{ propertyName: "domain", operator: "EQ", value: domain }] }],
+      limit: 1,
+      properties: ["lifecyclestage"],
+    },
+  );
+  const company = found.results?.[0];
+  if (!company) return null;
+  if (company.properties?.lifecyclestage === "customer") return { companyId: company.id, standing: "customer" };
+
+  const linked = await request<{ results?: { toObjectId: number | string }[] }>(
+    token,
+    "GET",
+    `/crm/v4/objects/companies/${company.id}/associations/deals?limit=${MAX_STANDING_DEALS}`,
+  );
+  const ids = (linked.results ?? []).map((r) => String(r.toObjectId));
+  if (ids.length === 0) return { companyId: company.id, standing: "known" };
+
+  const deals = await request<{ results?: { properties?: Record<string, string | null> }[] }>(
+    token,
+    "POST",
+    "/crm/v3/objects/deals/batch/read",
+    { properties: ["hs_is_closed", "hs_is_closed_won", "huntloop_evidence_url"], inputs: ids.map((id) => ({ id })) },
+  );
+  const rows = (deals.results ?? []).map((d) => d.properties ?? {});
+  if (rows.some((p) => p.hs_is_closed_won === "true")) return { companyId: company.id, standing: "customer" };
+  if (rows.some((p) => p.hs_is_closed !== "true" && !p.huntloop_evidence_url)) {
+    return { companyId: company.id, standing: "open_deal" };
+  }
+  return { companyId: company.id, standing: "known" };
 }
 
 interface DealReadResponse {

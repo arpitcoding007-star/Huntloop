@@ -47,6 +47,7 @@ import { AiUnavailable, runForOrg } from "../ai.ts";
 import { pickMailbox } from "../mailbox/index.ts";
 import { isMissingFunction } from "./send-message.ts";
 import { APPROVE_FIRST, openingApproved } from "../opening.ts";
+import { checkCrmStanding } from "../crm-standing.ts";
 import { enqueue } from "../queue.ts";
 import { OrgScope } from "../scope.ts";
 import { CAMPAIGN_NOT_RUNNING } from "../enrollment-reasons.ts";
@@ -61,11 +62,17 @@ const MAX_PER_TICK = 5;
 /** How much evidence a drafting run may cite. Newest first. */
 const MAX_EVIDENCE = 12;
 
+/** CRM evidence rows an opportunity can hold (stage, standing), read past so they cost no evidence its place. */
+const CRM_FIELDS = 4;
+
 /** How long an enrollment holding for an unapproved draft waits before looking again. */
 export const APPROVAL_RECHECK_MS = 24 * 3600_000;
 
 /** How long a contact search is given before the enrollment looks again. */
 const CONTACT_SEARCH_MS = 3600_000;
+
+/** HubSpot was busy or down when asked about a company; ask again after this. */
+const CRM_RECHECK_MS = 15 * 60_000;
 
 export async function advanceEnrollments(ctx: JobContext): Promise<JobOutcome> {
   /* The cross-tenant read, immediately fanned out per org — the same pattern
@@ -140,7 +147,7 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
   const { data: enrollment } = await scope
     .select(
       "enrollments",
-      `id, campaign_id, opportunity_id, current_step, mailbox_id,
+      `id, status, campaign_id, opportunity_id, current_step, mailbox_id, created_at,
        campaigns!inner(id, name, status, autonomy_level, product_id),
        opportunities!inner(id, origin, company_id, primary_person_id, contacts_sought_at, outreach_angle, status, priority, owner_id, deleted_at, companies(origin))`,
     )
@@ -148,6 +155,9 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
     .maybeSingle();
 
   if (!enrollment) return "stopped";
+  /* The sweep read its list before this one's turn came. A person may have
+     stopped it since, or a CRM hold on a sibling enrollment parked it. */
+  if (enrollment.status && enrollment.status !== "active") return "stopped";
 
   /* eslint-disable @typescript-eslint/no-explicit-any --
      Embedded-row typing comes from a generated schema this package lacks. */
@@ -310,6 +320,24 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
   /* At level 2 the opening is held to the same address rule as the follow-ups
      it starts, or they would go to somebody else or park. */
   const verifiedOnly = level >= APPROVE_FIRST;
+
+  /* Before the opening, and before paying to find a contact: does the
+     customer's own CRM already have this company as a customer or in a deal? */
+  const { data: written } = await scope.select("messages", "id").eq("enrollment_id", enrollmentId).limit(1).maybeSingle();
+  if (!written && opportunity?.company_id) {
+    const standing = await checkCrmStanding(scope, {
+      enrolledAt: enrollment.created_at ? String(enrollment.created_at) : null,
+      opportunityId: String(opportunity.id),
+      companyId: String(opportunity.company_id),
+    });
+    if (standing.state === "held") return "stopped";
+    if (standing.state === "later") {
+      await scope
+        .update("enrollments", { next_action_at: new Date(Date.now() + CRM_RECHECK_MS).toISOString() })
+        .eq("id", enrollmentId);
+      return "waited";
+    }
+  }
 
   /* P0-3. Unattended sends go only to verified addresses. At autonomy 0–1 a
      person approves the draft and the screen tells them the address is
@@ -738,15 +766,18 @@ export function writeFromTemplate(
 
 async function loadEvidence(scope: OrgScope, opportunityId: string): Promise<MessageEvidence[]> {
   const { data } = await scope
-    .select("evidence", "id, claim, kind, source_url, event_date")
+    .select("evidence", "id, claim, kind, source_url, event_date, field")
     .eq("subject_type", "opportunity")
     .eq("subject_id", opportunityId)
     .is("deleted_at", null)
     .is("superseded_by", null)
     .order("event_date", { ascending: false, nullsFirst: false })
-    .limit(MAX_EVIDENCE);
+    .limit(MAX_EVIDENCE + CRM_FIELDS);
 
-  return (data ?? []).map((row: Record<string, unknown>) => ({
+  /* What the customer's own CRM says ("this deal is closed lost") is for the
+     seller. It is never material for an email to the prospect. */
+  const usable = (data ?? []).filter((row: Record<string, unknown>) => !String(row.field ?? "").startsWith("hubspot_")).slice(0, MAX_EVIDENCE);
+  return usable.map((row: Record<string, unknown>) => ({
     id: String(row.id),
     claim: String(row.claim),
     kind: row.kind as MessageEvidence["kind"],

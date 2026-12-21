@@ -267,6 +267,74 @@ console.log("\nadvance_enrollments — a condition step is a gate: continue with
   }
 }
 
+console.log("\nadvance_enrollments — an enrollment stopped after the sweep listed it is left alone");
+for (const status of ["stopped", "parked", "paused"]) {
+  const { client, calls } = fakeClient({
+    "select:enrollments": {
+      data: {
+        id: "enr-s", status, campaign_id: "camp-1", opportunity_id: "opp-1", current_step: 0, mailbox_id: null,
+        campaigns: { id: "camp-1", name: "C", status: "active", autonomy_level: 3, product_id: null },
+        opportunities: { id: "opp-1", company_id: "co-1", primary_person_id: null, outreach_angle: null, status: "qualified" },
+      },
+      error: null,
+    },
+  });
+  expectEqual(`${status}: nothing happens`, await advanceOne(new OrgScope(ORG_A, client), "enr-s"), "stopped");
+  expect(`${status}: and nothing is written, so its own reason stays`, !calls.some((c) => c.verb !== "select"));
+}
+
+console.log("\nadvance_enrollments — already in the CRM: a customer is not sent a cold first email");
+{
+  const { encryptSecret } = await import("./fixtures.ts");
+  const run = async (options: { standing?: string; status?: number; askedAt?: string; writtenBefore?: boolean }) => {
+    const { client, calls } = fakeClient({
+      "select:enrollments": {
+        data: {
+          id: "enr-h", campaign_id: "camp-1", opportunity_id: "opp-1", current_step: 0, mailbox_id: null, created_at: "2026-12-10T00:00:00Z",
+          campaigns: { id: "camp-1", name: "C", status: "active", autonomy_level: 0, product_id: null },
+          opportunities: { id: "opp-1", company_id: "co-1", primary_person_id: null, outreach_angle: null, status: "qualified", contacts_sought_at: "2026-12-01T00:00:00Z" },
+        },
+        error: null,
+      },
+      "select:sequence_steps": { data: { id: "s0", position: 0, kind: "email", delay_hours: 0, template: {} }, error: null },
+      "select:hubspot_connections": { data: { access_token: encryptSecret("pat"), hub_id: "4242", is_enabled: true }, error: null },
+      "select:companies": { data: { canonical_domain: "acme.com" }, error: null },
+      "select:evidence": { data: options.askedAt ? { observed_at: options.askedAt } : null, error: null },
+      "select:messages": (r: Recorded) => ({ data: options.writtenBefore && !r.filters.some(([k]) => k === "is:sent_at") ? { id: "m1" } : null, error: null }),
+    });
+    const original = globalThis.fetch;
+    let asked = 0;
+    globalThis.fetch = (async () => {
+      asked++;
+      return new Response(JSON.stringify({ results: [{ id: "77", properties: { lifecyclestage: options.standing ?? "lead" } }] }), { status: options.status ?? 200, headers: { "content-type": "application/json" } });
+    }) as typeof fetch;
+    try {
+      const outcome = await advanceOne(new OrgScope(ORG_A, client), "enr-h");
+      const updates = calls.filter((c) => c.table === "enrollments" && c.verb === "update").map((c) => ({ payload: c.payload as Record<string, unknown>, filters: c.filters }));
+      return { outcome, updates, asked, calls };
+    } finally {
+      globalThis.fetch = original;
+    }
+  };
+
+  const held = await run({ standing: "customer" });
+  expect("the enrollment is held, saying why and what to do", held.outcome === "stopped" && /already has this company as a customer.*Resume/.test(String(held.updates[0]?.payload.parked_reason)), JSON.stringify(held.updates));
+  expect("with every other waiting enrollment of that opportunity", held.updates[0]?.filters.some(([k, v]) => k === "eq:opportunity_id" && v === "opp-1") === true);
+  const rows = held.calls.find((c) => c.table === "evidence" && c.verb === "upsert")?.payload;
+  const row = (Array.isArray(rows) ? rows[0] : rows) as Record<string, unknown> | undefined;
+  expect("and what HubSpot said is kept as a sourced fact", row?.kind === "fact" && String(row?.source_url).endsWith("/4242/company/77"), JSON.stringify(row));
+  const resumed = await run({ standing: "customer", askedAt: "2026-12-11T00:00:00Z" });
+  expectEqual("resumed by a person: HubSpot is not asked again", resumed.asked, 0);
+  const newer = await run({ standing: "customer", askedAt: "2026-12-01T00:00:00Z" });
+  expect("an enrollment made after that answer is asked afresh", newer.asked > 0 && newer.outcome === "stopped");
+  const busy = await run({ status: 429 });
+  expect("HubSpot busy: the opening waits rather than guessing", busy.outcome === "waited" && !busy.updates.some((u) => "parked_reason" in u.payload), JSON.stringify(busy.updates));
+  const revoked = await run({ status: 401 });
+  expect("a revoked token does not stop outreach, and is said on the connection", !revoked.updates.some((u) => /HubSpot/.test(String(u.payload.parked_reason))) && revoked.calls.some((c) => c.table === "hubspot_connections" && c.verb === "update"));
+  const later = await run({ standing: "customer", writtenBefore: true });
+  expectEqual("only before the first email", later.asked, 0);
+}
+
 console.log("\nadvance_enrollments — PANEL-301: a campaign not running parks with the reason that releases it");
 for (const status of ["draft", "paused", "archived"] as const) {
   const { client, calls } = fakeClient({

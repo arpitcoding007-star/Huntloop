@@ -130,6 +130,27 @@ introductions from the Exchange are never pushed.
 Dates and reasons are only ever set, never cleared: an empty value would wipe
 something the rep already relies on.
 
+### Already in the CRM, before the first email
+
+Before drafting an enrollment's opening message, `advance_enrollments` asks
+HubSpot about the company by domain (`packages/jobs/src/crm-standing.ts`).
+
+| HubSpot has it as | What happens |
+|---|---|
+| A customer (lifecycle stage, or any won deal) | Held, with the reason |
+| An open deal Huntloop did not create | Held, with the reason |
+| Known, a lost deal, Huntloop's own deal, or not there | Goes on |
+| HubSpot is busy or down | Waits 15 minutes and asks again |
+| The token is revoked | Goes on, and the connection says so |
+
+The answer is stored as a sourced fact on the opportunity. A person overrides
+it with Resume: an enrollment older than that fact has already been held once,
+so it is not asked about again. A hold covers every waiting enrollment of the
+opportunity, so a second campaign cannot send what the first one held.
+
+CRM facts are for the seller only. Evidence whose field starts with
+`hubspot_` is never given to the model that writes emails.
+
 ### A deal is created exactly once
 
 A deal has no natural search key, so the only thing standing between "sync

@@ -171,3 +171,34 @@ test("one prospect goes from enrolment to reply through the real tick (TEST-104)
     expect(await sent(), "nothing more is sent after a reply").toHaveLength(1);
   });
 });
+
+test("a company HubSpot has as a customer is held before the first email, until a person resumes it", async () => {
+  test.setTimeout(120_000);
+  process.env.MAILBOX_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
+  const { encryptSecret } = await import("../packages/db/src/crypto");
+  const org = (await one<{ id: string }>(`insert into organizations (name, slug, onboarding_step, onboarding_completed_at) values ($1, $1, 'done', now()) returning id`, [`standing-${stamp}`]))!.id;
+  await sql(`insert into hubspot_connections (org_id, access_token, hub_id) values ($1, $2, '4242')`, [org, encryptSecret("pat-live")]);
+  const company = await one<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, $2, 'Customer Co') returning id`, [org, `customer-${stamp}.test`]);
+  const opp = await one<{ id: string }>(`insert into opportunities (org_id, company_id, priority, priority_reason, status) values ($1, $2, 'warm', 'synthetic', 'qualified') returning id`, [org, company!.id]);
+  const person = await one<{ id: string }>(`insert into people (org_id, company_id, first_name, last_name, is_decision_maker) values ($1, $2, 'Cara', 'Lee', true) returning id`, [org, company!.id]);
+  await sql(`insert into contact_points (org_id, person_id, kind, value, verification_status) values ($1, $2, 'email', $3, 'deliverable')`, [org, person!.id, `cara@customer-${stamp}.test`]);
+  for (const name of ["One", "Two"]) {
+    const campaign = await one<{ id: string }>(`insert into campaigns (org_id, name, status, autonomy_level, started_at) values ($1, $2, 'active', 0, now()) returning id`, [org, name]);
+    const sequence = await one<{ id: string }>(`insert into sequences (org_id, campaign_id, name) values ($1, $2, 'Main') returning id`, [org, campaign!.id]);
+    await sql(`insert into sequence_steps (org_id, sequence_id, position, kind, template) values ($1, $2, 0, 'email', '{"mode": "template", "subject": "Hello", "body": "Hi {{first_name}}"}'::jsonb)`, [org, sequence!.id]);
+    await sql(`insert into enrollments (org_id, campaign_id, opportunity_id, next_action_at) values ($1, $2, $3, now())`, [org, campaign!.id, opp!.id]);
+  }
+  const state = () => sql<{ status: string; parked_reason: string | null }>(`select status, parked_reason from enrollments where org_id = $1 order by created_at`, [org]);
+  const drafts = () => sql(`select id from messages where org_id = $1`, [org]);
+
+  await tick(3);
+  expect((await state()).map((e) => [e.status, /already has this company as a customer/.test(e.parked_reason ?? "")])).toEqual([["parked", true], ["parked", true]]);
+  expect(await drafts()).toHaveLength(0);
+  expect(await sql(`select kind, source_url from evidence where org_id = $1 and field = 'hubspot_standing'`, [org])).toEqual([{ kind: "fact", source_url: "https://app.hubspot.com/contacts/4242/company/77" }]);
+
+  /* What the Resume button writes. */
+  await sql(`update enrollments set status = 'active', parked_reason = null, next_action_at = now() where org_id = $1 and campaign_id = (select id from campaigns where org_id = $1 and name = 'One')`, [org]);
+  await tick(3);
+  expect(await drafts(), "resumed, it is written; the other stays held").toHaveLength(1);
+  expect((await state()).filter((e) => e.status === "parked")).toHaveLength(1);
+});

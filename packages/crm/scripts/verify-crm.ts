@@ -10,6 +10,7 @@
  */
 import {
   associate,
+  companyStanding,
   createDeal,
   ensureDealProperties,
   findDealByEvidenceUrl,
@@ -180,6 +181,30 @@ console.log("\nupsertContact — same pattern, keyed on email");
   const posted = calls[1]?.body as { properties?: Record<string, string> };
   expectEqual("email maps to the email property", posted.properties?.email, "a@acme.com");
   expectEqual("title maps to jobtitle, HubSpot's own name for it", posted.properties?.jobtitle, "VP");
+}
+
+console.log("\ncompanyStanding — what the portal already says about a company");
+{
+  const portal = (company: object | null, deals: Record<string, string>[]) =>
+    fakeFetch((call: { url: string }) => {
+      if (call.url.includes("/companies/search")) return { status: 200, body: { results: company ? [{ id: "c1", properties: company }] : [] } };
+      if (call.url.includes("/associations/deals")) return { status: 200, body: { results: deals.map((_, i) => ({ toObjectId: i + 1 })) } };
+      return { status: 200, body: { results: deals.map((properties) => ({ properties })) } };
+    });
+  portal(null, []);
+  expectEqual("not in HubSpot", await companyStanding("t", "acme.com"), null);
+  portal({ lifecyclestage: "customer" }, []);
+  expectEqual("its own lifecycle stage says customer", (await companyStanding("t", "acme.com"))?.standing, "customer");
+  portal({ lifecyclestage: "lead" }, []);
+  expectEqual("known, with no deal", (await companyStanding("t", "acme.com"))?.standing, "known");
+  portal({}, [{ hs_is_closed: "true", hs_is_closed_won: "true" }]);
+  expectEqual("a won deal is a customer", (await companyStanding("t", "acme.com"))?.standing, "customer");
+  portal({}, [{ hs_is_closed: "false" }]);
+  expectEqual("somebody else's open deal", (await companyStanding("t", "acme.com"))?.standing, "open_deal");
+  portal({}, [{ hs_is_closed: "false", huntloop_evidence_url: "https://x/o1" }]);
+  expectEqual("Huntloop's own open deal is not a reason to stop", (await companyStanding("t", "acme.com"))?.standing, "known");
+  portal({}, [{ hs_is_closed: "true", hs_is_closed_won: "false" }]);
+  expectEqual("a lost deal is not either", (await companyStanding("t", "acme.com"))?.standing, "known");
 }
 
 console.log("\nscoreReasons — the score taken apart, unknown kept unknown");

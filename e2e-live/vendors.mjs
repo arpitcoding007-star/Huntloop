@@ -106,6 +106,8 @@ createServer((req, res) => {
       if (path.includes("/properties/")) return json(res, {}, 201);
       const m = path.match(/objects\/(companies|contacts|deals)(?:\/([^/]+))?(?:\/associations.*)?$/);
       if (path.includes("associations")) { H.assoc++; return json(res, {}); }
+      /* A company already a customer in this portal, for the "already in your CRM" check. */
+      if (m && m[1] === "companies" && m[2] === "search" && /"value":"customer-/.test(body)) return json(res, { total: 1, results: [{ id: "77", properties: { lifecyclestage: "customer" } }] });
       if (m && m[2] === "search") return json(res, { total: 0, results: [] });
       if (m && req.method === "POST") { const id = String(1000 + Object.keys(H[m[1]]).length); H[m[1]][id] = J().properties; return json(res, { id }, 201); }
       if (m && req.method === "GET" && m[2]) return json(res, { id: m[2], properties: { dealstage: "appointmentscheduled" } });
