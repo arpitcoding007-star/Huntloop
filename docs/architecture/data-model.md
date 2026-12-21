@@ -58,7 +58,7 @@ erDiagram
 | **Source** | `sources`, `source_documents`, `source_events` | onboarding / settings | `scan_source` | soft delete; a pending recommendation is `is_enabled = false` |
 | **Company** | `companies`, `company_domains` | `discover_companies`, `scan_source`, import | everything | soft delete + `merged_into_id`; canonical domain is the display key, `company_domains` the resolution key |
 | **External id** | `external_ids` | `enrich_company`, `sync_hubspot` | dedupe, CRM | generic over entity type |
-| **Person** | `people`, `contact_points` | `enrich_person` (queued by `rank_contacts`), import, first run | opportunity page, outreach | contact points carry confidence + verification |
+| **Person** | `people`, `contact_points`, `person_merges`, `people_kept_apart` | `enrich_person` (queued by `rank_contacts`), import, first run | opportunity page, outreach | contact points carry confidence + verification; `merged_into_id` + `person_merges` (0107): a merge moves rows to the survivor and records the ids moved, so `unmerge_people` can put them back |
 | **Opportunity** | `opportunities` | `score_opportunity` | list, detail, pipeline, CRM | status enum; **the product's unit** |
 | **Score** | `opportunity_scores`, `contact_fit_scores` | `score_opportunity`, `rank_contacts` | detail, ordering | append-only; 8 named dimensions, **no weights column** |
 | **Evidence** | `evidence` | enrichment, signals, scans, CRM | detail page | deduped by (subject, field, source); fact / inference / unknown enforced by `CHECK` |

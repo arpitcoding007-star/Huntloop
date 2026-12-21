@@ -46,6 +46,7 @@ for (const subject of [
   "kn-channels-0104",
   "consent-0105",
   "agent-access-0106",
+  "people-merge-0107",
   "notifications-0073",
   "saved-views-0075",
   "notification-email-0076",
