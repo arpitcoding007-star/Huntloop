@@ -77,6 +77,8 @@ export {
   type FetchedPage,
 } from "./fetch.ts";
 
+export { OUTBOUND_EVENTS, checkOutboundTarget, type OutboundEvent } from "./outbound.ts";
+
 export {
   UnreadableContent,
   canonicalize,

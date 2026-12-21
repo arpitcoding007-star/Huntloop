@@ -293,6 +293,11 @@ const SWEEPERS: ReadonlySet<JobName> = new Set<JobName>([
      almost always empty; `send_digests` is hourly (below). */
   "send_notifications",
   "send_digests",
+  /* 0108: webhook and Slack alerts. Every tick, so a hot opportunity is told
+     within a minute; one claim that is almost always empty, at most 20 posts
+     per tick, no spend. The daily summary is queued here too, once a day by
+     its dedupe key. */
+  "send_outbound",
   /* 0042: spends at most one mid-tier call per workspace per day (the
      handler's own staleness rule), plus one per explicit "Group now". */
   "schedule_demand",

@@ -55,3 +55,42 @@ export async function getHubspotConnection(orgSlug: string): Promise<Loaded<Hubs
     () => NOT_CONNECTED,
   );
 }
+
+/**
+ * The webhook and the Slack channel (0108), never their addresses: the host
+ * stands in for the address, which is sealed and, for Slack, a password in
+ * itself. Admin-only at the database, so anyone else reads an empty list.
+ */
+export interface AlertTarget {
+  kind: "webhook" | "slack";
+  host: string;
+  events: string[];
+  isEnabled: boolean;
+  lastDeliveredAt: string | null;
+  lastError: string | null;
+  disabledReason: string | null;
+}
+
+export async function getAlertTargets(orgSlug: string): Promise<Loaded<AlertTarget[]>> {
+  return load(
+    async (db) => {
+      const orgId = await requireOrgId(orgSlug, "getAlertTargets");
+      const { data, error } = await db
+        .from("outbound_endpoints")
+        .select("kind, target_host, events, is_enabled, last_delivered_at, last_error, disabled_reason")
+        .eq("org_id", orgId)
+        .limit(2);
+      if (error) throw new Error(`getAlertTargets: ${error.message}`);
+      return ((data ?? []) as Array<Record<string, unknown>>).map((r) => ({
+        kind: r.kind === "slack" ? "slack" : "webhook",
+        host: String(r.target_host),
+        events: Array.isArray(r.events) ? r.events.map(String) : [],
+        isEnabled: Boolean(r.is_enabled),
+        lastDeliveredAt: (r.last_delivered_at as string | null) ?? null,
+        lastError: (r.last_error as string | null) ?? null,
+        disabledReason: (r.disabled_reason as string | null) ?? null,
+      }));
+    },
+    () => [],
+  );
+}

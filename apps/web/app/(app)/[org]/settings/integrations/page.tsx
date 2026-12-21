@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { canAdmin, currentViewer } from "../../../../../lib/data/membership";
-import { getHubspotConnection } from "../../../../../lib/data/integrations";
+import { getAlertTargets, getHubspotConnection } from "../../../../../lib/data/integrations";
+import { AlertsForm } from "./AlertsForm";
 import { DemoFigures } from "../../DemoFigures";
 import { IntegrationsForm } from "./IntegrationsForm";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
@@ -24,7 +25,7 @@ export default async function IntegrationsPage({
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const { data: connection, source } = await getHubspotConnection(org);
+  const [{ data: connection, source }, { data: alerts }] = await Promise.all([getHubspotConnection(org), getAlertTargets(org)]);
 
   return (
     <div className="space-y-stack">
@@ -32,6 +33,7 @@ export default async function IntegrationsPage({
         <DemoFigures what="This is an illustrative connection state, not your account's." />
       )}
       <IntegrationsForm org={org} connection={connection} canAdmin={canAdmin(viewer)} />
+      <AlertsForm org={org} targets={alerts} canAdmin={canAdmin(viewer)} />
     </div>
   );
 }

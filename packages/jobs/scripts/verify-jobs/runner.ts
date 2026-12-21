@@ -394,6 +394,8 @@ console.log("\nsweep — the heartbeat that puts periodic work into the queue");
       /* 0064: Exchange notices; queues in SQL, emails only with a provider. */
       "send_exchange_notifications",
       "send_notifications",
+      /* 0108: webhook and Slack alerts; posts nothing until an admin saves an address. */
+      "send_outbound",
     ],
   );
   expect(

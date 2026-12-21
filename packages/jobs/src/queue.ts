@@ -99,6 +99,8 @@ export type JobName =
   /* 0040: the product's own email — join requests, and the daily digest. */
   | "send_notifications"
   | "send_digests"
+  /* 0108: a signed webhook and a Slack channel told what turned hot. */
+  | "send_outbound"
   /* 0042: demand intelligence — group what prospects said into themes. */
   | "schedule_demand"
   | "cluster_demand"

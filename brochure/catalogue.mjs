@@ -281,7 +281,8 @@ export const CATS = [
 ["Use Anthropic Claude for AI tasks","B","A","suite:ai"],
 ["Connect Claude, ChatGPT or another assistant to read the workspace and save drafts","B","-","suite:live suite:db","Off until an owner or admin turns it on; not yet tried with the hosted claude.ai or ChatGPT apps"],
 ["Synchronize with a CRM in both directions","C","","code:absent"],
-["Use a public API and webhooks","C","","code:absent"],
+["Tell Slack or a signed webhook when an opportunity turns hot, with a daily summary","B","KE","suite:jobs suite:db suite:live","Not sent from members-only projects or the Exchange; nothing is sent until an admin saves an address"],
+["Use a public API","C","","code:absent"],
 ]],
 ["Huntloop Exchange", "Buyers state needs; suppliers respond", [
 ["File a request through a guided questionnaire","B","XA","ex.intake"],

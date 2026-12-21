@@ -23,12 +23,12 @@ internal.
 
 ## Summary
 
-318 capabilities.
+319 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 272 |
+| Built and tested | 273 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
@@ -414,7 +414,8 @@ Connected services.
 | Use Anthropic Claude for AI tasks | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Connect Claude, ChatGPT or another assistant to read the workspace and save drafts | Built and tested |  | Off until an owner or admin turns it on; not yet tried with the hosted claude.ai or ChatGPT apps |
 | Synchronize with a CRM in both directions | Under consideration |  |  |
-| Use a public API and webhooks | Under consideration |  |  |
+| Tell Slack or a signed webhook when an opportunity turns hot, with a daily summary | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) | Not sent from members-only projects or the Exchange; nothing is sent until an admin saves an address |
+| Use a public API | Under consideration |  |  |
 
 ## Huntloop Exchange
 

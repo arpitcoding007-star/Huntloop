@@ -46,7 +46,7 @@ const PAGES: Record<string, { title: string; description: string }> = {
   },
   "/integrations": {
     title: "Integrations",
-    description: "The CRM Huntloop keeps in sync with your pipeline.",
+    description: "Your CRM, and alerts to Slack or a webhook.",
   },
   "/activity": {
     title: "Activity log",

@@ -194,6 +194,34 @@ vendor-neutral in its type names. What would need to be added is a per-org
 routing decision, because unlike providers, the credential belongs to the
 customer rather than the deployment.
 
+## Slack and webhook alerts (0108)
+
+Separate from the CRM push: one Slack channel and one webhook per workspace,
+set up by an owner or admin under Settings → Integrations. A trigger on
+`opportunities` queues a delivery when an opportunity turns hot; the
+`send_outbound` job claims it, reads the opportunity as it is then, posts,
+and reports back. A daily summary is queued once per day. A delivery row
+holds ids, never text, so an erasure leaves nothing behind in it.
+
+What is never sent: opportunities in a members-only project, Exchange
+opportunities, and any person. The message names the company, its priority,
+the reason and a link back.
+
+The address is sealed with `encryptSecret` (for Slack it is a password in
+itself) and only its host is shown. It must be https on the standard port;
+Slack must be `hooks.slack.com/services/…`. It is refused when it resolves
+into a private network, when saved and again on every send, and the
+connection itself goes through `guardedAgent`, so a name that changes its
+answer is caught. Redirects are not followed. After five deliveries in a row
+are given up on, the address is switched off with the reason shown.
+
+**Checking a webhook signature.** Each request carries `x-huntloop-event`,
+`x-huntloop-delivery` (its id, the same as `id` in the body) and
+`x-huntloop-signature: t=<unix seconds>,v1=<hex>`, where `v1` is HMAC-SHA256
+of `<t>.<raw body>` with the signing secret shown once when the address was
+saved. Recompute it over the raw body, compare in constant time, and refuse a
+`t` more than five minutes old. Saving a new address makes a new secret.
+
 ## Related
 
 * [Data providers](providers.md)

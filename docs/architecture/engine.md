@@ -201,6 +201,7 @@ already waiting. See [Research depth](../product/research-depth.md).
 | `prospect_competitor_customers` | Turns a competitor's named customers into companies to research; opt-in per competitor |
 | `send_notifications` | Huntloop's own email about join requests and usage limits |
 | `send_digests` | The daily "Needs you" email, in each person's own time zone |
+| `send_outbound` | Posts to the workspace's Slack channel and signed webhook (0108): an opportunity turning hot, and a daily summary. Checks the address against private networks on every send; old records go with `enforce_retention` |
 | `schedule_demand`, `cluster_demand` | Groups a workspace's demand signals into themes |
 | `schedule_preferences`, `learn_preferences` | Learns how one person works from their own actions, as habits that are tested before they count |
 | `collect_signal_batch` | The second half of a batched feed scan (`HUNTLOOP_AI_BATCH=on`) |

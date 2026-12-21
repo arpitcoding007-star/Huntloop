@@ -1431,3 +1431,72 @@ test("one person held as two contacts: reviewed, merged, undone, and kept apart"
   await expect(main.getByText("Kept as two people.", { exact: false })).toBeVisible();
   expect(await sql(`select count(*)::int as n from people_kept_apart where org_id = $1`, [org])).toEqual([{ n: 2 }]);
 });
+
+test("an admin sets up Slack and a signed webhook; private addresses are refused", async ({ page, context }) => {
+  await signIn(context, owner);
+  const slug = `alerts-${stamp}`;
+  const org = await workspace(owner, slug);
+  await page.goto(`/${slug}/settings/integrations`);
+  await page.waitForLoadState("networkidle");
+  const main = page.getByRole("main");
+
+  /* Slack takes only Slack's own address. */
+  await main.getByLabel("Incoming webhook address").fill("https://example.com/services/x");
+  await main.getByRole("button", { name: "Save Slack" }).click();
+  await expect(main.getByText("Use the incoming webhook address Slack gives you", { exact: false }).first()).toBeVisible();
+
+  /* A webhook into a private network is refused before anything is stored. */
+  await main.getByLabel("Webhook address", { exact: true }).fill("https://10.0.0.5/hook");
+  await main.getByRole("button", { name: "Save Webhook" }).click();
+  await expect(main.getByText("points inside a private network", { exact: false }).first()).toBeVisible();
+  expect(await sql(`select count(*)::int as n from outbound_endpoints where org_id = $1`, [org])).toEqual([{ n: 0 }]);
+
+  /* A public one is saved sealed, and its secret is shown once. */
+  await main.getByLabel("Webhook address", { exact: true }).fill("https://93.184.215.14/hook?token=abc");
+  await main.getByRole("button", { name: "Save Webhook" }).click();
+  await expect(main.getByText("Signing secret, shown once")).toBeVisible();
+  await expect(main.getByText(/^whsec_/)).toBeVisible();
+  const [row] = await sql<{ target_enc: string; target_host: string; secret_enc: string; events: string[] }>(
+    `select target_enc, target_host, secret_enc, events from outbound_endpoints where org_id = $1 and kind = 'webhook'`, [org]);
+  expect(row!.target_enc.startsWith("v1.") && !row!.target_enc.includes("abc")).toBe(true);
+  expect(row!.secret_enc.startsWith("v1.")).toBe(true);
+  expect([row!.target_host, row!.events]).toEqual(["93.184.215.14", ["opportunity.hot"]]);
+
+  /* After a reload the address is not on the page, only its host. */
+  await page.reload();
+  await expect(main.getByText("On, posting to 93.184.215.14")).toBeVisible();
+  expect(await page.content()).not.toContain("token=abc");
+  await expect(main.getByText(/^whsec_/)).toHaveCount(0);
+
+  if (process.env.SHOTS) {
+    for (const [name, size] of [["desktop", { width: 1240, height: 900 }], ["mobile", { width: 390, height: 844 }]] as const) {
+      await page.setViewportSize(size);
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${process.env.SHOTS}/alerts-${name}-${theme}.png`, fullPage: true });
+      }
+    }
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+    await page.setViewportSize({ width: 1280, height: 720 });
+  }
+  const { default: AxeBuilder } = await import("@axe-core/playwright");
+  expect((await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze()).violations.map((v) => v.id)).toEqual([]);
+
+  /* Switched off, then removed: the sealed address leaves the database. */
+  await main.getByRole("button", { name: "Switch off" }).click();
+  await expect(main.getByText("Webhook is off.")).toBeVisible();
+  expect(await sql(`select is_enabled from outbound_endpoints where org_id = $1`, [org])).toEqual([{ is_enabled: false }]);
+  await main.getByRole("button", { name: "Remove Webhook" }).click();
+  await main.getByRole("button", { name: "Remove it" }).click();
+  await expect(main.getByText("Webhook removed.")).toBeVisible();
+  expect(await sql(`select count(*)::int as n from outbound_endpoints where org_id = $1`, [org])).toEqual([{ n: 0 }]);
+  await clean("setting up alerts");
+
+  /* A viewer is told why they cannot. */
+  await sql(`insert into memberships (org_id, user_id, role) values ($1, $2, 'viewer')`, [org, viewer.id]);
+  await signIn(context, viewer);
+  await page.goto(`/${slug}/settings/integrations`);
+  await expect(main.getByText("Only an owner or an admin can set up alerts", { exact: false }).first()).toBeVisible();
+  await expect(main.getByLabel("Webhook address", { exact: true })).toHaveCount(0);
+});

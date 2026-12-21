@@ -74,6 +74,7 @@ import { readHubspotStages, scheduleCrmReadback } from "./handlers/read-hubspot-
 import { scheduleFollowups } from "./handlers/schedule-followups.ts";
 import { prospectCompetitorCustomers } from "./handlers/prospect-competitor-customers.ts";
 import { sendNotifications } from "./handlers/send-notifications.ts";
+import { sendOutbound } from "./handlers/send-outbound.ts";
 import { sendDigests } from "./handlers/send-digests.ts";
 import { scheduleDemand } from "./handlers/schedule-demand.ts";
 import { clusterDemandJob } from "./handlers/cluster-demand.ts";
@@ -127,6 +128,7 @@ export const HANDLERS: Record<JobName, JobHandler> = {
   schedule_followups: scheduleFollowups,
   prospect_competitor_customers: prospectCompetitorCustomers,
   send_notifications: sendNotifications,
+  send_outbound: sendOutbound,
   send_digests: sendDigests,
   schedule_demand: scheduleDemand,
   cluster_demand: clusterDemandJob,

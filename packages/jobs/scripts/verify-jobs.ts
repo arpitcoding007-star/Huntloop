@@ -38,6 +38,7 @@ for (const subject of [
   "quota-email",
   "web-reading",
   "knowledge-network",
+  "outbound",
 ]) {
   await import(`./verify-jobs/${subject}.ts`);
 }
