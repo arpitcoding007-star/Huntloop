@@ -24,6 +24,7 @@ import type { CompetitorOption } from "../../../../lib/data/competitors";
 import type { PipelineExtra } from "../../../../lib/data/pipeline";
 import type { Assignment } from "../../../../lib/data/team";
 import { setOpportunityStatusAction } from "./actions";
+import { sentenceCase } from "../../../../lib/sentence-case";
 
 /**
  * The pipeline — the `opportunity_status` enum from `0003`, as a board.
@@ -64,6 +65,11 @@ const STAGES = [
 const CLOSED = ["lost", "archived"] as const;
 
 const ALL_STATUSES = [...STAGES.map((s) => s.key), ...CLOSED] as const;
+
+/** A stage as a person reads it: the menus used to show the stored value. */
+function stageLabel(key: string): string {
+  return STAGES.find((s) => s.key === key)?.label ?? sentenceCase(key);
+}
 
 export function PipelineBoard({
   org,
@@ -346,7 +352,7 @@ function PipelineCard({
             className="hl-focusable mt-2 flex min-h-11 w-full items-center justify-between rounded-(--hl-radius-control) border border-line px-3 text-ui text-fg-secondary lg:hidden"
           >
             <span>
-              Move to… <span className="text-fg-muted">· now {opportunity.status}</span>
+              Move to… <span className="text-fg-muted">· now {stageLabel(opportunity.status)}</span>
             </span>
             <ChevronRight aria-hidden className="size-4 text-fg-faint" />
           </button>
@@ -354,7 +360,7 @@ function PipelineCard({
             {ALL_STATUSES.map((st) => (
               <SheetRow
                 key={st}
-                label={<span className="capitalize">{st}</span>}
+                label={stageLabel(st)}
                 selected={st === opportunity.status}
                 disabled={pending || st === opportunity.status}
                 onClick={() => {
@@ -384,7 +390,7 @@ function PipelineCard({
           >
             {ALL_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {s}
+                {stageLabel(s)}
               </option>
             ))}
           </Select>

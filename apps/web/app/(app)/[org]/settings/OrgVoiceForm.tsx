@@ -151,7 +151,7 @@ export function OrgVoiceForm({
 
         <Field
           label="Where you sell"
-          hint="One per line. Used for spelling and date conventions, not as a filter. Who you sell to is the ICP's job."
+          hint="One per line. Used for spelling and date conventions, not as a filter. Who you sell to is the customer profile's job."
           error={fieldErrors.targetRegions}
         >
           {(a) => (

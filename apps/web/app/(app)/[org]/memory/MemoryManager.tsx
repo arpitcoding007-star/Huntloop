@@ -49,6 +49,9 @@ const MEMORY_SCOPES: readonly MemoryScope[] = [
   "project",
 ];
 
+/** Where a memory came from, when it was not typed in. */
+const SOURCE_LABEL: Record<string, string> = { url: "Web page", file: "File", image: "Image" };
+
 const SCOPE_HELP: Record<MemoryScope, string> = {
   organization: "Everyone in this organisation. Takes no subject. It is about the org itself.",
   team: "One team. Needs the team it belongs to.",
@@ -265,7 +268,7 @@ function MemoryCard({
               was a memory, and both matter to somebody deciding whether to
               trust it. */}
           {memory.sourceType !== "text" && (
-            <Badge variant="neutral">{memory.sourceType}</Badge>
+            <Badge variant="neutral">{SOURCE_LABEL[memory.sourceType] ?? memory.sourceType}</Badge>
           )}
           {/* Stated, never inferred. The reference system truncated fetched
               pages at ten thousand characters and told nobody, which made "the

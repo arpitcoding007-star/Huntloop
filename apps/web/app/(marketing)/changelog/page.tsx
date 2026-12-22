@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { CHANGELOG, RELEASED_ON, VERSION } from "../../../lib/changelog.generated";
+import { RELEASED_ON, VERSION } from "../../../lib/changelog.generated";
 import { SitePage } from "../_site/SiteChrome";
-import { ChangelogReleases } from "../../_components/ChangelogReleases";
+import { ChangelogReleases, EarlierReleasesLink, RECENT_RELEASES } from "../../_components/ChangelogReleases";
 
 /**
  * The public changelog: every release by semantic version (MAJOR.MINOR.PATCH)
@@ -38,7 +38,8 @@ export default function ChangelogPage() {
         for improvements and fixes. Until version 1.0, a change that stops something working moves the second number.
       </p>
       <div className="mt-section">
-        <ChangelogReleases releases={CHANGELOG} />
+        <ChangelogReleases releases={RECENT_RELEASES} />
+        <EarlierReleasesLink />
       </div>
     </SitePage>
   );

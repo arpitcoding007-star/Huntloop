@@ -42,6 +42,7 @@ import {
   setThreadStatusAction,
 } from "./actions";
 import { trackLoop } from "../../../../lib/loop/bus";
+import { sentenceCase } from "../../../../lib/sentence-case";
 
 /** `classify_reply`'s labels; the action checks against the task's own list. */
 const REPLY_LABELS = ["positive", "neutral", "negative", "unsubscribe", "out_of_office", "bounce", "wrong_person"] as const;
@@ -306,13 +307,13 @@ function ThreadCard({
                     >
                       {REPLY_LABELS.map((l) => (
                         <option key={l} value={l}>
-                          {l.replace(/_/g, " ")}
+                          {sentenceCase(l)}
                         </option>
                       ))}
                     </Select>
                   </label>
                 ) : (
-                  <Badge variant="neutral">{thread.classification.replace(/_/g, " ")}</Badge>
+                  <Badge variant="neutral">{sentenceCase(thread.classification)}</Badge>
                 ))}
               {thread.awaitingUs && <Badge variant="warning">Waiting on you</Badge>}
               {thread.hasFailure && <Badge variant="danger">Delivery failed</Badge>}
@@ -366,7 +367,7 @@ function ThreadCard({
                 >
                   {STATUSES.map((s) => (
                     <option key={s} value={s}>
-                      {s}
+                      {sentenceCase(s)}
                     </option>
                   ))}
                 </Select>

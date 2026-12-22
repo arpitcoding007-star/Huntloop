@@ -74,6 +74,11 @@ export default function robots(): MetadataRoute.Robots {
           "/for/",
           "/compare/",
           "/changelog",
+          // The pages' own CSS, scripts, fonts and images. The wildcard rule
+          // below matched them too, so a search engine could fetch a page and
+          // then none of what draws it, and judged the bare markup.
+          "/_next/static/",
+          "/_next/image",
           ...(isExchangeEnabled() ? ["/find"] : []),
           /* The legal pages, once they are actually in force. While any fact
              in `lib/legal.ts` is still PENDING they stay out of the index —

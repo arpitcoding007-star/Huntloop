@@ -59,15 +59,12 @@ export function LearningReview({
   runs,
   canWrite,
   engineRunning,
-  engineConfigured = engineRunning,
 }: {
   org: string;
   runs: LearningRun[];
   canWrite: boolean;
   /** Something drives the tick, so a requested analysis will be picked up. */
   engineRunning: boolean;
-  /** The tick would accept a caller, whether or not anything calls it. */
-  engineConfigured?: boolean;
 }) {
   const [result, setResult] = useState<
     { ok: true; message?: string } | { ok: false; error: string } | null
@@ -86,23 +83,10 @@ export function LearningReview({
         />
         <CardBody className="space-y-4">
           {!engineRunning && (
-            <Note tone="warning"><p>
-              {engineConfigured ? (
-                <>
-                  <code className="font-mono">/api/jobs/tick</code> would accept a
-                  caller, but nothing has called it and no job has run for this
-                  workspace, so a requested analysis would sit in the queue.
-                  Connect Inngest, or point a scheduler at it.
-                </>
-              ) : (
-                <>
-                  Nothing is running the engine on this deployment, so a requested
-                  analysis would sit in the queue indefinitely. Set{" "}
-                  <code className="font-mono">CRON_SECRET</code> and schedule{" "}
-                  <code className="font-mono">/api/jobs/tick</code> first.
-                </>
-              )}
-            </p></Note>
+            <Note tone="warning">
+              Analysis isn&rsquo;t switched on yet. The outcomes you record are
+              kept, and the first analysis reads all of them.
+            </Note>
           )}
 
           {canWrite && (

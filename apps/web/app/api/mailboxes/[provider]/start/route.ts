@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
+import { redirectWithMailboxNotice } from "../../../../../lib/mailbox-notice";
 import { randomBytes } from "node:crypto";
 import { isEncryptionConfigured } from "@huntloop/db";
 import { isProviderConfigured, providerFor, type ProviderId } from "@huntloop/jobs";
@@ -89,8 +90,7 @@ export async function GET(
     return refuse(
       origin,
       back,
-      `This deployment has no ${providerLabel(provider)} OAuth credentials ` +
-        `configured, so it cannot ask for access to a mailbox. See .env.example.`,
+      `Connecting ${providerLabel(provider)} isn't switched on yet.`,
     );
   }
 
@@ -98,8 +98,8 @@ export async function GET(
     return refuse(
       origin,
       back,
-      "MAILBOX_ENCRYPTION_KEY is not set on this deployment, so the access tokens " +
-        "could only be stored in plain text. Connecting is refused until it is.",
+      "A mailbox can't be connected yet: Huntloop has nowhere encrypted to keep its " +
+        "access, and won't keep it unencrypted.",
     );
   }
 
@@ -117,7 +117,5 @@ export async function GET(
 
 /** Back where they came from, with something a person can act on. */
 function refuse(origin: string, path: string, message: string) {
-  const url = new URL(path, origin);
-  url.searchParams.set("mailbox_error", message);
-  return NextResponse.redirect(url);
+  return redirectWithMailboxNotice(origin, path, { ok: false, error: message });
 }

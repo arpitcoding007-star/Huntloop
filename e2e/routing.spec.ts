@@ -55,6 +55,24 @@ test.describe("crawler routes", () => {
     // should reach from a search for "Huntloop".
     expect(body).toContain("Disallow: /kitchen-sink");
     expect(body).toContain("Sitemap:");
+    // A page is judged by what it looks like; without these it has no styles.
+    expect(body).toContain("Allow: /_next/static/");
+  });
+
+  test("AI context lives with what the assistant can do; the old address still arrives", async ({ page }) => {
+    await page.goto("/demo/assistant/context");
+    await expect(page).toHaveURL(/\/demo\/assistant\/settings$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("What it can do");
+    await expect(page.getByRole("heading", { name: "What it can see" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What it never does by itself" })).toBeVisible();
+  });
+
+  test("the changelog prints the latest releases and links the rest", async ({ page }) => {
+    await page.goto("/changelog");
+    await expect(page.getByTestId("changelog-release")).toHaveCount(5);
+    await page.getByRole("link", { name: /^Earlier versions/ }).click();
+    await expect(page).toHaveURL(/\/changelog\/earlier$/);
+    expect(await page.getByTestId("changelog-release").count()).toBeGreaterThan(20);
   });
 
   test("llms.txt is served to a visitor with no session, and links only real pages (ML-18)", async ({ request }) => {

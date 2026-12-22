@@ -64,7 +64,7 @@ export async function connectHubspotAction(org: string, token: string): Promise<
         sealed = encryptSecret(trimmed);
       } catch (e) {
         if (e instanceof EncryptionUnavailable) {
-          return fail(`HubSpot cannot be connected on this deployment yet: ${e.message}`);
+          return fail("HubSpot can't be connected yet: Huntloop has nowhere encrypted to keep its token, and won't keep it unencrypted.");
         }
         throw e;
       }

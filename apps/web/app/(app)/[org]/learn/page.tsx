@@ -66,7 +66,6 @@ export default async function LearnPage({
           runs={runs}
           canWrite={canWrite(viewer)}
           engineRunning={engine.driven}
-          engineConfigured={engine.configured}
         />
       </div>
 

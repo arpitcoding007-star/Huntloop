@@ -87,7 +87,6 @@ export function SourceManager({
   org,
   sources,
   canWrite,
-  engineRunning,
   inngestDriving,
   lastTickAt,
   now,
@@ -97,15 +96,6 @@ export function SourceManager({
   org: string;
   sources: HuntSources;
   canWrite: boolean;
-  /**
-   * Whether anything drains the queue on this deployment.
-   *
-   * Passed down rather than read here, because it comes from a server-only
-   * environment variable. It decides whether "Scan now" is a control or an
-   * explanation — a button that queues work into a queue nobody reads is
-   * worse than a disabled one, because it reports success and the user waits.
-   */
-  engineRunning: boolean;
   /**
    * Whether Inngest is wired to drive the tick.
    *
@@ -191,8 +181,8 @@ export function SourceManager({
                           ok: true,
                           message:
                             queued === 0
-                              ? "Everything was already queued. The next tick reads them."
-                              : `${queued} source${queued === 1 ? "" : "s"} queued. They are read on the next tick, within about five minutes.`,
+                              ? "Everything was already waiting to be read."
+                              : `${queued} source${queued === 1 ? "" : "s"} queued. They are read within about five minutes.`,
                         });
                       })
                     }
@@ -203,11 +193,7 @@ export function SourceManager({
                   <Button
                     icon={RefreshCw}
                     variant="neutral"
-                    pending={
-                      engineRunning
-                        ? "CRON_SECRET is set, so /api/jobs/tick would accept a caller, but nothing has called it and no job has ever run here. A queued scan would sit in the queue. Connect Inngest, or point a scheduler at it."
-                        : "Nothing is running the scanner on this deployment. CRON_SECRET is not set, so /api/jobs/tick refuses every request and a queued scan would never be picked up."
-                    }
+                    pending="Automatic reading isn't switched on yet, so a scan would only wait. Your sources are saved and are read as soon as it is on."
                   >
                     Scan now
                   </Button>
@@ -230,12 +216,9 @@ export function SourceManager({
           "never scanned" and no amount of looking at an individual row says
           why.
 
-          Two states, not one, and the second is the one that used to be
-          missing. `CRON_SECRET` being set means `/api/jobs/tick` would accept
-          a caller — it has never meant one exists. While a cron sat in
-          `vercel.json` those were the same thing in practice; that cron is
-          gone (OPS-04), so "configured and nothing is calling it" is now the
-          ordinary state and the screen has to be able to say it. */}
+          It says what the reader can use: the sources are kept and nothing is
+          lost. Which setting is missing is the operator's business and is on
+          the Engine page (/ops), not here. */}
       {monitored.length > 0 && !engineDriven && (
         <div data-boxed className="mt-section flex items-start gap-2.5 rounded-md border border-line bg-surface px-card py-3">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-fg-muted" strokeWidth={1.75} />
@@ -243,23 +226,10 @@ export function SourceManager({
             <p className="text-ui text-fg">
               Nothing is reading these sources on a timer.
             </p>
-            {engineRunning ? (
-              <p className="mt-0.5 text-caption text-fg-secondary">
-                <code className="font-mono">CRON_SECRET</code> is set, so{" "}
-                <code className="font-mono">/api/jobs/tick</code> would accept a
-                caller: but nothing has called it, and no job has ever run for
-                this workspace. Setting the secret makes the endpoint reachable;
-                it does not schedule anything. Connect Inngest, or point a
-                scheduler at it.
-              </p>
-            ) : (
-              <p className="mt-0.5 text-caption text-fg-secondary">
-                The scanner runs from <code className="font-mono">/api/jobs/tick</code>,
-                which refuses every request until <code className="font-mono">CRON_SECRET</code>{" "}
-                is set on this deployment. Until then these sources are a list,
-                not a hunt.
-              </p>
-            )}
+            <p className="mt-0.5 text-caption text-fg-secondary">
+              Automatic reading isn&rsquo;t switched on yet. Your sources are
+              saved, and Huntloop reads them as soon as it is on.
+            </p>
           </div>
         </div>
       )}
@@ -379,7 +349,7 @@ export function SourceManager({
             title={
               <span className="flex items-center gap-2">
                 <AssistantIcon className="size-4 text-ai" strokeWidth={1.75} />
-                Recommended for your ICP
+                Recommended for your customer profile
               </span>
             }
             description="Suggested, not enabled. Nothing is scanned until you accept it."

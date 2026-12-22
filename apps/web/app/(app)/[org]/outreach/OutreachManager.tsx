@@ -242,7 +242,7 @@ function ConnectControls({
         size="sm"
         variant="secondary"
         icon={Mail}
-        pending={unavailable ?? "No mailbox provider is configured on this deployment."}
+        pending={unavailable ?? "Connecting a mailbox isn't switched on yet."}
       >
         Connect a mailbox
       </Button>

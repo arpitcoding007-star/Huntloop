@@ -1,8 +1,9 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { APP, APP_PORT, DOOR } from "./ports.mjs";
 
 type Person = { id: string; email: string; token: string; session: string };
 const door = async <T>(body: Record<string, unknown>): Promise<T> => {
-  const r = await fetch("http://127.0.0.1:3198", { method: "POST", body: JSON.stringify(body) });
+  const r = await fetch(DOOR, { method: "POST", body: JSON.stringify(body) });
   if (!r.ok) throw new Error(await r.text());
   return (await r.json()) as T;
 };
@@ -1043,9 +1044,9 @@ test("a plan limit is shown, and refused in words at the limit", async ({ page, 
 });
 
 test("the buyer domain serves /find at its home page", async ({ request }) => {
-  const r = await request.get("http://localhost:3103/");
+  const r = await request.get(`http://localhost:${APP_PORT}/`);
   expect(await r.text()).toContain("Stay anonymous until you choose");
-  expect(await (await request.get("http://127.0.0.1:3103/")).text()).not.toContain("Stay anonymous until you choose");
+  expect(await (await request.get(`${APP}/`)).text()).not.toContain("Stay anonymous until you choose");
 });
 
 test("Memory settings read the workspace's limit and the viewer's own choice, never a colleague's", async ({ page, context }) => {

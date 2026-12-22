@@ -183,7 +183,7 @@ export async function askAgentAction(
        `refreshWhyNowAction` does, nothing that is not live is saved. */
     if (outcome.result.source !== "live") {
       return fail(
-        "No AI model is configured on this deployment, so the agent has no real answer to give. " +
+        "AI isn't switched on yet, so the agent has no real answer to give. " +
           "Nothing was saved to this conversation.",
       );
     }
@@ -419,7 +419,7 @@ export async function refreshWhyNowAction(
     const { result } = outcome;
     if (result.source === "unconfigured") {
       return fail(
-        "No AI model is configured on this deployment, so there is no real answer to save. " +
+        "AI isn't switched on yet, so there is no real answer to save. " +
           "The Analyze screen shows a worked example of what it would say.",
       );
     }

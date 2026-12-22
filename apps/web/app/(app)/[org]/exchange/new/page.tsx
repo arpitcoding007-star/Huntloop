@@ -21,7 +21,7 @@ export default async function NewRequestPage({ params }: { params: Promise<{ org
   const { data: categories } = await listExchangeCategories();
 
   return (
-    <div className="hl-page max-w-[820px]">
+    <div className="hl-page max-w-[880px]">
       <PageHeader
         title="New request"
         description={<>Say what you need in your own words. You confirm every detail before it is saved, and you choose who may see it.</>}

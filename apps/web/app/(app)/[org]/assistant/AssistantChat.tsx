@@ -158,8 +158,8 @@ export function AssistantChat({
 
       {!aiConfigured && (
         <Note tone="warning">
-          No model is connected on this deployment, so answers are a worked example built from your
-          queue rather than a reply to your question.
+          AI isn&rsquo;t switched on yet, so answers are a worked example built from your queue rather
+          than a reply to your question.
         </Note>
       )}
 
@@ -270,7 +270,7 @@ export function AssistantChat({
         </form>
       ) : (
         <p className="text-ui text-fg-muted">
-          {canWrite ? "Asking is not available on this deployment." : "Your role is read-only, so you cannot ask the assistant."}
+          {canWrite ? "Asking isn't switched on yet." : "Your role is read-only, so you cannot ask the assistant."}
         </p>
       )}
 

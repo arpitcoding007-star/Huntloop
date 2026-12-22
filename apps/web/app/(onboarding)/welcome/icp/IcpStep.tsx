@@ -467,12 +467,10 @@ export function IcpStep({
           role="status"
           className="mt-4 max-w-2xl rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
         >
-          <span className="font-medium text-warning-text">No model is connected.</span>{" "}
+          <span className="font-medium text-warning-text">AI isn&rsquo;t switched on yet.</span>{" "}
           This is a worked example showing the shape of an answer. No model
-          drafted it for your business. Add{" "}
-          <span className="font-mono text-caption text-fg">ANTHROPIC_API_KEY</span> to{" "}
-          <span className="font-mono text-caption text-fg">apps/web/.env.local</span> to
-          make this real.
+          drafted it for your business. Edit anything
+          below and carry on; your answers are kept.
         </p>
       )}
 
@@ -758,7 +756,7 @@ export function IcpStep({
             Continue anyway (dev)
           </Button>
         )}
-        <Badge variant="neutral">Editable later in Settings → ICP</Badge>
+        <Badge variant="neutral">Editable later in Settings → Who buys it</Badge>
       </div>
     </>
   );

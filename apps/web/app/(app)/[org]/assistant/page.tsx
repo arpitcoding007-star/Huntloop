@@ -60,7 +60,7 @@ export default async function AssistantPage({
   const focusable = source === "live" && products.length > 1 ? products.map((p) => ({ id: p.id, name: p.name })) : [];
 
   return (
-    <div className="hl-page max-w-[1180px]">
+    <div className="hl-page max-w-[1200px]">
       <PageHeader
         title="Conversations"
         description={<>Questions about your pipeline, answered from your own workspace. Every answer shows what it rests on</>}

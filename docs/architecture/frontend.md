@@ -50,9 +50,8 @@ flowchart TD
     subgraph AI Assistant
       A1[Conversations]
       A2[Business knowledge]
-      A3[AI context]
       A4[Preferences & instructions]
-      A5[Assistant settings]
+      A5[What it can do]
     end
   end
   subgraph Settings

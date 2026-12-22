@@ -25,7 +25,7 @@ export default async function IntrosPage({ params }: { params: Promise<{ org: st
   const done = intros.filter((i) => !waiting.includes(i) && !live.includes(i));
 
   return (
-    <div className="hl-page max-w-[1000px]">
+    <div className="hl-page max-w-[1200px]">
       <PageHeader
         title="Introductions"
         description={<>Conversations between buyers and suppliers. Only the buyer accepts, and only then are they named.</>}

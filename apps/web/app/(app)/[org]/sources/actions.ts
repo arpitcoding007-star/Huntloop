@@ -264,7 +264,7 @@ export async function suggestSourcesAction(
     const { data: icp } = await getActiveIcp(orgId);
     if (!icp) {
       return fail(
-        "There is no active ICP to recommend from yet. Define one under Settings → ICP first.",
+        "There is no active customer profile to recommend from yet. Define one under Settings → Who buys it first.",
       );
     }
 
@@ -273,12 +273,12 @@ export async function suggestSourcesAction(
     /* DATA-C3: an illustration is never saved as a suggestion. The catalog
        answer (`rules`) and a model answer (`live`) are both real. */
     if (outcome.result.source === "unconfigured") {
-      return fail("Nothing to save: these were illustrations, not suggestions for your ICP.");
+      return fail("Nothing to save: these were illustrations, not suggestions for your customer profile.");
     }
 
     const { recommendations, metered } = outcome.result;
     if (recommendations.length === 0) {
-      return fail("No source in the catalog matches your ICP yet. Add one by hand with its feed address.");
+      return fail("No source in the catalog matches your customer profile yet. Add one by hand with its feed address.");
     }
 
     /* Only what is not already on the list, matched on name. `sources` has no
@@ -382,16 +382,7 @@ export async function scanSourceNowAction(
 
     const engine = await engineReadiness(db, orgId);
     if (!engine.driven) {
-      return fail(
-        engine.configured
-          ? "/api/jobs/tick would accept a caller, but nothing has called it for " +
-              "this workspace, so a queued scan would sit in the queue. Connect " +
-              "Inngest, or point a scheduler at it."
-          : "Nothing is running the scanner on this deployment. Set CRON_SECRET in " +
-              "the project's environment variables, the schedule at " +
-              "/api/jobs/tick refuses every request without it, so a queued scan " +
-              "would never be picked up.",
-      );
+      return fail("Automatic reading isn't switched on yet, so a scan would only wait. Your sources are saved and are read as soon as it is on.");
     }
 
     const { data: source, error } = await db

@@ -49,7 +49,7 @@ export default async function UpdatesPage({
     "hl-focusable inline-flex h-8 shrink-0 items-center rounded-control border border-line px-3 text-ui text-fg-secondary hover:bg-hover aria-[current=page]:border-brand-border aria-[current=page]:bg-brand-surface aria-[current=page]:text-brand-text";
 
   return (
-    <div className="hl-page max-w-[900px]">
+    <div className="hl-page max-w-[880px]">
       <PageHeader
         title="Updates"
         description={<>Replies, requests and changes addressed to you. Work that waits on you stays in Needs you until it is done.</>}

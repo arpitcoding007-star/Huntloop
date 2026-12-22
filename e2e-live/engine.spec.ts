@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { APP, DOOR, VENDORS } from "./ports.mjs";
 
 /**
  * The engine, driven the way production drives it (TEST-104, audit pass 24).
@@ -15,15 +16,14 @@ import { expect, test } from "@playwright/test";
 type Person = { id: string; email: string; token: string; session: string };
 type Sent = { id: string; threadId: string; mime: string };
 const door = async <T>(body: Record<string, unknown>): Promise<T> => {
-  const r = await fetch("http://127.0.0.1:3198", { method: "POST", body: JSON.stringify(body) });
+  const r = await fetch(DOOR, { method: "POST", body: JSON.stringify(body) });
   if (!r.ok) throw new Error(await r.text());
   return (await r.json()) as T;
 };
 const sql = <T = Record<string, unknown>>(text: string, args: unknown[] = []) => door<T[]>({ op: "sql", text, args });
 const one = async <T = Record<string, unknown>>(text: string, args: unknown[] = []) => (await sql<T>(text, args))[0];
-const VENDORS = "http://127.0.0.1:3196";
 const sent = async () => ((await (await fetch(`${VENDORS}/__state`)).json()) as { sent: Sent[] }).sent;
-const BASE = "http://127.0.0.1:3103";
+const BASE = APP;
 
 /** One heartbeat: sweep, then run what is due. Jobs waiting on a backoff are made due first. */
 async function tick(times = 2) {

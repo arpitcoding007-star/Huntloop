@@ -21,7 +21,7 @@ export default async function ExchangeRequestsPage({ params }: { params: Promise
   const writable = canWrite(viewer);
 
   return (
-    <div className="hl-page max-w-[1100px]">
+    <div className="hl-page max-w-[1200px]">
       <PageHeader
         title="My requests"
         description={<>What you have asked the Exchange for, and the suppliers matched to each</>}

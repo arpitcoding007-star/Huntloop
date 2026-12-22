@@ -78,20 +78,20 @@ function example(input: AssistantInput): AssistantAnswer {
   if (!needs.length) {
     return {
       answer:
-        "No model is connected on this deployment, so I can't reason over your question. Nothing in your queue needs you right now.",
+        "AI isn't switched on yet, so I can't reason over your question. Nothing in your queue needs you right now.",
       citations: [],
-      unresolved: ["A model connection (ANTHROPIC_API_KEY) to answer free-form questions."],
+      unresolved: ["Free-form questions, until AI is switched on."],
       actions: [],
       confidence: null,
     };
   }
   return {
     answer:
-      "No model is connected, so this is not an answer to your question. It is the top of your queue, which is where most days start: " +
+      "AI isn't switched on yet, so this is not an answer to your question. It is the top of your queue, which is where most days start: " +
       needs.map((n) => n.title).join("; ") +
       ".",
     citations: needs.map((n) => n.ref),
-    unresolved: ["A model connection (ANTHROPIC_API_KEY) to answer free-form questions."],
+    unresolved: ["Free-form questions, until AI is switched on."],
     actions: [],
     confidence: null,
   };

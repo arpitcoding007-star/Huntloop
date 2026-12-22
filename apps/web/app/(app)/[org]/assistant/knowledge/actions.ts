@@ -48,7 +48,7 @@ export async function connectWebsiteAction(org: string, url: string): Promise<Ac
   if (!target.ok) return fail(target.error);
   if (!canSpend(await currentViewer(org))) return fail("Your role is read-only, so it cannot run research.");
   if (!isAiConfigured()) {
-    return fail("No model is connected on this deployment, so Huntloop can't read the site. You can fill in the brief below yourself.");
+    return fail("AI isn't switched on yet, so Huntloop can't read the site. You can fill in the brief below yourself.");
   }
 
   const outcome = await research(org, target.value, { ownSite: true });
@@ -209,7 +209,7 @@ export async function draftProfileAction(org: string): Promise<ActionResult<Prof
   if (!canSpend(await currentViewer(org))) return fail("Your role is read-only, so it can't draft a profile.");
   const { data: brief } = await getProjectBrief(org);
   if (!brief.values.sells) return fail("Save the brief first, with what you sell.");
-  if (!isAiConfigured()) return fail("No model is connected on this deployment. You can fill in the profile yourself.");
+  if (!isAiConfigured()) return fail("AI isn't switched on yet. You can fill in the profile yourself.");
   const trigger = brief.website?.findings.find((f) => f.field === "trigger" && f.kind !== "unknown");
 
   const outcome = await draft(org, {

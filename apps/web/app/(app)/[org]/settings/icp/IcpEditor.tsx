@@ -86,7 +86,7 @@ export function IcpEditor({
       {icps.length > 1 && (
         <Card flush>
           <CardHeader
-            title="Your ICPs"
+            title="Your customer profiles"
             description="One is active. Everything Huntloop judges is judged against that one."
           />
           <CardBody>
@@ -124,7 +124,7 @@ export function IcpEditor({
         onCreated={(id, message) => {
           setSelectedId(id);
           setCreating(false);
-          setCreated(message ?? "ICP created.");
+          setCreated(message ?? "Customer profile created.");
         }}
       />
 
@@ -137,7 +137,7 @@ export function IcpEditor({
             setCreating(true);
           }}
         >
-          Add another ICP
+          Add another customer profile
         </Button>
       )}
 
@@ -321,7 +321,7 @@ function IcpForm({
   return (
     <Card>
       <CardHeader
-        title={icp ? "Ideal customer profile" : "Define your ICP"}
+        title={icp ? "Ideal customer profile" : "Define your customer profile"}
         description="Who is worth hunting. Every score, every why-now and every source recommendation is measured against this."
       />
       <CardBody className="space-y-5">
@@ -346,7 +346,7 @@ function IcpForm({
 
         <Field
           label="Product"
-          hint="Which product this profile buys. An ICP can be sketched before the product exists."
+          hint="Which product this profile buys. A profile can be sketched before the product exists."
           error={fieldErrors.productId}
         >
           {(a) => (
@@ -542,7 +542,7 @@ function IcpForm({
         {canWrite && (
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="primary" icon={Save} onClick={save} disabled={pending}>
-              {pending ? "Saving…" : icp ? "Save changes" : "Create ICP"}
+              {pending ? "Saving…" : icp ? "Save changes" : "Create customer profile"}
             </Button>
             {onCancelCreate && !icp && (
               <Button variant="ghost" onClick={onCancelCreate} disabled={pending}>

@@ -499,7 +499,7 @@ export function OpportunityTable({
     <div className="hl-page max-w-[1600px]">
       <PageHeader
         title="Opportunities"
-        description={<>{all.length} qualified against your ICP · ordered by verdict, then score</>}
+        description={<>{all.length} qualified against your customer profile · ordered by verdict, then score</>}
         actions={
           <>
             {/* One Refresh, not two. There was a second identical one eleven rows
@@ -724,7 +724,7 @@ export function OpportunityTable({
             description={
               filtered
                 ? "Try a different product, priority or search field."
-                : "Nothing has been qualified against your ICP yet. Analyze a company you already have in mind, or check where Huntloop is looking."
+                : "Nothing has been qualified against your customer profile yet. Analyze a company you already have in mind, or check where Huntloop is looking."
             }
             action={
               filtered ? (

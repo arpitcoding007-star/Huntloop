@@ -57,7 +57,7 @@ export async function draft(
       ok: false,
       error:
         "There's no ideal customer profile to draft rules from yet. Describe " +
-        "who you're selling to under Settings → ICP first.",
+        "who you're selling to under Settings → Who buys it first.",
     };
   }
 

@@ -5,6 +5,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { OAuthClientInformationFull, OAuthTokens } from "@modelcontextprotocol/sdk/shared/auth.js";
 import { expect, test, type BrowserContext } from "@playwright/test";
+import { APP, BACKEND, DOOR } from "./ports.mjs";
 
 /**
  * An outside assistant, start to finish (migration 0106): the official MCP
@@ -15,13 +16,13 @@ import { expect, test, type BrowserContext } from "@playwright/test";
 
 type Person = { id: string; email: string; token: string; session: string };
 const door = async <T>(body: Record<string, unknown>): Promise<T> => {
-  const r = await fetch("http://127.0.0.1:3198", { method: "POST", body: JSON.stringify(body) });
+  const r = await fetch(DOOR, { method: "POST", body: JSON.stringify(body) });
   if (!r.ok) throw new Error(await r.text());
   return (await r.json()) as T;
 };
 const sql = <T = Record<string, unknown>>(text: string, args: unknown[] = []) => door<T[]>({ op: "sql", text, args });
 const one = async <T = Record<string, unknown>>(text: string, args: unknown[] = []) => (await sql<T>(text, args))[0]!;
-const BASE = "http://127.0.0.1:3103";
+const BASE = APP;
 const MCP = new URL(`${BASE}/api/mcp`);
 
 const stamp = Date.now().toString(36);
@@ -134,7 +135,7 @@ test("an assistant connects, reads, drafts, and is disconnected", async ({ page,
 
   /* The token opens this one door and nothing else. */
   const { access_token } = assistant.tokens()!;
-  const direct = await fetch("http://127.0.0.1:3199/rest/v1/companies?select=id", { headers: { apikey: "test-anon", authorization: `Bearer ${access_token}` } });
+  const direct = await fetch(`${BACKEND}/rest/v1/companies?select=id`, { headers: { apikey: "test-anon", authorization: `Bearer ${access_token}` } });
   expect(direct.ok && ((await direct.json()) as unknown[]).length > 0, "the token reads no table directly").toBe(false);
   const borrowed = await context.request.post(MCP.toString(), { data: { jsonrpc: "2.0", id: 1, method: "tools/list" } });
   expect(borrowed.status(), "a signed-in browser is nobody here").toBe(401);

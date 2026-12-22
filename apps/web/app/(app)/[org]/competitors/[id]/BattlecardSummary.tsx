@@ -64,7 +64,7 @@ export function BattlecardSummary({ org, id, canAsk }: { org: string; id: string
         <div className="mt-2 space-y-3">
           {result.source === "unconfigured" && (
             <p className="text-caption text-fg-muted">
-              No model is connected, so this is a worked example: the first two things on file, quoted as
+              AI isn’t switched on yet, so this is a worked example: the first two things on file, quoted as
               they are.
             </p>
           )}

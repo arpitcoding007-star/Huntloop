@@ -1,6 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
+import { APP, APP_PORT, BACKEND, MODEL, VENDORS } from "./e2e-live/ports.mjs";
 
 /* TEST-104: vendor calls from the app go to the simulator, never the internet. */
 const VENDOR_FETCH = pathToFileURL(resolve("e2e-live/vendor-fetch.mjs")).href;
@@ -11,6 +12,8 @@ const VENDOR_FETCH = pathToFileURL(resolve("e2e-live/vendor-fetch.mjs")).href;
  * project: the backend is in memory on the loopback interface.
  *
  *   npm run test:e2e:live
+ *
+ * Several shards at once, each from its own checkout: see e2e-live/ports.mjs.
  */
 export default defineConfig({
   testDir: "./e2e-live",
@@ -19,25 +22,25 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   reporter: [["list"]],
-  use: { baseURL: "http://127.0.0.1:3103", ...devices["Desktop Chrome"], screenshot: "only-on-failure" },
+  use: { baseURL: APP, ...devices["Desktop Chrome"], screenshot: "only-on-failure" },
   webServer: [
-    { command: "node --experimental-strip-types packages/db/testing/serve.ts", url: "http://127.0.0.1:3199/auth/v1/logout", timeout: 120_000, reuseExistingServer: false },
+    { command: "node --experimental-strip-types packages/db/testing/serve.ts", url: `${BACKEND}/auth/v1/logout`, timeout: 120_000, reuseExistingServer: false },
     /* TEST-104: Gmail, the model and the other vendors, for the engine journey. */
-    { command: "node e2e-live/vendors.mjs", url: "http://127.0.0.1:3196/__state", timeout: 30_000, reuseExistingServer: false },
+    { command: "node e2e-live/vendors.mjs", url: `${VENDORS}/__state`, timeout: 30_000, reuseExistingServer: false },
     {
-      command: "npm run build --workspace @huntloop/web && npx next start apps/web -p 3103",
-      url: "http://127.0.0.1:3103",
+      command: `npm run build --workspace @huntloop/web && npx next start apps/web -p ${APP_PORT}`,
+      url: APP,
       timeout: 300_000,
       reuseExistingServer: false,
       env: {
-        NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3199",
+        NEXT_PUBLIC_SUPABASE_URL: BACKEND,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test-anon",
         NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon",
         SUPABASE_SECRET_KEY: "test-service-role",
-        NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3103",
+        NEXT_PUBLIC_SITE_URL: APP,
         /* The synthetic model in serve.ts: no key exists and nothing is spent. */
         ANTHROPIC_API_KEY: "synthetic",
-        ANTHROPIC_BASE_URL: "http://127.0.0.1:3197",
+        ANTHROPIC_BASE_URL: MODEL,
         RESEND_API_KEY: "",
         INNGEST_EVENT_KEY: "",
         INNGEST_SIGNING_KEY: "",
@@ -51,7 +54,7 @@ export default defineConfig({
         SENTRY_DSN: "",
         NEXT_PUBLIC_SENTRY_DSN: "",
         HUNTLOOP_EXCHANGE: "on",
-        HUNTLOOP_BUYER_HOST: "localhost:3103",
+        HUNTLOOP_BUYER_HOST: `localhost:${APP_PORT}`,
         MAILBOX_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
       },
     },

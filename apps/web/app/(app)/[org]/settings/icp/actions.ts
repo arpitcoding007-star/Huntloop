@@ -121,9 +121,9 @@ export async function saveIcpAction(
         .is("deleted_at", null)
         .maybeSingle();
       if (readError) {
-        return fail(`That ICP could not be saved: ${readError.message}`);
+        return fail(`That customer profile could not be saved: ${readError.message}`);
       }
-      if (!existing) return fail("That ICP no longer exists.");
+      if (!existing) return fail("That customer profile no longer exists.");
 
       const row = {
         ...base,
@@ -140,13 +140,13 @@ export async function saveIcpAction(
         .eq("id", value.id)
         .eq("org_id", orgId)
         .is("deleted_at", null);
-      if (error) return fail(`That ICP could not be saved: ${error.message}`);
+      if (error) return fail(`That customer profile could not be saved: ${error.message}`);
 
       // FLOW-008: the search and the scores follow the profile that changed.
       if (existing.is_active) await followActiveIcp(db, orgId, { runNow: false });
 
       revalidatePath(`/${org}`, "layout");
-      return ok({ id: value.id }, "ICP saved.");
+      return ok({ id: value.id }, "Customer profile saved.");
     }
 
     const row = { ...base, ...owned };
@@ -168,7 +168,7 @@ export async function saveIcpAction(
       .insert({ ...row, ...((row as { product_id?: string | null }).product_id ? {} : await projectForWriteFor(db, orgId)), is_active: active })
       .select("id")
       .single();
-    if (error) return fail(`That ICP could not be created: ${error.message}`);
+    if (error) return fail(`That customer profile could not be created: ${error.message}`);
 
     /* An active profile gets its search built now, exactly as saving or
        activating one does — otherwise nothing hunted until the next edit or
@@ -176,7 +176,7 @@ export async function saveIcpAction(
     if (active) await followActiveIcp(db, orgId, { runNow: false });
 
     revalidatePath(`/${org}`, "layout");
-    return ok({ id: String(data.id) }, "ICP created.");
+    return ok({ id: String(data.id) }, "Customer profile created.");
   });
 }
 
@@ -262,7 +262,7 @@ export async function activateIcpAction(
 ): Promise<ActionResult<undefined>> {
   return mutate(org, "activateIcp", async ({ db, orgId }) => {
     const parsed = uuidSchema.safeParse(id);
-    if (!parsed.success) return fail("That ICP reference isn't valid.");
+    if (!parsed.success) return fail("That customer profile reference isn't valid.");
 
     /* PANEL-401: checked before anything is cleared. An id that was removed
        in another tab used to clear every active flag and then match nothing,
@@ -274,8 +274,8 @@ export async function activateIcpAction(
       .eq("org_id", orgId)
       .is("deleted_at", null)
       .maybeSingle();
-    if (readError) return fail(`That ICP could not be activated: ${readError.message}`);
-    if (!target) return fail("That ICP no longer exists.");
+    if (readError) return fail(`That customer profile could not be activated: ${readError.message}`);
+    if (!target) return fail("That customer profile no longer exists.");
 
     const { error: clearError } = await db
       .from("icps")
@@ -283,7 +283,7 @@ export async function activateIcpAction(
       .eq("org_id", orgId)
       .is("deleted_at", null);
     if (clearError) {
-      return fail(`That ICP could not be activated: ${clearError.message}`);
+      return fail(`That customer profile could not be activated: ${clearError.message}`);
     }
 
     const { data: activated, error } = await db
@@ -294,8 +294,8 @@ export async function activateIcpAction(
       .is("deleted_at", null)
       .select("id")
       .maybeSingle();
-    if (error) return fail(`That ICP could not be activated: ${error.message}`);
-    if (!activated) return fail("That ICP no longer exists. Make another one active.");
+    if (error) return fail(`That customer profile could not be activated: ${error.message}`);
+    if (!activated) return fail("That customer profile no longer exists. Make another one active.");
 
     /* PANEL-401: the searches built from any other profile stop here, not as
        a side effect of building this one's. That side effect never happened
@@ -312,7 +312,7 @@ export async function activateIcpAction(
     if (retireError) {
       revalidatePath(`/${org}`, "layout");
       return fail(
-        `This is now the active ICP, but the previous profile's search could not be stopped: ${retireError.message}`,
+        `This is now the active customer profile, but the previous profile's search could not be stopped: ${retireError.message}`,
       );
     }
 
@@ -323,8 +323,8 @@ export async function activateIcpAction(
     return ok(
       undefined,
       follow.searching
-        ? "This is now the active ICP. Discovery and scoring now follow it."
-        : "This is now the active ICP, and scoring follows it. Discovery is off until it describes a search." +
+        ? "This is now the active customer profile. Discovery and scoring now follow it."
+        : "This is now the active customer profile, and scoring follows it. Discovery is off until it describes a search." +
             (follow.reason ? ` ${follow.reason}` : ""),
     );
   });
@@ -344,7 +344,7 @@ export async function deleteIcpAction(
 ): Promise<ActionResult<undefined>> {
   return mutate(org, "deleteIcp", async ({ db, orgId }) => {
     const parsed = uuidSchema.safeParse(id);
-    if (!parsed.success) return fail("That ICP reference isn't valid.");
+    if (!parsed.success) return fail("That customer profile reference isn't valid.");
 
     /* PANEL-401: the screen only offers Remove on an inactive ICP, and the
        server now agrees. Removing the active one leaves the workspace with
@@ -356,10 +356,10 @@ export async function deleteIcpAction(
       .eq("org_id", orgId)
       .is("deleted_at", null)
       .maybeSingle();
-    if (readError) return fail(`That ICP could not be removed: ${readError.message}`);
-    if (!target) return fail("That ICP no longer exists.");
+    if (readError) return fail(`That customer profile could not be removed: ${readError.message}`);
+    if (!target) return fail("That customer profile no longer exists.");
     if (target.is_active) {
-      return fail("This is the active ICP. Make another one active before removing it.");
+      return fail("This is the active customer profile. Make another one active before removing it.");
     }
 
     const { error } = await db
@@ -368,7 +368,7 @@ export async function deleteIcpAction(
       .eq("id", parsed.data)
       .eq("org_id", orgId)
       .is("deleted_at", null);
-    if (error) return fail(`That ICP could not be removed: ${error.message}`);
+    if (error) return fail(`That customer profile could not be removed: ${error.message}`);
 
     /* PANEL-401: its searches stop with it. 0057 does this in a trigger and
        refuses to claim them anyway; this covers a database without 0057,
@@ -381,11 +381,11 @@ export async function deleteIcpAction(
       .eq("is_enabled", true);
     if (retireError) {
       revalidatePath(`/${org}`, "layout");
-      return fail(`The ICP was removed, but its searches could not be stopped: ${retireError.message}`);
+      return fail(`The customer profile was removed, but its searches could not be stopped: ${retireError.message}`);
     }
 
     revalidatePath(`/${org}`, "layout");
-    return ok(undefined, "ICP removed, and its searches stopped.");
+    return ok(undefined, "Customer profile removed, and its searches stopped.");
   });
 }
 

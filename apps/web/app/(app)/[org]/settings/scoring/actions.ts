@@ -81,7 +81,7 @@ export async function draftRulesAction(
 
     if (!icpRow) {
       return fail(
-        "There's no active ideal customer profile to draft from. Define one under Settings → ICP first.",
+        "There's no active ideal customer profile to draft from. Define one under Settings → Who buys it first.",
       );
     }
 
@@ -108,7 +108,7 @@ export async function draftRulesAction(
        active. Same refusal as `refreshWhyNowAction`. */
     if (outcome.result.source !== "live") {
       return fail(
-        "No AI model is configured on this deployment, so no rules can be drafted from your ICP. " +
+        "AI isn't switched on yet, so no rules can be drafted from your customer profile. " +
           "Nothing was saved. You can still write rules by hand.",
       );
     }
@@ -121,7 +121,7 @@ export async function draftRulesAction(
          information about the profile, not about the run. */
       return ok(
         { drafted: 0, source: outcome.result.source },
-        "Nothing specific enough to propose. Add more detail to the ICP (segments, sizes, triggers) and try again.",
+        "Nothing specific enough to propose. Add more detail to the customer profile (segments, sizes, triggers) and try again.",
       );
     }
 
@@ -353,8 +353,8 @@ export async function recomputeScoresAction(org: string): Promise<ActionResult<u
          into a queue nobody drains reports success and leaves the user
          waiting. */
       return fail(
-        "Nothing is running the queue on this deployment, so a rescore would " +
-          "be queued and never picked up.",
+        "Automatic scoring isn't switched on yet, so a rescore would only wait. " +
+          "Your rules are saved and apply as soon as it is on.",
       );
     }
 

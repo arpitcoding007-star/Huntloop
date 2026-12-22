@@ -26,6 +26,7 @@ import {
   setMemberRoleAction,
 } from "./actions";
 import { useOpenFromQuery } from "../../../../lib/use-open-from-query";
+import { sentenceCase } from "../../../../lib/sentence-case";
 
 /**
  * Members — the role enum from `0001`, made editable, and `0007`'s invitations.
@@ -247,7 +248,7 @@ function InviteForm({
             >
               {INVITE_ROLES.map((r) => (
                 <option key={r} value={r}>
-                  {r}
+                  {sentenceCase(r)}
                 </option>
               ))}
             </Select>
@@ -395,7 +396,7 @@ function MemberRow({
           >
             {ROLES.map((r) => (
               <option key={r} value={r}>
-                {r}
+                {sentenceCase(r)}
               </option>
             ))}
           </Select>

@@ -44,7 +44,7 @@ export async function saveMemoryPolicyAction(
       query = userId ? query.eq("user_id", userId) : query.is("user_id", null);
       const { data: existing, error: readError } = await query.maybeSingle();
       if (isMissingTable(readError)) {
-        return fail("Memory settings need a database update (migration 0089) that hasn't been applied yet.");
+        return fail("Memory settings aren't available yet. Nothing was changed.");
       }
       if (readError) return fail(`Couldn't read the current setting: ${readError.message}`);
 

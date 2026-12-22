@@ -699,7 +699,7 @@ export async function redraftAction(
     if (enrollmentError) {
       return fail(
         enrollmentError.code === "42703"
-          ? "Redrafting needs migration 0044, which this workspace's database doesn't have yet. Edit the draft instead."
+          ? "Redrafting isn't available yet. Edit the draft instead."
           : `That draft could not be redrafted: ${enrollmentError.message}`,
       );
     }

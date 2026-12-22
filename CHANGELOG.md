@@ -9,6 +9,26 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### UI and UX
+- **Plain words where something isn't switched on.** Screens that wait for a part of Huntloop to be turned on now say what is waiting and that your work is kept, instead of naming settings only an operator can change. Pointers to settings use the names in the menu.
+- **Readable choices.** The stage, reply, conversation status and role menus show "Qualified", "Meeting requested" or "Member" rather than the stored value, and "ICP" is written as "customer profile".
+- **One page for what the assistant can do.** What it does, what it reads and what it never touches are together under Learn → What it can do. It replaces AI context and Assistant settings, and the old address still works.
+- **A shorter changelog.** The changelog and What's new show the five latest releases; earlier ones have a page of their own.
+- **Steadier page widths.** Work pages use three widths instead of nine, so moving between them no longer shifts the content.
+- **Setup on a phone.** The header stays on one line.
+
+### Fixed
+- **Alerts reach you even when someone else's address hangs.** One Slack or webhook address that never answered could hold up every other workspace's alerts. Each address now has its own line, and one that doesn't answer is asked once per run.
+- **Nothing is dropped when the database hiccups.** An alert, a usage notice, a join request or an approval notice that could not be read or sent is now tried again. Before, it could be marked as done.
+- **"Used today's allowance" only when it is.** If a mailbox's allowance could not be read, an approved email was held until the next day. It now waits fifteen minutes.
+- **The closing mark on the home page moves again.** Its animation had stopped running.
+- **Search engines can see our pages as you do.** The styles and images that draw a public page were closed to them.
+
+### Security
+- **Privacy checks refuse when they cannot answer.** If the list of people who asked not to be contacted, or to be removed, can't be read, contact lookups and drafting now stop and try again.
+- **Mailbox notices can't be written by a link.** The message shown after connecting a mailbox is no longer taken from the address, and your email address no longer appears in it.
+- **How to keep our reader off a website.** The data requests page says what HuntloopBot does and how to block it.
+
 ## [0.26.0] – 2026-12-22
 
 ### Added

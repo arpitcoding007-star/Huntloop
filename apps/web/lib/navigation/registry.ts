@@ -217,9 +217,10 @@ export const ROUTES: readonly RouteDef[] = [
      these pages are where it is managed in depth; nothing is stored twice. */
   { id: "assistant", path: "/assistant", label: "Conversations", section: "learn", icon: "messages-square", badge: "ai" },
   { id: "assistant.knowledge", path: "/assistant/knowledge", label: "Business knowledge", section: "learn", icon: "building" },
-  { id: "assistant.context", path: "/assistant/context", label: "AI context", section: "learn", icon: "eye" },
+  /* Redirects: what it reads is on the page below, with what it does. */
+  { id: "assistant.context", path: "/assistant/context", label: "AI context", section: "learn", icon: "eye", parent: "assistant.settings" },
   { id: "assistant.preferences", path: "/assistant/preferences", label: "Preferences & instructions", section: "learn", icon: "sliders-horizontal" },
-  { id: "assistant.settings", path: "/assistant/settings", label: "Assistant settings", section: "learn", icon: "settings-2" },
+  { id: "assistant.settings", path: "/assistant/settings", label: "What it can do", section: "learn", icon: "eye" },
 
   // ── Exchange (build plan Phase 2), behind `HUNTLOOP_EXCHANGE`
   { id: "exchange", path: "/exchange", label: "My requests", section: "exchange", icon: "clipboard-list", flag: "exchange" },
@@ -315,7 +316,6 @@ export const SECTIONS: readonly SectionDef[] = [
       "memory",
       "assistant",
       "assistant.knowledge",
-      "assistant.context",
       "assistant.preferences",
       "assistant.settings",
     ],

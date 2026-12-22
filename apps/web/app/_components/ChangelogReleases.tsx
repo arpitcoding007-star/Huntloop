@@ -1,5 +1,27 @@
 import { Fragment, type ReactNode } from "react";
-import type { ChangelogRelease } from "../../lib/changelog.generated";
+import Link from "next/link";
+import { CHANGELOG, type ChangelogRelease } from "../../lib/changelog.generated";
+
+/**
+ * How many releases the changelog and What's new print. All 48 of them came to
+ * half a megabyte of HTML and a page 55,000px long on a phone; the rest are at
+ * /changelog/earlier.
+ */
+const RECENT = 5;
+export const RECENT_RELEASES = CHANGELOG.slice(0, RECENT);
+export const EARLIER_RELEASES = CHANGELOG.slice(RECENT);
+
+/** The way to the releases before the ones shown. Absent when there are none. */
+export function EarlierReleasesLink() {
+  if (EARLIER_RELEASES.length === 0) return null;
+  return (
+    <p className="mt-section text-ui">
+      <Link href="/changelog/earlier" className="hl-focusable rounded-sm text-brand-text underline underline-offset-2">
+        Earlier versions, {EARLIER_RELEASES[0]!.version} and before
+      </Link>
+    </p>
+  );
+}
 
 /**
  * The changelog's releases, newest first — one renderer for the public

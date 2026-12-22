@@ -424,7 +424,7 @@ export default async function DashboardPage({
             <>
               {totalOpportunities === 0
                 ? "No opportunities yet"
-                : `${totalOpportunities} ${totalOpportunities === 1 ? "opportunity" : "opportunities"} scored against your ICP`}
+                : `${totalOpportunities} ${totalOpportunities === 1 ? "opportunity" : "opportunities"} scored against your customer profile`}
               {/* What this arrangement leads with, said out loud: a dashboard
                   that rearranged itself per role without saying why would be
                   disorienting. */}
@@ -490,7 +490,8 @@ export default async function DashboardPage({
               {data.triggersLastDay === 1 ? "trigger" : "triggers"} in the last 24h
             </span>
           )}
-          {data.awaitingReview > 0 && (
+          {/* Not beside the queue below it, which counts the same work. */}
+          {data.awaitingReview > 0 && attention.length === 0 && (
             <Link
               href={`/${org}/opportunities`}
               className="hl-focusable inline-flex h-8 items-center gap-2 rounded-control border border-brand-border bg-brand-surface px-3 text-ui text-brand-text @max-lg:w-full pointer-coarse:h-11 transition-colors duration-(--hl-duration-fast) hover:border-brand"

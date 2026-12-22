@@ -246,8 +246,8 @@ export function BuildingStep({
         {!finished && (
           <span className="max-w-md text-ui text-fg-muted">
             {engineConfigured
-              ? "Leaving stops this screen’s run. The search carries on in the background on the engine’s next run."
-              : "Leaving stops this run. Nothing runs the engine on this deployment yet, so the search waits until it does."}
+              ? "Leaving stops this screen’s run. The search carries on in the background."
+              : "Leaving stops this run. Background searching isn’t switched on yet, so the search waits until it is."}
           </span>
         )}
       </div>

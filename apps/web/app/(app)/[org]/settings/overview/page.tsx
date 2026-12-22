@@ -73,7 +73,7 @@ export default async function SettingsOverviewPage({ params }: { params: Promise
     { href: p("/settings/sending"), label: "Sending rules", group: "Outbound", description: "Footer address, follow-up timing, daily limits and what is always on.", keywords: "address footer unsubscribe follow-up quiet limit approval" },
     { href: p("/settings/integrations"), label: "Integrations", group: "Data", description: "Your CRM, and alerts to Slack or a webhook.", keywords: "crm hubspot salesforce sync connect slack webhook alerts zapier" },
     { href: p("/settings/privacy"), label: "Data & privacy", group: "Data", description: "What is kept, for how long, and how to take it back.", keywords: "export delete erasure gdpr retention" },
-    { href: p("/assistant/settings"), label: "Assistant settings", group: "AI Assistant", description: "What the assistant may do on its own, and what it asks first.", keywords: "ai permissions assistant ask" },
+    { href: p("/assistant/settings"), label: "What it can do", group: "AI Assistant", description: "What the assistant does, what it reads, and what it never touches.", keywords: "ai permissions assistant ask" },
     { href: p("/assistant/knowledge"), label: "Business knowledge", group: "AI Assistant", description: "What the assistant knows about your business, and where each part is edited.", keywords: "product icp company offer customers" },
   ];
   if (admin) {

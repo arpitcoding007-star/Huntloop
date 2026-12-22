@@ -44,7 +44,7 @@ export default async function PersonPage({ params }: { params: Promise<{ org: st
   const timeline = timelineResult.value.data;
 
   return (
-    <div className="hl-page max-w-[1000px]">
+    <div className="hl-page max-w-[1200px]">
       <PageHeader
         title={person.name}
         meta={

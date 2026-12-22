@@ -149,7 +149,7 @@ export default async function DiscoverPage({
                 <span className="font-medium text-warning-text">
                   This is a worked example, not a reading of your site.
                 </span>{" "}
-                No model is connected to this deployment, so nothing fetched{" "}
+                AI isn&rsquo;t switched on here, so nothing fetched{" "}
                 {state.domain}. The shape is real; the content is not.
               </p>
             )}

@@ -1,5 +1,6 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import { cookies } from "next/headers";
+import { redirectWithMailboxNotice } from "../../../../../lib/mailbox-notice";
 import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { recordAudit } from "../../../../../lib/data/audit";
@@ -170,9 +171,7 @@ export async function GET(
   await recordAudit(db, viewer.orgId, { action: "mailbox.connected", targetType: "mailbox", meta: { provider } });
   revalidatePath(back);
 
-  const url = new URL(back, origin);
-  url.searchParams.set("mailbox_connected", tokens.email);
-  return NextResponse.redirect(url);
+  return redirectWithMailboxNotice(origin, back, { ok: true, message: `${tokens.email} is connected and can send.` });
 }
 
 /**
@@ -242,7 +241,5 @@ function sameSecret(a: string, b: string): boolean {
 }
 
 function refuse(origin: string, path: string, message: string) {
-  const url = new URL(path, origin);
-  url.searchParams.set("mailbox_error", message);
-  return NextResponse.redirect(url);
+  return redirectWithMailboxNotice(origin, path, { ok: false, error: message });
 }

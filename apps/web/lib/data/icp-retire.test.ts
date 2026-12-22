@@ -104,7 +104,7 @@ describe("deleteIcpAction: PANEL-401", () => {
     const result = await deleteIcpAction("acme", ICP);
 
     expect(result.ok).toBe(false);
-    expect(!result.ok && result.error).toMatch(/active ICP/);
+    expect(!result.ok && result.error).toMatch(/active customer profile/);
     expect(calls.some((c) => c.verb === "update")).toBe(false);
   });
 

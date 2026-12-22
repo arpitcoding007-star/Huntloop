@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { PageHeader } from "@huntloop/ui";
-import { CHANGELOG, RELEASED_ON, VERSION } from "../../../../lib/changelog.generated";
+import { RELEASED_ON, VERSION } from "../../../../lib/changelog.generated";
 import { currentViewer } from "../../../../lib/data/membership";
 import { routeMetadata } from "../../../../lib/navigation/registry";
-import { ChangelogReleases } from "../../../_components/ChangelogReleases";
+import { ChangelogReleases, EarlierReleasesLink, RECENT_RELEASES } from "../../../_components/ChangelogReleases";
 
 /**
  * What's new (design/navigation/PLAN.md D-7): the product changelog, newest
@@ -16,7 +16,7 @@ export default async function WhatsNewPage({ params }: { params: Promise<{ org: 
   if (!(await currentViewer(org))) notFound();
 
   return (
-    <div className="hl-page max-w-[760px]">
+    <div className="hl-page max-w-[880px]">
       <PageHeader
         title="What’s new"
         description={
@@ -29,8 +29,9 @@ export default async function WhatsNewPage({ params }: { params: Promise<{ org: 
       {/* Focusable, so a keyboard can scroll the page: nothing else on it
           takes focus (axe scrollable-region-focusable). */}
       <div className="hl-focusable mt-section rounded-sm" tabIndex={0} role="region" aria-label="Releases">
-        <ChangelogReleases releases={CHANGELOG} />
+        <ChangelogReleases releases={RECENT_RELEASES} />
       </div>
+      <EarlierReleasesLink />
     </div>
   );
 }

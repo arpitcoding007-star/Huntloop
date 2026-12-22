@@ -389,11 +389,10 @@ test.describe("sources", () => {
     await page.goto(`/${ORG}/sources`);
 
     await expect(page.getByText(/nothing is reading these sources on a timer/i)).toBeVisible();
-    // Whichever half of the explanation applies, it names a cause the reader
-    // can act on rather than asserting the scanner is fine.
-    await expect(
-      page.getByText(/CRON_SECRET|nothing has called it|refuses every request/i).first(),
-    ).toBeVisible();
+    // It says what happens to the reader's own work, not which secret the
+    // operator has to set: that is on the Engine page.
+    await expect(page.getByText(/sources are saved, and Huntloop reads them as soon as it is on/i)).toBeVisible();
+    await expect(page.getByText(/CRON_SECRET|\/api\/jobs/)).toHaveCount(0);
   });
 
 

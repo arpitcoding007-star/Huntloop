@@ -97,7 +97,7 @@ export function summarizeActivation(row: ActivationRow, org: string): Activation
       label: "First hot or warm opportunity",
       at: row.firstWarmAt,
       daysFromSignup: daysBetween(row.signedUpAt, row.firstWarmAt),
-      next: "Sharpen your ICP or add sources, then hunt.",
+      next: "Sharpen your customer profile or add sources, then hunt.",
       href: `/${org}/opportunities`,
     },
     {

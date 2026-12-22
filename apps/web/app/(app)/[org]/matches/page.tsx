@@ -47,7 +47,7 @@ export default async function MatchesPage({ params }: { params: Promise<{ org: s
   const write = canWrite(viewer);
 
   return (
-    <div className="hl-page max-w-[960px]">
+    <div className="hl-page max-w-[1200px]">
       <PageHeader
         title="Matches"
         description={`Who to talk to next for ${brief.projectName}, and what each side gets from it.`}

@@ -48,7 +48,7 @@ export function NotificationsForm({
       <CardBody className="space-y-4">
         {!emailConfigured && (
           <Note tone="warning">
-            This deployment has no email service connected yet, so nothing is sent. Your choices
+            Email isn&rsquo;t switched on yet, so nothing is sent. Your choices
             are kept and apply as soon as it is.
           </Note>
         )}

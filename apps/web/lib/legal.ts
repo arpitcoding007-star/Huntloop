@@ -269,14 +269,14 @@ export const PROCESSORS: Processor[] = [
   {
     name: "Anthropic",
     purpose: "The AI tasks: qualification, research, why-now, drafting",
-    data: "Company websites and public pages, your ICP and product descriptions, and the context a draft is written from",
+    data: "Company websites and public pages, your customer profile and product descriptions, and the context a draft is written from",
     evidence: "packages/ai/src/client.ts",
     when: "always",
   },
   {
     name: "PostHog",
     purpose: "Product analytics, limited to the onboarding funnel",
-    data: "An opaque user id, an opaque workspace id, which onboarding step, how long it took, and why something was refused. No email addresses, no company names, no URLs you pasted, no ICP text. The property set is a closed type",
+    data: "An opaque user id, an opaque workspace id, which onboarding step, how long it took, and why something was refused. No email addresses, no company names, no URLs you pasted, no customer profile text. The property set is a closed type",
     evidence: "apps/web/lib/analytics.ts",
     when: "optional",
   },
@@ -419,6 +419,12 @@ export const COOKIES: CookieRow[] = [
       "apps/web/app/api/mailboxes/[provider]/start/route.ts",
       "apps/web/app/api/mailboxes/[provider]/callback/route.ts",
     ],
+  },
+  {
+    name: "hl_mailbox_notice",
+    purpose: "Whether connecting your mailbox worked, shown once on the next page",
+    duration: "One minute",
+    evidence: ["apps/web/lib/mailbox-notice.ts"],
   },
   {
     name: "hl-vision",

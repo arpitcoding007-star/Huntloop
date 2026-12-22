@@ -20,13 +20,13 @@ export default function WelcomeLayout({ children }: { children: ReactNode }) {
       <header>
         {/* The lockup centred (logo board: auth, onboarding and /discover),
             with the theme control held to the right edge. */}
-        <div className="mx-auto grid max-w-[860px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-6 py-3">
+        <div className="mx-auto grid max-w-[860px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-6 py-3 max-sm:px-3">
           <span aria-hidden />
           {/* To the landing page, which offers "Continue setup" back here. */}
           <BrandLink href="/" />
           <div className="flex items-center gap-1 justify-self-end">
             <ThemeToggle />
-            <SignOutButton />
+            <SignOutButton compact />
           </div>
         </div>
       </header>

@@ -4,6 +4,7 @@
 // The model answers at /anthropic/v1/messages; Gmail, HubSpot, Apollo and the
 // rest at /<their host>/..., reached through vendor-fetch.mjs.
 import { createServer } from "node:http";
+import { VENDORS_PORT } from "./ports.mjs";
 const S = { calls: {}, sent: [], mail: [], hubspot: { companies: {}, contacts: {}, deals: {}, assoc: 0 }, inbox: [], outlookSent: [], outlookInbox: [], fail: {}, ai: {}, canned: {}, history: 100 };
 const ORGS = [["org1","Cloudflare","cloudflare.com"],["org2","Linear","linear.app"],["org3","Vercel","vercel.com"],["org4","Plausible Analytics","plausible.io"],["org5","Basecamp","basecamp.com"]].map(([id,name,d],i)=>({id,name,primary_domain:d,website_url:"https://"+d,short_description:name+" software",industry:"computer software",estimated_num_employees:60+i*40,country:"United States",state:"California",city:"San Francisco",founded_year:2012+i,technology_names:["Postgres","React"],latest_funding_stage:"Series B",total_funding:30000000,latest_funding_round_date:"2026-10-20"}));
 const PEOPLE=(o)=>[{id:o+"-p1",first_name:"Dana",last_name:"Okonkwo",title:"VP Finance",seniority:"vp",departments:["finance"],linkedin_url:"https://linkedin.com/in/dana-"+o},{id:o+"-p2",first_name:"Maria",last_name:"Kovacs",title:"Head of Operations",seniority:"head",departments:["operations"]}];
@@ -115,4 +116,4 @@ createServer((req, res) => {
     }
     json(res, { error: "unhandled " + k }, 404);
   });
-}).listen(3196, "127.0.0.1", () => console.log("vendors ready"));
+}).listen(VENDORS_PORT, "127.0.0.1", () => console.log("vendors ready"));

@@ -26,7 +26,7 @@ export default async function ExchangePrivacyPage({ params }: { params: Promise<
   ]);
 
   return (
-    <div className="hl-page max-w-[900px]">
+    <div className="hl-page max-w-[880px]">
       <PageHeader
         title="Privacy"
         description={<>What suppliers can see of your requests, and how to change it</>}

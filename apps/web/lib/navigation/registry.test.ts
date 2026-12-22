@@ -128,9 +128,8 @@ describe("buildNav", () => {
           "Memory /acme/memory",
           "Conversations /acme/assistant [AI]",
           "Business knowledge /acme/assistant/knowledge",
-          "AI context /acme/assistant/context",
           "Preferences & instructions /acme/assistant/preferences",
-          "Assistant settings /acme/assistant/settings",
+          "What it can do /acme/assistant/settings",
         ],
       ],
       [

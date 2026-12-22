@@ -88,7 +88,7 @@ export async function startIntakeAction(org: string, text: string): Promise<Acti
         base({
           summary: said,
           transcript,
-          notice: "No AI model is configured on this deployment, so the questions are a form instead of a conversation.",
+          notice: "AI isn't switched on yet, so the questions are a form instead of a conversation.",
         }),
       );
     }
@@ -664,7 +664,7 @@ export async function readSupplyPageAction(org: string, url: string): Promise<Ac
       }
     });
     if (!result.ok) return fail(result.error);
-    if (!result.live) return fail("No AI model is configured on this deployment, so the page cannot be read. Fill the form in instead.");
+    if (!result.live) return fail("AI isn't switched on yet, so the page cannot be read. Fill the form in instead.");
     return ok({ ...result.output, url: parsed.data });
   });
 }

@@ -71,7 +71,7 @@ export async function saveAlertTargetAction(
         targetEnc = encryptSecret(checked.url.toString());
         secretEnc = secret ? encryptSecret(secret) : null;
       } catch (e) {
-        if (e instanceof EncryptionUnavailable) return fail(`Alerts cannot be saved on this deployment yet: ${e.message}`);
+        if (e instanceof EncryptionUnavailable) return fail("Alerts can't be saved yet: Huntloop has nowhere encrypted to keep the address, and won't keep it unencrypted.");
         throw e;
       }
 

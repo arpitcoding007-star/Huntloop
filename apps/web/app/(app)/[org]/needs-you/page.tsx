@@ -59,7 +59,7 @@ export default async function NeedsYouPage({
   const canSetGoals = viewer.kind === "member" && (viewer.role === "owner" || viewer.role === "admin");
 
   return (
-    <div className="hl-page max-w-[1100px]">
+    <div className="hl-page max-w-[1200px]">
       <PageHeader
         title="Needs you"
         description={<>What deserves a person next, ranked by how urgent and how valuable it is. Every item

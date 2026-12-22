@@ -267,7 +267,7 @@ function AboutWorkspace({
           {pending ? "Preparing…" : "Export this workspace"}
         </Button>
         <p className="text-caption leading-prose text-fg-muted">
-          Companies, opportunities, your ICPs, products and memories in full.
+          Companies, opportunities, your customer profiles, products and memories in full.
           Evidence, messages, people and AI run records are counted rather than
           included because they are large: the export says so itself, and any
           of them can be produced separately on request.

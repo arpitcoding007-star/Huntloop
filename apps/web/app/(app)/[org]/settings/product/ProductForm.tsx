@@ -129,7 +129,7 @@ export function ProductForm({
     <Card>
       <CardHeader
         title={product ? "Your product" : "Describe your product"}
-        description="Everything downstream is judged against this. The ICP, what counts as a fit, and every why-now."
+        description="Everything downstream is judged against this. The customer profile, what counts as a fit, and every why-now."
         actions={
           canWrite && product ? (
             <ConfirmButton

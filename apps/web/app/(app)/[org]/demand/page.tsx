@@ -25,7 +25,7 @@ export default async function DemandPage({
   const { data: demand, source } = await getDemand(org);
 
   return (
-    <div className="hl-page max-w-[1100px]">
+    <div className="hl-page max-w-[1200px]">
       <PageHeader
         title="Prospect demand"
         description={<>Needs, objections and blockers from replies, lost deals and notes: grouped, so the roadmap follows the pipeline</>}

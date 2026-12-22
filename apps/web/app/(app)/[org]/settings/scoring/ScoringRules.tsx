@@ -120,7 +120,7 @@ export function ScoringRules({
               })
             }
           >
-            {drafting ? "Drafting…" : "Draft from my ICP"}
+            {drafting ? "Drafting…" : "Draft from my customer profile"}
           </Button>
         )}
         {canWrite && (
@@ -189,7 +189,7 @@ export function ScoringRules({
                 <EmptyState
                   icon={Scale}
                   title="Nothing waiting"
-                  description="Rules you write, rules drafted from your ICP, and rules an analysis proposed all arrive here first."
+                  description="Rules you write, rules drafted from your customer profile, and rules an analysis proposed all arrive here first."
                 />
               </CardBody>
             </Card>
@@ -268,7 +268,7 @@ export function ScoringRules({
 
 const ORIGIN_LABEL: Record<Rule["origin"], string> = {
   user: "You wrote this",
-  drafted: "Drafted from your ICP",
+  drafted: "Drafted from your customer profile",
   learned: "From an analysis",
 };
 

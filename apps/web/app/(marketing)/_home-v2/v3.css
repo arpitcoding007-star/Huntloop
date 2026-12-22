@@ -597,34 +597,6 @@
       animation: v3end-dot 6s ease-in-out infinite;
     }
   }
-  @keyframes v3end-draw {
-    0% {
-      stroke-dashoffset: 90;
-    }
-    35%,
-    88% {
-      stroke-dashoffset: 0;
-    }
-    100% {
-      stroke-dashoffset: -90;
-    }
-  }
-  @keyframes v3end-dot {
-    0%,
-    30% {
-      transform: scale(0);
-    }
-    42% {
-      transform: scale(1.5);
-    }
-    52%,
-    88% {
-      transform: scale(1);
-    }
-    100% {
-      transform: scale(0);
-    }
-  }
   @media (max-width: 899px) {
     .v3end > .f {
       grid-template-columns: minmax(0, 1fr);
@@ -1402,4 +1374,35 @@ html[data-theme="light"]:has(.hm.v3p) body {
 }
 .ct[data-step="sent"] .ap-ok {
   display: inline;
+}
+
+/* Top level: inside the page's own rule a browser drops @keyframes, and the
+   closing mark stood still. */
+@keyframes v3end-draw {
+  0% {
+    stroke-dashoffset: 90;
+  }
+  35%,
+  88% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -90;
+  }
+}
+@keyframes v3end-dot {
+  0%,
+  30% {
+    transform: scale(0);
+  }
+  42% {
+    transform: scale(1.5);
+  }
+  52%,
+  88% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0);
+  }
 }

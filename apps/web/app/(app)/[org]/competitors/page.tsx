@@ -26,7 +26,7 @@ export default async function CompetitorsPage({
   const { data: competitors, source } = await listCompetitors(org);
 
   return (
-    <div className="hl-page max-w-[1100px]">
+    <div className="hl-page max-w-[1200px]">
       <PageHeader
         title="Competitors"
         description={<>Who you compete with, where they show up among your prospects, and the deals they won</>}

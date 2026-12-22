@@ -75,7 +75,7 @@ export function Narrative({
         <div className="mt-2 space-y-3">
           {result.source === "unconfigured" && (
             <p className="text-caption text-fg-muted">
-              No model is connected, so this is a worked example: the two most important figures,
+              AI isn’t switched on yet, so this is a worked example: the two most important figures,
               quoted as they are.
             </p>
           )}

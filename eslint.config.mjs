@@ -33,6 +33,9 @@ export default tseslint.config(
       // Untracked, local-only folders (see .gitignore): report builders and
       // evidence scripts that CI never sees, so local lint must not either.
       "internal/**",
+      ".claude/**",
+      "reports/**",
+      "research_notes/**",
       "strategy/**",
     ],
   },

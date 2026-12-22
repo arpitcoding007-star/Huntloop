@@ -38,7 +38,7 @@ export default async function RequestPage({ params }: { params: Promise<{ org: s
   const answered = need.attributes.map((a) => [a.label, need.requirement[a.key]?.value ?? null] as const);
 
   return (
-    <div className="hl-page max-w-[1100px]">
+    <div className="hl-page max-w-[1200px]">
       <p className="text-caption text-fg-muted">
         <Link href={`/${org}/exchange`} className="hl-focusable hover:underline">
           My requests

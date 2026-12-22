@@ -179,7 +179,7 @@ export function Analyzer({
   const seal = state.seal;
 
   return (
-    <div className="hl-page max-w-[900px]">
+    <div className="hl-page max-w-[880px]">
       <PageHeader
         title="Research a company"
         description={
@@ -243,7 +243,7 @@ export function Analyzer({
         <div className="mt-section">
           <SectionLabel>Researching</SectionLabel>
           <p className="mt-2 text-ui text-fg-muted">
-            Reading their site and judging it against your ICP. This reads
+            Reading their site and judging it against your customer profile. This reads
             several pages, so it takes a moment.
           </p>
           <LoadingSkeleton className="mt-3" rows={4} rowHeight={64} />
@@ -258,11 +258,10 @@ export function Analyzer({
               role="status"
               className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-ui leading-normal text-fg-secondary"
             >
-              <span className="font-medium text-warning-text">No model is connected.</span>{" "}
+              <span className="font-medium text-warning-text">AI isn&rsquo;t switched on yet.</span>{" "}
               This is a worked example, not an assessment. Nothing was fetched from{" "}
               <span className="font-mono text-caption text-fg">{q.canonicalDomain}</span>, and
-              it can&rsquo;t be saved. Real verdicts appear once this deployment has an AI
-              model configured.
+              it can&rsquo;t be saved. Real verdicts appear once it is on.
             </p>
           )}
 

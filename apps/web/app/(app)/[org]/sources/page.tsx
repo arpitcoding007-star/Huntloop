@@ -4,7 +4,6 @@ import { Note } from "@huntloop/ui";
 import {
   backlogByProfile,
   backlogState,
-  isEngineRunning,
   isInngestDriving,
   lastTickAt,
 } from "../../../../lib/data/engine";
@@ -95,7 +94,6 @@ export default async function SourcesPage({
         org={org}
         sources={sources}
         canWrite={canWrite(viewer)}
-        engineRunning={isEngineRunning()}
         inngestDriving={isInngestDriving()}
         lastTickAt={lastTick}
         /* Resolved once per request and passed down, so every relative age on

@@ -1,8 +1,10 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { isEncryptionConfigured } from "@huntloop/db";
 import { configuredProviders } from "@huntloop/jobs";
 import { canWrite, currentViewer } from "../../../../lib/data/membership";
 import { getOutreach } from "../../../../lib/data/outreach";
+import { MAILBOX_NOTICE_COOKIE, MAILBOX_NOTICE_PARAM, readMailboxNotice } from "../../../../lib/mailbox-notice";
 import { DemoFigures } from "../DemoFigures";
 import { OutreachManager } from "./OutreachManager";
 import { routeMetadata } from "../../../../lib/navigation/registry";
@@ -45,23 +47,20 @@ export default async function OutreachPage({
     source !== "live"
       ? "This deployment has no database connected, so there is nowhere to store a mailbox connection."
       : providers.length === 0
-        ? "No Google or Microsoft OAuth credentials are configured on this deployment, so no mailbox can be connected yet. See .env.example."
+        ? "Connecting Gmail or Outlook isn't switched on yet. You can write and approve drafts now."
         : !isEncryptionConfigured()
-          ? "MAILBOX_ENCRYPTION_KEY is not set, so the access tokens could only be stored in plain text. Connecting is refused until it is."
+          ? "A mailbox can't be connected yet: Huntloop has nowhere encrypted to keep its access, and won't keep it unencrypted."
           : null;
 
-  /* The two halves of the OAuth flow report back through the URL, because they
-     are redirects and have nowhere else to say anything. */
-  const connected = single(query.mailbox_connected);
-  const failed = single(query.mailbox_error);
-  const notice = failed
-    ? ({ ok: false, error: failed } as const)
-    : connected
-      ? ({ ok: true, message: `${connected} is connected and can send.` } as const)
-      : null;
+  /* The OAuth routes are redirects, so what they have to say arrives in a
+     cookie of ours. Never from the address: anyone can write one. */
+  const notice = readMailboxNotice(
+    query[MAILBOX_NOTICE_PARAM],
+    (await cookies()).get(MAILBOX_NOTICE_COOKIE)?.value,
+  );
 
   return (
-    <div className="hl-page max-w-[1000px]">
+    <div className="hl-page max-w-[1200px]">
       <PageHeader
         title="Drafts & campaigns"
         description={<>What would go out, and who approves it first</>}
@@ -86,11 +85,6 @@ export default async function OutreachPage({
       </div>
     </div>
   );
-}
-
-/** A query parameter repeated is a crafted URL, not a value to concatenate. */
-function single(value: string | string[] | undefined): string | null {
-  return typeof value === "string" && value.trim() ? value : null;
 }
 
 export const metadata = routeMetadata("outreach");

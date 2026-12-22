@@ -545,7 +545,7 @@ export async function inviteMemberAction(
           ? `Invitation emailed to ${email}. The link is below too, if you'd rather send it yourself.`
           : isEmailConfigured()
             ? `Invitation created for ${email}, but the email could not be sent. Send them the link below.`
-            : `Invitation created for ${email}. Send them the link below. This deployment has no email service connected.`,
+            : `Invitation created for ${email}. Email isn't switched on yet, so send them the link below.`,
       );
     },
     { minRole: "admin" },
@@ -564,7 +564,7 @@ export async function resendInvitationAction(
       const id = uuidSchema.safeParse(invitationId);
       if (!id.success) return fail("That invitation reference isn't valid.");
       if (!isEmailConfigured()) {
-        return fail("This deployment has no email service connected. Copy the link and send it yourself.");
+        return fail("Email isn't switched on yet. Copy the link and send it yourself.");
       }
 
       const { data: inv } = await db

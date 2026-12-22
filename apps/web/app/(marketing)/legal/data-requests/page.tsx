@@ -13,7 +13,7 @@ import { Fact, LegalPage, Section } from "../LegalPage";
  */
 export default function DataRequestsPage() {
   return (
-    <LegalPage title="Data requests" updated="6 December 2026">
+    <LegalPage title="Data requests" updated="23 December 2026">
       <Section title="If you just want the emails to stop">
         <p>
           Use the unsubscribe link at the bottom of any email sent through
@@ -72,6 +72,17 @@ export default function DataRequestsPage() {
           Settings → Data &amp; privacy. For anything else, email the address
           above.
         </p>
+      </Section>
+
+      <Section title="If our reader visited your website">
+        <p>
+          Huntloop reads public company pages for its customers and calls
+          itself HuntloopBot. It asks your robots.txt first and leaves a
+          pause between pages. To keep it out, add these lines there:
+        </p>
+        <pre className="overflow-x-auto rounded-md bg-surface-hover p-3 font-mono text-caption text-fg">
+          {"User-agent: HuntloopBot\nDisallow: /"}
+        </pre>
       </Section>
 
       <Section title="If you are not satisfied">

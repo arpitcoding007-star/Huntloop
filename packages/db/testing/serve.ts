@@ -1,9 +1,10 @@
-/** The isolated backend on a fixed port, for `npm run test:e2e:live`. Loopback only; see local-backend.ts. */
+/** The isolated backend on fixed ports (moved together by LIVE_PORT_SHIFT, see e2e-live/ports.mjs), for `npm run test:e2e:live`. Loopback only; see local-backend.ts. */
 import { createServer } from "node:http";
 import { LocalBackend, totp } from "./local-backend.ts";
 
+const shift = Number(process.env.LIVE_PORT_SHIFT ?? 0) || 0;
 const backend = await LocalBackend.start();
-await backend.listen(3199);
+await backend.listen(3199 + shift);
 /* The live suite runs with HUNTLOOP_EXCHANGE=on, so the database switch
    (0100) is on too, as an operator turning the Exchange on would set both. */
 await backend.sql(`update exchange_policy set enabled = true`);
@@ -28,7 +29,7 @@ createServer((req, res) => {
       res.end(String(e));
     }
   });
-}).listen(3198, "127.0.0.1");
+}).listen(3198 + shift, "127.0.0.1");
 /**
  * A synthetic model: the smallest answer each schema allows. It tests the path
  * (gates, recording, parsing, what the screen does next), never the prompts.
@@ -60,5 +61,5 @@ data: ${JSON.stringify({ type, ...data })}
     ev("message_stop", {});
     res.end();
   });
-}).listen(3197, "127.0.0.1");
+}).listen(3197 + shift, "127.0.0.1");
 console.log("local backend ready");

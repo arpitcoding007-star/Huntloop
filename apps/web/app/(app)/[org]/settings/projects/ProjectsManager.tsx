@@ -103,7 +103,7 @@ function CreateProject({ org, disabled }: { org: string; disabled: boolean }) {
     <Card id="new">
       <CardHeader
         title="New project"
-        description="For a separate product line, client or market. It gets its own products, ICPs, opportunities, campaigns, lists and AI memory. The team, mailboxes and do-not-contact list stay shared."
+        description="For a separate product line, client or market. It gets its own products, customer profiles, opportunities, campaigns, lists and AI memory. The team, mailboxes and do-not-contact list stay shared."
       />
       <CardBody className="space-y-5">
         <Field label="Name" required error={errors.name}>

@@ -35,7 +35,7 @@ export default async function InboxPage({
   ]);
 
   return (
-    <div className="hl-page max-w-[1000px]">
+    <div className="hl-page max-w-[1200px]">
       <PageHeader
         title="Inbox"
         description={<>Drafts waiting for your approval, replies, and what happened to what you sent</>}
