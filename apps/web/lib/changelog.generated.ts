@@ -41,6 +41,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
           "**Nothing is dropped when the database hiccups.** An alert, a usage notice, a join request or an approval notice that could not be read or sent is now tried again. Before, it could be marked as done.",
           "**\"Used today's allowance\" only when it is.** If a mailbox's allowance could not be read, an approved email was held until the next day. It now waits fifteen minutes.",
           "**The closing mark on the home page moves again.** Its animation had stopped running.",
+          "**The changelog follows your theme.** It was dark for everyone, whatever you had chosen.",
           "**The home page no longer jumps while it loads.** The pictures at the top were drawn full size and shrunk once scripts arrived, so the page moved and a menu link pressed early landed in the wrong place. They are now drawn at their final size.",
           "**Search engines can see our pages as you do.** The styles and images that draw a public page were closed to them."
         ]

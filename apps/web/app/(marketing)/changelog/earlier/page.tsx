@@ -3,8 +3,7 @@ import Link from "next/link";
 import { SitePage } from "../../_site/SiteChrome";
 import { ChangelogReleases, EARLIER_RELEASES } from "../../../_components/ChangelogReleases";
 
-/** Every release before the ones /changelog prints. Static, like that page. */
-export const dynamic = "force-static";
+/** Every release before the ones /changelog prints. */
 
 export const metadata: Metadata = {
   title: "Earlier versions",

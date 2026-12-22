@@ -8,10 +8,10 @@ import { ChangelogReleases, EarlierReleasesLink, RECENT_RELEASES } from "../../_
  * and date, split into new features, enhancements, UI and UX, performance,
  * security, fixes, deprecations, removals and breaking changes. Generated
  * from CHANGELOG.md; each deployment that carries a change cuts a release
- * (scripts/release.mjs, .github/workflows/release.yml). Static: it changes
- * only when a new build ships.
+ * (scripts/release.mjs, .github/workflows/release.yml). Drawn per request
+ * like every page: prerendered, it could not read the theme cookie and was
+ * dark for everyone.
  */
-export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Changelog",

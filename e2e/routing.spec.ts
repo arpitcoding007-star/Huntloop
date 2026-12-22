@@ -75,6 +75,16 @@ test.describe("crawler routes", () => {
     expect(await page.getByTestId("changelog-release").count()).toBeGreaterThan(20);
   });
 
+  test("the changelog follows the visitor's theme", async ({ page, context, baseURL }) => {
+    for (const theme of ["light", "dark"]) {
+      await context.addCookies([{ name: "hl-theme", value: theme, url: baseURL! }]);
+      for (const path of ["/changelog", "/changelog/earlier"]) {
+        await page.goto(path);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      }
+    }
+  });
+
   test("llms.txt is served to a visitor with no session, and links only real pages (ML-18)", async ({ request }) => {
     const response = await request.get("/llms.txt", { maxRedirects: 0 });
     expect(response.status()).toBe(200);

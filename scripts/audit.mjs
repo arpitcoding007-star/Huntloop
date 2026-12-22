@@ -1687,6 +1687,19 @@ function check(phase, id, title, ok, sev, detail) {
   check(6, "PERF-C6", "No loader gains an unbounded list", unbounded.length <= C6_CEILING, "warn",
     `${unbounded.length} unbounded, ceiling ${C6_CEILING}`);
 
+  /* C11. A read that keeps `data` and drops `error` turns "the database did
+     not answer" into "there is nothing". In the engine that sent a safety
+     check the wrong way (pass 27); on a screen it says empty when it means
+     unknown. The count may fall, not rise. */
+  const C11_CEILING = 115;
+  const dropped = [...walk("apps/web/app"), ...walk("apps/web/lib"), ...walk("packages")]
+    .filter((f) => /\/src\/|^apps\/web\//.test(f) && /\.tsx?$/.test(f) && !/\.test\./.test(f))
+    .flatMap((f) =>
+      [...stripComments(read(f) ?? "").matchAll(/const \{ (?:data|count)(?:: *\w+)?(?:, count(?:: \w+)?)? \} = await [\s\S]{0,80}?\.(?:from|rpc)\(\s*"/g)].map(() => f),
+    );
+  check(6, "REL-C11", "No new database read ignores its error", dropped.length <= C11_CEILING, "fail",
+    `${dropped.length} ignore it, ceiling ${C11_CEILING}. Read \`error\` too and say so, or retry.`);
+
   /* C7. An admin-only action is worth a line in the activity log. */
   const unaudited = walk("apps/web/app")
     .filter((f) => /actions\.ts$/.test(f))
