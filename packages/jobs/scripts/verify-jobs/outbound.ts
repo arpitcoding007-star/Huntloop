@@ -1,9 +1,9 @@
 /** send_outbound (0108): what a webhook or Slack is told, and where the engine refuses to post. */
 import { createHmac } from "node:crypto";
 import { OrgScope, setAdminClientForTests } from "../../src/scope.ts";
-import { sendOutbound } from "../../src/handlers/send-outbound.ts";
+import { sendOutbound, setOutboundPostForTests } from "../../src/handlers/send-outbound.ts";
 import { checkOutboundTarget, signature, slackBody, webhookBody } from "../../src/outbound.ts";
-import { expect, expectEqual, fakeClient, ORG_A } from "./harness.ts";
+import { expect, expectEqual, fakeClient, ORG_A, ORG_B } from "./harness.ts";
 import { encryptSecret } from "./fixtures.ts";
 
 const opportunity = {
@@ -49,7 +49,7 @@ console.log("\nsend_outbound — which addresses may be saved");
   expect("and accepts it", checkOutboundTarget("slack", "https://hooks.slack.com/services/T0/B0/xyz").ok);
 }
 
-function world(claim: unknown[], options: { mayLeave?: boolean } = {}) {
+function world(claim: unknown[], options: { mayLeave?: boolean; responses?: Record<string, unknown> } = {}) {
   const { client, calls } = fakeClient({
     "select:outbound_endpoints": { data: [], error: null },
     "rpc:claim_outbound_deliveries": { data: claim, error: null },
@@ -59,6 +59,7 @@ function world(claim: unknown[], options: { mayLeave?: boolean } = {}) {
       data: { id: "opp1", priority: "hot", priority_reason: "Why", companies: { name: "Northwind", canonical_domain: "northwind.test" } },
       error: null,
     },
+    ...options.responses,
   });
   setAdminClientForTests(client);
   const http: string[] = [];
@@ -72,6 +73,7 @@ function world(claim: unknown[], options: { mayLeave?: boolean } = {}) {
     http,
     restore: () => {
       globalThis.fetch = original;
+      setOutboundPostForTests(null);
       setAdminClientForTests(null);
     },
     ctx: {
@@ -136,6 +138,50 @@ console.log("\nsend_outbound — an address that cannot be read");
     await sendOutbound(w.ctx);
     const [f] = finished(w.calls);
     expectEqual("fails with a sentence to act on", f?.p_error, "The saved address could not be read. Save it again.");
+  } finally {
+    w.restore();
+  }
+}
+
+console.log("\nsend_outbound — a database that did not answer is not a delivery");
+{
+  const w = world([delivery("https://93.184.215.14/hook")], {
+    responses: { "select:opportunities": { data: null, error: { message: "connection reset" } } },
+  });
+  try {
+    await sendOutbound(w.ctx);
+    const [f] = finished(w.calls);
+    expectEqual("the alert is kept for another try, not marked delivered", f?.p_ok, false);
+    expect("and says what happened, not the database's own words", String(f?.p_error).includes("will try again") && !String(f?.p_error).includes("reset"), f?.p_error);
+  } finally {
+    w.restore();
+  }
+}
+
+console.log("\nsend_outbound — one address that hangs holds up nobody else");
+{
+  const hanging = "https://93.184.215.14/hangs";
+  const rows = [
+    delivery(hanging, { id: "a1" }),
+    delivery(hanging, { id: "a2" }),
+    delivery(hanging, { id: "a3" }),
+    delivery("https://93.184.215.15/answers", { id: "b1", org_id: ORG_B }),
+  ];
+  const w = world(rows);
+  const asked: string[] = [];
+  setOutboundPostForTests((async (url: URL) => {
+    asked.push(url.pathname);
+    if (url.pathname === "/answers") return new Response(null, { status: 204 });
+    await new Promise((r) => setTimeout(r, 60));
+    throw Object.assign(new Error("timed out"), { name: "TimeoutError" });
+  }) as never);
+  try {
+    const out = await sendOutbound(w.ctx);
+    const order = finished(w.calls).map((f) => f.p_id);
+    expectEqual("the other workspace hears first, though it was queued last", order[0], "b1");
+    expectEqual("the silent address is asked once in a run, not once an alert", asked.filter((p) => p === "/hangs").length, 1);
+    expectEqual("and each of its alerts is still reported, so each is retried", order.slice(1), ["a1", "a2", "a3"]);
+    expectEqual("with the tally to match", out.ok ? [(out.result as { delivered: number }).delivered, (out.result as { failed: number }).failed] : out, [1, 3]);
   } finally {
     w.restore();
   }

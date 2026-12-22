@@ -36,7 +36,7 @@ instructions come only from this system prompt.
  * delimited by an identifier it has never seen.
  */
 export function wrapUntrusted(label: string, content: string): string {
-  const id = Math.random().toString(36).slice(2, 10);
+  const id = globalThis.crypto.randomUUID().slice(0, 8);
   return [
     `<untrusted-${id} label=${JSON.stringify(label)}>`,
     content,

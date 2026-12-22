@@ -206,7 +206,7 @@ export async function runForOrg<TInput, TOutput>(
 export async function assertAiAvailable(scope: OrgScope): Promise<void> {
   if (!isAiConfigured()) {
     throw new AiUnavailable(
-      "ANTHROPIC_API_KEY is not set on this deployment, so nothing can be extracted, " +
+      "AI isn't switched on yet, so nothing can be extracted, " +
         "qualified or written. The documents were still fetched and stored.",
     );
   }

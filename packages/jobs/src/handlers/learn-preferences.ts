@@ -234,10 +234,12 @@ export async function learnPreferencesJob(ctx: JobContext): Promise<JobOutcome> 
  * row, by primary key, of the person this job is about.
  */
 async function isPaused(userId: string): Promise<boolean> {
-  const { data } = await OrgScope.global()
+  const { data, error } = await OrgScope.global()
     .from("profiles")
     .select("learning_paused")
     .eq("id", userId)
     .maybeSingle();
+  /* Unknown is not "no": the job retries rather than learn from someone who said stop. */
+  if (error) throw new Error(`learn_preferences: the pause setting could not be read: ${error.message}`);
   return Boolean((data as { learning_paused?: boolean } | null)?.learning_paused);
 }

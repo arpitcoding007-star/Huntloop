@@ -63,12 +63,16 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
     .limit(MAX_PER_TICK);
   if (error) return { ok: false, error: `send_notifications: ${error.message}` };
 
+  /* Email that did not go out keeps its row unmarked, so the next tick tries
+     again (Resend's idempotency key makes a second try safe) until the row
+     ages out of the window. Marked anyway, one bad minute lost it for good. */
+  let unsent = 0;
   let requests = 0;
   for (const row of (pending ?? []) as any[]) {
     const org = Array.isArray(row.organizations) ? row.organizations[0] : row.organizations;
     if (org && !org.deleted_at) {
       // Admins of *this* org only — the explicit org filter is the tenant boundary here.
-      const { data: admins } = await db
+      const { data: admins, error: adminsError } = await db
         .from("memberships")
         .select("user_id")
         .eq("org_id", row.org_id)
@@ -76,22 +80,32 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
         .is("deleted_at", null)
         .limit(20);
       const ids = ((admins ?? []) as any[]).map((a) => String(a.user_id));
-      const { data: profiles } = ids.length
+      const { data: profiles, error: profilesError } = ids.length
         ? await db.from("profiles").select("id, email").in("id", ids)
-        : { data: [] };
+        : { data: [], error: null };
+      if (adminsError || profilesError) {
+        unsent++;
+        continue;
+      }
       const email = joinRequestEmail({
         orgName: String(org.name),
         requesterEmail: String(row.email),
         url: siteUrl(`/${org.slug}/team`)!,
       });
-      for (const p of (profiles ?? []) as any[]) {
-        if (!p.email) continue;
-        await sendEmail({
+      const addressed = ((profiles ?? []) as any[]).filter((p) => p.email);
+      let told = 0;
+      for (const p of addressed) {
+        const result = await sendEmail({
           to: String(p.email),
           ...email,
           idempotencyKey: `join-request:${row.id}:${p.id}`,
           tags: { kind: "join_request" },
         });
+        if (result.ok) told++;
+      }
+      if (addressed.length > 0 && told === 0) {
+        unsent++;
+        continue;
       }
     }
     await db.from("join_requests").update({ admins_notified_at: ctx.now.toISOString() }).eq("id", row.id);
@@ -113,12 +127,16 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
   for (const row of (approved ?? []) as any[]) {
     const org = Array.isArray(row.organizations) ? row.organizations[0] : row.organizations;
     if (org && !org.deleted_at) {
-      await sendEmail({
+      const result = await sendEmail({
         to: String(row.email),
         ...joinApprovedEmail({ orgName: String(org.name), url: siteUrl(`/${org.slug}/dashboard`)! }),
         idempotencyKey: `join-approved:${row.id}`,
         tags: { kind: "join_approved" },
       });
+      if (!result.ok) {
+        unsent++;
+        continue;
+      }
     }
     await db.from("join_requests").update({ requester_notified_at: ctx.now.toISOString() }).eq("id", row.id);
     approvals++;
@@ -146,7 +164,7 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
   if (quotaList.length > 0) {
     const userIds = [...new Set(quotaList.map((r) => String(r.user_id)))];
     const orgIds = [...new Set(quotaList.map((r) => String(r.org_id)))];
-    const [{ data: profiles }, { data: prefs }, { data: admins }] = await Promise.all([
+    const [{ data: profiles, error: e1 }, { data: prefs, error: e2 }, { data: admins, error: e3 }] = await Promise.all([
       db.from("profiles").select("id, email").in("id", userIds),
       db.from("notification_preferences").select("org_id, user_id, muted_categories").in("user_id", userIds),
       db
@@ -157,6 +175,8 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
         .in("role", ["owner", "admin"])
         .is("deleted_at", null),
     ]);
+    const unread = e1 ?? e2 ?? e3;
+    if (unread) return { ok: false, error: `send_notifications: ${unread.message}` };
     const emailOf = new Map(((profiles ?? []) as { id: string; email: string | null }[]).map((p) => [String(p.id), p.email]));
     const muted = new Set(
       ((prefs ?? []) as { org_id: string; user_id: string; muted_categories: string[] | null }[])
@@ -171,12 +191,16 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
       const to = emailOf.get(String(row.user_id));
       const url = siteUrl(String(row.href));
       if (org && !org.deleted_at && to && url && isAdmin.has(key) && !muted.has(key)) {
-        await sendEmail({
+        const result = await sendEmail({
           to,
           ...quotaEmail({ orgName: String(org.name), title: String(row.title), detail: row.body ?? null, url }),
           idempotencyKey: `notification:${row.id}`,
           tags: { kind: String(row.kind) },
         });
+        if (!result.ok) {
+          unsent++;
+          continue;
+        }
         quota++;
       }
       await db.from("notifications").update({ emailed_at: ctx.now.toISOString() }).eq("id", row.id);
@@ -186,7 +210,7 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
   /* 0105: verification codes people asked for. */
   const addressCodes = await sendAddressCodes();
 
-  return { ok: true, result: { requests, approvals, quota, addressCodes } };
+  return { ok: true, result: { requests, approvals, quota, addressCodes, unsent } };
 }
 
 /* eslint-enable @typescript-eslint/no-explicit-any */

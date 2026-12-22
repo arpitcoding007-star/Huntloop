@@ -148,8 +148,8 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
       ok: true,
       result: {
         skipped:
-          "this organisation has no active ICP, so there is nothing to qualify against. " +
-          "Define one under Settings → ICP.",
+          "this organisation has no active customer profile, so there is nothing to qualify against. " +
+          "Define one under Settings → Who buys it.",
       },
     };
   }

@@ -494,7 +494,18 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
   }
 
   // Step 4. Atomic, and before the send.
-  const { data: claimed } = await scope.rpc("claim_mailbox_send", { p_mailbox: mailbox.id });
+  const { data: claimed, error: allowanceError } = await scope.rpc("claim_mailbox_send", { p_mailbox: mailbox.id });
+  if (allowanceError) {
+    /* Nobody knows whether the allowance is used. Said to be used, approved
+       mail waited until tomorrow over a moment's database trouble. */
+    return defer(
+      ctx,
+      messageId,
+      new Date(Date.now() + 15 * 60_000),
+      "allowance_unread",
+      "The mailbox's daily allowance could not be read.",
+    );
+  }
   if (claimed !== true) {
     /* DB-101: the allowance is a wait, not a failure. Retrying burned three
        attempts in minutes and the sweep re-enqueued it every tick until

@@ -57,6 +57,18 @@ console.log("\nsend_notifications — usage-limit notices by email (ML-38)");
     expectEqual("every notice is marked handled, sent or skipped, so none is emailed twice", marked.length, 3);
     expect("the sweep reads only the two usage kinds, not yet emailed", live.calls.some((c) => c.table === "notifications" && c.verb === "select" && c.filters.some(([k, v]) => k === "in:kind" && JSON.stringify(v) === JSON.stringify(["quota_warning", "quota_reached"])) && c.filters.some(([k]) => k === "is:emailed_at")));
 
+    /* A send the provider refused stays unmarked: marked, the notice was lost. */
+    globalThis.fetch = (async () => new Response(JSON.stringify({ message: "down" }), { status: 500 })) as typeof fetch;
+    const refused = client();
+    setAdminClientForTests(refused.client);
+    const again = await sendNotifications(job("j-q2"));
+    expectEqual(
+      "a notice whose email failed is left for the next run; the two skipped ones are done",
+      refused.calls.filter((c) => c.verb === "update" && c.table === "notifications").length,
+      2,
+    );
+    expectEqual("and the run says so", again.ok ? (again.result as { unsent?: number }).unsent : null, 1);
+
     const m = quotaEmail({ orgName: "<b>Acme</b>", title: "Model runs: limit", detail: null, url: "https://x.test/a/settings#usage" });
     expect("the template escapes the workspace name", !m.html.includes("<b>Acme</b>") && m.text.includes("<b>Acme</b>"));
   } finally {

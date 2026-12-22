@@ -95,7 +95,7 @@ const DEFAULT_MAX_BYTES = 4 * 1024 * 1024;
  * slow down.
  */
 const USER_AGENT =
-  "HuntloopBot/1.0 (+https://github.com/huntloop; sales-signal monitoring)";
+  "HuntloopBot/1.0 (+https://huntloop.pro/legal/data-requests; sales-signal monitoring)";
 
 /**
  * Hostnames that never leave this machine, and the address ranges behind them.

@@ -379,10 +379,11 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
   /* Suppression, before drafting rather than only before sending. An
      enrollment that keeps producing messages nobody will send is a bill and a
      queue of drafts somebody has to dismiss one at a time. */
-  const { data: suppressed } = await scope.rpc("is_suppressed", {
+  const { data: suppressed, error: suppressedError } = await scope.rpc("is_suppressed", {
     p_org: scope.orgId,
     p_email: recipient.email,
   });
+  if (suppressedError) throw new Error(`The do-not-contact list could not be read: ${suppressedError.message}`);
   if (suppressed === true) {
     await stop(scope, enrollmentId, `${recipient.email} is on this organisation's suppression list.`);
     return "stopped";
@@ -718,8 +719,8 @@ async function draftMessage(
 
     if (!input.step.subject || !input.step.body) {
       throw new Error(
-        "This step has no template, and there is no model configured to write " +
-          "one. Add a subject and body to the step, or set ANTHROPIC_API_KEY.",
+        "This step has no template, and AI isn't switched on to write " +
+          "one. Add a subject and body to the step.",
       );
     }
 

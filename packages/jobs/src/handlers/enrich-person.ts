@@ -285,9 +285,17 @@ async function settleReveals(scope: OrgScope, personId: string, outcome: string,
     .eq("outcome", "pending");
 }
 
+/* Both checks below throw when they cannot be answered, and the job retries.
+   Read as "no", a moment's database trouble would look up, and store again,
+   an address somebody had asked us to forget. */
+
 async function tombstoned(scope: OrgScope, email: string): Promise<boolean> {
   const { data, error } = await scope.rpc("kn_is_tombstoned", { p_scheme: "email", p_value: email.toLowerCase() });
-  return !error && data === true;
+  /* No such function: a database from before the shared record, which has no tombstones. */
+  if (error && !["PGRST202", "42883"].includes(String((error as { code?: string }).code))) {
+    throw new Error(`enrich_person: the removal list could not be read: ${error.message}`);
+  }
+  return data === true;
 }
 
 /** Tombstoned, or on this workspace's do-not-contact list. */
@@ -329,7 +337,8 @@ async function countEnrichment(scope: JobContext["scope"], outcome: string): Pro
  * plain look-up of `suppressions` would miss.
  */
 async function suppressed(scope: OrgScope, email: string): Promise<boolean> {
-  const { data } = await scope.rpc("can_contact", { p_org: scope.orgId, p_email: email });
+  const { data, error } = await scope.rpc("can_contact", { p_org: scope.orgId, p_email: email });
+  if (error) throw new Error(`enrich_person: the do-not-contact list could not be read: ${error.message}`);
   const row = (Array.isArray(data) ? data[0] : data) as { reason?: string } | null | undefined;
   return row?.reason === "suppressed";
 }

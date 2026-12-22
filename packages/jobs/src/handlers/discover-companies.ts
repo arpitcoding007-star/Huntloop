@@ -135,7 +135,7 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
         return {
           ok: false,
           permanent: true,
-          error: `discover_companies: the ICP could not be read: ${e instanceof Error ? e.message : String(e)}`,
+          error: `discover_companies: the customer profile could not be read: ${e instanceof Error ? e.message : String(e)}`,
         };
       }
     }
