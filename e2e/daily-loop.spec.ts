@@ -151,6 +151,14 @@ test.describe("inbox", () => {
     await expect(page.getByRole("button", { name: /reject draft/i })).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test("a draft can be copied to send from your own mail app", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto(`/${ORG}/inbox`);
+    await page.getByRole("button", { name: "Copy", exact: true }).first().click();
+    await expect(page.getByText(/reject it here so it isn’t sent twice/)).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Subject: .+\r?\n\r?\n\S/);
+  });
 });
 
 test.describe("pipeline", () => {

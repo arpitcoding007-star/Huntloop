@@ -23,12 +23,12 @@ internal.
 
 ## Summary
 
-319 capabilities.
+321 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 273 |
+| Built and tested | 275 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
@@ -275,6 +275,7 @@ Approvals, replies and deliverability safeguards.
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
 | Approve, edit, reject or redraft each email | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
+| Copy a draft to send from your own mail app | Built and tested |  |  |
 | Keep the original AI draft beside the edit | Built and tested |  |  |
 | Show the approver what the send checks find | Built and tested |  |  |
 | Synchronize and classify replies | Built and tested | Google or Microsoft mailbox sign-in; AI key (ANTHROPIC_API_KEY); Engine schedule (CRON_SECRET and a scheduler) |  |
@@ -414,6 +415,7 @@ Connected services.
 | Use Anthropic Claude for AI tasks | Built and tested | AI key (ANTHROPIC_API_KEY) |  |
 | Connect Claude, ChatGPT or another assistant to read the workspace and save drafts | Built and tested |  | Off until an owner or admin turns it on; not yet tried with the hosted claude.ai or ChatGPT apps |
 | Synchronize with a CRM in both directions | Under consideration |  |  |
+| Send a test alert to the connected channel or webhook | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY) |  |
 | Tell Slack or a signed webhook when an opportunity turns hot, with a daily summary | Built and tested | Encryption key (MAILBOX_ENCRYPTION_KEY); Engine schedule (CRON_SECRET and a scheduler) | Not sent from members-only projects or the Exchange; nothing is sent until an admin saves an address |
 | Use a public API | Under consideration |  |  |
 

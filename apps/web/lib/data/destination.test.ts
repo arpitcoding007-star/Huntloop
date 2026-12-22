@@ -13,18 +13,22 @@ const state = {
   user: { id: "u1" } as { id: string } | null,
   rows: [] as unknown[],
   cookie: undefined as string | undefined,
+  session: true,
+  asked: 0,
 };
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) =>
       name === "huntloop.org" && state.cookie ? { value: state.cookie } : undefined,
+    getAll: () => (state.session ? [{ name: "sb-p-auth-token", value: "x" }] : [{ name: "hl-theme", value: "dark" }]),
   }),
 }));
 
 vi.mock("./source", () => ({
+  isDatabaseConfigured: () => true,
   resolveDataSource: async () => ({
-    db: {
+    db: (state.asked++, {
       auth: { getUser: async () => ({ data: { user: state.user } }) },
       from: () => {
         const q = {
@@ -35,7 +39,7 @@ vi.mock("./source", () => ({
         };
         return q;
       },
-    },
+    }),
   }),
 }));
 vi.mock("./onboarding-schema", () => ({ hasOnboardingSchema: async () => true }));
@@ -57,7 +61,7 @@ const org = (slug: string, step: string, completed: string | null = null) => ({
   },
 });
 
-const { continueTarget, resolveDestination } = await import("./destination");
+const { continueTarget, resolveDestination, resolveVisitorDestination } = await import("./destination");
 
 describe("resolveDestination", () => {
   beforeEach(() => {
@@ -143,5 +147,18 @@ describe("continueTarget", () => {
       href: "/welcome",
       label: "Continue setup",
     });
+  });
+});
+
+describe("the public pages, to someone with no session", () => {
+  it("answers without asking the database", async () => {
+    Object.assign(state, { session: false, asked: 0 });
+    expect(await resolveVisitorDestination()).toEqual({ kind: "anonymous", path: "/login" });
+    expect(state.asked).toBe(0);
+  });
+  it("still asks for someone who may be signed in", async () => {
+    Object.assign(state, { session: true, asked: 0, user: null });
+    expect((await resolveVisitorDestination()).kind).toBe("anonymous");
+    expect(state.asked).toBe(1);
   });
 });

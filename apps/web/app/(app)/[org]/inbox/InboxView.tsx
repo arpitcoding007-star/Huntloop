@@ -25,7 +25,7 @@ import {
   PHONE_QUERY,
   useMedia,
 } from "@huntloop/ui";
-import { AlarmClock, AlertTriangle, ArrowUpRight, Check, CircleCheck, Inbox as InboxIcon, Pencil, RefreshCw, Reply as ReplyIcon, X } from "lucide-react";
+import { AlarmClock, AlertTriangle, ArrowUpRight, Check, CircleCheck, Copy, Inbox as InboxIcon, Pencil, RefreshCw, Reply as ReplyIcon, X } from "lucide-react";
 import type { Draft, Message, MessageEventKind, Thread } from "../../../../lib/data/inbox";
 import { WrittenWith } from "../WrittenWith";
 import { PhoneDraftEditor } from "./PhoneDraftEditor";
@@ -647,6 +647,36 @@ function ReplyBox({
  * reviewer is answering. After an edit it says so, because sentences a person
  * added are not covered by the evidence the engine cited.
  */
+/**
+ * The words, for someone sending from their own mail app: before a mailbox is
+ * connected there was no way to use a draft except retyping it. Not offered
+ * on a draft Huntloop would refuse to send, since the refusal is about the
+ * person, not about how it is sent.
+ */
+function CopyDraft({
+  draft,
+  onCopied,
+  onFailed,
+}: {
+  draft: { subject: string | null; bodyText: string | null };
+  onCopied: () => void;
+  onFailed: () => void;
+}) {
+  return (
+    <Button
+      size="sm"
+      variant="neutral"
+      icon={Copy}
+      onClick={() => {
+        const text = [draft.subject ? `Subject: ${draft.subject}` : null, draft.bodyText].filter(Boolean).join("\n\n");
+        void Promise.resolve(navigator.clipboard?.writeText(text) ?? Promise.reject(new Error("no clipboard"))).then(onCopied, onFailed);
+      }}
+    >
+      Copy
+    </Button>
+  );
+}
+
 function DraftCard({
   org,
   draft,
@@ -835,6 +865,15 @@ function DraftCard({
                 <Button size="sm" variant="neutral" icon={X} disabled={pending} onClick={() => setMode("reject")}>
                   Reject
                 </Button>
+                {!draft.blocked && (
+                  <CopyDraft
+                    draft={draft}
+                    onCopied={() =>
+                      onResult({ ok: true, message: "Copied. If you send it yourself, reject it here so it isn’t sent twice." })
+                    }
+                    onFailed={() => onResult({ ok: false, error: "Your browser would not copy it. Select the text and copy it by hand." })}
+                  />
+                )}
                 {/* OS-3: who sends is never in doubt. Approval happens here, by a person, and nowhere else. */}
                 <span className="text-caption text-fg-muted">Only you can approve this. Nothing is sent until you do.</span>
               </>

@@ -1,7 +1,7 @@
 /** send_outbound (0108): what a webhook or Slack is told, and where the engine refuses to post. */
 import { createHmac } from "node:crypto";
 import { OrgScope, setAdminClientForTests } from "../../src/scope.ts";
-import { sendOutbound, setOutboundPostForTests } from "../../src/handlers/send-outbound.ts";
+import { sendOutbound, sendOutboundTest, setOutboundPostForTests } from "../../src/handlers/send-outbound.ts";
 import { checkOutboundTarget, signature, slackBody, webhookBody } from "../../src/outbound.ts";
 import { expect, expectEqual, fakeClient, ORG_A, ORG_B } from "./harness.ts";
 import { encryptSecret } from "./fixtures.ts";
@@ -184,5 +184,33 @@ console.log("\nsend_outbound — one address that hangs holds up nobody else");
     expectEqual("with the tally to match", out.ok ? [(out.result as { delivered: number }).delivered, (out.result as { failed: number }).failed] : out, [1, 3]);
   } finally {
     w.restore();
+  }
+}
+
+console.log("\nSend a test — answers now, with no queue and no company");
+{
+  const posts: { url: string; body: string; headers: Record<string, string> }[] = [];
+  let status = 200;
+  setOutboundPostForTests((async (url: URL, init: { body: string; headers: Record<string, string> }) => {
+    posts.push({ url: String(url), body: init.body, headers: init.headers });
+    return new Response(null, { status });
+  }) as never);
+  const hook = { kind: "webhook" as const, target_enc: encryptSecret("https://93.184.215.14/hook"), secret_enc: encryptSecret("whsec_test") };
+  try {
+    const sent = await sendOutboundTest(hook, "Acme <Ltd>", "https://app.test/acme/dashboard", now);
+    expect("an address that accepts it is reported as working", sent.ok, sent);
+    expectEqual("the event says it is a test", [JSON.parse(posts[0]!.body).event, posts[0]!.headers["x-huntloop-event"]], ["test", "test"]);
+    expectEqual("signed as a real one is, so the receiver can check its code", posts[0]!.headers["x-huntloop-signature"], signature("whsec_test", posts[0]!.body, now));
+
+    status = 410;
+    const gone = await sendOutboundTest(hook, "Acme", "https://app.test/acme/dashboard", now);
+    expectEqual("one that refuses is reported with its answer", gone.ok ? null : gone.error, "93.184.215.14 answered 410.");
+
+    const inside = await sendOutboundTest({ ...hook, target_enc: encryptSecret("https://10.0.0.5/hook") }, "Acme", "https://app.test/", now);
+    expect("a private address is refused here too", !inside.ok && inside.error.includes("private network"), inside);
+    expectEqual("and nothing is posted to it", posts.length, 2);
+    expect("the workspace's name cannot write Slack markup", slackBody({ event: "test", workspace: "Acme <Ltd>", url: "https://app.test/" }).includes("Acme &lt;Ltd&gt;"));
+  } finally {
+    setOutboundPostForTests(null);
   }
 }

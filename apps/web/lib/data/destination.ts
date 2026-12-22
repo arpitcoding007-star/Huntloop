@@ -1,7 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { ONBOARDING_STEPS, type OnboardingStep } from "./onboarding";
-import { resolveDataSource } from "./source";
+import { isDatabaseConfigured, resolveDataSource } from "./source";
+import { hasSessionCookie } from "../sign-out";
 import { DEMO_HOME } from "../demo";
 import { isExchangeEnabled } from "../exchange/flag";
 import { hasOnboardingSchema } from "./onboarding-schema";
@@ -299,6 +300,10 @@ async function lastWorkspace(): Promise<string | undefined> {
  */
 export async function resolveVisitorDestination(): Promise<Destination> {
   try {
+    /* Nobody is signed in without a session cookie, so there is nothing to ask. */
+    if (isDatabaseConfigured() && !hasSessionCookie((await cookies()).getAll().map((c) => c.name))) {
+      return { kind: "anonymous", path: "/login" };
+    }
     return await resolveDestination();
   } catch (error) {
     console.error("[marketing] destination unresolved; rendering as anonymous", error);

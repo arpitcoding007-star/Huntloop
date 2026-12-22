@@ -309,6 +309,12 @@ export async function proxy(request: NextRequest) {
     return sealCsp(new NextResponse("Not found", { status: 404 }), responseHeader, policy);
   }
 
+  /* The home page, to someone with no session: the same for every such visitor,
+     served whatever state the database is in. Asking it anyway held the first
+     visitor after a quiet spell on a cold function and a cold database. */
+  const mayHaveSession = hasSessionCookie(request.cookies.getAll().map((c) => c.name));
+  if (path === "/" && !onBuyerHost && !mayHaveSession) return pass();
+
   /* Production refuses to run the demo. Everywhere else the two branches
      below are the demo mode they always were. */
   const notReady = (reason: string) =>
@@ -361,7 +367,7 @@ export async function proxy(request: NextRequest) {
   /* Only asked when there is a session cookie to verify (pass 23, A18). With
      none, the answer is "nobody" and the round trip bought nothing but
      latency for every anonymous page view. */
-  const user = hasSessionCookie(request.cookies.getAll().map((c) => c.name))
+  const user = mayHaveSession
     ? (await supabase.auth.getUser()).data.user
     : null;
 

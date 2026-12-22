@@ -99,7 +99,7 @@ export function LoopFlow() {
   const g = geometry(W);
   return (
     <div className="lh-flow">
-      <div ref={ref} className="lh-zoom" style={fit ? { zoom: fit.z } : undefined}>
+      <div ref={ref} className="lh-zoom" suppressHydrationWarning style={fit ? { zoom: fit.z } : undefined}>
         <div className="lp-box" style={{ width: W, height: H }}>
           <svg
             aria-hidden

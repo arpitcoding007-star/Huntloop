@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { Button, Card, CardBody, CardHeader, ConfirmButton, Field, FormMessage, Input, Note, StatusDot } from "@huntloop/ui";
 import { Copy, Trash2 } from "lucide-react";
 import type { AlertTarget } from "../../../../../lib/data/integrations";
-import { removeAlertTargetAction, saveAlertTargetAction, updateAlertTargetAction } from "./alert-actions";
+import { removeAlertTargetAction, saveAlertTargetAction, testAlertTargetAction, updateAlertTargetAction } from "./alert-actions";
 
 type Kind = "webhook" | "slack";
 type Result = { ok: true; message?: string } | { ok: false; error: string } | null;
@@ -75,6 +75,13 @@ function AlertCard({ org, kind, target, canAdmin }: { org: string; kind: Kind; t
     start(async () => {
       setResult(null);
       const res = await updateAlertTargetAction(org, kind, change);
+      setResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
+    });
+
+  const test = () =>
+    start(async () => {
+      setResult(null);
+      const res = await testAlertTargetAction(org, kind);
       setResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
     });
 
@@ -183,7 +190,10 @@ function AlertCard({ org, kind, target, canAdmin }: { org: string; kind: Kind; t
             ) : (
               target && (
                 <>
-                  <Button variant="secondary" onClick={() => update({ enabled: !target.isEnabled })} disabled={pending}>
+                  <Button variant="secondary" onClick={test} disabled={pending}>
+                    Send a test
+                  </Button>
+                  <Button variant="ghost" onClick={() => update({ enabled: !target.isEnabled })} disabled={pending}>
                     {target.isEnabled ? "Switch off" : "Switch on"}
                   </Button>
                   <Button variant="ghost" onClick={() => setEditing(true)} disabled={pending}>

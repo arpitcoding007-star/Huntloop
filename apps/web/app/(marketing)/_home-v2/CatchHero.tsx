@@ -324,6 +324,8 @@ export function CatchHero({ next }: { next: ContinueTarget | null }) {
             className="ch-stage"
             aria-hidden
             data-ok=""
+            /* fit-script.ts has already sized it. */
+            suppressHydrationWarning
             style={fit ? { zoom: fit.z, width: fit.w } : undefined}
           >
             <p className="ch-h">

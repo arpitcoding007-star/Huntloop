@@ -2,10 +2,12 @@
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { assertFetchable, checkOutboundTarget, FetchRefused, OUTBOUND_EVENTS, type OutboundEvent } from "@huntloop/jobs";
+import { assertFetchable, checkOutboundTarget, FetchRefused, OUTBOUND_EVENTS, sendOutboundTest, type OutboundEvent } from "@huntloop/jobs";
 import { EncryptionUnavailable, encryptSecret } from "@huntloop/db";
 import { recordAudit } from "../../../../../lib/data/audit";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
+import { limitRefusal } from "../../../../../lib/rate-limit";
+import { siteUrl } from "../../../../../lib/site-url";
 import { parseInput } from "../../../../../lib/validation";
 import { z } from "zod";
 
@@ -143,6 +145,37 @@ export async function updateAlertTargetAction(
         undefined,
         typeof change.enabled === "boolean" ? `${NAMES[kind]} is ${change.enabled ? "on" : "off"}.` : "Saved.",
       );
+    },
+    { minRole: "admin" },
+  );
+}
+
+/**
+ * Posts one test message now. Works before the engine has ever run, so an
+ * admin learns today whether the channel they pasted is the right one.
+ */
+export async function testAlertTargetAction(org: string, kind: Kind): Promise<ActionResult<undefined>> {
+  const input = parseInput(kindSchema, kind, "alert");
+  if (!input.ok) return fail(input.error);
+  return mutate(
+    org,
+    "testAlertTarget",
+    async ({ db, orgId }) => {
+      const [{ data: target, error }, { data: workspace }] = await Promise.all([
+        db.from("outbound_endpoints").select("kind, target_enc, secret_enc").eq("org_id", orgId).eq("kind", kind).maybeSingle(),
+        db.from("organizations").select("name").eq("id", orgId).maybeSingle(),
+      ]);
+      if (error) return fail(`${NAMES[kind]} could not be read: ${error.message}`);
+      if (!target) return fail(`${NAMES[kind]} is not set up.`);
+      const refused = await limitRefusal(orgId, "test_alert");
+      if (refused) return fail(refused);
+
+      const sent = await sendOutboundTest(target, String(workspace?.name ?? org), new URL(`/${org}/dashboard`, siteUrl()).toString());
+      /* Something left the workspace, so it is on the record, arrived or not.
+         0101 fixes the names and has none for a test. */
+      await recordAudit(db, orgId, { action: "organization.updated", targetType: "integration", meta: { provider: kind, test: true, arrived: sent.ok } });
+      if (!sent.ok) return fail(`The test did not arrive. ${sent.error}`);
+      return ok(undefined, kind === "slack" ? "Test sent. Look for it in your Slack channel." : "Test sent, and your address accepted it.");
     },
     { minRole: "admin" },
   );

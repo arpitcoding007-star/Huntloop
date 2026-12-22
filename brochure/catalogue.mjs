@@ -172,6 +172,7 @@ export const CATS = [
 ]],
 ["Email and Inbox Management", "Approvals, replies and deliverability safeguards", [
 ["Approve, edit, reject or redraft each email","B","A","inbox.approve inbox.edit inbox.reject inbox.redraft"],
+["Copy a draft to send from your own mail app","B","-","suite:web"],
 ["Keep the original AI draft beside the edit","B","-","inbox.edit"],
 ["Show the approver what the send checks find","B","-","suite:live"],
 ["Synchronize and classify replies","B","MAE","inbox.reply"],
@@ -281,6 +282,7 @@ export const CATS = [
 ["Use Anthropic Claude for AI tasks","B","A","suite:ai"],
 ["Connect Claude, ChatGPT or another assistant to read the workspace and save drafts","B","-","suite:live suite:db","Off until an owner or admin turns it on; not yet tried with the hosted claude.ai or ChatGPT apps"],
 ["Synchronize with a CRM in both directions","C","","code:absent"],
+["Send a test alert to the connected channel or webhook","B","K","suite:jobs"],
 ["Tell Slack or a signed webhook when an opportunity turns hot, with a daily summary","B","KE","suite:jobs suite:db suite:live","Not sent from members-only projects or the Exchange; nothing is sent until an admin saves an address"],
 ["Use a public API","C","","code:absent"],
 ]],

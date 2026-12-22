@@ -35,7 +35,9 @@ export interface OutboundDigest {
 
 export type OutboundSubject =
   | { event: "opportunity.hot"; opportunity: OutboundOpportunity }
-  | { event: "digest.daily"; digest: OutboundDigest };
+  | { event: "digest.daily"; digest: OutboundDigest }
+  /** An admin pressed "Send a test". Never queued, and names no company. */
+  | { event: "test"; workspace: string; url: string };
 
 /** Room for a reason without letting one fill a Slack screen. */
 const REASON_MAX = 280;
@@ -61,6 +63,7 @@ export function webhookBody(deliveryId: string, subject: OutboundSubject, now: D
       opportunity: { id: o.id, company: o.company, domain: o.domain, priority: o.priority, reason: clip(o.reason), url: o.url },
     });
   }
+  if (subject.event === "test") return JSON.stringify({ ...base, test: { workspace: subject.workspace, url: subject.url } });
   const d = subject.digest;
   return JSON.stringify({
     ...base,
@@ -83,6 +86,10 @@ export function slackBody(subject: OutboundSubject): string {
     const lines = [`*<${o.url}|${slackEscape(o.company)}>* is now a hot opportunity.`];
     if (reason) lines.push(slackEscape(reason));
     return JSON.stringify({ text: lines.join("\n"), unfurl_links: false, unfurl_media: false });
+  }
+  if (subject.event === "test") {
+    const text = `*${slackEscape(subject.workspace)}* is connected. Alerts from <${subject.url}|Huntloop> will arrive here.`;
+    return JSON.stringify({ text, unfurl_links: false, unfurl_media: false });
   }
   const d = subject.digest;
   const counts = `${d.hot} hot, ${d.warm} warm`;

@@ -20,6 +20,7 @@
  *
  * The address, in an error: it is the secret. Errors name the host only.
  */
+import { randomUUID } from "node:crypto";
 import { decryptSecret } from "@huntloop/db";
 import { fetch as undiciFetch } from "undici";
 import { assertFetchable, FetchRefused, guardedAgent } from "../fetch.ts";
@@ -141,7 +142,24 @@ function rowsOf<T>(result: { data: unknown; error: { message: string } | null })
   return result.data as T;
 }
 
-async function deliver(db: ReturnType<typeof OrgScope.global>, row: Claimed, now: Date): Promise<Sent> {
+type Sealed = Pick<Claimed, "kind" | "target_enc" | "secret_enc">;
+
+/**
+ * One post an admin asked for, now, to find out whether the saved address
+ * works. It needs no queue and no schedule, so it answers while they are
+ * still on the page. Same checks, same signature, same words on failure.
+ */
+export async function sendOutboundTest(row: Sealed, workspace: string, url: string, now = new Date()): Promise<Sent> {
+  const opened = unseal(row);
+  return "error" in opened ? opened : send(row.kind, opened, randomUUID(), { event: "test", workspace, url }, now);
+}
+
+interface Opened {
+  target: string;
+  secret: string | null;
+}
+
+function unseal(row: Sealed): Opened | Extract<Sent, { ok: false }> {
   let target: string;
   let secret: string | null = null;
   try {
@@ -153,6 +171,13 @@ async function deliver(db: ReturnType<typeof OrgScope.global>, row: Claimed, now
   if (row.kind === "webhook" && !secret) {
     return { ok: false, status: null, error: "The webhook has no signing secret. Save it again." };
   }
+
+  return { target, secret };
+}
+
+async function deliver(db: ReturnType<typeof OrgScope.global>, row: Claimed, now: Date): Promise<Sent> {
+  const opened = unseal(row);
+  if ("error" in opened) return opened;
 
   let subject: OutboundSubject | null;
   try {
@@ -170,14 +195,18 @@ async function deliver(db: ReturnType<typeof OrgScope.global>, row: Claimed, now
     return { ok: true, status: 0 };
   }
 
-  const body = row.kind === "slack" ? slackBody(subject) : webhookBody(row.id, subject, now);
+  return send(row.kind, opened, row.id, subject, now);
+}
+
+async function send(kind: Claimed["kind"], { target, secret }: Opened, id: string, subject: OutboundSubject, now: Date): Promise<Sent> {
+  const body = kind === "slack" ? slackBody(subject) : webhookBody(id, subject, now);
   const headers: Record<string, string> = {
     "content-type": "application/json",
     "user-agent": "Huntloop-Webhooks/1.0",
   };
-  if (row.kind === "webhook") {
-    headers["x-huntloop-event"] = row.event;
-    headers["x-huntloop-delivery"] = row.id;
+  if (kind === "webhook") {
+    headers["x-huntloop-event"] = subject.event;
+    headers["x-huntloop-delivery"] = id;
     headers["x-huntloop-signature"] = signature(secret!, body, now);
   }
 

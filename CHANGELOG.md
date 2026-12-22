@@ -9,6 +9,10 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### Added
+- **Send a test alert.** Under Settings → Integrations, an admin can post a test message to the connected Slack channel or webhook and see at once whether it arrived.
+- **Copy a draft.** A draft waiting in the Inbox can be copied with its subject, for sending from your own mail app before a mailbox is connected.
+
 ### UI and UX
 - **Plain words where something isn't switched on.** Screens that wait for a part of Huntloop to be turned on now say what is waiting and that your work is kept, instead of naming settings only an operator can change. Pointers to settings use the names in the menu.
 - **Readable choices.** The stage, reply, conversation status and role menus show "Qualified", "Meeting requested" or "Member" rather than the stored value, and "ICP" is written as "customer profile".
@@ -22,7 +26,11 @@ removed; never name a missing production secret or an open vulnerability here.
 - **Nothing is dropped when the database hiccups.** An alert, a usage notice, a join request or an approval notice that could not be read or sent is now tried again. Before, it could be marked as done.
 - **"Used today's allowance" only when it is.** If a mailbox's allowance could not be read, an approved email was held until the next day. It now waits fifteen minutes.
 - **The closing mark on the home page moves again.** Its animation had stopped running.
+- **The home page no longer jumps while it loads.** The pictures at the top were drawn full size and shrunk once scripts arrived, so the page moved and a menu link pressed early landed in the wrong place. They are now drawn at their final size.
 - **Search engines can see our pages as you do.** The styles and images that draw a public page were closed to them.
+
+### Performance
+- **The home page opens sooner after a quiet spell.** It no longer asks the database anything for a visitor who isn't signed in.
 
 ### Security
 - **Privacy checks refuse when they cannot answer.** If the list of people who asked not to be contacted, or to be removed, can't be read, contact lookups and drafting now stop and try again.

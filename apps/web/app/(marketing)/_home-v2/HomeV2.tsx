@@ -1,4 +1,6 @@
+import { headers } from "next/headers";
 import { ClosingMark } from "./ClosingMark";
+import { fitScript, HERO_FIT, LOOP_FIT } from "./fit-script";
 import { FlowStage } from "./FlowStage";
 import { Help } from "../_home/Help";
 import { helpItems } from "../_home/help-items";
@@ -49,14 +51,17 @@ import "./reasons.css";
  * Earlier passes are in git history: the first version at c612183, the
  * second (sieve, bento loop, tiles, audiences, compare) at feb7c3d.
  */
-export function HomeV2({ next }: { next: ContinueTarget | null }) {
+export async function HomeV2({ next }: { next: ContinueTarget | null }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <div className="hm v2 v3p flow">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeStructuredData(siteUrl().toString(), helpItems(LIVE))) }} />
       <SiteHeader next={next} home />
       <main id="main">
         <CatchHero next={next} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: fitScript(HERO_FIT) }} />
         <LoopSection />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: fitScript(LOOP_FIT) }} />
         <Funnel />
         <Reasons />
         <Proof />

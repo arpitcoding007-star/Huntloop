@@ -117,6 +117,26 @@ test("the hero follows the site theme", async ({ page }) => {
   }
 });
 
+test("the hero and the loop are drawn at their final size, so nothing moves once scripts load", async ({ browser, isMobile }) => {
+  test.skip(isMobile, "phones stack the pictures and zoom nothing");
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
+    const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    /* The page as painted before any of its files run: only its inline scripts. */
+    let hold = true;
+    await page.route("**/_next/static/**/*.js*", (route) => (hold ? route.abort() : route.continue()));
+    await page.goto("/");
+    const top = () => page.locator("#problem").evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+    await page.evaluate(() => document.fonts.ready);
+    const painted = await top();
+    hold = false;
+    await page.reload({ waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    expect(Math.abs((await top()) - painted), `${viewport.width}x${viewport.height}`).toBeLessThanOrEqual(2);
+    await context.close();
+  }
+});
+
 test("a nav link lands its section under the header, and the logo goes back to the top", async ({ page, isMobile }) => {
   test.skip(isMobile, "the section links are in the menu on phones");
   await page.locator("header").getByRole("link", { name: "FAQ" }).click();

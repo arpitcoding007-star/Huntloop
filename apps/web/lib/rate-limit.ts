@@ -12,7 +12,8 @@ export type LimitedAction =
   | "estimate_reach"
   | "first_run_stage"
   | "memory_ingest_url"
-  | "memory_extract";
+  | "memory_extract"
+  | "test_alert";
 import { resolveDataSource } from "./data/source";
 
 /**
@@ -168,6 +169,9 @@ const LIMITS: Partial<Record<LimitedAction, Limit>> = {
      30s of document parsing. A person files a few sources an hour. */
   memory_ingest_url: { perUser: 20, perOrg: 60, windowSeconds: 3600 },
   memory_extract: { perUser: 20, perOrg: 60, windowSeconds: 3600 },
+  /* No model: a post to an address the workspace chose. Bounds what that
+     address can be sent by pressing a button. */
+  test_alert: { perUser: 10, perOrg: 20, windowSeconds: 3600 },
   /* Conversational: generous per person, bounded per org. */
   workspace_assistant: { perUser: 60, perOrg: 300, windowSeconds: 3600 },
 };

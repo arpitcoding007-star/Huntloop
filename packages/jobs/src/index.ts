@@ -78,6 +78,7 @@ export {
 } from "./fetch.ts";
 
 export { OUTBOUND_EVENTS, checkOutboundTarget, type OutboundEvent } from "./outbound.ts";
+export { sendOutboundTest } from "./handlers/send-outbound.ts";
 
 export {
   UnreadableContent,
