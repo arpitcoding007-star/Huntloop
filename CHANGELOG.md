@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.26.0] – 2026-12-22
+
 ### Added
 - **One person, one contact.** When two contacts at one company share a name or a LinkedIn profile, People says so and opens Duplicates, where you see both side by side and keep the more complete one. Their addresses, history, lists and deals move to the one you keep, and an old link to the other still finds them. Undo puts everything back. Two people who only share a name can be kept apart, and are not suggested again.
 - **Alerts in Slack or your own webhook.** Under Settings → Integrations, an owner or admin can connect one Slack channel and one webhook. Each is told when an opportunity turns hot and, if you choose, gets a daily summary of new hot and warm opportunities. Messages name the company and why it matters, never a person, and nothing is sent from members-only projects. Webhook requests are signed, so your service can check they came from Huntloop. An address inside a private network is refused, and an address that keeps failing is switched off with the reason shown.
