@@ -82,7 +82,7 @@ describe("activeNavRoute", () => {
 
 describe("buildNav", () => {
   const rows = (exchange: boolean, needsYou: number | null = 3) => {
-    const { sections, footerSections } = buildNav({ org: "acme", flags: { exchange }, needsYou });
+    const { sections, footerSections } = buildNav({ org: "acme", flags: { exchange }, needsYou, holds: null });
     const flat = (list: typeof sections) =>
       list.map((s) => [
         s.id,
@@ -171,7 +171,7 @@ describe("buildNav", () => {
   });
 
   it("heads the AI Assistant pages in Learn, and the Settings groups", () => {
-    const { sections, footerSections } = buildNav({ org: "acme", flags: { exchange: false }, needsYou: 0 });
+    const { sections, footerSections } = buildNav({ org: "acme", flags: { exchange: false }, needsYou: 0, holds: null });
     const learn = sections.find((s) => s.id === "learn")!;
     expect(learn.items.find((i) => i.href.endsWith("/assistant"))?.group).toBe("AI Assistant");
     const settings = footerSections.find((s) => s.id === "settings")!;
@@ -240,5 +240,61 @@ describe("documentTitle", () => {
     expect(documentTitle("dashboard")).toBe("Home");
     expect(documentTitle("settings.privacy")).toBe("Data & privacy · Settings");
     expect(() => documentTitle("nope")).toThrow();
+  });
+});
+
+describe("the menu, before a workspace holds anything (plan §4)", () => {
+  const nav = (holds: Parameters<typeof buildNav>[0]["holds"]) => buildNav({ org: "acme", flags: {}, needsYou: 0, holds });
+  const places = (holds: Parameters<typeof nav>[0]) => nav(holds).sections.map((s) => s.label);
+  const rows = (holds: Parameters<typeof nav>[0], id: string) => nav(holds).sections.find((s) => s.id === id)?.items.map((i) => i.label);
+  const everything = (n: ReturnType<typeof nav>) => [...n.sections, ...n.footerSections].flatMap((s) => s.items.map((i) => i.href)).sort();
+
+  it("is Home, Discover, Outreach and Settings, with the rest in one place", () => {
+    expect(places([])).toEqual(["Home", "Discover", "Outreach", "More"]);
+    expect(nav([]).footerSections.map((s) => s.label)).toEqual(["Settings"]);
+    expect(rows([], "discover")).toEqual(["Opportunities", "Companies", "Research a company", "Import a list", "Searches & sources"]);
+    expect(rows([], "outreach")).toEqual(["Needs you", "Drafts & campaigns"]);
+  });
+
+  it("loses no page: whatever a workspace holds, every row is somewhere, once", () => {
+    const all = everything(nav(null));
+    for (const holds of [[], ["people"], ["opportunities", "messages"], ["competitors", "memories", "outcomes"]] as const) {
+      expect(everything(nav(holds)), holds.join()).toEqual(all);
+    }
+  });
+
+  it("moves a page to its own place once there is something in it", () => {
+    expect(places(["people"])).toContain("Contacts");
+    expect(rows(["people"], "contacts")).toEqual(["People"]);
+    expect(rows(["opportunities"], "pipeline")).toEqual(["Pipeline"]);
+    expect(rows(["competitors"], "learn")).toEqual(["Competitors"]);
+    expect(rows(["competitors"], "more")).not.toContain("Competitors");
+  });
+
+  it("puts single pages first and heads the rest with their section", () => {
+    const more = nav([]).sections.find((s) => s.id === "more")!.items;
+    expect(more.slice(0, 2).map((i) => [i.label, i.group])).toEqual([["Matches", undefined], ["Pipeline", undefined]]);
+    expect([...new Set(more.slice(2).map((i) => i.group))]).toEqual(["Contacts", "Outreach", "Learn"]);
+  });
+
+  it("keeps the AI Assistant heading over whichever of its pages are shown", () => {
+    const learn = nav(["competitors", "conversations"]).sections.find((s) => s.id === "learn")!.items;
+    expect(learn.map((i) => [i.label, i.group])).toEqual([
+      ["Competitors", undefined],
+      ["Conversations", "AI Assistant"],
+      ["Business knowledge", "AI Assistant"],
+      ["Preferences & instructions", "AI Assistant"],
+      ["What it can do", "AI Assistant"],
+    ]);
+  });
+
+  it("does not make a place for one page left over", () => {
+    const grown = ["people", "lists", "opportunities", "messages", "touches", "outcomes", "competitors", "experiments", "demand", "memories", "conversations"] as const;
+    expect(places(grown)).not.toContain("More");
+    expect(rows(grown, "contacts")).toEqual(["People", "Saved lists", "Find professionals"]);
+  });
+
+  it("shows everything when what it holds is not known", () => {
+    expect(places(null)).toEqual(["Home", "Discover", "Contacts", "Outreach", "Pipeline", "Learn"]);
   });
 });

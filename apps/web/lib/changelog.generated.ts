@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "UI and UX",
+        "entries": [
+          "**A shorter menu to start with.** A new workspace sees Home, Discover, Outreach and Settings. Pages with nothing in them yet wait together under More, and each moves to its own place once there is something to show. Search still finds every page."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.27.3",
     "date": "2026-12-23",
     "sections": [

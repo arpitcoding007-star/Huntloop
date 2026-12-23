@@ -203,8 +203,8 @@ export function OrgShell({
   );
   const needsYou = counts.needsYou;
   const { sections, footerSections } = useMemo(
-    () => buildNav({ org, flags: { exchange: chrome.exchange }, needsYou }),
-    [org, chrome.exchange, needsYou],
+    () => buildNav({ org, flags: { exchange: chrome.exchange }, needsYou, holds: chrome.holds }),
+    [org, chrome.exchange, chrome.holds, needsYou],
   );
 
   /*

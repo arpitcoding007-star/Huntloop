@@ -87,6 +87,25 @@ export type IconKey =
 /** A deployment flag that hides a route, and any section made of it, entirely. */
 export type FlagKey = "exchange";
 
+/**
+ * Something a workspace may not hold yet. `lib/data/menu.ts` asks for each;
+ * `network` is never held: Find professionals searches the people who chose to
+ * be found, and there are too few to give it a place of its own.
+ */
+export type HoldKey =
+  | "people"
+  | "lists"
+  | "network"
+  | "opportunities"
+  | "messages"
+  | "touches"
+  | "outcomes"
+  | "competitors"
+  | "experiments"
+  | "demand"
+  | "memories"
+  | "conversations";
+
 export interface RouteDef {
   /** Stable id: `opportunities`, `opportunities.detail`. */
   id: string;
@@ -109,6 +128,12 @@ export interface RouteDef {
   count?: "needsYou";
   /** Absent, not greyed out, while the flag is off. */
   flag?: FlagKey;
+  /**
+   * The row waits under More until the workspace holds one of these, then
+   * moves to its own place (plan §4: "Pages appear when they're useful"). An
+   * empty Experiments page is a question a new workspace cannot answer.
+   */
+  appearsWith?: HoldKey;
   /**
    * The page does not exist yet. The nav renders the row as a label, not a
    * link, and `audit.mjs` NAV-01 fails the build for a nav route without a
@@ -164,7 +189,7 @@ export const ROUTES: readonly RouteDef[] = [
   // ── Discover (was Hunt, plus Sources from Company)
   /* The few to start with, for the project being worked in: a ranked view of
      Opportunities, the brief and past meetings, not a second list. */
-  { id: "matches", path: "/matches", label: "Matches", section: "discover", icon: "handshake" },
+  { id: "matches", path: "/matches", label: "Matches", section: "discover", icon: "handshake", appearsWith: "opportunities" },
   { id: "opportunities", path: "/opportunities", label: "Opportunities", section: "discover", icon: "flame" },
   { id: "opportunities.detail", path: "/opportunities/[id]", label: "Opportunity", section: "discover", parent: "opportunities" },
   { id: "companies", path: "/companies", label: "Companies", section: "discover", icon: "building-2" },
@@ -177,9 +202,9 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "sources", path: "/sources", label: "Searches & sources", section: "discover", icon: "radar" },
 
   // ── Contacts (new): the people to reach, across every company
-  { id: "contacts", path: "/contacts", label: "People", section: "contacts", icon: "user-round" },
-  { id: "contacts.lists", path: "/contacts/lists", label: "Saved lists", section: "contacts", icon: "list" },
-  { id: "contacts.network", path: "/contacts/network", label: "Find professionals", section: "contacts", icon: "users" },
+  { id: "contacts", path: "/contacts", label: "People", section: "contacts", icon: "user-round", appearsWith: "people" },
+  { id: "contacts.lists", path: "/contacts/lists", label: "Saved lists", section: "contacts", icon: "list", appearsWith: "lists" },
+  { id: "contacts.network", path: "/contacts/network", label: "Find professionals", section: "contacts", icon: "users", appearsWith: "network" },
   { id: "contacts.lists.detail", path: "/contacts/lists/[id]", label: "List", section: "contacts", parent: "contacts.lists" },
   { id: "contacts.duplicates", path: "/contacts/duplicates", label: "Duplicate people", section: "contacts", parent: "contacts" },
   { id: "contacts.detail", path: "/contacts/[id]", label: "Person", section: "contacts", parent: "contacts" },
@@ -190,37 +215,37 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "needs-you", path: "/needs-you", label: "Needs you", section: "outreach", icon: "list-todo", count: "needsYou" },
   { id: "outreach", path: "/outreach", label: "Drafts & campaigns", section: "outreach", icon: "send" },
   /* No count until something counts it. "12" was a fixture. */
-  { id: "inbox", path: "/inbox", label: "Inbox", section: "outreach", icon: "inbox" },
+  { id: "inbox", path: "/inbox", label: "Inbox", section: "outreach", icon: "inbox", appearsWith: "messages" },
   /* Every reach-out on every channel, with what came of it: a view over the
      activity ledger, not a second store (§8.1b). */
-  { id: "outreach.log", path: "/outreach/log", label: "Outreach log", section: "outreach", parent: "outreach", icon: "scroll-text" },
+  { id: "outreach.log", path: "/outreach/log", label: "Outreach log", section: "outreach", parent: "outreach", icon: "scroll-text", appearsWith: "touches" },
 
   // ── Pipeline
-  { id: "pipeline", path: "/pipeline", label: "Pipeline", section: "pipeline", icon: "kanban-square" },
+  { id: "pipeline", path: "/pipeline", label: "Pipeline", section: "pipeline", icon: "kanban-square", appearsWith: "opportunities" },
 
   // ── Learn (kept by name, owner 3 Dec; SPEC §7.1, §6.5)
-  { id: "performance", path: "/performance", label: "Performance", section: "learn", icon: "bar-chart-3" },
+  { id: "performance", path: "/performance", label: "Performance", section: "learn", icon: "bar-chart-3", appearsWith: "touches" },
   { id: "performance.report", path: "/performance/report", label: "Performance report", section: "learn", parent: "performance" },
-  { id: "intelligence", path: "/intelligence", label: "Intelligence", section: "learn", icon: "lightbulb", badge: "ai" },
-  { id: "competitors", path: "/competitors", label: "Competitors", section: "learn", icon: "swords" },
+  { id: "intelligence", path: "/intelligence", label: "Intelligence", section: "learn", icon: "lightbulb", appearsWith: "opportunities", badge: "ai" },
+  { id: "competitors", path: "/competitors", label: "Competitors", section: "learn", icon: "swords", appearsWith: "competitors" },
   { id: "competitors.detail", path: "/competitors/[id]", label: "Competitor", section: "learn", parent: "competitors" },
   /* The Learn stage of §4. */
-  { id: "learn", path: "/learn", label: "What we’ve learned", section: "learn", icon: "graduation-cap", badge: "ai" },
+  { id: "learn", path: "/learn", label: "What we’ve learned", section: "learn", icon: "graduation-cap", appearsWith: "outcomes", badge: "ai" },
   /* The tests behind every learned change (0081, 0082), on their own page. */
-  { id: "learn.experiments", path: "/learn/experiments", label: "Experiments", section: "learn", icon: "flask-conical" },
-  { id: "demand", path: "/demand", label: "Prospect demand", section: "learn", icon: "trending-up" },
+  { id: "learn.experiments", path: "/learn/experiments", label: "Experiments", section: "learn", icon: "flask-conical", appearsWith: "experiments" },
+  { id: "demand", path: "/demand", label: "Prospect demand", section: "learn", icon: "trending-up", appearsWith: "demand" },
   /* Notes the team taught it. One store, read by both assistant surfaces. */
-  { id: "memory", path: "/memory", label: "Memory", section: "learn", icon: "brain" },
+  { id: "memory", path: "/memory", label: "Memory", section: "learn", icon: "brain", appearsWith: "memories" },
   /* 0089: how much each AI feature may remember. Reached from Memory. */
   { id: "memory.settings", path: "/memory/settings", label: "Memory settings", section: "learn", parent: "memory", icon: "sliders-horizontal" },
   /* Learn → AI Assistant. The same system as the top-bar panel (SPEC §6.5):
      these pages are where it is managed in depth; nothing is stored twice. */
-  { id: "assistant", path: "/assistant", label: "Conversations", section: "learn", icon: "messages-square", badge: "ai" },
-  { id: "assistant.knowledge", path: "/assistant/knowledge", label: "Business knowledge", section: "learn", icon: "building" },
+  { id: "assistant", path: "/assistant", label: "Conversations", section: "learn", icon: "messages-square", appearsWith: "conversations", badge: "ai" },
+  { id: "assistant.knowledge", path: "/assistant/knowledge", label: "Business knowledge", section: "learn", icon: "building", appearsWith: "conversations" },
   /* Redirects: what it reads is on the page below, with what it does. */
   { id: "assistant.context", path: "/assistant/context", label: "AI context", section: "learn", icon: "eye", parent: "assistant.settings" },
-  { id: "assistant.preferences", path: "/assistant/preferences", label: "Preferences & instructions", section: "learn", icon: "sliders-horizontal" },
-  { id: "assistant.settings", path: "/assistant/settings", label: "What it can do", section: "learn", icon: "eye" },
+  { id: "assistant.preferences", path: "/assistant/preferences", label: "Preferences & instructions", section: "learn", icon: "sliders-horizontal", appearsWith: "conversations" },
+  { id: "assistant.settings", path: "/assistant/settings", label: "What it can do", section: "learn", icon: "eye", appearsWith: "conversations" },
 
   // ── Exchange (build plan Phase 2), behind `HUNTLOOP_EXCHANGE`
   { id: "exchange", path: "/exchange", label: "My requests", section: "exchange", icon: "clipboard-list", flag: "exchange" },

@@ -119,6 +119,34 @@ test("a page whose data can't be read says so, and Try again asks for it again",
   }
 });
 
+test("a new workspace has a short menu, and a page joins it once there is something in it (A27-33)", async ({ page, context }) => {
+  const starter = await person("starter");
+  const slug = `starter-${stamp}`;
+  await workspace(starter, slug);
+  await signIn(context, starter);
+  await page.goto(`/${slug}/dashboard`);
+  const nav = page.locator('nav[aria-label="Primary"]');
+  const place = (name: string) => nav.getByRole("link", { name, exact: true });
+  for (const name of ["Home", "Discover", "Outreach", "More", "Settings"]) await expect(place(name).first()).toBeVisible();
+  for (const name of ["Contacts", "Pipeline", "Learn"]) await expect(place(name)).toHaveCount(0);
+
+  /* Nothing is out of reach: it waits under More, with its own heading. */
+  await place("More").first().click();
+  await place("Competitors").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Competitors" })).toBeVisible();
+  await expect(place("Competitors")).toBeVisible();
+  await page.getByRole("button", { name: "Add a competitor" }).click();
+  await page.getByLabel(/^name/i).first().fill("Rival Co");
+  await page.getByRole("dialog").or(page.getByRole("main")).getByRole("button", { name: /^(add|save)/i }).last().click();
+  await expect.poll(async () => (await sql(`select 1 from competitors where name = 'Rival Co'`)).length).toBe(1);
+  /* It has a place now, without a reload. One page alone has no panel. */
+  await expect(place("Learn").first()).toHaveAttribute("href", `/${slug}/competitors`);
+  await place("More").first().click();
+  await expect(nav.getByRole("heading", { name: "More" })).toBeVisible();
+  await expect(place("Competitors")).toHaveCount(0);
+  await clean("the short menu");
+});
+
 test("the screens show the workspace's own rows, not the demo", async ({ page, context }) => {
   await signIn(context, owner);
   await page.goto(`/${ACME}/companies`);

@@ -9,6 +9,8 @@ import { load } from "./source";
 import { isExchangeEnabled } from "../exchange/flag";
 import { isRenderableAvatar } from "../avatar";
 import { countUnread } from "./feed";
+import { menuHolds } from "./menu";
+import type { HoldKey } from "../navigation/registry";
 import type { UnreadCounts } from "../notifications/model";
 
 /**
@@ -54,6 +56,8 @@ export interface ShellChrome {
   unread: UnreadCounts | null;
   /** The Exchange section is shown only when the deployment flag is on. */
   exchange: boolean;
+  /** What the workspace holds, for the menu. Null shows every page. */
+  holds: HoldKey[] | null;
 }
 
 /**
@@ -65,7 +69,7 @@ export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome
   /* PERF-101: one wave. The badge needs a count, so it uses the count-only
      gather (no context read); the opportunity count runs alongside rather
      than after, and is ignored when the plan has no limit. */
-  const [{ data: org }, { data: plans }, session, needsYou, unread, opportunityCount] = await Promise.all([
+  const [{ data: org }, { data: plans }, session, needsYou, unread, opportunityCount, holds] = await Promise.all([
     getOrganization(orgSlug),
     listPlans(),
     loadSession(),
@@ -75,6 +79,7 @@ export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome
     countDefaultNeedsYou(orgSlug).catch(() => null),
     countUnread(orgSlug).catch(() => null),
     countOpportunities(orgSlug).catch(() => 0),
+    menuHolds(orgSlug).catch(() => null),
   ]);
 
   const plan = org?.planId ? plans.find((p) => p.id === org.planId) : undefined;
@@ -98,6 +103,7 @@ export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome
     needsYou,
     unread,
     exchange: isExchangeEnabled(),
+    holds,
   };
 });
 

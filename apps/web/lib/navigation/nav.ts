@@ -1,6 +1,6 @@
 import type { NavItem, NavSection } from "@huntloop/ui";
 import { NAV_ICONS } from "./icons";
-import { SECTIONS, hrefFor, routeById, type FlagKey, type SectionDef } from "./registry";
+import { SECTIONS, hrefFor, routeById, type FlagKey, type HoldKey, type SectionDef } from "./registry";
 
 /** What the shell knows that decides what the nav shows. */
 export interface NavContext {
@@ -9,7 +9,12 @@ export interface NavContext {
   flags: Partial<Record<FlagKey, boolean>>;
   /** Null when it could not be read: no badge, never a false zero. */
   needsYou: number | null;
+  /** What the workspace holds (`lib/data/menu.ts`). Null shows every page. */
+  holds: readonly HoldKey[] | null;
 }
+
+/** The one place for the pages that are still waiting. Not a registry section: it has no pages of its own. */
+export const MORE_ID = "more";
 
 /**
  * The Sidebar's sections, built from the registry.
@@ -47,8 +52,52 @@ export function buildNav(ctx: NavContext): { sections: NavSection[]; footerSecti
       return [item];
     }),
   });
-  return {
-    sections: visible.filter((s) => s.placement === "rail").map(toSection),
-    footerSections: visible.filter((s) => s.placement === "foot").map(toSection),
+  const rail = visible.filter((s) => s.placement === "rail");
+  const waits = (id: string) => {
+    const need = routeById(id)?.appearsWith;
+    return ctx.holds !== null && need !== undefined && !ctx.holds.includes(need);
   };
+  /* One page left over is not worth a place of its own: it goes where it belongs. */
+  const waiting = rail.flatMap((s) => s.items.filter(waits));
+  const footerSections = visible.filter((s) => s.placement === "foot").map(toSection);
+  if (waiting.length < 2) return { sections: rail.map(toSection), footerSections };
+
+  const row = (s: SectionDef, id: string) => toSection({ ...s, items: [id], groups: undefined }).items;
+  /* A page alone from its section stands by itself, first; two or more keep
+     their section's heading. */
+  const alone: NavItem[] = [];
+  const grouped: NavItem[] = [];
+  for (const s of rail) {
+    const items = s.items.filter(waits).flatMap((id) => row(s, id));
+    if (items.length === 1) alone.push(...items);
+    else grouped.push(...items.map((item) => ({ ...item, group: s.label })));
+  }
+  const sections = rail
+    .map((s) => ({ ...s, items: s.items.filter((id) => !waits(id)) }))
+    .filter((s) => s.items.length > 0)
+    .map((s) => toSection({ ...s, groups: headings(s.items, SECTIONS.find((d) => d.id === s.id)!) }));
+  sections.push({
+    id: MORE_ID,
+    label: "More",
+    description: "Each of these moves into the menu once there is something in it.",
+    icon: NAV_ICONS["layout-grid"],
+    items: [...alone, ...grouped],
+  });
+  return { sections, footerSections };
+}
+
+/** A section's headings, moved to the first row that is left under each. */
+function headings(kept: readonly string[], section: SectionDef): Record<string, string> | undefined {
+  if (!section.groups) return undefined;
+  const out: Record<string, string> = {};
+  let current: string | undefined;
+  let given: string | undefined;
+  for (const id of section.items) {
+    current = section.groups[id] ?? current;
+    if (current && current !== given && kept.includes(id)) {
+      out[id] = current;
+      given = current;
+    }
+  }
+  return out;
 }

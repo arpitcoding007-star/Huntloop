@@ -9,6 +9,9 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### UI and UX
+- **A shorter menu to start with.** A new workspace sees Home, Discover, Outreach and Settings. Pages with nothing in them yet wait together under More, and each moves to its own place once there is something to show. Search still finds every page.
+
 ## [0.27.3] – 2026-12-23
 
 ### Fixed
