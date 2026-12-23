@@ -75,6 +75,7 @@ export default function robots(): MetadataRoute.Robots {
           "/for/",
           "/compare/",
           "/changelog",
+          "/pricing",
           // The pages' own CSS, scripts, fonts and images. The wildcard rule
           // below matched them too, so a search engine could fetch a page and
           // then none of what draws it, and judged the bare markup.

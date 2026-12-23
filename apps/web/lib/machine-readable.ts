@@ -115,6 +115,7 @@ export function llmsTxt(base: string, useCases: readonly PageRef[], approaches: 
     "## Start",
     "",
     `- [Home](${link("/")})`,
+    `- [What it costs](${link("/pricing")}): free today, with what a free workspace includes`,
     `- [Create an account](${link("/signup")})`,
     "",
   ];

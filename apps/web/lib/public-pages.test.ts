@@ -37,7 +37,7 @@ const get = (path: string) => proxy(new NextRequest(`https://huntloop.example${p
 
 describe("the public site, signed out", () => {
   it("finds the pages it is about to check", () => {
-    expect(pages()).toEqual(expect.arrayContaining(["/", "/remove", "/contact", "/privacy", "/for/example"]));
+    expect(pages()).toEqual(expect.arrayContaining(["/", "/remove", "/contact", "/privacy", "/pricing", "/for/example"]));
   });
 
   it.each(pages())("lets a visitor through to %s", async (path) => {

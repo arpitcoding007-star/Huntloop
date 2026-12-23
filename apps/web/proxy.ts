@@ -168,6 +168,8 @@ const SERVED_WHILE_NOT_READY = [
   "/compare",
   /* Email carries the message, not the database. */
   "/contact",
+  /* The free plan's seeded limits stand in when the database cannot answer. */
+  "/pricing",
   "/opengraph-image",
   "/apple-icon",
   "/api/csp-report",
@@ -180,7 +182,7 @@ const SERVED_WHILE_NOT_READY = [
  * Public pages matched exactly: an older workspace may have the same name, and
  * its screens (`/find/dashboard`) must still ask for a sign-in.
  */
-const PUBLIC_EXACT = ["/find", "/contact"];
+const PUBLIC_EXACT = ["/find", "/contact", "/pricing"];
 
 /** Development-only pages. They are fixtures by design and have no place on the real domain. */
 const HIDDEN_IN_PRODUCTION = ["/kitchen-sink", "/dev/onboarded"];

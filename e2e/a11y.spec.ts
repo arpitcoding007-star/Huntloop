@@ -53,6 +53,7 @@ const PAGES: { path: string; name: string }[] = [
   { path: "/discover", name: "anonymous research" },
   { path: "/for/founder-led-sales", name: "a use-case page" },
   { path: "/for/account-based", name: "a use-case page with a hot example" },
+  { path: "/pricing", name: "the pricing page" },
   { path: "/kitchen-sink", name: "the design-system gallery" },
   ...ORG_ROUTES.map((route) => ({ path: `/demo/${route}`, name: `/demo/${route}` })),
 ];

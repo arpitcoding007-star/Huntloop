@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "**A pricing page.** Huntloop is free today and nothing is on sale. The page says what a free workspace includes, what is counted and what happens at a limit. The amounts are read from the same place the product checks them, so the two can't disagree."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.27.5",
     "date": "2026-12-23",
     "sections": [

@@ -283,3 +283,23 @@ test.describe("the contact page with nowhere to deliver a message", () => {
     await expect(footer.getByRole("link", { name: "Contact" })).toHaveCount(0);
   });
 });
+
+test.describe("the pricing page", () => {
+  test("says what is free, offers nothing that cannot be bought, and is one click from the pages that sell", async ({ page }) => {
+    await page.goto("/for/agencies");
+    await page.getByRole("link", { name: "What it costs" }).click();
+    await expect(page).toHaveURL(/\/pricing$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Huntloop is free today");
+    await expect(page.getByTestId("included-opportunities")).toContainText("50");
+    await expect(page.getByTestId("included-seats")).toContainText("2");
+    /* The free plan sends no email: said in words, not listed as an amount. */
+    await expect(page.getByTestId("included-emails")).toHaveCount(0);
+    await expect(page.getByText("Not from a free workspace.")).toBeVisible();
+    /* No checkout exists, so no paid plan and no price may appear. */
+    const text = await page.locator("main").innerText();
+    expect(text).not.toMatch(/[$€£]\s?\d|growth|scale|per month|upgrade/i);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    await page.goto("/compare/ai-sdr");
+    await expect(page.getByRole("link", { name: "What it costs" })).toHaveAttribute("href", "/pricing");
+  });
+});

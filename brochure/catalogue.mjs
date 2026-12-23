@@ -345,7 +345,8 @@ export const CATS = [
 ["Use SSO or SCIM","C","","code:absent"],
 ]],
 ["Plans and Billing", "Usage and payment", [
-["See the Free, Growth and Scale plans' limits inside the app (not on the public site, by decision)","B","-","suite:live"],
+["See your plan's limits inside the app","B","-","suite:live"],
+["See what a free workspace includes on the public pricing page, with no paid plan shown until one is on sale","B","-","suite:demo"],
 ["Enforce limits for AI runs and seats","B","-","plan.quota plan.seats"],
 ["Enforce limits for emails, enrichment and opportunities","B","E","suite:jobs"],
 ["Enforce limits on Exchange requests and introductions","B","X","suite:live"],
@@ -368,7 +369,7 @@ export const CATS = [
 ["Activate production services and prove one live loop","F","","prod:health"],
 ["Watch every company: weekly site re-read with change detection and dated news search","F","","code:absent"],
 ["A weekly “This week” list in the app and by email, with one-click actions","F","","code:absent"],
-["A public price page, new plans and one spending ceiling across AI and data","F","","code:absent"],
+["New plans, their public prices and one spending ceiling across AI and data","F","","code:absent"],
 ["Complete legal review and open Exchange","F","","prod:find"],
 ["Add supplier invitations, with caps and consent","F","","code:absent"],
 ["Add payments and supplier plans","F","","bill.checkout"],

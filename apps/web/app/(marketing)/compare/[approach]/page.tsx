@@ -134,6 +134,11 @@ export default async function ComparePage({
           <div className="mt-6 flex w-full justify-center">
             <DomainInput canResearch={publicResearchEnabled()} />
           </div>
+          <p className="mt-5 text-ui text-fg-muted">
+            <Link href="/pricing" className="hl-focusable rounded-sm underline decoration-dotted underline-offset-2 hover:text-fg">
+              What it costs
+            </Link>
+          </p>
         </section>
 
         <nav aria-label="More" className="mt-14 border-t border-line-subtle pt-6">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DECISIONS, IDENTITY, legalIsComplete } from "../../../lib/legal";
-import { Fact, LegalPage, Section } from "../legal/LegalPage";
+import { Fact, LegalPage, Section, legalLink } from "../legal/LegalPage";
 
 /**
  * Terms of service.
@@ -168,9 +168,10 @@ export default function TermsPage() {
             live. The paragraph is true for as long as there is no payment
             path, which docs/legal/compliance-register.md tracks. */}
         <p>
-          Huntloop currently has no payment path. Paid plans are shown on the
-          pricing page so you can see what is planned, and accounts are
-          created on the free plan. Billing, refund, cancellation and renewal
+          Huntloop currently has no payment path and no paid plan on sale.
+          Accounts are created on the free plan, and the{" "}
+          <Link href="/pricing" className={legalLink}>pricing page</Link> shows
+          what it includes. Billing, refund, cancellation and renewal
           terms will be published here before anything can be purchased, and
           nothing will be charged without a separate, explicit agreement.
         </p>

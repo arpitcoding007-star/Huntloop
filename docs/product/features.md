@@ -23,12 +23,12 @@ internal.
 
 ## Summary
 
-321 capabilities.
+322 capabilities.
 
 | Status | Count |
 |---|---|
 | Live | 8 |
-| Built and tested | 275 |
+| Built and tested | 276 |
 | Partial | 13 |
 | Not working | 0 |
 | Not implemented | 0 |
@@ -503,7 +503,8 @@ Usage and payment.
 
 | Capability | Status | Needs | Gap |
 |---|---|---|---|
-| See the Free, Growth and Scale plans' limits inside the app (not on the public site, by decision) | Built and tested |  |  |
+| See your plan's limits inside the app | Built and tested |  |  |
+| See what a free workspace includes on the public pricing page, with no paid plan shown until one is on sale | Built and tested |  |  |
 | Enforce limits for AI runs and seats | Built and tested |  |  |
 | Enforce limits for emails, enrichment and opportunities | Built and tested | Engine schedule (CRON_SECRET and a scheduler) |  |
 | Enforce limits on Exchange requests and introductions | Built and tested | Exchange switch (HUNTLOOP_EXCHANGE) |  |
@@ -536,7 +537,7 @@ Confirmed plans and ideas under review.
 | Activate production services and prove one live loop | Planned |  |  |
 | Watch every company: weekly site re-read with change detection and dated news search | Planned |  |  |
 | A weekly “This week” list in the app and by email, with one-click actions | Planned |  |  |
-| A public price page, new plans and one spending ceiling across AI and data | Planned |  |  |
+| New plans, their public prices and one spending ceiling across AI and data | Planned |  |  |
 | Complete legal review and open Exchange | Planned |  |  |
 | Add supplier invitations, with caps and consent | Planned |  |  |
 | Add payments and supplier plans | Planned |  |  |
