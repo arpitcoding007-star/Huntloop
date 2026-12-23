@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.27.5] – 2026-12-23
+
 ### Fixed
 - **A company can open the page that removes it.** The page where a company takes itself out of Huntloop's shared record answered “not found” to anyone who was signed out. It opens without an account again, as it says.
 
