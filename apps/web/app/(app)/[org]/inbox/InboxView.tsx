@@ -286,7 +286,7 @@ function ThreadCard({
             )}
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <Badge variant={thread.status === "open" ? "brand" : "neutral"}>
-                {thread.status}
+                {sentenceCase(thread.status)}
               </Badge>
               {thread.classification &&
                 (canWrite ? (
@@ -483,7 +483,7 @@ function MessageRow({
 
         {message.latestEvent && (
           <Badge variant={EVENT_TONE[message.latestEvent.kind]}>
-            {message.latestEvent.kind}
+            {sentenceCase(message.latestEvent.kind)}
           </Badge>
         )}
 

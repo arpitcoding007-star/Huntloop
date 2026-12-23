@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { sentenceCase } from "../../../../../lib/sentence-case";
 import {
   Badge,
   Card,
@@ -198,7 +199,7 @@ export default async function OpportunityPage({
             scoredAt={o.scoredAt}
             withRules={o.scoreWithRules}
           />
-          <Badge variant="neutral">{o.status}</Badge>
+          <Badge variant="neutral">{sentenceCase(o.status)}</Badge>
           {/* Both used to carry a reason rather than a handler, and both reasons
               had stopped being true — see the note in `OpportunityActions`. */}
           <PhoneMoreActions company={o.company}>

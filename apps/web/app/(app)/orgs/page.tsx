@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { sentenceCase } from "../../../lib/sentence-case";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { Badge, Button, Card, CardBody, ThemeToggle } from "@huntloop/ui";
@@ -115,7 +116,7 @@ export default async function OrgsPage({
                           <span className="text-body font-medium text-fg">
                             {m.name}
                           </span>
-                          <Badge variant="neutral">{m.role}</Badge>
+                          <Badge variant="neutral">{sentenceCase(m.role)}</Badge>
                           {last === m.slug && (
                             <Badge variant="neutral">Last used</Badge>
                           )}

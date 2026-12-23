@@ -1,5 +1,6 @@
 "use client";
 
+import { sentenceCase } from "../../../../../lib/sentence-case";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import {
@@ -164,7 +165,7 @@ function AssignmentRow({
             priority={assignment.priority}
             reason={assignment.priorityReason}
           />
-          <Badge variant="neutral">{assignment.status}</Badge>
+          <Badge variant="neutral">{sentenceCase(assignment.status)}</Badge>
         </div>
         {assignment.ownerId && (
           <p className="mt-1 truncate text-caption text-fg-muted">

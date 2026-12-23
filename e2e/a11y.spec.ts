@@ -94,6 +94,9 @@ test.describe("accessibility", () => {
          Only skeletons (role=status): a button showing its busy state, as the
          gallery's examples do for good, is not a page still loading. */
       await expect(page.locator('main [role="status"][aria-busy="true"]')).toHaveCount(0);
+      /* An address that redirects has neither for a moment: an empty `main`,
+         which axe flagged now and then on /exchange/updates and /notifications. */
+      await expect(page.locator("h1").first()).toBeVisible();
 
       const { violations } = await new AxeBuilder({ page })
         .withTags(TAGS)

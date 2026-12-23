@@ -1,5 +1,6 @@
 "use client";
 
+import { sentenceCase } from "../../../../lib/sentence-case";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import {
@@ -607,7 +608,7 @@ function MemoryForm({
                   ((s !== "project" && s !== "product") || memory?.scope === s || (subjects[s]?.length ?? 0) > 0),
               ).map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {sentenceCase(s)}
                 </option>
               ))}
             </Select>

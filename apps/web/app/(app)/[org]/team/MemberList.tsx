@@ -168,7 +168,7 @@ export function MemberList({
             {(Object.keys(ROLE_HELP) as Role[]).map((role) => (
               <div key={role} className="flex flex-col gap-0.5 @2xl:flex-row @2xl:flex-wrap @2xl:items-baseline @2xl:gap-2">
                 <dt>
-                  <Badge variant={role === "viewer" ? "neutral" : "brand"}>{role}</Badge>
+                  <Badge variant={role === "viewer" ? "neutral" : "brand"}>{sentenceCase(role)}</Badge>
                 </dt>
                 <dd className="text-ui text-fg-secondary">{ROLE_HELP[role]}</dd>
               </div>
@@ -402,7 +402,7 @@ function MemberRow({
           </Select>
         </label>
       ) : (
-        <Badge variant={member.role === "viewer" ? "neutral" : "brand"}>{member.role}</Badge>
+        <Badge variant={member.role === "viewer" ? "neutral" : "brand"}>{sentenceCase(member.role)}</Badge>
       )}
 
       {canAdmin && (
@@ -449,7 +449,7 @@ function InvitationRow({
       <div className="min-w-0 flex-1 basis-56">
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate text-body text-fg">{invitation.email}</span>
-          <Badge variant="neutral">{invitation.role}</Badge>
+          <Badge variant="neutral">{sentenceCase(invitation.role)}</Badge>
           {invitation.expired && <Badge variant="warning">Expired</Badge>}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted">

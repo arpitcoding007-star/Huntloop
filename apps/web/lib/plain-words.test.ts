@@ -45,6 +45,16 @@ describe("words on customer screens", () => {
     expect(stale).toEqual([]);
   });
 
+  it("never show a status, role or kind as the database spells it", () => {
+    const raw = files("apps/web/app/(app)")
+      .filter((f) => f.endsWith(".tsx") && !f.includes("/ops/"))
+      .flatMap((f) => [
+        ...[...read(f).matchAll(/<Badge[^>]*>\s*\{(?:\w+\.)*(?:status|kind|role)\}\s*<\/Badge>/g)].map((m) => `${f} ${m[0].replace(/\s+/g, " ")}`),
+        ...[...read(f).matchAll(/<option[^>]*value=\{([srl])\}[^>]*>\s*\{\1\}\s*<\/option>/g)].map((m) => `${f} ${m[0].replace(/\s+/g, " ")}`),
+      ]);
+    expect(raw).toEqual([]);
+  });
+
   it("show a stored value as words", () => {
     expect(sentenceCase("meeting_requested")).toBe("Meeting requested");
     expect(sentenceCase("open")).toBe("Open");

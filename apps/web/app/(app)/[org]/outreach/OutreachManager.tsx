@@ -1,5 +1,6 @@
 "use client";
 
+import { sentenceCase } from "../../../../lib/sentence-case";
 import { DEFAULT_FRESH_DAYS, STEP_CHECKS, describeCondition, type StepCheck } from "@huntloop/db/step-condition";
 import { MAX_VERSIONS, type MessageMode, type TemplateVersion } from "@huntloop/db/message-template";
 import { useEffect, useState, useTransition } from "react";
@@ -284,7 +285,7 @@ function MailboxRow({
         <span className="text-ui font-medium text-fg">{mailbox.email}</span>
         <Badge variant="neutral">{mailbox.provider}</Badge>
         <Badge variant={mailbox.status === "connected" ? "success" : "warning"}>
-          {mailbox.status}
+          {sentenceCase(mailbox.status)}
         </Badge>
         {mailbox.warmupStage && <Badge variant="neutral">warm-up: {mailbox.warmupStage}</Badge>}
         {canWrite && !mailbox.id.startsWith("demo") && (
@@ -356,7 +357,7 @@ function CampaignCard({
       <CardBody className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={campaign.status === "active" ? "success" : "neutral"}>
-            {campaign.status}
+            {sentenceCase(campaign.status)}
           </Badge>
           <Badge variant={campaign.autonomyLevel >= 3 ? "warning" : "neutral"}>
             autonomy {campaign.autonomyLevel}
@@ -981,7 +982,7 @@ function CampaignForm({
                 >
                   {STATUSES.map((s) => (
                     <option key={s} value={s}>
-                      {s}
+                      {sentenceCase(s)}
                     </option>
                   ))}
                 </Select>
@@ -1101,7 +1102,7 @@ function EnrollmentList({
                     >
                       {r.company}
                     </Link>
-                    <Badge variant={ENROLLMENT_TONE[r.status] ?? "neutral"}>{r.status}</Badge>
+                    <Badge variant={ENROLLMENT_TONE[r.status] ?? "neutral"}>{sentenceCase(r.status)}</Badge>
                     <span className="text-caption text-fg-muted">step {r.currentStep + 1}</span>
                     {canWrite && (r.status === "parked" || r.status === "paused") && (
                       <Button

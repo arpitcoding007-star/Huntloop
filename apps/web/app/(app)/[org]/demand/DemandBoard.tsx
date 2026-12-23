@@ -1,5 +1,6 @@
 "use client";
 
+import { sentenceCase } from "../../../../lib/sentence-case";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import {
@@ -236,7 +237,7 @@ function ThemeCard({
             <span className="text-body font-medium text-fg">{theme.title}</span>
           )}
           <Badge variant={STATUS_TONE[theme.status]}>{STATUS_LABEL[theme.status]}</Badge>
-          <Badge variant="neutral">{theme.kind}</Badge>
+          <Badge variant="neutral">{sentenceCase(theme.kind)}</Badge>
           {canWrite && !editing && (
             <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
               Rename

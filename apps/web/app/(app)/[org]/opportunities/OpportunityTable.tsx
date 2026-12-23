@@ -1,5 +1,6 @@
 "use client";
 
+import { sentenceCase } from "../../../../lib/sentence-case";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, useTransition } from "react";
@@ -352,7 +353,7 @@ export function OpportunityTable({
       key: "status",
       header: "Status",
       width: "116px",
-      render: (o) => <Badge variant="neutral">{o.status}</Badge>,
+      render: (o) => <Badge variant="neutral">{sentenceCase(o.status)}</Badge>,
     },
   ];
 
