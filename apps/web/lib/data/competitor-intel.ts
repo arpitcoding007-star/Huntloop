@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { toSignalRow, winsByCompetitor, type CompetitorWin } from "../competitors/wins";
 import { requireOrgId } from "./org";
@@ -132,23 +133,29 @@ export async function listCompetitors(orgSlug: string): Promise<Loaded<Competito
           .is("deleted_at", null)
           .order("name", { ascending: true })
           .limit(200),
-        db.from("competitor_profiles").select("competitor_id, positioning").eq("org_id", orgId).limit(200),
-        db
-          .from("company_competitor_signals")
-          /* PANEL-210: inner-join the company so removed companies stop
-             counting, as the detail page already does. */
-          .select("competitor_id, relationship, evidence_id, companies!inner(name, deleted_at, opportunities(id, status, deleted_at))")
-          .eq("org_id", orgId)
-          .not("evidence_id", "is", null)
-          .is("companies.deleted_at", null)
-          .limit(5000),
-        db
-          .from("outcomes")
-          .select("competitor_id")
-          .eq("org_id", orgId)
-          .eq("kind", "lost")
-          .not("competitor_id", "is", null)
-          .limit(5000),
+        must(db.from("competitor_profiles").select("competitor_id, positioning").eq("org_id", orgId).limit(200), "the competitor’s profile"),
+        must(
+          db
+            .from("company_competitor_signals")
+            /* PANEL-210: inner-join the company so removed companies stop
+               counting, as the detail page already does. */
+            .select("competitor_id, relationship, evidence_id, companies!inner(name, deleted_at, opportunities(id, status, deleted_at))")
+            .eq("org_id", orgId)
+            .not("evidence_id", "is", null)
+            .is("companies.deleted_at", null)
+            .limit(5000),
+          "which companies use a competitor",
+        ),
+        must(
+          db
+            .from("outcomes")
+            .select("competitor_id")
+            .eq("org_id", orgId)
+            .eq("kind", "lost")
+            .not("competitor_id", "is", null)
+            .limit(5000),
+          "the results",
+        ),
       ]);
       if (competitors.error) throw new Error(`listCompetitors: ${competitors.error.message}`);
 
@@ -197,41 +204,53 @@ export async function getCompetitor(
       if (!row) return null;
 
       const [profileRes, signalRes, lossRes, prospectRes, winRes] = await Promise.all([
-        db.from("competitor_profiles").select("*").eq("org_id", orgId).eq("competitor_id", id).maybeSingle(),
-        db
-          .from("company_competitor_signals")
-          .select(
-            "company_id, relationship, evidence_id, observed_at, " +
-              "companies!inner(name, deleted_at, opportunities(id, deleted_at))",
-          )
-          .eq("org_id", orgId)
-          .eq("competitor_id", id)
-          .order("observed_at", { ascending: false, nullsFirst: false })
-          .limit(100),
-        db
-          .from("outcomes")
-          .select("opportunity_id, reason, occurred_at, opportunities(companies(name))")
-          .eq("org_id", orgId)
-          .eq("kind", "lost")
-          .eq("competitor_id", id)
-          .order("occurred_at", { ascending: false })
-          .limit(50),
-        db
-          .from("companies")
-          .select("id", { count: "exact", head: true })
-          .eq("org_id", orgId)
-          .eq("discovered_via", `competitor:${id}`)
-          .is("deleted_at", null),
+        must(db.from("competitor_profiles").select("*").eq("org_id", orgId).eq("competitor_id", id).maybeSingle(), "the competitor’s profile"),
+        must(
+          db
+            .from("company_competitor_signals")
+            .select(
+              "company_id, relationship, evidence_id, observed_at, " +
+                "companies!inner(name, deleted_at, opportunities(id, deleted_at))",
+            )
+            .eq("org_id", orgId)
+            .eq("competitor_id", id)
+            .order("observed_at", { ascending: false, nullsFirst: false })
+            .limit(100),
+          "which companies use a competitor",
+        ),
+        must(
+          db
+            .from("outcomes")
+            .select("opportunity_id, reason, occurred_at, opportunities(companies(name))")
+            .eq("org_id", orgId)
+            .eq("kind", "lost")
+            .eq("competitor_id", id)
+            .order("occurred_at", { ascending: false })
+            .limit(50),
+          "the results",
+        ),
+        must(
+          db
+            .from("companies")
+            .select("id", { count: "exact", head: true })
+            .eq("org_id", orgId)
+            .eq("discovered_via", `competitor:${id}`)
+            .is("deleted_at", null),
+          "your companies",
+        ),
         /* ML-27b: every evidenced signal, not only the 100 newest listed above,
            so a win is not missed because its signal is old. */
-        db
-          .from("company_competitor_signals")
-          .select("competitor_id, evidence_id, companies!inner(name, deleted_at, opportunities(id, status, deleted_at))")
-          .eq("org_id", orgId)
-          .eq("competitor_id", id)
-          .not("evidence_id", "is", null)
-          .order("observed_at", { ascending: false, nullsFirst: false })
-          .limit(2000),
+        must(
+          db
+            .from("company_competitor_signals")
+            .select("competitor_id, evidence_id, companies!inner(name, deleted_at, opportunities(id, status, deleted_at))")
+            .eq("org_id", orgId)
+            .eq("competitor_id", id)
+            .not("evidence_id", "is", null)
+            .order("observed_at", { ascending: false, nullsFirst: false })
+            .limit(2000),
+          "which companies use a competitor",
+        ),
       ]);
 
       const p = profileRes.data as any;

@@ -1,5 +1,6 @@
 "use server";
 
+import { attempt } from "../../../../lib/data/attempt";
 import { translateIcp } from "@huntloop/db/discovery";
 import { estimateReach } from "@huntloop/jobs";
 import {
@@ -65,10 +66,9 @@ export async function draftIcpAction(org: string): Promise<DraftState> {
   const slug = parseInput(orgSlugSchema, org, "organisation");
   if (!slug.ok) return { error: slug.error };
 
-  const [research, state] = await Promise.all([
-    getStoredResearch(slug.value),
-    getOnboardingState(slug.value),
-  ]);
+  const read = await attempt(Promise.all([getStoredResearch(slug.value), getOnboardingState(slug.value)]));
+  if (!read.ok) return { error: read.error };
+  const [research, state] = read.data;
 
   if (!research || !research.sells) {
     return {

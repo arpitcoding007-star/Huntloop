@@ -1,3 +1,4 @@
+import { must, optional } from "@huntloop/db";
 import "server-only";
 import { APPLY_THRESHOLD, PREFERENCE_CATEGORIES, confidenceOf, type PreferenceCategory } from "@huntloop/db/preferences";
 import { changeRatio } from "@huntloop/db/style";
@@ -110,7 +111,7 @@ export async function getMyLearning(orgSlug: string): Promise<Loaded<MyLearning>
           .is("deleted_at", null)
           .order("created_at", { ascending: false })
           .limit(50),
-        db.from("profiles").select("learning_paused").eq("id", me).maybeSingle(),
+        must(db.from("profiles").select("learning_paused").eq("id", me).maybeSingle(), "your profile"),
       ]);
 
       /* Before `0044` the new columns do not exist and the query says so. */
@@ -190,16 +191,19 @@ export async function getMyLearning(orgSlug: string): Promise<Loaded<MyLearning>
 
       let shared: SharedPreference[] = [];
       if (isAdmin) {
-        const { data } = await db
-          .from("memories")
-          .select("id, scope_id, content, category, shared_at")
-          .eq("org_id", orgId)
-          .eq("scope", "user")
-          .neq("scope_id", me)
-          .not("shared_at", "is", null)
-          .is("deleted_at", null)
-          .order("shared_at", { ascending: false })
-          .limit(50);
+        const { data } = await must(
+          db
+            .from("memories")
+            .select("id, scope_id, content, category, shared_at")
+            .eq("org_id", orgId)
+            .eq("scope", "user")
+            .neq("scope_id", me)
+            .not("shared_at", "is", null)
+            .is("deleted_at", null)
+            .order("shared_at", { ascending: false })
+            .limit(50),
+          "your notes and preferences",
+        );
         const owners = [...new Set(((data ?? []) as any[]).map((r) => String(r.scope_id)))];
         const names = owners.length
           ? await db.from("profiles").select("id, full_name, email").in("id", owners)
@@ -292,12 +296,16 @@ export async function getLearningNews(orgSlug: string): Promise<LearningNews | n
       const orgId = await requireOrgId(orgSlug, "getLearningNews");
       const me = await currentUserId(db);
       if (!me) return null;
-      const { data: state } = await db
-        .from("preference_state")
-        .select("reviewed_at")
-        .eq("org_id", orgId)
-        .eq("user_id", me)
-        .maybeSingle();
+      const { data: state, error: stateError } = await optional(
+        db
+          .from("preference_state")
+          .select("reviewed_at")
+          .eq("org_id", orgId)
+          .eq("user_id", me)
+          .maybeSingle(),
+        "your preferences",
+      );
+      if (stateError) return null;
       const since = (state as { reviewed_at?: string | null } | null)?.reviewed_at ?? null;
 
       let learned = db
@@ -384,7 +392,7 @@ export async function getLearningTrend(orgSlug: string): Promise<LearningTrend |
       ]);
       /* The drafts error is checked too: unchecked, a failed read reported
          "0 drafts" as though it were a measurement. */
-      if (drafts.error || learned.error || answered.error) return null;
+      if (drafts.error || learned.error || answered.error || dismissed.error) return null;
 
       const window = (from: string, to: string | null) => {
         const rows = ((drafts.data ?? []) as { body_text: string | null; original_body_text: string | null; edited_at: string | null; scheduled_at: string }[])

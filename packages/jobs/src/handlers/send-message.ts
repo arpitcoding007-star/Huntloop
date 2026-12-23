@@ -35,6 +35,7 @@
  * double-sending if the first attempt actually succeeded and only the response
  * was lost.
  */
+import { must, optional } from "@huntloop/db/read";
 import { APPROVE_FIRST, openingApproved } from "../opening.ts";
 import { parseOrgProfile } from "@huntloop/db/org-profile";
 import { pauseState } from "@huntloop/db/pause";
@@ -158,10 +159,13 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
      It also missed the case erasure exists for: after `erase_contact` there is
      no plaintext address left to compare, only a hash, so `is_suppressed`
      finds nothing and concludes the person is contactable. */
-  const { data: verdictRows } = await scope.rpc("can_contact", {
-    p_org: scope.orgId,
-    p_email: message.to_email,
-  });
+  const { data: verdictRows } = await optional<any>(
+    scope.rpc("can_contact", {
+      p_org: scope.orgId,
+      p_email: message.to_email,
+    }),
+    "whether this person may be contacted",
+  );
   const verdict = (Array.isArray(verdictRows) ? verdictRows[0] : verdictRows) as
     | { allowed?: boolean; reason?: string; detail?: Record<string, unknown> }
     | null
@@ -230,10 +234,13 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
    */
   /* The token is read on its own: since 0047 it lives in a table no tenant
      session can read (security audit lead 6), not on `messages`. */
-  const { data: tokenRow } = await scope
-    .select("message_unsubscribe_tokens", "token")
-    .eq("message_id", messageId)
-    .maybeSingle();
+  const { data: tokenRow } = await must<any>(
+    scope
+      .select("message_unsubscribe_tokens", "token")
+      .eq("message_id", messageId)
+      .maybeSingle(),
+    "this message’s unsubscribe link",
+  );
   const unsubscribeToken = tokenRow?.token ?? null;
 
   if (!unsubscribeUrl(unsubscribeToken)) {
@@ -405,10 +412,13 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
    * Each waits on `not_before` instead of failing — see `defer`.
    */
   if (message.enrollment_id) {
-    const { data: domainRow } = await scope
-      .select("mailboxes", "domain_status, domain_report")
-      .eq("id", mailbox.id)
-      .maybeSingle();
+    const { data: domainRow } = await must<any>(
+      scope
+        .select("mailboxes", "domain_status, domain_report")
+        .eq("id", mailbox.id)
+        .maybeSingle(),
+      "the mailbox’s domain checks",
+    );
     const domain = domainRow as { domain_status?: string | null; domain_report?: { problems?: string[] } | null } | null;
     if (domain?.domain_status === "fail") {
       const why =
@@ -764,10 +774,13 @@ async function defer(
 
 async function recipientCountry(ctx: JobContext, opportunityId: string | null): Promise<string | null> {
   if (!opportunityId) return null;
-  const { data } = await ctx.scope
-    .select("opportunities", "companies(country)")
-    .eq("id", opportunityId)
-    .maybeSingle();
+  const { data } = await must<any>(
+    ctx.scope
+      .select("opportunities", "companies(country)")
+      .eq("id", opportunityId)
+      .maybeSingle(),
+    "where this company is",
+  );
   const company = (data as { companies?: { country?: string | null } | { country?: string | null }[] } | null)?.companies;
   const country = Array.isArray(company) ? company[0]?.country : company?.country;
   return country ?? null;
@@ -813,10 +826,13 @@ export async function repliedSinceLastSend(
 
   /* An out-of-office is the one answer that is not an answer. Any other
      reply — and any reply nobody has classified — holds the sequence. */
-  const { data: events } = await scope
-    .select("message_events", "message_id, payload")
-    .in("message_id", ids)
-    .eq("kind", "replied");
+  const { data: events } = await must<any>(
+    scope
+      .select("message_events", "message_id, payload")
+      .in("message_id", ids)
+      .eq("kind", "replied"),
+    "how their reply was read",
+  );
   const autoReplies = new Set(
     rows<{ message_id: string; payload: { label?: string } | null }>(events)
       .filter((e) => e.payload?.label === "out_of_office")
@@ -963,12 +979,15 @@ export async function withdrawnOrHeld(ctx: JobContext, enrollmentId: string | nu
   return null;
 }
 
-/** The campaign's autonomy level for this enrollment; 0 when it cannot be read, since 0 means a person approved. */
+/** The campaign's autonomy level for this enrollment. Throws when unread: 0 means a person approved, and nobody has. */
 async function autonomyFor(ctx: JobContext, enrollmentId: string): Promise<number> {
-  const { data } = await ctx.scope
-    .select("enrollments", "campaigns(autonomy_level)")
-    .eq("id", enrollmentId)
-    .maybeSingle();
+  const { data } = await must<any>(
+    ctx.scope
+      .select("enrollments", "campaigns(autonomy_level)")
+      .eq("id", enrollmentId)
+      .maybeSingle(),
+    "how much this campaign may do alone",
+  );
   const campaign = (data as { campaigns?: { autonomy_level?: number } | { autonomy_level?: number }[] } | null)
     ?.campaigns;
   const level = Array.isArray(campaign) ? campaign[0]?.autonomy_level : campaign?.autonomy_level;
@@ -977,7 +996,7 @@ async function autonomyFor(ctx: JobContext, enrollmentId: string): Promise<numbe
 
 /** The org's own websites, from its products — the domains its messages may link to. */
 async function orgDomains(ctx: JobContext): Promise<string[]> {
-  const { data } = await ctx.scope.select("products", "website").is("deleted_at", null);
+  const { data } = await must<any>(ctx.scope.select("products", "website").is("deleted_at", null), "your products’ websites");
   return rows<{ website: string | null }>(data)
     .map((p) => bareDomain(p.website))
     .filter((d): d is string => Boolean(d));
@@ -1131,19 +1150,25 @@ async function loadThread(
   ctx: JobContext,
   threadId: string,
 ): Promise<{ providerThreadId: string | null; lastMessageId: string | null } | null> {
-  const { data: thread } = await ctx.scope
-    .select("threads", "id, provider_thread_id")
-    .eq("id", threadId)
-    .maybeSingle();
+  const { data: thread } = await must<any>(
+    ctx.scope
+      .select("threads", "id, provider_thread_id")
+      .eq("id", threadId)
+      .maybeSingle(),
+    "the conversation",
+  );
   if (!thread) return null;
 
-  const { data: last } = await ctx.scope
-    .select("messages", "message_id_header")
-    .eq("thread_id", threadId)
-    .not("message_id_header", "is", null)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: last } = await must<any>(
+    ctx.scope
+      .select("messages", "message_id_header")
+      .eq("thread_id", threadId)
+      .not("message_id_header", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "the conversation",
+  );
 
   return {
     providerThreadId: thread.provider_thread_id ?? null,
@@ -1181,10 +1206,13 @@ async function ensureThread(
 
   let opportunityId: string | null = null;
   if (input.enrollmentId) {
-    const { data: enrollment } = await scope
-      .select("enrollments", "opportunity_id")
-      .eq("id", input.enrollmentId)
-      .maybeSingle();
+    const { data: enrollment } = await optional<any>(
+      scope
+        .select("enrollments", "opportunity_id")
+        .eq("id", input.enrollmentId)
+        .maybeSingle(),
+      "the opportunity of a sent message",
+    );
     opportunityId = enrollment?.opportunity_id ?? null;
   }
 
@@ -1217,10 +1245,13 @@ async function recordEvent(
 }
 
 async function advanceOpportunityStatus(ctx: JobContext, enrollmentId: string): Promise<void> {
-  const { data: enrollment } = await ctx.scope
-    .select("enrollments", "opportunity_id")
-    .eq("id", enrollmentId)
-    .maybeSingle();
+  const { data: enrollment } = await optional<any>(
+    ctx.scope
+      .select("enrollments", "opportunity_id")
+      .eq("id", enrollmentId)
+      .maybeSingle(),
+    "the opportunity of a sent message",
+  );
   if (!enrollment?.opportunity_id) return;
 
   await ctx.scope

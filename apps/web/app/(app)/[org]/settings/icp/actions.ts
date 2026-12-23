@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { bandsToRange, parseIcp } from "@huntloop/db/icp";
 import { PROFILE_QUERY_NAME } from "@huntloop/jobs";
@@ -155,11 +156,14 @@ export async function saveIcpAction(
        goes on reporting "no ICP defined" after the user just defined one. Any
        later ICP is created inactive and made active deliberately — see
        `activateIcpAction`, which is the only place that flag is turned on. */
-    const { count } = await db
-      .from("icps")
-      .select("id", { count: "exact", head: true })
-      .eq("org_id", orgId)
-      .is("deleted_at", null);
+    const { count } = await must(
+      db
+        .from("icps")
+        .select("id", { count: "exact", head: true })
+        .eq("org_id", orgId)
+        .is("deleted_at", null),
+      "your customer profile",
+    );
 
     const active = (count ?? 0) === 0;
     const { data, error } = await db

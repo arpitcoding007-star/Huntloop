@@ -1,5 +1,6 @@
 "use server";
 
+import { attempt } from "../../../lib/data/attempt";
 import { cookies } from "next/headers";
 import { after } from "next/server";
 import { research } from "../../../lib/ai/research";
@@ -166,8 +167,9 @@ async function provision({
   /* Already got one for this address? Re-running step two must not create a
      second workspace — which is what a refresh on this screen would otherwise
      do, and the user would never find out until they had two. */
-  const memberships = await listMemberships();
-  const owned = memberships?.find((m) =>
+  const memberships = await attempt(listMemberships());
+  if (!memberships.ok) return fail(memberships.error);
+  const owned = memberships.data?.find((m) =>
     chosen ? m.slug === chosen : m.slug === base || m.slug.startsWith(`${base}-`),
   );
   if (owned) return ok({ slug: owned.slug });
@@ -473,7 +475,10 @@ export async function saveAboutYou(
      Their workspace is a buyer's and opens on its requests (DN-37); the
      form used to drop this, so every buyer got a seller's workspace. */
   const buying = formData.get("job") === "buy" && isExchangeEnabled();
-  const existing = creatingAnother ? undefined : (await listMemberships())?.[0];
+  /* Unread is not "none": carrying on would make a second workspace. */
+  const memberships = creatingAnother ? null : await attempt(listMemberships());
+  if (memberships && !memberships.ok) return fail(memberships.error);
+  const existing = memberships?.data?.[0];
   if (existing && buying) return ok({ next: `/${existing.slug}/exchange/new` });
   if (existing) {
     const done = Boolean(existing.completedAt) || existing.step === "done";

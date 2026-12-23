@@ -14,14 +14,17 @@ createServer((req, res) => {
   req.on("data", (c) => (body += c));
   req.on("end", async () => {
     try {
-      const { op, ...a } = JSON.parse(body || "{}") as { op?: string; email?: string; text?: string; args?: unknown[]; secret?: string };
+      const { op, ...a } = JSON.parse(body || "{}") as { op?: string; email?: string; text?: string; args?: unknown[]; secret?: string; tables?: string[] };
       let out: unknown = null;
       if (op === "user") {
         const u = await backend.addUser(a.email ?? "");
         out = { ...u, session: backend.session(u) };
       } else if (op === "sql") out = await backend.sql(a.text ?? "", a.args ?? []);
       else if (op === "errors") out = backend.errors.splice(0);
-      else if (op === "totp") out = totp(a.secret ?? "");
+      else if (op === "fail") {
+        backend.failing.clear();
+        for (const t of a.tables ?? []) backend.failing.add(t);
+      } else if (op === "totp") out = totp(a.secret ?? "");
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify(out));
     } catch (e) {

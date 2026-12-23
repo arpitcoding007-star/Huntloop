@@ -24,10 +24,11 @@ import { LoopArt } from "./_components/loop/LoopArt";
  */
 export default function Error({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  /** Asks the server again. `reset` only redraws, so it could never recover from a failed read. */
+  retry: () => void;
 }) {
   useEffect(() => {
     /*
@@ -45,9 +46,10 @@ export default function Error({
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 py-12">
       <ErrorState
         art={<LoopArt kind="error" />}
-        description="This screen failed to load. Nothing was changed."
+        title="This page couldn’t load"
+        description="Huntloop couldn’t read what belongs here. That doesn’t mean it is empty, and nothing was changed. Try again in a moment."
         detail={error.digest ? `Reference: ${error.digest}` : undefined}
-        onRetry={reset}
+        onRetry={retry}
       />
       {/* A way out that does not depend on the failing screen. */}
       <Link

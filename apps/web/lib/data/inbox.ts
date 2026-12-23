@@ -1,10 +1,10 @@
+import { optional, type TenantClient } from "@huntloop/db";
 import "server-only";
 import { writtenWith, type WrittenWith } from "./written-with";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 import { draftBlocked } from "../inbox/draft-blocked";
 import { approverWarnings } from "../inbox/draft-checks";
-import type { TenantClient } from "@huntloop/db";
 import { inChunks, readAllPages } from "../in-chunks";
 
 /**
@@ -483,8 +483,8 @@ export async function listDrafts(orgSlug: string): Promise<Loaded<Draft[]>> {
  */
 async function draftDomains(db: TenantClient, orgId: string): Promise<string[]> {
   const [products, mailboxes] = await Promise.all([
-    db.from("products").select("website").eq("org_id", orgId).is("deleted_at", null).limit(500),
-    db.from("mailboxes").select("email").eq("org_id", orgId).is("deleted_at", null).limit(500),
+    optional(db.from("products").select("website").eq("org_id", orgId).is("deleted_at", null).limit(500), "what you sell"),
+    optional(db.from("mailboxes").select("email").eq("org_id", orgId).is("deleted_at", null).limit(500), "your mailboxes"),
   ]);
   return [
     ...((products.data ?? []) as { website: string | null }[]).map((p) => p.website),

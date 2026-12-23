@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { must } from "@huntloop/db";
 import { ONBOARDING_STEPS, type OnboardingStep } from "./onboarding";
 import { isDatabaseConfigured, resolveDataSource } from "./source";
 import { hasSessionCookie } from "../sign-out";
@@ -120,14 +121,18 @@ export async function listMemberships(): Promise<Membership[] | null> {
     ? "id, slug, name, onboarding_step, onboarding_completed_at, deleted_at"
     : "id, slug, name, deleted_at";
 
-  const { data, error } = await db
-    .from("memberships")
-    .select(`role, created_at, organizations!inner(${orgColumns})`)
-    .eq("user_id", auth.user.id)
-    .is("deleted_at", null)
-    .order("created_at", { ascending: true });
-
-  if (error || !data) return [];
+  /* An empty list means "no workspace yet" to every caller: it opens setup,
+     and finishing setup makes a workspace. A failed read must not say that. */
+  const { data } = await must(
+    db
+      .from("memberships")
+      .select(`role, created_at, organizations!inner(${orgColumns})`)
+      .eq("user_id", auth.user.id)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: true }),
+    "your workspaces",
+  );
+  if (!data) return [];
 
   /* eslint-disable @typescript-eslint/no-explicit-any --
      The row type for an embedded select is generated from a live project's

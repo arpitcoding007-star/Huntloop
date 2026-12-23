@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { assertFetchable, checkOutboundTarget, FetchRefused, OUTBOUND_EVENTS, sendOutboundTest, type OutboundEvent } from "@huntloop/jobs";
-import { EncryptionUnavailable, encryptSecret } from "@huntloop/db";
+import { EncryptionUnavailable, encryptSecret, optional } from "@huntloop/db";
 import { recordAudit } from "../../../../../lib/data/audit";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
 import { limitRefusal } from "../../../../../lib/rate-limit";
@@ -163,7 +163,7 @@ export async function testAlertTargetAction(org: string, kind: Kind): Promise<Ac
     async ({ db, orgId }) => {
       const [{ data: target, error }, { data: workspace }] = await Promise.all([
         db.from("outbound_endpoints").select("kind, target_enc, secret_enc").eq("org_id", orgId).eq("kind", kind).maybeSingle(),
-        db.from("organizations").select("name").eq("id", orgId).maybeSingle(),
+        optional(db.from("organizations").select("name").eq("id", orgId).maybeSingle(), "this workspace"),
       ]);
       if (error) return fail(`${NAMES[kind]} could not be read: ${error.message}`);
       if (!target) return fail(`${NAMES[kind]} is not set up.`);

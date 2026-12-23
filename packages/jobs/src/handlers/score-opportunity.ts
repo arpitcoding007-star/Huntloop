@@ -42,6 +42,7 @@
  * can actually ask — whether the *model* was right — because a customer's rule
  * being wrong is not evidence about the model.
  */
+import { optional } from "@huntloop/db/read";
 import { briefColumns, isMissingColumn, qualifyOpportunity, type ObservedEvidence } from "@huntloop/ai";
 import {
   applyRules,
@@ -384,9 +385,12 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
      `active_rules_version` is a hash of the live rule set rather than a
      pointer to it: the question asked later is "were the rules the same as
      now", which one comparison answers and a foreign key does not. */
-  const { data: rulesVersion } = await scope.rpc("active_rules_version", {
-    p_org: scope.orgId,
-  });
+  const { data: rulesVersion } = await optional<any>(
+    scope.rpc("active_rules_version", {
+      p_org: scope.orgId,
+    }),
+    "which scoring rules were in force",
+  );
 
   const { error: scoreError } = await scope.insert("opportunity_scores", {
     opportunity_id: opportunityId,
@@ -944,7 +948,7 @@ async function reapplyRules(
       .eq("id", String(existing.id));
   }
 
-  const { data: rulesVersion } = await scope.rpc("active_rules_version", { p_org: scope.orgId });
+  const { data: rulesVersion } = await optional<any>(scope.rpc("active_rules_version", { p_org: scope.orgId }), "which scoring rules were in force");
   const { model_priority: _mp, rule_trace: _rt, model_score: _ms, ...copied } = stored;
   const { error } = await scope.insert("opportunity_scores", {
     ...copied,

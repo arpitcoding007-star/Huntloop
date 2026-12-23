@@ -2,6 +2,7 @@ import "server-only";
 import type { TenantClient } from "@huntloop/db";
 import { postSignInPath } from "../auth-callback";
 import { needsSecondStep } from "../two-step";
+import { attempt } from "./attempt";
 import { resolveDestination } from "./destination";
 
 /**
@@ -19,5 +20,8 @@ export async function landingPath(db: TenantClient, safeNext: string): Promise<s
   } = await db.auth.getSession();
   const direct = postSignInPath(safeNext, needsSecondStep(user?.factors, session?.access_token));
   if (direct) return direct;
-  return (await resolveDestination()).path;
+  /* They are signed in either way. The picker asks again, and says so with a
+     Try again button if the workspaces still cannot be read. */
+  const destination = await attempt(resolveDestination());
+  return destination.ok ? destination.data.path : "/orgs?continue=1";
 }

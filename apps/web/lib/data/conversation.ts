@@ -1,5 +1,5 @@
+import { must, type TenantClient } from "@huntloop/db";
 import "server-only";
-import type { TenantClient } from "@huntloop/db";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 
@@ -124,11 +124,14 @@ async function claimsFor(
   const unique = [...new Set(ids)];
   if (unique.length === 0) return new Map();
 
-  const { data } = await db
-    .from("evidence")
-    .select("id, claim")
-    .eq("org_id", orgId)
-    .in("id", unique);
+  const { data } = await must(
+    db
+      .from("evidence")
+      .select("id, claim")
+      .eq("org_id", orgId)
+      .in("id", unique),
+    "the evidence",
+  );
 
   return new Map(
     ((data ?? []) as Record<string, unknown>[]).map((row) => [

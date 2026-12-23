@@ -25,6 +25,7 @@
  * campaign exists to produce, and a sequence that keeps sending after one is
  * the single most damaging bug this system can have.
  */
+import { must, optional } from "@huntloop/db/read";
 import { classifyReply, type ReplyClassification } from "@huntloop/ai";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import { MailboxUnavailable, authorize, type IncomingMessage } from "../mailbox/index.ts";
@@ -73,13 +74,20 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
        classify our own copy as a reply. */
     if (incoming.from === mailbox.email.toLowerCase()) continue;
 
-    const { data: existing } = await scope
-      .select("messages", "id")
-      .eq("provider_message_id", incoming.providerMessageId)
-      .maybeSingle();
+    const { data: existing } = await must<any>(
+      scope
+        .select("messages", "id")
+        .eq("provider_message_id", incoming.providerMessageId)
+        .maybeSingle(),
+      "the messages already stored",
+    );
     if (existing) continue;
 
     const threadId = await matchThread(ctx, mailboxId, incoming);
+    /* Asked before the reply is stored. Once it is, the next sync skips it, so
+       a failure after that would leave the sequence writing to somebody who
+       has answered. */
+    const opportunityId = threadId ? await opportunityFor(ctx, threadId) : null;
     if (threadId) matched++;
 
     const { data: row } = await scope
@@ -140,7 +148,6 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
        reads it and finds a machine answered can resume it under Outreach, and
        an approved message waits rather than being withdrawn. */
     if (!classification && threadId) {
-      const opportunityId = await opportunityFor(ctx, threadId);
       if (opportunityId) {
         await scope
           .update("enrollments", {
@@ -157,6 +164,7 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
       await applyClassification(ctx, {
         messageId: String(row.id),
         threadId,
+        opportunityId,
         from: incoming.from,
         classification,
       });
@@ -201,21 +209,27 @@ async function matchThread(
 
   // 1. The provider's own answer.
   if (incoming.providerThreadId) {
-    const { data } = await scope
-      .select("threads", "id")
-      .eq("mailbox_id", mailboxId)
-      .eq("provider_thread_id", incoming.providerThreadId)
-      .maybeSingle();
+    const { data } = await must<any>(
+      scope
+        .select("threads", "id")
+        .eq("mailbox_id", mailboxId)
+        .eq("provider_thread_id", incoming.providerThreadId)
+        .maybeSingle(),
+      "the conversation this answers",
+    );
     if (data) return String(data.id);
   }
 
   // 2. The header chain, which crosses mailboxes and providers.
   if (incoming.inReplyTo) {
-    const { data } = await scope
-      .select("messages", "thread_id")
-      .eq("message_id_header", incoming.inReplyTo)
-      .not("thread_id", "is", null)
-      .maybeSingle();
+    const { data } = await must<any>(
+      scope
+        .select("messages", "thread_id")
+        .eq("message_id_header", incoming.inReplyTo)
+        .not("thread_id", "is", null)
+        .maybeSingle(),
+      "the conversation this answers",
+    );
     if (data?.thread_id) return String(data.thread_id);
   }
 
@@ -227,27 +241,33 @@ async function matchThread(
      would attach an unrelated email from the same person to whichever thread
      happened to be found. Restricting to open threads on this mailbox is what
      keeps that acceptable. */
-  const { data: byParticipant } = await scope
-    .select("threads", "id")
-    .eq("mailbox_id", mailboxId)
-    .eq("status", "open")
-    .contains("participants", [incoming.from])
-    .order("last_message_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: byParticipant } = await must<any>(
+    scope
+      .select("threads", "id")
+      .eq("mailbox_id", mailboxId)
+      .eq("status", "open")
+      .contains("participants", [incoming.from])
+      .order("last_message_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "the conversation this answers",
+  );
 
   return byParticipant ? String(byParticipant.id) : null;
 }
 
 async function lastOutbound(ctx: JobContext, threadId: string): Promise<string | null> {
-  const { data } = await ctx.scope
-    .select("messages", "body_text")
-    .eq("thread_id", threadId)
-    .eq("direction", "outbound")
-    .not("sent_at", "is", null)
-    .order("sent_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await optional<any>(
+    ctx.scope
+      .select("messages", "body_text")
+      .eq("thread_id", threadId)
+      .eq("direction", "outbound")
+      .not("sent_at", "is", null)
+      .order("sent_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "our last message on this conversation",
+  );
   return data?.body_text ?? null;
 }
 
@@ -268,6 +288,8 @@ export async function applyClassification(
   input: {
     messageId: string;
     threadId: string | null;
+    /** The thread's opportunity, when the caller already read it. */
+    opportunityId?: string | null;
     from: string;
     classification: ReplyClassification;
   },
@@ -352,7 +374,8 @@ export async function applyClassification(
     await scope.rpc("record_contact_reply", { p_org: scope.orgId, p_email: input.from });
   }
 
-  const opportunityId = input.threadId ? await opportunityFor(ctx, input.threadId) : null;
+  const opportunityId =
+    input.opportunityId !== undefined ? input.opportunityId : input.threadId ? await opportunityFor(ctx, input.threadId) : null;
 
   /* What they said they need or object to (0042, §16.3-I) — one short
      statement each, citing this message. Kept even without an opportunity:
@@ -361,7 +384,7 @@ export async function applyClassification(
   if (demand.length) {
     let companyId: string | null = null;
     if (opportunityId) {
-      const { data: opp } = await scope.select("opportunities", "company_id").eq("id", opportunityId).maybeSingle();
+      const { data: opp } = await optional<any>(scope.select("opportunities", "company_id").eq("id", opportunityId).maybeSingle(), "the company of a reply");
       companyId = opp?.company_id ? String(opp.company_id) : null;
     }
     await scope.upsert(
@@ -409,10 +432,13 @@ export async function applyClassification(
 }
 
 async function opportunityFor(ctx: JobContext, threadId: string): Promise<string | null> {
-  const { data } = await ctx.scope
-    .select("threads", "opportunity_id")
-    .eq("id", threadId)
-    .maybeSingle();
+  const { data } = await must<any>(
+    ctx.scope
+      .select("threads", "opportunity_id")
+      .eq("id", threadId)
+      .maybeSingle(),
+    "the opportunity of this conversation",
+  );
   return data?.opportunity_id ?? null;
 }
 
@@ -442,14 +468,17 @@ async function confirmByReply(scope: OrgScope, from: string | null | undefined):
 
 async function bouncedRecipient(scope: OrgScope, threadId: string | null | undefined): Promise<string | null> {
   if (!threadId) return null;
-  const { data } = await scope
-    .select("messages", "to_email")
-    .eq("thread_id", threadId)
-    .eq("direction", "outbound")
-    .not("sent_at", "is", null)
-    .order("sent_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await optional<any>(
+    scope
+      .select("messages", "to_email")
+      .eq("thread_id", threadId)
+      .eq("direction", "outbound")
+      .not("sent_at", "is", null)
+      .order("sent_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "who a bounced message was for",
+  );
   const to = (data as { to_email?: string | null } | null)?.to_email;
   return to ? String(to).toLowerCase() : null;
 }

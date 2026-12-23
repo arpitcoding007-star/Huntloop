@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { recordAudit } from "../../../../../lib/data/audit";
 import { getHubId, REQUIRED_SCOPES, verifyHubspotToken } from "@huntloop/crm";
-import { EncryptionUnavailable, encryptSecret } from "@huntloop/db";
+import { EncryptionUnavailable, encryptSecret, must } from "@huntloop/db";
 import { fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
 import { currentUserId } from "../../../../../lib/data/org";
 import { hubspotTokenSchema, parseForm } from "../../../../../lib/validation";
@@ -74,11 +74,14 @@ export async function connectHubspotAction(org: string, token: string): Promise<
       /* CRM-003: a different portal than before means every saved HubSpot id
          points into the old portal. Forget them, or the next sync PATCHes
          ids this portal has never seen. */
-      const { data: previous } = await db
-        .from("hubspot_connections")
-        .select("hub_id")
-        .eq("org_id", orgId)
-        .maybeSingle();
+      const { data: previous } = await must(
+        db
+          .from("hubspot_connections")
+          .select("hub_id")
+          .eq("org_id", orgId)
+          .maybeSingle(),
+        "the HubSpot connection",
+      );
       /* ML-60: disconnecting deletes the connection row, and its portal with
          it, so after a disconnect the only record of which portal the saved
          ids point into is the disconnection in the activity log. */
@@ -146,15 +149,18 @@ export async function disconnectHubspotAction(org: string): Promise<ActionResult
 
 /** The portal of the last HubSpot disconnection, from the activity log; null when none was recorded. */
 async function lastDisconnectedHub(db: import("@huntloop/db").TenantClient, orgId: string): Promise<string | null> {
-  const { data } = await db
-    .from("audit_logs")
-    .select("meta")
-    .eq("org_id", orgId)
-    .eq("action", "integration.disconnected")
-    .eq("meta->>provider", "hubspot")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await must(
+    db
+      .from("audit_logs")
+      .select("meta")
+      .eq("org_id", orgId)
+      .eq("action", "integration.disconnected")
+      .eq("meta->>provider", "hubspot")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "the activity log",
+  );
   const hub = (data as { meta?: { hub_id?: unknown } } | null)?.meta?.hub_id;
   return hub === null || hub === undefined ? null : String(hub);
 }

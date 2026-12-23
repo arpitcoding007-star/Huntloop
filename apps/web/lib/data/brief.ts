@@ -1,5 +1,5 @@
 import "server-only";
-import type { TenantClient } from "@huntloop/db";
+import { must, type TenantClient } from "@huntloop/db";
 import {
   BRIEF_NOTE_KEYS,
   BRIEF_TOPICS,
@@ -82,7 +82,7 @@ export async function getProjectBrief(orgSlug: string): Promise<Loaded<ProjectBr
       const [{ row, count }, notes, project] = await Promise.all([
         briefProduct(db, orgId, projectId),
         readKeyedNotes(db, orgId, projectId, BRIEF_NOTE_KEYS),
-        projectId ? db.from("projects").select("name").eq("id", projectId).maybeSingle() : Promise.resolve({ data: null }),
+        projectId ? must(db.from("projects").select("name").eq("id", projectId).maybeSingle(), "your projects") : Promise.resolve({ data: null }),
       ]);
 
       const values: BriefValues = {};

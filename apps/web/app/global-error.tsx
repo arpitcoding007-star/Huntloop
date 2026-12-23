@@ -17,10 +17,10 @@ import * as Sentry from "@sentry/nextjs";
  */
 export default function GlobalError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   // If the root layout threw, this is the only report that will be made.
   useEffect(() => {
@@ -96,7 +96,7 @@ export default function GlobalError({
           )}
           <button
             type="button"
-            onClick={reset}
+            onClick={retry}
             className="hl-global-error-btn"
             style={{
               marginTop: "1.5rem",

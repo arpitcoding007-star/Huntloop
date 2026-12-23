@@ -1,5 +1,6 @@
 "use server";
 
+import { must, optional, type TenantClient } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { recordAudit } from "../../../../lib/data/audit";
 import { canOwn } from "../../../../lib/data/membership";
@@ -9,7 +10,6 @@ import { siteUrl } from "../../../../lib/site-url";
 import { inviteSchema, memberRoleSchema, parseForm, parseInput, uuidSchema } from "../../../../lib/validation";
 import { approveJoinRequest, declineJoinRequest } from "../../../../lib/data/directory";
 import { assignedEmail, invitationEmail, isEmailConfigured, sendEmail } from "@huntloop/jobs";
-import type { TenantClient } from "@huntloop/db";
 
 /**
  * Membership writes — master context §38, and the role enum from `0001`.
@@ -181,22 +181,28 @@ export async function removeMemberAction(
          never in the unassigned list anyone triages. Closed deals keep their
          owner: that is who won or lost them. */
       const userId = String(target.user_id);
-      const { data: freedDeals } = await db
-        .from("opportunities")
-        .update({ owner_id: null })
-        .eq("org_id", orgId)
-        .eq("owner_id", userId)
-        .not("status", "in", "(won,lost,archived)")
-        .is("deleted_at", null)
-        .select("id");
-      const { data: freedThreads } = await db
-        .from("threads")
-        .update({ assignee_id: null })
-        .eq("org_id", orgId)
-        .eq("assignee_id", userId)
-        .neq("status", "closed")
-        .is("deleted_at", null)
-        .select("id");
+      const { data: freedDeals, error: dealsError } = await optional(
+        db
+          .from("opportunities")
+          .update({ owner_id: null })
+          .eq("org_id", orgId)
+          .eq("owner_id", userId)
+          .not("status", "in", "(won,lost,archived)")
+          .is("deleted_at", null)
+          .select("id"),
+        "open work of a removed member",
+      );
+      const { data: freedThreads, error: threadsError } = await optional(
+        db
+          .from("threads")
+          .update({ assignee_id: null })
+          .eq("org_id", orgId)
+          .eq("assignee_id", userId)
+          .neq("status", "closed")
+          .is("deleted_at", null)
+          .select("id"),
+        "the conversation",
+      );
       const deals = freedDeals?.length ?? 0;
       const threads = freedThreads?.length ?? 0;
 
@@ -214,6 +220,9 @@ export async function removeMemberAction(
         deals ? `${deals} open ${deals === 1 ? "opportunity" : "opportunities"}` : "",
         threads ? `${threads} open ${threads === 1 ? "conversation" : "conversations"}` : "",
       ].filter(Boolean);
+      if (dealsError || threadsError) {
+        return ok(undefined, "Member removed. Some of their open work could not be handed back, so check Assignments and the Inbox for it.");
+      }
       return ok(
         undefined,
         freed.length ? `Member removed. ${freed.join(" and ")} they owned ${deals + threads === 1 ? "is" : "are"} now unassigned.` : "Member removed.",
@@ -228,12 +237,15 @@ async function countOwners(
   db: import("@huntloop/db").TenantClient,
   orgId: string,
 ): Promise<number> {
-  const { count } = await db
-    .from("memberships")
-    .select("id", { count: "exact", head: true })
-    .eq("org_id", orgId)
-    .eq("role", "owner")
-    .is("deleted_at", null);
+  const { count } = await must(
+    db
+      .from("memberships")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", orgId)
+      .eq("role", "owner")
+      .is("deleted_at", null),
+    "who is in this workspace",
+  );
   return count ?? 0;
 }
 
@@ -266,12 +278,15 @@ export async function assignOpportunityAction(
          is the only thing standing between that column and a cross-tenant
          write, so it is checked here rather than assumed from the UI having
          offered a list. */
-      const { count } = await db
-        .from("memberships")
-        .select("id", { count: "exact", head: true })
-        .eq("org_id", orgId)
-        .eq("user_id", ownerId)
-        .is("deleted_at", null);
+      const { count } = await must(
+        db
+          .from("memberships")
+          .select("id", { count: "exact", head: true })
+          .eq("org_id", orgId)
+          .eq("user_id", ownerId)
+          .is("deleted_at", null),
+        "who is in this workspace",
+      );
 
       if ((count ?? 0) === 0) {
         return fail("That person is not a member of this organisation.");
@@ -365,7 +380,7 @@ async function emailAssignment(
     const ids = [a.ownerId, ...(a.assignerId ? [a.assignerId] : [])];
     const [{ data: people, error }, { data: workspace }] = await Promise.all([
       db.from("profiles").select("id, email, full_name").in("id", ids),
-      db.from("organizations").select("name").eq("id", orgId).maybeSingle(),
+      optional(db.from("organizations").select("name").eq("id", orgId).maybeSingle(), "this workspace"),
     ]);
     if (error) throw new Error(error.message);
     const owner = people?.find((p) => p.id === a.ownerId);
@@ -411,16 +426,19 @@ async function emailInvitation(
 ): Promise<boolean> {
   if (!isEmailConfigured()) return false;
   const [{ data: org }, { data: auth }] = await Promise.all([
-    db.from("organizations").select("name").eq("id", orgId).maybeSingle(),
+    optional(db.from("organizations").select("name").eq("id", orgId).maybeSingle(), "this workspace"),
     db.auth.getUser(),
   ]);
   let inviterName: string | null = null;
   if (auth.user) {
-    const { data: profile } = await db
-      .from("profiles")
-      .select("full_name, email")
-      .eq("id", auth.user.id)
-      .maybeSingle();
+    const { data: profile } = await optional(
+      db
+        .from("profiles")
+        .select("full_name, email")
+        .eq("id", auth.user.id)
+        .maybeSingle(),
+      "your profile",
+    );
     inviterName = (profile?.full_name as string | null) ?? (profile?.email as string | null) ?? null;
   }
   const result = await sendEmail({
@@ -460,32 +478,41 @@ export async function inviteMemberAction(
            replaces it below, so the seat it holds is the one it keeps. At the
            limit, that replacement (a new role, a fresh link) was refused as if
            it were one more person. */
-        const { count: replacing } = await db
-          .from("invitations")
-          .select("id", { count: "exact", head: true })
-          .eq("org_id", orgId)
-          .eq("email", email)
-          .is("accepted_at", null)
-          .is("revoked_at", null)
-          .gt("expires_at", new Date().toISOString());
+        const { count: replacing } = await must(
+          db
+            .from("invitations")
+            .select("id", { count: "exact", head: true })
+            .eq("org_id", orgId)
+            .eq("email", email)
+            .is("accepted_at", null)
+            .is("revoked_at", null)
+            .gt("expires_at", new Date().toISOString()),
+          "the invitations",
+        );
         if ((replacing ?? 0) === 0) return fail(quotaMessage("seats", seats));
       }
 
       /* Already here is not a failure worth a red message — it is the most
          likely reason for pressing the button twice. */
-      const { data: existingProfile } = await db
-        .from("profiles")
-        .select("id")
-        .eq("email", email)
-        .maybeSingle();
+      const { data: existingProfile } = await must(
+        db
+          .from("profiles")
+          .select("id")
+          .eq("email", email)
+          .maybeSingle(),
+        "your profile",
+      );
 
       if (existingProfile) {
-        const { count } = await db
-          .from("memberships")
-          .select("id", { count: "exact", head: true })
-          .eq("org_id", orgId)
-          .eq("user_id", existingProfile.id)
-          .is("deleted_at", null);
+        const { count } = await must(
+          db
+            .from("memberships")
+            .select("id", { count: "exact", head: true })
+            .eq("org_id", orgId)
+            .eq("user_id", existingProfile.id)
+            .is("deleted_at", null),
+          "who is in this workspace",
+        );
         if ((count ?? 0) > 0) {
           return fail(`${email} is already a member of this organisation.`);
         }
@@ -567,14 +594,17 @@ export async function resendInvitationAction(
         return fail("Email isn't switched on yet. Copy the link and send it yourself.");
       }
 
-      const { data: inv } = await db
-        .from("invitations")
-        .select("id, email, role, token, expires_at")
-        .eq("id", id.data)
-        .eq("org_id", orgId)
-        .is("accepted_at", null)
-        .is("revoked_at", null)
-        .maybeSingle();
+      const { data: inv } = await must(
+        db
+          .from("invitations")
+          .select("id, email, role, token, expires_at")
+          .eq("id", id.data)
+          .eq("org_id", orgId)
+          .is("accepted_at", null)
+          .is("revoked_at", null)
+          .maybeSingle(),
+        "the invitations",
+      );
       if (!inv) return fail("That invitation is no longer pending.");
       if (new Date(String(inv.expires_at)).getTime() < Date.now()) {
         return fail("That invitation has expired. Revoke it and invite them again.");

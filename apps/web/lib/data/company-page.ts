@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { requireOrgId } from "./org";
 import { OPPORTUNITIES } from "../fixtures/opportunities";
@@ -45,14 +46,17 @@ export async function getCompanyRelations(
           .is("deleted_at", null)
           .order("updated_at", { ascending: false })
           .limit(20),
-        db
-          .from("people")
-          .select("id, first_name, last_name, title, is_decision_maker, linkedin_url")
-          .eq("org_id", orgId)
-          .eq("company_id", companyId)
-          .is("deleted_at", null)
-          .order("is_decision_maker", { ascending: false })
-          .limit(50),
+        must(
+          db
+            .from("people")
+            .select("id, first_name, last_name, title, is_decision_maker, linkedin_url")
+            .eq("org_id", orgId)
+            .eq("company_id", companyId)
+            .is("deleted_at", null)
+            .order("is_decision_maker", { ascending: false })
+            .limit(50),
+          "this person",
+        ),
       ]);
       if (opps.error) throw new Error(`getCompanyRelations: ${opps.error.message}`);
 

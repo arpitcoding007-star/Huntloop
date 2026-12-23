@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import type { TenantClient } from "@huntloop/db";
+import { must, ReadFailed, type TenantClient } from "@huntloop/db";
 import { currentViewer } from "./membership";
 import { resolveDataSource } from "./source";
 
@@ -83,11 +83,12 @@ function toSummary(row: Record<string, unknown>): ProjectSummary {
 }
 
 /** The projects, and which one this request works in. Once per request. */
+export const NO_PROJECTS: ProjectState = { available: false, projects: [], current: null, fallback: null };
+
 export const getProjectState = cache(async (orgSlug: string): Promise<ProjectState> => {
-  const none: ProjectState = { available: false, projects: [], current: null, fallback: null };
   const { db } = await resolveDataSource();
   const viewer = await currentViewer(orgSlug);
-  if (!viewer) return none;
+  if (!viewer) return NO_PROJECTS;
   if (!db || viewer.kind !== "member") {
     return { available: false, projects: [DEMO_MAIN], current: DEMO_MAIN, fallback: DEMO_MAIN };
   }
@@ -101,8 +102,8 @@ export const getProjectState = cache(async (orgSlug: string): Promise<ProjectSta
     /* A workspace with more projects than this has outgrown a switcher; the
        cap only stops a silent cut at PostgREST's row limit. */
     .limit(PROJECT_CAP);
-  if (isMissingTable(error)) return none;
-  if (error) return none;
+  if (isMissingTable(error)) return NO_PROJECTS;
+  if (error) throw new ReadFailed("your projects", error);
 
   const projects = ((data ?? []) as Record<string, unknown>[]).map(toSummary);
   projects.sort((a, b) => Number(a.archived) - Number(b.archived));
@@ -115,6 +116,15 @@ export const getProjectState = cache(async (orgSlug: string): Promise<ProjectSta
 
   return { available: projects.length > 0, projects, current, fallback };
 });
+
+/** The project cookie; undefined outside a request, where there is none. */
+async function chosenProject(orgId: string): Promise<string | undefined> {
+  try {
+    return (await cookies()).get(projectCookieName(orgId))?.value;
+  } catch {
+    return undefined;
+  }
+}
 
 /** Narrows a query to the current project when there is one. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -129,13 +139,14 @@ export function inProject<Q extends { eq: (column: string, value: string) => any
  * see, so a stale cookie cannot reach into one.
  */
 export const projectIdForOrg = cache(async (db: TenantClient, orgId: string): Promise<string | null> => {
-  const chosen = (await cookies()).get(projectCookieName(orgId))?.value;
-  const { data, error } = await db
-    .from("projects")
-    .select("id, is_default, archived_at")
-    .eq("org_id", orgId)
-    .limit(PROJECT_CAP);
-  if (error || !Array.isArray(data)) return null;
+  const chosen = await chosenProject(orgId);
+  /* Throws when unread: "no project" would show every project's records as
+     this one's, and file new ones under none. */
+  const { data } = await must(
+    db.from("projects").select("id, is_default, archived_at").eq("org_id", orgId).limit(PROJECT_CAP),
+    "your projects",
+  );
+  if (!Array.isArray(data)) return null;
   const rows = data as { id: string; is_default: boolean; archived_at: string | null }[];
   const picked = chosen && chosen !== ALL_PROJECTS ? rows.find((r) => r.id === chosen && !r.archived_at) : undefined;
   return (picked ?? rows.find((r) => r.is_default))?.id ?? null;
@@ -143,8 +154,7 @@ export const projectIdForOrg = cache(async (db: TenantClient, orgId: string): Pr
 
 /** Members of a members-only project, for its settings. */
 export async function listProjectMembers(db: TenantClient, projectId: string): Promise<string[]> {
-  const { data, error } = await db.from("project_members").select("user_id").eq("project_id", projectId).limit(1_000);
-  if (error) return [];
+  const { data } = await must(db.from("project_members").select("user_id").eq("project_id", projectId).limit(1_000), "who is in this project");
   return ((data ?? []) as { user_id: string }[]).map((r) => r.user_id);
 }
 
@@ -155,14 +165,9 @@ export async function listProjectMembers(db: TenantClient, projectId: string): P
  * projectMatchFor(db, orgId))` once and needs no branch.
  */
 export async function projectMatchFor(db: TenantClient, orgId: string): Promise<Record<string, string>> {
-  try {
-    const chosen = (await cookies()).get(projectCookieName(orgId))?.value;
-    if (chosen === ALL_PROJECTS) return {};
-    const id = await projectIdForOrg(db, orgId);
-    return id ? { project_id: id } : {};
-  } catch {
-    return {};
-  }
+  if ((await chosenProject(orgId)) === ALL_PROJECTS) return {};
+  const id = await projectIdForOrg(db, orgId);
+  return id ? { project_id: id } : {};
 }
 
 /**
@@ -170,10 +175,6 @@ export async function projectMatchFor(db: TenantClient, orgId: string): Promise<
  * "All projects". `{}` before 0090, so the insert names no missing column.
  */
 export async function projectForWriteFor(db: TenantClient, orgId: string): Promise<{ project_id?: string }> {
-  try {
-    const id = await projectIdForOrg(db, orgId);
-    return id ? { project_id: id } : {};
-  } catch {
-    return {};
-  }
+  const id = await projectIdForOrg(db, orgId);
+  return id ? { project_id: id } : {};
 }

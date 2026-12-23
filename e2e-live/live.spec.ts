@@ -82,6 +82,43 @@ for (const role of ["owner", "viewer"] as const) {
   });
 }
 
+test("a page whose data can't be read says so, and Try again asks for it again", async ({ page, context }) => {
+  const outage = (...tables: string[]) => door({ op: "fail", tables });
+  await signIn(context, owner);
+  try {
+    await outage("companies");
+    await page.goto(`/${ACME}/companies`);
+    await expect(page.getByText("This page couldn’t load")).toBeVisible();
+    await expect(page.getByText(/doesn’t mean it is empty/)).toBeVisible();
+    /* The rest of the workspace is still there to go to. */
+    await expect(page.getByRole("link", { name: "Discover" }).first()).toBeVisible();
+    await outage();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByText("Prospect 17", { exact: true }).first()).toBeVisible();
+
+    /* A settings form must not open on its defaults, ready to save over what is there. */
+    await outage("notification_preferences");
+    await page.goto(`/${ACME}/settings/you`);
+    await expect(page.getByText("This page couldn’t load")).toBeVisible();
+
+    /* A member's own workspace is not "not found", and they are not new here. */
+    await outage("organizations", "memberships");
+    await page.goto(`/${ACME}/dashboard`);
+    await expect(page.getByText("This page couldn’t load")).toBeVisible();
+    await page.goto("/orgs");
+    await expect(page).not.toHaveURL(/\/welcome/);
+    await expect(page.getByText("This page couldn’t load")).toBeVisible();
+
+    /* The frame's own extras failing costs only them. */
+    await outage("projects");
+    await page.goto(`/${ACME}/settings/overview`);
+    await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  } finally {
+    await outage();
+    await refused();
+  }
+});
+
 test("the screens show the workspace's own rows, not the demo", async ({ page, context }) => {
   await signIn(context, owner);
   await page.goto(`/${ACME}/companies`);

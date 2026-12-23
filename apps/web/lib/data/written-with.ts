@@ -1,5 +1,5 @@
+import { must, type TenantClient } from "@huntloop/db";
 import "server-only";
-import type { TenantClient } from "@huntloop/db";
 import { currentUserId } from "./org";
 
 /**
@@ -52,7 +52,7 @@ export async function writtenWith(
 
   const [me, memories] = await Promise.all([
     currentUserId(db),
-    db.from("memories").select("id, content, scope, scope_id, origin").in("id", all),
+    must(db.from("memories").select("id, content, scope, scope_id, origin").in("id", all), "your notes and preferences"),
   ]);
   const visible = new Map<string, any>(((memories.data ?? []) as any[]).map((m) => [String(m.id), m]));
 

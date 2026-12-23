@@ -246,11 +246,16 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
   }
 
   const settingsByOrg = new Map<string, ReturnType<typeof parseLearningSettings>>();
-  const tally = { evaluated: 0, supported: 0, harmful: 0, reverted: 0, inconclusive: 0, guardrail: 0, kept: 0, cancelled: 0, exceptions: 0 };
+  const tally = { evaluated: 0, supported: 0, harmful: 0, reverted: 0, inconclusive: 0, guardrail: 0, kept: 0, cancelled: 0, exceptions: 0, unread: 0 };
 
   for (const e of (data ?? []) as LiveExperiment[]) {
     if (!settingsByOrg.has(e.org_id)) {
-      const { data: org } = await db.from("organizations").select("settings").eq("id", e.org_id).maybeSingle();
+      const { data: org, error: settingsError } = await db.from("organizations").select("settings").eq("id", e.org_id).maybeSingle();
+      /* Judged on the defaults, a test could be ended by a rule the workspace switched off. */
+      if (settingsError) {
+        tally.unread++;
+        continue;
+      }
       settingsByOrg.set(e.org_id, parseLearningSettings(org?.settings));
     }
     const settings = settingsByOrg.get(e.org_id)!;

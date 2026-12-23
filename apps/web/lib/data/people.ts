@@ -1,9 +1,9 @@
+import { must, type TenantClient } from "@huntloop/db";
 import "server-only";
 import { requireOrgId } from "./org";
 import { peopleSearchFilters } from "./people-search";
 import { isVerifiedEmail, unsendableReason, verificationLabel } from "@huntloop/db/contact";
 import { load, type Loaded } from "./source";
-import type { TenantClient } from "@huntloop/db";
 import { hasConsentSchema } from "./consent";
 
 /**
@@ -234,8 +234,8 @@ async function personProvenance(
   const points = new Map<string, { origin: string | null; ownerConfirmed: boolean; evidenceUrl: string | null; licence: string | null }>();
   if (!(await hasConsentSchema(db))) return { points, revealPending: false };
   const [cp, rv] = await Promise.all([
-    db.from("contact_points").select("kind, value, source_class, ownership_verified_at, evidence_url, licence").eq("org_id", orgId).eq("person_id", personId).is("deleted_at", null),
-    db.from("contact_reveals").select("id").eq("org_id", orgId).eq("person_id", personId).eq("outcome", "pending").limit(1),
+    must(db.from("contact_points").select("kind, value, source_class, ownership_verified_at, evidence_url, licence").eq("org_id", orgId).eq("person_id", personId).is("deleted_at", null), "this person’s contact details"),
+    must(db.from("contact_reveals").select("id").eq("org_id", orgId).eq("person_id", personId).eq("outcome", "pending").limit(1), "this person’s contact details"),
   ]);
   for (const row of (cp.data ?? []) as Record<string, unknown>[]) {
     points.set(`${String(row.kind)}:${String(row.value)}`, {

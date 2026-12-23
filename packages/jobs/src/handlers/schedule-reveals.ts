@@ -61,12 +61,13 @@ export async function scheduleReveals(_ctx: JobContext): Promise<JobOutcome> {
   }
 
   const cutoff = new Date(Date.now() - EXPIRE_DAYS * 86_400_000).toISOString();
-  const { data: expired } = await db
+  const { data: expired, error: expireError } = await db
     .from("contact_reveals")
     .update({ outcome: "not_found", detail: "no answer within seven days", finished_at: new Date().toISOString() })
     .eq("outcome", "pending")
     .lt("created_at", cutoff)
     .select("id");
+  if (expireError) return { ok: false, error: `schedule_reveals: ${expireError.message}` };
   closed += Array.isArray(expired) ? expired.length : 0;
 
   return { ok: true, result: { due: (data ?? []).length, enqueued, closed } };

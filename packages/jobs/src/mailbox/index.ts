@@ -21,6 +21,7 @@
  * makes the outreach screen say "reconnect this mailbox" instead of showing a
  * healthy mailbox whose every send fails.
  */
+import { must } from "@huntloop/db/read";
 import { decryptSecret, encryptSecret, rotateSecret } from "@huntloop/db";
 import type { OrgScope } from "../scope.ts";
 import { gmail } from "./gmail.ts";
@@ -199,10 +200,13 @@ export async function disconnect(
  * rather than failed.
  */
 export async function pickMailbox(scope: OrgScope): Promise<string | null> {
-  const { data } = await scope
-    .select("mailboxes", "id, daily_limit, sent_today, sent_today_on, warmup_started_at, warmup_target")
-    .eq("status", "connected")
-    .is("deleted_at", null);
+  const { data } = await must<any>(
+    scope
+      .select("mailboxes", "id, daily_limit, sent_today, sent_today_on, warmup_started_at, warmup_target")
+      .eq("status", "connected")
+      .is("deleted_at", null),
+    "your mailboxes",
+  );
 
   const today = new Date().toISOString().slice(0, 10);
   /* Cast once, here: `scope.select` returns PostgREST's untyped row bag (see the

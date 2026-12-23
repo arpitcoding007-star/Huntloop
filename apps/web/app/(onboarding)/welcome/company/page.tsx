@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import { CompanyStep } from "./CompanyStep";
 import { captureForViewer } from "../../../../lib/analytics";
 import { canonicalizeDomain } from "@huntloop/db/identity";
@@ -68,11 +69,14 @@ async function currentRole(): Promise<string | null> {
   const { data: auth } = await db.auth.getUser();
   if (!auth.user) return null;
 
-  const { data } = await db
-    .from("profiles")
-    .select("role")
-    .eq("id", auth.user.id)
-    .maybeSingle();
+  const { data } = await must(
+    db
+      .from("profiles")
+      .select("role")
+      .eq("id", auth.user.id)
+      .maybeSingle(),
+    "your profile",
+  );
 
   return (data as { role?: string } | null)?.role ?? null;
 }

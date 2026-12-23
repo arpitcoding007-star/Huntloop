@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { conversationTurns } from "../../../../../lib/data/conversation-turns";
 import { revalidatePath } from "next/cache";
 import type { DatedEvidence, QualificationEvidence } from "@huntloop/ai";
@@ -75,16 +76,19 @@ export async function askAgentAction(
     /* Ids as well as claims: the answer cites claims, and what gets stored is
        the id behind each one — see `ConversationTurn.citedClaims` for why the
        column stays a uuid array. */
-    const { data: evidenceRows } = await db
-      .from("evidence")
-      .select("id, claim, kind, confidence, source_url, excerpt")
-      .eq("org_id", orgId)
-      /* PANEL-110: the company's claims too. Triggers live there, and "why now" without them has nothing to say. */
-      .or(`and(subject_type.eq.opportunity,subject_id.eq.${id.data}),and(subject_type.eq.company,subject_id.eq.${opportunity.company_id})`)
-      .is("deleted_at", null)
-      .is("superseded_by", null)
-      .order("observed_at", { ascending: false })
-      .limit(60);
+    const { data: evidenceRows } = await must(
+      db
+        .from("evidence")
+        .select("id, claim, kind, confidence, source_url, excerpt")
+        .eq("org_id", orgId)
+        /* PANEL-110: the company's claims too. Triggers live there, and "why now" without them has nothing to say. */
+        .or(`and(subject_type.eq.opportunity,subject_id.eq.${id.data}),and(subject_type.eq.company,subject_id.eq.${opportunity.company_id})`)
+        .is("deleted_at", null)
+        .is("superseded_by", null)
+        .order("observed_at", { ascending: false })
+        .limit(60),
+      "the evidence",
+    );
 
     const rows = (evidenceRows ?? []) as Record<string, unknown>[];
     const evidence: QualificationEvidence[] = rows.map((row) => ({
@@ -122,12 +126,15 @@ export async function askAgentAction(
 
     const conversationId = String(conversation.id);
 
-    const { data: priorRows } = await db
-      .from("conversation_messages")
-      .select("role, content, created_at")
-      .eq("org_id", orgId)
-      .eq("conversation_id", conversationId)
-      .order("created_at", { ascending: true });
+    const { data: priorRows } = await must(
+      db
+        .from("conversation_messages")
+        .select("role, content, created_at")
+        .eq("org_id", orgId)
+        .eq("conversation_id", conversationId)
+        .order("created_at", { ascending: true }),
+      "the conversation",
+    );
 
     const history = ((priorRows ?? []) as Record<string, unknown>[])
       .filter((row) => row.role === "user" || row.role === "assistant")
@@ -264,13 +271,16 @@ export async function overridePriorityAction(
     /* Read first, because the override needs what the system said. Taking the
        previous value from the client would let a caller record a disagreement
        that never happened — and the learning loop reads these as facts. */
-    const { data: current } = await db
-      .from("opportunities")
-      .select("id, priority")
-      .eq("id", id.data)
-      .eq("org_id", orgId)
-      .is("deleted_at", null)
-      .maybeSingle();
+    const { data: current } = await must(
+      db
+        .from("opportunities")
+        .select("id, priority")
+        .eq("id", id.data)
+        .eq("org_id", orgId)
+        .is("deleted_at", null)
+        .maybeSingle(),
+      "your opportunities",
+    );
 
     if (!current) return fail("That opportunity no longer exists.");
 
@@ -463,7 +473,7 @@ export async function requestCrmPushAction(
   if (!id.success) return fail("That opportunity reference isn't valid.");
 
   return mutate(org, "requestCrmPush", async ({ db, orgId }) => {
-    const { data: connected } = await db.rpc("org_has_hubspot", { p_org: orgId });
+    const { data: connected } = await must(db.rpc("org_has_hubspot", { p_org: orgId }), "the HubSpot connection");
     if (connected !== true) {
       return fail("HubSpot isn't connected. An admin can connect it under Settings → Integrations.");
     }

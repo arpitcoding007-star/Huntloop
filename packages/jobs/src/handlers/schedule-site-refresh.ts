@@ -45,19 +45,22 @@ export async function scheduleSiteRefresh(_ctx: JobContext): Promise<JobOutcome>
   /* Reading the site is the permission periodic updates depend on; consent_set
      withdraws both together, and this check keeps that true even if a row
      were ever out of step. */
-  const { data: crawl } = await db
+  const { data: crawl, error: crawlError } = await db
     .from("consent_grants")
     .select("org_id")
     .eq("purpose", "site_crawl_authorized")
     .eq("granted", true)
     .in("org_id", orgIds);
+  if (crawlError) return { ok: false, error: `schedule_site_refresh: ${crawlError.message}` };
   const allowed = new Set(((crawl ?? []) as { org_id: string }[]).map((g) => g.org_id));
 
-  const { data: orgs } = await db
+  const { data: orgs, error: orgsError } = await db
     .from("organizations")
     .select("id, primary_domain")
     .in("id", [...allowed])
     .is("deleted_at", null);
+
+  if (orgsError) return { ok: false, error: `schedule_site_refresh: ${orgsError.message}` };
 
   let requested = 0;
   for (const org of (orgs ?? []) as { id: string; primary_domain: string | null }[]) {

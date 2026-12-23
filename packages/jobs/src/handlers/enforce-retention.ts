@@ -30,6 +30,7 @@
  * removed a customer's pipeline would be a catastrophe caused by a feature
  * they turned on in order to be careful.
  */
+import { optional } from "@huntloop/db/read";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -64,7 +65,7 @@ export async function enforceRetention(_ctx: JobContext): Promise<JobOutcome> {
   /* DN-53: unanswered introduction requests and quiet introductions go
      stale; requests past their decide-by date lapse (0063). */
   const { data: exchangeExpired, error: expireError } = await db.rpc("exchange_expire", {});
-  const { data: noticesPruned } = await db.rpc("exchange_prune_notifications", {});
+  const { data: noticesPruned } = await optional<any>(db.rpc("exchange_prune_notifications", {}), "clearing old Exchange notices");
   /* Caches, for every workspace. 0011 schedules the first with pg_cron where
      the project has it, and nothing cleared the second: a page read once was
      kept for good, long after the week it is used for. */

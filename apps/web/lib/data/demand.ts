@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
@@ -86,7 +87,7 @@ export async function getDemand(orgSlug: string): Promise<Loaded<Demand>> {
           .eq("org_id", orgId)
           .order("occurred_at", { ascending: false })
           .limit(SIGNAL_LIMIT),
-        db.from("demand_state").select("requested_at, last_clustered_at").eq("org_id", orgId).maybeSingle(),
+        must(db.from("demand_state").select("requested_at, last_clustered_at").eq("org_id", orgId).maybeSingle(), "when replies were last grouped"),
         db.rpc("demand_weights", { p_org: orgId }),
       ]);
       if (themes.error) throw new Error(`getDemand: ${themes.error.message}`);

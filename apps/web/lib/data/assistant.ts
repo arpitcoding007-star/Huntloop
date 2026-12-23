@@ -1,5 +1,5 @@
+import { must, type TenantClient } from "@huntloop/db";
 import "server-only";
-import type { TenantClient } from "@huntloop/db";
 import { applicableMemories } from "@huntloop/db/memory";
 import { currentUserId, requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
@@ -81,27 +81,33 @@ export async function getAssistantHistory(
       const orgId = await requireOrgId(orgSlug, "getAssistantHistory");
       const userId = await currentUserId(db);
       if (!userId || !conversationId) return [];
-      const { data: conversation } = await db
-        .from("conversations")
-        .select("id")
-        .eq("org_id", orgId)
-        .eq("id", conversationId)
-        .eq("user_id", userId)
-        .eq("scope", "workspace")
-        .is("deleted_at", null)
-        .maybeSingle();
+      const { data: conversation } = await must(
+        db
+          .from("conversations")
+          .select("id")
+          .eq("org_id", orgId)
+          .eq("id", conversationId)
+          .eq("user_id", userId)
+          .eq("scope", "workspace")
+          .is("deleted_at", null)
+          .maybeSingle(),
+        "your conversations",
+      );
       if (!conversation) return [];
-      const { data } = await db
-        .from("conversation_messages")
-        .select("id, role, content, citations, actions, created_at")
-        .eq("org_id", orgId)
-        .eq("conversation_id", conversation.id)
-        /* PANEL-306: the newest turns, read newest first and turned round. The
-           question and its answer are written in one statement and share a
-           timestamp, so role breaks the tie ("assistant" < "user"). */
-        .order("created_at", { ascending: false })
-        .order("role", { ascending: true })
-        .limit(60);
+      const { data } = await must(
+        db
+          .from("conversation_messages")
+          .select("id, role, content, citations, actions, created_at")
+          .eq("org_id", orgId)
+          .eq("conversation_id", conversation.id)
+          /* PANEL-306: the newest turns, read newest first and turned round. The
+             question and its answer are written in one statement and share a
+             timestamp, so role breaks the tie ("assistant" < "user"). */
+          .order("created_at", { ascending: false })
+          .order("role", { ascending: true })
+          .limit(60),
+        "the conversation",
+      );
       const rows = ((data ?? []) as Record<string, unknown>[]).reverse();
       const applied = await writtenWith(
         db,
@@ -136,27 +142,33 @@ export async function getUsualQuestions(orgSlug: string): Promise<RecurringQuest
       if (!userId) return [];
       /* Across all of this person's conversations: a question asked in three
          threads is still one they ask again and again. */
-      const { data: conversations } = await db
-        .from("conversations")
-        .select("id")
-        .eq("org_id", orgId)
-        .match(await projectMatchFor(db, orgId))
-        .eq("user_id", userId)
-        .eq("scope", "workspace")
-        .is("deleted_at", null)
-        .limit(50);
+      const { data: conversations } = await must(
+        db
+          .from("conversations")
+          .select("id")
+          .eq("org_id", orgId)
+          .match(await projectMatchFor(db, orgId))
+          .eq("user_id", userId)
+          .eq("scope", "workspace")
+          .is("deleted_at", null)
+          .limit(50),
+        "your conversations",
+      );
       const ids = ((conversations ?? []) as { id: string }[]).map((c) => String(c.id));
       if (ids.length === 0) return [];
       const since = new Date(Date.now() - 60 * 86_400_000).toISOString();
-      const { data: turns } = await db
-        .from("conversation_messages")
-        .select("content, created_at")
-        .eq("org_id", orgId)
-        .in("conversation_id", ids)
-        .eq("role", "user")
-        .gte("created_at", since)
-        .order("created_at", { ascending: false })
-        .limit(300);
+      const { data: turns } = await must(
+        db
+          .from("conversation_messages")
+          .select("content, created_at")
+          .eq("org_id", orgId)
+          .in("conversation_id", ids)
+          .eq("role", "user")
+          .gte("created_at", since)
+          .order("created_at", { ascending: false })
+          .limit(300),
+        "the conversation",
+      );
       return recurringQuestions(
         ((turns ?? []) as { content: string; created_at: string }[]).map((t) => ({ content: String(t.content), at: String(t.created_at) })),
       );

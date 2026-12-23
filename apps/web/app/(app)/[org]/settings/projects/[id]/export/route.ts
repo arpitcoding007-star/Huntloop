@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import { recordAudit } from "../../../../../../../lib/data/audit";
 import { canAdmin, currentViewer } from "../../../../../../../lib/data/membership";
 import { resolveDataSource } from "../../../../../../../lib/data/source";
@@ -29,16 +30,19 @@ export async function GET(_request: Request, { params }: { params: Promise<{ org
   if (!db) return new Response("This deployment has no database connected.", { status: 409 });
   const orgId = viewer.orgId;
 
-  const { data: project } = await db
-    .from("projects")
-    .select("id, name, description, color, is_default, visibility, created_at, archived_at")
-    .eq("org_id", orgId)
-    .eq("id", id)
-    .maybeSingle();
+  const { data: project } = await must(
+    db
+      .from("projects")
+      .select("id, name, description, color, is_default, visibility, created_at, archived_at")
+      .eq("org_id", orgId)
+      .eq("id", id)
+      .maybeSingle(),
+    "your projects",
+  );
   if (!project) return new Response("Not found", { status: 404 });
 
   const table = (name: string, columns: string) =>
-    db.from(name).select(columns).eq("org_id", orgId).eq("project_id", id).limit(LIMIT);
+    must(db.from(name).select(columns).eq("org_id", orgId).eq("project_id", id).limit(LIMIT), "this project");
 
   const [products, icps, sources, queries, opportunities, campaigns, sequences, competitors, lists, conversations, memories] =
     await Promise.all([
@@ -55,13 +59,16 @@ export async function GET(_request: Request, { params }: { params: Promise<{ org
       table("competitors", "id, name, domain, status, tier, our_advantage, their_advantage, created_at, deleted_at"),
       table("lists", "id, name, entity, kind, filter, created_at, deleted_at"),
       table("conversations", "id, title, scope, product_id, opportunity_id, last_message_at, created_at, deleted_at"),
-      db
-        .from("memories")
-        .select("id, key, content, kind, source, created_at, deleted_at")
-        .eq("org_id", orgId)
-        .eq("scope", "project")
-        .eq("scope_id", id)
-        .limit(LIMIT),
+      must(
+        db
+          .from("memories")
+          .select("id, key, content, kind, source, created_at, deleted_at")
+          .eq("org_id", orgId)
+          .eq("scope", "project")
+          .eq("scope_id", id)
+          .limit(LIMIT),
+        "this project",
+      ),
     ]);
 
   const rows = (r: { data: unknown; error: unknown }) => (r.error ? [] : ((r.data ?? []) as Record<string, unknown>[]));

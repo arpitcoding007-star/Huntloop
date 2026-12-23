@@ -21,6 +21,7 @@
  * most-visited screen and could not say why one item outranks another.
  */
 
+import { must } from "./read.ts";
 import { MEETING_STEP, meetingToReview, readMeetingReview } from "./meeting-review.ts";
 import { DEFAULT_QUIET_AFTER_BUSINESS_DAYS, parseOrgProfile } from "./org-profile.ts";
 
@@ -530,7 +531,7 @@ export async function gatherAttention(
   const shippedSince = new Date(now.getTime() - 30 * 24 * 3600_000).toISOString();
   const [org, threads, drafts, opps, touches, enrollments, findings, failing, stale, backlog, shipped, booked, reviews] =
     await Promise.all([
-      db.from("organizations").select("settings").eq("id", orgId).maybeSingle(),
+      must<any>(db.from("organizations").select("settings").eq("id", orgId).maybeSingle(), "this workspace"),
       db
         .from("threads")
         .select(
@@ -580,32 +581,44 @@ export async function gatherAttention(
         .not("opportunity_id", "is", null)
         .order("occurred_at", { ascending: false })
         .limit(BOUND.touches),
-      db
-        .from("enrollments")
-        .select("opportunity_id")
-        .eq("org_id", orgId)
-        .eq("status", "active")
-        .is("deleted_at", null)
-        .limit(BOUND.enrollments),
-      db
-        .from("learning_findings")
-        .select("id", { count: "exact", head: true })
-        .eq("org_id", orgId)
-        .eq("status", "pending"),
-      db
-        .from("sources")
-        .select("id", { count: "exact", head: true })
-        .eq("org_id", orgId)
-        .not("last_error", "is", null)
-        .eq("is_enabled", true)
-        .is("deleted_at", null),
-      db
-        .from("opportunities")
-        .select("id", { count: "exact", head: true })
-        .eq("org_id", orgId)
-        .lt("last_scored_at", staleBefore)
-        .is("deleted_at", null),
-      db.rpc("backlog_state_for_org", { p_org: orgId }),
+      must<any>(
+        db
+          .from("enrollments")
+          .select("opportunity_id")
+          .eq("org_id", orgId)
+          .eq("status", "active")
+          .is("deleted_at", null)
+          .limit(BOUND.enrollments),
+        "the sequence",
+      ),
+      must<any>(
+        db
+          .from("learning_findings")
+          .select("id", { count: "exact", head: true })
+          .eq("org_id", orgId)
+          .eq("status", "pending"),
+        "what Huntloop learned",
+      ),
+      must<any>(
+        db
+          .from("sources")
+          .select("id", { count: "exact", head: true })
+          .eq("org_id", orgId)
+          .not("last_error", "is", null)
+          .eq("is_enabled", true)
+          .is("deleted_at", null),
+        "your sources",
+      ),
+      must<any>(
+        db
+          .from("opportunities")
+          .select("id", { count: "exact", head: true })
+          .eq("org_id", orgId)
+          .lt("last_scored_at", staleBefore)
+          .is("deleted_at", null),
+        "your opportunities",
+      ),
+      must<any>(db.rpc("backlog_state_for_org", { p_org: orgId }), "how many opportunities are waiting"),
       /* 0042. Themes shipped in the last 30 days, with the deals that asked.
          A failure here (before the migration) is an empty list, not an error:
          the rest of the queue must not depend on it. */

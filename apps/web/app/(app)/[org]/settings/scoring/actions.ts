@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { InvalidRuleError, applyRules, validateExpression, validateRule } from "@huntloop/db/rules";
 import type { RuleExpression, RulePriority } from "@huntloop/db/rules";
@@ -69,15 +70,18 @@ export async function draftRulesAction(
        the rules being written need the ICP's *id* to be scoped to it and
        `getActiveIcp` returns the flattened summary the model is given. One
        query answers both. */
-    const { data: icpRow } = await db
-      .from("icps")
-      .select("id, criteria, negative_criteria, products(description)")
-      .eq("org_id", orgId)
-      .eq("is_active", true)
-      .is("deleted_at", null)
-      .order("version", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const { data: icpRow } = await must(
+      db
+        .from("icps")
+        .select("id, criteria, negative_criteria, products(description)")
+        .eq("org_id", orgId)
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .order("version", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      "your customer profile",
+    );
 
     if (!icpRow) {
       return fail(
@@ -87,12 +91,15 @@ export async function draftRulesAction(
 
     const icp = { id: String(icpRow.id), ...toSummary(icpRow) };
 
-    const { data: existingRows } = await db
-      .from("scoring_rules")
-      .select("name, rationale")
-      .eq("org_id", orgId)
-      .is("deleted_at", null)
-      .limit(50);
+    const { data: existingRows } = await must(
+      db
+        .from("scoring_rules")
+        .select("name, rationale")
+        .eq("org_id", orgId)
+        .is("deleted_at", null)
+        .limit(50),
+      "your scoring rules",
+    );
 
     const existing = (existingRows ?? []).map((row) => ({
       name: String(row.name ?? ""),
@@ -487,13 +494,16 @@ export async function previewRuleAction(
       .filter(Boolean);
     const relations = new Map<string, { uses: string[]; evaluating: string[]; former: string[] }>();
     if (companyIds.length) {
-      const { data: signals } = await db
-        .from("company_competitor_signals")
-        .select("company_id, relationship, competitors!inner(name, status, deleted_at)")
-        .eq("org_id", orgId)
-        .in("company_id", companyIds)
-        .in("relationship", ["uses", "evaluating", "former"])
-        .not("evidence_id", "is", null);
+      const { data: signals } = await must(
+        db
+          .from("company_competitor_signals")
+          .select("company_id, relationship, competitors!inner(name, status, deleted_at)")
+          .eq("org_id", orgId)
+          .in("company_id", companyIds)
+          .in("relationship", ["uses", "evaluating", "former"])
+          .not("evidence_id", "is", null),
+        "which companies use a competitor",
+      );
       for (const s of (signals ?? []) as any[]) {
         const c = Array.isArray(s.competitors) ? s.competitors[0] : s.competitors;
         if (!c || c.deleted_at || c.status !== "active") continue;

@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { fail, mutate, ok, type ActionResult } from "../../../../lib/data/org";
 import { uuidSchema } from "../../../../lib/validation";
@@ -277,7 +278,7 @@ export async function requestCrmPushManyAction(
   if (!ids.every((id) => uuidSchema.safeParse(id).success)) return fail("One of those references isn't valid.");
 
   return mutate(org, "requestCrmPushMany", async ({ db, orgId }) => {
-    const { data: connected } = await db.rpc("org_has_hubspot", { p_org: orgId });
+    const { data: connected } = await must(db.rpc("org_has_hubspot", { p_org: orgId }), "the HubSpot connection");
     if (connected !== true) {
       return fail("HubSpot isn't connected. An admin can connect it under Settings → Integrations.");
     }

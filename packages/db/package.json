@@ -23,6 +23,7 @@
     "./style": "./src/style.ts",
     "./needs-you": "./src/needs-you.ts",
     "./pause": "./src/pause.ts",
+    "./read": "./src/read.ts",
     "./experiments": "./src/experiments.ts",
     "./consent": "./src/consent.ts",
     "./brief": "./src/brief.ts",

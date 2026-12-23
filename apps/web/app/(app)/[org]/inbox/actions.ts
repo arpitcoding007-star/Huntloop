@@ -1,5 +1,6 @@
 "use server";
 
+import { must, optional } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { REPLY_CLASSES } from "@huntloop/ai";
 import { recordAudit } from "../../../../lib/data/audit";
@@ -87,12 +88,15 @@ export async function assignThreadAction(
     }
 
     if (assigneeId !== null) {
-      const { count } = await db
-        .from("memberships")
-        .select("id", { count: "exact", head: true })
-        .eq("org_id", orgId)
-        .eq("user_id", assigneeId)
-        .is("deleted_at", null);
+      const { count } = await must(
+        db
+          .from("memberships")
+          .select("id", { count: "exact", head: true })
+          .eq("org_id", orgId)
+          .eq("user_id", assigneeId)
+          .is("deleted_at", null),
+        "who is in this workspace",
+      );
 
       if ((count ?? 0) === 0) {
         return fail("That person is not a member of this organisation.");
@@ -198,13 +202,16 @@ export async function replyToThreadAction(
       );
     }
 
-    const { data: mailbox } = await db
-      .from("mailboxes")
-      .select("id, status")
-      .eq("id", mailboxId)
-      .eq("org_id", orgId)
-      .is("deleted_at", null)
-      .maybeSingle();
+    const { data: mailbox } = await must(
+      db
+        .from("mailboxes")
+        .select("id, status")
+        .eq("id", mailboxId)
+        .eq("org_id", orgId)
+        .is("deleted_at", null)
+        .maybeSingle(),
+      "your mailboxes",
+    );
 
     if (!mailbox) return fail("The mailbox this conversation used no longer exists.");
     if (mailbox.status !== "connected") {
@@ -288,12 +295,15 @@ export async function retrySendAction(
     /* ML-54: mail withdrawn with its sequence (stopped, campaign removed,
        deal closed) is not a failed send. Clearing its error only queued it
        for `send_message` to withdraw again, after saying it would be sent. */
-    const { data: current } = await db
-      .from("messages")
-      .select("enrollment_id, enrollments(status, deleted_at, campaigns(status, deleted_at), opportunities(status, deleted_at))")
-      .eq("id", id.data)
-      .eq("org_id", orgId)
-      .maybeSingle();
+    const { data: current } = await must(
+      db
+        .from("messages")
+        .select("enrollment_id, enrollments(status, deleted_at, campaigns(status, deleted_at), opportunities(status, deleted_at))")
+        .eq("id", id.data)
+        .eq("org_id", orgId)
+        .maybeSingle(),
+      "the message",
+    );
     if (current?.enrollment_id) {
       const blocked = draftBlocked(current.enrollments ?? null);
       if (blocked) return fail(`It would not be sent: ${blocked}`);
@@ -435,16 +445,19 @@ export async function relabelThreadAction(org: string, threadId: string, label: 
     if (thread.classification === next) return ok(undefined, "Nothing changed.");
 
     if (next === "unsubscribe") {
-      const { data: from } = await db
-        .from("messages")
-        .select("from_email")
-        .eq("thread_id", id.data)
-        .eq("org_id", orgId)
-        .eq("direction", "inbound")
-        .is("deleted_at", null)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      const { data: from } = await must(
+        db
+          .from("messages")
+          .select("from_email")
+          .eq("thread_id", id.data)
+          .eq("org_id", orgId)
+          .eq("direction", "inbound")
+          .is("deleted_at", null)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        "the message",
+      );
       const address = String(from?.from_email ?? "").trim().toLowerCase();
       if (!address) return fail("The sender's address could not be read, so they cannot be put on the do-not-contact list.");
       const { error } = await db
@@ -457,15 +470,18 @@ export async function relabelThreadAction(org: string, threadId: string, label: 
     if (error) return fail(`The label could not be changed: ${error.message}`);
 
     if (thread.opportunity_id && (next === "positive" || thread.classification === "positive")) {
-      const { data: outcome } = await db
-        .from("outcomes")
-        .select("id, kind")
-        .eq("org_id", orgId)
-        .eq("opportunity_id", thread.opportunity_id)
-        .in("kind", ["reply", "positive"])
-        .order("occurred_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      const { data: outcome } = await optional(
+        db
+          .from("outcomes")
+          .select("id, kind")
+          .eq("org_id", orgId)
+          .eq("opportunity_id", thread.opportunity_id)
+          .in("kind", ["reply", "positive"])
+          .order("occurred_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        "the results",
+      );
       if (outcome) await db.from("outcomes").update({ kind: next === "positive" ? "positive" : "reply" }).eq("id", outcome.id).eq("org_id", orgId);
     }
 
@@ -489,13 +505,16 @@ export async function relabelThreadAction(org: string, threadId: string, label: 
 
 /** An unsent, unapproved outbound message — the only kind a person may edit or refuse. */
 async function readDraft(db: Parameters<Parameters<typeof mutate>[2]>[0]["db"], orgId: string, id: string) {
-  const { data } = await db
-    .from("messages")
-    .select("id, direction, subject, body_text, ai_generated, scheduled_at, sent_at, original_body_text, enrollment_id")
-    .eq("id", id)
-    .eq("org_id", orgId)
-    .is("deleted_at", null)
-    .maybeSingle();
+  const { data } = await must(
+    db
+      .from("messages")
+      .select("id, direction, subject, body_text, ai_generated, scheduled_at, sent_at, original_body_text, enrollment_id")
+      .eq("id", id)
+      .eq("org_id", orgId)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    "the message",
+  );
   if (!data) return { ok: false as const, error: "That message no longer exists." };
   if (data.direction !== "outbound") return { ok: false as const, error: "That message is one you received." };
   if (data.sent_at) return { ok: false as const, error: "That message has already been sent." };
@@ -670,12 +689,15 @@ export async function redraftAction(
       return fail("Only a draft Huntloop wrote for a sequence can be redrafted. Edit this one instead.");
     }
 
-    const { data: message } = await db
-      .from("messages")
-      .select("step_id, sequence_steps(position)")
-      .eq("id", id.data)
-      .eq("org_id", orgId)
-      .maybeSingle();
+    const { data: message } = await must(
+      db
+        .from("messages")
+        .select("step_id, sequence_steps(position)")
+        .eq("id", id.data)
+        .eq("org_id", orgId)
+        .maybeSingle(),
+      "the message",
+    );
     const stepRow = message as { sequence_steps?: { position?: number } | { position?: number }[] } | null;
     const step = Array.isArray(stepRow?.sequence_steps) ? stepRow?.sequence_steps[0] : stepRow?.sequence_steps;
     if (typeof step?.position !== "number") return fail("This draft's sequence step could not be found.");

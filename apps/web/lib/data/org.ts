@@ -1,3 +1,4 @@
+import { attempt } from "./attempt";
 import "server-only";
 import { cache } from "react";
 import { canAdmin, canOwn, currentViewer, type Viewer } from "./membership";
@@ -98,7 +99,9 @@ export async function mutate<T>(
     );
   }
 
-  const viewer = await currentViewer(orgSlug);
+  const membership = await attempt(currentViewer(orgSlug));
+  if (!membership.ok) return fail(membership.error);
+  const viewer = membership.data;
   if (!viewer || viewer.kind !== "member") {
     return fail("You are not a member of this organisation.");
   }

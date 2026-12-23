@@ -23,6 +23,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { scan as scanUnreadErrors } from "./unread-errors.mjs";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const args = new Set(process.argv.slice(2));
@@ -1691,14 +1692,13 @@ function check(phase, id, title, ok, sev, detail) {
      not answer" into "there is nothing". In the engine that sent a safety
      check the wrong way (pass 27); on a screen it says empty when it means
      unknown. The count may fall, not rise. */
-  const C11_CEILING = 115;
-  const dropped = [...walk("apps/web/app"), ...walk("apps/web/lib"), ...walk("packages")]
-    .filter((f) => /\/src\/|^apps\/web\//.test(f) && /\.tsx?$/.test(f) && !/\.test\./.test(f))
-    .flatMap((f) =>
-      [...stripComments(read(f) ?? "").matchAll(/const \{ (?:data|count)(?:: *\w+)?(?:, count(?:: \w+)?)? \} = await [\s\S]{0,80}?\.(?:from|rpc)\(\s*"/g)].map(() => f),
-    );
-  check(6, "REL-C11", "No new database read ignores its error", dropped.length <= C11_CEILING, "fail",
-    `${dropped.length} ignore it, ceiling ${C11_CEILING}. Read \`error\` too and say so, or retry.`);
+  const C11_ENGINE = 64;
+  const dropped = scanUnreadErrors(ROOT).reads;
+  const onScreens = dropped.filter((r) => !r.startsWith("packages/jobs/"));
+  check(6, "REL-C11", "No page or action takes a failed read for an empty one", onScreens.length === 0, "fail",
+    `${onScreens.join("; ")}. Wrap it in \`must\` or \`optional\` (@huntloop/db), or read \`error\`.`);
+  check(6, "REL-C11b", "No new engine read ignores its error", dropped.length - onScreens.length <= C11_ENGINE, "fail",
+    `${dropped.length - onScreens.length} ignore it, ceiling ${C11_ENGINE}. List them: node scripts/unread-errors.mjs`);
 
   /* C7. An admin-only action is worth a line in the activity log. */
   const unaudited = walk("apps/web/app")

@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 
 import { parseOrgProfile, type OrgGoals } from "@huntloop/db/org-profile";
@@ -160,8 +161,8 @@ export async function getPerformance(
           CEILING.spend,
           "provider spend",
         ),
-        db.from("organizations").select("settings").eq("id", orgId).maybeSingle(),
-        db.from("competitors").select("id, name").eq("org_id", orgId).limit(500),
+        must(db.from("organizations").select("settings").eq("id", orgId).maybeSingle(), "this workspace"),
+        must(db.from("competitors").select("id, name").eq("org_id", orgId).limit(500), "your competitors"),
         currentUserId(db),
       ]);
 

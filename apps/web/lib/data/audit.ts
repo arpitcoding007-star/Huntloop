@@ -1,5 +1,5 @@
+import { must, type TenantClient } from "@huntloop/db";
 import "server-only";
-import type { TenantClient } from "@huntloop/db";
 
 /**
  * The audit trail — `audit_logs` from `0001`, written through `0007`.
@@ -207,7 +207,7 @@ export async function listAuditForExport(
   }
   let truncated = false;
   if (rows.length >= max) {
-    const { count } = await db.from("audit_logs").select("id", { count: "exact", head: true }).eq("org_id", orgId);
+    const { count } = await must(db.from("audit_logs").select("id", { count: "exact", head: true }).eq("org_id", orgId), "the activity log");
     truncated = (count ?? 0) > rows.length;
   }
 

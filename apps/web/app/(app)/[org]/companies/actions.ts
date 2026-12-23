@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { fail, mutate, ok, type ActionResult } from "../../../../lib/data/org";
 import { normalizeDomain } from "../../../../lib/domain";
@@ -84,13 +85,16 @@ export async function saveCompanyAction(
     /* DB-102: a row merged into another is not restored — its domain,
        people and opportunities already live on the survivor, so restoring it
        would bring back an empty duplicate the resolver never re-proposes. */
-    const { data: merged } = await db
-      .from("companies")
-      .select("merged_into_id, survivor:companies!companies_merged_into_id_fkey(name, deleted_at)")
-      .eq("org_id", orgId)
-      .eq("canonical_domain", domain)
-      .not("merged_into_id", "is", null)
-      .maybeSingle();
+    const { data: merged } = await must(
+      db
+        .from("companies")
+        .select("merged_into_id, survivor:companies!companies_merged_into_id_fkey(name, deleted_at)")
+        .eq("org_id", orgId)
+        .eq("canonical_domain", domain)
+        .not("merged_into_id", "is", null)
+        .maybeSingle(),
+      "your companies",
+    );
     if (merged?.merged_into_id) {
       const survivor = (Array.isArray(merged.survivor) ? merged.survivor[0] : merged.survivor) as
         | { name?: string | null; deleted_at?: string | null }

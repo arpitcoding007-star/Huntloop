@@ -1,6 +1,6 @@
+import { optional, type TenantClient } from "@huntloop/db";
 import "server-only";
 import { inChunks } from "../in-chunks";
-import type { TenantClient } from "@huntloop/db";
 
 /**
  * OUT-201: a person withdrew this outreach, so its queued mail says so now.
@@ -40,12 +40,16 @@ export async function withdrawQueuedMail(
 
 /** The live enrollments of one opportunity, for {@link withdrawQueuedMail}. */
 export async function enrollmentsOf(db: TenantClient, orgId: string, opportunityId: string): Promise<string[]> {
-  const { data } = await db
-    .from("enrollments")
-    .select("id")
-    .eq("org_id", orgId)
-    .eq("opportunity_id", opportunityId)
-    .is("deleted_at", null)
-    .limit(50);
+  /* Best effort, like the write above: the move it follows is already saved. */
+  const { data } = await optional(
+    db
+      .from("enrollments")
+      .select("id")
+      .eq("org_id", orgId)
+      .eq("opportunity_id", opportunityId)
+      .is("deleted_at", null)
+      .limit(50),
+    "the sequence",
+  );
   return ((data ?? []) as { id: string }[]).map((r) => String(r.id));
 }

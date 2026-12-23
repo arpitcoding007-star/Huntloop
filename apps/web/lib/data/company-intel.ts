@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { parseIcp } from "@huntloop/db/icp";
 import { icpFit, type FitRow } from "../icp-fit";
@@ -72,33 +73,42 @@ export async function getCompanyIntel(
           .eq("id", companyId)
           .is("deleted_at", null)
           .maybeSingle(),
-        db
-          .from("company_problems")
-          .select("problem, severity, evidence(source_url, excerpt, claim)")
-          .eq("org_id", orgId)
-          .eq("company_id", companyId)
-          .is("deleted_at", null)
-          .order("severity", { ascending: false, nullsFirst: false })
-          .limit(10),
-        db
-          .from("company_competitor_signals")
-          .select(
-            "relationship, claim_kind, confidence, evidence_id, observed_at, " +
-              "competitors!inner(id, name, tier, status, our_advantage, deleted_at), " +
-              "evidence(claim, source_url, excerpt)",
-          )
-          .eq("org_id", orgId)
-          .eq("company_id", companyId)
-          .limit(30),
-        db
-          .from("icps")
-          .select("name, criteria, negative_criteria")
-          .eq("org_id", orgId)
-          .eq("is_active", true)
-          .is("deleted_at", null)
-          .order("version", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
+        must(
+          db
+            .from("company_problems")
+            .select("problem, severity, evidence(source_url, excerpt, claim)")
+            .eq("org_id", orgId)
+            .eq("company_id", companyId)
+            .is("deleted_at", null)
+            .order("severity", { ascending: false, nullsFirst: false })
+            .limit(10),
+          "the company’s problems",
+        ),
+        must(
+          db
+            .from("company_competitor_signals")
+            .select(
+              "relationship, claim_kind, confidence, evidence_id, observed_at, " +
+                "competitors!inner(id, name, tier, status, our_advantage, deleted_at), " +
+                "evidence(claim, source_url, excerpt)",
+            )
+            .eq("org_id", orgId)
+            .eq("company_id", companyId)
+            .limit(30),
+          "which companies use a competitor",
+        ),
+        must(
+          db
+            .from("icps")
+            .select("name, criteria, negative_criteria")
+            .eq("org_id", orgId)
+            .eq("is_active", true)
+            .is("deleted_at", null)
+            .order("version", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+          "your customer profile",
+        ),
       ]);
 
       if (company.error) throw new Error(`getCompanyIntel: ${company.error.message}`);

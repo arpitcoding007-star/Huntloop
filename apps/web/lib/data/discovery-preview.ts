@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import {
   describeFilters,
@@ -63,26 +64,32 @@ export async function getDiscoveryPreview(
 
   const inProject = await projectMatchFor(db, viewer.orgId);
   const [{ data: query }, { data: icpRow }] = await Promise.all([
-    db
-      .from("discovery_queries")
-      .select("filters, unmappable, is_enabled, interval_minutes")
-      .eq("org_id", viewer.orgId)
-      .match(inProject)
-      .eq("is_saved", true)
-      .is("deleted_at", null)
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    db
-      .from("icps")
-      .select("criteria, negative_criteria")
-      .eq("org_id", viewer.orgId)
-      .match(inProject)
-      .eq("is_active", true)
-      .is("deleted_at", null)
-      .order("version", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+    must(
+      db
+        .from("discovery_queries")
+        .select("filters, unmappable, is_enabled, interval_minutes")
+        .eq("org_id", viewer.orgId)
+        .match(inProject)
+        .eq("is_saved", true)
+        .is("deleted_at", null)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      "your saved search",
+    ),
+    must(
+      db
+        .from("icps")
+        .select("criteria, negative_criteria")
+        .eq("org_id", viewer.orgId)
+        .match(inProject)
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .order("version", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      "your customer profile",
+    ),
   ]);
 
   /* No saved search is a real state and not an error: a workspace whose

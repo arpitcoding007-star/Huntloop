@@ -11,6 +11,7 @@
  *
  * Every digest carries a signed one-click link that turns it off.
  */
+import { optional } from "@huntloop/db/read";
 import {
   gatherAttention,
   rank,
@@ -181,12 +182,15 @@ export async function sendDigests(ctx: JobContext): Promise<JobOutcome> {
       attention = await gatherAttention(db, orgId, String(org.slug), ctx.now);
       gathered.set(orgId, attention);
     }
-    const { data: snoozes } = await db
-      .from("attention_snoozes")
-      .select("item_key")
-      .eq("org_id", orgId)
-      .eq("user_id", userId)
-      .gt("snoozed_until", ctx.now.toISOString());
+    const { data: snoozes } = await optional<any>(
+      db
+        .from("attention_snoozes")
+        .select("item_key")
+        .eq("org_id", orgId)
+        .eq("user_id", userId)
+        .gt("snoozed_until", ctx.now.toISOString()),
+      "what this person snoozed",
+    );
 
     const items: RankedItem[] = rank(attention.candidates, {
       now: ctx.now,

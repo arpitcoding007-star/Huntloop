@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { inChunks } from "../in-chunks";
 import { parseIcp } from "@huntloop/db/icp";
@@ -32,15 +33,18 @@ export async function getIcpProposal(orgSlug: string): Promise<IcpProposalView |
   if (!viewer || viewer.kind !== "member") return null;
   const orgId = viewer.orgId;
 
-  const { data: icpRow } = await db
-    .from("icps")
-    .select("id, name, criteria, negative_criteria")
-    .eq("org_id", orgId)
-    .eq("is_active", true)
-    .is("deleted_at", null)
-    .order("version", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: icpRow } = await must(
+    db
+      .from("icps")
+      .select("id, name, criteria, negative_criteria")
+      .eq("org_id", orgId)
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .order("version", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "your customer profile",
+  );
   if (!icpRow) return null;
 
   let criteria;
@@ -54,32 +58,41 @@ export async function getIcpProposal(orgSlug: string): Promise<IcpProposalView |
   }
 
   const [acceptedRows, outcomeRows, overrideRows] = await Promise.all([
-    db
-      .from("opportunities")
-      .select("id, companies!inner(id, name, industry, employee_count, region)")
-      .eq("org_id", orgId)
-      .is("deleted_at", null)
-      .in("status", ACCEPTED)
-      .order("updated_at", { ascending: false })
-      .limit(LIMIT),
+    must(
+      db
+        .from("opportunities")
+        .select("id, companies!inner(id, name, industry, employee_count, region)")
+        .eq("org_id", orgId)
+        .is("deleted_at", null)
+        .in("status", ACCEPTED)
+        .order("updated_at", { ascending: false })
+        .limit(LIMIT),
+      "your opportunities",
+    ),
     // Marked not a fit, or lost because it was not one.
-    db
-      .from("outcomes")
-      .select("opportunity_id, kind, reason_category")
-      .eq("org_id", orgId)
-      .or("kind.eq.disqualified,and(kind.eq.lost,reason_category.eq.not_a_fit)")
-      .not("opportunity_id", "is", null)
-      .order("occurred_at", { ascending: false })
-      .limit(LIMIT),
+    must(
+      db
+        .from("outcomes")
+        .select("opportunity_id, kind, reason_category")
+        .eq("org_id", orgId)
+        .or("kind.eq.disqualified,and(kind.eq.lost,reason_category.eq.not_a_fit)")
+        .not("opportunity_id", "is", null)
+        .order("occurred_at", { ascending: false })
+        .limit(LIMIT),
+      "the results",
+    ),
     // Moved to Ignore by a person.
-    db
-      .from("human_overrides")
-      .select("entity_id")
-      .eq("org_id", orgId)
-      .eq("subject", "opportunity_priority")
-      .eq("human_value", "ignore")
-      .order("created_at", { ascending: false })
-      .limit(LIMIT),
+    must(
+      db
+        .from("human_overrides")
+        .select("entity_id")
+        .eq("org_id", orgId)
+        .eq("subject", "opportunity_priority")
+        .eq("human_value", "ignore")
+        .order("created_at", { ascending: false })
+        .limit(LIMIT),
+      "your corrections",
+    ),
   ]);
 
   /* eslint-disable @typescript-eslint/no-explicit-any -- embedded-select rows. */
@@ -111,12 +124,15 @@ export async function getIcpProposal(orgSlug: string): Promise<IcpProposalView |
 
   let declined: ProposalCompany[] = [];
   if (declinedOppIds.length > 0) {
-    const { data } = await inChunks<any>(declinedOppIds.slice(0, LIMIT), (c) =>
-      db
-        .from("opportunities")
-        .select("id, companies!inner(id, name, industry, employee_count, region)")
-        .eq("org_id", orgId)
-        .in("id", c),
+    const { data } = await must(
+      inChunks<any>(declinedOppIds.slice(0, LIMIT), (c) =>
+        db
+          .from("opportunities")
+          .select("id, companies!inner(id, name, industry, employee_count, region)")
+          .eq("org_id", orgId)
+          .in("id", c),
+      ),
+      "your opportunities",
     );
     declined = ((data ?? []) as any[])
       .map((r) => toCompany(r, "declined"))

@@ -57,10 +57,12 @@ export async function checkCrmStanding(
   const askedAt = Date.parse(String((asked as { observed_at?: string } | null)?.observed_at ?? ""));
   if (Number.isFinite(askedAt) && askedAt >= Date.parse(String(input.enrolledAt ?? ""))) return { state: "clear" };
 
-  const { data: company } = await scope
+  const { data: company, error: companyError } = await scope
     .select("companies", "canonical_domain")
     .eq("id", input.companyId)
     .maybeSingle();
+  /* "No website" and "not read" are different: the second is asked again. */
+  if (companyError) return { state: "later" };
   const domain = (company as { canonical_domain?: string | null } | null)?.canonical_domain;
   if (!domain) return { state: "clear" };
 

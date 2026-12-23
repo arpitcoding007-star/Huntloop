@@ -1,5 +1,6 @@
 "use server";
 
+import { optional } from "@huntloop/db";
 import { DEFAULT_FRESH_DAYS } from "@huntloop/db/step-condition";
 import { revalidatePath } from "next/cache";
 import { TEMPLATE_VARIABLES, unknownVariables, type MessageMode, type TemplateVersion } from "@huntloop/db/message-template";
@@ -201,14 +202,17 @@ export async function deleteCampaignAction(
        sequence, the opportunity counted as "in a sequence" (so no quiet-deal
        nudge), and mail already queued read "Waiting to send" in the inbox.
        There is no restore for a campaign, so nothing here needs undoing. */
-    const { data: ended } = await db
-      .from("enrollments")
-      .update({ status: "stopped", next_action_at: null, parked_reason: "The campaign was removed." })
-      .eq("org_id", orgId)
-      .eq("campaign_id", parsed.data)
-      .in("status", ["active", "parked", "paused"])
-      .is("deleted_at", null)
-      .select("id");
+    const { data: ended } = await optional(
+      db
+        .from("enrollments")
+        .update({ status: "stopped", next_action_at: null, parked_reason: "The campaign was removed." })
+        .eq("org_id", orgId)
+        .eq("campaign_id", parsed.data)
+        .in("status", ["active", "parked", "paused"])
+        .is("deleted_at", null)
+        .select("id"),
+      "stopping a removed campaign’s sequences",
+    );
     const endedIds = ((ended ?? []) as Array<{ id: unknown }>).map((e) => String(e.id));
     await withdrawQueuedMail(db, orgId, endedIds, "the campaign was removed.");
 

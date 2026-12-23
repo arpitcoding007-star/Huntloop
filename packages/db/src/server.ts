@@ -1,3 +1,4 @@
+import { must } from "./read.ts";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { supabasePublishableKey, supabaseUrl } from "./env.ts";
@@ -93,15 +94,20 @@ export async function resolveMembership(
   const { data: user } = await db.auth.getUser();
   if (!user?.user) return null;
 
-  const { data, error } = await db
-    .from("organizations")
-    .select("id, memberships!inner(role, user_id)")
-    .eq("slug", orgSlug)
-    .eq("memberships.user_id", user.user.id)
-    .is("deleted_at", null)
-    .maybeSingle();
+  /* Throws when it could not be read: null means "not a member", and sent a
+     member to a not-found page for their own workspace. */
+  const { data } = await must(
+    db
+      .from("organizations")
+      .select("id, memberships!inner(role, user_id)")
+      .eq("slug", orgSlug)
+      .eq("memberships.user_id", user.user.id)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    "this workspace",
+  );
 
-  if (error || !data) return null;
+  if (!data) return null;
 
   const membership = (data.memberships as { role: string }[] | null)?.[0];
   if (!membership) return null;

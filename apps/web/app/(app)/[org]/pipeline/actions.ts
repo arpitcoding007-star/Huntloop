@@ -1,5 +1,6 @@
 "use server";
 
+import { optional } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../lib/data/org";
 import { recordSignal } from "../../../../lib/data/signals";
@@ -108,13 +109,17 @@ export async function setOpportunityStatusAction(
             recorded_by: await currentUserId(db),
           }
         : {};
-      const { data: already } = await db
-        .from("outcomes")
-        .select("id")
-        .eq("org_id", orgId)
-        .eq("opportunity_id", id.data)
-        .eq("kind", parsed.data)
-        .limit(1);
+      /* Unread, it is inserted: 0109's unique index keeps it to one. */
+      const { data: already } = await optional(
+        db
+          .from("outcomes")
+          .select("id")
+          .eq("org_id", orgId)
+          .eq("opportunity_id", id.data)
+          .eq("kind", parsed.data)
+          .limit(1),
+        "the results",
+      );
       if (!already?.length) {
         const { error: outcomeError } = await db.from("outcomes").insert({
           org_id: orgId,

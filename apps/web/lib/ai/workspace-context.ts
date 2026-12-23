@@ -1,6 +1,6 @@
+import { must, type TenantClient } from "@huntloop/db";
 import "server-only";
 import type { AssistantRecord } from "@huntloop/ai";
-import type { TenantClient } from "@huntloop/db";
 import type { MemoryMode } from "@huntloop/db/ai-context";
 import { aiContextFor } from "./memory";
 import { getDefaultNeedsYou } from "../data/needs-you";
@@ -87,19 +87,22 @@ export async function gatherWorkspaceRecords(
       db.from("products").select(columns).eq("org_id", orgId).eq("id", input.productId!).is("deleted_at", null).maybeSingle();
     const [first, { data: icps }] = await Promise.all([
       readProduct("name, audience, positioning, ai_notes"),
-      db.from("icps").select("id").eq("org_id", orgId).eq("product_id", input.productId).is("deleted_at", null),
+      must(db.from("icps").select("id").eq("org_id", orgId).eq("product_id", input.productId).is("deleted_at", null), "your customer profile"),
     ]);
     /* Before 0091 the profile columns are missing: the name alone. */
     const product = first.error ? (await readProduct("name")).data : first.data;
     if (product) {
       const icpIds = ((icps ?? []) as any[]).map((i) => String(i.id));
-      const { data: oppRows } = await db
-        .from("opportunities")
-        .select("id")
-        .eq("org_id", orgId)
-        .in("icp_id", icpIds.length ? icpIds : [NO_ID])
-        .is("deleted_at", null)
-        .limit(5000);
+      const { data: oppRows } = await must(
+        db
+          .from("opportunities")
+          .select("id")
+          .eq("org_id", orgId)
+          .in("icp_id", icpIds.length ? icpIds : [NO_ID])
+          .is("deleted_at", null)
+          .limit(5000),
+        "your opportunities",
+      );
       focus = { name: String((product as unknown as { name: unknown }).name), icpIds, oppIds: new Set(((oppRows ?? []) as any[]).map((o) => String(o.id))) };
       records.push({
         ref: "focus:product",
@@ -122,51 +125,66 @@ export async function gatherWorkspaceRecords(
     getDefaultNeedsYou(orgSlug),
     getPerformance(orgSlug, "30d").catch(() => null),
     listCompetitors(orgSlug),
-    scoped(
-      db
-        .from("opportunities")
-        .select("status, priority, estimated_value_cents")
-        .eq("org_id", orgId)
-        .is("deleted_at", null),
-    ).limit(5000),
-    scoped(
-      db
-        .from("opportunities")
-        .select("id")
-        .eq("org_id", orgId)
-        .is("deleted_at", null)
-        .in("priority", ["hot", "warm"])
-        .not("status", "in", "(won,lost,archived)"),
-    )
-      .order("priority", { ascending: true })
-      .order("last_scored_at", { ascending: false, nullsFirst: false })
-      .limit(TOP_OPPORTUNITIES),
+    must<any>(
+      scoped(
+        db
+          .from("opportunities")
+          .select("status, priority, estimated_value_cents")
+          .eq("org_id", orgId)
+          .is("deleted_at", null),
+      ).limit(5000),
+      "your opportunities",
+    ),
+    must<any>(
+      scoped(
+        db
+          .from("opportunities")
+          .select("id")
+          .eq("org_id", orgId)
+          .is("deleted_at", null)
+          .in("priority", ["hot", "warm"])
+          .not("status", "in", "(won,lost,archived)"),
+      )
+        .order("priority", { ascending: true })
+        .order("last_scored_at", { ascending: false, nullsFirst: false })
+        .limit(TOP_OPPORTUNITIES),
+      "your opportunities",
+    ),
     terms.length
-      ? scoped(
-          db
-            .from("opportunities")
-            .select("id, companies!inner(name)")
-            .eq("org_id", orgId)
-            .is("deleted_at", null)
-            .or(terms.map((t) => `name.ilike.%${t.replace(/[%_,()]/g, "")}%`).join(","), {
-              referencedTable: "companies",
-            }),
-        ).limit(NAMED_OPPORTUNITIES)
+      ? must<any>(
+          scoped(
+            db
+              .from("opportunities")
+              .select("id, companies!inner(name)")
+              .eq("org_id", orgId)
+              .is("deleted_at", null)
+              .or(terms.map((t) => `name.ilike.%${t.replace(/[%_,()]/g, "")}%`).join(","), {
+                referencedTable: "companies",
+              }),
+          ).limit(NAMED_OPPORTUNITIES),
+          "your opportunities",
+        )
       : Promise.resolve({ data: [] as any[] }),
-    db
-      .from("scoring_rules")
-      .select("id, name, effect, weight, floor_priority")
-      .eq("org_id", orgId)
-      .eq("is_active", true)
-      .is("deleted_at", null)
-      .limit(15),
-    db
-      .from("sources")
-      .select("id, name, last_error, last_scanned_at")
-      .eq("org_id", orgId)
-      .eq("is_enabled", true)
-      .is("deleted_at", null)
-      .limit(50),
+    must(
+      db
+        .from("scoring_rules")
+        .select("id, name, effect, weight, floor_priority")
+        .eq("org_id", orgId)
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .limit(15),
+      "your scoring rules",
+    ),
+    must(
+      db
+        .from("sources")
+        .select("id, name, last_error, last_scanned_at")
+        .eq("org_id", orgId)
+        .eq("is_enabled", true)
+        .is("deleted_at", null)
+        .limit(50),
+      "your sources",
+    ),
     /* The conversation's product focus reads that product's notes (0089). */
     aiContextFor(db, { orgId, userId, task: "workspace_assistant", productId: input.productId ?? null }),
   ]);
@@ -225,23 +243,29 @@ export async function gatherWorkspaceRecords(
   ].slice(0, TOP_OPPORTUNITIES + NAMED_OPPORTUNITIES);
   if (ids.length) {
     const [{ data: opps }, { data: touches }] = await Promise.all([
-      db
-        .from("opportunities")
-        .select(
-          "id, priority, status, owner_id, next_step, next_step_due_at, why_now, estimated_value_cents, " +
-            "companies!inner(name, industry), opportunity_scores(score, computed_at)",
-        )
-        .eq("org_id", orgId)
-        .in("id", ids),
-      db
-        .from("activities")
-        .select("opportunity_id, kind, direction, occurred_at")
-        .eq("org_id", orgId)
-        .in("opportunity_id", ids)
-        .in("kind", ["email_sent", "email_received", "message", "call", "meeting", "connection_request"])
-        .is("deleted_at", null)
-        .order("occurred_at", { ascending: false })
-        .limit(500),
+      must(
+        db
+          .from("opportunities")
+          .select(
+            "id, priority, status, owner_id, next_step, next_step_due_at, why_now, estimated_value_cents, " +
+              "companies!inner(name, industry), opportunity_scores(score, computed_at)",
+          )
+          .eq("org_id", orgId)
+          .in("id", ids),
+        "your opportunities",
+      ),
+      must(
+        db
+          .from("activities")
+          .select("opportunity_id, kind, direction, occurred_at")
+          .eq("org_id", orgId)
+          .in("opportunity_id", ids)
+          .in("kind", ["email_sent", "email_received", "message", "call", "meeting", "connection_request"])
+          .is("deleted_at", null)
+          .order("occurred_at", { ascending: false })
+          .limit(500),
+        "the activity",
+      ),
     ]);
     const lastTouch = new Map<string, any>();
     for (const t of (touches ?? []) as any[]) if (!lastTouch.has(String(t.opportunity_id))) lastTouch.set(String(t.opportunity_id), t);

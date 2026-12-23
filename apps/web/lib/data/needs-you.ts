@@ -1,6 +1,6 @@
+import { must, type TenantClient } from "@huntloop/db";
 import "server-only";
 import { cache } from "react";
-import type { TenantClient } from "@huntloop/db";
 import { DEFAULT_QUIET_AFTER_BUSINESS_DAYS, parseOrgProfile } from "@huntloop/db/org-profile";
 import { OPPORTUNITIES, NOW as FIXTURE_NOW } from "../fixtures/opportunities";
 import {
@@ -230,7 +230,7 @@ export async function getReachOutProgress(orgSlug: string): Promise<Loaded<Reach
       const [today, thisWeek, org] = await Promise.all([
         count(day),
         count(week),
-        db.from("organizations").select("settings").eq("id", orgId).maybeSingle(),
+        must(db.from("organizations").select("settings").eq("id", orgId).maybeSingle(), "this workspace"),
       ]);
       const weeklyGoal = parseOrgProfile((org.data as { settings?: unknown } | null)?.settings).goals.touchesPerWeek;
       return {

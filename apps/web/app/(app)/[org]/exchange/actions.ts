@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import type { ReadSupplyPageOutput } from "@huntloop/ai";
 import { extractDocument, FetchRefused, politeFetch, renderPastedPage, UnreadableContent } from "@huntloop/jobs";
 import { readPage } from "../../../../lib/ai/intake";
@@ -560,13 +561,16 @@ export async function saveOfferingAction(org: string, form: FormData): Promise<A
   };
 
   return mutate(org, "saveOffering", async ({ db, orgId }) => {
-    const { data: profile } = await db
-      .from("exchange_provider_profiles")
-      .select("id")
-      .eq("org_id", orgId)
-      .is("deleted_at", null)
-      .limit(1)
-      .maybeSingle();
+    const { data: profile } = await must(
+      db
+        .from("exchange_provider_profiles")
+        .select("id")
+        .eq("org_id", orgId)
+        .is("deleted_at", null)
+        .limit(1)
+        .maybeSingle(),
+      "your supplier profile",
+    );
     if (!profile) return fail("Create the supplier profile first; every offering belongs to one.");
 
     if (offeringId) {

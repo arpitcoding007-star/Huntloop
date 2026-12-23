@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { engineReadiness } from "../../../../../lib/data/engine";
@@ -27,13 +28,16 @@ export async function askResearchAction(
   if (!canSpend(viewer)) return fail("Your role is read-only, so you cannot start research.");
 
   return mutate(org, "askResearch", async ({ db, orgId }) => {
-    const { data: opp } = await db
-      .from("opportunities")
-      .select("company_id, companies(origin)")
-      .eq("id", id.value)
-      .eq("org_id", orgId)
-      .is("deleted_at", null)
-      .maybeSingle();
+    const { data: opp } = await must(
+      db
+        .from("opportunities")
+        .select("company_id, companies(origin)")
+        .eq("id", id.value)
+        .eq("org_id", orgId)
+        .is("deleted_at", null)
+        .maybeSingle(),
+      "your opportunities",
+    );
     if (!opp) return fail("That opportunity no longer exists.");
 
     /* Exchange firewall (0066): the database refuses it too; this says why. */

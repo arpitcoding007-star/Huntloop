@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
@@ -129,13 +130,16 @@ export async function getProductStats(orgSlug: string): Promise<Loaded<Record<st
   return load(
     async (db) => {
       const orgId = await requireOrgId(orgSlug, "getProductStats");
-      const { data: icps } = await db
-        .from("icps")
-        .select("id, name, product_id")
-        .eq("org_id", orgId)
-        .match(await projectMatchFor(db, orgId))
-        .not("product_id", "is", null)
-        .is("deleted_at", null);
+      const { data: icps } = await must(
+        db
+          .from("icps")
+          .select("id, name, product_id")
+          .eq("org_id", orgId)
+          .match(await projectMatchFor(db, orgId))
+          .not("product_id", "is", null)
+          .is("deleted_at", null),
+        "your customer profile",
+      );
       const out: Record<string, ProductStats> = {};
       const productOf = new Map<string, string>();
       for (const icp of (icps ?? []) as { id: string; name: string; product_id: string }[]) {
@@ -145,14 +149,17 @@ export async function getProductStats(orgSlug: string): Promise<Loaded<Record<st
       }
       if (productOf.size === 0) return out;
 
-      const { data: opps } = await db
-        .from("opportunities")
-        .select("icp_id")
-        .eq("org_id", orgId)
-        .in("icp_id", [...productOf.keys()])
-        .not("status", "in", "(won,lost,archived)")
-        .is("deleted_at", null)
-        .limit(OPEN_LIMIT);
+      const { data: opps } = await must(
+        db
+          .from("opportunities")
+          .select("icp_id")
+          .eq("org_id", orgId)
+          .in("icp_id", [...productOf.keys()])
+          .not("status", "in", "(won,lost,archived)")
+          .is("deleted_at", null)
+          .limit(OPEN_LIMIT),
+        "your opportunities",
+      );
       for (const o of (opps ?? []) as { icp_id: string | null }[]) {
         const product = o.icp_id ? productOf.get(String(o.icp_id)) : undefined;
         if (product && out[product]) out[product].open++;

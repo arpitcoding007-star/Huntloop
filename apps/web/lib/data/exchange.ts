@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { attributesFor, type IntakeAttribute, type Requirement } from "@huntloop/ai";
 import { requireOrgId } from "./org";
@@ -327,7 +328,7 @@ export async function getSupplier(orgSlug: string): Promise<Loaded<SupplierView>
           .order("updated_at", { ascending: false })
           .limit(200),
         listExchangeCategories(),
-        db.from("products").select("id, name, description, website").eq("org_id", orgId).is("deleted_at", null).order("name").limit(100),
+        must(db.from("products").select("id, name, description, website").eq("org_id", orgId).is("deleted_at", null).order("name").limit(100), "what you sell"),
       ]);
       if (profile.error) throw new Error(`getSupplier: ${profile.error.message}`);
       if (offerings.error) throw new Error(`getSupplier: ${offerings.error.message}`);
@@ -588,7 +589,7 @@ export async function getIntroDetail(orgSlug: string, introId: string): Promise<
       await requireOrgId(orgSlug, "getIntroDetail");
       const [{ data, error }, msgs, cats] = await Promise.all([
         db.rpc("exchange_intro_detail", { p_intro: introId }),
-        db.from("exchange_messages").select("id, sender_side, body, created_at").eq("intro_id", introId).order("created_at").limit(500),
+        must(db.from("exchange_messages").select("id, sender_side, body, created_at").eq("intro_id", introId).order("created_at").limit(500), "the messages"),
         listExchangeCategories(),
       ]);
       if (error) throw new Error(`getIntroDetail: ${error.message}`);
@@ -724,13 +725,16 @@ export async function getExchangePrefs(orgSlug: string): Promise<Loaded<Exchange
       const userId = auth.user?.id;
       if (!userId) return DEFAULT_PREFS;
       const [{ data: pref }, { data: offered }] = await Promise.all([
-        db
-          .from("notification_preferences")
-          .select("exchange_alerts, exchange_alert_category_ids, exchange_emails, quiet_start_hour, quiet_end_hour, digest_hour, timezone")
-          .eq("org_id", orgId)
-          .eq("user_id", userId)
-          .maybeSingle(),
-        db.from("exchange_offerings").select("category_id").eq("org_id", orgId).is("deleted_at", null).limit(500),
+        must(
+          db
+            .from("notification_preferences")
+            .select("exchange_alerts, exchange_alert_category_ids, exchange_emails, quiet_start_hour, quiet_end_hour, digest_hour, timezone")
+            .eq("org_id", orgId)
+            .eq("user_id", userId)
+            .maybeSingle(),
+          "your notification settings",
+        ),
+        must(db.from("exchange_offerings").select("category_id").eq("org_id", orgId).is("deleted_at", null).limit(500), "your offerings"),
       ]);
       const p = pref as Row | null;
       return {
@@ -785,7 +789,7 @@ export async function getMarketDemand(orgSlug: string): Promise<Loaded<{ rows: D
       const [{ data, error }, cats, profile] = await Promise.all([
         db.rpc("exchange_market_demand", { p_org: orgId }),
         listExchangeCategories(),
-        db.from("exchange_provider_profiles").select("id").eq("org_id", orgId).is("deleted_at", null).limit(1).maybeSingle(),
+        must(db.from("exchange_provider_profiles").select("id").eq("org_id", orgId).is("deleted_at", null).limit(1).maybeSingle(), "your supplier profile"),
       ]);
       if (error) throw new Error(`getMarketDemand: ${error.message}`);
       const byId = new Map(cats.data.map((c) => [c.id, c.path]));

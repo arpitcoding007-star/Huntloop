@@ -320,12 +320,13 @@ async function readDigest(
  */
 async function queueDigests(db: ReturnType<typeof OrgScope.global>, now: Date): Promise<number> {
   const date = now.toISOString().slice(0, 10);
-  const { data: endpoints } = await db
+  const { data: endpoints, error: endpointsError } = await db
     .from("outbound_endpoints")
     .select("id, org_id")
     .eq("is_enabled", true)
     .contains("events", ["digest.daily"])
     .limit(500);
+  if (endpointsError) console.error(`[outbound] daily summaries not queued: ${endpointsError.message}`);
   const list = (endpoints ?? []) as { id: string; org_id: string }[];
   if (list.length === 0) return 0;
   const { error } = await db.from("outbound_deliveries").upsert(

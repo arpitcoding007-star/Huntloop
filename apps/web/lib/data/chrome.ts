@@ -1,3 +1,4 @@
+import { optional } from "@huntloop/db";
 import "server-only";
 import { cache } from "react";
 import { requestUser, requireOrgId } from "./org";
@@ -153,11 +154,14 @@ async function loadSession(): Promise<ShellChrome["account"]> {
       /* The profile row holds the name edited in Settings → You and the
          picture (V-18); the sign-in metadata is the fallback. A failed read
          costs the picture, never the menu. */
-      const { data: profile } = await db
-        .from("profiles")
-        .select("full_name, avatar_url")
-        .eq("id", user.id)
-        .maybeSingle();
+      const { data: profile } = await optional(
+        db
+          .from("profiles")
+          .select("full_name, avatar_url")
+          .eq("id", user.id)
+          .maybeSingle(),
+        "your profile",
+      );
       const edited = typeof profile?.full_name === "string" ? profile.full_name.trim() : "";
       const avatar = typeof profile?.avatar_url === "string" ? profile.avatar_url : null;
 

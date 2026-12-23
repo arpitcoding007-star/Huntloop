@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { conversationTurns } from "../../../../lib/data/conversation-turns";
 import { writtenWith, type WrittenWith } from "../../../../lib/data/written-with";
 import { recordSignal } from "../../../../lib/data/signals";
@@ -71,15 +72,18 @@ export async function askAssistantAction(
     const conversationId = conversation.id;
 
     const [{ data: prior }, onboarding, gathered, instructions] = await Promise.all([
-      db
-        .from("conversation_messages")
-        .select("role, content")
-        .eq("org_id", orgId)
-        .eq("conversation_id", conversationId)
-        /* PANEL-306: the last 40 turns, not the first. Role breaks the tie a question and its answer share. */
-        .order("created_at", { ascending: false })
-        .order("role", { ascending: true })
-        .limit(40),
+      must(
+        db
+          .from("conversation_messages")
+          .select("role, content")
+          .eq("org_id", orgId)
+          .eq("conversation_id", conversationId)
+          /* PANEL-306: the last 40 turns, not the first. Role breaks the tie a question and its answer share. */
+          .order("created_at", { ascending: false })
+          .order("role", { ascending: true })
+          .limit(40),
+        "the conversation",
+      ),
       getOnboardingState(org),
       gatherWorkspaceRecords(db, { orgSlug: org, orgId, userId, question: parsed.data, productId: conversation.productId }),
       readInstructions(db, orgId, userId),
@@ -178,15 +182,18 @@ export async function deleteConversationAction(org: string, conversationId: stri
     async ({ db, orgId }) => {
       const userId = await currentUserId(db);
       if (!userId) return fail("You are no longer signed in.");
-      const { data: conversation } = await db
-        .from("conversations")
-        .select("id")
-        .eq("org_id", orgId)
-        .eq("id", conversationId)
-        .eq("user_id", userId)
-        .eq("scope", "workspace")
-        .is("deleted_at", null)
-        .maybeSingle();
+      const { data: conversation } = await must(
+        db
+          .from("conversations")
+          .select("id")
+          .eq("org_id", orgId)
+          .eq("id", conversationId)
+          .eq("user_id", userId)
+          .eq("scope", "workspace")
+          .is("deleted_at", null)
+          .maybeSingle(),
+        "your conversations",
+      );
       if (!conversation) return fail("That conversation no longer exists.");
       await db.from("conversation_messages").delete().eq("org_id", orgId).eq("conversation_id", conversationId);
       await db
@@ -241,13 +248,16 @@ async function workspaceConversation(
   /* A focus must be one of this workspace's products. */
   let productId = want.productId;
   if (productId) {
-    const { data: product } = await db
-      .from("products")
-      .select("id")
-      .eq("org_id", orgId)
-      .eq("id", productId)
-      .is("deleted_at", null)
-      .maybeSingle();
+    const { data: product } = await must(
+      db
+        .from("products")
+        .select("id")
+        .eq("org_id", orgId)
+        .eq("id", productId)
+        .is("deleted_at", null)
+        .maybeSingle(),
+      "what you sell",
+    );
     if (!product) productId = null;
   }
 

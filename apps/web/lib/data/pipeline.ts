@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { inChunks } from "../in-chunks";
 import { requireOrgId } from "./org";
@@ -36,34 +37,43 @@ export async function getPipelineExtras(orgSlug: string): Promise<Loaded<Record<
       const since = new Date(Date.now() - 365 * 24 * 3600_000).toISOString();
 
       const [opps, touches, enrollments] = await Promise.all([
-        db
-          .from("opportunities")
-          .select("id, next_step, next_step_due_at, estimated_value_cents")
-          .eq("org_id", orgId)
-          .match(await projectMatchFor(db, orgId))
-          .is("deleted_at", null)
-          /* The board's own order, so a cut drops the same rows it does. */
-          .order("priority", { ascending: true })
-          .order("first_seen_at", { ascending: false })
-          .limit(BOUND.opportunities),
-        db
-          .from("activities")
-          .select("opportunity_id, direction, channel, occurred_at")
-          .eq("org_id", orgId)
-          .in("kind", TOUCH_KINDS)
-          .neq("direction", "internal")
-          .not("opportunity_id", "is", null)
-          .gte("occurred_at", since)
-          .is("deleted_at", null)
-          .order("occurred_at", { ascending: false })
-          .limit(BOUND.touches),
-        db
-          .from("enrollments")
-          .select("id, opportunity_id, campaign_id")
-          .eq("org_id", orgId)
-          .eq("status", "active")
-          .is("deleted_at", null)
-          .limit(BOUND.enrollments),
+        must(
+          db
+            .from("opportunities")
+            .select("id, next_step, next_step_due_at, estimated_value_cents")
+            .eq("org_id", orgId)
+            .match(await projectMatchFor(db, orgId))
+            .is("deleted_at", null)
+            /* The board's own order, so a cut drops the same rows it does. */
+            .order("priority", { ascending: true })
+            .order("first_seen_at", { ascending: false })
+            .limit(BOUND.opportunities),
+          "your opportunities",
+        ),
+        must(
+          db
+            .from("activities")
+            .select("opportunity_id, direction, channel, occurred_at")
+            .eq("org_id", orgId)
+            .in("kind", TOUCH_KINDS)
+            .neq("direction", "internal")
+            .not("opportunity_id", "is", null)
+            .gte("occurred_at", since)
+            .is("deleted_at", null)
+            .order("occurred_at", { ascending: false })
+            .limit(BOUND.touches),
+          "the activity",
+        ),
+        must(
+          db
+            .from("enrollments")
+            .select("id, opportunity_id, campaign_id")
+            .eq("org_id", orgId)
+            .eq("status", "active")
+            .is("deleted_at", null)
+            .limit(BOUND.enrollments),
+          "the sequence",
+        ),
       ]);
 
       const out: Record<string, PipelineExtra> = {};
@@ -96,23 +106,29 @@ export async function getPipelineExtras(orgSlug: string): Promise<Loaded<Record<
       if (active.length > 0) {
         const campaignIds = [...new Set(active.map((e) => String(e.campaign_id)))];
         const [sequences, sent] = await Promise.all([
-          db
-            .from("sequences")
-            .select("id, campaign_id, created_at, sequence_steps(kind, deleted_at)")
-            .eq("org_id", orgId)
-            .in("campaign_id", campaignIds)
-            .is("deleted_at", null)
-            .order("created_at", { ascending: false }),
-          inChunks<any>(active.map((e) => String(e.id)), (c) =>
+          must(
             db
-              .from("messages")
-              .select("enrollment_id")
+              .from("sequences")
+              .select("id, campaign_id, created_at, sequence_steps(kind, deleted_at)")
               .eq("org_id", orgId)
-              .eq("direction", "outbound")
-              .in("enrollment_id", c)
-              .not("sent_at", "is", null)
+              .in("campaign_id", campaignIds)
               .is("deleted_at", null)
-              .limit(BOUND.messages),
+              .order("created_at", { ascending: false }),
+            "the sequence",
+          ),
+          must(
+            inChunks<any>(active.map((e) => String(e.id)), (c) =>
+              db
+                .from("messages")
+                .select("enrollment_id")
+                .eq("org_id", orgId)
+                .eq("direction", "outbound")
+                .in("enrollment_id", c)
+                .not("sent_at", "is", null)
+                .is("deleted_at", null)
+                .limit(BOUND.messages),
+            ),
+            "the message",
           ),
         ]);
 

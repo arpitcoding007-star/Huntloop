@@ -1,5 +1,6 @@
 "use server";
 
+import { optional } from "@huntloop/db";
 import { redirect } from "next/navigation";
 import { getDb } from "../../../lib/data/source";
 import { fail, ok, type ActionResult } from "../../../lib/data/org";
@@ -76,11 +77,15 @@ export async function acceptInvitationAction(
    * Somebody who already has a role — a second invitation, or a returning
    * user — skips it entirely.
    */
-  const { data: profile } = await db
-    .from("profiles")
-    .select("role")
-    .eq("id", user.user.id)
-    .maybeSingle();
+  /* They have joined. Unread, they are asked their name and role again. */
+  const { data: profile } = await optional(
+    db
+      .from("profiles")
+      .select("role")
+      .eq("id", user.user.id)
+      .maybeSingle(),
+    "your profile",
+  );
 
   /* `redirect` throws, so nothing after it runs and the `ok` below is only
      reachable if Next changes that. Kept for the type. */

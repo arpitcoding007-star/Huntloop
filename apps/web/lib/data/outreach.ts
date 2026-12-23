@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import { readStepCondition, type StepCondition } from "@huntloop/db/step-condition";
 import "server-only";
 import { readStepTemplate, type MessageMode, type TemplateVersion } from "@huntloop/db/message-template";
@@ -512,8 +513,7 @@ export async function hasHubspot(orgSlug: string): Promise<Loaded<boolean>> {
   return load(
     async (db) => {
       const orgId = await requireOrgId(orgSlug, "hasHubspot");
-      const { data, error } = await db.rpc("org_has_hubspot", { p_org: orgId });
-      if (error) return false;
+      const { data } = await must(db.rpc("org_has_hubspot", { p_org: orgId }), "the HubSpot connection");
       return data === true;
     },
     () => false,

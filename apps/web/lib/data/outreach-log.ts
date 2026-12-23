@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { inChunks } from "../in-chunks";
 import { DEFAULT_QUIET_AFTER_BUSINESS_DAYS, parseOrgProfile } from "@huntloop/db/org-profile";
@@ -95,8 +96,8 @@ export async function getOutreachLog(orgSlug: string, filters: LogFilters): Prom
 
       const [{ data, error }, org, members] = await Promise.all([
         query,
-        db.from("organizations").select("settings").eq("id", orgId).maybeSingle(),
-        db.from("memberships").select("user_id").eq("org_id", orgId).is("deleted_at", null),
+        must(db.from("organizations").select("settings").eq("id", orgId).maybeSingle(), "this workspace"),
+        must(db.from("memberships").select("user_id").eq("org_id", orgId).is("deleted_at", null), "who is in this workspace"),
       ]);
       if (error) throw new Error(`getOutreachLog: ${error.message}`);
       const touches = (data ?? []) as any[];
@@ -110,15 +111,18 @@ export async function getOutreachLog(orgSlug: string, filters: LogFilters): Prom
       const oppIds = [...new Set(touches.map((t) => String(t.opportunity_id)))];
       const inbound = new Map<string, string[]>();
       for (let i = 0; i < oppIds.length; i += BATCH) {
-        const { data: page } = await db
-          .from("activities")
-          .select("opportunity_id, occurred_at")
-          .eq("org_id", orgId)
-          .eq("direction", "inbound")
-          .in("kind", INBOUND_KINDS)
-          .in("opportunity_id", oppIds.slice(i, i + BATCH))
-          .gte("occurred_at", since)
-          .is("deleted_at", null);
+        const { data: page } = await must(
+          db
+            .from("activities")
+            .select("opportunity_id, occurred_at")
+            .eq("org_id", orgId)
+            .eq("direction", "inbound")
+            .in("kind", INBOUND_KINDS)
+            .in("opportunity_id", oppIds.slice(i, i + BATCH))
+            .gte("occurred_at", since)
+            .is("deleted_at", null),
+          "the activity",
+        );
         for (const r of (page ?? []) as any[]) {
           const list = inbound.get(String(r.opportunity_id)) ?? [];
           list.push(String(r.occurred_at));
@@ -130,8 +134,11 @@ export async function getOutreachLog(orgSlug: string, filters: LogFilters): Prom
       const memberIds = ((members.data ?? []) as any[]).map((m) => String(m.user_id));
       const [threads, profiles] = await Promise.all([
         messageIds.length
-          ? inChunks<any>(messageIds.slice(0, LIMIT), (c) =>
-              db.from("messages").select("id, thread_id").eq("org_id", orgId).in("id", c),
+          ? must(
+              inChunks<any>(messageIds.slice(0, LIMIT), (c) =>
+                db.from("messages").select("id, thread_id").eq("org_id", orgId).in("id", c),
+              ),
+              "the messages",
             ).then((r) => new Map(r.data.map((m) => [String(m.id), m.thread_id as string | null])))
           : Promise.resolve(new Map<string, string | null>()),
         loadProfiles(db, [...memberIds, ...touches.map((t) => (t.actor_id ? String(t.actor_id) : ""))]),

@@ -24,6 +24,7 @@
  * conditional request when nothing changed. This folder is the only code that
  * writes kn_* (audit KN-WRITERS). Which workspace asked is never recorded.
  */
+import { optional } from "@huntloop/db/read";
 import { hash } from "../extract.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 import { enqueue } from "../queue.ts";
@@ -91,7 +92,7 @@ async function read(url: string): Promise<string | null> {
 
 /** Records `org.site_status` for a domain the record already holds; a new domain is not created for a dead end. */
 async function noteStatus(scope: OrgScope, domain: string, status: "parked" | "redirect", quote: string, url: string): Promise<void> {
-  const { data: entity } = await scope.rpc("kn_entity_for_domain", { p_domain: domain });
+  const { data: entity } = await optional<any>(scope.rpc("kn_entity_for_domain", { p_domain: domain }), "a company in the shared record");
   if (!entity) return;
   await scope.rpc("kn_record_fact", { p_entity: entity, p_attr: "org.site_status", p_value: status, p_quote: quote, p_url: url, p_licence: "public_web" });
 }
@@ -146,7 +147,7 @@ async function recordSite(scope: OrgScope, domain: string, home: Page, contact: 
   for (const page of pages) for (const id of parseIdentifiers(page.html)) if (!identifiers.has(`${id.scheme}:${id.value}`)) identifiers.set(`${id.scheme}:${id.value}`, { ...id, url: page.url });
   let ids = 0;
   for (const id of identifiers.values()) {
-    const { data } = await scope.rpc("kn_add_identifier", { p_entity: entity, p_scheme: id.scheme, p_value: id.value, p_quote: id.quote, p_url: id.url });
+    const { data } = await optional<any>(scope.rpc("kn_add_identifier", { p_entity: entity, p_scheme: id.scheme, p_value: id.value, p_quote: id.quote, p_url: id.url }), "adding an identifier");
     if (data === "added" || data === "exists") ids++;
   }
 
@@ -154,11 +155,11 @@ async function recordSite(scope: OrgScope, domain: string, home: Page, contact: 
   for (const page of pages) for (const e of parseRoleEmails(page.html, domain)) if (!emails.has(e.email)) emails.set(e.email, { quote: e.quote, url: page.url });
   let channels = 0;
   for (const [email, { quote, url }] of emails) {
-    const { data } = await scope.rpc("kn_record_channel", { p_entity: entity, p_kind: "email", p_purpose: null, p_value: email, p_quote: quote, p_url: url });
+    const { data } = await optional<any>(scope.rpc("kn_record_channel", { p_entity: entity, p_kind: "email", p_purpose: null, p_value: email, p_quote: quote, p_url: url }), "adding a contact channel");
     if (data) channels++;
   }
   if (contact && /<form\b/i.test(contact.html) && contact.url.startsWith("https://")) {
-    const { data } = await scope.rpc("kn_record_channel", { p_entity: entity, p_kind: "form", p_purpose: "general", p_value: contact.url, p_quote: visibleText(contact.html).slice(0, 120) || contact.url, p_url: contact.url });
+    const { data } = await optional<any>(scope.rpc("kn_record_channel", { p_entity: entity, p_kind: "form", p_purpose: "general", p_value: contact.url, p_quote: visibleText(contact.html).slice(0, 120) || contact.url, p_url: contact.url }), "adding a contact channel");
     if (data) channels++;
   }
 
@@ -185,7 +186,7 @@ async function noteHome(scope: OrgScope, url: string, status: number, html: stri
 export async function ingestDomain(scope: OrgScope, rawDomain: string): Promise<IngestResult> {
   const domain = normalise(rawDomain);
   const homeUrl = `https://${domain}/`;
-  const { data: stateRows } = await scope.rpc("kn_document_state", { p_url: homeUrl });
+  const { data: stateRows } = await optional<any>(scope.rpc("kn_document_state", { p_url: homeUrl }), "when a page was last read");
   const state = (Array.isArray(stateRows) ? stateRows[0] : stateRows) as { etag: string | null; last_modified: string | null } | null | undefined;
 
   let page;

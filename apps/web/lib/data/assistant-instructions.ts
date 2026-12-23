@@ -1,5 +1,5 @@
 import "server-only";
-import type { TenantClient } from "@huntloop/db";
+import { ReadFailed, type TenantClient } from "@huntloop/db";
 import { canAdmin, currentViewer } from "./membership";
 import { currentUserId, requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
@@ -28,7 +28,7 @@ export async function getAssistantInstructions(orgSlug: string): Promise<Loaded<
       const orgId = await requireOrgId(orgSlug, "getAssistantInstructions");
       const me = await currentUserId(db);
       if (!me) throw new Error("getAssistantInstructions: no session");
-      const read = await readInstructions(db, orgId, me);
+      const read = await readInstructions(db, orgId, me, true);
       return { ...read, canEditWorkspace };
     },
     () => ({ mine: "", workspace: "", canEditWorkspace }),
@@ -44,12 +44,15 @@ export async function readInstructions(
   db: TenantClient,
   orgId: string,
   userId: string,
+  /** For the form that edits them: blank would be saved over what is there. */
+  strict = false,
 ): Promise<{ mine: string; workspace: string }> {
   const { data, error } = await db
     .from("assistant_instructions")
     .select("user_id, body")
     .eq("org_id", orgId)
     .or(`user_id.is.null,user_id.eq.${userId}`);
+  if (error && strict) throw new ReadFailed("your instructions", error);
   if (error || !data) return { mine: "", workspace: "" };
   const rows = data as { user_id: string | null; body: string }[];
   return {

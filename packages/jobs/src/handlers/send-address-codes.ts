@@ -9,6 +9,7 @@
  * the address. Without email configured nothing is issued, and the request
  * waits.
  */
+import { optional } from "@huntloop/db/read";
 import { sendEmail } from "../email/resend.ts";
 import { addressCodeEmail } from "../email/templates.ts";
 import { OrgScope } from "../scope.ts";
@@ -31,7 +32,7 @@ export async function sendAddressCodes(): Promise<number> {
   for (const row of data) {
     const address = Array.isArray(row.contact_addresses) ? row.contact_addresses[0] : row.contact_addresses;
     if (!address || address.kind !== "email" || address.ownership_verified_at) continue;
-    const { data: code } = await db.rpc("contact_address_issue_code", { p_user: address.user_id, p_address: row.address_id });
+    const { data: code } = await optional<any>(db.rpc("contact_address_issue_code", { p_user: address.user_id, p_address: row.address_id }), "issuing an address code");
     if (typeof code !== "string" || !/^\d{6}$/.test(code)) continue;
     const email = addressCodeEmail({ code, address: String(address.value) });
     const result = await sendEmail({

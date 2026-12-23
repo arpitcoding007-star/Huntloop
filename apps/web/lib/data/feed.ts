@@ -1,3 +1,4 @@
+import { must, ReadFailed } from "@huntloop/db";
 import "server-only";
 import { isExchangeEnabled } from "../exchange/flag";
 import {
@@ -50,8 +51,7 @@ export async function listFeed(orgSlug: string, q: FeedQuery = {}): Promise<Load
           : query.is("archived_at", null);
         if (q.category) query = query.eq("category", q.category);
         if (q.unread) query = query.is("read_at", null);
-        const { data, error } = await query;
-        if (error) return [];
+        const { data } = await must(query, "your updates");
         return ((data ?? []) as Row[]).map((r) => ({
           id: `app:${String(r.id)}`,
           source: "app" as const,
@@ -78,8 +78,7 @@ export async function listFeed(orgSlug: string, q: FeedQuery = {}): Promise<Load
           .order("created_at", { ascending: false })
           .limit(limit);
         if (q.unread) query = query.is("read_at", null);
-        const { data, error } = await query;
-        if (error) return [];
+        const { data } = await must(query, "your updates");
         return ((data ?? []) as Row[]).map((r) => ({
           id: `exchange:${String(r.id)}`,
           source: "exchange" as const,
@@ -131,7 +130,7 @@ export async function countUnread(orgSlug: string): Promise<UnreadCounts | null>
           .eq("org_id", orgId)
           .is("read_at", null)
           .limit(200);
-        if (error) return { action: 0, other: 0 };
+        if (error) throw new ReadFailed("your updates", error);
         const rows = (data ?? []) as Row[];
         const action = rows.filter((r) => exchangePriority(String(r.kind), r.hot === true) === "action").length;
         return { action, other: rows.length - action };
@@ -162,7 +161,7 @@ export async function getMutedCategories(orgSlug: string): Promise<Loaded<Catego
         .eq("org_id", orgId)
         .eq("user_id", userId)
         .maybeSingle();
-      if (error) return [];
+      if (error) throw new ReadFailed("your notification settings", error);
       const v = (data as Row | null)?.muted_categories;
       return Array.isArray(v) ? (v.filter((c) => typeof c === "string") as Category[]) : [];
     },

@@ -1,7 +1,7 @@
 "use server";
 
+import { must, optional, type TenantClient } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
-import type { TenantClient } from "@huntloop/db";
 import { MEETING_REVIEW, MEETING_STEP, meetingReviewSummary, type MeetingWorth } from "@huntloop/db/meeting-review";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
 import {
@@ -56,13 +56,16 @@ function revalidateOpportunity(org: string, id: string) {
 }
 
 async function readOpportunity(db: TenantClient, orgId: string, id: string) {
-  const { data } = await db
-    .from("opportunities")
-    .select("id, company_id, status, priority, next_step")
-    .eq("id", id)
-    .eq("org_id", orgId)
-    .is("deleted_at", null)
-    .maybeSingle();
+  const { data } = await must(
+    db
+      .from("opportunities")
+      .select("id, company_id, status, priority, next_step")
+      .eq("id", id)
+      .eq("org_id", orgId)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    "your opportunities",
+  );
   return data as
     | { id: string; company_id: string; status: string; priority: string; next_step: string | null }
     | null;
@@ -76,25 +79,34 @@ async function advanceStage(
   to: "contacted" | "replied" | "meeting",
   from: string[],
 ): Promise<string | null> {
-  const { data } = await db
-    .from("opportunities")
-    .update({ status: to })
-    .eq("id", id)
-    .eq("org_id", orgId)
-    .in("status", from)
-    .select("id");
+  /* The activity is saved by now, so a failure is logged: said as an error,
+     it would have the person log it twice. */
+  const { data } = await optional(
+    db
+      .from("opportunities")
+      .update({ status: to })
+      .eq("id", id)
+      .eq("org_id", orgId)
+      .in("status", from)
+      .select("id"),
+    "moving the stage",
+  );
   return data && data.length > 0 ? to : null;
 }
 
 /** One outcome per opportunity and kind — the pipeline board's rule (FLOW-006). */
 async function recordOutcomeOnce(db: TenantClient, orgId: string, id: string, kind: "reply" | "meeting") {
-  const { data: already } = await db
-    .from("outcomes")
-    .select("id")
-    .eq("org_id", orgId)
-    .eq("opportunity_id", id)
-    .eq("kind", kind)
-    .limit(1);
+  /* Unread, it is inserted: 0109's unique index keeps it to one. */
+  const { data: already } = await optional(
+    db
+      .from("outcomes")
+      .select("id")
+      .eq("org_id", orgId)
+      .eq("opportunity_id", id)
+      .eq("kind", kind)
+      .limit(1),
+    "the results",
+  );
   if (!already?.length) {
     await db.from("outcomes").insert({ org_id: orgId, opportunity_id: id, kind });
   }
@@ -142,13 +154,16 @@ export async function logActivityAction(
     if (!userId) return fail("Your session expired. Sign in again.");
 
     if (value.personId) {
-      const { data: person } = await db
-        .from("people")
-        .select("id")
-        .eq("id", value.personId)
-        .eq("org_id", orgId)
-        .eq("company_id", opp.company_id)
-        .maybeSingle();
+      const { data: person } = await must(
+        db
+          .from("people")
+          .select("id")
+          .eq("id", value.personId)
+          .eq("org_id", orgId)
+          .eq("company_id", opp.company_id)
+          .maybeSingle(),
+        "this person",
+      );
       if (!person) return fail("That person is not at this company.");
     }
 

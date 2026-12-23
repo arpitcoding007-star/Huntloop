@@ -27,6 +27,7 @@
  * not enqueued twice, and ordered oldest-first so the most neglected inbox
  * goes first rather than the luckiest.
  */
+import { optional } from "@huntloop/db/read";
 import { enqueue } from "../queue.ts";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
@@ -81,13 +82,16 @@ export async function scheduleSyncs(ctx: JobContext): Promise<JobOutcome> {
      changes under a mailbox without anyone telling us. An error here (0048
      not yet applied) skips the checks rather than the syncs. */
   const checkBefore = new Date(ctx.now.getTime() - 24 * 3600_000).toISOString();
-  const { data: unchecked } = await db
-    .from("mailboxes")
-    .select("id, org_id")
-    .eq("status", "connected")
-    .is("deleted_at", null)
-    .or(`domain_checked_at.is.null,domain_checked_at.lte.${checkBefore}`)
-    .limit(MAX_PER_TICK);
+  const { data: unchecked } = await optional<any>(
+    db
+      .from("mailboxes")
+      .select("id, org_id")
+      .eq("status", "connected")
+      .is("deleted_at", null)
+      .or(`domain_checked_at.is.null,domain_checked_at.lte.${checkBefore}`)
+      .limit(MAX_PER_TICK),
+    "which mailboxes need a domain check",
+  );
   let domainChecks = 0;
   for (const mailbox of unchecked ?? []) {
     const result = await enqueue({

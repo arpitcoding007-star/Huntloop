@@ -1,3 +1,4 @@
+import { ReadFailed } from "@huntloop/db";
 import "server-only";
 import { currentUserId, requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
@@ -48,7 +49,8 @@ export async function getNotificationPreferences(
             .eq("user_id", userId)
             .maybeSingle()
         : read;
-      if (error || !data) return { ...DEFAULT_NOTIFICATIONS, assignmentEmails: before0071 ? null : true };
+      if (error) throw new ReadFailed("your notification settings", error);
+      if (!data) return { ...DEFAULT_NOTIFICATIONS, assignmentEmails: before0071 ? null : true };
       return {
         dailyDigest: Boolean(data.daily_digest),
         assignmentEmails: before0071 ? null : (data as { assignment_emails?: boolean }).assignment_emails !== false,

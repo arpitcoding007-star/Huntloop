@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { recordAudit } from "../../../../../lib/data/audit";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
@@ -148,15 +149,18 @@ export async function forgetPreferenceAction(org: string, id: string): Promise<A
     "forgetPreference",
     async ({ db, orgId }) => {
       const me = await currentUserId(db);
-      const { data: row } = await db
-        .from("memories")
-        .select("id, origin")
-        .eq("id", id)
-        .eq("org_id", orgId)
-        .eq("scope", "user")
-        .eq("scope_id", me)
-        .is("deleted_at", null)
-        .maybeSingle();
+      const { data: row } = await must(
+        db
+          .from("memories")
+          .select("id, origin")
+          .eq("id", id)
+          .eq("org_id", orgId)
+          .eq("scope", "user")
+          .eq("scope_id", me)
+          .is("deleted_at", null)
+          .maybeSingle(),
+        "your notes and preferences",
+      );
       if (!row) return fail("That preference no longer exists.");
 
       const learned = (row as { origin?: string }).origin === "learned";
@@ -200,15 +204,18 @@ export async function dismissAppliedAction(
     "dismissApplied",
     async ({ db, orgId }) => {
       const me = await currentUserId(db);
-      const { data: row } = await db
-        .from("memories")
-        .select("id, contradicts")
-        .eq("id", memoryId)
-        .eq("org_id", orgId)
-        .eq("scope", "user")
-        .eq("scope_id", me)
-        .is("deleted_at", null)
-        .maybeSingle();
+      const { data: row } = await must(
+        db
+          .from("memories")
+          .select("id, contradicts")
+          .eq("id", memoryId)
+          .eq("org_id", orgId)
+          .eq("scope", "user")
+          .eq("scope_id", me)
+          .is("deleted_at", null)
+          .maybeSingle(),
+        "your notes and preferences",
+      );
       if (!row) return fail("Only your own preferences can be switched off from here.");
 
       await db
@@ -280,26 +287,32 @@ export async function promotePreferenceAction(org: string, id: string): Promise<
       const me = await currentUserId(db);
       /* Readable only when it is the admin's own or its owner shared it —
          `memories_read` decides, so there is nothing else to check here. */
-      const { data: source } = await db
-        .from("memories")
-        .select("id, scope_id, key, content, category, applies_to, shared_at")
-        .eq("id", id)
-        .eq("org_id", orgId)
-        .eq("scope", "user")
-        .is("deleted_at", null)
-        .maybeSingle();
+      const { data: source } = await must(
+        db
+          .from("memories")
+          .select("id, scope_id, key, content, category, applies_to, shared_at")
+          .eq("id", id)
+          .eq("org_id", orgId)
+          .eq("scope", "user")
+          .is("deleted_at", null)
+          .maybeSingle(),
+        "your notes and preferences",
+      );
       if (!source) return fail("That preference isn't shared with you, or no longer exists.");
       const row = source as { scope_id: string; shared_at: string | null; key: string | null; content: string; category: string | null; applies_to: string[] };
       if (row.scope_id !== me && !row.shared_at) return fail("Its owner hasn't shared it.");
 
-      const { data: existing } = await db
-        .from("memories")
-        .select("id")
-        .eq("org_id", orgId)
-        .eq("scope", "organization")
-        .eq("promoted_from", id)
-        .is("deleted_at", null)
-        .maybeSingle();
+      const { data: existing } = await must(
+        db
+          .from("memories")
+          .select("id")
+          .eq("org_id", orgId)
+          .eq("scope", "organization")
+          .eq("promoted_from", id)
+          .is("deleted_at", null)
+          .maybeSingle(),
+        "your notes and preferences",
+      );
       if (existing) return ok(undefined, "It's already workspace policy.");
 
       const { error } = await db.from("memories").insert({

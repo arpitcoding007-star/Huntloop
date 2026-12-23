@@ -1,5 +1,5 @@
+import { must, type TenantClient } from "@huntloop/db";
 import "server-only";
-import type { TenantClient } from "@huntloop/db";
 
 /**
  * What the request path is allowed to know about the engine.
@@ -54,22 +54,26 @@ export async function enqueueScan(
   orgId: string,
   sourceId: string,
 ): Promise<boolean> {
-  const { data } = await db
-    .from("sources")
-    .select("next_scan_at")
-    .eq("id", sourceId)
-    .eq("org_id", orgId)
-    .maybeSingle();
+  const { data } = await must(
+    db
+      .from("sources")
+      .select("next_scan_at")
+      .eq("id", sourceId)
+      .eq("org_id", orgId)
+      .maybeSingle(),
+    "your sources",
+  );
 
   const alreadyDue =
     !data?.next_scan_at || new Date(String(data.next_scan_at)).getTime() <= Date.now();
 
   if (!alreadyDue) {
-    await db
+    const { error } = await db
       .from("sources")
       .update({ next_scan_at: new Date().toISOString() })
       .eq("id", sourceId)
       .eq("org_id", orgId);
+    if (error) throw new Error(`The scan could not be queued: ${error.message}`);
   }
 
   return !alreadyDue;
@@ -99,7 +103,11 @@ export async function requestRecompute(
     p_reason: reason,
   });
 
-  if (error) return null;
+  /* Null means one is already running, so a failure cannot be null too. */
+  if (error) {
+    console.error(`[engine] recompute not requested: ${error.message}`);
+    throw new Error("The rescore could not be started. Try again in a moment.");
+  }
   return data ? String(data) : null;
 }
 
@@ -130,15 +138,18 @@ export async function requestRecompute(
  * produced, which is exactly what "is anything scanning *my* sources" means.
  */
 export async function lastTickAt(db: TenantClient, orgId: string): Promise<string | null> {
-  const { data, error } = await db
-    .from("job_executions")
-    .select("created_at")
-    .eq("org_id", orgId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await must(
+    db
+      .from("job_executions")
+      .select("created_at")
+      .eq("org_id", orgId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "when Huntloop last ran",
+  );
 
-  if (error || !data) return null;
+  if (!data) return null;
   return String(data.created_at);
 }
 
@@ -192,7 +203,10 @@ export async function followActiveIcp(
   const query = await ensureDiscoveryQuery(orgId, { enabled: true, runNow: options.runNow });
   /* PANEL-105: "Hunt now" changes nothing about the profile, so there is
      nothing to rescore. Every click used to queue a rescore of everything. */
-  if (!options.runNow) await requestRecompute(db, orgId, "icp_change");
+  if (!options.runNow) {
+    /* The profile is saved by now. Logged, so the save is not reported as failed. */
+    await requestRecompute(db, orgId, "icp_change").catch(() => null);
+  }
   return query.queryId ? { searching: true } : { searching: false, reason: query.reason };
 }
 

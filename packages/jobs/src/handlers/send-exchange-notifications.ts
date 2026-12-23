@@ -17,6 +17,7 @@
  * in-app feed works; nothing is emailed. Rows older than three days (instant)
  * or seven (digest) are not emailed late — a stale alert is noise.
  */
+import { optional } from "@huntloop/db/read";
 import { isEmailConfigured, sendEmail } from "../email/resend.ts";
 import { exchangeDigestEmail, exchangeNoticeEmail } from "../email/templates.ts";
 import { exchangeUnsubscribeToken } from "../email/exchange-token.ts";
@@ -204,12 +205,15 @@ export async function sendExchangeNotifications(ctx: JobContext): Promise<JobOut
       continue;
     }
     // Claim before sending, so two ticks never send the same row.
-    const { data: claimed } = await db
-      .from("exchange_notifications")
-      .update({ email_sent_at: ctx.now.toISOString() })
-      .eq("id", row.id)
-      .is("email_sent_at", null)
-      .select("id");
+    const { data: claimed } = await optional<any>(
+      db
+        .from("exchange_notifications")
+        .update({ email_sent_at: ctx.now.toISOString() })
+        .eq("id", row.id)
+        .is("email_sent_at", null)
+        .select("id"),
+      "claiming an Exchange notice",
+    );
     if (!claimed?.length) continue;
     const l = links(row.org_id, row.user_id);
     const rendered = exchangeNoticeEmail({

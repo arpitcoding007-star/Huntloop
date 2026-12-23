@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import { isExchangeEnabled } from "../../../lib/exchange/flag";
 import { redirect } from "next/navigation";
 import { AboutYouForm } from "./AboutYouForm";
@@ -60,18 +61,21 @@ export default async function WelcomePage({
        the honest response — the form below would fail at the first write. */
     if (!auth.user) redirect("/login?next=/welcome");
 
-    const { data: profile } = await db
-      .from("profiles")
-      .select("full_name, role")
-      .eq("id", auth.user.id)
-      .maybeSingle();
+    const { data: profile } = await must(
+      db
+        .from("profiles")
+        .select("full_name, role")
+        .eq("id", auth.user.id)
+        .maybeSingle(),
+      "your profile",
+    );
 
     initialName =
       typeof profile?.full_name === "string" ? profile.full_name : "";
     initialRole = isUserRole(profile?.role) ? profile.role : null;
     /* The title column arrives with 0102; selecting it before would fail the read above. */
     if (await hasProfileDetailsSchema(db)) {
-      const { data: details } = await db.from("profiles").select("job_title").eq("id", auth.user.id).maybeSingle();
+      const { data: details } = await must(db.from("profiles").select("job_title").eq("id", auth.user.id).maybeSingle(), "your profile");
       initialTitle = typeof details?.job_title === "string" ? details.job_title : "";
     }
     /* Free-mail domains canonicalise to null (identity.ts), so a gmail address

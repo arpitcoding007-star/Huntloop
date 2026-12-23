@@ -1,4 +1,4 @@
-import type { TenantClient } from "@huntloop/db";
+import { must, type TenantClient } from "@huntloop/db";
 import type { SuppressionRow } from "@huntloop/db/contact";
 import type { EvidenceItem } from "@huntloop/ui";
 import { DEFAULT_QUIET_AFTER_BUSINESS_DAYS, parseOrgProfile } from "@huntloop/db/org-profile";
@@ -373,35 +373,44 @@ async function personasFor(db: TenantClient, orgId: string, icpId: string | null
 
 async function detailContext(db: TenantClient, orgId: string, opportunityId: string): Promise<DetailContext> {
   const [touch, thread, enrolled, org] = await Promise.all([
-    db
-      .from("activities")
-      .select("direction, channel, occurred_at")
-      .eq("org_id", orgId)
-      .eq("opportunity_id", opportunityId)
-      .in("kind", ["email_sent", "email_received", "message", "call", "meeting", "connection_request"])
-      .neq("direction", "internal")
-      .is("deleted_at", null)
-      .order("occurred_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    db
-      .from("threads")
-      .select("classification")
-      .eq("org_id", orgId)
-      .eq("opportunity_id", opportunityId)
-      .not("classification", "is", null)
-      .is("deleted_at", null)
-      .order("last_message_at", { ascending: false, nullsFirst: false })
-      .limit(1)
-      .maybeSingle(),
-    db
-      .from("enrollments")
-      .select("id", { count: "exact", head: true })
-      .eq("org_id", orgId)
-      .eq("opportunity_id", opportunityId)
-      .eq("status", "active")
-      .is("deleted_at", null),
-    db.from("organizations").select("settings").eq("id", orgId).maybeSingle(),
+    must(
+      db
+        .from("activities")
+        .select("direction, channel, occurred_at")
+        .eq("org_id", orgId)
+        .eq("opportunity_id", opportunityId)
+        .in("kind", ["email_sent", "email_received", "message", "call", "meeting", "connection_request"])
+        .neq("direction", "internal")
+        .is("deleted_at", null)
+        .order("occurred_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      "the activity",
+    ),
+    must(
+      db
+        .from("threads")
+        .select("classification")
+        .eq("org_id", orgId)
+        .eq("opportunity_id", opportunityId)
+        .not("classification", "is", null)
+        .is("deleted_at", null)
+        .order("last_message_at", { ascending: false, nullsFirst: false })
+        .limit(1)
+        .maybeSingle(),
+      "the conversation",
+    ),
+    must(
+      db
+        .from("enrollments")
+        .select("id", { count: "exact", head: true })
+        .eq("org_id", orgId)
+        .eq("opportunity_id", opportunityId)
+        .eq("status", "active")
+        .is("deleted_at", null),
+      "the sequence",
+    ),
+    must(db.from("organizations").select("settings").eq("id", orgId).maybeSingle(), "this workspace"),
   ]);
 
   const t = touch.data as { direction: string; channel: string; occurred_at: string } | null;

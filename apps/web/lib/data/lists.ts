@@ -1,5 +1,5 @@
+import { must, type TenantClient } from "@huntloop/db";
 import "server-only";
-import type { TenantClient } from "@huntloop/db";
 import { currentUserId, requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 
@@ -67,11 +67,14 @@ export async function readPeopleLists(db: TenantClient, orgId: string): Promise<
      cross the wire. A count that fails reads as zero rather than failing the page. */
   const counts = await Promise.all(
     lists.map(async (l) => {
-      const { count } = await db
-        .from("list_members")
-        .select("list_id", { count: "exact", head: true })
-        .eq("org_id", orgId)
-        .eq("list_id", l.id);
+      const { count } = await must(
+        db
+          .from("list_members")
+          .select("list_id", { count: "exact", head: true })
+          .eq("org_id", orgId)
+          .eq("list_id", l.id),
+        "the list",
+      );
       return count ?? 0;
     }),
   );

@@ -9,11 +9,12 @@
 import { OrgScope, setAdminClientForTests } from "../../src/scope.ts";
 import { enrichPerson } from "../../src/handlers/enrich-person.ts";
 import { learnPreferencesJob } from "../../src/handlers/learn-preferences.ts";
-import { advanceOne } from "../../src/handlers/advance-enrollments.ts";
+import { advanceEnrollments, advanceOne } from "../../src/handlers/advance-enrollments.ts";
+import { syncMailbox } from "../../src/handlers/sync-mailbox.ts";
 import { sendMessage } from "../../src/handlers/send-message.ts";
 import { resetRegistryForTests } from "../../../providers/src/registry.ts";
 import { expect, expectThrows, fakeClient, ORG_A } from "./harness.ts";
-import { deferred, sendable, sendContext, waited } from "./fixtures.ts";
+import { connectedMailbox, deferred, incoming, liveEnrollment, sendable, sendContext, syncContext, THREAD_ID, waited } from "./fixtures.ts";
 
 const down = { data: null, error: { message: "connection reset", code: "08006" } };
 
@@ -123,4 +124,86 @@ console.log("\nA safety check the database did not answer");
     .find(Boolean);
   expect("for minutes, not until tomorrow", Date.parse(String(until)) - Date.now() < 20 * 60_000, until);
   setAdminClientForTests(null);
+}
+
+console.log("\nWhat a sequence does when it cannot read what it needs");
+const enrollment = {
+  data: {
+    id: "e", status: "active", campaign_id: "c", opportunity_id: "o", current_step: 0, mailbox_id: "m",
+    campaigns: { id: "c", name: "C", status: "active", autonomy_level: 0, product_id: null },
+    opportunities: { id: "o", company_id: "co", primary_person_id: "p1", outreach_angle: null, status: "qualified" },
+  },
+  error: null,
+};
+const emailStep = { data: { id: "s", position: 1, kind: "email", delay_hours: 0, template: { mode: "template", subject: "Hi", body: "Hello {{company}}" } }, error: null };
+const sequence = (responses: Record<string, unknown>) => {
+  const w = fakeClient({
+    "select:enrollments": enrollment,
+    "rpc:due_enrollments_fair": { data: [{ id: "e", org_id: ORG_A }], error: null },
+    "select:sequence_steps": emailStep,
+    "select:people": {
+      data: [{ id: "p1", first_name: "Dana", last_name: "O", title: null, is_decision_maker: true, contact_points: [{ kind: "email", value: "dana@acme.test", verification_status: "deliverable" }] }],
+      error: null,
+    },
+    "select:companies": { data: { name: "Acme" }, error: null },
+    "insert:messages": { data: { id: "new" }, error: null },
+    "rpc:is_suppressed": { data: false, error: null },
+    ...responses,
+  });
+  setAdminClientForTests(w.client);
+  const set = () => w.calls.filter((c) => c.table === "enrollments" && c.verb === "update").map((c) => (c.payload as { status?: string }).status);
+  return { ...w, set, drafted: () => w.calls.some((c) => c.table === "messages" && c.verb === "insert") };
+};
+{
+  const w = sequence({ "select:sequence_steps": down });
+  await expectThrows("a next step that cannot be read is not the end of the sequence", () => advanceOne(new OrgScope(ORG_A, w.client), "e"), /next step/);
+  expect("so nothing marks it finished", !w.set().includes("stopped"), w.set());
+}
+{
+  const w = sequence({ "select:companies": down });
+  await expectThrows("nobody is written to as “this company”", () => advanceOne(new OrgScope(ORG_A, w.client), "e"), /this company/);
+  expect("the draft waits for the name", !w.drafted());
+}
+{
+  const w = sequence({ "select:sequence_steps": down });
+  const result = (await advanceEnrollments({
+    scope: new OrgScope(ORG_A, w.client),
+    payload: {},
+    job: { id: "j", org_id: null, job_name: "advance_enrollments" } as never,
+    now: new Date(),
+  })) as { ok: boolean; result?: { waited?: number; problems?: string[] } };
+  expect("the sweep leaves it due and says why", result.result?.waited === 1 && /couldn’t read/.test(String(result.result?.problems)), JSON.stringify(result));
+  expect("rather than parking it until a person notices", !w.set().includes("parked"), w.set());
+}
+setAdminClientForTests(null);
+
+console.log("\nWhat sending does when it cannot read what it needs");
+for (const [name, message, table, columns, what] of [
+  ["a campaign's level: unapproved mail is not taken for approved", { enrollment_id: "en", approved_by: null }, "enrollments", /^campaigns\(autonomy_level\)$/, /campaign/],
+  ["the domain checks: a failing domain is not taken for a sound one", { enrollment_id: "en" }, "mailboxes", /domain_status/, /domain/],
+] as const) {
+  const seen: Record<string, unknown> = {};
+  const probe = sendContext(sendable(message), {
+    [`select:${table}`]: async (r: { payload?: unknown }) => {
+      if (columns.test(String(r.payload))) {
+        seen.asked = true;
+        return down;
+      }
+      return table === "mailboxes" ? { data: connectedMailbox(), error: null } : liveEnrollment();
+    },
+  });
+  await expectThrows(name, () => sendMessage(probe.ctx), what);
+  expect("and nothing is sent or counted against the day", seen.asked === true && !probe.calls.some((c) => c.table === "claim_mailbox_send"));
+  setAdminClientForTests(null);
+}
+
+console.log("\nWhat an arriving reply does when its conversation cannot be read");
+for (const [name, threads] of [
+  ["a reply that cannot be matched is not filed as somebody's other mail", down],
+  ["a reply whose opportunity cannot be read is not stored and forgotten", (r: { payload?: unknown }) => (r.payload === "opportunity_id" ? down : { data: { id: THREAD_ID }, error: null })],
+] as const) {
+  const { ctx, calls, restore } = syncContext([incoming({ providerThreadId: "t-1" })], { "select:threads": threads });
+  await expectThrows(name, () => syncMailbox(ctx), /conversation/);
+  restore();
+  expect("it is left for the next sync, with the sequence's fate undecided", !calls.some((c) => c.verb === "insert" && c.table === "messages") && !calls.some((c) => c.table === "mailboxes" && c.verb === "update"), calls.map((c) => `${c.verb}:${c.table}`));
 }

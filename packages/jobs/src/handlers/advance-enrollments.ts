@@ -30,6 +30,7 @@
  * enrollment that keeps drafting messages nobody will send is a bill and a
  * queue of drafts a person has to dismiss.
  */
+import { must, ReadFailed } from "@huntloop/db/read";
 import {
   competitorMayBeNamed,
   personalizeMessage,
@@ -118,6 +119,13 @@ export async function advanceEnrollments(ctx: JobContext): Promise<JobOutcome> {
       else if (outcome === "stopped") stopped++;
       else waited++;
     } catch (e) {
+      /* A read that did not answer says nothing about this sequence. It stays
+         due and is asked again next run; parked, it would wait for a person. */
+      if (e instanceof ReadFailed) {
+        waited++;
+        problems.push(`${row.id}: ${e.message}`);
+        continue;
+      }
       /* One enrollment failing is not the sweep failing. It is parked with the
          reason on the row, which is where the person looking at that campaign
          will find it — an error only in the job log is invisible from the
@@ -144,15 +152,18 @@ type Outcome = "drafted" | "queued" | "stopped" | "waited";
 
 /** Exported for `verify-jobs.ts`; the sweep above is the only production caller. */
 export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise<Outcome> {
-  const { data: enrollment } = await scope
-    .select(
-      "enrollments",
-      `id, status, campaign_id, opportunity_id, current_step, mailbox_id, created_at,
-       campaigns!inner(id, name, status, autonomy_level, product_id),
-       opportunities!inner(id, origin, company_id, primary_person_id, contacts_sought_at, outreach_angle, status, priority, owner_id, deleted_at, companies(origin))`,
-    )
-    .eq("id", enrollmentId)
-    .maybeSingle();
+  const { data: enrollment } = await must<any>(
+    scope
+      .select(
+        "enrollments",
+        `id, status, campaign_id, opportunity_id, current_step, mailbox_id, created_at,
+         campaigns!inner(id, name, status, autonomy_level, product_id),
+         opportunities!inner(id, origin, company_id, primary_person_id, contacts_sought_at, outreach_angle, status, priority, owner_id, deleted_at, companies(origin))`,
+      )
+      .eq("id", enrollmentId)
+      .maybeSingle(),
+    "this sequence",
+  );
 
   if (!enrollment) return "stopped";
   /* The sweep read its list before this one's turn came. A person may have
@@ -199,13 +210,16 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
      reads as not listening. A "lost" elsewhere does not stop this one: no to
      one product is not no to all. */
   if (opportunity?.company_id) {
-    const { data: answered } = await scope
-      .select("opportunities", "id, status")
-      .eq("company_id", String(opportunity.company_id))
-      .neq("id", String(opportunity.id))
-      .in("status", ["replied", "meeting", "proposal", "won"])
-      .is("deleted_at", null)
-      .limit(1);
+    const { data: answered } = await must<any>(
+      scope
+        .select("opportunities", "id, status")
+        .eq("company_id", String(opportunity.company_id))
+        .neq("id", String(opportunity.id))
+        .in("status", ["replied", "meeting", "proposal", "won"])
+        .is("deleted_at", null)
+        .limit(1),
+      "this company’s other opportunities",
+    );
     if (Array.isArray(answered) ? answered.length > 0 : Boolean(answered)) {
       await stop(scope, enrollmentId, "Someone else at this company replied, so sequences into the company stop while that conversation is open.");
       return "stopped";
@@ -231,16 +245,19 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
        active, so the last step must have left before the sequence counts as
        finished. An approved message still waiting (business hours, the daily
        cap) holds the enrollment open. */
-    const { data: pending } = await scope
-      .select("messages", "id")
-      .eq("enrollment_id", enrollmentId)
-      .eq("direction", "outbound")
-      .not("scheduled_at", "is", null)
-      .is("sent_at", null)
-      .is("error", null)
-      .is("deleted_at", null)
-      .limit(1)
-      .maybeSingle();
+    const { data: pending } = await must<any>(
+      scope
+        .select("messages", "id")
+        .eq("enrollment_id", enrollmentId)
+        .eq("direction", "outbound")
+        .not("scheduled_at", "is", null)
+        .is("sent_at", null)
+        .is("error", null)
+        .is("deleted_at", null)
+        .limit(1)
+        .maybeSingle(),
+      "the messages still to send",
+    );
     if (pending) {
       await scope
         .update("enrollments", { next_action_at: new Date(Date.now() + APPROVAL_RECHECK_MS).toISOString() })
@@ -296,15 +313,18 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
      unapproved, unsent draft holds here and looks again in a day. A draft a
      person rejected is soft-deleted and parks the enrollment from the Inbox,
      so it never reaches this check. */
-  const { data: awaiting } = await scope
-    .select("messages", "id")
-    .eq("enrollment_id", enrollmentId)
-    .eq("direction", "outbound")
-    .is("scheduled_at", null)
-    .is("sent_at", null)
-    .is("deleted_at", null)
-    .limit(1)
-    .maybeSingle();
+  const { data: awaiting } = await must<any>(
+    scope
+      .select("messages", "id")
+      .eq("enrollment_id", enrollmentId)
+      .eq("direction", "outbound")
+      .is("scheduled_at", null)
+      .is("sent_at", null)
+      .is("deleted_at", null)
+      .limit(1)
+      .maybeSingle(),
+    "the drafts waiting for approval",
+  );
   if (awaiting) {
     await scope
       .update("enrollments", {
@@ -323,7 +343,7 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
 
   /* Before the opening, and before paying to find a contact: does the
      customer's own CRM already have this company as a customer or in a deal? */
-  const { data: written } = await scope.select("messages", "id").eq("enrollment_id", enrollmentId).limit(1).maybeSingle();
+  const { data: written } = await must<any>(scope.select("messages", "id").eq("enrollment_id", enrollmentId).limit(1).maybeSingle(), "this sequence’s messages");
   if (!written && opportunity?.company_id) {
     const standing = await checkCrmStanding(scope, {
       enrolledAt: enrollment.created_at ? String(enrollment.created_at) : null,
@@ -383,7 +403,7 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
     p_org: scope.orgId,
     p_email: recipient.email,
   });
-  if (suppressedError) throw new Error(`The do-not-contact list could not be read: ${suppressedError.message}`);
+  if (suppressedError) throw new ReadFailed("the do-not-contact list", suppressedError);
   if (suppressed === true) {
     await stop(scope, enrollmentId, `${recipient.email} is on this organisation's suppression list.`);
     return "stopped";
@@ -395,13 +415,16 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
      due again. Its message is reused rather than drafted twice — and found
      before the model call, so a retry does not pay for a draft it discards.
      0035 makes a second message for the step impossible either way. */
-  const { data: existing } = await scope
-    .select("messages", "id")
-    .eq("enrollment_id", enrollmentId)
-    .eq("step_id", step.id)
-    .eq("direction", "outbound")
-    .is("deleted_at", null)
-    .maybeSingle();
+  const { data: existing } = await must<any>(
+    scope
+      .select("messages", "id")
+      .eq("enrollment_id", enrollmentId)
+      .eq("step_id", step.id)
+      .eq("direction", "outbound")
+      .is("deleted_at", null)
+      .maybeSingle(),
+    "this step’s draft",
+  );
   if (existing) {
     return advanceStep(scope, enrollmentId, step, mailboxId, autonomous, String(existing.id));
   }
@@ -529,17 +552,20 @@ async function nextStep(
   campaignId: string,
   position: number,
 ): Promise<Step | null> {
-  const { data } = await scope
-    .select(
-      "sequence_steps",
-      "id, position, kind, delay_hours, template, conditions, sequences!inner(campaign_id)",
-    )
-    .eq("sequences.campaign_id", campaignId)
-    .gte("position", position)
-    .is("deleted_at", null)
-    .order("position", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await must<any>(
+    scope
+      .select(
+        "sequence_steps",
+        "id, position, kind, delay_hours, template, conditions, sequences!inner(campaign_id)",
+      )
+      .eq("sequences.campaign_id", campaignId)
+      .gte("position", position)
+      .is("deleted_at", null)
+      .order("position", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+    "the sequence’s next step",
+  );
 
   if (!data) return null;
   const template = readStepTemplate(data.template);
@@ -577,13 +603,16 @@ async function resolveRecipient(
   personId: string | null | undefined,
   requireVerified = false,
 ): Promise<Recipient | null> {
-  const { data: people } = await scope
-    .select(
-      "people",
-      "id, first_name, last_name, title, is_decision_maker, contact_points(kind, value, verification_status)",
-    )
-    .eq("company_id", companyId)
-    .is("deleted_at", null);
+  const { data: people } = await must<any>(
+    scope
+      .select(
+        "people",
+        "id, first_name, last_name, title, is_decision_maker, contact_points(kind, value, verification_status)",
+      )
+      .eq("company_id", companyId)
+      .is("deleted_at", null),
+    "the people at this company",
+  );
 
   /* One annotated boundary, as in `pickMailbox` — the rows arrive untyped from
      PostgREST, and naming their shape once is what lets the chain below infer. */
@@ -658,10 +687,13 @@ async function draftMessage(
     redraftNote?: string | null;
   },
 ): Promise<Draft> {
-  const { data: company } = await scope
-    .select("companies", "name, industry, region, country, description")
-    .eq("id", input.opportunity.company_id)
-    .maybeSingle();
+  const { data: company } = await must<any>(
+    scope
+      .select("companies", "name, industry, region, country, description")
+      .eq("id", input.opportunity.company_id)
+      .maybeSingle(),
+    "this company",
+  );
 
   const companyName = String(company?.name ?? "this company");
   const fromTemplate = (): Draft => writeFromTemplate(input.step.template, (company ?? {}) as Record<string, unknown>, companyName, input.recipient);
@@ -766,14 +798,17 @@ export function writeFromTemplate(
 }
 
 async function loadEvidence(scope: OrgScope, opportunityId: string): Promise<MessageEvidence[]> {
-  const { data } = await scope
-    .select("evidence", "id, claim, kind, source_url, event_date, field")
-    .eq("subject_type", "opportunity")
-    .eq("subject_id", opportunityId)
-    .is("deleted_at", null)
-    .is("superseded_by", null)
-    .order("event_date", { ascending: false, nullsFirst: false })
-    .limit(MAX_EVIDENCE + CRM_FIELDS);
+  const { data } = await must<any>(
+    scope
+      .select("evidence", "id, claim, kind, source_url, event_date, field")
+      .eq("subject_type", "opportunity")
+      .eq("subject_id", opportunityId)
+      .is("deleted_at", null)
+      .is("superseded_by", null)
+      .order("event_date", { ascending: false, nullsFirst: false })
+      .limit(MAX_EVIDENCE + CRM_FIELDS),
+    "the evidence",
+  );
 
   /* What the customer's own CRM says ("this deal is closed lost") is for the
      seller. It is never material for an email to the prospect. */
@@ -802,25 +837,31 @@ export async function loadCompanySignals(scope: OrgScope, companyId: string): Pr
   if (!companyId || companyId === "undefined" || companyId === "null") return [];
   const since = new Date(Date.now() - SIGNAL_RECENT_DAYS * 86_400_000).toISOString();
 
-  const { data: hiring } = await scope
-    .select("evidence", "id, claim, kind, source_url, event_date")
-    .eq("subject_type", "company")
-    .eq("subject_id", companyId)
-    .like("field", "hiring_signal%")
-    .gte("event_date", since)
-    .is("deleted_at", null)
-    .is("superseded_by", null)
-    .order("event_date", { ascending: false })
-    .limit(MAX_COMPANY_SIGNALS);
+  const { data: hiring } = await must<any>(
+    scope
+      .select("evidence", "id, claim, kind, source_url, event_date")
+      .eq("subject_type", "company")
+      .eq("subject_id", companyId)
+      .like("field", "hiring_signal%")
+      .gte("event_date", since)
+      .is("deleted_at", null)
+      .is("superseded_by", null)
+      .order("event_date", { ascending: false })
+      .limit(MAX_COMPANY_SIGNALS),
+    "the evidence",
+  );
 
-  const { data: site } = await scope
-    .select("evidence", "id, claim, kind, source_url, event_date")
-    .eq("subject_type", "company")
-    .eq("subject_id", companyId)
-    .like("field", "site:%")
-    .is("deleted_at", null)
-    .is("superseded_by", null)
-    .limit(MAX_COMPANY_SIGNALS);
+  const { data: site } = await must<any>(
+    scope
+      .select("evidence", "id, claim, kind, source_url, event_date")
+      .eq("subject_type", "company")
+      .eq("subject_id", companyId)
+      .like("field", "site:%")
+      .is("deleted_at", null)
+      .is("superseded_by", null)
+      .limit(MAX_COMPANY_SIGNALS),
+    "the evidence",
+  );
 
   return [...rowsOf(hiring), ...rowsOf(site)].slice(0, MAX_COMPANY_SIGNALS * 2).map((row) => ({
     id: String(row.id),
@@ -843,14 +884,17 @@ async function loadCompetitors(
   scope: OrgScope,
   companyId: string,
 ): Promise<{ list: MessageCompetitor[]; evidence: MessageEvidence[] }> {
-  const { data } = await scope
-    .select(
-      "company_competitor_signals",
-      "relationship, evidence_id, competitors!inner(name, tier, status, our_advantage, deleted_at), " +
-        "evidence(id, claim, kind, source_url, event_date)",
-    )
-    .eq("company_id", companyId)
-    .limit(20);
+  const { data } = await must<any>(
+    scope
+      .select(
+        "company_competitor_signals",
+        "relationship, evidence_id, competitors!inner(name, tier, status, our_advantage, deleted_at), " +
+          "evidence(id, claim, kind, source_url, event_date)",
+      )
+      .eq("company_id", companyId)
+      .limit(20),
+    "which competitors this company uses",
+  );
 
   const list: MessageCompetitor[] = [];
   const evidence: MessageEvidence[] = [];
@@ -968,7 +1012,7 @@ async function readRedraftNote(scope: OrgScope, enrollmentId: string): Promise<s
 /** Who an email goes out as: the opportunity's owner, or a sole member. */
 async function senderOf(scope: OrgScope, ownerId: string | null): Promise<string | null> {
   if (ownerId) return String(ownerId);
-  const { data } = await scope.select("memberships", "user_id").limit(2);
+  const { data } = await must<any>(scope.select("memberships", "user_id").limit(2), "who is in this workspace");
   const rows = (data ?? []) as { user_id: string }[];
   return rows.length === 1 ? String(rows[0]!.user_id) : null;
 }
@@ -998,13 +1042,16 @@ async function senderProfile(userId: string | null): Promise<SenderProfile | nul
 /** The newest live trigger at the company, for a fresh-evidence condition. */
 async function newestSignalAt(scope: OrgScope, companyId: string | null): Promise<string | null> {
   if (!companyId) return null;
-  const { data } = await scope
-    .select("company_triggers", "event_date")
-    .eq("company_id", companyId)
-    .is("deleted_at", null)
-    .order("event_date", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await must<any>(
+    scope
+      .select("company_triggers", "event_date")
+      .eq("company_id", companyId)
+      .is("deleted_at", null)
+      .order("event_date", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "this company’s news",
+  );
   return data ? String((data as { event_date: string }).event_date) : null;
 }
 

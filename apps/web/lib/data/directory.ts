@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { recordAudit } from "./audit";
 import { resolveDataSource } from "./source";
@@ -176,22 +177,28 @@ export async function listPendingJoinRequests(
   if (!db) return [];
   if (!(await hasOnboardingSchema(db))) return [];
 
-  const { data: org } = await db
-    .from("organizations")
-    .select("id")
-    .eq("slug", orgSlug)
-    .maybeSingle();
+  const { data: org } = await must(
+    db
+      .from("organizations")
+      .select("id")
+      .eq("slug", orgSlug)
+      .maybeSingle(),
+    "this workspace",
+  );
 
   if (!org) return [];
 
-  const { data, error } = await db
-    .from("join_requests")
-    .select("id, email, created_at")
-    .eq("org_id", (org as { id: string }).id)
-    .eq("status", "pending")
-    .order("created_at", { ascending: true });
+  const { data } = await must(
+    db
+      .from("join_requests")
+      .select("id, email, created_at")
+      .eq("org_id", (org as { id: string }).id)
+      .eq("status", "pending")
+      .order("created_at", { ascending: true }),
+    "who asked to join",
+  );
 
-  if (error || !data) return [];
+  if (!data) return [];
 
   return (data as { id: string; email: string; created_at: string }[]).map((row) => ({
     id: String(row.id),

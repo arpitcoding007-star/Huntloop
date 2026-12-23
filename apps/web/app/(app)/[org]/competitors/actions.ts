@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import type { CompetitorSummaryNarrative, PerformanceFact } from "@huntloop/ai";
 import { canonicalizeDomain } from "@huntloop/db/identity";
@@ -168,13 +169,16 @@ export async function requestCompetitorResearchAction(
   if (!canSpend(viewer)) return fail("Your role is read-only, so you cannot start research.");
 
   return mutate(org, "requestCompetitorResearch", async ({ db, orgId }) => {
-    const { data: row } = await db
-      .from("competitors")
-      .select("id, domain, status")
-      .eq("id", parsed.value)
-      .eq("org_id", orgId)
-      .is("deleted_at", null)
-      .maybeSingle();
+    const { data: row } = await must(
+      db
+        .from("competitors")
+        .select("id, domain, status")
+        .eq("id", parsed.value)
+        .eq("org_id", orgId)
+        .is("deleted_at", null)
+        .maybeSingle(),
+      "your competitors",
+    );
     if (!row) return fail("That competitor is no longer on your list.");
     if (row.status === "dismissed") return fail("That competitor is dismissed. Restore it first.");
     if (!row.domain) return fail("Add their website first. Research reads their own site.");

@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { engineReadiness } from "../../../../lib/data/engine";
@@ -108,25 +109,31 @@ export async function mergeThemeAction(
   if (from.value === into.value) return fail("Choose a different theme to merge into.");
 
   return mutate(org, "mergeTheme", async ({ db, orgId }) => {
-    const { data: target } = await db
-      .from("demand_themes")
-      .select("id, title")
-      .eq("id", into.value)
-      .eq("org_id", orgId)
-      .not("status", "in", "(rejected,merged)")
-      .maybeSingle();
+    const { data: target } = await must(
+      db
+        .from("demand_themes")
+        .select("id, title")
+        .eq("id", into.value)
+        .eq("org_id", orgId)
+        .not("status", "in", "(rejected,merged)")
+        .maybeSingle(),
+      "the themes",
+    );
     if (!target) return fail("That theme is not one you can merge into.");
 
     /* ML-57: the theme being folded in must still be live. Merged already (in
        another tab), its statements have gone and the second merge only
        repointed it; dismissed, its statements were released on purpose. */
-    const { data: source } = await db
-      .from("demand_themes")
-      .select("id")
-      .eq("id", from.value)
-      .eq("org_id", orgId)
-      .not("status", "in", "(rejected,merged)")
-      .maybeSingle();
+    const { data: source } = await must(
+      db
+        .from("demand_themes")
+        .select("id")
+        .eq("id", from.value)
+        .eq("org_id", orgId)
+        .not("status", "in", "(rejected,merged)")
+        .maybeSingle(),
+      "the themes",
+    );
     if (!source) return fail("That theme was already merged or dismissed. Reload to see where its statements went.");
 
     const { error: moveError } = await db

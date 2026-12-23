@@ -21,6 +21,7 @@
  * recorded against its own row and the loop continues, because the alternative
  * is one poisoned payload stopping every other org's work.
  */
+import { optional } from "@huntloop/db/read";
 import type { AdminClient } from "@huntloop/db/admin";
 import { withAiDeadline } from "@huntloop/ai";
 import { OrgScope, adminClient } from "./scope.ts";
@@ -414,13 +415,17 @@ export async function sweep(db: AdminClient = adminClient()): Promise<void> {
        twelve "hourly" runs an hour. A row with this period's key in any
        status means the period's run has happened. */
     if (periodic) {
-      const { data } = await db
-        .from("job_executions")
-        .select("id")
-        .eq("job_name", name)
-        .eq("idempotency_key", key)
-        .limit(1);
-      if (Array.isArray(data) && data.length > 0) continue;
+      const { data, error } = await optional<any>(
+        db
+          .from("job_executions")
+          .select("id")
+          .eq("job_name", name)
+          .eq("idempotency_key", key)
+          .limit(1),
+        "whether this period’s run happened",
+      );
+      /* Unread, it may have run already: the next tick asks again. */
+      if (error || (Array.isArray(data) && data.length > 0)) continue;
     }
 
     await enqueue({ orgId: null, name, idempotencyKey: key, maxAttempts: 1 }, db);

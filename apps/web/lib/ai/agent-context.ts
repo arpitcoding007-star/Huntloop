@@ -1,6 +1,6 @@
+import { must, ReadFailed, type TenantClient } from "@huntloop/db";
 import "server-only";
 import type { AgentContext, QualificationEvidence, RunMemory } from "@huntloop/ai";
-import type { TenantClient } from "@huntloop/db";
 import { aiContextFor, recordOnly } from "./memory";
 
 /**
@@ -34,33 +34,42 @@ export async function loadAgentContext(
   const deal = await dealPlacement(db, input.orgId, input.opportunityId);
 
   const [activity, thread, signals, memory] = await Promise.all([
-    db
-      .from("activities")
-      .select("summary, occurred_at, direction, channel")
-      .eq("org_id", input.orgId)
-      .eq("opportunity_id", input.opportunityId)
-      .is("deleted_at", null)
-      .order("occurred_at", { ascending: false })
-      .limit(ACTIVITY_LINES),
-    db
-      .from("threads")
-      .select("classification")
-      .eq("org_id", input.orgId)
-      .eq("opportunity_id", input.opportunityId)
-      .not("classification", "is", null)
-      .is("deleted_at", null)
-      .order("last_message_at", { ascending: false, nullsFirst: false })
-      .limit(1)
-      .maybeSingle(),
-    db
-      .from("company_competitor_signals")
-      .select(
-        "relationship, evidence_id, competitors!inner(name, tier, status, our_advantage, their_advantage, deleted_at), " +
-          "evidence(id, claim, kind, confidence, source_url, excerpt)",
-      )
-      .eq("org_id", input.orgId)
-      .eq("company_id", input.companyId)
-      .limit(20),
+    must(
+      db
+        .from("activities")
+        .select("summary, occurred_at, direction, channel")
+        .eq("org_id", input.orgId)
+        .eq("opportunity_id", input.opportunityId)
+        .is("deleted_at", null)
+        .order("occurred_at", { ascending: false })
+        .limit(ACTIVITY_LINES),
+      "the activity",
+    ),
+    must(
+      db
+        .from("threads")
+        .select("classification")
+        .eq("org_id", input.orgId)
+        .eq("opportunity_id", input.opportunityId)
+        .not("classification", "is", null)
+        .is("deleted_at", null)
+        .order("last_message_at", { ascending: false, nullsFirst: false })
+        .limit(1)
+        .maybeSingle(),
+      "the conversation",
+    ),
+    must(
+      db
+        .from("company_competitor_signals")
+        .select(
+          "relationship, evidence_id, competitors!inner(name, tier, status, our_advantage, their_advantage, deleted_at), " +
+            "evidence(id, claim, kind, confidence, source_url, excerpt)",
+        )
+        .eq("org_id", input.orgId)
+        .eq("company_id", input.companyId)
+        .limit(20),
+      "which companies use a competitor",
+    ),
     aiContextFor(db, {
       orgId: input.orgId,
       userId: input.userId,
@@ -129,7 +138,8 @@ async function dealPlacement(
   const read = (columns: string) => db.from("opportunities").select(columns).eq("org_id", orgId).eq("id", opportunityId).maybeSingle();
   let { data, error } = await read("project_id, icps(product_id, products(name, audience, positioning, ai_notes))");
   if (error) ({ data, error } = await read("icps(product_id, products(name))"));
-  if (error || !data) return { projectId: null, productId: null, profile: [] };
+  if (error) throw new ReadFailed("this opportunity", error);
+  if (!data) return { projectId: null, productId: null, profile: [] };
   type Product = { name?: unknown; audience?: unknown; positioning?: unknown; ai_notes?: unknown };
   type Icp = { product_id?: string | null; products?: Product | Product[] | null };
   const row = data as unknown as { project_id?: string | null; icps?: Icp | Icp[] | null };

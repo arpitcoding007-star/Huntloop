@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { readMeetingReview } from "@huntloop/db/meeting-review";
 import { NOW as FIXTURE_NOW, OPPORTUNITIES } from "../fixtures/opportunities";
@@ -81,15 +82,18 @@ export async function getMatches(orgSlug: string): Promise<Loaded<Matches>> {
           .order("priority", { ascending: true })
           .order("first_seen_at", { ascending: false })
           .limit(READ_LIMIT),
-        db
-          .from("activities")
-          .select("opportunity_id, payload, occurred_at, companies(industry)")
-          .eq("org_id", orgId)
-          .eq("kind", "note")
-          .not("payload->meeting_review", "is", null)
-          .is("deleted_at", null)
-          .order("occurred_at", { ascending: false })
-          .limit(500),
+        must(
+          db
+            .from("activities")
+            .select("opportunity_id, payload, occurred_at, companies(industry)")
+            .eq("org_id", orgId)
+            .eq("kind", "note")
+            .not("payload->meeting_review", "is", null)
+            .is("deleted_at", null)
+            .order("occurred_at", { ascending: false })
+            .limit(500),
+          "the activity",
+        ),
       ]);
       if (opportunities.error) throw new Error(`getMatches: ${opportunities.error.message}`);
 

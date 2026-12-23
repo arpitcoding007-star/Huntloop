@@ -8,7 +8,7 @@ import { OrgShell } from "./OrgShell";
 import { SetupCard } from "./SetupCard";
 import { PageTransition } from "./_phone/PageTransition";
 import { getOnboardingState } from "../../../lib/data/onboarding";
-import { getProjectState } from "../../../lib/data/projects";
+import { getProjectState, NO_PROJECTS } from "../../../lib/data/projects";
 
 /**
  * Resolves `params` (async in Next 15) and enforces membership of the org in
@@ -60,9 +60,11 @@ export default async function OrgLayout({
      list, which cannot cross the boundary as props). Independent of the
      setup state, so the two load together (PERF-001). */
   const [onboarding, chrome, projectState] = await Promise.all([
-    getOnboardingState(org),
+    /* A failed read here costs the setup card or the project switcher, never
+       the menu. The page inside asks for itself, and says so if it can't. */
+    getOnboardingState(org).catch(() => null),
     getShellChrome(org),
-    getProjectState(org),
+    getProjectState(org).catch(() => NO_PROJECTS),
   ]);
 
   return (

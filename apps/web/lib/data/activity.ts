@@ -1,5 +1,5 @@
+import { must, type TenantClient } from "@huntloop/db";
 import "server-only";
-import type { TenantClient } from "@huntloop/db";
 import type { ActivityChannel, ActivityDirection, ActivityKind } from "@huntloop/db/activity";
 import { NOW as FIXTURE_NOW, findOpportunity } from "../fixtures/opportunities";
 import { requestUserId, requireOrgId } from "./org";
@@ -100,14 +100,17 @@ export async function getTimeline(
 
       const [{ data, error }, started] = await Promise.all([
         query,
-        db
-          .from("activities")
-          .select("created_at")
-          .eq("org_id", orgId)
-          .eq("origin", "trigger")
-          .order("created_at", { ascending: true })
-          .limit(1)
-          .maybeSingle(),
+        must(
+          db
+            .from("activities")
+            .select("created_at")
+            .eq("org_id", orgId)
+            .eq("origin", "trigger")
+            .order("created_at", { ascending: true })
+            .limit(1)
+            .maybeSingle(),
+          "the activity",
+        ),
       ]);
       if (error) throw new Error(`getTimeline: ${error.message}`);
 
@@ -119,12 +122,10 @@ export async function getTimeline(
         .map((r) => String(r.ref_id));
       const [messages, profiles, competitors] = await Promise.all([
         messageIds.length
-          ? db
-              .from("messages")
-              .select("id, subject, thread_id")
-              .eq("org_id", orgId)
-              .in("id", messageIds)
-              .then((r) => new Map((r.data ?? []).map((m) => [String(m.id), m])))
+          ? must(
+              db.from("messages").select("id, subject, thread_id").eq("org_id", orgId).in("id", messageIds),
+              "the messages",
+            ).then((r) => new Map((r.data ?? []).map((m) => [String(m.id), m])))
           : Promise.resolve(new Map<string, Record<string, unknown>>()),
         loadProfiles(
           db,
@@ -180,7 +181,7 @@ async function competitorNames(
     .map((r) => (r.payload as Record<string, unknown> | null)?.competitorId)
     .filter((v): v is string => typeof v === "string");
   if (ids.length === 0) return new Map();
-  const { data } = await db.from("competitors").select("id, name").eq("org_id", orgId).in("id", ids);
+  const { data } = await must(db.from("competitors").select("id, name").eq("org_id", orgId).in("id", ids), "your competitors");
   return new Map((data ?? []).map((c) => [String(c.id), String(c.name)]));
 }
 

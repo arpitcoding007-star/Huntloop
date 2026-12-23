@@ -25,6 +25,7 @@
  * No people are created. The buyer's contact details, if they chose to share
  * them, stay inside the introduction.
  */
+import { must } from "@huntloop/db/read";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -71,9 +72,9 @@ export async function createIntroOpportunities(ctx: JobContext): Promise<JobOutc
 async function one(intro: Intro, now: Date): Promise<"created" | "reused"> {
   const db = OrgScope.global();
   const [{ data: need }, { data: buyer }, { data: provider }] = await Promise.all([
-    db.from("exchange_needs").select("summary, created_at, exchange_categories(name)").eq("id", intro.need_id).maybeSingle(),
-    db.from("organizations").select("name, primary_domain").eq("id", intro.buyer_org_id).maybeSingle(),
-    db.from("organizations").select("slug").eq("id", intro.provider_org_id).maybeSingle(),
+    must<any>(db.from("exchange_needs").select("summary, created_at, exchange_categories(name)").eq("id", intro.need_id).maybeSingle(), "the introduction"),
+    must<any>(db.from("organizations").select("name, primary_domain").eq("id", intro.buyer_org_id).maybeSingle(), "the introduction"),
+    must<any>(db.from("organizations").select("slug").eq("id", intro.provider_org_id).maybeSingle(), "the introduction"),
   ]);
   if (!need) throw new Error("the need no longer exists");
   const n = need as { summary: string; created_at: string };
@@ -85,7 +86,7 @@ async function one(intro: Intro, now: Date): Promise<"created" | "reused"> {
   const name = (b.name ?? "").trim() || "Exchange buyer";
 
   // The company.
-  const { data: existingCompany } = await scope.select("companies", "id").eq("canonical_domain", domain).maybeSingle();
+  const { data: existingCompany } = await must<any>(scope.select("companies", "id").eq("canonical_domain", domain).maybeSingle(), "your companies");
   let companyId = (existingCompany as { id?: string } | null)?.id ?? null;
   if (!companyId) {
     const { data: inserted, error } = await scope
@@ -97,11 +98,14 @@ async function one(intro: Intro, now: Date): Promise<"created" | "reused"> {
   }
 
   // The opportunity: reuse one the supplier already has for this company.
-  const { data: existingOpp } = await scope
-    .select("opportunities", "id")
-    .eq("company_id", companyId)
-    .is("icp_id", null)
-    .maybeSingle();
+  const { data: existingOpp } = await must<any>(
+    scope
+      .select("opportunities", "id")
+      .eq("company_id", companyId)
+      .is("icp_id", null)
+      .maybeSingle(),
+    "your opportunities",
+  );
   let opportunityId = (existingOpp as { id?: string } | null)?.id ?? null;
   const stated = new Date(n.created_at).toISOString().slice(0, 10);
   const reason = `Stated need on the Exchange: “${n.summary.slice(0, 300)}”. The buyer accepted an introduction.`;

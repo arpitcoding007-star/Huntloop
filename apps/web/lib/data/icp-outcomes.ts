@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { parseIcp } from "@huntloop/db/icp";
 import { criterionOutcomes, offProfileWins, type ClosedCompany, type CriterionOutcome } from "../icp/outcomes";
@@ -30,13 +31,16 @@ export async function getIcpOutcomes(orgSlug: string): Promise<IcpOutcomesView |
   if (!viewer || viewer.kind !== "member") return null;
   const orgId = viewer.orgId;
 
-  const { data: icpRow } = await db
-    .from("icps")
-    .select("id, name, criteria, negative_criteria")
-    .eq("org_id", orgId)
-    .eq("is_active", true)
-    .is("deleted_at", null)
-    .maybeSingle();
+  const { data: icpRow } = await must(
+    db
+      .from("icps")
+      .select("id, name, criteria, negative_criteria")
+      .eq("org_id", orgId)
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    "your customer profile",
+  );
   if (!icpRow) return null;
   let criteria;
   try {

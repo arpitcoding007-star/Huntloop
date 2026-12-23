@@ -83,12 +83,16 @@ export async function resolveRecorder(orgSlug: string): Promise<RecorderOutcome>
     return { ok: true, recorder: nullRecorder, orgId: orgSlug, recorded: false, db: null };
   }
 
-  const { data: org } = await db
+  const { data: org, error } = await db
     .from("organizations")
     .select("id")
     .eq("slug", orgSlug)
     .maybeSingle();
 
+  if (error) {
+    console.error(`[ai] workspace not read: ${error.message}`);
+    return { ok: false, error: "Huntloop couldn’t read this workspace just now. Try again in a moment." };
+  }
   if (!org) {
     // Same wording whether the org is missing or merely not yours — see
     // resolveMembership() in @huntloop/db for why that distinction is not

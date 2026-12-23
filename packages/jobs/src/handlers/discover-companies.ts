@@ -43,6 +43,7 @@
  * A re-run after a crash resumes from `page_cursor` and pays only for pages
  * it has not read.
  */
+import { must } from "@huntloop/db/read";
 import {
   ProviderRefused,
   providerFor,
@@ -646,12 +647,15 @@ async function absorb(
   /* 3. Already ours? `resolve_company` is one round trip and checks the
         domain and the provider id — so a company found last week under a
         different domain resolves rather than duplicating. */
-  const { data: resolved } = await scope.rpc("resolve_company", {
-    p_org: scope.orgId,
-    p_domain: domain,
-    p_provider: input.provider,
-    p_provider_id: company.providerId,
-  });
+  const { data: resolved } = await must<any>(
+    scope.rpc("resolve_company", {
+      p_org: scope.orgId,
+      p_domain: domain,
+      p_provider: input.provider,
+      p_provider_id: company.providerId,
+    }),
+    "whether this company is already known",
+  );
 
   const existingId = Array.isArray(resolved) && resolved.length
     ? String((resolved[0] as { company_id: string }).company_id)

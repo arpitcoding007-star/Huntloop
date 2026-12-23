@@ -1,3 +1,4 @@
+import { must, optional, type TenantClient } from "@huntloop/db";
 import "server-only";
 import { cache } from "react";
 import { revalidatePath } from "next/cache";
@@ -32,7 +33,6 @@ import {
   type OutreachChannel,
   type UserRole,
 } from "../onboarding/steps";
-import type { TenantClient } from "@huntloop/db";
 
 /**
  * Onboarding, as rows rather than as a wizard.
@@ -184,37 +184,52 @@ export const getOnboardingState = cache(async (
   if (!(await hasOnboardingSchema(db))) return null;
 
   const [org, profile, product, icp, sources, personal] = await Promise.all([
-    db
-      .from("organizations")
-      .select("id, name, slug, onboarding_step, onboarding_completed_at, goals")
-      .eq("id", viewer.orgId)
-      .maybeSingle(),
+    must(
+      db
+        .from("organizations")
+        .select("id, name, slug, onboarding_step, onboarding_completed_at, goals")
+        .eq("id", viewer.orgId)
+        .maybeSingle(),
+      "this workspace",
+    ),
     requestUserId().then(async (userId) => {
       if (!userId) return null;
-      const { data: row } = await db
-        .from("profiles")
-        .select("full_name, role")
-        .eq("id", userId)
-        .maybeSingle();
+      const { data: row } = await must(
+        db
+          .from("profiles")
+          .select("full_name, role")
+          .eq("id", userId)
+          .maybeSingle(),
+        "your profile",
+      );
       return row;
     }),
-    db
-      .from("products")
-      .select("id", { count: "exact", head: true })
-      .eq("org_id", viewer.orgId)
-      .is("deleted_at", null),
-    db
-      .from("icps")
-      .select("id", { count: "exact", head: true })
-      .eq("org_id", viewer.orgId)
-      .eq("is_active", true)
-      .is("deleted_at", null),
-    db
-      .from("sources")
-      .select("id", { count: "exact", head: true })
-      .eq("org_id", viewer.orgId)
-      .eq("is_enabled", true)
-      .is("deleted_at", null),
+    must(
+      db
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("org_id", viewer.orgId)
+        .is("deleted_at", null),
+      "what you sell",
+    ),
+    must(
+      db
+        .from("icps")
+        .select("id", { count: "exact", head: true })
+        .eq("org_id", viewer.orgId)
+        .eq("is_active", true)
+        .is("deleted_at", null),
+      "your customer profile",
+    ),
+    must(
+      db
+        .from("sources")
+        .select("id", { count: "exact", head: true })
+        .eq("org_id", viewer.orgId)
+        .eq("is_enabled", true)
+        .is("deleted_at", null),
+      "your sources",
+    ),
     personalState(db, viewer.orgId),
   ]);
 
@@ -261,12 +276,12 @@ async function personalState(
   orgId: string,
 ): Promise<{ kind: "company" | "personal"; goals: Goal[] }> {
   const [org, userId] = await Promise.all([
-    db.from("organizations").select("workspace_kind").eq("id", orgId).maybeSingle(),
+    must(db.from("organizations").select("workspace_kind").eq("id", orgId).maybeSingle(), "this workspace"),
     requestUserId(),
   ]);
   const kind = (org.data as { workspace_kind?: string } | null)?.workspace_kind === "personal" ? "personal" : "company";
   if (!userId) return { kind, goals: [] };
-  const { data } = await db.from("profiles").select("goals").eq("id", userId).maybeSingle();
+  const { data } = await must(db.from("profiles").select("goals").eq("id", userId).maybeSingle(), "your profile");
   const goals = (data as { goals?: unknown } | null)?.goals;
   return { kind, goals: Array.isArray(goals) ? goals.filter(isGoal) : [] };
 }
@@ -285,11 +300,14 @@ export async function getSavedGoals(
   if (!viewer || viewer.kind !== "member") return null;
   if (!(await hasOnboardingSchema(db))) return null;
 
-  const { data } = await db
-    .from("organizations")
-    .select("goals, settings")
-    .eq("id", viewer.orgId)
-    .maybeSingle();
+  const { data } = await must(
+    db
+      .from("organizations")
+      .select("goals, settings")
+      .eq("id", viewer.orgId)
+      .maybeSingle(),
+    "this workspace",
+  );
   if (!data) return null;
 
   const row = data as { goals: unknown; settings: unknown };
@@ -327,10 +345,12 @@ function isStep(v: unknown): v is OnboardingStep {
 async function advance(
   db: TenantClient,
   orgId: string,
-  current: OnboardingStep,
+  current: OnboardingStep | null,
   target: OnboardingStep,
   goals?: Goal[],
 ): Promise<void> {
+  /* Unread: leave the marker where it is. The answer itself is saved. */
+  if (current === null) return;
   const step = stepIsBefore(current, target) ? target : current;
   const { error } = await db.rpc("advance_onboarding", {
     p_org: orgId,
@@ -344,12 +364,16 @@ async function advance(
 }
 
 /** The current step, read cheaply for the `advance` guard above. */
-async function currentStep(db: TenantClient, orgId: string): Promise<OnboardingStep> {
-  const { data } = await db
-    .from("organizations")
-    .select("onboarding_step")
-    .eq("id", orgId)
-    .maybeSingle();
+async function currentStep(db: TenantClient, orgId: string): Promise<OnboardingStep | null> {
+  const { data, error } = await optional(
+    db
+      .from("organizations")
+      .select("onboarding_step")
+      .eq("id", orgId)
+      .maybeSingle(),
+    "how far setup has got",
+  );
+  if (error) return null;
   const step = (data as { onboarding_step?: string } | null)?.onboarding_step;
   return isStep(step) ? step : "you";
 }
@@ -516,14 +540,17 @@ export async function saveCompanyStep(
        constraint on `(org_id, name)` and adding one would be wrong — an org
        may genuinely sell two products. "The product this org onboarded with"
        is the first one, so that is the one re-run research updates. */
-    const { data: existing } = await db
-      .from("products")
-      .select("id")
-      .eq("org_id", orgId)
-      .is("deleted_at", null)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
+    const { data: existing } = await must(
+      db
+        .from("products")
+        .select("id")
+        .eq("org_id", orgId)
+        .is("deleted_at", null)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+      "what you sell",
+    );
 
     let productId: string;
 
@@ -597,11 +624,14 @@ export async function saveGoalsStep(
        mailbox OAuth. `settings` is read by a form; `goals` is read by a job at
        three in the morning, and that difference is the whole reason one is a
        column and the other is not. */
-    const { data: org } = await db
-      .from("organizations")
-      .select("settings")
-      .eq("id", orgId)
-      .maybeSingle();
+    const { data: org } = await must(
+      db
+        .from("organizations")
+        .select("settings")
+        .eq("id", orgId)
+        .maybeSingle(),
+      "this workspace",
+    );
 
     const settings = ((org as { settings?: Record<string, unknown> } | null)?.settings ??
       {}) as Record<string, unknown>;
@@ -679,14 +709,17 @@ export async function saveIcpStep(
     const icp: Icp = { criteria: input.criteria, exclusions: input.exclusions };
     const quality = scoreIcp(icp);
 
-    const { data: product } = await db
-      .from("products")
-      .select("id")
-      .eq("org_id", orgId)
-      .is("deleted_at", null)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
+    const { data: product } = await must(
+      db
+        .from("products")
+        .select("id")
+        .eq("org_id", orgId)
+        .is("deleted_at", null)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+      "what you sell",
+    );
 
     const row = {
       org_id: orgId,
@@ -712,15 +745,18 @@ export async function saveIcpStep(
         : {}),
     };
 
-    const { data: existing } = await db
-      .from("icps")
-      .select("id")
-      .eq("org_id", orgId)
-      .eq("is_active", true)
-      .is("deleted_at", null)
-      .order("version", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const { data: existing } = await must(
+      db
+        .from("icps")
+        .select("id")
+        .eq("org_id", orgId)
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .order("version", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      "your customer profile",
+    );
 
     let icpId: string;
 
@@ -758,15 +794,18 @@ export async function saveIcpStep(
         is_primary: true,
       };
 
-      const { data: existingPersona } = await db
-        .from("personas")
-        .select("id")
-        .eq("org_id", orgId)
-        .eq("icp_id", icpId)
-        .is("deleted_at", null)
-        .order("priority", { ascending: true })
-        .limit(1)
-        .maybeSingle();
+      const { data: existingPersona } = await must(
+        db
+          .from("personas")
+          .select("id")
+          .eq("org_id", orgId)
+          .eq("icp_id", icpId)
+          .is("deleted_at", null)
+          .order("priority", { ascending: true })
+          .limit(1)
+          .maybeSingle(),
+        "who you write to",
+      );
 
       if (existingPersona?.id) {
         await db
@@ -846,25 +885,31 @@ export async function saveSourcesStep(
   if (await isDemoMode()) return ok({ created: sources.length });
 
   return mutate(orgSlug, "saveSourcesStep", async ({ db, orgId }) => {
-    const { data: icp } = await db
-      .from("icps")
-      .select("id")
-      .eq("org_id", orgId)
-      .eq("is_active", true)
-      .is("deleted_at", null)
-      .order("version", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const { data: icp } = await must(
+      db
+        .from("icps")
+        .select("id")
+        .eq("org_id", orgId)
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .order("version", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      "your customer profile",
+    );
 
     /* Already-known sources are skipped rather than duplicated. There is no
        unique constraint on `(org_id, url)` — two feeds of the same publication
        are legitimately two sources — so "already there" is decided here, by
        URL, which is the identity a user would recognise. */
-    const { data: existing } = await db
-      .from("sources")
-      .select("url, name")
-      .eq("org_id", orgId)
-      .is("deleted_at", null);
+    const { data: existing } = await must(
+      db
+        .from("sources")
+        .select("url, name")
+        .eq("org_id", orgId)
+        .is("deleted_at", null),
+      "your sources",
+    );
 
     const seenUrls = new Set(
       (existing ?? [])
@@ -1142,14 +1187,17 @@ export async function getStoredResearch(
     ? "name, description, research, research_is_live"
     : "name, description";
 
-  const { data } = await db
-    .from("products")
-    .select(columns)
-    .eq("org_id", viewer.orgId)
-    .is("deleted_at", null)
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await must(
+    db
+      .from("products")
+      .select(columns)
+      .eq("org_id", viewer.orgId)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+    "what you sell",
+  );
 
   if (!data) return null;
 
@@ -1210,15 +1258,18 @@ export async function getOnboardingIcp(orgSlug: string): Promise<Icp | null> {
   const viewer = await currentViewer(orgSlug);
   if (!viewer || viewer.kind !== "member") return null;
 
-  const { data } = await db
-    .from("icps")
-    .select("criteria, negative_criteria")
-    .eq("org_id", viewer.orgId)
-    .eq("is_active", true)
-    .is("deleted_at", null)
-    .order("version", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await must(
+    db
+      .from("icps")
+      .select("criteria, negative_criteria")
+      .eq("org_id", viewer.orgId)
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .order("version", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "your customer profile",
+  );
 
   if (!data) return null;
 
@@ -1268,15 +1319,18 @@ export async function getSavedIcpFields(orgSlug: string): Promise<SavedIcpFields
   const viewer = await currentViewer(orgSlug);
   if (!viewer || viewer.kind !== "member") return null;
 
-  const { data: icpRow } = await db
-    .from("icps")
-    .select("id, criteria, negative_criteria")
-    .eq("org_id", viewer.orgId)
-    .eq("is_active", true)
-    .is("deleted_at", null)
-    .order("version", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: icpRow } = await must(
+    db
+      .from("icps")
+      .select("id, criteria, negative_criteria")
+      .eq("org_id", viewer.orgId)
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .order("version", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "your customer profile",
+  );
   if (!icpRow) return null;
 
   let icp: Icp;
@@ -1289,15 +1343,18 @@ export async function getSavedIcpFields(orgSlug: string): Promise<SavedIcpFields
     return null;
   }
 
-  const { data: persona } = await db
-    .from("personas")
-    .select("name, title_patterns, seniority, departments, exclude_titles")
-    .eq("org_id", viewer.orgId)
-    .eq("icp_id", (icpRow as { id: string }).id)
-    .is("deleted_at", null)
-    .order("priority", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+  const { data: persona } = await must(
+    db
+      .from("personas")
+      .select("name, title_patterns, seniority, departments, exclude_titles")
+      .eq("org_id", viewer.orgId)
+      .eq("icp_id", (icpRow as { id: string }).id)
+      .is("deleted_at", null)
+      .order("priority", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+    "who you write to",
+  );
 
   const list = (v: unknown): string[] =>
     Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];

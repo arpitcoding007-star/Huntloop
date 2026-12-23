@@ -1,3 +1,4 @@
+import { optional } from "@huntloop/db";
 import "server-only";
 import type { QuestionSurface } from "../questions/catalog";
 import { nextQuestion, type QuestionState } from "../questions/planner";
@@ -18,11 +19,11 @@ export async function getQuestionFor(orgSlug: string, surface: QuestionSurface):
       if (!me) return null;
       const [states, memories, onboarding] = await Promise.all([
         db.from("user_questions").select("question_key, status, snooze_until, updated_at").eq("org_id", orgId).eq("user_id", me),
-        db.from("memories").select("key").eq("org_id", orgId).eq("scope", "user").eq("scope_id", me).is("deleted_at", null).not("key", "is", null),
+        optional(db.from("memories").select("key").eq("org_id", orgId).eq("scope", "user").eq("scope_id", me).is("deleted_at", null).not("key", "is", null), "your notes and preferences"),
         getOnboardingState(orgSlug),
       ]);
       // Before 0044 there is nowhere to keep an answer: ask nothing.
-      if (states.error) return null;
+      if (states.error || memories.error) return null;
       const q = nextQuestion(
         surface,
         {

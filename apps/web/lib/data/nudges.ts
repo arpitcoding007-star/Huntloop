@@ -1,3 +1,4 @@
+import { optional } from "@huntloop/db";
 import "server-only";
 import { resolveDataSource } from "./source";
 import { currentViewer } from "./membership";
@@ -84,37 +85,52 @@ export async function getNudge(orgSlug: string): Promise<Nudge | null> {
      asking them in sequence would put three round trips on every dashboard
      render for an answer that is usually "nothing to say". */
   const [approved, rejections, replies, versions] = await Promise.all([
-    db
-      .from("opportunities")
-      .select("id", { count: "exact", head: true })
-      .eq("org_id", orgId)
-      .is("deleted_at", null)
-      .in("status", ["assigned", "contacted", "replied", "meeting", "proposal", "won"]),
+    optional(
+      db
+        .from("opportunities")
+        .select("id", { count: "exact", head: true })
+        .eq("org_id", orgId)
+        .is("deleted_at", null)
+        .in("status", ["assigned", "contacted", "replied", "meeting", "proposal", "won"]),
+      "your opportunities",
+    ),
 
-    db
-      .from("human_overrides")
-      .select("id", { count: "exact", head: true })
-      .eq("org_id", orgId)
-      .eq("subject", "opportunity_priority")
-      /* PANEL-114: "you've overruled" means this person, not the workspace. */
-      .eq("actor_id", userId)
-      .is("consumed_at", null),
+    optional(
+      db
+        .from("human_overrides")
+        .select("id", { count: "exact", head: true })
+        .eq("org_id", orgId)
+        .eq("subject", "opportunity_priority")
+        /* PANEL-114: "you've overruled" means this person, not the workspace. */
+        .eq("actor_id", userId)
+        .is("consumed_at", null),
+      "your corrections",
+    ),
 
-    db
-      .from("outcomes")
-      .select("id", { count: "exact", head: true })
-      .eq("org_id", orgId)
-      .in("kind", ["reply", "positive"]),
+    optional(
+      db
+        .from("outcomes")
+        .select("id", { count: "exact", head: true })
+        .eq("org_id", orgId)
+        .in("kind", ["reply", "positive"]),
+      "the results",
+    ),
 
     /* How many times the profile has been revised. A workspace on version 1
        has never acted on what it learned, which is exactly who the first
        nudge is for — and one on version 4 is already doing this, so asking
        again would be nagging somebody who is ahead of us. */
-    db
-      .from("icp_versions")
-      .select("id", { count: "exact", head: true })
-      .eq("org_id", orgId),
+    optional(
+      db
+        .from("icp_versions")
+        .select("id", { count: "exact", head: true })
+        .eq("org_id", orgId),
+      "your customer profile",
+    ),
   ]);
+
+  /* A count that could not be read is not zero, and advice built on it would be wrong. */
+  if (approved.error || rejections.error || replies.error || versions.error) return null;
 
   const approvals = approved.count ?? 0;
   const overrides = rejections.count ?? 0;

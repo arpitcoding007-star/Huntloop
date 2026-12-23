@@ -37,6 +37,7 @@
  * would change band — belongs on the screen that asks. This job runs a
  * decision somebody already made.
  */
+import { optional } from "@huntloop/db/read";
 import { enqueue } from "../queue.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -149,13 +150,16 @@ export async function recomputeScores(ctx: JobContext): Promise<JobOutcome> {
      next one and the recomputation ends after at most one more batch. */
   let cancelled = false;
   if (requestId) {
-    const { data: status } = await scope.rpc("advance_recompute", {
-      p_request: requestId,
-      p_cursor: last,
-      p_seen: rows.length,
-      p_enqueued: enqueued,
-      p_done: !more,
-    });
+    const { data: status } = await optional<any>(
+      scope.rpc("advance_recompute", {
+        p_request: requestId,
+        p_cursor: last,
+        p_seen: rows.length,
+        p_enqueued: enqueued,
+        p_done: !more,
+      }),
+      "the progress of a rescore",
+    );
     cancelled = String(status ?? "") === "cancelled";
   }
 

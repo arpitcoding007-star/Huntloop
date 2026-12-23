@@ -1,5 +1,5 @@
+import { must, ReadFailed, type TenantClient } from "@huntloop/db";
 import "server-only";
-import type { TenantClient } from "@huntloop/db";
 import {
   isAddressClass,
   isConsentPurpose,
@@ -123,7 +123,7 @@ export async function getVisibilityCenter(orgSlug: string): Promise<VisibilityCe
       .select("id, kind, value, class, org_id, ownership_verified_at, ownership_method, affiliation_verified_at, created_at")
       .eq("user_id", auth.user.id)
       .order("created_at"),
-    db.rpc("my_reveal_counts"),
+    must(db.rpc("my_reveal_counts"), "how often your address was given out"),
     db
       .from("consent_events")
       .select("id, purpose, user_id, org_id, action, scope, fields, surface, at")
@@ -207,15 +207,18 @@ export async function getVisibilityCenter(orgSlug: string): Promise<VisibilityCe
 /** Everything the signed-in person's own data holds, for the export download. */
 export async function exportMyData(db: TenantClient, userId: string): Promise<Record<string, unknown>> {
   const [profile, grants, events, addresses, counts] = await Promise.all([
-    db
-      .from("profiles")
-      .select("full_name, email, role, job_title, department, seniority, employment_type, specializations, network_consent, created_at, updated_at")
-      .eq("id", userId)
-      .maybeSingle(),
-    db.from("consent_grants").select("purpose, granted, scope, fields, purpose_version, surface, granted_at, withdrawn_at, updated_at").eq("user_id", userId),
-    db.from("consent_events").select("purpose, action, scope, fields, purpose_version, surface, at").eq("user_id", userId).order("at"),
-    db.from("contact_addresses").select("kind, value, class, ownership_verified_at, ownership_method, affiliation_verified_at, created_at").eq("user_id", userId),
-    db.rpc("my_reveal_counts"),
+    must(
+      db
+        .from("profiles")
+        .select("full_name, email, role, job_title, department, seniority, employment_type, specializations, network_consent, created_at, updated_at")
+        .eq("id", userId)
+        .maybeSingle(),
+      "your profile",
+    ),
+    must(db.from("consent_grants").select("purpose, granted, scope, fields, purpose_version, surface, granted_at, withdrawn_at, updated_at").eq("user_id", userId), "your permissions"),
+    must(db.from("consent_events").select("purpose, action, scope, fields, purpose_version, surface, at").eq("user_id", userId).order("at"), "your permission history"),
+    must(db.from("contact_addresses").select("kind, value, class, ownership_verified_at, ownership_method, affiliation_verified_at, created_at").eq("user_id", userId), "your addresses"),
+    must(db.rpc("my_reveal_counts"), "how often your address was given out"),
   ]);
   return {
     exported_at: new Date().toISOString(),
@@ -260,7 +263,8 @@ export async function getOnboardingConsent(db: TenantClient, userId: string): Pr
     db.from("consent_purposes").select("key, label, description, sort").in("key", keys).order("sort").limit(ONBOARDING_PURPOSES.length),
     db.from("consent_grants").select("purpose, granted").eq("user_id", userId).in("purpose", keys).limit(ONBOARDING_PURPOSES.length),
   ]);
-  if (purposes.error || grants.error) return null;
+  if (purposes.error) throw new ReadFailed("your permissions", purposes.error);
+  if (grants.error) throw new ReadFailed("your permissions", grants.error);
   const granted = new Map((grants.data ?? []).map((g: { purpose: string; granted: boolean }) => [g.purpose, g.granted]));
   return (purposes.data ?? []).map((p: { key: OnboardingPurpose; label: string; description: string }) => ({
     key: p.key,

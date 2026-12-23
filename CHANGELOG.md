@@ -9,6 +9,15 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### Changed
+- **A page that couldn’t load says so.** When Huntloop can’t read something, the page now tells you that and offers to try again, instead of looking empty. Settings no longer open on default values that could be saved over yours.
+
+### Fixed
+- **“Try again” asks again.** On a page that failed to load, the button only redrew the same error.
+- **Your workspace is no longer “not found” during a brief outage,** and nobody who already has a workspace is sent to set up another.
+- **Downloads are complete or they fail.** A copy of your own data, or a project’s, could leave out a part that couldn’t be read without saying so.
+- **Sequences and replies wait out a hiccup.** A step, a company name or a conversation that couldn’t be read for a moment could end a sequence early, put “this company” in an email, or leave a reply unmatched. Huntloop now asks again on the next run.
+
 ## [0.27.0] – 2026-12-23
 
 ### Added
@@ -24,7 +33,7 @@ removed; never name a missing production secret or an open vulnerability here.
 - **Setup on a phone.** The header stays on one line.
 
 ### Performance
-- **The home page opens sooner after a quiet spell.** It no longer asks the database anything for a visitor who isn't signed in.
+- **The home page asks less of the database.** It asks nothing at all for a visitor who isn't signed in.
 
 ### Security
 - **Privacy checks refuse when they cannot answer.** If the list of people who asked not to be contacted, or to be removed, can't be read, contact lookups and drafting now stop and try again.

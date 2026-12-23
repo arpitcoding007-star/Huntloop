@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import type { FindingKind, FindingProposal } from "@huntloop/ai";
 import { requireOrgId } from "./org";
@@ -226,23 +227,22 @@ async function resolveCitations(
 
   const [opportunities, companies, sources, competitors, themes] = await Promise.all([
     opportunityIds.length
-      ? db
-          .from("opportunities")
-          .select("id, companies(name)")
-          .eq("org_id", orgId)
-          .in("id", opportunityIds)
+      ? must<any>(
+          db.from("opportunities").select("id, companies(name)").eq("org_id", orgId).in("id", opportunityIds),
+          "your opportunities",
+        )
       : Promise.resolve({ data: [] }),
     companyIds.length
-      ? db.from("companies").select("id, name").eq("org_id", orgId).in("id", companyIds)
+      ? must<any>(db.from("companies").select("id, name").eq("org_id", orgId).in("id", companyIds), "your companies")
       : Promise.resolve({ data: [] }),
     sourceIds.length
-      ? db.from("sources").select("id, name").eq("org_id", orgId).in("id", sourceIds)
+      ? must<any>(db.from("sources").select("id, name").eq("org_id", orgId).in("id", sourceIds), "your sources")
       : Promise.resolve({ data: [] }),
     competitorIds.length
-      ? db.from("competitors").select("id, name").eq("org_id", orgId).in("id", competitorIds)
+      ? must<any>(db.from("competitors").select("id, name").eq("org_id", orgId).in("id", competitorIds), "your competitors")
       : Promise.resolve({ data: [] }),
     themeIds.length
-      ? db.from("demand_themes").select("id, title").eq("org_id", orgId).in("id", themeIds)
+      ? must<any>(db.from("demand_themes").select("id, title").eq("org_id", orgId).in("id", themeIds), "the themes")
       : Promise.resolve({ data: [] }),
   ]);
 

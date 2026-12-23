@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import { requireOrgId } from "./org";
 import { listMembers } from "./team";
@@ -35,21 +36,27 @@ export async function listMemorySubjects(orgSlug: string): Promise<Loaded<Memory
     async (db) => {
       const orgId = await requireOrgId(orgSlug, "listMemorySubjects");
       const [companies, opportunities, products, projects] = await Promise.all([
-        db
-          .from("companies")
-          .select("id, name, canonical_domain")
-          .eq("org_id", orgId)
-          .is("deleted_at", null)
-          .order("name", { ascending: true })
-          .limit(LIMIT),
-        db
-          .from("opportunities")
-          .select("id, companies!inner(name), icps(name)")
-          .eq("org_id", orgId)
-          .is("deleted_at", null)
-          .order("updated_at", { ascending: false })
-          .limit(LIMIT),
-        db.from("products").select("id, name").eq("org_id", orgId).is("deleted_at", null).order("name").limit(LIMIT),
+        must(
+          db
+            .from("companies")
+            .select("id, name, canonical_domain")
+            .eq("org_id", orgId)
+            .is("deleted_at", null)
+            .order("name", { ascending: true })
+            .limit(LIMIT),
+          "your companies",
+        ),
+        must(
+          db
+            .from("opportunities")
+            .select("id, companies!inner(name), icps(name)")
+            .eq("org_id", orgId)
+            .is("deleted_at", null)
+            .order("updated_at", { ascending: false })
+            .limit(LIMIT),
+          "your opportunities",
+        ),
+        must(db.from("products").select("id, name").eq("org_id", orgId).is("deleted_at", null).order("name").limit(LIMIT), "what you sell"),
         /* Errors (no 0090 yet) read as no projects. */
         db.from("projects").select("id, name, archived_at").eq("org_id", orgId).order("created_at").limit(LIMIT),
       ]);

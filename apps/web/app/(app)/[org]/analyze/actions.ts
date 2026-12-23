@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { qualify } from "../../../../lib/ai/qualify";
 import type { QualifyResult } from "../../../../lib/ai/qualify";
 import { whyNow } from "../../../../lib/ai/why-now";
@@ -180,15 +181,18 @@ export async function saveQualificationAction(
        answer to "is this a good lead" must not depend on something the page
        could rewrite. Null is a real state — an org that has not defined one —
        and the unique key's NULLS NOT DISTINCT handles it. */
-    const { data: icp } = await db
-      .from("icps")
-      .select("id")
-      .eq("org_id", orgId)
-      .eq("is_active", true)
-      .is("deleted_at", null)
-      .order("version", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const { data: icp } = await must(
+      db
+        .from("icps")
+        .select("id")
+        .eq("org_id", orgId)
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .order("version", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      "your customer profile",
+    );
 
     const icpId = icp ? String(icp.id) : null;
 
@@ -289,22 +293,28 @@ export async function saveQualificationAction(
         .map((e) => `${e.kind}|${e.claim.trim()}|${e.sourceUrl ?? ""}`),
     );
     const [{ data: liveEvidence }, { data: lastScore }] = await Promise.all([
-      db
-        .from("evidence")
-        .select("claim, kind, source_url")
-        .eq("org_id", orgId)
-        .eq("subject_type", "opportunity")
-        .eq("subject_id", opportunityId)
-        .is("deleted_at", null)
-        .is("superseded_by", null),
-      db
-        .from("opportunity_scores")
-        .select("score, explanation")
-        .eq("org_id", orgId)
-        .eq("opportunity_id", opportunityId)
-        .order("computed_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
+      must(
+        db
+          .from("evidence")
+          .select("claim, kind, source_url")
+          .eq("org_id", orgId)
+          .eq("subject_type", "opportunity")
+          .eq("subject_id", opportunityId)
+          .is("deleted_at", null)
+          .is("superseded_by", null),
+        "the evidence",
+      ),
+      must(
+        db
+          .from("opportunity_scores")
+          .select("score, explanation")
+          .eq("org_id", orgId)
+          .eq("opportunity_id", opportunityId)
+          .order("computed_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        "the score",
+      ),
     ]);
     const live = (liveEvidence ?? []).map(
       (e) => `${e.kind}|${String(e.claim).trim()}|${e.source_url ?? ""}`,

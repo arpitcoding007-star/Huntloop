@@ -1,5 +1,6 @@
 "use server";
 
+import { must } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { z } from "zod";
@@ -48,7 +49,7 @@ export async function setCurrentProjectAction(org: string, projectId: string): P
     async ({ db, orgId }) => {
       if (parsed.data !== ALL_PROJECTS) {
         /* RLS hides a project the caller may not see, so this is the access check. */
-        const { data } = await db.from("projects").select("id, archived_at").eq("id", parsed.data).eq("org_id", orgId).maybeSingle();
+        const { data } = await must(db.from("projects").select("id, archived_at").eq("id", parsed.data).eq("org_id", orgId).maybeSingle(), "your projects");
         if (!data) return fail("That project could not be found.");
         if ((data as { archived_at: string | null }).archived_at) return fail("That project is archived. Restore it first.");
       }
@@ -113,7 +114,7 @@ export async function updateProjectAction(
     return fail(first?.message ?? "Check the project's details.", first ? { [String(first.path[0])]: first.message } : undefined);
   }
   return mutate(org, "updateProject", async ({ db, orgId }) => {
-    const { data: current } = await db.from("projects").select("is_default, visibility").eq("id", projectId).eq("org_id", orgId).maybeSingle();
+    const { data: current } = await must(db.from("projects").select("is_default, visibility").eq("id", projectId).eq("org_id", orgId).maybeSingle(), "your projects");
     if (!current) return fail("That project could not be found.");
     if ((current as { is_default: boolean }).is_default && parsed.data.visibility !== "workspace") {
       return fail("The main project stays open to everyone: it is where work without a project goes.");
@@ -142,7 +143,7 @@ export async function updateProjectAction(
 export async function archiveProjectAction(org: string, projectId: string, archived: boolean): Promise<ActionResult<{ id: string }>> {
   if (!uuid.safeParse(projectId).success || typeof archived !== "boolean") return fail("That project could not be found.");
   return mutate(org, "archiveProject", async ({ db, orgId }) => {
-    const { data: current } = await db.from("projects").select("is_default").eq("id", projectId).eq("org_id", orgId).maybeSingle();
+    const { data: current } = await must(db.from("projects").select("is_default").eq("id", projectId).eq("org_id", orgId).maybeSingle(), "your projects");
     if (!current) return fail("That project could not be found.");
     if ((current as { is_default: boolean }).is_default) return fail("The main project can't be archived.");
     const { error } = await db

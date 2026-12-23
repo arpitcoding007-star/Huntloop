@@ -1,3 +1,4 @@
+import { must } from "@huntloop/db";
 import "server-only";
 import {
   METRIC_LABEL,
@@ -93,7 +94,7 @@ export async function listExperiments(orgSlug: string): Promise<Loaded<Experimen
         db.from("learning_experiments").select(cols).eq("org_id", orgId).order("created_at", { ascending: false }).limit(100);
       const [first, { data: org }] = await Promise.all([
         read(columns),
-        db.from("organizations").select("settings").eq("id", orgId).maybeSingle(),
+        must(db.from("organizations").select("settings").eq("id", orgId).maybeSingle(), "this workspace"),
       ]);
       const { data, error } = first;
       const settings = parseLearningSettings((org as { settings?: unknown } | null)?.settings);

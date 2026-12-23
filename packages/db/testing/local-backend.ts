@@ -314,6 +314,9 @@ export class LocalBackend {
     await this.db.close();
   }
 
+  /** Tables and functions that answer nothing until taken off: a test's outage. */
+  readonly failing = new Set<string>();
+
   async handle(method: string, url: string, headers: Record<string, string>, body: string): Promise<Res> {
     /* The hosted gateway refuses a long URL; `.in()` with hundreds of ids makes one. */
     if (url.length > 16_000) {
@@ -347,6 +350,7 @@ export class LocalBackend {
     }
     if (u.pathname === "/auth/v1/logout") return { status: 204 };
     if (u.pathname === "/auth/v1/factors" || u.pathname.startsWith("/auth/v1/factors/")) return note(await this.factors(method, u.pathname, sub, aal, body));
+    if (this.failing.has(u.pathname.replace(/^\/rest\/v1\/(rpc\/)?/, ""))) return { status: 503, body: { message: "upstream connect error", code: "", details: null, hint: null } };
     if (!u.pathname.startsWith("/rest/v1/")) return note({ status: 501, body: { message: `not implemented: ${u.pathname}` } });
     return note(
       await this.exclusive(async () => {
