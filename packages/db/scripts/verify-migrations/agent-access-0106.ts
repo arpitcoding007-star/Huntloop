@@ -151,7 +151,10 @@ console.log("\n0106 — outside AI assistants");
   is("an assistant reads an opportunity with its evidence",
     opp.ok && opp.data.company === "Alphio AI" && opp.data.company_evidence.some((e: Json) => e.kind === "fact" && e.source_url === "https://news.example/alphio" && e.happened_on), opp);
   const everything = JSON.stringify([opp, await call(token, "get_company", { company_id: COMPANY_A }), await call(token, "list_opportunities"), await call(token, "search_companies", { query: "alph" })]);
-  is("no email address or phone number is in any answer", !/@alphio|555/.test(everything) && everything.includes("[address hidden]"), everything.slice(0, 400));
+  /* The fixture's own number, however it is spaced. A bare "555" also turns up
+     in one run in thirty by chance, in a random id or a timestamp. */
+  const personal = /@alphio|555\D{0,3}010\D{0,3}6060/;
+  is("no email address or phone number is in any answer", personal.test("+1 555 010 6060") && !personal.test(everything) && everything.includes("[address hidden]"), everything.match(personal)?.[0] ?? everything.slice(0, 400));
   is("but it says a verified email exists", opp.data.contact.has_verified_email === true && opp.data.contact.name === "Grace Hopper");
 
   is("another workspace's opportunity is not found", (await call(token, "get_opportunity", { opportunity_id: OPP_B })).code === "not_found");
