@@ -21,6 +21,7 @@
  *   · once per research: `customers_sought_at` records the run, and the
  *     sweeper only asks again after the profile has been re-researched
  */
+import { must, optional } from "@huntloop/db/read";
 import { ProviderRefused, searchCompanies, type ProviderCompany } from "@huntloop/providers";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { enqueue } from "../queue.ts";
@@ -69,10 +70,13 @@ export async function prospectCompetitorCustomers(ctx: JobContext): Promise<JobO
     return { ok: true, result: { skipped: "prospecting is off for this competitor" } };
   }
 
-  const { data: profile } = await scope
-    .select("competitor_profiles", "customer_examples")
-    .eq("competitor_id", competitorId)
-    .maybeSingle();
+  const { data: profile } = await must<any>(
+    scope
+      .select("competitor_profiles", "customer_examples")
+      .eq("competitor_id", competitorId)
+      .maybeSingle(),
+    "the competitor’s profile",
+  );
 
   const examples = Array.isArray(profile?.customer_examples)
     ? (profile.customer_examples as Array<{ value?: unknown; kind?: unknown }>)
@@ -124,11 +128,14 @@ export async function prospectCompetitorCustomers(ctx: JobContext): Promise<JobO
     if (!match || !domain) continue;
     found++;
 
-    const { data: existing } = await scope
-      .select("companies", "id")
-      .eq("canonical_domain", domain)
-      .is("deleted_at", null)
-      .maybeSingle();
+    const { data: existing } = await optional<any>(
+      scope
+        .select("companies", "id")
+        .eq("canonical_domain", domain)
+        .is("deleted_at", null)
+        .maybeSingle(),
+      "whether a competitor’s customer is already known",
+    );
     if (existing) continue;
 
     const { data: row, error: insertError } = await scope

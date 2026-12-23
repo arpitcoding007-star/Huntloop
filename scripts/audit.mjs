@@ -1692,13 +1692,9 @@ function check(phase, id, title, ok, sev, detail) {
      not answer" into "there is nothing". In the engine that sent a safety
      check the wrong way (pass 27); on a screen it says empty when it means
      unknown. The count may fall, not rise. */
-  const C11_ENGINE = 61;
   const dropped = scanUnreadErrors(ROOT).reads;
-  const onScreens = dropped.filter((r) => !r.startsWith("packages/jobs/"));
-  check(6, "REL-C11", "No page or action takes a failed read for an empty one", onScreens.length === 0, "fail",
-    `${onScreens.join("; ")}. Wrap it in \`must\` or \`optional\` (@huntloop/db), or read \`error\`.`);
-  check(6, "REL-C11b", "No new engine read ignores its error", dropped.length - onScreens.length <= C11_ENGINE, "fail",
-    `${dropped.length - onScreens.length} ignore it, ceiling ${C11_ENGINE}. List them: node scripts/unread-errors.mjs`);
+  check(6, "REL-C11", "No page, action or job takes a failed read for an empty one", dropped.length === 0, "fail",
+    `${dropped.join("; ")}. Wrap it in \`must\` or \`optional\` (packages/db/src/read.ts), or read \`error\`.`);
 
   /* C7. An admin-only action is worth a line in the activity log. */
   const unaudited = walk("apps/web/app")

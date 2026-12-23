@@ -42,7 +42,7 @@
  * can actually ask — whether the *model* was right — because a customer's rule
  * being wrong is not evidence about the model.
  */
-import { optional } from "@huntloop/db/read";
+import { must, optional, ReadFailed } from "@huntloop/db/read";
 import { briefColumns, isMissingColumn, qualifyOpportunity, type ObservedEvidence } from "@huntloop/ai";
 import {
   applyRules,
@@ -186,6 +186,12 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
 
   const listed = onFile(company);
   const observed = [...(listed ? [listed] : []), ...(await loadObservations(ctx, companyId))];
+  /* Everything the verdict is judged against is read before the model is paid
+     for. A read that fails after it would throw the answer away and buy it
+     again on the retry. */
+  const rules = await loadRules(ctx, icp.id);
+  const eventTypes = await loadEventTypes(ctx, companyId);
+  const competitorRelations = await loadCompetitorRelations(ctx, companyId);
   /* AI-5 (plan P1-4): the site as read by Huntloop's own reader (cached for
      seven days and shared with research), so the model reads supplied pages
      instead of paying for `web_fetch`. Same switch as research; when the
@@ -227,16 +233,9 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
   /* The org's own policy, applied to the model's verdict. `applyRules` is a
      pure function over facts already in hand — no I/O, no second model call —
      so a saturated rule set costs nothing measurable here. */
-  const rules = await loadRules(ctx, icp.id);
   const ruled = applyRules(
     rules,
-    ruleFacts(
-      company,
-      observed,
-      await loadEventTypes(ctx, companyId),
-      qualification,
-      await loadCompetitorRelations(ctx, companyId),
-    ),
+    ruleFacts(company, observed, eventTypes, qualification, competitorRelations),
     { score: qualification.score, priority: qualification.priority as RulePriority },
     /* Experiments (0081) assign arms by company, so a rescore keeps it in the
        same arm and the opportunity row need not exist yet. */
@@ -604,13 +603,16 @@ function text(value: unknown): string | null {
  * from alongside its correction.
  */
 async function loadObservations(ctx: JobContext, companyId: string): Promise<ObservedEvidence[]> {
-  const { data } = await ctx.scope.select("evidence", "field, claim, kind, confidence, source_url, excerpt, event_date")
-    .eq("subject_type", "company")
-    .eq("subject_id", companyId)
-    .is("deleted_at", null)
-    .is("superseded_by", null)
-    .order("event_date", { ascending: false, nullsFirst: false })
-    .limit(MAX_OBSERVATIONS * 3);
+  const { data } = await must<any>(
+    ctx.scope.select("evidence", "field, claim, kind, confidence, source_url, excerpt, event_date")
+      .eq("subject_type", "company")
+      .eq("subject_id", companyId)
+      .is("deleted_at", null)
+      .is("superseded_by", null)
+      .order("event_date", { ascending: false, nullsFirst: false })
+      .limit(MAX_OBSERVATIONS * 3),
+    "the evidence on this company",
+  );
 
   return balanceObservations((data ?? []) as Record<string, unknown>[]).map((row) => ({
     claim: String(row.claim),
@@ -673,29 +675,33 @@ export function balanceObservations<T extends { field?: unknown }>(rows: T[], li
  * which is the failure that would matter.
  */
 async function loadRules(ctx: JobContext, icpId: string): Promise<ScoringRule[]> {
-  const { data, error } = await ctx.scope.select(
-    "scoring_rules",
-    "id, name, expression, effect, weight, floor_priority, intent, rationale, basis, origin, is_active, icp_id",
-  )
-    .eq("is_active", true)
-    .is("deleted_at", null)
-    .or(`icp_id.is.null,icp_id.eq.${icpId}`);
-
-  if (error) {
-    console.error(`score_opportunity: rules could not be read (${error.message}); scoring unruled.`);
-    return [];
-  }
+  /* Throws when unread. Scored without them, a company the customer's own rule
+     excludes came back as a recommendation. */
+  const { data } = await must<any>(
+    ctx.scope
+      .select(
+        "scoring_rules",
+        "id, name, expression, effect, weight, floor_priority, intent, rationale, basis, origin, is_active, icp_id",
+      )
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .or(`icp_id.is.null,icp_id.eq.${icpId}`),
+    "your scoring rules",
+  );
 
   /* The open experiment on each rule (0081). Read separately so a database
      without the table scores exactly as before, with no holdout. */
   const experiments = new Map<string, { id: string; holdoutPct: number }>();
   const ids = (data ?? []).map((row: { id: unknown }) => String(row.id));
   if (ids.length) {
-    const { data: open } = await ctx.scope
-      .select("learning_experiments", "id, subject_id, holdout_pct")
-      .eq("subject_type", "scoring_rule")
-      .in("status", HOLDOUT_STATUSES)
-      .in("subject_id", ids);
+    const { data: open } = await must<any>(
+      ctx.scope
+        .select("learning_experiments", "id, subject_id, holdout_pct")
+        .eq("subject_type", "scoring_rule")
+        .in("status", HOLDOUT_STATUSES)
+        .in("subject_id", ids),
+      "which rules are under test",
+    );
     for (const row of (open ?? []) as { id: string; subject_id: string; holdout_pct: number }[]) {
       experiments.set(String(row.subject_id), { id: String(row.id), holdoutPct: Number(row.holdout_pct) });
     }
@@ -738,10 +744,13 @@ async function loadRules(ctx: JobContext, icpId: string): Promise<ScoringRule[]>
  * rows than from the most recent hundred.
  */
 async function loadEventTypes(ctx: JobContext, companyId: string): Promise<string[]> {
-  const { data } = await ctx.scope.select("source_events", "event_type")
-    .eq("company_id", companyId)
-    .order("event_date", { ascending: false, nullsFirst: false })
-    .limit(100);
+  const { data } = await must<any>(
+    ctx.scope.select("source_events", "event_type")
+      .eq("company_id", companyId)
+      .order("event_date", { ascending: false, nullsFirst: false })
+      .limit(100),
+    "what happened at this company",
+  );
 
   const rows = (data ?? []) as Record<string, unknown>[];
   return [...new Set(rows.map((row) => String(row.event_type)))];
@@ -763,12 +772,15 @@ async function loadCompetitorRelations(
   ctx: JobContext,
   companyId: string,
 ): Promise<CompetitorRelations> {
-  const { data } = await ctx.scope
-    .select("company_competitor_signals", "relationship, evidence_id, competitors!inner(name, status, deleted_at)")
-    .eq("company_id", companyId)
-    .in("relationship", ["uses", "evaluating", "former"])
-    .not("evidence_id", "is", null)
-    .limit(100);
+  const { data } = await must<any>(
+    ctx.scope
+      .select("company_competitor_signals", "relationship, evidence_id, competitors!inner(name, status, deleted_at)")
+      .eq("company_id", companyId)
+      .in("relationship", ["uses", "evaluating", "former"])
+      .not("evidence_id", "is", null)
+      .limit(100),
+    "which competitors this company uses",
+  );
 
   const out: CompetitorRelations = { uses: [], evaluating: [], former: [] };
   for (const row of (data ?? []) as Record<string, unknown>[]) {
@@ -844,20 +856,26 @@ function strings(value: unknown): string[] {
 
 /** When the model last qualified this company for this ICP, in ms, or null. */
 async function lastModelScoreAt(ctx: JobContext, companyId: string, icpId: string): Promise<number | null> {
-  const { data: opp } = await ctx.scope
-    .select("opportunities", "id")
-    .eq("company_id", companyId)
-    .eq("icp_id", icpId)
-    .maybeSingle();
+  const { data: opp } = await must<any>(
+    ctx.scope
+      .select("opportunities", "id")
+      .eq("company_id", companyId)
+      .eq("icp_id", icpId)
+      .maybeSingle(),
+    "this company’s opportunity",
+  );
   if (!opp) return null;
   /* A rule change writes a score without a model call; it does not count. */
-  const { data } = await ctx.scope
-    .select("opportunity_scores", "computed_at, computed_reason")
-    .eq("opportunity_id", String(opp.id))
-    .neq("computed_reason", "rule_change")
-    .order("computed_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await must<any>(
+    ctx.scope
+      .select("opportunity_scores", "computed_at, computed_reason")
+      .eq("opportunity_id", String(opp.id))
+      .neq("computed_reason", "rule_change")
+      .order("computed_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "this company’s last score",
+  );
   const at = data?.computed_at ? Date.parse(String(data.computed_at)) : NaN;
   return Number.isFinite(at) ? at : null;
 }
@@ -897,11 +915,14 @@ async function reapplyRules(
 ): Promise<JobOutcome | null> {
   const { scope } = ctx;
   const companyId = String(company.id);
-  const { data: existing } = await scope
-    .select("opportunities", "id, status, priority, priority_set_by, priority_reason")
-    .eq("company_id", companyId)
-    .eq("icp_id", icp.id)
-    .maybeSingle();
+  const { data: existing } = await must<any>(
+    scope
+      .select("opportunities", "id, status, priority, priority_set_by, priority_reason")
+      .eq("company_id", companyId)
+      .eq("icp_id", icp.id)
+      .maybeSingle(),
+    "this company’s opportunity",
+  );
   if (!existing) return null;
 
   /* The latest score of any kind: a rule-change row carries the same model
@@ -916,7 +937,9 @@ async function reapplyRules(
   let read = await latest(`${SCORE_COPY}, model_priority`);
   if (read.error && isMissingColumn(read.error)) read = await latest(SCORE_COPY);
   const stored = read.data as Record<string, unknown> | null;
-  if (read.error || !stored || stored.model_score === null || stored.model_score === undefined) return null;
+  /* Falling through would pay the model for a verdict that is on file. */
+  if (read.error) throw new ReadFailed("this company’s last score", read.error);
+  if (!stored || stored.model_score === null || stored.model_score === undefined) return null;
 
   const modelPriority = storedModelPriority(stored, existing);
   if (!modelPriority) return null;

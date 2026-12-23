@@ -32,6 +32,7 @@
  * claim, which is exactly what a salesperson needs to know before repeating
  * it.
  */
+import { optional } from "@huntloop/db/read";
 import {
   COMPETITOR_FIELD_LABELS,
   researchCompetitor,
@@ -372,12 +373,15 @@ export async function researchCompetitorJob(ctx: JobContext): Promise<JobOutcome
  * consider" informs it — and produces an empty overlap rather than an error.
  */
 async function ourSegments(ctx: JobContext): Promise<string[]> {
-  const { data } = await ctx.scope
-    .select("icps", "criteria")
-    .is("deleted_at", null)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await optional<any>(
+    ctx.scope
+      .select("icps", "criteria")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "your segments, for the overlap",
+  );
 
   if (!data) return [];
   try {

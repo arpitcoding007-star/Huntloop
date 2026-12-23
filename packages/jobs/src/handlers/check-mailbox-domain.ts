@@ -16,6 +16,7 @@
  * common ones is a warning, never a failure. Domain age and blocklists are not
  * checked: both need third-party services this deployment does not have.
  */
+import { must } from "@huntloop/db/read";
 import { promises as dnsPromises } from "node:dns";
 import type { JobContext, JobOutcome } from "../registry.ts";
 import { bareDomain } from "../gate.ts";
@@ -81,11 +82,14 @@ export async function checkMailboxDomain(ctx: JobContext, dns?: DnsLookup): Prom
     return { ok: false, permanent: true, error: "check_mailbox_domain: no mailboxId in payload." };
   }
 
-  const { data: mailbox } = await scope
-    .select("mailboxes", "id, email")
-    .eq("id", mailboxId)
-    .is("deleted_at", null)
-    .maybeSingle();
+  const { data: mailbox } = await must<any>(
+    scope
+      .select("mailboxes", "id, email")
+      .eq("id", mailboxId)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    "the mailbox",
+  );
   if (!mailbox) return { ok: true, result: { skipped: "the mailbox no longer exists" } };
 
   const domain = bareDomain(String(mailbox.email));

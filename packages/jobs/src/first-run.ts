@@ -38,6 +38,7 @@
  * whole run down with it would turn a partial success — which is genuinely
  * useful — into an error screen.
  */
+import { must } from "@huntloop/db/read";
 import { canonicalFilters, translateIcp, type DiscoveryFilters } from "@huntloop/db/discovery";
 import { parseIcp, type Icp } from "@huntloop/db/icp";
 import { HANDLERS, type JobContext } from "./registry.ts";
@@ -138,13 +139,16 @@ export async function ensureDiscoveryQuery(
 }> {
   const scope = new OrgScope(orgId, adminClient());
 
-  const { data: icpRow } = await scope
-    .select("icps", "id, current_version_id, criteria, negative_criteria")
-    .eq("is_active", true)
-    .is("deleted_at", null)
-    .order("version", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: icpRow } = await must<any>(
+    scope
+      .select("icps", "id, current_version_id, criteria, negative_criteria")
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .order("version", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "your customer profile",
+  );
 
   if (!icpRow) {
     return {
@@ -209,11 +213,14 @@ export async function ensureDiscoveryQuery(
      only thing that distinguishes two searches. */
   const hash = await sha256(canonicalFilters(lookAlike.filters));
 
-  const { data: existing } = await scope
-    .select("discovery_queries", "id")
-    .eq("filters_hash", hash)
-    .is("deleted_at", null)
-    .maybeSingle();
+  const { data: existing } = await must<any>(
+    scope
+      .select("discovery_queries", "id")
+      .eq("filters_hash", hash)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    "your saved search",
+  );
 
   if (existing?.id) {
     /* Re-enabled rather than left as found. A user who reaches this step has

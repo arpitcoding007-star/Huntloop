@@ -8,6 +8,7 @@
  * clustered, so a rejected proposal is not proposed again until new
  * statements arrive.
  */
+import { must, optional } from "@huntloop/db/read";
 import { clusterDemand, MAX_CLUSTER_SIGNALS } from "@huntloop/ai";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import { inChunks } from "../in-chunks.ts";
@@ -41,17 +42,23 @@ export async function clusterDemandJob(ctx: JobContext): Promise<JobOutcome> {
   }
 
   const [{ data: themes }, { data: product }] = await Promise.all([
-    scope
-      .select("demand_themes", "id, title, kind")
-      .in("status", ["proposed", "open", "planned", "shipped", "wont"])
-      .order("updated_at", { ascending: false })
-      .limit(80),
-    scope
-      .select("products", "description, name")
-      .is("deleted_at", null)
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle(),
+    must<any>(
+      scope
+        .select("demand_themes", "id, title, kind")
+        .in("status", ["proposed", "open", "planned", "shipped", "wont"])
+        .order("updated_at", { ascending: false })
+        .limit(80),
+      "the themes",
+    ),
+    must<any>(
+      scope
+        .select("products", "description, name")
+        .is("deleted_at", null)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+      "what you sell",
+    ),
   ]);
 
   let output;
@@ -77,16 +84,19 @@ export async function clusterDemandJob(ctx: JobContext): Promise<JobOutcome> {
 
   let proposed = 0;
   for (const theme of output.newThemes) {
-    const { data: created } = await scope
-      .insert("demand_themes", {
-        title: theme.title,
-        kind: theme.kind,
-        description: theme.description || null,
-        status: "proposed",
-        origin: "model",
-      })
-      .select("id")
-      .single();
+    const { data: created } = await optional<any>(
+      scope
+        .insert("demand_themes", {
+          title: theme.title,
+          kind: theme.kind,
+          description: theme.description || null,
+          status: "proposed",
+          origin: "model",
+        })
+        .select("id")
+        .single(),
+      "saving a new theme",
+    );
     if (!created?.id) continue;
     await scope.update("demand_signals", { theme_id: String(created.id) }).in("id", theme.signalIds);
     proposed++;

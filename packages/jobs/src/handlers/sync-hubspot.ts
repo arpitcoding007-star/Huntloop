@@ -28,6 +28,7 @@
  * this product's own scoring engine is responsible for. See the roadmap for
  * the two-way sync this deliberately is not, yet.
  */
+import { must } from "@huntloop/db/read";
 import {
   CrmError,
   associate,
@@ -111,7 +112,7 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
     if (hubId) await scope.update("hubspot_connections", { hub_id: hubId });
   }
 
-  const { data: org } = await scope.organization("slug").maybeSingle();
+  const { data: org } = await must<any>(scope.organization("slug").maybeSingle(), "this workspace");
   const slug = org ? String((org as { slug: string }).slug) : scope.orgId;
 
   const { data: opp, error: oppErr } = await scope
@@ -131,19 +132,25 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
     id: string; company_id: string; primary_person_id: string | null; why_now: string | null; status: string;
   };
 
-  const { data: company } = await scope
-    .select("companies", "id, name, canonical_domain, industry, employee_count")
-    .eq("id", opportunity.company_id)
-    .maybeSingle();
+  const { data: company } = await must<any>(
+    scope
+      .select("companies", "id, name, canonical_domain, industry, employee_count")
+      .eq("id", opportunity.company_id)
+      .maybeSingle(),
+    "the company",
+  );
   if (!company) return { ok: true, result: { skipped: "the opportunity's company no longer exists" } };
   const co = company as { id: string; name: string; canonical_domain: string | null; industry: string | null; employee_count: number | null };
 
-  const { data: scoreRow } = await scope
-    .select("opportunity_scores", `score, ${SCORE_DIMENSIONS.map(([column]) => column).join(", ")}`)
-    .eq("opportunity_id", opportunityId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: scoreRow } = await must<any>(
+    scope
+      .select("opportunity_scores", `score, ${SCORE_DIMENSIONS.map(([column]) => column).join(", ")}`)
+      .eq("opportunity_id", opportunityId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "the score",
+  );
   const scoreData = (scoreRow ?? null) as Record<string, number | null> | null;
   const score = scoreData ? (scoreData.score ?? null) : null;
   /* The score taken apart for the rep: strongest, weakest, not measured. */
@@ -153,13 +160,16 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
 
   /* The newest live signal at the company: the same "why now" the list shows
      (PERF-103 in `apps/web/lib/data/opportunities.ts`). Its date goes to HubSpot. */
-  const { data: triggerRow } = await scope
-    .select("company_triggers", "event_date")
-    .eq("company_id", co.id)
-    .is("deleted_at", null)
-    .order("event_date", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: triggerRow } = await must<any>(
+    scope
+      .select("company_triggers", "event_date")
+      .eq("company_id", co.id)
+      .is("deleted_at", null)
+      .order("event_date", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "the company’s news",
+  );
   const evidenceDate = triggerRow ? isoDay((triggerRow as { event_date: string | null }).event_date) : null;
 
   const primary = await loadPrimaryPerson(scope, opportunity.primary_person_id);
@@ -307,10 +317,13 @@ interface PrimaryPerson {
  */
 async function loadPrimaryPerson(scope: OrgScope, personId: string | null): Promise<PrimaryPerson | null> {
   if (!personId) return null;
-  const { data } = await scope
-    .select("people", "id, first_name, last_name, title")
-    .eq("id", personId)
-    .maybeSingle();
+  const { data } = await must<any>(
+    scope
+      .select("people", "id, first_name, last_name, title")
+      .eq("id", personId)
+      .maybeSingle(),
+    "the person",
+  );
   return (data as PrimaryPerson | null) ?? null;
 }
 
@@ -321,11 +334,14 @@ async function loadPrimaryPerson(scope: OrgScope, personId: string | null): Prom
  * contact. A verified address is preferred over an unverified one.
  */
 async function loadContact(scope: OrgScope, personId: string): Promise<{ email: string | null; suppressed: boolean }> {
-  const { data: points } = await scope
-    .select("contact_points", "value, verification_status")
-    .eq("person_id", personId)
-    .eq("kind", "email")
-    .limit(20);
+  const { data: points } = await must<any>(
+    scope
+      .select("contact_points", "value, verification_status")
+      .eq("person_id", personId)
+      .eq("kind", "email")
+      .limit(20),
+    "the person’s addresses",
+  );
   const rows = (Array.isArray(points) ? points : []) as { value: string; verification_status: string | null }[];
   /* CRM-106: any real address of theirs on the suppression list (the
      address or its domain, as `can_contact` decides) keeps the person out. */

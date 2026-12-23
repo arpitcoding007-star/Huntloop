@@ -29,6 +29,7 @@
  * below is what stops the resolver re-suggesting the same wrong pair every
  * time it runs, which is how a review queue becomes noise.
  */
+import { must } from "@huntloop/db/read";
 import { compareCompanies, orderPair, type MatchCandidate } from "@huntloop/db/identity";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
@@ -77,12 +78,15 @@ export async function resolveEntity(ctx: JobContext): Promise<JobOutcome> {
 
   const subjectIds = await providerIds(scope, entityId);
 
-  const { data: others } = await scope
-    .select("companies", "id, name, canonical_domain, country")
-    .neq("id", entityId)
-    .is("deleted_at", null)
-    .is("merged_into_id", null)
-    .limit(COMPARE_LIMIT);
+  const { data: others } = await must<any>(
+    scope
+      .select("companies", "id, name, canonical_domain, country")
+      .neq("id", entityId)
+      .is("deleted_at", null)
+      .is("merged_into_id", null)
+      .limit(COMPARE_LIMIT),
+    "the other companies",
+  );
 
   const candidate: MatchCandidate = {
     name: String(subject.name ?? ""),
@@ -121,11 +125,14 @@ export async function resolveEntity(ctx: JobContext): Promise<JobOutcome> {
     /* A pair somebody already decided about is left alone. Re-proposing a
        rejected pair every run is how a review queue becomes noise, and noise
        is how a real duplicate gets approved without being read. */
-    const { data: existing } = await scope
-      .select("merge_candidates", "id, status")
-      .eq("company_a_id", a)
-      .eq("company_b_id", b)
-      .maybeSingle();
+    const { data: existing } = await must<any>(
+      scope
+        .select("merge_candidates", "id, status")
+        .eq("company_a_id", a)
+        .eq("company_b_id", b)
+        .maybeSingle(),
+      "whether this pair was already decided",
+    );
 
     if (existing) {
       skipped++;
@@ -186,11 +193,14 @@ async function markChecked(scope: OrgScope, companyId: string): Promise<void> {
 }
 
 async function providerIds(scope: OrgScope, companyId: string): Promise<Record<string, string>> {
-  const { data } = await scope
-    .select("external_ids", "provider, provider_id")
-    .eq("entity_type", "company")
-    .eq("entity_id", companyId)
-    .limit(10);
+  const { data } = await must<any>(
+    scope
+      .select("external_ids", "provider, provider_id")
+      .eq("entity_type", "company")
+      .eq("entity_id", companyId)
+      .limit(10),
+    "the company’s provider ids",
+  );
 
   const out: Record<string, string> = {};
   for (const row of (data ?? []) as Array<{ provider: string; provider_id: string }>) {

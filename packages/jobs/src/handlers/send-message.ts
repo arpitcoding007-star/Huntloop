@@ -265,7 +265,7 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
    * the person who reads this in the outreach inbox is the person who has to
    * go and fix it.
    */
-  const { data: orgRow } = await scope.organization("settings").maybeSingle();
+  const { data: orgRow } = await must<any>(scope.organization("settings").maybeSingle(), "the workspace’s postal address");
   const postalAddress = parseOrgProfile(
     (orgRow as { settings?: unknown } | null)?.settings,
   ).compliance.postalAddress;
@@ -1216,18 +1216,21 @@ async function ensureThread(
     opportunityId = enrollment?.opportunity_id ?? null;
   }
 
-  const { data: thread } = await scope
-    .insert("threads", {
-      opportunity_id: opportunityId,
-      mailbox_id: input.mailboxId,
-      subject: input.subject,
-      status: "open",
-      provider_thread_id: input.providerThreadId,
-      participants: input.participants.map((p) => p.toLowerCase()),
-      last_message_at: new Date().toISOString(),
-    })
-    .select("id")
-    .maybeSingle();
+  const { data: thread } = await optional<any>(
+    scope
+      .insert("threads", {
+        opportunity_id: opportunityId,
+        mailbox_id: input.mailboxId,
+        subject: input.subject,
+        status: "open",
+        provider_thread_id: input.providerThreadId,
+        participants: input.participants.map((p) => p.toLowerCase()),
+        last_message_at: new Date().toISOString(),
+      })
+      .select("id")
+      .maybeSingle(),
+    "starting the conversation of a sent message",
+  );
 
   if (!thread) return null;
 

@@ -31,6 +31,7 @@
  * does not get to overwrite the 180 a salesperson wrote after a call. The
  * merge below is "fill the blanks", not "replace with the provider's view".
  */
+import { must } from "@huntloop/db/read";
 import { ProviderRefused, enrichCompany as providerEnrich } from "@huntloop/providers";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { OrgScope } from "../scope.ts";
@@ -83,13 +84,16 @@ export async function enrichCompanyJob(ctx: JobContext): Promise<JobOutcome> {
 
   /* The provider's own id, when we have one. Far more precise than a domain
      lookup, and free to include. */
-  const { data: external } = await scope
-    .select("external_ids", "provider, provider_id")
-    .eq("entity_type", "company")
-    .eq("entity_id", companyId)
-    /* Apollo's own id only: a HubSpot id here was sent to Apollo as Apollo's. */
-    .eq("provider", "apollo")
-    .limit(1);
+  const { data: external } = await must<any>(
+    scope
+      .select("external_ids", "provider, provider_id")
+      .eq("entity_type", "company")
+      .eq("entity_id", companyId)
+      /* Apollo's own id only: a HubSpot id here was sent to Apollo as Apollo's. */
+      .eq("provider", "apollo")
+      .limit(1),
+    "the company’s provider id",
+  );
 
   const providerId =
     Array.isArray(external) && external.length

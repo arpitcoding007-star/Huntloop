@@ -30,7 +30,7 @@
  * enrollment that keeps drafting messages nobody will send is a bill and a
  * queue of drafts a person has to dismiss.
  */
-import { must, ReadFailed } from "@huntloop/db/read";
+import { must, optional, ReadFailed } from "@huntloop/db/read";
 import {
   competitorMayBeNamed,
   personalizeMessage,
@@ -476,13 +476,16 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
 
   if (messageError?.code === "23505") {
     // Another run drafted this step between the check above and here.
-    const { data: winner } = await scope
-      .select("messages", "id")
-      .eq("enrollment_id", enrollmentId)
-      .eq("step_id", step.id)
-      .eq("direction", "outbound")
-      .is("deleted_at", null)
-      .maybeSingle();
+    const { data: winner } = await must<any>(
+      scope
+        .select("messages", "id")
+        .eq("enrollment_id", enrollmentId)
+        .eq("step_id", step.id)
+        .eq("direction", "outbound")
+        .is("deleted_at", null)
+        .maybeSingle(),
+      "the draft another run wrote",
+    );
     if (!winner) throw new Error("the step was drafted twice and neither draft can be read");
     return advanceStep(scope, enrollmentId, step, mailboxId, autonomous, String(winner.id));
   }
@@ -972,7 +975,7 @@ export async function loadGuidance(
      a hand-written instruction should always beat a dropdown. `settings` is
      read here rather than passed in because a step that cannot read it should
      write in the default voice rather than fail to send. */
-  const { data: org } = await scope.organization("settings").maybeSingle();
+  const { data: org } = await optional<any>(scope.organization("settings").maybeSingle(), "the workspace’s writing voice");
 
   /* A note (0081) or a learned habit (0082) under test is held back from a
      stable share of opportunities, so its effect on replies can be measured
@@ -1003,8 +1006,7 @@ export async function loadGuidance(
  * a database without the column drafts as before rather than not at all.
  */
 async function readRedraftNote(scope: OrgScope, enrollmentId: string): Promise<string | null> {
-  const { data, error } = await scope.select("enrollments", "redraft_note").eq("id", enrollmentId).maybeSingle();
-  if (error) return null;
+  const { data } = await must<any>(scope.select("enrollments", "redraft_note").eq("id", enrollmentId).maybeSingle(), "the note on this draft");
   const note = (data as { redraft_note?: string | null } | null)?.redraft_note;
   return typeof note === "string" && note.trim() ? note.trim() : null;
 }

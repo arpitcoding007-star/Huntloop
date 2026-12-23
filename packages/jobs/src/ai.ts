@@ -28,6 +28,7 @@
  * task, against the same `usage_counters` the plan quota uses — so the ceiling
  * a customer sees on the billing screen is the ceiling the engine obeys.
  */
+import { optional } from "@huntloop/db/read";
 import { pauseState } from "@huntloop/db/pause";
 import { readsMemory, resolveAiContext, type AiContextInput } from "@huntloop/db/ai-context";
 import {
@@ -246,7 +247,7 @@ export async function memoryForJob(
     let projectId = input.projectId ?? null;
     if (projectId === null && input.opportunityId) {
       try {
-        const { data } = await scope.select("opportunities", "project_id").eq("id", input.opportunityId).maybeSingle();
+        const { data } = await optional<any>(scope.select("opportunities", "project_id").eq("id", input.opportunityId).maybeSingle(), "the project of an opportunity");
         projectId = (data as { project_id?: string } | null)?.project_id ?? null;
       } catch {
         projectId = null;

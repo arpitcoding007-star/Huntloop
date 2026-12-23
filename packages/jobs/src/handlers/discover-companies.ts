@@ -43,7 +43,7 @@
  * A re-run after a crash resumes from `page_cursor` and pays only for pages
  * it has not read.
  */
-import { must } from "@huntloop/db/read";
+import { must, optional } from "@huntloop/db/read";
 import {
   ProviderRefused,
   providerFor,
@@ -121,11 +121,14 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
      nothing to exclude by. */
   let icp: Icp | null = null;
   if (query.icp_id) {
-    const { data: icpRow } = await scope
-      .select("icps", "criteria, negative_criteria")
-      .eq("id", query.icp_id)
-      .is("deleted_at", null)
-      .maybeSingle();
+    const { data: icpRow } = await must<any>(
+      scope
+        .select("icps", "criteria, negative_criteria")
+        .eq("id", query.icp_id)
+        .is("deleted_at", null)
+        .maybeSingle(),
+      "the customer profile",
+    );
     if (icpRow) {
       try {
         icp = parseIcp(icpRow.criteria, icpRow.negative_criteria);
@@ -336,12 +339,15 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
      Research, not scoring. `research_company` gathers the evidence and
      enqueues `score_opportunity` itself, so the pipeline stays one chain
      rather than two things racing to write the same opportunity. */
-  const { data: newCompanies } = await scope
-    .select("discovery_results", "company_id")
-    .eq("run_id", run.id)
-    .eq("outcome", "new")
-    .not("company_id", "is", null)
-    .limit(MAX_FOLLOW_THROUGH);
+  const { data: newCompanies } = await optional<any>(
+    scope
+      .select("discovery_results", "company_id")
+      .eq("run_id", run.id)
+      .eq("outcome", "new")
+      .not("company_id", "is", null)
+      .limit(MAX_FOLLOW_THROUGH),
+    "which companies a search just found",
+  );
 
   for (const row of (newCompanies ?? []) as Array<{ company_id: string }>) {
     /* Phase 0.2: the fuzzy second pass for duplicates the exact resolution
@@ -450,13 +456,16 @@ interface LastRun {
 
 /** The newest run that read anything: where the next one carries on from. */
 async function lastRun(scope: OrgScope, queryId: string): Promise<LastRun | null> {
-  const { data } = await scope
-    .select("discovery_runs", "status, page_cursor, total_available, created_at")
-    .eq("query_id", queryId)
-    .in("status", ["succeeded", "partial"])
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data } = await must<any>(
+    scope
+      .select("discovery_runs", "status, page_cursor, total_available, created_at")
+      .eq("query_id", queryId)
+      .in("status", ["succeeded", "partial"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "where the last search stopped",
+  );
   return (data as LastRun | null) ?? null;
 }
 
@@ -478,10 +487,13 @@ interface OpenRun {
  */
 async function openRun(scope: OrgScope, queryId: string, runId: string | null, last: LastRun | null): Promise<OpenRun | null> {
   if (runId) {
-    const { data } = await scope
-      .select("discovery_runs", "id, page_cursor, pages_fetched, total_available")
-      .eq("id", runId)
-      .maybeSingle();
+    const { data } = await must<any>(
+      scope
+        .select("discovery_runs", "id, page_cursor, pages_fetched, total_available")
+        .eq("id", runId)
+        .maybeSingle(),
+      "this search’s run",
+    );
     if (data) return data as OpenRun;
   }
 

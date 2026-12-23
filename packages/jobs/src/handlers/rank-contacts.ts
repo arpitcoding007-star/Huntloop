@@ -35,6 +35,7 @@
  * every subsequent run, because a system that quietly reverts a human
  * decision teaches people that their decisions do not stick.
  */
+import { must, optional } from "@huntloop/db/read";
 import { ProviderRefused, searchPeople } from "@huntloop/providers";
 import {
   classifyTitle,
@@ -393,13 +394,16 @@ async function discoverPeople(
   const seniorities = [...new Set(input.personas.flatMap((p) => p.seniority))].slice(0, 10);
   const departments = [...new Set(input.personas.flatMap((p) => p.departments))].slice(0, 10);
 
-  const { data: external } = await scope
-    .select("external_ids", "provider_id")
-    .eq("entity_type", "company")
-    .eq("entity_id", input.companyId)
-    /* Apollo's own id only, never a HubSpot one. */
-    .eq("provider", "apollo")
-    .limit(1);
+  const { data: external } = await must<any>(
+    scope
+      .select("external_ids", "provider_id")
+      .eq("entity_type", "company")
+      .eq("entity_id", input.companyId)
+      /* Apollo's own id only, never a HubSpot one. */
+      .eq("provider", "apollo")
+      .limit(1),
+    "the company’s provider id",
+  );
 
   const companyProviderId =
     Array.isArray(external) && external.length
@@ -430,37 +434,43 @@ async function discoverPeople(
     /* Resolve on the provider id first: the same person found twice must be
        one row. `external_ids` is keyed on (org, provider, entity_type,
        provider_id) since 0100, so this is one indexed lookup. */
-    const { data: existing } = await scope
-      .select("external_ids", "entity_id")
-      .eq("entity_type", "person")
-      .eq("provider", result.meta.provider)
-      .eq("provider_id", person.providerId)
-      .maybeSingle();
+    const { data: existing } = await must<any>(
+      scope
+        .select("external_ids", "entity_id")
+        .eq("entity_type", "person")
+        .eq("provider", result.meta.provider)
+        .eq("provider_id", person.providerId)
+        .maybeSingle(),
+      "whether this person is already known",
+    );
 
     let personId = existing ? String((existing as { entity_id: string }).entity_id) : null;
 
     if (!personId) {
       const classification = classifyTitle(person.title);
-      const { data: inserted } = await scope
-        .insert("people", {
-          company_id: input.companyId,
-          first_name: person.firstName,
-          last_name: person.lastName,
-          title: person.title,
-          seniority: person.seniority ? [person.seniority] : [],
-          department: classification.department,
-          seniority_rank: classification.seniorityRank,
-          linkedin_url: person.linkedinUrl,
-          source: `provider:${result.meta.provider}`,
-          /* The provider says they work there today. `current` rather than
-             `unknown`, and `last_verified_at` records when that was said —
-             which is what lets a six-month-old assertion decay. */
-          employment_status: "current",
-          employment_checked_at: new Date().toISOString(),
-          last_verified_at: new Date().toISOString(),
-        })
-        .select("id")
-        .maybeSingle();
+      const { data: inserted } = await optional<any>(
+        scope
+          .insert("people", {
+            company_id: input.companyId,
+            first_name: person.firstName,
+            last_name: person.lastName,
+            title: person.title,
+            seniority: person.seniority ? [person.seniority] : [],
+            department: classification.department,
+            seniority_rank: classification.seniorityRank,
+            linkedin_url: person.linkedinUrl,
+            source: `provider:${result.meta.provider}`,
+            /* The provider says they work there today. `current` rather than
+               `unknown`, and `last_verified_at` records when that was said —
+               which is what lets a six-month-old assertion decay. */
+            employment_status: "current",
+            employment_checked_at: new Date().toISOString(),
+            last_verified_at: new Date().toISOString(),
+          })
+          .select("id")
+          .maybeSingle(),
+        "saving a person who was found",
+      );
 
       if (!inserted) continue;
       personId = String((inserted as { id: string }).id);

@@ -149,10 +149,13 @@ export async function recordPageChange(
 
   /* Only a live company. A page on a removed or merged company's domain is
      not a reason to bring it back; the fingerprint is still kept. */
-  const { data: company } = await scope
+  const { data: company, error: companyError } = await scope
     .select("companies", "id, deleted_at, merged_into_id")
     .eq("canonical_domain", domain)
     .maybeSingle();
+  /* Whose page it is could not be read: the old fingerprint stays, so the next
+     scan sees the same change instead of nothing. */
+  if (companyError) return { config: { ...(input.config ?? {}) }, change, companyId: null, recorded: false };
   const row = company as { id?: unknown; deleted_at?: string | null; merged_into_id?: string | null } | null;
   if (!row?.id || row.deleted_at || row.merged_into_id) return { config, change, companyId: null, recorded: false };
   const companyId = String(row.id);

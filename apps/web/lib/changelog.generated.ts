@@ -13,6 +13,19 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Fixed",
+        "entries": [
+          "**Finding, scoring and learning wait out a hiccup.** When something can’t be read for a moment, a company is no longer scored without your rules or its evidence, a search no longer starts over and pays for the same results, and an analysis you asked for says it failed instead of saying there is too little to learn from.",
+          "**HubSpot gets nothing that couldn’t be checked first.** A deal, a company or a person waits until their details can be read."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.27.1",
     "date": "2026-12-23",
     "sections": [

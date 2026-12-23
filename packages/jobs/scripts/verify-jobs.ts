@@ -40,6 +40,7 @@ for (const subject of [
   "knowledge-network",
   "outbound",
   "unread",
+  "unread-work",
 ]) {
   await import(`./verify-jobs/${subject}.ts`);
 }

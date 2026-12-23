@@ -16,6 +16,7 @@
  * the measurement around it could not be recorded; a missing exposure makes
  * an experiment slower to decide, never wrong.
  */
+import { must } from "@huntloop/db/read";
 import {
   armFor,
   judge,
@@ -146,11 +147,14 @@ export interface HabitTests {
 /** Every habit test this workspace has run. Empty before 0082. */
 export async function habitTests(scope: OrgScope, now: Date): Promise<HabitTests> {
   const out: HabitTests = { blocked: new Set(), tested: new Set() };
-  const { data, error } = await scope
-    .select("learning_experiments", "subject_key, status, result, decided_at")
-    .eq("subject_type", "habit")
-    .limit(1000);
-  if (error) return out;
+  /* Unread is not "never tested": a habit a test found harmful would be learned again. */
+  const { data } = await must<any>(
+    scope
+      .select("learning_experiments", "subject_key, status, result, decided_at")
+      .eq("subject_type", "habit")
+      .limit(1000),
+    "which habits were tested",
+  );
   const since = now.getTime() - HABIT_BLOCK_DAYS * 86_400_000;
   for (const row of (data ?? []) as { subject_key: string; status: string; result: { verdict?: string } | null; decided_at: string | null }[]) {
     if (!row.subject_key) continue;

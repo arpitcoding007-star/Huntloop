@@ -12,6 +12,7 @@
  * researched before, for another profile, is judged on what is on file and not
  * researched again.
  */
+import { must } from "@huntloop/db/read";
 import { DAILY_READS, depthFor, type ResearchDepth } from "@huntloop/db/depth";
 import { byFit, fitCompany, subjectOf, type Fit } from "@huntloop/db/fit";
 import { parseIcp, type Icp } from "@huntloop/db/icp";
@@ -32,7 +33,7 @@ export async function searchContext(scope: OrgScope, icpId: string | null = null
   query = icpId ? query.eq("id", icpId) : query.eq("is_active", true);
   const [{ data: row, error }, { data: org }] = await Promise.all([
     query.order("version", { ascending: false }).limit(1).maybeSingle(),
-    scope.organization("settings").maybeSingle(),
+    must<any>(scope.organization("settings").maybeSingle(), "how closely companies are read"),
   ]);
   if (error) throw new Error(`shortlist: the profile could not be read: ${error.message}`);
   if (!row) return null;

@@ -20,6 +20,7 @@
  * `last_researched_at` is therefore the gate: a company researched inside the
  * window is skipped, and the job says so rather than silently doing nothing.
  */
+import { must } from "@huntloop/db/read";
 import { FIELD_LABELS, leanRoutes, researchCompany, type ResearchFinding, type ResearchPage } from "@huntloop/ai";
 import { readSite, type SiteRead } from "../web/site.ts";
 import { databaseSiteCache } from "../web/site-cache.ts";
@@ -85,6 +86,17 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
      the 20-company comparison (`npm run compare-research`) says it is as
      good. A site that cannot be read falls back to the model fetching. */
   const sitePages = researchReadsSite() ? await researchPagesFor(scope.orgId, companyId, String(company.canonical_domain ?? "")) : null;
+
+  /* Read before the model is paid for: unread afterwards, the same problems
+     were stored twice, or the research bought twice. */
+  const { data: known } = await must<any>(
+    scope
+      .select("company_problems", "problem")
+      .eq("company_id", companyId)
+      .is("deleted_at", null)
+      .limit(200),
+    "the problems already on file",
+  );
 
   let understanding;
   try {
@@ -197,11 +209,6 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
      row here. The site has no date on it, and a trigger that cannot be aged is
      a trigger that is permanently fresh — which scores, and which §81 exists
      to prevent. It is recorded as evidence, where it is true and inert. */
-  const { data: known } = await scope
-    .select("company_problems", "problem")
-    .eq("company_id", companyId)
-    .is("deleted_at", null)
-    .limit(200);
   const problems = problemRows(
     understanding.findings,
     recorded,

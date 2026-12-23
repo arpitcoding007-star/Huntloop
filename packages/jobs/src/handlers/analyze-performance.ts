@@ -28,6 +28,7 @@
  * failed *before* the model call rather than after paying for a set of
  * confident findings drawn from four replies.
  */
+import { must, ReadFailed } from "@huntloop/db/read";
 import {
   MIN_LEARNING_SIGNALS,
   analyzePerformance as analyzePerformanceTask,
@@ -101,8 +102,8 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
   }
 
   let guidanceMemory: RunMemory | undefined;
-  const [outcomes, decisions, existingRules, existingGuidance, competitors, demand, ledger] =
-    await Promise.all([
+  const reads = () =>
+    Promise.all([
       loadOutcomes(ctx, windowStart, windowEnd),
       loadDecisions(ctx, windowStart, windowEnd),
       loadExistingRules(ctx),
@@ -114,6 +115,16 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
       loadDemand(ctx),
       loadLedger(ctx),
     ]);
+  /* The same for the rest of what it reads. */
+  let loaded: Awaited<ReturnType<typeof reads>>;
+  try {
+    loaded = await reads();
+  } catch (e) {
+    const error = `analyze_performance: ${e instanceof Error ? e.message : String(e)}`;
+    if (requestedRunId) await scope.update("learning_runs", { status: "failed", error }).eq("id", requestedRunId);
+    return { ok: false, error };
+  }
+  const [outcomes, decisions, existingRules, existingGuidance, competitors, demand, ledger] = loaded;
 
   const signals = countSignals({ outcomes, decisions });
   const counts = {
@@ -332,7 +343,9 @@ async function loadOutcomes(
     .order("occurred_at", { ascending: false })
     .limit(MAX_OUTCOMES);
 
-  if (error || !data?.length) return [];
+  /* Unread is not "no outcomes": that would close the week as looked at. */
+  if (error) throw new ReadFailed("the results to analyse", error);
+  if (!data?.length) return [];
 
   const rows = data as Record<string, unknown>[];
   const opportunityIds = [
@@ -395,14 +408,17 @@ async function loadMeetingReviews(
 ): Promise<Map<string, { worth: "yes" | "partly" | "no" | "not_held" | null; note: string | null }>> {
   const out = new Map<string, { worth: "yes" | "partly" | "no" | "not_held" | null; note: string | null }>();
   if (!opportunityIds.length) return out;
-  const { data } = await inChunks<Record<string, unknown>>(opportunityIds, (c) =>
-    ctx.scope
-      .select("activities", "opportunity_id, payload, body, occurred_at")
-      .in("opportunity_id", c)
-      .eq("kind", "note")
-      .not("payload->meeting_review", "is", null)
-      .is("deleted_at", null)
-      .order("occurred_at", { ascending: false }),
+  const { data } = await must<any>(
+    inChunks<Record<string, unknown>>(opportunityIds, (c) =>
+      ctx.scope
+        .select("activities", "opportunity_id, payload, body, occurred_at")
+        .in("opportunity_id", c)
+        .eq("kind", "note")
+        .not("payload->meeting_review", "is", null)
+        .is("deleted_at", null)
+        .order("occurred_at", { ascending: false }),
+    ),
+    "what the analysis reads",
   );
   for (const row of (data ?? []) as Record<string, unknown>[]) {
     const review = readMeetingReview(row.payload);
@@ -422,11 +438,14 @@ async function loadModelScores(
   const scores = new Map<string, number>();
   if (!opportunityIds.length) return scores;
 
-  const { data } = await inChunks<Record<string, unknown>>(opportunityIds, (c) =>
-    ctx.scope
-      .select("opportunity_scores", "opportunity_id, score, model_score, computed_at")
-      .in("opportunity_id", c)
-      .order("computed_at", { ascending: false }),
+  const { data } = await must<any>(
+    inChunks<Record<string, unknown>>(opportunityIds, (c) =>
+      ctx.scope
+        .select("opportunity_scores", "opportunity_id, score, model_score, computed_at")
+        .in("opportunity_id", c)
+        .order("computed_at", { ascending: false }),
+    ),
+    "what the analysis reads",
   );
 
   for (const row of (data ?? []) as Record<string, unknown>[]) {
@@ -459,8 +478,11 @@ async function loadProvenance(
   const byOpportunity = new Map<string, { id: string | null; name: string | null }>();
   if (!opportunityIds.length) return byOpportunity;
 
-  const { data: opportunities } = await inChunks<Record<string, unknown>>(opportunityIds, (c) =>
-    ctx.scope.select("opportunities", "id, company_id").in("id", c),
+  const { data: opportunities } = await must<any>(
+    inChunks<Record<string, unknown>>(opportunityIds, (c) =>
+      ctx.scope.select("opportunities", "id, company_id").in("id", c),
+    ),
+    "what the analysis reads",
   );
 
   const companyToOpportunities = new Map<string, string[]>();
@@ -474,17 +496,20 @@ async function loadProvenance(
   const companyIds = [...companyToOpportunities.keys()];
   if (!companyIds.length) return byOpportunity;
 
-  const { data: events } = await inChunks<Record<string, unknown>>(companyIds, (c) => ctx.scope.select(
-    "source_events",
-    /* `source_events` has no `source_id` and no foreign key to `sources`: it
-       points at the document it was read from, and the document at its
-       source (0002). Selecting `source_id, sources(...)` here failed with
-       42703, the error was not read, and every opportunity's provenance
-       came back empty — found by the select-column check (DATA-C1). */
-    "company_id, event_date, created_at, source_documents(source_id, sources(id, name))",
-  )
-    .in("company_id", c)
-    .order("created_at", { ascending: true }));
+  const { data: events } = await must<any>(
+    inChunks<Record<string, unknown>>(companyIds, (c) => ctx.scope.select(
+      "source_events",
+      /* `source_events` has no `source_id` and no foreign key to `sources`: it
+         points at the document it was read from, and the document at its
+         source (0002). Selecting `source_id, sources(...)` here failed with
+         42703, the error was not read, and every opportunity's provenance
+         came back empty — found by the select-column check (DATA-C1). */
+      "company_id, event_date, created_at, source_documents(source_id, sources(id, name))",
+    )
+      .in("company_id", c)
+      .order("created_at", { ascending: true })),
+    "what the analysis reads",
+  );
 
   const seen = new Set<string>();
   for (const row of (events ?? []) as Record<string, unknown>[]) {
@@ -535,14 +560,17 @@ async function loadDecisions(
   /* FLOW-005. The correction form writes `human_overrides` (0016); this
      read only `ai_decisions`, which nothing in production writes — so every
      correction the user was told "the weekly analysis reads" was dropped. */
-  const { data: overrides } = await ctx.scope.select(
-    "human_overrides",
-    "subject, entity_type, entity_id, system_value, human_value, reason, created_at",
-  )
-    .gte("created_at", start.toISOString())
-    .lte("created_at", end.toISOString())
-    .order("created_at", { ascending: false })
-    .limit(MAX_DECISIONS);
+  const { data: overrides } = await must<any>(
+    ctx.scope.select(
+      "human_overrides",
+      "subject, entity_type, entity_id, system_value, human_value, reason, created_at",
+    )
+      .gte("created_at", start.toISOString())
+      .lte("created_at", end.toISOString())
+      .order("created_at", { ascending: false })
+      .limit(MAX_DECISIONS),
+    "what the analysis reads",
+  );
 
   const corrections: DecisionRecord[] = ((overrides ?? []) as Record<string, unknown>[]).map((row) => ({
     decisionType: String(row.subject ?? "override"),
@@ -556,7 +584,7 @@ async function loadDecisions(
     occurredAt: String(row.created_at),
   }));
 
-  if (error) return corrections;
+  if (error) throw new ReadFailed("the decisions to analyse", error);
 
   return [...corrections, ...((data ?? []) as Record<string, unknown>[]).map((row) => ({
     decisionType: String(row.decision_type ?? "unknown"),
@@ -614,8 +642,11 @@ export async function loadSourcePerformance(ctx: Pick<JobContext, "scope">): Pro
     let wins = 0;
 
     if (companyIds.length) {
-      const { data: opportunities } = await inChunks<Record<string, unknown>>(companyIds, (c) =>
-        ctx.scope.select("opportunities", "id").in("company_id", c).is("deleted_at", null),
+      const { data: opportunities } = await must<any>(
+        inChunks<Record<string, unknown>>(companyIds, (c) =>
+          ctx.scope.select("opportunities", "id").in("company_id", c).is("deleted_at", null),
+        ),
+        "what the analysis reads",
       );
 
       const opportunityIds = ((opportunities ?? []) as Record<string, unknown>[]).map((o) =>
@@ -624,8 +655,11 @@ export async function loadSourcePerformance(ctx: Pick<JobContext, "scope">): Pro
       opportunitiesCreated = opportunityIds.length;
 
       if (opportunityIds.length) {
-        const { data: outcomeRows } = await inChunks<Record<string, unknown>>(opportunityIds, (c) =>
-          ctx.scope.select("outcomes", "kind").in("opportunity_id", c),
+        const { data: outcomeRows } = await must<any>(
+          inChunks<Record<string, unknown>>(opportunityIds, (c) =>
+            ctx.scope.select("outcomes", "kind").in("opportunity_id", c),
+          ),
+          "what the analysis reads",
         );
         const list = (outcomeRows ?? []) as Record<string, unknown>[];
         outcomes = list.length;
@@ -663,29 +697,38 @@ async function loadCompetitors(
   windowStart: Date,
   windowEnd: Date,
 ): Promise<CompetitorRecord[]> {
-  const { data: rows } = await ctx.scope
-    .select("competitors", "id, name, tier, our_advantage, their_advantage")
-    .eq("status", "active")
-    .is("deleted_at", null)
-    .limit(50);
+  const { data: rows } = await must<any>(
+    ctx.scope
+      .select("competitors", "id, name, tier, our_advantage, their_advantage")
+      .eq("status", "active")
+      .is("deleted_at", null)
+      .limit(50),
+    "what the analysis reads",
+  );
   const competitors = (rows ?? []) as Record<string, unknown>[];
   if (!competitors.length) return [];
   const ids = competitors.map((c) => String(c.id));
 
   const [{ data: losses }, { data: signals }] = await Promise.all([
-    ctx.scope
-      .select("outcomes", "competitor_id, opportunity_id, occurred_at")
-      .in("competitor_id", ids)
-      .in("kind", LOST_KINDS)
-      .gte("occurred_at", windowStart.toISOString())
-      .lte("occurred_at", windowEnd.toISOString())
-      .order("occurred_at", { ascending: false })
-      .limit(1000),
-    ctx.scope
-      .select("company_competitor_signals", "competitor_id, relationship")
-      .in("competitor_id", ids)
-      .not("evidence_id", "is", null)
-      .limit(5000),
+    must<any>(
+      ctx.scope
+        .select("outcomes", "competitor_id, opportunity_id, occurred_at")
+        .in("competitor_id", ids)
+        .in("kind", LOST_KINDS)
+        .gte("occurred_at", windowStart.toISOString())
+        .lte("occurred_at", windowEnd.toISOString())
+        .order("occurred_at", { ascending: false })
+        .limit(1000),
+      "what the analysis reads",
+    ),
+    must<any>(
+      ctx.scope
+        .select("company_competitor_signals", "competitor_id, relationship")
+        .in("competitor_id", ids)
+        .not("evidence_id", "is", null)
+        .limit(5000),
+      "what the analysis reads",
+    ),
   ]);
 
   return competitors.map((c) => {
@@ -719,19 +762,25 @@ async function loadCompetitors(
  * or rejected groupings, not facts to reason from.
  */
 async function loadDemand(ctx: JobContext): Promise<DemandThemeRecord[]> {
-  const { data: rows } = await ctx.scope
-    .select("demand_themes", "id, title, kind, status")
-    .in("status", ["open", "planned", "shipped", "wont"])
-    .order("updated_at", { ascending: false })
-    .limit(40);
+  const { data: rows } = await must<any>(
+    ctx.scope
+      .select("demand_themes", "id, title, kind, status")
+      .in("status", ["open", "planned", "shipped", "wont"])
+      .order("updated_at", { ascending: false })
+      .limit(40),
+    "what the analysis reads",
+  );
   const themes = (rows ?? []) as Record<string, unknown>[];
   if (!themes.length) return [];
   const ids = themes.map((t) => String(t.id));
 
-  const { data: signalRows } = await ctx.scope
-    .select("demand_signals", "theme_id, opportunity_id")
-    .in("theme_id", ids)
-    .limit(5000);
+  const { data: signalRows } = await must<any>(
+    ctx.scope
+      .select("demand_signals", "theme_id, opportunity_id")
+      .in("theme_id", ids)
+      .limit(5000),
+    "what the analysis reads",
+  );
   const signals = (signalRows ?? []) as Record<string, unknown>[];
 
   const opportunityIds = [
@@ -739,8 +788,11 @@ async function loadDemand(ctx: JobContext): Promise<DemandThemeRecord[]> {
   ];
   const lost = new Set<string>();
   if (opportunityIds.length) {
-    const { data: outcomeRows } = await inChunks<Record<string, unknown>>(opportunityIds, (c) =>
-      ctx.scope.select("outcomes", "opportunity_id").in("opportunity_id", c).in("kind", LOST_KINDS),
+    const { data: outcomeRows } = await must<any>(
+      inChunks<Record<string, unknown>>(opportunityIds, (c) =>
+        ctx.scope.select("outcomes", "opportunity_id").in("opportunity_id", c).in("kind", LOST_KINDS),
+      ),
+      "what the analysis reads",
     );
     for (const o of (outcomeRows ?? []) as Record<string, unknown>[]) lost.add(String(o.opportunity_id));
   }
@@ -765,10 +817,13 @@ async function loadDemand(ctx: JobContext): Promise<DemandThemeRecord[]> {
 async function loadExistingRules(
   ctx: JobContext,
 ): Promise<{ name: string; description: string }[]> {
-  const { data } = await ctx.scope.select("scoring_rules", "name, rationale, effect, weight, floor_priority")
-    .eq("is_active", true)
-    .is("deleted_at", null)
-    .limit(50);
+  const { data } = await must<any>(
+    ctx.scope.select("scoring_rules", "name, rationale, effect, weight, floor_priority")
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .limit(50),
+    "what the analysis reads",
+  );
 
   return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
     name: String(row.name ?? ""),
@@ -815,14 +870,17 @@ export async function loadLedger(
   };
 
   const yearAgo = new Date(Date.now() - 365 * 86_400_000).toISOString();
-  const { data: experiments } = await ctx.scope
-    .select("learning_experiments", "subject_snapshot, hypothesis, status, result, decided_at")
-    /* A personal habit (0082) is tested and decided on its own; the
-       workspace analysis neither proposes habits nor needs to be told. */
-    .neq("subject_type", "habit")
-    .gte("created_at", yearAgo)
-    .order("created_at", { ascending: false })
-    .limit(40);
+  const { data: experiments } = await must<any>(
+    ctx.scope
+      .select("learning_experiments", "subject_snapshot, hypothesis, status, result, decided_at")
+      /* A personal habit (0082) is tested and decided on its own; the
+         workspace analysis neither proposes habits nor needs to be told. */
+      .neq("subject_type", "habit")
+      .gte("created_at", yearAgo)
+      .order("created_at", { ascending: false })
+      .limit(40),
+    "what the analysis reads",
+  );
   for (const row of (experiments ?? []) as Record<string, unknown>[]) {
     const snapshot = (row.subject_snapshot ?? null) as Record<string, unknown> | null;
     const status = String(row.status) as LedgerEntry["status"];
@@ -842,12 +900,15 @@ export async function loadLedger(
   }
 
   const halfYearAgo = new Date(Date.now() - 180 * 86_400_000).toISOString();
-  const { data: rejected } = await ctx.scope
-    .select("learning_findings", "headline, proposal, decided_at")
-    .eq("status", "rejected")
-    .gte("decided_at", halfYearAgo)
-    .order("decided_at", { ascending: false })
-    .limit(30);
+  const { data: rejected } = await must<any>(
+    ctx.scope
+      .select("learning_findings", "headline, proposal, decided_at")
+      .eq("status", "rejected")
+      .gte("decided_at", halfYearAgo)
+      .order("decided_at", { ascending: false })
+      .limit(30),
+    "what the analysis reads",
+  );
   for (const row of (rejected ?? []) as Record<string, unknown>[]) {
     entries.push({
       kind: "rejected_finding",
@@ -863,12 +924,15 @@ export async function loadLedger(
   /* 0082: the latest score check, when it found drift in the last month. A
      database without the table reads nothing and says nothing. */
   const monthAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const { data: health } = await ctx.scope
-    .select("score_health", "status, details")
-    .neq("status", "insufficient")
-    .gte("checked_at", monthAgo)
-    .order("checked_at", { ascending: false })
-    .limit(1);
+  const { data: health } = await must<any>(
+    ctx.scope
+      .select("score_health", "status, details")
+      .neq("status", "insufficient")
+      .gte("checked_at", monthAgo)
+      .order("checked_at", { ascending: false })
+      .limit(1),
+    "what the analysis reads",
+  );
   const latest = ((health ?? []) as { status: DriftStatus; details: { reason?: string } | null }[])[0];
   const drift = driftGuidance(latest ? { status: latest.status, reason: String(latest.details?.reason ?? "") } : null);
 

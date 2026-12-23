@@ -23,6 +23,7 @@
  * checkable individually rather than collapsing five postings into one
  * sentence nobody can verify.
  */
+import { must, optional } from "@huntloop/db/read";
 import { ProviderRefused, searchCompanySignals } from "@huntloop/providers";
 import { inChunks } from "../in-chunks.ts";
 import { OrgScope } from "../scope.ts";
@@ -68,12 +69,15 @@ export async function fetchCompanySignals(ctx: JobContext): Promise<JobOutcome> 
 
   /* The job-postings resource is scoped to a provider id, not a domain (see
      the adapter). No id, no call — and no credit spent finding that out. */
-  const { data: external } = await scope
-    .select("external_ids", "provider, provider_id")
-    .eq("entity_type", "company")
-    .eq("entity_id", companyId)
-    .eq("provider", "apollo")
-    .limit(1);
+  const { data: external } = await must<any>(
+    scope
+      .select("external_ids", "provider, provider_id")
+      .eq("entity_type", "company")
+      .eq("entity_id", companyId)
+      .eq("provider", "apollo")
+      .limit(1),
+    "the company’s provider id",
+  );
 
   const providerId =
     Array.isArray(external) && external.length
@@ -272,12 +276,15 @@ export async function boardSignals(
   /* TRUST-103: a posting the board no longer lists is a filled or withdrawn
      role, not a live hiring signal. Retired for each board read this run. */
   for (const [kind, fields] of live) {
-    const { data: existing } = await ctx.scope
-      .select("evidence", "id, field")
-      .eq("subject_type", "company")
-      .eq("subject_id", companyId)
-      .like("field", `hiring_signal:${kind}:%`)
-      .is("deleted_at", null);
+    const { data: existing } = await optional<any>(
+      ctx.scope
+        .select("evidence", "id, field")
+        .eq("subject_type", "company")
+        .eq("subject_id", companyId)
+        .like("field", `hiring_signal:${kind}:%`)
+        .is("deleted_at", null),
+      "which job postings were on file",
+    );
     const stale = (Array.isArray(existing) ? existing : [])
       .filter((e) => !fields.has(String((e as { field: string }).field)))
       .map((e) => String((e as { id: string }).id));

@@ -20,6 +20,7 @@
  * here reads prospect content: signals are written only from what a person
  * did (`recordSignal`).
  */
+import { optional } from "@huntloop/db/read";
 import { inferPreferences, MIN_PREFERENCE_SUPPORT, type InferInput } from "@huntloop/ai";
 import { styleCandidates, type StyleSignal } from "@huntloop/db/style";
 import { parseLearningSettings } from "@huntloop/db/experiments";
@@ -175,25 +176,28 @@ export async function learnPreferencesJob(ctx: JobContext): Promise<JobOutcome> 
       reinforced++;
     } else {
       const risk = HIGH_RISK.has(c.category) ? "high" : "low";
-      const { data: inserted } = await scope
-        .insert("memories", {
-          scope: "user",
-          scope_id: userId,
-          kind: "durable",
-          key: c.key,
-          content: c.content,
-          source: "derived",
-          origin: "learned",
-          category: c.category,
-          risk,
-          status: risk === "high" ? "proposed" : "active",
-          applies_to: c.appliesTo,
-          support: c.signalIds.length,
-          contradicts: c.contradictingIds.length,
-          last_reinforced_at: now.toISOString(),
-        })
-        .select("id")
-        .single();
+      const { data: inserted } = await optional<any>(
+        scope
+          .insert("memories", {
+            scope: "user",
+            scope_id: userId,
+            kind: "durable",
+            key: c.key,
+            content: c.content,
+            source: "derived",
+            origin: "learned",
+            category: c.category,
+            risk,
+            status: risk === "high" ? "proposed" : "active",
+            applies_to: c.appliesTo,
+            support: c.signalIds.length,
+            contradicts: c.contradictingIds.length,
+            last_reinforced_at: now.toISOString(),
+          })
+          .select("id")
+          .single(),
+        "saving a learned preference",
+      );
       memoryId = inserted?.id ? String(inserted.id) : null;
       if (memoryId) created++;
     }
@@ -218,10 +222,11 @@ export async function learnPreferencesJob(ctx: JobContext): Promise<JobOutcome> 
 
   /* 5 · Tested (0082). Each active habit that has never been tested starts a
      test pooled across everyone it is learned for. */
-  const { data: org } = await scope.organization("settings").maybeSingle();
+  const { data: org, error: settingsError } = await optional<any>(scope.organization("settings").maybeSingle(), "the workspace’s learning settings");
   const tested = await ensureHabitExperiments(
     scope,
-    toTest,
+    /* Unread, no test starts: the workspace may have switched them off. */
+    settingsError ? [] : toTest,
     tests,
     parseLearningSettings((org as { settings?: unknown } | null)?.settings),
     now,

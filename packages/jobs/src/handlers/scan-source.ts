@@ -26,6 +26,7 @@
  * the scanner decide would put the qualification verdict in the one place with
  * the least context to make it.
  */
+import { must, optional, ReadFailed } from "@huntloop/db/read";
 import { anthropicBatchApi, batchingEnabled, extractSignals, submitBatch, type ExtractedSignal } from "@huntloop/ai";
 import { AiUnavailable, assertAiAvailable, prepareForOrgBatch, runForOrg } from "../ai.ts";
 import { canonicalize, urlHash, UnreadableContent } from "../extract.ts";
@@ -303,7 +304,16 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
     }
 
     for (const signal of signals) {
-      const resolved = await recordSignal(ctx, sourceId, doc.id, doc.url, signal);
+      let resolved;
+      try {
+        resolved = await recordSignal(ctx, sourceId, doc.id, doc.url, signal);
+      } catch (e) {
+        /* The page is read and paid for, and a later scan skips it as seen. So
+           one signal is given up and the source says so, not all of them. */
+        if (!(e instanceof ReadFailed)) throw e;
+        await scope.rpc("record_source_failure", { p_source: sourceId, p_error: e.message });
+        continue;
+      }
       if (resolved.recorded) events++;
       if (resolved.companyCreated) companies++;
       if (resolved.companyId) touched.add(resolved.companyId);
@@ -408,9 +418,12 @@ async function liveCompanyId(ctx: JobContext, row: CompanyKey): Promise<string |
   let current: CompanyKey | null = row;
   for (let hop = 0; current && hop < MAX_MERGE_HOPS; hop++) {
     if (current.merged_into_id) {
-      const next: { data: unknown } = await ctx.scope.select("companies", "id, deleted_at, merged_into_id")
-        .eq("id", current.merged_into_id)
-        .maybeSingle();
+      const next: { data: unknown } = await must<any>(
+        ctx.scope.select("companies", "id, deleted_at, merged_into_id")
+          .eq("id", current.merged_into_id)
+          .maybeSingle(),
+        "the company this was merged into",
+      );
       current = (next.data as CompanyKey | null) ?? null;
       continue;
     }
@@ -436,9 +449,12 @@ export async function recordSignal(
        either way. A merged row hands the signal to its live survivor. A
        removed one gets nothing: the person removed that company, and a news
        article is no reason to bring it back or file evidence nobody sees. */
-    const { data: existing } = await scope.select("companies", "id, deleted_at, merged_into_id")
-      .eq("canonical_domain", signal.companyDomain)
-      .maybeSingle();
+    const { data: existing } = await optional<any>(
+      scope.select("companies", "id, deleted_at, merged_into_id")
+        .eq("canonical_domain", signal.companyDomain)
+        .maybeSingle(),
+      "whether this company is already known",
+    );
 
     if (existing) {
       companyId = await liveCompanyId(ctx, existing as CompanyKey);
@@ -458,9 +474,12 @@ export async function recordSignal(
          not written as an upsert: an upsert would overwrite a researched
          company's name with whatever a news article happened to call it. */
       if (error?.code === "23505") {
-        const { data: raced } = await scope.select("companies", "id, deleted_at, merged_into_id")
-          .eq("canonical_domain", signal.companyDomain)
-          .maybeSingle();
+        const { data: raced } = await must<any>(
+          scope.select("companies", "id, deleted_at, merged_into_id")
+            .eq("canonical_domain", signal.companyDomain)
+            .maybeSingle(),
+          "the company this names",
+        );
         companyId = raced ? await liveCompanyId(ctx, raced as CompanyKey) : null;
       } else if (created) {
         companyId = String(created.id);
@@ -486,22 +505,25 @@ export async function recordSignal(
   /* §52. The excerpt is the whole value of the row — it is what lets a person
      answer "why do you think this?" without re-reading the page, and
      `extract_signals` refuses to return one that is not in the document. */
-  const { data: evidence } = await scope
-    .insert("evidence", {
-      subject_type: "company",
-      subject_id: companyId,
-      claim: signal.description,
-      kind: signal.kind,
-      confidence: signal.confidence,
-      source_id: sourceId,
-      // Required by `evidence_fact_needs_source` when kind is 'fact', and
-      // correct for an inference too: the page is where the reasoning started.
-      source_url: documentUrl,
-      excerpt: signal.excerpt,
-      event_date: signal.eventDate,
-    })
-    .select("id")
-    .maybeSingle();
+  const { data: evidence } = await optional<any>(
+    scope
+      .insert("evidence", {
+        subject_type: "company",
+        subject_id: companyId,
+        claim: signal.description,
+        kind: signal.kind,
+        confidence: signal.confidence,
+        source_id: sourceId,
+        // Required by `evidence_fact_needs_source` when kind is 'fact', and
+        // correct for an inference too: the page is where the reasoning started.
+        source_url: documentUrl,
+        excerpt: signal.excerpt,
+        event_date: signal.eventDate,
+      })
+      .select("id")
+      .maybeSingle(),
+    "saving a signal’s evidence",
+  );
 
   /* Only event types that are genuinely *timed* become triggers. A trigger
      with no date cannot be aged, and §81's whole point is that old evidence

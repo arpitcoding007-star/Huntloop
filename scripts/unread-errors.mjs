@@ -23,6 +23,11 @@ function target(node, sf) {
   const visit = (x) => {
     if (hit) return;
     if (ts.isArrowFunction(x) && !(ts.isCallExpression(x.parent) && PASSES_ERROR_ON.test(x.parent.expression.getText(sf)))) return;
+    /* `scope.organization(columns)`: the workspace's own row. */
+    if (ts.isCallExpression(x) && ts.isPropertyAccessExpression(x.expression) && x.expression.name.text === "organization" && /(^|\.)scope$/.test(x.expression.expression.getText(sf))) {
+      hit = "organizations";
+      return;
+    }
     if (ts.isCallExpression(x) && ts.isPropertyAccessExpression(x.expression) && x.arguments[0] && ts.isStringLiteral(x.arguments[0])) {
       const verb = x.expression.name.text;
       const on = x.expression.expression.getText(sf);
