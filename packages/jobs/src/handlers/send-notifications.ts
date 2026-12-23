@@ -17,6 +17,7 @@
  * by the person asking to join, and the app may not use the service-role
  * client (`check-admin-imports`). The engine may.
  */
+import { trySave } from "@huntloop/db/read";
 import { isEmailConfigured, sendEmail } from "../email/resend.ts";
 import { joinApprovedEmail, joinRequestEmail, quotaEmail } from "../email/templates.ts";
 import { OrgScope } from "../scope.ts";
@@ -108,7 +109,7 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
         continue;
       }
     }
-    await db.from("join_requests").update({ admins_notified_at: ctx.now.toISOString() }).eq("id", row.id);
+    await trySave(db.from("join_requests").update({ admins_notified_at: ctx.now.toISOString() }).eq("id", row.id), "that a join request was announced");
     requests++;
   }
 
@@ -138,7 +139,7 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
         continue;
       }
     }
-    await db.from("join_requests").update({ requester_notified_at: ctx.now.toISOString() }).eq("id", row.id);
+    await trySave(db.from("join_requests").update({ requester_notified_at: ctx.now.toISOString() }).eq("id", row.id), "that an approval was announced");
     approvals++;
   }
 
@@ -203,7 +204,7 @@ export async function sendNotifications(ctx: JobContext): Promise<JobOutcome> {
         }
         quota++;
       }
-      await db.from("notifications").update({ emailed_at: ctx.now.toISOString() }).eq("id", row.id);
+      await trySave(db.from("notifications").update({ emailed_at: ctx.now.toISOString() }).eq("id", row.id), "that a usage notice was sent");
     }
   }
 

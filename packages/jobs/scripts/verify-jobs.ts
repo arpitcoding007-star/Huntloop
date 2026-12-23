@@ -41,6 +41,7 @@ for (const subject of [
   "outbound",
   "unread",
   "unread-work",
+  "unsaved",
 ]) {
   await import(`./verify-jobs/${subject}.ts`);
 }

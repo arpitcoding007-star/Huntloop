@@ -1,6 +1,6 @@
 "use server";
 
-import { must } from "@huntloop/db";
+import { must, mustSave, trySave } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { engineReadiness } from "../../../../lib/data/engine";
@@ -55,7 +55,7 @@ export async function setThemeStatusAction(
     /* A rejected proposal releases its statements, still marked as considered,
        so they are not proposed in the same grouping again. */
     if (next === "rejected") {
-      await db.from("demand_signals").update({ theme_id: null }).eq("org_id", orgId).eq("theme_id", id.value);
+      await mustSave(db.from("demand_signals").update({ theme_id: null }).eq("org_id", orgId).eq("theme_id", id.value), "the change to its statements");
     }
 
     revalidate(org);
@@ -143,11 +143,14 @@ export async function mergeThemeAction(
       .eq("theme_id", from.value);
     if (moveError) return fail(`The statements could not be moved: ${moveError.message}`);
 
-    await db
-      .from("demand_themes")
-      .update({ status: "merged", merged_into: into.value, decided_at: new Date().toISOString() })
-      .eq("id", from.value)
-      .eq("org_id", orgId);
+    await mustSave(
+      db
+        .from("demand_themes")
+        .update({ status: "merged", merged_into: into.value, decided_at: new Date().toISOString() })
+        .eq("id", from.value)
+        .eq("org_id", orgId),
+      "the merge",
+    );
     revalidate(org);
     return ok(undefined, `Merged into “${target.title}”.`);
   });
@@ -180,11 +183,18 @@ export async function createThemeAction(org: string, input: unknown): Promise<Ac
       .single();
     if (error) return fail(`That theme could not be created: ${error.message}`);
     if (parsed.value.signalIds.length) {
-      await db
-        .from("demand_signals")
-        .update({ theme_id: String(data.id) })
-        .eq("org_id", orgId)
-        .in("id", parsed.value.signalIds);
+      const { error: moveError } = await trySave(
+        db
+          .from("demand_signals")
+          .update({ theme_id: String(data.id) })
+          .eq("org_id", orgId)
+          .in("id", parsed.value.signalIds),
+        "the statements of a new theme",
+      );
+      if (moveError) {
+        revalidate(org);
+        return ok({ id: String(data.id) }, "Theme created, but its statements could not be added. Add them from the ungrouped list.");
+      }
     }
     revalidate(org);
     return ok({ id: String(data.id) }, "Theme created.");

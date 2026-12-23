@@ -1,4 +1,4 @@
-import { must, optional, type TenantClient } from "@huntloop/db";
+import { must, mustSave, optional, trySave, type TenantClient } from "@huntloop/db";
 import "server-only";
 import { cache } from "react";
 import { revalidatePath } from "next/cache";
@@ -583,19 +583,22 @@ export async function saveCompanyStep(
        discover it (`0027`). A described company with no website keeps
        whatever it had. */
     const domain = understanding.url ? canonicalizeDomain(understanding.url) : null;
-    await db
-      .from("organizations")
-      .update(
-        domain
-          ? { name: understanding.companyName, primary_domain: domain }
-          : { name: understanding.companyName },
-      )
-      .eq("id", orgId);
+    await mustSave(
+      db
+        .from("organizations")
+        .update(
+          domain
+            ? { name: understanding.companyName, primary_domain: domain }
+            : { name: understanding.companyName },
+        )
+        .eq("id", orgId),
+      "your company’s name",
+    );
 
     /* A personal workspace that now has a company behind it is a company
        workspace (K1). Separate and tolerant: before `0044` the column does not
        exist, and the rename above must not fail for it. */
-    await db.from("organizations").update({ workspace_kind: "company" }).eq("id", orgId);
+    await trySave(db.from("organizations").update({ workspace_kind: "company" }).eq("id", orgId), "the kind of workspace");
 
     await advance(db, orgId, await currentStep(db, orgId), "goals");
     revalidatePath(`/${orgSlug}`, "layout");
@@ -808,13 +811,16 @@ export async function saveIcpStep(
       );
 
       if (existingPersona?.id) {
-        await db
-          .from("personas")
-          .update(personaRow)
-          .eq("id", existingPersona.id)
-          .eq("org_id", orgId);
+        await mustSave(
+          db
+            .from("personas")
+            .update(personaRow)
+            .eq("id", existingPersona.id)
+            .eq("org_id", orgId),
+          "who you write to",
+        );
       } else {
-        await db.from("personas").insert(personaRow);
+        await mustSave(db.from("personas").insert(personaRow), "who you write to");
       }
     }
 

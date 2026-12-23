@@ -1,6 +1,6 @@
 "use server";
 
-import { must, optional, type TenantClient } from "@huntloop/db";
+import { must, mustSave, optional, trySave, type TenantClient } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { recordAudit } from "../../../../lib/data/audit";
 import { canOwn } from "../../../../lib/data/membership";
@@ -334,13 +334,16 @@ export async function assignOpportunityAction(
        telling the user their assignment failed because a derived status did
        not follow would send them to redo work that is already done. */
     if (ownerId) {
-      await db
-        .from("opportunities")
-        .update({ status: "assigned" })
-        .eq("id", id.data)
-        .eq("org_id", orgId)
-        .in("status", ["discovered", "researching", "qualified"])
-        .is("deleted_at", null);
+      await trySave(
+        db
+          .from("opportunities")
+          .update({ status: "assigned" })
+          .eq("id", id.data)
+          .eq("org_id", orgId)
+          .in("status", ["discovered", "researching", "qualified"])
+          .is("deleted_at", null),
+        "the stage of an assigned opportunity",
+      );
     }
 
     const { data: auth } = await db.auth.getUser();
@@ -524,13 +527,16 @@ export async function inviteMemberAction(
          lapsed would otherwise block the address forever. Revoking first is
          also the right behaviour for a live one: the old link stops working,
          which is what an admin re-sending an invite expects. */
-      await db
-        .from("invitations")
-        .update({ revoked_at: new Date().toISOString() })
-        .eq("org_id", orgId)
-        .eq("email", email)
-        .is("accepted_at", null)
-        .is("revoked_at", null);
+      await mustSave(
+        db
+          .from("invitations")
+          .update({ revoked_at: new Date().toISOString() })
+          .eq("org_id", orgId)
+          .eq("email", email)
+          .is("accepted_at", null)
+          .is("revoked_at", null),
+        "the end of the earlier invitation",
+      );
 
       const { data: viewer } = await db.auth.getUser();
 

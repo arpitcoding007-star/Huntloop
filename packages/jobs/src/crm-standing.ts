@@ -15,6 +15,7 @@
  * that to be true of every enrollment, a hold covers all of the opportunity's
  * waiting enrollments, not only the one that happened to come up first.
  */
+import { mustSave, trySave } from "@huntloop/db/read";
 import { CrmError, companyStanding, getHubId, type CrmStanding } from "@huntloop/crm";
 import { decryptSecret } from "@huntloop/db";
 import { CAMPAIGN_NOT_RUNNING } from "./enrollment-reasons.ts";
@@ -77,38 +78,51 @@ export async function checkCrmStanding(
     /* A revoked token or an unreadable key is fixed by a person, on the
        connection. Until then it is said there, and outreach goes on as it
        does with no CRM connected: a broken integration must not stop mail. */
-    await scope.update("hubspot_connections", { last_sync_error: (e instanceof Error ? e.message : String(e)).slice(0, 1000) });
+    await trySave(
+      scope.update("hubspot_connections", { last_sync_error: (e instanceof Error ? e.message : String(e)).slice(0, 1000) }),
+      "the CRM’s error",
+    );
     return { state: "clear" };
   }
   if (!found || found.standing === "known") return { state: "clear" };
 
   const said = SAID[found.standing];
-  const { error: writeError } = await scope.upsert(
-    "evidence",
-    {
-      subject_type: "opportunity",
-      subject_id: input.opportunityId,
-      claim: said,
-      kind: "fact",
-      confidence: "high",
-      reliability: "provider_attested",
-      source_url: hubId ? `https://app.hubspot.com/contacts/${hubId}/company/${found.companyId}` : null,
-      observed_at: new Date().toISOString(),
-      field: CRM_STANDING_FIELD,
-    },
-    { onConflict: "org_id,subject_type,subject_id,field,live_source_key", ignoreDuplicates: false },
-  );
-  /* Without the record, Resume would be asked the same question for ever. */
-  if (writeError) return { state: "later" };
-
   const reason = `${said} Nothing was sent. Resume to write to them anyway, or stop.`;
   const hold = { status: "parked", parked_reason: reason, next_action_at: null };
-  await scope.update("enrollments", hold).eq("opportunity_id", input.opportunityId).in("status", ["active", "paused"]).is("deleted_at", null);
-  await scope
-    .update("enrollments", hold)
-    .eq("opportunity_id", input.opportunityId)
-    .eq("status", "parked")
-    .eq("parked_reason", CAMPAIGN_NOT_RUNNING)
-    .is("deleted_at", null);
+  /* The hold before the record of it. The record is what makes the next run
+     answer "already asked, go ahead", so saved first, a hold that then failed
+     sent the email it was there to stop. */
+  await mustSave(
+    scope.update("enrollments", hold).eq("opportunity_id", input.opportunityId).in("status", ["active", "paused"]).is("deleted_at", null),
+    "the hold on this sequence",
+  );
+  await mustSave(
+    scope
+      .update("enrollments", hold)
+      .eq("opportunity_id", input.opportunityId)
+      .eq("status", "parked")
+      .eq("parked_reason", CAMPAIGN_NOT_RUNNING)
+      .is("deleted_at", null),
+    "the hold on this sequence",
+  );
+  await trySave(
+    scope.upsert(
+      "evidence",
+      {
+        subject_type: "opportunity",
+        subject_id: input.opportunityId,
+        claim: said,
+        kind: "fact",
+        confidence: "high",
+        reliability: "provider_attested",
+        source_url: hubId ? `https://app.hubspot.com/contacts/${hubId}/company/${found.companyId}` : null,
+        observed_at: new Date().toISOString(),
+        field: CRM_STANDING_FIELD,
+      },
+      { onConflict: "org_id,subject_type,subject_id,field,live_source_key", ignoreDuplicates: false },
+    ),
+    "what the CRM said",
+  );
+  /* Unrecorded, Resume asks the CRM once more and holds again. */
   return { state: "held", reason };
 }

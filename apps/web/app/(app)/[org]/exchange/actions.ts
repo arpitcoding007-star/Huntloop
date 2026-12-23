@@ -1,6 +1,6 @@
 "use server";
 
-import { must } from "@huntloop/db";
+import { must, trySave } from "@huntloop/db";
 import type { ReadSupplyPageOutput } from "@huntloop/ai";
 import { extractDocument, FetchRefused, politeFetch, renderPastedPage, UnreadableContent } from "@huntloop/jobs";
 import { readPage } from "../../../../lib/ai/intake";
@@ -179,10 +179,13 @@ async function step(
 
   transcript = transcript.slice(-MAX_TRANSCRIPT);
   if (state.sessionId) {
-    await db
-      .from("exchange_intake_sessions")
-      .update({ category_id: state.categoryId, requirement: known, transcript, turns })
-      .eq("id", state.sessionId);
+    await trySave(
+      db
+        .from("exchange_intake_sessions")
+        .update({ category_id: state.categoryId, requirement: known, transcript, turns })
+        .eq("id", state.sessionId),
+      "the answers so far",
+    );
   }
   return { ...state, mode, known, transcript, turns, question, quickReplies, askKeys, ready: gate.ready, reason: gate.reason, notice };
 }

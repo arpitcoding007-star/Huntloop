@@ -20,6 +20,7 @@
  *
  * The address, in an error: it is the secret. Errors name the host only.
  */
+import { trySave } from "@huntloop/db/read";
 import { randomUUID } from "node:crypto";
 import { decryptSecret } from "@huntloop/db";
 import { fetch as undiciFetch } from "undici";
@@ -114,12 +115,15 @@ export async function sendOutbound(ctx: JobContext): Promise<JobOutcome> {
            for the next one in the same minute. */
         const outcome: Sent = silent ?? (await deliver(db, row, ctx.now));
         if (!outcome.ok && outcome.unreachable) silent = outcome;
-        await db.rpc("finish_outbound_delivery", {
-          p_id: row.id,
-          p_ok: outcome.ok,
-          p_status: outcome.status,
-          p_error: outcome.ok ? null : outcome.error,
-        });
+        await trySave(
+          db.rpc("finish_outbound_delivery", {
+            p_id: row.id,
+            p_ok: outcome.ok,
+            p_status: outcome.status,
+            p_error: outcome.ok ? null : outcome.error,
+          }),
+          "the result of an alert",
+        );
         if (outcome.ok) delivered++;
         else failed++;
       }

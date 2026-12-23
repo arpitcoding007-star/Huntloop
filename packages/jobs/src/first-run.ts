@@ -38,7 +38,7 @@
  * whole run down with it would turn a partial success — which is genuinely
  * useful — into an error screen.
  */
-import { must } from "@huntloop/db/read";
+import { must, mustSave, trySave } from "@huntloop/db/read";
 import { canonicalFilters, translateIcp, type DiscoveryFilters } from "@huntloop/db/discovery";
 import { parseIcp, type Icp } from "@huntloop/db/icp";
 import { HANDLERS, type JobContext } from "./registry.ts";
@@ -226,18 +226,21 @@ export async function ensureDiscoveryQuery(
     /* Re-enabled rather than left as found. A user who reaches this step has
        just asked for discovery; a query they disabled last month and then
        rebuilt the same profile is asking for it again. */
-    await scope
-      .update("discovery_queries", {
-        is_enabled: options.enabled,
-        is_saved: true,
-        icp_id: icpRow.id,
-        icp_version_id: icpRow.current_version_id ?? null,
-        unmappable: translation.unmapped,
-        credit_budget: SAVED_CREDITS,
-        max_pages: SAVED_PAGES,
-        ...(options.runNow === false ? {} : { next_run_at: new Date().toISOString() }),
-      })
-      .eq("id", existing.id);
+    await mustSave(
+      scope
+        .update("discovery_queries", {
+          is_enabled: options.enabled,
+          is_saved: true,
+          icp_id: icpRow.id,
+          icp_version_id: icpRow.current_version_id ?? null,
+          unmappable: translation.unmapped,
+          credit_budget: SAVED_CREDITS,
+          max_pages: SAVED_PAGES,
+          ...(options.runNow === false ? {} : { next_run_at: new Date().toISOString() }),
+        })
+        .eq("id", existing.id),
+      "your search",
+    );
     await retireSuperseded(scope, String(existing.id));
     return { queryId: String(existing.id), filters: lookAlike.filters, empty: false, lookAlike };
   }
@@ -287,11 +290,14 @@ export async function ensureDiscoveryQuery(
  * theirs to turn off.
  */
 async function retireSuperseded(scope: OrgScope, currentId: string): Promise<void> {
-  await scope
-    .update("discovery_queries", { is_enabled: false, next_run_at: null })
-    .eq("name", PROFILE_QUERY_NAME)
-    .eq("is_enabled", true)
-    .neq("id", currentId);
+  await trySave(
+    scope
+      .update("discovery_queries", { is_enabled: false, next_run_at: null })
+      .eq("name", PROFILE_QUERY_NAME)
+      .eq("is_enabled", true)
+      .neq("id", currentId),
+    "switching off the search this replaces",
+  );
 }
 
 /* ── Running a stage ─────────────────────────────────────────────────────── */

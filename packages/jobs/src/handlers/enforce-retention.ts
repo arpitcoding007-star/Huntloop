@@ -30,7 +30,7 @@
  * removed a customer's pipeline would be a catastrophe caused by a feature
  * they turned on in order to be careful.
  */
-import { optional } from "@huntloop/db/read";
+import { optional, trySave } from "@huntloop/db/read";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -145,13 +145,16 @@ export async function enforceRetention(_ctx: JobContext): Promise<JobOutcome> {
        happened, and an audit log that is mostly "nothing happened" is one
        nobody reads on the day it matters. */
     if (count > 0) {
-      await scope.rpc("write_audit_log_internal", {
-        p_org: String(org.id),
-        p_action: "contact_data.retention_pruned",
-        p_target_type: "organization",
-        p_target_id: String(org.id),
-        p_meta: { removed: count, retentionDays: org.contact_retention_days },
-      });
+      await trySave(
+        scope.rpc("write_audit_log_internal", {
+          p_org: String(org.id),
+          p_action: "contact_data.retention_pruned",
+          p_target_type: "organization",
+          p_target_id: String(org.id),
+          p_meta: { removed: count, retentionDays: org.contact_retention_days },
+        }),
+        "the activity log",
+      );
     }
   }
 

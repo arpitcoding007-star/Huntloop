@@ -28,7 +28,7 @@
  * task, against the same `usage_counters` the plan quota uses — so the ceiling
  * a customer sees on the billing screen is the ceiling the engine obeys.
  */
-import { optional } from "@huntloop/db/read";
+import { optional, trySave } from "@huntloop/db/read";
 import { pauseState } from "@huntloop/db/pause";
 import { readsMemory, resolveAiContext, type AiContextInput } from "@huntloop/db/ai-context";
 import {
@@ -98,34 +98,40 @@ function recorder(scope: OrgScope): RunRecorder {
     },
 
     async succeeded(runId: string, finish: RunFinish) {
-      await scope.update("ai_runs", {
-          status: "succeeded",
-          ...(finish.servedModel ? { model: finish.servedModel } : {}),
-          input_tokens: finish.usage.inputTokens,
-          output_tokens: finish.usage.outputTokens,
-          cache_read_tokens: finish.usage.cacheReadTokens,
-          cost_cents: finish.costCents,
-          latency_ms: finish.latencyMs,
-        })
-        .eq("id", runId);
+      await trySave(
+        scope.update("ai_runs", {
+            status: "succeeded",
+            ...(finish.servedModel ? { model: finish.servedModel } : {}),
+            input_tokens: finish.usage.inputTokens,
+            output_tokens: finish.usage.outputTokens,
+            cache_read_tokens: finish.usage.cacheReadTokens,
+            cost_cents: finish.costCents,
+            latency_ms: finish.latencyMs,
+          })
+          .eq("id", runId),
+        "the cost of an AI run",
+      );
     },
 
     async failed(runId: string, error: string, latencyMs: number, spent?: RunSpend) {
-      await scope.update("ai_runs", {
-          status: "failed",
-          error,
-          latency_ms: latencyMs,
-          /* AI-010: a failed run that was billed says so. */
-          ...(spent
-            ? {
-                input_tokens: spent.usage.inputTokens,
-                output_tokens: spent.usage.outputTokens,
-                cache_read_tokens: spent.usage.cacheReadTokens,
-                cost_cents: spent.costCents,
-              }
-            : {}),
-        })
-        .eq("id", runId);
+      await trySave(
+        scope.update("ai_runs", {
+            status: "failed",
+            error,
+            latency_ms: latencyMs,
+            /* AI-010: a failed run that was billed says so. */
+            ...(spent
+              ? {
+                  input_tokens: spent.usage.inputTokens,
+                  output_tokens: spent.usage.outputTokens,
+                  cache_read_tokens: spent.usage.cacheReadTokens,
+                  cost_cents: spent.costCents,
+                }
+              : {}),
+          })
+          .eq("id", runId),
+        "why an AI run failed",
+      );
     },
   };
 }
@@ -191,11 +197,14 @@ export async function runForOrg<TInput, TOutput>(
 
   // Counted after the fact, and not awaited for its answer: the work is done,
   // and a failed counter increment must not turn a completed run into an error.
-  await scope.rpc("increment_usage_internal", {
-    p_org: scope.orgId,
-    p_metric: "ai_runs",
-    p_amount: 1,
-  });
+  await trySave(
+    scope.rpc("increment_usage_internal", {
+      p_org: scope.orgId,
+      p_metric: "ai_runs",
+      p_amount: 1,
+    }),
+    "what was used this month",
+  );
 
   return result;
 }
@@ -328,7 +337,7 @@ export async function settleForOrgBatch<TInput, TOutput>(
   };
   try {
     const { output } = await settleBatched(task, input, { runId: ref.runId, submittedAt }, outcome, metered);
-    await scope.rpc("increment_usage_internal", { p_org: scope.orgId, p_metric: "ai_runs", p_amount: 1 });
+    await trySave(scope.rpc("increment_usage_internal", { p_org: scope.orgId, p_metric: "ai_runs", p_amount: 1 }), "what was used this month");
     return output;
   } finally {
     await meter.settle(ref.held, settledCents);

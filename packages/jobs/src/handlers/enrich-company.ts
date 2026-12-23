@@ -31,7 +31,7 @@
  * does not get to overwrite the 180 a salesperson wrote after a call. The
  * merge below is "fill the blanks", not "replace with the provider's view".
  */
-import { must } from "@huntloop/db/read";
+import { must, mustSave, trySave } from "@huntloop/db/read";
 import { ProviderRefused, enrichCompany as providerEnrich } from "@huntloop/providers";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { OrgScope } from "../scope.ts";
@@ -126,9 +126,12 @@ export async function enrichCompanyJob(ctx: JobContext): Promise<JobOutcome> {
     /* "We asked and they have nothing" is an answer, and recording it is what
        stops the same question being paid for again next week. The cache
        already holds it; this marks the row so a scheduled sweep skips it. */
-    await scope
-      .update("companies", { last_enriched_at: new Date().toISOString() })
-      .eq("id", companyId);
+    await trySave(
+      scope
+        .update("companies", { last_enriched_at: new Date().toISOString() })
+        .eq("id", companyId),
+      "that a company was looked up",
+    );
     return { ok: true, result: { found: false, provider: result.meta.provider, credits: result.meta.credits } };
   }
 
@@ -166,7 +169,7 @@ export async function enrichCompanyJob(ctx: JobContext): Promise<JobOutcome> {
      company as researched, and research_company then skipped it for 30 days. */
   patch.last_enriched_at = new Date().toISOString();
 
-  await scope.update("companies", patch).eq("id", companyId);
+  await mustSave(scope.update("companies", patch).eq("id", companyId), "what was found about the company");
 
   await linkExternalId(scope, companyId, result.meta.provider, found.providerId);
 
@@ -234,11 +237,14 @@ export async function enrichCompanyJob(ctx: JobContext): Promise<JobOutcome> {
     /* Two sources disagreeing about one field is the interesting case, and
        it is flagged after the batch rather than by a trigger — a trigger
        would recompute the same answer once per row. */
-    await scope.rpc("flag_contradictions", {
-      p_org: scope.orgId,
-      p_subject_type: "company",
-      p_subject: companyId,
-    });
+    await trySave(
+      scope.rpc("flag_contradictions", {
+        p_org: scope.orgId,
+        p_subject_type: "company",
+        p_subject: companyId,
+      }),
+      "which facts disagree",
+    );
   }
 
   return {
@@ -260,16 +266,19 @@ async function linkExternalId(
   provider: string,
   providerId: string,
 ): Promise<void> {
-  await scope.upsert(
-    "external_ids",
-    {
-      entity_type: "company",
-      entity_id: companyId,
-      provider,
-      provider_id: providerId,
-      last_seen_at: new Date().toISOString(),
-    },
-    { onConflict: "org_id,provider,entity_type,provider_id" },
+  await mustSave(
+    scope.upsert(
+      "external_ids",
+      {
+        entity_type: "company",
+        entity_id: companyId,
+        provider,
+        provider_id: providerId,
+        last_seen_at: new Date().toISOString(),
+      },
+      { onConflict: "org_id,provider,entity_type,provider_id" },
+    ),
+    "the company’s provider id",
   );
 }
 

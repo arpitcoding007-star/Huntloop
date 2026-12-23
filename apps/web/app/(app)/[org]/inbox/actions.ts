@@ -1,6 +1,6 @@
 "use server";
 
-import { must, optional } from "@huntloop/db";
+import { must, optional, trySave } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { REPLY_CLASSES } from "@huntloop/ai";
 import { recordAudit } from "../../../../lib/data/audit";
@@ -253,11 +253,14 @@ export async function replyToThreadAction(
        something more to say about it. Left alone when it is open or snoozed, so
        this cannot un-snooze something the user deliberately parked. */
     if (thread.status === "closed") {
-      await db
-        .from("threads")
-        .update({ status: "open" })
-        .eq("id", id.data)
-        .eq("org_id", orgId);
+      await trySave(
+        db
+          .from("threads")
+          .update({ status: "open" })
+          .eq("id", id.data)
+          .eq("org_id", orgId),
+        "reopening a conversation",
+      );
     }
 
     revalidatePath(`/${org}/inbox`);
@@ -482,7 +485,10 @@ export async function relabelThreadAction(org: string, threadId: string, label: 
           .maybeSingle(),
         "the results",
       );
-      if (outcome) await db.from("outcomes").update({ kind: next === "positive" ? "positive" : "reply" }).eq("id", outcome.id).eq("org_id", orgId);
+      if (outcome) await trySave(
+        db.from("outcomes").update({ kind: next === "positive" ? "positive" : "reply" }).eq("id", outcome.id).eq("org_id", orgId),
+        "the result behind a corrected label",
+      );
     }
 
     await recordAudit(db, orgId, {
@@ -640,15 +646,22 @@ export async function rejectDraftAction(
     }
 
     if (read.draft.enrollment_id) {
-      await db
-        .from("enrollments")
-        .update({
-          status: "parked",
-          parked_reason: `Draft rejected${why ? `: ${why}` : ""}`.slice(0, 500),
-          next_action_at: null,
-        })
-        .eq("id", read.draft.enrollment_id)
-        .eq("org_id", orgId);
+      const { error: parkError } = await trySave(
+        db
+          .from("enrollments")
+          .update({
+            status: "parked",
+            parked_reason: `Draft rejected${why ? `: ${why}` : ""}`.slice(0, 500),
+            next_action_at: null,
+          })
+          .eq("id", read.draft.enrollment_id)
+          .eq("org_id", orgId),
+        "the pause after a rejected draft",
+      );
+      if (parkError) {
+        revalidatePath(`/${org}/inbox`);
+        return ok(undefined, "Rejected, but its sequence could not be paused, so it may write another draft. Stop it under Drafts & campaigns.");
+      }
     }
 
     revalidatePath(`/${org}/inbox`);

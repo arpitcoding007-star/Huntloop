@@ -12,7 +12,7 @@
  * researched before, for another profile, is judged on what is on file and not
  * researched again.
  */
-import { must } from "@huntloop/db/read";
+import { must, trySave } from "@huntloop/db/read";
 import { DAILY_READS, depthFor, type ResearchDepth } from "@huntloop/db/depth";
 import { byFit, fitCompany, subjectOf, type Fit } from "@huntloop/db/fit";
 import { parseIcp, type Icp } from "@huntloop/db/icp";
@@ -134,7 +134,7 @@ export async function handOffBest(scope: OrgScope, context: SearchContext, now: 
           },
     );
     if (created) queued++;
-    await scope.update("companies", { research_requested_at: now.toISOString() }).eq("id", company.id);
+    await trySave(scope.update("companies", { research_requested_at: now.toISOString() }).eq("id", company.id), "that a company’s research was asked for");
   }
   return { depth: context.depth, waiting: waiting.length, queued };
 }

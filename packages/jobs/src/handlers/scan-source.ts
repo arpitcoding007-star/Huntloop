@@ -26,7 +26,7 @@
  * the scanner decide would put the qualification verdict in the one place with
  * the least context to make it.
  */
-import { must, optional, ReadFailed } from "@huntloop/db/read";
+import { must, mustSave, optional, ReadFailed, SaveFailed, trySave } from "@huntloop/db/read";
 import { anthropicBatchApi, batchingEnabled, extractSignals, submitBatch, type ExtractedSignal } from "@huntloop/ai";
 import { AiUnavailable, assertAiAvailable, prepareForOrgBatch, runForOrg } from "../ai.ts";
 import { canonicalize, urlHash, UnreadableContent } from "../extract.ts";
@@ -121,10 +121,13 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
     /* A source with no address cannot be scanned and will not acquire one by
        being retried. Marked on the row rather than only in the job, because
        the person who can fix it is looking at the sources screen. */
-    await scope.rpc("record_source_failure", {
-      p_source: sourceId,
-      p_error: "This source has no URL, so there is nothing to read.",
-    });
+    await trySave(
+      scope.rpc("record_source_failure", {
+        p_source: sourceId,
+        p_error: "This source has no URL, so there is nothing to read.",
+      }),
+      "why a source failed",
+    );
     return { ok: false, permanent: true, error: "scan_source: the source has no URL." };
   }
 
@@ -143,7 +146,7 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
   } catch (e) {
     const refusal = e instanceof FetchRefused ? e : null;
     const message = e instanceof Error ? e.message : String(e);
-    await scope.rpc("record_source_failure", { p_source: sourceId, p_error: message });
+    await trySave(scope.rpc("record_source_failure", { p_source: sourceId, p_error: message }), "why a source failed");
     // A refusal that cannot succeed on retry — a bad scheme, a private
     // address, a 404 — is permanent here *and* still scheduled on the source
     // row, so the user can fix the URL and the next tick picks it up.
@@ -153,7 +156,7 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
   if (page.status === 304) {
     // Nothing changed since last time. A success, and a cheap one — the whole
     // reason the etag is sent.
-    await scope.rpc("record_source_success", { p_source: sourceId });
+    await trySave(scope.rpc("record_source_success", { p_source: sourceId }), "that a source was read");
     return { ok: true, result: { unchanged: true, documents: 0, events: 0 } };
   }
 
@@ -162,7 +165,7 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
     extraction = await extractDocument(page);
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
-    await scope.rpc("record_source_failure", { p_source: sourceId, p_error: message });
+    await trySave(scope.rpc("record_source_failure", { p_source: sourceId, p_error: message }), "why a source failed");
     return { ok: false, permanent: e instanceof UnreadableContent, error: message };
   }
 
@@ -296,10 +299,13 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
       /* One document the model could not read does not fail the scan. It is
          recorded against the source so a systematically unreadable feed shows
          up as degraded rather than as silence. */
-      await scope.rpc("record_source_failure", {
-        p_source: sourceId,
-        p_error: e instanceof Error ? e.message : String(e),
-      });
+      await trySave(
+        scope.rpc("record_source_failure", {
+          p_source: sourceId,
+          p_error: e instanceof Error ? e.message : String(e),
+        }),
+        "why a source failed",
+      );
       continue;
     }
 
@@ -310,8 +316,8 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
       } catch (e) {
         /* The page is read and paid for, and a later scan skips it as seen. So
            one signal is given up and the source says so, not all of them. */
-        if (!(e instanceof ReadFailed)) throw e;
-        await scope.rpc("record_source_failure", { p_source: sourceId, p_error: e.message });
+        if (!(e instanceof ReadFailed || e instanceof SaveFailed)) throw e;
+        await trySave(scope.rpc("record_source_failure", { p_source: sourceId, p_error: e.message }), "why a source failed");
         continue;
       }
       if (resolved.recorded) events++;
@@ -342,7 +348,7 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
     if (!mergeError) merged += Number(data ?? 0);
   }
 
-  await scope.rpc("record_source_success", { p_source: sourceId });
+  await trySave(scope.rpc("record_source_success", { p_source: sourceId }), "that a source was read");
 
   const storedConfig = (source.config as Record<string, unknown> | null) ?? {};
   let config = renderPatch ? { ...storedConfig, ...renderPatch } : storedConfig;
@@ -371,7 +377,7 @@ export async function scanSource(ctx: JobContext): Promise<JobOutcome> {
   }
 
   if (config !== storedConfig) {
-    await scope.update("sources", { config }).eq("id", sourceId);
+    await trySave(scope.update("sources", { config }).eq("id", sourceId), "a source’s settings");
   }
 
   return {
@@ -534,13 +540,16 @@ export async function recordSignal(
      the evidence it is, but it does not become a dated "why now" that the
      score and the recommended action treat as observed. */
   if (makesTrigger(signal)) {
-    await scope.insert("company_triggers", {
-      company_id: companyId,
-      trigger_type: signal.eventType,
-      event_date: signal.eventDate,
-      strength: STRENGTH[signal.confidence],
-      evidence_id: evidence ? String(evidence.id) : null,
-    });
+    await mustSave(
+      scope.insert("company_triggers", {
+        company_id: companyId,
+        trigger_type: signal.eventType,
+        event_date: signal.eventDate,
+        strength: STRENGTH[signal.confidence],
+        evidence_id: evidence ? String(evidence.id) : null,
+      }),
+      "the news about a company",
+    );
   }
 
   /* The scan does not qualify. It hands the company to the step that has the

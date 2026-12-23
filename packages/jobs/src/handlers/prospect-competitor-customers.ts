@@ -21,7 +21,7 @@
  *   · once per research: `customers_sought_at` records the run, and the
  *     sweeper only asks again after the profile has been re-researched
  */
-import { must, optional } from "@huntloop/db/read";
+import { must, optional, trySave } from "@huntloop/db/read";
 import { ProviderRefused, searchCompanies, type ProviderCompany } from "@huntloop/providers";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { enqueue } from "../queue.ts";
@@ -162,28 +162,34 @@ export async function prospectCompetitorCustomers(ctx: JobContext): Promise<JobO
     if (insertError || !row) continue;
     const companyId = String((row as { id: string }).id);
 
-    await scope.upsert(
-      "company_domains",
-      { company_id: companyId, domain, kind: "primary", asserted_by: "competitor_customer", confidence: "high" },
-      { onConflict: "org_id,domain", ignoreDuplicates: true },
+    await trySave(
+      scope.upsert(
+        "company_domains",
+        { company_id: companyId, domain, kind: "primary", asserted_by: "competitor_customer", confidence: "high" },
+        { onConflict: "org_id,domain", ignoreDuplicates: true },
+      ),
+      "a company’s domain",
     );
 
     /* The relationship that brought it here, with no evidence id of its own:
        the competitor's site named them, which the competitor profile cites.
        `uses` with no evidence is deliberately not a rule fact (see
        score-opportunity), so this cannot move a score by itself. */
-    await scope.upsert(
-      "company_competitor_signals",
-      {
-        company_id: companyId,
-        competitor_id: competitorId,
-        relationship: "uses",
-        claim_kind: "fact",
-        confidence: "medium",
-        observed_at: now.toISOString(),
-        detected_by: "competitor_customers",
-      },
-      { onConflict: "org_id,company_id,competitor_id,relationship", ignoreDuplicates: true },
+    await trySave(
+      scope.upsert(
+        "company_competitor_signals",
+        {
+          company_id: companyId,
+          competitor_id: competitorId,
+          relationship: "uses",
+          claim_kind: "fact",
+          confidence: "medium",
+          observed_at: now.toISOString(),
+          detected_by: "competitor_customers",
+        },
+        { onConflict: "org_id,company_id,competitor_id,relationship", ignoreDuplicates: true },
+      ),
+      "which competitor a company uses",
     );
 
     await enqueue({
@@ -195,7 +201,7 @@ export async function prospectCompetitorCustomers(ctx: JobContext): Promise<JobO
     created++;
   }
 
-  await scope.update("competitors", { customers_sought_at: now.toISOString() }).eq("id", competitorId);
+  await trySave(scope.update("competitors", { customers_sought_at: now.toISOString() }).eq("id", competitorId), "when a competitor’s customers were looked for");
 
   return {
     ok: true,

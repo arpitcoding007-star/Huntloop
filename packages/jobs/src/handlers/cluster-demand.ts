@@ -8,7 +8,7 @@
  * clustered, so a rejected proposal is not proposed again until new
  * statements arrive.
  */
-import { must, optional } from "@huntloop/db/read";
+import { must, optional, trySave } from "@huntloop/db/read";
 import { clusterDemand, MAX_CLUSTER_SIGNALS } from "@huntloop/ai";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import { inChunks } from "../in-chunks.ts";
@@ -79,7 +79,7 @@ export async function clusterDemandJob(ctx: JobContext): Promise<JobOutcome> {
   }
 
   for (const a of output.assignments) {
-    await scope.update("demand_signals", { theme_id: a.themeId }).eq("id", a.signalId);
+    await trySave(scope.update("demand_signals", { theme_id: a.themeId }).eq("id", a.signalId), "which theme a statement is in");
   }
 
   let proposed = 0;
@@ -98,13 +98,16 @@ export async function clusterDemandJob(ctx: JobContext): Promise<JobOutcome> {
       "saving a new theme",
     );
     if (!created?.id) continue;
-    await scope.update("demand_signals", { theme_id: String(created.id) }).in("id", theme.signalIds);
+    await trySave(scope.update("demand_signals", { theme_id: String(created.id) }).in("id", theme.signalIds), "which theme a statement is in");
     proposed++;
   }
 
-  await inChunks(
-    rows.map((r) => String(r.id)),
-    (c) => scope.update("demand_signals", { clustered_at: now.toISOString() }).in("id", c),
+  await trySave(
+    inChunks(
+      rows.map((r) => String(r.id)),
+      (c) => scope.update("demand_signals", { clustered_at: now.toISOString() }).in("id", c),
+    ),
+    "which statements were considered",
   );
   await finish();
 

@@ -23,7 +23,7 @@
  * checkable individually rather than collapsing five postings into one
  * sentence nobody can verify.
  */
-import { must, optional } from "@huntloop/db/read";
+import { must, optional, trySave } from "@huntloop/db/read";
 import { ProviderRefused, searchCompanySignals } from "@huntloop/providers";
 import { inChunks } from "../in-chunks.ts";
 import { OrgScope } from "../scope.ts";
@@ -85,7 +85,7 @@ export async function fetchCompanySignals(ctx: JobContext): Promise<JobOutcome> 
       : null;
 
   if (!providerId) {
-    await scope.update("companies", { last_signal_checked_at: new Date().toISOString() }).eq("id", companyId);
+    await trySave(scope.update("companies", { last_signal_checked_at: new Date().toISOString() }).eq("id", companyId), "when job posts were last checked");
     return {
       ok: true,
       result: board.found
@@ -115,13 +115,13 @@ export async function fetchCompanySignals(ctx: JobContext): Promise<JobOutcome> 
     if (e instanceof ProviderRefused) {
       /* FLOW-104: stamped even when refused, or this company stays at the head
          of the cross-tenant queue and is re-enqueued every tick. */
-      await scope.update("companies", { last_signal_checked_at: new Date().toISOString() }).eq("id", companyId);
+      await trySave(scope.update("companies", { last_signal_checked_at: new Date().toISOString() }).eq("id", companyId), "when job posts were last checked");
       return { ok: true, result: { skipped: e.meta.refusal, detail: e.meta.error, board_found: board.found } };
     }
     return { ok: false, error: `fetch_company_signals: ${e instanceof Error ? e.message : String(e)}` };
   }
 
-  await scope.update("companies", { last_signal_checked_at: new Date().toISOString() }).eq("id", companyId);
+  await trySave(scope.update("companies", { last_signal_checked_at: new Date().toISOString() }).eq("id", companyId), "when job posts were last checked");
 
   const postings = result.data.items;
   if (!postings.length) {
@@ -165,11 +165,14 @@ export async function fetchCompanySignals(ctx: JobContext): Promise<JobOutcome> 
     return { ok: false, error: `fetch_company_signals evidence: ${evidenceError.message}` };
   }
 
-  await scope.rpc("flag_contradictions", {
-    p_org: scope.orgId,
-    p_subject_type: "company",
-    p_subject: companyId,
-  });
+  await trySave(
+    scope.rpc("flag_contradictions", {
+      p_org: scope.orgId,
+      p_subject_type: "company",
+      p_subject: companyId,
+    }),
+    "which facts disagree",
+  );
 
   return {
     ok: true,
@@ -289,7 +292,7 @@ export async function boardSignals(
       .filter((e) => !fields.has(String((e as { field: string }).field)))
       .map((e) => String((e as { id: string }).id));
     if (stale.length) {
-      await inChunks(stale, (c) => ctx.scope.update("evidence", { deleted_at: observedAt }).in("id", c));
+      await trySave(inChunks(stale, (c) => ctx.scope.update("evidence", { deleted_at: observedAt }).in("id", c)), "retiring job posts no longer listed");
     }
   }
 

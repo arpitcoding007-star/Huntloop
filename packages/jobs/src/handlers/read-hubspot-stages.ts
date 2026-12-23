@@ -18,6 +18,7 @@
  * portal is read a slice a day rather than in one burst against HubSpot's
  * rate limit. No provider spend: a HubSpot private-app read is free.
  */
+import { trySave } from "@huntloop/db/read";
 import { CrmError, getDealStage, getHubId, getStageLabels } from "@huntloop/crm";
 import { decryptSecret, rotateSecret } from "@huntloop/db";
 import { enqueue } from "../queue.ts";
@@ -58,10 +59,10 @@ export async function readHubspotStages(ctx: JobContext): Promise<JobOutcome> {
   try {
     token = decryptSecret(String(conn.access_token));
     const rotated = rotateSecret(String(conn.access_token));
-    if (rotated) await scope.update("hubspot_connections", { access_token: rotated });
+    if (rotated) await trySave(scope.update("hubspot_connections", { access_token: rotated }), "the HubSpot token under the new key");
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
-    await scope.update("hubspot_connections", { last_sync_error: message.slice(0, 1000) });
+    await trySave(scope.update("hubspot_connections", { last_sync_error: message.slice(0, 1000) }), "HubSpot’s error");
     return { ok: false, permanent: true, error: `read_hubspot_stages: ${message}` };
   }
   const hubId = conn.hub_id ?? (await getHubId(token));
@@ -103,7 +104,7 @@ export async function readHubspotStages(ctx: JobContext): Promise<JobOutcome> {
     }
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
-    await scope.update("hubspot_connections", { last_sync_error: message.slice(0, 1000) });
+    await trySave(scope.update("hubspot_connections", { last_sync_error: message.slice(0, 1000) }), "HubSpot’s error");
     if (e instanceof CrmError && !e.retryable) return { ok: false, permanent: true, error: `read_hubspot_stages: ${message}` };
     return { ok: false, error: `read_hubspot_stages: ${message}`, };
   }

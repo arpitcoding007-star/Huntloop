@@ -17,7 +17,7 @@
  * in-app feed works; nothing is emailed. Rows older than three days (instant)
  * or seven (digest) are not emailed late — a stale alert is noise.
  */
-import { optional } from "@huntloop/db/read";
+import { optional, trySave } from "@huntloop/db/read";
 import { isEmailConfigured, sendEmail } from "../email/resend.ts";
 import { exchangeDigestEmail, exchangeNoticeEmail } from "../email/templates.ts";
 import { exchangeUnsubscribeToken } from "../email/exchange-token.ts";
@@ -159,7 +159,7 @@ export async function sendExchangeNotifications(ctx: JobContext): Promise<JobOut
   const entitled = (r: Row) => orgs.has(r.org_id) && members.has(`${r.org_id}:${r.user_id}`);
   const orphaned = [...instant, ...digest].filter((r) => !entitled(r)).map((r) => r.id);
   for (let i = 0; i < orphaned.length; i += 100) {
-    await db.from("exchange_notifications").update({ channel: "none" }).in("id", orphaned.slice(i, i + 100));
+    await trySave(db.from("exchange_notifications").update({ channel: "none" }).in("id", orphaned.slice(i, i + 100)), "which Exchange notices are not for email");
   }
   instant = instant.filter(entitled);
   digest = digest.filter(entitled);
@@ -191,7 +191,7 @@ export async function sendExchangeNotifications(ctx: JobContext): Promise<JobOut
     if (!email) continue;
     const pref = prefs.get(`${row.org_id}:${row.user_id}`) ?? DEFAULT_PREF;
     if (!allowedNow(row.kind, pref)) {
-      await db.from("exchange_notifications").update({ channel: "none" }).eq("id", row.id);
+      await trySave(db.from("exchange_notifications").update({ channel: "none" }).eq("id", row.id), "which Exchange notices are not for email");
       continue;
     }
     const local = localTime(ctx.now, pref.timezone);
@@ -200,7 +200,7 @@ export async function sendExchangeNotifications(ctx: JobContext): Promise<JobOut
       continue;
     }
     if (row.kind === "match_alert" && (sentToday.get(row.user_id) ?? 0) >= MAX_INSTANT_ALERTS_PER_DAY) {
-      await db.from("exchange_notifications").update({ channel: "digest" }).eq("id", row.id);
+      await trySave(db.from("exchange_notifications").update({ channel: "digest" }).eq("id", row.id), "moving an Exchange notice to the digest");
       movedToDigest++;
       continue;
     }
@@ -234,7 +234,7 @@ export async function sendExchangeNotifications(ctx: JobContext): Promise<JobOut
       sent++;
       if (row.kind === "match_alert") sentToday.set(row.user_id, (sentToday.get(row.user_id) ?? 0) + 1);
     } else {
-      await db.from("exchange_notifications").update({ email_sent_at: null }).eq("id", row.id);
+      await trySave(db.from("exchange_notifications").update({ email_sent_at: null }).eq("id", row.id), "that an Exchange notice was not sent");
     }
   }
 
@@ -250,7 +250,7 @@ export async function sendExchangeNotifications(ctx: JobContext): Promise<JobOut
     }
     groups.set(k, [...(groups.get(k) ?? []), r]);
   }
-  await inChunks(off, (c) => db.from("exchange_notifications").update({ channel: "none" }).in("id", c));
+  await trySave(inChunks(off, (c) => db.from("exchange_notifications").update({ channel: "none" }).in("id", c)), "which Exchange notices are not for email");
   let digests = 0;
   for (const [k, rows] of groups) {
     if (digests >= MAX_DIGESTS_PER_TICK) break;
@@ -298,9 +298,12 @@ export async function sendExchangeNotifications(ctx: JobContext): Promise<JobOut
     });
     if (result.ok) {
       digests++;
-      await inChunks(
-        rows.map((r) => r.id),
-        (c) => db.from("exchange_notifications").update({ email_sent_at: ctx.now.toISOString() }).in("id", c),
+      await trySave(
+        inChunks(
+          rows.map((r) => r.id),
+          (c) => db.from("exchange_notifications").update({ email_sent_at: ctx.now.toISOString() }).in("id", c),
+        ),
+        "that an Exchange digest was sent",
       );
     }
   }

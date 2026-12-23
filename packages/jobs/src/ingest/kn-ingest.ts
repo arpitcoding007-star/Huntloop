@@ -24,7 +24,7 @@
  * conditional request when nothing changed. This folder is the only code that
  * writes kn_* (audit KN-WRITERS). Which workspace asked is never recorded.
  */
-import { optional } from "@huntloop/db/read";
+import { optional, trySave } from "@huntloop/db/read";
 import { hash } from "../extract.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 import { enqueue } from "../queue.ts";
@@ -94,7 +94,10 @@ async function read(url: string): Promise<string | null> {
 async function noteStatus(scope: OrgScope, domain: string, status: "parked" | "redirect", quote: string, url: string): Promise<void> {
   const { data: entity } = await optional<any>(scope.rpc("kn_entity_for_domain", { p_domain: domain }), "a company in the shared record");
   if (!entity) return;
-  await scope.rpc("kn_record_fact", { p_entity: entity, p_attr: "org.site_status", p_value: status, p_quote: quote, p_url: url, p_licence: "public_web" });
+  await trySave(
+    scope.rpc("kn_record_fact", { p_entity: entity, p_attr: "org.site_status", p_value: status, p_quote: quote, p_url: url, p_licence: "public_web" }),
+    "a fact in the shared record",
+  );
 }
 
 /** The best contact page a homepage links to, or null. */
@@ -163,7 +166,7 @@ async function recordSite(scope: OrgScope, domain: string, home: Page, contact: 
     if (data) channels++;
   }
 
-  await scope.rpc("kn_refresh_search", { p_entity: entity });
+  await trySave(scope.rpc("kn_refresh_search", { p_entity: entity }), "the shared record’s search");
   return { status: "recorded", facts: recorded, identifiers: ids, channels };
 }
 
@@ -258,20 +261,29 @@ export async function knIngest(ctx: JobContext): Promise<JobOutcome> {
   for (const job of (jobs ?? []) as { id: string; target_key: string }[]) {
     const domain = job.target_key.startsWith("domain:") ? job.target_key.slice(7) : "";
     if (!DOMAIN.test(domain)) {
-      await ctx.scope.rpc("kn_finish_ingest", { p_job: job.id, p_owner: owner, p_status: "skipped", p_error: "not a domain target" });
+      await trySave(
+        ctx.scope.rpc("kn_finish_ingest", { p_job: job.id, p_owner: owner, p_status: "skipped", p_error: "not a domain target" }),
+        "how a reading job ended",
+      );
       skipped++;
       continue;
     }
     try {
       const outcome = await ingestDomain(ctx.scope, domain);
       const status = outcome.status === "skipped" ? "skipped" : "done";
-      await ctx.scope.rpc("kn_finish_ingest", { p_job: job.id, p_owner: owner, p_status: status, p_error: outcome.status === "skipped" ? outcome.reason : null });
+      await trySave(
+        ctx.scope.rpc("kn_finish_ingest", { p_job: job.id, p_owner: owner, p_status: status, p_error: outcome.status === "skipped" ? outcome.reason : null }),
+        "how a reading job ended",
+      );
       if (outcome.status === "recorded") done++;
       else if (outcome.status === "unchanged") unchanged++;
       else skipped++;
     } catch (e) {
       failed++;
-      await ctx.scope.rpc("kn_finish_ingest", { p_job: job.id, p_owner: owner, p_status: "failed", p_error: e instanceof Error ? e.message : String(e) });
+      await trySave(
+        ctx.scope.rpc("kn_finish_ingest", { p_job: job.id, p_owner: owner, p_status: "failed", p_error: e instanceof Error ? e.message : String(e) }),
+        "how a reading job ended",
+      );
     }
   }
   return { ok: true, result: { leased: (jobs ?? []).length, done, unchanged, skipped, failed } };

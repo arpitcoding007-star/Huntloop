@@ -9,6 +9,10 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### Fixed
+- **“Done” means it was saved.** Deleting a conversation, marking a company not a fit, forgetting a preference, rejecting a draft and setting a next step now tell you when a part could not be saved.
+- **An opt-out is never lost.** If a request to stop can’t be written down at once, the reply is taken up again until it is. A sequence held because your CRM knows the customer stays held.
+
 ## [0.27.2] – 2026-12-23
 
 ### Fixed

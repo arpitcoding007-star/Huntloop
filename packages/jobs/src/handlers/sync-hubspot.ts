@@ -28,7 +28,7 @@
  * this product's own scoring engine is responsible for. See the roadmap for
  * the two-way sync this deliberately is not, yet.
  */
-import { must } from "@huntloop/db/read";
+import { must, trySave } from "@huntloop/db/read";
 import {
   CrmError,
   associate,
@@ -91,7 +91,7 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
     token = decryptSecret(sealed);
     /* OUT-003: sealed with the previous key → written back under the current one. */
     const rotated = rotateSecret(sealed);
-    if (rotated) await scope.update("hubspot_connections", { access_token: rotated });
+    if (rotated) await trySave(scope.update("hubspot_connections", { access_token: rotated }), "the HubSpot token under the new key");
   } catch (e) {
     /* Every way this throws is permanent, which is why none of them are told
        apart here: a missing key, a rotated key, and a row written before the
@@ -100,7 +100,7 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
        four minutes. The reason is written to the connection so the settings
        screen can show it, rather than living only in a job row nobody reads. */
     const message = e instanceof Error ? e.message : String(e);
-    await scope.update("hubspot_connections", { last_sync_error: message.slice(0, 1000) });
+    await trySave(scope.update("hubspot_connections", { last_sync_error: message.slice(0, 1000) }), "HubSpot’s error");
     return { ok: false, permanent: true, error: `sync_hubspot: ${message}` };
   }
   /* CRM-004: connections saved before the portal id was recorded have none,
@@ -109,7 +109,7 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
   let hubId = (connection as { hub_id: string | null }).hub_id;
   if (!hubId) {
     hubId = await getHubId(token);
-    if (hubId) await scope.update("hubspot_connections", { hub_id: hubId });
+    if (hubId) await trySave(scope.update("hubspot_connections", { hub_id: hubId }), "the HubSpot account number");
   }
 
   const { data: org } = await must<any>(scope.organization("slug").maybeSingle(), "this workspace");
@@ -250,7 +250,10 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
     const stage = await getDealStage(token, dealId);
     if (stage) await recordDealStage(scope, opportunityId, dealId, hubId, stage);
 
-    await scope.update("hubspot_connections", { last_synced_at: new Date().toISOString(), last_sync_error: null });
+    await trySave(
+      scope.update("hubspot_connections", { last_synced_at: new Date().toISOString(), last_sync_error: null }),
+      "when HubSpot was last updated",
+    );
 
     return {
       ok: true,
@@ -258,7 +261,7 @@ export async function syncHubspot(ctx: JobContext): Promise<JobOutcome> {
     };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
-    await scope.update("hubspot_connections", { last_sync_error: message.slice(0, 1000) });
+    await trySave(scope.update("hubspot_connections", { last_sync_error: message.slice(0, 1000) }), "HubSpot’s error");
 
     if (e instanceof CrmError && !e.retryable) {
       /* A rejected token will not fix itself on a retry, same reasoning

@@ -32,7 +32,7 @@
  * claim, which is exactly what a salesperson needs to know before repeating
  * it.
  */
-import { optional } from "@huntloop/db/read";
+import { optional, trySave } from "@huntloop/db/read";
 import {
   COMPETITOR_FIELD_LABELS,
   researchCompetitor,
@@ -249,19 +249,22 @@ export async function researchCompetitorJob(ctx: JobContext): Promise<JobOutcome
   );
 
   if (evidenceIdByField.size) {
-    await scope.upsert(
-      "competitor_evidence",
-      [...evidenceIdByField].map(([field, evidenceId]) => ({
-        competitor_id: competitorId,
-        evidence_id: evidenceId,
-        field,
-      })),
-      {
-        // `0015`'s unique (org, competitor, evidence, field). A second run that
-        // updated the same evidence row must not fail on its own link.
-        onConflict: "org_id,competitor_id,evidence_id,field",
-        ignoreDuplicates: true,
-      },
+    await trySave(
+      scope.upsert(
+        "competitor_evidence",
+        [...evidenceIdByField].map(([field, evidenceId]) => ({
+          competitor_id: competitorId,
+          evidence_id: evidenceId,
+          field,
+        })),
+        {
+          // `0015`'s unique (org, competitor, evidence, field). A second run that
+          // updated the same evidence row must not fail on its own link.
+          onConflict: "org_id,competitor_id,evidence_id,field",
+          ignoreDuplicates: true,
+        },
+      ),
+      "the evidence on a competitor",
     );
   }
 
@@ -269,11 +272,14 @@ export async function researchCompetitorJob(ctx: JobContext): Promise<JobOutcome
      — it happens on the *second* run, when the pricing page has changed and
      the previous row is still live. Flagged rather than silently overwritten,
      because which of the two is right is not this job's call. */
-  await scope.rpc("flag_contradictions", {
-    p_org: scope.orgId,
-    p_subject_type: "competitor",
-    p_subject: competitorId,
-  });
+  await trySave(
+    scope.rpc("flag_contradictions", {
+      p_org: scope.orgId,
+      p_subject_type: "competitor",
+      p_subject: competitorId,
+    }),
+    "which facts disagree",
+  );
 
   /* ── The profile ─────────────────────────────────────────────────────
      `claims` carries the §7 triple per field, so a screen can render an
@@ -352,7 +358,7 @@ export async function researchCompetitorJob(ctx: JobContext): Promise<JobOutcome
   if (profile.competitorName && String(competitor.name ?? "").toLowerCase() === domain) {
     update.name = profile.competitorName;
   }
-  await scope.update("competitors", update).eq("id", competitorId);
+  await trySave(scope.update("competitors", update).eq("id", competitorId), "when a competitor was researched");
 
   return {
     ok: true,

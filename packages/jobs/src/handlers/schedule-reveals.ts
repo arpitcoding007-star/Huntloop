@@ -14,6 +14,7 @@
  * pending after seven days (no provider configured, engine stopped) is closed
  * as not found rather than left spinning.
  */
+import { trySave } from "@huntloop/db/read";
 import { enqueue } from "../queue.ts";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
@@ -45,7 +46,10 @@ export async function scheduleReveals(_ctx: JobContext): Promise<JobOutcome> {
   let closed = 0;
   for (const reveal of (data ?? []) as Array<{ id: string; org_id: string; person_id: string | null }>) {
     if (!reveal.person_id) {
-      await db.from("contact_reveals").update({ outcome: "not_found", detail: "the contact was removed", finished_at: new Date().toISOString() }).eq("id", reveal.id);
+      await trySave(
+        db.from("contact_reveals").update({ outcome: "not_found", detail: "the contact was removed", finished_at: new Date().toISOString() }).eq("id", reveal.id),
+        "closing a request for a removed contact",
+      );
       closed++;
       continue;
     }
@@ -56,7 +60,7 @@ export async function scheduleReveals(_ctx: JobContext): Promise<JobOutcome> {
       idempotencyKey: `enrich:${reveal.person_id}`,
     });
     /* Stamped either way: when a job for this person is already waiting, it settles this reveal's person too. */
-    await db.from("contact_reveals").update({ queued_at: new Date().toISOString() }).eq("id", reveal.id);
+    await trySave(db.from("contact_reveals").update({ queued_at: new Date().toISOString() }).eq("id", reveal.id), "that a contact request was picked up");
     if (created) enqueued++;
   }
 

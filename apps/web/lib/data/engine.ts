@@ -1,4 +1,4 @@
-import { must, type TenantClient } from "@huntloop/db";
+import { must, ReadFailed, SaveFailed, type TenantClient } from "@huntloop/db";
 import "server-only";
 
 /**
@@ -200,7 +200,14 @@ export async function followActiveIcp(
   options: { runNow: boolean },
 ): Promise<{ searching: boolean; reason?: string }> {
   const { ensureDiscoveryQuery } = await import("@huntloop/jobs");
-  const query = await ensureDiscoveryQuery(orgId, { enabled: true, runNow: options.runNow });
+  let query: Awaited<ReturnType<typeof ensureDiscoveryQuery>>;
+  try {
+    query = await ensureDiscoveryQuery(orgId, { enabled: true, runNow: options.runNow });
+  } catch (e) {
+    /* Same here: only "Hunt now" is about the search itself. */
+    if (options.runNow || !(e instanceof ReadFailed || e instanceof SaveFailed)) throw e;
+    return { searching: false, reason: e.message };
+  }
   /* PANEL-105: "Hunt now" changes nothing about the profile, so there is
      nothing to rescore. Every click used to queue a rescore of everything. */
   if (!options.runNow) {

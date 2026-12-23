@@ -42,7 +42,7 @@
  * can actually ask — whether the *model* was right — because a customer's rule
  * being wrong is not evidence about the model.
  */
-import { must, optional, ReadFailed } from "@huntloop/db/read";
+import { must, mustSave, optional, ReadFailed, trySave } from "@huntloop/db/read";
 import { briefColumns, isMissingColumn, qualifyOpportunity, type ObservedEvidence } from "@huntloop/ai";
 import {
   applyRules,
@@ -361,11 +361,14 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
      opportunities, and a customer would watch their "opportunities" bar fill
      up without a single new company appearing. */
   if (!existing) {
-    await scope.rpc("increment_usage_internal", {
-      p_org: scope.orgId,
-      p_metric: "opportunities",
-      p_amount: 1,
-    });
+    await trySave(
+      scope.rpc("increment_usage_internal", {
+        p_org: scope.orgId,
+        p_metric: "opportunities",
+        p_amount: 1,
+      }),
+      "what was used this month",
+    );
   }
 
   /* A dimension the model could not establish is NULL, never 0. `0003` makes
@@ -447,13 +450,16 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
        a full set, so the list and its "N facts" grew with stale and
        contradictory restatements. The analyze screen's save already retires
        them the same way. */
-    await scope
-      .update("evidence", { deleted_at: new Date().toISOString() })
-      .eq("subject_type", "opportunity")
-      .eq("subject_id", opportunityId)
-      .is("deleted_at", null);
-
-    const { error: evidenceError } = await scope.insert("evidence", rows);
+    const { error: retireError } = await trySave(
+      scope
+        .update("evidence", { deleted_at: new Date().toISOString() })
+        .eq("subject_type", "opportunity")
+        .eq("subject_id", opportunityId)
+        .is("deleted_at", null),
+      "retiring the earlier evidence",
+    );
+    /* With the old claims still showing, the new ones would sit beside them. */
+    const { error: evidenceError } = retireError ? { error: retireError } : await scope.insert("evidence", rows);
     if (evidenceError) {
       /* The verdict is already stored and is the valuable part. Losing the
          evidence is a real defect and is reported as one, but reporting the
@@ -485,8 +491,11 @@ export async function scoreOpportunity(ctx: JobContext): Promise<JobOutcome> {
      views count it (0018); a person's priority, when set, is the verdict. */
   const verdictPriority = existing?.priority_set_by === "user" ? String(existing.priority) : ruled.priority;
   if (["discovered", "researching"].includes(String(opportunity.status)) && QUALIFYING.includes(verdictPriority)) {
-    await scope.update("opportunities", { status: "qualified" })
-      .eq("id", opportunityId);
+    await trySave(
+      scope.update("opportunities", { status: "qualified" })
+        .eq("id", opportunityId),
+      "that a company is qualified",
+    );
   }
 
   return {
@@ -966,9 +975,12 @@ async function reapplyRules(
     : modelReason;
   const userSet = existing.priority_set_by === "user";
   if (!userSet) {
-    await scope
-      .update("opportunities", { priority: ruled.priority, priority_reason: priorityReason })
-      .eq("id", String(existing.id));
+    await mustSave(
+      scope
+        .update("opportunities", { priority: ruled.priority, priority_reason: priorityReason })
+        .eq("id", String(existing.id)),
+      "the new priority",
+    );
   }
 
   const { data: rulesVersion } = await optional<any>(scope.rpc("active_rules_version", { p_org: scope.orgId }), "which scoring rules were in force");
@@ -989,7 +1001,7 @@ async function reapplyRules(
 
   const verdictPriority = userSet ? String(existing.priority) : ruled.priority;
   if (["discovered", "researching"].includes(String(existing.status)) && QUALIFYING.includes(verdictPriority)) {
-    await scope.update("opportunities", { status: "qualified" }).eq("id", String(existing.id));
+    await trySave(scope.update("opportunities", { status: "qualified" }).eq("id", String(existing.id)), "that a company is qualified");
   }
 
   return {

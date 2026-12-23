@@ -29,7 +29,7 @@
  * below is what stops the resolver re-suggesting the same wrong pair every
  * time it runs, which is how a review queue becomes noise.
  */
-import { must } from "@huntloop/db/read";
+import { must, mustSave, trySave } from "@huntloop/db/read";
 import { compareCompanies, orderPair, type MatchCandidate } from "@huntloop/db/identity";
 import { OrgScope } from "../scope.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
@@ -164,17 +164,20 @@ export async function resolveEntity(ctx: JobContext): Promise<JobOutcome> {
       }
     }
 
-    await scope.upsert(
-      "merge_candidates",
-      {
-        company_a_id: a,
-        company_b_id: b,
-        matched_on: result.signal,
-        confidence: result.confidence,
-        detail: { explanation: result.detail },
-        status: "pending",
-      },
-      { onConflict: "org_id,company_a_id,company_b_id", ignoreDuplicates: true },
+    await mustSave(
+      scope.upsert(
+        "merge_candidates",
+        {
+          company_a_id: a,
+          company_b_id: b,
+          matched_on: result.signal,
+          confidence: result.confidence,
+          detail: { explanation: result.detail },
+          status: "pending",
+        },
+        { onConflict: "org_id,company_a_id,company_b_id", ignoreDuplicates: true },
+      ),
+      "a possible duplicate",
     );
     proposed++;
   }
@@ -189,7 +192,7 @@ export async function resolveEntity(ctx: JobContext): Promise<JobOutcome> {
  * column ignores the stamp; the result above is what matters.
  */
 async function markChecked(scope: OrgScope, companyId: string): Promise<void> {
-  await scope.update("companies", { resolve_checked_at: new Date().toISOString() }).eq("id", companyId);
+  await trySave(scope.update("companies", { resolve_checked_at: new Date().toISOString() }).eq("id", companyId), "that a company was checked for duplicates");
 }
 
 async function providerIds(scope: OrgScope, companyId: string): Promise<Record<string, string>> {

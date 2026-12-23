@@ -1692,9 +1692,11 @@ function check(phase, id, title, ok, sev, detail) {
      not answer" into "there is nothing". In the engine that sent a safety
      check the wrong way (pass 27); on a screen it says empty when it means
      unknown. The count may fall, not rise. */
-  const dropped = scanUnreadErrors(ROOT).reads;
+  const { reads: dropped, writes: unchecked } = scanUnreadErrors(ROOT);
   check(6, "REL-C11", "No page, action or job takes a failed read for an empty one", dropped.length === 0, "fail",
     `${dropped.join("; ")}. Wrap it in \`must\` or \`optional\` (packages/db/src/read.ts), or read \`error\`.`);
+  check(6, "REL-C12", "Every save says or logs when it did not happen", unchecked.length === 0, "fail",
+    `${unchecked.join("; ")}. Wrap it in \`mustSave\` or \`trySave\` (packages/db/src/read.ts), or read \`error\`.`);
 
   /* C7. An admin-only action is worth a line in the activity log. */
   const unaudited = walk("apps/web/app")

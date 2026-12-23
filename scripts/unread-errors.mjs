@@ -4,7 +4,8 @@
  * The client returns an error rather than throwing one, so a read that takes
  * only `data` cannot tell "nothing there" from "did not answer". `must` and
  * `optional` (packages/db/src/read.ts) are the two ways to say which was
- * meant. REL-C11 in audit.mjs runs this; on its own it lists what is left:
+ * meant, and `mustSave` and `trySave` for a save, which otherwise reports
+ * success either way. REL-C11 and REL-C12 in audit.mjs run this; on its own it lists what is left:
  *
  *   node scripts/unread-errors.mjs
  */
@@ -13,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
-const HELPED = /^(must|optional)(<any>)?\(/;
+const HELPED = /^(must|optional|mustSave|trySave)(<any>)?\(/;
 /** Helpers that take a query and hand its error back. */
 const PASSES_ERROR_ON = /inChunks|allRows/;
 
@@ -91,7 +92,7 @@ export function unreadErrors(file, source) {
         } else if (!e.getText(sf).startsWith("Promise.all")) check(n.name, e, n);
       }
     }
-    if (ts.isExpressionStatement(n) && ts.isAwaitExpression(n.expression) && /\.(insert|update|upsert|delete)\(/.test(n.expression.getText(sf))) {
+    if (ts.isExpressionStatement(n) && ts.isAwaitExpression(n.expression) && !HELPED.test(n.expression.expression.getText(sf)) && /\.(insert|update|upsert|delete|rpc)\(/.test(n.expression.getText(sf))) {
       const what = target(n.expression, sf);
       if (what) writes.push(at(n, what));
     }

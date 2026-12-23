@@ -25,7 +25,7 @@
  * string with no evidence behind it, and §7 does not have an exception for
  * "everybody does it".
  */
-import { must } from "@huntloop/db/read";
+import { must, mustSave, trySave } from "@huntloop/db/read";
 import { isPlaceholderEmail } from "@huntloop/db/contact";
 import { findPublishedAddress } from "@huntloop/db/consent";
 import { ProviderRefused, licenceFor, matchPerson, verifyEmail } from "@huntloop/providers";
@@ -165,15 +165,18 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
     /* Recorded as an answer, not as nothing — "we looked and found nothing"
        and "we never looked" are different states (§7). The provider cache
        keeps the repeat question from being paid for twice. */
-    await scope.insert("enrichment_records", {
-      entity_type: "person",
-      entity_id: personId,
-      provider,
-      field: "email",
-      value: null,
-      confidence: null,
-      cost_cents: 0,
-    });
+    await trySave(
+      scope.insert("enrichment_records", {
+        entity_type: "person",
+        entity_id: personId,
+        provider,
+        field: "email",
+        value: null,
+        confidence: null,
+        cost_cents: 0,
+      }),
+      "that nothing was found for a person",
+    );
     await countEnrichment(scope, match.meta.outcome);
     await settleReveals(scope, personId, "not_found", `${provider} had no address for this person`);
     return { ok: true, result: { found: 0, provider, credits: match.meta.credits } };
@@ -184,16 +187,19 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
 
   for (const candidate of candidates) {
     /* Every answer as its own row (§58); the read side resolves them. */
-    await scope.insert("enrichment_records", {
-      entity_type: "person",
-      entity_id: personId,
-      provider,
-      field: candidate.kind,
-      value: candidate.value,
-      confidence: candidate.confidence,
-      cost_cents: 0,
-      raw: null,
-    });
+    await trySave(
+      scope.insert("enrichment_records", {
+        entity_type: "person",
+        entity_id: personId,
+        provider,
+        field: candidate.kind,
+        value: candidate.value,
+        confidence: candidate.confidence,
+        cost_cents: 0,
+        raw: null,
+      }),
+      "what a provider said about a person",
+    );
 
     let status = "unverified";
     let verifiedAt: string | null = null;
@@ -283,10 +289,13 @@ async function hasProvenanceColumns(scope: OrgScope): Promise<boolean> {
 /** Closes every pending reveal for this person in this workspace. A no-op before 0105. */
 async function settleReveals(scope: OrgScope, personId: string, outcome: string, detail: string): Promise<void> {
   if (!(await hasProvenanceColumns(scope))) return;
-  await scope
-    .update("contact_reveals", { outcome, detail: detail.slice(0, 200), finished_at: new Date().toISOString() })
-    .eq("person_id", personId)
-    .eq("outcome", "pending");
+  await mustSave(
+    scope
+      .update("contact_reveals", { outcome, detail: detail.slice(0, 200), finished_at: new Date().toISOString() })
+      .eq("person_id", personId)
+      .eq("outcome", "pending"),
+    "the answer to your request",
+  );
 }
 
 /* Both checks below throw when they cannot be answered, and the job retries.
@@ -328,11 +337,14 @@ async function publishedAddress(domain: string, first: string, last: string): Pr
  */
 async function countEnrichment(scope: JobContext["scope"], outcome: string): Promise<void> {
   if (outcome === "cache_hit") return;
-  await scope.rpc("increment_usage_internal", {
-    p_org: scope.orgId,
-    p_metric: "enrich",
-    p_amount: 1,
-  });
+  await trySave(
+    scope.rpc("increment_usage_internal", {
+      p_org: scope.orgId,
+      p_metric: "enrich",
+      p_amount: 1,
+    }),
+    "what was used this month",
+  );
 }
 
 /**

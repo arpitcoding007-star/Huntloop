@@ -1,6 +1,6 @@
 "use server";
 
-import { must } from "@huntloop/db";
+import { must, mustSave, trySave } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { recordAudit } from "../../../../../lib/data/audit";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
@@ -164,6 +164,9 @@ export async function forgetPreferenceAction(org: string, id: string): Promise<A
       if (!row) return fail("That preference no longer exists.");
 
       const learned = (row as { origin?: string }).origin === "learned";
+      /* What it was learned from goes first: once the preference is gone, a
+         second try finds nothing to forget and would leave this behind. */
+      await mustSave(db.from("memory_evidence").delete().eq("memory_id", id), "this change");
       const { error } = await db
         .from("memories")
         .update(learned ? { status: "rejected" } : { deleted_at: new Date().toISOString() })
@@ -171,7 +174,6 @@ export async function forgetPreferenceAction(org: string, id: string): Promise<A
         .eq("scope_id", me);
       if (error) return fail(`That could not be forgotten: ${error.message}`);
 
-      await db.from("memory_evidence").delete().eq("memory_id", id);
       revalidate(org);
       return ok(
         undefined,
@@ -218,11 +220,14 @@ export async function dismissAppliedAction(
       );
       if (!row) return fail("Only your own preferences can be switched off from here.");
 
-      await db
-        .from("memories")
-        .update({ contradicts: Number((row as { contradicts?: number }).contradicts ?? 0) + 1 })
-        .eq("id", memoryId)
-        .eq("scope_id", me);
+      await trySave(
+        db
+          .from("memories")
+          .update({ contradicts: Number((row as { contradicts?: number }).contradicts ?? 0) + 1 })
+          .eq("id", memoryId)
+          .eq("scope_id", me),
+        "how often a preference was set aside",
+      );
       await recordSignal(db, orgId, {
         kind: "applied_dismissed",
         subjectType: subject.type,

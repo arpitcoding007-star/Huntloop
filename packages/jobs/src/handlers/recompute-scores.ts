@@ -37,7 +37,7 @@
  * would change band — belongs on the screen that asks. This job runs a
  * decision somebody already made.
  */
-import { optional } from "@huntloop/db/read";
+import { optional, trySave } from "@huntloop/db/read";
 import { enqueue } from "../queue.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
@@ -98,7 +98,7 @@ export async function recomputeScores(ctx: JobContext): Promise<JobOutcome> {
   const { data, error } = await query;
   if (error) {
     if (requestId) {
-      await scope.rpc("fail_recompute", { p_request: requestId, p_error: error.message });
+      await trySave(scope.rpc("fail_recompute", { p_request: requestId, p_error: error.message }), "why a rescore failed");
     }
     return { ok: false, error: `recompute_scores: ${error.message}` };
   }
@@ -106,13 +106,16 @@ export async function recomputeScores(ctx: JobContext): Promise<JobOutcome> {
   const rows = (Array.isArray(data) ? data : []) as { id: string; company_id: string }[];
   if (!rows.length) {
     if (requestId) {
-      await scope.rpc("advance_recompute", {
-        p_request: requestId,
-        p_cursor: after,
-        p_seen: 0,
-        p_enqueued: 0,
-        p_done: true,
-      });
+      await trySave(
+        scope.rpc("advance_recompute", {
+          p_request: requestId,
+          p_cursor: after,
+          p_seen: 0,
+          p_enqueued: 0,
+          p_done: true,
+        }),
+        "the progress of a rescore",
+      );
     }
     return { ok: true, result: { enqueued: 0, done: true } };
   }

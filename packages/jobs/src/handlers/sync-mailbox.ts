@@ -25,7 +25,7 @@
  * campaign exists to produce, and a sequence that keeps sending after one is
  * the single most damaging bug this system can have.
  */
-import { must, optional } from "@huntloop/db/read";
+import { must, mustSave, optional, trySave } from "@huntloop/db/read";
 import { classifyReply, type ReplyClassification } from "@huntloop/ai";
 import { AiUnavailable, runForOrg } from "../ai.ts";
 import { MailboxUnavailable, authorize, type IncomingMessage } from "../mailbox/index.ts";
@@ -58,7 +58,7 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
     sync = await mailbox.provider.sync(mailbox.accessToken, mailbox.syncCursor);
   } catch (e) {
     const reason = e instanceof Error ? e.message : String(e);
-    await scope.update("mailboxes", { last_error: reason.slice(0, 1000) }).eq("id", mailboxId);
+    await trySave(scope.update("mailboxes", { last_error: reason.slice(0, 1000) }).eq("id", mailboxId), "why a mailbox could not be read");
     return { ok: false, error: reason };
   }
 
@@ -81,7 +81,10 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
         .maybeSingle(),
       "the messages already stored",
     );
-    if (existing) continue;
+    /* Stored and acted on. One stored by a run that stopped before it was
+       acted on (an opt-out not written down, a sequence not ended) is taken up
+       again from here: skipped, it would never be. */
+    if (existing && (await handled(scope, String(existing.id)))) continue;
 
     const threadId = await matchThread(ctx, mailboxId, incoming);
     /* Asked before the reply is stored. Once it is, the next sync skips it, so
@@ -90,30 +93,34 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
     const opportunityId = threadId ? await opportunityFor(ctx, threadId) : null;
     if (threadId) matched++;
 
-    const { data: row, error: storeError } = await scope
-      .insert("messages", {
-        thread_id: threadId,
-        mailbox_id: mailboxId,
-        direction: "inbound",
-        subject: incoming.subject,
-        body_text: incoming.text,
-        from_email: incoming.from,
-        to_email: incoming.to,
-        message_id_header: incoming.messageIdHeader,
-        in_reply_to: incoming.inReplyTo,
-        provider_message_id: incoming.providerMessageId,
-        // Inbound: the send time is when *they* sent it, which is what the
-        // inbox orders by and what "2h ago" means to the person reading it.
-        sent_at: incoming.receivedAt,
-      })
-      .select("id")
-      .maybeSingle();
+    let messageId = existing ? String(existing.id) : null;
+    if (!messageId) {
+      const { data: row, error: storeError } = await scope
+        .insert("messages", {
+          thread_id: threadId,
+          mailbox_id: mailboxId,
+          direction: "inbound",
+          subject: incoming.subject,
+          body_text: incoming.text,
+          from_email: incoming.from,
+          to_email: incoming.to,
+          message_id_header: incoming.messageIdHeader,
+          in_reply_to: incoming.inReplyTo,
+          provider_message_id: incoming.providerMessageId,
+          // Inbound: the send time is when *they* sent it, which is what the
+          // inbox orders by and what "2h ago" means to the person reading it.
+          sent_at: incoming.receivedAt,
+        })
+        .select("id")
+        .maybeSingle();
 
-    /* 23505: another sync stored it first. Anything else is a reply that was
-       not kept, and going on would move the cursor past it for good. */
-    if (storeError && storeError.code !== "23505") throw new Error(`sync_mailbox: a message could not be stored: ${storeError.message}`);
-    if (!row) continue;
-    stored++;
+      /* 23505: another sync stored it first. Anything else is a reply that was
+         not kept, and going on would move the cursor past it for good. */
+      if (storeError && storeError.code !== "23505") throw new Error(`sync_mailbox: a message could not be stored: ${storeError.message}`);
+      if (!row) continue;
+      messageId = String(row.id);
+      stored++;
+    }
 
     /* Opt-outs and bounces first, by rule (P0-1): a request to stop is
        honoured with no API key, no quota and no model outage in the way. */
@@ -152,20 +159,23 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
        an approved message waits rather than being withdrawn. */
     if (!classification && threadId) {
       if (opportunityId) {
-        await scope
-          .update("enrollments", {
-            status: "parked",
-            parked_reason: "They replied, and the reply could not be classified automatically. Read it in the inbox, then resume or stop the sequence.",
-            next_action_at: null,
-          })
-          .eq("opportunity_id", opportunityId)
-          .eq("status", "active");
+        await mustSave(
+          scope
+            .update("enrollments", {
+              status: "parked",
+              parked_reason: "They replied, and the reply could not be classified automatically. Read it in the inbox, then resume or stop the sequence.",
+              next_action_at: null,
+            })
+            .eq("opportunity_id", opportunityId)
+            .eq("status", "active"),
+          "the pause after their reply",
+        );
       }
     }
 
     if (classification) {
       await applyClassification(ctx, {
-        messageId: String(row.id),
+        messageId,
         threadId,
         opportunityId,
         from: incoming.from,
@@ -180,13 +190,16 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
   /* OUT-202: "fresh" only once the provider had nothing left unread. A
      partial sync keeps its cursor and leaves the freshness gate closed, so a
      sequence step waits rather than sending past an unread reply. */
-  await scope
-    .update("mailboxes", {
-      sync_cursor: sync.cursor,
-      ...(sync.complete === false ? {} : { last_sync_at: new Date().toISOString() }),
-      last_error: null,
-    })
-    .eq("id", mailboxId);
+  await mustSave(
+    scope
+      .update("mailboxes", {
+        sync_cursor: sync.cursor,
+        ...(sync.complete === false ? {} : { last_sync_at: new Date().toISOString() }),
+        last_error: null,
+      })
+      .eq("id", mailboxId),
+    "how far the mailbox was read",
+  );
 
   return {
     ok: true,
@@ -286,38 +299,58 @@ async function lastOutbound(ctx: JobContext, threadId: string): Promise<string |
  * through the whole handler means reaching it through a model call, which the
  * test suite deliberately cannot make.
  */
-export async function applyClassification(
-  ctx: JobContext,
-  input: {
-    messageId: string;
-    threadId: string | null;
-    /** The thread's opportunity, when the caller already read it. */
-    opportunityId?: string | null;
-    from: string;
-    classification: ReplyClassification;
-  },
-): Promise<void> {
+interface Classified {
+  messageId: string;
+  threadId: string | null;
+  /** The thread's opportunity, when the caller already read it. */
+  opportunityId?: string | null;
+  from: string;
+  classification: ReplyClassification;
+}
+
+export async function applyClassification(ctx: JobContext, input: Classified): Promise<void> {
+  await actOn(ctx, input);
+  /* Last, because it is what `handled` looks for: a reply with an event has
+     had everything below done for it. */
+  const { label, summary, confidence } = input.classification;
+  await mustSave(
+    ctx.scope.insert("message_events", {
+      message_id: input.messageId,
+      kind: label === "bounce" ? "bounced" : label === "unsubscribe" ? "unsubscribed" : "replied",
+      payload: { label, summary, confidence },
+    }),
+    "what happened to a reply",
+  );
+}
+
+/** Whether a stored message was already acted on. */
+async function handled(scope: OrgScope, messageId: string): Promise<boolean> {
+  const { data } = await must<any>(
+    scope.select("message_events", "id").eq("message_id", messageId).limit(1).maybeSingle(),
+    "whether a reply was already acted on",
+  );
+  return Boolean(data);
+}
+
+async function actOn(ctx: JobContext, input: Classified): Promise<void> {
   const { scope } = ctx;
   const { label, summary, needsHuman } = input.classification;
 
-  await scope.insert("message_events", {
-    message_id: input.messageId,
-    kind: label === "bounce" ? "bounced" : label === "unsubscribe" ? "unsubscribed" : "replied",
-    payload: { label, summary, confidence: input.classification.confidence },
-  });
-
   if (input.threadId) {
-    await scope
-      .update("threads", {
-        classification: label,
-        last_message_at: new Date().toISOString(),
-        /* An auto-reply does not reopen a closed thread and does not keep an
-           open one at the top of somebody's list. `needsHuman` is the field
-           that decides what a person sees, and the classifier is explicit that
-           a machine answering is never that. */
-        ...(needsHuman ? { status: "open" } : {}),
-      })
-      .eq("id", input.threadId);
+    await mustSave(
+      scope
+        .update("threads", {
+          classification: label,
+          last_message_at: new Date().toISOString(),
+          /* An auto-reply does not reopen a closed thread and does not keep an
+             open one at the top of somebody's list. `needsHuman` is the field
+             that decides what a person sees, and the classifier is explicit that
+             a machine answering is never that. */
+          ...(needsHuman ? { status: "open" } : {}),
+        })
+        .eq("id", input.threadId),
+      "how a reply was read",
+    );
   }
 
   /* A bounce is a fact about the address, and the most useful one this system
@@ -328,14 +361,20 @@ export async function applyClassification(
        the prospect's address live, so the next step mailed it again. */
     const bounced = await bouncedRecipient(scope, input.threadId);
     if (bounced) {
-      await scope
-        .update("contact_points", { verification_status: "undeliverable" })
-        .eq("kind", "email")
-        .eq("value", bounced);
-      await scope.upsert(
-        "suppressions",
-        { kind: "email", value: bounced, reason: summary.slice(0, 500), source: "bounce" },
-        { onConflict: "org_id,kind,value", ignoreDuplicates: true },
+      await mustSave(
+        scope
+          .update("contact_points", { verification_status: "undeliverable" })
+          .eq("kind", "email")
+          .eq("value", bounced),
+        "that an address bounced",
+      );
+      await mustSave(
+        scope.upsert(
+          "suppressions",
+          { kind: "email", value: bounced, reason: summary.slice(0, 500), source: "bounce" },
+          { onConflict: "org_id,kind,value", ignoreDuplicates: true },
+        ),
+        "that an address bounced",
       );
     }
   }
@@ -346,15 +385,18 @@ export async function applyClassification(
   if (label !== "bounce") await confirmByReply(scope, input.from);
 
   if (label === "unsubscribe") {
-    await scope.upsert(
-      "suppressions",
-      {
-        kind: "email",
-        value: input.from,
-        reason: summary.slice(0, 500),
-        source: "reply",
-      },
-      { onConflict: "org_id,kind,value", ignoreDuplicates: true },
+    await mustSave(
+      scope.upsert(
+        "suppressions",
+        {
+          kind: "email",
+          value: input.from,
+          reason: summary.slice(0, 500),
+          source: "reply",
+        },
+        { onConflict: "org_id,kind,value", ignoreDuplicates: true },
+      ),
+      "their request not to be contacted",
     );
   }
 
@@ -374,7 +416,7 @@ export async function applyClassification(
      either lift the cap would make the machine's answer the reason we sent
      again sooner. */
   if (label !== "bounce" && label !== "unsubscribe") {
-    await scope.rpc("record_contact_reply", { p_org: scope.orgId, p_email: input.from });
+    await trySave(scope.rpc("record_contact_reply", { p_org: scope.orgId, p_email: input.from }), "that this person answered");
   }
 
   const opportunityId =
@@ -390,48 +432,61 @@ export async function applyClassification(
       const { data: opp } = await optional<any>(scope.select("opportunities", "company_id").eq("id", opportunityId).maybeSingle(), "the company of a reply");
       companyId = opp?.company_id ? String(opp.company_id) : null;
     }
-    await scope.upsert(
-      "demand_signals",
-      demand.map((d) => ({
-        kind: d.kind,
-        statement: d.statement,
-        source_type: "reply",
-        source_id: input.messageId,
-        opportunity_id: opportunityId,
-        company_id: companyId,
-        claim_kind: "inference",
-      })),
-      { onConflict: "org_id,source_type,source_id,statement", ignoreDuplicates: true },
+    await trySave(
+      scope.upsert(
+        "demand_signals",
+        demand.map((d) => ({
+          kind: d.kind,
+          statement: d.statement,
+          source_type: "reply",
+          source_id: input.messageId,
+          opportunity_id: opportunityId,
+          company_id: companyId,
+          claim_kind: "inference",
+        })),
+        { onConflict: "org_id,source_type,source_id,statement", ignoreDuplicates: true },
+      ),
+      "what a reply asked for",
     );
   }
 
   if (!opportunityId) return;
 
-  await scope
-    .update("enrollments", {
-      status: "stopped",
-      parked_reason: `They replied: ${summary}`.slice(0, 500),
-      next_action_at: null,
-    })
-    .eq("opportunity_id", opportunityId)
-    .eq("status", "active");
+  await mustSave(
+    scope
+      .update("enrollments", {
+        status: "stopped",
+        parked_reason: `They replied: ${summary}`.slice(0, 500),
+        next_action_at: null,
+      })
+      .eq("opportunity_id", opportunityId)
+      .eq("status", "active"),
+    "the end of the sequence they answered",
+  );
 
   if (label === "bounce") return;
 
-  await scope
-    .update("opportunities", { status: "replied" })
-    .eq("id", opportunityId)
-    .in("status", ["contacted", "assigned", "qualified"]);
+  await mustSave(
+    scope
+      .update("opportunities", { status: "replied" })
+      .eq("id", opportunityId)
+      .in("status", ["contacted", "assigned", "qualified"]),
+    "that they replied",
+  );
 
   /* The learning loop's raw material (`0004`). `positive` is recorded as its
      own outcome kind because "they answered" and "they answered warmly" are
      the two things a campaign's performance is actually measured on, and
      collapsing them loses the one that matters. */
-  await scope.insert("outcomes", {
-    opportunity_id: opportunityId,
-    kind: label === "positive" ? "positive" : "reply",
-    occurred_at: new Date().toISOString(),
-  });
+  await mustSave(
+    scope.insert("outcomes", {
+      opportunity_id: opportunityId,
+      kind: label === "positive" ? "positive" : "reply",
+      occurred_at: new Date().toISOString(),
+    }),
+    "the result of a reply",
+    { repeatIsFine: true },
+  );
 }
 
 async function opportunityFor(ctx: JobContext, threadId: string): Promise<string | null> {
@@ -464,9 +519,12 @@ async function confirmByReply(scope: OrgScope, from: string | null | undefined):
     .filter((p) => statusAfterReply(p.verification_status) !== null)
     .map((p) => p.id);
   if (!ids.length) return;
-  await scope
-    .update("contact_points", { verification_status: "deliverable", verified_at: new Date().toISOString() })
-    .in("id", ids);
+  await trySave(
+    scope
+      .update("contact_points", { verification_status: "deliverable", verified_at: new Date().toISOString() })
+      .in("id", ids),
+    "that an address works",
+  );
 }
 
 async function bouncedRecipient(scope: OrgScope, threadId: string | null | undefined): Promise<string | null> {

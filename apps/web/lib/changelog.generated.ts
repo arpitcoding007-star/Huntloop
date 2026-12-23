@@ -13,6 +13,19 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Fixed",
+        "entries": [
+          "**“Done” means it was saved.** Deleting a conversation, marking a company not a fit, forgetting a preference, rejecting a draft and setting a next step now tell you when a part could not be saved.",
+          "**An opt-out is never lost.** If a request to stop can’t be written down at once, the reply is taken up again until it is. A sequence held because your CRM knows the customer stays held."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.27.2",
     "date": "2026-12-23",
     "sections": [

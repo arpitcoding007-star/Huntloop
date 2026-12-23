@@ -20,7 +20,7 @@
  * `last_researched_at` is therefore the gate: a company researched inside the
  * window is skipped, and the job says so rather than silently doing nothing.
  */
-import { must } from "@huntloop/db/read";
+import { must, trySave } from "@huntloop/db/read";
 import { FIELD_LABELS, leanRoutes, researchCompany, type ResearchFinding, type ResearchPage } from "@huntloop/ai";
 import { readSite, type SiteRead } from "../web/site.ts";
 import { databaseSiteCache } from "../web/site-cache.ts";
@@ -215,16 +215,19 @@ export async function researchCompanyJob(ctx: JobContext): Promise<JobOutcome> {
     ((known ?? []) as Array<{ problem: unknown }>).map((k) => String(k.problem)),
   );
   if (problems.length) {
-    await scope.insert(
-      "company_problems",
-      problems.map((p) => ({
-        company_id: companyId,
-        problem: p.problem,
-        evidence_id: p.evidenceId,
-        // No invented severity. §51's warning about unversioned weights
-        // applies here too: a number nobody computed reads as a measurement.
-        severity: null,
-      })),
+    await trySave(
+      scope.insert(
+        "company_problems",
+        problems.map((p) => ({
+          company_id: companyId,
+          problem: p.problem,
+          evidence_id: p.evidenceId,
+          // No invented severity. §51's warning about unversioned weights
+          // applies here too: a number nobody computed reads as a measurement.
+          severity: null,
+        })),
+      ),
+      "the problems research found",
     );
   }
 

@@ -30,7 +30,7 @@
  * enrollment that keeps drafting messages nobody will send is a bill and a
  * queue of drafts a person has to dismiss.
  */
-import { must, optional, ReadFailed } from "@huntloop/db/read";
+import { must, mustSave, optional, ReadFailed, SaveFailed, trySave } from "@huntloop/db/read";
 import {
   competitorMayBeNamed,
   personalizeMessage,
@@ -119,9 +119,9 @@ export async function advanceEnrollments(ctx: JobContext): Promise<JobOutcome> {
       else if (outcome === "stopped") stopped++;
       else waited++;
     } catch (e) {
-      /* A read that did not answer says nothing about this sequence. It stays
+      /* A read or save that did not go through says nothing about this sequence. It stays
          due and is asked again next run; parked, it would wait for a person. */
-      if (e instanceof ReadFailed) {
+      if (e instanceof ReadFailed || e instanceof SaveFailed) {
         waited++;
         problems.push(`${row.id}: ${e.message}`);
         continue;
@@ -132,13 +132,16 @@ export async function advanceEnrollments(ctx: JobContext): Promise<JobOutcome> {
          screen where the enrollment is. */
       const reason = e instanceof Error ? e.message : String(e);
       problems.push(`${row.id}: ${reason}`);
-      await scope
-        .update("enrollments", {
-          status: "parked",
-          parked_reason: reason.slice(0, 500),
-          next_action_at: null,
-        })
-        .eq("id", row.id);
+      await trySave(
+        scope
+          .update("enrollments", {
+            status: "parked",
+            parked_reason: reason.slice(0, 500),
+            next_action_at: null,
+          })
+          .eq("id", row.id),
+        "why a sequence was parked",
+      );
     }
   }
 
@@ -259,9 +262,12 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
       "the messages still to send",
     );
     if (pending) {
-      await scope
-        .update("enrollments", { next_action_at: new Date(Date.now() + APPROVAL_RECHECK_MS).toISOString() })
-        .eq("id", enrollmentId);
+      await mustSave(
+        scope
+          .update("enrollments", { next_action_at: new Date(Date.now() + APPROVAL_RECHECK_MS).toISOString() })
+          .eq("id", enrollmentId),
+        "when to look again",
+      );
       return "waited";
     }
     await stop(scope, enrollmentId, "The sequence finished.");
@@ -296,13 +302,16 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
   }
 
   if (step.kind === "wait" || step.kind === "condition") {
-    await scope
-      .update("enrollments", {
-        current_step: step.position + 1,
-        last_step_at: new Date().toISOString(),
-        next_action_at: new Date(Date.now() + step.delayHours * 3600_000).toISOString(),
-      })
-      .eq("id", enrollmentId);
+    await mustSave(
+      scope
+        .update("enrollments", {
+          current_step: step.position + 1,
+          last_step_at: new Date().toISOString(),
+          next_action_at: new Date(Date.now() + step.delayHours * 3600_000).toISOString(),
+        })
+        .eq("id", enrollmentId),
+      "the sequence’s place",
+    );
     return "waited";
   }
 
@@ -326,11 +335,14 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
     "the drafts waiting for approval",
   );
   if (awaiting) {
-    await scope
-      .update("enrollments", {
-        next_action_at: new Date(Date.now() + APPROVAL_RECHECK_MS).toISOString(),
-      })
-      .eq("id", enrollmentId);
+    await mustSave(
+      scope
+        .update("enrollments", {
+          next_action_at: new Date(Date.now() + APPROVAL_RECHECK_MS).toISOString(),
+        })
+        .eq("id", enrollmentId),
+      "when to look again",
+    );
     return "waited";
   }
 
@@ -352,9 +364,12 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
     });
     if (standing.state === "held") return "stopped";
     if (standing.state === "later") {
-      await scope
-        .update("enrollments", { next_action_at: new Date(Date.now() + CRM_RECHECK_MS).toISOString() })
-        .eq("id", enrollmentId);
+      await mustSave(
+        scope
+          .update("enrollments", { next_action_at: new Date(Date.now() + CRM_RECHECK_MS).toISOString() })
+          .eq("id", enrollmentId),
+        "when to look again",
+      );
       return "waited";
     }
   }
@@ -373,16 +388,22 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
     /* Nobody has looked for a person here yet. The sweep does that for hot and
        warm opportunities only, so a company added from a plain list parked at
        once. Putting it in a campaign is the request: look once, then come back. */
-    await scope.update("opportunities", { contacts_sought_at: new Date().toISOString() }).eq("id", String(opportunity?.id));
+    await mustSave(
+      scope.update("opportunities", { contacts_sought_at: new Date().toISOString() }).eq("id", String(opportunity?.id)),
+      "that a contact is being looked for",
+    );
     await enqueue({
       orgId: scope.orgId,
       name: "rank_contacts",
       payload: { opportunityId: String(opportunity?.id), discover: true },
       idempotencyKey: `contacts:${opportunity?.id}`,
     });
-    await scope
-      .update("enrollments", { next_action_at: new Date(Date.now() + CONTACT_SEARCH_MS).toISOString() })
-      .eq("id", enrollmentId);
+    await mustSave(
+      scope
+        .update("enrollments", { next_action_at: new Date(Date.now() + CONTACT_SEARCH_MS).toISOString() })
+        .eq("id", enrollmentId),
+      "when to look again",
+    );
     return "waited";
   }
   if (!recipient) {
@@ -426,6 +447,9 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
     "this step’s draft",
   );
   if (existing) {
+    /* The run that wrote it may have stopped before spending the note, which
+       would then steer the next step's draft too. */
+    await mustSave(scope.update("enrollments", { redraft_note: null }).eq("id", enrollmentId), "that the redraft note was used");
     return advanceStep(scope, enrollmentId, step, mailboxId, autonomous, String(existing.id));
   }
 
@@ -471,7 +495,7 @@ export async function advanceOne(scope: OrgScope, enrollmentId: string): Promise
   }
   /* The note was for this draft; once it exists, it is spent. */
   if (redraftNote && message) {
-    await scope.update("enrollments", { redraft_note: null }).eq("id", enrollmentId);
+    await mustSave(scope.update("enrollments", { redraft_note: null }).eq("id", enrollmentId), "that the redraft note was used");
   }
 
   if (messageError?.code === "23505") {
@@ -993,7 +1017,7 @@ export async function loadGuidance(
   const voice = [...senderGuidance(await senderProfile(sender)), ...voiceGuidance(parseOrgProfile(org?.settings).voice)];
   const memoryIds = resolved.applied.flatMap((p) => (p.id ? [p.id] : []));
   if (memoryIds.length) {
-    await scope.update("memories", { last_applied_at: new Date().toISOString() }).in("id", memoryIds);
+    await trySave(scope.update("memories", { last_applied_at: new Date().toISOString() }).in("id", memoryIds), "when a memory was last used");
   }
   /* Pages and documents a member added are passed as reference material, not
      as house style: the writer treats house style as overriding its rules,
@@ -1071,15 +1095,21 @@ async function recipientVerified(
 }
 
 async function stop(scope: OrgScope, id: string, reason: string): Promise<void> {
-  await scope
-    .update("enrollments", { status: "stopped", parked_reason: reason, next_action_at: null })
-    .eq("id", id);
+  await mustSave(
+    scope
+      .update("enrollments", { status: "stopped", parked_reason: reason, next_action_at: null })
+      .eq("id", id),
+    "the end of the sequence",
+  );
 }
 
 async function park(scope: OrgScope, id: string, reason: string): Promise<void> {
-  await scope
-    .update("enrollments", { status: "parked", parked_reason: reason, next_action_at: null })
-    .eq("id", id);
+  await mustSave(
+    scope
+      .update("enrollments", { status: "parked", parked_reason: reason, next_action_at: null })
+      .eq("id", id),
+    "the pause of the sequence",
+  );
 }
 
 /* eslint-disable-next-line @typescript-eslint/no-explicit-any -- embedded rows */

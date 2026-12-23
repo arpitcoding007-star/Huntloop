@@ -43,7 +43,7 @@
  * A re-run after a crash resumes from `page_cursor` and pays only for pages
  * it has not read.
  */
-import { must, optional } from "@huntloop/db/read";
+import { must, mustSave, optional, trySave } from "@huntloop/db/read";
 import {
   ProviderRefused,
   providerFor,
@@ -177,9 +177,12 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
     return { ok: true, result: { skipped: "a run of this search is already in progress" } };
   }
 
-  await scope
-    .update("discovery_runs", { status: "running", started_at: new Date().toISOString() })
-    .eq("id", run.id);
+  await trySave(
+    scope
+      .update("discovery_runs", { status: "running", started_at: new Date().toISOString() })
+      .eq("id", run.id),
+    "that a search is running",
+  );
 
   /* ── Read pages ──────────────────────────────────────────────────────── */
 
@@ -245,9 +248,12 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
       /* Persist the cursor after every page, so a crash on page four does not
          re-read pages one to three. This is the write that makes the handler
          cheap to retry rather than merely safe to. */
-      await scope
-        .update("discovery_runs", { page_cursor: cursor, pages_fetched: pages })
-        .eq("id", run.id);
+      await trySave(
+        scope
+          .update("discovery_runs", { page_cursor: cursor, pages_fetched: pages })
+          .eq("id", run.id),
+        "how far a search has read",
+      );
 
       if (pages >= maxPages) {
         stopReason = "page_cap";
@@ -324,14 +330,17 @@ export async function discoverCompanies(ctx: JobContext): Promise<JobOutcome> {
     }
   }
 
-  await scope.rpc("finish_discovery_run", {
-    p_run: run.id,
-    p_status: status,
-    p_stop_reason: stopReason,
-    p_error: error,
-    p_cursor: cursor,
-    p_total: total,
-  });
+  await trySave(
+    scope.rpc("finish_discovery_run", {
+      p_run: run.id,
+      p_status: status,
+      p_stop_reason: stopReason,
+      p_error: error,
+      p_cursor: cursor,
+      p_total: total,
+    }),
+    "how a search ended",
+  );
 
   /* ── Hand off ────────────────────────────────────────────────────────
      Duplicates and free homepage facts for what is new; then the best of
@@ -610,22 +619,25 @@ async function absorb(
     companyId: string | null,
     exclusionReason: string | null,
   ): Promise<Absorbed> => {
-    await scope.upsert(
-      "discovery_results",
-      {
-        run_id: input.runId,
-        query_id: input.queryId,
-        provider: input.provider,
-        provider_id: company.providerId,
-        raw_name: company.name,
-        raw_domain: domain ?? company.domain,
-        rank: input.rank,
-        outcome,
-        exclusion_reason: exclusionReason,
-        company_id: companyId,
-        matched_filters: fit?.matched ?? [],
-      },
-      { onConflict: "run_id,provider,provider_id", ignoreDuplicates: true },
+    await trySave(
+      scope.upsert(
+        "discovery_results",
+        {
+          run_id: input.runId,
+          query_id: input.queryId,
+          provider: input.provider,
+          provider_id: company.providerId,
+          raw_name: company.name,
+          raw_domain: domain ?? company.domain,
+          rank: input.rank,
+          outcome,
+          exclusion_reason: exclusionReason,
+          company_id: companyId,
+          matched_filters: fit?.matched ?? [],
+        },
+        { onConflict: "run_id,provider,provider_id", ignoreDuplicates: true },
+      ),
+      "a search result",
     );
     return outcome;
   };
@@ -723,16 +735,19 @@ async function createCompany(
      duplicate. `0012`'s backfill covered rows that existed then; every row
      created from here on needs this, and forgetting it is the single most
      consequential omission available in this file. */
-  await scope.upsert(
-    "company_domains",
-    {
-      company_id: companyId,
-      domain,
-      kind: "primary",
-      asserted_by: `provider:${input.provider}`,
-      confidence: "high",
-    },
-    { onConflict: "org_id,domain", ignoreDuplicates: true },
+  await mustSave(
+    scope.upsert(
+      "company_domains",
+      {
+        company_id: companyId,
+        domain,
+        kind: "primary",
+        asserted_by: `provider:${input.provider}`,
+        confidence: "high",
+      },
+      { onConflict: "org_id,domain", ignoreDuplicates: true },
+    ),
+    "the company’s domain",
   );
 
   await linkExternalId(scope, companyId, input.provider, company.providerId);
@@ -745,15 +760,18 @@ async function linkExternalId(
   provider: string,
   providerId: string,
 ): Promise<void> {
-  await scope.upsert(
-    "external_ids",
-    {
-      entity_type: "company",
-      entity_id: companyId,
-      provider,
-      provider_id: providerId,
-      last_seen_at: new Date().toISOString(),
-    },
-    { onConflict: "org_id,provider,entity_type,provider_id", ignoreDuplicates: false },
+  await mustSave(
+    scope.upsert(
+      "external_ids",
+      {
+        entity_type: "company",
+        entity_id: companyId,
+        provider,
+        provider_id: providerId,
+        last_seen_at: new Date().toISOString(),
+      },
+      { onConflict: "org_id,provider,entity_type,provider_id", ignoreDuplicates: false },
+    ),
+    "the company’s provider id",
   );
 }

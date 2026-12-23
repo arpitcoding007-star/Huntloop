@@ -11,6 +11,7 @@
  * A batch that never ends (the API expires them after 24 hours) settles its
  * runs as failed, so nothing is left "started" with spend held.
  */
+import { trySave } from "@huntloop/db/read";
 import { anthropicBatchApi, collectBatch, extractSignals } from "@huntloop/ai";
 import { settleForOrgBatch } from "../ai.ts";
 import { enqueue } from "../queue.ts";
@@ -66,13 +67,19 @@ export async function collectSignalBatch(ctx: JobContext): Promise<JobOutcome> {
       }
     } catch (e) {
       failed++;
-      await scope.rpc("record_source_failure", { p_source: sourceId, p_error: e instanceof Error ? e.message : String(e) });
+      await trySave(
+        scope.rpc("record_source_failure", { p_source: sourceId, p_error: e instanceof Error ? e.message : String(e) }),
+        "why a source failed",
+      );
     }
   }
 
   /* Same tidy-up a direct scan does once its documents have landed (EVD-02). */
   for (const companyId of touched) {
-    await scope.rpc("merge_duplicate_evidence", { p_org: scope.orgId, p_subject_type: "company", p_subject: companyId });
+    await trySave(
+      scope.rpc("merge_duplicate_evidence", { p_org: scope.orgId, p_subject_type: "company", p_subject: companyId }),
+      "merging repeated evidence",
+    );
   }
 
   return {

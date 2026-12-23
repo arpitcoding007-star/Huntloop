@@ -21,7 +21,7 @@
  * makes the outreach screen say "reconnect this mailbox" instead of showing a
  * healthy mailbox whose every send fails.
  */
-import { must } from "@huntloop/db/read";
+import { must, trySave } from "@huntloop/db/read";
 import { decryptSecret, encryptSecret, rotateSecret } from "@huntloop/db";
 import type { OrgScope } from "../scope.ts";
 import { gmail } from "./gmail.ts";
@@ -99,12 +99,15 @@ export async function authorize(
     refresh_token_enc: rotateSecret(row.refresh_token_enc ? String(row.refresh_token_enc) : null),
   };
   if (rotated.oauth_token_enc || rotated.refresh_token_enc) {
-    await scope
-      .update("mailboxes", {
-        ...(rotated.oauth_token_enc ? { oauth_token_enc: rotated.oauth_token_enc } : {}),
-        ...(rotated.refresh_token_enc ? { refresh_token_enc: rotated.refresh_token_enc } : {}),
-      })
-      .eq("id", mailboxId);
+    await trySave(
+      scope
+        .update("mailboxes", {
+          ...(rotated.oauth_token_enc ? { oauth_token_enc: rotated.oauth_token_enc } : {}),
+          ...(rotated.refresh_token_enc ? { refresh_token_enc: rotated.refresh_token_enc } : {}),
+        })
+        .eq("id", mailboxId),
+      "a mailbox’s token under the new key",
+    );
   }
 
   const provider = providerFor(String(row.provider));
@@ -142,7 +145,7 @@ export async function authorize(
        a 5xx is the provider's weather; disconnecting on it stopped every
        mailbox in the org during one outage. Those stay a retryable error. */
     if (!isRevokedGrant(reason)) {
-      await scope.update("mailboxes", { last_error: reason.slice(0, 1000) }).eq("id", mailboxId);
+      await trySave(scope.update("mailboxes", { last_error: reason.slice(0, 1000) }).eq("id", mailboxId), "why a mailbox could not be renewed");
       throw new Error(`${row.email} could not be renewed just now and will be retried: ${reason}`);
     }
     await disconnect(scope, mailboxId, reason);
@@ -152,18 +155,21 @@ export async function authorize(
     );
   }
 
-  await scope
-    .update("mailboxes", {
-      oauth_token_enc: encryptSecret(refreshed.accessToken),
-      // Google omits the refresh token on a refresh. Storing null over the one
-      // we have would break the mailbox permanently, one hour later.
-      ...(refreshed.refreshToken
-        ? { refresh_token_enc: encryptSecret(refreshed.refreshToken) }
-        : {}),
-      token_expires_at: refreshed.expiresAt.toISOString(),
-      last_error: null,
-    })
-    .eq("id", mailboxId);
+  await trySave(
+    scope
+      .update("mailboxes", {
+        oauth_token_enc: encryptSecret(refreshed.accessToken),
+        // Google omits the refresh token on a refresh. Storing null over the one
+        // we have would break the mailbox permanently, one hour later.
+        ...(refreshed.refreshToken
+          ? { refresh_token_enc: encryptSecret(refreshed.refreshToken) }
+          : {}),
+        token_expires_at: refreshed.expiresAt.toISOString(),
+        last_error: null,
+      })
+      .eq("id", mailboxId),
+    "a mailbox’s renewed token",
+  );
 
   return {
     id: String(row.id),
@@ -181,9 +187,12 @@ export async function disconnect(
   mailboxId: string,
   reason: string,
 ): Promise<void> {
-  await scope
-    .update("mailboxes", { status: "disconnected", last_error: reason.slice(0, 1000) })
-    .eq("id", mailboxId);
+  await trySave(
+    scope
+      .update("mailboxes", { status: "disconnected", last_error: reason.slice(0, 1000) })
+      .eq("id", mailboxId),
+    "that a mailbox is disconnected",
+  );
 }
 
 /**

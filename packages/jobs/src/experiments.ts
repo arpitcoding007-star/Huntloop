@@ -16,7 +16,7 @@
  * the measurement around it could not be recorded; a missing exposure makes
  * an experiment slower to decide, never wrong.
  */
-import { must } from "@huntloop/db/read";
+import { must, trySave } from "@huntloop/db/read";
 import {
   armFor,
   judge,
@@ -267,15 +267,18 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
 
     /* A habit nobody has any more cannot be measured: close it. */
     if (e.subject_type === "habit" && !(await habitStillLearned(scope, String(e.subject_key)))) {
-      await scope
-        .update("learning_experiments", {
-          status: "cancelled",
-          decided_at: now.toISOString(),
-          decided_by: null,
-          decision_note: "Nobody has this habit any more, so there is nothing left to test.",
-          evaluated_at: now.toISOString(),
-        })
-        .eq("id", e.id);
+      await trySave(
+        scope
+          .update("learning_experiments", {
+            status: "cancelled",
+            decided_at: now.toISOString(),
+            decided_by: null,
+            decision_note: "Nobody has this habit any more, so there is nothing left to test.",
+            evaluated_at: now.toISOString(),
+          })
+          .eq("id", e.id),
+        "closing a test of a habit nobody has",
+      );
       tally.cancelled++;
       continue;
     }
@@ -315,6 +318,12 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
         p_experiment: e.id,
         p_as_of: now.toISOString(),
       });
+      /* Unread, the bounces and complaints are unknown, not none: judged another
+         day. A database without the function (before 0082) has no such count. */
+      if (gError && !["PGRST202", "42883"].includes(String(gError.code))) {
+        console.error(`evaluate_experiments: ${e.id} guardrails could not be read (${gError.message})`);
+        continue;
+      }
       if (!gError) {
         guardCounts = ((g ?? []) as GuardrailCounts[]).map((c) => ({
           arm: c.arm,
@@ -375,10 +384,20 @@ export async function evaluateExperiments(ctx: JobContext): Promise<JobOutcome> 
         console.error(`evaluate_experiments: ${e.id} could not be reverted (${closeError.message})`);
         continue;
       }
-      if (e.subject_type === "scoring_rule") {
-        await scope.update("scoring_rules", { is_active: false, approved_by: null, approved_at: null }).eq("id", String(e.subject_id));
-      } else if (e.subject_type === "memory") {
-        await scope.update("memories", { status: "paused" }).eq("id", String(e.subject_id));
+      const off =
+        e.subject_type === "scoring_rule"
+          ? await trySave(scope.update("scoring_rules", { is_active: false, approved_by: null, approved_at: null }).eq("id", String(e.subject_id)), "switching off a rule that does harm")
+          : e.subject_type === "memory"
+            ? await trySave(scope.update("memories", { status: "paused" }).eq("id", String(e.subject_id)), "pausing a note that does harm")
+            : null;
+      if (off?.error) {
+        /* Closed as reverted with the rule still on, nothing would look at it
+           again. Reopened, the next run finds the harm and tries again. */
+        await trySave(
+          scope.update("learning_experiments", { status: e.status, decided_at: null, decision_note: null }).eq("id", e.id),
+          "reopening a test whose rule is still on",
+        );
+        continue;
       }
       tally.harmful++;
       tally.reverted++;

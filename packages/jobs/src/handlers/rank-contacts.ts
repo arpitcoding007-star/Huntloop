@@ -35,7 +35,7 @@
  * every subsequent run, because a system that quietly reverts a human
  * decision teaches people that their decisions do not stick.
  */
-import { must, optional } from "@huntloop/db/read";
+import { must, mustSave, optional, trySave } from "@huntloop/db/read";
 import { ProviderRefused, searchPeople } from "@huntloop/providers";
 import {
   classifyTitle,
@@ -179,7 +179,7 @@ export async function rankContactsJob(ctx: JobContext): Promise<JobOutcome> {
     };
   }).filter((r) => r.person_id !== null);
 
-  if (rows.length) await scope.insert("contact_fit_scores", rows);
+  if (rows.length) await mustSave(scope.insert("contact_fit_scores", rows), "how well each person fits");
 
   /* `is_decision_maker` is maintained here as a derived summary. It stays
      because four screens read it and a boolean is the right thing in a table
@@ -187,14 +187,17 @@ export async function rankContactsJob(ctx: JobContext): Promise<JobOutcome> {
   for (const entry of ranked) {
     const person = people.find((p) => p.subject === entry.subject);
     if (!person) continue;
-    await scope
-      .update("people", {
-        is_decision_maker: !entry.fit.vetoed && entry.fit.score >= 70,
-        persona_id: entry.fit.personaId,
-        department: classifyTitle(entry.subject.title).department,
-        seniority_rank: classifyTitle(entry.subject.title).seniorityRank,
-      })
-      .eq("id", person.id);
+    await trySave(
+      scope
+        .update("people", {
+          is_decision_maker: !entry.fit.vetoed && entry.fit.score >= 70,
+          persona_id: entry.fit.personaId,
+          department: classifyTitle(entry.subject.title).department,
+          seniority_rank: classifyTitle(entry.subject.title).seniorityRank,
+        })
+        .eq("id", person.id),
+      "a person’s role",
+    );
   }
 
   /* ── Choose ──────────────────────────────────────────────────────────── */
@@ -208,14 +211,17 @@ export async function rankContactsJob(ctx: JobContext): Promise<JobOutcome> {
   const humanChose = opportunity.contact_selected_by === "user";
 
   if (bestPerson && best && !humanChose) {
-    await scope
-      .update("opportunities", {
-        primary_person_id: bestPerson.id,
-        why_this_person: best.fit.reason,
-        contact_selected_at: now,
-        contact_selected_by: "system",
-      })
-      .eq("id", opportunityId);
+    await mustSave(
+      scope
+        .update("opportunities", {
+          primary_person_id: bestPerson.id,
+          why_this_person: best.fit.reason,
+          contact_selected_at: now,
+          contact_selected_by: "system",
+        })
+        .eq("id", opportunityId),
+      "the chosen contact",
+    );
   }
 
   /* Phase 0.3: the best-fitting contacts without a verified address are
@@ -476,16 +482,19 @@ async function discoverPeople(
       personId = String((inserted as { id: string }).id);
       created++;
 
-      await scope.upsert(
-        "external_ids",
-        {
-          entity_type: "person",
-          entity_id: personId,
-          provider: result.meta.provider,
-          provider_id: person.providerId,
-          last_seen_at: new Date().toISOString(),
-        },
-        { onConflict: "org_id,provider,entity_type,provider_id" },
+      await mustSave(
+        scope.upsert(
+          "external_ids",
+          {
+            entity_type: "person",
+            entity_id: personId,
+            provider: result.meta.provider,
+            provider_id: person.providerId,
+            last_seen_at: new Date().toISOString(),
+          },
+          { onConflict: "org_id,provider,entity_type,provider_id" },
+        ),
+        "the person’s provider id",
       );
     }
 
@@ -493,21 +502,24 @@ async function discoverPeople(
       /* PROV-004: search results carry locked placeholders until a credit is
          spent. Storing one makes it a recipient. */
       if (contact.kind === "email" && isPlaceholderEmail(contact.value)) continue;
-      await scope.upsert(
-        "contact_points",
-        {
-          person_id: personId,
-          kind: contact.kind,
-          value: contact.value,
-          confidence: contact.confidence,
-          provider: result.meta.provider,
-          /* `verified` from the provider means the provider observed it, not
-             that we did. It maps to `provider_verified`, which the outreach
-             screen renders differently from a verifier's `deliverable` —
-             because they are different claims and one of them is ours. */
-          verification_status: contact.verified ? "provider_verified" : "unverified",
-        },
-        { onConflict: "org_id,kind,value", ignoreDuplicates: true },
+      await mustSave(
+        scope.upsert(
+          "contact_points",
+          {
+            person_id: personId,
+            kind: contact.kind,
+            value: contact.value,
+            confidence: contact.confidence,
+            provider: result.meta.provider,
+            /* `verified` from the provider means the provider observed it, not
+               that we did. It maps to `provider_verified`, which the outreach
+               screen renders differently from a verifier's `deliverable` —
+               because they are different claims and one of them is ours. */
+            verification_status: contact.verified ? "provider_verified" : "unverified",
+          },
+          { onConflict: "org_id,kind,value", ignoreDuplicates: true },
+        ),
+        "the person’s contact details",
       );
     }
   }

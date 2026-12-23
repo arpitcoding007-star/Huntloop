@@ -1,6 +1,6 @@
 "use server";
 
-import { must } from "@huntloop/db";
+import { must, mustSave, trySave } from "@huntloop/db";
 import { conversationTurns } from "../../../../lib/data/conversation-turns";
 import { writtenWith, type WrittenWith } from "../../../../lib/data/written-with";
 import { recordSignal } from "../../../../lib/data/signals";
@@ -149,11 +149,14 @@ export async function askAssistantAction(
         messageId = String(answerRow.id);
         applied = (await writtenWith(db, "conversation_messages", [messageId])).get(messageId) ?? null;
       }
-      await db
-        .from("conversations")
-        .update({ last_message_at: new Date().toISOString() })
-        .eq("id", conversationId)
-        .eq("org_id", orgId);
+      await trySave(
+        db
+          .from("conversations")
+          .update({ last_message_at: new Date().toISOString() })
+          .eq("id", conversationId)
+          .eq("org_id", orgId),
+        "when a conversation was last used",
+      );
       if (error) return fail(`The assistant answered, but the conversation could not be saved: ${error.message}`);
     }
 
@@ -195,12 +198,15 @@ export async function deleteConversationAction(org: string, conversationId: stri
         "your conversations",
       );
       if (!conversation) return fail("That conversation no longer exists.");
-      await db.from("conversation_messages").delete().eq("org_id", orgId).eq("conversation_id", conversationId);
-      await db
-        .from("conversations")
-        .update({ deleted_at: new Date().toISOString() })
-        .eq("org_id", orgId)
-        .eq("id", conversationId);
+      await mustSave(db.from("conversation_messages").delete().eq("org_id", orgId).eq("conversation_id", conversationId), "this deletion");
+      await mustSave(
+        db
+          .from("conversations")
+          .update({ deleted_at: new Date().toISOString() })
+          .eq("org_id", orgId)
+          .eq("id", conversationId),
+        "this deletion",
+      );
       revalidatePath(`/${org}/assistant`);
       return ok(undefined, "Conversation deleted.");
     },

@@ -35,7 +35,7 @@
  * double-sending if the first attempt actually succeeded and only the response
  * was lost.
  */
-import { must, optional } from "@huntloop/db/read";
+import { must, mustSave, optional, trySave } from "@huntloop/db/read";
 import { APPROVE_FIRST, openingApproved } from "../opening.ts";
 import { parseOrgProfile } from "@huntloop/db/org-profile";
 import { pauseState } from "@huntloop/db/pause";
@@ -115,7 +115,7 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
      would let recipients through that no check ever saw (audit lead 8). */
   if (!isSingleAddress(String(message.to_email))) {
     const why = "Not sent: the recipient is not a single valid email address.";
-    await scope.update("messages", { error: why }).eq("id", messageId);
+    await mustSave(scope.update("messages", { error: why }).eq("id", messageId), "why this was not sent");
     return { ok: true, result: { skipped: "invalid_address", to: message.to_email } };
   }
 
@@ -140,7 +140,7 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
   const hold = await withdrawnOrHeld(ctx, message.enrollment_id ? String(message.enrollment_id) : null);
   if (hold?.kind === "withdrawn") {
     const why = `Not sent: ${hold.why}`.slice(0, 2000);
-    await scope.update("messages", { error: why }).eq("id", messageId);
+    await mustSave(scope.update("messages", { error: why }).eq("id", messageId), "why this was not sent");
     await recordEvent(ctx, messageId, "failed", { reason: "withdrawn", detail: hold.why.slice(0, 500) });
     return { ok: true, result: { skipped: "withdrawn", why } };
   }
@@ -192,8 +192,11 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
        because it was already approved. A wait is `not_before`, which the
        sweep honours, and never `error`, which it treats as final. */
     if (reason === "suppressed" || reason === "invalid_address" || reason === "unknown_org") {
-      await scope.update("messages", { error: refusalMessage(reason, verdict?.detail) })
-        .eq("id", messageId);
+      await mustSave(
+        scope.update("messages", { error: refusalMessage(reason, verdict?.detail) })
+          .eq("id", messageId),
+        "why this was not sent",
+      );
       await recordEvent(ctx, messageId, "failed", { reason });
       return { ok: true, result: { skipped: reason, to: message.to_email } };
     }
@@ -340,7 +343,7 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
       const why =
         "Held for approval: they have written back since the last email. Read the reply in " +
         "the inbox, then approve this step if it should still go, or stop the sequence.";
-      await scope.update("messages", { scheduled_at: null, error: why }).eq("id", messageId);
+      await mustSave(scope.update("messages", { scheduled_at: null, error: why }).eq("id", messageId), "the hold for approval");
       await recordEvent(ctx, messageId, "failed", { reason: "reply_pending" });
       return { ok: true, result: { skipped: "held_for_approval", reason: "reply_pending" } };
     }
@@ -369,7 +372,7 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
       /* Permanent for *this* attempt: a disconnected mailbox does not
          reconnect by being retried. The message stays unsent with the reason
          on it, and the outreach screen shows the mailbox needing attention. */
-      await scope.update("messages", { error: e.message }).eq("id", messageId);
+      await mustSave(scope.update("messages", { error: e.message }).eq("id", messageId), "why this was not sent");
       return { ok: false, permanent: true, error: e.message };
     }
     throw e;
@@ -391,7 +394,7 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
       `in ${BOUNCE_WINDOW_DAYS} days, over the ${Math.round(BOUNCE_LIMIT * 100)}% limit. ` +
       `Nothing more leaves it until older bounces fall out of that window; clean the list ` +
       `before resuming.`;
-    await scope.update("mailboxes", { last_error: why }).eq("id", mailbox.id);
+    await trySave(scope.update("mailboxes", { last_error: why }).eq("id", mailbox.id), "why a mailbox is paused");
     await recordEvent(ctx, messageId, "failed", { reason: "bounce_rate", ...bounce });
     return defer(ctx, messageId, new Date(Date.now() + 6 * 3600_000), "bounce_rate", why);
   }
@@ -424,7 +427,7 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
       const why =
         `Paused: ${mailbox.email}'s domain is not set up to send email. ` +
         (domain.domain_report?.problems ?? []).join(" ");
-      await scope.update("mailboxes", { last_error: why.slice(0, 1000) }).eq("id", mailbox.id);
+      await trySave(scope.update("mailboxes", { last_error: why.slice(0, 1000) }).eq("id", mailbox.id), "why a mailbox is paused");
       await recordEvent(ctx, messageId, "failed", { reason: "domain_not_ready" });
       return defer(ctx, messageId, new Date(Date.now() + 6 * 3600_000), "domain_not_ready", why);
     }
@@ -472,7 +475,7 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
     });
     if (issues.length) {
       const why = `Held for approval: ${issues.join(" ")}`.slice(0, 2000);
-      await scope.update("messages", { scheduled_at: null, error: why }).eq("id", messageId);
+      await mustSave(scope.update("messages", { scheduled_at: null, error: why }).eq("id", messageId), "the hold for approval");
       await recordEvent(ctx, messageId, "failed", { reason: "pre_send_check", issues });
       return { ok: true, result: { skipped: "held_for_approval", issues } };
     }
@@ -596,7 +599,10 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
       });
       /* OUT-201: best effort. If the database is refusing writes this fails
          too, and the claim still stops a resend. */
-      await scope.update("messages", { error: `Sent, but not recorded: ${recordError.message}`.slice(0, 500) }).eq("id", messageId);
+      await trySave(
+        scope.update("messages", { error: `Sent, but not recorded: ${recordError.message}`.slice(0, 500) }).eq("id", messageId),
+        "that a sent message was not recorded",
+      );
       return {
         ok: false,
         permanent: true,
@@ -619,23 +625,29 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
     });
 
     /* OUT-014: no longer waiting. Best-effort, like the write that set it. */
-    await scope.update("messages", { wait_reason: null }).eq("id", messageId);
+    await trySave(scope.update("messages", { wait_reason: null }).eq("id", messageId), "that a message is no longer waiting");
 
-    await scope.rpc("increment_usage_internal", {
-      p_org: scope.orgId,
-      p_metric: "emails",
-      p_amount: 1,
-    });
+    await trySave(
+      scope.rpc("increment_usage_internal", {
+        p_org: scope.orgId,
+        p_metric: "emails",
+        p_amount: 1,
+      }),
+      "what was used this month",
+    );
 
     /* The counter `can_contact` reads, rolled after the provider accepted and
        never before. Recording it earlier would decrement a customer's
        allowance for a message that failed to send; recording it later than
        this — in a sweep — would leave the cadence cap wrong for the whole
        window between, which is the window in which a sequence sends again. */
-    await scope.rpc("record_contact_send", {
-      p_org: scope.orgId,
-      p_email: message.to_email,
-    });
+    await trySave(
+      scope.rpc("record_contact_send", {
+        p_org: scope.orgId,
+        p_email: message.to_email,
+      }),
+      "that this person was written to",
+    );
 
     /* The opportunity has now been contacted, which the pipeline should say.
        Only forward — a reply that already moved it past `contacted` must not
@@ -663,13 +675,16 @@ export async function sendMessage(ctx: JobContext): Promise<JobOutcome> {
        A timeout, a 5xx or an accepted request with no id may have delivered,
        and is left for a person rather than re-sent. */
     const refused = isDefiniteRefusal(reason);
-    await scope
-      .update("messages", {
-        error: (refused ? reason : `Delivery unknown. Check the Sent folder. ${reason}`).slice(0, 2000),
-        ...(refused ? { send_attempted_at: null } : {}),
-      })
-      .eq("id", messageId);
-    if (refused) await scope.rpc("release_contact_lane", { p_org: scope.orgId, p_message: messageId });
+    await trySave(
+      scope
+        .update("messages", {
+          error: (refused ? reason : `Delivery unknown. Check the Sent folder. ${reason}`).slice(0, 2000),
+          ...(refused ? { send_attempted_at: null } : {}),
+        })
+        .eq("id", messageId),
+      "why a send failed",
+    );
+    if (refused) await trySave(scope.rpc("release_contact_lane", { p_org: scope.orgId, p_message: messageId }), "that this person may be written to again");
     await recordEvent(ctx, messageId, "failed", { reason: reason.slice(0, 500), refused });
 
     return refused ? { ok: false, error: reason } : { ok: false, permanent: true, error: reason };
@@ -750,11 +765,14 @@ const DELIVERY_UNKNOWN =
   "Check the mailbox's Sent folder before sending it again.";
 
 async function markDeliveryUnknown(ctx: JobContext, messageId: string): Promise<void> {
-  await ctx.scope
-    .update("messages", { error: DELIVERY_UNKNOWN })
-    .eq("id", messageId)
-    .is("sent_at", null)
-    .is("error", null);
+  await trySave(
+    ctx.scope
+      .update("messages", { error: DELIVERY_UNKNOWN })
+      .eq("id", messageId)
+      .is("sent_at", null)
+      .is("error", null),
+    "that a delivery is unknown",
+  );
 }
 
 async function defer(
@@ -768,7 +786,10 @@ async function defer(
   if (error) return { ok: false, error: why ?? `send_message: waiting (${reason})` };
   /* OUT-014: the wait says why, for the inbox (0050). Separate and
      best-effort, so a database without the column still defers. */
-  await ctx.scope.update("messages", { wait_reason: (why ?? WAIT_COPY[reason] ?? reason).slice(0, 500) }).eq("id", messageId);
+  await trySave(
+    ctx.scope.update("messages", { wait_reason: (why ?? WAIT_COPY[reason] ?? reason).slice(0, 500) }).eq("id", messageId),
+    "why a message is waiting",
+  );
   return { ok: true, result: { deferred: reason, until: until.toISOString(), ...(why ? { why } : {}) } };
 }
 
@@ -1198,9 +1219,12 @@ async function ensureThread(
 ): Promise<string | null> {
   const { scope } = ctx;
   if (input.existingThreadId) {
-    await scope
-      .update("threads", { last_message_at: new Date().toISOString() })
-      .eq("id", input.existingThreadId);
+    await trySave(
+      scope
+        .update("threads", { last_message_at: new Date().toISOString() })
+        .eq("id", input.existingThreadId),
+      "when a conversation was last used",
+    );
     return input.existingThreadId;
   }
 
@@ -1234,7 +1258,7 @@ async function ensureThread(
 
   if (!thread) return null;
 
-  await scope.update("messages", { thread_id: thread.id }).eq("id", input.messageId);
+  await trySave(scope.update("messages", { thread_id: thread.id }).eq("id", input.messageId), "which conversation a sent message is in");
   return String(thread.id);
 }
 
@@ -1244,7 +1268,7 @@ async function recordEvent(
   kind: string,
   payload: Record<string, unknown>,
 ): Promise<void> {
-  await ctx.scope.insert("message_events", { message_id: messageId, kind, payload });
+  await trySave(ctx.scope.insert("message_events", { message_id: messageId, kind, payload }), "what happened to a message");
 }
 
 async function advanceOpportunityStatus(ctx: JobContext, enrollmentId: string): Promise<void> {
@@ -1257,8 +1281,11 @@ async function advanceOpportunityStatus(ctx: JobContext, enrollmentId: string): 
   );
   if (!enrollment?.opportunity_id) return;
 
-  await ctx.scope
-    .update("opportunities", { status: "contacted" })
-    .eq("id", enrollment.opportunity_id)
-    .in("status", ["discovered", "researching", "qualified", "assigned"]);
+  await trySave(
+    ctx.scope
+      .update("opportunities", { status: "contacted" })
+      .eq("id", enrollment.opportunity_id)
+      .in("status", ["discovered", "researching", "qualified", "assigned"]),
+    "that a company was contacted",
+  );
 }

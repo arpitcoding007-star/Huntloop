@@ -1,6 +1,6 @@
 "use server";
 
-import { must, optional, type TenantClient } from "@huntloop/db";
+import { must, mustSave, optional, trySave, type TenantClient } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { MEETING_REVIEW, MEETING_STEP, meetingReviewSummary, type MeetingWorth } from "@huntloop/db/meeting-review";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../../lib/data/org";
@@ -108,7 +108,7 @@ async function recordOutcomeOnce(db: TenantClient, orgId: string, id: string, ki
     "the results",
   );
   if (!already?.length) {
-    await db.from("outcomes").insert({ org_id: orgId, opportunity_id: id, kind });
+    await trySave(db.from("outcomes").insert({ org_id: orgId, opportunity_id: id, kind }), "the result of a logged activity");
   }
 }
 
@@ -199,23 +199,27 @@ export async function logActivityAction(
       moved = await advanceStage(db, orgId, opp.id, "contacted", BEFORE_CONTACT);
     }
 
+    let stepError: { message: string } | null = null;
     if (nextStep) {
-      await db
-        .from("opportunities")
-        .update({
-          next_step: nextStep.text,
-          next_step_due_at: nextStep.dueAt,
-          next_step_set_by: userId,
-          next_step_set_at: new Date().toISOString(),
-        })
-        .eq("id", opp.id)
-        .eq("org_id", orgId);
+      ({ error: stepError } = await trySave(
+        db
+          .from("opportunities")
+          .update({
+            next_step: nextStep.text,
+            next_step_due_at: nextStep.dueAt,
+            next_step_set_by: userId,
+            next_step_set_at: new Date().toISOString(),
+          })
+          .eq("id", opp.id)
+          .eq("org_id", orgId),
+        "the next step of a logged activity",
+      ));
     }
 
     revalidateOpportunity(org, opp.id);
     const parts = ["Logged."];
     if (moved) parts.push(`Moved to ${moved}.`);
-    if (nextStep) parts.push("Next step set.");
+    if (nextStep) parts.push(stepError ? "The next step could not be saved, so set it again." : "Next step set.");
     return ok(undefined, parts.join(" "));
   });
 }
@@ -280,19 +284,22 @@ export async function clearNextStepAction(
     if (error) return fail(`The next step could not be cleared: ${error.message}`);
 
     if (done && opp.next_step) {
-      await db.from("activities").insert({
-        org_id: orgId,
-        opportunity_id: opp.id,
-        company_id: opp.company_id,
-        kind: "note",
-        channel: "other",
-        direction: "internal",
-        actor_type: "user",
-        actor_id: userId,
-        occurred_at: new Date().toISOString(),
-        summary: `Done: ${opp.next_step}`.slice(0, 200),
-        origin: "manual",
-      });
+      await trySave(
+        db.from("activities").insert({
+          org_id: orgId,
+          opportunity_id: opp.id,
+          company_id: opp.company_id,
+          kind: "note",
+          channel: "other",
+          direction: "internal",
+          actor_type: "user",
+          actor_id: userId,
+          occurred_at: new Date().toISOString(),
+          summary: `Done: ${opp.next_step}`.slice(0, 200),
+          origin: "manual",
+        }),
+        "the note that a step was done",
+      );
     }
 
     revalidateOpportunity(org, opp.id);
@@ -326,6 +333,18 @@ export async function disqualifyAction(
     const userId = await currentUserId(db);
     const reason = parsed.value.reason?.trim() || null;
 
+    /* The company is put away before the reason is written down. The other way
+       round, a second try after a failure was refused as already recorded,
+       with the company still in the list. */
+    await mustSave(
+      db
+        .from("opportunities")
+        .update({ status: "archived", next_step: null, next_step_due_at: null })
+        .eq("id", opp.id)
+        .eq("org_id", orgId)
+        .not("status", "in", "(won,lost,archived)"),
+      "that this company is not a fit",
+    );
     const { error } = await db.from("outcomes").insert({
       org_id: orgId,
       opportunity_id: opp.id,
@@ -337,28 +356,28 @@ export async function disqualifyAction(
     if (error) return fail(`That could not be recorded: ${error.message}`);
 
     if (opp.priority !== "ignore") {
-      await db
-        .from("opportunities")
-        .update({ priority: "ignore", priority_set_by: "user" })
-        .eq("id", opp.id)
-        .eq("org_id", orgId);
-      await db.rpc("record_override", {
-        p_org: orgId,
-        p_subject: "opportunity_priority",
-        p_entity_type: "opportunity",
-        p_entity_id: opp.id,
-        p_system: opp.priority,
-        p_human: "ignore",
-        p_reason: reason ?? "Marked not a fit",
-      });
+      await mustSave(
+        db
+          .from("opportunities")
+          .update({ priority: "ignore", priority_set_by: "user" })
+          .eq("id", opp.id)
+          .eq("org_id", orgId),
+        "the new priority",
+      );
+      await trySave(
+        db.rpc("record_override", {
+          p_org: orgId,
+          p_subject: "opportunity_priority",
+          p_entity_type: "opportunity",
+          p_entity_id: opp.id,
+          p_system: opp.priority,
+          p_human: "ignore",
+          p_reason: reason ?? "Marked not a fit",
+        }),
+        "your correction",
+      );
     }
 
-    await db
-      .from("opportunities")
-      .update({ status: "archived", next_step: null, next_step_due_at: null })
-      .eq("id", opp.id)
-      .eq("org_id", orgId)
-      .not("status", "in", "(won,lost,archived)");
 
     revalidateOpportunity(org, opp.id);
     return ok(undefined, "Marked not a fit. The reason goes to the learning loop with it.");
@@ -413,11 +432,14 @@ export async function reviewMeetingAction(
     }
     /* The date held for it has done its job. */
     if (opp.next_step === MEETING_STEP) {
-      await db
-        .from("opportunities")
-        .update({ next_step: null, next_step_due_at: null, next_step_set_by: null, next_step_set_at: null })
-        .eq("id", opp.id)
-        .eq("org_id", orgId);
+      await trySave(
+        db
+          .from("opportunities")
+          .update({ next_step: null, next_step_due_at: null, next_step_set_by: null, next_step_set_at: null })
+          .eq("id", opp.id)
+          .eq("org_id", orgId),
+        "clearing the step a meeting was held for",
+      );
     }
 
     revalidateOpportunity(org, opp.id);

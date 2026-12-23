@@ -20,7 +20,7 @@
  * here reads prospect content: signals are written only from what a person
  * did (`recordSignal`).
  */
-import { optional } from "@huntloop/db/read";
+import { mustSave, optional } from "@huntloop/db/read";
 import { inferPreferences, MIN_PREFERENCE_SUPPORT, type InferInput } from "@huntloop/ai";
 import { styleCandidates, type StyleSignal } from "@huntloop/db/style";
 import { parseLearningSettings } from "@huntloop/db/experiments";
@@ -80,10 +80,13 @@ export async function learnPreferencesJob(ctx: JobContext): Promise<JobOutcome> 
   if (!userId) return { ok: false, error: "learn_preferences: no userId in payload", permanent: true };
 
   const finish = async (result: Record<string, unknown>): Promise<JobOutcome> => {
-    await scope.upsert(
-      "preference_state",
-      { user_id: userId, last_learned_at: now.toISOString(), requested_at: null },
-      { onConflict: "org_id,user_id" },
+    await mustSave(
+      scope.upsert(
+        "preference_state",
+        { user_id: userId, last_learned_at: now.toISOString(), requested_at: null },
+        { onConflict: "org_id,user_id" },
+      ),
+      "what was learned",
     );
     return { ok: true, result };
   };
@@ -165,14 +168,17 @@ export async function learnPreferencesJob(ctx: JobContext): Promise<JobOutcome> 
     let memoryId: string | null = existing?.id ?? null;
     if (existing) {
       if (!fresh) continue;
-      await scope
-        .update("memories", {
-          content: c.content,
-          support: Math.max(Number(existing.support ?? 0), c.signalIds.length),
-          contradicts: c.contradictingIds.length,
-          last_reinforced_at: now.toISOString(),
-        })
-        .eq("id", existing.id);
+      await mustSave(
+        scope
+          .update("memories", {
+            content: c.content,
+            support: Math.max(Number(existing.support ?? 0), c.signalIds.length),
+            contradicts: c.contradictingIds.length,
+            last_reinforced_at: now.toISOString(),
+          })
+          .eq("id", existing.id),
+        "what was learned",
+      );
       reinforced++;
     } else {
       const risk = HIGH_RISK.has(c.category) ? "high" : "low";
@@ -203,22 +209,31 @@ export async function learnPreferencesJob(ctx: JobContext): Promise<JobOutcome> 
     }
 
     if (memoryId) {
-      await scope.upsert(
-        "memory_evidence",
-        c.signalIds.map((signalId) => ({ memory_id: memoryId, signal_id: signalId, user_id: userId })),
-        { onConflict: "memory_id,signal_id", ignoreDuplicates: true },
+      await mustSave(
+        scope.upsert(
+          "memory_evidence",
+          c.signalIds.map((signalId) => ({ memory_id: memoryId, signal_id: signalId, user_id: userId })),
+          { onConflict: "memory_id,signal_id", ignoreDuplicates: true },
+        ),
+        "what was learned",
       );
     }
   }
 
   /* 4 · Considered, and kept no longer than retention. */
-  await inChunks([...pendingIds], (c) =>
-    scope.update("preference_signals", { learned_at: now.toISOString() }).in("id", c),
+  await mustSave(
+    inChunks([...pendingIds], (c) =>
+      scope.update("preference_signals", { learned_at: now.toISOString() }).in("id", c),
+    ),
+    "what was learned",
   );
-  await scope
-    .delete("preference_signals")
-    .eq("user_id", userId)
-    .lt("created_at", new Date(now.getTime() - RETENTION_DAYS * 86_400_000).toISOString());
+  await mustSave(
+    scope
+      .delete("preference_signals")
+      .eq("user_id", userId)
+      .lt("created_at", new Date(now.getTime() - RETENTION_DAYS * 86_400_000).toISOString()),
+    "the clearing of old signals",
+  );
 
   /* 5 · Tested (0082). Each active habit that has never been tested starts a
      test pooled across everyone it is learned for. */

@@ -1,6 +1,6 @@
 "use server";
 
-import { must } from "@huntloop/db";
+import { must, mustSave } from "@huntloop/db";
 import { qualify } from "../../../../lib/ai/qualify";
 import type { QualifyResult } from "../../../../lib/ai/qualify";
 import { whyNow } from "../../../../lib/ai/why-now";
@@ -354,13 +354,16 @@ export async function saveQualificationAction(
 
     /* The previous reading is history and stays as history — what it must not
        do is render beside the new one. */
-    await db
-      .from("evidence")
-      .update({ deleted_at: new Date().toISOString() })
-      .eq("org_id", orgId)
-      .eq("subject_type", "opportunity")
-      .eq("subject_id", opportunityId)
-      .is("deleted_at", null);
+    await mustSave(
+      db
+        .from("evidence")
+        .update({ deleted_at: new Date().toISOString() })
+        .eq("org_id", orgId)
+        .eq("subject_type", "opportunity")
+        .eq("subject_id", opportunityId)
+        .is("deleted_at", null),
+      "the new evidence",
+    );
 
     /* Including the unknowns. §78: a verdict listing only what supports it is
        an argument rather than an assessment, and the unknowns are what tell a

@@ -51,3 +51,37 @@ export async function optional<R extends { error: DbError | null }>(query: Promi
   if (result.error) console.error(`[read] ${what} (left out): ${result.error.code ?? ""} ${result.error.message}`);
   return result;
 }
+
+/** The same for a save. Said to a person, so it names what was not kept. */
+export class SaveFailed extends Error {
+  constructor(what: string, cause: DbError) {
+    super(`Huntloop couldn’t save ${what} just now. Try again in a moment.`, { cause });
+    this.name = "SaveFailed";
+  }
+}
+
+/**
+ * A save the rest depends on. Throws {@link SaveFailed} when it did not
+ * happen. `repeatIsFine`: the row being there already is the wanted result.
+ */
+export async function mustSave<R extends { error: DbError | null }>(
+  query: PromiseLike<R>,
+  what: string,
+  options: { repeatIsFine?: boolean } = {},
+): Promise<R> {
+  const result = await query;
+  if (!result.error || (options.repeatIsFine && result.error.code === "23505")) return result;
+  console.error(`[save] ${what}: ${result.error.code ?? ""} ${result.error.message}`);
+  throw new SaveFailed(what, result.error);
+}
+
+/**
+ * A save that comes after the one that mattered: a counter, a note, a stamp.
+ * Said as an error, it would have the person, or the job, do the finished
+ * thing twice. Logged instead.
+ */
+export async function trySave<R extends { error: DbError | null }>(query: PromiseLike<R>, what: string): Promise<R> {
+  const result = await query;
+  if (result.error) console.error(`[save] ${what} (left): ${result.error.code ?? ""} ${result.error.message}`);
+  return result;
+}

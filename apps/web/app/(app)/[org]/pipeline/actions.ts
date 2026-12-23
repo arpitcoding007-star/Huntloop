@@ -1,6 +1,6 @@
 "use server";
 
-import { optional } from "@huntloop/db";
+import { optional, trySave } from "@huntloop/db";
 import { revalidatePath } from "next/cache";
 import { currentUserId, fail, mutate, ok, type ActionResult } from "../../../../lib/data/org";
 import { recordSignal } from "../../../../lib/data/signals";
@@ -135,7 +135,7 @@ export async function setOpportunityStatusAction(
       } else if (reason?.ok) {
         /* Moved back and forward again with a reason this time: keep one
            outcome, and let it carry the reason that was finally given. */
-        await db.from("outcomes").update(why).eq("id", already[0]!.id).eq("org_id", orgId);
+        await trySave(db.from("outcomes").update(why).eq("id", already[0]!.id).eq("org_id", orgId), "the reason on an earlier result");
       }
     }
 

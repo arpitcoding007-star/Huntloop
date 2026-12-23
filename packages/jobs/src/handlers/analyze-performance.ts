@@ -28,7 +28,7 @@
  * failed *before* the model call rather than after paying for a set of
  * confident findings drawn from four replies.
  */
-import { must, ReadFailed } from "@huntloop/db/read";
+import { must, mustSave, ReadFailed, trySave } from "@huntloop/db/read";
 import {
   MIN_LEARNING_SIGNALS,
   analyzePerformance as analyzePerformanceTask,
@@ -97,7 +97,7 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
     sources = await loadSourcePerformance(ctx);
   } catch (e) {
     const error = `analyze_performance: ${e instanceof Error ? e.message : String(e)}`;
-    if (requestedRunId) await scope.update("learning_runs", { status: "failed", error }).eq("id", requestedRunId);
+    if (requestedRunId) await trySave(scope.update("learning_runs", { status: "failed", error }).eq("id", requestedRunId), "why an analysis failed");
     return { ok: false, error };
   }
 
@@ -121,7 +121,7 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
     loaded = await reads();
   } catch (e) {
     const error = `analyze_performance: ${e instanceof Error ? e.message : String(e)}`;
-    if (requestedRunId) await scope.update("learning_runs", { status: "failed", error }).eq("id", requestedRunId);
+    if (requestedRunId) await trySave(scope.update("learning_runs", { status: "failed", error }).eq("id", requestedRunId), "why an analysis failed");
     return { ok: false, error };
   }
   const [outcomes, decisions, existingRules, existingGuidance, competitors, demand, ledger] = loaded;
@@ -148,8 +148,11 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
        wrong, and a red state for "you have not sold anything yet" is a support
        ticket rather than information. */
     if (requestedRunId) {
-      await scope.update("learning_runs", { status: "insufficient", error: reason, ...counts })
-        .eq("id", requestedRunId);
+      await mustSave(
+        scope.update("learning_runs", { status: "insufficient", error: reason, ...counts })
+          .eq("id", requestedRunId),
+        "the result of the analysis",
+      );
     }
 
     return {
@@ -230,8 +233,11 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
        An `AiUnavailable` is not this job's failure — it is a fact about the
        deployment — so the job reports ok and the run says why, rather than
        filling the queue with retries that cannot succeed. */
-    await scope.update("learning_runs", { status: "failed", error: message })
-      .eq("id", runId);
+    await trySave(
+      scope.update("learning_runs", { status: "failed", error: message })
+        .eq("id", runId),
+      "why an analysis failed",
+    );
 
     if (e instanceof AiUnavailable) {
       return { ok: true, result: { run_id: runId, skipped: message } };
@@ -265,36 +271,46 @@ export async function analyzePerformanceJob(ctx: JobContext): Promise<JobOutcome
 
     const { error: findingsError } = await scope.insert("learning_findings", rows);
     if (findingsError) {
-      await scope.update("learning_runs", {
-          status: "failed",
-          error: `findings could not be stored: ${findingsError.message}`,
-          summary: analysis.summary,
-        })
-        .eq("id", runId);
+      await trySave(
+        scope.update("learning_runs", {
+            status: "failed",
+            error: `findings could not be stored: ${findingsError.message}`,
+            summary: analysis.summary,
+          })
+          .eq("id", runId),
+        "why an analysis failed",
+      );
       return { ok: false, error: `analyze_performance: ${findingsError.message}` };
     }
   }
 
-  await scope.update("learning_runs", { status: "ready", summary: analysis.summary })
-    .eq("id", runId);
+  /* Asked twice, then said. The findings are stored and paid for, so the job is
+     not run again; left at "running", nobody would ever see them. */
+  const ready = () => trySave(scope.update("learning_runs", { status: "ready", summary: analysis.summary }).eq("id", runId), "that an analysis is ready");
+  if ((await ready()).error && (await ready()).error) {
+    return { ok: false, permanent: true, error: "analyze_performance: the findings are stored, but the run could not be marked ready" };
+  }
 
   /* An `events` row, because this is exactly the kind of moment `0004` added
      that table for and nothing has ever written to it. Cheap, and it is what a
      future activity feed reads. */
-  await scope.insert("events", {
-    name: "learning_run_completed",
-    /* No `user_id`. The person who asked is on the run row as `triggered_by`;
-       putting them here too would attribute the *completion* to them, and a
-       scheduled run has nobody to attribute it to at all — the same reason
-       `write_audit_log_internal` leaves `actor_id` null rather than
-       substituting the owner. */
-    properties: {
-      run_id: runId,
-      findings: analysis.findings.length,
-      outcomes: outcomes.length,
-      window_days: windowDays,
-    },
-  });
+  await trySave(
+    scope.insert("events", {
+      name: "learning_run_completed",
+      /* No `user_id`. The person who asked is on the run row as `triggered_by`;
+         putting them here too would attribute the *completion* to them, and a
+         scheduled run has nobody to attribute it to at all — the same reason
+         `write_audit_log_internal` leaves `actor_id` null rather than
+         substituting the owner. */
+      properties: {
+        run_id: runId,
+        findings: analysis.findings.length,
+        outcomes: outcomes.length,
+        window_days: windowDays,
+      },
+    }),
+    "the record that an analysis finished",
+  );
 
   return {
     ok: true,

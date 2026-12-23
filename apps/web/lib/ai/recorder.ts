@@ -11,7 +11,7 @@ import {
 } from "@huntloop/ai";
 import { resolveDataSource } from "../data/source";
 import { canSpend, currentViewer } from "../data/membership";
-import type { TenantClient } from "@huntloop/db";
+import { trySave, type TenantClient } from "@huntloop/db";
 import { pauseState } from "@huntloop/db/pause";
 
 /**
@@ -154,40 +154,46 @@ export async function resolveRecorder(orgSlug: string): Promise<RecorderOutcome>
     },
 
     async succeeded(runId: string, finish: RunFinish) {
-      await db
-        .from("ai_runs")
-        .update({
-          status: "succeeded",
-          ...(finish.servedModel ? { model: finish.servedModel } : {}),
-          input_tokens: finish.usage.inputTokens,
-          output_tokens: finish.usage.outputTokens,
-          cache_read_tokens: finish.usage.cacheReadTokens,
-          cost_cents: finish.costCents,
-          latency_ms: finish.latencyMs,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", runId);
+      await trySave(
+        db
+          .from("ai_runs")
+          .update({
+            status: "succeeded",
+            ...(finish.servedModel ? { model: finish.servedModel } : {}),
+            input_tokens: finish.usage.inputTokens,
+            output_tokens: finish.usage.outputTokens,
+            cache_read_tokens: finish.usage.cacheReadTokens,
+            cost_cents: finish.costCents,
+            latency_ms: finish.latencyMs,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", runId),
+        "the cost of an AI run",
+      );
     },
 
     async failed(runId: string, error: string, latencyMs: number, spent?: RunSpend) {
-      await db
-        .from("ai_runs")
-        .update({
-          status: "failed",
-          error,
-          latency_ms: latencyMs,
-          /* AI-010: a failed run that was billed says so. */
-          ...(spent
-            ? {
-                input_tokens: spent.usage.inputTokens,
-                output_tokens: spent.usage.outputTokens,
-                cache_read_tokens: spent.usage.cacheReadTokens,
-                cost_cents: spent.costCents,
-              }
-            : {}),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", runId);
+      await trySave(
+        db
+          .from("ai_runs")
+          .update({
+            status: "failed",
+            error,
+            latency_ms: latencyMs,
+            /* AI-010: a failed run that was billed says so. */
+            ...(spent
+              ? {
+                  input_tokens: spent.usage.inputTokens,
+                  output_tokens: spent.usage.outputTokens,
+                  cache_read_tokens: spent.usage.cacheReadTokens,
+                  cost_cents: spent.costCents,
+                }
+              : {}),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", runId),
+        "why an AI run failed",
+      );
     },
   };
 

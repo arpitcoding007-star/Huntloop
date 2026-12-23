@@ -21,6 +21,7 @@
  * is not a question inside one org. Every enqueued job carries its org, and
  * every one spends through the provider seam, which enforces the org's budget.
  */
+import { trySave } from "@huntloop/db/read";
 import { enqueue } from "../queue.ts";
 import { OrgScope } from "../scope.ts";
 import { EXCHANGE_ORIGIN } from "../firewall.ts";
@@ -61,7 +62,7 @@ export async function scheduleFollowups(ctx: JobContext): Promise<JobOutcome> {
       payload: { opportunityId: row.id },
       idempotencyKey: `crm:${row.id}`,
     });
-    await db.from("opportunities").update({ crm_sync_requested_at: null }).eq("id", row.id);
+    await trySave(db.from("opportunities").update({ crm_sync_requested_at: null }).eq("id", row.id), "that a CRM push was picked up");
     counts.crm++;
   }
 
@@ -83,10 +84,13 @@ export async function scheduleFollowups(ctx: JobContext): Promise<JobOutcome> {
       payload: { opportunityId: row.id, discover: true },
       idempotencyKey: `contacts:${row.id}`,
     });
-    await db
-      .from("opportunities")
-      .update({ contacts_sought_at: ctx.now.toISOString() })
-      .eq("id", row.id);
+    await trySave(
+      db
+        .from("opportunities")
+        .update({ contacts_sought_at: ctx.now.toISOString() })
+        .eq("id", row.id),
+      "that a contact search was picked up",
+    );
     counts.contacts++;
   }
 
@@ -169,7 +173,7 @@ export async function scheduleFollowups(ctx: JobContext): Promise<JobOutcome> {
       payload: { companyId: company.id, force: true },
       idempotencyKey: `research:${company.id}`,
     });
-    await db.from("companies").update({ research_asked_at: null }).eq("id", company.id);
+    await trySave(db.from("companies").update({ research_asked_at: null }).eq("id", company.id), "that a research request was picked up");
     counts.research++;
   }
 
@@ -192,7 +196,7 @@ export async function scheduleFollowups(ctx: JobContext): Promise<JobOutcome> {
       payload: { competitorId: row.id, force: true },
       idempotencyKey: `competitor:${row.id}`,
     });
-    await db.from("competitors").update({ research_requested_at: null }).eq("id", row.id);
+    await trySave(db.from("competitors").update({ research_requested_at: null }).eq("id", row.id), "that a competitor request was picked up");
     competitors++;
   }
 

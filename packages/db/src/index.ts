@@ -18,8 +18,8 @@ export {
   rotateSecret,
 } from "./crypto.ts";
 
-/** Reads whose failure is never mistaken for "nothing there". */
-export { ReadFailed, must, optional } from "./read.ts";
+/** Reads and saves whose failure is never mistaken for an answer. */
+export { ReadFailed, SaveFailed, must, mustSave, optional, trySave } from "./read.ts";
 
 export * from "./types.ts";
 export * from "./activity.ts";
