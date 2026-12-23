@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.27.1] – 2026-12-23
+
 ### Changed
 - **A page that couldn’t load says so.** When Huntloop can’t read something, the page now tells you that and offers to try again, instead of looking empty. Settings no longer open on default values that could be saved over yours.
 
