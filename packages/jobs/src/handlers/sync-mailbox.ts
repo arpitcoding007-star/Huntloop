@@ -90,7 +90,7 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
     const opportunityId = threadId ? await opportunityFor(ctx, threadId) : null;
     if (threadId) matched++;
 
-    const { data: row } = await scope
+    const { data: row, error: storeError } = await scope
       .insert("messages", {
         thread_id: threadId,
         mailbox_id: mailboxId,
@@ -109,6 +109,9 @@ export async function syncMailbox(ctx: JobContext): Promise<JobOutcome> {
       .select("id")
       .maybeSingle();
 
+    /* 23505: another sync stored it first. Anything else is a reply that was
+       not kept, and going on would move the cursor past it for good. */
+    if (storeError && storeError.code !== "23505") throw new Error(`sync_mailbox: a message could not be stored: ${storeError.message}`);
     if (!row) continue;
     stored++;
 

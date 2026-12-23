@@ -16,7 +16,7 @@ removed; never name a missing production secret or an open vulnerability here.
 - **“Try again” asks again.** On a page that failed to load, the button only redrew the same error.
 - **Your workspace is no longer “not found” during a brief outage,** and nobody who already has a workspace is sent to set up another.
 - **Downloads are complete or they fail.** A copy of your own data, or a project’s, could leave out a part that couldn’t be read without saying so.
-- **Sequences and replies wait out a hiccup.** A step, a company name or a conversation that couldn’t be read for a moment could end a sequence early, put “this company” in an email, or leave a reply unmatched. Huntloop now asks again on the next run.
+- **Sequences and replies wait out a hiccup.** A step, a company name or a conversation that couldn’t be read for a moment could end a sequence early, put “this company” in an email, or lose track of a reply. Huntloop now asks again on the next run.
 
 ## [0.27.0] – 2026-12-23
 

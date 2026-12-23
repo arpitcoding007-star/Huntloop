@@ -207,3 +207,15 @@ for (const [name, threads] of [
   restore();
   expect("it is left for the next sync, with the sequence's fate undecided", !calls.some((c) => c.verb === "insert" && c.table === "messages") && !calls.some((c) => c.table === "mailboxes" && c.verb === "update"), calls.map((c) => `${c.verb}:${c.table}`));
 }
+{
+  const { ctx, calls, restore } = syncContext([incoming()], { "select:threads": { data: { id: THREAD_ID, opportunity_id: "o" }, error: null }, "insert:messages": down });
+  await expectThrows("a reply that could not be stored is not passed over", () => syncMailbox(ctx), /could not be stored/);
+  restore();
+  expect("the mailbox is read from the same place next time", !calls.some((c) => c.table === "mailboxes" && c.verb === "update"));
+}
+{
+  const { ctx, restore } = syncContext([incoming()], { "insert:messages": { data: null, error: { message: "duplicate key", code: "23505" } } });
+  const outcome = await syncMailbox(ctx);
+  restore();
+  expect("one another sync stored first is not a failure", outcome.ok, outcome);
+}

@@ -25,6 +25,7 @@
  * string with no evidence behind it, and §7 does not have an exception for
  * "everybody does it".
  */
+import { must } from "@huntloop/db/read";
 import { isPlaceholderEmail } from "@huntloop/db/contact";
 import { findPublishedAddress } from "@huntloop/db/consent";
 import { ProviderRefused, licenceFor, matchPerson, verifyEmail } from "@huntloop/providers";
@@ -199,11 +200,14 @@ export async function enrichPerson(ctx: JobContext): Promise<JobOutcome> {
 
     /* FLOW-108: never downgrade an address something already verified — and
        do not pay a verifier to re-ask a question already answered yes. */
-    const { data: existing } = await scope
-      .select("contact_points", "verification_status")
-      .eq("kind", candidate.kind)
-      .eq("value", candidate.value)
-      .maybeSingle();
+    const { data: existing } = await must<any>(
+      scope
+        .select("contact_points", "verification_status")
+        .eq("kind", candidate.kind)
+        .eq("value", candidate.value)
+        .maybeSingle(),
+      "whether this address was already checked",
+    );
     const prior = (existing as { verification_status?: string } | null)?.verification_status;
     const alreadyVerified = prior === "deliverable" || prior === "provider_verified";
 

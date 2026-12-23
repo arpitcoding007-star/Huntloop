@@ -90,7 +90,7 @@ export async function learnPreferencesJob(ctx: JobContext): Promise<JobOutcome> 
   if (await isPaused(userId)) return finish({ skipped: "learning is paused" });
 
   const since = new Date(now.getTime() - WINDOW_DAYS * 86_400_000).toISOString();
-  const [{ data: signalData, error }, { data: memoryData }] = await Promise.all([
+  const [{ data: signalData, error }, { data: memoryData, error: memoryError }] = await Promise.all([
     scope
       .select("preference_signals", "id, kind, note, features, subject_id, learned_at")
       .eq("user_id", userId)
@@ -104,6 +104,8 @@ export async function learnPreferencesJob(ctx: JobContext): Promise<JobOutcome> 
       .limit(500),
   ]);
   if (error) return { ok: false, error: `learn_preferences: ${error.message}` };
+  /* Unread, a preference they deleted would look new and be learned again. */
+  if (memoryError) return { ok: false, error: `learn_preferences: ${memoryError.message}` };
 
   const signals = (signalData ?? []) as SignalRow[];
   const pending = signals.filter((s) => !s.learned_at);
