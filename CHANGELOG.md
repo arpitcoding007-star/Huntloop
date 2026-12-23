@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.28.0] – 2026-12-23
+
 ### Added
 - **A pricing page.** Huntloop is free today and nothing is on sale. The page says what a free workspace includes, what is counted and what happens at a limit. The amounts are read from the same place the product checks them, so the two can't disagree.
 
