@@ -9,6 +9,12 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### Fixed
+- **A company can open the page that removes it.** The page where a company takes itself out of Huntloop's shared record answered “not found” to anyone who was signed out. It opens without an account again, as it says.
+
+### Engineering
+- **A contact page, ready to open.** Anyone will be able to write to us without an account. It appears, with its link in the footer, once the inbox that receives the messages is set. A new test opens every public page the way a signed-out visitor does.
+
 ## [0.27.4] – 2026-12-23
 
 ### UI and UX

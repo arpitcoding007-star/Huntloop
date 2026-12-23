@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Fixed",
+        "entries": [
+          "**A company can open the page that removes it.** The page where a company takes itself out of Huntloop's shared record answered “not found” to anyone who was signed out. It opens without an account again, as it says."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.27.4",
     "date": "2026-12-23",
     "sections": [

@@ -41,7 +41,10 @@ export default defineConfig({
         /* The synthetic model in serve.ts: no key exists and nothing is spent. */
         ANTHROPIC_API_KEY: "synthetic",
         ANTHROPIC_BASE_URL: MODEL,
-        RESEND_API_KEY: "",
+        /* The stand-in in vendors.mjs keeps every email; none leaves this machine. */
+        RESEND_API_KEY: "live-resend",
+        EMAIL_FROM: "Huntloop <notifications@huntloop.test>",
+        CONTACT_INBOX: "inbox@huntloop.test",
         INNGEST_EVENT_KEY: "",
         INNGEST_SIGNING_KEY: "",
         /* TEST-104: the engine journey drives /api/jobs/tick with this. */

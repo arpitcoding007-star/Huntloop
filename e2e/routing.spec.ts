@@ -271,3 +271,15 @@ test.describe("unsubscribe", () => {
     expect(response.status(), "must not redirect to a sign-in page").toBe(503);
   });
 });
+
+test.describe("the contact page with nowhere to deliver a message", () => {
+  /* This server has no inbox. A form that cannot reach anybody must not exist,
+     and nothing may link to it. The open page is tested in e2e-live. */
+  test("does not exist, and the footer does not offer it", async ({ page }) => {
+    expect((await page.goto("/contact"))?.status()).toBe(404);
+    await page.goto("/for/agencies");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Contact" })).toHaveCount(0);
+  });
+});

@@ -356,6 +356,28 @@ export function quotaEmail(input: {
   };
 }
 
+/* ── The public contact form ─────────────────────────────────────────────── */
+
+/**
+ * A visitor's message, to our own inbox. Everything in it was typed by a
+ * stranger: `render` escapes it, there is no link or button built from it, and
+ * the address is shown in the body because Reply-To hides it until Reply is
+ * pressed.
+ */
+export function contactEmail(input: { topic: string; from: string; message: string }): RenderedEmail {
+  return {
+    subject: `Contact form: ${input.topic} (${input.from})`,
+    ...render({
+      heading: input.topic,
+      paragraphs: input.message.split(/\n+/).map((line) => line.trim()).filter(Boolean),
+      footer: [
+        `Written by ${input.from} on the contact page. Reply to this email to answer.`,
+        "Nobody has checked that the address belongs to the person who wrote.",
+      ],
+    }),
+  };
+}
+
 /* ── Address verification (0105) ─────────────────────────────────────────── */
 
 export function addressCodeEmail(input: { code: string; address: string }): RenderedEmail {

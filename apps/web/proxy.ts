@@ -104,6 +104,10 @@ const PUBLIC_PREFIXES = [
   "/legal",
   /* The public changelog: release notes for anyone, signed in or not. */
   "/changelog",
+  /* A company taking itself out of the shared record. The page says "no
+     account needed" and was missing here, so from its release until 23 Dec
+     2026 everybody it was written for was answered "not found". */
+  "/remove",
   /* Generated images, which have no file extension and so are not excluded
      by the matcher below. Scrapers fetching the Open Graph card are never
      signed in; before this, every shared link previewed as a login redirect. */
@@ -162,6 +166,8 @@ const SERVED_WHILE_NOT_READY = [
   "/legal",
   "/for",
   "/compare",
+  /* Email carries the message, not the database. */
+  "/contact",
   "/opengraph-image",
   "/apple-icon",
   "/api/csp-report",
@@ -169,6 +175,12 @@ const SERVED_WHILE_NOT_READY = [
   "/api/jobs/tick",
   "/api/inngest",
 ];
+
+/**
+ * Public pages matched exactly: an older workspace may have the same name, and
+ * its screens (`/find/dashboard`) must still ask for a sign-in.
+ */
+const PUBLIC_EXACT = ["/find", "/contact"];
 
 /** Development-only pages. They are fixtures by design and have no place on the real domain. */
 const HIDDEN_IN_PRODUCTION = ["/kitchen-sink", "/dev/onboarded"];
@@ -371,8 +383,7 @@ export async function proxy(request: NextRequest) {
     ? (await supabase.auth.getUser()).data.user
     : null;
 
-  /* `/find` exactly: an older workspace may be called `find`. */
-  const isPublic = matches(path, PUBLIC_PREFIXES) || path === "/find";
+  const isPublic = matches(path, PUBLIC_PREFIXES) || PUBLIC_EXACT.includes(path);
 
   if (!user && !isPublic && path !== "/") {
     /* A URL that is no page at all gets the not-found page, not a sign-in

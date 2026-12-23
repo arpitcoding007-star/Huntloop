@@ -66,6 +66,7 @@ export const RESERVED_SLUGS = new Set([
   "terms",
   "acceptable-use",
   "remove",
+  "contact",
   "legal",
   "dev",
   /* Where an outside assistant sends somebody to agree (app/connect). */

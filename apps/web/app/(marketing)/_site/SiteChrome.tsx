@@ -4,7 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark, Button, ThemeToggle } from "@huntloop/ui";
 import { VERSION } from "../../../lib/changelog.generated";
-import { IDENTITY, LEGAL_PAGES, legalIsComplete } from "../../../lib/legal";
+import { contactOpen } from "../../../lib/contact";
+import { LEGAL_PAGES, legalIsComplete } from "../../../lib/legal";
 import type { ContinueTarget } from "../../../lib/data/destination";
 import type { UseCase } from "../for/use-cases";
 import { MobileNav } from "../MobileNav";
@@ -181,10 +182,11 @@ export function SiteFooter({ home = false, sections = SECTIONS }: { home?: boole
             ))}
           </FooterColumn>
           <FooterColumn label="Company">
-            {IDENTITY.contactEmail && (
-              <a href={`mailto:${IDENTITY.contactEmail}`} className={footerLink}>
+            {/* Only while a message can reach somebody (lib/contact.ts). */}
+            {contactOpen() && (
+              <Link href="/contact" className={footerLink}>
                 Contact
-              </a>
+              </Link>
             )}
             <Link href="/login" className={footerLink}>
               Sign in

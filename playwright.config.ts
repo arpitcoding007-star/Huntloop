@@ -98,6 +98,8 @@ export default defineConfig({
       ANTHROPIC_API_KEY: "",
       // The Exchange screens (DN-101). Off in production until it opens.
       HUNTLOOP_EXCHANGE: "on",
+      // No inbox: /contact must not exist. The live suite tests it open.
+      CONTACT_INBOX: "",
     },
   },
 });

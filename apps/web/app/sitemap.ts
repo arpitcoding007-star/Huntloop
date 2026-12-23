@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { contactOpen } from "../lib/contact";
 import { isExchangeEnabled } from "../lib/exchange/flag";
 import { siteUrl } from "../lib/site-url";
 import { USE_CASES } from "./(marketing)/for/use-cases";
@@ -56,6 +57,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
     ...(isExchangeEnabled() ? [{ url: url("/find"), changeFrequency: "monthly" as const, priority: 0.8 }] : []),
+    ...(contactOpen() ? [{ url: url("/contact"), changeFrequency: "yearly" as const, priority: 0.5 }] : []),
     { url: url("/changelog"), changeFrequency: "weekly", priority: 0.4 },
     { url: url("/signup"), changeFrequency: "yearly", priority: 0.8 },
     { url: url("/login"), changeFrequency: "yearly", priority: 0.5 },

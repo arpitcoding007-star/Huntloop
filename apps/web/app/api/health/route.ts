@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { VERSION } from "../../../lib/changelog.generated";
+import { contactFormOpen } from "../../../lib/contact";
 import { presentsCronSecret } from "../../../lib/cron-auth";
 import { lastSweepSeconds, oldestDueSeconds } from "@huntloop/jobs";
 import { localProductionRefusal, localRunAgainstProduction } from "@huntloop/db/production-guard";
@@ -113,6 +114,8 @@ export async function GET(request: Request) {
       posthog: has("NEXT_PUBLIC_POSTHOG_KEY"),
       // Product email (invitations, join requests, the daily digest). Both are needed.
       email: has("RESEND_API_KEY") && has("EMAIL_FROM"),
+      // The public contact form: an inbox to send to, and the email above to carry it.
+      contactForm: contactFormOpen(),
     },
   };
 

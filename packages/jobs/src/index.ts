@@ -57,6 +57,7 @@ export {
 } from "./email/resend.ts";
 export {
   assignedEmail,
+  contactEmail,
   digestEmail,
   escapeHtml,
   invitationEmail,

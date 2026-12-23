@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import {
   hashIp,
   lookupPublicResearch,
@@ -21,6 +20,7 @@ import {
   type CompanyUnderstanding,
 } from "@huntloop/ai";
 import { canonicalizeDomain } from "@huntloop/db/identity";
+import { callerIp } from "../../../lib/caller-ip";
 import { exampleUnderstanding } from "../../../lib/ai/example-understanding";
 import { parseInput, urlInputSchema } from "../../../lib/validation";
 
@@ -183,22 +183,6 @@ export async function discoverAction(input: string): Promise<DiscoverState> {
       error: "We couldn't read that site just now. Try again in a moment.",
     };
   }
-}
-
-/**
- * The caller's address, as far as the platform will say.
- *
- * `x-forwarded-for` is set by Vercel's edge and is the first hop we can
- * believe; a header a client can forge is only ever a hint, which is why this
- * is a *rate-limit* input and never an authorization one. The fallback string
- * groups every unidentifiable caller together, so an unknown source is limited
- * as if it were one visitor rather than being exempt.
- */
-async function callerIp(): Promise<string> {
-  const store = await headers();
-  const forwarded = store.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]!.trim();
-  return store.get("x-real-ip") ?? "unknown";
 }
 
 /**

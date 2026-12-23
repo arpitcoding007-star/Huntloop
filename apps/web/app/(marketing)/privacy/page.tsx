@@ -181,6 +181,17 @@ export default function PrivacyPolicyPage() {
         </p>
       </Section>
 
+      <Section title="If you write to us from the contact page">
+        <p>
+          Your email address, the topic you chose and your message are emailed
+          to our inbox. We use them to answer you and add them to no list. The
+          website does not store the message. The form holds your IP address in
+          memory for up to a day, only to limit how many messages one source
+          can send, and does not save it. The legal basis is our legitimate interest in
+          answering people who contact us.
+        </p>
+      </Section>
+
       <Section title="Who else sees it">
         <p>
           The list below is complete and is generated from the integrations

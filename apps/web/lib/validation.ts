@@ -1,6 +1,7 @@
 import { DEPTHS, MAX_READ_AT_ONCE } from "@huntloop/db/depth";
 import { MAX_VERSIONS } from "@huntloop/db/message-template";
 import { z } from "zod";
+import { CONTACT_MESSAGE_MAX, CONTACT_MESSAGE_MIN, CONTACT_TOPICS, type ContactTopic } from "./contact-topics";
 import { BRIEF_TOPICS, type BriefKey } from "@huntloop/db/brief";
 import { CLAIM_KINDS, CONFIDENCES, PRIORITIES, SCORE_DIMENSIONS } from "@huntloop/ai";
 import { MIN_POSTAL_ADDRESS_LENGTH, ORG_TONES } from "@huntloop/db/org-profile";
@@ -99,6 +100,18 @@ export const orgNameSchema = z.string().trim().min(1).max(120);
  * nobody enjoys.
  */
 export const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());
+
+/** The public contact form. `extra` is the field no person sees; see the action. */
+export const contactMessageSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email("Type your email like name@company.com, so we can answer.")),
+  topic: z.enum(CONTACT_TOPICS.map((t) => t.value) as [ContactTopic, ...ContactTopic[]]),
+  message: z
+    .string()
+    .trim()
+    .min(CONTACT_MESSAGE_MIN, "Tell us a little more, so we can help.")
+    .max(CONTACT_MESSAGE_MAX, "That is longer than we can take. Shorten it a little."),
+  extra: z.string().max(200),
+});
 
 /** Which form was submitted. Decides `shouldCreateUser`, so it is not free-form. */
 export const authModeSchema = z.enum(["login", "signup"]);

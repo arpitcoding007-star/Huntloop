@@ -49,6 +49,12 @@ query plan.
 
 Use the **Transaction pooler** connection string for serverless.
 
+## Contact page
+
+| Variable | Purpose |
+|---|---|
+| `CONTACT_INBOX` | Where messages from `/contact` are emailed. Never shown to visitors. The page, its footer link and its sitemap entry exist only while this is set together with `RESEND_API_KEY` and `EMAIL_FROM`, or while `IDENTITY.contactEmail` in `apps/web/lib/legal.ts` holds a published address |
+
 ## AI
 
 | Variable | Purpose |

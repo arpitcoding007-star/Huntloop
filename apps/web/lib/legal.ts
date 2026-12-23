@@ -345,8 +345,8 @@ export const PROCESSORS: Processor[] = [
   },
   {
     name: "Resend",
-    purpose: "Huntloop's own email: invitations, join requests and the daily digest. Never prospect outreach, which goes from your own mailbox",
-    data: "The recipient's address, the subject and the body of that email",
+    purpose: "Huntloop's own email: invitations, join requests, the daily digest and messages from the contact page. Never prospect outreach, which goes from your own mailbox",
+    data: "The recipient's address, the subject and the body of that email. For the contact page, the address and the message you typed",
     evidence: "packages/jobs/src/email/resend.ts",
     when: "optional",
   },
