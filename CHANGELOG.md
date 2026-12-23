@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.27.0] – 2026-12-23
+
 ### Added
 - **Send a test alert.** Under Settings → Integrations, an admin can post a test message to the connected Slack channel or webhook and see at once whether it arrived.
 - **Copy a draft.** A draft waiting in the Inbox can be copied with its subject, for sending from your own mail app before a mailbox is connected.
@@ -21,6 +23,14 @@ removed; never name a missing production secret or an open vulnerability here.
 - **Steadier page widths.** Work pages use three widths instead of nine, so moving between them no longer shifts the content.
 - **Setup on a phone.** The header stays on one line.
 
+### Performance
+- **The home page opens sooner after a quiet spell.** It no longer asks the database anything for a visitor who isn't signed in.
+
+### Security
+- **Privacy checks refuse when they cannot answer.** If the list of people who asked not to be contacted, or to be removed, can't be read, contact lookups and drafting now stop and try again.
+- **Mailbox notices can't be written by a link.** The message shown after connecting a mailbox is no longer taken from the address, and your email address no longer appears in it.
+- **How to keep our reader off a website.** The data requests page says what HuntloopBot does and how to block it.
+
 ### Fixed
 - **Alerts reach you even when someone else's address hangs.** One Slack or webhook address that never answered could hold up every other workspace's alerts. Each address now has its own line, and one that doesn't answer is asked once per run.
 - **Nothing is dropped when the database hiccups.** An alert, a usage notice, a join request or an approval notice that could not be read or sent is now tried again. Before, it could be marked as done.
@@ -29,14 +39,6 @@ removed; never name a missing production secret or an open vulnerability here.
 - **The changelog follows your theme.** It was dark for everyone, whatever you had chosen.
 - **The home page no longer jumps while it loads.** The pictures at the top were drawn full size and shrunk once scripts arrived, so the page moved and a menu link pressed early landed in the wrong place. They are now drawn at their final size.
 - **Search engines can see our pages as you do.** The styles and images that draw a public page were closed to them.
-
-### Performance
-- **The home page opens sooner after a quiet spell.** It no longer asks the database anything for a visitor who isn't signed in.
-
-### Security
-- **Privacy checks refuse when they cannot answer.** If the list of people who asked not to be contacted, or to be removed, can't be read, contact lookups and drafting now stop and try again.
-- **Mailbox notices can't be written by a link.** The message shown after connecting a mailbox is no longer taken from the address, and your email address no longer appears in it.
-- **How to keep our reader off a website.** The data requests page says what HuntloopBot does and how to block it.
 
 ## [0.26.0] – 2026-12-22
 
