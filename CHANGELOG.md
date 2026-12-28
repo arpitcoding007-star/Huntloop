@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.29.0] – 2026-12-28
+
 ### Added
 - **Everything you sell, listed and explained.** Getting started now shows every product and service on your website, in plain words. Open one to see what it does, who it is for, the problem it solves, what it costs if you publish a price, whether it can be used today, and the pages it came from. The list fills itself in after your website is read. It also sits on Business knowledge, where you can correct, add or remove a product, and reading the site again keeps your changes.
 - **Huntloop uses your whole range.** Scoring, first emails, the customer profile and the assistant now know each of your products, so they can say which one fits a company. Ask the assistant what one of them does or costs.
