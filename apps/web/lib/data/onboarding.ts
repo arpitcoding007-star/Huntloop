@@ -12,6 +12,7 @@ import {
   type IcpExclusions,
 } from "@huntloop/db/icp";
 import type { CompanyUnderstanding } from "@huntloop/ai";
+import { productLines } from "@huntloop/db/business";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { fail, mutate, ok, requestUserId, type ActionResult } from "./org";
 import { currentViewer } from "./membership";
@@ -1122,6 +1123,8 @@ export interface StoredResearch {
   buyers: string;
   problem: string;
   trigger: string;
+  /** Each product as one line, once the site has been read for them. */
+  products: string[];
   /** False when the row holds the labelled worked example rather than a reading. */
   isLive: boolean;
 }
@@ -1148,6 +1151,7 @@ const DEMO_RESEARCH: StoredResearch = {
     "Institutions will not let software hold unconstrained signing authority over capital.",
   trigger:
     "Shipping an autonomous agent that touches real funds, especially just after raising.",
+  products: [],
   origin: "website",
   isLive: false,
 };
@@ -1244,6 +1248,7 @@ export async function getStoredResearch(
     buyers: value("buyers"),
     problem: value("problem"),
     trigger: value("trigger"),
+    products: productLines(research, 12),
     origin: research.origin === "described" ? "described" : "website",
     isLive: Boolean(row.research_is_live),
   };

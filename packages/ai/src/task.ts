@@ -35,7 +35,7 @@ export interface LLMTask<TInput, TOutput> {
   /** The per-call payload. Must not repeat anything already in the prompt. */
   renderInput: (input: TInput) => string;
   /** Hosts the model may fetch, derived from the input. Omit to forbid fetching. */
-  fetchDomains?: (input: TInput) => string[];
+  fetchDomains?: (input: TInput) => string[] | undefined;
   /** Fetch budget for this input; omitted means the client's default. */
   fetchMaxUses?: (input: TInput) => number | undefined;
   /**

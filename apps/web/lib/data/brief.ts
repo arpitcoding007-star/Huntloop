@@ -11,6 +11,7 @@ import {
   type BriefValues,
   type SiteSuggestion,
 } from "@huntloop/db/brief";
+import { readBusiness } from "@huntloop/db/business";
 import { readKeyedNotes } from "./memory";
 import { requireOrgId } from "./org";
 import { projectIdForOrg } from "./projects";
@@ -96,6 +97,12 @@ export async function getProjectBrief(orgSlug: string): Promise<Loaded<ProjectBr
       /* A worked example (no model configured) is never a reading of their site. */
       const findings = row?.research_is_live ? findingsOf(row.research) : [];
       const suggestions = suggestionsFromSite(findings);
+      /* The plain explanation, where one was made: the same reading, better said. */
+      const overview = row?.research_is_live ? readBusiness(row.research)?.overview : null;
+      const said: Partial<Record<BriefKey, string | null>> = { sells: overview?.sells, audience: overview?.customers, value: overview?.problem, business_model: overview?.revenue };
+      for (const [key, value] of Object.entries(said) as [BriefKey, string | null | undefined][]) {
+        if (value) suggestions[key] = { value, kind: "inference", sourceUrl: suggestions[key]?.sourceUrl ?? null };
+      }
       for (const key of Object.keys(suggestions) as BriefKey[]) if (values[key]) delete suggestions[key];
 
       return {

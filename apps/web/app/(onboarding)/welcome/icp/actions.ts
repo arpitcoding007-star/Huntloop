@@ -84,6 +84,7 @@ export async function draftIcpAction(org: string): Promise<DraftState> {
     buyers: research.buyers,
     problem: research.problem,
     trigger: research.trigger,
+    products: research.products,
     role: state?.role ?? null,
     goals: state?.goals ?? [],
   });

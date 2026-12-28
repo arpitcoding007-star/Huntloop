@@ -37,14 +37,47 @@ Three ways fill the form, and only a person saves it:
    the answer. It is read by its headings, with no model, so text in it is
    never followed as an instruction.
 
+## The business and its products
+
+`research_company` answers five questions in a sentence each. That judges a
+prospect; it does not explain a business. For the customer's own site two more
+tasks run after it (`packages/ai/src/tasks/map-business.ts`):
+
+1. `map_business` reads the homepage and the pages most likely to describe an
+   offer (`packages/jobs/src/web/business.ts`), then writes a plain account of
+   the company and lists every product and service.
+2. `describe_products` reads each product's own pages, up to nine products a
+   step, and fills in what it does, who for, features, uses, price,
+   availability and other facts.
+
+The voice is an explanation for a curious 14-year-old, never "the site says".
+An explanation cannot be checked word for word, so code checks what can be: a
+product's name must have been read, a sentence with an unread number is
+dropped, a price must quote the page, and a link must be the site's own. A part
+of another product is folded into it unless it has a page of its own.
+
+**Where it is kept.** `products.research.business` (0026), shape and rules in
+`packages/db/src/business.ts`. No new table. Until a person edits them, the
+product's description and first reason to buy take the plain version too.
+
+**How it runs.** One step per request (`/api/business/read`), asked for by the
+list itself on Home and Business knowledge until nothing is left. A lease stops
+two tabs reading at once, and a reading that was cut off carries on. Each step
+is metered and limited like any model call. A site with fifteen products takes
+about two minutes.
+
+**Corrections.** On Business knowledge a person can correct, add or remove a
+product. Reading the same site again keeps what they decided.
+
 ## Who reads it
 
 | Reader | What it takes |
 |---|---|
-| Scoring (`qualify_opportunity`) | The offer and the notes. "Potential use case" must say what the company gets from a first conversation |
+| Scoring (`qualify_opportunity`) | The offer, each product in a line, and the notes. "Potential use case" must say what the company gets from a first conversation |
 | Exchange match reasons (`explain_match`) | What each side gets |
 | Source suggestions (`recommend_sources`) | The offer, beside the profile |
-| Drafts and the assistant | The notes, through `resolveAiContext` |
+| Drafts and the assistant | The notes, through `resolveAiContext`. Drafts get each product in a line. The assistant gets the business, and a product in full when asked about it |
+| The customer profile (`draft_icp`) | The products, as sentences it may cite |
 | Matches | Plans and objective move companies up; "the other side gets" fills a gap |
 
 ## Matches

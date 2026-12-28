@@ -45,6 +45,7 @@ export type AssistantRecordType =
   | "rule"
   | "source"
   | "memory"
+  | "product"
   | "pipeline"
   | "request";
 

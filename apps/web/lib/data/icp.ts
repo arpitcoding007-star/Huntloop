@@ -1,4 +1,5 @@
 import type { IcpSummary } from "@huntloop/ai";
+import { productLines } from "@huntloop/db/business";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 import { projectMatchFor } from "./projects";
@@ -26,7 +27,7 @@ export async function getActiveIcp(orgId: string): Promise<Loaded<IcpSummary | n
     async (db) => {
       const { data, error } = await db
         .from("icps")
-        .select("criteria, negative_criteria, products(description, value_props, audience, positioning, proof_points)")
+        .select("criteria, negative_criteria, products(description, value_props, audience, positioning, proof_points, research)")
         .eq("org_id", orgId)
         .match(await projectMatchFor(db, orgId))
         .eq("is_active", true)
@@ -65,6 +66,7 @@ function mapIcp(row: any): IcpSummary {
             valueProps: strings(product.value_props),
             positioning: product.positioning || null,
             proofPoints: strings(product.proof_points),
+            products: productLines(product.research),
           },
         }
       : {}),

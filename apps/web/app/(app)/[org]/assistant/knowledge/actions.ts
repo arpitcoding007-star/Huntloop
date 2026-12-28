@@ -18,10 +18,13 @@ import {
   type BriefState,
   type BriefValues,
 } from "@huntloop/db/brief";
+import { productLine, readBusiness, restartBusiness } from "@huntloop/db/business";
+import { canonicalizeDomain } from "@huntloop/db/identity";
 import { draft } from "../../../../../lib/ai/icp-draft";
 import { askBrief } from "../../../../../lib/ai/intake";
 import { research } from "../../../../../lib/ai/research";
 import { briefProduct, findingsOf, getProjectBrief } from "../../../../../lib/data/brief";
+import { getBusiness } from "../../../../../lib/data/business";
 import { listIcps } from "../../../../../lib/data/icp";
 import { canSpend, canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { writeKeyedNotes } from "../../../../../lib/data/memory";
@@ -59,7 +62,10 @@ export async function connectWebsiteAction(org: string, url: string): Promise<Ac
   return mutate(org, "connectWebsite", async ({ db, orgId }) => {
     const projectId = await projectIdForOrg(db, orgId);
     const { row } = await briefProduct(db, orgId, projectId);
-    const reading = { website: u.url, research: u, researched_at: new Date().toISOString(), research_is_live: true };
+    /* The products are listed again from the new reading. What a person
+       corrected or removed is theirs, as long as it is the same site. */
+    const before = row?.research_is_live && sameSite(row.website, u.url) ? readBusiness(row.research) : null;
+    const reading = { website: u.url, research: { ...u, ...(before ? { business: restartBusiness(before) } : {}) }, researched_at: new Date().toISOString(), research_is_live: true };
     const { error } = row
       ? await db.from("products").update(reading).eq("id", String(row.id)).eq("org_id", orgId)
       : await db
@@ -76,6 +82,11 @@ export async function connectWebsiteAction(org: string, url: string): Promise<Ac
         : "Read. Check what it says below, then save the brief.",
     );
   });
+}
+
+function sameSite(a: unknown, b: string): boolean {
+  const domain = typeof a === "string" ? canonicalizeDomain(a) : null;
+  return Boolean(domain) && domain === canonicalizeDomain(b);
 }
 
 export interface BriefTurnView {
@@ -210,6 +221,7 @@ export async function draftProfileAction(org: string): Promise<ActionResult<Prof
   const { data: brief } = await getProjectBrief(org);
   if (!brief.values.sells) return fail("Save the brief first, with what you sell.");
   if (!isAiConfigured()) return fail("AI isn't switched on yet. You can fill in the profile yourself.");
+  const products = (await getBusiness(org)).data?.business?.products ?? [];
   const trigger = brief.website?.findings.find((f) => f.field === "trigger" && f.kind !== "unknown");
 
   const outcome = await draft(org, {
@@ -218,6 +230,7 @@ export async function draftProfileAction(org: string): Promise<ActionResult<Prof
     buyers: brief.values.audience ?? "",
     problem: brief.values.value ?? "",
     trigger: trigger?.value ?? "",
+    products: products.slice(0, 12).map(productLine),
     role: null,
     goals: brief.values.objective ? [brief.values.objective] : [],
   });

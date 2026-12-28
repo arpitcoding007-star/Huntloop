@@ -68,6 +68,8 @@ export interface IcpDraftInput {
   problem: string;
   /** From the `trigger` finding. */
   trigger: string;
+  /** Each product as one line, when the site was read for them. Citable like the rest. */
+  products?: string[];
   /** The person's role, from onboarding step one. Context only. */
   role: string | null;
   /** What they want Huntloop to do. Context only. */
@@ -173,7 +175,7 @@ export const ICP_REGIONS = [
  * correct.
  */
 export function draftBases(input: IcpDraftInput): string[] {
-  const all = [input.sells, input.buyers, input.problem, input.trigger]
+  const all = [input.sells, input.buyers, input.problem, input.trigger, ...(input.products ?? [])]
     .map((v) => v.trim())
     .filter(Boolean);
   return [...new Set(all)];
@@ -352,6 +354,7 @@ export const draftIcp: LLMTask<IcpDraftInput, IcpDraft> = {
       `Who buys it: ${input.buyers || "(not stated)"}`,
       `The problem it solves: ${input.problem || "(not stated)"}`,
       `Likely buying trigger: ${input.trigger || "(not stated)"}`,
+      ...(input.products?.length ? ["", "Each product and service, one per line:", ...input.products] : []),
     ].join("\n");
 
     const context = [
@@ -373,7 +376,7 @@ export const draftIcp: LLMTask<IcpDraftInput, IcpDraft> = {
       "",
       context,
       "",
-      "Copy each `basis` exactly from one of the four research sentences above. " +
+      "Copy each `basis` exactly from one of the research sentences or product lines above. " +
         "Omit any field that none of them supports.",
     ]
       .filter((line) => line !== "")

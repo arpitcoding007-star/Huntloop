@@ -85,6 +85,18 @@ export {
   type ResearchPage,
 } from "./tasks/research-company.ts";
 
+export {
+  MAX_MAPPED_PRODUCTS,
+  MAX_PRODUCTS_PER_CALL,
+  describeProducts,
+  mapBusiness,
+  type DescribedProduct,
+  type DescribeProductsInput,
+  type MapBusinessInput,
+  type MappedBusiness,
+  type SiteLink,
+} from "./tasks/map-business.ts";
+
 /**
  * Reading a *third party's* site, which is a stricter job than reading the
  * customer's own. Its output becomes sentences a salesperson repeats to a

@@ -27,6 +27,7 @@
     "./experiments": "./src/experiments.ts",
     "./consent": "./src/consent.ts",
     "./brief": "./src/brief.ts",
+    "./business": "./src/business.ts",
     "./meeting-review": "./src/meeting-review.ts",
     "./icp-challenge": "./src/icp-challenge.ts",
     "./fit": "./src/fit.ts",

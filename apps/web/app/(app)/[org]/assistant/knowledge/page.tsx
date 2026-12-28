@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, Card, CardBody, CardHeader, PageHeader } from "@huntloop/ui";
 import { challengeIcp } from "@huntloop/db/icp-challenge";
+import { getBusiness } from "../../../../../lib/data/business";
 import { getProjectBrief } from "../../../../../lib/data/brief";
 import { listIcps } from "../../../../../lib/data/icp";
-import { canWrite, currentViewer } from "../../../../../lib/data/membership";
+import { canSpend, canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
+import { BusinessCatalogue } from "../../BusinessCatalogue";
 import { DemoFigures } from "../../DemoFigures";
 import { IcpChallenges } from "../../settings/icp/IcpChallenges";
 import { BriefWorkspace } from "./BriefWorkspace";
@@ -25,7 +27,7 @@ export default async function BusinessKnowledgePage({ params }: { params: Promis
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data: brief, source }, { data: icps }] = await Promise.all([getProjectBrief(org), listIcps(org)]);
+  const [{ data: brief, source }, { data: icps }, { data: sold }] = await Promise.all([getProjectBrief(org), listIcps(org), getBusiness(org)]);
   const write = canWrite(viewer);
   const business = {
     proofPoints: (brief.values.proof ?? "").split("\n").filter(Boolean),
@@ -44,6 +46,14 @@ export default async function BusinessKnowledgePage({ params }: { params: Promis
 
         {/* A new reading or a switch of project starts the form again. */}
         <BriefWorkspace key={`${brief.projectId}:${brief.website?.readAt}`} org={org} brief={brief} canWrite={write} />
+
+        {(sold.canRead || sold.business) && (
+          <Card id="products">
+            <CardBody>
+              <BusinessCatalogue org={org} view={sold} mayRead={canSpend(viewer)} mayEdit={write && sold.canRead} heading="h2" />
+            </CardBody>
+          </Card>
+        )}
 
         {brief.productCount > 1 && (
           <p className="text-caption text-fg-muted">

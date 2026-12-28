@@ -1,6 +1,7 @@
 import { must, ReadFailed, type TenantClient } from "@huntloop/db";
 import "server-only";
 import type { AgentContext, QualificationEvidence, RunMemory } from "@huntloop/ai";
+import { productLines } from "@huntloop/db/business";
 import { aiContextFor, recordOnly } from "./memory";
 
 /**
@@ -136,17 +137,19 @@ async function dealPlacement(
   opportunityId: string,
 ): Promise<{ projectId: string | null; productId: string | null; profile: string[] }> {
   const read = (columns: string) => db.from("opportunities").select(columns).eq("org_id", orgId).eq("id", opportunityId).maybeSingle();
-  let { data, error } = await read("project_id, icps(product_id, products(name, audience, positioning, ai_notes))");
+  let { data, error } = await read("project_id, icps(product_id, products(name, audience, positioning, ai_notes, research))");
   if (error) ({ data, error } = await read("icps(product_id, products(name))"));
   if (error) throw new ReadFailed("this opportunity", error);
   if (!data) return { projectId: null, productId: null, profile: [] };
-  type Product = { name?: unknown; audience?: unknown; positioning?: unknown; ai_notes?: unknown };
+  type Product = { name?: unknown; audience?: unknown; positioning?: unknown; ai_notes?: unknown; research?: unknown };
   type Icp = { product_id?: string | null; products?: Product | Product[] | null };
   const row = data as unknown as { project_id?: string | null; icps?: Icp | Icp[] | null };
   const icp = Array.isArray(row.icps) ? row.icps[0] : row.icps;
   const product = icp ? (Array.isArray(icp.products) ? icp.products[0] : icp.products) : null;
   const name = product?.name ? String(product.name) : "the product";
+  const offered = productLines(product?.research, 12);
   const profile = [
+    offered.length ? `Everything we sell. ${offered.join(" | ")}` : null,
     product?.audience ? `${name} is for: ${product.audience}` : null,
     product?.positioning ? `${name} positioning: ${product.positioning}` : null,
     product?.ai_notes ? `Notes for ${name}: ${product.ai_notes}` : null,

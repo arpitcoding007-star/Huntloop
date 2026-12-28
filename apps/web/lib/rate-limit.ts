@@ -147,6 +147,10 @@ const LIMITS: Partial<Record<LimitedAction, Limit>> = {
   intake_turn: { perUser: 120, perOrg: 600, windowSeconds: 3600 },
   /* The project brief's questions: at most ten a run (`MAX_BRIEF_TURNS`). */
   brief_turn: { perUser: 60, perOrg: 300, windowSeconds: 3600 },
+  /* One's own site: one list, then a call per few products. A full reading is
+     at most seven calls, so this allows a handful of readings an hour. */
+  map_business: { perUser: 10, perOrg: 20, windowSeconds: 3600 },
+  describe_products: { perUser: 40, perOrg: 80, windowSeconds: 3600 },
   /* One page per listing being written. Also bounds what the fetcher can be
      pointed at from a form. */
   read_supply_page: { perUser: 10, perOrg: 40, windowSeconds: 3600 },

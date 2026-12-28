@@ -4,6 +4,8 @@ import type { AssistantRecord } from "@huntloop/ai";
 import type { MemoryMode } from "@huntloop/db/ai-context";
 import { aiContextFor } from "./memory";
 import { getDefaultNeedsYou } from "../data/needs-you";
+import { getBusiness } from "../data/business";
+import { overviewFacts, productFacts, productKey, type BusinessProduct } from "@huntloop/db/business";
 import { getPerformance } from "../data/performance";
 import { listCompetitors } from "../data/competitor-intel";
 import { getMatchedCards } from "../data/exchange";
@@ -58,6 +60,15 @@ export function questionTerms(question: string): string[] {
         .filter((w) => w.length >= 3 && !stop.has(w)),
     ),
   ].slice(0, 6);
+}
+
+const ASKS_ABOUT_OFFER = /\b(products?|services?|offer(?:ing)?s?|sell(?:s|ing)?|pric(?:e|es|ing)|cost(?:s)?|features?|catalog(?:ue)?|do we (?:do|have|make))\b/i;
+
+/** The products a question is about: the ones it names, or all of them when it asks what is on offer. */
+export function productsAsked(products: readonly BusinessProduct[], question: string): BusinessProduct[] {
+  const asked = productKey(question);
+  const named = products.filter((p) => p.id.length >= 3 && asked.includes(p.id));
+  return named.length ? named : ASKS_ABOUT_OFFER.test(question) ? [...products] : [];
 }
 
 export async function gatherWorkspaceRecords(
@@ -188,6 +199,20 @@ export async function gatherWorkspaceRecords(
     /* The conversation's product focus reads that product's notes (0089). */
     aiContextFor(db, { orgId, userId, task: "workspace_assistant", productId: input.productId ?? null }),
   ]);
+
+  /* ── What this company sells ───────────────────────────────────────────────
+     The business and its product names go with every question, so an answer
+     knows what "we" means. A product's own facts go when it is asked about. */
+  const sold = await getBusiness(orgSlug);
+  const mine = sold.source === "live" ? sold.data.business : null;
+  if (mine?.overview) {
+    records.push({ ref: "product:business", type: "product", title: `Our business: ${sold.data.companyName}`, facts: overviewFacts(mine) });
+    hrefs.set("product:business", `/${orgSlug}/assistant/knowledge`);
+    for (const p of productsAsked(mine.products, question)) {
+      records.push({ ref: `product:${p.id}`, type: "product", title: p.name, facts: productFacts(p) });
+      hrefs.set(`product:${p.id}`, `/${orgSlug}/assistant/knowledge#products`);
+    }
+  }
 
   /* ── Needs you ─────────────────────────────────────────────────────────── */
   const needIds: string[] = [];

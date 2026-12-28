@@ -246,6 +246,17 @@ export const briefSaveSchema = z.object({
   values: z.partialRecord(briefKey, briefText),
 });
 
+/** A product or service on the list, corrected or added by a person. */
+export const businessProductSchema = z.object({
+  id: z.string().min(1).max(200).optional(),
+  name: z.string().trim().min(1, "Give it a name.").max(120, "Keep the name under 120 characters."),
+  category: z.string().trim().max(60, "Keep the group under 60 characters."),
+  oneLine: z.string().trim().min(1, "Say what it does in one sentence.").max(300, "Keep it under 300 characters."),
+  about: z.string().trim().max(1500, "Keep it under 1 500 characters."),
+  customers: z.string().trim().max(600, "Keep it under 600 characters."),
+  price: z.string().trim().max(400, "Keep it under 400 characters."),
+});
+
 /** The conversation as it stands. Held by the page: nothing is stored until a save. */
 export const briefTurnSchema = z.object({
   state: z.partialRecord(briefKey, z.object({ value: briefText.nullable(), kind: z.enum(["fact", "inference"]) })),

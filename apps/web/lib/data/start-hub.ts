@@ -4,6 +4,8 @@ import { isExchangeEnabled } from "../exchange/flag";
 import { getActivation } from "./activation";
 import { getObjectives, getOnboardingState } from "./onboarding";
 import { requireOrgId } from "./org";
+import type { BusinessOverview } from "@huntloop/db/business";
+import { getBusiness, type BusinessView } from "./business";
 import { listProducts } from "./product";
 import { load } from "./source";
 
@@ -39,10 +41,9 @@ export type ResearchState =
   | { kind: "failed" }
   /** P1-7: the person chose not to have the site read at sign-up. */
   | { kind: "not_read"; site: string | null }
-  | { kind: "understood"; name: string; description: string | null; points: string[] };
+  | { kind: "understood"; name: string; description: string | null; points: string[]; overview: BusinessOverview | null };
 
 const READING_WINDOW_MS = 10 * 60_000;
-const UNDERSTOOD_FOR_MS = 7 * 86_400_000;
 
 function actionFor(org: string, o: Objective): StartAction | null {
   const p = (path: string) => `/${org}${path}`;
@@ -81,12 +82,14 @@ export async function getStartHub(org: string): Promise<{
   actions: StartAction[];
   milestones: StartMilestone[];
   research: ResearchState;
+  business: BusinessView;
 }> {
-  const [objectives, onboarding, { data: activation, source }, { data: products }, { data: orgRow }] = await Promise.all([
+  const [objectives, onboarding, { data: activation, source }, { data: products }, { data: business }, { data: orgRow }] = await Promise.all([
     getObjectives(org),
     getOnboardingState(org),
     getActivation(org),
     listProducts(org),
+    getBusiness(org),
     load(
       async (db) => {
         const orgId = await requireOrgId(org, "getStartHub");
@@ -140,12 +143,13 @@ export async function getStartHub(org: string): Promise<{
   if (source === "live" && orgRow && onboarding?.workspaceKind !== "personal") {
     const age = Date.now() - new Date(orgRow.created_at).getTime();
     const product = products[0];
-    if (product && age < UNDERSTOOD_FOR_MS) {
+    if (product) {
       research = {
         kind: "understood",
         name: product.name,
         description: product.description,
         points: product.valueProps.slice(0, 3),
+        overview: business.business?.overview ?? null,
       };
     } else if (!product && orgRow.primary_domain && !orgRow.researched) {
       research = { kind: "not_read", site: orgRow.primary_domain };
@@ -154,5 +158,5 @@ export async function getStartHub(org: string): Promise<{
     }
   }
 
-  return { actions, milestones, research };
+  return { actions, milestones, research, business };
 }

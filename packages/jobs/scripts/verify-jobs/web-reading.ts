@@ -14,6 +14,7 @@ import { htmlToMarkdown } from "../../src/web/markdown.ts";
 import { paced, resetPacing, setPacingSleepForTests } from "../../src/web/pace.ts";
 import { extractDocument, readPage, setWebFetcherForTests } from "../../src/web/read.ts";
 import { assertRobotsAllow, clearRobotsCache, isAllowed, parseRobots, RobotsRefused } from "../../src/web/robots.ts";
+import { readBusinessPages, readBusinessSite } from "../../src/web/business.ts";
 import { MAX_RENDERED_PER_SITE, readSite, scorePath, type SiteCache, type SitePage } from "../../src/web/site.ts";
 import { NEEDS_BROWSER_MESSAGE, markdownToText, setRendererForTests, type Renderer, type RenderResult } from "../../src/web/render.ts";
 import { ORG_A, expect, expectEqual, fakeClient } from "./harness.ts";
@@ -312,6 +313,36 @@ console.log("\nreadSite — the pages that matter, once a week");
     reader: async () => ({ url: "https://sedo.example/", title: null, markdown: "", text: "", publishedAt: null, contentHash: "", via: "fetch", needsBrowser: false, truncated: false, html: "" }),
   }).then(() => null, (e: Error) => e);
   expect("a homepage that redirects to another domain is refused", moved instanceof FetchRefused, moved);
+  setWebFetcherForTests(null);
+}
+
+console.log("\nreadBusinessSite — every product page, whatever it is called");
+{
+  clearRobotsCache();
+  resetPacing();
+  const words = " It keeps money safe for banks and explains how in plain words.".repeat(6);
+  const html = (body: string) => ({ body: `<html><head><title>T</title></head><body>${body}<main><p>${words}</p></main></body></html>` });
+  const web = fakeWeb({
+    "https://acme.co/": html(`<nav><a href="/blog.html">Blog</a><a href="/vault.html"><b>Acme</b> Vault</a><a href="/products">Products</a><a href="https://sentry.acme.co/">Sentry</a><a href="/privacy.html">Privacy</a><a href="/fr/vault">Coffre</a><a href="/app.dmg">Download</a><a href="https://other.example/">Partner</a><a href="/vault.html#price">Price</a><a href="/thin">Thin</a></nav>`),
+    "https://acme.co/vault.html": html(""),
+    "https://acme.co/products": html(`<a href="/products/relay">Relay</a><a href="/our-office">Office</a>`),
+    "https://acme.co/products/relay": html(""),
+    "https://sentry.acme.co/": html(""),
+    "https://acme.co/thin": { body: "<main>Soon.</main>" },
+  });
+  setWebFetcherForTests(web.fetcher);
+  const site = await readBusinessSite("https://www.acme.co/start");
+  expectEqual("the homepage first, then the pages that describe an offer, subdomains too", site.pages.map((p) => p.url), ["https://acme.co/", "https://acme.co/products", "https://acme.co/vault.html", "https://sentry.acme.co/", "https://acme.co/products/relay"]);
+  expect("never a blog, a policy, another language, a download or another site", !web.requested.some((u) => /blog|privacy|\/fr\/|dmg|other\.example/.test(u)), web.requested.join(" "));
+  expect("a page found inside an offer page is read only when it is an offer too", !web.requested.some((u) => u.includes("our-office")));
+  expectEqual("the menu's words are kept, one link per page", site.links.filter((l) => l.url.includes("vault")).map((l) => l.text), ["Acme Vault"]);
+  expect("a page too thin to read is still a link to a product", site.links.some((l) => l.text === "Thin") && !site.pages.some((p) => p.url.endsWith("/thin")));
+
+  const few = await readBusinessSite("acme.co", { maxPages: 2 });
+  expectEqual("no more pages than asked for", few.pages.length, 2);
+  expectEqual("a site that does not answer is empty, not an error", await readBusinessSite("down.example"), { pages: [], links: [] });
+  const named = await readBusinessPages("acme.co", ["https://acme.co/vault.html", "https://other.example/", "https://acme.co/missing", "not a url"]);
+  expectEqual("named pages: this site's only, and a missing one is skipped", named.map((p) => p.requested), ["https://acme.co/vault.html"]);
   setWebFetcherForTests(null);
 }
 

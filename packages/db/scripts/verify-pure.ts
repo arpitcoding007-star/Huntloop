@@ -1,3 +1,16 @@
+import {
+  MAX_DETAIL_TRIES,
+  businessStage,
+  byCategory,
+  emptyBusiness,
+  isLeased,
+  productFacts,
+  productLine,
+  productsFromMap,
+  readBusiness,
+  restartBusiness,
+  type Business,
+} from "../src/business.ts";
 /**
  * The three pure modules `0011`–`0019` needed, exercised without a database.
  *
@@ -1247,6 +1260,45 @@ console.log("\nstep conditions — a gate that stops follow-ups with no reason b
   const nobody = evaluateCondition(verified, { newestSignalAt: null, priority: null, recipientVerified: null }, now);
   expect("no address at all stops, said differently", !nobody.holds && nobody.reason.includes("no address"));
   expectEqual("each condition reads as one line", describeCondition(fresh), "Continue only if the company has a signal from the last 14 days");
+}
+
+// ── business.ts — what the company sells, as it is kept and read back ───────
+console.log("\nbusiness — one plain account of the company and everything it sells");
+{
+  const now = new Date("2026-12-28T10:00:00Z");
+  const mapped = [
+    { name: "Acme Key™", kind: "product" as const, category: "Keys", oneLine: "Keeps keys safe.", pages: ["https://acme.co/key"] },
+    { name: "ACME-KEY", kind: "product" as const, category: "Keys", oneLine: "The same thing again.", pages: [] },
+    { name: "Acme Audit", kind: "service" as const, category: "Checks", oneLine: "", pages: [] },
+  ];
+  const products = productsFromMap(mapped);
+  expectEqual("one product per name, however it is written", products.map((p) => p.id), ["acmekey", "acmeaudit"]);
+
+  const base: Business = { ...emptyBusiness(), overview: { summary: "Acme keeps keys.", sells: null, customers: null, problem: null, revenue: null, together: null }, products };
+  expectEqual("nothing read yet", businessStage(null), "none");
+  expectEqual("a list with products still to read", businessStage(base), "details");
+  const details = { about: "It splits a key.", problem: null, customers: "Banks", features: [], useCases: [], price: { text: "USD 100 a month", quote: "USD 100" }, availability: null, goodToKnow: [] };
+  const half: Business = { ...base, products: [{ ...products[0]!, details }, { ...products[1]!, tries: MAX_DETAIL_TRIES }] };
+  expectEqual("a product that cannot be read does not hold the list open", businessStage(half), "ready");
+  expectEqual("a list that failed twice waits for a person", businessStage({ ...emptyBusiness(), tries: 2 }), "failed");
+  expect("a lease in the future is held", isLeased({ ...base, leaseUntil: "2026-12-28T10:01:00Z" }, now));
+  expect("and an old one frees itself", !isLeased({ ...base, leaseUntil: "2026-12-28T09:59:00Z" }, now));
+
+  expectEqual("what is stored comes back whole", readBusiness({ business: half }), half);
+  expectEqual("a reading with no business has none", readBusiness({ findings: [] }), null);
+  expectEqual("a damaged one gives less, never a throw", readBusiness({ business: { overview: 4, products: [null, { id: "x" }, 7] } })?.products, []);
+  expectEqual("only web addresses become links", readBusiness({ business: { products: [{ id: "a", name: "A", pages: ["javascript:alert(1)", "https://acme.co"] }] } })?.products[0]?.pages, ["https://acme.co"]);
+
+  const corrected: Business = { ...half, products: [{ ...half.products[0]!, oneLine: "Our own words.", edited: true }, half.products[1]!], removed: ["acmeold"] };
+  const restarted = restartBusiness(corrected);
+  expectEqual("a new reading starts from what a person decided", [restarted.products.map((p) => p.id), restarted.removed, businessStage(restarted)], [["acmekey"], ["acmeold"], "none"]);
+  const again = productsFromMap([...mapped, { ...mapped[2]!, name: "Acme Old" }], restarted);
+  expectEqual("keeps the correction, and leaves out what was removed", again.map((p) => [p.id, p.oneLine]), [["acmekey", "Our own words."], ["acmeaudit", ""]]);
+
+  expectEqual("a product as one line for a prompt", productLine(half.products[0]!), "Acme Key™: Keeps keys safe. For: Banks. Price: USD 100 a month");
+  expect("one the site never explains says so", productLine(half.products[1]!).includes("not explained on the website"));
+  expect("a missing price is said, not left to be guessed", productFacts({ ...half.products[0]!, details: { ...details, price: null } }).includes("Price: not published on the website"));
+  expectEqual("groups stay in the order of their first product", byCategory([products[0]!, products[1]!, { ...products[0]!, id: "z" }]).map((g) => g.products.length), [2, 1]);
 }
 
 console.log(

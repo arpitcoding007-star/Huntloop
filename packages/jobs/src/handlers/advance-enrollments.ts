@@ -41,6 +41,7 @@ import { parseOrgProfile, senderGuidance, voiceGuidance, type SenderProfile } fr
 import { asGuidance, asReference, type Resolved } from "@huntloop/db/preferences";
 import { fillTemplate, readStepTemplate, versionFor, TEMPLATE_VARIABLES, type StepTemplate } from "@huntloop/db/message-template";
 import { resolveAiContext, type MemoryMode } from "@huntloop/db/ai-context";
+import { productLines } from "@huntloop/db/business";
 import { memoryHoldout } from "../experiments.ts";
 import { isSendableEmail, isVerifiedEmail } from "@huntloop/db/contact";
 import { evaluateCondition, readStepCondition } from "@huntloop/db/step-condition";
@@ -754,13 +755,13 @@ async function draftMessage(
       companyName,
       recipientName: input.recipient.name,
       recipientTitle: input.recipient.title,
-      weSell: product,
+      weSell: product.sells,
       angle: String(input.opportunity.outreach_angle ?? "").trim() || "No angle was recorded.",
       step: input.step.position,
       template: { subject: input.step.subject, body: input.step.body },
       evidence,
       guidance: guidance.lines,
-      reference: guidance.reference,
+      reference: [...product.lines, ...guidance.reference],
       competitors: competitors.list,
       origin: input.opportunity.origin === "exchange" ? "exchange" : input.opportunity.origin === "import" ? "import" : "engine",
     }, /* The writer renders its own guidance; the run records what it was given. */
@@ -950,13 +951,17 @@ async function loadCompetitors(
   return { list, evidence };
 }
 
-async function loadProduct(scope: OrgScope, productId: string | null): Promise<string> {
-  const query = scope.select("products", "description, name").is("deleted_at", null);
+/** What we sell, in a sentence, and each product as a line the writer may read but not cite. */
+async function loadProduct(scope: OrgScope, productId: string | null): Promise<{ sells: string; lines: string[] }> {
+  const query = scope.select("products", "description, name, research").is("deleted_at", null);
   const { data } = productId
     ? await query.eq("id", productId).maybeSingle()
     : await query.order("created_at", { ascending: true }).limit(1).maybeSingle();
 
-  return String(data?.description ?? data?.name ?? "").trim() || "(not recorded)";
+  return {
+    sells: String(data?.description ?? data?.name ?? "").trim() || "(not recorded)",
+    lines: productLines(data?.research, 12).map((l) => `One of our products. ${l}`),
+  };
 }
 
 /**

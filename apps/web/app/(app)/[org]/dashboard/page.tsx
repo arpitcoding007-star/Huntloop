@@ -545,7 +545,7 @@ export default async function DashboardPage({
             it can do now, and the way into the part that needs a company. */}
         {/* Redesign screens 18–24: research status, starting actions by
             objective, and milestones. Hides itself once every milestone is done. */}
-        <StartHub org={org} actions={hub.actions} milestones={hub.milestones} research={hub.research} />
+        <StartHub org={org} actions={hub.actions} milestones={hub.milestones} research={hub.research} business={hub.business} mayRead={mayHunt} />
 
         <ChangesCard org={org} changes={changes} window={changesWindow} now={now} />
 

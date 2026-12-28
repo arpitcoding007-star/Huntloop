@@ -53,6 +53,8 @@ and paying for it.
 | `explain_why_now` | Opus 5.5 | medium | |
 | `personalize_message` | Opus 5.5 | medium | The customer-visible artifact. A bad opener burns the prospect permanently |
 | `sales_agent` | Opus 5.5 | medium | |
+| `map_business` | Sonnet 5.5 | medium | Explains the customer's own business and lists everything it sells, from pages Huntloop has read. Names, numbers, prices and links are checked by code |
+| `describe_products` | Sonnet 5.5 | low | A few of those products in full, from their own pages, with the same checks |
 | `brief_turn` | Sonnet 5.5 | low | One question about one topic, checked by code, with a person waiting |
 | `extract_signals` | Haiku 5.5 | medium | Deterministic extraction into a normalised event |
 | `classify_reply` | Haiku 5.5 | low | Short input, fixed label set, high volume |

@@ -2,16 +2,20 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, ChevronDown, ChevronRight, ChevronUp, MoreHorizontal, X } from "lucide-react";
 import { AssistantIcon, Menu } from "@huntloop/ui";
+import type { BusinessOverview } from "@huntloop/db/business";
 
+import type { BusinessView } from "../../../../lib/data/business";
+import { BusinessCatalogue } from "../BusinessCatalogue";
 import type { ResearchState, StartAction, StartMilestone } from "../../../../lib/data/start-hub";
 
 /**
  * Home's first-run block and Onboarding Hub (redesign, screens 18–24).
  *
- * Three parts, each from real data: what Huntloop understood from the
- * website (or that it is still reading it), starting actions in the order of
+ * Four parts, each from real data: what Huntloop understood from the
+ * website (or that it is still reading it), everything the company sells, starting actions in the order of
  * the objectives picked at sign-up, and milestones from `org_activation`.
  * Collapsing or dismissing is remembered on this device; it hides the hub,
  * never a feature, and every action here is also in the sidebar.
@@ -25,11 +29,15 @@ export function StartHub({
   actions,
   milestones,
   research,
+  business,
+  mayRead,
 }: {
   org: string;
   actions: StartAction[];
   milestones: StartMilestone[];
   research: ResearchState;
+  business: BusinessView;
+  mayRead: boolean;
 }) {
   const key = `hl:hub:${org}`;
   const [state, setState] = useState<"open" | "collapsed" | "dismissed" | null>(null);
@@ -51,6 +59,19 @@ export function StartHub({
       /* not remembered */
     }
   };
+
+  /* The first reading runs in the background after sign-up. Look for it, so
+     the page fills in by itself; the loader stops saying "reading" after ten
+     minutes, and with it this stops. */
+  const router = useRouter();
+  const waiting = research.kind === "reading";
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") router.refresh();
+    }, 8_000);
+    return () => clearInterval(timer);
+  }, [waiting, router]);
 
   const done = milestones.filter((m) => m.done).length;
   const allDone = milestones.length > 0 && done === milestones.length;
@@ -123,8 +144,8 @@ export function StartHub({
               </p>
               {research.kind === "reading" && (
                 <p className="mt-1 text-ui text-fg-secondary" role="status">
-                  Reading {research.site ?? "your website"} in the background. You can start below; this fills in when it&rsquo;s done
-                  (usually about a minute, then refresh).
+                  Reading {research.site ?? "your website"} in the background. You can start below. This fills in by
+                  itself, usually in about a minute.
                 </p>
               )}
               {research.kind === "not_read" && (
@@ -147,11 +168,15 @@ export function StartHub({
               )}
               {research.kind === "understood" && (
                 <>
-                  <p className="mt-1 text-ui text-fg">
-                    <span className="font-medium">{research.name}</span>
-                    {research.description ? `: ${research.description}` : ""}
-                  </p>
-                  {research.points.length > 0 && (
+                  {research.overview ? (
+                    <Understood overview={research.overview} />
+                  ) : (
+                    <p className="mt-1 text-ui text-fg">
+                      <span className="font-medium">{research.name}</span>
+                      {research.description ? `: ${research.description}` : ""}
+                    </p>
+                  )}
+                  {!research.overview && research.points.length > 0 && (
                     <ul className="mt-1 list-disc pl-5 text-caption text-fg-secondary">
                       {research.points.map((p) => (
                         <li key={p}>{p}</li>
@@ -168,6 +193,8 @@ export function StartHub({
               )}
             </div>
           )}
+
+          {research.kind === "understood" && <BusinessCatalogue org={org} view={business} mayRead={mayRead} />}
 
           {actions.length > 0 && (
             <div>
@@ -229,6 +256,31 @@ export function StartHub({
         </div>
       )}
     </section>
+  );
+}
+
+/** The business in plain words, then the four things worth knowing about it. */
+function Understood({ overview }: { overview: BusinessOverview }) {
+  const facts = [
+    ["Who buys", overview.customers],
+    ["The problem they have", overview.problem],
+    ["How the money comes in", overview.revenue],
+    ["How it fits together", overview.together],
+  ].filter((f): f is [string, string] => Boolean(f[1]));
+  return (
+    <>
+      <p className="mt-1 max-w-4xl text-ui leading-prose text-fg">{overview.summary}</p>
+      {facts.length > 0 && (
+        <dl className="mt-3 grid gap-x-8 gap-y-3 @3xl:grid-cols-2">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-caption font-medium text-fg">{label}</dt>
+              <dd className="mt-0.5 text-caption leading-prose text-fg-secondary">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </>
   );
 }
 

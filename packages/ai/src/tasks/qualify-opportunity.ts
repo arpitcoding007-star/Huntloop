@@ -417,11 +417,12 @@ export function briefColumns(brief: QualificationBrief | undefined): Record<stri
 /** The offer, only the parts that are on file: an empty heading invites a guess. */
 function offerLines(offer: IcpSummary["offer"]): string[] {
   if (!offer) return [];
-  const bullets = (label: string, values: string[]) =>
-    values.length ? ["", `${label}:`, ...values.slice(0, 8).map((v) => `  - ${v}`)] : [];
+  const bullets = (label: string, values: string[], limit = 8) =>
+    values.length ? ["", `${label}:`, ...values.slice(0, limit).map((v) => `  - ${v}`)] : [];
   return [
     ...(offer.audience ? [`Who it is for: ${offer.audience}`] : []),
     ...(offer.positioning ? [`How it differs: ${offer.positioning}`] : []),
+    ...bullets("Every product and service (say which one fits, by name)", offer.products ?? [], 24),
     ...bullets("Why customers buy", offer.valueProps),
     ...bullets("Proof the seller can point to", offer.proofPoints),
   ];

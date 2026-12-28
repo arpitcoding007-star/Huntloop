@@ -1,0 +1,221 @@
+import "server-only";
+import {
+  describeProducts,
+  isAiConfigured,
+  mapBusiness,
+  MAX_PRODUCTS_PER_CALL,
+  withAiDeadline,
+  type DescribedProduct,
+  type MappedBusiness,
+} from "@huntloop/ai";
+import {
+  businessStage,
+  emptyBusiness,
+  isLeased,
+  pendingProducts,
+  productsFromMap,
+  READING_LEASE_MS,
+  type Business,
+  type BusinessStage,
+} from "@huntloop/db/business";
+import { canonicalizeDomain } from "@huntloop/db/identity";
+import { providerRenderer, readBusinessPages, readBusinessSite } from "@huntloop/jobs";
+import { businessRow, changeBusiness, type BusinessRow } from "../data/business";
+import { canSpend, currentViewer } from "../data/membership";
+import { projectIdForOrg } from "../data/projects";
+import { resolveDataSource } from "../data/source";
+import { budgetRefusal, withinAiBudget } from "./budget";
+import { runForScreen } from "./intake";
+
+/**
+ * Understanding the customer's own business, one step per request.
+ *
+ * A step is one of two things: read the site and list what it sells, or read
+ * a few products' own pages and describe them. The screen asks for the next
+ * step until none is left, so a site with fifteen products never has to fit
+ * in one function, and a reading that was cut off carries on from there.
+ */
+
+/** Products read in one step: three calls side by side. */
+const PER_CALL = Math.min(3, MAX_PRODUCTS_PER_CALL);
+const CALLS = 3;
+const PAGES_PER_PRODUCT = 2;
+const UNREACHABLE = "Huntloop could not finish reading your products just now.";
+const REFUSED = "The model declined to read this website.";
+
+export type StepResult =
+  | { ok: true; stage: BusinessStage; busy: boolean }
+  | { ok: false; error: string };
+
+export async function readNextStep(orgSlug: string, options: { again?: boolean; deadline: number }): Promise<StepResult> {
+  const viewer = await currentViewer(orgSlug);
+  if (!viewer || viewer.kind !== "member" || !canSpend(viewer)) return { ok: false, error: "Your role is read-only, so it cannot read the website." };
+  if (!isAiConfigured()) return { ok: false, error: "AI isn't switched on yet, so Huntloop can't read the products." };
+  const { db } = await resolveDataSource();
+  if (!db) return { ok: false, error: "This deployment has no database connected." };
+  const { orgId } = viewer;
+  /* Asked before anything is claimed, so a used-up month is not a failed reading. */
+  const allowance = await withinAiBudget(db, orgId);
+  if (!allowance.allowed) return budgetRefusal(allowance);
+  const projectId = await projectIdForOrg(db, orgId);
+
+  /* Two tabs open on Home ask at once: one reads, the other waits. */
+  const now = new Date();
+  let busy = false;
+  const claim = await changeBusiness(db, orgId, projectId, (row) => {
+    const before = row.business ?? emptyBusiness();
+    const current = options.again && !isLeased(before, now) ? withFreshTries(before) : before;
+    busy = isLeased(before, now);
+    const stage = businessStage(current);
+    if (busy || stage === "ready" || stage === "failed") return null;
+    return {
+      business: {
+        ...current,
+        leaseUntil: new Date(now.getTime() + READING_LEASE_MS).toISOString(),
+        error: null,
+        /* Counted when it starts, so a run the platform killed counts too. */
+        tries: stage === "none" ? current.tries + 1 : current.tries,
+      },
+    };
+  });
+  if (!claim.ok) {
+    if (claim.reason === "gone") return { ok: false, error: "Connect your website first." };
+    if (claim.reason === "error") return { ok: false, error: `The reading could not be saved: ${claim.error}` };
+    if (claim.reason === "busy" || busy) return { ok: true, stage: "none", busy: true };
+    const row = await businessRow(db, orgId, projectId);
+    return { ok: true, stage: businessStage(row?.business ?? null), busy: false };
+  }
+
+  const { row, business } = claim;
+  /** Writes only onto the reading that was claimed: a newer one starts over. */
+  const save = (change: (b: Business, row: BusinessRow) => { business: Business; columns?: Record<string, unknown> }) =>
+    changeBusiness(db, orgId, projectId, (latest) =>
+      latest.id !== row.id || latest.researchedAt !== row.researchedAt || !latest.business ? null : change(latest.business, latest),
+    );
+
+  try {
+    const outcome = await withAiDeadline(options.deadline, () =>
+      business.overview ? describeStep(orgSlug, orgId, row, business) : mapStep(orgSlug, orgId, row),
+    );
+    if (!outcome.ok) {
+      await save((b) => ({ business: { ...b, leaseUntil: null, error: outcome.error, tries: outcome.counts ? b.tries : Math.max(0, b.tries - 1) } }));
+      return { ok: false, error: outcome.error };
+    }
+    const saved = await save(outcome.apply);
+    if (!saved.ok) {
+      if (saved.reason === "error") return { ok: false, error: `The reading could not be saved: ${saved.error}` };
+      return { ok: true, stage: "none", busy: true };
+    }
+    return { ok: true, stage: businessStage(saved.business), busy: false };
+  } catch (error) {
+    console.error(`readNextStep(${orgSlug}): ${error instanceof Error ? error.message : String(error)}`);
+    await save((b) => ({ business: { ...b, leaseUntil: null, error: UNREACHABLE } }));
+    return { ok: false, error: UNREACHABLE };
+  }
+}
+
+function withFreshTries(b: Business): Business {
+  return { ...b, tries: 0, products: b.products.map((p) => (p.details || p.edited ? p : { ...p, tries: 0 })) };
+}
+
+type Step =
+  | { ok: true; apply: (b: Business, row: BusinessRow) => { business: Business; columns?: Record<string, unknown> } }
+  /** `counts`: it was tried and failed, rather than refused before it started. */
+  | { ok: false; error: string; counts: boolean };
+
+const readOptions = (orgId: string) => ({ render: providerRenderer({ orgId, entity: null }) });
+
+async function mapStep(orgSlug: string, orgId: string, row: BusinessRow): Promise<Step> {
+  const domain = canonicalizeDomain(row.website);
+  if (!domain) return { ok: false, error: "That website address can't be read.", counts: true };
+  const site = await readBusinessSite(domain, readOptions(orgId));
+  const run = await runForScreen(
+    orgSlug,
+    "map_business",
+    mapBusiness,
+    { companyName: row.companyName, url: row.website, pages: site.pages, links: site.links },
+    REFUSED,
+    false,
+    UNREACHABLE,
+  );
+  if (!run.ok) return { ok: false, error: run.error, counts: run.kind !== "rate_limited" };
+  if (!run.live) return { ok: false, error: UNREACHABLE, counts: false };
+  return { ok: true, apply: (b, latest) => ({ business: withMap(b, run.output, new Date()), columns: plainColumns(latest, run.output) }) };
+}
+
+export function withMap(b: Business, map: MappedBusiness, now: Date): Business {
+  return { ...b, overview: map.overview, products: productsFromMap(map.products, b), readAt: now.toISOString(), leaseUntil: null, error: null };
+}
+
+/**
+ * The product's own sentence and reason to buy, in the plain version, where
+ * they are still exactly what the first reading wrote. Anything a person has
+ * touched stays as they left it.
+ */
+export function plainColumns(row: Pick<BusinessRow, "description" | "valueProps" | "research">, map: MappedBusiness): Record<string, unknown> {
+  const findings = Array.isArray(row.research.findings) ? (row.research.findings as Record<string, unknown>[]) : [];
+  const first = (field: string) => {
+    const f = findings.find((x) => x?.field === field && x.kind !== "unknown");
+    return typeof f?.value === "string" ? f.value.trim() : "";
+  };
+  const columns: Record<string, unknown> = {};
+  if (map.overview.sells && (row.description ?? "") === first("sells")) columns.description = map.overview.sells;
+  const problem = first("problem");
+  if (map.overview.problem && JSON.stringify(row.valueProps) === JSON.stringify(problem ? [problem] : [])) columns.value_props = [map.overview.problem];
+  return columns;
+}
+
+async function describeStep(orgSlug: string, orgId: string, row: BusinessRow, business: Business): Promise<Step> {
+  const domain = canonicalizeDomain(row.website) ?? "";
+  const batch = pendingProducts(business).slice(0, PER_CALL * CALLS);
+  const pagesOf = (p: { pages: string[] }) => (p.pages.length ? p.pages.slice(0, PAGES_PER_PRODUCT) : [`https://${domain}/`]);
+  const pages = await readBusinessPages(domain, batch.flatMap(pagesOf), { ...readOptions(orgId), budgetMs: 16_000 });
+
+  const groups = Array.from({ length: Math.ceil(batch.length / PER_CALL) }, (_, i) => batch.slice(i * PER_CALL, (i + 1) * PER_CALL));
+  const runs = await Promise.all(
+    groups.map((group) => {
+      const wanted = new Set(group.flatMap(pagesOf));
+      return runForScreen(
+        orgSlug,
+        "describe_products",
+        describeProducts,
+        {
+          companyName: row.companyName,
+          url: row.website,
+          summary: business.overview?.summary ?? "",
+          products: group.map((p) => ({ name: p.name, oneLine: p.oneLine, pages: pagesOf(p) })),
+          pages: pages.filter((p) => wanted.has(p.requested)),
+        },
+        REFUSED,
+        false,
+        UNREACHABLE,
+      );
+    }),
+  );
+
+  const described = runs.flatMap((r) => (r.ok && r.live ? r.output : []));
+  /* Refused by a limit before it ran: not the product's fault, so not a try. */
+  const tried = new Set(groups.flatMap((g, i) => (runs[i]!.ok || (runs[i] as { kind?: string }).kind !== "rate_limited" ? g.map((p) => p.id) : [])));
+  const refused = runs.find((r) => !r.ok);
+  if (!described.length && refused && !refused.ok) {
+    return tried.size
+      ? { ok: true, apply: (b) => ({ business: { ...withDescribed(b, [], tried), error: refused.error } }) }
+      : { ok: false, error: refused.error, counts: false };
+  }
+  return { ok: true, apply: (b) => ({ business: withDescribed(b, described, tried) }) };
+}
+
+/** A product somebody corrected while it was being read keeps their words. */
+export function withDescribed(b: Business, described: readonly DescribedProduct[], tried: ReadonlySet<string>): Business {
+  const byName = new Map(described.map((d) => [d.name, d]));
+  return {
+    ...b,
+    leaseUntil: null,
+    error: null,
+    products: b.products.map((p) => {
+      if (p.edited || !tried.has(p.id)) return p;
+      const d = byName.get(p.name);
+      return { ...p, tries: p.tries + 1, ...(d ? { oneLine: d.oneLine, details: d.details } : {}) };
+    }),
+  };
+}

@@ -34,6 +34,7 @@ import { inferPreferences } from "../src/tasks/infer-preferences.ts";
 import { classifyIntake } from "../src/tasks/intake-classify.ts";
 import { explainMatch, requirementFit, type ExplainMatchInput } from "../src/tasks/explain-match.ts";
 import { DeclaredDataRefused, personalizeMessage as personalizeForGuard } from "../src/tasks/personalize-message.ts";
+import { describeProducts, keepSupported, mapBusiness, nameWasRead, readText, type DescribeProductsInput, type MapBusinessInput } from "../src/tasks/map-business.ts";
 import { numberInQuote, readSupplyPage } from "../src/tasks/read-supply-page.ts";
 import { intakeTurn, type IntakeTurnInput } from "../src/tasks/intake-turn.ts";
 import { completeness, mergeTurn, nextKeys, MAX_INTAKE_TURNS, type IntakeAttribute } from "../src/intake.ts";
@@ -2940,6 +2941,83 @@ console.log("\nmemory (0089) — what a run remembers, in the prompt and on the 
   expectEqual("an empty block renders nothing", renderMemory({ mode: "workspace", ids: [], block: { guidance: [], reference: [] } }), "");
 }
 
+console.log("\nmap_business — the whole company explained, and nothing on the list that was not read");
+{
+  const page = (url: string, markdown: string) => ({ url, kind: "page", title: null, markdown });
+  const input: MapBusinessInput = {
+    companyName: "Acme",
+    url: "acme.co",
+    pages: [
+      page("https://acme.co/", "Acme settles payments for banks. Acme Vault™ keeps keys safe. More than 250,000 payments a second."),
+      page("https://acme.co/vault", "Acme Vault costs **USD 100** a month. Reports come with every plan."),
+      page("https://elsewhere.example/", "Another company's page."),
+    ],
+    links: [
+      { url: "https://acme.co/vault", text: "Vault" },
+      { url: "https://acme.co/sentry", text: "Acme Sentry" },
+    ],
+  };
+  const overview = { summary: "Acme moves money for banks. It handles 250000 payments a second. It serves 900 banks.", sells: "Payments for banks.", customers: "Banks", problem: null, revenue: "The pages do not say how.", together: null };
+  const product = (over: Record<string, unknown>) => ({ name: "Acme Vault", kind: "product", category: "Safekeeping", oneLine: "Keeps keys safe for banks.", partOf: null, pages: ["https://www.acme.co/vault/"], ...over });
+  const run = async (products: unknown[]) => {
+    const { client, seen } = scriptedClient({ overview, products });
+    const { output } = await runTask(mapBusiness, input, ctx(client, spyRecorder().recorder));
+    return { output, seen };
+  };
+
+  const { output, seen } = await run([
+    product({}),
+    product({ name: "Acme Sentry", oneLine: null, pages: [] }),
+    product({ name: "Acme Reports", oneLine: "Shows what was paid.", partOf: "Acme Vault" }),
+    product({ name: "Acme Moonbase", oneLine: "Sounds likely, was never read." }),
+    product({ name: "Acme Payments", oneLine: "Serves 900 banks.", pages: ["https://evil.example/x"] }),
+  ]);
+  expectEqual("a number nobody read takes its sentence with it, however it is written", output.overview.summary, "Acme moves money for banks. It handles 250000 payments a second.");
+  expectEqual("a sentence about the pages is not about the business", output.overview.revenue, null);
+  expectEqual("an invented product is dropped and a part is folded into its product", output.products.map((p) => p.name), ["Acme Vault", "Acme Sentry", "Acme Payments"]);
+  expectEqual("one that is only named in the menu is still listed", output.products[1]!.oneLine, "");
+  expectEqual("links are the site's own, as they were read", [output.products[0]!.pages, output.products[2]!.pages], [["https://acme.co/vault"], []]);
+  expectEqual("an unread number leaves the sentence empty, not wrong", output.products[2]!.oneLine, "");
+  expect("pages off the company's site are never sent", !seen[0]!.userContent.includes("Another company"));
+  expectEqual("with pages supplied the model gets no web tool", seen[0]!.fetchDomains, undefined);
+
+  const own = await run([product({}), product({ name: "Acme Sentry", oneLine: "Watches payments.", partOf: "Acme Vault", pages: ["https://acme.co/sentry"] })]);
+  expectEqual("a part with a page of its own stays on the list", own.output.products.length, 2);
+
+  const blind = scriptedClient({ overview: { ...overview, summary: "Acme moves money for banks." }, products: [product({})] }, [{ url: "https://acme.co/vault", text: "Acme Vault keeps keys." }]);
+  const read = await runTask(mapBusiness, { ...input, pages: [], links: [] }, ctx(blind.client, spyRecorder().recorder));
+  expectEqual("a site Huntloop could not read is read by the model, on that domain only", blind.seen[0]!.fetchDomains, ["acme.co", "www.acme.co"]);
+  expectEqual("and checked against what it fetched", read.output.products.map((p) => p.pages), [["https://acme.co/vault"]]);
+
+  await expectThrows("an answer that explains nothing fails", async () => {
+    const empty = scriptedClient({ overview: { ...overview, summary: " " }, products: [] });
+    await runTask(mapBusiness, input, ctx(empty.client, spyRecorder().recorder));
+  }, /did not explain/);
+
+  const text = readText(["Prices from 1,000 to 24 000 USD. Layer 1."]);
+  expectEqual("a small count is the writer's own", keepSupported("It works in 3 steps.", text), "It works in 3 steps.");
+  expectEqual("a small price is a claim", keepSupported("It costs $3.", text), "");
+  expectEqual("numbers match whatever separates their thousands", keepSupported("From 1000 to 24,000 USD.", text), "From 1000 to 24,000 USD.");
+  expect("a name is read whole or by its words", nameWasRead("Layer Prices", text) && !nameWasRead("Layer Zero", text));
+
+  console.log("\ndescribe_products — each product in full, with a price only where the page has one");
+  const ask: DescribeProductsInput = {
+    companyName: "Acme",
+    url: "acme.co",
+    summary: "Acme moves money for banks.",
+    products: [{ name: "Acme Vault", oneLine: "Keeps keys safe.", pages: ["https://acme.co/vault"] }, { name: "Acme Sentry", oneLine: "", pages: [] }],
+    pages: input.pages,
+  };
+  const full = (over: Record<string, unknown>) => ({ name: "Acme Vault", oneLine: "Keeps a bank's keys safe.", about: "A key is split. No one holds all of it.", problem: null, customers: "Banks", features: [{ name: "Split keys", meaning: "No one holds a whole key." }, { name: "Fast", meaning: "Signs in 9 seconds." }], useCases: ["Pay a supplier.", "Pay a supplier."], price: { text: "USD 100 a month.", quote: "costs USD 100 a month" }, availability: null, goodToKnow: [], ...over });
+  const describe = async (products: unknown[]) => (await runTask(describeProducts, ask, ctx(scriptedClient({ products }).client, spyRecorder().recorder))).output;
+  const [vault] = await describe([full({})]);
+  expectEqual("a price quoted from the page is kept, through its bold type", vault!.details.price?.text, "USD 100 a month.");
+  expectEqual("a feature with an unread number is dropped", vault!.details.features.map((f) => f.name), ["Split keys"]);
+  expectEqual("the same use is said once", vault!.details.useCases, ["Pay a supplier."]);
+  expectEqual("a price the page does not say is no price", (await describe([full({ price: { text: "USD 100 a month.", quote: "only USD 100 today" } })]))[0]!.details.price, null);
+  expectEqual("a product nothing was said about is left out, not failed", await describe([full({ name: "Acme Sentry", about: "It is not described." })]), []);
+}
+
 console.log("\nAI-101 — what reaches the API carries no keyword structured outputs rejects");
 {
   const REJECTED = new Set(["minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minLength", "maxLength", "maxItems", "uniqueItems", "pattern", "minProperties", "maxProperties"]);
@@ -2979,7 +3057,7 @@ console.log("\nAI-101 — what reaches the API carries no keyword structured out
 console.log("\nAI-107 — every task leaves room for thinking, which shares max_tokens with the answer");
 {
   const FLOOR = 2_000;
-  const tasks = [researchCompany, inferPreferences, classifyIntake, explainMatch, intakeTurn, explainWhyNow, salesAgent, workspaceAssistant, explainPerformance, summarizeCompetitor, draftScoringRules, draftIcp];
+  const tasks = [mapBusiness, describeProducts, researchCompany, inferPreferences, classifyIntake, explainMatch, intakeTurn, explainWhyNow, salesAgent, workspaceAssistant, explainPerformance, summarizeCompetitor, draftScoringRules, draftIcp];
   const low = tasks.filter((t) => t.maxTokens < FLOOR).map((t) => `${t.name}=${t.maxTokens}`);
   expect(`no task on a thinking model asks for fewer than ${FLOOR} tokens`, low.length === 0, low.join(", "));
 }

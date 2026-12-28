@@ -82,6 +82,8 @@ export interface IcpOffer {
   valueProps: string[];
   positioning: string | null;
   proofPoints: string[];
+  /** Each product as one line (`productLine`), when the website was read for them. */
+  products?: string[];
 }
 
 export interface SourceRecommendation {

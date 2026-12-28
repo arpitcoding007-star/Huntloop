@@ -1171,6 +1171,74 @@ test("a person makes a list, adds someone from their page, takes them off and de
   await clean("people lists");
 });
 
+test("Home explains the business and lists what it sells, and a correction outlives a new reading", async ({ page, context }) => {
+  const boss = await person("catalogue");
+  const slug = `catalogue-${stamp}`;
+  const org = await workspace(boss, slug);
+  await signIn(context, boss);
+  /* A reading as sign-up leaves it. The site does not exist, so nothing leaves this machine. */
+  const research = {
+    url: `https://catalogue-${stamp}.test/`, canonicalDomain: `catalogue-${stamp}.test`, companyName: "Catalogue Co", origin: "website",
+    findings: [{ field: "sells", label: "What you sell", kind: "fact", value: "The site describes itself as rotas.", sourceUrl: `https://catalogue-${stamp}.test/`, confidence: "high" }],
+  };
+  const [project] = await sql<{ id: string }>(`select id from projects where org_id = $1 limit 1`, [org]);
+  const main = page.getByRole("main");
+
+  /* Just signed up: Home is open while the first reading is still running. */
+  await sql(`update organizations set primary_domain = $2 where id = $1`, [org, research.canonicalDomain]);
+  await sql(`insert into ai_runs (org_id, task, model, prompt_version, status) values ($1, 'research_company', 'synthetic', 'v', 'started')`, [org]);
+  await page.goto(`/${slug}/dashboard`);
+  await expect(main.getByText("This fills in by itself", { exact: false })).toBeVisible();
+  await sql(
+    `insert into products (org_id, project_id, name, website, description, value_props, research, researched_at, research_is_live) values ($1, $2, 'Catalogue Co', $3, 'The site describes itself as rotas.', '[]', $4::jsonb, now(), true)`,
+    [org, project?.id ?? null, research.url, JSON.stringify(research)],
+  );
+  type Stored = { description: string; business: { overview: { summary: string } | null; leaseUntil: string | null; removed: string[]; products: { id: string; tries: number; edited: boolean; details: unknown }[] } };
+  const stored = async () => (await sql<Stored>(`select description, research->'business' as business from products where org_id = $1`, [org]))[0]!;
+
+  /* It lands, and Home shows it, then lists the products, without a reload. */
+  await expect(main.getByText("Here's what I understood")).toBeVisible({ timeout: 25_000 });
+  await expect(main.getByText("Synthetic answer").first()).toBeVisible();
+  await expect(main.getByText("No products or services are named on your website.")).toBeVisible();
+  expect(await stored()).toMatchObject({ description: "Synthetic answer", business: { leaseUntil: null, products: [] } });
+
+  /* Added by a person, then corrected. */
+  await page.goto(`/${slug}/assistant/knowledge`);
+  await page.waitForLoadState("networkidle");
+  await main.getByRole("button", { name: "Add one" }).click();
+  await main.getByLabel("Name", { exact: false }).first().fill("Rota Desk");
+  await main.getByLabel("What it does, in one sentence").fill("Plans shifts for clinics.");
+  await main.getByLabel("Price").fill("USD 20 a month");
+  await main.getByRole("button", { name: "Save", exact: true }).click();
+  const row = main.getByRole("button", { name: /^Rota Desk/ });
+  await expect(row).toBeVisible();
+  await row.click();
+  await expect(main.getByText("USD 20 a month")).toBeVisible();
+  await main.getByRole("button", { name: "Correct it" }).click();
+  await main.getByLabel("Who it is for").fill("Clinic managers");
+  await main.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(main.getByText("Clinic managers")).toBeVisible();
+
+  /* One product whose pages say nothing: tried twice, then the list is finished. */
+  await sql(
+    `update products set research = jsonb_set(research, '{business,products}', (research->'business'->'products') || $2::jsonb) where org_id = $1`,
+    [org, JSON.stringify([{ id: "quietone", name: "Quiet One", kind: "product", category: "Rotas", oneLine: "", pages: [], details: null, tries: 0, edited: false }])],
+  );
+  await page.goto(`/${slug}/dashboard`);
+  await expect(main.getByRole("button", { name: /^Quiet One.*not explained there/ })).toBeVisible({ timeout: 40_000 });
+  expect((await stored()).business.products.find((p) => p.id === "quietone")).toMatchObject({ tries: 2, details: null });
+
+  /* Removed stays removed, and a new reading of the site keeps the correction. */
+  await page.goto(`/${slug}/assistant/knowledge`);
+  await page.waitForLoadState("networkidle");
+  await main.getByRole("button", { name: /^Quiet One/ }).click();
+  await main.getByRole("button", { name: "Remove Quiet One" }).click();
+  await main.getByRole("button", { name: /^(Remove|Remove Quiet One)$/ }).last().click();
+  await expect(main.getByRole("button", { name: /^Quiet One/ })).toHaveCount(0);
+  expect((await stored()).business.removed).toEqual(["quietone"]);
+  await clean("the product list");
+});
+
 test("the brief is saved to the project, steers its matches, and learns from how a meeting went", async ({ page, context }) => {
   const boss = await person("brief");
   const slug = `brief-${stamp}`;

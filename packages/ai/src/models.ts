@@ -53,6 +53,8 @@ export type TaskName =
   | "intake_classify"
   | "intake_turn"
   | "brief_turn"
+  | "map_business"
+  | "describe_products"
   | "explain_match"
   | "read_supply_page";
 
@@ -124,6 +126,12 @@ export const ROUTES: Record<TaskName, Route> = {
   /* The project brief's conversation: the same job as `intake_turn` about the
      person's own business, and as latency-bound. */
   brief_turn: { model: MODELS.sonnet, effort: "low" },
+  /* The customer's own business, explained and listed, then each product in
+     full. Rewriting pages Huntloop has already read, with names, numbers and
+     prices checked by code afterwards, so mid-tier work; and somebody is
+     looking at the screen while it runs, inside a 60-second function. */
+  map_business: { model: MODELS.sonnet, effort: "medium" },
+  describe_products: { model: MODELS.sonnet, effort: "low" },
   /* Exchange matching (DN-44): judge up to twenty candidates' published
      evidence against the buyer's must-haves, citing from a closed set, and
      write one reason each. Reading comprehension over short texts; the
@@ -192,6 +200,8 @@ const LEAN_ROUTES: Partial<Record<TaskName, Route>> = {
   brief_turn: { model: MODELS.haiku, effort: "low" },
   explain_match: { model: MODELS.haiku, effort: "medium" },
   read_supply_page: { model: MODELS.haiku, effort: "medium" },
+  map_business: { model: MODELS.sonnet, effort: "low" },
+  describe_products: { model: MODELS.sonnet, effort: "low" },
   personalize_message: { model: MODELS.sonnet, effort: "low" },
   draft_icp: { model: MODELS.sonnet, effort: "medium" },
   draft_scoring_rules: { model: MODELS.sonnet, effort: "medium" },

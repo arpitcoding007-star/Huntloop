@@ -114,6 +114,7 @@ export {
   type RenderResult,
   type Renderer,
 } from "./web/render.ts";
+export { readBusinessPages, readBusinessSite, type BusinessLink, type BusinessPage, type BusinessSite } from "./web/business.ts";
 export { databaseSiteCache } from "./web/site-cache.ts";
 /* The site reader for research started outside the queue (onboarding, public research). */
 export { researchPagesFor, researchReadsSite } from "./handlers/research-company.ts";

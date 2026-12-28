@@ -43,6 +43,7 @@
  * being wrong is not evidence about the model.
  */
 import { must, mustSave, optional, ReadFailed, trySave } from "@huntloop/db/read";
+import { productLines } from "@huntloop/db/business";
 import { briefColumns, isMissingColumn, qualifyOpportunity, type ObservedEvidence } from "@huntloop/ai";
 import {
   applyRules,
@@ -533,7 +534,7 @@ async function loadIcp(
     .select(
       "icps",
       "id, name, current_version_id, project_id, product_id, criteria, negative_criteria, " +
-        "products(description, value_props, audience, positioning, proof_points)",
+        "products(description, value_props, audience, positioning, proof_points, research)",
     )
     .is("deleted_at", null);
 
@@ -565,6 +566,7 @@ async function loadIcp(
               valueProps: strings(product.value_props),
               positioning: text(product.positioning),
               proofPoints: strings(product.proof_points),
+              products: productLines(product.research),
             },
           }
         : {}),

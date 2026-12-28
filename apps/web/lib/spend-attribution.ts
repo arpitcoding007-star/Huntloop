@@ -34,6 +34,8 @@ const TASK_FEATURE: Record<string, Feature> = {
   draft_icp: "Onboarding",
   draft_scoring_rules: "Onboarding",
   brief_turn: "Onboarding",
+  map_business: "Onboarding",
+  describe_products: "Onboarding",
   recommend_sources: "Discovery",
   extract_signals: "Discovery",
   read_supply_page: "Discovery",
