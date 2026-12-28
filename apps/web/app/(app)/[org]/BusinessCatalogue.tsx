@@ -9,7 +9,7 @@ import type { BusinessView } from "../../../lib/data/business";
 import { removeBusinessProductAction, saveBusinessProductAction } from "./assistant/knowledge/business-actions";
 
 /**
- * Everything the company sells, in plain words: one row each, opening to all
+ * Everything the company sells, explained: one row each, opening to all
  * that is known about it. On Home under Getting started, and on Business
  * knowledge, where it can also be corrected.
  *
@@ -119,10 +119,12 @@ export function BusinessCatalogue({
       <p className="mt-0.5 text-caption text-fg-muted" role="status">
         {reading && products.length === 0
           ? `Reading ${site ?? "your website"} to find everything you sell. This takes about a minute, and you can carry on meanwhile.`
+          : reading && stage === "none"
+            ? `Reading ${site ?? "your website"} again to understand it better. What you see stays until that is done.`
           : reading && waiting > 0
             ? `Reading each one in full: ${known} of ${products.length} done.`
             : products.length > 0
-              ? `Everything found on ${site ?? "your website"}, explained simply. Open one to see all of it.`
+              ? `Everything found on ${site ?? "your website"}, with how each one works and who it is for. Open one to see all of it.`
               : !problem && stage === "ready"
                 ? "No products or services are named on your website."
                 : !problem && !mayRead
@@ -199,8 +201,11 @@ function ProductPanel({ org, product, unread, mayEdit }: { org: string; product:
         <>
           {d.about !== product.oneLine && <p className="max-w-3xl text-ui leading-prose text-fg">{d.about}</p>}
           <dl className="grid gap-x-8 gap-y-4 @3xl:grid-cols-2">
+            <Fact label="How it works" wide={!d.different}>{d.howItWorks}</Fact>
+            <Fact label="What sets it apart">{d.different}</Fact>
             <Fact label="Who it is for">{d.customers}</Fact>
             <Fact label="The problem it solves">{d.problem}</Fact>
+            <Fact label="Its place in the range" wide>{d.fits}</Fact>
             <Fact label="Price" wide={!d.availability}>{d.price?.text ?? "Not published on your website."}</Fact>
             <Fact label="Can it be used today?">{d.availability}</Fact>
             {d.features.length > 0 && (
@@ -296,6 +301,8 @@ function ProductForm({ org, product, onDone }: { org: string; product?: Business
     category: product?.category ?? "",
     oneLine: product?.oneLine ?? "",
     about: d?.about ?? "",
+    howItWorks: d?.howItWorks ?? "",
+    different: d?.different ?? "",
     customers: d?.customers ?? "",
     price: d?.price?.text ?? "",
   });
@@ -328,9 +335,17 @@ function ProductForm({ org, product, onDone }: { org: string; product?: Business
       <Field label="What it does, in one sentence" required error={errors.oneLine}>
         {(a) => <Input {...a} value={v.oneLine} maxLength={300} onChange={set("oneLine")} disabled={pending} />}
       </Field>
-      <Field label="How it works" error={errors.about}>
+      <Field label="In more detail" error={errors.about}>
         {(a) => <Textarea {...a} rows={3} value={v.about} maxLength={1500} onChange={set("about")} disabled={pending} />}
       </Field>
+      <div className="grid gap-4 @3xl:grid-cols-2">
+        <Field label="How it works" error={errors.howItWorks}>
+          {(a) => <Textarea {...a} rows={3} value={v.howItWorks} maxLength={1200} onChange={set("howItWorks")} disabled={pending} />}
+        </Field>
+        <Field label="What sets it apart" error={errors.different}>
+          {(a) => <Textarea {...a} rows={3} value={v.different} maxLength={800} onChange={set("different")} disabled={pending} />}
+        </Field>
+      </div>
       <div className="grid gap-4 @3xl:grid-cols-2">
         <Field label="Who it is for" error={errors.customers}>
           {(a) => <Textarea {...a} rows={2} value={v.customers} maxLength={600} onChange={set("customers")} disabled={pending} />}

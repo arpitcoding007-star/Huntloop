@@ -9,11 +9,15 @@ import {
   type MappedBusiness,
 } from "@huntloop/ai";
 import {
+  BUSINESS_VERSION,
   businessStage,
   emptyBusiness,
   isLeased,
+  isOutdated,
+  MAX_DETAIL_TRIES,
   pendingProducts,
   productsFromMap,
+  readBusiness,
   READING_LEASE_MS,
   type Business,
   type BusinessStage,
@@ -36,9 +40,9 @@ import { runForScreen } from "./intake";
  * in one function, and a reading that was cut off carries on from there.
  */
 
-/** Products read in one step: three calls side by side. */
-const PER_CALL = Math.min(3, MAX_PRODUCTS_PER_CALL);
-const CALLS = 3;
+/** Products read in one step: a few calls side by side, each small enough to end in time. */
+const PER_CALL = Math.min(2, MAX_PRODUCTS_PER_CALL);
+const CALLS = 4;
 const PAGES_PER_PRODUCT = 2;
 const UNREACHABLE = "Huntloop could not finish reading your products just now.";
 const REFUSED = "The model declined to read this website.";
@@ -95,7 +99,7 @@ export async function readNextStep(orgSlug: string, options: { again?: boolean; 
 
   try {
     const outcome = await withAiDeadline(options.deadline, () =>
-      business.overview ? describeStep(orgSlug, orgId, row, business) : mapStep(orgSlug, orgId, row),
+      business.overview && !isOutdated(business) ? describeStep(orgSlug, orgId, row, business) : mapStep(orgSlug, orgId, row),
     );
     if (!outcome.ok) {
       await save((b) => ({ business: { ...b, leaseUntil: null, error: outcome.error, tries: outcome.counts ? b.tries : Math.max(0, b.tries - 1) } }));
@@ -144,13 +148,13 @@ async function mapStep(orgSlug: string, orgId: string, row: BusinessRow): Promis
 }
 
 export function withMap(b: Business, map: MappedBusiness, now: Date): Business {
-  return { ...b, overview: map.overview, products: productsFromMap(map.products, b), readAt: now.toISOString(), leaseUntil: null, error: null };
+  return { ...b, version: BUSINESS_VERSION, overview: map.overview, products: productsFromMap(map.products, b), readAt: now.toISOString(), leaseUntil: null, error: null };
 }
 
 /**
  * The product's own sentence and reason to buy, in the plain version, where
- * they are still exactly what the first reading wrote. Anything a person has
- * touched stays as they left it.
+ * they are still exactly what a reading wrote. Anything a person has touched
+ * stays as they left it.
  */
 export function plainColumns(row: Pick<BusinessRow, "description" | "valueProps" | "research">, map: MappedBusiness): Record<string, unknown> {
   const findings = Array.isArray(row.research.findings) ? (row.research.findings as Record<string, unknown>[]) : [];
@@ -158,10 +162,10 @@ export function plainColumns(row: Pick<BusinessRow, "description" | "valueProps"
     const f = findings.find((x) => x?.field === field && x.kind !== "unknown");
     return typeof f?.value === "string" ? f.value.trim() : "";
   };
+  const before = readBusiness(row.research)?.overview;
   const columns: Record<string, unknown> = {};
-  if (map.overview.sells && (row.description ?? "") === first("sells")) columns.description = map.overview.sells;
-  const problem = first("problem");
-  if (map.overview.problem && JSON.stringify(row.valueProps) === JSON.stringify(problem ? [problem] : [])) columns.value_props = [map.overview.problem];
+  if (map.overview.sells && [first("sells"), before?.sells].includes(row.description ?? "")) columns.description = map.overview.sells;
+  if (map.overview.problem && row.valueProps.length <= 1 && [first("problem"), before?.problem].includes(row.valueProps[0] ?? "")) columns.value_props = [map.overview.problem];
   return columns;
 }
 
@@ -169,9 +173,11 @@ async function describeStep(orgSlug: string, orgId: string, row: BusinessRow, bu
   const domain = canonicalizeDomain(row.website) ?? "";
   const batch = pendingProducts(business).slice(0, PER_CALL * CALLS);
   const pagesOf = (p: { pages: string[] }) => (p.pages.length ? p.pages.slice(0, PAGES_PER_PRODUCT) : [`https://${domain}/`]);
-  const pages = await readBusinessPages(domain, batch.flatMap(pagesOf), { ...readOptions(orgId), budgetMs: 16_000 });
-
-  const groups = Array.from({ length: Math.ceil(batch.length / PER_CALL) }, (_, i) => batch.slice(i * PER_CALL, (i + 1) * PER_CALL));
+  /* A site is read at its own pace, about a page a second, so time can run out:
+     each product's main page goes before anybody's second one. */
+  const queue = Array.from({ length: PAGES_PER_PRODUCT }, (_, i) => batch.flatMap((p) => pagesOf(p)[i] ?? [])).flat();
+  const pages = await readBusinessPages(domain, queue, { ...readOptions(orgId), budgetMs: 16_000 });
+  const groups = describeGroups(batch, (p) => pagesOf(p).some((url) => pages.some((page) => page.requested === url)), PER_CALL);
   const runs = await Promise.all(
     groups.map((group) => {
       const wanted = new Set(group.flatMap(pagesOf));
@@ -183,6 +189,7 @@ async function describeStep(orgSlug: string, orgId: string, row: BusinessRow, bu
           companyName: row.companyName,
           url: row.website,
           summary: business.overview?.summary ?? "",
+          others: business.products.filter((p) => !group.includes(p)).map((p) => `${p.name}: ${p.oneLine || p.category}`),
           products: group.map((p) => ({ name: p.name, oneLine: p.oneLine, pages: pagesOf(p) })),
           pages: pages.filter((p) => wanted.has(p.requested)),
         },
@@ -195,7 +202,8 @@ async function describeStep(orgSlug: string, orgId: string, row: BusinessRow, bu
 
   const described = runs.flatMap((r) => (r.ok && r.live ? r.output : []));
   /* Refused by a limit before it ran: not the product's fault, so not a try. */
-  const tried = new Set(groups.flatMap((g, i) => (runs[i]!.ok || (runs[i] as { kind?: string }).kind !== "rate_limited" ? g.map((p) => p.id) : [])));
+  const untried = new Set(groups.flatMap((g, i) => (!runs[i]!.ok && (runs[i] as { kind?: string }).kind === "rate_limited" ? g.map((p) => p.id) : [])));
+  const tried = new Set(batch.map((p) => p.id).filter((id) => !untried.has(id)));
   const refused = runs.find((r) => !r.ok);
   if (!described.length && refused && !refused.ok) {
     return tried.size
@@ -203,6 +211,17 @@ async function describeStep(orgSlug: string, orgId: string, row: BusinessRow, bu
       : { ok: false, error: refused.error, counts: false };
   }
   return { ok: true, apply: (b) => ({ business: withDescribed(b, described, tried) }) };
+}
+
+/**
+ * Who is described together in this step. A product none of whose pages came
+ * is left for the next try: written up from the summary alone it would look
+ * finished and say little. On its last try it goes in a group of its own,
+ * with no pages, and then the model reads them itself.
+ */
+export function describeGroups<T extends { tries: number }>(batch: readonly T[], wasRead: (p: T) => boolean, size: number): T[][] {
+  const split = (list: T[]) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
+  return [...split(batch.filter(wasRead)), ...split(batch.filter((p) => !wasRead(p) && p.tries + 1 >= MAX_DETAIL_TRIES))];
 }
 
 /** A product somebody corrected while it was being read keeps their words. */
@@ -215,7 +234,7 @@ export function withDescribed(b: Business, described: readonly DescribedProduct[
     products: b.products.map((p) => {
       if (p.edited || !tried.has(p.id)) return p;
       const d = byName.get(p.name);
-      return { ...p, tries: p.tries + 1, ...(d ? { oneLine: d.oneLine, details: d.details } : {}) };
+      return { ...p, tries: p.tries + 1, ...(d ? { oneLine: d.oneLine, details: d.details, outdated: false } : {}) };
     }),
   };
 }

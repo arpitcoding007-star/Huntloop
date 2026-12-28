@@ -13,6 +13,26 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "**Huntloop explains your business like someone who knows your industry.** “Here's what I understood” now names the kind of company you are, how your offer works from start to finish, each kind of customer and what they come to you for, what sets you apart from the usual way of doing it, and how your products lead into each other. It uses your industry's own terms and makes each one clear as it goes. It is on Business knowledge too.",
+          "**Every product says how it works and what sets it apart.** Each one also shows its place in your range. You can correct all of it.",
+          "**Scoring, emails and the assistant use what sets you apart.** If you have not written how you differ yourself, they take it from this. Your own words always come first."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "**No product is written up without its page.** When a website answered slowly, a product could get a thin description with its price missing. It now waits for its page."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.29.0",
     "date": "2026-12-28",
     "sections": [

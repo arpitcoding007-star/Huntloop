@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { MappedBusiness } from "@huntloop/ai";
 import { emptyBusiness, productsFromMap, type Business } from "@huntloop/db/business";
-import { plainColumns, withDescribed, withMap } from "./business";
+import { describeGroups, plainColumns, withDescribed, withMap } from "./business";
 import { productsAsked } from "./workspace-context";
 
 const map: MappedBusiness = {
-  overview: { summary: "Acme keeps keys safe.", sells: "Safe key storage for banks.", customers: "Banks", problem: "Keys get stolen.", revenue: null, together: null },
+  overview: { summary: "Acme keeps keys safe.", field: "Key custody", sells: "Safe key storage for banks.", howItWorks: null, customers: "Banks", audiences: [], different: [], problem: "Keys get stolen.", revenue: null, together: null },
   products: [
     { name: "Acme Vault", kind: "product", category: "Keys", oneLine: "Keeps keys.", pages: ["https://acme.co/vault"] },
     { name: "Acme Relay", kind: "product", category: "Payments", oneLine: "Moves money.", pages: [] },
   ],
 };
-const details = { about: "It splits a key.", problem: null, customers: null, features: [], useCases: [], price: null, availability: null, goodToKnow: [] };
+const details = { about: "It splits a key.", howItWorks: null, different: null, fits: null, problem: null, customers: null, features: [], useCases: [], price: null, availability: null, goodToKnow: [] };
 
 describe("the product's own words after a plain reading", () => {
   const research = { findings: [{ field: "sells", kind: "fact", value: "The site describes itself as custody." }, { field: "problem", kind: "inference", value: "Theft." }] };
@@ -21,6 +21,11 @@ describe("the product's own words after a plain reading", () => {
       description: "Safe key storage for banks.",
       value_props: ["Keys get stolen."],
     });
+  });
+
+  it("replaces what an earlier account wrote, too", () => {
+    const earlier = { ...research, business: { overview: { summary: "Acme.", sells: "Keeps keys.", problem: "Loss." } } };
+    expect(plainColumns({ description: "Keeps keys.", valueProps: ["Loss."], research: earlier }, map)).toEqual({ description: "Safe key storage for banks.", value_props: ["Keys get stolen."] });
   });
 
   it("never touches words a person wrote", () => {
@@ -44,6 +49,16 @@ describe("filling in the list", () => {
     const corrected: Business = { ...listed, products: listed.products.map((p) => ({ ...p, edited: true, oneLine: "Mine." })) };
     expect(withDescribed(corrected, [{ name: "Acme Vault", oneLine: "Theirs.", details }], new Set(["acmevault"])).products[0]!.oneLine).toBe("Mine.");
   });
+});
+
+describe("who is described in one step", () => {
+  const p = (id: string, tries = 0) => ({ id, tries });
+  const ids = (groups: { id: string }[][]) => groups.map((g) => g.map((x) => x.id));
+
+  it("a product whose page did not come waits instead of being written up without it", () =>
+    expect(ids(describeGroups([p("a"), p("b"), p("c"), p("d")], (x) => x.id !== "b", 2))).toEqual([["a", "c"], ["d"]]));
+  it("on its last try it goes alone, for the model to read", () =>
+    expect(ids(describeGroups([p("a"), p("b", 1)], (x) => x.id === "a", 2))).toEqual([["a"], ["b"]]));
 });
 
 describe("which products a question is about", () => {

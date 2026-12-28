@@ -1,7 +1,7 @@
 import { must, ReadFailed, type TenantClient } from "@huntloop/db";
 import "server-only";
 import type { AgentContext, QualificationEvidence, RunMemory } from "@huntloop/ai";
-import { productLines } from "@huntloop/db/business";
+import { differenceLine, productLines } from "@huntloop/db/business";
 import { aiContextFor, recordOnly } from "./memory";
 
 /**
@@ -148,10 +148,11 @@ async function dealPlacement(
   const product = icp ? (Array.isArray(icp.products) ? icp.products[0] : icp.products) : null;
   const name = product?.name ? String(product.name) : "the product";
   const offered = productLines(product?.research, 12);
+  const positioning = product?.positioning || differenceLine(product?.research);
   const profile = [
     offered.length ? `Everything we sell. ${offered.join(" | ")}` : null,
     product?.audience ? `${name} is for: ${product.audience}` : null,
-    product?.positioning ? `${name} positioning: ${product.positioning}` : null,
+    positioning ? `${name} positioning: ${positioning}` : null,
     product?.ai_notes ? `Notes for ${name}: ${product.ai_notes}` : null,
   ].filter((x): x is string => Boolean(x));
   return { projectId: row.project_id ?? null, productId: icp?.product_id ?? null, profile };

@@ -44,16 +44,24 @@ prospect; it does not explain a business. For the customer's own site two more
 tasks run after it (`packages/ai/src/tasks/map-business.ts`):
 
 1. `map_business` reads the homepage and the pages most likely to describe an
-   offer (`packages/jobs/src/web/business.ts`), then writes a plain account of
-   the company and lists every product and service.
-2. `describe_products` reads each product's own pages, up to nine products a
-   step, and fills in what it does, who for, features, uses, price,
-   availability and other facts.
+   offer (`packages/jobs/src/web/business.ts`), then works out the company: its
+   field, how it works from start to finish, each kind of customer and what
+   they come for, what sets it apart, how it earns money and how the products
+   depend on each other. It also lists every product and service.
+2. `describe_products` reads each product's own pages, up to eight products a
+   step, and fills in how it works, what sets it apart, its place in the range,
+   who for, features, uses, price, availability and other facts. A product
+   whose page did not arrive waits for the next step instead of being written
+   up without it.
 
-The voice is an explanation for a curious 14-year-old, never "the site says".
-An explanation cannot be checked word for word, so code checks what can be: a
-product's name must have been read, a sentence with an unread number is
-dropped, a price must quote the page, and a link must be the site's own. A part
+The voice is an analyst who knows the industry, explaining the business to its
+founder: the right technical terms, each made clear by its own sentence, and
+reasons rather than claims. General knowledge may explain a term or how a job
+is usually done, never add a fact about the company. It is never "the site
+says". An explanation cannot be checked word for word, so code checks what can
+be: a product's name must have been read, a sentence with an unread number or
+ten of the site's words in a row is dropped, a price must quote the page, and
+a link must be the site's own. A part
 of another product is folded into it unless it has a page of its own.
 
 **Where it is kept.** `products.research.business` (0026), shape and rules in
@@ -65,6 +73,10 @@ list itself on Home and Business knowledge until nothing is left. A lease stops
 two tabs reading at once, and a reading that was cut off carries on. Each step
 is metered and limited like any model call. A site with fifteen products takes
 about two minutes.
+
+**Versions.** `BUSINESS_VERSION` says how deep an account goes. One made by an
+older version is read again by itself, once somebody opens the list, and stays
+on the screen until the new one is there.
 
 **Corrections.** On Business knowledge a person can correct, add or remove a
 product. Reading the same site again keeps what they decided.

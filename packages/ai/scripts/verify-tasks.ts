@@ -2957,7 +2957,7 @@ console.log("\nmap_business — the whole company explained, and nothing on the 
       { url: "https://acme.co/sentry", text: "Acme Sentry" },
     ],
   };
-  const overview = { summary: "Acme moves money for banks. It handles 250000 payments a second. It serves 900 banks.", sells: "Payments for banks.", customers: "Banks", problem: null, revenue: "The pages do not say how.", together: null };
+  const overview = { summary: "Acme moves money for banks. It handles 250000 payments a second. It serves 900 banks.", sells: "Payments for banks.", field: "Payment settlement.", howItWorks: "A bank sends a payment. Acme settles payments for banks while Acme Vault keeps keys safe for them.", customers: "Banks", audiences: [{ who: "Treasurers", need: "They pay suppliers." }, { who: "Auditors", need: "They check 77 reports." }], different: [{ name: "No float", meaning: "Others hold the money overnight." }], problem: null, revenue: "The pages do not say how.", together: null };
   const product = (over: Record<string, unknown>) => ({ name: "Acme Vault", kind: "product", category: "Safekeeping", oneLine: "Keeps keys safe for banks.", partOf: null, pages: ["https://www.acme.co/vault/"], ...over });
   const run = async (products: unknown[]) => {
     const { client, seen } = scriptedClient({ overview, products });
@@ -2974,6 +2974,9 @@ console.log("\nmap_business — the whole company explained, and nothing on the 
   ]);
   expectEqual("a number nobody read takes its sentence with it, however it is written", output.overview.summary, "Acme moves money for banks. It handles 250000 payments a second.");
   expectEqual("a sentence about the pages is not about the business", output.overview.revenue, null);
+  expectEqual("the field is a label, not a sentence", output.overview.field, "Payment settlement");
+  expectEqual("who it serves keeps its reason, and loses one with an unread number", output.overview.audiences, [{ who: "Treasurers", need: "They pay suppliers." }]);
+  expectEqual("what sets it apart comes through", output.overview.different.map((d) => d.name), ["No float"]);
   expectEqual("an invented product is dropped and a part is folded into its product", output.products.map((p) => p.name), ["Acme Vault", "Acme Sentry", "Acme Payments"]);
   expectEqual("one that is only named in the menu is still listed", output.products[1]!.oneLine, "");
   expectEqual("links are the site's own, as they were read", [output.products[0]!.pages, output.products[2]!.pages], [["https://acme.co/vault"], []]);
@@ -2997,6 +3000,10 @@ console.log("\nmap_business — the whole company explained, and nothing on the 
   const text = readText(["Prices from 1,000 to 24 000 USD. Layer 1."]);
   expectEqual("a small count is the writer's own", keepSupported("It works in 3 steps.", text), "It works in 3 steps.");
   expectEqual("a small price is a claim", keepSupported("It costs $3.", text), "");
+  expectEqual("nor is what the site leaves out", keepSupported("The site names gas fees. The page also names governments. It does not say how the rest is priced. Its function has not yet been described. The fee is burned.", text), "The fee is burned.");
+  const slogan = readText(["We help every bank in the world move its money safely and without any delay."]);
+  expectEqual("a sentence lifted from the site is not an explanation", keepSupported("Acme settles payments. It helps every bank in the world move its money safely and without any delay.", slogan), "Acme settles payments.");
+  expectEqual("a few shared words are only the subject", keepSupported("It lets a bank move its money safely.", slogan), "It lets a bank move its money safely.");
   expectEqual("numbers match whatever separates their thousands", keepSupported("From 1000 to 24,000 USD.", text), "From 1000 to 24,000 USD.");
   expect("a name is read whole or by its words", nameWasRead("Layer Prices", text) && !nameWasRead("Layer Zero", text));
 
@@ -3008,10 +3015,14 @@ console.log("\nmap_business — the whole company explained, and nothing on the 
     products: [{ name: "Acme Vault", oneLine: "Keeps keys safe.", pages: ["https://acme.co/vault"] }, { name: "Acme Sentry", oneLine: "", pages: [] }],
     pages: input.pages,
   };
-  const full = (over: Record<string, unknown>) => ({ name: "Acme Vault", oneLine: "Keeps a bank's keys safe.", about: "A key is split. No one holds all of it.", problem: null, customers: "Banks", features: [{ name: "Split keys", meaning: "No one holds a whole key." }, { name: "Fast", meaning: "Signs in 9 seconds." }], useCases: ["Pay a supplier.", "Pay a supplier."], price: { text: "USD 100 a month.", quote: "costs USD 100 a month" }, availability: null, goodToKnow: [], ...over });
+  const full = (over: Record<string, unknown>) => ({ name: "Acme Vault", oneLine: "Keeps a bank's keys safe.", about: "A key is split. No one holds all of it.", howItWorks: "Shares sign together.", different: "Others keep a whole key.", fits: "Its contents are not detailed here.", problem: null, customers: "Banks", features: [{ name: "Split keys", meaning: "No one holds a whole key." }, { name: "Fast", meaning: "Signs in 9 seconds." }], useCases: ["Pay a supplier.", "Pay a supplier."], price: { text: "USD 100 a month.", quote: "costs USD 100 a month" }, availability: null, goodToKnow: [], ...over });
   const describe = async (products: unknown[]) => (await runTask(describeProducts, ask, ctx(scriptedClient({ products }).client, spyRecorder().recorder))).output;
   const [vault] = await describe([full({})]);
   expectEqual("a price quoted from the page is kept, through its bold type", vault!.details.price?.text, "USD 100 a month.");
+  expectEqual("how it works and what differs are kept, homework is not", [vault!.details.howItWorks, vault!.details.different, vault!.details.fits], ["Shares sign together.", "Others keep a whole key.", null]);
+  const long = "The vault costs USD 100 a month for every bank that keeps its keys in it";
+  const spelled = await runTask(describeProducts, { ...ask, pages: [page("https://acme.co/vault", `${long}.`)] }, ctx(scriptedClient({ products: [full({ price: { text: `${long}.`, quote: "USD 100 a month" } })] }).client, spyRecorder().recorder));
+  expectEqual("a price may be said as the page says it", spelled.output[0]!.details.price?.text, `${long}.`);
   expectEqual("a feature with an unread number is dropped", vault!.details.features.map((f) => f.name), ["Split keys"]);
   expectEqual("the same use is said once", vault!.details.useCases, ["Pay a supplier."]);
   expectEqual("a price the page does not say is no price", (await describe([full({ price: { text: "USD 100 a month.", quote: "only USD 100 today" } })]))[0]!.details.price, null);

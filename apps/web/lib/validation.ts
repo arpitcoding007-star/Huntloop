@@ -253,6 +253,8 @@ export const businessProductSchema = z.object({
   category: z.string().trim().max(60, "Keep the group under 60 characters."),
   oneLine: z.string().trim().min(1, "Say what it does in one sentence.").max(300, "Keep it under 300 characters."),
   about: z.string().trim().max(1500, "Keep it under 1 500 characters."),
+  howItWorks: z.string().trim().max(1200, "Keep it under 1 200 characters."),
+  different: z.string().trim().max(800, "Keep it under 800 characters."),
   customers: z.string().trim().max(600, "Keep it under 600 characters."),
   price: z.string().trim().max(400, "Keep it under 400 characters."),
 });

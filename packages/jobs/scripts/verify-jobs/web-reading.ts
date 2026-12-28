@@ -341,6 +341,14 @@ console.log("\nreadBusinessSite — every product page, whatever it is called");
   const few = await readBusinessSite("acme.co", { maxPages: 2 });
   expectEqual("no more pages than asked for", few.pages.length, 2);
   expectEqual("a site that does not answer is empty, not an error", await readBusinessSite("down.example"), { pages: [], links: [] });
+  let dropped = 0;
+  const flaky = await readBusinessSite("acme.co", {
+    reader: async (url) => {
+      if (dropped++ === 0) throw new FetchRefused("did not respond", true);
+      return readPage(url);
+    },
+  });
+  expect("one dropped connection does not cost the whole reading", flaky.pages.length > 1, flaky.pages.length);
   const named = await readBusinessPages("acme.co", ["https://acme.co/vault.html", "https://other.example/", "https://acme.co/missing", "not a url"]);
   expectEqual("named pages: this site's only, and a missing one is skipped", named.map((p) => p.requested), ["https://acme.co/vault.html"]);
   setWebFetcherForTests(null);

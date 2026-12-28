@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, ChevronRight, ChevronUp, MoreHorizontal, X } from "lucide-react";
 import { AssistantIcon, Menu } from "@huntloop/ui";
-import type { BusinessOverview } from "@huntloop/db/business";
 
 import type { BusinessView } from "../../../../lib/data/business";
+import { BusinessAccount } from "../BusinessAccount";
 import { BusinessCatalogue } from "../BusinessCatalogue";
 import type { ResearchState, StartAction, StartMilestone } from "../../../../lib/data/start-hub";
 
@@ -169,7 +169,9 @@ export function StartHub({
               {research.kind === "understood" && (
                 <>
                   {research.overview ? (
-                    <Understood overview={research.overview} />
+                    <div className="mt-2">
+                      <BusinessAccount name={business.companyName || research.name} overview={research.overview} />
+                    </div>
                   ) : (
                     <p className="mt-1 text-ui text-fg">
                       <span className="font-medium">{research.name}</span>
@@ -183,8 +185,8 @@ export function StartHub({
                       ))}
                     </ul>
                   )}
-                  <p className="mt-2 text-caption text-fg-muted">
-                    Drafted from your website, so check it.{" "}
+                  <p className="mt-3 text-caption text-fg-muted">
+                    Worked out from your website, so check it.{" "}
                     <Link href={`/${org}/assistant/knowledge`} className="text-brand-text hover:underline">
                       Review or fix it
                     </Link>
@@ -256,31 +258,6 @@ export function StartHub({
         </div>
       )}
     </section>
-  );
-}
-
-/** The business in plain words, then the four things worth knowing about it. */
-function Understood({ overview }: { overview: BusinessOverview }) {
-  const facts = [
-    ["Who buys", overview.customers],
-    ["The problem they have", overview.problem],
-    ["How the money comes in", overview.revenue],
-    ["How it fits together", overview.together],
-  ].filter((f): f is [string, string] => Boolean(f[1]));
-  return (
-    <>
-      <p className="mt-1 max-w-4xl text-ui leading-prose text-fg">{overview.summary}</p>
-      {facts.length > 0 && (
-        <dl className="mt-3 grid gap-x-8 gap-y-3 @3xl:grid-cols-2">
-          {facts.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-caption font-medium text-fg">{label}</dt>
-              <dd className="mt-0.5 text-caption leading-prose text-fg-secondary">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </>
   );
 }
 

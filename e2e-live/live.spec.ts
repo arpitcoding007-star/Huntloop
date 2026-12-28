@@ -1193,7 +1193,7 @@ test("Home explains the business and lists what it sells, and a correction outli
     `insert into products (org_id, project_id, name, website, description, value_props, research, researched_at, research_is_live) values ($1, $2, 'Catalogue Co', $3, 'The site describes itself as rotas.', '[]', $4::jsonb, now(), true)`,
     [org, project?.id ?? null, research.url, JSON.stringify(research)],
   );
-  type Stored = { description: string; business: { overview: { summary: string } | null; leaseUntil: string | null; removed: string[]; products: { id: string; tries: number; edited: boolean; details: unknown }[] } };
+  type Stored = { description: string; business: { version: number; overview: { summary: string } | null; leaseUntil: string | null; removed: string[]; products: { id: string; tries: number; edited: boolean; details: unknown }[] } };
   const stored = async () => (await sql<Stored>(`select description, research->'business' as business from products where org_id = $1`, [org]))[0]!;
 
   /* It lands, and Home shows it, then lists the products, without a reload. */
@@ -1236,6 +1236,17 @@ test("Home explains the business and lists what it sells, and a correction outli
   await main.getByRole("button", { name: /^(Remove|Remove Quiet One)$/ }).last().click();
   await expect(main.getByRole("button", { name: /^Quiet One/ })).toHaveCount(0);
   expect((await stored()).business.removed).toEqual(["quietone"]);
+
+  /* An account from before Huntloop explained how a business works is made
+     again by itself, and what people decided is still there. */
+  await sql(
+    `update products set research = jsonb_set(jsonb_set(research, '{business,version}', '1'), '{business,overview}', '{"summary":"An older account."}') where org_id = $1`,
+    [org],
+  );
+  await page.goto(`/${slug}/dashboard`);
+  await expect(main.getByText("Synthetic answer").first()).toBeVisible({ timeout: 40_000 });
+  await expect(main.getByText("An older account.")).toHaveCount(0);
+  expect((await stored()).business).toMatchObject({ version: 2, removed: ["quietone"], products: [{ name: "Rota Desk", edited: true }] });
   await clean("the product list");
 });
 

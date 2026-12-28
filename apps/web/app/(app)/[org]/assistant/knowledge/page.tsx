@@ -7,6 +7,7 @@ import { getProjectBrief } from "../../../../../lib/data/brief";
 import { listIcps } from "../../../../../lib/data/icp";
 import { canSpend, canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
+import { BusinessAccount } from "../../BusinessAccount";
 import { BusinessCatalogue } from "../../BusinessCatalogue";
 import { DemoFigures } from "../../DemoFigures";
 import { IcpChallenges } from "../../settings/icp/IcpChallenges";
@@ -46,6 +47,15 @@ export default async function BusinessKnowledgePage({ params }: { params: Promis
 
         {/* A new reading or a switch of project starts the form again. */}
         <BriefWorkspace key={`${brief.projectId}:${brief.website?.readAt}`} org={org} brief={brief} canWrite={write} />
+
+        {sold.business?.overview && (
+          <Card id="account">
+            <CardHeader title="How Huntloop understands your business" description={`Worked out from ${sold.site ?? "your website"}. Scoring, drafts and the assistant use it.`} />
+            <CardBody>
+              <BusinessAccount name={sold.companyName} overview={sold.business.overview} />
+            </CardBody>
+          </Card>
+        )}
 
         {(sold.canRead || sold.business) && (
           <Card id="products">

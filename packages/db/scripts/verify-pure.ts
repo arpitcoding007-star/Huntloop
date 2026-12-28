@@ -4,6 +4,11 @@ import {
   byCategory,
   emptyBusiness,
   isLeased,
+  BUSINESS_VERSION,
+  buyersLine,
+  differenceLine,
+  MAX_MAP_TRIES,
+  pendingProducts,
   productFacts,
   productLine,
   productsFromMap,
@@ -1274,15 +1279,26 @@ console.log("\nbusiness — one plain account of the company and everything it s
   const products = productsFromMap(mapped);
   expectEqual("one product per name, however it is written", products.map((p) => p.id), ["acmekey", "acmeaudit"]);
 
-  const base: Business = { ...emptyBusiness(), overview: { summary: "Acme keeps keys.", sells: null, customers: null, problem: null, revenue: null, together: null }, products };
+  const base: Business = { ...emptyBusiness(), overview: { field: "Key custody", summary: "Acme keeps keys.", sells: null, howItWorks: "It splits them.", customers: "Banks.", audiences: [{ who: "Treasurers", need: "They sign payments." }], problem: null, different: [{ name: "No whole key", meaning: "Others store one." }], revenue: null, together: null }, products };
   expectEqual("nothing read yet", businessStage(null), "none");
   expectEqual("a list with products still to read", businessStage(base), "details");
-  const details = { about: "It splits a key.", problem: null, customers: "Banks", features: [], useCases: [], price: { text: "USD 100 a month", quote: "USD 100" }, availability: null, goodToKnow: [] };
+  const details = { about: "It splits a key.", howItWorks: null, different: "Others store a whole key.", fits: null, problem: null, customers: "Banks", features: [], useCases: [], price: { text: "USD 100 a month", quote: "USD 100" }, availability: null, goodToKnow: [] };
   const half: Business = { ...base, products: [{ ...products[0]!, details }, { ...products[1]!, tries: MAX_DETAIL_TRIES }] };
   expectEqual("a product that cannot be read does not hold the list open", businessStage(half), "ready");
   expectEqual("a list that failed twice waits for a person", businessStage({ ...emptyBusiness(), tries: 2 }), "failed");
   expect("a lease in the future is held", isLeased({ ...base, leaseUntil: "2026-12-28T10:01:00Z" }, now));
   expect("and an old one frees itself", !isLeased({ ...base, leaseUntil: "2026-12-28T09:59:00Z" }, now));
+
+  const old: Business = { ...half, version: 1, tries: 1 };
+  expectEqual("an account from a shallower reading is made again by itself", businessStage(old), "none");
+  expectEqual("but not for ever: the old one then stays", businessStage({ ...old, tries: MAX_MAP_TRIES + 1 }), "ready");
+  expectEqual("a stored account with no version is the first one", readBusiness({ business: { overview: { summary: "A." } } })?.version, 1);
+  const deeper = { ...old, version: BUSINESS_VERSION, products: productsFromMap(mapped, old) };
+  expectEqual("what was known stays until the product is read again", deeper.products.map((p) => [Boolean(p.details), p.outdated]), [[true, true], [false, false]]);
+  expectEqual("and both are then read", pendingProducts(deeper).length, 2);
+  expectEqual("what sets it apart, for a prompt", differenceLine({ business: half }), "No whole key: Others store one.");
+  expectEqual("who buys and why, for a prompt", buyersLine({ business: half }), "Banks. Treasurers: They sign payments.");
+  expectEqual("nothing known is nothing said", [differenceLine(null), buyersLine({})], [null, null]);
 
   expectEqual("what is stored comes back whole", readBusiness({ business: half }), half);
   expectEqual("a reading with no business has none", readBusiness({ findings: [] }), null);

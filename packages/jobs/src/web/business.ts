@@ -51,6 +51,8 @@ const MAX_LINKS = 200;
 /** Less than this is a menu, a redirect notice or an app shell. */
 const MIN_TEXT = 200;
 const MAX_RENDERS = 2;
+/** A page that will answer does so well within this; a hung connection must not use up the reading. */
+const PAGE_TIMEOUT_MS = 7_000;
 
 const NOT_A_PAGE = /\.(?:png|jpe?g|gif|svg|webp|avif|ico|css|js|json|xml|txt|zip|gz|dmg|exe|msi|pkg|apk|mp4|mp3|webm|woff2?|ttf|pdf|docx?|xlsx?|pptx?|csv)$/i;
 const LOCALE = /^[a-z]{2}(?:-[a-z]{2,4})?$/i;
@@ -140,7 +142,7 @@ function readerFor(options: BusinessReadOptions): (url: string) => Promise<ReadP
   const render: Renderer | null = options.render
     ? async (url, opts) => (renders++ < MAX_RENDERS ? options.render!(url, opts) : { page: null, reason: "enough pages were rendered for one reading", billed: false })
     : null;
-  return (url) => readPage(url, { render });
+  return (url) => readPage(url, { render, timeoutMs: PAGE_TIMEOUT_MS });
 }
 
 /** Runs `work` over `queue`, a few at a time, until it is empty or time is up. The queue may grow. */
@@ -167,12 +169,10 @@ export async function readBusinessSite(rawDomain: string, options: BusinessReadO
   const maxPages = options.maxPages ?? DEFAULT_PAGES;
   const reader = readerFor(options);
 
-  let home: ReadPage;
-  try {
-    home = await reader(`https://${domain}/`);
-  } catch {
-    return { pages: [], links: [] };
-  }
+  /* Everything else is found from the homepage, so one dropped connection is
+     not allowed to cost the whole reading. */
+  const home = await reader(`https://${domain}/`).catch(() => reader(`https://${domain}/`)).catch(() => null);
+  if (!home) return { pages: [], links: [] };
   /* A redirect to another site describes another company. */
   if (!sameSite(bareDomain(home.url), domain)) return { pages: [], links: [] };
 

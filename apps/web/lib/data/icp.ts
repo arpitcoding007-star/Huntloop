@@ -1,5 +1,5 @@
 import type { IcpSummary } from "@huntloop/ai";
-import { productLines } from "@huntloop/db/business";
+import { differenceLine, productLines } from "@huntloop/db/business";
 import { requireOrgId } from "./org";
 import { load, type Loaded } from "./source";
 import { projectMatchFor } from "./projects";
@@ -64,7 +64,7 @@ function mapIcp(row: any): IcpSummary {
           offer: {
             audience: product.audience || null,
             valueProps: strings(product.value_props),
-            positioning: product.positioning || null,
+            positioning: product.positioning || differenceLine(product.research),
             proofPoints: strings(product.proof_points),
             products: productLines(product.research),
           },

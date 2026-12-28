@@ -1,6 +1,6 @@
 import "server-only";
 import type { TenantClient } from "@huntloop/db";
-import { businessStage, readBusiness, type Business, type BusinessStage } from "@huntloop/db/business";
+import { BUSINESS_VERSION, businessStage, readBusiness, type Business, type BusinessStage } from "@huntloop/db/business";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { requireOrgId } from "./org";
 import { projectIdForOrg } from "./projects";
@@ -132,14 +132,26 @@ const DEMO: BusinessView = {
   reading: null,
   stage: "ready",
   business: {
+    version: BUSINESS_VERSION,
     overview: {
+      field: "Signal-based sales intelligence for B2B teams",
       summary:
-        "Huntloop helps small sales teams find companies that need what they sell. It watches public news, job ads and websites for signs that a company has a problem the team can solve. Then it explains why that company is worth contacting now, and shows the page it learned that from.",
+        "Huntloop helps small sales teams find companies that need what they sell. It is built on buying signals: public events, such as a new job ad or a product launch, that show a company has a problem right now. For each one it explains why the company is worth contacting, and shows the page it learned that from.",
+      howItWorks:
+        "A team describes what it sells and who buys it, which becomes its ideal customer profile. Huntloop then watches news, job ads and websites, and scores each company it finds against that profile. A company reaches the list only with evidence, so a salesperson can check the reason before writing.",
+      audiences: [
+        { who: "Founders who sell themselves", need: "They have a few hours a week for sales. Opportunity search gives them a short list with a reason to talk, so none of it goes on research." },
+        { who: "Sales leads with a small team", need: "They want first emails that get answers. Outreach drafts start from the event that was found, so each message has a reason to exist." },
+      ],
+      different: [
+        { name: "Evidence before contact", meaning: "Contact databases sell long lists and leave the reason to the salesperson. Huntloop starts from the reason, so the list is shorter and every entry can be checked." },
+        { name: "Timing is part of the score", meaning: "A profile match alone says who could buy. Huntloop also weighs how recent the signal is, which tells the team who may buy now." },
+      ],
       sells: "Software that finds companies with a problem you solve, shows the proof, and says why now is the time to contact them.",
       customers: "Founders and sales leads at companies of 10 to 200 people that sell to other companies.",
       problem: "Sales teams spend hours searching for companies to contact, and most of the people they write to have no reason to answer.",
       revenue: "Huntloop is free today.",
-      together: "Opportunity search finds the companies. Outreach drafts turn what it found into a message.",
+      together: "Opportunity search finds the company and the reason. Outreach drafts turn that reason into a first email, so nothing is researched twice.",
     },
     products: [
       {
@@ -151,9 +163,13 @@ const DEMO: BusinessView = {
         pages: ["https://huntloop.example/search"],
         tries: 0,
         edited: false,
+        outdated: false,
         details: {
           about:
             "You describe who you sell to once. Huntloop then looks through public sources for companies that match, and gives each one a score. Every score comes with the reasons and the pages behind it.",
+          howItWorks: "Each source is read on a schedule. When something new appears, it is matched against your customer profile and scored on fit, timing and evidence, so a strong match with no recent event stays below one that just started hiring.",
+          different: "Most lead lists are filtered by size and industry. This one also asks what has changed at the company, so you reach fewer companies with a better reason.",
+          fits: "It comes first. Everything it finds can go straight into Outreach drafts.",
           problem: "Lists of companies do not say who needs you or when.",
           customers: "Founders and salespeople who look for their own customers.",
           features: [
@@ -175,8 +191,12 @@ const DEMO: BusinessView = {
         pages: ["https://huntloop.example/outreach"],
         tries: 0,
         edited: false,
+        outdated: false,
         details: {
           about: "For a company you choose, Huntloop drafts an email about the reason it found. You read it, change it and send it yourself.",
+          howItWorks: "The draft is built from the evidence saved with the company and the product that fits it best. Nothing outside that evidence may be claimed.",
+          different: null,
+          fits: "It takes over where Opportunity search stops.",
           problem: "Writing a personal email to every company takes longer than most teams have.",
           customers: "Anyone who writes first emails to new customers.",
           features: [{ name: "Your style", meaning: "Learns from the changes you make to its drafts." }],

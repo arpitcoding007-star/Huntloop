@@ -41,7 +41,7 @@ import { parseOrgProfile, senderGuidance, voiceGuidance, type SenderProfile } fr
 import { asGuidance, asReference, type Resolved } from "@huntloop/db/preferences";
 import { fillTemplate, readStepTemplate, versionFor, TEMPLATE_VARIABLES, type StepTemplate } from "@huntloop/db/message-template";
 import { resolveAiContext, type MemoryMode } from "@huntloop/db/ai-context";
-import { productLines } from "@huntloop/db/business";
+import { differenceLine, productLines } from "@huntloop/db/business";
 import { memoryHoldout } from "../experiments.ts";
 import { isSendableEmail, isVerifiedEmail } from "@huntloop/db/contact";
 import { evaluateCondition, readStepCondition } from "@huntloop/db/step-condition";
@@ -958,9 +958,13 @@ async function loadProduct(scope: OrgScope, productId: string | null): Promise<{
     ? await query.eq("id", productId).maybeSingle()
     : await query.order("created_at", { ascending: true }).limit(1).maybeSingle();
 
+  const different = differenceLine(data?.research);
   return {
     sells: String(data?.description ?? data?.name ?? "").trim() || "(not recorded)",
-    lines: productLines(data?.research, 12).map((l) => `One of our products. ${l}`),
+    lines: [
+      ...productLines(data?.research, 12).map((l) => `One of our products. ${l}`),
+      ...(different ? [`What sets us apart. ${different}`] : []),
+    ],
   };
 }
 

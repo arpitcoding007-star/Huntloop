@@ -18,7 +18,7 @@ import {
   type BriefState,
   type BriefValues,
 } from "@huntloop/db/brief";
-import { productLine, readBusiness, restartBusiness } from "@huntloop/db/business";
+import { buyersLine, productLine, readBusiness, restartBusiness } from "@huntloop/db/business";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { draft } from "../../../../../lib/ai/icp-draft";
 import { askBrief } from "../../../../../lib/ai/intake";
@@ -221,13 +221,14 @@ export async function draftProfileAction(org: string): Promise<ActionResult<Prof
   const { data: brief } = await getProjectBrief(org);
   if (!brief.values.sells) return fail("Save the brief first, with what you sell.");
   if (!isAiConfigured()) return fail("AI isn't switched on yet. You can fill in the profile yourself.");
-  const products = (await getBusiness(org)).data?.business?.products ?? [];
+  const business = (await getBusiness(org)).data?.business;
+  const products = business?.products ?? [];
   const trigger = brief.website?.findings.find((f) => f.field === "trigger" && f.kind !== "unknown");
 
   const outcome = await draft(org, {
     companyName: brief.projectName,
     sells: brief.values.sells,
-    buyers: brief.values.audience ?? "",
+    buyers: [brief.values.audience, buyersLine({ business })].filter(Boolean).join(" "),
     problem: brief.values.value ?? "",
     trigger: trigger?.value ?? "",
     products: products.slice(0, 12).map(productLine),

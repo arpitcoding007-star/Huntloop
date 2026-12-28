@@ -43,7 +43,7 @@
  * being wrong is not evidence about the model.
  */
 import { must, mustSave, optional, ReadFailed, trySave } from "@huntloop/db/read";
-import { productLines } from "@huntloop/db/business";
+import { differenceLine, productLines } from "@huntloop/db/business";
 import { briefColumns, isMissingColumn, qualifyOpportunity, type ObservedEvidence } from "@huntloop/ai";
 import {
   applyRules,
@@ -564,7 +564,7 @@ async function loadIcp(
             offer: {
               audience: text(product.audience),
               valueProps: strings(product.value_props),
-              positioning: text(product.positioning),
+              positioning: text(product.positioning) ?? differenceLine(product.research),
               proofPoints: strings(product.proof_points),
               products: productLines(product.research),
             },

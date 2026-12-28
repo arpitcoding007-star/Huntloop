@@ -12,7 +12,7 @@ import {
   type IcpExclusions,
 } from "@huntloop/db/icp";
 import type { CompanyUnderstanding } from "@huntloop/ai";
-import { productLines } from "@huntloop/db/business";
+import { buyersLine, productLines } from "@huntloop/db/business";
 import { canonicalizeDomain } from "@huntloop/db/identity";
 import { fail, mutate, ok, requestUserId, type ActionResult } from "./org";
 import { currentViewer } from "./membership";
@@ -1245,7 +1245,7 @@ export async function getStoredResearch(
        writes that column directly and does not touch `research`. A workspace
        whose product was edited by hand still has something to draft from. */
     sells: value("sells") || (row.description ?? ""),
-    buyers: value("buyers"),
+    buyers: buyersLine(research) ?? value("buyers"),
     problem: value("problem"),
     trigger: value("trigger"),
     products: productLines(research, 12),

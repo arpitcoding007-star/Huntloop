@@ -99,7 +99,8 @@ export async function getProjectBrief(orgSlug: string): Promise<Loaded<ProjectBr
       const suggestions = suggestionsFromSite(findings);
       /* The plain explanation, where one was made: the same reading, better said. */
       const overview = row?.research_is_live ? readBusiness(row.research)?.overview : null;
-      const said: Partial<Record<BriefKey, string | null>> = { sells: overview?.sells, audience: overview?.customers, value: overview?.problem, business_model: overview?.revenue };
+      const different = overview?.different.map((d) => `${d.name}: ${d.meaning}`).join("\n");
+      const said: Partial<Record<BriefKey, string | null>> = { sells: overview?.sells, audience: overview?.customers, value: overview?.problem, positioning: different, business_model: overview?.revenue };
       for (const [key, value] of Object.entries(said) as [BriefKey, string | null | undefined][]) {
         if (value) suggestions[key] = { value, kind: "inference", sourceUrl: suggestions[key]?.sourceUrl ?? null };
       }

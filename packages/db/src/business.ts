@@ -1,6 +1,7 @@
 /**
- * What Huntloop understands about the business it works for: one plain
- * explanation of the whole company, and every product and service it sells.
+ * What Huntloop understands about the business it works for: one account of
+ * the whole company (how it works, who it serves, what sets it apart), and
+ * every product and service it sells.
  *
  * It is kept inside the reading it came from (`products.research.business`,
  * 0026), beside the findings, so reading the site again replaces both and no
@@ -21,18 +22,33 @@ export const MAX_BUSINESS_PRODUCTS = 24;
 export const MAX_DETAIL_TRIES = 2;
 /** A list that could not be made is not retried by itself for ever. */
 export const MAX_MAP_TRIES = 2;
+/**
+ * How deep a reading goes. A list made by an older version is read again by
+ * itself, once, and stays on the screen until the new one is there.
+ *   1  what it does, who buys, the products
+ *   2  how it works, who it serves and why, what sets it apart
+ */
+export const BUSINESS_VERSION = 2;
 /** Longer than one function may run, so a killed run frees itself. */
 export const READING_LEASE_MS = 90_000;
 
 export interface BusinessOverview {
-  /** The whole company in a few plain sentences. */
+  /** Its place in its industry, in a few words. */
+  field: string | null;
+  /** The whole company in a few sentences. */
   summary: string;
   /** What it sells, in one or two sentences: the short form prompts use. */
   sells: string | null;
-  /** Who buys, and who in it. */
+  /** What happens from start to finish, and the mechanism behind it. */
+  howItWorks: string | null;
+  /** Who buys, and who in it: the short form prompts use. */
   customers: string | null;
+  /** Each kind of customer, and what they come for. */
+  audiences: { who: string; need: string }[];
   /** What goes wrong for them without it. */
   problem: string | null;
+  /** Real differences from how it is usually done, and what each gives the customer. */
+  different: { name: string; meaning: string }[];
   /** How the company earns money. */
   revenue: string | null;
   /** How the products work together. */
@@ -47,8 +63,13 @@ export interface ProductPrice {
 }
 
 export interface ProductDetails {
-  /** What it is and how it works, in a few plain sentences. */
+  /** What it is and what changes for the person who uses it. */
   about: string;
+  howItWorks: string | null;
+  /** Against how the job is usually done. */
+  different: string | null;
+  /** Its place among the company's other products. */
+  fits: string | null;
   problem: string | null;
   customers: string | null;
   features: { name: string; meaning: string }[];
@@ -71,12 +92,15 @@ export interface BusinessProduct {
   /** Where on the site it is described. */
   pages: string[];
   details: ProductDetails | null;
+  /** The details are from a shallower reading: shown until the new ones come. */
+  outdated: boolean;
   tries: number;
   /** A person corrected it. */
   edited: boolean;
 }
 
 export interface Business {
+  version: number;
   overview: BusinessOverview | null;
   products: BusinessProduct[];
   /** Ids a person took off the list: a new reading does not bring them back. */
@@ -92,13 +116,18 @@ export interface Business {
 export type BusinessStage = "none" | "details" | "ready" | "failed";
 
 export function emptyBusiness(): Business {
-  return { overview: null, products: [], removed: [], readAt: null, leaseUntil: null, tries: 0, error: null };
+  return { version: BUSINESS_VERSION, overview: null, products: [], removed: [], readAt: null, leaseUntil: null, tries: 0, error: null };
 }
 
 const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 const orNull = (v: unknown): string | null => text(v) || null;
 const texts = (v: unknown): string[] => (Array.isArray(v) ? v.map(text).filter(Boolean) : []);
 const record = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+const pairs = (v: unknown, label: string, said: string): [string, string][] =>
+  (Array.isArray(v) ? v : []).flatMap((item): [string, string][] => {
+    const row = record(item);
+    return text(row[label]) ? [[text(row[label]), text(row[said])]] : [];
+  });
 const count = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 
 function readDetails(value: unknown): ProductDetails | null {
@@ -108,12 +137,12 @@ function readDetails(value: unknown): ProductDetails | null {
   const price = record(d.price);
   return {
     about,
+    howItWorks: orNull(d.howItWorks),
+    different: orNull(d.different),
+    fits: orNull(d.fits),
     problem: orNull(d.problem),
     customers: orNull(d.customers),
-    features: (Array.isArray(d.features) ? d.features : []).flatMap((f) => {
-      const { name, meaning } = record(f);
-      return text(name) ? [{ name: text(name), meaning: text(meaning) }] : [];
-    }),
+    features: pairs(d.features, "name", "meaning").map(([name, meaning]) => ({ name, meaning })),
     useCases: texts(d.useCases),
     price: text(price.text) ? { text: text(price.text), quote: text(price.quote) } : null,
     availability: orNull(d.availability),
@@ -131,8 +160,20 @@ export function readBusiness(research: unknown): Business | null {
   const b = stored as Record<string, unknown>;
   const o = record(b.overview);
   return {
+    version: count(b.version) || 1,
     overview: text(o.summary)
-      ? { summary: text(o.summary), sells: orNull(o.sells), customers: orNull(o.customers), problem: orNull(o.problem), revenue: orNull(o.revenue), together: orNull(o.together) }
+      ? {
+          field: orNull(o.field),
+          summary: text(o.summary),
+          sells: orNull(o.sells),
+          howItWorks: orNull(o.howItWorks),
+          customers: orNull(o.customers),
+          audiences: pairs(o.audiences, "who", "need").map(([who, need]) => ({ who, need })),
+          problem: orNull(o.problem),
+          different: pairs(o.different, "name", "meaning").map(([name, meaning]) => ({ name, meaning })),
+          revenue: orNull(o.revenue),
+          together: orNull(o.together),
+        }
       : null,
     products: (Array.isArray(b.products) ? b.products : []).flatMap((item): BusinessProduct[] => {
       const p = record(item);
@@ -147,6 +188,7 @@ export function readBusiness(research: unknown): Business | null {
           /* These become links, so nothing but a web address gets through. */
           pages: texts(p.pages).filter((u) => /^https?:\/\//i.test(u)),
           details: readDetails(p.details),
+          outdated: p.outdated === true,
           tries: count(p.tries),
           edited: p.edited === true,
         },
@@ -162,11 +204,21 @@ export function readBusiness(research: unknown): Business | null {
 
 /** Products whose own pages have not been read yet. */
 export function pendingProducts(business: Business): BusinessProduct[] {
-  return business.products.filter((p) => !p.details && !p.edited && p.tries < MAX_DETAIL_TRIES);
+  return business.products.filter((p) => (!p.details || p.outdated) && !p.edited && p.tries < MAX_DETAIL_TRIES);
+}
+
+/**
+ * Made by a shallower reading, and still worth reading again. It counted one
+ * or two tries when it was made, so it gets one more than a first list; after
+ * that the old one stays as it is.
+ */
+export function isOutdated(business: Business): boolean {
+  return Boolean(business.overview) && business.version < BUSINESS_VERSION && business.tries <= MAX_MAP_TRIES;
 }
 
 export function businessStage(business: Business | null): BusinessStage {
   if (!business) return "none";
+  if (isOutdated(business)) return "none";
   if (business.overview) return pendingProducts(business).length ? "details" : "ready";
   return business.tries >= MAX_MAP_TRIES ? "failed" : "none";
 }
@@ -190,10 +242,12 @@ export type MappedProduct = Pick<BusinessProduct, "name" | "kind" | "category" |
 /**
  * A fresh list as stored products: one per name, with ids that stay the same
  * between readings. What a person corrected is kept as they left it, and what
- * they removed stays removed.
+ * they removed stays removed. Details from an older version stay until the
+ * product has been read again.
  */
 export function productsFromMap(mapped: readonly MappedProduct[], before: Pick<Business, "products" | "removed"> = emptyBusiness()): BusinessProduct[] {
   const corrected = new Map(before.products.filter((p) => p.edited).map((p) => [p.id, p]));
+  const known = new Map(before.products.map((p) => [p.id, p]));
   const seen = new Set(before.removed);
   const out: BusinessProduct[] = [];
   for (const p of mapped) {
@@ -201,7 +255,18 @@ export function productsFromMap(mapped: readonly MappedProduct[], before: Pick<B
     if (!id || seen.has(id)) continue;
     seen.add(id);
     out.push(
-      corrected.get(id) ?? { id, name: p.name, kind: p.kind, category: p.category, oneLine: p.oneLine, pages: p.pages, details: null, tries: 0, edited: false },
+      corrected.get(id) ?? {
+        id,
+        name: p.name,
+        kind: p.kind,
+        category: p.category,
+        oneLine: p.oneLine,
+        pages: p.pages,
+        details: known.get(id)?.details ?? null,
+        outdated: Boolean(known.get(id)?.details),
+        tries: 0,
+        edited: false,
+      },
     );
   }
   for (const p of corrected.values()) if (!seen.has(p.id)) out.push(p);
@@ -241,6 +306,18 @@ export function productLine(p: BusinessProduct): string {
     .slice(0, 420);
 }
 
+/** What sets the company apart, in one string, for a prompt that has to argue for it. */
+export function differenceLine(research: unknown): string | null {
+  const different = readBusiness(research)?.overview?.different ?? [];
+  return different.map((d) => `${d.name}: ${d.meaning}`).join(" ").slice(0, 1_500) || null;
+}
+
+/** Who buys and what each of them comes for, for a prompt that has to find more of them. */
+export function buyersLine(research: unknown): string | null {
+  const o = readBusiness(research)?.overview;
+  return [o?.customers, ...(o?.audiences ?? []).map((a) => `${a.who}: ${a.need}`)].filter(Boolean).join(" ").slice(0, 1_500) || null;
+}
+
 /** Every product as a line, for a prompt that judges or writes about the offer. */
 export function productLines(research: unknown, limit = MAX_BUSINESS_PRODUCTS): string[] {
   return (readBusiness(research)?.products ?? []).slice(0, limit).map(productLine);
@@ -252,6 +329,9 @@ export function productFacts(p: BusinessProduct): string[] {
   return [
     `${p.kind === "service" ? "Service" : "Product"}, ${p.category}: ${p.oneLine || "named on the website, not explained there"}`,
     d?.about ?? null,
+    d?.howItWorks ? `How it works: ${d.howItWorks}` : null,
+    d?.different ? `What sets it apart: ${d.different}` : null,
+    d?.fits ? `Its place in the range: ${d.fits}` : null,
     d?.problem ? `Problem it solves: ${d.problem}` : null,
     d?.customers ? `Who it is for: ${d.customers}` : null,
     ...(d?.features ?? []).map((f) => `Feature, ${f.name}: ${f.meaning}`),
@@ -267,9 +347,13 @@ export function overviewFacts(b: Business): string[] {
   const o = b.overview;
   if (!o) return [];
   return [
+    o.field ? `Kind of company: ${o.field}` : null,
     o.summary,
+    o.howItWorks ? `How it works: ${o.howItWorks}` : null,
     o.customers ? `Customers: ${o.customers}` : null,
+    ...o.audiences.map((a) => `Serves ${a.who}: ${a.need}`),
     o.problem ? `The problem: ${o.problem}` : null,
+    ...o.different.map((d) => `What sets it apart, ${d.name}: ${d.meaning}`),
     o.revenue ? `How it earns money: ${o.revenue}` : null,
     o.together ? `How the products fit together: ${o.together}` : null,
     b.products.length ? `Everything it sells (${b.products.length}): ${b.products.map((p) => p.name).join(", ")}` : null,
