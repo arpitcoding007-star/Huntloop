@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { STRANDED_AFTER_MS, summarise, type SpendRun } from "./spend";
+import { STRANDED_AFTER_MS, spendTrend, summarise, type SpendRun } from "./spend";
 
 /**
  * ML-55. "No outcome" on the spend screen means billed and never reported
@@ -59,5 +59,33 @@ describe("spend summary — economy routes (P1-2)", () => {
 
   it("is empty when no economy route ran", () => {
     expect(summarise([run("succeeded", 5_000)], false, now).economy).toEqual([]);
+  });
+});
+
+describe("spend by day", () => {
+  const DAY = 86_400_000;
+  const window = { from: new Date(now.getTime() - 7 * DAY), to: now };
+  const inWindow = [run("succeeded", 1_000), run("failed", DAY), { ...run("succeeded", 3 * DAY), costCents: 4, cacheReadTokens: 30 }];
+  const before = [run("succeeded", 8 * DAY), run("failed", 13 * DAY)];
+  const sum = (n: number[]) => n.reduce((a, b) => a + b, 0);
+
+  it("adds up to the totals above it, in both periods", () => {
+    const t = spendTrend(inWindow, before, window, now);
+    expect(sum(t.cents)).toBe(summarise(inWindow, false, now).totalCents);
+    expect(sum(t.runs)).toBe(3);
+    expect(sum(t.failed)).toBe(1);
+    expect(sum(t.before!.cents)).toBe(t.before!.totalCents);
+    expect(sum(t.before!.runs)).toBe(2);
+    expect(t.before!.failedCount).toBe(1);
+  });
+
+  it("has no cache rate on a day with no runs, rather than 0%", () => {
+    const { cacheRate } = spendTrend(inWindow, before, window, now);
+    expect(cacheRate.filter((r) => r === null).length).toBeGreaterThan(0);
+    expect(cacheRate).toContain(0.75);
+  });
+
+  it("does not compare when the period before could not be read whole", () => {
+    expect(spendTrend(inWindow, null, window, now).before).toBeNull();
   });
 });

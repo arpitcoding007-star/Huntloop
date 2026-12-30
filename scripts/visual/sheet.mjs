@@ -18,10 +18,10 @@ const cols = opt("cols", sets.length > 1 ? 2 : 3);
 const w = opt("w", 640);
 const h = opt("h", 900);
 const cells = names.split(",").flatMap((n) => sets.map((s) => {
-  const file = path.resolve("test-results/visual", s, `${n}.${view}.${theme}.png`);
+  const file = path.resolve("visual-shots", s, `${n}.${view}.${theme}.png`);
   return `<figure><figcaption>${sets.length > 1 ? `${s === sets[0] ? "Before" : "After"} · ` : ""}${n}</figcaption>${existsSync(file) ? `<div><img src="${pathToFileURL(file).href}"></div>` : "<p>missing</p>"}</figure>`;
 }));
-const html = path.resolve(`test-results/visual/sheet-${process.pid}.html`);
+const html = path.resolve(`visual-shots/sheet-${process.pid}.html`);
 writeFileSync(html, `<style>body{margin:0;padding:16px;background:#888;font:600 15px system-ui;width:max-content}main{display:grid;grid-template-columns:repeat(${cols},${w}px);gap:16px;align-items:start}figure{margin:0}figcaption{padding:4px 0}div{max-height:${h}px;overflow:hidden}img{width:${w}px;display:block}</style><main>${cells.join("")}</main>`);
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: cols * (w + 16) + 32, height: 800 } });

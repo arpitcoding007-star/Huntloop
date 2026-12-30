@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChartsGallery } from "./ChartsGallery";
 import { Foundations } from "./Foundations";
 import { useMemo, useState } from "react";
 import {
@@ -758,6 +759,7 @@ export default function KitchenSink() {
         </Card>
       </section>
 
+      <div className="mt-12"><ChartsGallery /></div>
       <OverlaysAndFeedback />
 
       <footer className="mt-12 border-t border-line-subtle pt-6 text-caption text-fg-muted">

@@ -231,7 +231,7 @@ const PRIORITY_PARTS = [
 function Workload({ assignments, members }: { assignments: Assignment[]; members: Member[] }) {
   const open = assignments.filter((a) => !["won", "lost", "archived"].includes(a.status));
   const rows = [
-    { key: "none", name: "Nobody yet", list: open.filter((a) => !a.ownerId) },
+    { key: "none", name: "Unassigned", list: open.filter((a) => !a.ownerId) },
     ...members.map((m) => ({ key: m.userId, name: m.isYou ? "You" : (m.name ?? m.email ?? "A teammate"), list: open.filter((a) => a.ownerId === m.userId) })),
   ];
   const most = Math.max(1, ...rows.map((r) => r.list.length));

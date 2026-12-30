@@ -7,7 +7,7 @@
  *
  * `--seed` makes a fresh invented workspace (seed.mjs) and remembers it in
  * `<out>/workspace.json`, so the pictures before and after a change are of the
- * same data. Pictures go to test-results/visual/<folder>, which git ignores.
+ * same data. Pictures go to visual-shots/<folder>, which git ignores; Playwright empties test-results on every run.
  */
 /* global window, document */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -22,7 +22,7 @@ const APP = ADDRESS.replace("127.0.0.1", "localhost");
 const args = process.argv.slice(2);
 const opt = (name, fallback) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const folder = args.find((a) => !a.startsWith("--")) ?? "shots";
-const root = path.resolve("test-results/visual");
+const root = path.resolve("visual-shots");
 const out = path.join(root, folder);
 mkdirSync(out, { recursive: true });
 

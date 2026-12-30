@@ -10,7 +10,7 @@ process.env.LIVE_PORT_SHIFT ??= "400";
 const { APP: ADDRESS } = await import("../../e2e-live/ports.mjs");
 /* By name: the dev server only answers its own page, scripts included, on localhost. */
 const APP = ADDRESS.replace("127.0.0.1", "localhost");
-const w = JSON.parse(readFileSync("test-results/visual/workspace.json", "utf8"));
+const w = JSON.parse(readFileSync("visual-shots/workspace.json", "utf8"));
 const [route, out, code, ...flags] = process.argv.slice(2);
 const phone = flags.includes("phone");
 const theme = flags.includes("dark") ? "dark" : "light";

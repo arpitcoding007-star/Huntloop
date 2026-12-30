@@ -23,6 +23,8 @@ next-env.d.ts
 # Playwright output. Traces and failure screenshots are diagnostic artefacts of
 # one run — useful for ten minutes, never worth committing.
 test-results/
+# Pictures of every screen (scripts/visual)
+visual-shots/
 playwright-report/
 blob-report/
 
