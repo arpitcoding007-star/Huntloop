@@ -96,11 +96,11 @@ export function OutreachLogTable({
       header: "What",
       render: (r) =>
         r.href ? (
-          <Link href={r.href} className="hl-focusable block truncate rounded-sm text-fg-secondary hover:text-fg">
+          <Link href={r.href} className="hl-focusable line-clamp-2 rounded-sm text-fg-secondary hover:text-fg">
             {r.summary}
           </Link>
         ) : (
-          <span className="block truncate text-fg-secondary">{r.summary}</span>
+          <span className="line-clamp-2 text-fg-secondary">{r.summary}</span>
         ),
     },
     {
@@ -112,7 +112,7 @@ export function OutreachLogTable({
     {
       key: "outcome",
       header: "Outcome",
-      width: "230px",
+      width: "216px",
       render: (r) => (
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <Badge variant={OUTCOME_TONE[r.outcome]} size="sm">

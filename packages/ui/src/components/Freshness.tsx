@@ -92,7 +92,7 @@ export function Freshness({ date, now, label, plain = false, className }: Freshn
       )}
       {/* The exact instant stays machine-readable even though the visible
           string is rounded — a screen reader or a copy-paste gets the truth. */}
-      <time dateTime={at.toISOString()}>
+      <time dateTime={at.toISOString()} className="whitespace-nowrap">
         {label ? `${label} ` : ""}
         {elapsedLabel(days)}
       </time>

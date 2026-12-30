@@ -71,5 +71,18 @@ node scripts/visual/try.mjs performance out.png '<playwright steps using page>' 
 
 ## Checked
 
-Recorded in the pull request or commit that lands this; the rules a new screen follows are in
-`docs/architecture/design-system.md`.
+* Types, lint, the site audit, the production build and the bundle budget (207 kB of 275 kB).
+* Unit tests of every package, with new ones for the charts, the days they are cut into and the totals they add up to.
+* The browser suite on desktop and phone, including axe on every screen in light and dark, and the live suite against the
+  real schema with row security on, as an owner and as a viewer.
+* Every screen photographed at desktop, tablet and phone width, light and dark. The dashboards also as an admin, a
+  member and a viewer: a viewer sees the charts and none of the edit, retry or assign controls.
+* Chart colours with a validator, for contrast and colour blindness, on the card colour of both themes.
+
+Two tests changed with the screens they describe: the AI spend figure is now a button, and the score table writes a rate
+and its count on two lines.
+
+## Before and after
+
+The pictures numbered 1 to 10 in this folder. Before is the release of 28 December (v0.30.0); both use the same
+invented workspace.

@@ -592,10 +592,16 @@ test("Performance splits the period's contacted companies by each score dimensio
   await sql(`insert into outcomes (org_id, opportunity_id, kind) values ($1, $2, 'won')`, [org, opps[0]!.id]);
 
   await page.goto(`/${slug}/performance?period=30d&scope=everyone`);
-  const row = page.getByTestId("dimension-outcomes").locator('tr[data-dimension="trigger_strength"]');
-  await expect(row).toContainText("40% · 4 of 10 replied · 1 won");
-  await expect(row).toContainText("0 of 2 replied · 0 won");
-  await expect(page.getByTestId("dimension-outcomes").locator('tr[data-dimension="icp_fit"]')).toContainText("33% · 4 of 12 replied · 1 won");
+  const cells = (dimension: string) => page.getByTestId("dimension-outcomes").locator(`tr[data-row="${dimension}"] td`);
+  const [strong, weak] = [cells("trigger_strength").nth(0), cells("trigger_strength").nth(2)];
+  await expect(strong).toContainText("40%");
+  await expect(strong).toContainText("4 of 10 replied · 1 won");
+  /* Two companies are too few for a rate: the count, and no percentage. */
+  await expect(weak).toContainText("0 of 2");
+  await expect(weak).not.toContainText("%");
+  const unknown = cells("icp_fit").nth(3);
+  await expect(unknown).toContainText("33%");
+  await expect(unknown).toContainText("4 of 12 replied · 1 won");
   await clean("dimension outcomes");
 });
 

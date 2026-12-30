@@ -26,6 +26,6 @@ writeFileSync(html, `<style>body{margin:0;padding:16px;background:#888;font:600 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: cols * (w + 16) + 32, height: 800 } });
 await page.goto(pathToFileURL(html).href, { waitUntil: "load" });
-await page.screenshot({ path: path.resolve(out), fullPage: true });
+await page.screenshot({ path: path.resolve(out), fullPage: true, ...(/\.jpe?g$/.test(out) ? { type: "jpeg", quality: 82 } : {}) });
 await browser.close();
 rmSync(html);

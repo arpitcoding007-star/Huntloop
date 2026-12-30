@@ -47,7 +47,7 @@ export function HeatGrid({
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.key}>
+            <tr key={r.key} data-row={r.key}>
               <th scope="row" className="py-1 pr-3 text-left font-normal whitespace-nowrap text-fg-secondary">
                 {r.label}
               </th>
