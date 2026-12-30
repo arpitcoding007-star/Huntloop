@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Card, CardBody, CardHeader, Tabs } from "@huntloop/ui";
+import { Card, CardBody, CardHeader, RangeBar, Tabs } from "@huntloop/ui";
 import { ChevronDown, ChevronRight, Download } from "lucide-react";
 import type { BreakdownKey, Segment } from "../../../../lib/performance/compute";
 
@@ -45,12 +45,14 @@ export function Breakdowns({
   const [tab, setTab] = useState<BreakdownKey>(focus ?? "channel");
   const [open, setOpen] = useState<string | null>(null);
   const rows = breakdowns[tab];
+  /* One scale for the split, up to the widest range in it, so small groups still fit. */
+  const max = Math.min(1, Math.ceil(Math.max(0.1, ...rows.map((s) => s.interval?.[1] ?? 0)) * 10) / 10);
 
   return (
     <Card flush id="breakdowns">
       <CardHeader
         title="Where replies come from"
-        description="Companies first contacted in this period, split by what they had in common. The range is the 95% interval: wide ranges mean small groups."
+        description="Companies first contacted in this period, split by what they had in common. The dot is the reply rate and the band is where it could really be: a wide band means a small group."
         actions={
           csvHref && (
             <a
@@ -81,13 +83,14 @@ export function Breakdowns({
           </p>
         ) : (
           <div role="tabpanel" className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-ui">
+            <table className="w-full min-w-[640px] text-ui">
               <thead>
                 <tr className="border-b border-line-subtle text-left text-caption text-fg-muted">
                   <th scope="col" className="py-2 pr-3 font-medium">Group</th>
+                  <th scope="col" className="w-[34%] py-2 pr-5 font-medium">Reply rate, 0 to {pct(max)}</th>
+                  <th scope="col" className="py-2 pr-3 text-right font-medium"><span className="sr-only">Reply rate</span></th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Contacted</th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Replied</th>
-                  <th scope="col" className="py-2 pr-3 text-right font-medium">Reply rate</th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Meetings</th>
                   <th scope="col" className="py-2 text-right font-medium">Won</th>
                 </tr>
@@ -100,6 +103,7 @@ export function Breakdowns({
                       key={s.key}
                       org={org}
                       segment={s}
+                      max={max}
                       expanded={expanded}
                       onToggle={() => setOpen(expanded ? null : s.key)}
                     />
@@ -117,11 +121,13 @@ export function Breakdowns({
 function SegmentRow({
   org,
   segment: s,
+  max,
   expanded,
   onToggle,
 }: {
   org: string;
   segment: Segment;
+  max: number;
   expanded: boolean;
   onToggle: () => void;
 }) {
@@ -143,22 +149,25 @@ function SegmentRow({
             {s.label}
           </button>
         </td>
-        <td className="hl-tabular py-2 pr-3 text-right text-fg-secondary">{s.contacted}</td>
-        <td className="hl-tabular py-2 pr-3 text-right text-fg-secondary">{s.replied}</td>
-        <td className="hl-tabular py-2 pr-3 text-right text-fg">
-          {pct(s.replyRate)}
+        <td className="py-2 pr-5">
+          <RangeBar value={s.replyRate} range={s.interval} max={max} />
+        </td>
+        <td className="hl-tabular py-2 pr-3 text-right whitespace-nowrap text-fg">
+          <span className="font-semibold">{pct(s.replyRate)}</span>
           {s.interval && (
-            <span className="ml-1.5 text-micro text-fg-muted">
-              ({pct(s.interval[0])}–{pct(s.interval[1])})
+            <span className="ml-1.5 text-caption text-fg-muted">
+              {pct(s.interval[0])}–{pct(s.interval[1])}
             </span>
           )}
         </td>
+        <td className="hl-tabular py-2 pr-3 text-right text-fg-secondary">{s.contacted}</td>
+        <td className="hl-tabular py-2 pr-3 text-right text-fg-secondary">{s.replied}</td>
         <td className="hl-tabular py-2 pr-3 text-right text-fg-secondary">{s.meetings}</td>
         <td className="hl-tabular py-2 text-right text-fg-secondary">{s.won}</td>
       </tr>
       {expanded && (
         <tr>
-          <td colSpan={6} className="pb-3 pl-5">
+          <td colSpan={7} className="pb-3 pl-5">
             <ul className="flex flex-wrap gap-x-3 gap-y-1">
               {s.companies.map((c) => (
                 <li key={c.id}>

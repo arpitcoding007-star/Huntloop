@@ -15,7 +15,9 @@ import process from "node:process";
 import { chromium } from "playwright";
 
 process.env.LIVE_PORT_SHIFT ??= "400";
-const { APP } = await import("../../e2e-live/ports.mjs");
+const { APP: ADDRESS } = await import("../../e2e-live/ports.mjs");
+/* By name: the dev server only answers its own page, scripts included, on localhost. */
+const APP = ADDRESS.replace("127.0.0.1", "localhost");
 const args = process.argv.slice(2);
 const opt = (name, fallback) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const folder = args.find((a) => !a.startsWith("--")) ?? "shots";
@@ -74,7 +76,9 @@ async function shoot(job) {
   try {
     const res = await page.goto(APP + job.url, { waitUntil: "load", timeout: 60_000 });
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
+    await page.waitForFunction(() => !document.querySelector("[aria-busy=true]"), null, { timeout: 15_000 }).catch(() => errors.push("still loading after 15 seconds"));
     /* The app scrolls inside <main>: let it grow, so the picture is the whole page. */
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
     const height = await page.evaluate(() => { const m = document.querySelector("#main"); return m ? m.scrollHeight + (window.innerHeight - m.clientHeight) : document.documentElement.scrollHeight; });
     const size = VIEWS[job.view];
     await page.setViewportSize({ width: size.width, height: Math.min(6000, Math.max(size.height, height)) });

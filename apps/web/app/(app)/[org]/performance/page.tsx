@@ -5,10 +5,14 @@ import {
   Card,
   CardBody,
   CardHeader,
+  Delta,
   List,
   Note,
   PageHeader,
+  SectionLabel,
   SegmentedNav,
+  changeOf,
+  type ChartTone,
 } from "@huntloop/ui";
 import { Download } from "lucide-react";
 import { canAdmin, canSpend, currentViewer } from "../../../../lib/data/membership";
@@ -16,15 +20,20 @@ import { getOnboardingState } from "../../../../lib/data/onboarding";
 import { getPerformance, type PerformanceScope } from "../../../../lib/data/performance";
 import { personalize } from "../../../../lib/data/personalization";
 import {
+  MIN_SEGMENT,
   PERIODS,
   PERIOD_LABEL,
   type Funnel,
   type Insight,
   type Period,
+  type TrendKey,
 } from "../../../../lib/performance/compute";
 import { getActivation } from "../../../../lib/data/activation";
+import { Explorer } from "../_charts/Explorer";
 import { DemoFigures } from "../DemoFigures";
 import { ActivationCard } from "./ActivationCard";
+import { AnswerTimes } from "./AnswerTimes";
+import { AnswerWeeks } from "./AnswerWeeks";
 import { Breakdowns } from "./Breakdowns";
 import { DimensionOutcomes } from "./DimensionOutcomes";
 import { FunnelPicture } from "./FunnelPicture";
@@ -47,12 +56,14 @@ import { routeMetadata } from "../../../../lib/navigation/registry";
 const pct = (r: number | null) => (r === null ? "–" : `${Math.round(r * 100)}%`);
 const days = (d: number | null) => (d === null ? "–" : d < 1 ? "<1 day" : `${Math.round(d * 10) / 10} days`);
 
-function delta(now: number, before: number): string | undefined {
-  if (now === before) return before === 0 ? undefined : "same as before";
-  if (before === 0) return `up from 0`;
-  const change = Math.round(((now - before) / before) * 100);
-  return `${change > 0 ? "+" : ""}${change}% vs previous period`;
-}
+/** The figures the page leads with, in the order the work happens. */
+const TREND: { key: TrendKey; label: string; tone: ChartTone; note: string }[] = [
+  { key: "discovered", label: "Found", tone: "found", note: "Companies that became opportunities." },
+  { key: "contacted", label: "Contacted", tone: "contacted", note: "Companies reached for the first time, on any channel." },
+  { key: "replied", label: "Replied", tone: "replied", note: "Companies that answered for the first time." },
+  { key: "meetings", label: "Meetings", tone: "meetings", note: "Meetings recorded as an outcome." },
+  { key: "won", label: "Won", tone: "won", note: "Deals recorded as won." },
+];
 
 const TONE: Record<Insight["tone"], string> = {
   strength: "border-success-border bg-success-surface",
@@ -93,6 +104,7 @@ export default async function PerformancePage({
   const exportHref = (table: string) =>
     `/${org}/performance/export?period=${period}&table=${table}${scope === "mine" ? "&scope=mine" : ""}`;
   const pv = p.pipeline;
+  const turned = activation?.steps.every((step) => step.at !== null) ?? false;
 
   return (
     <div className="hl-page max-w-[1200px]">
@@ -155,17 +167,42 @@ export default async function PerformancePage({
         </div>
       )}
 
-      {/* ── Is the loop working? (ANL-301) ─────────────────────────────── */}
-      {activation && (
+      {/* Until the loop has turned once, the next step is the page's answer.
+          After that it is history, and moves to the foot. */}
+      {activation && !turned && (
         <section aria-label="Is the loop working?" className="mt-section">
           <ActivationCard summary={activation} />
         </section>
       )}
 
+      {/* ── The figures and their lines ────────────────────────────────── */}
+      <section aria-label="The period at a glance" className="mt-section">
+        <Card>
+          <Explorer
+            points={p.trend.points}
+            grain={p.trend.weekly ? "week by week" : "day by day"}
+            previousLabel="the period before"
+            metrics={TREND.map(({ key, label, tone, note }) => ({
+              key,
+              label,
+              tone,
+              note,
+              total: f[key],
+              previousTotal: prev[key],
+              values: p.trend.measures[key].now,
+              previous: p.trend.measures[key].before,
+              behind: p.trend.measures[key].who.map((day) =>
+                day.map((c) => ({ label: c.name, href: `/${org}/opportunities/${c.id}` })),
+              ),
+            }))}
+          />
+        </Card>
+      </section>
+
       {/* ── What the data says ─────────────────────────────────────────── */}
       <section aria-labelledby="insights" className="mt-section">
-        <h2 id="insights" className="text-caption font-semibold text-fg-muted">
-          What the data says
+        <h2 id="insights">
+          <SectionLabel>What the data says</SectionLabel>
         </h2>
         <ul className="mt-3 grid gap-3 @3xl:grid-cols-2">
           {p.insights.map((i) => (
@@ -189,89 +226,49 @@ export default async function PerformancePage({
         <Narrative org={org} period={period} scope={scope} canAsk={canSpend(viewer)} />
       </section>
 
-      {/* ── The funnel ─────────────────────────────────────────────────── */}
-      <section aria-labelledby="funnel" className="mt-section">
-        <div className="flex items-baseline justify-between">
-          <h2 id="funnel" className="text-caption font-semibold text-fg-muted">
-            {PERIOD_LABEL[period]}
-          </h2>
-          <a href={exportHref("funnel")} className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-caption text-fg-muted hover:text-fg-secondary">
-            <Download className="size-3" strokeWidth={1.75} /> CSV
-          </a>
-        </div>
-        <Card className="mt-3">
-          <div className="p-card">
+      {/* ── The funnel, and the rates behind it ────────────────────────── */}
+      <section aria-labelledby="funnel" className="mt-section grid gap-4 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
+        <Card flush>
+          <CardHeader
+            title={<span id="funnel">From found to won</span>}
+            description={`${PERIOD_LABEL[period]}. Each step counts what happened in the period, so a later step can be the larger one.`}
+            actions={<CsvLink href={exportHref("funnel")} />}
+          />
+          <CardBody>
             <FunnelPicture
               stages={[
-                { key: "found", label: "Found", value: f.discovered, change: delta(f.discovered, prev.discovered) },
-                { key: "qualified", label: "Hot or warm", value: f.qualified, change: delta(f.qualified, prev.qualified) },
-                { key: "contacted", label: "Contacted", value: f.contacted, change: delta(f.contacted, prev.contacted) },
-                { key: "replied", label: "Replied", value: f.replied, change: delta(f.replied, prev.replied) },
-                { key: "positive", label: "Positive", value: f.positive, change: delta(f.positive, prev.positive) },
-                { key: "meetings", label: "Meetings", value: f.meetings, change: delta(f.meetings, prev.meetings) },
-                { key: "won", label: "Won", value: f.won, change: delta(f.won, prev.won) },
+                { key: "found", label: "Found", value: f.discovered, before: prev.discovered },
+                { key: "qualified", label: "Hot or warm", value: f.qualified, before: prev.qualified },
+                { key: "contacted", label: "Contacted", value: f.contacted, before: prev.contacted },
+                { key: "replied", label: "Replied", value: f.replied, before: prev.replied },
+                { key: "positive", label: "Positive", value: f.positive, before: prev.positive },
+                { key: "meetings", label: "Meetings", value: f.meetings, before: prev.meetings },
+                { key: "won", label: "Won", value: f.won, before: prev.won },
               ]}
             />
-          </div>
+          </CardBody>
         </Card>
-
-        <div className="mt-4 grid gap-4 @4xl:grid-cols-3">
-          <Card flush>
-            <CardHeader title="Reply rate" description={`Of ${p.cohort.contacted} first contacted`} />
-            <CardBody>
-              <p className="hl-tabular text-metric leading-none text-fg">{pct(p.cohort.replyRate)}</p>
-              <p className="mt-2 text-caption text-fg-muted">
-                Previous period {pct(p.previousCohort.replyRate)} of {p.previousCohort.contacted}
-              </p>
-            </CardBody>
-          </Card>
-          <Card flush>
-            <CardHeader title="Meeting rate" description={`Of ${p.cohort.contacted} first contacted`} />
-            <CardBody>
-              <p className="hl-tabular text-metric leading-none text-fg">{pct(p.cohort.meetingRate)}</p>
-              <p className="mt-2 text-caption text-fg-muted">
-                Previous period {pct(p.previousCohort.meetingRate)} of {p.previousCohort.contacted}
-              </p>
-            </CardBody>
-          </Card>
-          <Card flush>
-            <CardHeader title="Time to an answer" description="Median, from first touch" />
-            <CardBody className="space-y-1 text-body text-fg">
-              <Row label="To a reply" value={days(p.cohort.medianDaysToReply)} />
-              <Row label="To a meeting" value={days(p.cohort.medianDaysToMeeting)} />
-            </CardBody>
-          </Card>
-        </div>
-
-        {/* Pipeline value (0040). Sums only values people typed on the
-            opportunity, and says how many had one: a total over 3 of 40
-            deals is a floor, and the screen should not let it read as more. */}
-        <Card flush className="mt-4">
-          <CardHeader
-            title="Pipeline value"
-            description="From deal values entered on opportunities. Deals without a value are counted, not guessed."
-          />
-          <CardBody className="grid gap-4 @2xl:grid-cols-2">
-            <div>
-              <p className="text-caption text-fg-muted">Open pipeline</p>
-              <p className="hl-tabular text-metric-sm leading-tight text-fg">{money(pv.openCents)}</p>
-              <p className="text-caption text-fg-muted">
-                {pv.openWithValue} of {pv.openCount} open {pv.openCount === 1 ? "deal has" : "deals have"} a value
-              </p>
+        <Card flush>
+          <CardHeader title="How often, how fast" description={`Of the ${p.cohort.contacted} first contacted in the period.`} />
+          <CardBody className="space-y-5">
+            <Rate
+              label="Replied"
+              now={p.cohort.replyRate}
+              before={p.previousCohort.replyRate}
+              of={p.cohort.contacted}
+              ofBefore={p.previousCohort.contacted}
+            />
+            <Rate
+              label="Met"
+              now={p.cohort.meetingRate}
+              before={p.previousCohort.meetingRate}
+              of={p.cohort.contacted}
+              ofBefore={p.previousCohort.contacted}
+            />
+            <div className="space-y-2 rounded-md bg-well p-compact">
+              <Row label="Typical wait for a reply" value={days(p.cohort.medianDaysToReply)} />
+              <Row label="Typical wait for a meeting" value={days(p.cohort.medianDaysToMeeting)} />
             </div>
-            <div>
-              <p className="text-caption text-fg-muted">Won in this period</p>
-              <p className="hl-tabular text-metric-sm leading-tight text-fg">{money(pv.wonCents)}</p>
-              <p className="text-caption text-fg-muted">
-                {pv.wonCount} won · {pv.wonWithValue} with a value
-              </p>
-            </div>
-            {pv.openWithValue === 0 && (
-              <p className="text-caption text-fg-muted @2xl:col-span-2">
-                No open deal has a value yet. Add one under Deal value on an opportunity, and it is
-                summed here and on the Pipeline board.
-              </p>
-            )}
           </CardBody>
         </Card>
       </section>
@@ -281,6 +278,25 @@ export default async function PerformancePage({
         <Breakdowns org={org} breakdowns={p.breakdowns} csvHref={exportHref("segments")} />
       </section>
 
+      {/* ── How fast, and when ─────────────────────────────────────────── */}
+      <section className="mt-section grid gap-4 @4xl:grid-cols-2">
+        <Card flush>
+          <CardHeader
+            title="How fast companies answer"
+            description="By the week they were first contacted: how many had answered within each stretch."
+          />
+          <CardBody>
+            <AnswerWeeks weeks={p.answers} />
+          </CardBody>
+        </Card>
+        <Card flush>
+          <CardHeader title="When answers arrive" description="Every answer in the period, by weekday and hour in your time zone." />
+          <CardBody>
+            <AnswerTimes at={p.answeredAt} />
+          </CardBody>
+        </Card>
+      </section>
+
       {/* ── Which score dimensions line up with results (ML-22b) ────────── */}
       {p.dimensions.some((d) => d.bands.some((b) => b.key !== "unknown")) && (
         <section className="mt-section">
@@ -288,16 +304,47 @@ export default async function PerformancePage({
         </section>
       )}
 
-      {/* ── Why deals end, stalls, pace, cost ───────────────────────────── */}
+      {/* ── Money, why deals end, stalls, pace, cost ────────────────────── */}
       <div className="mt-section grid gap-4 @4xl:grid-cols-2">
+        {/* Pipeline value (0040). Sums only values people typed on the
+            opportunity, and says how many had one: a total over 3 of 40
+            deals is a floor, and the screen should not let it read as more. */}
+        <Card flush>
+          <CardHeader
+            title="Pipeline value"
+            description="From deal values entered on opportunities. Deals without a value are counted, not guessed."
+          />
+          <CardBody>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-ui text-fg-secondary">Open pipeline</p>
+                <p className="text-metric leading-10 font-medium tracking-[-0.03em] text-fg">{money(pv.openCents)}</p>
+                <p className="text-caption text-fg-muted">
+                  {pv.openWithValue} of {pv.openCount} open {pv.openCount === 1 ? "deal has" : "deals have"} a value
+                </p>
+              </div>
+              <div>
+                <p className="text-ui text-fg-secondary">Won in this period</p>
+                <p className="text-metric leading-10 font-medium tracking-[-0.03em] text-fg">{money(pv.wonCents)}</p>
+                <p className="text-caption text-fg-muted">
+                  {pv.wonCount} won · {pv.wonWithValue} with a value
+                </p>
+              </div>
+            </div>
+            {pv.openWithValue === 0 && (
+              <p className="mt-3 text-caption text-fg-muted">
+                No open deal has a value yet. Add one under Deal value on an opportunity, and it is
+                summed here and on the Pipeline board.
+              </p>
+            )}
+          </CardBody>
+        </Card>
         <Card flush>
           <CardHeader
             title="Why deals ended"
             description="Lost and not-a-fit reasons recorded in this period."
             actions={
-              <a href={exportHref("reasons")} className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-caption text-fg-muted hover:text-fg-secondary">
-                <Download className="size-3" strokeWidth={1.75} /> CSV
-              </a>
+              <CsvLink href={exportHref("reasons")} />
             }
           />
           <CardBody className="space-y-4">
@@ -381,13 +428,48 @@ export default async function PerformancePage({
           </CardBody>
         </Card>
       </div>
+
+      {activation && turned && (
+        <section aria-label="Is the loop working?" className="mt-section">
+          <ActivationCard summary={activation} />
+        </section>
+      )}
     </div>
   );
 }
 
 /** Whole US dollars — the unit the Deal value field takes. */
 function money(cents: number): string {
-  return `${Math.round(cents / 100).toLocaleString("en-US")}`;
+  return `$${Math.round(cents / 100).toLocaleString("en-US")}`;
+}
+
+function CsvLink({ href }: { href: string }) {
+  return (
+    <a href={href} className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-caption text-fg-muted hover:text-fg">
+      <Download aria-hidden className="size-3.5" strokeWidth={1.75} /> CSV
+    </a>
+  );
+}
+
+/** A share of the companies first contacted, with the period before under it. */
+function Rate({ label, now, before, of, ofBefore }: { label: string; now: number | null; before: number | null; of: number; ofBefore: number }) {
+  /* A change is only said when both periods have enough in them to have a rate. */
+  const enough = of >= MIN_SEGMENT && ofBefore >= MIN_SEGMENT;
+  return (
+    <div>
+      <p className="text-ui text-fg-secondary">{label}</p>
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className="text-metric leading-10 font-medium tracking-[-0.03em] text-fg">{pct(now)}</span>
+        {enough && <Delta change={changeOf(now, before, "percent")} />}
+      </p>
+      <div aria-hidden className="mt-1 h-2 overflow-hidden rounded-full bg-surface-active">
+        <span className="block h-full rounded-full bg-brand-vivid" style={{ width: `${(now ?? 0) * 100}%` }} />
+      </div>
+      <p className="mt-1.5 text-caption text-fg-muted">
+        {ofBefore === 0 ? "Nobody was first contacted in the period before." : `${pct(before)} of ${ofBefore} in the period before.`}
+      </p>
+    </div>
+  );
 }
 
 function Row({ label, value }: { label: string; value: string }) {

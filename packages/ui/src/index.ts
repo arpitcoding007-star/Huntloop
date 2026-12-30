@@ -188,3 +188,6 @@ export {
   splitList,
 } from "./components/Form";
 export type { FieldProps } from "./components/Form";
+
+/* ── Charts (docs/architecture/design-system.md, "Charts") ──────────────── */
+export * from "./components/charts";

@@ -1,3 +1,5 @@
+import { bucketAt, bucketsOf, pointsOf, sumByBucket } from "../charts/buckets";
+
 /**
  * Performance — what happened, and what it means. COMMAND.md §16.3-E.
  *
@@ -207,6 +209,11 @@ export interface Performance {
   stalled: { id: string; company: string; stage: string; idleDays: number }[];
   insights: Insight[];
   pipeline: PipelineValue;
+  /** The funnel's figures over the period, for drawing. Each line adds up to its figure. */
+  trend: Trend;
+  answers: AnswerWeek[];
+  /** When each answer in the period arrived. The reader's browser knows their time zone; this does not. */
+  answeredAt: string[];
   /**
    * The period's contacted companies split by each score dimension's band
    * (ML-22b): whether the dimensions the scorer weighs line up with replies,
@@ -220,6 +227,34 @@ export interface Performance {
  * opportunity without a value is counted as "without a value", not as zero, so
  * the total is a floor the screen can say is a floor.
  */
+export type TrendKey = "discovered" | "contacted" | "replied" | "meetings" | "won";
+
+export interface Trend {
+  points: { short: string; long: string }[];
+  weekly: boolean;
+  measures: Record<
+    TrendKey,
+    {
+      now: number[];
+      before: number[];
+      /** The companies behind each point, up to WHO_LIMIT; the count says how many there are. */
+      who: { id: string; name: string }[][];
+    }
+  >;
+}
+
+/**
+ * How fast companies answer, by the week they were first contacted. A cell is
+ * null until every company in that week has had that long to answer: a week
+ * read too early looks worse than it is.
+ */
+export interface AnswerWeek {
+  label: string;
+  contacted: number;
+  answered: (number | null)[];
+}
+export const ANSWER_WITHIN_DAYS = [2, 7, 14, 30] as const;
+
 export interface PipelineValue {
   /** Open = not won, lost or archived. */
   openCents: number;
@@ -431,6 +466,70 @@ function funnelOf(input: PerfInput, all: Journey[], window: PerfWindow): Funnel 
   };
 }
 
+const WHO_LIMIT = 12;
+
+function trendOf(input: PerfInput, all: Journey[]): Trend {
+  const { buckets, weekly } = bucketsOf(input.window, input.now);
+  const byId = new Map(input.opportunities.map((o) => [o.id, o]));
+  const shift = input.window.from.getTime() - input.previous.from.getTime();
+  const measure = (events: { opp: PerfOpportunity | undefined; at: number }[]) => {
+    const who: { id: string; name: string }[][] = buckets.map(() => []);
+    for (const e of events) {
+      const i = bucketAt(buckets, e.at);
+      if (i >= 0 && e.opp && who[i]!.length < WHO_LIMIT) who[i]!.push({ id: e.opp.id, name: e.opp.company });
+    }
+    return {
+      now: sumByBucket(buckets, events, (e) => e.at),
+      before: sumByBucket(buckets, events, (e) => (e.at < input.window.from.getTime() ? e.at + shift : -1)),
+      who,
+    };
+  };
+  const outcomes = (kind: string) =>
+    input.outcomes
+      .filter((o) => o.kind === kind)
+      .map((o) => ({ opp: o.opportunityId ? byId.get(o.opportunityId) : undefined, at: Date.parse(o.occurredAt) }));
+  const first = (pick: (j: Journey) => PerfTouch | null) =>
+    all.flatMap((j) => {
+      const t = pick(j);
+      return t ? [{ opp: j.opp, at: Date.parse(t.occurredAt) }] : [];
+    });
+  return {
+    points: pointsOf(buckets),
+    weekly,
+    measures: {
+      discovered: measure(input.opportunities.map((opp) => ({ opp, at: Date.parse(opp.firstSeenAt) }))),
+      contacted: measure(first((j) => j.firstOutbound)),
+      replied: measure(first((j) => j.firstInbound)),
+      meetings: measure(outcomes("meeting")),
+      won: measure(outcomes("won")),
+    },
+  };
+}
+
+function answerWeeks(members: Journey[], window: PerfWindow, now: Date): AnswerWeek[] {
+  const WEEK = 7 * DAY;
+  const out: AnswerWeek[] = [];
+  /* Whole weeks counted back from the end, so the newest is the latest seven days. */
+  for (let to = window.to.getTime(); to > window.from.getTime(); to -= WEEK) {
+    const from = Math.max(to - WEEK, window.from.getTime());
+    const group = members.filter((j) => within(j.firstOutbound!.occurredAt, { from: new Date(from), to: new Date(to) }));
+    out.push({
+      label: pointsOf(bucketsOf({ from: new Date(from), to: new Date(from + 1) }, new Date(0)).buckets)[0]!.short,
+      contacted: group.length,
+      answered: ANSWER_WITHIN_DAYS.map((days) =>
+        to + days * DAY > now.getTime()
+          ? null
+          : group.filter(
+              (j) =>
+                j.firstInboundAfter &&
+                Date.parse(j.firstInboundAfter.occurredAt) - Date.parse(j.firstOutbound!.occurredAt) <= days * DAY,
+            ).length,
+      ),
+    });
+  }
+  return out.reverse();
+}
+
 function segmentsBy(
   members: Journey[],
   keyOf: (j: Journey) => string,
@@ -601,6 +700,11 @@ export function computePerformance(input: PerfInput): Performance {
     stalled,
     insights: insights({ cohort, previousCohort, breakdowns, reasons, stalled }),
     pipeline: pipelineValue(input.opportunities, input.outcomes, input.window),
+    trend: trendOf(input, all),
+    answers: answerWeeks(members, input.window, input.now),
+    answeredAt: input.touches
+      .filter((t) => t.direction === "inbound" && t.kind !== "meeting" && within(t.occurredAt, input.window))
+      .map((t) => t.occurredAt),
     dimensions: DIMENSIONS.map(([key, label]) => ({
       key,
       label,

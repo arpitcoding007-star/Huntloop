@@ -7,12 +7,12 @@ afterEach(cleanup);
 const tokens = (className: string) => className.split(/\s+/);
 
 describe("small controls on touch", () => {
-  it("draws 28px for a mouse and 32px on a phone, with a 44px hit area", () => {
+  it("draws 32px for a mouse and 36px on a phone, with a 44px hit area", () => {
     const { getByRole } = render(<Button size="sm">Reply</Button>);
     const button = getByRole("button");
     const cls = tokens(button.className);
-    expect(cls).toContain("h-7");
-    expect(cls).toContain("pointer-coarse:max-lg:h-8");
+    expect(cls).toContain("h-8");
+    expect(cls).toContain("pointer-coarse:max-lg:h-9");
     /* tokens.css grows the hit area from this attribute. */
     expect(button.hasAttribute("data-hl-button")).toBe(true);
   });
@@ -20,7 +20,7 @@ describe("small controls on touch", () => {
   it("keeps an icon-only small button square on touch", () => {
     const { getByRole } = render(<Button size="sm" icon={() => null} aria-label="Snooze" />);
     const cls = tokens(getByRole("button").className);
-    expect(cls).toEqual(expect.arrayContaining(["w-7", "px-0", "pointer-coarse:max-lg:w-8", "pointer-coarse:max-lg:px-0"]));
+    expect(cls).toEqual(expect.arrayContaining(["w-8", "px-0", "pointer-coarse:max-lg:w-9"]));
   });
 });
 

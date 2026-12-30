@@ -368,3 +368,59 @@ describe("product breakdown", () => {
     expect(p.breakdowns.product.map((s) => s.label).sort()).toEqual(["Ledger", "No product"]);
   });
 });
+
+describe("trend", () => {
+  const a = opp({ firstSeenAt: day(12) });
+  const b = opp({ firstSeenAt: day(35) });
+  const p = computePerformance(
+    input({
+      opportunities: [a, b],
+      touches: [
+        touch({ opportunityId: a.id, occurredAt: day(10) }),
+        touch({ opportunityId: a.id, occurredAt: day(6), direction: "inbound", kind: "email_received" }),
+        touch({ opportunityId: b.id, occurredAt: day(33) }),
+      ],
+      outcomes: [
+        { opportunityId: a.id, kind: "won", occurredAt: day(1), reasonCategory: null, competitorId: null },
+        { opportunityId: b.id, kind: "won", occurredAt: day(31), reasonCategory: null, competitorId: null },
+      ],
+    }),
+  );
+  const sum = (n: number[]) => n.reduce((x, y) => x + y, 0);
+
+  it("adds up to the funnel, in this period and the one before", () => {
+    const { measures } = p.trend;
+    expect(sum(measures.discovered.now)).toBe(p.funnel.discovered);
+    expect(sum(measures.contacted.now)).toBe(p.funnel.contacted);
+    expect(sum(measures.replied.now)).toBe(p.funnel.replied);
+    expect(sum(measures.won.now)).toBe(p.funnel.won);
+    expect(sum(measures.discovered.before)).toBe(p.previousFunnel.discovered);
+    expect(sum(measures.contacted.before)).toBe(p.previousFunnel.contacted);
+    expect(sum(measures.won.before)).toBe(p.previousFunnel.won);
+  });
+
+  it("names the company behind a point", () => {
+    const i = p.trend.measures.replied.now.findIndex((n) => n > 0);
+    expect(p.trend.measures.replied.who[i]).toEqual([{ id: a.id, name: a.company }]);
+  });
+});
+
+describe("answers by week", () => {
+  it("counts how many answered within each stretch, and leaves out weeks that are too new to say", () => {
+    const old = opp();
+    const fresh = opp();
+    const { answers } = computePerformance(
+      input({
+        opportunities: [old, fresh],
+        touches: [
+          touch({ opportunityId: old.id, occurredAt: day(24) }),
+          touch({ opportunityId: old.id, occurredAt: day(20), direction: "inbound", kind: "email_received" }),
+          touch({ opportunityId: fresh.id, occurredAt: day(1) }),
+        ],
+      }),
+    );
+    const week = answers.filter((w) => w.contacted > 0);
+    expect(week[0]!.answered).toEqual([0, 1, 1, null]);
+    expect(week.at(-1)!.answered).toEqual([null, null, null, null]);
+  });
+});

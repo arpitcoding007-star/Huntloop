@@ -1,55 +1,56 @@
 import { funnelShape } from "../../../../lib/pictures/funnel-shape";
 
+/**
+ * The period's funnel: one bar per step, to one scale, with a mark where the
+ * period before stood.
+ *
+ * No step-to-step percentages: the counts are events in the period, not one
+ * group followed through it, so "39 found, 34 contacted" is not 87% of anything.
+ * The rates that are about one group sit in the card beside it.
+ */
 export interface FunnelStage {
   key: string;
   label: string;
   value: number;
-  /** Against the previous period, in words. */
-  change?: string;
+  before: number;
 }
 
-/**
- * The period's counts as columns, one per step. It replaced seven number
- * cards (owner, 15 Dec 2026), and on 16 Dec a flowing shape that thinned to a
- * hairline after two steps and became rounded bars on a phone.
- *
- * These are events in the window, not one group followed through it: somebody
- * contacted this month may have been found last month. So nothing flows from
- * one column into the next and no percentage sits between them. The rates
- * under the picture are measured on a real cohort.
- *
- * Columns where the card is wide enough for seven names (`@3xl`); a row each
- * below that, with the bar running from the label towards the number.
- */
 export function FunnelPicture({ stages }: { stages: readonly FunnelStage[] }) {
-  const shape = funnelShape(stages.map((s) => s.value));
+  /* One scale for both periods, or the marks would not be comparable with the bars. */
+  const shape = funnelShape([...stages.map((s) => s.value), ...stages.map((s) => s.before)]);
+  const width = (v: number, i: number) => (v > 0 ? `${shape[i]!.own}%` : "3px");
   return (
-    <ol data-testid="funnel" className="grid gap-y-2 @3xl:grid-cols-7 @3xl:gap-x-4">
-      {stages.map((s, i) => {
-        const { own } = shape[i]!;
-        const on = s.value > 0;
-        return (
-          <li
-            key={s.key}
-            className="grid min-h-11 min-w-0 grid-cols-[7.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-3 @3xl:flex @3xl:flex-col @3xl:items-stretch @3xl:gap-2"
-          >
-            <div className="min-w-0 @3xl:order-3">
-              <p className="text-ui text-fg-secondary">{s.label}</p>
-              <p className="text-caption text-fg-muted @3xl:min-h-8">{s.change}</p>
-            </div>
-            {/* The bar: across on a phone, up in a column. Square ends. */}
-            <div aria-hidden className="flex h-3.5 items-center @3xl:order-2 @3xl:h-40 @3xl:items-end">
+    <>
+      <ol data-testid="funnel" className="grid gap-y-3">
+        {stages.map((s, i) => (
+          <li key={s.key} className="grid min-h-8 grid-cols-[6.5rem_minmax(0,1fr)_2.75rem] items-center gap-x-3 @2xl:grid-cols-[7.5rem_minmax(0,1fr)_3rem]">
+            <span className="text-ui text-fg-secondary">{s.label}</span>
+            <span className="relative block h-6" title={`${s.value} now, ${s.before} in the period before`}>
               <span
-                className={`block h-full w-(--hl-col) rounded-r-xs @3xl:h-(--hl-col) @3xl:w-full @3xl:rounded-t-xs @3xl:rounded-r-none ${on ? "bg-brand-vivid" : "bg-surface-active"}`}
-                style={{ ["--hl-col" as string]: on ? `${own}%` : "3px" }}
+                aria-hidden
+                className={`absolute inset-y-0 left-0 rounded-r-sm ${s.value > 0 ? "bg-brand-vivid" : "bg-surface-active"}`}
+                style={{ width: width(s.value, i) }}
               />
-            </div>
-            <p className={`hl-tabular text-right text-lead leading-6 font-medium @3xl:order-1 @3xl:text-left @3xl:text-metric-sm @3xl:leading-7 ${on ? "text-fg" : "text-fg-muted"}`}>
+              {s.before > 0 && (
+                <span
+                  aria-hidden
+                  className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-fg ring-2 ring-surface"
+                  style={{ left: width(s.before, i + stages.length) }}
+                />
+              )}
+            </span>
+            <span className={`hl-tabular text-right text-lead font-semibold ${s.value > 0 ? "text-fg" : "text-fg-muted"}`}>
               {s.value}
-            </p>
+              <span className="sr-only">, {s.before} in the period before</span>
+            </span>
           </li>
-        );
-      })}
-    </ol>
+        ))}
+      </ol>
+      {stages.some((s) => s.before > 0) && (
+        <p className="mt-4 flex items-center gap-2 text-caption text-fg-muted">
+          <span aria-hidden className="h-4 w-0.5 rounded-full bg-fg" /> Where the period before stood
+        </p>
+      )}
+    </>
   );
 }

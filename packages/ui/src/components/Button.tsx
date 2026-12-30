@@ -123,7 +123,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 const SELECTED =
   "aria-pressed:bg-(--hl-btn-tint) aria-pressed:text-(--hl-btn-tint-ink) aria-pressed:hover:bg-(--hl-btn-tint-hover)";
 
-/* Heights 28 / 32 / 40 for a mouse; a step up on a phone (32 / 36 / 44),
+/* Heights 32 / 36 / 44 for a mouse; a step up on a phone (36 / 40 / 44),
    where tokens.css also grows the hit area to 44. The radius follows the
    height: 8 on the small one, the control radius (10) from 32 up, so a
    button and the input beside it match. */
@@ -134,10 +134,10 @@ const SIZES: Record<ButtonSize, string> = {
   xl: "h-12 gap-2 rounded-control px-6 text-ui",
 };
 const ICON_ONLY: Record<ButtonSize, string> = {
-  sm: "w-7 px-0 pointer-coarse:max-lg:w-8 pointer-coarse:max-lg:px-0",
-  md: "w-8 px-0 pointer-coarse:max-lg:w-9 pointer-coarse:max-lg:px-0",
-  lg: "w-10 px-0 pointer-coarse:max-lg:w-11 pointer-coarse:max-lg:px-0",
-  xl: "w-11 px-0",
+  sm: "w-8 px-0 pointer-coarse:max-lg:w-9",
+  md: "w-9 px-0 pointer-coarse:max-lg:w-10",
+  lg: "w-11 px-0",
+  xl: "w-12 px-0",
 };
 /* The glyph: 14 beside a small label, 16 otherwise, 18 on the large one. */
 const GLYPH: Record<ButtonSize, string> = { sm: "size-3.5", md: "size-4", lg: "size-[18px]", xl: "size-[18px]" };
@@ -174,10 +174,6 @@ const SITE_VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const SITE_SIZES: Record<ButtonSize, string> = {
-  /* 28px for a mouse; 32px where the primary pointer is a finger. Two hundred
-     of these sit in list rows and card headers, where 28px is right for a
-     cursor and small for a thumb. Only the touch case grows, so a desktop
-     layout does not move. */
   sm: "h-8 px-3 text-caption gap-1.5",
   md: "h-9 px-3.5 text-ui gap-2",
   /* A page header's actions — the reference's "Sources" / "Analyze a URL"
@@ -192,8 +188,8 @@ const SITE_SIZES: Record<ButtonSize, string> = {
    the moment `xl` was added — the failure mode of a ternary chain with a
    default branch. */
 const SITE_ICON_ONLY: Record<ButtonSize, string> = {
-  sm: "w-7 px-0 pointer-coarse:w-8 pointer-coarse:px-0",
-  md: "w-8 px-0",
+  sm: "w-8 px-0",
+  md: "w-9 px-0",
   lg: "w-[42px] px-0",
   xl: "w-[46px] px-0",
 };

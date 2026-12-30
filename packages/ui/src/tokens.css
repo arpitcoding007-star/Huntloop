@@ -625,16 +625,19 @@
   --hl-info-text: var(--hl-info);
   --hl-score-excellent-text: var(--hl-score-excellent-leaf);
 
-  /* ── Chart ramp ───────────────────────────────────────────────────────
-     Blue first, then hues chosen to stay separable for the common
-     colour-vision deficiencies. The sixth is the grey the reference uses
-     for every bar that is not the highlight. */
-  --hl-chart-1: #8aa5dc;
-  --hl-chart-2: #a78bfa;
-  --hl-chart-3: #e0a44a;
-  --hl-chart-4: #f87171;
-  --hl-chart-5: #4ade80;
-  --hl-chart-6: #4e4e4e;
+  /* ── Charts ──────────────────────────────────────────────────────────
+     A measure keeps its colour on every screen: 1 found, 2 contacted,
+     3 replied, 4 meetings, 5 won, 6 the rest. The same five are the fixed
+     order for any other split. Neighbours are checked on a card for
+     red-green colour vision (13.2 or more), ordinary vision (18.2) and
+     3:1 contrast; `before` is the period a line is compared with. */
+  --hl-chart-1: #6a8ff5;
+  --hl-chart-2: #14a093;
+  --hl-chart-3: #cf8420;
+  --hl-chart-4: #cc62b4;
+  --hl-chart-5: #3fa34a;
+  --hl-chart-6: #6e6e6e;
+  --hl-chart-before: #858585;
 
   /* ── Elevation ────────────────────────────────────────────────────────
      Value does the lifting in Dark, and a one-pixel top highlight stands in
@@ -867,11 +870,12 @@
 
   /* ── Chart ramp — same order and intent as Dark's ────────────────────── */
   --hl-chart-1: #2f6bff;
-  --hl-chart-2: #7c3aed;
-  --hl-chart-3: #dca847;
-  --hl-chart-4: #c22f36;
-  --hl-chart-5: #2e9e67;
-  --hl-chart-6: #c7ccd2;
+  --hl-chart-2: #0891a5;
+  --hl-chart-3: #c26a00;
+  --hl-chart-4: #a8328f;
+  --hl-chart-5: #2c8a2c;
+  --hl-chart-6: #9aa1a9;
+  --hl-chart-before: #8b939c;
 
   /* ── Elevation — the reference's soft, wide, cool lift ───────────────
      A raised control (the selected segment, a ghost button) is a white chip
@@ -1311,8 +1315,6 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   --hl-info-text: #8e3d6d;
   --hl-score-excellent-leaf: #005a8c;
   --hl-score-excellent-text: #005a8c;
-  --hl-chart-4: #d55e00;
-  --hl-chart-5: #0072b2;
 }
 [data-vision="red-green"][data-theme="dark"],
 [data-vision="red-green"] [data-theme="dark"] {
@@ -1338,8 +1340,6 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   --hl-info-text: #e9a6cd;
   --hl-score-excellent-leaf: #56b4e9;
   --hl-score-excellent-text: #56b4e9;
-  --hl-chart-4: #f0884a;
-  --hl-chart-5: #56b4e9;
 }
 [data-vision="blue-yellow"][data-theme="light"],
 [data-vision="blue-yellow"] [data-theme="light"] {
@@ -1365,8 +1365,10 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   --hl-info-text: #455a64;
   --hl-score-excellent-leaf: #00695c;
   --hl-score-excellent-text: #00695c;
+  --hl-chart-2: #c26a00;
+  --hl-chart-3: #0a7d72;
   --hl-chart-4: #c2185b;
-  --hl-chart-5: #00796b;
+  --hl-chart-5: #2a5a8f;
 }
 [data-vision="blue-yellow"][data-theme="dark"],
 [data-vision="blue-yellow"] [data-theme="dark"] {
@@ -1392,8 +1394,10 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   --hl-info-text: #90a4ae;
   --hl-score-excellent-leaf: #4db6ac;
   --hl-score-excellent-text: #4db6ac;
-  --hl-chart-4: #f06292;
-  --hl-chart-5: #4db6ac;
+  --hl-chart-2: #e07a45;
+  --hl-chart-3: #2fb0a3;
+  --hl-chart-4: #e0587f;
+  --hl-chart-5: #7f93b5;
 }
 
 /* ============================================================================
