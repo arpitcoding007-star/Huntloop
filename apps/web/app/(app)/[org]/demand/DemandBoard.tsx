@@ -14,6 +14,8 @@ import {
   FormMessage,
   Input,
   List,
+  SectionLabel,
+  SegmentBar,
   Select,
 } from "@huntloop/ui";
 import { Check, Layers, MessageSquareQuote, Plus, RefreshCw, X } from "lucide-react";
@@ -94,9 +96,11 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
       <FormMessage result={result} />
       {creating && <CreateTheme org={org} onDone={(r) => { setResult(r); if (r?.ok) setCreating(false); }} />}
 
+      {demand.themes.length > 1 && <Ranking themes={demand.themes} />}
+
       {proposed.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-ui font-medium text-fg">Proposed: accept, merge or dismiss</h2>
+          <h2><SectionLabel>Proposed: accept, merge or dismiss</SectionLabel></h2>
           {proposed.map((t) => (
             <ThemeCard key={t.id} org={org} theme={t} others={live} canWrite={canWrite} onResult={setResult} />
           ))}
@@ -113,7 +117,7 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
       ) : (
         live.length > 0 && (
           <section className="space-y-3">
-            <h2 className="text-ui font-medium text-fg">Themes</h2>
+            <h2><SectionLabel>Themes</SectionLabel></h2>
             {live.map((t) => (
               <ThemeCard key={t.id} org={org} theme={t} others={live} canWrite={canWrite} onResult={setResult} />
             ))}
@@ -160,6 +164,43 @@ export function DemandBoard({ org, demand, canWrite }: { org: string; demand: De
         </Card>
       )}
     </div>
+  );
+}
+
+/** Which themes matter most, by the deals that raised them. A name goes to its card. */
+function Ranking({ themes }: { themes: DemandTheme[] }) {
+  const ranked = [...themes].filter((t) => t.opportunities > 0).sort((a, b) => b.opportunities - a.opportunities || (b.valueAtStakeCents ?? 0) - (a.valueAtStakeCents ?? 0));
+  if (ranked.length < 2) return null;
+  const most = ranked[0]!.opportunities;
+  return (
+    <Card>
+      <CardHeader title="What comes up most" description="Themes by the number of deals that raised them, with the deals already lost or ruled out marked in red." />
+      <CardBody>
+        <ol className="grid gap-y-3.5">
+          {ranked.map((t) => (
+            <li key={t.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 text-ui @2xl:grid-cols-[14rem_minmax(0,1fr)_4.5rem_7rem]">
+              <a href={`#theme-${t.id}`} className="hl-focusable hl-hit truncate rounded-sm font-medium text-fg hover:text-brand-text hover:underline">
+                {t.title}
+              </a>
+              <SegmentBar
+                className="h-3 @max-2xl:order-last @max-2xl:col-span-2"
+                of={most}
+                parts={[
+                  { label: "Still open or won", value: t.opportunities - (t.lostDeals ?? 0), className: "bg-brand-vivid" },
+                  { label: "Lost or ruled out", value: t.lostDeals ?? 0, className: "bg-danger" },
+                ]}
+              />
+              <span className="hl-tabular text-right font-semibold whitespace-nowrap text-fg">
+                {t.opportunities} {t.opportunities === 1 ? "deal" : "deals"}
+              </span>
+              <span className="hl-tabular text-right whitespace-nowrap text-fg-secondary @max-2xl:hidden">
+                {t.valueAtStakeCents ? `$${Math.round(t.valueAtStakeCents / 100).toLocaleString("en-US")}` : "no value set"}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </CardBody>
+    </Card>
   );
 }
 
@@ -213,7 +254,7 @@ function ThemeCard({
   const targets = others.filter((o) => o.id !== theme.id);
 
   return (
-    <Card>
+    <Card id={`theme-${theme.id}`} className="scroll-mt-4">
       <CardBody className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           {editing ? (
@@ -234,7 +275,7 @@ function ThemeCard({
               </Button>
             </form>
           ) : (
-            <span className="text-body font-medium text-fg">{theme.title}</span>
+            <span className="text-subhead font-semibold text-fg">{theme.title}</span>
           )}
           <Badge variant={STATUS_TONE[theme.status]}>{STATUS_LABEL[theme.status]}</Badge>
           <Badge variant="neutral">{sentenceCase(theme.kind)}</Badge>
@@ -255,15 +296,15 @@ function ThemeCard({
         </p>
 
         {theme.examples.length > 0 && (
-          <ul className="space-y-1">
+          <ul className="space-y-1.5 rounded-md bg-well px-4 py-3">
             {theme.examples.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center gap-2">
+              <li key={s.id} className="flex items-start gap-2">
                 <Statement org={org} s={s} />
                 {canWrite && (
                   <button
                     type="button"
                     aria-label={`Take “${s.statement}” out of this theme`}
-                    className="hl-focusable rounded-sm text-fg-muted hover:text-fg"
+                    className="hl-focusable hl-hit mt-0.5 rounded-sm text-fg-muted hover:text-fg"
                     onClick={() => act(() => assignStatementAction(org, s.id, null))}
                   >
                     <X className="size-3.5" strokeWidth={1.75} />
@@ -275,7 +316,7 @@ function ThemeCard({
         )}
 
         {canWrite && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-line-subtle pt-3">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             {theme.status === "proposed" ? (
               <>
                 <Button size="sm" variant="primary" icon={Check} disabled={pending} onClick={() => act(() => setThemeStatusAction(org, theme.id, "open"))}>

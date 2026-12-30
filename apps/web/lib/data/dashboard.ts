@@ -257,7 +257,7 @@ async function whyNowCards(db: TenantClient, orgId: string): Promise<WhyNow[]> {
         confidence: (score?.confidence ?? "low") as "high" | "medium" | "low",
         dimensions: dimensionsOf(score),
         scoredAt: score?.computed_at ? String(score.computed_at) : null,
-        trigger: trigger ? String(trigger.trigger_type) : "",
+        trigger: trigger ? signalTypeLabel(String(trigger.trigger_type)) : "",
         triggerDate: trigger ? String(trigger.event_date) : null,
         evidence: [] as EvidenceItem[],
       };

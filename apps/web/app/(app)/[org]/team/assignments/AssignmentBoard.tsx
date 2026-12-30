@@ -7,13 +7,13 @@ import {
   Badge,
   Card,
   CardBody,
+  CardHeader,
   EmptyState,
-  Figure,
-  Figures,
   FormMessage,
   List,
   PriorityBadge,
   SectionLabel,
+  SegmentBar,
   Select,
 } from "@huntloop/ui";
 import { UserCheck } from "lucide-react";
@@ -64,15 +64,9 @@ export function AssignmentBoard({
     [assignments],
   );
 
-  const mine = assigned.filter((a) => a.ownerIsYou).length;
-
   return (
     <div className="space-y-section">
-      <Figures>
-        <Figure label="Unassigned" value={unassigned.length} />
-        <Figure label="Assigned" value={assigned.length} />
-        <Figure label="Yours" value={mine} />
-      </Figures>
+      <Workload assignments={assignments} members={members} />
 
       <FormMessage result={result} />
 
@@ -223,6 +217,53 @@ function AssignmentRow({
  * the name, then the address, then the id — each step down is a fact the row
  * genuinely has, and nothing is synthesised from the one below it.
  */
+const PRIORITY_PARTS = [
+  ["hot", "Hot", "bg-hot-dot"],
+  ["warm", "Warm", "bg-warm-dot"],
+  ["watch", "Watch", "bg-watch-dot"],
+  ["ignore", "Ignore", "bg-ignore-dot"],
+] as const;
+
+/**
+ * Who is carrying what, on one scale: the uneven load, and the pile nobody has
+ * taken, are the two things this page is opened to see.
+ */
+function Workload({ assignments, members }: { assignments: Assignment[]; members: Member[] }) {
+  const open = assignments.filter((a) => !["won", "lost", "archived"].includes(a.status));
+  const rows = [
+    { key: "none", name: "Nobody yet", list: open.filter((a) => !a.ownerId) },
+    ...members.map((m) => ({ key: m.userId, name: m.isYou ? "You" : (m.name ?? m.email ?? "A teammate"), list: open.filter((a) => a.ownerId === m.userId) })),
+  ];
+  const most = Math.max(1, ...rows.map((r) => r.list.length));
+  return (
+    <Card>
+      <CardHeader title="Who has what" description="Open opportunities by owner, split by priority." />
+      <CardBody>
+        <ul className="grid gap-y-3.5">
+          {rows.map((r) => (
+            <li key={r.key} className="grid grid-cols-[7rem_minmax(0,1fr)_2.5rem] items-center gap-x-4 text-ui @2xl:grid-cols-[10rem_minmax(0,1fr)_3rem]">
+              <span className={`truncate ${r.key === "none" ? "font-medium text-fg" : "text-fg-secondary"}`}>{r.name}</span>
+              <SegmentBar
+                className="h-3"
+                of={most}
+                parts={PRIORITY_PARTS.map(([key, label, className]) => ({ label, className, value: r.list.filter((a) => a.priority === key).length }))}
+              />
+              <span className="hl-tabular text-right text-lead font-semibold text-fg">{r.list.length}</span>
+            </li>
+          ))}
+        </ul>
+        <ul aria-hidden className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-caption text-fg-secondary">
+          {PRIORITY_PARTS.map(([key, label, className]) => (
+            <li key={key} className="inline-flex items-center gap-2">
+              <span className={`size-2.5 rounded-xs ${className}`} /> {label}
+            </li>
+          ))}
+        </ul>
+      </CardBody>
+    </Card>
+  );
+}
+
 function memberLabel(member: Member): string {
   if (member.isYou) return "You";
   if (member.name && member.email) return `${member.name} · ${member.email}`;

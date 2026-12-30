@@ -80,10 +80,10 @@ export function SpendTable({
     {
       key: "tokens",
       header: "Tokens",
-      width: "200px",
+      width: "270px",
       align: "right",
       render: (run) => (
-        <span className="hl-tabular text-caption text-fg-muted">
+        <span className="hl-tabular text-caption text-fg-muted @2xl:whitespace-nowrap">
           {run.inputTokens.toLocaleString()} in · {run.outputTokens.toLocaleString()} out
           {run.cacheReadTokens > 0 && (
             <> · {run.cacheReadTokens.toLocaleString()} cached</>

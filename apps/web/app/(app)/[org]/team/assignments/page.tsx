@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { canWrite, currentViewer } from "../../../../../lib/data/membership";
 import { listAssignments, listMembers } from "../../../../../lib/data/team";
+import { getOrganization } from "../../../../../lib/data/organization";
 import { DemoFigures } from "../../DemoFigures";
 import { AssignmentBoard } from "./AssignmentBoard";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
@@ -25,16 +26,17 @@ export default async function AssignmentsPage({
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data: assignments, source }, { data: members }] = await Promise.all([
+  const [{ data: assignments, source }, { data: members }, { data: workspace }] = await Promise.all([
     listAssignments(org),
     listMembers(org),
+    getOrganization(org),
   ]);
 
   return (
     <div className="hl-page max-w-[1200px]">
       <PageHeader
         title="Assignments"
-        description={<>Which opportunities each person in {org} owns.</>}
+        description={<>Which opportunities each person in {workspace?.name ?? "this workspace"} owns.</>}
       />
 
       {source !== "live" && (

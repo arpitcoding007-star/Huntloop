@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 
 export interface SettingsEntry {
   href: string;
@@ -50,21 +50,24 @@ export function SettingsIndex({ entries }: { entries: SettingsEntry[] }) {
         </p>
       )}
 
-      <div className="mt-5 grid gap-x-8 gap-y-5 @2xl:grid-cols-2">
+      <div className="mt-5 grid items-start gap-4 @2xl:grid-cols-2">
         {groups.map((g) => (
-          <section key={g} aria-label={g}>
-            <h2 className="text-caption font-semibold text-fg-muted">{g}</h2>
-            <ul className="-mx-3 mt-2 space-y-1">
+          <section key={g} aria-label={g} className="rounded-lg border border-line-subtle bg-surface p-card shadow-card">
+            <h2 className="text-subhead font-semibold text-fg">{g}</h2>
+            <ul className="-mx-3 mt-2 -mb-2">
               {shown
                 .filter((e) => e.group === g)
                 .map((e) => (
                   <li key={e.href}>
                     <Link
                       href={e.href}
-                      className="hl-focusable block rounded-md px-3 py-2 transition-colors duration-(--hl-duration-fast) hover:bg-hover"
+                      className="hl-focusable group/setting flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors duration-(--hl-duration-fast) hover:bg-hover"
                     >
-                      <span className="block text-ui font-medium text-fg">{e.label}</span>
-                      <span className="block text-caption text-fg-muted">{e.description}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-ui font-medium text-fg">{e.label}</span>
+                        <span className="block text-caption text-fg-secondary">{e.description}</span>
+                      </span>
+                      <ChevronRight aria-hidden className="size-4 shrink-0 text-fg-faint transition-transform duration-(--hl-duration-fast) group-hover/setting:translate-x-0.5" strokeWidth={1.75} />
                     </Link>
                   </li>
                 ))}

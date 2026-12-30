@@ -164,13 +164,14 @@ export function MemberList({
           description="These are the levels the database enforces, not a convention this screen applies."
         />
         <CardBody>
-          <dl className="space-y-2">
+          <dl className="grid gap-3 @2xl:grid-cols-2">
             {(Object.keys(ROLE_HELP) as Role[]).map((role) => (
-              <div key={role} className="flex flex-col gap-0.5 @2xl:flex-row @2xl:flex-wrap @2xl:items-baseline @2xl:gap-2">
-                <dt>
-                  <Badge variant={role === "viewer" ? "neutral" : "brand"}>{sentenceCase(role)}</Badge>
+              <div key={role} data-boxed className="rounded-md bg-well px-4 py-3.5">
+                <dt className="flex items-baseline justify-between gap-3 text-ui font-semibold text-fg">
+                  {sentenceCase(role)}
+                  <span className="text-caption font-normal text-fg-secondary">{peopleCount(members.filter((m) => m.role === role).length)}</span>
                 </dt>
-                <dd className="text-ui text-fg-secondary">{ROLE_HELP[role]}</dd>
+                <dd className="mt-1 text-ui text-fg-secondary">{ROLE_HELP[role]}</dd>
               </div>
             ))}
           </dl>
@@ -179,6 +180,8 @@ export function MemberList({
     </div>
   );
 }
+
+const peopleCount = (n: number) => (n === 0 ? "nobody" : n === 1 ? "1 person" : `${n} people`);
 
 const ROLES: Role[] = ["owner", "admin", "member", "viewer"];
 /** Owner is not offerable at invite time — see the note on `inviteSchema`. */

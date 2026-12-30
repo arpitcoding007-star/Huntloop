@@ -1,5 +1,6 @@
 import { ECONOMY_ROUTES, firstRoute, leanRoutes } from "@huntloop/ai";
 import type { TenantClient } from "@huntloop/db";
+import { bucketsOf, pointsOf, sumByBucket } from "../charts/buckets";
 import { load, type Loaded } from "./source";
 import { featureOf, summariseProviders, type Feature, type ProviderSpend } from "../spend-attribution";
 
@@ -78,7 +79,8 @@ export interface SpendSummary {
 }
 
 /** How far back the screen looks. Thirty days is a billing period. */
-const WINDOW_DAYS = 30;
+export const SPEND_DAYS = [7, 30, 90] as const;
+export type SpendDays = (typeof SPEND_DAYS)[number];
 
 /**
  * PERF-005. This was 500, and the screen still said "Total spend" for the last
@@ -201,10 +203,74 @@ function toRun(row: AiRunRow): SpendRun {
   };
 }
 
-export async function getSpend(orgId: string): Promise<Loaded<SpendSummary>> {
+/** One day's figures, for drawing. A day with no input tokens has no cache rate: it is unknown, not 0%. */
+export interface SpendTrend {
+  points: { short: string; long: string }[];
+  weekly: boolean;
+  cents: number[];
+  runs: number[];
+  failed: number[];
+  cacheRate: (number | null)[];
+  /** The period before, or null when it was not read. */
+  before: { cents: number[]; runs: number[]; failed: number[]; totalCents: number; runCount: number; failedCount: number } | null;
+}
+
+export type SpendRunBefore = Pick<SpendRun, "status" | "costCents" | "createdAt">;
+
+export function spendTrend(runs: readonly SpendRun[], before: readonly SpendRunBefore[] | null, window: { from: Date; to: Date }, now: Date): SpendTrend {
+  const { buckets, weekly } = bucketsOf(window, now);
+  const at = (r: { createdAt: string }) => Date.parse(r.createdAt);
+  const shift = window.to.getTime() - window.from.getTime();
+  const earlier = (r: { createdAt: string }) => at(r) + shift;
+  const one = (failed: boolean) => (r: SpendRunBefore) => (failed && r.status !== "failed" ? 0 : 1);
+  const cached = sumByBucket(buckets, runs, at, (r) => r.cacheReadTokens);
+  const input = sumByBucket(buckets, runs, at, (r) => r.inputTokens + r.cacheReadTokens);
+  return {
+    points: pointsOf(buckets),
+    weekly,
+    cents: sumByBucket(buckets, runs, at, (r) => r.costCents),
+    runs: sumByBucket(buckets, runs, at),
+    failed: sumByBucket(buckets, runs, at, one(true)),
+    cacheRate: input.map((n, i) => (n > 0 ? cached[i]! / n : null)),
+    before: before && {
+      cents: sumByBucket(buckets, before, earlier, (r) => r.costCents),
+      runs: sumByBucket(buckets, before, earlier),
+      failed: sumByBucket(buckets, before, earlier, one(true)),
+      totalCents: before.reduce((s, r) => s + r.costCents, 0),
+      runCount: before.length,
+      failedCount: before.filter((r) => r.status === "failed").length,
+    },
+  };
+}
+
+/** The same length of time just before the window: three narrow columns, and null past the ceiling rather than part of it. */
+async function readBefore(db: TenantClient, orgId: string, window: { from: Date; to: Date }): Promise<SpendRunBefore[] | null> {
+  const from = new Date(2 * window.from.getTime() - window.to.getTime()).toISOString();
+  const out: SpendRunBefore[] = [];
+  for (let at = 0; at < MAX_ROWS; at += PAGE_SIZE) {
+    const { data, error } = await db
+      .from("ai_runs")
+      .select("status, cost_cents, created_at")
+      .eq("org_id", orgId)
+      .gte("created_at", from)
+      .lt("created_at", window.from.toISOString())
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(at, at + PAGE_SIZE - 1);
+    if (error) throw new Error(`Could not read ai_runs before the period: ${error.message}`);
+    const rows = (data ?? []) as { status: string; cost_cents: number | string | null; created_at: string }[];
+    out.push(...rows.map((r) => ({ status: r.status as SpendRun["status"], costCents: Number(r.cost_cents ?? 0), createdAt: r.created_at })));
+    if (rows.length < PAGE_SIZE) return out;
+  }
+  return null;
+}
+
+export async function getSpend(orgId: string, days: SpendDays = 30): Promise<Loaded<SpendSummary & { trend: SpendTrend }>> {
   return load(
     async (db: TenantClient) => {
-      const since = new Date(Date.now() - WINDOW_DAYS * 86_400_000).toISOString();
+      const now = new Date();
+      const window = { from: new Date(now.getTime() - days * 86_400_000), to: now };
+      const since = window.from.toISOString();
 
       const rows: Parameters<typeof toRun>[0][] = [];
       for (let from = 0; from < MAX_ROWS; from += PAGE_SIZE) {
@@ -247,11 +313,22 @@ export async function getSpend(orgId: string): Promise<Loaded<SpendSummary>> {
         if ((data ?? []).length < PAGE_SIZE) break;
       }
 
-      return summarise(rows.map(toRun), rows.length >= MAX_ROWS, new Date(), calls);
+      const runs = rows.map(toRun);
+      const truncated = rows.length >= MAX_ROWS;
+      return {
+        ...summarise(runs, truncated, now, calls),
+        trend: spendTrend(runs, truncated ? null : await readBefore(db, orgId, window), window, now),
+      };
     },
-    () => summarise(DEMO_RUNS, false, new Date(), DEMO_PROVIDER_CALLS),
+    () => ({
+      ...summarise(DEMO_RUNS, false, new Date(), DEMO_PROVIDER_CALLS),
+      trend: spendTrend(DEMO_RUNS, null, { from: new Date(DEMO_NOW.getTime() - days * 86_400_000), to: DEMO_NOW }, DEMO_NOW),
+    }),
   );
 }
+
+/** The example runs are from August; their chart is drawn as it stood then. */
+const DEMO_NOW = new Date("2026-08-13T18:00:00Z");
 
 /**
  * Demo figures.

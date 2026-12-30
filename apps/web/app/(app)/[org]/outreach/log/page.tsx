@@ -4,7 +4,7 @@ import { getOutreachLog, LIMIT, parseLogFilters } from "../../../../../lib/data/
 import { DemoFigures } from "../../DemoFigures";
 import { OutreachLogTable } from "./OutreachLogTable";
 import { routeMetadata } from "../../../../../lib/navigation/registry";
-import { PageHeader } from "@huntloop/ui";
+import { Card, PageHeader, StackedColumns } from "@huntloop/ui";
 import { OutreachTabs } from "../OutreachTabs";
 
 /**
@@ -49,18 +49,37 @@ export default async function OutreachLogPage({
         </div>
       )}
 
-      <p className="mt-section text-ui text-fg-secondary" role="status">
-        <span className="hl-tabular font-medium text-fg">{data.total}</span> reach-outs in the last{" "}
-        {filters.days} days
-        {replyRate !== null && (
-          <>
-            {" · "}
-            <span className="hl-tabular">{data.counts.replied}</span> replied ({replyRate}%){" · "}
-            <span className="hl-tabular">{data.counts.waiting}</span> waiting{" · "}
-            <span className="hl-tabular">{data.counts["no-response"]}</span> no response
-          </>
-        )}
-      </p>
+      {data.total === 0 ? (
+        <p className="mt-section text-ui text-fg-secondary" role="status">
+          No reach-outs in the last {filters.days} days.
+        </p>
+      ) : (
+        <Card className="mt-section">
+          <div className="grid gap-6 @3xl:grid-cols-[13rem_minmax(0,1fr)]">
+            <div role="status" className="flex gap-10 @3xl:flex-col @3xl:gap-6">
+              <p>
+                <span className="block text-metric leading-10 font-medium tracking-[-0.03em] text-fg">{data.total}</span>
+                <span className="text-ui text-fg-secondary">reach-outs in the last {filters.days} days</span>
+              </p>
+              <p>
+                <span className="block text-metric leading-10 font-medium tracking-[-0.03em] text-fg">{replyRate}%</span>
+                <span className="text-ui text-fg-secondary">
+                  got a reply ({data.counts.replied} of {data.total})
+                </span>
+              </p>
+            </div>
+            <StackedColumns
+              caption={`Reach-outs ${data.byDay.weekly ? "by week" : "by day"}, and what came of them`}
+              points={data.byDay.points}
+              series={[
+                { key: "replied", label: "Replied", tone: "won", values: data.byDay.outcomes.replied },
+                { key: "waiting", label: "Waiting", tone: "found", values: data.byDay.outcomes.waiting },
+                { key: "none", label: "No response", tone: "rest", values: data.byDay.outcomes["no-response"] },
+              ]}
+            />
+          </div>
+        </Card>
+      )}
       {data.capped && (
         <p className="mt-1 text-caption text-fg-muted">
           Showing the newest {LIMIT}. Narrow the period, channel or person to reach the rest.

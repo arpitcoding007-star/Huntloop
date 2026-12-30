@@ -71,7 +71,7 @@ export function OutreachLogTable({
     {
       key: "when",
       header: "When",
-      width: "112px",
+      width: "136px",
       render: (r) => <Freshness date={r.occurredAt} now={now} />,
     },
     {
@@ -112,9 +112,9 @@ export function OutreachLogTable({
     {
       key: "outcome",
       header: "Outcome",
-      width: "176px",
+      width: "230px",
       render: (r) => (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <Badge variant={OUTCOME_TONE[r.outcome]} size="sm">
             {OUTCOME_LABEL[r.outcome]}
           </Badge>

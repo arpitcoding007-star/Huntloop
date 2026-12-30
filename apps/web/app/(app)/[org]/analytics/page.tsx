@@ -1,16 +1,19 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   BreakdownList,
   Card,
   CardHeader,
+  Donut,
   PageHeader,
   SectionLabel,
+  SegmentedNav,
   StatCard,
-  StatGrid,
 } from "@huntloop/ui";
-import { AlertTriangle, Coins, Gauge, Timer } from "lucide-react";
+import { Gauge, Timer } from "lucide-react";
 import { currentViewer } from "../../../../lib/data/membership";
-import { getSpend } from "../../../../lib/data/spend";
+import { getSpend, SPEND_DAYS } from "../../../../lib/data/spend";
+import { Explorer } from "../_charts/Explorer";
 import { DemoFigures } from "../DemoFigures";
 import { SpendTable } from "./SpendTable";
 import { routeMetadata } from "../../../../lib/navigation/registry";
@@ -46,7 +49,7 @@ import { routeMetadata } from "../../../../lib/navigation/registry";
  *   be.
  */
 
-const CENTS = new Intl.NumberFormat("en-GB", {
+const CENTS = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   minimumFractionDigits: 2,
@@ -82,14 +85,18 @@ const TASK_LABELS: Record<string, string> = {
   read_supply_page: "Supplier page reading",
 };
 
+const runs = (n: number) => `${n.toLocaleString("en-US")} run${n === 1 ? "" : "s"}`;
 const label = (task: string) => TASK_LABELS[task] ?? task;
 
 export default async function AnalyticsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ org: string }>;
+  searchParams: Promise<{ days?: string }>;
 }) {
-  const { org } = await params;
+  const [{ org }, query] = await Promise.all([params, searchParams]);
+  const days = SPEND_DAYS.find((d) => String(d) === query.days) ?? 30;
 
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
@@ -103,15 +110,26 @@ export default async function AnalyticsPage({
    * it is how budgets get blown.
    */
   const orgId = viewer.kind === "member" ? viewer.orgId : org;
-  const { data: spend, source } = await getSpend(orgId);
+  const { data: spend, source } = await getSpend(orgId, days);
 
+
+  const t = spend.trend;
+  const economyRuns = spend.economy.reduce((n, e) => n + e.runs, 0);
+  const escalated = spend.economy.reduce((n, e) => n + e.escalated, 0);
 
   return (
-    <div className="hl-page max-w-[1600px]">
+    <div className="hl-page max-w-[1200px]">
       <PageHeader
         title="AI spend"
-        description={<>Every model call this organisation has made in the last 30 days, and what
+        description={<>Every model call this organisation has made in the last {days} days, and what
           it cost. Recorded before the call runs, so a crash still shows up here.</>}
+        actions={
+          <SegmentedNav
+            label="Period"
+            linkComponent={Link}
+            items={SPEND_DAYS.map((d) => ({ href: `/${org}/analytics?days=${d}`, label: `Last ${d} days`, current: d === days }))}
+          />
+        }
       />
 
       {source !== "live" && (
@@ -120,79 +138,110 @@ export default async function AnalyticsPage({
         </div>
       )}
 
-      <section className="mt-section">
-        <SectionLabel>Last 30 days</SectionLabel>
-        <StatGrid className="mt-3">
-          <StatCard
-            label="Total spend"
-            value={money(spend.totalCents)}
-            icon={Coins}
-            tone="brand"
-            hint={
-              spend.truncated
-                ? `At least ${spend.runCount.toLocaleString()} runs: more than this screen reads, so the total is a floor`
-                : `${spend.runCount.toLocaleString()} run${spend.runCount === 1 ? "" : "s"}`
-            }
+      <section aria-label="The period at a glance" className="mt-section">
+        <Card>
+          <Explorer
+            points={t.points}
+            grain={t.weekly ? "week by week" : "day by day"}
+            previousLabel={`the ${days} days before`}
+            metrics={[
+              {
+                key: "spend",
+                label: "Total spend",
+                tone: "found",
+                format: "money",
+                good: "neither",
+                total: spend.totalCents,
+                previousTotal: t.before?.totalCents ?? null,
+                values: t.cents,
+                previous: t.before?.cents,
+                note: spend.truncated ? `At least this much: there are more than ${spend.runCount.toLocaleString("en-US")} runs, which is all this screen reads.` : undefined,
+              },
+              {
+                key: "runs",
+                label: "Runs",
+                tone: "contacted",
+                good: "neither",
+                total: spend.runCount,
+                previousTotal: t.before?.runCount ?? null,
+                values: t.runs,
+                previous: t.before?.runs,
+              },
+              {
+                key: "cache",
+                label: "Cache hit rate",
+                tone: "won",
+                format: "percent",
+                total: spend.cacheHitRate,
+                values: t.cacheRate,
+                note: "The share of input read from cache, which costs about a tenth as much. A day with no runs has no rate.",
+              },
+              {
+                key: "failed",
+                label: "Failed",
+                tone: "failed",
+                good: "down",
+                total: spend.failedCount,
+                previousTotal: t.before?.failedCount ?? null,
+                values: t.failed,
+                previous: t.before?.failed,
+                note: "Runs that reported an error.",
+              },
+            ]}
           />
-          <StatCard
-            label="Cache hit rate"
-            value={
-              spend.cacheHitRate === null
-                ? "–"
-                : `${Math.round(spend.cacheHitRate * 100)}%`
-            }
-            icon={Gauge}
-            tone={
-              spend.cacheHitRate !== null && spend.cacheHitRate < 0.5 ? "warning" : "success"
-            }
-            hint={
-              spend.cacheHitRate === null
-                ? "No runs yet"
-                : "Of input tokens served from cache"
-            }
-          />
-          <StatCard
-            label="Failed"
-            value={spend.failedCount}
-            icon={AlertTriangle}
-            tone={spend.failedCount > 0 ? "danger" : "neutral"}
-            hint="Reported an error"
-          />
-          {spend.economy.length > 0 && (() => {
-            const runs = spend.economy.reduce((n, e) => n + e.runs, 0);
-            const escalated = spend.economy.reduce((n, e) => n + e.escalated, 0);
-            const rate = Math.round((escalated / runs) * 100);
-            return (
-              <StatCard
-                label="Needed a second try"
-                value={`${rate}%`}
-                icon={Gauge}
-                tone={rate > 5 ? "warning" : "success"}
-                hint={`${escalated} of ${runs} economy run${runs === 1 ? "" : "s"} failed a check and went to a stronger model`}
-              />
-            );
-          })()}
+        </Card>
+        <div className="mt-4 grid gap-4 @3xl:grid-cols-2">
           <StatCard
             label="No outcome"
             value={spend.strandedCount}
             icon={Timer}
             tone={spend.strandedCount > 0 ? "warning" : "neutral"}
-            hint="Billed, never reported back"
+            hint="Billed, and never reported back whether it worked"
           />
-        </StatGrid>
+          <StatCard
+            label="Needed a second try"
+            value={economyRuns === 0 ? "–" : `${Math.round((escalated / economyRuns) * 100)}%`}
+            icon={Gauge}
+            tone={economyRuns > 0 && escalated / economyRuns > 0.05 ? "warning" : "neutral"}
+            hint={
+              economyRuns === 0
+                ? "No run took the cheaper route"
+                : `${escalated} of ${economyRuns} economy run${economyRuns === 1 ? "" : "s"} failed a check and went to a stronger model`
+            }
+          />
+        </div>
       </section>
 
       {(spend.runs.length > 0 || spend.providers.length > 0) && (
-        <div className="mt-section grid gap-stack @4xl:grid-cols-2">
+        <div className="mt-section grid gap-4 @4xl:grid-cols-2">
           {spend.byFeature.length > 0 && (
             <Card>
               <CardHeader title="Spend by feature" description="Model spend grouped by the part of Huntloop that asked." />
+              <Donut
+                className="mt-5"
+                format="money"
+                center="in all"
+                parts={spend.byFeature.map((entry) => ({ label: entry.feature, value: entry.cents, note: runs(entry.runs) }))}
+              />
+            </Card>
+          )}
+          {spend.byModel.length > 0 && (
+            <Card>
+              <CardHeader title="Spend by model" description="The stronger the model, the more each run costs." />
+              <Donut
+                className="mt-5"
+                format="money"
+                center="in all"
+                parts={spend.byModel.map((entry) => ({ label: entry.model, value: entry.cents, note: runs(entry.runs) }))}
+              />
+            </Card>
+          )}
+          {spend.byTask.length > 0 && (
+            <Card>
+              <CardHeader title="Spend by task" description="The single jobs behind the features." />
               <BreakdownList
-                className="mt-3"
-                items={spend.byFeature.map((entry) => ({
-                  label: `${entry.feature} · ${entry.runs} run${entry.runs === 1 ? "" : "s"}`,
-                  value: entry.cents,
-                }))}
+                className="mt-4"
+                items={spend.byTask.map((entry) => ({ label: `${label(entry.task)} · ${runs(entry.runs)}`, value: entry.cents }))}
                 formatValue={money}
               />
             </Card>
@@ -200,13 +249,13 @@ export default async function AnalyticsPage({
           <Card>
             <CardHeader
               title="Data providers (estimated)"
-              description="Credits used in the same 30 days, priced at list-price estimates. Your invoice from each provider is the real figure."
+              description="Credits used in the same period, priced at list-price estimates. Your invoice from each provider is the real figure."
             />
             {spend.providers.length === 0 ? (
-              <p className="mt-3 text-ui text-fg-muted">No data-provider calls in the last 30 days.</p>
+              <p className="mt-3 text-ui text-fg-muted">No data-provider calls in the last {days} days.</p>
             ) : (
               <BreakdownList
-                className="mt-3"
+                className="mt-4"
                 items={spend.providers.map((entry) => ({
                   label: `${entry.provider.charAt(0).toUpperCase()}${entry.provider.slice(1)} · ${entry.credits.toLocaleString()} credit${entry.credits === 1 ? "" : "s"}${entry.estimatedCents === null ? " · no estimate" : ""}`,
                   value: entry.estimatedCents ?? 0,
@@ -214,34 +263,6 @@ export default async function AnalyticsPage({
                 formatValue={money}
               />
             )}
-          </Card>
-        </div>
-      )}
-
-      {spend.runs.length > 0 && (
-        <div className="mt-section grid gap-stack @4xl:grid-cols-2">
-          <Card>
-            <CardHeader title="Spend by task" />
-            <BreakdownList
-              className="mt-3"
-              items={spend.byTask.map((entry) => ({
-                label: `${label(entry.task)} · ${entry.runs} run${entry.runs === 1 ? "" : "s"}`,
-                value: entry.cents,
-              }))}
-              formatValue={money}
-            />
-          </Card>
-
-          <Card>
-            <CardHeader title="Spend by model" />
-            <BreakdownList
-              className="mt-3"
-              items={spend.byModel.map((entry) => ({
-                label: `${entry.model} · ${entry.runs} run${entry.runs === 1 ? "" : "s"}`,
-                value: entry.cents,
-              }))}
-              formatValue={money}
-            />
           </Card>
         </div>
       )}

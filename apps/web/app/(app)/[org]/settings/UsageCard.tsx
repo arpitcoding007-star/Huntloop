@@ -31,18 +31,14 @@ export function UsageCard({ rows, planName }: { rows: UsageRow[]; planName: stri
             limit is reached, that action is refused until the count resets or the plan changes.
           </p>
         )}
-        <dl>
+        <dl className="grid gap-3 @2xl:grid-cols-2">
           {rows.map((r) => {
             const level = usageLevel(r.used, r.limit, r.readable);
             const badge = level === "near" || level === "at" || level === "unknown" ? BADGE[level] : null;
             const share = r.readable && r.limit && r.used !== null ? Math.min(1, r.used / r.limit) : null;
             return (
-              /* Two lines on a phone, one from `sm`: the label with its badge,
-                 then the bar and the count. The count never wraps, and the
-                 bar takes whatever width is left, so "845 of 1,000 this
-                 month" cannot break across lines or push the badge sideways. */
-              <div key={r.metric} className="flex flex-col gap-1.5 py-2.5 first:pt-0 last:pb-0 @2xl:flex-row @2xl:items-center @2xl:gap-4">
-                <dt className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-ui text-fg">
+              <div key={r.metric} data-boxed className="flex flex-col rounded-md bg-well px-4 py-4">
+                <dt className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-ui text-fg-secondary">
                   <span>{r.label}</span>
                   {badge && (
                     <Badge variant={badge.variant} className="shrink-0 whitespace-nowrap">
@@ -50,19 +46,24 @@ export function UsageCard({ rows, planName }: { rows: UsageRow[]; planName: stri
                     </Badge>
                   )}
                 </dt>
-                <dd className="flex items-center gap-3 text-ui tabular-nums text-fg-secondary">
+                <dd className="mt-1 text-fg-secondary">
+                  {r.readable && r.used !== null ? (
+                    <>
+                      <span className="text-metric-sm leading-8 font-medium tracking-[-0.02em] text-fg">{r.used.toLocaleString("en-US")}</span>{" "}
+                      <span className="text-ui">{usageText(r.used, r.limit, r.readable).replace(/^[\d,.]+ ?/, "")}</span>
+                    </>
+                  ) : (
+                    <span className="text-ui">{usageText(r.used, r.limit, r.readable)}</span>
+                  )}
+                  {r.readable && r.period ? <span className="text-ui"> {r.period}</span> : null}
                   {share !== null && (
-                    <span aria-hidden className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-hover @2xl:w-24 @2xl:flex-none">
+                    <span aria-hidden className="mt-3 block h-2 overflow-hidden rounded-full bg-surface-active">
                       <span
-                        className={`block h-full rounded-full ${level === "at" ? "bg-danger" : level === "near" ? "bg-warning" : "bg-brand"}`}
-                        style={{ width: `${Math.round(share * 100)}%` }}
+                        className={`block h-full rounded-full ${level === "at" ? "bg-danger" : level === "near" ? "bg-warning" : "bg-brand-vivid"}`}
+                        style={{ width: `${Math.max(1, Math.round(share * 100))}%` }}
                       />
                     </span>
                   )}
-                  <span className="min-w-[8.75rem] shrink-0 whitespace-nowrap text-right">
-                    {usageText(r.used, r.limit, r.readable)}
-                    {r.readable && r.period ? ` ${r.period}` : ""}
-                  </span>
                 </dd>
               </div>
             );

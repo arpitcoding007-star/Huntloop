@@ -1,5 +1,6 @@
 import { must } from "@huntloop/db";
 import "server-only";
+import { bucketsOf, pointsOf, sumByBucket } from "../charts/buckets";
 import { inChunks } from "../in-chunks";
 import { DEFAULT_QUIET_AFTER_BUSINESS_DAYS, parseOrgProfile } from "@huntloop/db/org-profile";
 import { outcomeOf, type ReachOutcome } from "../outreach-log/outcome";
@@ -58,6 +59,8 @@ export interface OutreachLog {
   quietAfterBusinessDays: number;
   /** Members, for the person filter. */
   people: { id: string; name: string }[];
+  /** Reach-outs per day by what came of them, before the outcome filter. */
+  byDay: { points: { short: string; long: string }[]; weekly: boolean; outcomes: Record<ReachOutcome, number[]> };
 }
 
 export const LIMIT = 500;
@@ -177,11 +180,24 @@ export async function getOutreachLog(orgSlug: string, filters: LogFilters): Prom
       const counts: Record<ReachOutcome, number> = { replied: 0, waiting: 0, "no-response": 0 };
       for (const r of all) counts[r.outcome]++;
 
+      /* Past the ceiling only the newest were read, so the days before the
+         oldest of them are not known and are not drawn. */
+      const capped = touches.length >= LIMIT;
+      const from = new Date(capped ? Date.parse(all.at(-1)!.occurredAt) : now.getTime() - filters.days * 24 * 3600_000);
+      const { buckets, weekly } = bucketsOf({ from, to: now }, now);
+      const dayOf = (outcome: ReachOutcome) =>
+        sumByBucket(buckets, all.filter((r) => r.outcome === outcome), (r) => Date.parse(r.occurredAt));
+
       return {
+        byDay: {
+          points: pointsOf(buckets),
+          weekly,
+          outcomes: { replied: dayOf("replied"), waiting: dayOf("waiting"), "no-response": dayOf("no-response") },
+        },
         rows: filters.outcome === "all" ? all : all.filter((r) => r.outcome === filters.outcome),
         counts,
         total: all.length,
-        capped: touches.length >= LIMIT,
+        capped,
         quietAfterBusinessDays: quietAfter,
         people: memberIds
           .map((id) => ({ id, name: id === viewerId ? "You" : nameOf(id) }))
@@ -196,6 +212,7 @@ export async function getOutreachLog(orgSlug: string, filters: LogFilters): Prom
       capped: false,
       quietAfterBusinessDays: DEFAULT_QUIET_AFTER_BUSINESS_DAYS,
       people: [],
+      byDay: { points: [], weekly: false, outcomes: { replied: [], waiting: [], "no-response": [] } },
     }),
   );
 }

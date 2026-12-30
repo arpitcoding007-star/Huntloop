@@ -221,7 +221,7 @@ test.describe("the AI spend screen", () => {
     await page.goto(`/${ORG}/analytics`);
 
     await expect(page.getByRole("heading", { name: /ai spend/i })).toBeVisible();
-    await expect(page.getByText("Total spend")).toBeVisible();
+    await expect(page.getByText("Total spend", { exact: true })).toBeVisible();
     // The number that separates a cost dashboard from a cost guess: a run that
     // was billed and never reported an outcome.
     await expect(page.getByText("No outcome").first()).toBeVisible();

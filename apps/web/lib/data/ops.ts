@@ -3,6 +3,7 @@ import { pauseState } from "@huntloop/db/pause";
 import type { TenantClient } from "@huntloop/db";
 import { SCORECARD_DAYS, providerScorecard, type ProviderScore } from "../ops/provider-scorecard";
 import { summariseWebReading, type WebReadingSnapshot } from "../ops/web-reading";
+import { bucketsOf, pointsOf, sumByBucket } from "../charts/buckets";
 import { paged } from "./performance";
 
 /**
@@ -96,6 +97,44 @@ export interface OpsSnapshot {
    * `providers` under `web.render`.
    */
   webReading?: WebReadingSnapshot;
+  /** Finished jobs a day over the last week, or null when they could not be read. */
+  week: JobWeek | null;
+}
+
+export interface JobWeek {
+  points: { short: string; long: string }[];
+  succeeded: number[];
+  failed: number[];
+  /** More finished than the ceiling: only the newest days are shown. */
+  capped: boolean;
+}
+
+const WEEK_CEILING = 5_000;
+
+async function loadWeek(db: TenantClient, orgId: string): Promise<JobWeek> {
+  const now = new Date();
+  const since = new Date(now.getTime() - 7 * 86_400_000);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- paged rows, no generated types (DB-03)
+  const q = db as any;
+  const { rows, capped } = await paged(
+    (a, b) =>
+      q
+        .from("job_executions")
+        .select("status, created_at")
+        .eq("org_id", orgId)
+        .in("status", ["succeeded", "failed"])
+        .gte("created_at", since.toISOString())
+        .order("created_at", { ascending: false })
+        .range(a, b),
+    WEEK_CEILING,
+    "finished jobs",
+    "opsSnapshot",
+  );
+  const list = rows as { status: string; created_at: string }[];
+  const from = capped ? new Date(list.at(-1)!.created_at) : since;
+  const { buckets } = bucketsOf({ from, to: now }, now);
+  const per = (status: string) => sumByBucket(buckets, list.filter((r) => r.status === status), (r) => Date.parse(r.created_at));
+  return { points: pointsOf(buckets), succeeded: per("succeeded"), failed: per("failed"), capped };
 }
 
 /**
@@ -116,6 +155,7 @@ export async function opsSnapshot(
     (rows) => ({ rows, failed: false }),
     () => ({ rows: [] as ProviderScore[], failed: true }),
   );
+  const weekRead = loadWeek(db, orgId).catch(() => null);
   const [health, dead, pressure, providers, sources] = await Promise.all([
     db
       .from("job_health")
@@ -150,6 +190,7 @@ export async function opsSnapshot(
   ]);
 
   const scorecard = await scorecardRead;
+  const week = await weekRead;
   const unreadable = (
     [
       ["jobs", health.error],
@@ -158,6 +199,7 @@ export async function opsSnapshot(
       ["providers", providers.error],
       ["scorecard", scorecard.failed],
       ["web reading", sources.error],
+      ["finished jobs", week === null],
     ] as const
   )
     .filter(([, e]) => e)
@@ -165,6 +207,7 @@ export async function opsSnapshot(
   const pauses = (await pausedReads).flatMap((p, i) => (p.paused ? [{ scope: SCOPES[i]!, reason: p.reason ?? "" }] : []));
 
   return {
+    week,
     unreadable,
     pauses,
     scorecard: scorecard.rows,

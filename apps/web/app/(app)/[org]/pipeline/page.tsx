@@ -106,7 +106,7 @@ export default async function PipelinePage({
 }
 
 function money(cents: number): string {
-  return `${Math.round(cents / 100).toLocaleString("en-US")}`;
+  return `$${Math.round(cents / 100).toLocaleString("en-US")}`;
 }
 
 export const metadata = routeMetadata("pipeline");

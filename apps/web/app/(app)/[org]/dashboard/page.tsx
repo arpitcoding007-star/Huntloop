@@ -532,6 +532,7 @@ export default async function DashboardPage({
           total={attention.length}
           counts={counts}
           canWrite={canWrite(viewer)}
+          aside={<ChangesCard org={org} changes={changes} window={changesWindow} now={now} recentLimit={3} className="shrink-0" />}
         />
       )}
 
@@ -547,7 +548,7 @@ export default async function DashboardPage({
             objective, and milestones. Hides itself once every milestone is done. */}
         <StartHub org={org} actions={hub.actions} milestones={hub.milestones} research={hub.research} business={hub.business} mayRead={mayHunt} />
 
-        <ChangesCard org={org} changes={changes} window={changesWindow} now={now} />
+        {attention.length === 0 && <ChangesCard org={org} changes={changes} window={changesWindow} now={now} />}
 
         {learningNews && <LearningNewsCard org={org} news={learningNews} />}
         {/* K4: one question at most, and only when nothing above is asking. */}

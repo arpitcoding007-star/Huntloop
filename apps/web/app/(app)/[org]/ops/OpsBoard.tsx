@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import {
   Badge,
   Button,
@@ -14,10 +14,12 @@ import {
   PageHeader,
   ScrollRegion,
   SectionLabel,
+  SegmentBar,
+  StackedColumns,
   StatCard,
   StatGrid,
 } from "@huntloop/ui";
-import { AlertTriangle, Activity, RotateCcw, XCircle } from "lucide-react";
+import { Activity, AlertTriangle, ChevronRight, RotateCcw, XCircle } from "lucide-react";
 import type { OpsSnapshot } from "../../../../lib/data/ops";
 import { cancelJobAction, retryJobAction } from "./actions";
 
@@ -154,6 +156,28 @@ export function OpsBoard({
             />
           </StatGrid>
 
+          {snapshot.week && snapshot.week.points.length > 0 && (
+            <Card>
+              <CardHeader
+                title="Finished this week"
+                description={
+                  snapshot.week.capped
+                    ? "Every job that ended, by day. There were more than this screen reads, so only the newest days are drawn."
+                    : "Every job that ended in the last seven days, by day."
+                }
+              />
+              <StackedColumns
+                className="mt-4"
+                caption="Jobs that finished, by day"
+                points={snapshot.week.points}
+                series={[
+                  { key: "succeeded", label: "Done", tone: "won", values: snapshot.week.succeeded },
+                  { key: "failed", label: "Failed", tone: "failed", values: snapshot.week.failed },
+                ]}
+              />
+            </Card>
+          )}
+
           <section>
             <SectionLabel>Given up on</SectionLabel>
             <p className="mt-2 max-w-[70ch] text-caption text-fg-muted">
@@ -169,16 +193,16 @@ export function OpsBoard({
                   description="Every job this organisation has run either succeeded or is still being retried."
                 />
               ) : (
-                snapshot.dead.map((job) => (
-                  <Card tone="item" key={job.id}>
+                groupFailures(snapshot.dead).map((group) => (
+                  <Card tone="item" key={group.key}>
                     <CardHeader
                       title={
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-ui text-fg">{job.jobName}</span>
+                        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span title={group.jobName}>{jobWords(group.jobName)}</span>
                           <Badge variant="danger">
-                            {job.attempts} of {job.maxAttempts} attempts
+                            {group.jobs.length === 1 ? "1 job" : `${group.jobs.length} jobs`}
                           </Badge>
-                          <Freshness date={job.updatedAt} now={now} />
+                          <Freshness date={group.latest} now={now} />
                         </span>
                       }
                     />
@@ -187,20 +211,27 @@ export function OpsBoard({
                           usually a product rule, and paraphrasing it into
                           "something went wrong" throws away the only
                           explanation there is. */}
-                      <p className="font-mono text-caption break-words whitespace-pre-wrap text-fg-secondary">
-                        {job.error ?? "No error was recorded, which is itself worth investigating."}
+                      <p className="rounded-md bg-well px-4 py-3 font-mono text-caption break-words whitespace-pre-wrap text-fg">
+                        {group.error ?? "No error was recorded, which is itself worth investigating."}
                       </p>
-
-                      {Object.keys(job.payload).length > 0 && (
-                        <p className="mt-2 font-mono text-micro break-words text-fg-muted">
-                          {JSON.stringify(job.payload)}
-                        </p>
-                      )}
-
-                      {canAdmin && (
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <RetryButton org={org} jobId={job.id} onResult={setResult} />
-                        </div>
+                      {/* One job needs no list to open; several share the
+                          error above and are acted on one at a time. */}
+                      {group.jobs.length === 1 ? (
+                        <FailedJob org={org} job={group.jobs[0]!} canAdmin={canAdmin} onResult={setResult} />
+                      ) : (
+                        <details className="group/jobs mt-3">
+                          <summary className="hl-focusable hl-hit inline-flex cursor-pointer list-none items-center gap-1 rounded-sm text-ui font-medium text-brand-text [&::-webkit-details-marker]:hidden">
+                            <ChevronRight aria-hidden className="size-4 transition-transform duration-(--hl-duration-fast) group-open/jobs:rotate-90" strokeWidth={1.75} />
+                            {canAdmin ? `Retry or cancel these ${group.jobs.length}` : `See these ${group.jobs.length}`}
+                          </summary>
+                          <ul className="mt-2 grid gap-2">
+                            {group.jobs.map((job) => (
+                              <li key={job.id} className="rounded-md bg-well px-4 pb-3">
+                                <FailedJob org={org} job={job} canAdmin={canAdmin} onResult={setResult} when={<Freshness date={job.updatedAt} now={now} />} />
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
                       )}
                     </CardBody>
                   </Card>
@@ -216,40 +247,41 @@ export function OpsBoard({
               healthy; a small one that is hours behind is not.
             </p>
 
-            <ScrollRegion label="Recent job executions" className="mt-3">
-              <table className="w-full min-w-[520px] text-ui">
-                <thead>
-                  <tr className="border-b border-line text-left text-caption tracking-wide text-fg-muted">
-                    <th className="py-2 pr-3 font-medium">Job</th>
-                    <th className="py-2 pr-3 font-medium">State</th>
-                    <th className="py-2 pr-3 text-right font-medium">Count</th>
-                    <th className="py-2 pr-3 font-medium">Backlog</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {snapshot.health.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="py-4 text-fg-muted">
-                        This organisation has not run any jobs yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    snapshot.health.map((row) => (
-                      <tr key={`${row.jobName}:${row.status}`}>
-                        <td className="py-2 pr-3 font-mono text-fg-secondary">{row.jobName}</td>
-                        <td className="py-2 pr-3">
-                          <Badge variant={badgeFor(row.status)}>{row.status}</Badge>
-                        </td>
-                        <td className="py-2 pr-3 text-right tabular-nums text-fg">{row.jobs}</td>
-                        <td className="py-2 pr-3 text-fg-muted">
-                          {row.status === "queued" ? describeBacklog(row.oldestDueSeconds) : "–"}
-                        </td>
+            {snapshot.health.length === 0 ? (
+              <p className="mt-3 text-ui text-fg-secondary">This organisation has not run any jobs yet.</p>
+            ) : (
+              <Card flush className="mt-3">
+                <ScrollRegion label="Jobs by kind and state" className="px-card py-3">
+                  <table className="w-full min-w-[640px] text-ui">
+                    <thead>
+                      <tr className="text-left text-caption text-fg-muted">
+                        <th scope="col" className="py-2 pr-4 font-medium">Job</th>
+                        <th scope="col" className="w-[32%] py-2 pr-4 font-medium">How they stand</th>
+                        <th scope="col" className="py-2 pr-4 text-right font-medium">Done</th>
+                        <th scope="col" className="py-2 pr-4 text-right font-medium">Waiting</th>
+                        <th scope="col" className="py-2 pr-4 text-right font-medium">Running</th>
+                        <th scope="col" className="py-2 pr-4 text-right font-medium">Failed</th>
+                        <th scope="col" className="py-2 font-medium">Backlog</th>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </ScrollRegion>
+                    </thead>
+                    <tbody>
+                      {byJob(snapshot.health).map((row) => (
+                        <tr key={row.jobName}>
+                          <th scope="row" className="py-2 pr-4 text-left font-medium text-fg" title={row.jobName}>{jobWords(row.jobName)}</th>
+                          <td className="py-2 pr-4">
+                            <SegmentBar parts={JOB_STATES.map(([state, label, className]) => ({ label, className, value: row.counts[state] ?? 0 }))} />
+                          </td>
+                          {JOB_STATES.map(([state]) => (
+                            <td key={state} className={`hl-tabular py-2 pr-4 text-right ${row.counts[state] ? "text-fg" : "text-fg-muted"}`}>{row.counts[state] ?? 0}</td>
+                          ))}
+                          <td className="py-2 whitespace-nowrap text-fg-secondary">{describeBacklog(row.oldestDueSeconds)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </ScrollRegion>
+              </Card>
+            )}
           </section>
 
           {/* Providers, last 24 hours (0019 provider_health). A failure rate is
@@ -430,11 +462,72 @@ function RetryButton({
   );
 }
 
-function badgeFor(status: string): "neutral" | "success" | "warning" | "danger" {
-  if (status === "succeeded") return "success";
-  if (status === "failed") return "danger";
-  if (status === "running") return "warning";
-  return "neutral";
+/** The states a job can be in, in the order the bar draws them and the columns name them. */
+const JOB_STATES = [
+  ["succeeded", "Done", "bg-success"],
+  ["queued", "Waiting", "bg-brand-vivid"],
+  ["running", "Running", "bg-warning"],
+  ["failed", "Failed", "bg-danger"],
+] as const;
+
+/** "scan_source" as words. The stored name stays on hover, for the logs. */
+function jobWords(name: string): string {
+  const words = name.replace(/[_.]/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** One row per kind of work: the view has one per kind and state. */
+function byJob(health: OpsSnapshot["health"]) {
+  const rows = new Map<string, { jobName: string; counts: Record<string, number>; oldestDueSeconds: number | null }>();
+  for (const h of health) {
+    const row = rows.get(h.jobName) ?? { jobName: h.jobName, counts: {}, oldestDueSeconds: null };
+    row.counts[h.status] = (row.counts[h.status] ?? 0) + h.jobs;
+    if (h.status === "queued") row.oldestDueSeconds = h.oldestDueSeconds;
+    rows.set(h.jobName, row);
+  }
+  return [...rows.values()];
+}
+
+/** The same job failing with the same words is one problem, however many times it happened. */
+function groupFailures(dead: OpsSnapshot["dead"]) {
+  const groups = new Map<string, { key: string; jobName: string; error: string | null; latest: string; jobs: OpsSnapshot["dead"] }>();
+  for (const job of dead) {
+    const key = `${job.jobName}|${job.error ?? ""}`;
+    const g = groups.get(key) ?? { key, jobName: job.jobName, error: job.error, latest: job.updatedAt, jobs: [] };
+    g.jobs.push(job);
+    if (job.updatedAt > g.latest) g.latest = job.updatedAt;
+    groups.set(key, g);
+  }
+  return [...groups.values()].sort((a, b) => b.jobs.length - a.jobs.length);
+}
+
+function FailedJob({
+  org,
+  job,
+  canAdmin,
+  onResult,
+  when,
+}: {
+  org: string;
+  job: OpsSnapshot["dead"][number];
+  canAdmin: boolean;
+  onResult: (r: { ok: true; message?: string } | { ok: false; error: string }) => void;
+  when?: ReactNode;
+}) {
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <span className="flex min-w-0 flex-1 basis-56 flex-wrap items-center gap-x-3 text-caption text-fg-secondary">
+        {job.attempts} of {job.maxAttempts} attempts
+        {when}
+        {Object.keys(job.payload).length > 0 && <span className="font-mono break-all text-fg-muted">{JSON.stringify(job.payload)}</span>}
+      </span>
+      {canAdmin && (
+        <span className="flex flex-wrap items-center gap-2">
+          <RetryButton org={org} jobId={job.id} onResult={onResult} />
+        </span>
+      )}
+    </div>
+  );
 }
 
 /**

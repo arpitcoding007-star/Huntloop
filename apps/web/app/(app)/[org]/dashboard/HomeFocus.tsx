@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { ArrowRight, CalendarClock, ChevronRight, Clock, MessageSquarePlus, PenLine, Sunrise } from "lucide-react";
 import { Button, Card, ClaimBadge, FormMessage, Menu, PriorityWord, ScoreSlab } from "@huntloop/ui";
 import type { NeedsYouItem } from "../../../../lib/data/needs-you";
@@ -90,12 +90,15 @@ export function HomeFocus({
   total,
   counts,
   canWrite,
+  aside,
 }: {
   org: string;
   items: NeedsYouItem[];
   total: number;
   counts: Counts;
   canWrite: boolean;
+  /** Sits under the reason, in the room the queue's height leaves. */
+  aside?: ReactNode;
 }) {
   const [selectedKey, setSelectedKey] = useState(items[0]?.key ?? null);
   /* Snoozed rows leave at once; the server catches up on the next load. */
@@ -146,12 +149,12 @@ export function HomeFocus({
           ))}
         </ul>
 
-        <ul className="mt-3 flex flex-col gap-2" aria-label="Waiting for you">
+        <ul className="mt-3 flex flex-1 flex-col gap-2" aria-label="Waiting for you">
           {shown.map((item) => {
             const on = item.key === selected?.key;
             const b = typeof item.score === "number" ? band(item.score) : null;
             return (
-              <li key={item.key}>
+              <li key={item.key} className="flex max-h-24 flex-1">
                 <button
                   type="button"
                   aria-current={on ? "true" : undefined}
@@ -193,7 +196,8 @@ export function HomeFocus({
       {/* The card this screen is about wears a hairline of Huntloop blue
           (owner, 9 Dec 2026: "make the important things modal outline with
           hairline blue color"). */}
-      <Card id="home-why-now" aria-live="polite" className="ring-1 ring-inset ring-brand-vivid flex min-w-0 flex-col pt-2.5 pb-5 lg:px-5 lg:@2xl:px-6 @2xl:pt-3.5 @2xl:pb-6">
+      <div className="flex min-w-0 flex-col gap-5">
+      <Card id="home-why-now" aria-live="polite" className="ring-1 ring-inset ring-brand-vivid flex min-w-0 grow flex-col pt-2.5 pb-5 lg:px-5 lg:@2xl:px-6 @2xl:pt-3.5 @2xl:pb-6">
         <div className="flex min-h-8 items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-fg max-lg:text-[1.125rem]">Why now</h2>
           {selected && (
@@ -224,6 +228,8 @@ export function HomeFocus({
           <Detail key={selected.key} org={org} item={selected} canWrite={canWrite} onNotice={setNotice} />
         )}
       </Card>
+      {aside}
+      </div>
     </section>
   );
 }

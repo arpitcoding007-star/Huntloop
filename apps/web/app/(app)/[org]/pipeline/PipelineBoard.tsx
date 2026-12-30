@@ -201,7 +201,10 @@ export function PipelineBoard({
         something that stays true. It was the mobile project that caught it.
       */}
       <PipelineShape
-        stages={stages.map((s) => ({ key: s.key, label: s.label, count: (columns.get(s.key) ?? []).length }))}
+        stages={stages.map((s) => {
+          const cards = columns.get(s.key) ?? [];
+          return { key: s.key, label: s.label, count: cards.length, cents: cards.reduce((sum, o) => sum + (extras[o.id]?.valueCents ?? 0), 0) };
+        })}
       />
       <ScrollRegion label="Pipeline stages" className="relative snap-x snap-mandatory pb-4 @max-2xl:scroll-px-0">
         <div className="flex min-w-max gap-3">
@@ -211,7 +214,7 @@ export function PipelineBoard({
             return (
               <section key={stage.key} id={`stage-${stage.key}`} className="w-[260px] shrink-0 snap-start @max-2xl:w-[calc(100cqw-3.5rem)]">
                 <header className="flex items-center justify-between px-1 pb-2">
-                  <h2 className="text-caption font-semibold text-fg-muted">
+                  <h2 className="text-ui font-semibold text-fg">
                     {stage.label}
                   </h2>
                   <span className="font-mono text-caption text-fg-muted">
@@ -240,46 +243,39 @@ export function PipelineBoard({
  * cutting a name, and a wide one spreads it out. A phone never sees it: there
  * the stages are pager tabs that already carry their counts.
  */
-function PipelineShape({ stages }: { stages: { key: string; label: string; count: number }[] }) {
+function PipelineShape({ stages }: { stages: { key: string; label: string; count: number; cents: number }[] }) {
+  const most = Math.max(1, ...stages.map((s) => s.count));
   const show = (key: string) => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById(`stage-${key}`)?.scrollIntoView({ behavior: still ? "auto" : "smooth", inline: "start", block: "nearest" });
   };
   return (
-    <ScrollRegion label="Deals in each stage" className="relative pb-1">
-      <div role="group" aria-label="Deals in each stage" data-testid="pipeline-shape" className="relative flex min-w-max">
-        {stages.map((s, i) => {
-          const tone =
-            s.count === 0
-              ? "border-2 border-line bg-surface text-fg-faint"
-              : s.key === "won"
-                ? "bg-success-surface text-success-text ring-2 ring-success-border"
-                : "bg-brand text-brand-ink";
-          return (
-            <button
-              key={s.key}
-              type="button"
-              onClick={() => show(s.key)}
-              aria-label={`${s.label}: ${s.count}. Show this stage`}
-              className="hl-focusable group/stop relative flex w-[4.5rem] flex-1 flex-col items-center gap-1.5 rounded-control px-1 py-1 hover:bg-hover"
-            >
-              {/* The route between stops: each stop draws the half towards its neighbours. */}
-              {i > 0 && <span aria-hidden className="pointer-events-none absolute top-[1.375rem] left-0 right-1/2 h-0.5 bg-line" />}
-              {i < stages.length - 1 && <span aria-hidden className="pointer-events-none absolute top-[1.375rem] left-1/2 right-0 h-0.5 bg-line" />}
+    <Card>
+    <ScrollRegion label="Deals in each stage" className="relative">
+      <div role="group" aria-label="Deals in each stage" data-testid="pipeline-shape" className="relative flex min-w-max gap-1">
+        {stages.map((s) => (
+          <button
+            key={s.key}
+            type="button"
+            onClick={() => show(s.key)}
+            aria-label={`${s.label}: ${s.count}${s.cents > 0 ? `, ${money(s.cents)}` : ""}. Show this stage`}
+            className="hl-focusable group/stop flex w-24 flex-1 flex-col rounded-md px-3 pt-3 pb-2.5 text-left transition-colors duration-(--hl-duration-fast) hover:bg-hover"
+          >
+            {/* Columns to one scale, so the stage where deals pile up is the tall one. */}
+            <span aria-hidden className="flex h-16 items-end">
               <span
-                aria-hidden
-                className={`relative hl-tabular flex size-9 items-center justify-center rounded-full text-ui font-semibold shadow-[0_0_0_4px_var(--hl-canvas)] ${tone}`}
-              >
-                {s.count}
-              </span>
-              <span aria-hidden className="text-caption whitespace-nowrap text-fg-muted group-hover/stop:text-fg-secondary">
-                {s.label}
-              </span>
-            </button>
-          );
-        })}
+                className={`w-full rounded-t-sm transition-[filter] group-hover/stop:brightness-110 ${s.count === 0 ? "bg-surface-active" : s.key === "won" ? "bg-success" : s.key === "closed" ? "bg-ignore-dot" : "bg-brand-vivid"}`}
+                style={{ height: s.count === 0 ? 3 : `${Math.max(8, (s.count / most) * 100)}%` }}
+              />
+            </span>
+            <span aria-hidden className={`mt-2 text-heading leading-7 font-semibold ${s.count === 0 ? "text-fg-muted" : "text-fg"}`}>{s.count}</span>
+            <span aria-hidden className="text-caption whitespace-nowrap text-fg-secondary group-hover/stop:text-fg">{s.label}</span>
+            <span aria-hidden className="hl-tabular min-h-5 text-caption whitespace-nowrap text-fg-muted">{s.cents > 0 ? money(s.cents) : ""}</span>
+          </button>
+        ))}
       </div>
     </ScrollRegion>
+    </Card>
   );
 }
 
@@ -473,7 +469,7 @@ function CardFacts({ extra, now }: { extra: PipelineExtra; now: string }) {
 }
 
 function money(cents: number): string {
-  return `${Math.round(cents / 100).toLocaleString("en-US")}`;
+  return `$${Math.round(cents / 100).toLocaleString("en-US")}`;
 }
 
 const LOSS_REASONS = [

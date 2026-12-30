@@ -103,7 +103,7 @@ export async function seed() {
   const compIds = await insert("companies", companies.map(({ _day, ...c }) => c));
   const trig = compIds.map((c, i) => ({ c, i, t: pick(TRIGGERS), day: Math.max(0, days[i] - between(0, 5)) }));
   const ev1 = await insert("evidence", trig.map(({ c, i, t, day }) => ({ org_id, subject_type: "company", subject_id: c.id, claim: `${t[1]}.`, kind: "fact", confidence: "high", source_id: pick(sources).id, source_url: `https://${companies[i].canonical_domain}/news`, event_date: ago(day + 1), observed_at: ago(day) })));
-  await insert("company_triggers", trig.map(({ c, t, day }, i) => ({ org_id, company_id: c.id, trigger_type: t[0], event_date: ago(day), strength: between(45, 95), evidence_id: ev1[i].id })));
+  await insert("company_triggers", trig.map(({ c, t, day }, i) => ({ org_id, company_id: c.id, trigger_type: t[0], event_date: ago(day), created_at: ago(day), strength: between(45, 95), evidence_id: ev1[i].id })));
   const staff = await insert("people", compIds.map((c, i) => { const [first_name, last_name] = pick(PEOPLE).split(" "); return { org_id, company_id: c.id, first_name, last_name, title: pick(TITLES), seniority: "vp", is_decision_maker: true, source: "website", created_at: ago(days[i]) }; }));
   await insert("contact_points", staff.filter((_, i) => i % 5 !== 0).map((p, i) => ({ org_id, person_id: p.id, kind: "email", value: `contact${i}@prospect${i}.example`, verification_status: pick(["provider_verified", "deliverable", "risky"]), confidence: "high", source_class: "engine" })));
 
