@@ -111,7 +111,7 @@ export function StatCard({
             repeats what the label says, steps aside: at half a phone's width
             the tile took a quarter of the line and pushed "First contacted"
             onto two lines, so the values in a row stopped lining up. */}
-        <span className="hl-label line-clamp-2 min-w-0 break-words @max-2xl:tracking-[0.08em]">
+        <span className="hl-label line-clamp-2 min-w-0 break-words">
           {label}
         </span>
         {Icon && (

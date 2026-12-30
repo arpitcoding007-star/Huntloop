@@ -462,9 +462,9 @@ export default async function OpportunityPage({
                         {b.email ? (
                           <a
                             href={`mailto:${b.email}`}
-                            className="hl-focusable inline-flex h-8 pointer-coarse:h-8 items-center gap-1.5 rounded-control border border-line bg-surface px-2 text-caption text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
+                            className="hl-focusable inline-flex min-h-8 max-w-full flex-wrap items-center gap-x-1.5 rounded-control border border-line bg-surface px-2.5 py-1 text-caption text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
                           >
-                            <Mail className="size-3" strokeWidth={1.75} />
+                            <Mail aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
                             {b.email}
                             {(b.emailStatus || b.emailConfidence) && (
                               <span className="text-fg-muted">

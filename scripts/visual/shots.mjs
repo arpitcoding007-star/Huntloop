@@ -9,6 +9,7 @@
  * `<out>/workspace.json`, so the pictures before and after a change are of the
  * same data. Pictures go to test-results/visual/<folder>, which git ignores.
  */
+/* global window, document */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -54,12 +55,13 @@ const jobs = themes.flatMap((theme) => views.flatMap((view) => routes.map((r) =>
 const contexts = new Map();
 const browser = await chromium.launch();
 
+/* The public site by number: by name it is the buyers' own host (HUNTLOOP_BUYER_HOST). */
 /* One context for each person, theme and size, shared by the workers. */
 function contextFor({ who, theme, view }) {
   const key = `${who}.${theme}.${view}`;
   if (!contexts.has(key)) contexts.set(key, (async () => {
     const context = await browser.newContext({ viewport: VIEWS[view], colorScheme: theme, reducedMotion: "reduce", hasTouch: view !== "desktop", isMobile: view === "phone" });
-    await context.addCookies([{ name: "hl-theme", value: theme, url: APP }]);
+    await context.addCookies([APP, ADDRESS].map((url) => ({ name: "hl-theme", value: theme, url })));
     if (who) {
       const chunks = w.people[who].session.match(/.{1,3000}/g);
       await context.addCookies(chunks.map((value, i) => ({ name: chunks.length > 1 ? `sb-127-auth-token.${i}` : "sb-127-auth-token", value, url: APP })));
@@ -74,7 +76,7 @@ async function shoot(job) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   try {
-    const res = await page.goto(APP + job.url, { waitUntil: "load", timeout: 60_000 });
+    const res = await page.goto((job.who ? APP : ADDRESS) + job.url, { waitUntil: "load", timeout: 60_000 });
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
     await page.waitForFunction(() => !document.querySelector("[aria-busy=true]"), null, { timeout: 15_000 }).catch(() => errors.push("still loading after 15 seconds"));
     /* The app scrolls inside <main>: let it grow, so the picture is the whole page. */

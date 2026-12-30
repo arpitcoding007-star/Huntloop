@@ -1,3 +1,4 @@
+import { changeOf, Delta, Sparkline } from "@huntloop/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getShellChrome } from "../../../../../lib/data/chrome";
@@ -100,6 +101,32 @@ export default async function PerformanceReportPage({
             ))}
           </ul>
         )}
+      </Section>
+
+      <Section title="Over the period">
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-5 @2xl:grid-cols-5 print:grid-cols-5">
+          {(
+            [
+              ["discovered", "Found", "found"],
+              ["contacted", "Contacted", "contacted"],
+              ["replied", "Replied", "replied"],
+              ["meetings", "Meetings", "meetings"],
+              ["won", "Won", "won"],
+            ] as const
+          ).map(([key, label, tone]) => (
+            <li key={key} className="min-w-0 break-inside-avoid">
+              <p className="text-ui text-fg-secondary">{label}</p>
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="text-metric-sm leading-8 font-semibold">{f[key]}</span>
+                <Delta change={changeOf(f[key], prev[key])} />
+              </p>
+              <Sparkline values={p.trend.measures[key].now} tone={tone} className="mt-1" />
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-caption text-fg-muted">
+          {p.trend.weekly ? "Week by week" : "Day by day"}. Changes are against the period before.
+        </p>
       </Section>
 
       <Section title="Funnel">
@@ -208,7 +235,7 @@ export default async function PerformanceReportPage({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-section break-inside-avoid">
-      <h2 className="mb-2 text-caption font-semibold text-fg-secondary">{title}</h2>
+      <h2 className="mb-3 text-subhead font-semibold text-fg">{title}</h2>
       {children}
     </section>
   );

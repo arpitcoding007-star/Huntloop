@@ -9,6 +9,25 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### Added
+- **Performance shows how each figure moved.** Found, contacted, replied, meetings and won each draw their own line against the period before. Choose a day to see the companies behind it.
+- **See how fast companies answer, and when.** Performance groups companies by the week you first contacted them, and shows which weekdays and hours answers arrive in your own time zone.
+- **AI spend over 7, 30 or 90 days.** Spend, runs, cache rate and failures are drawn day by day against the period before.
+- **The outreach log shows what came of each day.** Reach-outs are drawn by day as replied, waiting or no response.
+- **Who has what.** Assignments opens with each person's open work, split by priority.
+
+### UI and UX
+- **Text is larger and easier to read, everywhere.** Working text, notes, labels and buttons all grew, small capitals became plain words, and light grey text is darker.
+- **Home uses its space.** What changed sits beside your queue, each figure with its last 14 days.
+- **The pipeline shows where deals pile up,** with the value in each stage.
+- **Prospect demand ranks its themes** by the number of deals that raised them.
+- **Usage, settings and roles are easier to scan.** Limits are meters, and settings are grouped into cards.
+- **Jobs that failed for the same reason are one card,** which opens to each job.
+
+### Fixed
+- **Reply rates from small groups look as uncertain as they are.** Each rate shows the range it could really be, and a change is a percentage only when there is enough to compare with.
+- **The Team and Assignments pages name the workspace,** not its web address.
+
 ## [0.30.0] – 2026-12-28
 
 ### Added

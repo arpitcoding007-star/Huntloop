@@ -110,19 +110,18 @@ export interface JobWeek {
 }
 
 const WEEK_CEILING = 5_000;
+const ENDED = ["succeeded", "failed"];
 
 async function loadWeek(db: TenantClient, orgId: string): Promise<JobWeek> {
   const now = new Date();
   const since = new Date(now.getTime() - 7 * 86_400_000);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- paged rows, no generated types (DB-03)
-  const q = db as any;
   const { rows, capped } = await paged(
     (a, b) =>
-      q
+      db
         .from("job_executions")
         .select("status, created_at")
         .eq("org_id", orgId)
-        .in("status", ["succeeded", "failed"])
+        .in("status", ENDED)
         .gte("created_at", since.toISOString())
         .order("created_at", { ascending: false })
         .range(a, b),

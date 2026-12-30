@@ -45,18 +45,18 @@ export default async function PricingPage() {
           <h2 id="pricing-included" className="text-title-sm leading-8 font-semibold text-fg">
             What a free workspace includes
           </h2>
-          <ul className="mt-7 grid gap-x-14 gap-y-9 sm:grid-cols-2">
+          <ul className="mt-7 grid gap-3 sm:grid-cols-2">
             {included(free).map((item) => (
-              <li key={item.key} data-testid={`included-${item.key}`}>
+              <li key={item.key} data-testid={`included-${item.key}`} className="rounded-lg border border-line-subtle bg-surface p-6 shadow-card">
                 <p className="flex items-baseline gap-2.5">
-                  <span className="text-title leading-9 font-semibold tabular-nums text-fg">{item.amount}</span>
+                  <span className="text-metric leading-10 font-semibold tracking-[-0.03em] text-fg">{item.amount}</span>
                   <span className="text-lead font-medium text-fg">{item.what}</span>
                 </p>
                 <p className="mt-1 max-w-sm text-body leading-prose text-fg-secondary">{item.detail}</p>
               </li>
             ))}
           </ul>
-          <p className="mt-9 max-w-xl text-body leading-prose text-fg-secondary">
+          <p className="mt-6 max-w-xl text-body leading-prose text-fg-secondary">
             Your pipeline, your notes, and importing or exporting your lists are not counted.
           </p>
         </section>
@@ -66,7 +66,7 @@ export default async function PricingPage() {
         <h2 id="pricing-questions" className="text-title-sm leading-8 font-semibold text-fg">
           Good to know
         </h2>
-        <dl className="mt-5 space-y-6 text-body leading-prose">
+        <dl className="mt-5 space-y-6 text-body leading-prose [&_dt]:text-lead">
           {free && !sendsEmail(free) && (
             <div>
               <dt className="font-medium text-fg">Can Huntloop send my emails?</dt>

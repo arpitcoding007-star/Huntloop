@@ -156,7 +156,7 @@ export function OpsBoard({
             />
           </StatGrid>
 
-          {snapshot.week && snapshot.week.points.length > 0 && (
+          {snapshot.week && [...snapshot.week.succeeded, ...snapshot.week.failed].some((n) => n > 0) && (
             <Card>
               <CardHeader
                 title="Finished this week"

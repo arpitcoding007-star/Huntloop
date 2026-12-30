@@ -20,9 +20,10 @@ const context = await browser.newContext({ viewport: phone ? { width: 390, heigh
 const chunks = w.people[who].session.match(/.{1,3000}/g);
 await context.addCookies([{ name: "hl-theme", value: theme, url: APP }, ...chunks.map((value, i) => ({ name: chunks.length > 1 ? `sb-127-auth-token.${i}` : "sb-127-auth-token", value, url: APP }))]);
 const page = await context.newPage();
-page.on("pageerror", (e) => console.log("error:", e.message.slice(0, 400)));
+page.on("pageerror", (e) => console.log("error:", e.message.slice(0, 2600)));
 page.on("console", (m) => m.type() === "error" && console.log("console:", m.text().slice(0, 400)));
 await page.goto(APP + (route.startsWith("/") ? route : `/${who === "starter" ? w.empty : w.slug}/${route}`));
+await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
 await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => undefined);
 await new (Object.getPrototypeOf(async () => undefined).constructor)("page", "w", code ?? "")(page, w);
 await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });

@@ -18,7 +18,7 @@ Linear's precision, Attio's information architecture and Notion's simplicity, ap
 
 1. **One accent.** Blue means "act on this" or "this is waiting for you". Violet means a model produced it. Green means confirmed. Grey means unknown. Nothing else is coloured for decoration. See [The accent budget](#the-accent-budget).
 2. **Never colour alone.** Every state that matters also carries a word or a shape: a priority is a dot plus a word, a claim is a badge plus a word.
-3. **Density by subtraction.** Text stays 13–14px. Compactness comes from removing doubled and oversized spacing, never from shrinking what people read.
+3. **Easy to read first.** Working text is 15px and nothing is smaller than 13. Compactness comes from removing doubled and oversized spacing, never from shrinking what people read. (Until 31 December 2026 working text was 13px and labels 11px capitals; reviewers found it hard to read.)
 4. **Inline before overlay.** A control acts where it is. Edits open in place, confirmations arm in place, and panels expand under the thing they act on. A modal is reserved for the two cases in [Overlays](#overlays).
 5. **Tokens, not values.** A component or page chooses a step from a scale. A new value is added to the scale first, with its reason.
 6. **Every state, both themes, every width.** A component isn't done until it has been seen empty, loading, errored, disabled and focused, in light and dark, at 375px and 1440px.
@@ -92,23 +92,25 @@ Both are checked at 375 and 1440 for contrast, nesting and overflow; see [Access
 
 ## Typography
 
-Geist and Geist Mono (`next/font`). The base is 14px at line height 1.43, with −0.011em tracking.
+Outfit for text and Geist Mono for identifiers (`next/font`). The base is 16px at line height 1.43, with −0.011em tracking. Outfit draws small letters inside its box, so a size reads about a pixel smaller than the same size in Geist: do not go under the floor.
+
+**No capitals for labels.** Field labels, table headers and group names are sentence case at `text-caption`. Tracked capitals at 11px were the hardest text in the product to read.
 
 | Utility | Size | Role |
 |---|---|---|
-| `text-micro` | 11 | The floor: badges, table headers, kbd chips. Nothing smaller is text. |
-| `text-caption` | 12 | Metadata, hints, timestamps, helper text |
-| `text-ui` | 13 | **The workhorse**: controls, rows, descriptions |
-| `text-body` | 14 | Reading text, form fields |
-| `text-lead` | 15 | A page's one introductory line; large buttons |
-| `text-subhead` | 16 | Card titles, list item titles |
-| `text-section` | 18 | Section titles inside a page (`SectionLabel`) |
-| `text-heading` | 20 | A headline figure inside a card (`Figure`) |
-| `text-metric-sm` / `text-metric` | 24 / 28 | Stat values (`StatCard`) |
-| `.hl-heading` | 30 (24 on phones) | The in-app page title, exactly one per page |
-| `.hl-title` | 26 (22) | Focused flows: sign-in, onboarding, invite |
+| `text-micro` | 13 | The floor: badges, counts, axis labels, kbd chips. Nothing smaller is text. |
+| `text-caption` | 13.5 | Metadata, hints, timestamps, helper text, table headers |
+| `text-ui` | 15 | **The workhorse**: controls, rows, descriptions |
+| `text-body` | 16 | Reading text, form fields |
+| `text-lead` | 17 | A page's one introductory line; large buttons |
+| `text-subhead` | 18 | Card titles, list item titles |
+| `text-section` | 20 | Section titles inside a page (`SectionLabel`) |
+| `text-heading` | 22 | A headline figure inside a card (`Figure`) |
+| `text-metric-sm` / `text-metric` | 28 / 34 | Stat values (`StatCard`) and the figures that lead a chart |
+| `.hl-heading` | 32 (28 on phones) | The in-app page title, exactly one per page |
+| `.hl-title` | 28 (22) | Focused flows: sign-in, onboarding, invite |
 | `.hl-display` / `.hl-hero` | 42 / 62 | Marketing only |
-| `.hl-label` | 11.5 uppercase, +0.14em | The eyebrow: titles a group without spending a heading |
+| `.hl-label` | 13.5, sentence case | The label: names a figure, a field or a group without spending a heading |
 
 * Size utilities set **font size only**; line height stays with the element. Use `leading-normal` (1.5) for UI text that wraps and `leading-prose` (1.6) for paragraphs.
 * Numbers that update use `.hl-tabular`. Identifiers (domains, IDs, code) use `font-mono`.
@@ -127,13 +129,13 @@ A **4px base** (Tailwind's scale, where `1` is 4px), and on top of it **spacing 
 | `mt-section`, `space-y-section`, `gap-section` | `--hl-gap-section` | 16 | 24 | 24 | Between page sections |
 | `space-y-stack`, `gap-stack` | `--hl-gap-stack` | 12 | 16 | 16 | Between sibling cards |
 | `gap-grid` | `--hl-gap-grid` | 12 | 12 | 12 | Cards in a grid (`StatGrid`) |
-| `pt-head` | `--hl-gap-head` | 8 | 8 | 8 | A heading to its content (card header to body) |
+| `pt-head` | `--hl-gap-head` | 14 | 14 | 14 | A heading to its content (card header to body) |
 
 Inside a component, use the plain scale: 4 to 8px between an icon and its label, 8 between buttons in a group, 6 between a field's label and its input, and 20 (`space-y-5`) between form fields.
 
 **No compounded padding.** A wrapper that only groups things adds no padding; spacing between siblings is the parent's `gap` or `space-y`. One card per level, with one inset. The `Card` rules and the `DS-*` audit exist because 63 cards used to pad twice.
 
-**Density.** Rows are 40px in tables. Controls are 32px, and 28px for `sm`. The top bar is 48px. A stat card holds the label, the value with its link on the same baseline, and an optional hint, about 112px tall on desktop. Height comes from content, never from padding.
+**Density.** Rows are 40px or more in tables. Controls are 36px, and 32px for `sm`. The top bar is 52px. A stat card holds the label, the value with its link on the same baseline, and an optional hint, about 112px tall on desktop. Height comes from content, never from padding.
 
 **Page wrapper.** `<div className="hl-page max-w-[N]">`. N is 880 for settings and focused forms, 1000–1200 for lists and details, and 1600 for the dashboard and tables.
 
@@ -214,14 +216,14 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 
 **Button.**
 * Variants: `primary` (one per view, the main action), `secondary` (bordered, the default), `ghost` (tertiary, inside dense rows), `danger` and `destructive`.
-* Sizes: `sm` 28 (32 on touch), `md` 32 (the app default, including page headers), `lg` 42 (focused flows), `xl` 46 (marketing).
+* Sizes: `sm` 32 (36 on a phone), `md` 36 (40 on a phone; the app default, including page headers), `lg` 44 (focused flows), `xl` 48. The site keeps 42 and 46 for `lg` and `xl`.
 * Icon-only buttons need an `aria-label`. A button that has nothing to do yet takes `pending="why"` rather than a silent `disabled`. In a row that may wrap, use `secondary` rather than `ghost`, so the wrapped line doesn't look indented.
 
 **ConfirmButton.** Destructive actions arm in place. The first click turns the button red and says "Confirm", and it disarms on blur, Escape or after 4s. This replaces confirmation dialogs.
 
 **Form: `Field`, `Input`, `Textarea`, `Select`, `ListInput`, `FormMessage`.**
-* Fields are 40px in forms and 32px (`h-8 mt-0 text-ui`) in toolbars and rows. A caller's height, margin, width or size replaces the default (`cnOverride`), so ask for the size you want.
-* The label is an uppercase eyebrow above the field; the hint and error sit below it.
+* Fields are 40px in forms and 36px (`h-9 mt-0 text-ui`) in toolbars and rows. A caller's height, margin, width or size replaces the default (`cnOverride`), so ask for the size you want.
+* The label sits above the field in sentence case; the hint and error sit below it.
 * `FormMessage` reports the result of a save inline, with no toast.
 
 **Checkbox.** A plain `<input type="checkbox">` with no class: one base rule in `tokens.css` paints every checkbox, so a new one is correct by default and a square one cannot appear.
@@ -248,7 +250,7 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 **Figures / Figure.** A frameless row of label and number pairs that introduces a page. Two columns on a phone, one row on wider screens, with each number on the foot of its cell.
 
 **DataTable.**
-* Rows are 40px with a muted uppercase header.
+* Rows are at least 40px with a muted header in sentence case.
 * Minimum width is 640px; the table scrolls inside its own frame. Cell padding is the card inset (`px-card`), so a table lines up with the cards around it.
 * Selection checkboxes have a 32px tap target.
 * The identifying cell holds a real link; row click is a convenience on top of it.
@@ -258,7 +260,7 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 **SegmentedNav.** Link-based segments, where each choice is a URL (Mine / Everyone, a period). It never wraps: it scrolls in its own frame. For in-page view switches that aren't URLs, use `role="tablist"` buttons with the same styling.
 
 **Badge, StatusDot, PriorityBadge, ClaimBadge, ScorePill, ScoreRing, Freshness.**
-* Badges are 11px with the small radius (`rounded-sm`, 6px: squared, no pills); only their status dot is round. Pick the variant by meaning (see Colour).
+* Badges are 13px with the small radius (`rounded-sm`, 6px: squared, no pills); only their status dot is round. Pick the variant by meaning (see Colour).
 * `PriorityBadge` is always dot plus word.
 * `ScorePill` opens its explanation in a `HoverPanel`, which works on tap as well as hover.
 * `Freshness` shows age and marks it stale past the window.
@@ -279,15 +281,45 @@ Each entry gives its sizes, variants and the rules that are not obvious from the
 **Toast.** Transient confirmation of a background action, at most one at a time. Not for errors a person must act on; those go inline.
 
 **Sidebar, TopBar, the drawer.**
-* Desktop: a rail of stages (`--hl-sidebar-rail`, 76) beside a panel of pages (`--hl-sidebar-panel`, 240), and the panel can be hidden.
+* Desktop: a rail of stages (`--hl-sidebar-rail`, 76) beside a panel of pages (`--hl-sidebar-panel`, 252), and the panel can be hidden.
 * Below `lg`: an off-canvas drawer with a scrim that closes on Escape, on navigation and on scrim tap.
 * The sections and their pages come from the route registry, `apps/web/lib/navigation/registry.ts`, never from a list in a component. `audit:site` NAV-04 fails when a page has no entry.
-* The top bar is `--hl-topbar-h` (48) at every width, with four slots: `start` (the workspace switcher), `location`, `command` (`TopBarSearch`, ⌘K) and `end` (the account menu).
+* The top bar is `--hl-topbar-h` (52) at every width, with four slots: `start` (the workspace switcher), `location`, `command` (`TopBarSearch`, ⌘K) and `end` (the account menu).
 * From `lg` its left block is the sidebar's width (`side`): both columns, the rail alone when the panel is hidden (the switcher becomes the mark), or its own width on a section with no panel (Home). The search field is centred over the content column. The plan is `design/navigation/PLAN.md`.
 
 **SidebarQuota, QuotaBar.** Usage against a plan limit. The warning tone starts at 80%.
 
 **EvidenceList, BreakdownList.** Domain lists: claims with their sources, and ranked bars.
+
+### Charts
+
+`packages/ui/src/components/charts`. One idea runs through every dashboard: **a figure and its line**. The figures are the choice, the chosen one is drawn over time against the period before, and a day opens to show who or what is behind it.
+
+| Component | Use |
+|---|---|
+| `MetricExplorer` | How a dashboard starts: up to five figures, each with its change and its line. In a Server Component use `_charts/Explorer`, which supplies the app's links |
+| `TrendChart` | One measure over time, with the period before in grey. Used by the explorer |
+| `StackedColumns` | A whole split into the same two or three parts, day by day (reach-outs by what came of them, jobs by how they ended) |
+| `Donut` | One whole and its parts, at a glance. Largest first, five at most, the rest folded into one grey part. The list beside it carries every value |
+| `HeatGrid` | A table whose cells are tinted by value, with the value written in each |
+| `RangeBar` | A rate with the range it could really be. Use it for any rate from a small group |
+| `SegmentBar` | A thin bar split into parts, in a list of bars on one scale |
+| `Sparkline` | The shape of a figure, beside the figure |
+| `Delta` with `changeOf` | How a figure moved |
+
+**Colour.** A measure keeps its colour on every screen: found `--hl-chart-1` (blue), contacted `-2` (teal), replied `-3` (amber), meetings `-4` (magenta), won `-5` (green), anything else `-6` (grey), and the period before `--hl-chart-before`. Failure is the status red. Any other split takes the same five in the same order. Neighbours were checked with a validator on the card colour in both themes: at least 13.2 apart for red-green colour vision, 18.2 for ordinary vision, and 3:1 against the card. The blue-yellow theme has its own set. Never add a sixth hue.
+
+**Honesty.**
+* Unknown is a gap in the line or a dash, never a zero.
+* A change is shown only between two known periods. Under 10 in the period before, it gives the number ("from 8") instead of a percentage. A share changes in points.
+* Green marks a change only when the direction is good. Spend has no good direction, so it has no colour.
+* A rate from fewer than 10 companies is written as a count ("2 of 8") and takes no tint. A stretch of time that has not passed yet says "too soon".
+* The last day says "Today so far". A read that hit its ceiling is not drawn as if it were whole.
+* A line adds up to its figure. `lib/charts/buckets.ts` cuts days to the window's own edges for this, and a test holds it.
+
+**Reading without a pointer.** Every chart has its numbers behind "Show the numbers", or written on it. A line is a slider for the keyboard: arrows move the readout, Enter opens the day, and the value text is what a screen reader hears. Never put a value only in a tooltip.
+
+**Reading for a chart.** Draw from rows the page already reads. If a new read is needed, take only the columns the line needs, give it a ceiling, and draw nothing past it.
 
 ### Overlays
 
@@ -373,6 +405,12 @@ The site sells the product, so it holds the same brand with a louder voice: the 
 * **`/kitchen-sink`** may show values outside the scales to demonstrate them.
 
 ## Roadmap
+
+Done (31 December 2026), the readability and data redesign (`design/visual-redesign/AUDIT.md`):
+* the type ladder up about two pixels, labels in sentence case, muted text a step darker, controls to match;
+* the shared charts above, and every dashboard led by its figures and their lines;
+* failures grouped by cause, workload and themes ranked, usage as meters, settings as cards;
+* loading placeholders in the shape of the charts.
 
 Done (5–6 December 2026):
 * Meridian blue back as the one brand colour, on neutral greys in dark with no tint; layered grounds (stage, slab, card) in both themes; dark by default;

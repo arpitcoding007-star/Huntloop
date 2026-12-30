@@ -61,3 +61,17 @@ export function Announce() {
     </span>
   );
 }
+
+/** The figures and the line under them, as `MetricExplorer` draws them. */
+export function ExplorerBone({ figures }: { figures: number }) {
+  return (
+    <CardBone className="mt-section p-card">
+      <div className="grid grid-cols-2 gap-2 @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:grid-cols-none">
+        {Array.from({ length: figures }, (_, i) => (
+          <InnerBone key={i} className="h-24 @2xl:h-32" />
+        ))}
+      </div>
+      <InnerBone className="mt-6 h-64" />
+    </CardBone>
+  );
+}

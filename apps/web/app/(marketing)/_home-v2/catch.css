@@ -155,8 +155,8 @@
     top: calc(var(--i, 0) * 74px + 10px);
     left: 28px;
     width: calc(100% - 56px);
-    height: 54px;
-    padding: 9px 14px;
+    height: 58px;
+    padding: 8px 14px;
     border-radius: 12px;
     background: var(--hl-surface);
     /* Readable at rest (reduced motion); CatchHero dims it while it drifts. */

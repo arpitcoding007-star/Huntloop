@@ -54,14 +54,14 @@ light and lightens in dark, so it always moves away from the canvas.
 
 | Size | Mouse | Phone (coarse pointer, below lg) | Radius | Type | Glyph |
 |---|---|---|---|---|---|
-| `sm` | 28 | 32 | `control-sm` 8 | caption 12 | 14 (16 icon-only) |
-| `md` | 32 | 36 | `control` 10 | ui 13 | 16 |
-| `lg` | 40 | 44 | `control` 10 | ui 13 | 18 |
+| `sm` | 32 | 36 | `control-sm` 5 | caption 13.5 | 14 (16 icon-only) |
+| `md` | 36 | 40 | `control` 6 | ui 15 | 16 |
+| `lg` | 44 | 44 | `control` 6 | ui 15 | 18 |
 
 On a phone, an invisible box grows every button's hit area to at least 44×44
 (`[data-hl-button]::after` in tokens.css). Rows of small actions keep their look
-and still take a thumb. The radius follows the height, so a 32px button matches
-the 32px input beside it.
+and still take a thumb. The radius follows the height, so a 36px button matches
+the 36px input beside it.
 
 ## States
 
@@ -88,7 +88,7 @@ the 32px input beside it.
 | Page header | `md`; `lg` for a page's one call to action. They wrap at their own width on a phone, no longer stretched. |
 | Cards | `sm`. Primary only for the card's own next step (Needs you: Reply), then ghost and neutral. |
 | Tables and rows | `sm` ghost icon buttons; the row itself is the link. |
-| Toolbars and filters | `neutral` or ghost, `md` to match the 32px search field. |
+| Toolbars and filters | `neutral` or ghost, `md` to match the 36px search field. |
 | Modals | Footer right-aligned: ghost Cancel, then the primary. |
 | Sheets (phone) | The footer may span the width when its action is the sheet's whole purpose. |
 | Forms | The submit sits at the end of the form; in auth cards it spans the card. |

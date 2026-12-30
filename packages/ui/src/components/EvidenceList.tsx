@@ -44,13 +44,14 @@ export interface EvidenceListProps {
   className?: string;
 }
 
+const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 function formatDate(value: Date | string): string {
   const d = value instanceof Date ? value : new Date(value);
-  // ISO, sliced — not `toLocaleDateString("en-CA")`. That also yields
-  // YYYY-MM-DD, but renders in the *runtime's* timezone: a server on UTC and
-  // a reader on UTC-5 disagree about which day an evidence timestamp fell on,
-  // which is both a hydration mismatch and, on a provenance record, wrong.
-  return d.toISOString().slice(0, 10);
+  // In UTC, always: a server on UTC and a reader on UTC-5 disagree about
+  // which day an evidence timestamp fell on, which is both a hydration
+  // mismatch and, on a provenance record, wrong.
+  return DAY.format(d);
 }
 
 export function EvidenceList({ items, now, className }: EvidenceListProps) {

@@ -131,13 +131,14 @@ export function HomeFocus({
 
         {/* Tiles, not bare numbers: each one filters the opportunity list
             (SPEC §2 rule 4). */}
-        <ul className="mt-2.5 grid grid-cols-2 gap-2 @md:grid-cols-4" aria-label="Opportunities by priority">
+        <div className="@container mt-2.5">
+        <ul className="grid grid-cols-2 gap-2 @xs:grid-cols-4" aria-label="Opportunities by priority">
           {PRIORITIES.map((p) => (
             <li key={p} className="min-w-0">
               <Link
                 href={`/${org}/opportunities?priority=${p}`}
                 aria-label={`${counts[p]} ${PRIORITY_WORD[p]}, open the list`}
-                className={`hl-focusable flex min-h-16 flex-col justify-center gap-0.5 rounded-md px-4 py-2 transition-[background-color,box-shadow,filter] duration-(--hl-duration-fast) hover:shadow-raised hover:brightness-[1.08] active:shadow-inset ${counts[p] > 0 ? PRIORITY_TILE[p] : "bg-well hover:bg-surface-hover"}`}
+                className={`hl-focusable flex min-h-16 flex-col justify-center gap-0.5 rounded-md px-3 py-2 transition-[background-color,box-shadow,filter] duration-(--hl-duration-fast) hover:shadow-raised hover:brightness-[1.08] active:shadow-inset ${counts[p] > 0 ? PRIORITY_TILE[p] : "bg-well hover:bg-surface-hover"}`}
               >
                 <span className="hl-tabular text-xl leading-7 font-normal text-fg">{counts[p]}</span>
                 <span className={`inline-flex items-center gap-1.5 truncate text-caption font-medium ${PRIORITY_TEXT[p]}`}>
@@ -148,6 +149,7 @@ export function HomeFocus({
             </li>
           ))}
         </ul>
+        </div>
 
         <ul className="mt-3 flex flex-1 flex-col gap-2" aria-label="Waiting for you">
           {shown.map((item) => {

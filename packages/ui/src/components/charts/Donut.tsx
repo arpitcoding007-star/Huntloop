@@ -52,7 +52,7 @@ export function Donut({ parts, format = "count", center, className }: { parts: r
               <span aria-hidden className="size-2.5 self-center rounded-xs" style={{ backgroundColor: color(i) }} />
               <span className="min-w-0 text-fg-secondary">
                 {p.label}
-                {p.note && <span className="ml-1.5 text-caption text-fg-muted">{p.note}</span>}
+                {p.note && <span className="ml-1.5 text-caption whitespace-nowrap text-fg-muted">{p.note}</span>}
               </span>
               <span className="hl-tabular text-right font-semibold text-fg">{formatValue(p.value, format)}</span>
               <span className="hl-tabular text-right text-caption text-fg-secondary">{formatValue(p.value / total, "percent")}</span>
