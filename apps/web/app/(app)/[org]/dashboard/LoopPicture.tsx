@@ -103,7 +103,7 @@ export function LoopPicture({ org, counts }: { org: string; counts: LoopCounts }
                 </span>
                 <span className="flex flex-1 items-center justify-between gap-3 @xl:flex-col-reverse @xl:gap-0">
                   <span className="text-ui text-fg-secondary group-hover/stop:text-fg @xl:text-caption">{s.label}</span>
-                  <span className={`hl-tabular text-metric-sm leading-7 font-medium ${value > 0 ? "text-fg" : "text-fg-muted"}`}>{value}</span>
+                  <span className={`hl-tabular text-metric-sm leading-8 font-medium ${value > 0 ? "text-fg" : "text-fg-muted"}`}>{value}</span>
                 </span>
               </Link>
               {isNext && (

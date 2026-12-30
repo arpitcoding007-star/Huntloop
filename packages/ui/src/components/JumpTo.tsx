@@ -309,7 +309,7 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
               return (
                 <Fragment key={item.href}>
                 {heading && (
-                  <li role="presentation" aria-hidden className="px-2.5 pt-2 pb-1 text-micro font-semibold tracking-label text-fg-muted uppercase first:pt-0">
+                  <li role="presentation" aria-hidden className="px-2.5 pt-2 pb-1 text-caption font-semibold text-fg-muted first:pt-0">
                     {heading}
                   </li>
                 )}

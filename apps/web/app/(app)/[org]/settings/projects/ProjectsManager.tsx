@@ -342,7 +342,7 @@ function ProjectRow({
           </label>
           <Select
             id={`move-${project.id}`}
-            className="h-8 w-auto min-w-40"
+            className="h-9 w-auto min-w-40"
             value={moveTo}
             onChange={(e) => setMoveTo(e.target.value)}
             disabled={pending}

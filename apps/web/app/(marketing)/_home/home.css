@@ -18,7 +18,7 @@ html:has(.hm) {
      #141414 in dark, so the bands this page is built on disappeared. */
   background: var(--hl-site-ground);
   color: var(--hl-text);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.5;
   overflow-x: clip;
 
@@ -95,7 +95,7 @@ html:has(.hm) {
     font-variant-numeric: tabular-nums;
   }
   .sm {
-    font-size: 13.5px;
+    font-size: 15px;
   }
   /* Every section below the hero is at least one screen tall under the 56px
      header, with its content centred in it. A nav jump scrolls the section's
@@ -174,7 +174,7 @@ html:has(.hm) {
   .btn.c {
     min-height: 40px;
     padding: 0 15px;
-    font-size: 14.5px;
+    font-size: 16px;
   }
   .btn:disabled {
     opacity: 0.45;
@@ -202,7 +202,7 @@ html:has(.hm) {
     border: 1px solid var(--hl-border-default);
     border-radius: var(--hl-radius-control);
     color: var(--hl-text-secondary);
-    font-size: 13px;
+    font-size: 14.5px;
     white-space: nowrap;
   }
   .chip.on {
@@ -237,7 +237,7 @@ html:has(.hm) {
     align-items: center;
     gap: 14px;
     padding: 5px 0;
-    font-size: 14.5px;
+    font-size: 16px;
   }
   .eb i {
     height: 7px;
@@ -274,7 +274,7 @@ html:has(.hm) {
     border-radius: var(--hl-radius-control);
     background: var(--hl-success-surface);
     color: var(--hl-success-text);
-    font-size: 14.5px;
+    font-size: 16px;
     transition: background 0.2s, color 0.2s;
   }
   .facts button[aria-pressed="false"] {
@@ -325,7 +325,7 @@ html:has(.hm) {
     border: 1px solid var(--hl-border-default);
     border-radius: 14px 14px 14px 4px;
     background: var(--hl-field);
-    font-size: 14.5px;
+    font-size: 16px;
     white-space: nowrap;
     transition: transform 0.7s var(--hl-ease-emphasis), opacity 0.35s;
   }
@@ -395,7 +395,7 @@ html:has(.hm) {
   .plans .pr small {
     margin-left: 8px;
     color: var(--hl-text-muted);
-    font-size: 15px;
+    font-size: 16.5px;
     font-weight: 400;
     letter-spacing: 0;
   }
@@ -429,7 +429,7 @@ html:has(.hm) {
   .cmp > div:first-child {
     padding-block: 10px;
     border: 0;
-    font-size: 14px;
+    font-size: 15.5px;
   }
   .cmp b {
     font-weight: 500;
@@ -459,7 +459,7 @@ html:has(.hm) {
     justify-content: space-between;
     gap: 16px;
     padding: 18px 0;
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 500;
     list-style: none;
   }
@@ -485,7 +485,7 @@ html:has(.hm) {
     max-width: 560px;
     margin: 0 0 20px;
     padding: 0;
-    font-size: 13px;
+    font-size: 14.5px;
     line-height: 1.35;
     text-align: center;
     color: var(--hl-text-secondary);
@@ -519,7 +519,7 @@ html:has(.hm) {
     .help .hp {
       grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
       gap: 12px 6px;
-      font-size: 12px;
+      font-size: 13.5px;
     }
   }
   @media (max-width: 374px) {
@@ -546,7 +546,7 @@ html:has(.hm) {
     min-width: 0;
     background: transparent;
     color: var(--hl-text);
-    font-size: 16px;
+    font-size: 17px;
     outline: none;
   }
   .help .ht {
@@ -560,7 +560,7 @@ html:has(.hm) {
     padding: 0 12px;
     border: 1px solid var(--hl-border-default);
     border-radius: 8px;
-    font-size: 13.5px;
+    font-size: 15px;
     color: var(--hl-text-secondary);
   }
   .help .ht button[aria-pressed="true"] {
@@ -600,7 +600,7 @@ html:has(.hm) {
   }
   .help .hg h3 {
     margin: 24px 0 4px;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -748,7 +748,7 @@ html:has(.hm) {
   .cap {
     text-align: start;
     font-family: var(--hl-font-mono);
-    font-size: 11px;
+    font-size: 13px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--hl-text-muted);
@@ -763,7 +763,7 @@ html:has(.hm) {
     background: var(--hl-band);
     color: var(--hl-band-text);
     font-family: var(--hl-font-mono);
-    font-size: 10.5px;
+    font-size: 13px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }

@@ -57,7 +57,7 @@ export function AtAGlance({
                 return (
                   <li key={`${t.type}-${t.date}`} className="flex gap-3 rounded-md bg-surface-active/50 p-3">
                     <time dateTime={t.date} className="flex w-14 shrink-0 flex-col">
-                      <span className={`hl-tabular text-metric-sm leading-7 font-medium ${age.recent ? "text-brand-text" : "text-fg"}`}>{age.figure}</span>
+                      <span className={`hl-tabular text-metric-sm leading-8 font-medium ${age.recent ? "text-brand-text" : "text-fg"}`}>{age.figure}</span>
                       {age.words && <span className="text-caption text-fg-muted">{age.words}</span>}
                     </time>
                     <div className="min-w-0 flex-1 space-y-2">

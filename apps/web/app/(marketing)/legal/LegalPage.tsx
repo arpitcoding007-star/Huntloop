@@ -127,7 +127,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
 export function Pending({ what, why }: { what: string; why: string }) {
   return (
     <span className="inline-flex flex-col gap-0.5 rounded-sm border border-dashed border-warning-border bg-warning-surface px-2 py-1 align-top">
-      <span className="font-mono text-micro font-medium tracking-[0.04em] text-warning-text uppercase">
+      <span className="text-caption font-medium text-warning-text">
         Requires legal review: {what}
       </span>
       <span className="text-caption leading-normal text-fg-muted">{why}</span>

@@ -37,7 +37,7 @@ export function ProductList({
       {products.length > 0 && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+            <h2 className="text-caption font-semibold text-fg-muted">
               {products.length === 1 ? "Your product" : `Your products · ${products.length}`}
             </h2>
             {canWrite && !creating && (

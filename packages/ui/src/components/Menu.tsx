@@ -296,7 +296,7 @@ export function Menu({
     cn(
       sheet
         ? "hl-focusable hl-press flex h-12 w-full items-center gap-3.5 rounded-md px-3 text-left text-lead"
-        : "hl-focusable flex h-8 w-full items-center gap-2.5 rounded-control px-2 text-left text-ui",
+        : "hl-focusable flex h-9 w-full items-center gap-2.5 rounded-control px-2 text-left text-ui",
       "transition-colors duration-(--hl-duration-fast)",
       item.disabled
         ? "cursor-not-allowed text-fg-muted/60"

@@ -83,7 +83,7 @@ export function Breakdowns({
           <div role="tabpanel" className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-ui">
               <thead>
-                <tr className="border-b border-line-subtle text-left text-micro tracking-label text-fg-muted uppercase">
+                <tr className="border-b border-line-subtle text-left text-caption text-fg-muted">
                   <th scope="col" className="py-2 pr-3 font-medium">Group</th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Contacted</th>
                   <th scope="col" className="py-2 pr-3 text-right font-medium">Replied</th>

@@ -116,9 +116,9 @@
   --color-ignore-surface: var(--hl-priority-ignore-surface);
   --color-ignore-border: var(--hl-priority-ignore-border);
 
-  /* Type scale — the UI sizes, by role. `text-ui` (13) is the workhorse
-     for controls, rows and descriptions; `text-body` (14) is reading text;
-     `text-caption` (12) is metadata; `text-micro` (11) is the floor.
+  /* Type scale — the UI sizes, by role. `text-ui` (15) is the workhorse
+     for controls, rows and descriptions; `text-body` (16) is reading text;
+     `text-caption` (13.5) is metadata; `text-micro` (13) is the floor.
      Font size only: line height stays with the element (body is 1.43), so
      moving a class onto a token never moves a baseline. */
   --text-micro: var(--hl-text-micro);
@@ -128,13 +128,13 @@
   --text-lead: var(--hl-text-lead);
   --text-subhead: var(--hl-text-h2);
   /* Display steps: a section title, a card's headline, a metric. */
-  --text-section: 1.125rem;
+  --text-section: 1.25rem;
   --text-heading: var(--hl-text-h1);
   /* The public site's section headings (marketing only). */
   --text-title-sm: var(--hl-text-title-sm);
   --text-title: var(--hl-text-title);
-  --text-metric-sm: 1.5rem;
-  --text-metric: 1.75rem;
+  --text-metric-sm: 1.75rem;
+  --text-metric: 2.125rem;
 
   /* Spacing by role (tokens.css) — `p-card`, `px-card`, `mt-section`,
      `space-y-stack`, `gap-grid`… each already responsive. */

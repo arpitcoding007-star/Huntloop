@@ -384,7 +384,7 @@ function MemberRow({
           <Select
             value={member.role}
             disabled={pending}
-            className="mt-0 h-8 w-[120px]"
+            className="mt-0 h-9 w-[120px]"
             onChange={(e) =>
               start(async () => {
                 const res = await setMemberRoleAction(org, member.id, e.target.value);

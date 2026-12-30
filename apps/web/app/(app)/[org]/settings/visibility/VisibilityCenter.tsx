@@ -254,7 +254,7 @@ function PurposeRow({ org, purpose, editable }: { org: string; purpose: PurposeV
           )}
           {choosable && (
             <fieldset>
-              <legend className="mb-1 block text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase">What it includes</legend>
+              <legend className="mb-1 block text-caption leading-5 font-semibold text-fg-muted">What it includes</legend>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 {purpose.fields.map((f) => (
                   <label key={f} className="inline-flex cursor-pointer items-center gap-1.5 text-ui text-fg-secondary">

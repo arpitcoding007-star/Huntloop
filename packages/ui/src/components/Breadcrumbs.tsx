@@ -95,7 +95,7 @@ export function Breadcrumbs({
       {parent?.href && (
         <Link
           href={parent.href}
-          className="hl-focusable hl-hit -ml-2 inline-flex h-8 min-w-0 items-center gap-1 rounded-md px-2 text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg md:hidden"
+          className="hl-focusable hl-hit -ml-2 inline-flex h-9 min-w-0 items-center gap-1 rounded-md px-2 text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg md:hidden"
         >
           <ChevronLeft aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
           <span className="truncate">{parent.label}</span>

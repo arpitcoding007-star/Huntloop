@@ -10,7 +10,7 @@ import type { ActionResult } from "../../../lib/data/org";
 
 const FIELD =
   "hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface disabled:opacity-60";
-const LABEL = "block text-micro font-semibold tracking-label text-fg-muted uppercase";
+const LABEL = "block text-caption font-semibold text-fg-muted";
 
 /**
  * About you (redesign, screens 04–06): the only form onboarding asks for.

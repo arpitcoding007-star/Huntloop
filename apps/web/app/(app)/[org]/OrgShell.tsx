@@ -454,7 +454,7 @@ export function OrgShell({
                      through light colours, the dock key's hl-ai-flow (owner,
                      9 Dec 2026: "make the ai assistant color blue, the ai logo
                      with gradient animating"). Open, it sits a step deeper. */
-                  "hl-focusable mr-1 inline-flex h-8 max-sm:hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-3 text-ui font-semibold text-(--hl-btn-primary-ink) transition-[background-color,box-shadow] duration-(--hl-duration-fast)",
+                  "hl-focusable mr-1 inline-flex h-9 max-sm:hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-3 text-ui font-semibold text-(--hl-btn-primary-ink) transition-[background-color,box-shadow] duration-(--hl-duration-fast)",
                   "[--hl-dock-ai-1:#ffffff] [--hl-dock-ai-2:#c4d5ff] [--hl-dock-ai-3:#ffc9ec]",
                   askOpen ? "bg-(--hl-btn-primary-active)" : "bg-(--hl-btn-primary) hover:bg-(--hl-btn-primary-hover)",
                 ].join(" ")}

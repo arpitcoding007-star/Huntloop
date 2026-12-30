@@ -385,15 +385,15 @@ export default function KitchenSink() {
           links to a screen reader and move focus nowhere when activated.
           The trailing "→" goes too — it reads as "this navigates". */}
       <div className="mt-6 flex flex-wrap gap-2">
-        <span className="inline-flex h-8 items-center gap-2 rounded-md border border-warning-border bg-warning-surface px-3 text-ui text-warning-text">
+        <span className="inline-flex h-9 items-center gap-2 rounded-md border border-warning-border bg-warning-surface px-3 text-ui text-warning-text">
           <Zap className="size-3.5" strokeWidth={1.75} />
           9 new triggers in the last 24h
         </span>
-        <span className="inline-flex h-8 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-ui text-brand-text">
+        <span className="inline-flex h-9 items-center gap-2 rounded-md border border-brand-border bg-brand-surface px-3 text-ui text-brand-text">
           <AssistantIcon className="size-3.5" strokeWidth={1.75} />
           12 opportunities awaiting review
         </span>
-        <span className="inline-flex h-8 items-center gap-2 rounded-md border border-ai-border bg-ai-surface px-3 text-ui text-ai-text">
+        <span className="inline-flex h-9 items-center gap-2 rounded-md border border-ai-border bg-ai-surface px-3 text-ui text-ai-text">
           <MessageSquare className="size-3.5" strokeWidth={1.75} />
           5 messages need approval
         </span>

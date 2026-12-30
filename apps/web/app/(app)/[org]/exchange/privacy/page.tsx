@@ -78,7 +78,7 @@ export default async function ExchangePrivacyPage({ params }: { params: Promise<
             ) : (
               <table className="w-full text-left text-ui">
                 <thead>
-                  <tr className="text-micro tracking-label text-fg-muted uppercase">
+                  <tr className="text-caption text-fg-muted">
                     <th className="py-1 pr-3 font-semibold">Request</th>
                     <th className="py-1 pr-3 font-semibold">Supplier</th>
                     <th className="py-1 pr-3 font-semibold">Saw</th>

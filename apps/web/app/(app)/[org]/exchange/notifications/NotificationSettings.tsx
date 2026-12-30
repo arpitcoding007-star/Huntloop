@@ -76,7 +76,7 @@ export function NotificationSettings({
         </fieldset>
         {alerts !== "off" && (
           <div className="mt-4">
-            <p className="text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase">Categories</p>
+            <p className="text-caption leading-5 font-semibold text-fg-muted">Categories</p>
             {categories.length === 0 ? (
               <p className="mt-1 text-caption text-fg-muted">Alerts cover every category you list offerings in. List an offering to choose between them.</p>
             ) : (

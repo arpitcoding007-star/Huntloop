@@ -370,7 +370,7 @@ export function SourcesStep({ org }: { org: string }) {
                 aria-label="Add your own source"
                 placeholder="https://example.com/blog"
                 maxLength={2048}
-                className="hl-focusable h-8 min-w-0 flex-1 rounded-md border border-line bg-field px-2.5 text-ui text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
+                className="hl-focusable h-9 min-w-0 flex-1 rounded-md border border-line bg-field px-2.5 text-ui text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
               />
               <Button type="submit" size="sm" variant="secondary" icon={Plus}>
                 Add

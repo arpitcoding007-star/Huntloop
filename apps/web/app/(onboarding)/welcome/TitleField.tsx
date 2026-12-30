@@ -18,7 +18,7 @@ const FIELD =
   "hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface";
 const SELECT =
   "hl-focusable mt-1 h-9 w-full rounded-md border border-line bg-field px-2.5 text-ui text-fg hover:border-line-strong";
-const LABEL = "block text-micro font-semibold tracking-label text-fg-muted uppercase";
+const LABEL = "block text-caption font-semibold text-fg-muted";
 
 /**
  * Job title, with search over common titles and anything typed accepted.

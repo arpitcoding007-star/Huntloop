@@ -276,7 +276,7 @@ function Unknown({ value }: { value: string | null }) {
   return value ? (
     <span className="text-ui text-fg-secondary">{value}</span>
   ) : (
-    <span className="text-caption text-fg-muted uppercase">Unknown</span>
+    <span className="text-caption text-fg-muted">Unknown</span>
   );
 }
 

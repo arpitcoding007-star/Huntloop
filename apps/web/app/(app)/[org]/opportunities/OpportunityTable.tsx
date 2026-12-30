@@ -420,7 +420,7 @@ export function OpportunityTable({
             aria-label="Filter by product"
             value={product}
             onChange={(e) => setProduct(e.target.value)}
-            className="mr-1.5 h-8 w-auto min-w-[180px] shrink-0 text-ui"
+            className="mr-1.5 h-9 w-auto min-w-[180px] shrink-0 text-ui"
           >
             <option value="all">All products ({all.length})</option>
             {products.options.map((p) => (
@@ -439,7 +439,7 @@ export function OpportunityTable({
               aria-pressed={priority === f.value}
               onClick={() => setPriority(f.value)}
               className={[
-                "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border px-3 text-ui whitespace-nowrap",
+                "hl-focusable inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control border px-3 text-ui whitespace-nowrap",
                 "transition-colors duration-(--hl-duration-fast)",
                 priority === f.value
                   ? "border-brand-border bg-brand-surface text-brand-text"
@@ -464,7 +464,7 @@ export function OpportunityTable({
             }}
             title={`Found ${STALE_AFTER_DAYS}+ days ago, never contacted, no trigger in 90 days`}
             className={[
-              "hl-focusable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border px-3 text-ui whitespace-nowrap",
+              "hl-focusable inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control border px-3 text-ui whitespace-nowrap",
               "transition-colors duration-(--hl-duration-fast)",
               staleOnly
                 ? "border-brand-border bg-brand-surface text-brand-text"

@@ -261,7 +261,7 @@ function LoopCorner({
           <div className="min-h-0 flex-1 overflow-y-auto">
             {guide.faqs.length > 0 && (
               <section aria-label="Common questions" className="px-4 pt-1 pb-1">
-                <h2 className="text-micro font-medium tracking-wide text-fg-muted uppercase">Common questions</h2>
+                <h2 className="text-caption font-medium tracking-wide text-fg-muted">Common questions</h2>
                 <ul className="mt-1">
                   {guide.faqs.map((f) => (
                     <li key={f.q}>

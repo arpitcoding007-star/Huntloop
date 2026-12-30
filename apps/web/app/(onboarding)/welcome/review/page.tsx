@@ -157,7 +157,7 @@ export default async function ReviewPage({
                     the difference between news and an anniversary. */}
                 {o.trigger && (
                   <div>
-                    <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+                    <p className="text-caption font-semibold text-fg-muted">
                       Why now
                     </p>
                     <p className="mt-1 text-ui leading-prose text-fg-secondary">
@@ -170,7 +170,7 @@ export default async function ReviewPage({
                     the score — a number repeated in words explains nothing. */}
                 {o.priorityReason && (
                   <div>
-                    <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+                    <p className="text-caption font-semibold text-fg-muted">
                       Why a fit
                     </p>
                     <p className="mt-1 text-ui leading-prose text-fg-secondary">

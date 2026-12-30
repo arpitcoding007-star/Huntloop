@@ -33,7 +33,7 @@ export function QuotaBar({ label, used, limit, unit, className }: QuotaBarProps)
     /* The reference's stacked meter: label and "used / limit" on one line,
        a 5px bar under them. */
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <div className="flex items-center justify-between gap-3 text-caption leading-4">
+      <div className="flex items-center justify-between gap-3 text-caption leading-5">
         <span className="min-w-0 truncate text-fg-secondary" title={label}>
           {label}
         </span>

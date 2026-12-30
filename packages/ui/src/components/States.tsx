@@ -136,7 +136,7 @@ function StateFrame({
 
       <p className="mt-2.5 text-subhead leading-6 font-semibold text-fg">{title}</p>
       {description && (
-        <p className="mt-1.5 max-w-[320px] text-ui leading-[18px] text-fg-secondary max-lg:leading-[22px]">
+        <p className="mt-1.5 max-w-[320px] text-ui leading-[1.45] text-fg-secondary max-lg:leading-[22px]">
           {description}
         </p>
       )}

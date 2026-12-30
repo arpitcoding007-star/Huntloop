@@ -92,7 +92,7 @@ export function GoalsStep({
 
       <div className="mt-6 max-w-2xl">
         <div className="flex items-center justify-between">
-          <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+          <span className="text-caption font-semibold text-fg-muted">
             Mainly
           </span>
           <span className="hl-tabular text-caption text-fg-muted">
@@ -150,7 +150,7 @@ export function GoalsStep({
       </div>
 
       <fieldset className="mt-8 max-w-2xl">
-        <legend className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+        <legend className="text-caption font-semibold text-fg-muted">
           How do you want to reach people?
         </legend>
         <p className="mt-1 text-ui text-fg-muted">

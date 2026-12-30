@@ -278,7 +278,7 @@ function MenuSheet({
             const heading = item.group && item.group !== shown.items[i - 1]?.group ? item.group : null;
             return (
               <div key={item.href}>
-                {heading && <p className="px-3 pt-3 pb-1 font-mono text-micro tracking-wider text-fg-faint uppercase">{heading}</p>}
+                {heading && <p className="px-3 pt-3 pb-1 text-caption tracking-wider text-fg-faint">{heading}</p>}
                 <SheetRow
                   icon={item.icon}
                   label={item.label}

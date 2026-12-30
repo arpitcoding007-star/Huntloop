@@ -182,7 +182,7 @@ function AssignmentRow({
           <Select
             value={assignment.ownerId ?? ""}
             disabled={pending}
-            className="mt-0 h-8 w-[260px]"
+            className="mt-0 h-9 w-[260px]"
             onChange={(e) =>
               start(async () => {
                 const res = await assignOpportunityAction(

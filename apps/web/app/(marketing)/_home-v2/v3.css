@@ -60,7 +60,7 @@
   }
   section.v3 .v3note {
     margin-top: clamp(14px, 3vh, 32px);
-    font-size: 13px;
+    font-size: 14.5px;
     color: var(--hl-text-muted);
   }
 
@@ -101,7 +101,7 @@
     padding: 32px 34px;
   }
   .v3eye {
-    font-size: 13.5px;
+    font-size: 15px;
     letter-spacing: 0.01em;
     color: var(--hl-text-muted);
     font-variant-numeric: tabular-nums;
@@ -183,7 +183,7 @@
   }
   .fn-c {
     margin-top: 10px;
-    font-size: 15px;
+    font-size: 16.5px;
     color: var(--hl-text-muted);
   }
 
@@ -197,7 +197,7 @@
   }
   .pf-b {
     margin: 12px 0 22px;
-    font-size: 15.5px;
+    font-size: 17px;
     line-height: 1.6;
     color: var(--hl-text-secondary);
   }
@@ -222,10 +222,10 @@
   .pf-w {
     flex: 1;
     min-width: 12ch;
-    font-size: 14.5px;
+    font-size: 16px;
   }
   .pf-s {
-    font-size: 13px;
+    font-size: 14.5px;
     color: var(--hl-text-muted);
   }
   .pf-x {
@@ -236,12 +236,12 @@
   /* ── Approval ── */
   .ap-s {
     margin-top: 14px;
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 500;
   }
   .ap-b {
     margin-top: 12px;
-    font-size: 15.5px;
+    font-size: 17px;
     line-height: 1.7;
     color: var(--hl-text-secondary);
   }
@@ -265,7 +265,7 @@
     height: 44px;
     padding: 0 20px;
     border-radius: var(--hl-radius-control);
-    font-size: 14.5px;
+    font-size: 16px;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -281,7 +281,7 @@
   }
   .ap-n {
     margin-left: auto;
-    font-size: 13px;
+    font-size: 14.5px;
   }
 
   /* ── How it works: the heading, then the loop as the picture (LoopHero.tsx).
@@ -305,7 +305,7 @@
     padding-top: clamp(4px, 1vh, 12px);
   }
   .lh-side .lead {
-    font-size: clamp(15px, 2vh, 17px);
+    font-size: clamp(16px, 2.1vh, 18px);
     line-height: 1.55;
     color: var(--hl-text-muted);
   }
@@ -346,13 +346,13 @@
     min-width: 0;
   }
   .lh-ln {
-    font-size: 15.5px;
+    font-size: 17px;
     font-weight: 600;
   }
   .lh-lr {
     margin-top: 3px;
     overflow: hidden;
-    font-size: 13px;
+    font-size: 14.5px;
     white-space: nowrap;
     text-overflow: ellipsis;
     color: var(--hl-text-muted);
@@ -379,7 +379,7 @@
   }
   .lh-en .lp-tiles li {
     min-height: 52px;
-    font-size: 12.5px;
+    font-size: 14px;
   }
   .lp-box {
     position: relative;
@@ -428,13 +428,13 @@
   }
   .lp-nm {
     margin-top: auto;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 500;
     line-height: 1.3;
   }
   .lp-ct {
     margin-top: 3px;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--hl-text-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -448,7 +448,7 @@
     border-radius: 9px;
     background: var(--hl-surface);
     box-shadow: var(--hl-shadow-card);
-    font-size: 13px;
+    font-size: 14.5px;
     font-weight: 600;
     white-space: nowrap;
     color: var(--hl-text-secondary);
@@ -495,7 +495,7 @@
   }
   .lp-es {
     margin-top: 3px;
-    font-size: 14px;
+    font-size: 15.5px;
     color: var(--hl-text-muted);
   }
   .lp-tiles {
@@ -512,7 +512,7 @@
     padding: 0 12px;
     border-radius: 12px;
     background: var(--hl-well);
-    font-size: 13px;
+    font-size: 14.5px;
     line-height: 1.3;
     color: var(--hl-text-secondary);
   }
@@ -545,7 +545,7 @@
   }
   .ev-g p {
     margin: 6px 10px 0;
-    font-size: 15px;
+    font-size: 16.5px;
     line-height: 1.5;
     color: var(--hl-text-secondary);
   }
@@ -675,7 +675,7 @@
       flex: none;
     }
     .lp-grid .lp-nm {
-      font-size: clamp(14px, 4.2vw, 16px);
+      font-size: clamp(15.5px, 4.4vw, 17px);
     }
     .lp-grid {
       display: grid;
@@ -707,7 +707,7 @@
       font-size: clamp(28px, 8.4vw, 34px);
     }
     section.v3 .v3h .lead {
-      font-size: 16px;
+      font-size: 17px;
     }
     .v3pad {
       padding: 22px 20px;
@@ -746,7 +746,7 @@
       font-size: 40px;
     }
     .fn-c {
-      font-size: 13px;
+      font-size: 14.5px;
     }
     .ev {
       grid-template-columns: minmax(0, 1fr);
@@ -1173,14 +1173,14 @@ html[data-theme="light"]:has(.hm.v3p) body {
     padding: 0 12px;
     border-radius: 8px;
     background: var(--hl-well);
-    font-size: 14px;
+    font-size: 15.5px;
     color: var(--hl-text-secondary);
   }
   @media (max-width: 479px) {
     .cx-sl li {
       height: 28px;
       padding: 0 10px;
-      font-size: 13px;
+      font-size: 14.5px;
     }
   }
 }
@@ -1267,7 +1267,7 @@ html[data-theme="light"]:has(.hm.v3p) body {
   border-radius: 10px;
   background: var(--hl-text);
   color: var(--hl-surface);
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.3;
   white-space: nowrap;
   opacity: 0;

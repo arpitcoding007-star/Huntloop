@@ -163,7 +163,7 @@ export default async function DiscoverPage({
                 {state.understanding.findings.map((f) => (
                   <div key={f.field}>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+                      <span className="text-caption font-semibold text-fg-muted">
                         {f.label}
                       </span>
                       <ClaimBadge kind={f.kind} confidence={f.confidence ?? undefined} />

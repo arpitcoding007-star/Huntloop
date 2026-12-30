@@ -119,7 +119,7 @@ export function ImportForm({ org, canWrite }: { org: string; canWrite: boolean }
           <div>
             <label
               htmlFor="csv"
-              className="block text-micro font-semibold tracking-label text-fg-muted uppercase"
+              className="block text-caption font-semibold text-fg-muted"
             >
               CSV
             </label>
@@ -297,7 +297,7 @@ function Preview({ preview }: { preview: PreviewData }) {
                     {preview.headers.map((h) => (
                       <th
                         key={h}
-                        className="px-2 py-1.5 text-left font-medium text-fg-muted uppercase"
+                        className="px-2 py-1.5 text-left font-medium text-fg-muted"
                       >
                         {h}
                       </th>

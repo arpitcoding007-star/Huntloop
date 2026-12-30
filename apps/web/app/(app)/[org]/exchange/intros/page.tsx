@@ -58,7 +58,7 @@ function Section({ org, title, items }: { org: string; title: string; items: Int
   if (!items.length) return null;
   return (
     <section>
-      <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">{title}</h2>
+      <h2 className="text-caption font-semibold text-fg-muted">{title}</h2>
       <div className="mt-3 space-y-2">
         {items.map((i) => {
           const counterpart = i.side === "buyer" ? (i.providerName ?? "A supplier") : (i.buyerName ?? "An anonymous buyer");

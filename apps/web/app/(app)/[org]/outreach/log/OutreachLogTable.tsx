@@ -213,7 +213,7 @@ function FilterSelect({
   return (
     <Field label={label} className="min-w-0 @2xl:min-w-[140px]">
       {(field) => (
-        <Select {...field} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 text-ui">
+        <Select {...field} value={value} onChange={(e) => onChange(e.target.value)} className="h-9 text-ui">
           {options.map(([v, l]) => (
             <option key={v} value={v}>
               {l}

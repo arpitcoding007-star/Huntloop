@@ -462,7 +462,7 @@ export default async function OpportunityPage({
                         {b.email ? (
                           <a
                             href={`mailto:${b.email}`}
-                            className="hl-focusable inline-flex h-7 pointer-coarse:h-8 items-center gap-1.5 rounded-control border border-line bg-surface px-2 text-caption text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
+                            className="hl-focusable inline-flex h-8 pointer-coarse:h-8 items-center gap-1.5 rounded-control border border-line bg-surface px-2 text-caption text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
                           >
                             <Mail className="size-3" strokeWidth={1.75} />
                             {b.email}
@@ -475,7 +475,7 @@ export default async function OpportunityPage({
                         ) : b.unverifiedEmail ? (
                           /* TRUST-004: an address outreach would use, shown for
                              what it is — text, not a link, with its status. */
-                          <span className="inline-flex h-7 items-center gap-1.5 rounded-control border border-dashed border-warning-border px-2 text-caption text-fg-secondary">
+                          <span className="inline-flex h-8 items-center gap-1.5 rounded-control border border-dashed border-warning-border px-2 text-caption text-fg-secondary">
                             <Mail className="size-3" strokeWidth={1.75} />
                             {b.unverifiedEmail}
                             <span className="text-warning-text">· {b.emailStatus ?? "unverified"}</span>
@@ -485,7 +485,7 @@ export default async function OpportunityPage({
                              through, with the reason beside it rather than a
                              bare "no address" that hides why. */
                           <span data-testid="skipped-email" className="flex w-full flex-col items-start gap-1">
-                            <span className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-md border border-dashed border-line px-2 text-caption text-fg-muted">
+                            <span className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-md border border-dashed border-line px-2 text-caption text-fg-muted">
                               <Mail className="size-3 shrink-0" strokeWidth={1.75} />
                               <span className="truncate line-through">{b.skippedEmail.value}</span>
                               <span className="shrink-0">· not sent to</span>
@@ -495,7 +495,7 @@ export default async function OpportunityPage({
                         ) : (
                           /* No address is a real answer. Rendering a guessed
                              one would be the §78 failure this avoids. */
-                          <span className="inline-flex h-7 items-center gap-1.5 rounded-control border border-dashed border-line px-2 text-caption text-fg-muted">
+                          <span className="inline-flex h-8 items-center gap-1.5 rounded-control border border-dashed border-line px-2 text-caption text-fg-muted">
                             <Mail className="size-3" strokeWidth={1.75} />
                             No verified address
                           </span>

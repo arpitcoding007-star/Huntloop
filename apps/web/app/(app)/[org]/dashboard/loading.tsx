@@ -18,9 +18,9 @@ export default function Loading() {
         <HeaderBone title="w-32" line="w-72" />
         <div className="flex gap-2 @max-lg:w-full">
           <Bone className="size-8 shrink-0" />
-          <Bone className="h-8 w-24 shrink-0 @max-2xl:w-8" />
-          <Bone className="h-8 w-28 shrink-0 @max-lg:flex-1" />
-          <Bone className="h-8 w-40 shrink-0 @max-lg:flex-1" />
+          <Bone className="h-9 w-24 shrink-0 @max-2xl:w-8" />
+          <Bone className="h-9 w-28 shrink-0 @max-lg:flex-1" />
+          <Bone className="h-9 w-40 shrink-0 @max-lg:flex-1" />
         </div>
       </div>
 

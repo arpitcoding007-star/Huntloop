@@ -138,7 +138,7 @@ export default async function UseCasePage({
           <dl className="mt-5 rounded-lg border border-line-subtle bg-panel">
             {useCase.profile.map((row) => (
               <div key={row.label} className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-3">
-                <dt className="w-40 shrink-0 text-caption font-medium tracking-label text-fg-muted uppercase">
+                <dt className="w-40 shrink-0 text-caption font-medium text-fg-muted">
                   {row.label}
                 </dt>
                 <dd className="min-w-0 flex-1 text-ui leading-prose text-fg-secondary">

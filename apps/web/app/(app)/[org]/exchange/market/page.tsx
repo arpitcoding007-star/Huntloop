@@ -64,7 +64,7 @@ export default async function MarketDemandPage({ params }: { params: Promise<{ o
               <h2 className="text-lead font-semibold text-fg">{path}</h2>
               <table className="mt-3 w-full text-left text-ui">
                 <thead>
-                  <tr className="text-micro tracking-label text-fg-muted uppercase">
+                  <tr className="text-caption text-fg-muted">
                     <th className="py-1 pr-3 font-semibold">Region</th>
                     <th className="py-1 pr-3 text-right font-semibold">Open requests</th>
                     <th className="py-1 pr-3 text-right font-semibold">New in 30 days</th>

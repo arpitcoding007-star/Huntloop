@@ -192,7 +192,7 @@ export function NeedsYouList({
           <section key={group} aria-labelledby={`needs-you-${group}`}>
             <h2
               id={`needs-you-${group}`}
-              className="mb-2 text-micro font-semibold tracking-label text-fg-muted uppercase"
+              className="mb-2 text-caption font-semibold text-fg-muted"
             >
               {GROUP_LABEL[group]} · {inGroup.length}
             </h2>
@@ -471,7 +471,7 @@ export function LogTouch({
       <div className="flex flex-wrap gap-2">
         <Field label="Channel" className="min-w-[120px] flex-1">
           {(field) => (
-            <Select {...field} value={channel} onChange={(e) => setChannel(e.target.value)} disabled={pending} className="h-8 text-ui">
+            <Select {...field} value={channel} onChange={(e) => setChannel(e.target.value)} disabled={pending} className="h-9 text-ui">
               <option value="linkedin">LinkedIn</option>
               <option value="email">Email</option>
               <option value="phone">Phone</option>
@@ -486,7 +486,7 @@ export function LogTouch({
               value={direction}
               onChange={(e) => setDirection(e.target.value === "inbound" ? "inbound" : "outbound")}
               disabled={pending}
-              className="h-8 text-ui"
+              className="h-9 text-ui"
             >
               <option value="outbound">I reached out</option>
               <option value="inbound">They replied</option>

@@ -117,7 +117,7 @@ function ChipField({
   return (
     <div id={id} className="scroll-mt-6">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+        <span className="text-caption font-semibold text-fg-muted">
           {label}
         </span>
         {/* Only when the field was actually drafted. An empty field carries no
@@ -142,7 +142,7 @@ function ChipField({
                 aria-pressed={on}
                 onClick={() => toggle(option)}
                 className={[
-                  "hl-focusable h-8 rounded-md border px-3 text-ui transition-colors duration-(--hl-duration-fast)",
+                  "hl-focusable h-9 rounded-md border px-3 text-ui transition-colors duration-(--hl-duration-fast)",
                   on
                     ? "border-brand-border bg-brand-surface text-brand-text"
                     : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg",
@@ -188,7 +188,7 @@ function ChipField({
               aria-label={`Add to ${label}`}
               placeholder={placeholder ?? "Add…"}
               maxLength={400}
-              className="hl-focusable h-8 min-w-0 flex-1 rounded-md border border-line bg-field px-2.5 text-ui text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
+              className="hl-focusable h-9 min-w-0 flex-1 rounded-md border border-line bg-field px-2.5 text-ui text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
             />
             <Button type="submit" size="sm" variant="secondary" icon={Plus}>
               Add

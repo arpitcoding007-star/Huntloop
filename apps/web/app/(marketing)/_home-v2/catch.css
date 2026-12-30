@@ -29,7 +29,7 @@
   .ch-top .lead {
     max-width: 640px;
     margin-top: clamp(12px, 2.2vh, 20px);
-    font-size: clamp(15px, 2vh, 18px);
+    font-size: clamp(16px, 2.1vh, 19px);
     line-height: 1.5;
     color: var(--hl-text-muted);
   }
@@ -61,7 +61,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 13px;
+    font-size: 14.5px;
     color: var(--hl-text-muted);
   }
   .ch-n {
@@ -72,7 +72,7 @@
     border-radius: 50%;
     background: var(--hl-brand-vivid);
     color: #fff;
-    font-size: 11px;
+    font-size: 13px;
     font-style: normal;
     font-weight: 600;
     transition: background 0.3s;
@@ -86,15 +86,15 @@
     background: var(--hl-brand-vivid);
   }
   .ch-sub {
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--hl-text-muted);
   }
   .ch-nm {
-    font-size: 14px;
+    font-size: 15.5px;
     font-weight: 600;
   }
   .ch-txt {
-    font-size: 13.5px;
+    font-size: 15px;
     line-height: 1.5;
     color: var(--hl-text-secondary);
   }
@@ -135,7 +135,7 @@
     border-radius: 50%;
     background: var(--hl-well);
     color: var(--hl-text-secondary);
-    font-size: 12px;
+    font-size: 13.5px;
     font-weight: 600;
   }
 
@@ -163,13 +163,13 @@
     box-shadow: var(--hl-shadow-card);
   }
   .ch-fc {
-    font-size: 13px;
+    font-size: 14.5px;
     font-weight: 600;
   }
   .ch-fk {
     margin-top: 2px !important;
     overflow: hidden;
-    font-size: 12px;
+    font-size: 13.5px;
     color: var(--hl-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -216,7 +216,7 @@
     font-weight: 600;
   }
   .ch-co {
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 600;
   }
   .ch-score {
@@ -232,7 +232,7 @@
   }
   .ch-fit-l {
     margin-top: 3px !important;
-    font-size: 11px;
+    font-size: 13px;
     color: var(--hl-text-muted);
   }
   .ch-bar {
@@ -255,7 +255,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .ch-dr {
     min-height: 124px;
@@ -281,7 +281,7 @@
   }
   .ch-st {
     margin-right: auto;
-    font-size: 12px;
+    font-size: 13.5px;
     color: var(--hl-text-muted);
   }
   /* A picture of the Approve button: no hover, no pointer. */
@@ -295,7 +295,7 @@
     background: var(--hl-action);
     color: var(--hl-action-ink);
     box-shadow: var(--hl-action-shadow);
-    font-size: 13px;
+    font-size: 14.5px;
     font-weight: 600;
     transition:
       background 0.2s,
@@ -325,7 +325,7 @@
     align-items: center;
     gap: 10px;
     padding: 4px 2px;
-    font-size: 13px;
+    font-size: 14.5px;
     color: var(--hl-text-secondary);
   }
   .ch-reply,
@@ -358,7 +358,7 @@
     color: var(--hl-action-ink);
   }
   .ch-learn b {
-    font-size: 14px;
+    font-size: 15.5px;
     font-weight: 600;
   }
 

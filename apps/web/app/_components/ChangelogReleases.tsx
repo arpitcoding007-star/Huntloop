@@ -44,7 +44,7 @@ export function ChangelogReleases({ releases }: { releases: readonly ChangelogRe
           </h2>
           {release.sections.map((section, i) => (
             <div key={`${i}-${section.title}`} className="mt-stack">
-              <h3 className="text-micro font-semibold tracking-label text-fg-muted uppercase">{section.title}</h3>
+              <h3 className="text-caption font-semibold text-fg-muted">{section.title}</h3>
               <ul className="mt-2 list-disc space-y-2 pl-5 text-ui leading-prose text-fg-secondary marker:text-fg-faint">
                 {section.entries.map((entry, j) => (
                   <li key={j}>{inline(entry)}</li>

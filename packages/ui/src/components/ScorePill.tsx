@@ -180,12 +180,12 @@ export function ScorePill({
         width={288}
         triggerClassName={cn(
           "inline-flex items-center justify-center rounded-sm border border-dashed border-line bg-surface-hover",
-          "font-semibold tracking-[0.06em] text-fg-secondary uppercase",
+          "font-semibold text-fg-secondary",
           size === "sm" ? "h-5 px-2 text-micro" : "h-6 px-2.5 text-micro",
         )}
         panel={
           <>
-            <span className="block text-micro font-semibold tracking-label text-fg-muted uppercase">
+            <span className="block text-caption font-semibold text-fg-muted">
               Not scored
             </span>
             <span className="mt-2 block text-caption leading-normal text-fg-secondary">
@@ -233,7 +233,7 @@ export function ScorePill({
       panel={
         <>
           <span className="flex items-center justify-between gap-2">
-            <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+            <span className="text-caption font-semibold text-fg-muted">
               {BAND_LABEL[b]}
             </span>
             <span className="hl-tabular text-micro font-semibold" style={{ color }}>
@@ -254,7 +254,7 @@ export function ScorePill({
                   <span className="flex items-center justify-between gap-3 text-caption">
                     <span className="truncate text-fg-muted">{d.label}</span>
                     {d.value === "unknown" ? (
-                      <span className="shrink-0 text-micro tracking-label text-fg-muted uppercase">
+                      <span className="shrink-0 text-caption text-fg-muted">
                         Unknown
                       </span>
                     ) : (
@@ -304,7 +304,7 @@ export function ScorePill({
           )}
 
           {confidence && (
-            <span className="mt-3 block text-micro tracking-label text-fg-muted uppercase">
+            <span className="mt-3 block text-caption text-fg-muted">
               {confidence} confidence in this score
             </span>
           )}

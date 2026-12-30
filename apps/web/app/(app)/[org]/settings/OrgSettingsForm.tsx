@@ -100,7 +100,7 @@ export function OrgSettingsForm({
         </Field>
 
         <div>
-          <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+          <p className="text-caption font-semibold text-fg-muted">
             Address
           </p>
           <p className="mt-1.5 font-mono text-ui text-fg">

@@ -89,7 +89,7 @@ const LINKED_ROW =
 const PHONE_CELL = "@max-2xl:block @max-2xl:h-auto @max-2xl:min-w-0 @max-2xl:p-0 @max-2xl:text-left";
 const PHONE_TITLE = "@max-2xl:col-span-2 @max-2xl:text-body @max-2xl:font-medium @max-2xl:text-fg";
 const PHONE_LABELLED =
-  "@max-2xl:before:mb-0.5 @max-2xl:before:block @max-2xl:before:text-micro @max-2xl:before:font-semibold @max-2xl:before:tracking-label @max-2xl:before:text-fg-muted @max-2xl:before:uppercase @max-2xl:before:content-[attr(data-label)]";
+  "@max-2xl:before:mb-0.5 @max-2xl:before:block @max-2xl:before:text-caption @max-2xl:before:font-semibold @max-2xl:before:text-fg-muted @max-2xl:before:content-[attr(data-label)]";
 
 export function DataTable<T>({
   rows,
@@ -211,7 +211,7 @@ export function DataTable<T>({
                       : undefined
                   }
                   className={cn(
-                    "px-card py-3 text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase",
+                    "px-card py-3 text-caption leading-5 font-semibold text-fg-muted",
                     col.align === "right" && "text-right",
                     col.align === "center" && "text-center",
                     "@max-2xl:sr-only",
@@ -225,7 +225,7 @@ export function DataTable<T>({
                          `text-transform: none`, so a sortable header read in
                          sentence case beside its capitalised neighbours. */
                       className={cn(
-                        "hl-focusable inline-flex items-center gap-1 rounded-sm tracking-label uppercase transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary",
+                        "hl-focusable inline-flex items-center gap-1 rounded-sm transition-colors duration-(--hl-duration-fast) hover:text-fg-secondary",
                         active && "text-fg-secondary",
                       )}
                     >

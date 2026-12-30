@@ -677,7 +677,7 @@ function PanelList({ section: s, activeHref, Link }: { section: NavSection; acti
           {item.group && item.group !== s.items[i - 1]?.group && (
             <li
               aria-hidden
-              className="px-2 pt-3 pb-1 font-mono text-micro font-medium tracking-label text-fg-muted uppercase"
+              className="px-2 pt-3 pb-1 text-caption font-medium text-fg-muted"
             >
               {item.group}
             </li>
@@ -710,7 +710,7 @@ function PanelRow({
   /* One trailing mark, never two — a row carrying three is how a nav stops
      being scannable. */
   const trailing = item.unbuilt ? (
-    <span className="shrink-0 text-micro tracking-[0.06em] text-fg-muted uppercase">Soon</span>
+    <span className="shrink-0 text-caption text-fg-muted">Soon</span>
   ) : item.badge ? (
     <Badge variant={item.badge.variant ?? "ai"} size="sm">
       {item.badge.label}
@@ -738,7 +738,7 @@ function PanelRow({
   );
 
   const shared = cn(
-    "hl-press group relative flex h-9 items-center gap-2.5 rounded-md px-3 text-ui tracking-[-0.006em]",
+    "hl-press group relative flex h-10 items-center gap-2.5 rounded-md px-3 text-ui tracking-[-0.006em]",
   );
 
   if (item.unbuilt) {

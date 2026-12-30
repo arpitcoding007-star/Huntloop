@@ -54,8 +54,8 @@ export default function Loading() {
           <CardBone className="p-card">
             <InnerBone className="h-5 w-16" />
             <div className="mt-5 space-y-2">
-              <InnerBone className="h-8 w-full" />
-              <InnerBone className="h-8 w-full" />
+              <InnerBone className="h-9 w-full" />
+              <InnerBone className="h-9 w-full" />
             </div>
           </CardBone>
           <CardBone className="p-card">

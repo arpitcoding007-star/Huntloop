@@ -75,7 +75,7 @@ export function BattlecardSummary({ org, id, canAsk }: { org: string; id: string
           </div>
           {result.narrative.talkingPoints.length > 0 && (
             <div>
-              <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">When they come up</p>
+              <p className="text-caption font-semibold text-fg-muted">When they come up</p>
               <ul className="mt-1 space-y-1.5">
                 {result.narrative.talkingPoints.map((line, i) => (
                   <li key={i}>

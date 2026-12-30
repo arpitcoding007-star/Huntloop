@@ -100,7 +100,7 @@ export default async function MailboxesPage({ params }: { params: Promise<{ org:
 
             {report && report.problems.length > 0 && (
               <div className="border-t border-line-subtle px-4 py-3">
-                <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">What to fix</p>
+                <p className="text-caption font-semibold text-fg-muted">What to fix</p>
                 <ul className="mt-1 list-disc space-y-1 pl-5 text-ui text-fg-secondary">
                   {report.problems.map((p) => (
                     <li key={p}>{p}</li>

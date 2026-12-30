@@ -78,7 +78,7 @@ export default async function ComparePage({ params }: { params: Promise<{ org: s
             <table className="w-full min-w-[640px] text-left text-ui">
               <thead>
                 <tr className="border-b border-line-subtle">
-                  <th className="sticky left-0 bg-surface p-3 text-micro font-semibold tracking-label text-fg-muted uppercase" scope="col">
+                  <th className="sticky left-0 bg-surface p-3 text-caption font-semibold text-fg-muted" scope="col">
                     Offering
                   </th>
                   {picked.map((m) => (

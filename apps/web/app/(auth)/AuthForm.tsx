@@ -176,7 +176,7 @@ function AuthFormBody({
         <div>
           <label
             htmlFor="email"
-            className="block text-micro font-semibold tracking-label text-fg-muted uppercase"
+            className="block text-caption font-semibold text-fg-muted"
           >
             Work email
           </label>

@@ -76,7 +76,7 @@ export function PriorityBadge({
       )}
       panel={
         <>
-          <span className="block text-micro font-semibold tracking-label text-fg-muted uppercase">
+          <span className="block text-caption font-semibold text-fg-muted">
             {priority}
           </span>
           <span className="mt-1.5 block text-caption leading-normal text-fg-secondary">

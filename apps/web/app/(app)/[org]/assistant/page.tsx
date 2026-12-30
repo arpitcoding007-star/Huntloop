@@ -78,7 +78,7 @@ export default async function AssistantPage({
         <aside className="min-w-0 @4xl:col-start-1 @4xl:row-start-1">
           <nav aria-label="Your conversations" className="space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Conversations</h2>
+              <h2 className="text-caption font-semibold text-fg-muted">Conversations</h2>
               <Link
                 href={`/${org}/assistant?c=new`}
                 className="hl-focusable hl-hit rounded-sm text-caption text-brand-text underline-offset-2 hover:underline"

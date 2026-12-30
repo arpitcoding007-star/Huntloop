@@ -391,7 +391,7 @@ export function Foundations() {
 
       <section id="forms" aria-labelledby="forms-h" className="scroll-mt-6">
         <Card>
-          <CardHeader title="Forms" description="40px fields in forms; 32px (h-8 mt-0 text-ui) in toolbars and rows." />
+          <CardHeader title="Forms" description="40px fields in forms; 32px (h-9 mt-0 text-ui) in toolbars and rows." />
           <CardBody className="space-y-5">
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Name" required hint="Shown to your team.">
@@ -411,7 +411,7 @@ export function Foundations() {
               <Field label="Notes">{(a) => <Textarea {...a} rows={3} placeholder="One per line" />}</Field>
             </div>
             <div className="flex flex-wrap items-center gap-2 border-t border-line-subtle pt-4">
-              <Select aria-label="Compact status" className="mt-0 h-8 w-[140px] text-ui" defaultValue="open">
+              <Select aria-label="Compact status" className="mt-0 h-9 w-[140px] text-ui" defaultValue="open">
                 <option value="open">open</option>
                 <option value="closed">closed</option>
               </Select>

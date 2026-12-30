@@ -164,7 +164,7 @@ export default async function PerformancePage({
 
       {/* ── What the data says ─────────────────────────────────────────── */}
       <section aria-labelledby="insights" className="mt-section">
-        <h2 id="insights" className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+        <h2 id="insights" className="text-caption font-semibold text-fg-muted">
           What the data says
         </h2>
         <ul className="mt-3 grid gap-3 @3xl:grid-cols-2">
@@ -192,7 +192,7 @@ export default async function PerformancePage({
       {/* ── The funnel ─────────────────────────────────────────────────── */}
       <section aria-labelledby="funnel" className="mt-section">
         <div className="flex items-baseline justify-between">
-          <h2 id="funnel" className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+          <h2 id="funnel" className="text-caption font-semibold text-fg-muted">
             {PERIOD_LABEL[period]}
           </h2>
           <a href={exportHref("funnel")} className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-caption text-fg-muted hover:text-fg-secondary">

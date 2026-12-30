@@ -18,7 +18,7 @@ export function SecondStepForm({ next }: { next: string }) {
       <form action={formAction} className="space-y-3">
         <input type="hidden" name="next" value={next} />
         <div>
-          <label htmlFor="code" className="block text-micro font-semibold tracking-label text-fg-muted uppercase">
+          <label htmlFor="code" className="block text-caption font-semibold text-fg-muted">
             Six-digit code
           </label>
           <input

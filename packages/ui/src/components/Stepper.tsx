@@ -84,7 +84,7 @@ export function Stepper({
           value={value}
           disabled={disabled}
           onChange={(e) => onValueChange(e.target.value)}
-          className="hl-tabular block h-8 w-full [appearance:textfield] bg-transparent text-center text-body font-medium text-fg outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          className="hl-tabular block h-9 w-full [appearance:textfield] bg-transparent text-center text-body font-medium text-fg outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
       </div>
       <button type="button" aria-label="Increase" tabIndex={-1} disabled={!canGo(1)} onClick={() => go(1)} className={side}>

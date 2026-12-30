@@ -88,7 +88,7 @@ export function NextStepBar({
       </div>
       <p className="mt-1.5 text-body leading-5 text-fg">{action.text}</p>
       {action.inputs.length > 0 && (
-        <p className="mt-1 text-caption leading-4 text-fg-muted">
+        <p className="mt-1 text-caption leading-5 text-fg-muted">
           <span className="font-medium">Based on:</span> {action.inputs.join(" · ")}
         </p>
       )}

@@ -358,7 +358,7 @@ export function Analyzer({
                           <Badge variant="brand">
                             {URGENCY_LABELS[timing.result.whyNow.urgency!]}
                           </Badge>
-                          <span className="text-micro tracking-label text-fg-muted uppercase">
+                          <span className="text-caption text-fg-muted">
                             {timing.result.whyNow.confidence} confidence
                           </span>
                         </>

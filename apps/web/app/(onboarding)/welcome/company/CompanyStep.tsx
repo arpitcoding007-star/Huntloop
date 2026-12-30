@@ -233,7 +233,7 @@ export function CompanyStep({
 
         {isAgency && (
           <fieldset className="mt-5">
-            <legend className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+            <legend className="text-caption font-semibold text-fg-muted">
               Who is this workspace for?
             </legend>
             <div role="group" className="mt-2 flex flex-wrap gap-1.5">
@@ -249,7 +249,7 @@ export function CompanyStep({
                   aria-pressed={subject === value}
                   onClick={() => setSubject(value)}
                   className={[
-                    "hl-focusable h-8 rounded-md border px-3 text-ui transition-colors duration-(--hl-duration-fast)",
+                    "hl-focusable h-9 rounded-md border px-3 text-ui transition-colors duration-(--hl-duration-fast)",
                     subject === value
                       ? "border-brand-border bg-brand-surface text-brand-text"
                       : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg",
@@ -424,7 +424,7 @@ export function CompanyStep({
           {findings.map((f, i) => (
             <div key={f.field}>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+                <span className="text-caption font-semibold text-fg-muted">
                   {f.label}
                 </span>
                 <ClaimBadge kind={f.kind} confidence={f.confidence ?? undefined} />
@@ -481,7 +481,7 @@ export function CompanyStep({
           ))}
 
           <div>
-            <span className="text-micro font-semibold tracking-label text-fg-muted uppercase">Company details</span>
+            <span className="text-caption font-semibold text-fg-muted">Company details</span>
             <p className="mt-1 text-caption text-fg-muted">
               Guessed from the findings above where they say enough. Optional; correct anything that is wrong.
             </p>

@@ -15,7 +15,7 @@ export default function Loading() {
       <div className="flex flex-col gap-2">
         <div
           aria-hidden
-          className="h-8 w-72 max-w-full animate-pulse rounded-md bg-surface motion-reduce:animate-none"
+          className="h-9 w-72 max-w-full animate-pulse rounded-md bg-surface motion-reduce:animate-none"
         />
         <div
           aria-hidden

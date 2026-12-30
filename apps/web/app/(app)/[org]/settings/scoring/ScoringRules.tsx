@@ -513,7 +513,7 @@ function RuleForm({
 
         {nested ? (
           <div className="rounded-md border border-line-subtle bg-surface px-3 py-2">
-            <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+            <p className="text-caption font-semibold text-fg-muted">
               Condition
             </p>
             <p className="mt-1 text-ui text-fg">{rule?.summary}</p>

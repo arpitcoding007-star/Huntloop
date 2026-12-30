@@ -138,7 +138,7 @@ export function AgentPanel({
             hedge buried in a paragraph the reader may skim past. */}
         {unresolved.length > 0 && (
           <div className="rounded-md border border-warning-border bg-warning-surface px-3 py-2.5">
-            <p className="text-micro font-semibold tracking-label text-warning-text uppercase">
+            <p className="text-caption font-semibold text-warning-text">
               Not established
             </p>
             <ul className="mt-1.5 space-y-1">
@@ -204,7 +204,7 @@ function Turn({ turn }: { turn: ConversationTurn }) {
           this product exists not to do. */}
       {turn.citedClaims.length > 0 && (
         <details className="group mt-2">
-          <summary className="hl-focusable inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-micro tracking-label text-fg-muted uppercase">
+          <summary className="hl-focusable inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-caption text-fg-muted">
             Based on ({turn.citedClaims.length})
             <span aria-hidden className="group-open:hidden">
               ▸

@@ -163,7 +163,7 @@ export function InboxView({
       {queue.length > 0 && (
         <section aria-labelledby="approval-queue" className="space-y-3">
           <div>
-            <h2 id="approval-queue" className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+            <h2 id="approval-queue" className="text-caption font-semibold text-fg-muted">
               Waiting for your approval · {queue.length}
             </h2>
             <p className="mt-1 text-caption text-fg-muted">
@@ -296,7 +296,7 @@ function ThreadCard({
                     <Select
                       value={thread.classification}
                       disabled={pending}
-                      className="mt-0 h-7 pointer-coarse:h-8 w-[140px] text-caption"
+                      className="mt-0 h-8 pointer-coarse:h-8 w-[140px] text-caption"
                       title="How Huntloop read this reply. Change it if it is wrong."
                       onChange={(e) =>
                         start(async () => {
@@ -330,7 +330,7 @@ function ThreadCard({
                 <Select
                   value={thread.assigneeId ?? ""}
                   disabled={pending}
-                  className="mt-0 h-8 w-full text-ui @2xl:w-[150px]"
+                  className="mt-0 h-9 w-full text-ui @2xl:w-[150px]"
                   onChange={(e) =>
                     start(async () => {
                       const res = await assignThreadAction(org, thread.id, e.target.value || null);
@@ -353,7 +353,7 @@ function ThreadCard({
                 <Select
                   value={STATUSES.includes(thread.status as (typeof STATUSES)[number]) ? thread.status : "open"}
                   disabled={pending}
-                  className="mt-0 h-8 w-full text-ui @2xl:w-[120px]"
+                  className="mt-0 h-9 w-full text-ui @2xl:w-[120px]"
                   onChange={(e) =>
                     start(async () => {
                       const res = await setThreadStatusAction(org, thread.id, e.target.value);

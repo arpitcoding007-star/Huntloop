@@ -551,7 +551,7 @@ function SourceRow({
           <Select
             value={String(source.scanIntervalMinutes)}
             disabled={pending}
-            className="mt-0 h-8 w-[130px]"
+            className="mt-0 h-9 w-[130px]"
             onChange={(e) =>
               start(async () => {
                 const res = await setScanIntervalAction(org, source.id, Number(e.target.value));

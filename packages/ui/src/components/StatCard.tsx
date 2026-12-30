@@ -132,11 +132,11 @@ export function StatCard({
           row every card in a grid keeps its link at the same height, because
           the label row above it is the same height in every card. */}
       <div className="mt-1.5 flex min-w-0 items-baseline justify-between gap-2">
-        <span className="hl-tabular text-metric-sm leading-7 font-light tracking-[-0.03em] text-fg @2xl:text-metric @2xl:leading-8">
+        <span className="hl-tabular text-metric-sm leading-8 font-light tracking-[-0.03em] text-fg @2xl:text-metric @2xl:leading-10">
           {value}
         </span>
         {href && (
-          <span className="inline-flex min-w-0 items-center gap-0.5 text-caption leading-4 text-brand-text group-hover:underline">
+          <span className="inline-flex min-w-0 items-center gap-0.5 text-caption leading-5 text-brand-text group-hover:underline">
             {/* On a phone, half a screen wide, the words truncated
                 ("Open opportuniti…"); the chevron alone says the card is a
                 link there, and the words stay for a screen reader. */}
@@ -146,7 +146,7 @@ export function StatCard({
         )}
       </div>
 
-      {hint && <div className="mt-0.5 text-caption leading-4 text-fg-muted">{hint}</div>}
+      {hint && <div className="mt-0.5 text-caption leading-5 text-fg-muted">{hint}</div>}
     </Root>
   );
 }

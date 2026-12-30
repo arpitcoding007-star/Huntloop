@@ -211,7 +211,7 @@ export function PipelineBoard({
             return (
               <section key={stage.key} id={`stage-${stage.key}`} className="w-[260px] shrink-0 snap-start @max-2xl:w-[calc(100cqw-3.5rem)]">
                 <header className="flex items-center justify-between px-1 pb-2">
-                  <h2 className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+                  <h2 className="text-caption font-semibold text-fg-muted">
                     {stage.label}
                   </h2>
                   <span className="font-mono text-caption text-fg-muted">
@@ -379,7 +379,7 @@ function PipelineCard({
           <Select
             value={opportunity.status}
             disabled={pending}
-            className="mt-0 h-8 text-caption"
+            className="mt-0 h-9 text-caption"
             onChange={(e) => {
               if (e.target.value === "lost") {
                 setAskingWhy(true);
@@ -516,7 +516,7 @@ function LostReason({
       <p className="text-caption text-fg-secondary">Why was {company} lost?</p>
       <Field label="Reason">
         {(field) => (
-          <Select {...field} value={category} disabled={pending} className="mt-1 h-8 text-caption" onChange={(e) => setCategory(e.target.value)}>
+          <Select {...field} value={category} disabled={pending} className="mt-1 h-9 text-caption" onChange={(e) => setCategory(e.target.value)}>
             {LOSS_REASONS.map((r) => (
               <option key={r.value} value={r.value}>
                 {r.label}
@@ -528,7 +528,7 @@ function LostReason({
       {category === "chose_competitor" && competitors.length > 0 && (
         <Field label="To whom">
           {(field) => (
-            <Select {...field} value={competitorId} disabled={pending} className="mt-1 h-8 text-caption" onChange={(e) => setCompetitorId(e.target.value)}>
+            <Select {...field} value={competitorId} disabled={pending} className="mt-1 h-9 text-caption" onChange={(e) => setCompetitorId(e.target.value)}>
               <option value="">Not sure</option>
               {competitors.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -541,7 +541,7 @@ function LostReason({
       )}
       <Field label={category === "missing_capability" ? "What did they need?" : "Detail (optional)"}>
         {(field) => (
-          <Input {...field} value={reason} maxLength={1000} disabled={pending} className="mt-1 h-8 text-caption" onChange={(e) => setReason(e.target.value)} />
+          <Input {...field} value={reason} maxLength={1000} disabled={pending} className="mt-1 h-9 text-caption" onChange={(e) => setReason(e.target.value)} />
         )}
       </Field>
       <div className="flex flex-wrap items-center gap-1.5">

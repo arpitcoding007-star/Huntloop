@@ -107,7 +107,7 @@ export default async function PeoplePage({
           <div className="overflow-x-auto rounded-lg border border-line-subtle bg-surface">
             <table className="w-full text-left text-ui">
               <caption className="sr-only">People</caption>
-              <thead className="border-b border-line-subtle text-micro font-semibold tracking-label text-fg-muted uppercase">
+              <thead className="border-b border-line-subtle text-caption font-semibold text-fg-muted">
                 <tr>
                   <th scope="col" className="px-4 py-2.5">Name</th>
                   <th scope="col" className="px-4 py-2.5">Company</th>

@@ -70,7 +70,7 @@ export function Field({
     <div className={className}>
       <label
         htmlFor={id}
-        className="block text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase"
+        className="block text-caption leading-5 font-semibold text-fg-muted"
       >
         {label}
         {required && (

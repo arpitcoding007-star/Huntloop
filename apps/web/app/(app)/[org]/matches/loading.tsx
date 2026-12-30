@@ -51,7 +51,7 @@ export default function Loading() {
                 </div>
               ))}
             </div>
-            <InnerBone className="h-8 w-36" />
+            <InnerBone className="h-9 w-36" />
           </CardBone>
         ))}
       </div>

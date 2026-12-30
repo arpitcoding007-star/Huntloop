@@ -115,7 +115,7 @@ export function CardHeader({
           {title}
         </h2>
         {description && (
-          <p className="mt-0.5 text-ui leading-[18px] text-fg-secondary">{description}</p>
+          <p className="mt-0.5 text-ui leading-[1.45] text-fg-secondary">{description}</p>
         )}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -174,7 +174,7 @@ export function SectionLabel({
            apart and made every heading look misplaced (owner, 30 Nov 2026). */
         variant === "heading"
           ? "font-display text-section leading-6 font-semibold tracking-heading text-fg"
-          : "font-mono text-micro leading-4 font-medium tracking-label text-fg-muted uppercase",
+          : "text-caption leading-5 font-medium text-fg-muted",
         className,
       )}
     >

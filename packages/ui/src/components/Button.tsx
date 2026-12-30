@@ -128,10 +128,10 @@ const SELECTED =
    height: 8 on the small one, the control radius (10) from 32 up, so a
    button and the input beside it match. */
 const SIZES: Record<ButtonSize, string> = {
-  sm: "h-7 gap-1.5 rounded-control-sm px-2.5 text-caption pointer-coarse:max-lg:h-8 pointer-coarse:max-lg:px-3",
-  md: "h-8 gap-1.5 rounded-control px-3 text-ui pointer-coarse:max-lg:h-9 pointer-coarse:max-lg:px-3.5",
-  lg: "h-10 gap-2 rounded-control px-4 text-ui pointer-coarse:max-lg:h-11",
-  xl: "h-11 gap-2 rounded-control px-5 text-ui",
+  sm: "h-8 gap-1.5 rounded-control-sm px-3 text-caption pointer-coarse:max-lg:h-9",
+  md: "h-9 gap-2 rounded-control px-3.5 text-ui pointer-coarse:max-lg:h-10",
+  lg: "h-11 gap-2 rounded-control px-5 text-ui",
+  xl: "h-12 gap-2 rounded-control px-6 text-ui",
 };
 const ICON_ONLY: Record<ButtonSize, string> = {
   sm: "w-7 px-0 pointer-coarse:max-lg:w-8 pointer-coarse:max-lg:px-0",
@@ -178,8 +178,8 @@ const SITE_SIZES: Record<ButtonSize, string> = {
      of these sit in list rows and card headers, where 28px is right for a
      cursor and small for a thumb. Only the touch case grows, so a desktop
      layout does not move. */
-  sm: "h-7 px-2.5 text-caption gap-1.5 pointer-coarse:h-8 pointer-coarse:px-3",
-  md: "h-8 px-3 text-ui gap-2",
+  sm: "h-8 px-3 text-caption gap-1.5",
+  md: "h-9 px-3.5 text-ui gap-2",
   /* A page header's actions — the reference's "Sources" / "Analyze a URL"
      pair at 42 / radius 12 — and the marketing nav CTA. */
   lg: "h-[42px] px-[18px] text-lead gap-2.5",

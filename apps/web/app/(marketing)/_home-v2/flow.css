@@ -28,7 +28,7 @@
       padding-block: 48px;
     }
     .lead {
-      font-size: 14.5px;
+      font-size: 16px;
       line-height: 1.45;
     }
     .hd {
@@ -40,11 +40,11 @@
     }
     .faq summary {
       padding: 9px 0;
-      font-size: 15px;
+      font-size: 16.5px;
     }
     .help .hc {
       margin-bottom: 0;
-      font-size: 12.5px;
+      font-size: 14px;
     }
   }
 }

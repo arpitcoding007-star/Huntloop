@@ -131,14 +131,14 @@ export function NotificationBell({
               setUnreadOnly(!unreadOnly);
               load(category, !unreadOnly);
             }}
-            className="hl-focusable h-7 pointer-coarse:h-11 rounded-control px-2 text-caption text-fg-secondary hover:bg-hover aria-pressed:bg-brand-surface aria-pressed:text-brand-text"
+            className="hl-focusable h-8 pointer-coarse:h-11 rounded-control px-2 text-caption text-fg-secondary hover:bg-hover aria-pressed:bg-brand-surface aria-pressed:text-brand-text"
           >
             Unread
           </button>
           <button
             type="button"
             onClick={() => read(null)}
-            className="hl-focusable h-7 pointer-coarse:h-11 rounded-control px-2 text-caption text-fg-secondary hover:bg-hover"
+            className="hl-focusable h-8 pointer-coarse:h-11 rounded-control px-2 text-caption text-fg-secondary hover:bg-hover"
           >
             Mark all read
           </button>
@@ -176,7 +176,7 @@ export function NotificationBell({
                 setCategory(c.id);
                 load(c.id, unreadOnly);
               }}
-              className="hl-focusable h-7 pointer-coarse:h-11 shrink-0 rounded-control border border-line px-2.5 text-caption text-fg-secondary hover:bg-hover aria-selected:border-brand-border aria-selected:bg-brand-surface aria-selected:text-brand-text"
+              className="hl-focusable h-8 pointer-coarse:h-11 shrink-0 rounded-control border border-line px-2.5 text-caption text-fg-secondary hover:bg-hover aria-selected:border-brand-border aria-selected:bg-brand-surface aria-selected:text-brand-text"
             >
               {c.label}
             </button>

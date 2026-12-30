@@ -66,7 +66,7 @@ export function FeedList({
     <div className="space-y-3">
       {groupByDay(items, now).map((g) => (
         <section key={g.day} aria-label={g.day}>
-          <h3 className="px-3 pb-1 text-micro font-semibold tracking-label text-fg-muted uppercase">{g.day}</h3>
+          <h3 className="px-3 pb-1 text-caption font-semibold text-fg-muted">{g.day}</h3>
           <ul className="space-y-0.5">
             {groupEntries(g.items).map((entry) => (
               <FeedEntryRows

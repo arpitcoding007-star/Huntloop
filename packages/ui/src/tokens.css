@@ -105,19 +105,21 @@
   --hl-text-display-lg: 2.625rem; /* 42 / 45 / 600 — section openers */
   /* 30 / 36 / 700 — in-app page titles. Was 40: a marketing size on a work
      screen, where the title is read once and the page under it all day. */
-  --hl-text-display: 1.875rem;
-  --hl-text-title: 1.625rem;    /* 26 / 32 / 600 — focused-flow titles */
-  --hl-text-title-sm: 1.375rem; /* 22 / 32 / 600 — a marketing section's heading */
-  --hl-text-h1: 1.25rem;        /* 20 / 28 / 600 */
-  --hl-text-h2: 1rem;           /* 16 / 24 / 600 */
-  --hl-text-lead: 0.9375rem;    /* 15 — a page's one introductory line */
-  --hl-text-body: 0.875rem;     /* 14 / 20 / 400 — the workhorse */
-  --hl-text-body-sm: 0.8125rem; /* 13 / 18 / 400 */
-  --hl-text-caption: 0.75rem;   /* 12 / 16 / 400 */
-  /* 11 — the floor. Badges, table headers, kbd chips. Nothing smaller is
-     text: 10px and 10.5px were in use and are gone. */
-  --hl-text-micro: 0.6875rem;
-  --hl-text-label: 0.71875rem;  /* 11.5 / 16 / 600 uppercase — the eyebrow */
+  --hl-text-display: 2rem;
+  --hl-text-title: 1.75rem;     /* 28 / 32 / 600 — focused-flow titles */
+  --hl-text-title-sm: 1.5rem;   /* 24 / 32 / 600 — a marketing section's heading */
+  --hl-text-h1: 1.375rem;       /* 22 / 28 / 600 */
+  --hl-text-h2: 1.125rem;       /* 18 / 24 / 600 */
+  --hl-text-lead: 1.0625rem;    /* 17 — a page's one introductory line */
+  --hl-text-body: 1rem;         /* 16 / 23 / 400 — reading text, fields */
+  --hl-text-body-sm: 0.9375rem; /* 15 / 21 / 400 — the workhorse */
+  --hl-text-caption: 0.84375rem; /* 13.5 / 20 / 400 */
+  /* 13 — the floor. Badges, counts, kbd chips. Nothing smaller is text.
+     The whole ladder moved up about two pixels on 31 Dec 2026: reviewers
+     found the product hard to read. Outfit draws small letters inside its
+     box, so its 13px read like another face's 12. */
+  --hl-text-micro: 0.8125rem;
+  --hl-text-label: 0.84375rem;  /* 13.5 / 20 / 500 sentence case: the label */
   --hl-text-metric: 2rem;       /* 32 / 36 / 600 tabular */
   --hl-text-metric-sm: 1.25rem; /* 20 / 24 / 600 tabular */
 
@@ -166,7 +168,7 @@
   --hl-gap-section: 1.5rem;   /* between page sections     24 */
   --hl-gap-stack: 0.75rem;    /* between sibling cards     12 → 16 */
   --hl-gap-grid: 0.75rem;     /* between cards in a grid   12 */
-  --hl-gap-head: 0.5rem;      /* a heading to its content   8 */
+  --hl-gap-head: 0.875rem;    /* a heading to its content  14 */
 
   /* ── Radius ──────────────────────────────────────────────────────────── */
   /* The curvature system (owner, 8 Dec). Five steps, each built from the
@@ -199,11 +201,11 @@
   --hl-radius-control-sm: 5px;
 
   /* ── Density ─────────────────────────────────────────────────────────── */
-  --hl-row-height: 44px;
+  --hl-row-height: 48px;
   --hl-nav-height: 32px;
-  --hl-control-height: 32px;
-  --hl-control-height-sm: 28px;
-  --hl-control-height-lg: 40px;
+  --hl-control-height: 36px;
+  --hl-control-height-sm: 32px;
+  --hl-control-height-lg: 44px;
   /* The box of a checkbox. 20px with the 6px radius above is the owner's
      reference; the tick and the dash are drawn from the same size. */
   --hl-check-size: 20px;
@@ -219,9 +221,9 @@
      the bar on an 812px phone, on padding. The sidebar's two columns are
      named so the top bar's left block can be exactly their width and the
      search field starts where the page does (design/navigation/PLAN.md). */
-  --hl-topbar-h: 48px;
+  --hl-topbar-h: 52px;
   --hl-sidebar-rail: 68px;
-  --hl-sidebar-panel: 240px;
+  --hl-sidebar-panel: 252px;
 
   /* ── Radius by role ────────────────────────────────────────────────────
      Two roles between the steps above that the product draws again and
@@ -509,7 +511,7 @@
      Faint is decoration only (icons, chevrons) — 3.5 on a card. */
   --hl-text: #f2f2f2;
   --hl-text-secondary: #c8c8c8;
-  --hl-text-muted: #9e9e9e;
+  --hl-text-muted: #ababab;
   /* Words, so 4.5:1 on a card (was #6e6e6e, 3.0:1: AUDIT.md A4). Rules,
      ornaments and dots that only decorate take `--hl-text-decor`. */
   --hl-text-faint: #8a8a8a;
@@ -732,7 +734,7 @@
   --hl-text: #14161a;           /* headings, numerals, nav labels */
   --hl-text-secondary: #3a3f46; /* descriptions, stat labels */
   /* 6.3:1 on a card · 5.4:1 on the sunk step, the worst text case. */
-  --hl-text-muted: #525961;
+  --hl-text-muted: #474e56;
   /* 3.8:1 on a card, so DECORATION ONLY: inactive nav icons, chevrons,
      dividers. Real text uses --hl-text-muted. */
   --hl-text-faint: #6b727a;
@@ -1112,18 +1114,13 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* The eyebrow. Small caps, tracked open, muted — it titles a section
-   without spending a heading on it, and it is the one piece of chrome that
-   appears on every surface in the product. */
+/* The label. Sentence case, muted: it names a figure, a field or a group
+   without spending a heading on it. It was 11px mono capitals, the hardest
+   text in the product to read. */
 .hl-label {
-  /* Mono caps, as the reference sets its table heads and legends ("LAST 24
-     RUNS", "STATUS"). */
-  font-family: var(--hl-font-mono);
   font-size: var(--hl-text-label);
   font-weight: 500;
   line-height: 1.45;
-  letter-spacing: var(--hl-tracking-label);
-  text-transform: uppercase;
   color: var(--hl-text-muted);
 }
 

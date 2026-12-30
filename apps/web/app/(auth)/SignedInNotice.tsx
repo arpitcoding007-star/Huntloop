@@ -32,7 +32,7 @@ export async function SignedInNotice({ next, page }: { next: string; page: "/log
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link
           href={target !== "/" ? target : CONTINUE_PATH}
-          className="hl-focusable inline-flex h-8 items-center rounded-md bg-brand px-3 text-ui font-medium text-brand-ink transition-opacity duration-(--hl-duration-fast) hover:opacity-90"
+          className="hl-focusable inline-flex h-9 items-center rounded-md bg-brand px-3 text-ui font-medium text-brand-ink transition-opacity duration-(--hl-duration-fast) hover:opacity-90"
         >
           Continue
         </Link>

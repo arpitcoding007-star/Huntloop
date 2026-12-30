@@ -496,7 +496,7 @@ function IcpForm({
             appears nowhere in the product is one nobody can account for. */}
         {icp && icp.alsoOnProfile.length > 0 && (
           <div className="rounded-md bg-well p-compact">
-            <p className="text-micro font-semibold tracking-label text-fg-muted uppercase">
+            <p className="text-caption font-semibold text-fg-muted">
               Also on this profile
             </p>
             <p className="mt-1 text-caption leading-normal text-fg-muted">
@@ -788,7 +788,7 @@ function PresetField({
 
   return (
     <fieldset>
-      <legend className="block text-micro leading-4 font-semibold tracking-label text-fg-muted uppercase">
+      <legend className="block text-caption leading-5 font-semibold text-fg-muted">
         {label}
       </legend>
       <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -803,7 +803,7 @@ function PresetField({
               onClick={() => toggle(option)}
               title={options.includes(option) ? undefined : "Saved earlier as free text"}
               className={[
-                "hl-focusable h-8 rounded-control border px-3 text-ui transition-colors duration-(--hl-duration-fast) disabled:opacity-60",
+                "hl-focusable h-9 rounded-control border px-3 text-ui transition-colors duration-(--hl-duration-fast) disabled:opacity-60",
                 on
                   ? "border-brand-border bg-brand-surface text-brand-text"
                   : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg",

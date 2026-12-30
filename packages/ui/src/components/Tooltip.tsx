@@ -73,7 +73,7 @@ export function Tooltip({ label, shortcut, side = "bottom", align = "center", ch
         >
           {label}
           {shortcut && (
-            <kbd className="rounded-xs bg-canvas/20 px-1 font-mono text-micro leading-4 text-canvas">{shortcut}</kbd>
+            <kbd className="rounded-xs bg-canvas/20 px-1 font-mono text-micro leading-5 text-canvas">{shortcut}</kbd>
           )}
         </span>
       )}

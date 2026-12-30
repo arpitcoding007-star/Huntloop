@@ -138,7 +138,7 @@ export function StartHub({
         <div id="start-hub-body" className="space-y-5 border-t border-line-subtle px-card py-4 max-lg:border-t-0 max-lg:px-0 max-lg:pt-0">
           {research.kind !== "none" && (
             <div className="rounded-md border border-ai-border bg-ai-surface px-3 py-2.5">
-              <p className="flex items-center gap-1.5 text-micro font-semibold tracking-label text-ai-text uppercase">
+              <p className="flex items-center gap-1.5 text-caption font-semibold text-ai-text">
                 <AssistantIcon aria-hidden className="size-3.5" />
                 {research.kind === "understood" ? "Here's what I understood" : "Your company"}
               </p>
@@ -200,7 +200,7 @@ export function StartHub({
 
           {actions.length > 0 && (
             <div>
-              <h3 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Start with</h3>
+              <h3 className="text-caption font-semibold text-fg-muted">Start with</h3>
               <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3 max-lg:gap-x-8 max-lg:gap-y-0">
                 {actions.map((a, i) => (
                   <li key={a.key}>
@@ -228,7 +228,7 @@ export function StartHub({
 
           {milestones.length > 0 && (
             <div>
-              <h3 className="text-micro font-semibold tracking-label text-fg-muted uppercase">Milestones</h3>
+              <h3 className="text-caption font-semibold text-fg-muted">Milestones</h3>
               <ol className="mt-2 space-y-1.5">
                 {milestones.map((m) => (
                   <li key={m.key} className="flex items-start gap-2.5 text-ui">
