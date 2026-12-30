@@ -228,11 +228,15 @@ test.describe("accessibility", () => {
       // first: read at once, the transitions have not started, the list is
       // empty and nothing is waited for (a 1.01:1 failure, 6 Dec).
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      /* Every animation that ends, not only transitions. On 31 Dec the phone's
+         action bar was read once with its text and fill both about 28% dark
+         (4.15:1), then passed 40 times in a row. What was part way through was
+         not found, so this waits for all of it; one that loops never ends. */
       await page.evaluate(() =>
         Promise.allSettled(
           document
             .getAnimations()
-            .filter((a) => a instanceof CSSTransition)
+            .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
             .map((a) => a.finished),
         ),
       );
