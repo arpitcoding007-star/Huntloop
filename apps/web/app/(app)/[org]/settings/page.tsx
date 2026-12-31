@@ -57,7 +57,10 @@ export default async function SettingsPage({
           .map((r) => (
             <div key={r.metric} className="c-li !min-h-[52px]">
               <i aria-hidden className={`c-dot ${usageLevel(r.used, r.limit, r.readable) === "at" ? "bg-dot-hot" : "bg-dot-warm"}`} />
-              <span className="min-w-0 flex-1">{r.label}</span>
+              <span className="min-w-0 flex-1">
+                {r.label}
+                <span className="c-sm c-sec block">{usageLevel(r.used, r.limit, r.readable) === "at" ? "At the limit" : "Close to the limit"}</span>
+              </span>
               <span className="c-sec">{usageText(r.used, r.limit, r.readable)}</span>
             </div>
           ))}

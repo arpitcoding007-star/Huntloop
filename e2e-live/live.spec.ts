@@ -453,9 +453,9 @@ test("an opportunity shows which of its profile's personas have someone with a u
   await page.goto(`/${slug}/opportunities/${opp!.id}`);
   const coverage = page.getByTestId("persona-coverage");
   await expect(coverage).toContainText("Buying group: 1 of 3 with a verified address");
-  await expect(coverage.locator('li[data-state="verified"]')).toContainText("CTO · verified address (Dana)");
-  await expect(coverage.locator('li[data-state="reached"]')).toContainText("Security lead · found, no usable address (Kim)");
-  await expect(coverage.locator('li[data-state="none"]')).toContainText("Finance · nobody found yet");
+  await expect(coverage.locator('li[data-state="verified"]')).toContainText("CTO: verified address (Dana)");
+  await expect(coverage.locator('li[data-state="reached"]')).toContainText("Security lead: found, no usable address (Kim)");
+  await expect(coverage.locator('li[data-state="none"]')).toContainText("Finance: nobody found yet");
   await clean("persona coverage");
 });
 
@@ -469,7 +469,7 @@ test("a person saves a filter as a view, finds it after a reload, applies and de
     await sql(`insert into opportunities (org_id, company_id, priority, priority_reason) values ($1, $2, $3, 'synthetic')`, [org, c!.id, priority]);
   }
 
-  await page.goto(`/${slug}/opportunities?priority=hot`);
+  await page.goto(`/${slug}/opportunities?view=table&priority=hot`);
   await expect(page.getByText("Warm Views Co")).toHaveCount(0);
   const views = page.getByTestId("saved-views");
   await views.getByRole("button", { name: "Save this view" }).click();
@@ -477,7 +477,7 @@ test("a person saves a filter as a view, finds it after a reload, applies and de
   await views.getByRole("button", { name: "Save", exact: true }).click();
   await expect(views.getByRole("button", { name: "Hot only", exact: true })).toBeVisible();
 
-  await page.goto(`/${slug}/opportunities?priority=all`);
+  await page.goto(`/${slug}/opportunities?view=table&priority=all`);
   await expect(page.getByText("Warm Views Co").first()).toBeVisible();
   await page.getByTestId("saved-views").getByRole("button", { name: "Hot only", exact: true }).click();
   await expect(page.getByText("Warm Views Co")).toHaveCount(0);
@@ -1017,15 +1017,19 @@ test("Settings shows each plan limit and warns from four fifths of it, for any m
     /* A viewer: knowing a limit before it bites is not an admin's business only. */
     await signIn(context, viewer);
     await page.goto(`/${ACME}/settings`);
+    const close = page.locator("#usage");
+    await expect(close).toContainText("Model runsClose to the limit");
+    await expect(close).toContainText("9 of 10");
+    await expect(close).not.toContainText("Emails sent");
+    await close.getByRole("link", { name: "See what is left this month" }).click();
+    await expect(page).toHaveURL(/\/settings\/usage/);
     const card = page.locator("#usage");
-    await expect(card.getByText("Plan and usage")).toBeVisible();
-    const runs = card.locator("div").filter({ hasText: /^Model runs/ });
+    const runs = card.locator("dl > div").filter({ hasText: /^Model runs/ });
     await expect(runs).toContainText("9 of 10 this month");
     await expect(runs).toContainText("Close to the limit");
-    const emails = card.locator("div").filter({ hasText: /^Emails sent/ });
+    const emails = card.locator("dl > div").filter({ hasText: /^Emails sent/ });
     await expect(emails).toContainText("of 100 this month");
     await expect(emails).not.toContainText("Close to the limit");
-    await expect(card).toContainText("One limit is at or past four fifths of the plan");
   } finally {
     for (const p of plans) await sql(`update plans set limits = $2::jsonb where id = $1`, [p.id, JSON.stringify(p.limits)]);
     await sql(`delete from usage_counters where org_id = $1 and metric = 'ai_runs'`, [o!.id]);
@@ -1408,7 +1412,7 @@ test("a selection on Opportunities is queued for HubSpot in one press", async ({
   await sql(`update opportunities set crm_sync_requested_at = null where org_id = $1`, [o!.id]);
   await sql(`insert into hubspot_connections (org_id, access_token) values ($1, 'sealed-for-test')`, [o!.id]);
   try {
-    await page.goto(`/${ACME}/opportunities?priority=all`);
+    await page.goto(`/${ACME}/opportunities?view=table&priority=all`);
     for (const row of picked) await page.getByRole("checkbox", { name: `Select row ${row.id}` }).check();
     await page.getByRole("button", { name: "Push to HubSpot" }).click();
     await expect(page.getByText(/Queued 2 opportunities for HubSpot/)).toBeVisible();
@@ -1428,7 +1432,7 @@ test("without HubSpot connected, a selection offers no push", async ({ page, con
   await signIn(context, owner);
   const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [ACME]);
   const [row] = await sql<{ id: string }>(`select id from opportunities where org_id = $1 and deleted_at is null order by created_at limit 1`, [o!.id]);
-  await page.goto(`/${ACME}/opportunities?priority=all`);
+  await page.goto(`/${ACME}/opportunities?view=table&priority=all`);
   await page.getByRole("checkbox", { name: `Select row ${row!.id}` }).check();
   await expect(page.getByRole("button", { name: "Add to campaign" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Push to HubSpot" })).toHaveCount(0);
@@ -1455,10 +1459,15 @@ test("a contacted deal gone still, with a new signal since, asks to be written t
   await page.goto(`/stalled-${stamp}/needs-you?filter=everyone`);
   const main = page.getByRole("main");
   await expect(main.getByText("Fresh reason").first()).toBeVisible();
+  const row = (name: string) => page.locator("[data-work-row]").filter({ hasText: name });
+  await expect(row("Stillwater Labs")).toContainText("Fresh reason");
+  await row("Stillwater Labs").click();
   await expect(main.getByText(/No touch for 20 days, and a new signal since: hiring, 3 days ago/)).toBeVisible();
   // The other deal is only quiet: the same silence, but nothing new to say.
+  await expect(row("Quietford")).not.toContainText("Fresh reason");
+  await row("Quietford").click();
   await expect(main.getByText(/Last touch was by email .* business days ago/)).toBeVisible();
-  await expect(main.getByText(/a new signal since/)).toHaveCount(1);
+  await expect(main.getByText(/a new signal since/)).toHaveCount(0);
   await clean("a stalled deal with a fresh reason");
 });
 
