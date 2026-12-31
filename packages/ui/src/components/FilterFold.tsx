@@ -29,8 +29,8 @@ export function FilterFold({ active, children, className }: FilterFoldProps) {
         aria-controls={id}
         onClick={() => setOpen(!open)}
         className={cn(
-          "hl-focusable inline-flex h-9 items-center gap-1.5 rounded-control border px-3 text-ui @3xl:hidden",
-          active > 0 || open ? "border-brand-border bg-brand-surface text-brand-text" : "border-line bg-surface text-fg-secondary",
+          "hl-focusable inline-flex h-10 items-center gap-1.5 rounded-button px-4 font-semibold text-ui @3xl:hidden",
+          active > 0 || open ? "bg-brand-surface text-brand-text" : "bg-(--hl-btn-neutral) text-fg",
         )}
       >
         <SlidersHorizontal aria-hidden className="size-3.5" strokeWidth={1.75} />

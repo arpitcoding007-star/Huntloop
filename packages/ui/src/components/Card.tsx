@@ -72,7 +72,7 @@ export function Card({ children, className, flush, id, tone = "section" }: CardP
       data-pad={padded ? "" : undefined}
       data-tone={tone}
       className={cn(
-        "min-w-0 rounded-lg border border-line-subtle bg-surface shadow-card",
+        "min-w-0 rounded-lg border border-transparent bg-surface bg-clip-border shadow-card",
         padded && !ownPadding && INSET,
         className,
       )}
@@ -111,7 +111,7 @@ export function CardHeader({
       )}
     >
       <div className="min-w-0 flex-1 basis-56">
-        <h2 className="font-display text-subhead leading-6 font-semibold tracking-heading text-fg">
+        <h2 className="font-display text-subhead leading-[1.3] font-bold tracking-heading text-fg">
           {title}
         </h2>
         {description && (
@@ -173,7 +173,7 @@ export function SectionLabel({
            cards below, which left the page with two left edges a few pixels
            apart and made every heading look misplaced (owner, 30 Nov 2026). */
         variant === "heading"
-          ? "font-display text-section leading-6 font-semibold tracking-heading text-fg"
+          ? "font-display text-section leading-[1.3] font-bold tracking-heading text-fg"
           : "text-caption leading-5 font-medium text-fg-muted",
         className,
       )}

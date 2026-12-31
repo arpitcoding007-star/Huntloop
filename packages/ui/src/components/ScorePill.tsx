@@ -74,7 +74,7 @@ export interface ScorePillProps {
   scoredAt?: string | Date | null;
   /** Customer rules were applied on top of the model's score. */
   withRules?: boolean;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   /**
    * `slab` draws the score as the ring-and-number slab (ScoreSlab), for a page's
    * one headline score. Same explanation panel, same accessible name; only
@@ -110,44 +110,6 @@ const BAND_VAR: Record<Band, string> = {
   excellent: "var(--hl-score-excellent)",
 };
 
-/**
- * The pill's ink and ground, as a matched pair.
- *
- * ── Why not a tint of the ink itself ────────────────────────────────────
- *
- * That is what this did: a 15% mix of the band colour over whatever was
- * behind it. It is a tidy one-liner and it is structurally incapable of
- * meeting AA, because text on a tint of itself has a contrast ceiling the
- * tint strength sets. Measured in the light theme it gave 2.70:1 for a
- * strong score and 3.36:1 for an excellent one — the two bands a user sees
- * most, on the number the whole product is about.
- *
- * Pairing an ink leaf with a designed surface leaf is what every other
- * status component here already does, and those pairs were measured when
- * they were chosen. This component was the one that mixed its own colour
- * instead of using them.
- *
- * `excellent` borrows the success surface rather than getting a fifth one.
- * It is the top of the same green scale, and its ink is distinct enough to
- * separate 90+ from 70–89 without a second background nobody would be able
- * to name.
- *
- * Found by axe, not by eye — see `e2e/a11y.spec.ts`.
- */
-const BAND_INK: Record<Band, string> = {
-  poor: "var(--hl-danger-text)",
-  fair: "var(--hl-warning-text)",
-  good: "var(--hl-success-text)",
-  excellent: "var(--hl-score-excellent-text)",
-};
-
-const BAND_SURFACE: Record<Band, string> = {
-  poor: "var(--hl-danger-surface)",
-  fair: "var(--hl-warning-surface)",
-  good: "var(--hl-success-surface)",
-  excellent: "var(--hl-success-surface)",
-};
-
 /* Was "Poor fit"…"Excellent fit", which mislabelled the composite as ICP fit
    alone. ICP fit is one of eight dimensions (§51) and §78 is explicit that a
    strong trigger must not drag a poor-fit company up — so the two readings
@@ -158,6 +120,17 @@ const BAND_LABEL: Record<Band, string> = {
   good: "Strong opportunity",
   excellent: "Exceptional opportunity",
 };
+
+/* The table's score: the same loop as ScoreSlab, still, so a hundred rows cost
+   nothing. */
+function Loop({ score }: { score: number }) {
+  return (
+    <svg aria-hidden viewBox="0 0 80 80" className="absolute inset-0 size-full -rotate-90">
+      <circle cx="40" cy="40" r="35.5" fill="none" stroke="var(--hl-score-slab-track)" strokeWidth="7.4" />
+      <circle cx="40" cy="40" r="35.5" fill="none" stroke="var(--hl-brand-vivid)" strokeWidth="7.4" strokeLinecap="round" pathLength={100} strokeDasharray={`${Math.max(0.01, score)} 100`} />
+    </svg>
+  );
+}
 
 export function ScorePill({
   score,
@@ -216,20 +189,10 @@ export function ScorePill({
         variant === "slab"
           ? cn("inline-flex", SCORE_SLAB_RADIUS[size])
           : cn(
-              "hl-tabular inline-flex items-center justify-center rounded-sm font-semibold",
-              size === "sm"
-                ? "h-5 min-w-[28px] px-2 text-micro"
-                : "h-6 min-w-[34px] px-2.5 text-caption",
+              "hl-tabular relative inline-grid place-items-center rounded-full font-semibold text-fg",
+              size === "sm" ? "size-9 text-micro" : "size-[42px] text-caption",
             ),
       )}
-      triggerStyle={
-        variant === "slab"
-          ? undefined
-          : {
-              color: BAND_INK[b],
-              backgroundColor: BAND_SURFACE[b],
-            }
-      }
       panel={
         <>
           <span className="flex items-center justify-between gap-2">
@@ -313,7 +276,14 @@ export function ScorePill({
         </>
       }
     >
-      {variant === "slab" ? <ScoreSlab score={score} label="Fit" size={size} decorative /> : score}
+      {variant === "slab" ? (
+        <ScoreSlab score={score} size={size} decorative />
+      ) : (
+        <>
+          <Loop score={score} />
+          <span className="relative">{score}</span>
+        </>
+      )}
     </HoverPanel>
   );
 }

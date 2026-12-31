@@ -1,9 +1,5 @@
 import { cn } from "../utils/cn";
 
-/** At or above this, a ring is green; below it, amber. The same 70 as every
- *  score band (ScorePill, Home). */
-export const SCORE_RING_THRESHOLD = 70;
-
 export type ScoreRingSize = "sm" | "md" | "lg" | "xl";
 export type ScoreRingTone = "auto" | "neutral";
 
@@ -16,7 +12,7 @@ export interface ScoreRingProps {
   /** 34 (card header) / 38 (table row) / 52 (detail) / 200 (hero figure). */
   size?: ScoreRingSize;
   /**
-   * `auto` — green at or above {@link SCORE_RING_THRESHOLD}, amber below.
+   * `auto` — the one blue: how full the ring is says how good.
    * `neutral` — ink on a quiet track, for the one large ring whose job is to
    * be inspected rather than judged (the evidence figure).
    */
@@ -35,10 +31,10 @@ const GEOMETRY: Record<
   ScoreRingSize,
   { px: number; box: number; r: number; stroke: number; font: number; y: number }
 > = {
-  sm: { px: 34, box: 40, r: 16, stroke: 3, font: 12.5, y: 24.5 },
-  md: { px: 38, box: 40, r: 16, stroke: 3, font: 12.5, y: 24.5 },
-  lg: { px: 52, box: 40, r: 16, stroke: 3, font: 12.5, y: 24.5 },
-  xl: { px: 200, box: 200, r: 80, stroke: 6, font: 56, y: 104 },
+  sm: { px: 36, box: 40, r: 17.5, stroke: 3.6, font: 12.5, y: 24.5 },
+  md: { px: 42, box: 40, r: 17.5, stroke: 3.6, font: 12.5, y: 24.5 },
+  lg: { px: 64, box: 40, r: 17.5, stroke: 3.4, font: 12.5, y: 24.5 },
+  xl: { px: 200, box: 200, r: 88, stroke: 16, font: 56, y: 104 },
 };
 
 /**
@@ -98,12 +94,11 @@ export function ScoreRing({
   }
 
   const value = Math.round(Math.min(100, Math.max(0, score)));
-  const high = value >= SCORE_RING_THRESHOLD;
 
   /* One quiet track under every arc — the reference’s hairline — so the
      arc’s length is the only thing that changes between a 61 and an 82. */
-  const track = tone === "neutral" ? "stroke-surface-active" : "stroke-line-subtle";
-  const arc = tone === "neutral" ? "stroke-fg" : high ? "stroke-success" : "stroke-warning";
+  const track = tone === "neutral" ? "stroke-(--hl-score-slab-track)" : "stroke-(--hl-score-slab-track)";
+  const arc = tone === "neutral" ? "stroke-fg" : "stroke-brand-vivid";
 
   return (
     <svg

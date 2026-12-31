@@ -52,7 +52,7 @@ export function FilterBar({
     return (
       <div
         className={cn(
-          "flex h-12 items-center justify-between gap-3 rounded-md border border-brand-border bg-brand-surface px-3",
+          "flex h-12 items-center justify-between gap-3 rounded-callout bg-brand-surface px-4",
           className,
         )}
       >
@@ -74,7 +74,7 @@ export function FilterBar({
               value={scope}
               onChange={(e) => onScopeChange?.(e.target.value)}
               className={cn(
-                "hl-focusable h-8 appearance-none rounded-control border border-line bg-field pr-7 pl-3",
+                "hl-focusable h-10 appearance-none rounded-control border border-line bg-field pr-7 pl-3",
                 "text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast)",
                 "hover:border-line-strong focus:border-line-strong",
               )}
@@ -116,7 +116,7 @@ export function FilterBar({
             aria-label={placeholder}
             onChange={(e) => onChange(e.target.value)}
             className={cn(
-              "hl-focusable h-8 w-full rounded-control border border-line bg-field pl-8",
+              "hl-focusable h-10 w-full rounded-control border border-transparent bg-(--hl-btn-neutral) pl-9",
               counting ? "pr-24" : "pr-3",
               "text-ui text-fg placeholder:text-fg-muted",
               "transition-colors duration-(--hl-duration-fast) hover:border-line-strong focus:border-line-strong",
@@ -127,7 +127,7 @@ export function FilterBar({
               key={matches}
               aria-live="polite"
               className={cn(
-                "hl-tabular pointer-events-none absolute top-1 right-1 flex h-6 items-center gap-1.5 rounded-sm px-2.5 text-micro font-medium shadow-raised",
+                "hl-tabular pointer-events-none absolute top-2 right-2 flex h-6 items-center gap-1.5 rounded-sm px-2.5 text-micro font-medium shadow-raised",
                 "motion-safe:animate-[hl-pop_380ms_var(--hl-ease-emphasis)]",
                 matches ? "bg-raised text-fg" : "bg-raised text-fg-muted",
               )}

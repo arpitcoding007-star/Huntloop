@@ -158,13 +158,13 @@ function ToastCard({ toast, onDismiss }: { toast: ToastRecord; onDismiss: () => 
         // `pointer-events-auto` because the container turns them off — the
         // region spans the bottom of the viewport and must not swallow
         // clicks meant for the page behind it.
-        "pointer-events-auto flex w-full max-w-[380px] items-start gap-3 rounded-md border border-line bg-surface p-3 shadow-popover",
+        "pointer-events-auto relative flex w-full max-w-[380px] items-start gap-3 hl-glass rounded-callout px-4 py-3.5",
         "motion-safe:animate-[hl-toast-in_440ms_var(--hl-spring)]",
       )}
     >
       <Icon className={cn("mt-px size-4 shrink-0", className)} strokeWidth={1.75} aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="text-ui font-medium text-fg">{toast.title}</p>
+        <p className="text-ui font-semibold text-fg">{toast.title}</p>
         {toast.description && (
           <p className="mt-0.5 text-caption leading-normal text-fg-muted">
             {toast.description}

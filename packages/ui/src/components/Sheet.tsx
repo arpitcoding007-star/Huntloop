@@ -226,16 +226,16 @@ export function Sheet({ open, onClose, title, hideTitle, description, children, 
       <div
         ref={panel}
         className={cn(
-          "hl-sheet-rise relative mx-auto flex w-full max-w-[640px] flex-col overflow-hidden rounded-t-sheet border border-b-0 border-line bg-panel shadow-modal",
+          "hl-sheet-rise relative mx-auto flex w-full max-w-[640px] flex-col overflow-hidden rounded-t-sheet bg-panel shadow-modal",
           "pb-(--hl-safe-bottom)",
           HEIGHTS[size],
           className,
         )}
       >
         <div {...dragProps} className="shrink-0 cursor-grab touch-none select-none active:cursor-grabbing">
-          <div aria-hidden className="mx-auto mt-2 h-1 w-9 rounded-full bg-line-strong" />
+          <div aria-hidden className="mx-auto mt-2 h-[5px] w-9 rounded-full bg-fg/25" />
           <header className={cn("px-5 pt-3 pb-2", hideTitle && "sr-only")}>
-            <h2 id={`${id}-t`} className="font-display text-section font-semibold tracking-heading text-fg">
+            <h2 id={`${id}-t`} className="font-display text-section font-bold tracking-heading text-fg">
               {title}
             </h2>
             {description && (

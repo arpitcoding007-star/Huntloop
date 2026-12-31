@@ -10,10 +10,10 @@ import { Menu, type MenuItem } from "./Menu";
    seams between buttons are square, with a 1px gap of the surface showing
    through. A hairline would be a second edge on a borderless button. */
 const JOIN: Record<ButtonSize, string> = {
-  sm: "[&>*]:rounded-none [&>*:first-child]:rounded-l-control-sm [&>*:last-child]:rounded-r-control-sm",
-  md: "[&>*]:rounded-none [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control",
-  lg: "[&>*]:rounded-none [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control",
-  xl: "[&>*]:rounded-none [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control",
+  sm: "[&>*]:rounded-none [&>*:first-child]:rounded-l-button [&>*:last-child]:rounded-r-button",
+  md: "[&>*]:rounded-none [&>*:first-child]:rounded-l-button [&>*:last-child]:rounded-r-button",
+  lg: "[&>*]:rounded-none [&>*:first-child]:rounded-l-button [&>*:last-child]:rounded-r-button",
+  xl: "[&>*]:rounded-none [&>*:first-child]:rounded-l-button [&>*:last-child]:rounded-r-button",
 };
 
 export interface ButtonGroupProps {
@@ -79,7 +79,7 @@ export function SplitButton({
             title={menuLabel}
             disabled={main.disabled}
             /* Narrower than a square: it is half of one button, not a button. */
-            className={size === "sm" ? "w-6" : size === "md" ? "w-7" : "w-9"}
+            className={size === "sm" ? "w-7" : size === "md" ? "w-9" : "w-10"}
           />
         )}
       />

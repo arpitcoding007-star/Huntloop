@@ -107,7 +107,7 @@ export function PageToolbar({ leading, children, trailing, className }: PageTool
         className={cn(
           "sticky top-0 z-(--hl-z-sticky) -mx-(--hl-gutter) flex min-h-11 flex-wrap items-center gap-2 px-(--hl-gutter) py-1.5",
           "border-b border-transparent transition-colors duration-(--hl-duration-fast) motion-reduce:transition-none",
-          "data-stuck:border-line-subtle data-stuck:bg-canvas",
+          "data-stuck:bg-canvas",
           className,
         )}
       >

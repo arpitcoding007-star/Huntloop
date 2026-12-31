@@ -296,13 +296,13 @@ export function Menu({
     cn(
       sheet
         ? "hl-focusable hl-press flex h-12 w-full items-center gap-3.5 rounded-md px-3 text-left text-lead"
-        : "hl-focusable flex h-9 w-full items-center gap-2.5 rounded-control px-2 text-left text-ui",
+        : "hl-focusable flex h-10 w-full items-center gap-3 rounded-control px-3 text-left text-ui font-medium",
       "transition-colors duration-(--hl-duration-fast)",
       item.disabled
         ? "cursor-not-allowed text-fg-muted/60"
         : item.tone === "danger"
           ? "text-danger hover:bg-danger-surface focus-visible:bg-danger-surface"
-          : "text-fg-secondary hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg",
+          : "text-fg hover:bg-hover focus-visible:bg-hover",
     );
 
   return (
@@ -346,9 +346,9 @@ export function Menu({
           className={
             sheet
               ? /* The caller's width is for a dropdown; a sheet is the screen's width. */
-                "hl-sheet-rise fixed inset-x-0 bottom-0 z-(--hl-z-popover) mx-auto max-h-[85dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-sheet border border-b-0 border-line bg-panel px-2 pt-2 pb-[calc(12px+var(--hl-safe-bottom))] shadow-modal outline-none"
+                "hl-sheet-rise fixed inset-x-0 bottom-0 z-(--hl-z-popover) mx-auto max-h-[85dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-sheet bg-panel px-2 pt-2 pb-[calc(12px+var(--hl-safe-bottom))] shadow-modal outline-none"
               : cn(
-                  "fixed z-(--hl-z-popover) min-w-[180px] overflow-y-auto overscroll-contain rounded-md border border-line bg-panel p-1 shadow-popover outline-none",
+                  "fixed z-(--hl-z-popover) min-w-[180px] overflow-y-auto overscroll-contain hl-glass rounded-callout p-1.5 outline-none",
                   // Hidden until measured, rather than rendered off-screen and
                   // moved: a menu that visibly jumps on open reads as a bug.
                   pos ? "hl-enter-pop origin-top opacity-100" : "opacity-0",
@@ -356,7 +356,7 @@ export function Menu({
                 )
           }
         >
-          {sheet && <div aria-hidden className="mx-auto mb-2 h-1 w-9 rounded-full bg-line-strong" />}
+          {sheet && <div aria-hidden className="mx-auto mb-2 h-[5px] w-9 rounded-full bg-fg/25" />}
           {sheet && label && !header && (
             <div role="none" className="px-3 pt-1 pb-2 font-display text-section font-semibold text-fg">
               {label}
@@ -379,7 +379,7 @@ export function Menu({
               return (
                 <div key={item.label} role="group" aria-label={item.label}>
                   {rule}
-                  <div className={sheet ? "flex h-12 items-center gap-3.5 px-3 text-lead text-fg-secondary" : "flex h-9 items-center gap-2.5 px-2 text-ui text-fg-secondary"}>
+                  <div className={sheet ? "flex h-12 items-center gap-3.5 px-3 text-lead text-fg-secondary" : "flex h-10 items-center gap-3 px-3 text-ui text-fg-secondary"}>
                     {Icon && <Icon className="size-4 shrink-0" strokeWidth={1.6} />}
                     <span aria-hidden className="min-w-0 flex-1 truncate">
                       {item.label}

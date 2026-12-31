@@ -153,14 +153,14 @@ export function DataTable<T>({
         // min-w-0 is load-bearing: a scroll container defaults to
         // min-width:auto, which lets the 640px table widen its flex/grid
         // parent and scroll the whole page sideways instead of itself.
-        "min-w-0 overflow-x-auto rounded-lg border border-line-subtle bg-surface",
+        "min-w-0 overflow-x-auto rounded-lg bg-surface shadow-card",
         /* It scrolls sideways only; the page scrolls down. Without this the
            checkboxes' and chips' invisible tap areas (`hl-hit`), a few px
            past the last row, made a one-row table scroll and grow a bar. */
         "overflow-y-hidden",
         /* Below `sm` each row is a card of its own (see PHONE_* below), so
            the frame steps back and nothing scrolls sideways. */
-        "@max-2xl:overflow-visible @max-2xl:rounded-none @max-2xl:border-0 @max-2xl:bg-transparent",
+        "@max-2xl:overflow-visible @max-2xl:rounded-none @max-2xl:bg-transparent @max-2xl:shadow-none",
         "hl-focusable",
         className,
       )}
@@ -174,7 +174,7 @@ export function DataTable<T>({
             selectable ? "@max-2xl:static @max-2xl:mb-2 @max-2xl:block @max-2xl:bg-transparent" : "@max-2xl:sr-only",
           )}
         >
-          <tr className="border-b border-line-subtle @max-2xl:flex @max-2xl:border-0">
+          <tr className="@max-2xl:flex">
             {selectable && (
               <th scope="col" className="w-9 py-3 pr-1 pl-card @2xl:w-10 @max-2xl:flex @max-2xl:w-auto @max-2xl:items-center @max-2xl:gap-1 @max-2xl:p-0">
                 {/* The label is the tap target: 32px around the 20px box (the
@@ -211,7 +211,7 @@ export function DataTable<T>({
                       : undefined
                   }
                   className={cn(
-                    "px-card py-3 text-caption leading-5 font-semibold text-fg-muted",
+                    "px-card pt-4 pb-2 text-micro leading-5 font-medium text-fg-muted",
                     col.align === "right" && "text-right",
                     col.align === "center" && "text-center",
                     "@max-2xl:sr-only",
@@ -304,7 +304,7 @@ export function DataTable<T>({
                     "transition-colors duration-(--hl-duration-fast)",
                     PHONE_CARD,
                     "@max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:gap-x-4 @max-2xl:gap-y-2.5",
-                    isSelected ? "bg-nav-active" : "hover:bg-hover",
+                    isSelected ? "bg-brand-surface" : "hover:bg-hover",
                     onRowClick && "hl-focusable-row cursor-pointer",
                     linkedRows && LINKED_ROW,
                   )}
@@ -320,7 +320,7 @@ export function DataTable<T>({
                           aria-label={`Select row ${id}`}
                           checked={isSelected}
                           onChange={() => toggleRow(id)}
-                          className="hl-focusable relative z-(--hl-z-raised) size-4 cursor-pointer accent-[var(--hl-brand-vivid)]"
+                          className="relative z-(--hl-z-raised)"
                         />
                       </label>
                     </td>

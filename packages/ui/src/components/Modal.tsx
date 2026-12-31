@@ -152,13 +152,13 @@ export function Modal({
           : "items-center justify-center max-sm:items-end max-sm:p-0",
         // Styling the backdrop is the one thing that must reach outside the
         // element, and the pseudo-element is how.
-        "backdrop:bg-overlay backdrop:backdrop-blur-[2px]",
+        "backdrop:bg-overlay ",
       )}
     >
       <div
         ref={panel}
         className={cn(
-          "flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-modal",
+          "flex max-h-full w-full flex-col overflow-hidden rounded-xl bg-panel shadow-modal",
           // Entrance. `open:` rather than a mount transition, because the
           // element is in the DOM the whole time.
           "hl-enter-modal",
@@ -166,15 +166,15 @@ export function Modal({
           SIZES[size],
           className,
           placement === "top"
-            ? "max-sm:h-full max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:pt-[env(safe-area-inset-top)]"
-            : "max-sm:max-h-[92dvh] max-sm:max-w-none max-sm:rounded-none max-sm:rounded-t-sheet max-sm:border-b-0 max-sm:pb-(--hl-safe-bottom)",
+            ? "max-sm:h-full max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none max-sm:pt-[env(safe-area-inset-top)]"
+            : "max-sm:max-h-[92dvh] max-sm:max-w-none max-sm:rounded-none max-sm:rounded-t-sheet max-sm:pb-(--hl-safe-bottom)",
         )}
       >
-        <header className="flex items-start justify-between gap-4 px-5 pt-5 pb-2">
+        <header className="flex items-start justify-between gap-4 px-6 pt-6 pb-2">
           <div className="min-w-0">
             <h2
               id={titleId}
-              className="font-display text-base font-semibold tracking-heading text-fg"
+              className="font-display text-subhead font-bold tracking-heading text-fg"
             >
               {title}
             </h2>
@@ -191,13 +191,13 @@ export function Modal({
         </header>
 
         {children && (
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-ui leading-prose text-fg-secondary">
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 text-ui leading-prose text-fg-secondary">
             {children}
           </div>
         )}
 
         {footer && (
-          <footer className="flex items-center justify-end gap-2 px-5 pt-2 pb-5">
+          <footer className="flex items-center justify-end gap-2.5 px-6 pt-3 pb-6">
             {footer}
           </footer>
         )}

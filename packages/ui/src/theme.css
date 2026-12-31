@@ -17,6 +17,8 @@
   /* The slab the work sits on, and a chip raised inside a card. */
   --color-slab: var(--hl-slab);
   --color-raised: var(--hl-raised);
+  /* The chosen segment of a segmented control. */
+  --color-segment: var(--hl-segment);
 
   /* Borders */
   --color-line-subtle: var(--hl-border-subtle);
@@ -128,7 +130,7 @@
   --text-lead: var(--hl-text-lead);
   --text-subhead: var(--hl-text-h2);
   /* Display steps: a section title, a card's headline, a metric. */
-  --text-section: 1.25rem;
+  --text-section: 1.375rem;
   --text-heading: var(--hl-text-h1);
   /* The public site's section headings (marketing only). */
   --text-title-sm: var(--hl-text-title-sm);
@@ -159,6 +161,7 @@
   --radius-xl: var(--hl-radius-xl);
   --radius-2xl: var(--hl-radius-2xl);
   --radius-control: var(--hl-radius-control);
+  --radius-button: var(--hl-radius-button);
   --radius-control-sm: var(--hl-radius-control-sm);
   --radius-sheet: var(--hl-radius-sheet);
 
@@ -178,6 +181,7 @@
   --shadow-card: var(--hl-shadow-card);
   --shadow-popover: var(--hl-shadow-popover);
   --shadow-modal: var(--hl-shadow-modal);
+  --shadow-float: var(--hl-shadow-float);
 
   /* Tracking — optical letter-spacing per type tier */
   --tracking-hero: var(--hl-tracking-hero);

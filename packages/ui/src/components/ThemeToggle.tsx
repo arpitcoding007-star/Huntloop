@@ -123,7 +123,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       className={cn(
         /* No position of its own: callers place it (`absolute` on the auth
            pages). The knob is positioned in the inner row instead. */
-        "inline-flex h-9 items-center rounded-control bg-well p-[3px] shadow-inset",
+        "inline-flex h-9 items-center rounded-button bg-(--hl-btn-neutral) p-[3px]",
         className,
       )}
     >
@@ -134,7 +134,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         style={{ translate: `calc(${index} * (100% + 2px)) 0` }}
       >
         {/* Re-keyed on every choice so the stretch replays. */}
-        <span key={preference} className="hl-stretch block size-full rounded-sm bg-raised shadow-raised" />
+        <span key={preference} className="hl-stretch block size-full rounded-button bg-segment shadow-raised" />
       </span>
       {OPTIONS.map(({ value, label, icon: Icon }) => {
         const active = preference === value;

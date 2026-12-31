@@ -97,9 +97,9 @@ export function StatCard({
            its own rhythm rather than by a smaller inset: the icon is the
            height of the label line, the value's line box is its cap height,
            and nothing between them is padding. About 100px tall, from 140. */
-        "hl-focusable group relative flex min-w-0 flex-col rounded-lg border border-line-subtle bg-surface p-card shadow-card",
-        "transition-[border-color,box-shadow] duration-(--hl-duration-fast) ease-out-hl",
-        href && "hover:border-brand-border hover:shadow-raised",
+        "hl-focusable group relative flex min-w-0 flex-col rounded-lg bg-surface p-card shadow-card",
+        "transition-[background-color,box-shadow] duration-(--hl-duration-fast) ease-out-hl",
+        href && "hover:bg-surface-hover",
         className,
       )}
     >
@@ -132,7 +132,7 @@ export function StatCard({
           row every card in a grid keeps its link at the same height, because
           the label row above it is the same height in every card. */}
       <div className="mt-1.5 flex min-w-0 items-baseline justify-between gap-2">
-        <span className="hl-tabular text-metric-sm leading-8 font-light tracking-[-0.03em] text-fg @2xl:text-metric @2xl:leading-10">
+        <span className="hl-tabular text-metric-sm leading-8 font-bold tracking-[-0.03em] text-fg @2xl:text-metric @2xl:leading-10">
           {value}
         </span>
         {href && (

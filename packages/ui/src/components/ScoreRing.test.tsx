@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { ScoreRing, SCORE_RING_THRESHOLD } from "./ScoreRing";
+import { ScoreRing } from "./ScoreRing";
 
 afterEach(cleanup);
 
@@ -11,14 +11,11 @@ const arcClass = (score: number) => {
 };
 
 describe("ScoreRing", () => {
-  it("breaks at 70, the same as every score band", () => {
-    expect(SCORE_RING_THRESHOLD).toBe(70);
-    for (const green of [70, 75, 84, 89, 92]) {
+  it("is the one blue whatever the score: the length is the verdict", () => {
+    for (const score of [12, 69, 70, 92]) {
       cleanup();
-      expect(arcClass(green)).toContain("stroke-success");
+      expect(arcClass(score)).toContain("stroke-brand-vivid");
     }
-    cleanup();
-    expect(arcClass(69)).toContain("stroke-warning");
   });
 
   it("always prints the number, so the verdict is never colour alone", () => {

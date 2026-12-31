@@ -11,7 +11,7 @@ describe("small controls on touch", () => {
     const { getByRole } = render(<Button size="sm">Reply</Button>);
     const button = getByRole("button");
     const cls = tokens(button.className);
-    expect(cls).toContain("h-8");
+    expect(cls).toContain("h-(--hl-control-height-sm)");
     expect(cls).toContain("pointer-coarse:max-lg:h-9");
     /* tokens.css grows the hit area from this attribute. */
     expect(button.hasAttribute("data-hl-button")).toBe(true);
@@ -20,7 +20,7 @@ describe("small controls on touch", () => {
   it("keeps an icon-only small button square on touch", () => {
     const { getByRole } = render(<Button size="sm" icon={() => null} aria-label="Snooze" />);
     const cls = tokens(getByRole("button").className);
-    expect(cls).toEqual(expect.arrayContaining(["w-8", "px-0", "pointer-coarse:max-lg:w-9"]));
+    expect(cls).toEqual(expect.arrayContaining(["w-(--hl-control-height-sm)", "px-0", "pointer-coarse:max-lg:w-10"]));
   });
 });
 
@@ -39,7 +39,7 @@ describe("the two looks", () => {
       </Button>,
     );
     const button = getByRole("button");
-    expect(tokens(button.className)).toEqual(expect.arrayContaining(["bg-action", "shadow-action", "h-[42px]"]));
+    expect(tokens(button.className)).toEqual(expect.arrayContaining(["bg-action", "shadow-action", "h-12"]));
     expect(button.hasAttribute("data-hl-button")).toBe(false);
   });
 });

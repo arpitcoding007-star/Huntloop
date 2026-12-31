@@ -36,7 +36,7 @@ export function SegmentedNav({ label, items, linkComponent, className }: Segment
       className={cn(
         /* The reference's period picker: a pressed-in track with the current
            segment a raised chip sitting in it. */
-        "group/seg relative inline-flex max-w-full min-w-0 overflow-x-auto rounded-[calc(var(--hl-radius-control)+2px)] border border-line-subtle bg-well p-0.5 shadow-inset",
+        "group/seg relative inline-flex max-w-full min-w-0 overflow-x-auto rounded-button bg-(--hl-btn-neutral) p-[3px]",
         /* The ring of a focused segment is drawn inside it, so the scroll
            container cannot clip it. */
         "[&>a:focus-visible]:shadow-[inset_0_0_0_2px_var(--hl-brand-vivid)]",
@@ -49,7 +49,7 @@ export function SegmentedNav({ label, items, linkComponent, className }: Segment
       <SlideIndicator
         memoryKey={`seg:${label}`}
         activeKey={items.find((i) => i.current)?.href}
-        className="rounded-control bg-surface shadow-raised"
+        className="rounded-button bg-segment shadow-raised"
       />
       {items.map((item) => (
         <Link
@@ -59,11 +59,11 @@ export function SegmentedNav({ label, items, linkComponent, className }: Segment
           data-active={item.current ? "true" : undefined}
           className={cn(
             /* A finger gets the 44px target (AUDIT §5.3), not a taller label. */
-            "hl-press hl-focusable relative inline-flex shrink-0 items-center rounded-control px-3.5 py-1.5 text-ui whitespace-nowrap pointer-coarse:min-h-11 pointer-coarse:py-0 transition-colors duration-(--hl-duration-fast)",
+            "hl-press hl-focusable relative inline-flex shrink-0 items-center rounded-button px-4 py-1.5 text-ui font-medium whitespace-nowrap pointer-coarse:min-h-11 pointer-coarse:py-0 transition-colors duration-(--hl-duration-fast)",
             item.current
               ? /* Its own fill until the indicator has arrived under it. */
-                "bg-surface font-medium text-fg shadow-raised group-data-slid/seg:bg-transparent group-data-slid/seg:shadow-none"
-              : "text-fg-muted hover:text-fg-secondary",
+                "bg-segment font-semibold text-fg shadow-raised group-data-slid/seg:bg-transparent group-data-slid/seg:shadow-none"
+              : "text-fg-secondary hover:text-fg",
           )}
         >
           {item.label}

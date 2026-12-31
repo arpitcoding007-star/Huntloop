@@ -128,16 +128,16 @@ const SELECTED =
    height: 8 on the small one, the control radius (10) from 32 up, so a
    button and the input beside it match. */
 const SIZES: Record<ButtonSize, string> = {
-  sm: "h-8 gap-1.5 rounded-control-sm px-3 text-caption pointer-coarse:max-lg:h-9",
-  md: "h-9 gap-2 rounded-control px-3.5 text-ui pointer-coarse:max-lg:h-10",
-  lg: "h-11 gap-2 rounded-control px-5 text-ui",
-  xl: "h-12 gap-2 rounded-control px-6 text-ui",
+  sm: "h-(--hl-control-height-sm) gap-1.5 rounded-button px-3.5 text-caption pointer-coarse:max-lg:h-10",
+  md: "h-(--hl-control-height) gap-2 rounded-button px-[18px] text-ui pointer-coarse:max-lg:h-11",
+  lg: "h-(--hl-control-height-lg) gap-2 rounded-button px-6 text-body",
+  xl: "h-[52px] gap-2 rounded-button px-7 text-body",
 };
 const ICON_ONLY: Record<ButtonSize, string> = {
-  sm: "w-8 px-0 pointer-coarse:max-lg:w-9",
-  md: "w-9 px-0 pointer-coarse:max-lg:w-10",
-  lg: "w-11 px-0",
-  xl: "w-12 px-0",
+  sm: "w-(--hl-control-height-sm) px-0 pointer-coarse:max-lg:w-10",
+  md: "w-(--hl-control-height) px-0 pointer-coarse:max-lg:w-11",
+  lg: "w-(--hl-control-height-lg) px-0",
+  xl: "w-[52px] px-0",
 };
 /* The glyph: 14 beside a small label, 16 otherwise, 18 on the large one. */
 const GLYPH: Record<ButtonSize, string> = { sm: "size-3.5", md: "size-4", lg: "size-[18px]", xl: "size-[18px]" };
@@ -156,9 +156,9 @@ const SITE_VARIANTS: Record<ButtonVariant, string> = {
      press are neutral steps; they used to take the amber border and the
      amber nav wash, which spent the accent on a pointer passing by. */
   secondary:
-    "bg-surface text-fg border border-line shadow-raised hover:bg-hover active:bg-surface-active",
+    "bg-(--hl-btn-tint) text-(--hl-btn-tint-ink) hover:bg-(--hl-btn-tint-hover) active:bg-(--hl-btn-tint-active)",
   neutral:
-    "bg-surface text-fg border border-line shadow-raised hover:bg-hover active:bg-surface-active",
+    "bg-(--hl-btn-neutral) text-fg hover:bg-(--hl-btn-neutral-hover) active:bg-(--hl-btn-neutral-active)",
   ghost:
     "bg-transparent text-fg border border-transparent hover:bg-hover active:bg-surface-active",
   // Hover fills with --hl-danger, so the label flips to the inverse ink:
@@ -174,13 +174,13 @@ const SITE_VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const SITE_SIZES: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-caption gap-1.5",
-  md: "h-9 px-3.5 text-ui gap-2",
+  sm: "h-9 px-4 text-caption gap-1.5",
+  md: "h-10 px-[18px] text-ui gap-2",
   /* A page header's actions — the reference's "Sources" / "Analyze a URL"
      pair at 42 / radius 12 — and the marketing nav CTA. */
-  lg: "h-[42px] px-[18px] text-lead gap-2.5",
+  lg: "h-12 px-6 text-lead gap-2.5",
   /* Marketing only — the hero CTA: 46px at radius 12 (board 03). */
-  xl: "h-[46px] px-[22px] text-lead gap-2",
+  xl: "h-[52px] px-7 text-lead gap-2",
 };
 
 /* Square, at the height the size already sets. A lookup rather than the
@@ -188,10 +188,10 @@ const SITE_SIZES: Record<ButtonSize, string> = {
    the moment `xl` was added — the failure mode of a ternary chain with a
    default branch. */
 const SITE_ICON_ONLY: Record<ButtonSize, string> = {
-  sm: "w-8 px-0",
-  md: "w-9 px-0",
-  lg: "w-[42px] px-0",
-  xl: "w-[46px] px-0",
+  sm: "w-9 px-0",
+  md: "w-10 px-0",
+  lg: "w-12 px-0",
+  xl: "w-[52px] px-0",
 };
 
 export function Button({
@@ -217,8 +217,8 @@ export function Button({
      then the variant, then the caller. Joined with `cn` they collided — an
      icon-only button carried `px-3` and `px-0`, and CSS order decided. */
   const base = cn(
-    "hl-focusable inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap",
-    site ? "rounded-control" : "relative select-none",
+    "hl-focusable inline-flex shrink-0 items-center justify-center font-semibold whitespace-nowrap",
+    site ? "rounded-button" : "relative select-none",
     /* tokens.css: colours ease, the press springs (gives fast, returns
        with a small overshoot). Off under reduced motion. */
     "hl-press",
