@@ -1,46 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition, type ReactNode } from "react";
-import type { SavedView } from "../../../../lib/data/saved-views";
-import { SavedViews } from "../SavedViews";
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  ConfirmButton,
-  DataTable,
-  EmptyState,
-  Field,
-  FilterBar,
-  FormMessage,
-  Input,
-  PageHeader,
-  PriorityBadge,
-  Textarea,
-  CompanyMark,
-  type Column,
-} from "@huntloop/ui";
-import { Building2, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { ArrowUpRight, Building2, Ellipsis, ListFilter, Pencil, Plus } from "lucide-react";
+import { Button, EmptyState, FormMessage, Menu, Modal, PageHeader, PriorityWord } from "@huntloop/ui";
 import type { Company } from "../../../../lib/data/company";
-import { deleteCompanyAction, saveCompanyAction } from "./actions";
+import type { SavedView } from "../../../../lib/data/saved-views";
+import { useRememberList } from "../../../../lib/record-pager";
 import { useOpenFromQuery } from "../../../../lib/use-open-from-query";
 import { LoopArt } from "../../../_components/loop/LoopArt";
+import { SavedViews } from "../SavedViews";
+import { CompanyForm } from "./CompanyForm";
+
+/** Rows drawn before "Show more": the whole list is already here, so more is instant. */
+const PAGE = 50;
+/** Chips in a filter: the most common values, so the sheet stays one screen. */
+const CHIPS = 12;
+
+type Filter = { query: string; industry: string[]; country: string[] };
+const NONE: Filter = { query: "", industry: [], country: [] };
 
 /**
- * Companies — master context §12.
- *
- * The account record behind an opportunity, and the only screen where one can
- * be created by hand. §12 splits a company's problems, gaps and triggers into
- * their own tables; none of them are edited here, because they are *findings*
- * — things Huntloop observed with evidence behind them — and a text box that
- * let a user type a problem straight into the record would produce rows
- * indistinguishable from researched ones. §7 is the whole argument for the
- * evidence table, and it applies to this form.
- *
- * So this edits the identifying facts only: who the company is, where, how
- * big. Everything judgemental arrives through research.
+ * Companies (master context §12): the account behind an opportunity, and the
+ * one place where one can be added by hand. A table, because this is a list
+ * people compare along its columns.
  */
 export function CompanyManager({
   org,
@@ -48,6 +31,8 @@ export function CompanyManager({
   canWrite,
   savedViews = [],
   notice: pageNotice,
+  cut = false,
+  children,
 }: {
   org: string;
   companies: Company[];
@@ -56,463 +41,257 @@ export function CompanyManager({
   savedViews?: SavedView[];
   /** Shown under the title, e.g. that the figures are examples. */
   notice?: ReactNode;
+  /** The list was cut at its limit. */
+  cut?: boolean;
+  /** Under the table: duplicates to look at. */
+  children?: ReactNode;
 }) {
-  const [query, setQuery] = useState("");
-  const [scope, setScope] = useState("name");
+  const [filter, setFilter] = useState<Filter>(NONE);
+  const [filtering, setFiltering] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
   /** `null` = not editing. `"new"` = the blank form. Otherwise a company id. */
   const [editing, setEditing] = useState<string | null>(null);
   useOpenFromQuery("new", () => setEditing("new"), canWrite);
-  /* M-07: the form reports success and then unmounts, so the outcome is held
-     here, where it outlasts the form. */
+  /* M-07: the form reports success and then closes, so the outcome is held here. */
   const [notice, setNotice] = useState<string | null>(null);
 
+  const top = (of: (c: Company) => string | null) => {
+    const n = new Map<string, number>();
+    for (const c of companies) {
+      const v = of(c);
+      if (v) n.set(v, (n.get(v) ?? 0) + 1);
+    }
+    return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, CHIPS).map(([v]) => v);
+  };
+  const place = (c: Company) => c.country ?? c.region;
+  const industries = useMemo(() => top((c) => c.industry), [companies]); // the lists of values, once per load
+  const countries = useMemo(() => top(place), [companies]);
+
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return companies;
-    return companies.filter((c) =>
-      (scope === "name"
-        ? c.name
-        : scope === "domain"
-          ? c.canonicalDomain
-          : (c.industry ?? "")
-      )
-        .toLowerCase()
-        .includes(q),
+    const q = filter.query.trim().toLowerCase();
+    /* Best first, then by name (the order they arrive in). */
+    const rank = (c: Company) => ["hot", "warm", "watch", "ignore"].indexOf(c.topPriority ?? "") + 1 || 9;
+    return [...companies].sort((a, b) => rank(a) - rank(b)).filter(
+      (c) =>
+        (!q || `${c.name} ${c.canonicalDomain}`.toLowerCase().includes(q)) &&
+        (filter.industry.length === 0 || (c.industry !== null && filter.industry.includes(c.industry))) &&
+        (filter.country.length === 0 || filter.country.includes(place(c) ?? "")),
     );
-  }, [companies, query, scope]);
-
-  const columns: Column<Company>[] = [
-    {
-      key: "name",
-      header: "Company",
-      render: (c) => (
-        <div className="flex min-w-0 items-center gap-3">
-          <CompanyMark name={c.name} />
-          <div className="min-w-0">
-          <Link
-            href={`/${org}/companies/${c.id}`}
-            data-row-link
-            className="hl-focusable block truncate rounded-sm text-ui font-medium text-fg"
-          >
-            {c.name}
-          </Link>
-          <span className="block truncate font-mono text-caption text-fg-muted">
-            {c.canonicalDomain}
-          </span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: "industry",
-      header: "Industry",
-      width: "200px",
-      /* An unresearched field is UNKNOWN, not blank. §78's rule about scores
-         is the same rule here: a blank cell reads as "there is nothing", and
-         "we have not looked" is a different statement. */
-      render: (c) => <Unknown value={c.industry} />,
-    },
-    {
-      key: "size",
-      header: "People",
-      width: "110px",
-      align: "right",
-      render: (c) => (
-        <Unknown value={c.employeeCount === null ? null : c.employeeCount.toLocaleString()} />
-      ),
-    },
-    {
-      key: "region",
-      header: "Region",
-      width: "160px",
-      render: (c) => <Unknown value={c.region ?? c.country} />,
-    },
-    {
-      key: "opportunities",
-      header: "Opportunities",
-      width: "190px",
-      render: (c) =>
-        c.opportunityCount === 0 ? (
-          <span className="text-caption text-fg-muted">None yet</span>
-        ) : (
-          <span className="flex items-center gap-2">
-            {c.topPriority && <PriorityBadge priority={c.topPriority} reason={priorityReason(c)} />}
-            {/* A real destination: the list seeds its company search from
-                `?company=`. Without that this number would be inert text or,
-                worse, a link to an unfiltered list. */}
-            <Link
-              href={`/${org}/opportunities?company=${encodeURIComponent(c.name)}`}
-              className="hl-focusable text-caption text-brand-text underline-offset-2 hover:underline"
-            >
-              {c.opportunityCount} open
-            </Link>
-          </span>
-        ),
-    },
-    {
-      key: "actions",
-      header: <span className="sr-only">Actions</span>,
-      width: "90px",
-      align: "right",
-      render: (c) =>
-        canWrite ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={Pencil}
-            aria-label={`Edit ${c.name}`}
-            onClick={() => setEditing(editing === c.id ? null : c.id)}
-          />
-        ) : null,
-    },
-  ];
-
-  const editingCompany =
-    editing && editing !== "new" ? (companies.find((c) => c.id === editing) ?? null) : null;
+  }, [companies, filter]);
+  useRememberList("companies", rows.map((c) => c.id));
+  const active = [...(filter.query.trim() ? [`“${filter.query.trim()}”`] : []), ...filter.industry, ...filter.country];
+  const toggle = (key: "industry" | "country", v: string) => setFilter((f) => ({ ...f, [key]: f[key].includes(v) ? f[key].filter((x) => x !== v) : [...f[key], v] }));
+  const editingCompany = editing && editing !== "new" ? (companies.find((c) => c.id === editing) ?? null) : null;
 
   return (
-    <div className="hl-page max-w-[1120px]">
+    <div className="c-page">
       <PageHeader
         title="Companies"
-        description={<>{companies.length} {companies.length === 1 ? "company" : "companies"} ·
-            the accounts your opportunities are about</>}
+        description={`${companies.length.toLocaleString("en-US")} ${companies.length === 1 ? "company" : "companies"}`}
         actions={
           <>
+            <Button icon={ListFilter} onClick={() => setFiltering(true)}>
+              Filter
+            </Button>
             {canWrite && (
-              <Button
-                icon={Plus}
-                variant="primary"
-                onClick={() => setEditing(editing === "new" ? null : "new")}
-              >
-                Add a company
+              <Button icon={Plus} onClick={() => setEditing("new")}>
+                Add
               </Button>
             )}
           </>
         }
       />
-      {pageNotice && <div className="mt-section">{pageNotice}</div>}
+      {pageNotice && <div className="mb-[18px]">{pageNotice}</div>}
+      {notice && !editing && <FormMessage result={{ ok: true, message: notice }} className="mb-3" />}
+      {active.length > 0 && (
+        <p className="c-sm c-sec mb-3 flex flex-wrap items-center gap-x-3" role="status">
+          <span>
+            {rows.length} {rows.length === 1 ? "company" : "companies"} for {active.join(", ")}
+          </span>
+          <button type="button" onClick={() => setFilter(NONE)} className="hl-focusable hl-hit rounded-sm font-semibold text-brand-text hover:underline">
+            Show all
+          </button>
+        </p>
+      )}
 
-      {(editing === "new" || editingCompany) && (
-        <div className="mt-6">
-          <CompanyForm
-            key={editing}
-            org={org}
-            company={editingCompany}
-            canWrite={canWrite}
-            onDone={(message) => {
-              setEditing(null);
-              if (message) setNotice(message);
-            }}
+      {rows.length === 0 ? (
+        <div className="c-card">
+          <EmptyState
+            art={active.length ? <LoopArt kind="noResults" /> : undefined}
+            preview={active.length ? undefined : "list"}
+            icon={Building2}
+            title={active.length ? "No company matches that" : "No companies yet"}
+            description={active.length ? "Show all to see the whole list." : "Companies arrive from a hunt, from Research a company, or from an import. You can also add one by hand."}
           />
         </div>
+      ) : (
+        <div className="c-list c-scr hl-focusable relative" role="region" aria-label="Companies" tabIndex={0}>
+          <table className="c-tb">
+            <thead>
+              <tr>
+                <th scope="col" style={{ width: "34%" }}>
+                  Company
+                </th>
+                <th scope="col" style={{ width: "24%" }}>
+                  Industry
+                </th>
+                <th scope="col" style={{ width: "16%" }}>
+                  Country
+                </th>
+                <th scope="col" style={{ width: "10%", textAlign: "right" }}>
+                  People
+                </th>
+                <th scope="col" style={{ width: "16%" }}>
+                  Priority
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.slice(0, limit).map((c) => (
+                /* The whole row opens the company; its menu stays on top. */
+                <tr key={c.id} className="group/row relative">
+                  <th scope="row">
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span aria-hidden className="c-mk">
+                        {initials(c.name)}
+                      </span>
+                      <Link href={`/${org}/companies/${c.id}`} className="hl-focusable truncate rounded-sm font-semibold after:absolute after:inset-0 after:content-['']">
+                        {c.name}
+                      </Link>
+                    </span>
+                  </th>
+                  <td>
+                    <Known value={c.industry} />
+                  </td>
+                  <td>
+                    <Known value={place(c)} />
+                  </td>
+                  <td className="hl-tabular" style={{ textAlign: "right" }}>
+                    <Known value={c.employeeCount === null ? null : c.employeeCount.toLocaleString("en-US")} />
+                  </td>
+                  <td>
+                    <span className="flex items-center gap-2">
+                      {c.topPriority ? <PriorityWord priority={c.topPriority} /> : <span className="c-sec">None yet</span>}
+                      <Menu
+                        label={`More for ${c.name}`}
+                        align="end"
+                        linkComponent={Link}
+                        items={[
+                          ...(c.opportunityCount > 0
+                            ? [{ label: `${c.opportunityCount} open ${c.opportunityCount === 1 ? "opportunity" : "opportunities"}`, icon: ArrowUpRight, href: `/${org}/opportunities?company=${encodeURIComponent(c.name)}` }]
+                            : []),
+                          { label: "Open it", icon: Building2, href: `/${org}/companies/${c.id}` },
+                          ...(canWrite ? [{ label: "Edit", icon: Pencil, onSelect: () => setEditing(c.id) }] : []),
+                        ]}
+                        trigger={(props) => (
+                          <button {...props} type="button" aria-label={`More for ${c.name}`} className="hl-focusable hl-hit relative z-(--hl-z-raised) ml-auto grid size-8 shrink-0 place-items-center rounded-full text-fg-muted hover:bg-hover hover:text-fg focus-visible:opacity-100 aria-expanded:opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100">
+                            <Ellipsis aria-hidden className="size-[18px]" strokeWidth={2} />
+                          </button>
+                        )}
+                      />
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-      {notice && !editing && (
-        <FormMessage result={{ ok: true, message: notice }} className="mt-6" />
+      {rows.length > 0 && (
+        <p className="c-gf flex flex-wrap items-center gap-x-3">
+          <span>
+            Showing {Math.min(limit, rows.length)} of {rows.length.toLocaleString("en-US")}
+            {cut && ", the first by name. The filter looks only at these."}
+          </span>
+          {rows.length > limit && (
+            <button type="button" onClick={() => setLimit((n) => n + PAGE * 2)} className="hl-focusable hl-hit rounded-sm font-semibold text-brand-text hover:underline">
+              Show more
+            </button>
+          )}
+        </p>
+      )}
+      {children}
+
+      {(editing === "new" || editingCompany) && (
+        <CompanyForm
+          key={editing}
+          org={org}
+          company={editingCompany}
+          canWrite={canWrite}
+          onDone={(message) => {
+            setEditing(null);
+            if (message) setNotice(message);
+          }}
+        />
       )}
 
-      <div className="mt-6">
-        <FilterBar
-          placeholder="Search companies"
-          value={query}
-          onChange={setQuery}
-          scopes={[
-            { value: "name", label: "Name" },
-            { value: "domain", label: "Domain" },
-            { value: "industry", label: "Industry" },
-          ]}
-          scope={scope}
-          onScopeChange={setScope}
-          matches={rows.length}
-        />
-        <div className="mt-2">
+      <Modal
+        open={filtering}
+        onClose={() => {
+          setFilter(NONE);
+          setFiltering(false);
+        }}
+        closeLabel="Clear"
+        title="Filter"
+        action={
+          <Button variant="primary" onClick={() => setFiltering(false)}>
+            Show {rows.length.toLocaleString("en-US")}
+          </Button>
+        }
+      >
+        <div className="c-list">
+          <div className="c-fld">
+            <label htmlFor="company-search">Name</label>
+            <input id="company-search" type="search" value={filter.query} placeholder="Search companies" onChange={(e) => setFilter((f) => ({ ...f, query: e.target.value }))} />
+          </div>
+        </div>
+        <Chips title="Industry" values={industries} on={filter.industry} onToggle={(v) => toggle("industry", v)} />
+        <Chips title="Country" values={countries} on={filter.country} onToggle={(v) => toggle("country", v)} />
+        <section>
+          <h3 className="c-gl">Saved filters</h3>
           <SavedViews
             org={org}
             page="companies"
             views={savedViews}
-            current={{ query, scope }}
+            current={filter}
             onApply={(state) => {
               /* Values from a database row: only what this screen renders. */
-              setQuery(typeof state.query === "string" ? state.query.slice(0, 160) : "");
-              setScope(state.scope === "domain" || state.scope === "industry" ? state.scope : "name");
+              const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, CHIPS) : []);
+              setFilter({ query: typeof state.query === "string" ? state.query.slice(0, 160) : "", industry: list(state.industry), country: list(state.country) });
             }}
           />
-        </div>
-      </div>
-
-      <div className="mt-4">
-        <DataTable
-          linkedRows
-          label="Companies"
-          rows={rows}
-          columns={columns}
-          rowKey={(c) => c.id}
-          empty={
-            <EmptyState
-              art={query ? <LoopArt kind="noResults" /> : undefined}
-              preview={query ? undefined : "list"}
-              icon={Building2}
-              title={query ? "No company matches that" : "No companies yet"}
-              description={
-                query
-                  ? "Nothing here matches your search. Clear it to see the whole list."
-                  : "Companies arrive from a hunt, from Research a company, or from an import. You can also add one by hand."
-              }
-            />
-          }
-        />
-      </div>
+        </section>
+      </Modal>
     </div>
   );
 }
 
-/**
- * "Unknown", rather than an empty cell.
- *
- * §78 forbids a 0 standing in for an unmeasured score, and the same
- * distinction applies to a text field: blank reads as "there is nothing here",
- * which is a finding. Not having looked is not a finding.
- */
-function Unknown({ value }: { value: string | null }) {
-  return value ? (
-    <span className="text-ui text-fg-secondary">{value}</span>
-  ) : (
-    <span className="text-caption text-fg-muted">Unknown</span>
-  );
-}
-
-function priorityReason(c: Company): string {
-  return `The strongest verdict among this company's ${c.opportunityCount} open ${
-    c.opportunityCount === 1 ? "opportunity" : "opportunities"
-  }. Open the list to see the reasoning behind it.`;
-}
-
-function CompanyForm({
-  org,
-  company,
-  canWrite,
-  onDone,
-}: {
-  org: string;
-  company: Company | null;
-  canWrite: boolean;
-  onDone: (message?: string) => void;
-}) {
-  const [name, setName] = useState(company?.name ?? "");
-  const [domain, setDomain] = useState(company?.canonicalDomain ?? "");
-  const [website, setWebsite] = useState(company?.website ?? "");
-  const [industry, setIndustry] = useState(company?.industry ?? "");
-  const [country, setCountry] = useState(company?.country ?? "");
-  const [region, setRegion] = useState(company?.region ?? "");
-  const [employees, setEmployees] = useState(
-    company?.employeeCount === null || company?.employeeCount === undefined
-      ? ""
-      : String(company.employeeCount),
-  );
-  const [businessModel, setBusinessModel] = useState(company?.businessModel ?? "");
-  const [description, setDescription] = useState(company?.description ?? "");
-
-  const [result, setResult] = useState<
-    { ok: true; message?: string } | { ok: false; error: string } | null
-  >(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [pending, start] = useTransition();
-
-  const isDemo = Boolean(company?.id.startsWith("demo-"));
-
-  function save() {
-    setResult(null);
-    setFieldErrors({});
-    start(async () => {
-      const res = await saveCompanyAction(org, {
-        id: company && !isDemo ? company.id : undefined,
-        name,
-        domain,
-        website,
-        industry,
-        country,
-        region,
-        businessModel,
-        description,
-        /* An empty box is "not known", which is NULL — not 0. A 0 here would
-           assert a company with no employees, which is a finding nobody made.
-           `Number("")` is 0, so the empty case is handled before parsing. */
-        employeeCount: employees.trim() === "" ? null : Number(employees),
-      });
-      if (res.ok) {
-        onDone(res.message ?? "Saved.");
-      } else {
-        setResult({ ok: false, error: res.error });
-        setFieldErrors(res.fieldErrors ?? {});
-      }
-    });
-  }
-
+function Chips({ title, values, on, onToggle }: { title: string; values: string[]; on: string[]; onToggle: (v: string) => void }) {
+  if (values.length < 2) return null;
   return (
-    <Card>
-      <CardHeader
-        title={company ? `Edit ${company.name}` : "Add a company"}
-        description="Identifying facts only. Problems, gaps and triggers arrive from research, with evidence behind them."
-        actions={
-          company && canWrite ? (
-            <ConfirmButton
-              icon={Trash2}
-              label={`Remove ${company.name}`}
-              confirmLabel="Remove it"
-              pending={pending}
-              onConfirm={() =>
-                start(async () => {
-                  const res = await deleteCompanyAction(org, company.id);
-                  if (res.ok) onDone(res.message ?? `${company.name} removed.`);
-                  else setResult({ ok: false, error: res.error });
-                })
-              }
-            />
-          ) : null
-        }
-      />
-      <CardBody className="space-y-5">
-        <div className="grid gap-5 @2xl:grid-cols-2">
-          <Field label="Name" required error={fieldErrors.name}>
-            {(a) => (
-              <Input
-                {...a}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                disabled={!canWrite || pending}
-                placeholder="Acme"
-              />
-            )}
-          </Field>
-
-          <Field
-            label="Domain"
-            required
-            hint="The company's own domain. Paste a URL if that is easier. It is reduced to the host."
-            error={fieldErrors.domain}
-          >
-            {(a) => (
-              <Input
-                {...a}
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
-                disabled={!canWrite || pending}
-                placeholder="acme.com"
-              />
-            )}
-          </Field>
+    <section>
+      <h3 className="c-gl">{title}</h3>
+      <div className="c-list px-[18px] py-4">
+        <div className="c-chips" role="group" aria-label={title}>
+          {values.map((v) => (
+            <button key={v} type="button" aria-pressed={on.includes(v)} onClick={() => onToggle(v)} className="c-chip hl-focusable hl-press">
+              {v}
+            </button>
+          ))}
         </div>
-
-        <div className="grid gap-5 @2xl:grid-cols-2">
-          <Field label="Website" error={fieldErrors.website}>
-            {(a) => (
-              <Input
-                {...a}
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-                disabled={!canWrite || pending}
-                placeholder="https://acme.com"
-              />
-            )}
-          </Field>
-
-          <Field label="Industry" error={fieldErrors.industry}>
-            {(a) => (
-              <Input
-                {...a}
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
-                disabled={!canWrite || pending}
-                placeholder="AI infrastructure"
-              />
-            )}
-          </Field>
-        </div>
-
-        <div className="grid gap-5 @2xl:grid-cols-3">
-          <Field label="Country" error={fieldErrors.country}>
-            {(a) => (
-              <Input
-                {...a}
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                disabled={!canWrite || pending}
-                placeholder="US"
-              />
-            )}
-          </Field>
-
-          <Field label="Region" error={fieldErrors.region}>
-            {(a) => (
-              <Input
-                {...a}
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                disabled={!canWrite || pending}
-                placeholder="San Francisco, CA"
-              />
-            )}
-          </Field>
-
-          <Field
-            label="People"
-            hint="Leave blank if unknown."
-            error={fieldErrors.employeeCount}
-          >
-            {(a) => (
-              <Input
-                {...a}
-                type="number"
-                min={0}
-                value={employees}
-                onChange={(e) => setEmployees(e.target.value)}
-                disabled={!canWrite || pending}
-                placeholder=""
-              />
-            )}
-          </Field>
-        </div>
-
-        <Field label="Business model" error={fieldErrors.businessModel}>
-          {(a) => (
-            <Input
-              {...a}
-              value={businessModel}
-              onChange={(e) => setBusinessModel(e.target.value)}
-              disabled={!canWrite || pending}
-              placeholder="B2B SaaS"
-            />
-          )}
-        </Field>
-
-        <Field
-          label="What they do"
-          hint="Plain description. Not a judgement about whether they are a fit."
-          error={fieldErrors.description}
-        >
-          {(a) => (
-            <Textarea
-              {...a}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              disabled={!canWrite || pending}
-              rows={3}
-            />
-          )}
-        </Field>
-
-        <FormMessage result={result} />
-
-        {canWrite && (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" icon={Save} onClick={save} disabled={pending}>
-              {pending ? "Saving…" : company ? "Save changes" : "Add company"}
-            </Button>
-            <Button variant="ghost" onClick={() => onDone()} disabled={pending}>
-              Cancel
-            </Button>
-          </div>
-        )}
-      </CardBody>
-    </Card>
+      </div>
+    </section>
   );
 }
+
+/** "Unknown", never an empty cell: blank reads as "there is nothing", and nobody has looked. */
+function Known({ value }: { value: string | null }) {
+  return value ? <>{value}</> : <span className="c-sec">Unknown</span>;
+}
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");

@@ -153,7 +153,7 @@ export default async function UseCasePage({
             painting it orange both spent the warm hue the brand uses for
             "act on this" and made the page's most candid paragraph look like
             an error. The heading carries it. */}
-        <section className="mt-12 rounded-lg border border-line-subtle bg-surface p-card sm:p-5">
+        <section className="mt-12 c-list p-card sm:p-5">
           <h2 className="text-body font-semibold text-fg">
             Where Huntloop is the wrong tool
           </h2>

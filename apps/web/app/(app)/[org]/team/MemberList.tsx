@@ -1,21 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import {
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  ConfirmButton,
-  Field,
-  FormMessage,
-  Freshness,
-  Input,
-  List,
-  Select,
-} from "@huntloop/ui";
-import { Copy, Mail, Trash2, UserPlus, X } from "lucide-react";
+import { Badge, Button, ConfirmButton, Field, FormMessage, Freshness, Group, Input, Modal, Select } from "@huntloop/ui";
+import { Copy, Mail, Trash2, X } from "lucide-react";
 import type { Role } from "../../../../lib/data/membership";
 import type { Invitation, Member } from "../../../../lib/data/team";
 import {
@@ -44,10 +31,10 @@ import { sentenceCase } from "../../../../lib/sentence-case";
  */
 
 const ROLE_HELP: Record<Role, string> = {
-  owner: "Everything, including billing and the last word on membership.",
-  admin: "Manage members and organisation settings.",
-  member: "Work opportunities, run hunts, send outreach.",
-  viewer: "Read-only. Cannot change anything, including their own role.",
+  owner: "Everything, including billing",
+  admin: "Manage people and settings",
+  member: "Work opportunities, hunt and send",
+  viewer: "Look, but not change anything",
 };
 
 type Result = { ok: true; message?: string } | { ok: false; error: string } | null;
@@ -76,179 +63,127 @@ export function MemberList({
   const owners = members.filter((m) => m.role === "owner").length;
 
   return (
-    <div className="space-y-stack">
-      <Card flush>
-        <CardHeader
-          title="Members"
-          description="Who can see this organisation, and what each of them may do."
-          actions={
-            canAdmin && (
-              <Button
-                size="sm"
-                variant="secondary"
-                icon={UserPlus}
-                onClick={() => {
-                  setInviting((v) => !v);
-                  setIssued(null);
-                }}
-              >
-                Invite
-              </Button>
-            )
-          }
-        />
-        <CardBody>
-          {inviting && (
-            <InviteForm
-              org={org}
-              emailConfigured={emailConfigured}
-              onIssued={(r) => {
-                setIssued(r);
-                setInviting(false);
+    <div className="flex flex-col gap-[26px]">
+      {issued && <IssuedLink url={issued.url} email={issued.email} emailed={issued.emailed} />}
+      <FormMessage result={result} />
+      <ul className="c-list" aria-label="Members">
+        {members.map((m) => (
+          <MemberRow key={m.id} org={org} member={m} canAdmin={canAdmin} isLastOwner={m.role === "owner" && owners <= 1} onResult={setResult} />
+        ))}
+        {canAdmin && (
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                setInviting(true);
+                setIssued(null);
               }}
-              onCancel={() => setInviting(false)}
-              onResult={setResult}
-            />
-          )}
+              className="c-li hl-focusable text-brand-text"
+            >
+              Invite someone
+            </button>
+          </li>
+        )}
+      </ul>
 
-          {issued && <IssuedLink url={issued.url} email={issued.email} emailed={issued.emailed} />}
-
-          <List>
-            {members.map((m) => (
-              <MemberRow
-                key={m.id}
-                org={org}
-                member={m}
-                canAdmin={canAdmin}
-                isLastOwner={m.role === "owner" && owners <= 1}
-                now={now}
-                onResult={setResult}
-              />
-            ))}
-          </List>
-
-          <FormMessage result={result} className="mt-4" />
-        </CardBody>
-      </Card>
-
-      {/* Rendered only when there is something to show. `invitation_admin` in
-          0007 is admin-scoped, so a member's loader returns zero rows — and an
-          empty "Pending invitations" card would read to them as "nobody has
-          been invited", which is a claim this screen cannot make. */}
+      {/* Only when there is something to show. `invitation_admin` in 0007 is
+          admin-scoped, so an empty list would read to a member as "nobody has
+          been invited", which this screen cannot claim. */}
       {invitations.length > 0 && (
-        <Card flush>
-          <CardHeader
-            title="Pending invitations"
-            description="Nothing is emailed automatically. Each of these is a link somebody has to be sent."
-          />
-          <CardBody>
-            <List>
-              {invitations.map((inv) => (
-                <InvitationRow
-                  emailConfigured={emailConfigured}
-                  key={inv.id}
-                  org={org}
-                  invitation={inv}
-                  now={now}
-                  onResult={setResult}
-                />
-              ))}
-            </List>
-          </CardBody>
-        </Card>
+        <Group title="Invited, not joined yet" note={emailConfigured ? undefined : "Nothing is emailed for you. Each of these is a link somebody has to be sent."}>
+          <ul>
+            {invitations.map((inv) => (
+              <InvitationRow emailConfigured={emailConfigured} key={inv.id} org={org} invitation={inv} now={now} onResult={setResult} />
+            ))}
+          </ul>
+        </Group>
       )}
 
-      <Card>
-        <CardHeader
-          title="What each role may do"
-          description="These are the levels the database enforces, not a convention this screen applies."
-        />
-        <CardBody>
-          <dl className="grid gap-3 @2xl:grid-cols-2">
-            {(Object.keys(ROLE_HELP) as Role[]).map((role) => (
-              <div key={role} data-boxed className="rounded-md bg-well px-4 py-3.5">
-                <dt className="flex items-baseline justify-between gap-3 text-ui font-semibold text-fg">
-                  {sentenceCase(role)}
-                  <span className="text-caption font-normal text-fg-secondary">{peopleCount(members.filter((m) => m.role === role).length)}</span>
-                </dt>
-                <dd className="mt-1 text-ui text-fg-secondary">{ROLE_HELP[role]}</dd>
-              </div>
-            ))}
-          </dl>
-        </CardBody>
-      </Card>
+      <Group title="What each role can do">
+        <dl>
+          {(Object.keys(ROLE_HELP) as Role[]).map((role) => (
+            <div key={role} className="c-li !min-h-[52px]">
+              <dt className="w-[90px] shrink-0 font-semibold">{sentenceCase(role)}</dt>
+              <dd className="c-sec">{ROLE_HELP[role]}</dd>
+            </div>
+          ))}
+        </dl>
+      </Group>
+
+      <InviteSheet
+        key={String(inviting)}
+        open={inviting}
+        org={org}
+        emailConfigured={emailConfigured}
+        onIssued={(r) => {
+          setIssued(r);
+          setInviting(false);
+        }}
+        onClose={() => setInviting(false)}
+        onResult={setResult}
+      />
     </div>
   );
 }
-
-const peopleCount = (n: number) => (n === 0 ? "nobody" : n === 1 ? "1 person" : `${n} people`);
 
 const ROLES: Role[] = ["owner", "admin", "member", "viewer"];
 /** Owner is not offerable at invite time — see the note on `inviteSchema`. */
 const INVITE_ROLES: Role[] = ["admin", "member", "viewer"];
 
-function InviteForm({
+function InviteSheet({
+  open,
   org,
   emailConfigured,
   onIssued,
-  onCancel,
+  onClose,
   onResult,
 }: {
+  open: boolean;
   org: string;
   emailConfigured: boolean;
   onIssued: (r: { url: string; email: string; emailed: boolean }) => void;
-  onCancel: () => void;
+  onClose: () => void;
   onResult: (r: Result) => void;
 }) {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("member");
+  const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
-
+  const send = () =>
+    start(async () => {
+      const res = await inviteMemberAction(org, { email, role });
+      if (res.ok) {
+        onResult({ ok: true, message: res.message });
+        onIssued(res.data);
+      } else {
+        setFieldErrors(res.fieldErrors ?? {});
+        setError(res.fieldErrors ? null : res.error);
+      }
+    });
   return (
-    <form
-      className="mb-5 rounded-md border border-line bg-surface p-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        start(async () => {
-          const res = await inviteMemberAction(org, { email, role });
-          if (res.ok) {
-            setFieldErrors({});
-            onResult({ ok: true, message: res.message });
-            onIssued(res.data);
-          } else {
-            setFieldErrors(res.fieldErrors ?? {});
-            onResult({ ok: false, error: res.error });
-          }
-        });
-      }}
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Invite someone"
+      action={
+        <Button variant="primary" disabled={pending || !email.trim()} onClick={send}>
+          {pending ? "Sending…" : emailConfigured ? "Send" : "Make a link"}
+        </Button>
+      }
     >
-      <div className="flex flex-wrap items-end gap-3">
-        <Field
-          label="Email address"
-          error={fieldErrors.email}
-          required
-          className="min-w-[240px] flex-1"
-        >
-          {(field) => (
-            <Input
-              {...field}
-              type="email"
-              value={email}
-              disabled={pending}
-              placeholder="colleague@company.com"
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          )}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          send();
+        }}
+      >
+        <Field label="Email" error={fieldErrors.email} required>
+          {(field) => <Input {...field} type="email" value={email} disabled={pending} placeholder="name@company.com" onChange={(e) => setEmail(e.target.value)} />}
         </Field>
-        <Field label="Role" error={fieldErrors.role} className="w-[140px]">
+        <Field label="Role" error={fieldErrors.role}>
           {(field) => (
-            <Select
-              {...field}
-              value={role}
-              disabled={pending}
-              onChange={(e) => setRole(e.target.value as Role)}
-            >
+            <Select {...field} value={role} disabled={pending} onChange={(e) => setRole(e.target.value as Role)}>
               {INVITE_ROLES.map((r) => (
                 <option key={r} value={r}>
                   {sentenceCase(r)}
@@ -257,21 +192,13 @@ function InviteForm({
             </Select>
           )}
         </Field>
-        <div className="flex items-center gap-2 pb-1">
-          <Button type="submit" variant="primary" disabled={pending}>
-            {pending ? "Creating…" : "Create invitation"}
-          </Button>
-          <Button type="button" variant="ghost" disabled={pending} onClick={onCancel}>
-            Cancel
-          </Button>
-        </div>
-      </div>
-      <p className="mt-3 text-caption text-fg-muted">
-        {emailConfigured
-          ? "We email them the link. It only works for the address you type here, whoever ends up holding it."
-          : "This creates a link. No email service is connected, so you send it yourself. The link only works for the address you type here, whoever ends up holding it."}
-      </p>
-    </form>
+        <p className="c-gf">
+          {role === "member" ? "Members can work opportunities, hunt and send." : `${sentenceCase(role)}: ${ROLE_HELP[role].charAt(0).toLowerCase()}${ROLE_HELP[role].slice(1)}.`} You can change this later.{" "}
+          {emailConfigured ? "We email them a link." : "This makes a link for you to send."} It only works for this address.
+        </p>
+        {error && <FormMessage result={{ ok: false, error }} className="mt-3" />}
+      </form>
+    </Modal>
   );
 }
 
@@ -287,8 +214,8 @@ function IssuedLink({ url, email, emailed = false }: { url: string; email: strin
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="mb-5 rounded-md border border-success-border bg-success-surface p-4">
-      <p className="text-ui text-success-text">
+    <div className="c-list p-[18px]">
+      <p className="c-body">
         {emailed ? (
           <>
             Invitation emailed to <span className="font-medium">{email}</span>. The link
@@ -343,14 +270,12 @@ function MemberRow({
   member,
   canAdmin,
   isLastOwner,
-  now,
   onResult,
 }: {
   org: string;
   member: Member;
   canAdmin: boolean;
   isLastOwner: boolean;
-  now: string;
   onResult: (r: Result) => void;
 }) {
   const [pending, start] = useTransition();
@@ -358,74 +283,62 @@ function MemberRow({
   const secondary = member.name && member.email ? member.email : null;
 
   return (
-    <li className="flex flex-wrap items-center gap-3 py-3">
-      <div className="min-w-0 flex-1 basis-56">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={
-              member.name
-                ? "truncate text-body font-medium text-fg"
-                : "truncate font-mono text-caption text-fg"
-            }
-          >
-            {name}
-          </span>
-          {member.isYou && <Badge variant="brand">You</Badge>}
-          {isLastOwner && <Badge variant="neutral">Last owner</Badge>}
-        </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-          {secondary && <span className="text-caption text-fg-muted">{secondary}</span>}
-          {member.joinedAt && (
-            <Freshness date={member.joinedAt} now={new Date(now)} label="Joined" />
-          )}
-        </div>
-      </div>
-
-      {canAdmin ? (
-        <label className="flex items-center gap-2">
-          <span className="sr-only">Role for {name}</span>
-          <Select
-            value={member.role}
-            disabled={pending}
-            className="mt-0 h-9 w-[120px]"
-            onChange={(e) =>
+    <li className="c-li">
+      <span aria-hidden data-round className="c-mk">
+        {name
+          .split(/[\s@.]+/)
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() ?? "")
+          .join("")}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={member.name ? "block truncate font-semibold" : "block truncate font-mono text-ui"}>
+          {name}
+          {member.isYou && <span className="c-sec font-normal"> (you)</span>}
+        </span>
+        <span className="c-sm c-sec block truncate">{secondary ?? (member.joinedAt ? `Joined ${new Date(member.joinedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : "")}</span>
+      </span>
+      {canAdmin && !isLastOwner ? (
+        <>
+          <label>
+            <span className="sr-only">Role for {name}</span>
+            <select
+              value={member.role}
+              disabled={pending}
+              className="hl-focusable min-h-11 rounded-control bg-(--hl-btn-neutral) px-3 text-ui font-medium text-brand-text"
+              onChange={(e) =>
+                start(async () => {
+                  const res = await setMemberRoleAction(org, member.id, e.target.value);
+                  onResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
+                })
+              }
+            >
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {sentenceCase(r)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ConfirmButton
+            icon={Trash2}
+            label={`Remove ${name}`}
+            /* Named, because this is the one control here that changes somebody else's access. */
+            confirmLabel={`Remove ${name}?`}
+            pending={pending}
+            onConfirm={() =>
               start(async () => {
-                const res = await setMemberRoleAction(org, member.id, e.target.value);
-                onResult(
-                  res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error },
-                );
+                const res = await removeMemberAction(org, member.id);
+                onResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
               })
             }
-          >
-            {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {sentenceCase(r)}
-              </option>
-            ))}
-          </Select>
-        </label>
+          />
+        </>
       ) : (
-        <Badge variant={member.role === "viewer" ? "neutral" : "brand"}>{sentenceCase(member.role)}</Badge>
-      )}
-
-      {canAdmin && (
-        <ConfirmButton
-          icon={Trash2}
-          label={`Remove ${name}`}
-          /* Named rather than a bare "Confirm": this is the one control here
-             that changes somebody else's access, and the armed state should
-             say whose. */
-          confirmLabel={`Remove ${name}?`}
-          pending={pending}
-          onConfirm={() =>
-            start(async () => {
-              const res = await removeMemberAction(org, member.id);
-              onResult(
-                res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error },
-              );
-            })
-          }
-        />
+        /* The last owner cannot be changed, so there is no control to refuse. */
+        <span className="c-sec px-3" title={isLastOwner ? "The last owner: make somebody else an owner first" : undefined}>
+          {sentenceCase(member.role)}
+        </span>
       )}
     </li>
   );
@@ -448,7 +361,7 @@ function InvitationRow({
   const [copied, setCopied] = useState(false);
 
   return (
-    <li className="flex flex-wrap items-center gap-3 py-3">
+    <li className="c-li flex-wrap">
       <div className="min-w-0 flex-1 basis-56">
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate text-body text-fg">{invitation.email}</span>

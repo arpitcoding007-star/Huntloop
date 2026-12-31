@@ -38,7 +38,7 @@ const NEVER_READS = [
 
 function Points({ title, items }: { title: string; items: string[] }) {
   return (
-    <section data-boxed className="rounded-lg border border-line-subtle bg-surface p-card">
+    <section data-boxed className="c-list p-card">
       <h2 className="text-ui font-semibold text-fg">{title}</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-ui text-fg-secondary marker:text-fg-faint">
         {items.map((item) => (

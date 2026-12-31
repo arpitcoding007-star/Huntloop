@@ -81,7 +81,7 @@ export function StartHub({
   return (
     <section
       aria-labelledby="start-hub"
-      className="mb-section rounded-lg border border-line-subtle bg-surface max-lg:rounded-none max-lg:border-x-0 max-lg:border-b-0 max-lg:bg-transparent"
+      className="mb-section c-list max-lg:rounded-none max-lg:border-x-0 max-lg:border-b-0 max-lg:bg-transparent"
     >
       <header className="flex items-center gap-3 px-card py-3 max-lg:px-0">
         <div className="min-w-0 flex-1">

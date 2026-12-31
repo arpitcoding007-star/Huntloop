@@ -41,7 +41,6 @@ export default async function PipelinePage({ params, searchParams }: { params: P
     <div className="c-page" style={{ maxWidth: "none" }}>
       <PageHeader
         title="Pipeline"
-        className="mb-6"
         description={
           valued.length > 0
             ? `$${Math.round(openCents / 100).toLocaleString("en-US")} open. ${valued.length} of ${open.length} open ${open.length === 1 ? "deal has" : "deals have"} a value.`

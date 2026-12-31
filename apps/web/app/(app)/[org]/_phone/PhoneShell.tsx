@@ -84,7 +84,7 @@ export function PhoneHeader({
         ) : null}
       </div>
       {/* Not on a record: the way back and the record have the screen. */}
-      <div className={cn(capsule, "pointer-events-auto shrink-0 px-1", parent?.href && "hidden", "[body:has(.c-split[data-open=true])_&]:hidden")}>
+      <div className={cn(capsule, "pointer-events-auto shrink-0 px-1", "[body:has([data-way-back])_&]:hidden [body:has(.c-split[data-open=true])_&]:hidden")}>
         {onAsk && (
           <button type="button" onClick={onAsk} aria-label="AI Assistant" aria-haspopup="dialog" className={tool}>
             <Sparkles aria-hidden className="size-[21px]" strokeWidth={1.9} />
@@ -165,7 +165,7 @@ export function PhoneDock(p: PhoneDockProps) {
  * More: every place the bar has no tab for, what you can make, and then you:
  * the workspace, the project, the account, the theme and signing out.
  */
-function MenuSheet({ open, onClose, sections, footerSections, activeHref, verbs, workspace, account, moreItems, onSearch }: PhoneDockProps & { open: boolean; onClose: () => void }) {
+function MenuSheet({ open, onClose, sections, footerSections, activeHref, verbs, workspace, account, moreItems, onSearch, org }: PhoneDockProps & { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const rest = sections.filter((s) => !TAB_OF[s.id] && s.items.length > 0);
   const go = (href: string) => {
@@ -174,18 +174,17 @@ function MenuSheet({ open, onClose, sections, footerSections, activeHref, verbs,
   };
   const shown = new Set([...rest, ...footerSections].flatMap((s) => s.items.map((i) => i.href)));
   const placeRow = (s: NavSection) => {
-    return <SheetRow key={s.id} icon={s.icon} label={s.label} selected={s.items.some((i) => i.href === activeHref)} onClick={() => go(s.items[0]!.href)} />;
+    return <SheetRow key={s.id} icon={s.icon} label={s.label} selected={s.items.some((i) => i.href === activeHref)} onClick={() => go(s.id === "settings" ? `/${org}/settings/overview` : s.items[0]!.href)} />;
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="More" hideTitle>
-      <div className="flex flex-col gap-4 px-2 pt-1">
-        <div className="px-3">{account.header}</div>
+    <Sheet open={open} onClose={onClose} title="More">
+      <div className="flex flex-col gap-[22px]">
+        <Group>{rest.flatMap(placeRow)}</Group>
         <Group>
-          {rest.flatMap(placeRow)}
           <SheetRow
             icon={Search}
-            label="Search or jump to"
+            label="Search"
             onClick={() => {
               onClose();
               onSearch();
@@ -202,6 +201,7 @@ function MenuSheet({ open, onClose, sections, footerSections, activeHref, verbs,
         )}
         <Group label="Workspace">{workspace}</Group>
         <Group label="You">
+          <div className="px-[18px] py-3">{account.header}</div>
           {/* A page a row above already opens is left out. */}
           {[...account.items.slice(0, -1), ...moreItems, ...account.items.slice(-1)]
             .filter((item) => !(item.href && shown.has(item.href)))
@@ -217,8 +217,8 @@ function MenuSheet({ open, onClose, sections, footerSections, activeHref, verbs,
 function Group({ label, children }: { label?: string; children: ReactNode }) {
   return (
     <section aria-label={label}>
-      {label && <p className="px-3 pb-1.5 text-caption font-semibold text-fg-muted">{label}</p>}
-      <div className="overflow-hidden rounded-callout bg-well p-1">{children}</div>
+      {label && <h3 className="c-gl">{label}</h3>}
+      <div className="c-list">{children}</div>
     </section>
   );
 }

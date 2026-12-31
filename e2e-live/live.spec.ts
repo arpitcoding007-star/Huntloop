@@ -1350,10 +1350,10 @@ test("a plain list: sorted with no AI, downloaded, and put in a campaign in the 
   await page.goto(`/${slug}/sources`);
   await page.waitForLoadState("networkidle");
   const depth = page.locator("#depth");
-  await expect(depth).toContainText("Huntloop suggests “List only”");
-  await depth.getByLabel("Best few").check();
+  await expect(depth).toContainText("Huntloop suggests “The list”");
+  await depth.getByLabel("The best few").check();
   await depth.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(depth.getByText("Saved: Best few.", { exact: false })).toBeVisible();
+  await expect(depth.getByText("Saved: The best few.", { exact: false })).toBeVisible();
   const settings = async () => (await sql<{ settings: { engine?: { depth?: string } } }>(`select settings from organizations where id = $1`, [org]))[0]!.settings;
   expect((await settings()).engine?.depth).toBe("smart");
 

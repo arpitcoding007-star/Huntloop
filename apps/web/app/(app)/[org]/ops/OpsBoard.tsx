@@ -1,45 +1,18 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import {
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  EmptyState,
-  FormMessage,
-  Freshness,
-  List,
-  PageHeader,
-  ScrollRegion,
-  SectionLabel,
-  SegmentBar,
-  StackedColumns,
-  StatCard,
-  StatGrid,
-} from "@huntloop/ui";
-import { Activity, AlertTriangle, ChevronRight, RotateCcw, XCircle } from "lucide-react";
+import { Badge, Button, Card, CardBody, CardHeader, EmptyState, FormMessage, Freshness, Group, List, PageHeader } from "@huntloop/ui";
+import { Activity, AlertTriangle, Check, ChevronRight, RotateCcw, XCircle } from "lucide-react";
 import type { OpsSnapshot } from "../../../../lib/data/ops";
 import { cancelJobAction, retryJobAction } from "./actions";
 
 /**
  * What the engine is doing, and what it has given up on.
  *
- * ── Why the dead letters come first ──────────────────────────────────────
- *
- * The page is read under two circumstances: idle curiosity, and "nothing has
- * happened for two days". Only the second one matters, and in that case the
- * answer is almost always in this list. A dashboard that opens with throughput
- * charts and buries the failures below them is optimised for the reading that
- * does not need it.
- *
- * ── Why depth is reported as age ─────────────────────────────────────────
- *
- * A queue of four hundred that is thirty seconds old is healthy; a queue of
- * three that is six hours old is not. `0019`'s view computes the age precisely
- * so a screen does not have to infer health from a count, and this renders the
- * age with the count beside it rather than the other way round.
+ * Read when "nothing has happened for two days", so the answer to that comes
+ * first: whether the service runs at all, and what gave up. A queue's health
+ * is its age, not its length: four hundred that are thirty seconds old are
+ * fine, three that are six hours old are not.
  */
 export function OpsBoard({
   org,
@@ -62,137 +35,133 @@ export function OpsBoard({
     { ok: true; message?: string } | { ok: false; error: string } | null
   >(null);
 
-  const queued = snapshot.pressure?.queued ?? 0;
-  const running = snapshot.pressure?.running ?? 0;
-  const oldest = snapshot.health
-    .filter((row) => row.status === "queued" && row.oldestDueSeconds !== null)
-    .reduce<number | null>(
-      (worst, row) => (worst === null || row.oldestDueSeconds! > worst ? row.oldestDueSeconds! : worst),
-      null,
-    );
+  const [retrying, start] = useTransition();
+  const failed = snapshot.unreadable.includes("failures") ? null : snapshot.dead.length;
+  const groups = groupFailures(snapshot.dead);
+  /* One job at a time, as the database asks for it: each grants one more attempt. */
+  const retryAll = () =>
+    start(async () => {
+      let again = 0;
+      for (const job of snapshot.dead.slice(0, RETRY_AT_ONCE)) {
+        const res = await retryJobAction(org, job.id);
+        if (!res.ok) {
+          setResult({ ok: false, error: res.error });
+          return;
+        }
+        again++;
+      }
+      setResult({ ok: true, message: `${again} ${again === 1 ? "job is" : "jobs are"} trying again.` });
+    });
+  const week = snapshot.week;
+  const busiest = week ? Math.max(1, ...week.points.map((_, i) => week.succeeded[i]! + week.failed[i]!)) : 1;
 
   return (
-    <div className="hl-page space-y-section">
-      <PageHeader
-        title="Engine"
-        description={
-          <>
-            Every piece of work this product does is a job. This is what is
-            waiting, what is running, and what has been given up on, which is the
-            list that explains why something you expected has not happened.
-          </>
-        }
-      />
+    <div className="c-page">
+      <PageHeader title="Engine" description="The work Huntloop does in the background" />
 
-      {!live && (
-        <EmptyState
-          icon={Activity}
-          title="No engine to report on"
-          description="This deployment has no database connected, so there are no jobs to read. Nothing here is fabricated for the demo."
-        />
-      )}
+      {!live && <EmptyState icon={Activity} title="No engine to report on" description="This deployment has no database connected, so there are no jobs to read." />}
 
       {live && (
-        <>
-          {!engineRunning && (
-            /* The most important sentence on the page when it is true. Without
-               `CRON_SECRET` the tick endpoint refuses every caller, so work
-               queues and is never claimed — and every other panel here would
-               look like a backlog rather than like a stopped engine. */
-            <Card>
-              <CardBody>
-                <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" strokeWidth={1.75} />
-                  <div>
-                    <p className="text-ui font-medium text-fg">Nothing is running the queue</p>
-                    <p className="mt-1 max-w-[70ch] text-caption text-fg-muted">
-                      <code className="font-mono">CRON_SECRET</code> is not set on this deployment,
-                      so the tick endpoint refuses every request. Work is being queued and nothing is
-                      claiming it. Everything below is accurate and will stay frozen until that is
-                      set.
-                    </p>
-                  </div>
-                </div>
-              </CardBody>
-            </Card>
-          )}
+        <div className="flex flex-col gap-[26px]">
+          {result && <FormMessage result={result} />}
+          {/* The most important sentence on the page when it is true: without
+              it, everything else would read as a backlog. */}
+          <section className="c-card flex flex-wrap items-center gap-5">
+            <span aria-hidden className="c-gi !size-[52px] !rounded-[14px]" style={{ background: !engineRunning || failed ? "var(--hl-tile-6)" : "var(--hl-tile-4)" }}>
+              {!engineRunning || failed ? <AlertTriangle className="size-[30px]" strokeWidth={2} /> : <Check className="size-[30px]" strokeWidth={2.4} />}
+            </span>
+            <div className="min-w-0 flex-1 basis-60">
+              <h2 className="c-t3">
+                {!engineRunning ? "Nothing is doing the work." : failed === null ? "Failures couldn’t be read." : failed > 0 ? `${failed} ${failed === 1 ? "job" : "jobs"} gave up.` : "Everything is working."}
+              </h2>
+              <p className="c-body c-sec">
+                {!engineRunning
+                  ? "The background service isn’t switched on for this deployment. Work is waiting and stays waiting until it is."
+                  : failed
+                    ? groups.length === 1
+                      ? `All for the same reason, below.`
+                      : `For ${groups.length} different reasons, below.`
+                    : lastTickAt
+                      ? `It last ran ${describeAge(lastTickAt, now)}.`
+                      : "It hasn’t run yet."}
+              </p>
+            </div>
+            {canAdmin && Boolean(failed) && (
+              <Button variant="primary" disabled={retrying} onClick={retryAll}>
+                {retrying ? "Trying…" : failed! > RETRY_AT_ONCE ? `Try ${RETRY_AT_ONCE} again` : "Try again"}
+              </Button>
+            )}
+          </section>
 
           {snapshot.pauses.length > 0 && (
-            <Card>
-              <CardBody>
-                <p className="text-ui font-medium text-fg">Paused by an operator</p>
-                {snapshot.pauses.map((p) => (
-                  <p key={p.scope} className="mt-1 max-w-[70ch] text-caption text-fg-muted">
-                    {{ sends: "Sending email", ai: "AI work", providers: "Paid data lookups" }[p.scope]}: {p.reason}
-                  </p>
-                ))}
-              </CardBody>
-            </Card>
+            <Group title="Paused by an operator">
+              {snapshot.pauses.map((p) => (
+                <div key={p.scope} className="c-li">
+                  <i aria-hidden className="c-dot bg-dot-warm" />
+                  <span className="min-w-0 flex-1">{{ sends: "Sending email", ai: "AI work", providers: "Paid data lookups" }[p.scope]}</span>
+                  <span className="c-sec">{p.reason}</span>
+                </div>
+              ))}
+            </Group>
           )}
 
           {snapshot.unreadable.length > 0 && (
-            <Card>
-              <CardBody>
-                <p role="status" className="text-ui text-warning-text">
-                  Could not read: {snapshot.unreadable.join(", ")}. What is shown below for them is missing, not empty.
-                </p>
-              </CardBody>
-            </Card>
-          )}
-
-          <StatGrid>
-            <StatCard label="Queued" value={String(queued)} hint={describeBacklog(oldest)} />
-            <StatCard label="Running" value={String(running)} />
-            <StatCard
-              label="Given up on"
-              value={snapshot.unreadable.includes("failures") ? "Unknown" : String(snapshot.dead.length)}
-              tone={snapshot.dead.length > 0 ? "warning" : undefined}
-              hint={snapshot.unreadable.includes("failures") ? "could not be read" : snapshot.dead.length > 0 ? "listed below" : "nothing failed"}
-            />
-            <StatCard
-              label="Last tick"
-              value={lastTickAt ? describeAge(lastTickAt, now) : "never"}
-              hint={lastTickAt ? undefined : "the queue has never been drained"}
-            />
-          </StatGrid>
-
-          {snapshot.week && [...snapshot.week.succeeded, ...snapshot.week.failed].some((n) => n > 0) && (
-            <Card>
-              <CardHeader
-                title="Finished this week"
-                description={
-                  snapshot.week.capped
-                    ? "Every job that ended, by day. There were more than this screen reads, so only the newest days are drawn."
-                    : "Every job that ended in the last seven days, by day."
-                }
-              />
-              <StackedColumns
-                className="mt-4"
-                caption="Jobs that finished, by day"
-                points={snapshot.week.points}
-                series={[
-                  { key: "succeeded", label: "Done", tone: "won", values: snapshot.week.succeeded },
-                  { key: "failed", label: "Failed", tone: "failed", values: snapshot.week.failed },
-                ]}
-              />
-            </Card>
-          )}
-
-          <section>
-            <SectionLabel>Given up on</SectionLabel>
-            <p className="mt-2 max-w-[70ch] text-caption text-fg-muted">
-              These used every attempt they had. Nothing will retry them on its own; that is what
-              being here means. Retrying grants exactly one more attempt, not a fresh three.
+            <p role="status" className="c-sm text-warning-text">
+              Couldn’t read: {snapshot.unreadable.join(", ")}. What is shown for them is missing, not empty.
             </p>
+          )}
+
+          {week && [...week.succeeded, ...week.failed].some((n) => n > 0) && (
+            <Group
+              plain
+              title="Finished this week"
+              note={`${week.capped ? "More finished than this screen reads, so only the newest are counted. " : ""}${week.failed.some((n) => n > 0) ? `${week.failed.reduce((a, b) => a + b, 0)} of them failed.` : ""}` || undefined}
+            >
+              <div className="c-card">
+                <ol className="flex h-[150px] items-end gap-2.5">
+                  {week.points.map((p, i) => {
+                    /* Seven days and the start of an eighth: the seven whole ones. */
+                    if (i < week.points.length - 7) return null;
+                    const total = week.succeeded[i]! + week.failed[i]!;
+                    return (
+                      <li key={p.long} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5" title={`${p.long}: ${week.succeeded[i]} done, ${week.failed[i]} failed`}>
+                        <b className="c-sm hl-tabular">{total}</b>
+                        <i aria-hidden className="w-full max-w-14 rounded-[9px]" style={{ height: `${Math.max(2, (total / busiest) * 70)}%`, background: total ? "var(--hl-brand-vivid)" : "var(--hl-btn-neutral)" }} />
+                        <span className="c-xs c-sec">
+                          <span aria-hidden>{p.long.startsWith("Today") ? "Today" : p.long.slice(0, 3)}</span>
+                          <span className="sr-only">{p.long}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </Group>
+          )}
+
+          <Group title="By job" note="A long queue that is up to date is healthy. A short one that is hours behind is not.">
+            {byJob(snapshot.health).map((row) => {
+              const [gaveUp, waiting, running, done] = [row.counts.failed ?? 0, row.counts.queued ?? 0, row.counts.running ?? 0, row.counts.succeeded ?? 0];
+              const behind = waiting > 0 && (row.oldestDueSeconds ?? 0) >= 3600;
+              const said = [gaveUp && `${gaveUp} gave up`, running && `${running} running`, waiting && `${waiting} waiting${behind ? `, ${describeBacklog(row.oldestDueSeconds)}` : ""}`].filter(Boolean).join(", ");
+              return (
+                <div key={row.jobName} className="c-li !min-h-[52px]" title={`${row.jobName}: ${done} done`}>
+                  <i aria-hidden className={`c-dot ${gaveUp || behind ? "bg-dot-warm" : "bg-dot-good"}`} />
+                  <span className="min-w-0 flex-1">{jobWords(row.jobName)}</span>
+                  <span className="c-sec">{said || "Nothing waiting"}</span>
+                </div>
+              );
+            })}
+            {snapshot.health.length === 0 && <p className="c-li c-sec">No job has run here yet.</p>}
+          </Group>
+
+          {snapshot.dead.length > 0 && !snapshot.unreadable.includes("failures") && (
+          <section>
+            <h2 className="c-gl">What gave up</h2>
+            <p className="c-gf !pt-0">These used every attempt they had, so nothing tries them again on its own. Trying again gives each one more attempt.</p>
 
             <div className="mt-3 space-y-3">
-              {snapshot.unreadable.includes("failures") ? null : snapshot.dead.length === 0 ? (
-                <EmptyState
-                  icon={Activity}
-                  title="Nothing has failed"
-                  description="Every job this organisation has run either succeeded or is still being retried."
-                />
-              ) : (
+              {(
                 groupFailures(snapshot.dead).map((group) => (
                   <Card tone="item" key={group.key}>
                     <CardHeader
@@ -239,58 +208,13 @@ export function OpsBoard({
               )}
             </div>
           </section>
-
-          <section>
-            <SectionLabel>By job</SectionLabel>
-            <p className="mt-2 max-w-[70ch] text-caption text-fg-muted">
-              One row per kind of work and the state it is in. A large queue that is up to date is
-              healthy; a small one that is hours behind is not.
-            </p>
-
-            {snapshot.health.length === 0 ? (
-              <p className="mt-3 text-ui text-fg-secondary">This organisation has not run any jobs yet.</p>
-            ) : (
-              <Card flush className="mt-3">
-                <ScrollRegion label="Jobs by kind and state" className="px-card py-3">
-                  <table className="w-full min-w-[640px] text-ui">
-                    <thead>
-                      <tr className="text-left text-caption text-fg-muted">
-                        <th scope="col" className="py-2 pr-4 font-medium">Job</th>
-                        <th scope="col" className="w-[32%] py-2 pr-4 font-medium">How they stand</th>
-                        <th scope="col" className="py-2 pr-4 text-right font-medium">Done</th>
-                        <th scope="col" className="py-2 pr-4 text-right font-medium">Waiting</th>
-                        <th scope="col" className="py-2 pr-4 text-right font-medium">Running</th>
-                        <th scope="col" className="py-2 pr-4 text-right font-medium">Failed</th>
-                        <th scope="col" className="py-2 font-medium">Backlog</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {byJob(snapshot.health).map((row) => (
-                        <tr key={row.jobName}>
-                          <th scope="row" className="py-2 pr-4 text-left font-medium text-fg" title={row.jobName}>{jobWords(row.jobName)}</th>
-                          <td className="py-2 pr-4">
-                            <SegmentBar parts={JOB_STATES.map(([state, label, className]) => ({ label, className, value: row.counts[state] ?? 0 }))} />
-                          </td>
-                          {JOB_STATES.map(([state]) => (
-                            <td key={state} className={`hl-tabular py-2 pr-4 text-right ${row.counts[state] ? "text-fg" : "text-fg-muted"}`}>{row.counts[state] ?? 0}</td>
-                          ))}
-                          <td className="py-2 whitespace-nowrap text-fg-secondary">{describeBacklog(row.oldestDueSeconds)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </ScrollRegion>
-              </Card>
-            )}
-          </section>
+          )}
 
           {/* Providers, last 24 hours (0019 provider_health). A failure rate is
               over calls actually made — cache hits and refusals are not
               provider failures. */}
           <section aria-labelledby="providers-heading" className="space-y-3">
-            <SectionLabel>
-              <span id="providers-heading">Data providers · last 24 hours</span>
-            </SectionLabel>
+            <h2 className="c-gl"><span id="providers-heading">Data providers, last 24 hours</span></h2>
             {snapshot.providers.length === 0 ? (
               <p className="text-ui text-fg-muted">No provider was called in the last 24 hours.</p>
             ) : (
@@ -329,9 +253,7 @@ export function OpsBoard({
               number is counted is in `lib/ops/provider-scorecard.ts`. */}
           {!snapshot.unreadable.includes("scorecard") && (
             <section aria-labelledby="scorecard-heading" className="space-y-3" data-testid="provider-scorecard">
-              <SectionLabel>
-                <span id="scorecard-heading">Provider scorecard · last 30 days</span>
-              </SectionLabel>
+              <h2 className="c-gl"><span id="scorecard-heading">Provider scorecard, last 30 days</span></h2>
               {snapshot.scorecard.length === 0 ? (
                 <p className="text-ui text-fg-muted">No provider was used in the last 30 days.</p>
               ) : (
@@ -378,9 +300,7 @@ export function OpsBoard({
               above, under web.render. */}
           {snapshot.webReading && !snapshot.unreadable.includes("web reading") && (
             <section aria-labelledby="web-reading-heading" className="space-y-3" data-testid="web-reading">
-              <SectionLabel>
-                <span id="web-reading-heading">Web reading</span>
-              </SectionLabel>
+              <h2 className="c-gl"><span id="web-reading-heading">Web reading</span></h2>
               <p className="text-ui text-fg-muted">
                 <span className="hl-tabular">{snapshot.webReading.rendered}</span> source
                 {snapshot.webReading.rendered === 1 ? " is" : "s are"} read with page rendering ·{" "}
@@ -410,8 +330,7 @@ export function OpsBoard({
             </section>
           )}
 
-          {result && <FormMessage result={result} />}
-        </>
+        </div>
       )}
     </div>
   );
@@ -462,13 +381,8 @@ function RetryButton({
   );
 }
 
-/** The states a job can be in, in the order the bar draws them and the columns name them. */
-const JOB_STATES = [
-  ["succeeded", "Done", "bg-success"],
-  ["queued", "Waiting", "bg-brand-vivid"],
-  ["running", "Running", "bg-warning"],
-  ["failed", "Failed", "bg-danger"],
-] as const;
+/** How many "Try again" retries in one press. */
+const RETRY_AT_ONCE = 20;
 
 /** "scan_source" as words. The stored name stays on hover, for the logs. */
 function jobWords(name: string): string {

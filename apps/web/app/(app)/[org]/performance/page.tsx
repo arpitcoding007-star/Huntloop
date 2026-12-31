@@ -112,15 +112,14 @@ export default async function PerformancePage({ params, searchParams }: { params
       <PageHeader
         title="Performance"
         description={[scope === "mine" && "The companies you own", !SHORT.some((x) => x.period === period) && PERIOD_LABEL[period]].filter(Boolean).join(", ") || undefined}
-        className="mb-6"
         views={[
           ...(["everyone", "mine"] as const).map((value) => ({ label: value === "mine" ? "Only mine" : "Everyone’s", href: here({ scope: value }), current: value === scope })),
           ...(["month", "last-month"] as const).map((value, i) => ({ label: PERIOD_LABEL[value], href: here({ period: value }), current: value === period, separated: i === 0 })),
         ]}
       />
-      <div className="mb-[18px] flex flex-wrap items-center gap-3">
+      <div className="c-toolrow mb-[18px] flex flex-wrap items-center gap-3">
         <SegmentedNav label="Period" linkComponent={Link} items={SHORT.map((s) => ({ href: here({ period: s.period }), label: s.label, current: s.period === period }))} />
-        <span className="ml-auto" />
+        <span className="ml-auto max-lg:hidden" />
         <ShareReport
           org={chrome.orgName}
           period={PERIOD_LABEL[period]}

@@ -112,18 +112,19 @@ describe("buildNav", () => {
       [
         "settings",
         [
-          "Overview /acme/settings/overview",
-          "General /acme/settings",
           "You /acme/settings/you",
+          "Team /acme/team",
+          "Who buys it /acme/settings/icp [AI]",
+          "Mailboxes /acme/settings/mailboxes",
+          "Usage and spend /acme/settings/usage",
+          "Engine /acme/ops",
+          "General /acme/settings",
           "Your data & visibility /acme/settings/visibility",
           "Projects /acme/settings/projects",
-          "Team /acme/team",
-          "Usage & activity /acme/settings/usage",
+          "Overview /acme/settings/overview",
           "What you sell /acme/settings/product",
-          "Who buys it /acme/settings/icp [AI]",
           "Scoring /acme/settings/scoring",
           "Searches & sources /acme/sources",
-          "Mailboxes & domains /acme/settings/mailboxes",
           "Sending rules /acme/settings/sending",
           "What it can do /acme/assistant/settings",
           "Business knowledge /acme/assistant/knowledge",
@@ -131,7 +132,6 @@ describe("buildNav", () => {
           "Integrations /acme/settings/integrations",
           "Connected assistants /acme/settings/assistants",
           "Data & privacy /acme/settings/privacy",
-          "Engine /acme/ops",
           "AI spend /acme/analytics",
         ],
       ],
@@ -161,12 +161,13 @@ describe("buildNav", () => {
     const { footerSections } = buildNav({ org: "acme", flags: { exchange: false }, needsYou: 0, holds: null });
     const settings = footerSections.find((s) => s.id === "settings")!;
     const group = (end: string) => settings.items.find((i) => i.href.endsWith(end))?.group;
-    expect(group("/settings/mailboxes")).toBe("Outbound");
+    expect(group("/settings/mailboxes")).toBeUndefined();
+    expect(group("/settings/sending")).toBe("Outbound");
     expect(group("/settings/product")).toBe("Your market");
     expect(group("/sources")).toBe("Your market");
     expect(group("/assistant/knowledge")).toBe("Assistant");
-    expect(group("/settings/integrations")).toBe("Data");
-    expect(group("/ops")).toBe("Admin");
+    expect(group("/settings/integrations")).toBe("Data and cost");
+    expect(group("/ops")).toBeUndefined();
   });
 
   it("leaves the Exchange out entirely while its flag is off", () => {
@@ -213,7 +214,7 @@ describe("trailFor (the location trail, PLAN.md §5.3)", () => {
   });
 
   it("links a parent that is not a prefix of its child, and ignores a lit section that does not hold the page", () => {
-    expect(show("/acme/settings/activity")).toEqual(["Settings", "Usage & activity /acme/settings/usage", "Activity log /acme/settings/activity"]);
+    expect(show("/acme/settings/activity")).toEqual(["Settings", "Usage and spend /acme/settings/usage", "Activity log /acme/settings/activity"]);
     expect(show("/acme/settings/activity", "learn")?.[0]).toBe("Settings");
     expect(show("/acme/opportunities", "settings")?.[0]).toBe("Opportunities");
   });

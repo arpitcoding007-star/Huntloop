@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getDb } from "../../../lib/data/source";
-import { BrandLink } from "../../BrandLink";
+import Link from "next/link";
+import { BrandMark } from "@huntloop/ui";
 import { AcceptInvite } from "./AcceptInvite";
 
 /**
@@ -35,7 +36,7 @@ export default async function InvitePage({
   if (!db) {
     return (
       <Shell title="No database connected">
-        <p className="text-ui text-fg-secondary">
+        <p className="c-body c-sec">
           This deployment is running on demo data, so there are no
           organisations to join. Connect Supabase and run the migrations
           first. See docs/developer/setup.md.
@@ -58,7 +59,7 @@ export default async function InvitePage({
 
   return (
     <Shell title="You have been invited">
-      <p className="text-ui text-fg-secondary">
+      <p className="c-body c-sec">
         You are signed in as{" "}
         <span className="font-medium text-fg">{data.user.email}</span>. An
         invitation can only be accepted by the address it was sent to. If that
@@ -83,16 +84,15 @@ export default async function InvitePage({
 
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-6 py-12">
-      <div className="w-full max-w-[420px]">
-        {/* The real mark — never a letter standing in for it (logo board). */}
-        <div className="mb-8 flex justify-center">
-          <BrandLink href="/" size="lg" />
-        </div>
-        <h1 className="hl-title text-fg">{title}</h1>
-        <div className="mt-4 space-y-4">{children}</div>
+    <main className="c-full">
+      <div className="c-narrow">
+        <Link href="/" aria-label="Huntloop home" className="hl-focusable rounded-full">
+          <BrandMark className="size-16 text-fg" />
+        </Link>
+        <h1 className="c-t1">{title}</h1>
+        <div className="flex flex-col gap-4">{children}</div>
       </div>
-    </div>
+    </main>
   );
 }
 

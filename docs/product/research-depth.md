@@ -13,8 +13,8 @@ that number.
 
 | Depth | Read by AI each day, unasked | For |
 |---|---|---|
-| List only | 0 | A long, simple list |
-| Best few | 10 | A profile that asks about needs or events |
+| The list | 0 | A long, simple list |
+| The best few | 10 | A profile that asks about needs or events |
 | In depth | 40 | A short list of large accounts |
 
 Every depth finds companies, removes duplicates, checks the not-a-fit list and

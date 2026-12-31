@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ChartLine, Check, Compass, Globe, PenLine, Search, Store, Upload, UserSearch, type LucideIcon } from "lucide-react";
+import { ChartLine, Compass, Globe, PenLine, Search, Store, Upload, UserSearch, type LucideIcon } from "lucide-react";
 import { Button } from "@huntloop/ui";
 import { OBJECTIVE_OPTIONS, type Objective } from "../../../../lib/onboarding/steps";
 import { saveObjectivesAction } from "../actions";
@@ -21,7 +21,7 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 /**
- * "What do you want to do?" (screens 07–08). Multi-select cards; any number,
+ * "What do you want to do?" (screens 07–08). Any number of rows; any number,
  * or none. The answer orders Home and the Onboarding Hub and never hides a
  * feature, which the caption says so nobody picks defensively.
  */
@@ -64,36 +64,22 @@ export function ObjectivesStep({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-[22px]">
       <fieldset>
         <legend className="sr-only">What do you want Huntloop to help with?</legend>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {options.map((o) => {
-            const on = picked.includes(o.value);
+        <div className="c-list">
+          {options.map((o, i) => {
             const Icon = ICONS[o.icon] ?? Compass;
             return (
-              <label
-                key={o.value}
-                className={[
-                  "hl-focusable-within relative flex cursor-pointer flex-col gap-1 rounded-lg border p-4 transition-colors duration-(--hl-duration-fast)",
-                  on ? "border-brand-border bg-brand-surface" : "border-line bg-surface hover:bg-hover",
-                ].join(" ")}
-              >
-                <input type="checkbox" checked={on} onChange={() => toggle(o.value)} className="sr-only" />
-                <span className="flex items-center justify-between">
-                  <Icon aria-hidden className={["size-5", on ? "text-brand-text" : "text-fg-muted"].join(" ")} />
-                  <span
-                    aria-hidden
-                    className={[
-                      "flex size-5 items-center justify-center rounded border",
-                      on ? "border-brand bg-brand text-brand-ink" : "border-line-control",
-                    ].join(" ")}
-                  >
-                    {on && <Check className="size-3.5" />}
-                  </span>
+              <label key={o.value} className="c-li c-li-hover !min-h-[72px] cursor-pointer">
+                <span aria-hidden className="c-gi" style={{ background: `var(--hl-tile-${(i % 7) + 1})` }}>
+                  <Icon className="size-[18px]" strokeWidth={2} />
                 </span>
-                <span className={["mt-1 text-ui font-medium", on ? "text-brand-text" : "text-fg"].join(" ")}>{o.label}</span>
-                <span className="text-caption leading-normal text-fg-muted">{o.description}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{o.label}</span>
+                  <span className="c-sm c-sec block">{o.description}</span>
+                </span>
+                <input type="checkbox" checked={picked.includes(o.value)} onChange={() => toggle(o.value)} />
               </label>
             );
           })}
@@ -110,24 +96,18 @@ export function ObjectivesStep({
       )}
 
       {error && (
-        <p role="alert" className="text-ui text-danger">
+        <p role="alert" className="c-body text-danger-text">
           {error}
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-4">
-        <Button variant="primary" size="lg" disabled={pending || picked.length === 0} onClick={() => submit(picked)}>
+      <div className="flex flex-col items-center gap-2">
+        <Button variant="primary" size="lg" disabled={pending || picked.length === 0} onClick={() => submit(picked)} className="w-[min(440px,100%)]">
           {pending ? "Opening your workspace…" : "Open my workspace"}
         </Button>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => submit([])}
-          className="hl-focusable rounded-sm text-ui text-fg-muted underline underline-offset-2 hover:text-fg"
-        >
+        <Button variant="ghost" disabled={pending} onClick={() => submit([])} className="text-brand-text hover:text-brand-text">
           Skip for now
-        </button>
-        {picked.length > 0 && <span className="text-caption text-fg-muted">{picked.length} picked</span>}
+        </Button>
       </div>
     </div>
   );

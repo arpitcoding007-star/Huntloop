@@ -15,6 +15,7 @@ import {
   MessagesSquare,
   Plus,
   Radar,
+  Rss,
   Swords,
   Upload,
   UserPlus,
@@ -38,18 +39,22 @@ interface CreateVerb {
 }
 
 const VERBS: readonly CreateVerb[] = [
+  { label: "New hunt", icon: Radar, path: "/dashboard?hunt=1", section: "home", gate: "write" },
   { label: "Research a company", icon: Globe, path: "/analyze", section: "companies", gate: "write" },
-  { label: "Add a company", icon: Building2, path: "/companies?new=1", section: "companies", gate: "write" },
   { label: "Import a list", icon: Upload, path: "/imports", section: "companies", gate: "write" },
-  { label: "Add a source", icon: Radar, path: "/sources?new=1", section: "settings", gate: "write" },
+  { label: "New request", icon: MessageSquarePlus, path: "/exchange/new", section: "exchange", gate: "exchange" },
+  { label: "Add a company", icon: Building2, path: "/companies?new=1", section: "companies", gate: "write" },
+  { label: "Add a source", icon: Rss, path: "/sources?new=1", section: "settings", gate: "write" },
   { label: "Add a competitor", icon: Swords, path: "/competitors?new=1", section: "learn", gate: "write" },
-  { label: "New Exchange request", icon: MessageSquarePlus, path: "/exchange/new", section: "exchange", gate: "exchange" },
   { label: "Invite a teammate", icon: UserPlus, path: "/team?invite=1", section: "settings", gate: "admin" },
   { label: "New AI Assistant chat", icon: MessagesSquare, path: "/assistant", section: "settings", gate: "write" },
 ];
 
+/** What people come to + for; the rest sits under a line of its own. */
+const FIRST_VERBS: ReadonlySet<string> = new Set(["New hunt", "Research a company", "Import a list", "New request"]);
+
 /**
- * The Create verbs this person may use, the current section's first. Shared
+ * The Create verbs this person may use. Shared
  * by the Create menu and the command bar's Create group. None for viewers
  * or in demo mode.
  */
@@ -62,7 +67,8 @@ export function createVerbs(
   if (access.demo || !access.write) return [];
   const allowed = VERBS.filter((v) => (v.gate === "admin" ? access.admin : v.gate === "exchange" ? exchange : access.write));
   const mine = (v: CreateVerb) => v.section === section;
-  return [...allowed.filter(mine), ...allowed.filter((v) => !mine(v))].map((v) => ({
+  /* The same order everywhere, so a verb is where it was last time. */
+  return allowed.map((v) => ({
     label: v.label,
     icon: v.icon,
     href: `/${org}${v.path}`,
@@ -72,7 +78,7 @@ export function createVerbs(
 
 /**
  * Create (§5.5): every "make a new …" verb in one place, two or three clicks
- * nearer than its page. The current section's verbs come first. Absent, not
+ * nearer than its page. Absent, not
  * greyed out, for viewers and in demo mode: a menu of things you may not do
  * is a menu of refusals. Each item opens the page's own form; no new modals.
  */
@@ -81,11 +87,14 @@ export function CreateMenu({
   access,
   section,
   exchange,
+  onHunt,
 }: {
   org: string;
   access: ShellAccess;
   section: SectionId | undefined;
   exchange: boolean;
+  /** Opens the New hunt sheet where the person already is. */
+  onHunt: () => void;
 }) {
   const verbs = createVerbs(org, access, section, exchange);
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -102,12 +111,11 @@ export function CreateMenu({
     return () => window.removeEventListener("keydown", onKey);
   }, [verbs.length]);
   if (verbs.length === 0) return null;
-  const here = verbs.filter((v) => v.here).length;
   const items: MenuItem[] = verbs.map((v, i) => ({
     label: v.label,
     icon: v.icon,
-    href: v.href,
-    separated: here > 0 && i === here,
+    ...(v.href.includes("?hunt=1") ? { onSelect: onHunt } : { href: v.href }),
+    separated: i > 0 && FIRST_VERBS.has(verbs[i - 1]!.label) && !FIRST_VERBS.has(v.label),
   }));
 
   return (

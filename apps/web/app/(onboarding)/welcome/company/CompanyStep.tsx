@@ -222,7 +222,7 @@ export function CompanyStep({
 
     return (
       <>
-        <h1 className="hl-title text-fg">
+        <h1 className="c-ask">
           {forClient ? "What does your client sell?" : "What does your company sell?"}
         </h1>
         <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
@@ -361,7 +361,7 @@ export function CompanyStep({
   if (phase === "researching") {
     return (
       <>
-        <h1 className="hl-title text-fg">
+        <h1 className="c-ask">
           Reading {url || "your website"}…
         </h1>
         <p className="mt-1.5 text-body text-fg-muted">
@@ -377,7 +377,7 @@ export function CompanyStep({
 
   return (
     <>
-      <h1 className="hl-title text-fg">
+      <h1 className="c-ask">
         Here&rsquo;s what we understood
       </h1>
       <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">

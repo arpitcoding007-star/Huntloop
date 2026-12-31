@@ -36,7 +36,7 @@ export function CardBone({
   return (
     <div
       aria-hidden
-      className={`min-w-0 rounded-lg border border-line-subtle bg-surface shadow-card ${className}`}
+      className={`min-w-0 c-list shadow-card ${className}`}
     >
       {children}
     </div>

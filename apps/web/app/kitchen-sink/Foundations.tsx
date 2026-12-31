@@ -174,7 +174,7 @@ export function Foundations() {
       {/* Jump list and theme — the gallery is reviewed in both themes. */}
       <nav
         aria-label="Gallery sections"
-        className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-line-subtle bg-surface px-card py-3 shadow-card"
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 c-list px-card py-3 shadow-card"
       >
         <span className="hl-label">Sections</span>
         {SECTIONS.map(([id, label]) => (
@@ -321,7 +321,7 @@ export function Foundations() {
                 <Button size={size} variant="secondary" icon={Search} aria-label={`Search, ${size}`} />
               </div>
             ))}
-            <div className="flex flex-wrap items-center gap-2 border-t border-line-subtle pt-4">
+            <div className="flex flex-wrap items-center gap-2 pt-2">
               <span className="w-8 font-mono text-caption text-fg-muted">state</span>
               <Button variant="primary" disabled>
                 Disabled
@@ -410,7 +410,7 @@ export function Foundations() {
               </Field>
               <Field label="Notes">{(a) => <Textarea {...a} rows={3} placeholder="One per line" />}</Field>
             </div>
-            <div className="flex flex-wrap items-center gap-2 border-t border-line-subtle pt-4">
+            <div className="flex flex-wrap items-center gap-2 pt-2">
               <Select aria-label="Compact status" className="mt-0 h-9 w-[140px] text-ui" defaultValue="open">
                 <option value="open">open</option>
                 <option value="closed">closed</option>
@@ -424,7 +424,7 @@ export function Foundations() {
             {/* Checkbox. No class: one rule in tokens.css paints every native
                 checkbox (20px, 6px radius, hairline when empty, brand fill and a
                 white tick when ticked), and the markup stays a plain input. */}
-            <div className="space-y-3 border-t border-line-subtle pt-4">
+            <div className="space-y-3 pt-2">
               <p className="hl-label">Checkbox</p>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <CheckboxDemo label="Unchecked" />

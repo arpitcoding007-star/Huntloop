@@ -16,7 +16,10 @@ import { DemoFigures } from "../DemoFigures";
 import { AssistantChat } from "./AssistantChat";
 import { WhatItCanSee } from "./WhatItCanSee";
 import { routeMetadata } from "../../../../lib/navigation/registry";
-import { PageHeader } from "@huntloop/ui";
+import { ChevronLeft, SquarePen } from "lucide-react";
+import { Button } from "@huntloop/ui";
+import { LoopArt } from "../../../_components/loop/LoopArt";
+import { sinceFor } from "../../../../lib/needs-you/headline";
 
 /**
  * Ask Huntloop — the workspace assistant. COMMAND.md §9.5, §16.3-G (P4).
@@ -56,66 +59,47 @@ export default async function AssistantPage({
   ]);
   const db = await getDb();
   const userId = db ? ((await db.auth.getUser()).data.user?.id ?? null) : null;
+  const now = new Date();
   /* A focus is worth offering only when there is more than one thing to focus on. */
   const focusable = source === "live" && products.length > 1 ? products.map((p) => ({ id: p.id, name: p.name })) : [];
 
   return (
-    <div className="hl-page max-w-[1120px]">
-      <PageHeader
-        title="Conversations"
-        description={<>Questions about your pipeline, answered from your own workspace. Every answer shows what it rests on</>}
-      />
-
-      {source !== "live" && (
-        <div className="mt-section">
-          <DemoFigures what="There is no workspace data to answer from on this deployment." />
+    <div className="c-split" data-open={Boolean(c)}>
+      <section className="c-pane" aria-label="Your conversations">
+        <h1 className="c-t1 px-3 pb-1">Conversations</h1>
+        <p className="c-sm c-sec px-3 pb-3.5">Answers from your workspace only</p>
+        <div className="px-1.5 pb-3">
+          <Button icon={SquarePen} href={`/${org}/assistant?c=new`} linkComponent={Link}>
+            New chat
+          </Button>
         </div>
-      )}
+        <nav aria-label="Your conversations" className="c-plain">
+          {conversations.map((x) => (
+            <Link key={x.id} href={`/${org}/assistant?c=${x.id}`} aria-current={selected?.id === x.id ? "page" : undefined} className="c-li hl-focusable">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{x.title}</span>
+                <span className="c-sm c-sec block truncate">{[x.productName, x.lastMessageAt ? (sinceFor(x.lastMessageAt, now) ?? "Just now") : "No answers yet"].filter(Boolean).join(", ")}</span>
+              </span>
+            </Link>
+          ))}
+          {conversations.length === 0 && <p className="c-body c-sec px-3 py-2">Your first question starts one.</p>}
+        </nav>
+        <div className="px-3 pt-6">
+          <WhatItCanSee org={org} visibility={visibility} focus={selected?.productName ?? null} />
+        </div>
+      </section>
 
-      {/* Phones: conversations, the chat, then what it can see. From lg the
-          list and the panel share the left column beside the chat. */}
-      <div className="mt-section grid gap-stack @4xl:grid-cols-[240px_minmax(0,1fr)] @4xl:grid-rows-[auto_1fr]">
-        <aside className="min-w-0 @4xl:col-start-1 @4xl:row-start-1">
-          <nav aria-label="Your conversations" className="space-y-1">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-caption font-semibold text-fg-muted">Conversations</h2>
-              <Link
-                href={`/${org}/assistant?c=new`}
-                className="hl-focusable hl-hit rounded-sm text-caption text-brand-text underline-offset-2 hover:underline"
-              >
-                New
-              </Link>
+      <section aria-label={selected?.title ?? "New chat"} className="c-pane2 !flex !flex-col max-lg:[.c-split[data-open=false]_&]:!hidden !overflow-hidden !pt-20 !pb-3 max-lg:h-[100dvh] max-lg:!px-0 max-lg:!pt-3">
+        <div className="flex min-h-0 w-full flex-1 flex-col">
+          <Link href={`/${org}/assistant`} className="hl-focusable ml-2 inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-control pr-3 pl-1.5 text-ui font-semibold text-brand-text lg:hidden">
+            <ChevronLeft aria-hidden className="size-[22px]" strokeWidth={2.2} />
+            Conversations
+          </Link>
+          {source !== "live" && (
+            <div className="px-[18px] pb-3">
+              <DemoFigures what="There is no workspace data to answer from on this deployment." />
             </div>
-            {conversations.length === 0 ? (
-              <p className="text-caption text-fg-muted">Your first question starts one.</p>
-            ) : (
-              <ul className="max-h-[320px] space-y-0.5 overflow-y-auto @4xl:max-h-[480px]">
-                {conversations.map((x) => (
-                  <li key={x.id}>
-                    <Link
-                      href={`/${org}/assistant?c=${x.id}`}
-                      aria-current={selected?.id === x.id ? "page" : undefined}
-                      className={[
-                        "hl-focusable block rounded-md px-2 py-1.5 text-ui transition-colors duration-(--hl-duration-fast)",
-                        selected?.id === x.id
-                          ? "bg-brand-surface text-brand-text"
-                          : "text-fg-secondary hover:bg-hover hover:text-fg",
-                      ].join(" ")}
-                    >
-                      <span className="block truncate">{x.title}</span>
-                      <span className="block truncate text-micro text-fg-muted">
-                        {x.productName ? `${x.productName} · ` : ""}
-                        {x.lastMessageAt ? x.lastMessageAt.slice(0, 10) : "No answers yet"}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </nav>
-        </aside>
-
-        <div className="min-w-0 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1">
+          )}
           {history.length > 0 && <QuestionCard org={org} questionKey={questionKey} />}
           <AssistantChat
             /* A new mount per conversation, so switching never shows one
@@ -133,13 +117,16 @@ export default async function AssistantPage({
             canWrite={canWrite(viewer)}
             aiConfigured={isAiConfigured()}
             initialQuestion={initialQuestion}
+            hero={
+              <div className="flex flex-1 flex-col items-center justify-center gap-2.5 text-center">
+                <LoopArt size={112} />
+                <h2 className="c-t2">What would help?</h2>
+                <p className="c-body c-sec max-w-[38ch]">Ask about your pipeline, your results or what to do next. Every answer shows what it rests on, and says when your records don’t cover it.</p>
+              </div>
+            }
           />
         </div>
-
-        <div className="min-w-0 @4xl:col-start-1 @4xl:row-start-2">
-          <WhatItCanSee org={org} visibility={visibility} focus={selected?.productName ?? null} />
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

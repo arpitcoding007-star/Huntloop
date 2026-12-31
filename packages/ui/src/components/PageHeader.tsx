@@ -52,11 +52,11 @@ export function PageHeader({ title, badges, description, meta, align = "end", ac
   const tabs = row && row.length > 1 ? { label: pages!.label, items: row } : undefined;
   const Link = linkComponent ?? Anchor;
   return (
-    <header className={cn("min-h-14", className)}>
+    <header className={cn("min-h-14 max-lg:min-h-[52px]", className)}>
       {/* The page above, for a record. Beside the tools, so the title under it
           has the whole width of a phone. */}
       {back && (
-        <div className="flex items-center pr-(--hl-tools-w,0px) max-lg:min-h-11">
+        <div data-way-back="" className={cn("flex items-center max-lg:min-h-11 lg:pr-(--hl-tools-w,0px)", back.phoneOnly && "lg:hidden")}>
           <Link href={back.href} className="hl-focusable hl-hit -ml-1.5 inline-flex min-w-0 items-center gap-0.5 rounded-control pr-2 text-body font-medium text-brand-text hover:underline lg:mb-1">
             <ChevronLeft aria-hidden className="size-[22px] shrink-0" strokeWidth={2.2} />
             <span className="truncate">{back.label}</span>
@@ -67,13 +67,13 @@ export function PageHeader({ title, badges, description, meta, align = "end", ac
         <div className="min-w-0 flex-1 basis-80">
           {/* Only the title's own line makes room for the tools; what is under
               it is under them too. */}
-          <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", back ? "lg:pr-(--hl-tools-w,0px)" : "pr-(--hl-tools-w,0px)")}>
+          <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", back && !back.phoneOnly ? "" : back ? "lg:pr-(--hl-tools-w,0px)" : "pr-(--hl-tools-w,0px)")}>
             <h1 className="hl-heading text-fg">{title}</h1>
             <TitleMenu views={views} />
             {badges}
           </div>
           {meta && <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui text-fg-muted">{meta}</div>}
-          {description && <p className="c-body mt-1 max-w-[70ch] text-pretty text-fg-muted">{description}</p>}
+          {description && <p className={cn("c-body mt-1 max-w-[70ch] text-pretty text-fg-muted", !back && "max-lg:pr-(--hl-tools-w,0px)")}>{description}</p>}
         </div>
         {/* With tabs, the page's buttons share their line; without, the title's. */}
         {!tabs && actions && <Actions>{actions}</Actions>}

@@ -20,7 +20,8 @@ const AsyncFunction = Object.getPrototypeOf(async () => undefined).constructor;
 
 const rows = await Promise.all(pairs.map(async (pair) => {
   const [spec, code] = pair.split("~");
-  const [mock, rest] = spec.split("=");
+  const mock = spec.slice(0, spec.indexOf("="));
+  const rest = spec.slice(spec.indexOf("=") + 1);
   const [route, ...flags] = rest.split("@");
   const phone = flags.includes("phone");
   const theme = flags.includes("dark") ? "dark" : "light";
@@ -35,7 +36,7 @@ const rows = await Promise.all(pairs.map(async (pair) => {
   await page.goto(base + (route.startsWith("/") ? route : `/${who === "starter" ? w.empty : w.slug}/${route.replace(":opp", w.ids.opportunity).replace(":company", w.ids.company)}`));
   await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => undefined);
   await page.waitForFunction(() => !document.querySelector("[aria-busy=true]"), null, { timeout: 15_000 }).catch(() => undefined);
-  if (code) await new AsyncFunction("page", "w", code)(page, w);
+  if (code) await new AsyncFunction("page", "w", code)(page, w).catch((e) => console.log(mock, "could not press:", e.message.slice(0, 200)));
   await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
   const file = `visual-shots/pairs/${mock}.png`;
   await page.screenshot({ path: file });

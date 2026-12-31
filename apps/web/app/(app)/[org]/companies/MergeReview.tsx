@@ -44,7 +44,7 @@ export function MergeReview({
     });
 
   return (
-    <div className="px-gutter pt-section">
+    <div className="mt-[26px]">
       <Card>
         <CardHeader
           title="Possible duplicates"
@@ -62,10 +62,10 @@ export function MergeReview({
               <li key={c.id} className="flex flex-col gap-3 py-4 @3xl:flex-row @3xl:items-center @3xl:justify-between">
                 <div className="min-w-0">
                   <p className="font-medium">
-                    {c.a.name} <span className="text-[var(--text-muted)]">({c.a.domain})</span> and {c.b.name}{" "}
-                    <span className="text-[var(--text-muted)]">({c.b.domain})</span>
+                    {c.a.name} <span className="text-[var(--hl-text-muted)]">({c.a.domain})</span> and {c.b.name}{" "}
+                    <span className="text-[var(--hl-text-muted)]">({c.b.domain})</span>
                   </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--hl-text-muted)]">
                     {MATCH_REASONS[c.matchedOn] ?? c.matchedOn}
                     <Badge variant="neutral">{c.confidence} confidence</Badge>
                   </p>

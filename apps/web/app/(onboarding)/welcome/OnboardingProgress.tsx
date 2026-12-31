@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { VISIBLE_STEPS } from "../../../lib/onboarding/steps";
 
 /** Per-tab memory of the furthest step reached, keyed by workspace. */
@@ -30,7 +29,7 @@ const FURTHEST_KEY = (org: string) => `huntloop.onboarding.furthest.${org}`;
  * that memory, going back to "You" turned every later step into plain text and
  * the only way forward was to answer everything again.
  *
- * ── "Open workspace" ─────────────────────────────────────────────────────
+ * ── "Finish later" ───────────────────────────────────────────────────────
  *
  * Available on every step once the workspace exists. The workspace does not
  * require a finished setup — its layout shows what is missing and what that
@@ -96,101 +95,66 @@ export function OnboardingProgress() {
       ? VISIBLE_STEPS[current - 1]
       : null;
 
-  if (fork) return null;
+  /* The redesign's two screens: which of the two. Each has its own words, so these are only dots. */
+  if (fork) {
+    if (pathname === "/welcome/start") return null;
+    const at = pathname === "/welcome" ? 1 : 2;
+    return (
+      <div role="img" aria-label={`Step ${at} of 2`} className="absolute top-7 left-1/2 flex -translate-x-1/2 gap-2">
+        {[1, 2].map((n) => (
+          <i key={n} className={`size-2 rounded-full ${n <= at ? "bg-brand-vivid" : "bg-(--hl-btn-neutral-hover)"}`} />
+        ))}
+      </div>
+    );
+  }
 
   return (
-    <nav aria-label="Setup progress">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-2">
+    <nav aria-label="Setup progress" className="absolute top-3 left-1/2 w-max max-w-[calc(100vw-160px)] -translate-x-1/2">
+      <ol className="flex items-center justify-center">
         {VISIBLE_STEPS.map((step, i) => {
           const done = beyond || i < current;
           const active = !beyond && i === current;
-          /* A later step this tab has already reached: navigable, but not
-             drawn as done — being there once is not the same as finishing it. */
+          /* A later step this tab has already reached: a link, but not drawn
+             as done, because being there once is not finishing it. */
           const reachable = done || (!active && i <= furthest);
-
           const dot = (
-            <span
-              className={[
-                "flex size-5 shrink-0 items-center justify-center rounded-sm border text-micro font-semibold",
-                done && "border-brand-border bg-brand-surface text-brand-text",
-                active && "border-brand bg-brand text-brand-ink",
-                !done && !active && "border-line bg-surface text-fg-muted",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              {done ? <Check className="size-3" strokeWidth={2.5} /> : i + 1}
-            </span>
+            <>
+              <i aria-hidden className={`size-2 rounded-full ${done || active ? "bg-brand-vivid" : "bg-(--hl-btn-neutral-hover)"}`} />
+              <span className="sr-only">
+                {step.label}
+                {done ? ", done" : ""}
+              </span>
+            </>
           );
-
-          const label = (
-            <span
-              className={[
-                "text-ui whitespace-nowrap",
-                active ? "font-medium text-fg" : "text-fg-muted",
-              ].join(" ")}
-            >
-              {step.label}
-            </span>
-          );
-
-          /* Every step carries the org, the first one included. Without it
-             `/welcome` reads a returning user as somebody who has already
-             answered and forwards them on — so "You" was a link that could
-             never be reached. With it, the page treats the visit as going back
-             to edit. */
-          const href = hrefFor(step.href, org);
-
           return (
-            <li key={step.step} className="flex items-center gap-2">
+            <li key={step.step}>
+              {/* Every step carries the org, the first one included: without it
+                  `/welcome` reads a returning person as one who has answered. */}
               {reachable ? (
-                <Link
-                  href={href}
-                  className="hl-focusable flex items-center gap-2 rounded-sm hover:opacity-80"
-                >
+                <Link href={hrefFor(step.href, org)} title={step.label} className="hl-focusable grid h-10 w-6 place-items-center rounded-control">
                   {dot}
-                  {label}
                 </Link>
               ) : (
-                <span
-                  className="flex items-center gap-2"
-                  aria-current={active ? "step" : undefined}
-                >
+                <span title={step.label} aria-current={active ? "step" : undefined} className="grid h-10 w-6 place-items-center">
                   {dot}
-                  {label}
                 </span>
-              )}
-              {i < VISIBLE_STEPS.length - 1 && (
-                <span aria-hidden className="h-px w-4 bg-line sm:w-8" />
               )}
             </li>
           );
         })}
       </ol>
-
       {(previous || org) && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-ui">
-          {/* Spelled out as well as available through the dots above: a
-              check mark reads as "done", not as "click to go back". */}
+        <div className="c-sm flex items-center justify-center gap-x-5 whitespace-nowrap">
           {previous && (
-            <Link
-              href={hrefFor(previous.href, org)}
-              className="hl-focusable inline-flex items-center gap-1 rounded-sm text-fg-muted hover:text-fg"
-            >
-              <ArrowLeft className="size-3.5" strokeWidth={1.75} />
-              Back to {previous.label.toLowerCase()}
+            <Link href={hrefFor(previous.href, org)} className="hl-focusable hl-hit rounded-sm font-semibold text-brand-text hover:underline">
+              Back
             </Link>
           )}
-          {/* Everything entered so far is already saved step by step, so
-              leaving here loses nothing; the dashboard's setup card links
-              straight back to the step that is still open. */}
+          {/* Everything so far is saved step by step, so leaving loses nothing;
+              Today's setup card leads back to the step still open. */}
           {org && (
-            <Link
-              href={`/${encodeURIComponent(org)}/dashboard`}
-              className="hl-focusable ml-auto inline-flex items-center gap-1 rounded-sm text-fg-muted hover:text-fg"
-            >
-              Finish later and open workspace
-              <ArrowRight className="size-3.5" strokeWidth={1.75} />
+            <Link href={`/${encodeURIComponent(org)}/dashboard`} className="hl-focusable hl-hit rounded-sm font-semibold text-brand-text hover:underline">
+              Finish later
             </Link>
           )}
         </div>

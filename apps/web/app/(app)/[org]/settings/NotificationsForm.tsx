@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { Button, Card, CardBody, CardHeader, Field, FormMessage, Note, Select } from "@huntloop/ui";
-import { Save } from "lucide-react";
+import { Button, Card, CardBody, CardHeader, Field, FormMessage, Note, Select, SwitchRow } from "@huntloop/ui";
 import type { NotificationPreferences } from "../../../../lib/data/notifications";
 import { saveNotificationPreferencesAction } from "./notification-actions";
 
@@ -45,7 +44,7 @@ export function NotificationsForm({
         title="Your email"
         description="Just for you, in this workspace. Nobody else's settings change."
       />
-      <CardBody className="space-y-4">
+      <CardBody>
         {!emailConfigured && (
           <Note tone="warning">
             Email isn&rsquo;t switched on yet, so nothing is sent. Your choices
@@ -53,38 +52,8 @@ export function NotificationsForm({
           </Note>
         )}
 
-        <label className="flex items-start gap-2.5 text-ui text-fg">
-          <input
-            type="checkbox"
-            checked={daily}
-            disabled={pending || demo}
-            onChange={(e) => setDaily(e.target.checked)}
-          />
-          <span>
-            Daily “Needs you” summary
-            <span className="mt-0.5 block text-caption text-fg-muted">
-              The top of your queue: replies waiting, drafts to approve, follow-ups due. Only on
-              days something needs you.
-            </span>
-          </span>
-        </label>
-
-        {assigned !== null && (
-          <label className="flex items-start gap-2.5 text-ui text-fg">
-            <input
-              type="checkbox"
-              checked={assigned}
-              disabled={pending || demo}
-              onChange={(e) => setAssigned(e.target.checked)}
-            />
-            <span>
-              Work assigned to you
-              <span className="mt-0.5 block text-caption text-fg-muted">
-                One email when somebody else makes you an opportunity&rsquo;s owner.
-              </span>
-            </span>
-          </label>
-        )}
+        <SwitchRow label="Daily “Needs you” summary" hint="Replies waiting, drafts to approve and follow-ups due. Only on days something needs you." checked={daily} disabled={pending || demo} onChange={setDaily} />
+        {assigned !== null && <SwitchRow label="Work assigned to you" hint="One email when somebody else makes you an opportunity’s owner." checked={assigned} disabled={pending || demo} onChange={setAssigned} />}
 
         <div className="grid gap-4 @2xl:grid-cols-2">
           <Field label="Send after" error={errors.digestHour}>
@@ -131,8 +100,7 @@ export function NotificationsForm({
         </div>
 
         <Button
-          variant="primary"
-          icon={Save}
+          className="my-3.5"
           disabled={pending || demo}
           onClick={() =>
             start(async () => {

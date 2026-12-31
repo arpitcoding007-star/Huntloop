@@ -140,7 +140,7 @@ export function BuildingStep({
 
   return (
     <>
-      <h1 className="hl-title text-fg">
+      <h1 className="c-ask">
         {finished ? "Your workspace is ready" : "Building your workspace…"}
       </h1>
       <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">

@@ -9,7 +9,7 @@ import {
   useState,
   type ComponentType,
 } from "react";
-import { CornerDownLeft, Search } from "lucide-react";
+import { ChevronRight, Search, X } from "lucide-react";
 import { cn } from "../utils/cn";
 import { Modal } from "./Modal";
 
@@ -250,10 +250,10 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
   const optionId = (i: number) => `${id}-opt-${i}`;
 
   return (
-    <Modal open={open} onClose={close} title="Jump to" size="md" placement="top" className="max-h-[min(560px,100%)]">
-      <div className="-mx-5 -my-4 flex min-h-0 flex-col">
-        <label className="flex items-center gap-2.5 border-b border-line-subtle px-5">
-          <Search aria-hidden className="size-4 shrink-0 text-fg-muted" strokeWidth={1.7} />
+    <Modal open={open} onClose={close} title="Search" bare size="md" placement="top" className="max-h-[min(620px,100%)] !max-w-[640px]">
+      <div className="flex min-h-0 flex-col p-2.5">
+        <label className="flex items-center gap-2.5 px-3.5">
+          <Search aria-hidden className="size-6 shrink-0 text-fg-muted" strokeWidth={2} />
           <input
             ref={input}
             role="combobox"
@@ -262,35 +262,36 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
             aria-autocomplete="list"
             aria-activedescendant={results.length ? optionId(active) : undefined}
             aria-label={what}
-            placeholder={what}
+            placeholder="Search Huntloop"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setActive(0);
             }}
             onKeyDown={onKeyDown}
-            className="h-12 min-w-0 flex-1 bg-transparent text-body text-fg outline-none placeholder:text-fg-muted"
+            className="h-[52px] min-w-0 flex-1 bg-transparent text-[1.375rem] text-fg outline-none placeholder:text-fg-muted"
           />
-        </label>
-        <div role="group" aria-label="Search in" className="flex items-center gap-1 border-b border-line-subtle px-4 py-1.5">
-          {SCOPES.map((x) => (
+          {/* What the search is narrowed to, once it is. */}
+          {scope !== "all" && (
             <button
-              key={x.id}
               type="button"
               tabIndex={-1}
-              aria-pressed={scope === x.id}
               onClick={() => {
-                setChosenScope(x.id);
-                setActive(0);
+                setChosenScope("all");
                 input.current?.focus();
               }}
-              className="h-6 rounded-sm px-2 text-caption text-fg-muted hover:bg-hover hover:text-fg aria-pressed:bg-nav-active aria-pressed:text-fg"
+              className="c-chip !min-h-9 shrink-0"
+              aria-pressed="true"
             >
-              {x.label}
+              {SCOPES.find((x) => x.id === scope)?.label}
+              <X aria-hidden className="size-3.5" strokeWidth={2.4} />
             </button>
-          ))}
-          <span className="ml-auto hidden min-w-0 truncate pl-2 text-micro whitespace-nowrap text-fg-faint sm:block">Tab to switch · &gt; commands · # companies · @ people</span>
-        </div>
+          )}
+          <button type="button" onClick={close} className="hl-focusable min-h-11 shrink-0 rounded-button px-2 text-ui font-semibold text-brand-text sm:hidden">
+            Cancel
+          </button>
+        </label>
+        <p className="sr-only">Tab switches between everything, pages, commands and records. Start with &gt; for commands, # for companies, @ for people.</p>
 
         {results.length ? (
           <ul
@@ -300,7 +301,7 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
             /* Records are still on their way: say so, so assistive tech (and a
                test) can tell "nothing more is coming" from "not yet". */
             aria-busy={searching}
-            className="overflow-y-auto p-2"
+            className="mt-1 overflow-y-auto"
           >
             {results.map((item, i) => {
               const Icon = item.icon;
@@ -309,7 +310,7 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
               return (
                 <Fragment key={item.href}>
                 {heading && (
-                  <li role="presentation" aria-hidden className="px-2.5 pt-2 pb-1 text-caption font-semibold text-fg-muted first:pt-0">
+                  <li role="presentation" aria-hidden className="c-xs px-3.5 pt-3 pb-1 font-semibold text-fg-muted first:pt-1">
                     {heading}
                   </li>
                 )}
@@ -323,31 +324,23 @@ export function JumpTo({ open, onClose, items, onNavigate, onSearch, onActions, 
                   aria-selected={on}
                   onMouseMove={() => setActive(i)}
                   onClick={() => go(item)}
-                  className={cn(
-                    "flex h-9 cursor-pointer items-center gap-2.5 rounded-tile px-2.5 text-ui",
-                    on ? "bg-nav-active text-fg shadow-nav-active" : "text-fg-secondary",
-                  )}
+                  className={cn("c-li !min-h-[60px] cursor-pointer rounded-callout", on && "bg-hover")}
                 >
-                  {Icon && (
-                    <Icon
-                      className={cn("size-4 shrink-0", on ? "text-brand-vivid" : "text-fg-faint")}
-                      strokeWidth={1.6}
-                    />
-                  )}
-                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                  {item.group && (
-                    <span className="shrink-0 text-caption text-fg-muted">{item.group}</span>
-                  )}
-                  {on && (
-                    <CornerDownLeft aria-hidden className="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.7} />
-                  )}
+                  <span aria-hidden className="c-mk">
+                    {Icon ? <Icon className="size-5" strokeWidth={1.9} /> : initials(item.label)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{item.label}</span>
+                    {item.group && <span className="c-sm c-sec block truncate">{item.group}</span>}
+                  </span>
+                  <ChevronRight aria-hidden className="size-[18px] shrink-0 text-fg-muted" strokeWidth={2} />
                 </li>
                 </Fragment>
               );
             })}
           </ul>
         ) : (
-          <p id={listId} role="status" className="px-5 py-8 text-center text-ui text-fg-muted">
+          <p id={listId} role="status" className="c-body px-3.5 py-5 text-fg-muted">
             {searching ? "Searching…" : failed ? "Record search is unavailable. Pages and commands still work." : onSearch ? `Nothing matches “${query}”.` : `No page matches “${query}”.`}
           </p>
         )}
@@ -379,3 +372,10 @@ export function rank(items: JumpToItem[], query: string): JumpToItem[] {
     .sort((a, b) => a.t - b.t || a.i - b.i)
     .map((r) => r.item);
 }
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");

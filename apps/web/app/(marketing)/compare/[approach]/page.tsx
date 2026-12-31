@@ -114,7 +114,7 @@ export default async function ComparePage({
         {/* The section that makes this a comparison rather than an advert. */}
         {/* Neutral: when the other approach is the better buy is a fact about
             fit, not a warning (the amber budget). */}
-        <section className="mt-12 rounded-lg border border-line-subtle bg-surface p-card sm:p-5">
+        <section className="mt-12 c-list p-card sm:p-5">
           <h2 className="text-body font-semibold text-fg">
             When to choose {approach.labelInSentence} instead
           </h2>

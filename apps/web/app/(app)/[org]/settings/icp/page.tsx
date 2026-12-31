@@ -43,7 +43,7 @@ export default async function IcpPage({
     ]);
 
   return (
-    <div className="space-y-stack">
+    <div className="flex flex-col gap-[26px]">
       {source !== "live" && (
         <DemoFigures what="This is an example profile, not the one on your account." />
       )}

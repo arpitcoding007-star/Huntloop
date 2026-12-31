@@ -1,26 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import {
-  AssistantIcon,
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  ConfirmButton,
-  Confirmed,
-  Field,
-  FormMessage,
-  Input,
-  joinList,
-  ListInput,
-  Note,
-  SectionLabel,
-  Select,
-  splitList,
-  Textarea,
-} from "@huntloop/ui";
+import { AssistantIcon, Badge, Button, Card, CardBody, CardHeader, ConfirmButton, Confirmed, Field, FormMessage, Group, Input, ListInput, Note, SectionLabel, Select, Textarea, joinList, splitList } from "@huntloop/ui";
 import { Check, Plus, Save, Trash2 } from "lucide-react";
 import type { IcpRecord, Persona } from "../../../../../lib/data/icp";
 import type { Product } from "../../../../../lib/data/product";
@@ -82,7 +63,7 @@ export function IcpEditor({
   const selected = creating ? null : (icps.find((i) => i.id === selectedId) ?? icps[0] ?? null);
 
   return (
-    <div className="space-y-stack">
+    <div className="flex flex-col gap-[26px]">
       {icps.length > 1 && (
         <Card flush>
           <CardHeader
@@ -318,44 +299,26 @@ function IcpForm({
     });
   }
 
+  const locked = !canWrite || pending;
+  const area = (label: string, value: string, set: (v: string) => void, rows: number, opts: { placeholder?: string; note?: string; error?: string } = {}) => (
+    <Group title={label} note={opts.error ? <span className="text-danger-text">{opts.error}</span> : (opts.note ?? "One on each line.")}>
+      <div className="p-2.5">
+        <textarea aria-label={label} rows={rows} value={value} disabled={locked} placeholder={opts.placeholder} onChange={(e) => set(e.target.value)} className="hl-focusable block w-full resize-y rounded-control bg-transparent px-2.5 py-2 text-body disabled:opacity-60" />
+      </div>
+    </Group>
+  );
+
   return (
-    <Card>
-      <CardHeader
-        title={icp ? "Ideal customer profile" : "Define your customer profile"}
-        description="Who is worth hunting. Every score, every why-now and every source recommendation is measured against this."
-      />
-      <CardBody className="space-y-5">
-        {!canWrite && (
-          <Note>
-            Your role is read-only. You can see the profile your opportunities
-            are judged against, but not change it.
-          </Note>
-        )}
+    <section aria-label={icp ? `Customer profile: ${icp.name}` : "New customer profile"} className="flex flex-col gap-[26px]">
+      {!canWrite && <Note>Your role is read-only. You can see the profile your opportunities are judged against, but not change it.</Note>}
 
+      <div className="c-list">
         <Field label="Name" required error={fieldErrors.name}>
-          {(a) => (
-            <Input
-              {...a}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              disabled={!canWrite || pending}
-              placeholder="Agent infrastructure teams"
-            />
-          )}
+          {(a) => <Input {...a} value={name} onChange={(e) => setName(e.target.value)} disabled={locked} placeholder="Funded software companies" />}
         </Field>
-
-        <Field
-          label="Product"
-          hint="Which product this profile buys. A profile can be sketched before the product exists."
-          error={fieldErrors.productId}
-        >
+        <Field label="Product" error={fieldErrors.productId}>
           {(a) => (
-            <Select
-              {...a}
-              value={productId}
-              onChange={(e) => setProductId(e.target.value)}
-              disabled={!canWrite || pending}
-            >
+            <Select {...a} value={productId} onChange={(e) => setProductId(e.target.value)} disabled={locked}>
               <option value="">Not tied to a product</option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -365,194 +328,96 @@ function IcpForm({
             </Select>
           )}
         </Field>
+      </div>
 
-        <Field label="Segments" hint="One per line." error={fieldErrors.segments}>
-          {(a) => (
-            <ListInput
-              {...a}
-              value={segments}
-              onChange={(e) => setSegments(e.target.value)}
-              disabled={!canWrite || pending}
-              rows={3}
-            />
+      {/* The same fixed choices onboarding offers. The size bands parse into
+          the range a provider's filter takes, so free text here searched on
+          nothing; values saved before this are kept and shown. */}
+      <PresetField label="Where they are" options={REGION_OPTIONS} values={regions} onChange={setRegions} disabled={locked} error={fieldErrors.regions} />
+      <PresetField label="How many people work there" options={SIZE_BANDS} values={sizes} onChange={setSizes} disabled={locked} error={fieldErrors.sizes} />
+      {area("What makes now the moment", triggers, setTriggers, 3, { placeholder: "Hiring in finance, a funding round", error: fieldErrors.triggers })}
+      {area("What kind of company", segments, setSegments, 3, { placeholder: "Finance teams at software companies", error: fieldErrors.segments })}
+      {area(
+        "Companies that are obviously right",
+        examples,
+        (v) => {
+          setExamples(v);
+          /* A preview describes the list that produced it. */
+          setPreview(null);
+          setPreviewError(null);
+        },
+        3,
+        { placeholder: "stripe.com", note: "Dream accounts or customers you have, as web addresses, one on each line. The search widens to match what they have in common.", error: fieldErrors.exampleCompanies },
+      )}
+      {/* ONB-22: reads the companies now and says what they would add, for a workspace that has not searched yet. */}
+      {canWrite && splitList(examples).length > 0 && (
+        <div className="-mt-3.5 px-[18px]">
+          <Button size="sm" variant="ghost" icon={AssistantIcon} onClick={previewExamples} disabled={previewing || pending} className="-ml-2 text-brand-text hover:text-brand-text">
+            {previewing ? "Reading them…" : "Preview what these add"}
+          </Button>
+          {previewError && (
+            <p role="alert" className="c-sm mt-2 text-danger-text">
+              {previewError}
+            </p>
           )}
-        </Field>
-
-        <div className="grid gap-5 @2xl:grid-cols-2">
-          {/* The same fixed choices onboarding offers. The size bands parse
-              into the numeric range a provider filter takes, so free text here
-              searched on nothing; values saved before this are kept and shown. */}
-          <PresetField
-            label="Company sizes"
-            options={SIZE_BANDS}
-            values={sizes}
-            onChange={setSizes}
-            disabled={!canWrite || pending}
-            error={fieldErrors.sizes}
-          />
-
-          <PresetField
-            label="Regions"
-            options={REGION_OPTIONS}
-            values={regions}
-            onChange={setRegions}
-            disabled={!canWrite || pending}
-            error={fieldErrors.regions}
-          />
+          {preview && <LookAlikeResult preview={preview} />}
         </div>
+      )}
+      {area("Not a fit", exclusions, setExclusions, 3, { note: "A company like this stays down the list however strong its reason. One on each line.", error: fieldErrors.exclusions })}
 
-        <Field
-          label="Buying triggers"
-          hint="Events that mean now is the moment. One per line."
-          error={fieldErrors.triggers}
-        >
-          {(a) => (
-            <ListInput
-              {...a}
-              value={triggers}
-              onChange={(e) => setTriggers(e.target.value)}
-              disabled={!canWrite || pending}
-              rows={4}
-            />
-          )}
-        </Field>
-
-        <Field
-          label="Companies that are obviously right"
-          hint="Dream accounts or existing customers, as domains (stripe.com, not Stripe). Huntloop reads them and widens the search to match what they have in common."
-          error={fieldErrors.exampleCompanies}
-        >
-          {(a) => (
-            <ListInput
-              {...a}
-              value={examples}
-              onChange={(e) => {
-                setExamples(e.target.value);
-                /* A preview describes the list that produced it. Leaving it up
-                   while the list changes underneath is the screen asserting
-                   something that is no longer true. */
-                setPreview(null);
-                setPreviewError(null);
-              }}
-              disabled={!canWrite || pending}
-              rows={3}
-              placeholder="stripe.com"
-            />
-          )}
-        </Field>
-
-        {/* ONB-22. The panel under this editor answers the same question from
-            the *saved* provider query, which a workspace that has never run
-            discovery does not have — so the field that matters most here is
-            the one whose effect is least visible. This reads the companies
-            now and says what they would add. */}
-        {canWrite && (
-          <div className="rounded-md bg-well p-compact">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={AssistantIcon}
-                onClick={previewExamples}
-                disabled={previewing || pending || splitList(examples).length === 0}
-              >
-                {previewing ? "Reading them…" : "Preview what these add"}
-              </Button>
-              <span className="text-caption text-fg-muted">
-                Reads up to five of them. Nothing is saved.
-              </span>
-            </div>
-
-            {previewError && (
-              <p role="alert" className="mt-2 text-caption text-danger">
-                {previewError}
-              </p>
-            )}
-
-            {preview && <LookAlikeResult preview={preview} />}
-          </div>
-        )}
-
-        <Field
-          label="Not a fit"
-          hint="Its own question, not the opposite of the lists above. A company here stays down the list however strong its trigger."
-          error={fieldErrors.exclusions}
-        >
-          {(a) => (
-            <ListInput
-              {...a}
-              value={exclusions}
-              onChange={(e) => setExclusions(e.target.value)}
-              disabled={!canWrite || pending}
-              rows={3}
-            />
-          )}
-        </Field>
-
-        {/* ICP-03. These are stored on the profile, are scored against, and
-            have no field on this screen. Until they were preserved on save
-            they did not need showing, because a save from here deleted them;
-            now that they survive, a criterion that shapes every score and
-            appears nowhere in the product is one nobody can account for. */}
-        {icp && icp.alsoOnProfile.length > 0 && (
-          <div className="rounded-md bg-well p-compact">
-            <p className="text-caption font-semibold text-fg-muted">
-              Also on this profile
-            </p>
-            <p className="mt-1 text-caption leading-normal text-fg-muted">
-              Drafted from your website when the profile was created. This
-              screen has no field for them and does not change them when you
-              save. They are still scored against.
-            </p>
-            <ul className="mt-2 space-y-1">
-              {icp.alsoOnProfile.map((entry) => (
-                <li key={entry.label} className="text-caption leading-normal text-fg-muted">
-                  <span className="text-fg-secondary">{entry.label}:</span>{" "}
+      {/* ICP-03: stored on the profile and scored against, with no field here.
+          A thing that shapes every score has to be somewhere it can be read. */}
+      {icp && icp.alsoOnProfile.length > 0 && (
+        <Group title="Also on this profile" note="Read from your website when the profile was made. Saving here doesn’t change them, and they still count.">
+          <dl>
+            {icp.alsoOnProfile.map((entry) => (
+              <div key={entry.label} className="c-fld">
+                <dt className="c-l">{entry.label}</dt>
+                <dd className="c-sec min-w-0">
                   {entry.values.slice(0, 6).join(", ")}
-                  {entry.values.length > 6 && ` +${entry.values.length - 6}`}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+                  {entry.values.length > 6 && ` and ${entry.values.length - 6} more`}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Group>
+      )}
 
-        {/* Live, so a question goes away as the form answers it. A blank form
-            has nothing to question yet. */}
-        {(icp || segments.trim()) && (
-          <IcpChallenges
-            org={org}
-            challenges={challengeIcp(
-              {
-                segments: splitList(segments),
-                industries: icp?.alsoOnProfile.find((e) => e.label === "Industries")?.values,
-                sizes,
-                regions,
-                triggers: splitList(triggers),
-                exclusions: splitList(exclusions),
-                exampleCompanies: splitList(examples),
-                personas: icp ? icp.personas.length : null,
-              },
-              business,
-            )}
-          />
-        )}
+      {/* Live, so a question goes away as the form answers it. A blank form has nothing to question yet. */}
+      {(icp || segments.trim()) && (
+        <IcpChallenges
+          org={org}
+          challenges={challengeIcp(
+            {
+              segments: splitList(segments),
+              industries: icp?.alsoOnProfile.find((e) => e.label === "Industries")?.values,
+              sizes,
+              regions,
+              triggers: splitList(triggers),
+              exclusions: splitList(exclusions),
+              exampleCompanies: splitList(examples),
+              personas: icp ? icp.personas.length : null,
+            },
+            business,
+          )}
+        />
+      )}
 
-        <FormMessage result={result} />
-
-        {canWrite && (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" icon={Save} onClick={save} disabled={pending}>
-              {pending ? "Saving…" : icp ? "Save changes" : "Create customer profile"}
+      <FormMessage result={result} />
+      {canWrite && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="primary" onClick={save} disabled={pending}>
+            {pending ? "Saving…" : icp ? "Save" : "Create this profile"}
+          </Button>
+          {onCancelCreate && !icp && (
+            <Button variant="ghost" onClick={onCancelCreate} disabled={pending}>
+              Cancel
             </Button>
-            {onCancelCreate && !icp && (
-              <Button variant="ghost" onClick={onCancelCreate} disabled={pending}>
-                Cancel
-              </Button>
-            )}
-          </div>
-        )}
-      </CardBody>
-    </Card>
+          )}
+          <span className="c-sm c-sec">Every score from then on is measured against it.</span>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -787,38 +652,22 @@ function PresetField({
   const custom = values.filter((v) => !options.includes(v));
 
   return (
-    <fieldset>
-      <legend className="block text-caption leading-5 font-semibold text-fg-muted">
-        {label}
-      </legend>
-      <div className="mt-1.5 flex flex-wrap gap-1.5">
-        {[...options, ...custom].map((option) => {
-          const on = values.includes(option);
-          return (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={on}
-              disabled={disabled}
-              onClick={() => toggle(option)}
-              title={options.includes(option) ? undefined : "Saved earlier as free text"}
-              className={[
-                "hl-focusable h-9 rounded-control border px-3 text-ui transition-colors duration-(--hl-duration-fast) disabled:opacity-60",
-                on
-                  ? "border-brand-border bg-brand-surface text-brand-text"
-                  : "border-line bg-surface text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg",
-              ].join(" ")}
-            >
-              {option}
-            </button>
-          );
-        })}
+    <Group title={label} note={error ? <span className="text-danger-text">{error}</span> : undefined}>
+      <div role="group" aria-label={label} className="c-chips px-[18px] py-4">
+        {[...options, ...custom].map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={values.includes(option)}
+            disabled={disabled}
+            onClick={() => toggle(option)}
+            title={options.includes(option) ? undefined : "Saved earlier as free text"}
+            className="c-chip hl-focusable hl-press disabled:opacity-60"
+          >
+            {option}
+          </button>
+        ))}
       </div>
-      {error && (
-        <p role="alert" className="mt-1.5 text-caption text-danger">
-          {error}
-        </p>
-      )}
-    </fieldset>
+    </Group>
   );
 }

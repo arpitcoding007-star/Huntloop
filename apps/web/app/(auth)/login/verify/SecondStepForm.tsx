@@ -14,30 +14,33 @@ import { initialSecondStepState } from "../../auth-state";
 export function SecondStepForm({ next }: { next: string }) {
   const [state, formAction] = useActionState(verifySecondStep, initialSecondStepState);
   return (
-    <div className="space-y-4">
-      <form action={formAction} className="space-y-3">
+    <div className="flex flex-col gap-4">
+      <form action={formAction} className="flex flex-col gap-4">
         <input type="hidden" name="next" value={next} />
-        <div>
-          <label htmlFor="code" className="block text-caption font-semibold text-fg-muted">
-            Six-digit code
-          </label>
-          <input
-            id="code"
-            name="code"
-            required
-            autoComplete="one-time-code"
-            inputMode="numeric"
-            pattern="[0-9 ]{6,7}"
-            maxLength={7}
-            aria-describedby={state.error ? "code-error" : undefined}
-            aria-invalid={state.error ? true : undefined}
-            className="hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 font-mono text-base tracking-[0.2em] text-fg transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
-          />
+        <div className="c-list text-left">
+          <div className="c-fld">
+            <label htmlFor="code" className="!w-16">
+              Code
+            </label>
+            <input
+              id="code"
+              name="code"
+              required
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              pattern="[0-9 ]{6,7}"
+              maxLength={7}
+              placeholder="6 digits"
+              aria-describedby={state.error ? "code-error" : undefined}
+              aria-invalid={state.error ? true : undefined}
+              className="hl-focusable tracking-[0.1em]"
+            />
+          </div>
         </div>
         <SubmitButton />
       </form>
       {state.error && (
-        <p id="code-error" role="alert" className="text-ui text-danger">
+        <p id="code-error" role="alert" className="c-body text-danger-text">
           {state.error}
         </p>
       )}

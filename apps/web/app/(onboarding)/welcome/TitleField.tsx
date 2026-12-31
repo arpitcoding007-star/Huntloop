@@ -14,12 +14,6 @@ import {
   type Seniority,
 } from "../../../lib/onboarding/profile-taxonomy";
 
-const FIELD =
-  "hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface";
-const SELECT =
-  "hl-focusable mt-1 h-9 w-full rounded-md border border-line bg-field px-2.5 text-ui text-fg hover:border-line-strong";
-const LABEL = "block text-caption font-semibold text-fg-muted";
-
 /**
  * Job title, with search over common titles and anything typed accepted.
  *
@@ -71,11 +65,10 @@ export function TitleField({
   };
 
   return (
-    <div className="max-w-2xl space-y-3">
-      <div className="relative max-w-md">
-        <label htmlFor={`${id}-title`} className={LABEL}>
-          Your job title
-        </label>
+    <>
+      <div className="relative">
+        <div className="c-fld">
+        <label htmlFor={`${id}-title`}>Your job title</label>
         <input
           id={`${id}-title`}
           name="jobTitle"
@@ -91,7 +84,7 @@ export function TitleField({
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : `${id}-help`}
           placeholder="Founder, Procurement Manager, Recruiter…"
-          className={FIELD}
+          className="hl-focusable"
           onChange={(e) => {
             update(e.target.value);
             setOpen(true);
@@ -123,11 +116,12 @@ export function TitleField({
             }
           }}
         />
+        </div>
         {showList && (
           <ul
             id={listId}
             role="listbox"
-            className="absolute z-(--hl-z-popover) mt-1 max-h-64 w-full overflow-auto rounded-md border border-line bg-surface py-1 shadow-lg"
+            className="absolute inset-x-3 top-[52px] z-(--hl-z-popover) max-h-64 overflow-auto rounded-callout bg-surface p-1.5 shadow-popover"
           >
             {suggestions.map((s, i) => (
               <li
@@ -136,8 +130,8 @@ export function TitleField({
                 role="option"
                 aria-selected={i === active}
                 className={[
-                  "cursor-pointer px-3 py-1.5 text-ui",
-                  i === active ? "bg-brand-surface text-brand-text" : "text-fg hover:bg-hover",
+                  "cursor-pointer rounded-control px-3 py-2 text-body",
+                  i === active ? "bg-hover" : "",
                 ].join(" ")}
                 onMouseDown={(e) => {
                   e.preventDefault();
@@ -150,20 +144,20 @@ export function TitleField({
           </ul>
         )}
         {error ? (
-          <p id={`${id}-error`} role="alert" className="mt-1.5 text-ui text-danger">
+          <p id={`${id}-error`} role="alert" className="c-sm px-[18px] pb-3 text-danger-text">
             {error}
           </p>
         ) : (
-          <p id={`${id}-help`} className="mt-1.5 text-caption text-fg-muted">
+          <p id={`${id}-help`} className="c-xs c-sec px-[18px] pb-2">
             Pick one or type your own. Every part of Huntloop stays open whatever you choose.
           </p>
         )}
       </div>
 
       {typed && (
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div>
-            <label htmlFor={`${id}-dept`} className={LABEL}>
+        <>
+          <div className="c-fld">
+            <label htmlFor={`${id}-dept`}>
               Department
             </label>
             <select
@@ -171,7 +165,7 @@ export function TitleField({
               name="department"
               value={shownDepartment}
               onChange={(e) => setDepartment(e.target.value as Department | "")}
-              className={SELECT}
+              className="hl-focusable"
             >
               <option value="">Not sure</option>
               {DEPARTMENTS.map((d) => (
@@ -181,8 +175,8 @@ export function TitleField({
               ))}
             </select>
           </div>
-          <div>
-            <label htmlFor={`${id}-seniority`} className={LABEL}>
+          <div className="c-fld">
+            <label htmlFor={`${id}-seniority`}>
               Seniority
             </label>
             <select
@@ -190,7 +184,7 @@ export function TitleField({
               name="seniority"
               value={shownSeniority}
               onChange={(e) => setSeniority(e.target.value as Seniority | "")}
-              className={SELECT}
+              className="hl-focusable"
             >
               <option value="">Not sure</option>
               {SENIORITIES.map((s) => (
@@ -200,8 +194,8 @@ export function TitleField({
               ))}
             </select>
           </div>
-          <div>
-            <label htmlFor={`${id}-focus`} className={LABEL}>
+          <div className="c-fld">
+            <label htmlFor={`${id}-focus`}>
               Home leads with
             </label>
             <select
@@ -209,7 +203,7 @@ export function TitleField({
               name="role"
               value={shownFocus}
               onChange={(e) => setFocus(e.target.value as UserRole)}
-              className={SELECT}
+              className="hl-focusable"
             >
               {ROLE_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -218,12 +212,12 @@ export function TitleField({
               ))}
             </select>
           </div>
-          <p className="text-caption text-fg-muted sm:col-span-3" aria-live="polite">
+          <p className="c-xs c-sec px-[18px] pb-3.5" aria-live="polite">
             {ROLE_OPTIONS.find((o) => o.value === shownFocus)?.description} Filled in from your title; change anything that is wrong.
           </p>
-        </div>
+        </>
       )}
       {!typed && <input type="hidden" name="role" value={shownFocus} />}
-    </div>
+    </>
   );
 }

@@ -73,9 +73,9 @@ export function UpdatesFeed({
       {items.length === 0 ? (
         <EmptyState icon={Bell} title={emptyText} description="New replies, join requests, Hot accounts and plan limits appear here." />
       ) : !now ? (
-        <div className="h-40 rounded-lg border border-line-subtle bg-surface" aria-busy="true" />
+        <div className="h-40 c-list" aria-busy="true" />
       ) : (
-        <div className="rounded-lg border border-line-subtle bg-surface py-2">
+        <div className="c-list py-2">
           <FeedList
             items={items}
             now={now}

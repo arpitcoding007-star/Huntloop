@@ -87,6 +87,7 @@ export type { FilterBarProps, FilterScope } from "./components/FilterBar";
 export { QuotaBar, QuotaBarGroup } from "./components/QuotaBar";
 export type { QuotaBarProps } from "./components/QuotaBar";
 
+export { ChoiceRow, Group, SwitchRow } from "./components/Grouped";
 export { BreakdownList } from "./components/BreakdownList";
 export type { BreakdownItem, BreakdownListProps } from "./components/BreakdownList";
 

@@ -60,11 +60,11 @@ export default async function SendingRulesPage({ params }: { params: Promise<{ o
   ];
 
   return (
-    <div className="space-y-stack">
+    <div className="flex flex-col gap-[26px]">
       {source !== "live" && <DemoFigures what="These rules are an example workspace's, not yours." />}
 
-      <section className="rounded-lg border border-line-subtle bg-surface">
-        <h2 className="border-b border-line-subtle px-4 py-3 text-ui font-semibold text-fg">Your rules</h2>
+      <section className="c-list">
+        <h2 className="px-4 pt-3.5 pb-1 text-ui font-semibold text-fg">Your rules</h2>
         <ul>
           {rules.map((r) => (
             <li key={r.title} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
@@ -87,7 +87,7 @@ export default async function SendingRulesPage({ params }: { params: Promise<{ o
         </ul>
       </section>
 
-      <section className="rounded-lg border border-line-subtle bg-surface p-4">
+      <section className="c-list p-4">
         <h2 className="text-ui font-semibold text-fg">Always on</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-ui text-fg-secondary">
           {fixed.map((f) => (

@@ -67,7 +67,7 @@ export function Field({
     undefined;
 
   return (
-    <div className={className}>
+    <div data-field="" className={className}>
       <label
         htmlFor={id}
         className="block text-caption leading-5 font-semibold text-fg-muted"

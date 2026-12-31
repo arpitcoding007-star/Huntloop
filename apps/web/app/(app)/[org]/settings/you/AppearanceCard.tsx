@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardBody, CardHeader, ThemeToggle, VISION_OPTIONS, useVisionPreference, type VisionPreference } from "@huntloop/ui";
+import { ChoiceRow, Group, useThemeChoice, VISION_OPTIONS, useVisionPreference, type VisionPreference } from "@huntloop/ui";
 
 /* The four status colours each palette remaps, as the swatches a person
    compares. Fixed values rather than tokens: a preview of a palette that is
@@ -36,64 +36,55 @@ const SWATCHES: Record<VisionPreference, { label: string; color: string }[]> = {
  * palettes make colour easier to tell apart rather than being the only cue.
  */
 export function AppearanceCard() {
-  const [vision, setVision] = useVisionPreference();
+  const [theme, setTheme] = useThemeChoice();
 
   return (
-    <Card id="appearance">
-      <CardHeader title="Appearance" description="How Huntloop looks in this browser. Changes apply at once." />
-      <CardBody className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-ui font-medium text-fg">Theme</p>
-            <p className="text-caption text-fg-muted">Follows your device until you pick the other one.</p>
+      <Group id="appearance" title="Appearance" plain>
+        <div className="c-list p-[18px]">
+          <div role="group" aria-label="Theme" className="grid grid-cols-[repeat(2,minmax(0,170px))] gap-[18px]">
+            {PICTURES.map((t) => (
+              <button key={t.value} type="button" aria-pressed={theme === t.value} onClick={() => setTheme(t.value)} className="hl-focusable flex flex-col items-center gap-2.5 rounded-callout">
+                {/* A drawing of each theme, in that theme's own colours whatever the current one is. */}
+                <span aria-hidden className="flex aspect-[1.5] w-full gap-[7px] rounded-callout p-[9px]" style={{ background: t.ground, boxShadow: theme === t.value ? "0 0 0 3px var(--hl-brand-vivid)" : "0 0 0 1px var(--hl-hair)" }}>
+                  <i className="w-[26%] rounded-[8px]" style={{ background: t.card }} />
+                  <span className="flex flex-1 flex-col gap-1.5">
+                    <i className="h-[9px] w-[56%] rounded-full" style={{ background: t.ink }} />
+                    <i className="flex-1 rounded-[9px]" style={{ background: t.card }} />
+                  </span>
+                </span>
+                <span className="c-sm font-semibold">{t.label}</span>
+              </button>
+            ))}
           </div>
-          <ThemeToggle />
         </div>
-
-        <fieldset className="min-w-0">
-          <legend className="text-ui font-medium text-fg">Colour vision</legend>
-          <p className="text-caption text-fg-muted">
-            Changes the colours used for status, priority and scores so they stay easy to tell apart.
-          </p>
-          <div className="mt-3 grid gap-2 @2xl:grid-cols-3">
-            {VISION_OPTIONS.map((option) => {
-              const checked = (vision ?? "default") === option.value;
-              return (
-                <label
-                  key={option.value}
-                  className={[
-                    "flex min-h-11 cursor-pointer flex-col gap-2 rounded-callout border p-3 transition-colors duration-(--hl-duration-fast)",
-                    "has-[:focus-visible]:shadow-[0_0_0_2px_var(--hl-brand-vivid)]",
-                    checked ? "border-brand-vivid bg-brand-surface" : "border-line hover:bg-hover",
-                  ].join(" ")}
-                >
-                  <span className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="colour-vision"
-                      value={option.value}
-                      checked={checked}
-                      disabled={vision === null}
-                      onChange={() => setVision(option.value)}
-                      className="size-4 accent-[var(--hl-brand-vivid)]"
-                    />
-                    <span className="text-ui font-medium text-fg">{option.label}</span>
-                  </span>
-                  <span className="text-caption text-fg-muted">{option.description}</span>
-                  <span className="flex flex-wrap gap-x-3 gap-y-1" aria-hidden>
-                    {SWATCHES[option.value].map((s) => (
-                      <span key={s.label} className="inline-flex items-center gap-1.5 text-micro text-fg-secondary">
-                        <span className="size-2.5 rounded-full" style={{ backgroundColor: s.color }} />
-                        {s.label}
-                      </span>
-                    ))}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
-      </CardBody>
-    </Card>
+      </Group>
   );
 }
+
+/** A palette for the way a person sees colour. Applies at once, in this browser. */
+export function ColourVision() {
+  const [vision, setVision] = useVisionPreference();
+  return (
+      <Group title="Colour vision" note="Changes the colours of status, priority and scores so they stay easy to tell apart. Each also has a word.">
+        <div role="radiogroup" aria-label="Colour vision">
+          {VISION_OPTIONS.map((option) => (
+            <ChoiceRow key={option.value} name="colour-vision" value={option.value} label={option.label} hint={option.description} checked={(vision ?? "default") === option.value} disabled={vision === null} onChange={() => setVision(option.value)}>
+              <span aria-hidden className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                {SWATCHES[option.value].map((s) => (
+                  <span key={s.label} className="c-xs c-st">
+                    <i className="c-dot" style={{ backgroundColor: s.color }} />
+                    {s.label}
+                  </span>
+                ))}
+              </span>
+            </ChoiceRow>
+          ))}
+        </div>
+      </Group>
+  );
+}
+
+const PICTURES = [
+  { value: "light", label: "Light", ground: "#f5f5f7", card: "#ffffff", ink: "#1d1d1f" },
+  { value: "dark", label: "Dark", ground: "#000000", card: "#2c2c2e", ink: "#f5f5f7" },
+] as const;

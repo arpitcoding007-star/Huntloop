@@ -9,7 +9,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
  * parameter is then removed, so a reload or a shared link does not reopen a
  * form someone already closed. No new modals: the form is the page's own.
  */
-export function useOpenFromQuery(param: "new" | "invite", open: () => void, allowed = true): void {
+export function useOpenFromQuery(param: "new" | "invite" | "hunt", open: () => void, allowed = true): void {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();

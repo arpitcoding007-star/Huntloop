@@ -92,7 +92,7 @@ export default async function OrgsPage({
       </header>
 
       <div className="mx-auto max-w-[720px] px-4 py-6 sm:px-6 sm:py-10">
-        <h1 className="hl-title text-fg">
+        <h1 className="c-t1">
           Which workspace?
         </h1>
         <p className="mt-1.5 text-body leading-prose text-fg-muted">

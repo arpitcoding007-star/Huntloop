@@ -82,7 +82,7 @@ export function GoalsStep({
 
   return (
     <>
-      <h1 className="hl-title text-fg">
+      <h1 className="c-ask">
         What do you want Huntloop to do?
       </h1>
       <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">

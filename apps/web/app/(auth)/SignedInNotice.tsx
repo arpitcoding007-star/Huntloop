@@ -24,7 +24,7 @@ export async function SignedInNotice({ next, page }: { next: string; page: "/log
 
   const target = safeNextPath(next);
   return (
-    <Note tone="info" className="mb-4">
+    <Note tone="info" className="text-left">
       <p className="font-medium">You’re already signed in</p>
       <p className="mt-1.5 text-fg-secondary">
         As <span className="text-fg">{user.email ?? "your account"}</span>.
@@ -32,7 +32,7 @@ export async function SignedInNotice({ next, page }: { next: string; page: "/log
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link
           href={target !== "/" ? target : CONTINUE_PATH}
-          className="hl-focusable inline-flex h-9 items-center rounded-md bg-brand px-3 text-ui font-medium text-brand-ink transition-opacity duration-(--hl-duration-fast) hover:opacity-90"
+          className="hl-focusable hl-press inline-flex h-9 items-center rounded-button bg-(--hl-btn-primary) px-4 text-ui font-semibold text-(--hl-btn-primary-ink)"
         >
           Continue
         </Link>

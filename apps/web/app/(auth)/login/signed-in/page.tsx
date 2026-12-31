@@ -32,24 +32,24 @@ export default async function SignedInPage({
 
   return (
     <>
-      <h1 className="hl-title text-fg">You’re signed in</h1>
-      <p className="mt-1.5 text-ui text-fg-muted">
+      <h1 className="c-t1">You’re signed in</h1>
+      <p className="c-body c-sec">
         As <span className="font-medium text-fg">{user.email ?? "this account"}</span>.
         {switched && " This replaced the account this browser was signed in to before."}
       </p>
-      <p className="mt-3 mb-6 text-ui text-fg-muted">
+      <p className="c-body c-sec">
         If that isn’t your address, someone else’s sign-in link was opened here. Sign out before you do anything else.
       </p>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3">
         <Link
           href={next !== "/" ? next : CONTINUE_PATH}
-          className="hl-focusable inline-flex h-9 items-center rounded-md bg-brand px-4 text-ui font-medium text-brand-ink transition-opacity duration-(--hl-duration-fast) hover:opacity-90"
+          className="hl-focusable hl-press inline-flex h-[52px] items-center rounded-button bg-(--hl-btn-primary) px-[26px] text-body font-semibold text-(--hl-btn-primary-ink) hover:bg-(--hl-btn-primary-hover)"
         >
           Continue
         </Link>
         <form method="post" action="/auth/signout">
           <input type="hidden" name="next" value="/login" />
-          <button type="submit" className="hl-focusable h-9 rounded-md px-3 text-ui text-fg-secondary hover:bg-hover">
+          <button type="submit" className="hl-focusable min-h-11 rounded-button px-4 text-ui font-semibold text-brand-text hover:underline">
             Not me, sign out
           </button>
         </form>

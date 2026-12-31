@@ -9,7 +9,7 @@ import Link from "next/link";
 import { TwoStepCard } from "./TwoStepCard";
 import { SessionsCard } from "./SessionsCard";
 import { NotificationsCard } from "./NotificationsCard";
-import { AppearanceCard } from "./AppearanceCard";
+import { AppearanceCard, ColourVision } from "./AppearanceCard";
 import { LoopCard } from "./LoopCard";
 import { NotificationsForm } from "../NotificationsForm";
 import { getNotificationPreferences, supportedTimeZones } from "../../../../../lib/data/notifications";
@@ -48,17 +48,19 @@ export default async function YouPage({ params }: { params: Promise<{ org: strin
   ]);
 
   return (
-    <div className="space-y-stack">
+    <div className="flex flex-col gap-[26px]">
       {source !== "live" && (
         <DemoFigures what="These are example preferences. With a database connected this page shows what Huntloop knows about how you work." />
       )}
-      <ProfileForm org={org} profile={profile} live={source === "live"} />
+      <ProfileForm org={org} profile={profile} live={source === "live"}>
+        <AppearanceCard />
+        <NotificationsCard org={org} muted={muted} live={source === "live"} />
+      </ProfileForm>
+      <ColourVision />
       {details && <ProfileDetailsCard org={org} details={details} live={source === "live"} />}
-      <AppearanceCard />
       <LoopCard />
       <TwoStepCard org={org} authenticators={authenticators} live={source === "live"} />
       <SessionsCard org={org} live={source === "live"} />
-      <NotificationsCard org={org} muted={muted} live={source === "live"} />
       {/* Moved from Settings → General (nav step 8): one person's digest. */}
       <NotificationsForm
         org={org}

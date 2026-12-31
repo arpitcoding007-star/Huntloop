@@ -18,7 +18,7 @@ export interface PageChromeValue {
     menu?: boolean;
   };
   /** The page above a record: "‹ Opportunities". */
-  back?: { href: string; label: string };
+  back?: { href: string; label: string; phoneOnly?: boolean };
   linkComponent?: LinkComponent;
 }
 

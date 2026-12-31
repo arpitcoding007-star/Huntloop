@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useState, useTransition, type ReactNode } from "react";
 import { ImageUp, Save, Trash2 } from "lucide-react";
-import { Avatar, Button, Card, CardBody, CardHeader, Field, FormMessage, Input, Select } from "@huntloop/ui";
+import { Avatar, Button, Field, FormMessage, Group, Input, Select } from "@huntloop/ui";
 import { resizeToAvatar } from "../../../../../lib/avatar-resize";
 import { ROLE_OPTIONS } from "../../../../../lib/onboarding/steps";
 import { changeEmailAction, savePictureAction, saveProfileAction } from "./profile-actions";
@@ -13,10 +13,13 @@ export function ProfileForm({
   org,
   profile,
   live,
+  children,
 }: {
   org: string;
   profile: { fullName: string; role: string | null; email: string; avatarUrl: string | null };
   live: boolean;
+  /** Between who you are and its form: what most people come to this page for. */
+  children?: ReactNode;
 }) {
   const [name, setName] = useState(profile.fullName);
   const [role, setRole] = useState(profile.role ?? "founder");
@@ -42,21 +45,23 @@ export function ProfileForm({
     });
 
   return (
-    <Card id="profile">
-      <CardHeader title="Your profile" description="Your name is shown to your team and used to sign drafts." />
-      <CardBody className="space-y-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <Avatar initials={name || profile.email || "You"} src={chosen ?? picture} className="size-16 text-section" />
-          <div className="min-w-[220px] flex-1 space-y-2">
-            <div className="flex flex-wrap gap-2">
+    <section id="profile" className="flex scroll-mt-6 flex-col gap-[26px]">
+      <div className="c-list">
+        <div className="c-li !min-h-[92px] flex-wrap">
+          <Avatar initials={name || profile.email || "You"} src={chosen ?? picture} className="!size-[60px] text-[22px]" />
+          <span className="min-w-0 flex-1 basis-40">
+            <span className="c-t3 block truncate">{profile.fullName || "Your name"}</span>
+            <span className="c-sec block truncate">{profile.email}</span>
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
               {/* A real file input inside a visible label styled as the
                   secondary button: reachable and named for keyboard and
                   screen-reader users, with the focus ring drawn on the label. */}
               <label
                 htmlFor={fileId}
                 className={[
-                  "inline-flex h-9 cursor-pointer items-center gap-2 rounded-tile border border-line bg-surface px-3 text-ui font-medium text-fg",
-                  "hover:border-brand-border hover:bg-hover has-[:focus-visible]:shadow-[var(--hl-focus-ring)]",
+                  "inline-flex h-11 cursor-pointer items-center gap-2 rounded-button bg-(--hl-btn-tint) px-[18px] text-ui font-semibold text-(--hl-btn-tint-ink)",
+                  "hover:bg-(--hl-btn-tint-hover) has-[:focus-visible]:shadow-[var(--hl-focus-ring)]",
                   !live || pending ? "pointer-events-none opacity-50" : "",
                 ].join(" ")}
               >
@@ -123,12 +128,11 @@ export function ProfileForm({
                 )
               )}
             </div>
-            <p className="text-caption text-fg-muted">
-              Shown to your team. Cropped to a square and stored small; location and camera details are removed.
-            </p>
-          </div>
         </div>
-        <div className="grid gap-4 @2xl:grid-cols-2">
+      </div>
+      {children}
+      <Group title="About you" note="Your name is shown to your team and signs your drafts. Your picture is cropped square and stored without its location.">
+        <div className="grid">
           <Field label="Your name" required error={errors.fullName}>
             {(a) => <Input {...a} value={name} maxLength={120} disabled={!live || pending} onChange={(e) => setName(e.target.value)} />}
           </Field>
@@ -144,19 +148,22 @@ export function ProfileForm({
             )}
           </Field>
         </div>
-        <Button variant="primary" icon={Save} disabled={!live || pending} onClick={() => run(() => saveProfileAction(org, { fullName: name, role }))}>
-          Save profile
-        </Button>
-        <div className="flex flex-wrap items-start gap-3 border-t border-line-subtle pt-4">
-          <Field label="Sign-in email" hint="You confirm a new address by email before it changes." error={errors.email} className="min-w-0 flex-1 basis-full @lg:basis-65">
+
+          <Field label="Sign-in email" hint="You confirm a new address by email before it changes." error={errors.email}>
             {(a) => <Input {...a} type="email" value={email} disabled={!live || pending} onChange={(e) => setEmail(e.target.value)} />}
           </Field>
-          <Button size="lg" className="@lg:mt-5.5" disabled={!live || pending || !email.trim() || email.trim().toLowerCase() === profile.email.toLowerCase()} onClick={() => run(() => changeEmailAction(org, { email }))}>
+        <FormMessage result={result} className="mx-[18px] mb-3.5" />
+      </Group>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="primary" disabled={!live || pending} onClick={() => run(() => saveProfileAction(org, { fullName: name, role }))}>
+          Save profile
+        </Button>
+        {email.trim() && email.trim().toLowerCase() !== profile.email.toLowerCase() && (
+          <Button disabled={!live || pending} onClick={() => run(() => changeEmailAction(org, { email }))}>
             Change email
           </Button>
-        </div>
-        <FormMessage result={result} />
-      </CardBody>
-    </Card>
+        )}
+      </div>
+    </section>
   );
 }

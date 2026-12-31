@@ -49,29 +49,19 @@ export default async function SignupPage({
 
   return (
     <>
-      <h1 className="hl-title text-fg">
-        {domain ? "Keep going" : "Create your account"}
-      </h1>
-      <p className="mt-1.5 mb-6 text-ui leading-normal text-fg-muted">
-        {domain ? (
-          <>
-            We&rsquo;ve already read{" "}
-            <span className="font-mono text-fg-secondary">{domain}</span>. Create
-            an account and we&rsquo;ll pick up from there, so you won&rsquo;t
-            retype anything.
-          </>
-        ) : buying ? (
-          <>Your request is waiting in this browser. Open the sign-in email on this device to carry on with it.</>
-        ) : (
-          <>
-            Next you&rsquo;ll add your company website, and Huntloop will work
-            out what you sell.
-          </>
-        )}
-      </p>
-
       <SignedInNotice next={next} page="/signup" />
-      <AuthForm mode="signup" next={next} />
+      <AuthForm
+        mode="signup"
+        next={next}
+        title={domain ? "Keep going" : "Create a workspace"}
+        lead={
+          domain
+            ? `We’ve already read ${domain}, and carry on from there. You won’t type anything twice.`
+            : buying
+              ? "Your request is waiting in this browser. Open the email on this device to carry on with it."
+              : "Next you add your company’s website, and Huntloop works out what you sell."
+        }
+      />
 
       {/*
         The agreement line.
@@ -83,7 +73,7 @@ export default async function SignupPage({
         asserting that agreeing to it means something.
       */}
       {legalIsComplete() && (
-        <p className="mt-5 text-caption leading-prose text-fg-muted">
+        <p className="c-xs c-sec">
           By creating an account you agree to our{" "}
           <Link
             href="/terms"
@@ -109,15 +99,9 @@ export default async function SignupPage({
         </p>
       )}
 
-      <p className="mt-6 text-ui text-fg-muted">
-        Already have an account?{" "}
-        <Link
-          href="/login"
-          className="hl-focusable rounded-sm text-brand-text underline underline-offset-2"
-        >
-          Sign in
-        </Link>
-      </p>
+      <Link href="/login" className="hl-focusable inline-flex min-h-11 items-center rounded-button px-4 text-ui font-semibold text-brand-text hover:underline">
+        Sign in instead
+      </Link>
     </>
   );
 }

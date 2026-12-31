@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Maximize2, SquarePen, X } from "lucide-react";
+import { Check, CircleHelp, Ellipsis, Maximize2, MessagesSquare, SquarePen, X } from "lucide-react";
+import { Menu } from "@huntloop/ui";
 import { AssistantChat } from "./assistant/AssistantChat";
 import { LoopGuide } from "./_companion/LoopGuide";
 import {
@@ -10,44 +11,36 @@ import {
   type AssistantPanelData,
 } from "./assistant/actions";
 
-const WIDTH_KEY = "hl:assistant-width";
 const THREAD_KEY = "hl:assistant-thread";
-const MIN = 320;
-const DEFAULT = 400;
 
 /**
- * The AI Assistant panel, opened from the tools or ⌘J on every page
- * (redesign, SPEC §6.1 and §6.5, screens 29–34).
+ * The assistant, opened from the tools or ⌘J on every page: glass over the
+ * page's right edge (design/calm/mock/3), and most of the screen on a phone.
  *
- * One system, two surfaces: this panel and the full page read the same
- * conversations through the same server actions (`askAssistantAction`,
- * `getAssistantPanelAction`) with the same permission checks. Expanding opens
- * the full page on the same thread; nothing is copied between them.
- *
- * Docked beside the page (the page reflows, it is never covered) from `lg`;
- * a full-height sheet below it. Resizable from 320px to half the window, and
- * the width is remembered on this device.
+ * One system, two surfaces: this and the full page read the same
+ * conversations through the same server actions with the same permission
+ * checks. What is not the conversation itself (starting a new one, an older
+ * one, the page's help, the full page) is in its one menu.
  */
 export function AssistantPanel({
   org,
+  workspace,
   open,
   onClose,
 }: {
   org: string;
+  /** The workspace's name: what the assistant says it can read. */
+  workspace: string;
   open: boolean;
   onClose: () => void;
 }) {
-  const [width, setWidth] = useState(DEFAULT);
   const [thread, setThread] = useState<string | null>(null);
   const [data, setData] = useState<AssistantPanelData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [menu, setMenu] = useState(false);
-  const dragging = useRef(false);
+  const [help, setHelp] = useState(false);
 
   useEffect(() => {
     try {
-      const w = Number(localStorage.getItem(WIDTH_KEY));
-      if (w >= MIN) setWidth(w);
       setThread(localStorage.getItem(THREAD_KEY));
     } catch {
       /* Storage blocked: defaults. */
@@ -72,7 +65,7 @@ export function AssistantPanel({
   }, [open, thread, load]);
 
   const choose = (id: string | null) => {
-    setMenu(false);
+    setHelp(false);
     setData(null);
     setThread(id);
     try {
@@ -83,188 +76,84 @@ export function AssistantPanel({
     }
   };
 
-  /* Resizing from the left edge. Pointer capture keeps the drag alive when
-     the pointer crosses the page's iframes or text. */
-  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-    dragging.current = true;
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (!dragging.current) return;
-    const max = Math.max(MIN, Math.floor(window.innerWidth * 0.5));
-    setWidth(Math.min(max, Math.max(MIN, window.innerWidth - e.clientX)));
-  };
-  const onPointerUp = () => {
-    if (!dragging.current) return;
-    dragging.current = false;
-    try {
-      localStorage.setItem(WIDTH_KEY, String(width));
-    } catch {
-      /* not remembered */
-    }
-  };
-  const nudge = (delta: number) => {
-    const max = Math.max(MIN, Math.floor(window.innerWidth * 0.5));
-    const next = Math.min(max, Math.max(MIN, width + delta));
-    setWidth(next);
-    try {
-      localStorage.setItem(WIDTH_KEY, String(next));
-    } catch {
-      /* not remembered */
-    }
-  };
-
   if (!open) return null;
 
   const expandHref = `/${org}/assistant${data?.conversationId ? `?c=${data.conversationId}` : "?c=new"}`;
 
+  const recent = (data?.conversations ?? []).slice(0, 5);
+  const guide = (quiet: boolean) => <LoopGuide org={org} workspace={workspace} help={help} quiet={quiet && !help} />;
+
   return (
     <aside
-      aria-label="AI Assistant"
-      style={{ ["--hl-assistant-w" as string]: `${width}px` }}
-      className="fixed inset-0 z-(--hl-z-drawer) flex flex-col bg-panel motion-safe:animate-[hl-enter-side_420ms_var(--hl-ease-emphasis)] lg:relative lg:inset-auto lg:my-3 lg:mr-3 lg:w-(--hl-assistant-w) lg:shrink-0 lg:rounded-(--hl-radius-float) lg:shadow-float print:hidden"
+      aria-label="Assistant"
+      className="hl-glass absolute top-3 right-3 bottom-3 z-(--hl-z-drawer) flex w-[400px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-xl motion-safe:animate-[hl-enter-side_500ms_var(--hl-ease-emphasis)] max-lg:fixed max-lg:inset-x-0 max-lg:top-[8%] max-lg:right-0 max-lg:bottom-0 max-lg:w-auto max-lg:max-w-none max-lg:rounded-b-none max-lg:pb-(--hl-safe-bottom) supports-[corner-shape:squircle]:rounded-[38px] supports-[corner-shape:squircle]:[corner-shape:squircle] print:hidden"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && !e.defaultPrevented) onClose();
+      }}
     >
-      {/* A button so it is reachable and announced; arrow keys resize. */}
-      <button
-        type="button"
-        aria-label={`Resize the assistant, ${width} pixels wide. Use the left and right arrow keys.`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowLeft") nudge(24);
-          if (e.key === "ArrowRight") nudge(-24);
-        }}
-        className="hl-focusable absolute inset-y-0 -left-1 z-(--hl-z-sticky) hidden w-2 cursor-col-resize lg:block"
-      />
-
-      <header className="flex h-16 shrink-0 items-center gap-1 pr-3 pl-5">
-        <div className="relative min-w-0 flex-1">
-          <button
-            type="button"
-            aria-haspopup="listbox"
-            aria-expanded={menu}
-            onClick={() => setMenu((m) => !m)}
-            className="hl-focusable flex max-w-full items-center gap-1 rounded-control text-body font-semibold text-fg"
-          >
-            <span className="truncate">{data?.title ?? "New chat"}</span>
-            <ChevronDown
-              aria-hidden
-              className="size-3.5 shrink-0 text-fg-muted"
-            />
-          </button>
-          {menu && (
-            <ul
-              role="listbox"
-              aria-label="Your conversations"
-              className="hl-glass absolute top-9 left-0 z-(--hl-z-popover) max-h-80 w-72 overflow-y-auto rounded-callout p-1.5"
-            >
-              {(data?.conversations ?? []).length === 0 && (
-                <li className="px-2 py-1.5 text-caption text-fg-muted">
-                  Your first question starts one.
-                </li>
-              )}
-              {(data?.conversations ?? []).map((c) => (
-                <li
-                  key={c.id}
-                  role="option"
-                  aria-selected={c.id === data?.conversationId}
-                >
-                  <button
-                    type="button"
-                    onClick={() => choose(c.id)}
-                    className={[
-                      "hl-focusable block w-full rounded-md px-2 py-1.5 text-left text-ui",
-                      c.id === data?.conversationId
-                        ? "bg-brand-surface text-brand-text"
-                        : "text-fg-secondary hover:bg-hover",
-                    ].join(" ")}
-                  >
-                    <span className="block truncate">{c.title}</span>
-                    <span className="block text-micro text-fg-muted">
-                      {c.lastMessageAt
-                        ? c.lastMessageAt.slice(0, 10)
-                        : "No answers yet"}
-                    </span>
-                  </button>
-                </li>
-              ))}
-              <li className="mt-1">
-                <Link
-                  href={`/${org}/assistant`}
-                  className="hl-focusable block rounded-md px-2 py-1.5 text-ui text-brand-text hover:bg-hover"
-                >
-                  All conversations
-                </Link>
-              </li>
-            </ul>
-          )}
+      <header className="flex shrink-0 items-center gap-2 pt-3.5 pr-3.5 pb-2.5 pl-[18px]">
+        <div className="min-w-0 flex-1">
+          <h2 className="c-hd truncate">{data?.title ?? "Loop"}</h2>
+          <p className="c-xs c-sec">Answers from your workspace only</p>
         </div>
-        <button
-          type="button"
-          title="New chat"
-          aria-label="New chat"
-          onClick={() => choose("new")}
-          className={ICON}
-        >
-          <SquarePen className="size-[18px]" />
-        </button>
-        <Link
-          href={expandHref}
-          title="Open full page"
-          aria-label="Open the full page"
-          className={ICON}
-        >
-          <Maximize2 className="size-[18px]" />
-        </Link>
-        <button
-          type="button"
-          title="Close (⌘J)"
-          aria-label="Close the assistant"
-          onClick={onClose}
-          className={ICON}
-        >
-          <X className="size-[18px]" />
+        <Menu
+          label="Conversations and help"
+          align="end"
+          linkComponent={Link}
+          className="w-72"
+          items={[
+            { label: "New chat", icon: SquarePen, onSelect: () => choose("new") },
+            { label: help ? "Back to the chat" : "Help with this page", icon: CircleHelp, onSelect: () => setHelp((h) => !h) },
+            { label: "Open the full page", icon: Maximize2, href: expandHref },
+            ...recent.map((c, i) => ({ label: c.title, icon: c.id === data?.conversationId ? Check : MessagesSquare, onSelect: () => choose(c.id), separated: i === 0 })),
+            { label: "All conversations", icon: MessagesSquare, href: `/${org}/assistant`, separated: recent.length === 0 },
+          ]}
+          trigger={(props) => (
+            <button {...props} type="button" aria-label="Conversations and help" className={ICON}>
+              <Ellipsis aria-hidden className="size-5" strokeWidth={2} />
+            </button>
+          )}
+        />
+        <button type="button" title="Close (⌘J)" aria-label="Close the assistant" onClick={onClose} className={ICON}>
+          <X aria-hidden className="size-5" strokeWidth={2} />
         </button>
       </header>
 
-      <div className="hl-deck-scroll @container min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-5">
-        <LoopGuide org={org} />
-        {error ? (
-          <p role="alert" className="text-ui text-danger">
-            {error}
-          </p>
-        ) : !data ? (
-          <div className="space-y-3" aria-busy>
-            <div className="h-4 w-2/3 animate-pulse rounded bg-hover" />
-            <div className="h-20 animate-pulse rounded bg-hover" />
-            <div className="h-4 w-1/2 animate-pulse rounded bg-hover" />
-          </div>
-        ) : (
-          <AssistantChat
-            key={data.conversationId ?? "new"}
-            org={org}
-            conversationId={data.conversationId}
-            history={data.history}
-            usual={data.usual}
-            userId={data.userId}
-            canAsk={data.canAsk}
-            canWrite={data.canWrite}
-            aiConfigured={data.aiConfigured}
-            compact
-            onConversation={(id) => {
-              try {
-                localStorage.setItem(THREAD_KEY, id);
-              } catch {
-                /* not remembered */
-              }
-            }}
-          />
-        )}
-      </div>
+      {error ? (
+        <p role="alert" className="c-body px-[18px] py-2.5 text-danger-text">
+          {error}
+        </p>
+      ) : !data ? (
+        <div className="flex flex-1 flex-col px-[18px]" aria-busy="true">
+          {guide(false)}
+        </div>
+      ) : (
+        <AssistantChat
+          key={data.conversationId ?? "new"}
+          org={org}
+          conversationId={data.conversationId}
+          history={data.history}
+          usual={data.usual}
+          userId={data.userId}
+          canAsk={data.canAsk}
+          canWrite={data.canWrite}
+          aiConfigured={data.aiConfigured}
+          compact
+          helping={help}
+          hero={guide(false)}
+          quietHero={guide(true)}
+          onConversation={(id) => {
+            try {
+              localStorage.setItem(THREAD_KEY, id);
+            } catch {
+              /* not remembered */
+            }
+          }}
+        />
+      )}
     </aside>
   );
 }
 
 const ICON =
-  "hl-focusable flex size-10 shrink-0 items-center justify-center rounded-full text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg";
+  "hl-focusable hl-press grid size-11 shrink-0 place-items-center rounded-full bg-(--hl-btn-tint) text-(--hl-btn-tint-ink) hover:bg-(--hl-btn-tint-hover) aria-expanded:bg-(--hl-btn-tint-hover)";

@@ -65,7 +65,7 @@ export default async function PerformanceReportPage({
           (`data-theme` re-scopes every colour token for the subtree). */}
       <article
         data-theme="light"
-        className="rounded-lg border border-line-subtle bg-surface px-5 py-6 text-fg shadow-card print:border-0 print:p-0 print:shadow-none @2xl:px-8"
+        className="c-list px-5 py-6 text-fg shadow-card print:border-0 print:p-0 print:shadow-none @2xl:px-8"
       >
       <header className="border-b border-line pb-4">
         {/* The logo board's share-report lockup: mark + wordmark, light. */}

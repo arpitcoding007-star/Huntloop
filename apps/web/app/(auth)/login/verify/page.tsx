@@ -34,16 +34,16 @@ export default async function SecondStepPage({
 
   return (
     <>
-      <h1 className="hl-title text-fg">Enter your code</h1>
-      <p className="mt-1.5 mb-6 text-ui text-fg-muted">
+      <h1 className="c-t1">Enter your code</h1>
+      <p className="c-body c-sec">
         You turned on two-step sign-in. Open your authenticator app and enter the code it shows for Huntloop
         {user.email ? ` (${user.email})` : ""}.
       </p>
 
       <SecondStepForm next={next} />
 
-      <form method="post" action="/auth/signout" className="mt-6">
-        <p className="text-ui text-fg-muted">
+      <form method="post" action="/auth/signout" >
+        <p className="c-sm c-sec">
           Not you, or lost the device?{" "}
           <button type="submit" className="hl-focusable rounded-sm text-brand-text underline underline-offset-2">
             Sign out

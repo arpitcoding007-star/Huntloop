@@ -150,7 +150,7 @@ export function SourcesStep({ org }: { org: string }) {
   if (phase === "no-icp") {
     return (
       <>
-        <h1 className="hl-title text-fg">
+        <h1 className="c-ask">
           Where should we look?
         </h1>
         <EmptyState
@@ -174,7 +174,7 @@ export function SourcesStep({ org }: { org: string }) {
   if (phase === "loading") {
     return (
       <>
-        <h1 className="hl-title text-fg">
+        <h1 className="c-ask">
           Finding where your buyers show up…
         </h1>
         <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
@@ -188,7 +188,7 @@ export function SourcesStep({ org }: { org: string }) {
   if (phase === "error") {
     return (
       <>
-        <h1 className="hl-title text-fg">
+        <h1 className="c-ask">
           Where should we look?
         </h1>
         {/* No fallback list. A plausible-looking set of publication names
@@ -229,7 +229,7 @@ export function SourcesStep({ org }: { org: string }) {
 
   return (
     <>
-      <h1 className="hl-title text-fg">
+      <h1 className="c-ask">
         Where should we look?
       </h1>
       <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">

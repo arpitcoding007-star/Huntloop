@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Badge, Button, Card, CardBody, ConfirmButton, Field, FormMessage, Note, Select, Textarea } from "@huntloop/ui";
-import { ArrowUpRight, Brain, CalendarCheck, Send, Trash2 } from "lucide-react";
+import { Badge, Button, ConfirmButton, FormMessage, Note, Textarea } from "@huntloop/ui";
+import { ArrowUp, ArrowUpRight, Brain, CalendarCheck, Trash2 } from "lucide-react";
 import type { AssistantHistoryTurn } from "../../../../lib/data/assistant";
 import { askAssistantAction, deleteConversationAction, type AssistantTurn } from "./actions";
 import { setNextStepAction } from "../opportunities/[id]/activity-actions";
@@ -12,7 +12,7 @@ import { savePreferenceAction } from "../settings/you/actions";
 import { WrittenWith } from "../WrittenWith";
 
 const SUGGESTED = [
-  "What should I focus on today?",
+  "What should I do first?",
   "Where am I losing deals?",
   "Which hot accounts has nobody touched?",
   "How did the last 30 days go?",
@@ -67,6 +67,9 @@ export function AssistantChat({
   initialQuestion = "",
   onConversation,
   compact = false,
+  hero,
+  quietHero,
+  helping = false,
 }: {
   org: string;
   /** The open conversation, or null for a new one (0045). */
@@ -90,8 +93,14 @@ export function AssistantChat({
    * conversation instead of the page address changing under the person.
    */
   onConversation?: (id: string) => void;
-  /** Narrow layout for the panel: no title row, tighter spacing. */
+  /** In the panel: no title row, fewer suggestions. */
   compact?: boolean;
+  /** In the middle while nothing has been asked. */
+  hero?: ReactNode;
+  /** Over a conversation that has started: what is running. */
+  quietHero?: ReactNode;
+  /** The hero is the page's help, so the suggestions step aside. */
+  helping?: boolean;
 }) {
   const router = useRouter();
   const [turns, setTurns] = useState<Turn[]>(() => fromHistory(history));
@@ -129,116 +138,88 @@ export function AssistantChat({
     });
   };
 
+  const empty = turns.length === 0;
+  const suggestions = [...(usual.length > 0 ? usual.slice(0, 2).map((q) => ({ text: q.text, title: `You asked this on ${q.days} different days` })) : []), ...SUGGESTED.map((text) => ({ text, title: undefined }))].slice(0, compact ? 3 : 5);
+
   return (
-    <div className={compact ? "space-y-3" : "space-y-4"}>
-      {!compact && (title || focus) && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0">
-            {title && <h2 className="truncate text-lead font-medium text-fg">{title}</h2>}
-            {focus && <Badge variant="neutral" size="sm">Focus: {focus}</Badge>}
-          </div>
-          {conversationId && (
-            <ConfirmButton
-              size="sm"
-              icon={Trash2}
-              label="Delete conversation"
-              confirmLabel="Delete it"
-              pending={pending}
-              onConfirm={() =>
-                start(async () => {
-                  const res = await deleteConversationAction(org, conversationId);
-                  if (res.ok) router.replace(`/${org}/assistant?c=new`);
-                  else setError(res.error);
-                })
-              }
-            />
-          )}
-        </div>
-      )}
-
-      {!aiConfigured && (
-        <Note tone="warning">
-          AI isn&rsquo;t switched on yet, so answers are a worked example built from your queue rather
-          than a reply to your question.
-        </Note>
-      )}
-
-      {turns.length === 0 ? (
-        <Card>
-          <CardBody className="space-y-3">
-            <p className="text-ui text-fg-secondary">
-              Ask about your pipeline, your results or what to do next. Answers come only from this
-              workspace&rsquo;s records, and say so when the records don&rsquo;t cover it. Correct an
-              answer and it learns how you like them.
-            </p>
-            {products.length > 0 && canAsk && (
-              <Field label="Focus" hint="Narrow this conversation to one product's opportunities. Optional." className="max-w-[320px]">
-                {(f) => (
-                  <Select {...f} value={productId} disabled={pending} onChange={(e) => setProductId(e.target.value)}>
-                    <option value="">The whole workspace</option>
-                    {products.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-            )}
-            <div className="flex flex-wrap gap-1.5">
-              {SUGGESTED.map((s) => (
-                <Button key={s} size="sm" variant="secondary" disabled={!canAsk || pending} onClick={() => ask(s)}>
-                  {s}
-                </Button>
-              ))}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="hl-deck-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-[18px] py-2.5">
+        {!compact && (title || focus) && (
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="min-w-0 flex-1">
+              {title && <h2 className="c-t2">{title}</h2>}
+              {focus && <p className="c-sm c-sec">Only about {focus}</p>}
             </div>
-          </CardBody>
-        </Card>
-      ) : (
-        <ol className="space-y-4" aria-live="polite">
-          {turns.map((t, i) =>
-            t.role === "user" ? (
-              <li key={i} className="ml-auto max-w-[85%] rounded-md bg-brand-surface px-3.5 py-2.5 text-body text-fg">
-                {t.content}
-              </li>
-            ) : (
-              <li key={i}>
-                <AssistantAnswerCard org={org} turn={t} userId={userId} canWrite={canWrite} />
-                {t.messageId && (
-                  <div className="mt-1.5 pl-1">
-                    <WrittenWith org={org} data={t.writtenWith} subject={{ type: "conversation_message", id: t.messageId }} />
-                  </div>
-                )}
-              </li>
-            ),
-          )}
-          {pending && (
-            <li className="text-ui text-fg-muted" role="status">
-              Reading your workspace…
-            </li>
-          )}
-        </ol>
-      )}
+            {conversationId && (
+              <ConfirmButton
+                icon={Trash2}
+                label="Delete conversation"
+                confirmLabel="Delete it"
+                pending={pending}
+                onConfirm={() =>
+                  start(async () => {
+                    const res = await deleteConversationAction(org, conversationId);
+                    if (res.ok) router.replace(`/${org}/assistant?c=new`);
+                    else setError(res.error);
+                  })
+                }
+              />
+            )}
+          </div>
+        )}
+        {!aiConfigured && <Note tone="warning">AI isn’t switched on yet, so answers are a worked example built from your queue rather than a reply to your question.</Note>}
 
-      {error && (
-        <p role="alert" className="text-ui text-danger">
-          {error}
-        </p>
-      )}
+        {empty ? hero : quietHero}
+        {!empty && (
+          <ol className="flex flex-col gap-3" aria-live="polite">
+            {turns.map((t, i) =>
+              t.role === "user" ? (
+                <li key={i} className="c-bub" data-me="">
+                  {t.content}
+                </li>
+              ) : (
+                <li key={i} className="flex flex-col gap-1.5">
+                  <AssistantAnswer org={org} turn={t} userId={userId} canWrite={canWrite} />
+                  {t.messageId && <WrittenWith org={org} data={t.writtenWith} subject={{ type: "conversation_message", id: t.messageId }} />}
+                </li>
+              ),
+            )}
+            {pending && (
+              <li className="c-sm c-sec" role="status">
+                Reading your workspace…
+              </li>
+            )}
+          </ol>
+        )}
+        {error && (
+          <p role="alert" className="c-body text-danger-text">
+            {error}
+          </p>
+        )}
 
-      {canAsk && usual.length > 0 && (
-        <div>
-          <p className="text-caption font-semibold text-fg-muted">Your usual questions</p>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {usual.map((q) => (
-              <Button key={q.text} size="sm" variant="secondary" disabled={pending} onClick={() => ask(q.text)}
-                title={`You asked this on ${q.days} different days`}>
-                {q.text}
+        {canAsk && empty && !helping && (
+          <div className="mt-auto flex flex-col items-start gap-2 pt-3">
+            {products.length > 0 && (
+              <label className="c-sm flex items-center gap-2">
+                About
+                <select value={productId} disabled={pending} onChange={(e) => setProductId(e.target.value)} className="hl-focusable min-h-11 rounded-control bg-(--hl-btn-neutral) px-3 font-semibold text-brand-text">
+                  <option value="">the whole workspace</option>
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {suggestions.map((s) => (
+              <Button key={s.text} title={s.title} disabled={pending} onClick={() => ask(s.text)} className="h-auto min-h-11 text-left whitespace-normal">
+                {s.text}
               </Button>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {canAsk ? (
         <form
@@ -246,15 +227,15 @@ export function AssistantChat({
             e.preventDefault();
             ask(question);
           }}
-          className="flex items-end gap-2"
+          className="flex shrink-0 items-end gap-2 px-3.5 pt-3 pb-4"
         >
-          <Textarea
+          <textarea
             aria-label="Your question"
-            rows={2}
+            rows={1}
             value={question}
             maxLength={2000}
             disabled={pending}
-            placeholder="Ask about your pipeline…"
+            placeholder="Ask about your pipeline"
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
@@ -262,86 +243,60 @@ export function AssistantChat({
                 ask(question);
               }
             }}
-            className="flex-1"
+            className="hl-focusable field-sizing-content max-h-40 min-h-[46px] min-w-0 flex-1 resize-none rounded-[23px] bg-(--hl-btn-neutral) px-4 py-[11px] text-ui leading-[1.45] text-fg placeholder:text-fg-muted"
           />
-          <Button type="submit" variant="primary" icon={Send} disabled={pending || !question.trim()}>
-            Ask
-          </Button>
+          <button type="submit" aria-label="Ask" disabled={pending || !question.trim()} className="hl-focusable hl-press grid size-[46px] shrink-0 place-items-center rounded-full bg-(--hl-btn-primary) text-(--hl-btn-primary-ink) hover:bg-(--hl-btn-primary-hover) disabled:cursor-default">
+            <ArrowUp aria-hidden className="size-[22px]" strokeWidth={2.4} />
+          </button>
         </form>
       ) : (
-        <p className="text-ui text-fg-muted">
-          {canWrite ? "Asking isn't switched on yet." : "Your role is read-only, so you cannot ask the assistant."}
-        </p>
+        <p className="c-sm c-sec shrink-0 px-[18px] pt-3 pb-5">{canWrite ? "Asking isn’t switched on yet." : "Your role is read-only, so you cannot ask the assistant."}</p>
       )}
-
     </div>
   );
 }
 
-function AssistantAnswerCard({
-  org,
-  turn,
-  userId,
-  canWrite,
-}: {
-  org: string;
-  turn: AssistantTurn;
-  userId: string | null;
-  canWrite: boolean;
-}) {
+function AssistantAnswer({ org, turn, userId, canWrite }: { org: string; turn: AssistantTurn; userId: string | null; canWrite: boolean }) {
   return (
-    <Card>
-      <CardBody className="space-y-3">
-        {turn.example && <Badge variant="warning">Worked example</Badge>}
-        <p className="whitespace-pre-line text-body leading-prose text-fg">{turn.answer}</p>
-
-        {turn.citations.length > 0 && (
-          <div>
-            <p className="text-caption font-semibold text-fg-muted">Based on</p>
-            <ul className="mt-1 flex flex-wrap gap-1.5">
-              {turn.citations.map((c) => (
-                <li key={c.ref}>
-                  {c.href ? (
-                    <Link
-                      href={c.href}
-                      className="hl-focusable inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-0.5 text-caption text-fg-secondary hover:border-brand-border hover:bg-hover hover:text-fg"
-                    >
-                      {c.title}
-                      <ArrowUpRight className="size-3" strokeWidth={1.75} />
-                    </Link>
-                  ) : (
-                    <span className="inline-flex rounded-md border border-line px-2 py-0.5 text-caption text-fg-muted">
-                      {c.title}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {turn.unresolved.length > 0 && (
-          <div>
-            <p className="text-caption font-semibold text-fg-muted">Not in your records</p>
-            <ul className="mt-1 space-y-0.5">
-              {turn.unresolved.map((u) => (
-                <li key={u} className="text-caption text-fg-muted">
-                  · {u}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {turn.actions.length > 0 && (
-          <div className="flex flex-wrap gap-2 border-t border-line-subtle pt-3">
-            {turn.actions.map((a, i) => (
-              <ProposedAction key={`${a.kind}-${i}`} org={org} action={a} userId={userId} canWrite={canWrite} />
+    <div className="c-bub flex flex-col gap-3">
+      {turn.example && <Badge variant="warning">Worked example</Badge>}
+      <p>{turn.answer}</p>
+      {turn.citations.length > 0 && (
+        <div className="whitespace-normal">
+          <p className="c-xs c-sec">Based on</p>
+          <ul className="mt-1 flex flex-wrap gap-1.5">
+            {turn.citations.map((c) => (
+              <li key={c.ref}>
+                {c.href ? (
+                  <Link href={c.href} className="c-src hl-focusable hover:underline">
+                    {c.title}
+                  </Link>
+                ) : (
+                  <span className="c-sm c-sec">{c.title}</span>
+                )}
+              </li>
             ))}
-          </div>
-        )}
-      </CardBody>
-    </Card>
+          </ul>
+        </div>
+      )}
+      {turn.unresolved.length > 0 && (
+        <div className="whitespace-normal">
+          <p className="c-xs c-sec">Not in your records</p>
+          <ul className="c-sm mt-1 list-disc pl-4">
+            {turn.unresolved.map((u) => (
+              <li key={u}>{u}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {turn.actions.length > 0 && (
+        <div className="flex flex-wrap gap-2 whitespace-normal">
+          {turn.actions.map((a, i) => (
+            <ProposedAction key={`${a.kind}-${i}`} org={org} action={a} userId={userId} canWrite={canWrite} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

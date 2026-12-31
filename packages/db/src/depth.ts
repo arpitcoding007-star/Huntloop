@@ -46,11 +46,11 @@ export const LEAN_READ_CENTS = 1;
 
 export const DEPTH_TEXT: Record<ResearchDepth, { label: string; what: string }> = {
   standard: {
-    label: "List only",
+    label: "The list",
     what: "Finds and sorts companies by what they do, where they are and how big they are. No AI. Best for a long, simple list.",
   },
   smart: {
-    label: "Best few",
+    label: "The best few",
     what: `Sorts everyone, then reads up to ${DAILY_READS.smart} of the best matches a day to find a reason to write.`,
   },
   deep: {

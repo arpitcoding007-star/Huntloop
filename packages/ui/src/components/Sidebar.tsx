@@ -302,7 +302,7 @@ export function SectionList({ section: s, activeHref, linkComponent: Link = Anch
                 aria-current={active ? "page" : undefined}
                 className={cn(ROW, "h-12 transition-colors duration-(--hl-duration-fast)", active ? "bg-nav-active font-semibold" : "hover:bg-nav-hover")}
               >
-                <span aria-hidden className="grid size-[30px] shrink-0 place-items-center rounded-[9px] text-white" style={{ background: TILES[groups.indexOf(item.group) % TILES.length] }}>
+                <span aria-hidden className="grid size-[30px] shrink-0 place-items-center rounded-[9px] text-white" style={{ background: item.group ? TILES[groups.indexOf(item.group) % TILES.length] : LEAD_TILES[i % LEAD_TILES.length] }}>
                   <Icon className="size-[17px]" strokeWidth={2} />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
@@ -314,4 +314,6 @@ export function SectionList({ section: s, activeHref, linkComponent: Link = Anch
     </nav>
   );
 }
+/* The first few each have their own colour (design/calm/mock/3); the rest share one per heading. */
+const LEAD_TILES = ["var(--hl-tile-1)", "var(--hl-tile-2)", "var(--hl-tile-3)", "var(--hl-tile-1)", "var(--hl-tile-4)", "var(--hl-tile-7)"];
 const TILES = ["var(--hl-tile-1)", "var(--hl-tile-2)", "var(--hl-tile-3)", "var(--hl-tile-4)", "var(--hl-tile-5)", "var(--hl-tile-6)", "var(--hl-tile-7)"];

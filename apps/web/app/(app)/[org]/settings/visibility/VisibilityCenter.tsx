@@ -211,25 +211,27 @@ function PurposeRow({ org, purpose, editable }: { org: string; purpose: PurposeV
 
   return (
     <div className="space-y-2">
-      <label className={`flex items-start gap-2.5 ${editable ? "cursor-pointer" : ""}`}>
-        <input
-          type="checkbox"
-          checked={granted}
-          disabled={!editable || pending}
-          onChange={(e) => save(e.target.checked)}
-          className="mt-0.5"
-        />
-        <span className="min-w-0">
-          <span className="block text-ui font-medium text-fg">{purpose.label}</span>
-          <span className="block text-caption text-fg-secondary">{purpose.description}</span>
+      <label className={`flex min-h-[62px] items-center gap-4 ${editable ? "cursor-pointer" : ""}`}>
+        <span className="min-w-0 flex-1">
+          <span className="block text-body font-medium text-fg">{purpose.label}</span>
+          <span className="block text-ui text-fg-muted">{purpose.description}</span>
           {purpose.grant?.outdated && (
             <span className="block text-caption text-warning">This description changed since you agreed. Turn it off and on again to accept the new wording.</span>
           )}
           {granted && purpose.grant && <span className="block text-caption text-fg-muted">On since {day(purpose.grant.updatedAt)}</span>}
         </span>
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label={purpose.label}
+          checked={granted}
+          disabled={!editable || pending}
+          onChange={(e) => save(e.target.checked)}
+          className="shrink-0"
+        />
       </label>
       {granted && editable && (audience || choosable) && (
-        <div className="ml-[26px] grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {audience && (
             <Field label="Who can see it">
               {(a) => (

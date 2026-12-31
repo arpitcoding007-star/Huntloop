@@ -31,7 +31,7 @@ import { Turnstile } from "./Turnstile";
  * this component is a form and a spinner. Keep it that way: an import of
  * `@huntloop/db` here silently undoes it.
  */
-export function AuthForm({ mode, next }: { mode: "login" | "signup"; next: string }) {
+export function AuthForm({ mode, next, title, lead }: { mode: "login" | "signup"; next: string; title: string; lead: string }) {
   // Remounting is the only way to return `useActionState` to its initial
   // state, which is what "use a different address" means.
   const [attempt, setAttempt] = useState(0);
@@ -40,6 +40,8 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next: strin
       key={attempt}
       mode={mode}
       next={next}
+      title={title}
+      lead={lead}
       onReset={() => setAttempt((n) => n + 1)}
     />
   );
@@ -55,10 +57,14 @@ const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_AUTH_GOOGLE === "true";
 function AuthFormBody({
   mode,
   next,
+  title,
+  lead,
   onReset,
 }: {
   mode: "login" | "signup";
   next: string;
+  title: string;
+  lead: string;
   onReset: () => void;
 }) {
   const [state, formAction] = useActionState(sendMagicLink, initialAuthState);
@@ -80,7 +86,10 @@ function AuthFormBody({
   if (!configured) {
     const local = process.env.NODE_ENV !== "production";
     return (
-      <Note tone="warning">
+      <>
+        <h1 className="c-t1">{title}</h1>
+        <p className="c-body c-sec">{lead}</p>
+      <Note tone="warning" className="text-left">
         <p className="font-medium">
           {local ? "Supabase is not configured" : "Sign-in isn’t available here yet"}
         </p>
@@ -110,93 +119,67 @@ function AuthFormBody({
           .
         </p>
       </Note>
+      </>
     );
   }
 
   if (state.status === "sent") {
     return (
-      <div className="space-y-3">
-        <Note tone="success">
-          <p className="font-medium">Check your email</p>
-          <p className="mt-1.5 text-fg-secondary">
-            {mode === "login"
-              ? "If there is an account for "
-              : "If an account can be created or found for "}
-            <span className="text-fg">{state.email}</span>, a sign-in link is on
-            its way. It expires in an hour.
+      <>
+        <h1 className="c-t1">Check your email</h1>
+        <p className="c-body c-sec" role="status">
+          {mode === "login" ? "If there is an account for " : "If an account can be created or found for "}
+          <span className="font-semibold text-fg">{state.email}</span>, a link to finish is on its way. It works once, for an hour.
+        </p>
+        {/* The same submission again. Supabase allows one email per address
+            per minute, which is why the line under it claims a request rather
+            than a delivery. */}
+        <form action={formAction} onSubmit={() => setResent(true)}>
+          <input type="hidden" name="mode" value={mode} />
+          <input type="hidden" name="next" value={next} />
+          <input type="hidden" name="email" value={state.email} />
+          {/* Its own challenge: the first form's token was spent. */}
+          <Turnstile resetKey={state} />
+          <ResendButton />
+        </form>
+        {resent && <p className="c-sm c-sec">Asked again. One link can be sent per minute, and only the newest works.</p>}
+        {mode === "login" && (
+          <p className="c-sm c-sec">
+            Nothing after a few minutes? Check spam, or{" "}
+            <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"} className="hl-focusable rounded-sm text-brand-text underline underline-offset-2">
+              create an account
+            </Link>
+            .
           </p>
-          {mode === "login" && (
-            <p className="mt-1.5 text-fg-secondary">
-              Nothing after a few minutes? Check spam, try again later, or{" "}
-              <Link
-                href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"}
-                className="hl-focusable rounded-sm text-brand-text underline underline-offset-2"
-              >
-                create an account
-              </Link>
-              .
-            </p>
-          )}
-          {resent && (
-            <p className="mt-1.5 text-fg-secondary">
-              Asked again. One link can be sent per minute, and only the newest
-              works.
-            </p>
-          )}
-        </Note>
-        <div className="flex flex-wrap items-center gap-2">
-          {/* The same submission again. Supabase allows one email per address
-              per minute, which is why the line above claims a request rather
-              than a delivery. */}
-          <form action={formAction} onSubmit={() => setResent(true)}>
-            <input type="hidden" name="mode" value={mode} />
-            <input type="hidden" name="next" value={next} />
-            <input type="hidden" name="email" value={state.email} />
-            {/* Its own challenge: the first form's token was spent. */}
-            <Turnstile resetKey={state} />
-            <ResendButton />
-          </form>
-          <Button type="button" variant="ghost" size="sm" onClick={onReset}>
-            Use a different address
-          </Button>
-        </div>
-      </div>
+        )}
+        <Button type="button" variant="ghost" onClick={onReset} className="text-brand-text hover:text-brand-text">
+          Use a different email
+        </Button>
+      </>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <form action={formAction} className="space-y-3">
+    <>
+      <h1 className="c-t1">{title}</h1>
+      <p className="c-body c-sec">{lead}</p>
+      <form action={formAction} className="mt-3 flex flex-col gap-4">
         {/* Both carried in the form rather than read from `window.location`:
             the action runs on the server, where there is no window, and both
             are re-validated there anyway. */}
         <input type="hidden" name="mode" value={mode} />
         <input type="hidden" name="next" value={next} />
-
-        <div>
-          <label
-            htmlFor="email"
-            className="block text-caption font-semibold text-fg-muted"
-          >
-            Work email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="you@company.com"
-            className="hl-focusable mt-1.5 h-10 w-full rounded-md border border-line bg-field px-3 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
-          />
+        <div className="c-list text-left">
+          <div className="c-fld">
+            <label htmlFor="email" className="!w-16">
+              Email
+            </label>
+            <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@company.com" className="hl-focusable" />
+          </div>
         </div>
-
         {/* Reset after each answer: a token works once. */}
         <Turnstile resetKey={state} />
-
-        <SubmitButton
-          label={mode === "signup" ? "Create account" : "Email me a sign-in link"}
-        />
+        <SubmitButton label="Continue" />
       </form>
 
       {GOOGLE_ENABLED && (
@@ -207,11 +190,12 @@ function AuthFormBody({
       )}
 
       {state.status === "error" && (
-        <p role="alert" className="text-ui text-danger">
+        <p role="alert" className="c-body text-danger-text">
           {state.message}
         </p>
       )}
-    </div>
+      <p className="c-sm c-sec">We’ll email you a link. There’s no password to remember.</p>
+    </>
   );
 }
 
@@ -239,7 +223,7 @@ function SubmitButton({ label }: { label: string }) {
 function ResendButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant="secondary" size="sm" disabled={pending}>
+    <Button type="submit" variant="primary" size="lg" className="w-full" disabled={pending}>
       {pending ? "Sending…" : "Send it again"}
     </Button>
   );

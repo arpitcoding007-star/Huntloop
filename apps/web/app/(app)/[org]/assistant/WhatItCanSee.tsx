@@ -18,7 +18,7 @@ export function WhatItCanSee({
   focus: string | null;
 }) {
   return (
-    <section aria-labelledby="what-it-can-see" data-boxed className="rounded-lg border border-line-subtle bg-surface p-card">
+    <section aria-labelledby="what-it-can-see" data-boxed className="c-list p-card">
       <h2 id="what-it-can-see" className="text-caption font-semibold text-fg-muted">
         What it can see
       </h2>

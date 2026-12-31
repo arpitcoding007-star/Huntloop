@@ -56,30 +56,19 @@ export default async function LoginPage({
 
   return (
     <>
-      <h1 className="hl-title text-fg">Sign in</h1>
-      <p className="mt-1.5 mb-6 text-ui text-fg-muted">
-        Know who needs you before you reach out.
-      </p>
-
       {error && (
-        <Note tone="warning" className="mb-4">
+        <Note tone="warning" className="text-left">
           <p className="font-medium">{error.title}</p>
           <p className="mt-1 text-fg-secondary">{error.body}</p>
         </Note>
       )}
 
       <SignedInNotice next={next} page="/login" />
-      <AuthForm mode="login" next={next} />
+      <AuthForm mode="login" next={next} title="Sign in to Huntloop" lead="Know who needs you before you reach out." />
 
-      <p className="mt-6 text-ui text-fg-muted">
-        No account?{" "}
-        <Link
-          href="/signup"
-          className="hl-focusable rounded-sm text-brand-text underline underline-offset-2"
-        >
-          Create one
-        </Link>
-      </p>
+      <Link href="/signup" className="hl-focusable inline-flex min-h-11 items-center rounded-button px-4 text-ui font-semibold text-brand-text hover:underline">
+        Create a workspace
+      </Link>
     </>
   );
 }

@@ -4,6 +4,8 @@ import { searchRecordsAction } from "./search-actions";
 import { getContinueAction, getShellCountsAction, type ShellCounts } from "./shell-actions";
 import { NotificationAnnouncer, NotificationBell } from "./NotificationBell";
 import { useLiveValue } from "../../../lib/use-live-counts";
+import { useOpenFromQuery } from "../../../lib/use-open-from-query";
+import { HuntSheet } from "./HuntSheet";
 import { askAction, paletteActions } from "../../../lib/palette-actions";
 import { isTyping, pushRecent, readRecent, singleKeysOn } from "../../../lib/shortcuts";
 import { PageCommandsProvider, runFocusCommand, usePageCommandState } from "../../../lib/page-commands";
@@ -186,6 +188,8 @@ export function OrgShell({
     pathname,
   );
   const needsYou = counts.needsYou;
+  const [hunting, setHunting] = useState(false);
+  useOpenFromQuery("hunt", () => setHunting(true), access.write && !access.demo);
   const { sections, footerSections } = useMemo(
     () => buildNav({ org, flags: { exchange: chrome.exchange }, needsYou, opportunities: chrome.opportunities, holds: chrome.holds }),
     [org, chrome.exchange, chrome.holds, chrome.opportunities, needsYou],
@@ -290,7 +294,13 @@ export function OrgShell({
     const onTab = pages.some((i) => i.href === pathname);
     return {
       linkComponent: Link,
-      back: parent?.href && !onTab ? { href: parent.href, label: parent.label } : undefined,
+      back:
+        parent?.href && !onTab
+          ? { href: parent.href, label: parent.label }
+          : /* On a phone the list is another page, so each page leads back to it. */
+            inSettings && onTab && !pathname.endsWith("/settings/overview")
+            ? { href: `/${org}/settings/overview`, label: "Settings", phoneOnly: true }
+            : undefined,
       tabs:
         onTab && pages.length > 1 && !inSettings
           ? {
@@ -300,7 +310,7 @@ export function OrgShell({
             }
           : undefined,
     };
-  }, [activeSection, activeHref, inSettings, parent?.href, parent?.label, pathname]);
+  }, [org, activeSection, activeHref, inSettings, parent?.href, parent?.label, pathname]);
 
   /* One account menu, opened from the avatar on wider screens and from
      the dock's Menu sheet on a phone. */
@@ -413,7 +423,7 @@ export function OrgShell({
           {/* The tools, floating over the page: make something, ask, and what
               happened. The bell is always last (owner, 9 Dec 2026). */}
           <div className="hl-glass absolute top-6 right-7 z-(--hl-z-sticky) flex items-center rounded-full p-1 max-lg:hidden print:hidden">
-            <CreateMenu org={org} access={access} section={trail?.section?.id} exchange={chrome.exchange} />
+            <CreateMenu onHunt={() => setHunting(true)} org={org} access={access} section={trail?.section?.id} exchange={chrome.exchange} />
             {!onAssistantPage && <AssistantButton open={askOpen} onClick={() => toggleAsk()} />}
             <NotificationBell
               org={org}
@@ -424,6 +434,7 @@ export function OrgShell({
               onChanged={refreshCounts}
             />
           </div>
+          <HuntSheet org={org} open={hunting} onClose={() => setHunting(false)} />
           <NotificationAnnouncer action={counts.unread?.action ?? null} />
           {help.dialog}
           <PhoneHeader
@@ -443,7 +454,7 @@ export function OrgShell({
             }
           />
 
-          {inSettings && (
+          {inSettings && !onAssistantPage && (
             <div className="hl-deck-scroll w-[292px] shrink-0 overflow-y-auto overscroll-contain pt-7 pr-2 pb-7 pl-6 max-lg:hidden print:hidden">
               <p className="c-t1 px-3 pb-3.5">Settings</p>
               <SectionList section={activeSection} activeHref={activeHref} linkComponent={Link} />
@@ -460,6 +471,7 @@ export function OrgShell({
             id="main"
             ref={mainRef}
             tabIndex={-1}
+            data-settings={inSettings && !onAssistantPage ? "" : undefined}
             className={[
               "hl-deck-scroll @container relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain print:overflow-visible",
               /* The last row scrolls clear of the tab bar (PLAN.md §3.4). */
@@ -530,7 +542,7 @@ export function OrgShell({
             </button>
           </form>
         </div>
-        <AssistantPanel org={org} open={askOpen && !onAssistantPage} onClose={() => toggleAsk(false)} />
+        <AssistantPanel org={org} workspace={chrome.orgName} open={askOpen && !onAssistantPage} onClose={() => toggleAsk(false)} />
       </div>
     </div>
   );

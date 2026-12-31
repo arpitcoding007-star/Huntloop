@@ -76,7 +76,7 @@ export default async function ReviewPage({
 
   return (
     <>
-      <h1 className="hl-title text-fg">
+      <h1 className="c-ask">
         {top.length > 0
           ? "Here's who to pursue next"
           : "Your workspace is set up"}

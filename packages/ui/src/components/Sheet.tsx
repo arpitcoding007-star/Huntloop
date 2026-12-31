@@ -226,7 +226,7 @@ export function Sheet({ open, onClose, title, hideTitle, description, children, 
       <div
         ref={panel}
         className={cn(
-          "hl-sheet-rise relative mx-auto flex w-full max-w-[640px] flex-col overflow-hidden rounded-t-sheet bg-panel shadow-modal",
+          "hl-sheet-rise relative mx-auto flex w-full max-w-[640px] flex-col overflow-hidden rounded-t-xl bg-(--hl-sheet) shadow-modal",
           "pb-(--hl-safe-bottom)",
           HEIGHTS[size],
           className,
@@ -234,18 +234,22 @@ export function Sheet({ open, onClose, title, hideTitle, description, children, 
       >
         <div {...dragProps} className="shrink-0 cursor-grab touch-none select-none active:cursor-grabbing">
           <div aria-hidden className="mx-auto mt-2 h-[5px] w-9 rounded-full bg-fg/25" />
-          <header className={cn("px-5 pt-3 pb-2", hideTitle && "sr-only")}>
-            <h2 id={`${id}-t`} className="font-display text-section font-bold tracking-heading text-fg">
+          <header className={cn("grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 pt-1.5 pb-2", hideTitle && "sr-only")}>
+            <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => dismiss()} className="hl-focusable hl-press min-h-11 justify-self-start rounded-button px-2.5 text-ui font-semibold text-brand-text">
+              Close
+            </button>
+            <h2 id={`${id}-t`} className="c-hd text-fg">
               {title}
             </h2>
-            {description && (
-              <p id={`${id}-d`} className="mt-0.5 text-ui text-fg-muted">
-                {description}
-              </p>
-            )}
+            <span />
           </header>
+          {description && (
+            <p id={`${id}-d`} className={cn("px-6 pb-2 text-ui text-fg-muted", hideTitle && "sr-only")}>
+              {description}
+            </p>
+          )}
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-1.5 pb-7 max-sm:px-4">{children}</div>
         {footer && <footer className="flex shrink-0 items-center gap-2 px-4 pt-2 pb-4">{footer}</footer>}
       </div>
     </dialog>
@@ -280,12 +284,12 @@ export function SheetRow({
       {...rest}
       aria-current={selected || undefined}
       className={cn(
-        "hl-focusable hl-press flex min-h-[52px] w-full items-center gap-3.5 rounded-md px-3 text-left text-lead",
-        "active:bg-surface-active disabled:opacity-50",
+        "hl-focusable flex min-h-[52px] w-full items-center gap-3.5 px-[18px] text-left text-body transition-colors",
+        "active:bg-hover disabled:opacity-50",
         tone === "danger" ? "text-danger" : selected ? "text-brand-text" : "text-fg",
       )}
     >
-      {Icon && <Icon className="size-5 shrink-0 text-fg-muted" strokeWidth={1.6} />}
+      {Icon && <Icon className={cn("size-5 shrink-0", tone === "danger" ? "" : "text-brand-text")} strokeWidth={1.9} />}
       <span className="min-w-0 flex-1">
         <span className="block truncate">{label}</span>
         {note && <span className="block truncate text-caption text-fg-muted">{note}</span>}

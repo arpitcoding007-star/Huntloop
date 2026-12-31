@@ -47,7 +47,7 @@ export default async function PricingPage() {
           </h2>
           <ul className="mt-7 grid gap-3 sm:grid-cols-2">
             {included(free).map((item) => (
-              <li key={item.key} data-testid={`included-${item.key}`} className="rounded-lg border border-line-subtle bg-surface p-6 shadow-card">
+              <li key={item.key} data-testid={`included-${item.key}`} className="c-list p-6 shadow-card">
                 <p className="flex items-baseline gap-2.5">
                   <span className="text-metric leading-10 font-semibold tracking-[-0.03em] text-fg">{item.amount}</span>
                   <span className="text-lead font-medium text-fg">{item.what}</span>

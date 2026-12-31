@@ -11,7 +11,7 @@ export { Sparkline } from "./Sparkline";
 export { StackedColumns } from "./StackedColumns";
 export { TrendChart } from "./TrendChart";
 export type { ChartPoint } from "./TrendChart";
-export { changeOf, formatValue, ticksFor } from "./shared";
+export { changeOf, formatValue, MIN_FOR_PERCENT, ticksFor } from "./shared";
 export type { ChartFormat, ChartTone } from "./shared";
 export { SegmentBar } from "./SegmentBar";
 export type { SegmentPart } from "./SegmentBar";

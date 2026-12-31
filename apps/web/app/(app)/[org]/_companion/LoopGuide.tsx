@@ -21,12 +21,12 @@ export function useLoopStatus(): { busy: boolean; text: string } {
 const DOZE_MS = 3 * 60_000;
 
 /**
- * Loop, at the top of the assistant: what is running, what this page is for,
- * and the questions people ask about it (design/calm/PLAN.md; it used to sit
- * in the corner of every page). Settings → You → Loop still says how Loop
- * appears: Hidden leaves the help and takes the picture away.
+ * Loop, in the middle of an empty assistant: hello, and what is running
+ * (design/calm/mock/3). With `help`, the questions people ask about the page
+ * instead. Settings → You → Loop still says how Loop appears: Hidden leaves
+ * the words and takes the picture away.
  */
-export function LoopGuide({ org }: { org: string }) {
+export function LoopGuide({ org, workspace, help, quiet }: { org: string; workspace: string; /** Show the page's help. */ help: boolean; /** A conversation is open: only what is running. */ quiet: boolean }) {
   const pathname = usePathname();
   const guide = guideFor(pathname);
   const [prefs, setPrefs] = useLoopPrefs();
@@ -75,34 +75,28 @@ export function LoopGuide({ org }: { org: string }) {
   const togglePause = () =>
     setPrefs(paused ? { mode: prefs.resume } : { mode: "paused", resume: prefs.mode === "hidden" ? "full" : (prefs.mode as typeof prefs.resume) });
 
-  return (
-    <section aria-label={`Help for ${guide.label}`} className="pb-5">
-      <div className="flex items-center gap-4">
-        {drawn && (
-          <LoopMascot action={req.action} outcome={req.outcome} taskId={req.taskId} dozing={req.dozing} size={96} direction="right" onComplete={settleLoop} className="-ml-2 block shrink-0" />
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="text-ui font-semibold text-fg">{guide.label}</p>
-          {prefs.tips && <p className="mt-0.5 text-ui leading-[1.45] text-fg-secondary">{guide.about}</p>}
-          {/* The art is never the only signal. */}
-          <p role="status" className={eventful ? "mt-1 text-caption font-medium text-brand-text" : "sr-only"}>
-            {status}
-          </p>
+  /* The art is never the only signal. */
+  const said = (
+    <p role="status" className={eventful ? "c-sm font-semibold text-brand-text" : "sr-only"}>
+      {status}
+    </p>
+  );
+
+  if (help) {
+    return (
+      <section aria-label={`Help for ${guide.label}`} className="flex flex-col gap-3">
+        <div>
+          <h3 className="c-t3">{guide.label}</h3>
+          <p className="c-body c-sec mt-1">{guide.about}</p>
         </div>
-      </div>
-      <details className="group/help mt-3">
-        <summary className="hl-focusable flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-control text-ui font-medium text-brand-text [&::-webkit-details-marker]:hidden">
-          <ChevronRight aria-hidden className="size-4 shrink-0 transition-transform group-open/help:rotate-90 motion-reduce:transition-none" />
-          Help with this page
-        </summary>
-        <div className="mt-1 rounded-callout bg-(--hl-btn-neutral) p-2">
+        <div className="c-list">
           {guide.faqs.map((f) => (
-            <details key={f.q} className="group/faq px-2 py-1.5">
-              <summary className="hl-focusable flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-sm text-ui font-medium text-fg [&::-webkit-details-marker]:hidden">
+            <details key={f.q} className="group/faq">
+              <summary className="c-li hl-focusable !min-h-[52px] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                 <ChevronRight aria-hidden className="size-4 shrink-0 text-fg-muted transition-transform group-open/faq:rotate-90 motion-reduce:transition-none" />
                 {f.q}
               </summary>
-              <p className="mt-1 pl-5 text-ui leading-[1.45] text-fg-secondary">{f.a}</p>
+              <p className="c-sm c-sec px-[18px] pb-3.5">{f.a}</p>
             </details>
           ))}
           {contactHref && (
@@ -125,10 +119,21 @@ export function LoopGuide({ org }: { org: string }) {
             <Settings2 aria-hidden className="size-4 text-fg-muted" /> Loop settings
           </Link>
         </div>
-      </details>
+        {said}
+      </section>
+    );
+  }
+  if (quiet) return said;
+  return (
+    <section className="flex flex-1 flex-col items-center justify-center gap-2.5 text-center">
+      {drawn && <LoopMascot action={req.action} outcome={req.outcome} taskId={req.taskId} dozing={req.dozing} size={112} framing="figure" direction="right" onComplete={settleLoop} className="block shrink-0" />}
+      <h3 className="c-t2">What would help?</h3>
+      <p className="c-body c-sec max-w-[26ch]">I can read everything in {workspace}. I can’t send anything without you.</p>
+      {prefs.tips && <p className="c-sm c-sec max-w-[34ch]">{guide.about}</p>}
+      {said}
     </section>
   );
 }
 
 const ROW =
-  "hl-focusable flex min-h-10 w-full items-center gap-2 rounded-control px-2 text-left text-ui font-medium text-fg transition-colors duration-(--hl-duration-fast) hover:bg-hover";
+  "c-li hl-focusable !min-h-[52px]";

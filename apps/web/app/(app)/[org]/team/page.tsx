@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { canAdmin, currentViewer } from "../../../../lib/data/membership";
 import { listInvitations, listMembers } from "../../../../lib/data/team";
 import { listPendingJoinRequests } from "../../../../lib/data/directory";
-import { getOrganization } from "../../../../lib/data/organization";
 import { DemoFigures } from "../DemoFigures";
 import { MemberList } from "./MemberList";
 import { JoinRequests } from "./JoinRequests";
@@ -28,10 +27,9 @@ export default async function TeamPage({
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
-  const [{ data: members, source }, { data: invitations }, { data: workspace }] = await Promise.all([
+  const [{ data: members, source }, { data: invitations }] = await Promise.all([
     listMembers(org),
     listInvitations(org),
-    getOrganization(org),
   ]);
 
   /* Admins only, enforced by RLS rather than by this line: a member's select
@@ -40,14 +38,14 @@ export default async function TeamPage({
   const joinRequests = canAdmin(viewer) ? await listPendingJoinRequests(org) : [];
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="c-page">
       <PageHeader
         title="Team"
-        description={<>Who is in {workspace?.name ?? "this workspace"}, and what each of them can do.</>}
+        description={`${members.length} ${members.length === 1 ? "person" : "people"}`}
       />
 
       {source !== "live" && (
-        <div className="mt-section">
+        <div className="mb-[26px]">
           <DemoFigures what="These are example members, not the ones on your account." />
         </div>
       )}
@@ -56,7 +54,7 @@ export default async function TeamPage({
           and the list of people who are already in is not. */}
       <JoinRequests org={org} requests={joinRequests} />
 
-      <div className="mt-section">
+      <div>
         <MemberList
           org={org}
           members={members}

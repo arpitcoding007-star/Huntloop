@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card, Field, FormMessage, Input, Note, Select, Textarea } from "@huntloop/ui";
@@ -43,12 +43,6 @@ export function IntakeFlow({ org, categories }: { org: string; categories: Excha
   const [result, setResult] = useState<Result>(null);
   const [pending, start] = useTransition();
 
-  /* What they typed on /find before they had an account. */
-  useEffect(() => {
-    const draft = readDraftRequest();
-    if (draft) setText((t) => t || draft);
-  }, []);
-
   const run = (fn: () => Promise<{ ok: true; data: IntakeState } | { ok: false; error: string }>) =>
     start(async () => {
       setResult(null);
@@ -59,6 +53,19 @@ export function IntakeFlow({ org, categories }: { org: string; categories: Excha
         setAnswer("");
       } else setResult({ ok: false, error: res.error });
     });
+
+  /* What they typed on /find before they had an account waits in the box.
+     What they typed into "New request" was already sent with its button, so
+     the questions start. */
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const draft = readDraftRequest();
+    if (!draft) return;
+    setText((t) => t || draft);
+    if (new URLSearchParams(window.location.search).get("go") === "1") run(() => startIntakeAction(org, draft));
+  }, []); // once, on arrival
 
   if (!state) {
     return (

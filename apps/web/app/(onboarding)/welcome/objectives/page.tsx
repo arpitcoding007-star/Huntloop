@@ -40,12 +40,11 @@ export default async function ObjectivesPage({
 
   return (
     <>
-      <p className="text-caption text-fg-muted">2 of 2</p>
-      <h1 className="hl-title mt-1 text-fg">What do you want Huntloop to help with?</h1>
-      <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
+      <h1 className="c-ask">What do you want Huntloop to help with?</h1>
+      <p>
         Pick any. You still get everything; this only decides what you see first.
       </p>
-      <div className="mt-6">
+      <div>
         <ObjectivesStep org={value} initial={initial} exchange={isExchangeEnabled()} consent={consent} />
       </div>
     </>

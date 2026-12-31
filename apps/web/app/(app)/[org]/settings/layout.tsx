@@ -19,10 +19,10 @@ export default async function SettingsLayout({
   const { org } = await params;
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="c-page">
       <SettingsHeading org={org} />
 
-      <div className="mt-section">{children}</div>
+      <div className="flex flex-col gap-[26px] [&>*]:min-w-0">{children}</div>
     </div>
   );
 }

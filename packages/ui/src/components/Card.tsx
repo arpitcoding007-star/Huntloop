@@ -165,6 +165,7 @@ export function SectionLabel({
 }) {
   return (
     <div
+      data-slot={variant === "heading" ? "section-label" : undefined}
       className={cn(
         /* Flush with the page title, never inset. A section heading belongs to
            the page, so it shares the page's left edge with the title, the tabs

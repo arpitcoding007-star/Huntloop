@@ -123,6 +123,8 @@ export function PipelineBoard({
       <div ref={board} role="region" aria-label="Pipeline stages" tabIndex={0} className="c-bd hl-focusable relative">
         {LANES.map((key) => {
           const cards = lanes.get(key)!;
+          /* Few workspaces use Assigned as a stage; it takes a lane once something is in it. */
+          if (key === "assigned" && cards.length === 0) return null;
           const shown = all.has(key) ? cards : cards.slice(0, FIRST);
           const label = key === "closed" ? "Closed" : sentenceCase(key);
           return (
@@ -205,7 +207,7 @@ function DealCard({
   const owner = o.ownerId ? (o.ownerIsYou ? "You own it" : `${o.ownerName ?? "A teammate"} owns it`) : "Nobody owns it yet";
   return (
     <article
-      className="c-kcard"
+      className="c-kcard group/deal relative"
       draggable={canWrite}
       onDragStart={(e) => {
         e.dataTransfer.setData("text/plain", o.company);
@@ -235,7 +237,7 @@ function DealCard({
             { label: "Open it", icon: ArrowUpRight, href: `/${org}/opportunities/${o.id}`, separated: canWrite },
           ]}
           trigger={(props) => (
-            <button {...props} type="button" aria-label={`Move ${o.company} to another stage`} className="hl-focusable hl-hit -mr-1.5 grid size-8 shrink-0 place-items-center rounded-full text-fg-muted hover:bg-hover hover:text-fg aria-expanded:bg-hover">
+            <button {...props} type="button" aria-label={`Move ${o.company} to another stage`} className="hl-focusable hl-hit absolute top-2 right-2 grid size-8 shrink-0 place-items-center rounded-full text-fg-muted hover:bg-hover hover:text-fg focus-visible:opacity-100 aria-expanded:bg-hover aria-expanded:opacity-100 pointer-fine:bg-surface pointer-fine:opacity-0 pointer-fine:group-hover/deal:opacity-100">
               <Ellipsis aria-hidden className="size-[18px]" strokeWidth={2} />
             </button>
           )}
@@ -271,8 +273,8 @@ function noteFor(extra: PipelineExtra | undefined, now: string): string {
   const last = extra?.lastTouch;
   if (!last) return `No message yet${sent}`;
   const days = age(last.at);
-  const when = days <= 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
-  return last.direction === "inbound" ? `They answered ${when}${sent}` : `Waiting for an answer since ${when === "today" || when === "yesterday" ? when : when.replace(" ago", "")}${sent}`.replace(/since (\d+ days)/, "for $1");
+  const when = days <= 0 ? "today" : `${days}d`;
+  return `${last.direction === "inbound" ? "They answered" : "Waiting for an answer"}, ${when}${sent}`;
 }
 
 function money(cents: number): string {

@@ -33,6 +33,8 @@ export interface ModalProps {
    * where its field is, so it reads as the field growing (PLAN.md §5.4).
    */
   placement?: "center" | "top";
+  /** Only what is inside, on glass, with the title kept for a screen reader: the search. */
+  bare?: boolean;
   className?: string;
 }
 
@@ -71,6 +73,7 @@ export function Modal({
   size = "md",
   dismissible = true,
   placement = "center",
+  bare = false,
   className,
 }: ModalProps) {
   const id = useId();
@@ -152,7 +155,7 @@ export function Modal({
         // On a phone (design/mobile/PLAN.md §3.5) a dialog is a sheet on the
         // bottom edge, and the command bar is the whole screen.
         placement === "top"
-          ? "items-start justify-center pt-2 max-sm:p-0 sm:pt-14"
+          ? "items-start justify-center pt-2 max-sm:p-0 sm:pt-[9vh]"
           : "items-center justify-center max-sm:items-end max-sm:p-0",
         // Styling the backdrop is the one thing that must reach outside the
         // element, and the pseudo-element is how.
@@ -162,9 +165,10 @@ export function Modal({
       <div
         ref={panel}
         className={cn(
-          "flex max-h-full w-full flex-col overflow-hidden rounded-xl bg-(--hl-sheet) shadow-modal supports-[corner-shape:squircle]:rounded-[38px] supports-[corner-shape:squircle]:[corner-shape:squircle]",
+          "flex max-h-full w-full flex-col overflow-hidden rounded-xl shadow-modal supports-[corner-shape:squircle]:rounded-[38px] supports-[corner-shape:squircle]:[corner-shape:squircle]",
           // Entrance. `open:` rather than a mount transition, because the
           // element is in the DOM the whole time.
+          bare ? "hl-glass relative" : "bg-(--hl-sheet)",
           "hl-enter-modal",
           placement === "top" ? "hl-modal-full" : "hl-modal-sheet",
           SIZES[size],
@@ -176,6 +180,12 @@ export function Modal({
       >
         {/* The title in the middle, the way out on the left, the action on
             the right: one line, always in reach however long the sheet. */}
+        {bare && (
+          <h2 id={titleId} className="sr-only">
+            {title}
+          </h2>
+        )}
+        {!bare && (
         <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 pt-3 pb-2">
           <span className="justify-self-start">
             {dismissible && (
@@ -189,13 +199,14 @@ export function Modal({
           </h2>
           <span className="justify-self-end">{action}</span>
         </header>
+        )}
         {description && (
           <p id={descId} className="px-6 pb-2 text-ui text-fg-muted">
             {description}
           </p>
         )}
 
-        {children && <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-6 pt-1.5 pb-7 text-body text-fg">{children}</div>}
+        {bare ? children : children && <div data-sheet-body="" className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-6 pt-1.5 pb-7 text-body text-fg">{children}</div>}
 
         {footer && (
           <footer className="flex items-center justify-end gap-2.5 px-6 pt-3 pb-6">

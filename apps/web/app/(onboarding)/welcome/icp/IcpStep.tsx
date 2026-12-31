@@ -373,7 +373,7 @@ export function IcpStep({
   if (phase === "loading") {
     return (
       <>
-        <h1 className="hl-title text-fg">
+        <h1 className="c-ask">
           Working out who you should be selling to…
         </h1>
         <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
@@ -388,7 +388,7 @@ export function IcpStep({
   if (phase === "error") {
     return (
       <>
-        <h1 className="hl-title text-fg">
+        <h1 className="c-ask">
           Who should we hunt for?
         </h1>
         {/* No fallback profile. A plausible ICP substituted for a failed draft
@@ -431,7 +431,7 @@ export function IcpStep({
 
   return (
     <>
-      <h1 className="hl-title text-fg">
+      <h1 className="c-ask">
         Who should we hunt for?
       </h1>
       {saved && !state.result ? (

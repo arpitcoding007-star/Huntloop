@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
+import { Group, SwitchRow } from "@huntloop/ui";
 import type { OnboardingChoice } from "../../../../lib/data/consent";
 
 /**
@@ -24,46 +24,10 @@ export function ConsentCard({
   onChange: (key: string, granted: boolean) => void;
 }) {
   return (
-    <section aria-labelledby="consent-card-title" className="max-w-2xl rounded-lg border border-line bg-surface p-5">
-      <div className="flex items-start gap-3">
-        <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-text" />
-        <div>
-          <h2 id="consent-card-title" className="text-ui font-semibold text-fg">
-            Who can find you
-          </h2>
-          <p className="mt-1 text-caption leading-normal text-fg-muted">
-            Each is off until you turn it on, and you can change any of them later in Settings, Your data &amp; visibility.
-            People and lists you import always stay private to your workspace.
-          </p>
-        </div>
-      </div>
-      <ul className="mt-4 space-y-3">
-        {choices.map((c) => {
-          const on = value[c.key] === true;
-          const id = `consent-${c.key}`;
-          return (
-            <li key={c.key} className="flex items-start gap-3">
-              <input
-                id={id}
-                type="checkbox"
-                checked={on}
-                disabled={disabled}
-                onChange={(e) => onChange(c.key, e.target.checked)}
-                aria-describedby={`${id}-help`}
-                className="hl-focusable mt-0.5 shrink-0 cursor-pointer"
-              />
-              <div>
-                <label htmlFor={id} className="block cursor-pointer text-ui text-fg">
-                  {c.label}
-                </label>
-                <p id={`${id}-help`} className="text-caption leading-normal text-fg-muted">
-                  {c.description}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <Group title="Who can find you" note="Each is off until you turn it on, and you can change any of them later in Settings, Your data & visibility. People and lists you import always stay private to your workspace.">
+      {choices.map((c) => (
+        <SwitchRow key={c.key} label={c.label} hint={c.description} checked={value[c.key] === true} disabled={disabled} onChange={(on) => onChange(c.key, on)} />
+      ))}
+    </Group>
   );
 }

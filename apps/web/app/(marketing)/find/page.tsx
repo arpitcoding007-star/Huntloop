@@ -50,7 +50,7 @@ export default async function FindPage() {
             ))}
           </div>
         </section>
-        <section className="mt-12 rounded-lg border border-line-subtle bg-surface p-card sm:p-5">
+        <section className="mt-12 c-list p-card sm:p-5">
           <h2 className="text-body font-semibold text-fg">What to expect</h2>
           <p className="mt-2 max-w-2xl text-body leading-[1.7] text-fg-secondary">
             Matching opens category by category, as suppliers list in it. Until yours opens, your request is saved and

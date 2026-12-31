@@ -64,7 +64,7 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
         <div className="mb-8 flex justify-center">
           <BrandLink href="/" size="lg" />
         </div>
-        <h1 className="hl-title break-words text-fg">{title}</h1>
+        <h1 className="c-t1 break-words">{title}</h1>
         <div className="mt-4 space-y-4">{children}</div>
       </div>
     </main>

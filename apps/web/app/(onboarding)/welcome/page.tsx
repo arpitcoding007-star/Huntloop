@@ -1,6 +1,7 @@
 import { must } from "@huntloop/db";
 import { isExchangeEnabled } from "../../../lib/exchange/flag";
 import { redirect } from "next/navigation";
+import { BrandMark } from "@huntloop/ui";
 import { AboutYouForm } from "./AboutYouForm";
 import { JoinExisting } from "./company/JoinExisting";
 import { listDiscoverableWorkspaces, type DiscoverableWorkspace } from "../../../lib/data/directory";
@@ -115,19 +116,17 @@ export default async function WelcomePage({
 
   return (
     <>
-      <p className="text-caption text-fg-muted">1 of 2</p>
-      <h1 className="hl-title mt-1 text-fg">About you</h1>
-      <p className="mt-1.5 max-w-lg text-body leading-prose text-fg-muted">
-        A few basics, then your workspace opens. Everything else is asked when you need it.
-      </p>
+      <BrandMark className="size-14 text-fg" />
+      <h1 className="c-ask">About you</h1>
+      <p>A few basics, then your workspace opens. Everything else is asked when you need it.</p>
 
       {discoverable.length > 0 && (
-        <div className="mt-6">
+        <div className="text-left">
           <JoinExisting workspaces={discoverable} />
         </div>
       )}
 
-      <div className="mt-6">
+      <div>
         <AboutYouForm
           initialName={initialName}
           initialRole={initialRole}

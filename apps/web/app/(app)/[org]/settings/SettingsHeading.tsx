@@ -3,14 +3,7 @@
 import { usePathname } from "next/navigation";
 import { PageHeader } from "@huntloop/ui";
 
-/**
- * The settings section's heading.
- *
- * This was a tab row. The Settings panel in the sidebar now lists the same
- * six pages, and two navs for one set of pages is one too many — so what is
- * left here is the job the tabs did implicitly: saying which page this is.
- * A client component only because it needs `usePathname`.
- */
+/** The settings section's heading: which page this is. A client component only because it needs `usePathname`. */
 const PAGES: Record<string, { title: string; description: string }> = {
   "": {
     title: "General",
@@ -18,7 +11,7 @@ const PAGES: Record<string, { title: string; description: string }> = {
   },
   "/you": {
     title: "You",
-    description: "How you like to work, and what Huntloop has learned about it. Private to you.",
+    description: "",
   },
   "/visibility": {
     title: "Your data & visibility",
@@ -38,7 +31,7 @@ const PAGES: Record<string, { title: string; description: string }> = {
   },
   "/icp": {
     title: "Who buys it",
-    description: "Who this organisation sells to, and what a good fit looks like.",
+    description: "Every score is measured against this.",
   },
   "/scoring": {
     title: "Scoring",
@@ -58,20 +51,20 @@ const PAGES: Record<string, { title: string; description: string }> = {
   },
   /* Redesign (SPEC §7.2, screens 54–57). */
   "/overview": {
-    title: "Overview",
-    description: "How this workspace is set up. Nothing here is needed to start.",
+    title: "Settings",
+    description: "",
   },
   "/usage": {
-    title: "Usage & activity",
-    description: "What this month has used against the plan, and who changed what.",
+    title: "Usage and spend",
+    description: "This month, against your plan",
   },
   "/mailboxes": {
-    title: "Mailboxes & domains",
-    description: "Where your mail comes from, and whether inboxes will trust it.",
+    title: "Mailboxes",
+    description: "Where your mail goes out from",
   },
   "/sending": {
     title: "Sending rules",
-    description: "How and when Huntloop sends for you. Applies to every mailbox.",
+    description: "How and when Huntloop sends for you",
   },
 };
 
@@ -83,5 +76,5 @@ export function SettingsHeading({ org }: { org: string }) {
     .sort((a, b) => b.length - a.length)[0];
   const page = PAGES[key ?? ""];
 
-  return <PageHeader title={page.title} description={page.description} />;
+  return <PageHeader title={page.title} description={page.description || undefined} />;
 }
