@@ -29,7 +29,7 @@ export default async function ExchangeRequestsPage({ params }: { params: Promise
       )}
 
       {needs.length === 0 ? (
-        <div className="c-card flex flex-col items-center gap-3.5 !px-6 !py-24 text-center">
+        <div className="c-card flex flex-col items-center gap-3.5 !px-6 !py-16 text-center max-md:!py-10">
           <span aria-hidden className="c-gi" data-size="64" style={{ background: "var(--hl-tile-1)" }}>
             <MessageSquarePlus className="size-9" strokeWidth={1.9} />
           </span>

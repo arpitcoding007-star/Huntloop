@@ -236,7 +236,7 @@ export function SitePage({
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
       <SiteHeader next={next} />
-      <main id="main" className={`mx-auto w-full flex-1 px-5 pt-16 pb-14 sm:px-6 sm:pt-20 ${narrow ? "max-w-[760px]" : "max-w-[880px]"}`}>
+      <main id="main" className={`mx-auto w-full flex-1 px-5 pt-10 pb-14 sm:px-6 sm:pt-12 ${narrow ? "max-w-[760px]" : "max-w-[880px]"}`}>
         {children}
       </main>
       <SiteFooter />

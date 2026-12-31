@@ -283,7 +283,8 @@ function MemoryCard({
           {memory.expiresAt && <Badge variant="warning">expires</Badge>}
 
           {canWrite && (
-            <span className="ml-auto flex items-center gap-1">
+            /* Its buttons are taller than the words: they reach into the card's own margin instead of pushing the line down. */
+            <span className="-my-2.5 ml-auto flex items-center gap-1">
               {onEdit && (
                 <Button size="sm" variant="ghost" onClick={onEdit} disabled={pending}>
                   Edit

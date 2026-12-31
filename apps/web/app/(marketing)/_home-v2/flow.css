@@ -9,7 +9,7 @@
   --scr: calc(100svh - 56px);
 
   main > section.v3 {
-    padding-block: clamp(56px, 8vh, 96px);
+    padding-block: clamp(36px, 5.4vh, 64px);
   }
   main > section > .f {
     width: 100%;

@@ -53,7 +53,7 @@
     display: grid;
     min-width: 0;
     grid-template-columns: minmax(0, 1fr);
-    padding: 28px 30px;
+    padding: 24px 26px;
   }
   .rs-p {
     min-width: 0;
@@ -75,7 +75,7 @@
       grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
       align-items: end;
       gap: 32px;
-      margin-bottom: clamp(12px, 2.4vh, 24px);
+      margin-bottom: 32px;
     }
     .hd .lead {
       margin-top: 0;
@@ -89,11 +89,7 @@
       padding: clamp(8px, 1.6vh, 13px) 18px;
     }
     .rs-c {
-      padding: clamp(16px, 2.8vh, 28px) 30px;
-    }
-    .rs-c .pk-logo {
-      width: 36px;
-      height: 36px;
+      padding: 24px 26px;
     }
     .rs-c .pk-what {
       margin-top: clamp(10px, 1.8vh, 20px);

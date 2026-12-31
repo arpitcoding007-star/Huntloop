@@ -10,10 +10,10 @@ const KNOWN = [
 /** Why a reason can be believed: what was seen, what was worked out and what nobody knows are never mixed. */
 export function NotLists() {
   return (
-    <section id="proof" className="pt-[120px] pb-6 max-md:pt-20 max-md:pb-2">
+    <section id="proof" className="pt-20 pb-6 max-md:pt-14 max-md:pb-2">
       <div className="s-in">
         <h2 className="s-h2">Reasons, not lists.</h2>
-        <p className="s-lead mt-3.5 mb-10 max-w-[32em]">Every company arrives with what changed, when it changed, and where that was seen.</p>
+        <p className="s-lead mt-3.5 mb-8 max-w-[32em] max-md:mb-6">Every company arrives with what changed, when it changed, and where that was seen.</p>
         <div className="c-g2">
           <div className="s-tile">
             <h3 className="c-t2">A fact is a fact.</h3>

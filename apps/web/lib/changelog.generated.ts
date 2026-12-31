@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "UI and UX",
+        "entries": [
+          "**Less empty space at the top.** Sections, cards and titles on the public pages start closer to what is above them, with one even gap under every heading. Cards in the workspace start their text at the same distance from the top as from the side."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.31.1",
     "date": "2026-12-31",
     "sections": [

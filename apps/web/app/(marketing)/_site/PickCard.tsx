@@ -32,7 +32,8 @@ export function PickCard({ pick: p, active = true }: { pick: Pick; active?: bool
           <h3 className="pk-name">{p.name}</h3>
           <p className="pk-line">{p.line}</p>
         </div>
-        <ScoreSlab score={p.score} label="Fit" size="md" active={active} className="pk-score" />
+        {/* As tall as the name beside it, so the card starts at its top edge. */}
+        <ScoreSlab score={p.score} label="Fit" size="sm" active={active} className="pk-score" />
       </div>
 
       <p className="pk-what">{p.headline}</p>

@@ -131,3 +131,21 @@ for (const [width, height] of [
     );
     for (const s of slack) expect(s).toBeLessThanOrEqual(1);
   });
+
+test("a card's words start as near its top as its side, and every heading has the same gap under it", async ({ page, isMobile }) => {
+  /* Owner, 31 Dec 2026: "top padding is too much": a tall score ring had pushed the name down. */
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const pick = await page.locator("#reasons .rs-c").evaluate((card) => {
+    const k = card.getBoundingClientRect();
+    const name = card.querySelector(".rs-p[data-on] .pk-name")!.getBoundingClientRect();
+    const logo = card.querySelector(".rs-p[data-on] .pk-logo")!.getBoundingClientRect();
+    return { top: name.top - k.top, side: logo.left - k.left };
+  });
+  expect(pick.top - pick.side).toBeLessThanOrEqual(6);
+  if (isMobile) return;
+  for (const id of ["reasons", "trust", "features"]) {
+    const gap = await page.locator(`#${id} .hd`).evaluate((hd) => hd.nextElementSibling!.getBoundingClientRect().top - hd.getBoundingClientRect().bottom);
+    expect(Math.round(gap), id).toBe(32);
+  }
+});

@@ -89,7 +89,7 @@ function Faq() {
 
 function Closing({ next }: { next: ContinueTarget | null }) {
   return (
-    <section className="s-in pt-[130px] pb-[120px] text-center max-md:py-20">
+    <section className="s-in pt-20 pb-24 text-center max-md:py-14">
       <BrandMark aria-hidden className="mx-auto mb-5 size-24 text-fg" />
       <h2 className="s-h2">Start with one company.</h2>
       <p className="s-lead mx-auto mt-3.5 mb-7">Free to begin. Nothing sends without you.</p>

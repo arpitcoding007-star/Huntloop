@@ -9,6 +9,9 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+### UI and UX
+- **Less empty space at the top.** Sections, cards and titles on the public pages start closer to what is above them, with one even gap under every heading. Cards in the workspace start their text at the same distance from the top as from the side.
+
 ## [0.31.1] – 2026-12-31
 
 ### UI and UX
