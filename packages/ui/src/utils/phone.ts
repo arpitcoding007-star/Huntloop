@@ -118,36 +118,6 @@ export function useHideOnScroll(scroller: RefObject<HTMLElement | null> | (() =>
   return hidden;
 }
 
-/* ── Who owns the bottom of the screen ─────────────────────────────────────
-   A screen with its own action bar takes the dock's place rather than
-   stacking a second bar on it (PLAN.md §3.4). The bar registers itself here
-   and the dock steps aside while any is mounted. */
-
-let bars = 0;
-const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
-
-export function claimBottom(): () => void {
-  bars += 1;
-  emit();
-  return () => {
-    bars -= 1;
-    emit();
-  };
-}
-
-/** True while some screen's action bar holds the bottom of the screen. */
-export function useBottomClaimed(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      listeners.add(onChange);
-      return () => listeners.delete(onChange);
-    },
-    () => bars > 0,
-    () => false,
-  );
-}
-
 /** A short vibration where the device has one and motion is welcome. */
 export function haptic(ms = 8): void {
   if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;

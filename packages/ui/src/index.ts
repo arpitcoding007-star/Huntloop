@@ -7,8 +7,6 @@ export type { BadgeProps, BadgeVariant } from "./components/Badge";
 
 export { Button } from "./components/Button";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/Button";
-export { IconButton } from "./components/IconButton";
-export type { IconButtonProps } from "./components/IconButton";
 export { ButtonGroup, SplitButton } from "./components/ButtonGroup";
 export type { ButtonGroupProps, SplitButtonProps } from "./components/ButtonGroup";
 export { ConfirmButton } from "./components/ConfirmButton";
@@ -139,13 +137,8 @@ export { Sheet, SheetRow } from "./components/Sheet";
 export type { SheetProps } from "./components/Sheet";
 export { Dock, DockSpacer } from "./components/Dock";
 export type { DockProps, DockTab } from "./components/Dock";
-export { SwipeRow } from "./components/SwipeRow";
-export type { SwipeAction, SwipeRowProps } from "./components/SwipeRow";
-export { GestureItem, SwipeRail, useRowGestures, ROW_ACTION_TONE } from "./components/RowGestures";
+export { SwipeRail, useRowGestures, ROW_ACTION_TONE } from "./components/RowGestures";
 export type { RowAction } from "./components/RowGestures";
-export { Pager } from "./components/Pager";
-export type { PagerPage, PagerProps } from "./components/Pager";
-export { ActionBar } from "./components/ActionBar";
 export { Composer } from "./components/Composer";
 export type { ComposerProps } from "./components/Composer";
 export { PullToRefresh } from "./components/PullToRefresh";
@@ -154,7 +147,6 @@ export {
   SHELL_QUERY,
   haptic,
   isPhone,
-  useBottomClaimed,
   useHideOnScroll,
   useKeyboardInset,
   useKeyboardOpen,

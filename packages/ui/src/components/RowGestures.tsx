@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useRef, useState, type ComponentType } from "react";
 import { cn } from "../utils/cn";
 import { haptic } from "../utils/phone";
-import { Sheet, SheetRow } from "./Sheet";
 
 type IconType = ComponentType<{ className?: string; strokeWidth?: number }>;
 
@@ -197,56 +196,6 @@ export function SwipeRail({
           {shown.label}
         </span>
       )}
-    </div>
-  );
-}
-
-/**
- * Any list item with the phone's row gestures (a card, a list row): swipe it
- * for its `swipe` actions, long-press it for all of them in a sheet. Only
- * below `lg`; on a larger screen it is a plain wrapper.
- */
-export function GestureItem({
-  actions,
-  title,
-  children,
-  className,
-}: {
-  actions: RowAction[];
-  /** The sheet's title: the item's name. */
-  title: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  const [menu, setMenu] = useState(false);
-  const { handlers, side, armed, shown } = useRowGestures({ actions, onMenu: () => setMenu(true) });
-  return (
-    <div
-      {...handlers}
-      className={cn(
-        "relative isolate max-lg:touch-pan-y max-lg:[-webkit-touch-callout:none]",
-        "[&>:not([data-rail])]:translate-x-(--hl-swipe,0px) [&>:not([data-rail])]:[transition:var(--hl-swipe-ease,none)]",
-        className,
-      )}
-    >
-      {children}
-      <SwipeRail side={side} armed={armed} shown={shown} className="rounded-(--hl-radius-card) lg:hidden" />
-      <Sheet open={menu} onClose={() => setMenu(false)} title={title}>
-        {actions.map((action) => (
-          <SheetRow
-            key={action.label}
-            icon={action.icon}
-            label={action.label}
-            note={action.disabledReason}
-            tone={action.tone === "danger" ? "danger" : "default"}
-            disabled={Boolean(action.disabledReason)}
-            onClick={() => {
-              setMenu(false);
-              action.onSelect();
-            }}
-          />
-        ))}
-      </Sheet>
     </div>
   );
 }

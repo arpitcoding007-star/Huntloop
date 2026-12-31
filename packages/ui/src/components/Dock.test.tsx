@@ -1,9 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Compass, Home, LayoutGrid, Send } from "lucide-react";
 import { Dock } from "./Dock";
-import { SwipeRow } from "./SwipeRow";
-import { claimBottom, useBottomClaimed } from "../utils/phone";
 
 /** Explicit cleanup, because `globals: false`. See the note in DataTable.test.tsx. */
 afterEach(cleanup);
@@ -42,43 +40,5 @@ describe("Dock", () => {
   it("slides away when hidden, and cannot be tapped while it is", () => {
     render(<Dock tabs={tabs()} hidden />);
     expect(screen.getByRole("navigation").hasAttribute("data-hidden")).toBe(true);
-  });
-});
-
-describe("the bottom of the screen", () => {
-  it("is claimed while a screen's action bar is mounted, and released after", () => {
-    function Probe() {
-      return <span>{useBottomClaimed() ? "claimed" : "free"}</span>;
-    }
-    render(<Probe />);
-    expect(screen.getByText("free")).toBeTruthy();
-    let release = () => {};
-    act(() => {
-      release = claimBottom();
-    });
-    expect(screen.getByText("claimed")).toBeTruthy();
-    act(() => release());
-    expect(screen.getByText("free")).toBeTruthy();
-  });
-});
-
-describe("SwipeRow", () => {
-  it("is only its content when it has no actions", () => {
-    const { container } = render(<SwipeRow>row</SwipeRow>);
-    expect(container.textContent).toBe("row");
-  });
-
-  it("ignores a mouse drag, so text can still be selected on a desktop", () => {
-    const onCommit = vi.fn();
-    render(
-      <SwipeRow right={{ label: "Open", icon: Send, tone: "brand", onCommit }}>
-        <span>row</span>
-      </SwipeRow>,
-    );
-    const row = screen.getByText("row").parentElement!.parentElement!;
-    fireEvent.pointerDown(row, { pointerType: "mouse", clientX: 10, clientY: 10, pointerId: 1 });
-    fireEvent.pointerMove(row, { pointerType: "mouse", clientX: 300, clientY: 12, pointerId: 1 });
-    fireEvent.pointerUp(row, { pointerType: "mouse", pointerId: 1 });
-    expect(onCommit).not.toHaveBeenCalled();
   });
 });

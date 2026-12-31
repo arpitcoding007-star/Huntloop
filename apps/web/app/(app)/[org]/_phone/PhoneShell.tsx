@@ -9,7 +9,6 @@ import {
   Sheet,
   SheetRow,
   cn,
-  useBottomClaimed,
   useHideOnScroll,
   useKeyboardOpen,
   type MenuItem,
@@ -130,7 +129,6 @@ export function PhoneDock(p: PhoneDockProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const scrolledAway = useHideOnScroll(p.scroller, p.pathname);
   const keyboard = useKeyboardOpen();
-  const claimed = useBottomClaimed();
 
   /* A new page closes the sheet that led to it. */
   const [shownFor, setShownFor] = useState(p.pathname);
@@ -145,7 +143,7 @@ export function PhoneDock(p: PhoneDockProps) {
     <>
       <Dock
         linkComponent={Link}
-        hidden={scrolledAway || keyboard || claimed}
+        hidden={scrolledAway || keyboard}
         activeKey={menuOpen ? "menu" : active}
         className="lg:hidden"
         tabs={[
