@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.31.1] – 2026-12-31
+
 ### UI and UX
 - **The home page shows what Huntloop does.** The first screen follows one company from the event that was spotted, through the fit, the message and your approval, to the reply. You can pause it.
 
