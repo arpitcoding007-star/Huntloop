@@ -113,54 +113,51 @@ export function OrgSettingsForm({
         </div>
 
         {/* Both fields below back promises the product was already making in
-            public and could not keep. Grouped under a rule so they read as
-            obligations rather than as preferences. */}
-        <div className="space-y-5 pt-5">
-          <Field
-            label="Postal address"
-            error={fieldErrors.postalAddress}
-            hint="Required before this workspace can send. Every commercial email has to carry the sender's physical address, and it is added to the footer of each one."
-          >
-            {(a) => (
-              <Textarea
-                {...a}
-                rows={3}
-                value={postalAddress}
-                onChange={(e) => setPostalAddress(e.target.value)}
-                disabled={!canAdmin || pending}
-                placeholder={"Acme Ltd\n1 Example Street\nLondon EC1A 1BB"}
-              />
-            )}
-          </Field>
-
-          <Field
-            label="Contact retention"
-            error={fieldErrors.contactRetentionDays}
-            hint="Days to keep contact details for people you have never messaged. Leave empty to keep everything. Nothing is deleted until you set a window. Minimum 30 days."
-          >
-            {(a) => (
-              <Input
-                {...a}
-                type="number"
-                inputMode="numeric"
-                min={30}
-                max={3650}
-                value={retention}
-                onChange={(e) => setRetention(e.target.value)}
-                disabled={!canAdmin || pending}
-                placeholder="Keep everything"
-              />
-            )}
-          </Field>
-
-          {retention.trim() !== "" && (
-            <p className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-caption leading-normal text-fg-secondary">
-              With a window set, contact details and enrichment for people you
-              have never messaged are deleted once they pass it. Companies,
-              opportunities and anyone you have contacted are never touched.
-            </p>
+            public and could not keep: obligations rather than preferences. */}
+        <Field
+          label="Postal address"
+          error={fieldErrors.postalAddress}
+          hint="Required before this workspace can send. Every commercial email has to carry the sender's physical address, and it is added to the footer of each one."
+        >
+          {(a) => (
+            <Textarea
+              {...a}
+              rows={3}
+              value={postalAddress}
+              onChange={(e) => setPostalAddress(e.target.value)}
+              disabled={!canAdmin || pending}
+              placeholder={"Acme Ltd\n1 Example Street\nLondon EC1A 1BB"}
+            />
           )}
-        </div>
+        </Field>
+
+        <Field
+          label="Contact retention"
+          error={fieldErrors.contactRetentionDays}
+          hint="Days to keep contact details for people you have never messaged. Leave empty to keep everything. Nothing is deleted until you set a window. Minimum 30 days."
+        >
+          {(a) => (
+            <Input
+              {...a}
+              type="number"
+              inputMode="numeric"
+              min={30}
+              max={3650}
+              value={retention}
+              onChange={(e) => setRetention(e.target.value)}
+              disabled={!canAdmin || pending}
+              placeholder="Keep everything"
+            />
+          )}
+        </Field>
+
+        {retention.trim() !== "" && (
+          <p className="rounded-md border border-warning-border bg-warning-surface px-3 py-2 text-caption leading-normal text-fg-secondary">
+            With a window set, contact details and enrichment for people you
+            have never messaged are deleted once they pass it. Companies,
+            opportunities and anyone you have contacted are never touched.
+          </p>
+        )}
 
         <FormMessage result={result} />
 
