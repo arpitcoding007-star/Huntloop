@@ -111,7 +111,7 @@
     grid-template-rows: 1fr auto auto;
     gap: 0 64px;
     min-height: min(300px, 36vh);
-    margin: clamp(32px, 5vh, 56px) 0 0;
+    margin: var(--under-head) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -228,7 +228,7 @@
   main > section.lh > .f {
     display: flex;
     flex-direction: column;
-    gap: clamp(24px, 5vh, 56px);
+    gap: var(--under-head);
   }
   .lh-top {
     display: grid;
@@ -468,7 +468,7 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
-    margin-top: clamp(24px, 5.5vh, 64px);
+    margin-top: var(--under-head);
   }
   .ev {
     padding: 0;

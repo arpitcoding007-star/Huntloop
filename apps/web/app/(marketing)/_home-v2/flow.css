@@ -7,6 +7,8 @@
 .hm.flow {
   /* The screen under the floating header: the hero's height (v3.css). */
   --scr: calc(100svh - 56px);
+  /* The one gap between a section's heading and what it holds. */
+  --under-head: 32px;
 
   main > section.v3 {
     padding-block: clamp(36px, 5.4vh, 64px);
@@ -15,10 +17,11 @@
     width: 100%;
   }
   .hd {
-    margin-bottom: 32px;
+    margin-bottom: var(--under-head);
   }
 
   @media (max-width: 699px) {
+    --under-head: 24px;
     main > section.v3 {
       padding-block: 48px;
     }
@@ -28,7 +31,7 @@
     }
     .hd {
       gap: 24px;
-      margin-bottom: 24px;
+      margin-bottom: var(--under-head);
     }
     .faq {
       gap: 12px;

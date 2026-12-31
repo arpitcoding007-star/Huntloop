@@ -75,7 +75,7 @@
       grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
       align-items: end;
       gap: 32px;
-      margin-bottom: 32px;
+      margin-bottom: var(--under-head);
     }
     .hd .lead {
       margin-top: 0;

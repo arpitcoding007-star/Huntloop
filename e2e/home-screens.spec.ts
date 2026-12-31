@@ -143,9 +143,11 @@ test("a card's words start as near its top as its side, and every heading has th
     return { top: name.top - k.top, side: logo.left - k.left };
   });
   expect(pick.top - pick.side).toBeLessThanOrEqual(6);
-  if (isMobile) return;
-  for (const id of ["reasons", "trust", "features"]) {
-    const gap = await page.locator(`#${id} .hd`).evaluate((hd) => hd.nextElementSibling!.getBoundingClientRect().top - hd.getBoundingClientRect().bottom);
-    expect(Math.round(gap), id).toBe(32);
+  for (const [id, head] of [["how", ".lh-top"], ["problem", ".hd"], ["reasons", ".hd"], ["trust", ".hd"], ["features", ".hd"], ["connects", ".hd"]] as const) {
+    const gap = await page.locator(`#${id} ${head}`).evaluate((hd) => {
+      const next = [...hd.parentElement!.children].slice([...hd.parentElement!.children].indexOf(hd) + 1).find((e) => e.getBoundingClientRect().height > 0)!;
+      return (next.matches(".fn-wrap") ? next.querySelector(".fn")! : next).getBoundingClientRect().top - hd.getBoundingClientRect().bottom;
+    });
+    expect(Math.abs(gap - (isMobile ? 24 : 32)), id).toBeLessThanOrEqual(1);
   }
 });
