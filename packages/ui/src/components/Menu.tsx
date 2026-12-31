@@ -133,6 +133,8 @@ export function Menu({
 
   const triggerEl = useRef<HTMLElement | null>(null);
   const menuEl = useRef<HTMLDivElement>(null);
+  /** Where the trigger was when the menu was placed. */
+  const anchor = useRef<{ top: number; left: number } | null>(null);
   /* Where the panel renders: the app shell (so its phone measures still
      apply), else the body. Found once mounted; nothing renders on the server. */
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
@@ -168,6 +170,7 @@ export function Menu({
     const t = triggerEl.current?.getBoundingClientRect();
     const m = menuEl.current;
     if (!t || !m) return;
+    anchor.current = { top: t.top, left: t.left };
 
     const EDGE = 8;
     const height = m.scrollHeight;
@@ -211,6 +214,10 @@ export function Menu({
     const onScroll = (e: Event) => {
       if (sheet) return;
       if (menuEl.current && e.target instanceof Node && menuEl.current.contains(e.target)) return;
+      /* A scroll that did not move the trigger (one already under way when
+         the menu opened, or another pane's) leaves the menu where it belongs. */
+      const now = triggerEl.current?.getBoundingClientRect();
+      if (now && anchor.current && Math.abs(now.top - anchor.current.top) < 2 && Math.abs(now.left - anchor.current.left) < 2) return;
       close(false);
     };
     /* A phone's keyboard or URL bar resizes the window; a sheet stays. */

@@ -19,7 +19,7 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "Added",
         "entries": [
-          "**Performance shows how each figure moved.** Found, contacted, replied, meetings and won each draw their own line against the period before. Choose a day to see the companies behind it.",
+          "**Performance shows how each figure moved.** Found, contacted, replied, meetings and won each draw their own days against the period before. Choose a day to see the companies behind it.",
           "**See how fast companies answer, and when.** Performance groups companies by the week you first contacted them, and shows which weekdays and hours answers arrive in your own time zone.",
           "**AI spend over 7, 30 or 90 days.** Spend, runs, cache rate and failures are drawn day by day against the period before.",
           "**The outreach log shows what came of each day.** Reach-outs are drawn by day as replied, waiting or no response.",
@@ -29,11 +29,21 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       {
         "title": "UI and UX",
         "entries": [
-          "**Text is larger and easier to read, everywhere.** Working text, notes, labels and buttons all grew, small capitals became plain words, and light grey text is darker.",
-          "**Home uses its space.** What changed sits beside your queue, each figure with its last 14 days.",
-          "**The pipeline shows where deals pile up,** with the value in each stage.",
+          "**A calmer Huntloop, everywhere.** Larger type, one menu, rounded lists, softer shadows and a black dark mode. Every screen was redrawn, on desktop and phone.",
+          "**One menu instead of two.** Today, Needs you and Pipeline first, then what you can find, then how it is going. A place's other pages are behind its name.",
+          "**Work without leaving the list.** Opportunities, Needs you and the inbox open what you choose beside the list. Approve a draft or answer a reply there, and the next one opens.",
+          "**Sending asks once more.** Approving a draft shows who it goes to before anything leaves.",
+          "**Performance answers in sentences.** Slide along the chart to read each day. When answers come, which channel brings them and what is open each have a card. Share it as a link, a PDF or a spreadsheet.",
+          "**Drag deals between stages,** or press “Move to”.",
+          "**What we've learned starts with your own numbers,** a sentence and a picture for each.",
+          "**New hunt.** Start one from anywhere with +, and see what it costs at most before it runs.",
+          "**Settings are grouped lists.** On and off are switches, and every form reads as rows.",
+          "**The assistant opens over the page,** with Loop inside it and help for the page you are on.",
+          "**Search, filters and new requests open as sheets.**",
+          "**Signing in and setting up ask one thing at a time.**",
+          "**A new home page.**",
+          "**Text is larger and easier to read.** Working text, notes, labels and buttons all grew, small capitals became plain words, and light grey text is darker.",
           "**Prospect demand ranks its themes** by the number of deals that raised them.",
-          "**Usage, settings and roles are easier to scan.** Limits are meters, and settings are grouped into cards.",
           "**Jobs that failed for the same reason are one card,** which opens to each job."
         ]
       },

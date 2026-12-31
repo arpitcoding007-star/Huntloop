@@ -119,33 +119,34 @@ test("a page whose data can't be read says so, and Try again asks for it again",
   }
 });
 
-test("a new workspace has a short menu, and a page joins it once there is something in it (A27-33)", async ({ page, context }) => {
+test("the menu is the same for everyone, and a page with nothing in it waits behind its place's name (A27-33)", async ({ page, context }) => {
   const starter = await person("starter");
   const slug = `starter-${stamp}`;
   await workspace(starter, slug);
   await signIn(context, starter);
-  await page.goto(`/${slug}/dashboard`);
+  await page.goto(`/${slug}/companies`);
   const nav = page.locator('nav[aria-label="Primary"]');
-  const place = (name: string) => nav.getByRole("link", { name, exact: true });
-  const more = nav.getByRole("button", { name: "More" });
-  for (const name of ["Today", "Needs you", "Opportunities", "Companies", "Settings"]) await expect(place(name)).toBeVisible();
-  for (const name of ["Pipeline", "Performance", "What we’ve learned"]) await expect(place(name)).toHaveCount(0);
+  for (const name of ["Today", "Needs you", "Pipeline", "Opportunities", "Companies", "Performance", "What we’ve learned", "Settings"]) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
 
-  /* Nothing is out of reach: it waits under More. */
-  await more.click();
+  /* No people yet, so People is not a tab beside Companies: it is behind the name. */
+  const tabs = page.getByRole("navigation", { name: "Companies pages" });
+  await expect(tabs).toHaveCount(0);
+  await page.getByRole("button", { name: "More companies pages" }).click();
+  await expect(page.getByRole("menuitem", { name: "People" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  const [o] = await sql<{ id: string }>(`select id from organizations where slug = $1`, [slug]);
+  const [c] = await sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, 'first-${stamp}.test', 'First') returning id`, [o!.id]);
+  await sql(`insert into people (org_id, company_id, first_name, last_name) values ($1, $2, 'Ana', 'First')`, [o!.id, c!.id]);
+  await page.reload();
+  await expect(tabs.getByRole("link", { name: "People" })).toBeVisible();
+
+  /* A place's other pages are behind its name. */
+  await page.goto(`/${slug}/learn`);
+  await page.getByRole("button", { name: "What we’ve learned pages" }).click();
   await page.getByRole("menuitem", { name: "Competitors" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Competitors" })).toBeVisible();
-  await page.getByRole("button", { name: "Add a competitor" }).click();
-  await page.getByLabel(/^name/i).first().fill("Rival Co");
-  await page.getByRole("dialog").or(page.getByRole("main")).getByRole("button", { name: /^(add|save)/i }).last().click();
-  await expect.poll(async () => (await sql(`select 1 from competitors where name = 'Rival Co'`)).length).toBe(1);
-  /* It has a place now, without a reload, and has left More. */
-  await expect(place("What we’ve learned")).toHaveAttribute("href", `/${slug}/competitors`);
-  await more.click();
-  await expect(page.getByRole("menuitem", { name: "Memory" })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: "Competitors" })).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await clean("the short menu");
+  await clean("the menu");
 });
 
 test("the screens show the workspace's own rows, not the demo", async ({ page, context }) => {
@@ -314,7 +315,7 @@ test("a person edits their name and turns assignment email off", async ({ page, 
   await expect(page.getByText("Profile saved.")).toBeVisible();
   expect((await sql<{ full_name: string }>(`select full_name from profiles where id = $1`, [viewer.id]))[0]!.full_name).toBe("Vic Viewer");
   /* The email settings moved from Settings → General to Settings → You (nav step 8). */
-  await page.getByRole("checkbox", { name: /Work assigned to you/ }).uncheck();
+  await page.getByRole("switch", { name: /Work assigned to you/ }).uncheck();
   await page.locator("#email-notifications").getByRole("button", { name: "Save" }).click();
   await expect.poll(async () => (await sql<{ a: boolean }>(`select assignment_emails as a from notification_preferences where user_id = $1`, [viewer.id]))[0]?.a).toBe(false);
   await clean("profile");
@@ -352,14 +353,14 @@ test("the person approving a draft sees what the send gate and the banned list w
      returning id`,
     [o!.id],
   );
-  await page.goto(`/${ACME}/inbox`);
-  const card = page.locator(`#draft-${m!.id}`);
+  await page.goto(`/${ACME}/inbox#draft-${m!.id}`);
+  const card = page.getByRole("main");
   await expect(card.getByText("Check before you approve")).toBeVisible();
   await expect(card).toContainText("placeholder that was never filled in");
   await expect(card).toContainText("bit.ly");
   await expect(card).toContainText("“touch base”");
   /* Advice, not a refusal: Approve is still there for the person accountable. */
-  await expect(card.getByRole("button", { name: "Approve" })).toBeEnabled();
+  await expect(card.getByRole("button", { name: "Approve", exact: true })).toBeEnabled();
   await sql(`update messages set deleted_at = now() where id = $1`, [m!.id]);
   await clean("approver checks");
 });
@@ -766,7 +767,7 @@ test("the pipeline shows only the current project's opportunities (ML-52)", asyn
   await context.addCookies([{ name: `hl-project-${o!.id}`, value: side!.id, domain: "127.0.0.1", path: "/" }]);
   try {
     await page.goto(`/${ACME}/pipeline`);
-    await expect(page.getByText(/^1 opportunity · where each one has got to/)).toBeVisible();
+    await expect(page.locator("[data-lane] article")).toHaveCount(1);
     const [other] = await sql<{ name: string }>(
       `select c.name from opportunities o join companies c on c.id = o.company_id where o.org_id = $1 and o.deleted_at is null and o.id <> $2 and c.name <> $3 limit 1`,
       [o!.id, opp!.id, opp!.name],
@@ -791,14 +792,14 @@ test("withdrawn mail offers no Try again, and a retry of it is refused (ML-54)",
   const queued = (enrollment: string | null, subject: string, error: string) =>
     sql<{ id: string }>(
       `insert into messages (org_id, enrollment_id, thread_id, direction, to_email, subject, body_text, scheduled_at, error)
-         values ($1, $2, $3, 'outbound', 'dana@retry-${stamp}.test', $4, 'x', now(), $5) returning id`,
+         values ($1, $2, $3, 'outbound', 'dana@retry-${stamp}.test', $4, $4, now(), $5) returning id`,
       [o!.id, enrollment, t!.id, subject, error],
     );
   const [gone] = await queued(stopped!.id, `Withdrawn ${stamp}`, "Not sent: the sequence was stopped.");
   const [failed] = await queued(null, `Failed ${stamp}`, "The mailbox refused the send.");
   try {
-    await page.goto(`/${ACME}/inbox`);
-    const row = (subject: string) => page.getByText(subject, { exact: true }).locator("xpath=ancestor::*[.//p[contains(@class,'text-danger-text')]][1]");
+    await page.goto(`/${ACME}/inbox#thread-${t!.id}`);
+    const row = (subject: string) => page.getByRole("listitem").filter({ has: page.getByText(subject, { exact: true }) });
     await expect(row(`Failed ${stamp}`).getByRole("button", { name: "Try again" })).toBeVisible();
     await expect(row(`Withdrawn ${stamp}`).getByText("Not sent: the sequence was stopped.")).toBeVisible();
     await expect(row(`Withdrawn ${stamp}`).getByRole("button", { name: "Try again" })).toHaveCount(0);
@@ -1065,11 +1066,11 @@ test("a person turns on two-step sign-in, is asked for a code after the email li
   await page.goto(`/${ACME}/opportunities?priority=hot`);
   await expect(page).toHaveURL(/\/login\/verify\?next=/);
   expect(new URL(page.url()).searchParams.get("next")).toBe(`/${ACME}/opportunities?priority=hot`);
-  await page.getByLabel("Six-digit code").fill("111111");
+  await page.getByLabel("Code").fill("111111");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#code-error")).toContainText("didn’t match");
   await onlyWrongCodes();
-  await page.getByLabel("Six-digit code").fill(await code(secret));
+  await page.getByLabel("Code").fill(await code(secret));
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(new RegExp(`/${ACME}/opportunities\\?priority=hot$`));
 

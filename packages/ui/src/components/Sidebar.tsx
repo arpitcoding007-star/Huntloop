@@ -6,7 +6,6 @@ import { cn } from "../utils/cn";
 import { Anchor, type LinkComponent } from "../utils/link";
 import type { BadgeVariant } from "./Badge";
 import { JumpTo, type JumpToGroup, type JumpToItem } from "./JumpTo";
-import { Menu } from "./Menu";
 
 /**
  * What a count next to a nav row means.
@@ -35,7 +34,7 @@ export interface NavItem {
   unbuilt?: boolean;
   /** Nothing in it yet: behind the title of its place, not among its tabs. */
   later?: boolean;
-  /** The heading this row sits under, in a list that has headings (Settings, More). */
+  /** The heading this row sits under, in a list that has headings (Settings). */
   group?: string;
 }
 
@@ -44,8 +43,6 @@ export interface NavSection {
   id: string;
   /** The row's text. */
   label: string;
-  /** One line about it, for the menu it opens (More). */
-  description?: string;
   icon: Icon;
   /** Its pages. The row leads to the first; the page itself shows them as tabs. */
   items: NavItem[];
@@ -66,8 +63,6 @@ export interface SidebarProps {
   open?: boolean;
   /** Hides it. Absent, there is no button. */
   onHide?: () => void;
-  /** Section ids that open a menu of their pages instead of leading to one. */
-  menus?: readonly string[];
   /**
    * The jump-to palette and its ⌘K. The Sidebar hosts it because it knows
    * every destination; the caller may own `open`.
@@ -110,7 +105,6 @@ export function Sidebar({
   activeHref,
   open = true,
   onHide,
-  menus = [],
   jumpTo,
   header,
   footer,
@@ -152,7 +146,7 @@ export function Sidebar({
     .map(({ item, group }) => ({ label: item.label, href: item.href, icon: item.icon, group }));
 
   const row = (s: NavSection) => (
-    <SidebarRow key={s.id} section={s} active={s.id === current?.id} exact={firstHref(s) === activeHref} menu={menus.includes(s.id)} Link={Link} />
+    <SidebarRow key={s.id} section={s} active={s.id === current?.id} exact={firstHref(s) === activeHref} Link={Link} />
   );
 
   return (
@@ -228,8 +222,8 @@ function SidebarGroup({ heading, children }: { heading?: string; children: React
 const ROW =
   "hl-focusable group flex h-10 w-full items-center gap-3 rounded-control px-3 text-left text-ui font-medium text-fg c-soft-row";
 
-/** One row. Most lead to their first page; a place that is only a list (More) opens a menu. */
-function SidebarRow({ section: s, active, exact, menu, Link }: { section: NavSection; active: boolean; exact: boolean; menu: boolean; Link: LinkComponent }) {
+/** One row. */
+function SidebarRow({ section: s, active, exact, Link }: { section: NavSection; active: boolean; exact: boolean; Link: LinkComponent }) {
   const Icon = s.icon;
   const href = firstHref(s);
   const waiting = s.items.reduce((n, i) => n + (!i.unbuilt && i.countTone === "attention" ? (i.count ?? 0) : 0), 0);
@@ -249,23 +243,6 @@ function SidebarRow({ section: s, active, exact, menu, Link }: { section: NavSec
     </>
   );
   const cls = cn(ROW, "transition-colors duration-(--hl-duration-fast)", active ? "bg-nav-active font-semibold" : "hover:bg-nav-hover");
-  if (menu) {
-    return (
-      <Menu
-        label={s.label}
-        align="start"
-        linkComponent={Link}
-        className="w-72"
-        header={s.description ? <p className="text-caption text-fg-muted">{s.description}</p> : undefined}
-        items={s.items.map((i, n) => ({ label: i.label, icon: i.icon, href: i.href, separated: n > 0 && i.group !== s.items[n - 1]?.group }))}
-        trigger={(props) => (
-          <button type="button" {...props} className={cn(cls, "aria-expanded:bg-nav-active")}>
-            {body}
-          </button>
-        )}
-      />
-    );
-  }
   if (!href) {
     /* A span, not a disabled link: there is no destination to disable. */
     return (

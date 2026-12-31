@@ -28,15 +28,11 @@ function watchForErrors(page: import("@playwright/test").Page): string[] {
 }
 
 test.describe("settings", () => {
-  test("the organisation screen renders, and says why the slug is fixed", async ({
-    page,
-    isMobile,
-  }) => {
+  test("the organisation screen renders, and says why the slug is fixed", async ({ page }) => {
     const errors = watchForErrors(page);
     await page.goto(`/${ORG}/settings`);
 
-    // A phone has no settings rail; the page names its own section.
-    await expect(page.getByRole("heading", { name: isMobile ? "General" : "Settings" }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "General", level: 1 })).toBeVisible();
     await expect(page.getByRole("textbox", { name: /name/i })).toBeVisible();
     // The slug is rendered as text rather than a disabled input, and the
     // sentence explaining that is the part a disabled field would omit.
@@ -90,12 +86,12 @@ test.describe("settings", () => {
     const errors = watchForErrors(page);
     await page.goto(`/${ORG}/settings/icp`);
 
-    await expect(page.getByRole("heading", { name: /ideal customer profile/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Who buys it", level: 1 })).toBeVisible();
     // §9 asks "what is NOT a fit?" as its own question, and the schema gives
     // it its own column. A screen that folded it into the positive lists
     // would lose the distinction §78 depends on.
     await expect(page.getByText("Not a fit")).toBeVisible();
-    await expect(page.getByText(/buying triggers/i)).toBeVisible();
+    await expect(page.getByText("What makes now the moment")).toBeVisible();
 
     expect(errors, "the page threw while rendering").toEqual([]);
   });
@@ -229,14 +225,12 @@ test.describe("companies", () => {
      */
     await page.goto(`/${ORG}/companies`);
 
-    const link = page.getByRole("link", { name: /\d+ open/ }).first();
-    await expect(link).toBeVisible();
-    await link.click();
+    await page.getByRole("button", { name: /^More for/ }).first().click();
+    await page.getByRole("menuitem", { name: /\d+ open/ }).click();
 
     await expect(page).toHaveURL(/\/opportunities\?company=/);
-    await expect(page.getByRole("table")).toBeVisible();
     // One company's opportunities, not the whole list.
-    await expect(page.locator("tbody tr")).toHaveCount(1);
+    await expect(page.locator(".c-pane a.c-li")).toHaveCount(1);
   });
 });
 

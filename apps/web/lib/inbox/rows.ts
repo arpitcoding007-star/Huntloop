@@ -19,12 +19,16 @@ export function ageFor(at: string | null | undefined, now: Date): string | null 
 export function rowsFromQueue(items: readonly NeedsYouItem[], drafts: readonly Draft[], threads: readonly Thread[], now: Date): WorkRow[] {
   const draftOf = new Map(drafts.map((d) => [d.id, d]));
   const threadOf = new Map(threads.map((t) => [t.id, t]));
+  /* A reply and a draft can be about one conversation. Each stays a row of its own. */
+  const taken = new Set<string>();
   return items.map((item): WorkRow => {
     const anchor = item.href.split("#")[1] ?? "";
     const draft = anchor.startsWith("draft-") ? draftOf.get(anchor.slice(6)) : undefined;
     const thread = anchor.startsWith("thread-") ? threadOf.get(anchor.slice(7)) : undefined;
+    const id = (draft || thread) && !taken.has(anchor) ? anchor : item.key;
+    taken.add(id);
     return {
-      id: draft || thread ? anchor : item.key,
+      id,
       kind: item.kind === "approval" ? "draft" : item.kind === "reply" ? "reply" : "item",
       title: item.title,
       sub: item.kind === "approval" ? "Draft to approve" : item.label,

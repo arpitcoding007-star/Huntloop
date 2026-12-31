@@ -18,7 +18,7 @@ export default async function ExperimentsPage({ params }: { params: Promise<{ or
   const { data: experiments, source } = await listExperiments(org);
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader title="Experiments" description="Changes being tested against what you do now, and what they showed." />
       {source !== "live" && (
         <div className="mt-section">

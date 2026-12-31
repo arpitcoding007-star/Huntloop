@@ -31,7 +31,7 @@ export default async function ImportsPage({
   const { data: companies, source } = await listCompanies(org);
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader
         title="Import a list"
         description={<>{companies.length}{" "}

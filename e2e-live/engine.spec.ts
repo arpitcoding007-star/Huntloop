@@ -126,6 +126,8 @@ test("one prospect goes from enrolment to reply through the real tick (TEST-104)
   await test.step("approving sends it once, from Gmail, with an unsubscribe header", async () => {
     await page.goto(`/${ORG}/inbox`);
     await page.getByRole("button", { name: /^approve$/i }).first().click();
+    /* It says who it goes to, and asks once more. */
+    await page.getByRole("button", { name: "Send", exact: true }).click();
     await expect.poll(async () => (await latest())!.approved_by).not.toBeNull();
     for (let i = 0; i < 4 && (await sent()).length === 0; i++) {
       /* Enrichment by the simulator fills in a country, and the business-hours

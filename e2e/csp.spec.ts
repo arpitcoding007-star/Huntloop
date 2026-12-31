@@ -201,7 +201,7 @@ test.describe("the policy against real pages", () => {
      * Filtering the opportunity list is client state, so if this passes, React
      * is alive under the policy.
      */
-    await page.goto(`/${ORG}/opportunities`);
+    await page.goto(`/${ORG}/opportunities?view=table`);
     /* On a phone the filters sit behind "Filters (n)" (FilterFold). */
     const fold = page.getByRole("button", { name: /^Filters/ });
     const filters = page.getByRole("group", { name: /filter by priority/i });

@@ -36,6 +36,8 @@
   /* An avatar for a company (square) or a person (round); a coloured tile. */
   .c-mk { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--hl-btn-neutral); font-size: 14px; font-weight: 600; color: var(--hl-text-muted); overflow: hidden; }
   .c-mk[data-round] { border-radius: 99px; }
+  /* On a chosen or pointed-at row the letters take the ink: muted on a fill on a fill is too faint. */
+  :is(a, button).c-li:hover > .c-mk, .c-li:is([aria-current="true"], [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) > .c-mk { color: var(--hl-text); }
   .c-gi { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; color: #fff; }
   .c-gi[data-size="40"] { width: 40px; height: 40px; border-radius: 11px; }
   .c-gi[data-size="52"] { width: 52px; height: 52px; border-radius: 14px; }
@@ -56,6 +58,8 @@
   /* A page's own header, wherever it is made (PageHeader). */
   .c-page > header:first-child { margin-bottom: 24px; }
   .c-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; min-height: 56px; padding-right: 178px; }
+  /* A page that is read, or a single form: the same left edge as every other page, a shorter line. */
+  .c-read > * { max-width: 860px; }
   .c-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .c-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .c-hero { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; }

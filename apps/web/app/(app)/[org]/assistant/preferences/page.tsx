@@ -31,7 +31,7 @@ export default async function AssistantPreferencesPage({ params }: { params: Pro
   ]);
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader
         title="Preferences & instructions"
         description="How you like to work, as the assistant and every draft use it. Private to you."

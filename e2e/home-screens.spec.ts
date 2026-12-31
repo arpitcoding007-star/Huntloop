@@ -67,7 +67,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     /* Each section is its content plus its padding, nothing more. */
-    const slack = await page.locator(".hm main > section:not(:first-child)").evaluateAll((els) =>
+    const slack = await page.locator(".hm main > section.v3").evaluateAll((els) =>
       els.map((e) => {
         const cs = getComputedStyle(e);
         const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);

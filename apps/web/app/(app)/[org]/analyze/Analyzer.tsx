@@ -179,7 +179,7 @@ export function Analyzer({
   const seal = state.seal;
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader
         title="Research a company"
         description={

@@ -44,14 +44,12 @@ export function PaceCard({ org, progress, canSetGoals }: { org: string; progress
           </dt>
           <dd className="hl-tabular ml-auto font-semibold">{of(meetings, meetingsGoal)}</dd>
         </div>
-        {!weeklyGoal && canSetGoals && (
-          <div>
-            <Link href={`/${org}/performance#goals`} className="hl-focusable rounded-sm text-ui font-semibold text-brand-text hover:underline">
-              Set a goal
-            </Link>
-          </div>
-        )}
       </dl>
+      {!weeklyGoal && canSetGoals && (
+        <Link href={`/${org}/performance#goals`} className="hl-focusable self-start rounded-sm text-ui font-semibold text-brand-text hover:underline">
+          Set a goal
+        </Link>
+      )}
     </section>
   );
 }

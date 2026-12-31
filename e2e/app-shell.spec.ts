@@ -62,6 +62,14 @@ test.describe("navigation", () => {
       await page.goto(href);
       await expect(page.locator("#main h1")).toBeVisible();
       await take('nav[aria-label$=" pages"] a[href], nav[aria-label="Settings"] a[href]');
+      /* The other pages of a place are behind its title. */
+      const more = page.locator("#main").getByRole("button", { name: / pages$|^Whose work, and more$|^More for this list$/ }).first();
+      if (await more.isVisible()) {
+        await more.click();
+        await expect(page.getByRole("menu")).toBeVisible();
+        await take('[role="menu"] a[href]');
+        await page.keyboard.press("Escape");
+      }
     }
     const quiet = new Set(SECTIONS.flatMap((s) => s.quiet ?? []));
     const missing = [...navRouteIds()].filter((id) => !quiet.has(id) && !reached.has(hrefFor(ORG, routeById(id)!)));
@@ -257,11 +265,11 @@ test.describe("the AI spend screen", () => {
     await page.goto(`/${ORG}/analytics`);
 
     await expect(page.getByRole("heading", { name: /ai spend/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Total spend/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Spent/ })).toBeVisible();
     // The number that separates a cost dashboard from a cost guess: a run that
     // was billed and never reported an outcome.
     await expect(page.getByText("No outcome").first()).toBeVisible();
-    await expect(page.getByRole("table")).toBeVisible();
+    await expect(page.getByRole("table").last()).toBeVisible();
 
     expect(errors, "the page threw while rendering").toEqual([]);
   });
@@ -271,7 +279,7 @@ test.describe("the AI spend screen", () => {
     // the truth when nothing has run. The demo data has runs, so this asserts
     // the populated case reads as a percentage rather than a placeholder.
     await page.goto(`/${ORG}/analytics`);
-    await expect(page.getByText("Cache hit rate")).toBeVisible();
+    await expect(page.getByRole("button", { name: /From cache/ })).toBeVisible();
   });
 });
 
@@ -324,12 +332,17 @@ async function openFilters(page: import("@playwright/test").Page) {
 }
 
 test.describe("the opportunity list", () => {
+  test("the list is filtered by priority, and the address says so", async ({ page }) => {
+    await page.goto(`/${ORG}/opportunities?priority=hot`);
+    await expect(page.locator(".c-pane").getByRole("link", { name: "Hot", exact: true })).toHaveAttribute("aria-current", "page");
+  });
+
   test("?priority= seeds the filter, so the dashboard cards can deep-link", async ({
     page,
   }) => {
     // The filter used to be client state only, which is why the four priority
     // cards on the Command Center had nowhere to point and were `href="#"`.
-    await page.goto(`/${ORG}/opportunities?priority=hot`);
+    await page.goto(`/${ORG}/opportunities?view=table&priority=hot`);
     await openFilters(page);
     // Scoped to the filter group: "Hot" also appears as a stat card label and
     // on every priority badge in the table.
@@ -343,7 +356,7 @@ test.describe("the opportunity list", () => {
   test("an unrecognised priority is ignored rather than trusted", async ({ page }) => {
     // The parameter can only ever select among values the component already
     // renders. Anything else falls back to All.
-    await page.goto(`/${ORG}/opportunities?priority=<script>alert(1)</script>`);
+    await page.goto(`/${ORG}/opportunities?view=table&priority=<script>alert(1)</script>`);
     await openFilters(page);
     await expect(
       page
@@ -399,21 +412,21 @@ test.describe("the phone dock", () => {
     /* The rows, not the skeleton: measured before they streamed in, there was
        no last row to measure (CI, e25d83f). */
     await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
-    await expect(page.locator("main#main tr").last()).toBeVisible();
+    await expect(page.locator("main#main .c-pane a.c-li").last()).toBeVisible();
     const { gap } = await page.evaluate(() => {
       const main = document.querySelector("main#main")!;
       main.scrollTop = main.scrollHeight;
       const dock = document.querySelector("nav[data-hl-dock]")!.getBoundingClientRect();
-      const last = [...main.querySelectorAll("tr, article, li")].at(-1)!.getBoundingClientRect();
+      const last = [...main.querySelectorAll(".c-pane a.c-li")].at(-1)!.getBoundingClientRect();
       return { gap: dock.top - last.bottom };
     });
     expect(gap, "the last row ends under the dock").toBeGreaterThanOrEqual(0);
   });
 
-  test("an opportunity's own bar takes the dock's place, never on top of it", async ({ page }) => {
+  test("an opportunity keeps the tab bar, and says where back leads", async ({ page }) => {
     await page.goto(`/${ORG}/opportunities/alphio-ai`);
-    await expect(page.getByRole("toolbar", { name: /actions for/i })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Main sections" })).toHaveAttribute("data-hidden", "");
+    await expect(page.locator("#main").getByRole("link", { name: "Opportunities" }).or(page.locator("#main").getByRole("button", { name: "Opportunities" })).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main sections" })).toBeVisible();
   });
 });
 
@@ -433,7 +446,7 @@ test.describe("adding opportunities to a campaign", () => {
   test("the picker names the autonomy level before anything is committed", async ({
     page,
   }) => {
-    await page.goto(`/${ORG}/opportunities`);
+    await page.goto(`/${ORG}/opportunities?view=table`);
 
     await page.getByRole("checkbox", { name: /select all rows/i }).check();
     await page.getByRole("button", { name: /add to campaign/i }).click();
@@ -450,7 +463,7 @@ test.describe("adding opportunities to a campaign", () => {
   test("with no database, adding to a campaign says so rather than appearing to work", async ({
     page,
   }) => {
-    await page.goto(`/${ORG}/opportunities`);
+    await page.goto(`/${ORG}/opportunities?view=table`);
 
     await page.getByRole("checkbox", { name: /select all rows/i }).check();
     await page.getByRole("button", { name: /add to campaign/i }).click();
@@ -472,24 +485,20 @@ test.describe("the Command Center", () => {
    * properties that stop that coming back.
    */
 
-  test("the priority counts agree with the list they link into", async ({ page }) => {
+  test("the menu's count agrees with the list it leads to", async ({ page, isMobile }) => {
     /*
-     * The strongest available check without a seeded database: the four cards
-     * and the opportunity list are two renderings of the same rows, so a
-     * hard-coded count on either side shows up as a disagreement between them.
-     * It is exactly the disagreement the old dashboard had — 12 hot on the
-     * card, one hot in the list.
+     * The strongest available check without a seeded database: the menu and
+     * the opportunity list are two renderings of the same rows, so a
+     * hard-coded count on either side shows up as a disagreement.
      */
-    await page.goto(`/${ORG}/dashboard`);
-    const hotCard = page.getByRole("link", { name: /hot/i }).first();
-    const onCard = ((await hotCard.innerText()).match(/\d+/) ?? ["0"])[0];
-
-    await page.goto(`/${ORG}/opportunities?priority=hot`);
-    const inList = await page.locator(`a[href*="/${ORG}/opportunities/"]`).count();
-
-    expect(Number(onCard), "the card and the list disagree about how many are hot").toBe(
-      inList,
-    );
+    test.skip(isMobile, "the tab bar carries no size");
+    await page.goto(`/${ORG}/opportunities`);
+    const inList = await page.locator(`.c-pane a[href*="/${ORG}/opportunities/"]`).count();
+    await expect(page.getByText(new RegExp(`^${inList} companies, best first`))).toBeVisible();
+    const row = page.locator('nav[aria-label="Primary"]').getByRole("link", { name: /^Opportunities/ });
+    const said = (await row.innerText()).match(/\d+/)?.[0];
+    /* Demo mode has no plan to count against, so the menu may say nothing. Never something else. */
+    if (said) expect(Number(said)).toBe(inList);
   });
 
   test("nothing claims a sending quota when no mailbox is connected", async ({
@@ -515,10 +524,7 @@ test.describe("the Command Center", () => {
 });
 
 test.describe("an opportunity's own page", () => {
-  test("both header controls act, rather than explaining why they cannot", async ({
-    page,
-    isMobile,
-  }) => {
+  test("both header controls act, rather than explaining why they cannot", async ({ page }) => {
     /*
      * This is "the screen the product is judged on", by its own file comment,
      * and until now both of its buttons were labels: Assign and Draft outreach
@@ -531,17 +537,17 @@ test.describe("an opportunity's own page", () => {
      * does: whether the first message is drafted for review or sent on its own
      * is the campaign's autonomy level, not this button's.
      */
-    await page.goto(`/${ORG}/opportunities`);
-    await page.locator(`a[href*="/${ORG}/opportunities/"]`).first().click();
-    // On a phone the header controls live in the action bar's ⋯ sheet.
-    if (isMobile) await page.getByRole("button", { name: /^more actions for/i }).click();
+    await page.goto(`/${ORG}/opportunities/alphio-ai`);
 
-    const assign = page.getByRole("button", { name: /assign|owned by/i }).first();
+    const assign = page.getByRole("button", { name: /^assign$|owned by/i }).first();
     await expect(assign).not.toHaveAttribute("aria-disabled", "true");
     await assign.click();
-    await expect(page.getByLabel("Owner")).toBeVisible();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("button", { name: "Cancel" }).first().click();
 
-    await page.getByRole("button", { name: /add to campaign/i }).click();
+    await page.getByRole("button", { name: /^more actions for/i }).click();
+    await page.getByRole("menuitem", { name: "Add to campaign" }).click();
     await expect(page.getByLabel("Campaign")).toBeVisible();
     // §46's ladder, stated before the commit rather than discovered after it.
     await expect(
@@ -616,7 +622,7 @@ test.describe("score and priority explanations on a phone", () => {
      */
     test.skip(!isMobile, "the desktop projects cover the hover path elsewhere");
 
-    await page.goto(`/${ORG}/opportunities`);
+    await page.goto(`/${ORG}/opportunities/alphio-ai`);
 
     /* Anchored to the pill's own accessible name — "Score 91 of 100. …". A
        loose /score/i also matches the sortable column header, which is a
@@ -638,7 +644,7 @@ test.describe("score and priority explanations on a phone", () => {
   test("and a tap elsewhere dismisses it", async ({ page, isMobile }) => {
     test.skip(!isMobile, "pointer dismissal is the touch case");
 
-    await page.goto(`/${ORG}/opportunities`);
+    await page.goto(`/${ORG}/opportunities/alphio-ai`);
 
     /* Anchored to the pill's own accessible name — "Score 91 of 100. …". A
        loose /score/i also matches the sortable column header, which is a
@@ -649,7 +655,7 @@ test.describe("score and priority explanations on a phone", () => {
     await score.tap();
     await expect(page.getByRole("tooltip")).toBeVisible();
 
-    await page.getByRole("heading", { name: "Opportunities" }).tap();
+    await page.locator("#main").getByRole("heading", { name: /alphio/i }).first().tap();
     await expect(page.getByRole("tooltip")).toHaveCount(0);
   });
 });
@@ -666,7 +672,7 @@ test.describe("the priority filter is one control", () => {
      * is that "Hot" appears once as a control, however the duplicate might
      * come back.
      */
-    await page.goto(`/${ORG}/opportunities`);
+    await page.goto(`/${ORG}/opportunities?view=table`);
     await openFilters(page);
 
     /* Scoped to the filter group. A loose "hot" also matches each row's
@@ -691,7 +697,7 @@ test.describe("the priority filter is one control", () => {
      * first click — copying the address after filtering to Hot handed somebody
      * a link to All.
      */
-    await page.goto(`/${ORG}/opportunities`);
+    await page.goto(`/${ORG}/opportunities?view=table`);
     await expect(page).not.toHaveURL(/priority=/);
     await openFilters(page);
 
@@ -716,7 +722,7 @@ test.describe("the priority filter is one control", () => {
     // `replaceState`, not `pushState`. Back should leave this screen, not walk
     // back through five chip presses.
     await page.goto(`/${ORG}/dashboard`);
-    await page.goto(`/${ORG}/opportunities`);
+    await page.goto(`/${ORG}/opportunities?view=table`);
     await openFilters(page);
 
     const group = page.getByRole("group", { name: /filter by priority/i });

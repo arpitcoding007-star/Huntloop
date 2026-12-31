@@ -24,7 +24,7 @@ export default async function ListPage({ params }: { params: Promise<{ org: stri
   const mayDelete = canAdmin(viewer) || list.mine;
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader
         title={list.name}
         meta={<span>{list.members.length} {list.members.length === 1 ? "person" : "people"}</span>}

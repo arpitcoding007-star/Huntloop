@@ -33,7 +33,7 @@ export default async function SavedListsPage({ params }: { params: Promise<{ org
   ].filter((g) => g.views.length > 0);
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader title="Saved lists" description="People you've picked by hand, and the filters you've saved." />
 
       <div className="mt-section space-y-stack">

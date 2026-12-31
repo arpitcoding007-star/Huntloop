@@ -45,11 +45,10 @@ export default async function UpdatesPage({
     { id: "unread", label: "Unread" },
     { id: "archived", label: "Archived" },
   ];
-  const chip =
-    "hl-focusable inline-flex h-9 shrink-0 items-center rounded-control border border-line px-3 text-ui text-fg-secondary hover:bg-hover aria-[current=page]:border-brand-border aria-[current=page]:bg-brand-surface aria-[current=page]:text-brand-text";
+  const chip = "c-chip hl-focusable";
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader
         title="Updates"
         description={<>Replies, requests and changes addressed to you. Work that waits on you stays in Needs you until it is done.</>}

@@ -18,86 +18,74 @@ function watchForErrors(page: import("@playwright/test").Page): string[] {
   return errors;
 }
 
+/** The rows of the list, each opening beside it (on a phone, over it). */
+const rows = (page: import("@playwright/test").Page) => page.locator("[data-work-row]");
+
 test.describe("needs you", () => {
-  test("the queue lists items that each explain themselves", async ({ page }) => {
+  test("the queue lists items that each say why, and opens each beside the list", async ({ page, isMobile }) => {
     const errors = watchForErrors(page);
     await page.goto(`/${ORG}/needs-you`);
 
     await expect(page.getByRole("heading", { name: "Needs you", level: 1 })).toBeVisible();
-    // A positive reply ranks first, and says what it is and why.
-    const first = page.getByRole("article").first();
-    await expect(first.getByText("Positive reply")).toBeVisible();
-    await expect(first.getByText(/replied .* nobody has answered/i)).toBeVisible();
-    // Grouped by kind of work.
-    await expect(page.getByRole("heading", { name: /conversations/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /new opportunities/i })).toBeVisible();
-    // Every item has one action and a snooze.
-    const articles = page.getByRole("article");
-    const count = await articles.count();
+    // A positive reply ranks first, and says what it is.
+    await expect(rows(page).first()).toContainText("Positive reply");
+    const count = await rows(page).count();
     expect(count).toBeGreaterThan(1);
+    // Every item can be put off, whatever kind of work it is.
     for (let i = 0; i < count; i++) {
-      await expect(articles.nth(i).getByRole("button", { name: /^snooze /i })).toBeVisible();
+      await rows(page).nth(i).click();
+      await expect(page.getByRole("button", { name: /^snooze /i })).toBeVisible();
+      if (isMobile) await page.getByRole("button", { name: "Needs you" }).first().click();
     }
     expect(errors).toEqual([]);
   });
 
   test("the queue can be worked from the keyboard, one tab stop for the list (ML-24)", async ({ page, isMobile }) => {
+    test.skip(isMobile, "a phone's list is a screen of its own");
     await page.goto(`/${ORG}/needs-you`);
-    const articles = page.getByRole("article");
-    /* The hint is not shown on a phone, which swipes; the keys still work. */
-    if (!isMobile) await expect(page.getByText(/Keyboard: Tab to the list/)).toBeVisible();
-    else await expect(articles.first()).toBeVisible();
-    // A roving tabindex: the list is one stop in the tab order, not one per card.
-    await expect(page.locator("article[tabindex='0']")).toHaveCount(1);
-
-    await articles.first().focus();
+    // A roving tabindex: the list is one stop in the tab order, not one per row.
+    await expect(page.locator("[data-work-row][tabindex='0']")).toHaveCount(1);
+    await rows(page).first().focus();
     await page.keyboard.press("j");
-    await expect(articles.nth(1)).toBeFocused();
+    await expect(rows(page).nth(1)).toBeFocused();
     await page.keyboard.press("ArrowDown");
-    await expect(articles.nth(2)).toBeFocused();
+    await expect(rows(page).nth(2)).toBeFocused();
+    // Moving is choosing: what is open is the row in focus.
+    await expect(rows(page).nth(2)).toHaveAttribute("aria-current", "true");
     await page.keyboard.press("k");
-    await expect(articles.nth(1)).toBeFocused();
+    await expect(rows(page).nth(1)).toBeFocused();
     await page.keyboard.press("End");
-    await expect(articles.last()).toBeFocused();
+    await expect(rows(page).last()).toBeFocused();
     await page.keyboard.press("Home");
-    await expect(articles.first()).toBeFocused();
-    await expect(articles.first()).toHaveAttribute("tabindex", "0");
+    await expect(rows(page).first()).toBeFocused();
+    await expect(rows(page).first()).toHaveAttribute("tabindex", "0");
 
-    // s opens the focused item's snooze menu.
+    // s opens the open item's Later menu.
     await page.keyboard.press("s");
     await expect(page.getByRole("menuitem", { name: /tomorrow morning/i })).toBeVisible();
     await page.keyboard.press("Escape");
-
-    // Enter follows the focused item's action.
-    await articles.first().focus();
-    const href = await articles.first().locator("[data-primary] a[href]").first().getAttribute("href");
-    await page.keyboard.press("Enter");
-    await page.waitForURL((url) => `${url.pathname}${url.search}${url.hash}`.startsWith(href!.split("#")[0]!));
   });
 
   test("the ownership filter is a link a colleague can be sent", async ({ page }) => {
     await page.goto(`/${ORG}/needs-you?filter=unassigned`);
-    await expect(page.getByRole("link", { name: "Unassigned" })).toHaveAttribute("aria-current", "page");
-    await page.getByRole("link", { name: "Everyone" }).click();
+    await expect(page.getByText("Nobody’s yet, most urgent first")).toBeVisible();
+    await page.getByRole("button", { name: "Whose work, and more" }).click();
+    await page.getByRole("menuitem", { name: "Everyone" }).click();
     await expect(page).toHaveURL(/filter=everyone/);
   });
 
   test("snoozing in demo mode says there is nowhere to keep it", async ({ page }) => {
     await page.goto(`/${ORG}/needs-you`);
+    await rows(page).first().click();
     await page.getByRole("button", { name: /^snooze /i }).first().click();
     await page.getByRole("menuitem", { name: /tomorrow morning/i }).click();
     await expect(page.locator("p[role=alert]").filter({ hasText: /no database connected/i })).toBeVisible();
   });
 
-  test("the dashboard shows the top of the same queue", async ({ page }) => {
+  test("Today shows the top of the same queue", async ({ page }) => {
     await page.goto(`/${ORG}/dashboard`);
-    const queue = page.getByRole("region", { name: "Needs you" });
-    await expect(queue).toBeVisible();
-    await expect(queue.getByText("Positive reply").first()).toBeVisible();
-    await expect(queue.getByRole("link", { name: /open the queue|see all/i })).toHaveAttribute(
-      "href",
-      `/${ORG}/needs-you`,
-    );
+    await expect(page.locator("#main").getByText("Positive reply").first()).toBeVisible();
+    await expect(page.locator("#main").getByRole("link", { name: /^see all/i })).toHaveAttribute("href", `/${ORG}/needs-you`);
   });
 });
 
@@ -126,66 +114,69 @@ test.describe("opportunity", () => {
     await expect(page.locator("p[role=alert]").filter({ hasText: /no database connected/i })).toBeVisible();
   });
 
-  test("not a fit asks why before closing anything", async ({ page, isMobile }) => {
+  test("not a fit asks why before closing anything", async ({ page }) => {
     await page.goto(`/${ORG}/opportunities/alphio-ai`);
-    // On a phone the header actions live in the action bar's ⋯ sheet.
-    if (isMobile) await page.getByRole("button", { name: /^more actions for/i }).click();
-    await page.getByRole("button", { name: "Not a fit" }).click();
+    const more = async (item: string) => {
+      await page.getByRole("button", { name: /^more actions for/i }).click();
+      await page.getByRole("menuitem", { name: item }).click();
+    };
+    await more("Not a fit");
     await expect(page.getByLabel("Why", { exact: true })).toBeVisible();
     await page.getByLabel("Why", { exact: true }).selectOption("missing_capability");
     await expect(page.getByLabel(/what do they need/i)).toBeVisible();
-    // Opening another panel closes this one (M-17 as a single state).
-    await page.getByRole("button", { name: "Disagree" }).click();
+    // It is a sheet: cancelling leaves the deal as it was, and another opens on its own (M-17).
+    await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).first().click();
+    await more("I disagree with this score");
+    await expect(page.getByRole("dialog", { name: "Disagree" })).toBeVisible();
     await expect(page.getByLabel("Why", { exact: true })).toHaveCount(0);
   });
 });
 
 test.describe("inbox", () => {
-  test("counts drafts waiting for approval and links them to the queue", async ({ page }) => {
-    const errors = watchForErrors(page);
+  const openDraft = async (page: import("@playwright/test").Page) => {
     await page.goto(`/${ORG}/inbox`);
-    await expect(page.getByText(/waiting for approval/i).filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: /waiting for your approval/i })).toBeVisible();
+    await page.getByRole("button", { name: "Drafts", exact: true }).click();
+    await rows(page).first().click();
+  };
+
+  test("a draft is approved, changed or refused where it is read, and sending asks once more", async ({ page }) => {
+    const errors = watchForErrors(page);
+    await openDraft(page);
+    await expect(page.getByText("Draft for your approval")).toBeVisible();
+    await expect(page.getByText(/Nothing sends until you approve it/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Edit" })).toBeVisible();
-    await page.getByRole("button", { name: "Reject" }).click();
+    await page.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(page.getByRole("alertdialog", { name: "Send this message?" }).or(page.getByRole("dialog", { name: "Send this message?" }))).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).filter({ visible: true }).click();
+    await page.getByRole("button", { name: "Reject", exact: true }).click();
     await expect(page.getByRole("button", { name: /reject draft/i })).toBeVisible();
     expect(errors).toEqual([]);
   });
 
   test("a draft can be copied to send from your own mail app", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto(`/${ORG}/inbox`);
-    await page.getByRole("button", { name: "Copy", exact: true }).first().click();
+    await openDraft(page);
+    await page.getByRole("button", { name: "More for this draft" }).click();
+    await page.getByRole("menuitem", { name: "Copy the words" }).or(page.getByRole("button", { name: "Copy the words" })).click();
     await expect(page.getByText(/reject it here so it isn’t sent twice/)).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Subject: .+\r?\n\r?\n\S/);
   });
 });
 
 test.describe("pipeline", () => {
-  test("choosing Lost asks why, and can be cancelled", async ({ page, isMobile }) => {
+  test("choosing Lost asks why, and can be cancelled", async ({ page }) => {
     await page.goto(`/${ORG}/pipeline`);
-    // On a phone the board is a pager: only the open stage is live (the
-    // others are inert), and it opens on the first stage with work in it.
-    const board = isMobile ? page.locator("[role=tabpanel]:not([inert])") : page;
-    if (isMobile) {
-      // A phone moves a card from a sheet of stages, not a squeezed select.
-      const moveTo = board.getByRole("button", { name: /^move to/i }).first();
-      const before = await moveTo.textContent();
-      await moveTo.click();
-      await page.getByRole("dialog").getByRole("button", { name: /^lost$/i }).click();
-      await expect(page.getByText(/why was .* lost\?/i)).toBeVisible();
-      await page.getByRole("button", { name: "Cancel" }).first().click();
-      await expect(page.getByText(/why was .* lost\?/i)).toHaveCount(0);
-      expect(await moveTo.textContent()).toBe(before);
-      return;
-    }
-    const stage = board.getByLabel(/^stage for /i).first();
-    const before = await stage.inputValue();
-    await stage.selectOption("lost");
-    await expect(page.getByText(/why was .* lost\?/i)).toBeVisible();
-    await page.getByRole("button", { name: "Cancel" }).first().click();
-    await expect(page.getByText(/why was .* lost\?/i)).toHaveCount(0);
-    expect(await stage.inputValue()).toBe(before);
+    const board = page.getByRole("region", { name: "Pipeline stages" });
+    const card = board.getByRole("article").first();
+    const lane = () => card.evaluate((el) => el.closest("[data-lane]")!.getAttribute("data-lane"));
+    const before = await lane();
+    await card.getByRole("button", { name: /to another stage$/ }).click();
+    await page.getByRole("menuitem", { name: /^lost/i }).or(page.getByRole("dialog").getByRole("button", { name: /^lost/i })).first().click();
+    const why = page.getByRole("dialog", { name: /why was .* lost\?/i });
+    await expect(why).toBeVisible();
+    await why.getByRole("button", { name: "Cancel" }).first().click();
+    await expect(why).toHaveCount(0);
+    expect(await lane()).toBe(before);
   });
 });
 
@@ -207,9 +198,9 @@ test.describe("performance", () => {
 
   test("periods are links", async ({ page }) => {
     await page.goto(`/${ORG}/performance`);
-    await page.getByRole("link", { name: "Last 90 days" }).click();
+    await page.getByRole("link", { name: "90 days" }).click();
     await expect(page).toHaveURL(/period=90d/);
-    await expect(page.getByRole("link", { name: "Last 90 days" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("link", { name: "90 days" })).toHaveAttribute("aria-current", "page");
   });
 
   test("the summary is labelled an inference and quotes its sources", async ({ page }) => {

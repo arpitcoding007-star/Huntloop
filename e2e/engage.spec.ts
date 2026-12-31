@@ -39,14 +39,10 @@ test.describe("team", () => {
     await page.goto(`/${ORG}/team`);
 
     await expect(page.getByRole("heading", { name: "Team" })).toBeVisible();
-    await expect(page.getByText(/what each role may do/i)).toBeVisible();
+    await expect(page.getByText(/what each role can do/i)).toBeVisible();
 
-    /* Read through the role control's own label rather than a test id: each
-       row labels its select "Role for <name>", so the accessible name already
-       carries the identity this test is about and no markup exists only to be
-       queried. */
     const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-    const labels = await page.getByText(/^Role for /).allInnerTexts();
+    const labels = await page.getByRole("list", { name: "Members" }).getByRole("listitem").allInnerTexts();
     expect(labels.length, "no members rendered").toBeGreaterThan(0);
     for (const label of labels) {
       expect(label, "a member is identified by a bare uuid").not.toMatch(uuid);
@@ -66,11 +62,11 @@ test.describe("team", () => {
      */
     await page.goto(`/${ORG}/team`);
 
-    await page.getByRole("button", { name: /^invite$/i }).click();
+    await page.getByRole("button", { name: "Invite someone" }).click();
     await expect(page.getByLabel(/email/i)).toBeVisible();
 
     await page.getByLabel(/email/i).fill("dana@example.com");
-    await page.getByRole("button", { name: /create invitation/i }).click();
+    await page.getByRole("button", { name: /^(send|make a link)$/i }).click();
 
     // Scoped to a paragraph: Next renders its own empty `role="alert"` route
     // announcer on every page, which an unscoped alert role also matches.
@@ -93,7 +89,7 @@ test.describe("team", () => {
 });
 
 test.describe("pipeline", () => {
-  test("renders a column per stage, and keeps closed work visible", async ({ page, isMobile }) => {
+  test("renders a column per stage, and keeps closed work visible", async ({ page }) => {
     /*
      * The enum has eleven states. Dropping the terminal ones would make an
      * opportunity disappear when it is marked lost, which is worse than a
@@ -103,18 +99,13 @@ test.describe("pipeline", () => {
     await page.goto(`/${ORG}/pipeline`);
 
     await expect(page.getByRole("heading", { name: "Pipeline" })).toBeVisible();
-    /* On a phone the stages are tabs, one page at a time. Counted, because
-       the demo once filed all three open deals under Closed (its fixtures
-       carried "Qualified" rather than the enum key) and only the phone saw it. */
-    if (isMobile) {
-      const stages = page.getByRole("tablist", { name: "Pipeline stages" });
-      for (const [stage, n] of [["Discovered", 1], ["Researching", 1], ["Qualified", 1], ["Won", 0], ["Closed", 0]] as const) {
-        await expect(stages.getByRole("tab", { name: `${stage} ${n}`, exact: true })).toBeVisible();
-      }
-    } else {
-      await expect(page.getByRole("heading", { name: "Discovered" })).toBeVisible();
-      await expect(page.getByRole("heading", { name: "Won" })).toBeVisible();
-      await expect(page.getByRole("heading", { name: "Closed" })).toBeVisible();
+    /* A lane per stage, on a phone too, where they are swiped between.
+       Counted, because the demo once filed all three open deals under Closed
+       (its fixtures carried "Qualified" rather than the enum key). */
+    const lane = (name: string) => page.locator(`[data-lane="${name}"]`);
+    for (const [stage, n] of [["discovered", 1], ["researching", 1], ["qualified", 1], ["won", 0], ["closed", 0]] as const) {
+      await expect(lane(stage)).toBeAttached();
+      await expect(lane(stage).getByRole("article")).toHaveCount(n);
     }
 
     expect(errors, "the page threw while rendering").toEqual([]);
@@ -145,7 +136,7 @@ test.describe("outreach", () => {
     if (isMobile) {
       await expect(page.getByRole("navigation", { name: "Main sections" }).getByRole("link", { name: /^Needs you/ })).toHaveAttribute("aria-current", "page");
     } else {
-      await expect(page.getByRole("heading", { name: "Outreach" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Drafts & campaigns", level: 1 })).toBeVisible();
     }
     await expect(page.getByText("Sending without approval")).toBeVisible();
     await expect(page.getByText(/draft only/i).first()).toBeVisible();
@@ -178,6 +169,13 @@ test.describe("outreach", () => {
 });
 
 test.describe("inbox", () => {
+  const rows = (page: import("@playwright/test").Page) => page.locator("[data-work-row]");
+  const open = async (page: import("@playwright/test").Page, kind: "Conversations" | "Drafts", which = 0) => {
+    await page.goto(`/${ORG}/inbox`);
+    await page.getByRole("button", { name: kind, exact: true }).click();
+    await rows(page).nth(which).click();
+  };
+
   test("renders a delivery failure as a failure", async ({ page }) => {
     /*
      * §78: "record the failure and do not falsely mark the message as sent."
@@ -186,12 +184,12 @@ test.describe("inbox", () => {
      */
     const errors = watchForErrors(page);
     await page.goto(`/${ORG}/inbox`);
-
     await expect(page.getByRole("heading", { name: "Inbox" })).toBeVisible();
-    await expect(page.getByText(/did not reach anybody/i)).toBeVisible();
-    await expect(page.getByText("Delivery failed").first()).toBeVisible();
-    await expect(page.getByText("bounced").first()).toBeVisible();
-
+    await expect(page.getByText(/a message that didn’t arrive/)).toBeVisible();
+    const failed = rows(page).filter({ hasText: "A message did not arrive" });
+    await expect(failed.first()).toBeVisible();
+    await failed.first().click();
+    await expect(page.getByText(/bounced/).first()).toBeVisible();
     expect(errors, "the page threw while rendering").toEqual([]);
   });
 
@@ -199,80 +197,61 @@ test.describe("inbox", () => {
     // §62 rule 9: a personalised claim names the evidence behind it, or the
     // message does not send. Shown per message, because it is checked per
     // message.
-    await page.goto(`/${ORG}/inbox`);
-    await expect(page.getByText(/\d+ evidence/).first()).toBeVisible();
+    await open(page, "Conversations");
+    await expect(page.getByText(/\d+ pieces? of evidence/).first()).toBeVisible();
   });
 
-  test("an unsent message says which of the two kinds of unsent it is", async ({
-    page,
-  }) => {
+  test("an unsent message says which of the two kinds of unsent it is", async ({ page }) => {
     /*
      * Both are "not sent" and only one is waiting on a person. Collapsing them
-     * into one badge hides the approval queue inside the send queue, so the
-     * reader cannot tell which messages are theirs to act on — which is §46's
-     * ladder made invisible at the point it applies.
+     * hides the approval queue inside the send queue, so the reader cannot
+     * tell which messages are theirs to act on: §46's ladder made invisible at
+     * the point it applies.
      */
-    await page.goto(`/${ORG}/inbox`);
-
-    await expect(page.getByText(/awaiting approval/i).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^approve$/i }).first()).toBeVisible();
+    await open(page, "Conversations");
+    await expect(page.getByText(/waiting for approval/).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Review it" }).first()).toBeVisible();
+    await open(page, "Drafts");
+    await expect(page.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
   });
 
-  test("the reply box queues rather than claiming to send", async ({ page }) => {
-    /*
-     * "Queue reply", because that is what happens: the action writes an
-     * approved message and the runner sends it on the next tick. A button
-     * labelled Send would be found out the first time somebody watched for the
-     * message to show as sent.
-     *
-     * In demo mode there is nowhere to write it, and the screen says so — the
-     * §7 rule the whole demo configuration exists to keep.
-     */
-    await page.goto(`/${ORG}/inbox`);
-
-    await page.getByRole("button", { name: /^reply$/i }).first().click();
-    await page.getByLabel(/your reply/i).fill("Thursday works: I will send an invite.");
-    await page.getByRole("button", { name: /queue reply/i }).click();
-
+  test("a reply says when it goes, and that there is nowhere to send it here", async ({ page }) => {
+    /* The action writes an approved message and the runner sends it on the
+       next tick, so the words beside the button say so. In demo mode there is
+       nowhere to write it, and the screen says that instead. */
+    await open(page, "Conversations");
+    await expect(page.getByText("You write it and it goes as you, within a few minutes.")).toBeVisible();
+    await page.getByLabel("Your reply").fill("Thursday works: I will send an invite.");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
     // Scoped to a paragraph: Next renders its own empty `role="alert"` route
     // announcer on every page, which an unscoped alert role also matches.
-    await expect(
-      page.locator("p[role=alert]").filter({ hasText: /no database connected/i }),
-    ).toBeVisible();
+    await expect(page.locator("p[role=alert]").filter({ hasText: /no database connected/i })).toBeVisible();
   });
 
-  test("a conversation with nothing incoming says why it cannot be replied to", async ({
-    page,
-  }) => {
+  test("a conversation with nothing incoming says why it cannot be replied to", async ({ page }) => {
     // A reply goes to whoever wrote last, so a thread that has only ever sent
-    // has no address to answer. The control says which, rather than failing
-    // after the user has written something.
-    await page.goto(`/${ORG}/inbox`);
-
-    const replies = page.getByRole("button", { name: /^reply$/i });
-    await expect(replies.nth(1)).toHaveAttribute("aria-disabled", "true");
+    // has no address to answer. Said before anything is written.
+    await open(page, "Conversations", 1);
+    await expect(page.getByLabel("Your reply")).toBeDisabled();
+    await expect(page.getByPlaceholder("They haven’t written yet, so there is no address to answer.")).toBeVisible();
   });
 
-  test("on a phone a draft is edited full screen, with Approve on the bar", async ({ page, isMobile }) => {
-    // Mobile audit §4: the draft review becomes a full-screen editor with
-    // Approve in the keyboard bar. Wider screens keep editing in place.
-    await page.goto(`/${ORG}/inbox`);
-    await page.getByRole("button", { name: /^edit$/i }).first().click();
-
+  test("a draft is edited in a sheet, and on a phone full screen with Approve on the bar", async ({ page, isMobile }) => {
+    await open(page, "Drafts");
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
     const editor = page.getByRole("dialog", { name: "Edit draft" });
+    await expect(editor).toBeVisible();
     if (!isMobile) {
-      await expect(editor).toHaveCount(0);
-      await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
+      await expect(editor.getByRole("button", { name: "Save changes" })).toBeVisible();
       return;
     }
-    await expect(editor).toBeVisible();
+    // Mobile audit §4: Approve rides on the keyboard bar.
     await expect(editor.getByRole("textbox", { name: "Body" })).toBeFocused();
     const bar = editor.getByRole("toolbar", { name: "Draft actions" });
     await expect(bar.getByRole("button", { name: /save and approve/i })).toBeInViewport();
-
     await page.keyboard.press("Escape");
     await expect(editor).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^edit$/i }).first()).toBeFocused();
+    await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeFocused();
   });
 });
 

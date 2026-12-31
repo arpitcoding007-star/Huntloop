@@ -30,7 +30,7 @@ await Promise.all(
       const chunks = who ? w.people[who].session.match(/.{1,3000}/g) : [];
       await context.addCookies([{ name: "hl-theme", value: theme, url: base }, ...chunks.map((value, i) => ({ name: chunks.length > 1 ? `sb-127-auth-token.${i}` : "sb-127-auth-token", value, url: base }))]);
       const page = await context.newPage();
-      page.on("pageerror", (e) => console.log(spec, "threw:", e.message.slice(0, 300)));
+      page.on("pageerror", (e) => console.log(spec, "threw:", e.message.slice(0, 2600)));
       const res = await page.goto(base + (route.startsWith("/") ? route : `/${who === "starter" ? w.empty : w.slug}/${route.replace(":opp", w.ids.opportunity).replace(":company", w.ids.company)}`)).catch((e) => console.log(spec, "failed:", e.message.slice(0, 200)));
       if (res && res.status() >= 400) console.log(spec, "answered", res.status());
       await page.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => undefined);

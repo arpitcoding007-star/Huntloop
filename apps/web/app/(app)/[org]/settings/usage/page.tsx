@@ -102,24 +102,24 @@ export default async function UsagePage({ params }: { params: Promise<{ org: str
             const level = usageLevel(r.used, r.limit, r.readable);
             const share = r.readable && r.limit && r.used !== null ? Math.min(1, r.used / r.limit) : null;
             return (
-              <div key={r.metric} className="flex flex-col gap-[7px] px-5 py-3">
-                <div className="c-body flex flex-wrap items-center gap-x-3">
-                  <dt>{r.label}</dt>
-                  {(level === "near" || level === "at") && (
-                    <dd className="c-sm c-st">
-                      <i aria-hidden className={`c-dot ${level === "at" ? "bg-dot-hot" : "bg-dot-warm"}`} />
-                      {level === "at" ? "At the limit" : "Close to the limit"}
-                    </dd>
-                  )}
-                  <dd className="hl-tabular ml-auto font-semibold">
-                    {usageText(r.used, r.limit, r.readable)}
-                    {r.readable && r.period ? <span className="c-sec font-normal"> {r.period}</span> : null}
-                  </dd>
-                </div>
+              <div key={r.metric} className="c-body grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-[7px] px-5 py-3">
+                <dt>{r.label}</dt>
+                <dd className="hl-tabular text-right font-semibold">
+                  {usageText(r.used, r.limit, r.readable)}
+                  {r.readable && r.period ? <span className="c-sec font-normal"> {r.period}</span> : null}
+                </dd>
                 {share !== null && (
-                  <span aria-hidden className="c-bar">
-                    <i style={{ width: `${share * 100}%`, background: level === "at" ? "var(--hl-dot-hot)" : level === "near" ? "var(--hl-dot-warm)" : undefined }} />
-                  </span>
+                  <dd className="col-span-2 flex items-center gap-3">
+                    <span aria-hidden className="c-bar flex-1">
+                      <i style={{ width: `${share * 100}%`, background: level === "at" ? "var(--hl-dot-hot)" : level === "near" ? "var(--hl-dot-warm)" : undefined }} />
+                    </span>
+                    {(level === "near" || level === "at") && (
+                      <span className="c-sm c-st">
+                        <i aria-hidden className={`c-dot ${level === "at" ? "bg-dot-hot" : "bg-dot-warm"}`} />
+                        {level === "at" ? "At the limit" : "Close to the limit"}
+                      </span>
+                    )}
+                  </dd>
                 )}
               </div>
             );

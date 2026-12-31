@@ -57,7 +57,7 @@ export default async function AssistantSettingsPage({ params }: { params: Promis
   const [{ source }, visibility] = await Promise.all([resolveDataSource(), getAssistantVisibility(org)]);
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader
         title="What it can do"
         description="What the assistant does, what it reads before it answers, and what it never touches."

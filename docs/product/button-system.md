@@ -2,11 +2,13 @@
 
 How Huntloop's app draws an action. The code is `packages/ui/src/components/Button.tsx`
 (plus `ButtonGroup.tsx`); the colours are the `--hl-btn-*` tokens in `tokens.css`.
-The marketing site keeps its own buttons (`look="site"`), unchanged.
+The public site uses the same ones. Since 31 December 2026 every button is a
+capsule (`rounded-button`), as in the approved mock (`design/calm/mock/`). This
+replaces the "no pills" rule for controls only; a status is never a pill.
 
 ## Principles
 
-- **The fill is the hierarchy.** Solid blue, blue tint, grey tint, nothing. No
+- **The fill is the hierarchy.** Solid blue, grey with blue words, words alone. No
   borders, glows, gradients or drop shadows on a button. The earlier gel primary
   (glow, top lip, bottom shade) and the outlined secondary are gone from the app.
 - **One solid blue per view.** It's the thing the screen is for. Everything
@@ -28,8 +30,8 @@ targets that grow on touch without the drawing growing.
 | Variant | Look | Use for |
 |---|---|---|
 | `primary` | Solid blue, white ink | The one action the view exists for: Reply, Add to campaign, Research a company |
-| `secondary` | Blue tint, blue ink | A real forward action beside the primary, or the lead action where solid blue would shout (a card's "Set next step") |
-| `neutral` | Grey tint, page ink | Tools and toggles: Filters, Export, Refresh, Edit, Disagree, Not a fit, menu triggers |
+| `secondary` | Grey fill, blue ink | Everything beside the primary: Edit, Later, Share, Filter, "Move to Contacted" |
+| `neutral` | Grey fill, page ink | Tools and toggles inside dense rows: Export, Refresh, menu triggers |
 | `ghost` | No fill until hover | Tertiary: Cancel, Log touch, icon buttons in rows and toolbars |
 | `danger` | Red tint, red ink | Removes something; asked first elsewhere |
 | `destructive` | Solid red | Only the armed second step of `ConfirmButton` |
@@ -40,7 +42,7 @@ targets that grow on touch without the drawing growing.
 
 | Token | Light | Dark | Contrast |
 |---|---|---|---|
-| `--hl-btn-primary` | `#1F58F0` | `#3460D4` | white 5.7:1 / 5.6:1; the dark fill is 3.3:1 against the canvas (WCAG 1.4.11) |
+| `--hl-btn-primary` | `#1F58F0` | `#2A62F4` | white 5.7:1 / 5.6:1; the dark fill is 3.3:1 against the canvas (WCAG 1.4.11) |
 | `--hl-btn-tint` / `-ink` | `#E8EEFD` / `#1D4FC0` | blue 18% / `#B9CBF3` | 6.2:1 / 8.8:1 (5.4:1 / 7.9:1 at hover and press) |
 | `--hl-btn-neutral` | ink 5.5% | white 7% | page ink, 16:1 / 12:1 |
 | `--hl-btn-quiet-hover` | ink 5% | white 6% | ghost hover |
@@ -52,16 +54,15 @@ light and lightens in dark, so it always moves away from the canvas.
 
 ## Sizes
 
-| Size | Mouse | Phone (coarse pointer, below lg) | Radius | Type | Glyph |
-|---|---|---|---|---|---|
-| `sm` | 32 | 36 | `control-sm` 5 | caption 13.5 | 14 (16 icon-only) |
-| `md` | 36 | 40 | `control` 6 | ui 15 | 16 |
-| `lg` | 44 | 44 | `control` 6 | ui 15 | 18 |
+| Size | Height | Type | Glyph | Use |
+|---|---|---|---|---|
+| `sm` | 36 | 15 | 16 | Inside a row or a card |
+| `md` | 44 | 16 semibold | 18 | The app's default |
+| `lg` | 52 | 17 semibold | 20 | The one thing a screen is for |
 
 On a phone, an invisible box grows every button's hit area to at least 44×44
 (`[data-hl-button]::after` in tokens.css). Rows of small actions keep their look
-and still take a thumb. The radius follows the height, so a 36px button matches
-the 36px input beside it.
+and still take a thumb.
 
 ## States
 
@@ -89,9 +90,9 @@ the 36px input beside it.
 | Cards | `sm`. Primary only for the card's own next step (Needs you: Reply), then ghost and neutral. |
 | Tables and rows | `sm` ghost icon buttons; the row itself is the link. |
 | Toolbars and filters | `neutral` or ghost, `md` to match the 36px search field. |
-| Modals | Footer right-aligned: ghost Cancel, then the primary. |
-| Sheets (phone) | The footer may span the width when its action is the sheet's whole purpose. |
+| Sheets | Beside the title: the way out on the left as words, the action on the right as a `primary` `md`. |
+| Alerts | Two of equal width: Cancel, then the action. |
 | Forms | The submit sits at the end of the form; in auth cards it spans the card. |
 | Empty states | One `secondary` or `primary` `md` that starts the thing. |
-| Dock and rail | Their own controls (smoked glass, blue icon for the current section), not `Button`. |
+| Sidebar, tools and tab bar | Their own controls on glass, not `Button`. |
 | Menus | Menu items, not buttons. |

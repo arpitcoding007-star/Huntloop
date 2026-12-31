@@ -16,7 +16,7 @@ export default async function WhatsNewPage({ params }: { params: Promise<{ org: 
   if (!(await currentViewer(org))) notFound();
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader
         title="What’s new"
         description={

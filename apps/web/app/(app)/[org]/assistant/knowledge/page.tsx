@@ -37,7 +37,7 @@ export default async function BusinessKnowledgePage({ params }: { params: Promis
   const active = icps.find((i) => i.isActive) ?? icps[0];
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader
         title="Business knowledge"
         description={`What Huntloop knows about ${brief.projectName}. Scoring, matches, drafts and the assistant start from this, and only work in this project reads it.`}

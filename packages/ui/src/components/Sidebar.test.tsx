@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { Flame } from "lucide-react";
 import { SectionList, Sidebar, type NavSection } from "./Sidebar";
 
@@ -147,13 +147,6 @@ describe("the sidebar's one list", () => {
     render(<Sidebar sections={list} activeHref="/a/companies" />);
     expect(screen.queryByText("People")).toBeNull();
     expect(screen.queryByText("Import a list")).toBeNull();
-  });
-
-  it("opens a menu for a place that is only a list of pages", () => {
-    render(<Sidebar sections={list} activeHref="/a/dashboard" menus={["more"]} />);
-    fireEvent.click(screen.getByRole("button", { name: "More" }));
-    expect(screen.getByRole("menuitem", { name: "Demand" }).getAttribute("href")).toBe("/a/demand");
-    expect(screen.getByRole("menuitem", { name: "Memory" })).toBeTruthy();
   });
 
   it("takes its rows out of reach when hidden", () => {

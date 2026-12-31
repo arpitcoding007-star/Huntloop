@@ -31,7 +31,7 @@ export default async function FindProfessionalsPage({
   const searched = query.length >= 2;
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader
         title="Find professionals"
         description="People and companies on Huntloop who chose to be found, showing only what they chose to show."

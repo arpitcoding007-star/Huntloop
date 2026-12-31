@@ -34,7 +34,7 @@ export default async function AnalyzePage({
 
   if (!canSpend(viewer)) {
     return (
-      <div className="hl-page max-w-[880px]">
+      <div className="hl-page max-w-[1120px] c-read">
         <PageHeader title="Research a company" />
         <PermissionDenied
           className="mt-section"

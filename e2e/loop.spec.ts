@@ -11,7 +11,7 @@ import { expect, test } from "@playwright/test";
 
 const ORG = "demo";
 type Page = import("@playwright/test").Page;
-const panel = (page: Page) => page.getByRole("complementary", { name: "AI Assistant" });
+const panel = (page: Page) => page.getByRole("complementary", { name: "Assistant" });
 const loop = (page: Page) => panel(page).locator(".hl-loop");
 const openAssistant = async (page: Page) => {
   if (await panel(page).isVisible()) return;
@@ -19,6 +19,11 @@ const openAssistant = async (page: Page) => {
     await page.getByRole("button", { name: /^AI Assistant/ }).click();
     await expect(panel(page)).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 15000 });
+};
+
+const openHelp = async (page: Page) => {
+  await panel(page).getByRole("button", { name: "Conversations and help" }).click();
+  await page.getByRole("menuitem", { name: "Help with this page" }).click();
 };
 
 test.describe("Loop", () => {
@@ -29,8 +34,8 @@ test.describe("Loop", () => {
     await expect(page.locator(".hl-loop")).toHaveCount(0);
     await openAssistant(page);
     await expect(loop(page)).toBeVisible();
-    await panel(page).getByText("Help with this page").click();
-    await expect(panel(page).getByText("What should I do first?")).toBeVisible();
+    await openHelp(page);
+    await expect(panel(page).getByRole("region", { name: "Help for Today" })).toBeVisible();
   });
 
   test("offers five choices, and Hidden removes Loop everywhere until shown again", async ({ page }) => {
@@ -45,7 +50,7 @@ test.describe("Loop", () => {
     await page.goto(`/${ORG}/dashboard`);
     await expect(page.getByText(/demo|fixture|sample/i).filter({ visible: true }).first()).toBeVisible();
     await openAssistant(page);
-    await expect(panel(page).getByText("Help with this page")).toBeVisible();
+    await expect(panel(page).getByRole("heading", { name: "What would help?" })).toBeVisible();
     await expect(page.locator(".hl-loop")).toHaveCount(0);
 
     await page.goto(`/${ORG}/settings/you#loop`);

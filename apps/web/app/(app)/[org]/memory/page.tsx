@@ -32,7 +32,7 @@ export default async function MemoryPage({
   ]);
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader
         title="Memory"
         description={<>Standing instructions, and what Huntloop has concluded</>}

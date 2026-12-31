@@ -22,7 +22,7 @@ export default async function MemorySettingsPage({ params }: { params: Promise<{
   const live = source === "live";
 
   return (
-    <div className="hl-page max-w-[880px]">
+    <div className="hl-page max-w-[1120px] c-read">
       <PageHeader
         title="Memory settings"
         description={

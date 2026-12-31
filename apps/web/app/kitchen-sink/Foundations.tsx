@@ -451,7 +451,7 @@ export function Foundations() {
                     <label className="-m-1.5 inline-flex size-8 cursor-pointer items-center justify-center">
                       <input type="checkbox" aria-label="Select this selected row" defaultChecked />
                     </label>
-                    <span className="ml-3 text-ui text-fg-secondary">Selected row</span>
+                    <span className="ml-3 text-ui text-fg">Selected row</span>
                   </div>
                 </div>
               </div>
