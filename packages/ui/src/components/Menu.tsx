@@ -196,7 +196,9 @@ export function Menu({
     const left = Math.min(Math.max(EDGE, rawLeft), Math.max(EDGE, window.innerWidth - width - EDGE));
 
     setPos({ top, left, maxHeight });
-  }, [open, sheet, align, side, items.length]);
+    /* `portalTarget` too: pressed before it is known, the menu has nothing to
+       measure yet, and without a second look it would stay off-screen. */
+  }, [open, sheet, align, side, items.length, portalTarget]);
 
   /* Dismissal: a click anywhere outside, or the page moving under it. A
      menu that stays pinned to where the trigger *was* after a scroll is the
