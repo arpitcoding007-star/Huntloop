@@ -35,7 +35,7 @@ export function MobileNav({ links }: { links: { href: string; label: string }[] 
         aria-controls="mobile-nav"
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((v) => !v)}
-        className="hl-focusable inline-flex size-9 items-center justify-center rounded-md text-fg-secondary hover:bg-hover hover:text-fg"
+        className="hl-focusable inline-flex size-11 items-center justify-center rounded-full text-fg hover:bg-hover"
       >
         {open ? <X className="size-5" strokeWidth={1.75} /> : <Menu className="size-5" strokeWidth={1.75} />}
       </button>
@@ -43,7 +43,7 @@ export function MobileNav({ links }: { links: { href: string; label: string }[] 
         <nav
           id="mobile-nav"
           aria-label="Main"
-          className="absolute inset-x-0 top-[68px] border-b border-line-subtle bg-panel px-4 py-3 shadow-raised"
+          className="absolute inset-x-0 top-[calc(100%+8px)] rounded-callout bg-surface p-2 shadow-popover"
         >
           <ul className="flex flex-col">
             {links.map((l) => (
@@ -51,14 +51,14 @@ export function MobileNav({ links }: { links: { href: string; label: string }[] 
                 <a
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="hl-focusable block rounded-md px-2 py-2.5 text-lead text-fg-secondary hover:bg-hover hover:text-fg"
+                  className="hl-focusable flex min-h-12 items-center rounded-control px-3.5 text-body font-medium text-fg hover:bg-hover"
                 >
                   {l.label}
                 </a>
               </li>
             ))}
           </ul>
-          <div className="mt-2 border-t border-line-subtle px-2 pt-3">
+          <div className="px-3.5 py-2">
             <ThemeToggle />
           </div>
         </nav>

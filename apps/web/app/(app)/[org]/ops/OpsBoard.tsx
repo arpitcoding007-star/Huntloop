@@ -67,7 +67,7 @@ export function OpsBoard({
           {/* The most important sentence on the page when it is true: without
               it, everything else would read as a backlog. */}
           <section className="c-card flex flex-wrap items-center gap-5">
-            <span aria-hidden className="c-gi !size-[52px] !rounded-[14px]" style={{ background: !engineRunning || failed ? "var(--hl-tile-6)" : "var(--hl-tile-4)" }}>
+            <span aria-hidden className="c-gi" data-size="52" style={{ background: !engineRunning || failed ? "var(--hl-tile-6)" : "var(--hl-tile-4)" }}>
               {!engineRunning || failed ? <AlertTriangle className="size-[30px]" strokeWidth={2} /> : <Check className="size-[30px]" strokeWidth={2.4} />}
             </span>
             <div className="min-w-0 flex-1 basis-60">
@@ -126,7 +126,7 @@ export function OpsBoard({
                     return (
                       <li key={p.long} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5" title={`${p.long}: ${week.succeeded[i]} done, ${week.failed[i]} failed`}>
                         <b className="c-sm hl-tabular">{total}</b>
-                        <i aria-hidden className="w-full max-w-14 rounded-[9px]" style={{ height: `${Math.max(2, (total / busiest) * 70)}%`, background: total ? "var(--hl-brand-vivid)" : "var(--hl-btn-neutral)" }} />
+                        <i aria-hidden className="w-full max-w-14 c-mark" style={{ height: `${Math.max(2, (total / busiest) * 70)}%`, background: total ? "var(--hl-brand-vivid)" : "var(--hl-btn-neutral)" }} />
                         <span className="c-xs c-sec">
                           <span aria-hidden>{p.long.startsWith("Today") ? "Today" : p.long.slice(0, 3)}</span>
                           <span className="sr-only">{p.long}</span>

@@ -1,0 +1,18 @@
+/* The public site as drawn (design/calm/mock/4): one measure, one headline
+   size, one kind of tile. Colours and shadows are packages/ui tokens. */
+@layer components {
+  .s-in { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  .s-h1 { font-size: clamp(40px, 7.2vw, 88px); line-height: 1.02; font-weight: 700; letter-spacing: -0.045em; text-wrap: balance; }
+  .s-h2 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.06; font-weight: 700; letter-spacing: -0.036em; text-wrap: balance; }
+  .s-lead { font-size: clamp(19px, 2vw, 24px); line-height: 1.38; font-weight: 500; letter-spacing: -0.018em; color: var(--hl-text-muted); text-wrap: pretty; }
+  .s-tile { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 430px; padding: 36px; border-radius: 32px; background: var(--hl-surface); overflow: hidden; }
+  .s-well { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--hl-canvas); }
+  [data-theme="dark"] .s-well { background: var(--hl-well); }
+  @supports (corner-shape: squircle) {
+    .s-tile { corner-shape: squircle; border-radius: 42px; }
+  }
+  @media (width < 760px) {
+    .s-in { padding: 0 20px; }
+    .s-tile { min-height: 360px; padding: 26px; border-radius: 26px; }
+  }
+}

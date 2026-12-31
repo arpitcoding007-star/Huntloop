@@ -48,7 +48,7 @@ export function ProfileForm({
     <section id="profile" className="flex scroll-mt-6 flex-col gap-[26px]">
       <div className="c-list">
         <div className="c-li !min-h-[92px] flex-wrap">
-          <Avatar initials={name || profile.email || "You"} src={chosen ?? picture} className="!size-[60px] text-[22px]" />
+          <Avatar initials={name || profile.email || "You"} src={chosen ?? picture} className="!size-[60px] text-subhead" />
           <span className="min-w-0 flex-1 basis-40">
             <span className="c-t3 block truncate">{profile.fullName || "Your name"}</span>
             <span className="c-sec block truncate">{profile.email}</span>

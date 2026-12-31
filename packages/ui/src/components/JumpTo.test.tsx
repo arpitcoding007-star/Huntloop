@@ -105,7 +105,7 @@ describe("a fresh palette", () => {
     render(<JumpTo open onClose={onClose} items={items} onNavigate={() => {}} />);
     const input = screen.getByRole("combobox") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "intel" } });
-    fireEvent.click(screen.getByRole("button", { name: /close/i }));
+    fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
     expect(onClose).toHaveBeenCalled();
     expect(input.value).toBe("");
     expect(screen.getAllByRole("option")).toHaveLength(items.length);

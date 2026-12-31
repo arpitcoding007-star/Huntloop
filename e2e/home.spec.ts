@@ -117,7 +117,7 @@ test("the hero follows the site theme", async ({ page }) => {
   }
 });
 
-test("the hero and the loop are drawn at their final size, so nothing moves once scripts load", async ({ browser, isMobile }) => {
+test("the loop is drawn at its final size, so nothing moves once scripts load", async ({ browser, isMobile }) => {
   test.skip(isMobile, "phones stack the pictures and zoom nothing");
   for (const viewport of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
     const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
@@ -139,8 +139,8 @@ test("the hero and the loop are drawn at their final size, so nothing moves once
 
 test("a nav link lands its section under the header, and the logo goes back to the top", async ({ page, isMobile }) => {
   test.skip(isMobile, "the section links are in the menu on phones");
-  await page.locator("header").getByRole("link", { name: "FAQ" }).click();
-  await expect.poll(() => page.locator("#faq").evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(56);
+  await page.locator("header").getByRole("link", { name: "How it works" }).click();
+  await expect.poll(() => page.locator("#how").evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(84);
   await page.getByRole("link", { name: "Huntloop, back to the top" }).first().click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
@@ -185,9 +185,8 @@ for (const width of [360, 800, 1280])
     const menu = page.getByRole("button", { name: "Open menu" });
     if (await menu.isVisible()) await menu.click();
     const header = page.locator("header");
-    await expect(header.getByRole("link", { name: "FAQ" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
-    await expect(header.getByRole("link", { name: "Who it's for" })).toHaveAttribute("href", "/for");
+    await expect(header.getByRole("link", { name: "Who it's for" })).toHaveAttribute("href", "#connects");
     await expect(header.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "#how");
   });
 

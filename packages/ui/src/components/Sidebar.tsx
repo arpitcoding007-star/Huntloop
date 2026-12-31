@@ -166,7 +166,7 @@ export function Sidebar({
           className,
         )}
       >
-        <div className="hl-glass group/side absolute inset-y-3 left-3 flex w-(--hl-sidebar-panel) flex-col rounded-(--hl-radius-float) px-3 py-3.5 supports-[corner-shape:squircle]:rounded-[38px] supports-[corner-shape:squircle]:[corner-shape:squircle]">
+        <div className="hl-glass group/side absolute inset-y-3 left-3 flex w-(--hl-sidebar-panel) flex-col rounded-(--hl-radius-float) px-3 py-3.5 c-soft">
           {onHide && (
             <button
               type="button"
@@ -226,7 +226,7 @@ function SidebarGroup({ heading, children }: { heading?: string; children: React
 }
 
 const ROW =
-  "hl-focusable group flex h-10 w-full items-center gap-3 rounded-control px-3 text-left text-ui font-medium text-fg supports-[corner-shape:squircle]:rounded-[17px] supports-[corner-shape:squircle]:[corner-shape:squircle]";
+  "hl-focusable group flex h-10 w-full items-center gap-3 rounded-control px-3 text-left text-ui font-medium text-fg c-soft-row";
 
 /** One row. Most lead to their first page; a place that is only a list (More) opens a menu. */
 function SidebarRow({ section: s, active, exact, menu, Link }: { section: NavSection; active: boolean; exact: boolean; menu: boolean; Link: LinkComponent }) {
@@ -240,12 +240,12 @@ function SidebarRow({ section: s, active, exact, menu, Link }: { section: NavSec
       <Icon aria-hidden className="size-[21px] shrink-0 text-(--hl-nav-icon)" strokeWidth={1.9} />
       <span className="min-w-0 flex-1 truncate">{s.label}</span>
       {waiting > 0 && (
-        <span key={waiting} className="hl-badge-pop hl-tabular shrink-0 text-[15px] text-fg-muted">
+        <span key={waiting} className="hl-badge-pop hl-tabular shrink-0 c-sm text-fg-muted">
           {waiting}
           <span className="sr-only"> waiting</span>
         </span>
       )}
-      {size > 0 && <span className="hl-tabular shrink-0 text-[15px] text-fg-muted">{size.toLocaleString("en-US")}</span>}
+      {size > 0 && <span className="hl-tabular shrink-0 c-sm text-fg-muted">{size.toLocaleString("en-US")}</span>}
     </>
   );
   const cls = cn(ROW, "transition-colors duration-(--hl-duration-fast)", active ? "bg-nav-active font-semibold" : "hover:bg-nav-hover");
@@ -302,7 +302,7 @@ export function SectionList({ section: s, activeHref, linkComponent: Link = Anch
                 aria-current={active ? "page" : undefined}
                 className={cn(ROW, "h-12 transition-colors duration-(--hl-duration-fast)", active ? "bg-nav-active font-semibold" : "hover:bg-nav-hover")}
               >
-                <span aria-hidden className="grid size-[30px] shrink-0 place-items-center rounded-[9px] text-white" style={{ background: item.group ? TILES[groups.indexOf(item.group) % TILES.length] : LEAD_TILES[i % LEAD_TILES.length] }}>
+                <span aria-hidden className="grid size-[30px] shrink-0 place-items-center rounded-tile text-white" style={{ background: item.group ? TILES[groups.indexOf(item.group) % TILES.length] : LEAD_TILES[i % LEAD_TILES.length] }}>
                   <Icon className="size-[17px]" strokeWidth={2} />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>

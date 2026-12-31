@@ -1,14 +1,13 @@
 /**
- * Sizes the hero and the loop to the screen before they are first painted.
+ * Sizes the loop to the screen before it is first painted.
  *
- * CatchHero and LoopFlow each zoom their picture to the room the screen
- * leaves, in an effect, so only once the page's scripts have loaded. Until
+ * LoopFlow zooms its picture to the room the screen leaves, in an effect, so
+ * only once the page's scripts have loaded. Until
  * then the server's full-size drawing stood there: the page shrank by 125px
  * under the visitor, and a menu link pressed early landed in the wrong place.
  *
- * The same sums as their effects, which take over from here. `design` and
- * `least` must match CatchHero's DESIGN_W, DESIGN_H and floor, and LoopFlow's
- * DESIGN_W, H and floor; e2e/home.spec.ts checks nothing moves.
+ * The same sums as its effect, which takes over from here. `design` and
+ * `least` must match LoopFlow's DESIGN_W, H and floor; e2e/home.spec.ts checks nothing moves.
  */
 interface Fit {
   frame: string;
@@ -22,7 +21,6 @@ interface Fit {
   widen: boolean;
 }
 
-export const HERO_FIT: Fit = { frame: ".ch > .f", box: ".ch-fit", target: ".ch-stage", design: [1180, 410], least: 0.6, from: 1024, widen: true };
 export const LOOP_FIT: Fit = { frame: ".lh > .f", box: ".lh-flow", target: ".lh-zoom", design: [1248, 400], least: 0.5, from: 0, widen: false };
 
 export function fitScript(fit: Fit): string {

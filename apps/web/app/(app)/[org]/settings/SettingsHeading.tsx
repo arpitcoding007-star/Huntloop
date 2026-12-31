@@ -51,7 +51,7 @@ const PAGES: Record<string, { title: string; description: string }> = {
   },
   /* Redesign (SPEC §7.2, screens 54–57). */
   "/overview": {
-    title: "Settings",
+    title: "All settings",
     description: "",
   },
   "/usage": {

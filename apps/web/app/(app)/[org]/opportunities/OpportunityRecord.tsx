@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Badge, Card, CardBody, CardHeader, ClaimBadge, Freshness, PriorityBadge, ScorePill } from "@huntloop/ui";
+import { Card, CardBody, CardHeader, ClaimBadge, Freshness, PriorityBadge, ScorePill } from "@huntloop/ui";
 import { ExternalLink } from "lucide-react";
 import { getTimeline } from "../../../../lib/data/activity";
 import { getCompanyIntel } from "../../../../lib/data/company-intel";
@@ -112,9 +112,6 @@ export async function OpportunityRecord({ org, id, heading: Name, ask }: { org: 
   /* The brief's company-level sections (§16.3-C). Null on fixtures, where
      there is no company row — those sections are then simply absent. */
   const { data: intel } = o.companyId ? await getCompanyIntel(org, o.companyId) : { data: null };
-  /* Once a conversation has started, its history is the first thing a person
-     opening this page needs; before that, the research is. */
-  const engaged = !["discovered", "researching", "qualified"].includes(o.stage);
   const mayWrite = canWrite(viewer);
   const meeting = mayWrite ? await getMeetingToReview(org, o.id, o.stage, o.nextStep) : null;
   const activity = (

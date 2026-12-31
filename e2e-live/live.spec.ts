@@ -112,7 +112,7 @@ test("a page whose data can't be read says so, and Try again asks for it again",
     /* The frame's own extras failing costs only them. */
     await outage("projects");
     await page.goto(`/${ACME}/settings/overview`);
-    await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "All settings" })).toBeVisible();
   } finally {
     await outage();
     await refused();

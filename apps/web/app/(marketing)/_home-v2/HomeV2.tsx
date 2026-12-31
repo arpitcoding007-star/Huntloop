@@ -1,9 +1,9 @@
 import { headers } from "next/headers";
-import { ClosingMark } from "./ClosingMark";
-import { fitScript, HERO_FIT, LOOP_FIT } from "./fit-script";
+import { fitScript, LOOP_FIT } from "./fit-script";
 import { FlowStage } from "./FlowStage";
 import { Help } from "../_home/Help";
 import { helpItems } from "../_home/help-items";
+import { BrandMark } from "@huntloop/ui";
 import { LIVE } from "../_home/live";
 import { SiteFooter, SiteHeader } from "../_site/SiteChrome";
 import { homeStructuredData, jsonLdText } from "../../../lib/machine-readable";
@@ -13,29 +13,28 @@ import { Approval } from "./Approval";
 import { Connects } from "./Connects";
 import { Everything } from "./Everything";
 import { Funnel } from "./Funnel";
-import { Proof } from "./Proof";
+import { NotLists } from "./NotLists";
 import { Reasons } from "./Reasons";
 import { StartLink } from "./StartLink";
 import { Trust } from "./Trust";
-import { CatchHero } from "./CatchHero";
+import { CalmHero } from "./CalmHero";
 import { LoopSection } from "./LoopHero";
 import "../_home/home.css";
 import "./flow.css";
 import "./v3.css";
-import "./catch.css";
 import "./trust.css";
 import "./reasons.css";
 
 /**
- * The home page (third pass, design/mockups/landing/PLAN.md, 8 Dec 2026):
- * minimal, with room to breathe and a story, told by one real piece of the
- * product per screen instead of paragraphs:
+ * The home page (design/calm/mock/4): the mock's first screen, "Reasons, not
+ * lists" and closing, with the product's own parts between them, one real
+ * piece per section instead of paragraphs:
  *
- *   hero          what is it?                      (one lead caught, written, approved, CatchHero.tsx)
+ *   hero          what is it?                      (one lead and its message, CalmHero.tsx)
+ *   proof         why believe a reason?             (fact, inference, unknown, NotLists.tsx)
  *   how           how does it work?                (the loop as the picture, LoopHero.tsx)
  *   problem       from everyone to the few          (the funnel)
  *   reasons       why them, why now, why this person? (the six, each a different kind, Reasons.tsx)
- *   proof         why believe a reason?             (a why-now card)
  *   approve       who sends?                        (a draft waiting for you)
  *   trust         why trust it over time?           (memory with its authors, a tested change, Trust.tsx)
  *   features      what does it do?                  (six groups)
@@ -43,13 +42,8 @@ import "./reasons.css";
  *   faq           fair questions
  *   closing       start
  *
- * The hero fills the first screen; each section below it is as tall as what
- * it holds, and the page scrolls normally (flow.css). Every company is invented, the
- * loop's numbers are labelled as an example, nothing is priced, and what is
- * not switched on says so (`LIVE`).
- *
- * Earlier passes are in git history: the first version at c612183, the
- * second (sieve, bento loop, tiles, audiences, compare) at feb7c3d.
+ * Every company is invented, the loop's numbers are labelled as an example,
+ * nothing is priced, and what is not switched on says so (`LIVE`).
  */
 export async function HomeV2({ next }: { next: ContinueTarget | null }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
@@ -58,13 +52,12 @@ export async function HomeV2({ next }: { next: ContinueTarget | null }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeStructuredData(siteUrl().toString(), helpItems(LIVE))) }} />
       <SiteHeader next={next} home />
       <main id="main">
-        <CatchHero next={next} />
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: fitScript(HERO_FIT) }} />
+        <CalmHero next={next} />
+        <NotLists />
         <LoopSection />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: fitScript(LOOP_FIT) }} />
         <Funnel />
         <Reasons />
-        <Proof />
         <Approval />
         <Trust />
         <Everything />
@@ -96,28 +89,13 @@ function Faq() {
 
 function Closing({ next }: { next: ContinueTarget | null }) {
   return (
-    <section className="v3 v3end">
-      <div className="f">
-        <div className="v3end-t">
-          <h2>
-            Find the companies with a reason
-            <br /> to hear from you.
-          </h2>
-          <p className="lead">
-            {LIVE
-              ? "Create a workspace, set up your profile and see who has a reason to hear from you."
-              : "Create a workspace and set up your profile. Research begins when live services are switched on."}
-          </p>
-          <div className="row wrap">
-            <StartLink next={next} />
-            <a className="btn s" href="#top">
-              See it work
-            </a>
-          </div>
-        </div>
-        {/* The mark, large: the loop draws itself in and closes on its dot. */}
-        <ClosingMark />
-      </div>
+    <section className="s-in pt-[130px] pb-[120px] text-center max-md:py-20">
+      <BrandMark aria-hidden className="mx-auto mb-5 size-24 text-fg" />
+      <h2 className="s-h2">Start with one company.</h2>
+      <p className="s-lead mx-auto mt-3.5 mb-7">Free to begin. Nothing sends without you.</p>
+      <StartLink next={next} />
+      {!LIVE && <p className="c-sm c-sec mt-6">Set up your profile now. Research begins when live services are switched on.</p>}
+      <p className="c-xs c-sec mt-14">Example companies, names and messages.</p>
     </section>
   );
 }

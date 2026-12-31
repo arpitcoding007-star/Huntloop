@@ -5,16 +5,11 @@
    home page's root) reads any of this. */
 
 .hm.flow {
-  /* The screen under the 56px header: the hero's height (v3.css). */
+  /* The screen under the floating header: the hero's height (v3.css). */
   --scr: calc(100svh - 56px);
 
-  main > section:not(:first-child) {
-    padding-block: clamp(64px, 9vh, 112px);
-  }
-  /* The hero's last row and the first section's heading are already apart
-     by the hero's own padding. */
-  main > section:nth-child(2) {
-    padding-top: clamp(40px, 6vh, 72px);
+  main > section.v3 {
+    padding-block: clamp(56px, 8vh, 96px);
   }
   main > section > .f {
     width: 100%;
@@ -24,7 +19,7 @@
   }
 
   @media (max-width: 699px) {
-    main > section:not(:first-child) {
+    main > section.v3 {
       padding-block: 48px;
     }
     .lead {

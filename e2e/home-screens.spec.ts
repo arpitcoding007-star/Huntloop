@@ -1,23 +1,26 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * The home page's screens (apps/web/app/(marketing)/_home-v2/). The hero is
- * the catch (CatchHero.tsx, 10 Dec 2026): one lead caught, written, approved
- * and answered. The loop (LoopHero.tsx), the hero from 9 Dec, is now the
- * "How it works" section under it. The hero fills the first screen; the sections below it are as tall
- * as what they hold, and the page scrolls normally (no snapping).
+ * The home page's screens (apps/web/app/(marketing)/_home-v2/), as drawn in
+ * design/calm/mock/4: one sentence, one lead with its message, then a piece
+ * of the product per section. The page scrolls normally (no snapping).
  */
 
-test("the hero fits a short laptop screen", async ({ page, isMobile }) => {
-  test.skip(isMobile, "the phone layout is checked by the section-fit test");
-  await page.setViewportSize({ width: 1280, height: 680 });
+test("the first screen says what it is, with an example that is only a picture", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator("#top");
-  const fit = await hero.evaluate((el) => (el.firstElementChild as HTMLElement).scrollHeight - el.getBoundingClientRect().height);
-  expect(fit).toBeLessThanOrEqual(1);
-  /* And the picture keeps inside the frame. */
-  const over = await hero.locator(".ch-stage").evaluate((el) => el.getBoundingClientRect().right - innerWidth);
-  expect(over).toBeLessThanOrEqual(0);
+  await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Know who needs you before you reach out.");
+  const example = hero.getByRole("figure");
+  await expect(example.getByText("Halden Health")).toBeVisible();
+  await expect(example.getByText("Worth a short call?")).toBeVisible();
+  await expect(example.getByRole("button")).toHaveCount(0);
+  await expect(page.getByText("Example companies, names and messages.")).toBeVisible();
+});
+
+test("what was seen, what was worked out and what is unknown are told apart", async ({ page }) => {
+  await page.goto("/");
+  const proof = page.locator("#proof");
+  for (const kind of ["Fact, company blog", "Inference", "Unknown"]) await expect(proof.getByText(kind, { exact: true })).toBeVisible();
 });
 
 test("the loop's picture keeps inside the frame under the hero", async ({ page, isMobile }) => {
@@ -34,25 +37,6 @@ test("reduced motion shows the loop still: no pulses ride", async ({ page }) => 
   await page.waitForTimeout(1500);
   const names = await page.locator("#how .lp-pulse").evaluateAll((els) => els.map((e) => getComputedStyle(e).animationName));
   for (const n of names) expect(n).toBe("none");
-});
-
-test("reduced motion shows the hero's whole story, still", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await page.waitForTimeout(1500);
-  const stage = page.locator("#top .ch-stage");
-  await expect(stage).not.toHaveAttribute("data-run");
-  await expect(stage.locator(".ch-typed")).toContainText("Worth a short call?");
-  await expect(stage.locator(".ch-reply")).toBeVisible();
-  await expect(stage.locator(".ch-ok-b")).toBeVisible();
-});
-
-test("the hero's story plays while it is on screen", async ({ page }) => {
-  await page.goto("/");
-  const stage = page.locator("#top .ch-stage");
-  await expect(stage).toHaveAttribute("data-run", "");
-  /* The card lands and the fit counts up to 92. */
-  await expect(stage.locator("[data-ss-n]")).toHaveText("92", { timeout: 8000 });
 });
 
 test("why trust it: memory says who wrote each note, and a change is tested against a held-back group", async ({ page }) => {

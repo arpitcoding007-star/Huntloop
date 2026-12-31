@@ -46,10 +46,10 @@ export function AppearanceCard() {
               <button key={t.value} type="button" aria-pressed={theme === t.value} onClick={() => setTheme(t.value)} className="hl-focusable flex flex-col items-center gap-2.5 rounded-callout">
                 {/* A drawing of each theme, in that theme's own colours whatever the current one is. */}
                 <span aria-hidden className="flex aspect-[1.5] w-full gap-[7px] rounded-callout p-[9px]" style={{ background: t.ground, boxShadow: theme === t.value ? "0 0 0 3px var(--hl-brand-vivid)" : "0 0 0 1px var(--hl-hair)" }}>
-                  <i className="w-[26%] rounded-[8px]" style={{ background: t.card }} />
+                  <i className="c-mark w-[26%]" style={{ background: t.card }} />
                   <span className="flex flex-1 flex-col gap-1.5">
                     <i className="h-[9px] w-[56%] rounded-full" style={{ background: t.ink }} />
-                    <i className="flex-1 rounded-[9px]" style={{ background: t.card }} />
+                    <i className="c-mark flex-1" style={{ background: t.card }} />
                   </span>
                 </span>
                 <span className="c-sm font-semibold">{t.label}</span>

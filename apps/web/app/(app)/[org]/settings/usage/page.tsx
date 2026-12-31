@@ -69,7 +69,7 @@ export default async function UsagePage({ params }: { params: Promise<{ org: str
           <p className="c-body c-sec">{spend.truncated ? "At least this, in the last 30 days" : "Last 30 days"}</p>
           <div role="img" aria-label={`AI spend by day for the last 30 days, at most ${dollars(most)} in a day`} className="mt-auto flex h-[76px] items-end gap-1 pt-2">
             {days.map((c, i) => (
-              <i key={i} className="flex-1 rounded-[4px]" style={{ height: `${Math.max(3, (c / most) * 100)}%`, background: c > 0 ? "var(--hl-brand-vivid)" : "var(--hl-btn-neutral)" }} />
+              <i key={i} data-thin="" className="c-mark flex-1" style={{ height: `${Math.max(3, (c / most) * 100)}%`, background: c > 0 ? "var(--hl-brand-vivid)" : "var(--hl-btn-neutral)" }} />
             ))}
           </div>
         </section>

@@ -1,4 +1,4 @@
-import { Badge, ClaimBadge, Freshness } from "@huntloop/ui";
+import { ClaimBadge, Freshness } from "@huntloop/ui";
 import { BriefcaseBusiness, ExternalLink, Mail } from "lucide-react";
 import type { OpportunityDetail } from "../../../../../lib/data/opportunity-map";
 

@@ -64,6 +64,17 @@ export function AssistantPanel({
     if (open) load(thread);
   }, [open, thread, load]);
 
+  /* Escape puts it away, unless something over it (a menu, a sheet) took the key. */
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open],[role=menu]")) return;
+      onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   const choose = (id: string | null) => {
     setHelp(false);
     setData(null);
@@ -86,10 +97,7 @@ export function AssistantPanel({
   return (
     <aside
       aria-label="Assistant"
-      className="hl-glass absolute top-3 right-3 bottom-3 z-(--hl-z-drawer) flex w-[400px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-xl motion-safe:animate-[hl-enter-side_500ms_var(--hl-ease-emphasis)] max-lg:fixed max-lg:inset-x-0 max-lg:top-[8%] max-lg:right-0 max-lg:bottom-0 max-lg:w-auto max-lg:max-w-none max-lg:rounded-b-none max-lg:pb-(--hl-safe-bottom) supports-[corner-shape:squircle]:rounded-[38px] supports-[corner-shape:squircle]:[corner-shape:squircle] print:hidden"
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && !e.defaultPrevented) onClose();
-      }}
+      className="hl-glass absolute top-3 right-3 bottom-3 z-(--hl-z-drawer) flex w-[400px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-xl motion-safe:animate-[hl-enter-side_500ms_var(--hl-ease-emphasis)] max-lg:fixed max-lg:inset-x-0 max-lg:top-[8%] max-lg:right-0 max-lg:bottom-0 max-lg:w-auto max-lg:max-w-none max-lg:rounded-b-none max-lg:pb-(--hl-safe-bottom) c-soft print:hidden"
     >
       <header className="flex shrink-0 items-center gap-2 pt-3.5 pr-3.5 pb-2.5 pl-[18px]">
         <div className="min-w-0 flex-1">

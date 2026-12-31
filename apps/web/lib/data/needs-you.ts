@@ -236,7 +236,7 @@ export async function getReachOutProgress(orgSlug: string): Promise<Loaded<Reach
         count(week),
         must(db.from("organizations").select("settings").eq("id", orgId).maybeSingle(), "this workspace"),
         userId
-          ? db.from("outcomes").select("opportunity_id").eq("org_id", orgId).eq("kind", "meeting").gte("occurred_at", month.toISOString()).limit(1000)
+          ? must(db.from("outcomes").select("opportunity_id").eq("org_id", orgId).eq("kind", "meeting").gte("occurred_at", month.toISOString()).limit(1000), "this month's meetings")
           : Promise.resolve({ data: [] as { opportunity_id: string | null }[] }),
       ]);
       const metIds = (met.data ?? []).map((r) => r.opportunity_id).filter((id): id is string => Boolean(id));

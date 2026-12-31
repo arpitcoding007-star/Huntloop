@@ -1,4 +1,4 @@
-import "./glow.css";
+import "./calm.css";
 import "./footer.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -26,8 +26,8 @@ import { MobileNav } from "../MobileNav";
  * Tailwind only, so it does not depend on the home page's `.hm` styles.
  */
 
-/** The site's width: the home page's 1328 measure with its 16 / 44 gutters. */
-export const SITE_FRAME = "mx-auto w-full max-w-[1328px] px-4 min-[700px]:px-11";
+/** The site's width: one measure for every page. */
+export const SITE_FRAME = "s-in";
 
 /** The one call to action, word for word, on every page. */
 export const CREATE = "Create a workspace";
@@ -40,7 +40,7 @@ const SECTIONS: readonly SiteSection[] = [
   { hash: "#features", label: "What it does" },
   { hash: "#faq", label: "FAQ" },
   /* A page of its own since the home page's third pass (8 Dec 2026). */
-  { hash: "/for", label: "Who it's for" },
+  { hash: "#connects", label: "Who it's for" },
 ];
 
 /**
@@ -63,9 +63,9 @@ function Logo({ home }: { home: boolean }) {
     <a
       href={home ? "#top" : "/"}
       aria-label={home ? "Huntloop, back to the top" : "Huntloop home"}
-      className="hl-focusable flex items-center gap-[9px] self-start rounded-sm text-section font-semibold tracking-heading text-fg"
+      className="hl-focusable flex items-center gap-2 rounded-sm text-body font-bold text-fg"
     >
-      <BrandMark className="size-[26px]" />
+      <BrandMark className="size-7" />
       Huntloop
     </a>
   );
@@ -81,48 +81,42 @@ export function SiteHeader({
   home?: boolean;
   sections?: readonly SiteSection[];
 }) {
-  const links = sections.map((s) => ({ href: sectionHref(home, s.hash), label: s.label }));
+  const href = (s: SiteSection) => ({ href: sectionHref(home, s.hash), label: s.label });
+  /* The bar has room for the two questions people come with; the menu on a phone and the footer have them all. */
+  const shown = sections.filter((s) => IN_BAR.has(s.hash));
+  const link = "hl-focusable inline-flex min-h-11 items-center rounded-button px-3.5 text-ui font-medium text-fg hover:bg-hover max-lg:hidden";
   return (
-    <header className="sticky top-0 z-(--hl-z-sticky) h-[56px] border-b border-line-subtle bg-panel/82 backdrop-blur-[16px] backdrop-saturate-[1.6]">
-      {/* Three columns, the outer two equal: the links sit in the centre of
-          the screen whatever the widths of the logo and the actions. */}
-      <div className={`${SITE_FRAME} grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4`}>
-        <div className="flex">
-          <Logo home={home} />
-        </div>
-        <nav aria-label="Main" className="hidden items-center gap-7 text-body text-fg-secondary lg:flex">
-          {links.map((s) => (
-            <a key={s.href} href={s.href} className="hl-focusable rounded-sm transition-colors hover:text-fg">
-              {s.label}
-            </a>
-          ))}
-        </nav>
-        <div className="col-start-3 flex items-center justify-end gap-2 sm:gap-4">
-          <ThemeToggle className="max-lg:hidden" />
-          <MobileNav links={next ? links : [...links, { href: "/login", label: "Sign in" }]} />
-          {next ? (
-            <Button look="site" variant="primary" size="lg" href={next.href} linkComponent={Link} className="hl-glow h-10 px-4 text-body">
-              {next.label}
-            </Button>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="hl-focusable rounded-sm text-body text-fg-secondary transition-colors hover:text-fg max-lg:hidden"
-              >
-                Sign in
-              </Link>
-              <Button look="site" variant="primary" size="lg" href="/signup" linkComponent={Link} className="hl-glow h-10 px-4 text-body">
-                <span className="max-sm:hidden">{CREATE}</span>
-                <span className="sm:hidden">Sign up</span>
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+    <header className="hl-glass sticky top-3 z-(--hl-z-sticky) mx-auto mt-3 flex w-[calc(100%-32px)] max-w-[860px] items-center gap-1.5 rounded-full p-1.5 pl-[18px]">
+      <Logo home={home} />
+      <span className="mr-auto" />
+      <nav aria-label="Main" className="contents">
+        {shown.map(href).map((s) => (
+          <a key={s.href} href={s.href} className={link}>
+            {s.label}
+          </a>
+        ))}
+        {!next && (
+          <Link href="/login" className={link}>
+            Sign in
+          </Link>
+        )}
+      </nav>
+      <MobileNav links={[...sections.map(href), ...(next ? [] : [{ href: "/login", label: "Sign in" }])]} />
+      <Button look="site" variant="primary" href={next?.href ?? "/signup"} linkComponent={Link}>
+        {next ? (
+          next.label
+        ) : (
+          <>
+            <span className="max-sm:hidden">{CREATE}</span>
+            <span className="sm:hidden">Sign up</span>
+          </>
+        )}
+      </Button>
     </header>
   );
 }
+
+const IN_BAR: ReadonlySet<string> = new Set(["#how", "#connects"]);
 
 function FooterColumn({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -226,8 +220,8 @@ export function SiteFooter({ home = false, sections = SECTIONS }: { home?: boole
 
 /**
  * A content page of the public site: the header, a reading column, the
- * footer. The column is 880 (760 for documents), centred under the 1328
- * header, because a page of prose is read, not scanned.
+ * footer. The column is 880 (760 for documents), centred in the site's
+ * measure, because a page of prose is read, not scanned.
  */
 export function SitePage({
   next = null,
@@ -242,7 +236,7 @@ export function SitePage({
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
       <SiteHeader next={next} />
-      <main id="main" className={`mx-auto w-full flex-1 px-4 py-12 sm:px-6 sm:py-14 ${narrow ? "max-w-[760px]" : "max-w-[880px]"}`}>
+      <main id="main" className={`mx-auto w-full flex-1 px-5 pt-16 pb-14 sm:px-6 sm:pt-20 ${narrow ? "max-w-[760px]" : "max-w-[880px]"}`}>
         {children}
       </main>
       <SiteFooter />

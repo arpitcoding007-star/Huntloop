@@ -53,7 +53,7 @@ export default async function MailboxesPage({ params }: { params: Promise<{ org:
           const [dot, word] = STATUS[b.status] ?? ["bg-fg-muted", sentenceCase(b.status)];
           return (
             <div key={b.id} className="c-li !min-h-[92px]">
-              <span aria-hidden className="c-gi !size-10 !rounded-[11px]" style={{ background: "var(--hl-tile-1)" }}>
+              <span aria-hidden className="c-gi" data-size="40" style={{ background: "var(--hl-tile-1)" }}>
                 <Mail className="size-[23px]" strokeWidth={2} />
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-[9px]">

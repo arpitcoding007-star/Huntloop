@@ -254,7 +254,7 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "assistant.settings", path: "/assistant/settings", label: "What it can do", section: "settings", icon: "eye", appearsWith: "conversations" },
 
   // ── Exchange (build plan Phase 2), behind `HUNTLOOP_EXCHANGE`
-  { id: "exchange", path: "/exchange", label: "My requests", section: "exchange", icon: "clipboard-list", flag: "exchange" },
+  { id: "exchange", path: "/exchange", label: "Exchange", section: "exchange", icon: "clipboard-list", flag: "exchange" },
   { id: "exchange.new", path: "/exchange/new", label: "New request", section: "exchange", icon: "message-square-plus", flag: "exchange" },
   { id: "exchange.request", path: "/exchange/requests/[id]", label: "Request", section: "exchange", parent: "exchange", flag: "exchange" },
   { id: "exchange.request.compare", path: "/exchange/requests/[id]/compare", label: "Compare", section: "exchange", parent: "exchange.request", flag: "exchange" },
@@ -267,7 +267,7 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "exchange.notifications", path: "/exchange/notifications", label: "Notifications", section: "exchange", icon: "settings", flag: "exchange" },
 
   // ── Settings (Team and Operate folded in; SPEC §7.1, §7.2)
-  { id: "settings.overview", path: "/settings/overview", label: "Overview", section: "settings", icon: "layout-grid" },
+  { id: "settings.overview", path: "/settings/overview", label: "All settings", section: "settings", icon: "layout-grid" },
   { id: "settings", path: "/settings", label: "General", section: "settings", icon: "building" },
   /* K2: one person's profile and notifications. */
   { id: "settings.you", path: "/settings/you", label: "You", section: "settings", icon: "user-round" },

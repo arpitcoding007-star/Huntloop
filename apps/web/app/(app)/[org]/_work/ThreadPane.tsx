@@ -49,8 +49,8 @@ export function ThreadPane({
   const [details, setDetails] = useState(false);
   const [body, setBody] = useState("");
   /* PERF-105: the latest messages only; the rest when someone asks. */
-  const [all, setAll] = useState<Message[] | null>(null);
-  const shown = all ?? thread.messages;
+  const [whole, setWhole] = useState<Message[] | null>(null);
+  const shown = whole ?? thread.messages;
   const earlier = Math.max(0, thread.messageCount - shown.length);
   const name = thread.company ?? thread.subject ?? "Conversation";
   const at = new Date(now);
@@ -84,7 +84,7 @@ export function ThreadPane({
           onClick={() =>
             start(async () => {
               const res = await loadThreadMessagesAction(org, thread.id);
-              if (res.ok) setAll(res.data);
+              if (res.ok) setWhole(res.data);
               else onResult({ ok: false, error: res.error });
             })
           }

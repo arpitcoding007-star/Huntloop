@@ -12,7 +12,7 @@ import { expect, test } from "@playwright/test";
  */
 const SCREENS = [
   ["/find", "Say what you need. Stay anonymous until you choose."],
-  ["/demo/exchange", "My requests"],
+  ["/demo/exchange", "Exchange"],
   ["/demo/exchange/new", "New request"],
   ["/demo/exchange/intros", "Introductions"],
   ["/demo/exchange/updates", "Updates"],

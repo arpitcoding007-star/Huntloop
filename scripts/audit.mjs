@@ -21,7 +21,7 @@
  * Exit code is 1 when any check at severity `fail` trips.
  */
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { scan as scanUnreadErrors } from "./unread-errors.mjs";
 
@@ -1328,7 +1328,9 @@ function check(phase, id, title, ok, sev, detail) {
       const src = read(f) ?? "";
       /* A page that only redirects renders nothing to label. */
       const redirectOnly = /permanentRedirect\(|\bredirect\(/.test(src) && !/return \(/.test(src);
-      return !redirectOnly && !/lib\/data\//.test(src) && !/DemoFigures/.test(src);
+      /* A page that only frames another file of its own route is read there. */
+      const shared = [...src.matchAll(/from "(\.\.?\/[A-Z][\w/]*)"/g)].map((m) => read(join(dirname(f), `${m[1]}.tsx`)) ?? "");
+      return !redirectOnly && ![src, ...shared].some((s) => /lib\/data\//.test(s) || /DemoFigures/.test(s));
     });
   check(
     3,

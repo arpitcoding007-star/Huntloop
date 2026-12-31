@@ -243,7 +243,7 @@ export function AssistantChat({
                 ask(question);
               }
             }}
-            className="hl-focusable field-sizing-content max-h-40 min-h-[46px] min-w-0 flex-1 resize-none rounded-[23px] bg-(--hl-btn-neutral) px-4 py-[11px] text-ui leading-[1.45] text-fg placeholder:text-fg-muted"
+            className="hl-focusable field-sizing-content max-h-40 min-h-[46px] min-w-0 flex-1 resize-none rounded-callout bg-(--hl-btn-neutral) px-4 py-[11px] text-ui leading-[1.45] text-fg placeholder:text-fg-muted"
           />
           <button type="submit" aria-label="Ask" disabled={pending || !question.trim()} className="hl-focusable hl-press grid size-[46px] shrink-0 place-items-center rounded-full bg-(--hl-btn-primary) text-(--hl-btn-primary-ink) hover:bg-(--hl-btn-primary-hover) disabled:cursor-default">
             <ArrowUp aria-hidden className="size-[22px]" strokeWidth={2.4} />

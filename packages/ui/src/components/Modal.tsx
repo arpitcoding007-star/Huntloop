@@ -165,7 +165,7 @@ export function Modal({
       <div
         ref={panel}
         className={cn(
-          "flex max-h-full w-full flex-col overflow-hidden rounded-xl shadow-modal supports-[corner-shape:squircle]:rounded-[38px] supports-[corner-shape:squircle]:[corner-shape:squircle]",
+          "flex max-h-full w-full flex-col overflow-hidden rounded-xl shadow-modal c-soft",
           // Entrance. `open:` rather than a mount transition, because the
           // element is in the DOM the whole time.
           bare ? "hl-glass relative" : "bg-(--hl-sheet)",
@@ -245,7 +245,7 @@ export function Alert({ open, onClose, title, children, actions }: { open: boole
       aria-describedby={children ? `${id}-d` : undefined}
       className="visible m-0 h-full max-h-none w-full max-w-none items-center justify-center bg-transparent p-6 backdrop:bg-overlay open:flex"
     >
-      <div className="hl-glass hl-enter-pop relative w-full max-w-[340px] rounded-[26px] px-5 pt-6 pb-[18px] text-center text-fg supports-[corner-shape:squircle]:rounded-[34px] supports-[corner-shape:squircle]:[corner-shape:squircle]">
+      <div className="hl-glass hl-enter-pop relative w-full max-w-[340px] rounded-xl px-5 pt-6 pb-[18px] text-center text-fg c-soft">
         <h2 id={`${id}-t`} className="c-hd mb-1.5">
           {title}
         </h2>

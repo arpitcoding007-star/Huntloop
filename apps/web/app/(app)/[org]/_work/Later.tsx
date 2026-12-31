@@ -36,7 +36,7 @@ export function Later({ org, itemKey, title, onDone, extra = [] }: { org: string
       label={`Snooze ${title}`}
       align="start"
       trigger={(props) => (
-        <Button {...props} size="lg" disabled={pending} data-work-later="" aria-label={`Snooze ${title}`}>
+        <Button type="button" {...props} size="lg" disabled={pending} data-work-later="" aria-label={`Snooze ${title}`}>
           Later
         </Button>
       )}

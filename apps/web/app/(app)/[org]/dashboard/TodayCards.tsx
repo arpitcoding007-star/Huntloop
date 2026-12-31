@@ -78,7 +78,7 @@ export function ChangedTiles({ org, changes, window }: { org: string; changes: C
           {days && (
             <span aria-hidden className="ml-auto flex h-16 w-[46%] items-end gap-1">
               {days.map((n, i) => (
-                <i key={i} className={`flex-1 rounded-[4px] ${i < 7 ? "bg-(--hl-chart-prev)" : "bg-brand-vivid"}`} style={{ height: `${Math.max(5, (n / top) * 100)}%` }} />
+                <i key={i} data-thin="" className={`c-mark flex-1 ${i < 7 ? "bg-(--hl-chart-prev)" : "bg-brand-vivid"}`} style={{ height: `${Math.max(5, (n / top) * 100)}%` }} />
               ))}
             </span>
           )}

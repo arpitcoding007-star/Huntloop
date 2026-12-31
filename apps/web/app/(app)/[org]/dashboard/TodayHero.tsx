@@ -73,7 +73,7 @@ export function TodayHero({ org, items, canWrite, now }: { org: string; items: N
           label={`Snooze ${item.title}`}
           align="start"
           trigger={(props) => (
-            <Button {...props} size="lg" disabled={pending} aria-label={`Later: ${item.title}`}>
+            <Button type="button" {...props} size="lg" disabled={pending} aria-label={`Later: ${item.title}`}>
               Later
             </Button>
           )}

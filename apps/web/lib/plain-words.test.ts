@@ -63,11 +63,11 @@ describe("words on customer screens", () => {
 });
 
 describe("page widths", () => {
-  it("are one of three: reading, working, board", () => {
+  it("are one of two: reading, and everything else", () => {
     const odd = files("apps/web/app/(app)")
       .filter((f) => f.endsWith(".tsx"))
       .flatMap((f) => [...read(f).matchAll(/hl-page[^"`]*?max-w-\[(\d+)px\]/g)].map((m) => ({ f, width: m[1] })))
-      .filter(({ width }) => !["880", "1200", "1600"].includes(width!));
+      .filter(({ width }) => !["880", "1120"].includes(width!));
     expect(odd).toEqual([]);
   });
 });

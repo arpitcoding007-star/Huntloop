@@ -72,7 +72,7 @@ export function PipelineBoard({
   }
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
-  const [all, setAll] = useState<ReadonlySet<string>>(new Set());
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   /* Choosing Lost asks why before it moves (0037), so cancelling leaves the card where it was. */
   const [asking, setAsking] = useState<Assignment | null>(null);
   const board = useRef<HTMLDivElement>(null);
@@ -125,7 +125,7 @@ export function PipelineBoard({
           const cards = lanes.get(key)!;
           /* Few workspaces use Assigned as a stage; it takes a lane once something is in it. */
           if (key === "assigned" && cards.length === 0) return null;
-          const shown = all.has(key) ? cards : cards.slice(0, FIRST);
+          const shown = opened.has(key) ? cards : cards.slice(0, FIRST);
           const label = key === "closed" ? "Closed" : sentenceCase(key);
           return (
             <section
@@ -166,7 +166,7 @@ export function PipelineBoard({
                 />
               ))}
               {cards.length > shown.length && (
-                <button type="button" onClick={() => setAll((s) => new Set(s).add(key))} className="c-sm c-sec hl-focusable self-start rounded-control px-1.5 py-1 hover:text-fg">
+                <button type="button" onClick={() => setOpened((s) => new Set(s).add(key))} className="c-sm c-sec hl-focusable self-start rounded-control px-1.5 py-1 hover:text-fg">
                   {cards.length - shown.length} more
                 </button>
               )}

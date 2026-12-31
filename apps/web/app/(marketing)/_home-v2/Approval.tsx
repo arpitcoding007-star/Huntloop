@@ -27,10 +27,7 @@ export function Approval() {
     <section className="v3" id="approve">
       <div className="f v3act">
         <div className="hd v3h">
-          <h2>
-            Nothing goes out
-            <br /> until you say so.
-          </h2>
+          <h2>Nothing goes out until you say so.</h2>
           <p className="lead">The first message is written from the evidence. You decide.</p>
         </div>
         <CursorTour steps={TOUR}>

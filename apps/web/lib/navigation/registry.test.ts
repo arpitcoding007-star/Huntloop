@@ -100,7 +100,7 @@ describe("buildNav", () => {
       ["companies", ["Companies /acme/companies", "People /acme/contacts", "Saved lists /acme/contacts/lists", "Find professionals /acme/contacts/network"]],
       [
         "exchange",
-        ["My requests /acme/exchange", "Introductions /acme/exchange/intros", "Supplier profile /acme/exchange/supplier", "Market demand /acme/exchange/market", "Privacy /acme/exchange/privacy"],
+        ["Exchange /acme/exchange", "Introductions /acme/exchange/intros", "Supplier profile /acme/exchange/supplier", "Market demand /acme/exchange/market", "Privacy /acme/exchange/privacy"],
       ],
       ["performance", ["Performance /acme/performance", "Prospect demand /acme/demand"]],
       [
@@ -121,7 +121,7 @@ describe("buildNav", () => {
           "General /acme/settings",
           "Your data & visibility /acme/settings/visibility",
           "Projects /acme/settings/projects",
-          "Overview /acme/settings/overview",
+          "All settings /acme/settings/overview",
           "What you sell /acme/settings/product",
           "Scoring /acme/settings/scoring",
           "Searches & sources /acme/sources",
@@ -207,7 +207,7 @@ describe("trailFor (the location trail, PLAN.md §5.3)", () => {
     ]);
     expect(show("/acme/exchange/requests/r1/compare")).toEqual([
       "Exchange",
-      "My requests /acme/exchange",
+      "Exchange /acme/exchange",
       "Request /acme/exchange/requests/r1",
       "Compare /acme/exchange/requests/r1/compare",
     ]);

@@ -32,7 +32,7 @@ export function Stories({ org, month, quarter, comparable }: { org: string; mont
           {([["Last 30 days", now, "var(--hl-brand-vivid)"], ...(known ? [["30 before", before, "var(--hl-chart-prev)"] as const] : [])] as const).map(([label, value, color]) => (
             <div key={label} className="flex items-center gap-3">
               <span className="c-sm c-sec w-24 shrink-0">{label}</span>
-              <i aria-hidden className="h-[26px] rounded-[8px]" style={{ background: color, width: `${(value / most) * 56}%` }} />
+              <i aria-hidden className="c-mark h-[26px]" style={{ background: color, width: `${(value / most) * 56}%` }} />
               <b className="c-body hl-tabular font-semibold">{value}</b>
             </div>
           ))}
@@ -56,7 +56,7 @@ export function Stories({ org, month, quarter, comparable }: { org: string; mont
         action="See the pipeline"
       >
         <div aria-hidden className="flex gap-2">
-          {total <= 12 ? Array.from({ length: total }, (_, i) => <i key={i} className="h-[54px] flex-1 rounded-[14px]" style={{ background: i < top.count ? "var(--hl-brand-vivid)" : "var(--hl-btn-neutral)" }} />) : <span className="c-bar flex-1 !h-[54px] !rounded-[14px]"><i style={{ width: `${(top.count / total) * 100}%`, borderRadius: 0 }} /></span>}
+          {total <= 12 ? Array.from({ length: total }, (_, i) => <i key={i} className="h-[54px] flex-1 rounded-callout" style={{ background: i < top.count ? "var(--hl-brand-vivid)" : "var(--hl-btn-neutral)" }} />) : <span className="c-bar flex-1 !h-[54px] !rounded-callout"><i style={{ width: `${(top.count / total) * 100}%`, borderRadius: 0 }} /></span>}
         </div>
         <p className="c-sm c-sec mt-2">
           {top.count} of the {total} {total === 1 ? "deal" : "deals"} that ended

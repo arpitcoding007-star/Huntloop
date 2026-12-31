@@ -5,21 +5,6 @@
    ground, then card (--hl-surface), then well. No divider lines. */
 
 .hm.v3p {
-  /* The hero's ground, under every section. */
-  [data-theme="dark"] & {
-    background: #1c1c1c;
-  }
-  /* In light, a soft near-white instead of the cool grey canvas (owner,
-     9 Dec 2026): the white cards still stand off it by their shadow. */
-  [data-theme="light"] & {
-    --v3-ground: #f7f7f5;
-    background: var(--v3-ground);
-    /* On a near-white ground a card needs an edge, not only a shadow, and
-       the wells inside it a touch more tone (owner, 9 Dec 2026). */
-    --hl-shadow-card: 0 0 0 1px rgb(17 24 39 / 0.09), 0 1px 2px rgb(17 24 39 / 0.06), 0 10px 28px -14px rgb(17 24 39 / 0.18);
-    --hl-well: #e7eaee;
-  }
-
   /* ── The sections: one solid ground, the hero's, edge to edge (owner,
      9 Dec 2026: no rounded slabs). Each is as tall as what it holds, and
      the page scrolls normally (flow.css). ── */
@@ -28,12 +13,12 @@
      under the logo and the last button (owner, 9 Dec 2026: "everything
      looks misaligned"). */
   main > section.v3 > .f {
-    max-width: 1328px;
-    padding-inline: 44px;
+    max-width: 1080px;
+    padding-inline: 28px;
   }
   @media (max-width: 699px) {
     main > section.v3 > .f {
-      padding-inline: 16px;
+      padding-inline: 20px;
     }
   }
 
@@ -44,18 +29,18 @@
   }
   section.v3 h2 {
     max-width: none;
-    font-size: clamp(30px, min(3.7vw, 6vh), 52px);
-    font-weight: 500;
+    font-size: clamp(32px, 4.6vw, 56px);
+    font-weight: 700;
     line-height: 1.06;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.036em;
   }
   section.v3 .v3h .lead {
     max-width: 520px;
     /* From the heading's baseline (both are trimmed to their letters), so it
        clears the descenders. */
     margin-top: clamp(24px, 3.4vh, 32px);
-    font-size: clamp(16px, 2.1vh, 19px);
-    line-height: 1.55;
+    font-size: clamp(18px, 1.6vw, 21px);
+    line-height: 1.4;
     color: var(--hl-text-muted);
   }
   section.v3 .v3note {
@@ -93,7 +78,7 @@
   /* ── Cards ── */
   .v3card {
     margin: 0;
-    border-radius: 20px;
+    border-radius: 28px;
     background: var(--hl-surface);
     box-shadow: var(--hl-shadow-card);
   }
@@ -110,8 +95,8 @@
   /* Proof and Approval: the words on the left, the piece of product on the right. */
   .v3act {
     display: grid;
-    grid-template-columns: 420px minmax(0, 1fr);
-    gap: 96px;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 64px;
     /* The heading and the card share a top edge, and the pair sits in the
        middle of the screen (owner, 9 Dec 2026). */
     align-items: start;
@@ -188,50 +173,6 @@
   }
 
   /* ── Proof ── */
-  .pf-t {
-    margin-top: 10px;
-    font-size: 26px;
-    font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-  }
-  .pf-b {
-    margin: 12px 0 22px;
-    font-size: 17px;
-    line-height: 1.6;
-    color: var(--hl-text-secondary);
-  }
-  .pf-l {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .pf-l li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 14px;
-    min-height: 54px;
-    padding: 12px 16px 12px 20px;
-    border-radius: 14px;
-    background: var(--hl-well);
-  }
-  .pf-w {
-    flex: 1;
-    min-width: 12ch;
-    font-size: 16px;
-  }
-  .pf-s {
-    font-size: 14.5px;
-    color: var(--hl-text-muted);
-  }
-  .pf-x {
-    flex: none;
-    color: var(--hl-text-muted);
-  }
 
   /* ── Approval ── */
   .ap-s {
@@ -264,20 +205,18 @@
     gap: 8px;
     height: 44px;
     padding: 0 20px;
-    border-radius: var(--hl-radius-control);
+    border-radius: var(--hl-radius-button);
     font-size: 16px;
     font-weight: 600;
     white-space: nowrap;
   }
   .ap-go {
-    background: var(--hl-action);
-    color: var(--hl-action-ink);
-    box-shadow: var(--hl-action-shadow);
+    background: var(--hl-btn-primary);
+    color: var(--hl-btn-primary-ink);
   }
   .ap-q {
-    background: var(--hl-raised);
-    color: var(--hl-text);
-    box-shadow: var(--hl-shadow-raised);
+    background: var(--hl-btn-tint);
+    color: var(--hl-btn-tint-ink);
   }
   .ap-n {
     margin-left: auto;
@@ -550,63 +489,6 @@
     color: var(--hl-text-secondary);
   }
 
-  /* ── Closing ── */
-  /* The closing: the words on the left, the Huntloop mark on the right. */
-  .v3end > .f {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    align-items: center;
-    gap: clamp(24px, 5vw, 80px);
-    text-align: left;
-  }
-  .v3end h2 {
-    font-size: clamp(34px, min(4.5vw, 7.4vh), 64px);
-  }
-  .v3end .lead {
-    margin: 22px 0 34px;
-    color: var(--hl-text-muted);
-  }
-  .v3end-m {
-    position: relative;
-    display: grid;
-    aspect-ratio: 1;
-    width: min(100%, 380px);
-    justify-self: center;
-    place-items: center;
-  }
-  .v3end-s {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    color: var(--hl-text);
-  }
-  .v3end-s path {
-    stroke-dasharray: 90;
-    stroke-dashoffset: 0;
-  }
-  .v3end-s circle {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    /* Only once ClosingMark has seen it on screen. */
-    .v3end-m[data-play] .v3end-s path {
-      animation: v3end-draw 6s var(--hl-ease-out, ease-out) infinite;
-    }
-    .v3end-m[data-play] .v3end-s circle {
-      animation: v3end-dot 6s ease-in-out infinite;
-    }
-  }
-  @media (max-width: 899px) {
-    .v3end > .f {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .v3end-m {
-      width: min(60%, 240px);
-      justify-self: start;
-    }
-  }
-
   /* ── Narrower desktops: the diagram steps down as one piece, to the
         frame's width (the screen less its two margins of 6.6vw). With
         script, LoopFlow.tsx sets the exact zoom for the width and the
@@ -711,9 +593,6 @@
     }
     .v3pad {
       padding: 22px 20px;
-    }
-    .pf-t {
-      font-size: 21px;
     }
     .ap-n {
       margin-left: 0;
@@ -1132,21 +1011,6 @@
   }
 }
 
-/* The footer on the home page: its edges on the sections' edges. The page
-   behind it is the hero's ground too, so an overscroll past the footer
-   shows no other colour. */
-.hm.v3p footer .hl-foot-frame {
-  max-width: 1328px;
-}
-html[data-theme="dark"]:has(.hm.v3p),
-html[data-theme="dark"]:has(.hm.v3p) body {
-  background: #1c1c1c;
-}
-html[data-theme="light"]:has(.hm.v3p),
-html[data-theme="light"]:has(.hm.v3p) body {
-  background: #f7f7f5;
-}
-
 /* ── Who sells with it, as tags (small rounded rectangles in the well tone,
       never pills). The diagram above them is pictures.css. ── */
 .hm.v3p {
@@ -1201,7 +1065,7 @@ html[data-theme="light"]:has(.hm.v3p) body {
   pointer-events: none;
   opacity: 0;
   transform: translate(92%, 104%);
-  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35));
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.08));
   transition:
     transform 700ms cubic-bezier(0.45, 0, 0.2, 1),
     opacity 300ms ease;
@@ -1283,18 +1147,6 @@ html[data-theme="light"]:has(.hm.v3p) body {
    the paragraph's right side instead of the badge's middle, one line above
    the badge, which is always on the last line. */
 @media (max-width: 699px) {
-  .pf-b {
-    position: relative;
-  }
-  .pf-inf {
-    position: static;
-  }
-  .pf-tip {
-    right: 0;
-    bottom: calc(1.6em + 14px);
-    left: auto;
-    translate: 0 4px;
-  }
   .ct[data-step="inf"] .pf-tip,
   .ct[data-step="gone"] .pf-tip {
     translate: 0 0;
@@ -1376,33 +1228,3 @@ html[data-theme="light"]:has(.hm.v3p) body {
   display: inline;
 }
 
-/* Top level: inside the page's own rule a browser drops @keyframes, and the
-   closing mark stood still. */
-@keyframes v3end-draw {
-  0% {
-    stroke-dashoffset: 90;
-  }
-  35%,
-  88% {
-    stroke-dashoffset: 0;
-  }
-  100% {
-    stroke-dashoffset: -90;
-  }
-}
-@keyframes v3end-dot {
-  0%,
-  30% {
-    transform: scale(0);
-  }
-  42% {
-    transform: scale(1.5);
-  }
-  52%,
-  88% {
-    transform: scale(1);
-  }
-  100% {
-    transform: scale(0);
-  }
-}
