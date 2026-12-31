@@ -492,7 +492,7 @@ test.describe("the Command Center", () => {
      * hard-coded count on either side shows up as a disagreement.
      */
     test.skip(isMobile, "the tab bar carries no size");
-    await page.goto(`/${ORG}/opportunities`);
+    await page.goto(`/${ORG}/opportunities?priority=all`);
     const inList = await page.locator(`.c-pane a[href*="/${ORG}/opportunities/"]`).count();
     await expect(page.getByText(new RegExp(`^${inList} companies, best first`))).toBeVisible();
     const row = page.locator('nav[aria-label="Primary"]').getByRole("link", { name: /^Opportunities/ });
@@ -548,7 +548,7 @@ test.describe("an opportunity's own page", () => {
 
     await page.getByRole("button", { name: /^more actions for/i }).click();
     await page.getByRole("menuitem", { name: "Add to campaign" }).click();
-    await expect(page.getByLabel("Campaign")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Campaign" })).toBeVisible();
     // §46's ladder, stated before the commit rather than discovered after it.
     await expect(
       page.getByText(/drafted and wait for you|without further approval/i),
@@ -572,8 +572,7 @@ test.describe("the per-opportunity agent", () => {
      * screen where a reader is most likely to be deciding whether this product
      * invents things.
      */
-    await page.goto(`/${ORG}/opportunities`);
-    await page.locator(`a[href*="/${ORG}/opportunities/"]`).first().click();
+    await page.goto(`/${ORG}/opportunities/alphio-ai`);
 
     await expect(page.getByText(/not connected yet/i)).toHaveCount(0);
     // The citation legend is folded under "How answers cite" so the box stays short.
@@ -591,8 +590,7 @@ test.describe("the per-opportunity agent", () => {
     // Demo mode has nowhere to store the conversation, and §19 asks it to
     // remember — so the honest answer is that it cannot, not a reply that
     // vanishes on navigation.
-    await page.goto(`/${ORG}/opportunities`);
-    await page.locator(`a[href*="/${ORG}/opportunities/"]`).first().click();
+    await page.goto(`/${ORG}/opportunities/alphio-ai`);
 
     await page.getByRole("button", { name: /what do we actually know/i }).click();
     await page.getByRole("button", { name: /^send$/i }).click();

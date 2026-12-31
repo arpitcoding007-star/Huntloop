@@ -811,7 +811,7 @@ function EnrollPanel({
   const count = selected.length;
 
   return (
-    <div className="mt-3 rounded-lg border border-line bg-surface p-4">
+    <div className="mt-3 c-list p-5">
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Campaign" className="min-w-[240px] flex-1">
           {(field) => (

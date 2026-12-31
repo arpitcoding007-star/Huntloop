@@ -154,7 +154,7 @@ export function CompetitorList({
       )}
 
       {dismissed.length > 0 && (
-        <details data-boxed className="rounded-md border border-line-subtle bg-surface px-card py-3">
+        <details data-boxed className="c-list px-card py-4">
           <summary className="hl-focusable cursor-pointer text-ui text-fg-secondary">
             Dismissed ({dismissed.length})
           </summary>

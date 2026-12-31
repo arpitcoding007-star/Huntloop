@@ -38,7 +38,7 @@ export function MatchedRequests({
           cards.map((c) => {
             const place = c.place && /^[A-Z]{2}$/.test(c.place) ? countryName(c.place) : c.place;
             return (
-              <div key={c.matchId} className="rounded-md border border-line p-4">
+              <div key={c.matchId} className="c-inset p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-body font-semibold text-fg">{c.categoryPath ?? "Uncategorised request"}</p>
@@ -46,7 +46,7 @@ export function MatchedRequests({
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant={c.level >= 3 ? "brand" : "neutral"}>{c.level >= 3 ? "Open to introductions" : "Anonymous"}</Badge>
-                    <span className="rounded-md border border-line px-2 py-0.5 text-ui font-semibold text-fg tabular-nums">
+                    <span className="text-body font-semibold text-fg tabular-nums">
                       {c.score === null ? "Not scored" : `${c.score} / 100`}
                     </span>
                   </div>

@@ -115,7 +115,7 @@ export function OrgSettingsForm({
         {/* Both fields below back promises the product was already making in
             public and could not keep. Grouped under a rule so they read as
             obligations rather than as preferences. */}
-        <div className="space-y-5 border-t border-line-subtle pt-5">
+        <div className="space-y-5 pt-5">
           <Field
             label="Postal address"
             error={fieldErrors.postalAddress}

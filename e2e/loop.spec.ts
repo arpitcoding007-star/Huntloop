@@ -14,9 +14,10 @@ type Page = import("@playwright/test").Page;
 const panel = (page: Page) => page.getByRole("complementary", { name: "Assistant" });
 const loop = (page: Page) => panel(page).locator(".hl-loop");
 const openAssistant = async (page: Page) => {
-  if (await panel(page).isVisible()) return;
+  /* It opens by itself where it was left open, and then covers its button: look before each press. */
   await expect(async () => {
-    await page.getByRole("button", { name: /^AI Assistant/ }).click();
+    if (await panel(page).isVisible()) return;
+    await page.getByRole("button", { name: /^AI Assistant/ }).click({ timeout: 1000 });
     await expect(panel(page)).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 15000 });
 };

@@ -136,7 +136,7 @@ export function OfferingsEditor({
             const stale =
               o.availabilityAsOf && Date.now() - new Date(o.availabilityAsOf).getTime() > 30 * 86_400_000;
             return (
-              <div key={o.id} className="rounded-md border border-line p-4">
+              <div key={o.id} className="c-inset p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-body font-semibold text-fg">{o.title}</p>
@@ -241,7 +241,7 @@ function OfferingForm({
 
   return (
     <form
-      className="space-y-4 rounded-md border border-line-strong p-4"
+      className="space-y-4 c-inset p-4"
       action={(form) =>
         start(async () => {
           const res = await saveOfferingAction(org, form);
@@ -433,7 +433,7 @@ function EvidenceEditor({
   const [kind, setKind] = useState<"fact" | "inference">("fact");
 
   return (
-    <div className="mt-3 border-t border-line-subtle pt-3">
+    <div className="mt-5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-caption font-semibold text-fg-muted">
           Evidence {evidence.length ? `(${evidence.length})` : "(none yet)"}

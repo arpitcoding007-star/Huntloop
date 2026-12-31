@@ -122,7 +122,7 @@ export function YouManager({
   return (
     <div className="space-y-section">
       {/* ── Controls ─────────────────────────────────────────────────────── */}
-      <section aria-labelledby="you-learning" data-boxed className="rounded-md border border-line-subtle bg-surface p-card">
+      <section aria-labelledby="you-learning" data-boxed className="c-list p-card">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 max-w-xl">
             <h2 id="you-learning" className="text-body font-semibold text-fg">
@@ -174,7 +174,7 @@ export function YouManager({
             hint="Huntloop noticed these, but they change who you go after, so nothing happens until you say yes." />
           <ul className="mt-3 space-y-2">
             {proposed.map((p) => (
-              <li key={p.id} className="rounded-md border border-warning-border bg-surface p-3">
+              <li key={p.id} className="c-inset p-4">
                 <PreferenceBody p={p} />
                 {p.category === "targeting" && (
                   <p className="mt-1.5 text-caption text-fg-muted">
@@ -401,7 +401,7 @@ function PreferenceForm({
 
   return (
     <form
-      className="mt-3 space-y-3 rounded-md border border-brand-border bg-surface p-3"
+      className="mt-3 space-y-3 c-inset p-4"
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);

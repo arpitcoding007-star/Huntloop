@@ -220,7 +220,7 @@ export function SourceManager({
           lost. Which setting is missing is the operator's business and is on
           the Engine page (/ops), not here. */}
       {monitored.length > 0 && !engineDriven && (
-        <div data-boxed className="mt-section flex items-start gap-2.5 rounded-md border border-line bg-surface px-card py-3">
+        <div data-boxed className="mt-section flex items-start gap-2.5 c-list px-card py-4">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-fg-muted" strokeWidth={1.75} />
           <div>
             <p className="text-ui text-fg">

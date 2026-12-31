@@ -67,7 +67,7 @@ export function TodayHero({ org, items, canWrite, now }: { org: string; items: N
       <FormMessage result={notice} />
       <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
         <Button variant="primary" size="lg" href={item.href} linkComponent={Link}>
-          {item.actionLabel}
+          {canWrite ? item.actionLabel : "Open"}
         </Button>
         <Menu
           label={`Snooze ${item.title}`}

@@ -653,7 +653,7 @@ function StepEditor({
   }
 
   return (
-    <div className="space-y-3 rounded-md border border-line-subtle bg-canvas px-3 py-3">
+    <div className="space-y-3 c-inset p-4">
       <div className="grid gap-3 @2xl:grid-cols-3">
         <Field label="Step">
           {(a) => (
@@ -1083,13 +1083,13 @@ function EnrollmentList({
         {open ? "Hide who's enrolled" : "Show who's enrolled"}
       </Button>
       {open && (
-        <div className="mt-2 rounded-md border border-line-subtle">
+        <div className="mt-2 c-inset overflow-hidden">
           {error && <p className="px-3 py-2 text-ui text-danger">{error}</p>}
           {!rows && !error && <p className="px-3 py-2 text-ui text-fg-muted">Loading…</p>}
           {rows && (
             <>
               {parked > 0 && (
-                <p className="border-b border-line-subtle bg-warning-surface px-3 py-2 text-caption text-warning-text">
+                <p className="bg-warning-surface px-3 py-2 text-caption text-warning-text">
                   {parked} waiting for a person. Each says why.
                 </p>
               )}

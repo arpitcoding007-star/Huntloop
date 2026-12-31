@@ -81,7 +81,7 @@ export function AskIntro({
     );
   }
   return (
-    <div className="mt-2 w-full space-y-2 rounded-md border border-line p-3">
+    <div className="mt-2 w-full space-y-2 c-inset p-4">
       {side === "buyer" ? (
         <Note tone="info">
           {supplierName ?? "This supplier"} will see your workspace name and this request in full, and you can message each other. Your email is shared only if you choose to later.

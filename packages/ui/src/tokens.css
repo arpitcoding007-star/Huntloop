@@ -109,18 +109,17 @@
   --hl-text-title: 1.75rem;     /* 28 / 32 / 600 — focused-flow titles */
   --hl-text-title-sm: 1.5rem;   /* 24 / 32 / 600 — a marketing section's heading */
   --hl-text-h1: 1.375rem;       /* 22 / 28 / 600 */
-  --hl-text-h2: 1.375rem;       /* 18 / 24 / 600 */
+  --hl-text-h2: 1.375rem;       /* 22 / 600 */
   --hl-text-lead: 1.0625rem;    /* 17 — a page's one introductory line */
-  --hl-text-body: 1.0625rem;         /* 16 / 23 / 400 — reading text, fields */
-  --hl-text-body-sm: 1rem; /* 15 / 21 / 400 — the workhorse */
-  --hl-text-caption: 0.875rem; /* 13.5 / 20 / 400 */
+  --hl-text-body: 1.0625rem;         /* 17 / 400 — reading text, fields */
+  --hl-text-body-sm: 1rem; /* 16 / 400 — the workhorse */
+  --hl-text-caption: 0.875rem; /* 14 / 400 */
   /* 13 — the floor. Badges, counts, kbd chips. Nothing smaller is text.
      The whole ladder moved up about two pixels on 31 Dec 2026: reviewers
-     found the product hard to read. Outfit draws small letters inside its
-     box, so its 13px read like another face's 12. */
+     found the product hard to read. */
   --hl-text-micro: 0.8125rem;
-  --hl-text-label: 0.875rem;  /* 13.5 / 20 / 500 sentence case: the label */
-  --hl-text-metric: 2.125rem;       /* 32 / 36 / 600 tabular */
+  --hl-text-label: 0.875rem;  /* 14 / 500 sentence case: the label */
+  --hl-text-metric: 2.125rem;       /* 34 / 600 tabular */
   --hl-text-metric-sm: 1.25rem; /* 20 / 24 / 600 tabular */
 
   /* ── Tracking ────────────────────────────────────────────────────────
@@ -532,7 +531,7 @@
   /* ── AI — violet, the model's colour; #C4B5FD on a card is 9.3:1 ────── */
   --hl-ai: #a78bfa;
   --hl-ai-surface: rgba(167, 139, 250, 0.14);
-  --hl-ai-border: rgba(167, 139, 250, 0.32);
+  --hl-ai-border: transparent;
   --hl-ai-text: #c4b5fd;
 
   /* ── Attention — the brand, as in Light ─────────────────────────────── */
@@ -569,6 +568,7 @@
   --hl-btn-tint-active: rgb(118 118 128 / 0.48);
   --hl-btn-tint-ink: #86abff;
   --hl-btn-neutral: rgb(118 118 128 / 0.26);
+  --hl-inset: rgb(118 118 128 / 0.16);
   --hl-btn-neutral-hover: rgb(118 118 128 / 0.4);
   --hl-btn-neutral-active: rgb(118 118 128 / 0.48);
   --hl-btn-quiet-hover: rgb(118 118 128 / 0.24);
@@ -588,11 +588,11 @@
      mistaken for the brand. */
   --hl-success: #30d158;
   --hl-success-surface: #11291a;
-  --hl-success-border: #1f5230;
+  --hl-success-border: transparent;
 
   --hl-warning: #ff9f0a;
   --hl-warning-surface: #2e2110;
-  --hl-warning-border: #61431a;
+  --hl-warning-border: transparent;
 
   --hl-danger: #ff453a;
   --hl-danger-surface: #331716;
@@ -604,7 +604,7 @@
   --hl-watch-surface: #102a30;
   --hl-watch-border: #1d505b;
   --hl-info-surface: #14233f;
-  --hl-info-border: #27477a;
+  --hl-info-border: transparent;
 
   /* The score badge's ground (ScoreSlab). It follows the theme (owner, 15 Dec 2026). */
   --hl-score-slab: transparent;
@@ -798,7 +798,7 @@
   /* ── AI — violet, the model's colour, as a tint (7.8:1 text) ────────── */
   --hl-ai: #7c3aed;
   --hl-ai-surface: #f1ecfd;
-  --hl-ai-border: #dacbfa;
+  --hl-ai-border: transparent;
   --hl-ai-text: #5b21b6;
 
   /* ── Brand mark — the target dot, the graphics blue. */
@@ -832,6 +832,7 @@
   --hl-btn-tint-active: rgb(118 118 128 / 0.28);
   --hl-btn-tint-ink: #1b4fdc;
   --hl-btn-neutral: rgb(118 118 128 / 0.12);
+  --hl-inset: rgb(118 118 128 / 0.08);
   --hl-btn-neutral-hover: rgb(118 118 128 / 0.2);
   --hl-btn-neutral-active: rgb(118 118 128 / 0.28);
   --hl-btn-quiet-hover: rgb(118 118 128 / 0.12);
@@ -844,12 +845,12 @@
   /* ── Status ──────────────────────────────────────────────────────────── */
   --hl-success: #249f43;          /* --pos */
   --hl-success-surface: #e6f6ea;  /* green icon tile */
-  --hl-success-border: #b2e2bf;
+  --hl-success-border: transparent;
 
   /* Warning leans orange so it is never read as the brand. */
   --hl-warning: #dd7700;          /* --mid */
   --hl-warning-surface: #fff2e0;  /* --mid-track */
-  --hl-warning-border: #f8d3a0;
+  --hl-warning-border: transparent;
 
   --hl-danger: #dc2218;
   --hl-danger-surface: #ffeceb;
@@ -861,7 +862,7 @@
   --hl-watch-surface: #e2f4f7;
   --hl-watch-border: #b1dfe7;
   --hl-info-surface: #e9f1fe;
-  --hl-info-border: #c2d9f7;
+  --hl-info-border: transparent;
 
   --hl-score-slab: transparent;
   --hl-score-slab-shadow: none;

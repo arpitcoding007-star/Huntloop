@@ -19,7 +19,7 @@ export function LearningNewsCard({ org, news }: { org: string; news: LearningNew
   if (hidden) return null;
 
   return (
-    <section aria-labelledby="learning-news-heading" className="mb-6 rounded-md border border-ai-border bg-surface p-4">
+    <section aria-labelledby="learning-news-heading" className="mb-6 c-list p-6">
       <h2 id="learning-news-heading" className="flex items-center gap-1.5 text-body font-semibold text-fg">
         <AssistantIcon aria-hidden className="size-4 text-ai" strokeWidth={1.75} />
         Huntloop noticed how you work

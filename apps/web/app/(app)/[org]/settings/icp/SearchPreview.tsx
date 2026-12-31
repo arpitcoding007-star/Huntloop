@@ -55,7 +55,7 @@ export function SearchPreview({ preview }: { preview: DiscoveryPreview | null })
             search somebody is paying for using attributes they never typed —
             an expansion nobody can see is one nobody can disagree with. */}
         {preview.addedByExamples.length > 0 && (
-          <div className="border-t border-line-subtle pt-3">
+          <div className="pt-3">
             <p className="text-caption font-semibold text-fg-muted">
               Added from your example companies
             </p>
@@ -71,7 +71,7 @@ export function SearchPreview({ preview }: { preview: DiscoveryPreview | null })
         )}
 
         {preview.unmapped.length > 0 && (
-          <div className="border-t border-line-subtle pt-3">
+          <div className="pt-3">
             <p className="text-caption font-semibold text-fg-muted">
               Not searchable directly
             </p>

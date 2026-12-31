@@ -74,7 +74,7 @@ export default async function ComparePage({ params }: { params: Promise<{ org: s
             description="Shortlist matches on your request, and they appear here side by side."
           />
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-line-subtle">
+          <div className="overflow-x-auto c-list">
             <table className="w-full min-w-[640px] text-left text-ui">
               <thead>
                 <tr className="border-b border-line-subtle">

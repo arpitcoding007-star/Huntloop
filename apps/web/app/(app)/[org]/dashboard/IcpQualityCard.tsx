@@ -57,7 +57,7 @@ export function IcpQualityCard({
   return (
     <section
       aria-labelledby="icp-nudge-heading"
-      className="mt-section rounded-lg border border-line-subtle bg-panel p-4"
+      className="mt-section c-list p-6"
     >
       <div className="flex flex-wrap items-start gap-3">
         {/* Not `Sparkles`. That icon marks model output everywhere else in

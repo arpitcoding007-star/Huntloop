@@ -57,7 +57,7 @@ export function NotificationSettings({
         <fieldset className="mt-3 space-y-2">
           <legend className="sr-only">Alert frequency</legend>
           {ALERTS.map((a) => (
-            <label key={a.value} htmlFor={`alerts-${a.value}`} className="flex cursor-pointer items-start gap-3 rounded-md border border-line p-3">
+            <label key={a.value} htmlFor={`alerts-${a.value}`} className="flex cursor-pointer items-start gap-3 c-inset p-4">
               <input
                 id={`alerts-${a.value}`}
                 aria-label={a.label}

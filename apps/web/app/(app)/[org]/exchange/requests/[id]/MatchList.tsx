@@ -112,7 +112,7 @@ function MatchCard({
           )}
           {m.state === "shortlisted" && <Badge variant="brand">Shortlisted</Badge>}
           <span
-            className="rounded-md border border-line px-2 py-0.5 text-ui font-semibold text-fg tabular-nums"
+            className="text-body font-semibold text-fg tabular-nums"
             title={m.score === null ? "Too little is known to score this match" : "The mean of the measured dimensions"}
           >
             {m.score === null ? "Not scored" : `${m.score} / 100`}

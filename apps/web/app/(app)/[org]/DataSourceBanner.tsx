@@ -33,7 +33,7 @@ export function DataSourceBanner({ source }: { source: DataSource }) {
          the amber count, three warm things in the first 80px. A rounded
          chip rather than a square band across the column (owner, 19 Dec
          2026: no pointed corners). */
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-control border border-line-subtle bg-panel px-3.5 py-2"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-tile bg-panel px-3.5 py-2"
     >
       <Icon className="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.75} />
       <span className="text-caption font-semibold text-fg">Demo data.</span>

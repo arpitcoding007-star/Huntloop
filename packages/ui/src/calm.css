@@ -28,6 +28,8 @@
   .c-li { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 11px 18px; position: relative; text-align: left; font-size: 17px; line-height: 1.42; color: var(--hl-text); transition: background 0.2s; }
   :is(a, button).c-li:hover, .c-li-hover:hover { background: var(--hl-hover); }
   .c-list .c-li .c-sm { line-height: 24px; }
+  /* A quiet box inside a card, or a form that opens in one. No outline. */
+  .c-inset { background: var(--hl-inset); border-radius: 14px; }
   .c-plain { display: flex; flex-direction: column; gap: 2px; }
   .c-plain .c-li { border-radius: 14px; }
   .c-li[aria-current="true"], .c-li[aria-current="page"], .c-li[aria-pressed="true"] { background: var(--hl-surface); box-shadow: var(--hl-shadow-card); }

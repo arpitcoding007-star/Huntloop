@@ -59,7 +59,7 @@ export function GoalsCard({
         />
 
         {editing && (
-          <div className="flex flex-wrap items-end gap-3 rounded-md border border-line bg-canvas p-3">
+          <div className="flex flex-wrap items-end gap-3 c-inset p-4">
             <Field label="Touches per week, per person" error={errors.touchesPerWeek} className="w-[200px]">
               {(f) => (
                 <Stepper {...f} min={1} max={500} value={touches} disabled={pending} onValueChange={setTouches} />

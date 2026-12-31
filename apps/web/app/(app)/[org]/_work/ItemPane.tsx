@@ -58,7 +58,7 @@ export function ItemPane({ org, item, canWrite, canAsk, onResult, onDone }: { or
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="primary" size="lg" href={item.href} linkComponent={Link}>
-          {item.actionLabel}
+          {canWrite ? item.actionLabel : "Open"}
         </Button>
         {canAsk && reachable && (
           <Button size="lg" icon={Pencil} href={`${opportunity}?ask=write#ask`} linkComponent={Link}>

@@ -50,15 +50,15 @@ const SECTIONS = [
 ] as const;
 
 const TYPE: [string, string, string][] = [
-  ["text-micro", "11", "Badges, table headers, the floor"],
-  ["text-caption", "12", "Metadata, hints, timestamps"],
-  ["text-ui", "13", "Controls, rows, descriptions, the workhorse"],
-  ["text-body", "14", "Reading text, form fields"],
-  ["text-lead", "15", "A page's introductory line"],
-  ["text-subhead", "16", "Card and item titles"],
-  ["text-section", "18", "Section titles"],
-  ["text-heading", "20", "A headline figure"],
-  ["text-metric", "28", "Stat values"],
+  ["text-micro", "13", "Badges, table headers, the floor"],
+  ["text-caption", "14", "Metadata, hints, timestamps"],
+  ["text-ui", "16", "Controls, rows, descriptions, the workhorse"],
+  ["text-body", "17", "Reading text, form fields"],
+  ["text-lead", "17", "A page's introductory line"],
+  ["text-subhead", "22", "Card and item titles"],
+  ["text-section", "22", "Section titles"],
+  ["text-heading", "22", "A headline figure"],
+  ["text-metric", "34", "Stat values"],
 ];
 
 const SWATCHES: [string, string][] = [
@@ -88,14 +88,14 @@ const TEXT: [string, string][] = [
 ];
 
 const RADII: [string, string][] = [
-  ["xs · 4", "rounded-xs"],
-  ["sm · 6", "rounded-sm"],
+  ["xs · 5", "rounded-xs"],
+  ["sm · 7", "rounded-sm"],
   ["tile · 10", "rounded-tile"],
-  ["md · 12", "rounded-md"],
-  ["callout · 14", "rounded-callout"],
-  ["lg · 20", "rounded-lg"],
+  ["md · 14", "rounded-md"],
+  ["callout · 18", "rounded-callout"],
+  ["lg · 22", "rounded-lg"],
   ["xl · 28", "rounded-xl"],
-  ["control · 8", "rounded-control"],
+  ["control · 12", "rounded-control"],
 ];
 
 const SHADOWS: [string, string][] = [
@@ -213,7 +213,7 @@ export function Foundations() {
 
       <section id="type" aria-labelledby="type-h" className="scroll-mt-6">
         <Card>
-          <CardHeader title="Type scale" description="Outfit, with Geist Mono for labels. Size utilities set font size only; line height stays with the element." />
+          <CardHeader title="Type scale" description="The device’s own face, or Inter; Geist Mono for codes. Size utilities set font size only; line height stays with the element." />
           <CardBody>
             <dl>
               {TYPE.map(([cls, px, role]) => (
@@ -286,7 +286,7 @@ export function Foundations() {
           </CardBody>
         </Card>
         <Card>
-          <CardHeader title="Elevation and layers" description="Light lifts with a hairline and a shadow; dark lifts by surface value." />
+          <CardHeader title="Elevation and layers" description="Every shadow is 8% black. Dark lifts by the value of its surface." />
           <CardBody className="space-y-4">
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {SHADOWS.map(([name, cls]) => (

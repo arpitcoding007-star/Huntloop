@@ -12,7 +12,7 @@ import {
   RateLimited,
   LoadingSkeleton,
 } from "@huntloop/ui";
-import { Globe, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import {
   researchCompanyAction,
   saveCompanyAction,
@@ -285,28 +285,29 @@ export function CompanyStep({
         <JoinExisting workspaces={discoverable} />
 
         <form onSubmit={runResearch} className="mt-6 max-w-lg">
-          <div className="flex flex-wrap gap-2">
-            <div className="relative min-w-0 flex-1 basis-56">
-              <Globe
-                aria-hidden
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-muted"
-                strokeWidth={1.75}
-              />
-              <input
-                type="text"
-                required
-                /* Same reasoning as the other single-input onboarding steps:
-                   nothing above the field to skip past. */
-                // eslint-disable-next-line jsx-a11y/no-autofocus
-                autoFocus
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                aria-label={forClient ? "Your client's website" : "Your company website"}
-                placeholder={forClient ? "https://theirclient.com" : "https://yourcompany.com"}
-                className="hl-focusable h-10 w-full rounded-md border border-line bg-field pr-3 pl-9 text-body text-fg placeholder:text-fg-muted transition-[border-color,background-color] duration-(--hl-duration-fast) ease-out-hl hover:border-line-strong focus:bg-surface"
-              />
+          <div className="flex flex-col gap-4">
+            <div className="c-list">
+              <div className="c-fld">
+                <label htmlFor="company-site" className="!w-20">
+                  Website
+                </label>
+                <input
+                  id="company-site"
+                  type="text"
+                  required
+                  /* Same reasoning as the other single-input onboarding steps:
+                     nothing above the field to skip past. */
+                  // eslint-disable-next-line jsx-a11y/no-autofocus
+                  autoFocus
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  aria-label={forClient ? "Your client's website" : "Your company website"}
+                  placeholder={forClient ? "https://theirclient.com" : "https://yourcompany.com"}
+                  className="hl-focusable"
+                />
+              </div>
             </div>
-            <Button type="submit" variant="primary" size="lg">
+            <Button type="submit" variant="primary" size="lg" className="w-full">
               {forClient ? "Research this client" : "Research my company"}
             </Button>
           </div>

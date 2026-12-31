@@ -1,4 +1,5 @@
-import type { Priority } from "@huntloop/ui";
+import { Button, type Priority } from "@huntloop/ui";
+import Link from "next/link";
 import { headers } from "next/headers";
 import { LIST_LIMIT, listOpportunities } from "../../../../lib/data/opportunities";
 import { hasHubspot, listCampaignTargets } from "../../../../lib/data/outreach";
@@ -72,7 +73,27 @@ export default async function OpportunitiesPage({
   const company = parseCompany(query.company) ?? "";
   const raw = Array.isArray(query.priority) ? query.priority[0] : query.priority;
   const first = listInOrder(data, parseFilter(raw) ?? (company ? "all" : fallback), company)[0];
-  return first ? <OpportunityRecord org={org} id={first.id} heading="h2" /> : null;
+  if (first) return <OpportunityRecord org={org} id={first.id} heading="h2" />;
+  /* Nothing at all yet: say what fills this, rather than leave half the page blank. */
+  if (data.length === 0) {
+    return (
+      <div className="mx-auto max-w-[420px] pt-28 text-center">
+        <h2 className="c-t2">Let’s find your first companies.</h2>
+        <p className="c-body c-sec mt-2">When a search or a scan turns up a company that fits, it appears here with the reason to write to it.</p>
+        {canWrite(await currentViewer(org)) && (
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button variant="primary" href={`/${org}/sources`} linkComponent={Link}>
+              Add a source to watch
+            </Button>
+            <Button href={`/${org}/analyze`} linkComponent={Link}>
+              Research a company
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  }
+  return null;
 }
 
 async function TablePage({ org, query }: { org: string; query: Record<string, string | string[] | undefined> }) {

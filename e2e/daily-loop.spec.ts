@@ -128,7 +128,7 @@ test.describe("opportunity", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).first().click();
     await more("I disagree with this score");
     await expect(page.getByRole("dialog", { name: "Disagree" })).toBeVisible();
-    await expect(page.getByLabel("Why", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: "Not a fit" })).toHaveCount(0);
   });
 });
 

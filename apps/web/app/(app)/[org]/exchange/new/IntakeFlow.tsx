@@ -452,7 +452,7 @@ function ReviewCard({ org, categories, state }: { org: string; categories: Excha
               <label
                 key={v.level}
                 htmlFor={`visibility-${v.level}`}
-                className="flex cursor-pointer items-start gap-3 rounded-md border border-line p-3"
+                className="flex cursor-pointer items-start gap-3 c-inset p-4"
               >
                 <input
                   id={`visibility-${v.level}`}

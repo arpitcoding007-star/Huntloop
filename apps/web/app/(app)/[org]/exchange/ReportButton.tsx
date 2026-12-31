@@ -31,7 +31,7 @@ export function ReportButton({ org, subject, subjectId, label = "Report" }: { or
   }
   return (
     <form
-      className="mt-2 w-full space-y-2 rounded-md border border-line p-3"
+      className="mt-2 w-full space-y-2 c-inset p-4"
       onSubmit={(e) => {
         e.preventDefault();
         if (!reason) return;

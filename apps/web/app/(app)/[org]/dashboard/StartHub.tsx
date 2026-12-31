@@ -81,11 +81,11 @@ export function StartHub({
   return (
     <section
       aria-labelledby="start-hub"
-      className="mb-section c-list max-lg:rounded-none max-lg:border-x-0 max-lg:border-b-0 max-lg:bg-transparent"
+      className="mb-section c-list"
     >
-      <header className="flex items-center gap-3 px-card py-3 max-lg:px-0">
+      <header className="flex items-center gap-3 px-card pt-5 pb-3">
         <div className="min-w-0 flex-1">
-          <h2 id="start-hub" className="text-body font-semibold text-fg max-lg:text-[1.125rem]">
+          <h2 id="start-hub" className="text-xl font-bold tracking-tight text-fg">
             Getting started
           </h2>
           {milestones.length > 0 && (
@@ -135,9 +135,9 @@ export function StartHub({
       </header>
 
       {state === "open" && (
-        <div id="start-hub-body" className="space-y-5 border-t border-line-subtle px-card py-4 max-lg:border-t-0 max-lg:px-0 max-lg:pt-0">
+        <div id="start-hub-body" className="space-y-6 px-card pt-1 pb-6">
           {research.kind !== "none" && (
-            <div className="rounded-md border border-ai-border bg-ai-surface px-3 py-2.5">
+            <div className="c-inset p-4">
               <p className="flex items-center gap-1.5 text-caption font-semibold text-ai-text">
                 <AssistantIcon aria-hidden className="size-3.5" />
                 {research.kind === "understood" ? "Here's what I understood" : "Your company"}
@@ -201,24 +201,23 @@ export function StartHub({
           {actions.length > 0 && (
             <div>
               <h3 className="text-caption font-semibold text-fg-muted">Start with</h3>
-              <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3 max-lg:gap-x-8 max-lg:gap-y-0">
+              <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3">
                 {actions.map((a, i) => (
                   <li key={a.key}>
                     <Link
                       href={a.href}
                       className={[
-                        "hl-lift hl-focusable block h-full rounded-md border px-3 py-2.5 transition-colors duration-(--hl-duration-fast)",
-                        "max-lg:flex max-lg:items-center max-lg:gap-3 max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:px-0 max-lg:py-3",
+                        "hl-focusable flex h-full items-center gap-3 rounded-tile px-4 py-3 transition-colors duration-(--hl-duration-fast)",
                         i === 0
-                          ? "border-brand-border bg-brand-surface hover:border-brand-vivid max-lg:-ml-(--hl-gutter) max-lg:border-l-2 max-lg:border-l-brand-vivid max-lg:pl-[calc(var(--hl-gutter)-2px)]"
-                          : "border-line hover:border-brand-border hover:bg-hover",
+                          ? "bg-brand-surface"
+                          : "bg-(--hl-inset) hover:bg-hover",
                       ].join(" ")}
                     >
                       <span className="min-w-0 flex-1">
-                        <span className={["block text-ui font-medium max-lg:text-base max-lg:font-semibold", i === 0 ? "text-brand-text" : "text-fg"].join(" ")}>{a.label}</span>
+                        <span className={["block text-body font-semibold", i === 0 ? "text-brand-text" : "text-fg"].join(" ")}>{a.label}</span>
                         <span className="mt-0.5 block text-caption text-fg-muted">{a.description}</span>
                       </span>
-                      <ChevronRight aria-hidden className="size-4 shrink-0 text-fg-faint lg:hidden" />
+                      <ChevronRight aria-hidden className="size-4 shrink-0 text-fg-faint" />
                     </Link>
                   </li>
                 ))}

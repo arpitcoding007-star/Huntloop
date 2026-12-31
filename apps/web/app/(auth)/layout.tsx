@@ -6,7 +6,9 @@ import { BrandMark, ThemeToggle } from "@huntloop/ui";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="c-full">
-      <ThemeToggle className="absolute top-4 right-4" />
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <div className="c-narrow">
         {/* Links home, as a logo does. */}
         <Link href="/" aria-label="Huntloop home" className="hl-focusable rounded-full">

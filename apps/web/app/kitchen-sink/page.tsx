@@ -5,7 +5,11 @@ import { ChartsGallery } from "./ChartsGallery";
 import { Foundations } from "./Foundations";
 import { useMemo, useState } from "react";
 import {
+  Alert,
   AssistantIcon,
+  ChoiceRow,
+  Group,
+  SwitchRow,
   Badge,
   Button,
   Card,
@@ -796,6 +800,8 @@ function OverlaysAndFeedback() {
 
   return (
     <section className="mt-12">
+      <SectionLabel>Settings rows and the alert</SectionLabel>
+      <SettingsRows />
       <SectionLabel>Overlays and feedback</SectionLabel>
       <div className="mt-3 grid gap-4 lg:grid-cols-2">
         <Card flush>
@@ -954,5 +960,37 @@ function OverlaysAndFeedback() {
         </Note>
       </Modal>
     </section>
+  );
+}
+
+/** Settings are grouped rows: a switch acts at once, a choice is a tick, and an alert asks one short question. */
+function SettingsRows() {
+  const [on, setOn] = useState(true);
+  const [depth, setDepth] = useState("few");
+  const [asking, setAsking] = useState(false);
+  return (
+    <div className="mt-3 mb-12 grid gap-6 lg:grid-cols-2">
+      <Group title="Tell me about" note="A switch saves as it moves.">
+        <SwitchRow label="Replies" hint="Prospect replies on accounts you own." checked={on} onChange={setOn} />
+        <SwitchRow label="Plan limits" checked={false} disabled onChange={() => undefined} />
+      </Group>
+      <Group title="How deep to look" actions={<Button size="sm" onClick={() => setAsking(true)}>Ask a question</Button>}>
+        <ChoiceRow name="depth-sample" value="list" label="The list" hint="No AI runs." checked={depth === "list"} onChange={() => setDepth("list")} />
+        <ChoiceRow name="depth-sample" value="few" label="The best few" hint="Reads the best matches." checked={depth === "few"} onChange={() => setDepth("few")} />
+      </Group>
+      <Alert
+        open={asking}
+        onClose={() => setAsking(false)}
+        title="Send this message?"
+        actions={
+          <>
+            <Button onClick={() => setAsking(false)}>Cancel</Button>
+            <Button variant="primary" onClick={() => setAsking(false)}>Send</Button>
+          </>
+        }
+      >
+        It goes from your own address.
+      </Alert>
+    </div>
   );
 }

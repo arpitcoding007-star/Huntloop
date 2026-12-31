@@ -148,6 +148,11 @@ export function DraftPane({ org, draft, item, canWrite, onResult, onDone }: { or
           </Button>
         </div>
       )}
+      {!canWrite && item && (
+        <div>
+          <Later org={org} itemKey={item.key} title={item.title} onDone={onDone} />
+        </div>
+      )}
       <div className="c-sm c-sec space-y-1">
         <p>
           Nothing sends until you approve it.

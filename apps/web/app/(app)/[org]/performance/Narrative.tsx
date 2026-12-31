@@ -111,7 +111,7 @@ function Sentence({ text, sources }: { text: string; sources: string[] }) {
           based on {sources.length}
         </span>
       </summary>
-      <ul className="mt-1 space-y-0.5 border-l border-line-subtle pl-3">
+      <ul className="mt-1 space-y-0.5 pl-3">
         {sources.map((s) => (
           <li key={s} className="text-caption text-fg-muted">
             {s}

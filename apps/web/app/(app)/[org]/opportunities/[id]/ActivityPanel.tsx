@@ -310,7 +310,7 @@ function LogActivityForm({
 
   return (
     <form
-      className="space-y-3 rounded-md border border-line bg-canvas p-3"
+      className="space-y-3 c-inset p-4"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {

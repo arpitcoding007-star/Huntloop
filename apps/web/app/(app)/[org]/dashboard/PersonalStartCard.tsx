@@ -12,7 +12,7 @@ import { Button } from "@huntloop/ui";
  */
 export function PersonalStartCard({ org }: { org: string }) {
   return (
-    <section aria-labelledby="personal-start-heading" className="mb-6 rounded-md border border-line bg-surface p-4">
+    <section aria-labelledby="personal-start-heading" className="mb-6 c-list p-6">
       <h2 id="personal-start-heading" className="text-body font-semibold text-fg">
         Your workspace is ready
       </h2>

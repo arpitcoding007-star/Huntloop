@@ -193,7 +193,7 @@ function Side({
     ["Contact for", side.contactFor > 0 && `${side.contactFor} ${side.contactFor === 1 ? "opportunity" : "opportunities"}`],
   ];
   return (
-    <div className="flex min-w-0 flex-col gap-4 rounded-md border border-line-subtle bg-canvas p-4" data-testid="duplicate-side">
+    <div className="flex min-w-0 flex-col gap-4 c-inset p-4" data-testid="duplicate-side">
       <p className="flex flex-wrap items-center gap-2 text-ui font-medium text-fg">
         <Link href={`/${org}/contacts/${side.id}`} className="hl-focusable rounded-sm hover:underline">
           {side.name}

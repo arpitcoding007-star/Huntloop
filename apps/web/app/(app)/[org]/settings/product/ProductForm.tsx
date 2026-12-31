@@ -151,7 +151,7 @@ export function ProductForm({
         )}
 
         {canWrite && !product && (
-          <div className="rounded-md border border-line bg-canvas p-3">
+          <div className="c-inset p-4">
             <div className="flex flex-wrap items-end gap-2">
               <Field
                 label="Draft from a website"

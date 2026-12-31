@@ -61,7 +61,7 @@ export function SetupCard({ state }: { state: OnboardingState }) {
       aria-labelledby="setup-heading"
       className="hl-band w-full max-w-[1600px] px-gutter pt-section"
     >
-      <div className="rounded-md border border-brand-border bg-brand-surface/30 p-4">
+      <div className="c-list p-6">
         <div className="flex flex-wrap items-start gap-4">
           <div className="min-w-0 flex-1 basis-56">
             <h2 id="setup-heading" className="text-body font-semibold text-fg">

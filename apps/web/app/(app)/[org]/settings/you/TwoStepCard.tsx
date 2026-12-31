@@ -134,7 +134,7 @@ export function TwoStepCard({ org, authenticators, live }: { org: string; authen
         )}
 
         {setup ? (
-          <div className="space-y-4 rounded-tile border border-line p-4">
+          <div className="space-y-4 c-inset p-4">
             <div className="flex flex-wrap items-start gap-5">
               {/* The secret, drawn by Supabase. White behind it so a dark theme
                   does not turn it into a code no camera can read. */}

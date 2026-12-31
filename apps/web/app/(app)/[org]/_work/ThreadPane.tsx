@@ -137,9 +137,10 @@ export function ThreadPane({
           </div>
         </form>
       )}
-      {canWrite && (
+      {/* Setting aside is about one's own queue, so someone who only reads may do it too. */}
+      {(canWrite || item) && (
         <div className="c-sm c-sec flex flex-wrap items-center gap-x-4 gap-y-2">
-          <p className="min-w-0 flex-1">You write it and it goes as you, within a few minutes.</p>
+          <p className="min-w-0 flex-1">{canWrite ? "You write it and it goes as you, within a few minutes." : "Your role reads conversations. A member can answer."}</p>
           {item && <Later org={org} itemKey={item.key} title={item.title} onDone={onDone} />}
         </div>
       )}
