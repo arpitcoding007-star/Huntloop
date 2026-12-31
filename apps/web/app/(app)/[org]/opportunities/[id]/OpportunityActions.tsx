@@ -212,9 +212,9 @@ function Enrol({
   const chosen = campaigns.find((c) => c.id === campaignId) ?? null;
 
   return (
-    <div>
-      <div className="flex flex-wrap items-end gap-3">
-        <Field label="Campaign" className="min-w-[240px] flex-1">
+    <div className="space-y-4">
+      <div>
+        <Field label="Campaign">
           {(field) => (
             <Select
               {...field}
@@ -233,9 +233,8 @@ function Enrol({
           )}
         </Field>
 
-        <div className="flex items-center gap-2 pb-0.5">
+        <div>
           <Button
-            size="sm"
             variant="primary"
             icon={Send}
             disabled={pending}
@@ -251,9 +250,6 @@ function Enrol({
             }
           >
             {pending ? "Adding…" : "Add"}
-          </Button>
-          <Button size="sm" variant="ghost" disabled={pending} onClick={onDone}>
-            Cancel
           </Button>
         </div>
       </div>
@@ -368,9 +364,6 @@ function Disagree({
         >
           {pending ? "Saving…" : "Record my correction"}
         </Button>
-        <Button variant="ghost" disabled={pending} onClick={onDone}>
-          Cancel
-        </Button>
       </div>
     </div>
   );
@@ -459,9 +452,6 @@ function NotAFit({
           }
         >
           {pending ? "Saving…" : "Mark not a fit"}
-        </Button>
-        <Button variant="ghost" disabled={pending} onClick={onDone}>
-          Cancel
         </Button>
       </div>
     </div>

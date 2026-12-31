@@ -17,13 +17,11 @@ export function LogTouch({
   opportunityId,
   company,
   onDone,
-  onCancel,
 }: {
   org: string;
   opportunityId: string;
   company: string;
   onDone: (res: Result) => void;
-  onCancel: () => void;
 }) {
   const [channel, setChannel] = useState("linkedin");
   const [direction, setDirection] = useState<"outbound" | "inbound">("outbound");
@@ -45,8 +43,8 @@ export function LogTouch({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <Field label="Channel" className="min-w-[120px] flex-1">
+      <div>
+        <Field label="Channel">
           {(field) => (
             <Select {...field} value={channel} onChange={(e) => setChannel(e.target.value)} disabled={pending}>
               <option value="linkedin">LinkedIn</option>
@@ -56,14 +54,13 @@ export function LogTouch({
             </Select>
           )}
         </Field>
-        <Field label="What happened" className="min-w-[120px] flex-1">
+        <Field label="What happened">
           {(field) => (
             <Select
               {...field}
               value={direction}
               onChange={(e) => setDirection(e.target.value === "inbound" ? "inbound" : "outbound")}
               disabled={pending}
-             
             >
               <option value="outbound">I reached out</option>
               <option value="inbound">They replied</option>
@@ -83,9 +80,6 @@ export function LogTouch({
       <div className="flex gap-2">
         <Button variant="primary" onClick={submit} disabled={pending}>
           {pending ? "Logging…" : "Log it"}
-        </Button>
-        <Button variant="ghost" onClick={onCancel} disabled={pending}>
-          Cancel
         </Button>
       </div>
     </div>

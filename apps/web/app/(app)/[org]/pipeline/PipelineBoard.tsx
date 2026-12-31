@@ -176,7 +176,7 @@ export function PipelineBoard({
       </div>
 
       <Modal open={asking !== null} onClose={() => setAsking(null)} title={asking ? `Why was ${asking.company} lost?` : "Why was it lost?"} size="sm">
-        {asking && <LostReason competitors={competitors} pending={false} onCommit={(why) => move(asking, "lost", why)} onSkip={() => move(asking, "lost")} onCancel={() => setAsking(null)} />}
+        {asking && <LostReason competitors={competitors} pending={false} onCommit={(why) => move(asking, "lost", why)} onSkip={() => move(asking, "lost")} />}
       </Modal>
     </>
   );

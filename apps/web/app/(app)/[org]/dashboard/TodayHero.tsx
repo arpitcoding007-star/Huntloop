@@ -102,7 +102,6 @@ export function TodayHero({ org, items, canWrite, now }: { org: string; items: N
               setLogging(false);
               setNotice(res);
             }}
-            onCancel={() => setLogging(false)}
           />
         </Modal>
       )}

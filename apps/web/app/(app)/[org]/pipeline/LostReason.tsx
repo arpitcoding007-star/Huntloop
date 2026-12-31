@@ -25,13 +25,11 @@ export function LostReason({
   pending,
   onCommit,
   onSkip,
-  onCancel,
 }: {
   competitors: CompetitorOption[];
   pending: boolean;
   onCommit: (why: { category: string | null; competitorId: string | null; reason: string }) => void;
   onSkip: () => void;
-  onCancel: () => void;
 }) {
   const [category, setCategory] = useState("no_response");
   const [competitorId, setCompetitorId] = useState("");
@@ -79,9 +77,6 @@ export function LostReason({
         </Button>
         <Button variant="ghost" disabled={pending} onClick={onSkip}>
           Skip
-        </Button>
-        <Button variant="ghost" disabled={pending} onClick={onCancel}>
-          Cancel
         </Button>
       </div>
     </div>

@@ -124,6 +124,13 @@ test.describe("opportunity", () => {
     await expect(page.getByLabel("Why", { exact: true })).toBeVisible();
     await page.getByLabel("Why", { exact: true }).selectOption("missing_capability");
     await expect(page.getByLabel(/what do they need/i)).toBeVisible();
+    // The button stands clear of the fields above it (owner, 31 Dec 2026: they touched).
+    const gap = await page.getByRole("dialog").evaluate((d) => {
+      const fields = [...d.querySelectorAll("[data-field]")].map((f) => f.getBoundingClientRect().bottom);
+      const act = [...d.querySelectorAll("button")].find((b) => b.textContent === "Mark not a fit")!;
+      return act.getBoundingClientRect().top - Math.max(...fields);
+    });
+    expect(gap).toBeGreaterThanOrEqual(16);
     // It is a sheet: cancelling leaves the deal as it was, and another opens on its own (M-17).
     await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).first().click();
     await more("I disagree with this score");

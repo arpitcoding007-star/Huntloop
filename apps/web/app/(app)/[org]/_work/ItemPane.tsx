@@ -82,7 +82,6 @@ export function ItemPane({ org, item, canWrite, canAsk, onResult, onDone }: { or
               setLogging(false);
               onResult(res);
             }}
-            onCancel={() => setLogging(false)}
           />
         </Modal>
       )}

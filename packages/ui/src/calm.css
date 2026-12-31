@@ -279,6 +279,8 @@ dialog [data-field]:first-child { border-top-left-radius: 20px; border-top-right
 dialog [data-field]:not(:has(+ [data-field])) { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
 dialog [data-sheet-body] > [data-field] + [data-field] { margin-top: -22px; }
 dialog :is([class*="space-y"], .grid) > [data-field] + [data-field] { margin-top: 0; }
+/* What follows the rows (a button, a note) stands clear of them. Parents that set a gap already do this. */
+dialog :not([data-sheet-body], .contents, .flex, .grid) > :is([data-field], .grid:has(> [data-field])) + :not([data-field], .grid:has(> [data-field])) { margin-top: 20px; }
 /* Already in a list: the list is the surface. */
 dialog .c-list [data-field] { border-radius: 0; background: none; }
 
