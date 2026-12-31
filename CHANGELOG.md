@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.31.0] – 2026-12-31
+
 ### Added
 - **Performance shows how each figure moved.** Found, contacted, replied, meetings and won each draw their own days against the period before. Choose a day to see the companies behind it.
 - **See how fast companies answer, and when.** Performance groups companies by the week you first contacted them, and shows which weekdays and hours answers arrive in your own time zone.
