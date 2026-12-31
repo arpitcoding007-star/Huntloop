@@ -545,7 +545,7 @@ export async function recordSignal(
         company_id: companyId,
         trigger_type: signal.eventType,
         event_date: signal.eventDate,
-        strength: STRENGTH[signal.confidence],
+        strength: TRIGGER_STRENGTH[signal.confidence],
         evidence_id: evidence ? String(evidence.id) : null,
       }),
       "the news about a company",
@@ -607,7 +607,7 @@ const TRIGGER_TYPES = new Set<string>([
  * and presenting it as the model's arithmetic — so this is stated as what it
  * is: how sure the extractor was that the event happened at all.
  */
-const STRENGTH: Record<string, number> = { high: 80, medium: 55, low: 30 };
+export const TRIGGER_STRENGTH: Record<string, number> = { high: 80, medium: 55, low: 30 };
 
 /** A signal becomes a trigger only when it is a stated fact, dated, and of a timed type (TRUST-003). */
 export function makesTrigger(signal: Pick<ExtractedSignal, "kind" | "eventDate" | "eventType">): boolean {

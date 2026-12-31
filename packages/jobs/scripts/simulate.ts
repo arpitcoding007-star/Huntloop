@@ -631,6 +631,40 @@ console.log("\nThe learning loop, finished: guardrails, hand-written rules, habi
   check("and says it skipped", rerun.ok, rerun);
 }
 
+console.log("\nA company's own announcements, against the real schema");
+{
+  const { setPostReaderForTests } = await import("../src/handlers/read-company-posts.ts");
+  const org = rival.orgId;
+  const announcer = (await backend.sql<{ id: string }>(`insert into companies (org_id, canonical_domain, name) values ($1, 'announcer.test', 'Announcer') returning id`, [org]))[0]!.id;
+  const at = new Date(Date.now() - 5 * 86_400_000).toISOString();
+  const post = { url: "https://announcer.test/blog/new-custody", title: "Changing our custody provider", publishedAt: at, text: "Announcer is replacing its custody provider after a security review. Announcer raised $42M in May." };
+  const known: string[][] = [];
+  setPostReaderForTests(async (_domain, o) => {
+    known.push([...(o.known ?? [])]);
+    return { posts: o.known?.has("announcer.test/blog/new-custody") ? [] : [post], opened: 1, undated: 0 };
+  });
+  const read = () => HANDLERS.read_company_posts!({ scope: new OrgScope(org), payload: { companyId: announcer }, job: { attempts: 1, max_attempts: 3 } as never, now: new Date() } as never);
+  process.env.ANTHROPIC_API_KEY = "synthetic";
+  modelAnswer = {
+    events: [
+      { eventType: "partnership", description: "Announcer is replacing its custody provider after a security review.", companyName: "Announcer", companyDomain: null, eventDate: null, kind: "fact", confidence: "high", excerpt: "Announcer is replacing its custody provider after a security review." },
+      { eventType: "funding", description: "Announcer raised $42M.", companyName: "Announcer", companyDomain: null, eventDate: "2026-05-01", kind: "fact", confidence: "high", excerpt: "Announcer raised $42M in May." },
+    ],
+  };
+  const first = await read();
+  modelAnswer = null;
+  delete process.env.ANTHROPIC_API_KEY;
+  check("both events are filed", first.ok && (first.result as { events?: number }).events === 2, first);
+  const filed = await backend.sql<{ d: string; url: string; kind: string; reliability: string }>(`select to_char(event_date at time zone 'utc', 'YYYY-MM-DD') as d, source_url as url, kind, reliability from evidence where org_id = $1 and subject_id = $2 order by event_date desc`, [org, announcer]);
+  eq("each with its own date: the announcement's, and the older event's", filed.map((f) => f.d), [at.slice(0, 10), "2026-05-01"]);
+  eq("as first-party facts citing the post", filed.map((f) => [f.kind, f.reliability, f.url]), [["fact", "first_party", post.url], ["fact", "first_party", post.url]]);
+  eq("each is a dated trigger tied to its evidence", (await backend.sql<{ n: number }>(`select count(*)::int as n from company_triggers t join evidence e on e.id = t.evidence_id where t.org_id = $1 and t.company_id = $2`, [org, announcer]))[0]!.n, 2);
+  eq("and an event the rules can read", (await backend.sql<{ t: string }>(`select event_type as t from source_events where org_id = $1 and company_id = $2 order by 1`, [org, announcer])).map((r) => r.t), ["funding", "partnership"]);
+  const second = await read();
+  eq("the next look knows the post and files nothing twice", [second.ok, known[1], (await backend.sql(`select 1 from evidence where subject_id = $1`, [announcer])).length], [true, ["announcer.test/blog/new-custody"], 2]);
+  setPostReaderForTests(null);
+}
+
 console.log("\nDeleted workspaces");
 {
   await backend.sql(`insert into organizations (name, slug, deleted_at) values ('Gone', 'gone-sim', now() - interval '90 days')`);

@@ -389,6 +389,7 @@ console.log("\nfetch_company_signals — a careers page with no job board is sug
   setBoardFetcherForTests(async (url) =>
     url === "https://acme.co/careers" ? { status: 200, body: "<h1>Join us</h1>" } : { status: 404, body: "" },
   );
+  setAdminClientForTests(client);
   const outcome = await fetchCompanySignals({ ...ctxFor(client as never), payload: { companyId: "co1" } });
   const insert = calls.find((c) => c.table === "sources" && c.verb === "insert");
   const row = (Array.isArray(insert?.payload) ? insert?.payload[0] : insert?.payload) as Record<string, unknown> | undefined;
@@ -409,6 +410,7 @@ console.log("\nfetch_company_signals — a careers page with no job board is sug
     "an address already on the list (or removed from it) is not suggested again",
     !again.calls.some((c) => c.table === "sources" && c.verb === "insert"),
   );
+  setAdminClientForTests(null);
   setBoardFetcherForTests(null);
 }
 

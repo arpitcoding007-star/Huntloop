@@ -161,7 +161,7 @@ handlers added since are listed after them.
 | `scan_source` | `schedule_scans`, *Scan now* | fetch → extract → dedupe → signals → resolve; SSRF-checked; per-scan extraction cap |
 | `discover_companies` | `schedule_discovery`, first run | Resumable, page-capped, credit-budgeted |
 | `enrich_company` | first run, `discover_companies` chain | Fills blanks only, writes sourced evidence |
-| `fetch_company_signals` | `schedule_signal_fetches` | Hiring/job-posting evidence |
+| `fetch_company_signals` | `schedule_signal_fetches` | Hiring/job-posting evidence; queues `read_company_posts` |
 | `research_company` | `discover_companies` | Opus, web fetch |
 | `research_competitor` | competitor screens | Fact-or-nothing; an unsourced strength is refused |
 | `resolve_competitor_mentions` | `scan_source` | Links what a source said to the competitor list |
@@ -190,6 +190,7 @@ already waiting. See [Research depth](../product/research-depth.md).
 | Handler | What it does |
 |---|---|
 | `enrich_person` | Finds and verifies a contact's address, from `rank_contacts` and `schedule_reveals` |
+| `read_company_posts` | Reads the announcements a company published on its own site since the last look, one Haiku call for all of them, and files each event with its date and quotation. From `fetch_company_signals` |
 | `profile_company` | Reads checkable facts from a company's own site markup (marketing stack, bookings, online sales) by pattern, no model, from `discover_companies` |
 | `check_mailbox_domain` | Reads a sending domain's MX, SPF, DKIM and DMARC records; a failing domain blocks cold sends. From `schedule_syncs` |
 | `sync_hubspot` | Pushes one opportunity to HubSpot (company, contact, deal and its Huntloop fields), from a push a person asked for, one at a time or as a selection |

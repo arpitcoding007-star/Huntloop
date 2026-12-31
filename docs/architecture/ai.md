@@ -50,7 +50,7 @@ and paying for it.
 | `qualify_opportunity` | Opus 5.5 | high | Decides where money goes, and must be willing to return `IGNORE` |
 | `analyze_performance` | Opus 5.5 | high | Drives rule proposals |
 | `recommend_sources` | Opus 5.5 | medium | |
-| `explain_why_now` | Opus 5.5 | medium | |
+| `explain_why_now` | Sonnet 5.5 | medium | Asked only when a dated fact from the last 120 days is on file; otherwise, and whenever the call fails, rules answer |
 | `personalize_message` | Opus 5.5 | medium | The customer-visible artifact. A bad opener burns the prospect permanently |
 | `sales_agent` | Opus 5.5 | medium | |
 | `map_business` | Sonnet 5.5 | medium | Works out the customer's own business (how it works, who it serves, what sets it apart) and lists everything it sells, from pages Huntloop has read. Names, numbers, prices, links and copied sentences are checked by code |

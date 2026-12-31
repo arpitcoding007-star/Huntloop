@@ -28,7 +28,8 @@ import { definePrompt } from "../prompt.ts";
 import type { LLMTask } from "../task.ts";
 import { UNTRUSTED_CONTENT_RULE, wrapUntrusted } from "../untrusted.ts";
 import type { IcpSummary } from "./recommend-sources.ts";
-import type { Priority, QualificationEvidence } from "./qualify-opportunity.ts";
+import type { DatedEvidence } from "../why-now-rules.ts";
+import type { Priority } from "./qualify-opportunity.ts";
 
 /**
  * How soon this matters.
@@ -57,7 +58,9 @@ export interface WhyNowInput {
   icp: IcpSummary;
   priority: Priority;
   /** What qualification established. The only material this task may use. */
-  evidence: QualificationEvidence[];
+  evidence: DatedEvidence[];
+  /** The day the question is asked, YYYY-MM-DD. Without it nothing can be called recent. */
+  today?: string;
 }
 
 /**
@@ -115,6 +118,15 @@ These are **not** reasons to contact someone now:
 A reason to contact now is a specific, dated-or-datable thing that changed, and
 that makes the problem this product solves more pressing than it was before.
 
+Judge the date against today's, which you are given. A change more than about
+four months old is not a reason to write today. A plan with a date still to come
+counts from when it was announced.
+
+The buying triggers are examples of what the seller watches for, not the whole
+list. A change that matches none of them is still a reason when it bears
+directly on what they sell; one that matches the words of a trigger but not its
+meaning is not. Name a trigger only when the change is that trigger.
+
 ## Grounding
 
 If you give a reason, list the exact claims it rests on, copied from the
@@ -139,7 +151,9 @@ date ("closed its Series A in March 2026"). When it does not, say what
 happened without placing it in time.
 
 When there is no reason, say what would create one — the thing to watch for —
-so the answer is useful rather than merely negative.
+so the answer is useful rather than merely negative. Then hasReason is false,
+urgency and confidence are null, and basedOn is empty: there is nothing to be
+sure of, and nothing for it to rest on.
 `,
 );
 
@@ -200,6 +214,7 @@ export const explainWhyNow: LLMTask<WhyNowInput, WhyNow> = {
     return [
       `Company: ${input.companyName} (${input.canonicalDomain})`,
       `Qualification verdict: ${input.priority}`,
+      ...(input.today ? [`Today: ${input.today}`] : []),
       "",
       wrapUntrusted("ideal customer profile", profile),
       "",
@@ -271,26 +286,12 @@ export const explainWhyNow: LLMTask<WhyNowInput, WhyNow> = {
         );
       }
     } else {
-      // The mirror of §7's rule that an unknown carries no confidence: "there
-      // is no reason" is not a claim that can be more or less urgent, and a
-      // horizon attached to it would render as though there were one.
-      if (urgency) {
-        throw new Error(
-          "explain_why_now: no reason was found, but a horizon was given. " +
-            "Nothing cannot be urgent.",
-        );
-      }
-      if (basedOn.length) {
-        throw new Error(
-          "explain_why_now: no reason was found, but evidence was cited for it.",
-        );
-      }
-      if (confidence) {
-        throw new Error(
-          "explain_why_now: no reason was found, so there is nothing to be " +
-            "confident about (§16).",
-        );
-      }
+      // "No reason" is the whole answer. A model that says no and still fills in
+      // a horizon, a confidence or the claims it weighed has answered the
+      // question; refusing the run threw away the most common honest answer
+      // (154 of 220 in the 100-company test). What it left there is dropped,
+      // so nothing can render as urgent.
+      return { hasReason, reason, urgency: null, confidence: null, basedOn: [] };
     }
 
     // Re-checked here as well as in the schema. The schema stops the model

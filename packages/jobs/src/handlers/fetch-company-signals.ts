@@ -30,11 +30,18 @@ import { OrgScope } from "../scope.ts";
 import { atsApiUrl, careersPages, findAtsBoards, parseAtsPostings, type AtsBoard } from "../ats.ts";
 import { fetchPage } from "../fetch.ts";
 import { refusesExchange } from "../firewall.ts";
+import { enqueue } from "../queue.ts";
 import type { JobContext, JobOutcome } from "../registry.ts";
 
 export interface FetchCompanySignalsPayload {
   companyId: string;
 }
+
+/**
+ * A check stamped before this read job boards only, so the company's posts were
+ * never looked at and the next look covers the full first window.
+ */
+const POSTS_READ_FROM = "2027-01-02";
 
 export async function fetchCompanySignals(ctx: JobContext): Promise<JobOutcome> {
   const { scope, payload } = ctx;
@@ -44,7 +51,7 @@ export async function fetchCompanySignals(ctx: JobContext): Promise<JobOutcome> 
   }
 
   const { data: company, error } = await scope
-    .select("companies", "id, origin, canonical_domain, name")
+    .select("companies", "id, origin, canonical_domain, name, last_signal_checked_at")
     .eq("id", companyId)
     .is("deleted_at", null)
     .maybeSingle();
@@ -55,6 +62,18 @@ export async function fetchCompanySignals(ctx: JobContext): Promise<JobOutcome> 
   /* Exchange firewall (0066): refused before a vendor, a model or the company's own site is read. */
   const refused = refusesExchange("fetch_company_signals", company, "company");
   if (refused) return refused;
+
+  /* What the company announced itself, since the last look. Its own job: see
+     there. `since` is read here, before this run stamps the check. */
+  if (company.canonical_domain) {
+    const last = String(company.last_signal_checked_at ?? "");
+    await enqueue({
+      orgId: scope.orgId,
+      name: "read_company_posts",
+      payload: { companyId, since: last && last >= POSTS_READ_FROM ? last : null },
+      idempotencyKey: `posts:${companyId}:${ctx.now.toISOString().slice(0, 10)}`,
+    });
+  }
 
   /* P2-5: the company's own job board first. Free, needs no provider key,
      and cites the board itself. Apollo below still runs when an id exists. */

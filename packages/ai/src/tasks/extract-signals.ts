@@ -250,6 +250,9 @@ export const extractSignals: LLMTask<SignalDocument, ExtractedSignal[]> = {
 
     const haystack = normalizeForMatch(`${doc.title ?? ""} ${doc.text}`);
     const signals: ExtractedSignal[] = [];
+    /* Events whose quotation is not on the page. Dropped one by one: failing
+       the run for one of them threw away every sound event beside it. */
+    const unquoted: string[] = [];
 
     for (const item of raw as Record<string, unknown>[]) {
       const eventType = item.eventType;
@@ -279,11 +282,8 @@ export const extractSignals: LLMTask<SignalDocument, ExtractedSignal[]> = {
          boundary legitimately differs in its interior whitespace. */
       const needle = normalizeForMatch(excerpt).slice(0, 120);
       if (needle.length >= 24 && !haystack.includes(needle)) {
-        throw new Error(
-          `extract_signals: the excerpt for "${description}" is not in the ` +
-            `document. An invented quotation is indistinguishable from a real ` +
-            `one once it reaches the evidence list.`,
-        );
+        unquoted.push(description);
+        continue;
       }
 
       const kind = item.kind;
@@ -322,6 +322,15 @@ export const extractSignals: LLMTask<SignalDocument, ExtractedSignal[]> = {
         confidence: confidence as Confidence,
         excerpt,
       });
+    }
+
+    /* When none of them can be found the answer is not about this document. */
+    if (unquoted.length && !signals.length) {
+      throw new Error(
+        `extract_signals: the excerpt for "${unquoted[0]}" is not in the ` +
+          `document. An invented quotation is indistinguishable from a real ` +
+          `one once it reaches the evidence list.`,
+      );
     }
 
     return signals;

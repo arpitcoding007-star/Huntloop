@@ -7,9 +7,6 @@ import {
   blindOrder,
   Budget,
   csvCell,
-  dateInText,
-  isPostListing,
-  isPostUrl,
   margin,
   measure,
   newestCitedDate,
@@ -17,16 +14,14 @@ import {
   parseCompanies,
   parseCsv,
   pool,
-  publishedDate,
   SHEET_HEADER,
   sheetRows,
-  sitemapPosts,
-  takeTurns,
   withinWindow,
   worthRetrying,
   type Evidence,
   type Judged,
 } from "./reason-test.ts";
+import { dateInText, isPostListing, isPostUrl, publishedDate, sitemapPosts, takeTurns } from "../packages/jobs/src/web/posts.ts";
 
 test("companies: header, comments, duplicates and URLs", () => {
   const list = parseCompanies("domain,seller\n# a note\nhttps://www.Acme.com/about,alpha\nacme.com,beta\nglobex.io\nnot-a-domain\n");
@@ -157,7 +152,7 @@ test("a post's date: structured data, then tags, then the words by its title", (
 
 test("a sitemap offers only recent posts, newest first", () => {
   const xml = "<urlset><url><loc>https://a.com/blog/older-post</loc><lastmod>2026-12-03</lastmod></url><url><loc>https://a.com/blog/newer-post</loc><lastmod>2026-12-10</lastmod></url><url><loc>https://a.com/blog/stale-post</loc><lastmod>2026-01-10</lastmod></url><url><loc>https://a.com/pricing</loc><lastmod>2026-12-10</lastmod></url><url><loc>https://a.com/blog/undated-post</loc></url></urlset>";
-  assert.deepEqual(sitemapPosts(xml, new Date("2026-12-17T00:00:00Z")), ["https://a.com/blog/newer-post", "https://a.com/blog/older-post"]);
+  assert.deepEqual(sitemapPosts(xml, new Date("2026-11-17T00:00:00Z"), new Date("2026-12-17T00:00:00Z")), ["https://a.com/blog/newer-post", "https://a.com/blog/older-post"]);
 });
 
 test("sources of posts take turns, so one long list can't crowd out the newest", () => {

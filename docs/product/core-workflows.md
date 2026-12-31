@@ -111,6 +111,7 @@ flowchart TD
 
 | Signal type | Source | Status |
 |---|---|---|
+| Announcements on the company's own site | `read_company_posts`, asked for by `fetch_company_signals` | Built, cron-gated |
 | Hiring / job postings | `fetch_company_signals` via the `company.signals` capability | Built, cron-gated |
 | Source-derived triggers | `scan_source` then `extract_signals` | Built, cron-gated |
 | Funding | `company.enrich` funding fields | Built |
@@ -120,7 +121,7 @@ flowchart TD
 | Website visitor ID | – | Not modelled (GDPR review first) |
 
 Signals land as `company_triggers` rows with timestamps, and as `evidence`.
-Freshness decays, and `explain_why_now` (Opus) turns the recent ones into the
+Freshness decays, and `explain_why_now` (Sonnet) turns the recent ones into the
 sentence a seller reads.
 
 `schedule_signal_fetches` runs on its own **48-hour** staleness cadence rather

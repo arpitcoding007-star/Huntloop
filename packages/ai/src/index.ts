@@ -224,6 +224,8 @@ export {
 export {
   eventDateOf,
   matchedTrigger,
+  recentClaims,
+  restsOnRecentClaim,
   whyNowFromEvidence,
   type DatedEvidence,
   type WhyNowRulesInput,

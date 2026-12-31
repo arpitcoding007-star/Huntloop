@@ -62,8 +62,8 @@ import { atsApiUrl, careersPages, findAtsBoards, parseAtsPostings } from "../pac
 import { fetchPage } from "../packages/jobs/src/fetch.ts";
 import { boardBelongsTo } from "../packages/jobs/src/handlers/fetch-company-signals.ts";
 import { RESEARCH_SITE_KINDS } from "../packages/jobs/src/handlers/research-company.ts";
-import { extractDocument, politeFetch, readPage } from "../packages/jobs/src/web/read.ts";
-import { linksOf, readSite, sameSite } from "../packages/jobs/src/web/site.ts";
+import { dateInText, readRecentPosts, urlKey } from "../packages/jobs/src/web/posts.ts";
+import { readSite } from "../packages/jobs/src/web/site.ts";
 import { exaAdapter } from "../packages/providers/src/adapters/exa.ts";
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -276,170 +276,24 @@ async function newsEvidence(domain: string, now: Date): Promise<{ observed: Obse
   }
 }
 
-/* A company's own posts. The site reader keeps one page per kind, so it sees
-   the blog's front page but not the posts on it, nor when they were published. */
-
-const POST_SECTION = /^(?:blog|news|press|newsroom|insights|resources?|updates|announcements?|articles?|posts?|newsposts?|press-releases?|media|stories)$/i;
-const NOT_A_POST = /^(?:author|authors|category|categories|tag|tags|topic|topics|page|feed|search|archive)$/i;
-const MAX_POSTS_OPENED = 16;
-const MAX_POSTS_KEPT = 8;
-/* The opening of a post carries its news, and the text sent to the model is capped. */
-const MAX_POST_CHARS = 2_500;
-
-const segmentsOf = (url: string): string[] => {
-  try {
-    return new URL(url).pathname.split("/").filter(Boolean);
-  } catch {
-    return [];
-  }
-};
-
-/** A single post: inside a news section, with a title-like last segment. */
-export function isPostUrl(url: string): boolean {
-  const segments = segmentsOf(url);
-  const last = segments.at(-1) ?? "";
-  const section = segments.findIndex((s) => POST_SECTION.test(s));
-  if (section < 0 || section === segments.length - 1) return false;
-  return !segments.some((s) => NOT_A_POST.test(s)) && !POST_SECTION.test(last) && last.length >= 8;
-}
-
-/** The front page of a news section: /blog, /en/news, /resource/news. */
-export const isPostListing = (url: string): boolean => {
-  const segments = segmentsOf(url);
-  return segments.length > 0 && segments.length <= 3 && POST_SECTION.test(segments.at(-1)!);
-};
-
-const MONTH_SHORT = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-
-/** The first full date written in a text, as YYYY-MM-DD. Month-only and day/month-ambiguous dates don't count. */
-export function dateInText(text: string): string | null {
-  const month = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
-  const found: { at: number; y: number; m: number; d: number }[] = [];
-  const iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/.exec(text);
-  if (iso) found.push({ at: iso.index, y: +iso[1]!, m: +iso[2]!, d: +iso[3]! });
-  const md = new RegExp(`\\b${month}\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20\\d{2})\\b`, "i").exec(text);
-  if (md) found.push({ at: md.index, y: +md[3]!, m: MONTH_SHORT.indexOf(md[1]!.toLowerCase()) + 1, d: +md[2]! });
-  const dm = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+${month},?\\s+(20\\d{2})\\b`, "i").exec(text);
-  if (dm) found.push({ at: dm.index, y: +dm[3]!, m: MONTH_SHORT.indexOf(dm[2]!.toLowerCase()) + 1, d: +dm[1]! });
-  for (const f of found.sort((a, b) => a.at - b.at)) {
-    const date = new Date(Date.UTC(f.y, f.m - 1, f.d));
-    if (date.getUTCMonth() === f.m - 1 && date.getUTCDate() === f.d) return date.toISOString().slice(0, 10);
-  }
-  return null;
-}
-
-/** When a post says it was published: its structured data, then its tags, then the date by its title. */
-export function publishedDate(page: { html: string | null; publishedAt: string | null; markdown: string }): string | null {
-  const data = /"datePublished"\s*:\s*"([^"]+)"/i.exec(page.html ?? "")?.[1];
-  if (data && !Number.isNaN(Date.parse(data))) return new Date(data).toISOString();
-  return page.publishedAt ?? dateInText(page.markdown.slice(0, 1_500));
-}
-
-/** Posts a sitemap says changed in the window, newest first. Only a hint of what to open: the post gives its own date. */
-export function sitemapPosts(xml: string, now: Date): string[] {
-  return [...xml.matchAll(/<url>([\s\S]*?)<\/url>/gi)]
-    .map((m) => ({
-      url: /<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)/i.exec(m[1]!)?.[1]?.replace(/&amp;/g, "&") ?? "",
-      changed: /<lastmod>\s*([^<\s]+)/i.exec(m[1]!)?.[1] ?? "",
-    }))
-    .filter((e) => isPostUrl(e.url) && withinWindow(e.changed, now))
-    .sort((a, b) => Date.parse(b.changed) - Date.parse(a.changed))
-    .map((e) => e.url);
-}
-
-/**
- * One from each list in turn, without repeats. No single source of posts can use
- * up the reads: a homepage links old favourites, and a sitemap can call every
- * page changed. Translations come after everything else.
- */
-export function takeTurns(lists: string[][], limit: number): string[] {
-  const out = new Map<string, string>();
-  const longest = Math.max(0, ...lists.map((l) => l.length));
-  for (let i = 0; i < longest; i++) for (const list of lists) if (list[i] && !out.has(urlKey(list[i]!))) out.set(urlKey(list[i]!), list[i]!);
-  const translated = (url: string) => /^(?!en)[a-z]{2}(?:-[a-z]{2})?$/i.test(segmentsOf(url)[0] ?? "");
-  const all = [...out.values()];
-  return [...all.filter((u) => !translated(u)), ...all.filter(translated)].slice(0, limit);
-}
-
-const urlKey = (url: string) => url.trim().toLowerCase().replace(/^https?:\/\/(?:www\.)?/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
-
-async function recentSitemapPosts(domain: string, now: Date): Promise<string[]> {
-  const read = async (url: string) => {
-    try {
-      return (await politeFetch(url, { maxBytes: 5 * 1024 * 1024, accept: "application/xml, text/xml, */*;q=0.5" })).body;
-    } catch {
-      return "";
-    }
-  };
-  const root = await read(`https://${domain}/sitemap.xml`);
-  if (!/<sitemapindex[\s>]/i.test(root.slice(0, 2_000))) return sitemapPosts(root, now);
-  const children = [...root.matchAll(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)/gi)]
-    .map((m) => m[1]!.replace(/&amp;/g, "&"))
-    .filter((u) => sameSite(normalizeDomain(u), domain) && /post|news|blog|press|announce|article|resource/i.test(u));
-  const out: string[] = [];
-  for (const child of children.slice(0, 4)) out.push(...sitemapPosts(await read(child), now));
-  return out;
-}
-
 async function postEvidence(domain: string, sitePages: ResearchPage[], now: Date): Promise<{ observed: ObservedEvidence[]; pages: ResearchPage[]; note: string }> {
   if (!sitePages.length) return { observed: [], pages: [], note: "posts: site not read" };
-  const queue = ["blog", "home"].flatMap((kind) => sitePages.filter((p) => p.kind === kind).map((p) => p.url));
-  const listings = new Set<string>();
-  const linked: string[][] = [];
-  const feeds = new Set<string>();
-  for (let i = 0; i < queue.length && listings.size < 5; i++) {
-    const url = queue[i]!;
-    if (listings.has(urlKey(url))) continue;
-    listings.add(urlKey(url));
-    try {
-      const page = await politeFetch(url, { maxBytes: 2 * 1024 * 1024 });
-      for (const feed of (await extractDocument(page)).discoveredFeeds) if (!/comments/i.test(feed)) feeds.add(feed);
-      const links = linksOf(page.body, page.url, domain);
-      linked.push(links.filter(isPostUrl));
-      queue.push(...links.filter(isPostListing));
-    } catch {
-      continue;
-    }
-  }
-
-  const fed: string[] = [];
-  for (const feed of [...feeds].slice(0, 2)) {
-    try {
-      const { documents } = await extractDocument(await politeFetch(feed, { maxBytes: 2 * 1024 * 1024 }));
-      for (const d of documents) if (withinWindow(d.publishedAt, now) && sameSite(normalizeDomain(d.url), domain)) fed.push(d.url);
-    } catch {
-      continue;
-    }
-  }
-
-  const kept: { url: string; title: string; markdown: string; date: string }[] = [];
-  let undated = 0;
-  const open = takeTurns([fed, ...linked, await recentSitemapPosts(domain, now)], MAX_POSTS_OPENED);
-  for (const url of open) {
-    try {
-      const page = await readPage(url);
-      const date = publishedDate(page);
-      if (!date) undated++;
-      if (!withinWindow(date, now) || !page.title || !page.markdown.trim()) continue;
-      if (kept.some((k) => urlKey(k.url) === urlKey(page.url) || k.title === page.title!.trim())) continue;
-      kept.push({ url: page.url, title: page.title.trim(), markdown: page.markdown.trim().slice(0, MAX_POST_CHARS), date: date! });
-    } catch {
-      continue;
-    }
-  }
-  kept.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
-  const newest = kept.slice(0, MAX_POSTS_KEPT);
+  const { posts, opened, undated } = await readRecentPosts(domain, {
+    since: new Date(now.getTime() - WINDOW_DAYS * DAY_MS),
+    now,
+    startAt: ["blog", "home"].flatMap((kind) => sitePages.filter((p) => p.kind === kind).map((p) => p.url)),
+  });
   return {
-    observed: newest.map((p) => ({
+    observed: posts.map((p) => ({
       claim: `The company published "${p.title}" on its own site`,
       kind: "fact",
       confidence: "high",
       sourceUrl: p.url,
       excerpt: p.title,
-      eventDate: p.date,
+      eventDate: p.publishedAt,
     })),
-    pages: newest.map((p) => ({ url: p.url, kind: "news", title: p.title, markdown: p.markdown })),
-    note: `posts: ${open.length} opened, ${kept.length} from the last ${WINDOW_DAYS} days${undated ? `, ${undated} with no date` : ""}`,
+    pages: posts.map((p) => ({ url: p.url, kind: "news", title: p.title, markdown: p.text })),
+    note: `posts: ${opened} opened, ${posts.length} from the last ${WINDOW_DAYS} days${undated ? `, ${undated} with no date` : ""}`,
   };
 }
 

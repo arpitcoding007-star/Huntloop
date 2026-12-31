@@ -86,6 +86,8 @@ export type JobName =
   /* FLOW-002: a hot verdict whose newest trigger is past the window becomes warm. */
   | "age_priorities"
   | "fetch_company_signals"
+  /* What a company announced on its own site, asked for by the job above. */
+  | "read_company_posts"
   /* CRM sync: push an opportunity to HubSpot and record what came back. */
   | "sync_hubspot"
   /* CRM-104: HubSpot stages read back daily for every pushed deal. */

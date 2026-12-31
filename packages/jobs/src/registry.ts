@@ -85,6 +85,7 @@ import { sendExchangeNotifications } from "./handlers/send-exchange-notification
 import { schedulePreferences } from "./handlers/schedule-preferences.ts";
 import { learnPreferencesJob } from "./handlers/learn-preferences.ts";
 import { checkMailboxDomain } from "./handlers/check-mailbox-domain.ts";
+import { readCompanyPosts } from "./handlers/read-company-posts.ts";
 import { profileCompany } from "./handlers/profile-company.ts";
 import { evaluateExperiments } from "./experiments.ts";
 import { checkScoreDrift } from "./score-drift.ts";
@@ -122,6 +123,7 @@ export const HANDLERS: Record<JobName, JobHandler> = {
   schedule_site_refresh: scheduleSiteRefresh,
   age_priorities: agePriorities,
   fetch_company_signals: fetchCompanySignals,
+  read_company_posts: readCompanyPosts,
   sync_hubspot: syncHubspot,
   schedule_crm_readback: scheduleCrmReadback,
   read_hubspot_stages: readHubspotStages,

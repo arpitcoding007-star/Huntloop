@@ -7,7 +7,7 @@
 import { categoryOf, directionOf, parseIntake, summaryOf } from "../src/intake-parse.ts";
 import { recommendFromCatalog, SOURCE_CATALOG } from "../src/source-catalog.ts";
 import { icpElements, MAX_RECOMMENDATIONS, SOURCE_KINDS } from "../src/tasks/recommend-sources.ts";
-import { whyNowFromEvidence, eventDateOf, matchedTrigger, type WhyNowRulesInput } from "../src/why-now-rules.ts";
+import { whyNowFromEvidence, eventDateOf, matchedTrigger, recentClaims, restsOnRecentClaim, type WhyNowRulesInput } from "../src/why-now-rules.ts";
 
 let failures = 0;
 let count = 0;
@@ -45,6 +45,8 @@ check("an ISO date in the claim", eventDateOf(fact("Announced on 2026-11-02 a se
 check("a day and month in the claim", eventDateOf(fact("On 14 March 2026 it opened a Berlin office"))?.label === "14 March 2026");
 check("a US-style date in the claim", eventDateOf(fact("Announced March 14, 2026"))?.precise === true);
 check("a month only is dated to its first day", eventDateOf(fact("Closed a Series A in March 2026"))?.date.toISOString().startsWith("2026-03-01") === true);
+check("a short month in the claim", eventDateOf(fact("Bought a rival, in a post dated Nov 4, 2026"))?.label === "4 November 2026");
+check("short months the other way round, with a full stop", eventDateOf(fact("Opened in Lisbon on 9 Sept. 2026"))?.label === "9 September 2026");
 check("no date, no dating", eventDateOf(fact("Builds trading software")) === null);
 check("an impossible ISO date is ignored", eventDateOf(fact("Ref 2026-13-45 internal")) === null);
 
@@ -53,7 +55,42 @@ check("names a tracked trigger", matchedTrigger("The exchange is launching a sel
 check("matches word stems", matchedTrigger("Posted a role: hardware product management lead", icp.triggers) === "Hiring a hardware product manager");
 check("one shared word is not a match", matchedTrigger("Opened a programme for interns", icp.triggers) === null);
 
+{
+  /* Shared words, different events. */
+  const chain = ["Launching a stablecoin or tokenised asset", "Expanding to another blockchain", "Won a licence or regulatory approval", "Raised a funding round", "Hiring for blockchain infrastructure, custody, settlement or compliance", "New bank or payments partnership"];
+  check("a custody deal is not a stablecoin launch", matchedTrigger("The sub-custody announcement covers stablecoin reserves and tokenised assets, dated December 7, 2026", chain) === null);
+  check("a stablecoin launch is one", matchedTrigger("Launched a euro stablecoin for business payments", chain) === "Launching a stablecoin or tokenised asset");
+  check("a trigger that is only a kind needs no shared word", matchedTrigger("Closed a $42M strategic round, raising its total to $60M", chain) === "Raised a funding round");
+  check("a licence granted", matchedTrigger("Was granted a BitLicense in New York", chain) === "Won a licence or regulatory approval");
+  check("a compliance hire is hiring, not an approval", matchedTrigger("Posted a job for a Compliance Manager in Singapore", chain) === "Hiring for blockchain infrastructure, custody, settlement or compliance");
+  check("a compliance officer is not a licence", matchedTrigger("Dana Lee joined as Chief Compliance Officer", chain) === null);
+  check("nor is keeping up with regulators", matchedTrigger("Is accelerating its migration to align with clients, peers and regulators", chain) === null);
+  check("a name with 'asset' in it is not a tokenised asset", matchedTrigger("Introduced the Asset Transfer Hub for moving funds between chains", chain) === null);
+  check("a payments partnership", matchedTrigger("Partnered with Globex on stablecoin payments in Europe", chain) === "New bank or payments partnership");
+}
+
+section("why now: what may be asked of a model");
+{
+  const recent = fact("Replaced its custody provider", "2026-12-01T00:00:00Z");
+  const old = fact("Replaced its bank", "2026-05-01T00:00:00Z");
+  const undated = fact("Builds trading software");
+  const plan = fact("Will change custody provider", "2027-06-01T00:00:00Z");
+  const unknown = { ...recent, claim: "Whether it changed bank", kind: "unknown" as const };
+  check("only established claims dated inside the window", JSON.stringify(recentClaims([old, undated, plan, unknown, recent], NOW).map((e) => e.claim)) === JSON.stringify([recent.claim]));
+  const says = (basedOn: string[]) => ({ hasReason: true, reason: "r", urgency: "this_month" as const, confidence: "medium" as const, basedOn });
+  check("a reason citing a recent claim stands", restsOnRecentClaim(says([undated.claim, recent.claim]), [old, undated, recent], NOW));
+  check("one resting on fit and old news does not", !restsOnRecentClaim(says([undated.claim, old.claim]), [old, undated, recent], NOW));
+}
+
 section("why now: the answers");
+{
+  const r = whyNowFromEvidence(base([fact("Raised a $20M round, announced December 1, 2026", "2026-12-01T00:00:00Z")]), NOW);
+  check("a claim that gives its date is not dated twice", !r.reason.includes("("), r.reason);
+  const said = whyNowFromEvidence(base([fact("Is finalising its plan to move to post-quantum signing", "2026-12-01T00:00:00Z")]), NOW);
+  check("a fact filed with its event date is a change, whatever its words", said.hasReason, said);
+  check("a job posting nobody tracks is not", !whyNowFromEvidence(base([fact("Posted a job (Office Manager) on its own lever job board.", "2026-12-01T00:00:00Z")]), NOW).hasReason);
+  check("an event outside the tracked triggers is not oversold", r.reason.includes("not one of the buying triggers you track"), r.reason);
+}
 {
   const r = whyNowFromEvidence(base([fact("Announced a self-custody programme launching in Q1", "2026-12-03T00:00:00Z")]), NOW);
   check("a fresh tracked trigger is a reason", r.hasReason, r);

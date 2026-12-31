@@ -30,6 +30,7 @@ for (const subject of [
   "compliance",
   "competitors",
   "company-research",
+  "company-posts",
   "hubspot",
   "enrollments",
   "digests",

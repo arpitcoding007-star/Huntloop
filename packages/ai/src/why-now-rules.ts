@@ -1,6 +1,12 @@
 /**
  * "Why now", worked out by rules instead of a model (plan P1-3).
  *
+ * The rules decide whether there is anything recent to reason about
+ * (`recentClaims`), check that a model's reason rests on it
+ * (`restsOnRecentClaim`), and answer alone when no model can. They match words,
+ * so they can say that something changed but not always why it matters: that is
+ * the model's half (`apps/web/lib/ai/why-now.ts`).
+ *
  * `explain_why_now` asked Opus one narrow question: did something specific,
  * dated and relevant change? Every part of that question is checkable without
  * a model. A claim either carries a date or it does not; a date is either
@@ -10,7 +16,8 @@
  *
  * The rules keep everything the model task enforced:
  *
- *   · "No reason today" is the default. A reason needs a trigger-like claim
+ *   · "No reason today" is the default. A reason needs a fact filed with the
+ *     date it happened, or a trigger-like claim
  *     (one naming a tracked trigger, or a change word such as raised, hired,
  *     launched) with a date inside the last 120 days.
  *   · Unknowns never count. They record what was not established.
@@ -58,6 +65,10 @@ const STOP = new Set([
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 const MONTH_NAMES = MONTHS.map((m) => m[0]!.toUpperCase() + m.slice(1));
 
+/** A month in full or cut short: "November", "Nov", "Nov.", "Sept". */
+const MONTH = MONTHS.map((m) => (m === "may" ? m : `${m}|${m.slice(0, 3)}${m === "september" ? "t?" : ""}\\.?`)).join("|");
+const monthIndex = (written: string) => MONTHS.findIndex((m) => m.slice(0, 3) === written.slice(0, 3).toLowerCase());
+
 interface Dated {
   date: Date;
   /** "14 March 2026" when the day is known, "March 2026" when only the month is. */
@@ -91,36 +102,94 @@ export function eventDateOf(e: DatedEvidence): Dated | null {
     const d = new Date(Date.UTC(+iso[1]!, +iso[2]! - 1, +iso[3]!));
     if (!Number.isNaN(d.getTime()) && d.getUTCMonth() === +iso[2]! - 1) return { date: d, label: labelOf(d, true), precise: true };
   }
-  const dayMonth = text.match(new RegExp(`\\b(\\d{1,2}) (${MONTHS.join("|")}) (20\\d{2})\\b`, "i"));
+  const dayMonth = text.match(new RegExp(`\\b(\\d{1,2}) (${MONTH}),? (20\\d{2})\\b`, "i"));
   if (dayMonth) {
-    const d = new Date(Date.UTC(+dayMonth[3]!, MONTHS.indexOf(dayMonth[2]!.toLowerCase()), +dayMonth[1]!));
+    const d = new Date(Date.UTC(+dayMonth[3]!, monthIndex(dayMonth[2]!), +dayMonth[1]!));
     return { date: d, label: labelOf(d, true), precise: true };
   }
-  const monthDay = text.match(new RegExp(`\\b(${MONTHS.join("|")}) (\\d{1,2}),? (20\\d{2})\\b`, "i"));
+  const monthDay = text.match(new RegExp(`\\b(${MONTH}) (\\d{1,2}),? (20\\d{2})\\b`, "i"));
   if (monthDay) {
-    const d = new Date(Date.UTC(+monthDay[3]!, MONTHS.indexOf(monthDay[1]!.toLowerCase()), +monthDay[2]!));
+    const d = new Date(Date.UTC(+monthDay[3]!, monthIndex(monthDay[1]!), +monthDay[2]!));
     return { date: d, label: labelOf(d, true), precise: true };
   }
-  const monthYear = text.match(new RegExp(`\\b(${MONTHS.join("|")}) (20\\d{2})\\b`, "i"));
+  const monthYear = text.match(new RegExp(`\\b(${MONTH}) (20\\d{2})\\b`, "i"));
   if (monthYear) {
     // Month only: the first of the month, so age is never understated.
-    const d = new Date(Date.UTC(+monthYear[2]!, MONTHS.indexOf(monthYear[1]!.toLowerCase()), 1));
+    const d = new Date(Date.UTC(+monthYear[2]!, monthIndex(monthYear[1]!), 1));
     return { date: d, label: labelOf(d, false), precise: false };
   }
   return null;
 }
 
-/** The tracked trigger a claim names, when it names one: most shared significant words wins, two at least (or one for a one-word trigger). */
+/**
+ * What kind of thing happened, by the words that say so. A trigger and a claim
+ * are about the same thing only when they share a kind: "Launching a
+ * stablecoin" and "announced custody of its stablecoin reserves" share words
+ * and nothing else.
+ */
+const KINDS: Record<string, RegExp> = {
+  funding: /\b(rais(?:e|es|ed|ing)|fund(?:ing|ed)|series [a-f]|seed round|investment round)\b/,
+  hiring: /\b(hir(?:e|es|ed|ing)|recruit\w*|vacanc\w*|job|jobs|posted a role|open role|headcount)\b/,
+  leadership: /\b(appoint\w*|joins|joined as|new (?:ceo|cto|cfo|coo|ciso|vp|head|chief)|named|chief \w+ officer)\b/,
+  launch: /\b(launch\w*|unveil\w*|introduc\w*|releas\w*|roll(?:s|ed|ing)? out|rollout|goes live|went live|now live|deploy\w*|issu(?:e|es|ed|ing))\b/,
+  expansion: /\b(expan\w*|open(?:s|ed|ing)?|enter(?:s|ed|ing)?|extend\w*)\b/,
+  partnership: /\b(partner\w*|collaborat\w*|alliance|teams? up|signed an? (?:mou|agreement))\b/,
+  acquisition: /\b(acqui\w*|merg(?:e|es|ed|er|ing)|bought)\b/,
+  regulatory: /\b(\w*licen[cs]\w*|approv\w*|authori[sz]\w*|certif\w*|accredit\w*)\b/,
+  incident: /\b(breach\w*|incident|outage|hack\w*|exploit\w*|vulnerabilit\w*)\b/,
+  replacing: /\b(replac\w*|migrat\w*|switch\w*|chang(?:e|es|ed|ing) of|moving (?:to|from))\b/,
+  layoffs: /\b(layoffs?|laid off|cut(?:s|ting)? (?:staff|jobs)|redundanc\w*)\b/,
+};
+const kindsIn = (text: string): Set<string> => new Set(Object.keys(KINDS).filter((k) => KINDS[k]!.test(norm(text))));
+
+/** A trigger's kinds. In "Hiring for compliance" the hiring is what happens and compliance is what for. */
+function triggerKinds(trigger: string): Set<string> {
+  const kinds = kindsIn(trigger);
+  return kinds.has("hiring") ? new Set(["hiring"]) : kinds;
+}
+
+const sameWord = (a: string, b: string) => a === b || (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5));
+
+/**
+ * The tracked trigger a claim names, when it names one: the same kind of
+ * event, about the same thing. A trigger that is only a kind ("Raised a funding
+ * round") needs no more than that. One that names no kind falls back to two
+ * shared words. The most shared words win.
+ */
 export function matchedTrigger(claim: string, triggers: string[]): string | null {
-  const have = new Set(words(claim));
+  const have = words(claim);
+  const happened = kindsIn(claim);
   let best: { trigger: string; hits: number } | null = null;
   for (const trigger of triggers) {
-    const want = [...new Set(words(trigger))];
-    if (!want.length) continue;
-    const hits = want.filter((w) => have.has(w) || [...have].some((h) => h.startsWith(w.slice(0, 5)) && w.length >= 5)).length;
-    if (hits >= Math.min(2, want.length) && (!best || hits > best.hits)) best = { trigger, hits };
+    const all = [...new Set(words(trigger))];
+    if (!all.length) continue;
+    const kinds = triggerKinds(trigger);
+    if (kinds.size && ![...kinds].some((k) => happened.has(k))) continue;
+    /* What the event is about: the words left when the ones naming its kind are taken out. */
+    const about = kinds.size ? all.filter((w) => !GENERIC.has(w) && ![...kinds].some((k) => KINDS[k]!.test(w))) : all;
+    const hits = about.filter((w) => have.some((h) => sameWord(h, w))).length;
+    const needed = kinds.size ? Math.min(1, about.length) : Math.min(2, about.length);
+    if (hits >= needed && (!best || hits > best.hits)) best = { trigger, hits };
   }
   return best?.trigger ?? null;
+}
+
+/** Words a trigger is padded with. Sharing one says nothing about the event. */
+const GENERIC = new Set(["round", "another", "first", "major", "recent", "recently", "someone", "their", "market", "markets", "provider", "programme", "program", "asset", "assets", "digital", "product", "products", "platform", "service", "services", "solution", "solutions", "business", "manager", "senior", "director", "role", "regulatory", "official"]);
+
+/** Whether a claim already gives its own date, so the answer does not say it twice. */
+function says(claim: string, dated: Dated): boolean {
+  const written = eventDateOf({ claim, kind: "fact", confidence: null, sourceUrl: null, excerpt: null });
+  return written !== null && (written.precise || !dated.precise) && labelOf(written.date, dated.precise) === dated.label;
+}
+
+/**
+ * A fact filed with its own event date is something that happened, whatever
+ * words it uses. A job posting is dated too, and is a reason only when hiring
+ * is something the workspace tracks.
+ */
+function isFiledEvent(e: DatedEvidence): boolean {
+  return e.kind === "fact" && Boolean(e.eventDate) && !kindsIn(e.claim).has("hiring");
 }
 
 function isChange(claim: string): boolean {
@@ -145,6 +214,24 @@ function watchFor(input: WhyNowRulesInput): string {
   return triggers.length
     ? `Watch for one of the triggers you track: ${triggers.join("; ")}.`
     : "Watch for a funding round, a senior hire in this area, or a public post naming the problem.";
+}
+
+/** Whether a date is recent enough to be a reason today, and not still to come. */
+function isRecent(dated: Dated | null, now: Date): dated is Dated {
+  if (!dated) return false;
+  const ageDays = Math.floor((now.getTime() - dated.date.getTime()) / 86_400_000);
+  return ageDays >= -1 && ageDays <= STALE_AFTER_DAYS;
+}
+
+/** The established claims that say when something happened, and it was recently. With none, there is nothing to ask a model. */
+export function recentClaims(evidence: DatedEvidence[], now: Date = new Date()): DatedEvidence[] {
+  return evidence.filter((e) => e.kind !== "unknown" && Boolean(e.claim.trim()) && isRecent(eventDateOf(e), now));
+}
+
+/** Whether a reason cites at least one of them. Fit, undated facts and old news are not timing. */
+export function restsOnRecentClaim(whyNow: WhyNow, evidence: DatedEvidence[], now: Date = new Date()): boolean {
+  const recent = new Set(recentClaims(evidence, now).map((e) => norm(e.claim)));
+  return whyNow.basedOn.some((c) => recent.has(norm(c)));
 }
 
 interface Candidate {
@@ -172,8 +259,8 @@ export function whyNowFromEvidence(input: WhyNowRulesInput, now: Date = new Date
   const candidates: Candidate[] = [];
   for (const e of input.evidence) {
     if (e.kind === "unknown" || !e.claim.trim()) continue;
-    const trigger = matchedTrigger(`${e.claim} ${e.excerpt ?? ""}`, input.icp.triggers);
-    if (!trigger && !isChange(e.claim)) continue;
+    const trigger = matchedTrigger(e.claim, input.icp.triggers);
+    if (!trigger && !isChange(e.claim) && !isFiledEvent(e)) continue;
     const dated = eventDateOf(e);
     if (!dated) continue;
     const ageDays = Math.floor((now.getTime() - dated.date.getTime()) / day);
@@ -210,13 +297,13 @@ export function whyNowFromEvidence(input: WhyNowRulesInput, now: Date = new Date
   const what = lead.e.claim.trim().replace(/\.$/, "");
   const why = lead.trigger
     ? `That is one of the buying triggers you track (${lead.trigger}), so the problem you solve is more pressing for them than it was before.`
-    : "A change like this tends to open budget and attention for new tools.";
+    : "It is not one of the buying triggers you track, so check that it matters for what you sell.";
   const also = fresh.length > 1 ? ` ${fresh.length - 1} more recent change${fresh.length > 2 ? "s" : ""} on file point${fresh.length > 2 ? "" : "s"} the same way.` : "";
   const urgency = horizonOf(lead.ageDays);
 
   return {
     hasReason: true,
-    reason: `${what} (${lead.dated.label}). ${why}${also} ${HORIZON_TEXT[urgency]}`,
+    reason: `${what}${says(what, lead.dated) ? "" : ` (${lead.dated.label})`}. ${why}${also} ${HORIZON_TEXT[urgency]}`,
     urgency,
     confidence,
     basedOn,

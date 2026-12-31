@@ -66,7 +66,9 @@ export const ROUTES: Record<TaskName, Route> = {
   extract_signals: { model: MODELS.haiku, effort: "medium" },
   // This decides where money goes, and must be willing to return IGNORE (§17).
   qualify_opportunity: { model: MODELS.opus, effort: "high" },
-  explain_why_now: { model: MODELS.opus, effort: "medium" },
+  /* A short argument over dated claims already on file, each citation checked
+     in code. Asked from a screen, and only when something recent is on file. */
+  explain_why_now: { model: MODELS.sonnet, effort: "medium" },
   // The customer-visible artifact. A bad opener burns the prospect permanently.
   personalize_message: { model: MODELS.opus, effort: "medium" },
   // Short input, fixed label set, high volume.

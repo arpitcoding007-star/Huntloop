@@ -1,7 +1,8 @@
 import {
   explainWhyNow,
   groundableClaims,
-  ModelRefusalError,
+  recentClaims,
+  restsOnRecentClaim,
   runTask,
   whyNowFromEvidence,
   whyNowUsesModel,
@@ -12,18 +13,22 @@ import {
 import { getActiveIcp } from "../data/icp";
 import { resolveRecorder } from "./recorder";
 import { memoryFor } from "./memory";
-import { consumeRateLimit, refusal } from "../rate-limit";
-import { budgetRefusal, countAiRun, withinAiBudget } from "./budget";
-import { publicAiError, type AiFailure } from "./outcome";
+import { consumeRateLimit } from "../rate-limit";
+import { countAiRun, withinAiBudget } from "./budget";
+import type { AiFailure } from "./outcome";
 
 /**
  * "Why now", for the screens that ask it.
  *
- * Plan P1-3: worked out by rules from the evidence on file
- * (`whyNowFromEvidence`), with no model call and nothing metered. Whether a
- * dated, tracked trigger changed recently is a question the evidence answers
- * on its own. HUNTLOOP_WHY_NOW_MODEL=on brings back the Opus task
- * (`explain_why_now`), for a comparison run; it is off by default.
+ * Two halves. Rules decide whether anything on file happened recently
+ * (`recentClaims`): with nothing recent there is no timing to argue, so the
+ * answer costs nothing. When there is, a model says what changed and why it
+ * matters for what this workspace sells (`explain_why_now`), and its reason is
+ * kept only when it cites a recent claim.
+ *
+ * No model, no allowance left, a failed call or a reason that rests on nothing
+ * recent all give the rules' own answer (`whyNowFromEvidence`), which is plainer
+ * and still true. HUNTLOOP_WHY_NOW_MODEL=off uses the rules alone.
  *
  * Either way the answer traces to claims that were passed in.
  */
@@ -100,46 +105,35 @@ export async function whyNow(
     };
   }
 
-  /* The default path: rules over the evidence. No model, no budget, no rate
-     limit, because nothing is spent. */
-  if (!whyNowUsesModel()) {
-    return {
-      ok: true,
-      result: { source: "rules", metered: false, whyNow: whyNowFromEvidence(input) },
-    };
-  }
+  const now = new Date();
+  const byRules = (): WhyNowOutcome => ({ ok: true, result: { source: "rules", metered: false, whyNow: whyNowFromEvidence(input, now) } });
 
-  // Below the two early returns above, both of which answer without a model
-  // call — neither should consume budget.
+  /* Nothing to spend on: a poor fit has no timing, and neither has a company
+     with nothing recent on file. */
+  if (!whyNowUsesModel() || request.priority === "ignore" || !recentClaims(input.evidence, now).length) return byRules();
+
   /* ANL-04. The monthly ceiling, checked before the rate limit: reading it
-     costs nothing, and consuming a rate-limit unit for a request that is
-     over quota charges somebody for being refused. Skipped in demo mode,
-     where there is no counter to read and nothing is metered. */
-  if (db) {
-    const allowance = await withinAiBudget(db, orgId);
-    if (!allowance.allowed) return budgetRefusal(allowance);
-  }
-
+     costs nothing. Past either, the rules answer instead of a refusal: the
+     question has a free answer. Skipped in demo mode, where there is no
+     counter to read and nothing is metered. */
+  if (db && !(await withinAiBudget(db, orgId)).allowed) return byRules();
   const budget = await consumeRateLimit(orgId, "explain_why_now");
-  if (!budget.allowed) return refusal(budget);
+  if (!budget.allowed) return byRules();
 
   try {
-    const { output } = await runTask(explainWhyNow, input, { orgId, recorder, memory: await memoryFor(db, { orgId, task: "explain_why_now" }) });
+    const { output } = await runTask(
+      explainWhyNow,
+      { ...input, today: now.toISOString().slice(0, 10) },
+      { orgId, recorder, memory: await memoryFor(db, { orgId, task: "explain_why_now" }) },
+    );
 
     /* Counted after the fact. A refused or crashed call has not produced
        anything the org asked for, and its cost is already in `ai_runs`. */
     if (db) await countAiRun(db, orgId);
+    if (output.hasReason && !restsOnRecentClaim(output, input.evidence, now)) return byRules();
     return { ok: true, result: { source: "live", metered: recorded, whyNow: output } };
   } catch (error) {
-    if (error instanceof ModelRefusalError) {
-      return {
-        ok: false,
-        error: "The model declined to assess timing for this company.",
-      };
-    }
-    return {
-      ok: false,
-      error: publicAiError(error, "Timing analysis failed."),
-    };
+    console.error(`why now: the model gave no answer, so the rules did: ${error instanceof Error ? error.message : String(error)}`);
+    return byRules();
   }
 }

@@ -336,13 +336,13 @@ console.log("\nRouting — Haiku only where the task is closed-set");
     "research_company",
     "recommend_sources",
     "qualify_opportunity",
-    "explain_why_now",
     "personalize_message",
     "sales_agent",
   ] as const;
   for (const task of customerFacing) {
     expectEqual(`${task} runs on Opus`, ROUTES[task].model, MODELS.opus);
   }
+  expectEqual("explain_why_now runs on Sonnet: short, over claims on file, citations checked in code", ROUTES.explain_why_now.model, MODELS.sonnet);
   expectEqual("classify_reply runs on Haiku", ROUTES.classify_reply.model, MODELS.haiku);
 }
 
@@ -1302,6 +1302,27 @@ console.log("\nexplain_why_now — 'no reason today' is a real answer");
   expectEqual("recorded as a success, not a failure", spy.events, ["started", "succeeded"]);
 }
 
+console.log("\nexplain_why_now — a no that comes with leftovers is still a no");
+for (const [name, left] of [
+  ["a horizon", { basedOn: [], confidence: null }],
+  ["the claims it weighed", { urgency: null, confidence: null }],
+  ["a confidence", { urgency: null, basedOn: [] }],
+] as const) {
+  const { client } = scriptedClient({ ...REASON, hasReason: false, reason: "Nothing dated. Watch for a custody hire.", ...left });
+  const spy = spyRecorder();
+  const { output } = await runTask(explainWhyNow, whyNowInput, ctx(client, spy.recorder));
+  expectEqual(`${name} is dropped, not refused`, output, { hasReason: false, reason: "Nothing dated. Watch for a custody hire.", urgency: null, confidence: null, basedOn: [] });
+}
+
+console.log("\nexplain_why_now — it is told the day, and when each thing happened");
+{
+  const { client, seen } = scriptedClient(REASON);
+  const dated = { ...whyNowInput, today: "2026-12-31", evidence: [{ ...whyNowInput.evidence[0]!, eventDate: "2026-12-22T09:00:00.000Z" }, ...whyNowInput.evidence.slice(1)] };
+  await runTask(explainWhyNow, dated, ctx(client, spyRecorder().recorder));
+  expect("today's date is in the request", seen[0]!.userContent.includes("Today: 2026-12-31"));
+  expect("and the stored date of the event", seen[0]!.userContent.includes("happened: 2026-12-22"));
+}
+
 console.log("\nexplain_why_now — manufactured urgency is refused");
 for (const [name, output, pattern] of [
   [
@@ -1328,16 +1349,6 @@ for (const [name, output, pattern] of [
     "§16 — a reason with no confidence is rejected",
     { ...REASON, confidence: null },
     /no confidence/,
-  ],
-  [
-    "nothing cannot be urgent: no reason, but a horizon given",
-    { ...REASON, hasReason: false, basedOn: [], confidence: null },
-    /Nothing cannot be urgent/,
-  ],
-  [
-    "no reason, but evidence cited for it",
-    { ...REASON, hasReason: false, urgency: null, confidence: null },
-    /evidence was cited/,
   ],
   [
     "an empty answer in either direction is rejected",
@@ -1451,6 +1462,11 @@ console.log("\nextract_signals — an excerpt has to be in the document");
     () => runTask(extractSignals, DOCUMENT, ctx(client, spy.recorder)),
     /not in the document/,
   );
+
+  const mixed = scriptedClient({ events: [signal(), signal({ description: "Alphio AI is exploring a sale.", excerpt: "Alphio AI confirmed it is exploring a sale to one of three strategic buyers." })] });
+  const kept = await runTask(extractSignals, DOCUMENT, ctx(mixed.client, spyRecorder().recorder));
+  expectEqual("beside a sound event it is dropped, and the sound one is kept", kept.output.length, 1);
+  expect("the kept one is the real quotation", !kept.output[0]!.description.includes("sale"));
   expectEqual("and is recorded as a failed run", spy.events, ["started", "failed"]);
 }
 

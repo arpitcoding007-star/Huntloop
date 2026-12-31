@@ -13,11 +13,13 @@ import { AsyncLocalStorage } from "node:async_hooks";
  */
 
 /**
- * Plan P1-3. "Why now" is worked out by rules (`whyNowFromEvidence`) unless
- * HUNTLOOP_WHY_NOW_MODEL=on asks for the old Opus task, for a comparison run.
+ * "Why now" asks a model when something recent is on file. Plan P1-3 had moved
+ * it to rules alone; on the 100-company evidence they called a custody deal a
+ * stablecoin launch and found nothing where a company had announced the very
+ * change the seller helps with. HUNTLOOP_WHY_NOW_MODEL=off goes back to rules.
  */
 export function whyNowUsesModel(): boolean {
-  return process.env.HUNTLOOP_WHY_NOW_MODEL === "on" && isAiConfigured();
+  return process.env.HUNTLOOP_WHY_NOW_MODEL?.trim() !== "off" && isAiConfigured();
 }
 
 /** Plan P1-3. Sources come from the curated catalog unless HUNTLOOP_SOURCES_MODEL=on. */

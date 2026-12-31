@@ -13,6 +13,32 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "Added",
+        "entries": [
+          "**Huntloop reads what companies announce themselves.** For every company you have an open opportunity with, it checks their own news and blog pages every two days and files what happened, with the date and the sentence that says so. An old event in a new article keeps its old date."
+        ]
+      },
+      {
+        "title": "Changed",
+        "entries": [
+          "**\"Why now\" says what changed and why it matters for what you sell.** When something happened recently, the reason is written from your offer and the dated facts on file, and always cites one of them. It can use a change outside your list of buying triggers when that change bears on what you sell. When nothing is recent it says so and uses none of your AI allowance."
+        ]
+      },
+      {
+        "title": "Fixed",
+        "entries": [
+          "**Buying triggers are matched on what happened, not on shared words.** A custody deal is no longer called a stablecoin launch, and a compliance hire is no longer called a licence.",
+          "**Dates written like \"Nov 4, 2026\" are understood.**",
+          "**One quotation that cannot be found on the page no longer discards the other news from it.**"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.31.2",
     "date": "2026-12-31",
     "sections": [
