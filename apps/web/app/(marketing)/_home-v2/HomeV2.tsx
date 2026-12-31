@@ -30,7 +30,7 @@ import "./reasons.css";
  * lists" and closing, with the product's own parts between them, one real
  * piece per section instead of paragraphs:
  *
- *   hero          what is it?                      (one lead and its message, CalmHero.tsx)
+ *   hero          what is it?                      (one lead from the event to the reply, playing, HeroStory.tsx)
  *   proof         why believe a reason?             (fact, inference, unknown, NotLists.tsx)
  *   how           how does it work?                (the loop as the picture, LoopHero.tsx)
  *   problem       from everyone to the few          (the funnel)

@@ -135,6 +135,7 @@ Done when: a test walks every route in the registry from the sidebar, tabs, + or
 * **On a phone a sheet covers about half the page** (owner, same day: pop-ups took too much space). Short rows go two abreast, and what is used less is folded behind one row. Only writing takes the whole screen.
 * The sidebar is the same list for everyone. A page with nothing in it yet waits behind its place's name.
 * The home page takes the mock's header, first screen, "Reasons, not lists" and closing, and keeps the product's own sections between them.
+* **The home page's first screen plays** (owner, same day: "why doesn't the whole thing animate and show what we are doing"). The mock's card is the finished picture; before it, one company goes from the event to the reply. It can be paused, rests out of sight, and is still under reduced motion. The headline is a little smaller on short screens, so the story is on the first one.
 * Not drawn as switches, because they are not choices: asking before a first message, stopping on a reply, looking again every day. They say "Always on".
 
 ## Going live

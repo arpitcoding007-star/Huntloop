@@ -13,6 +13,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG: readonly ChangelogRelease[] = [
   {
+    "version": "Unreleased",
+    "date": null,
+    "sections": [
+      {
+        "title": "UI and UX",
+        "entries": [
+          "**The home page shows what Huntloop does.** The first screen follows one company from the event that was spotted, through the fit, the message and your approval, to the reply. You can pause it."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.31.0",
     "date": "2026-12-31",
     "sections": [

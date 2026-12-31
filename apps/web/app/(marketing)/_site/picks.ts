@@ -227,7 +227,7 @@ export type PickSlug = (typeof PICKS)[number]["slug"];
 export const pickOf = (slug: PickSlug): Pick => PICKS.find((p) => p.slug === slug)!;
 
 /**
- * The hero's stories (CatchHero.tsx): four picks written to, each with the
+ * The hero's stories (HeroStory.tsx): four picks written to, each with the
  * draft, what came back and what it taught. The tender and the pick to wait
  * on are not here, because neither gets an email.
  */

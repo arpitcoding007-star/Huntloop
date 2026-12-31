@@ -7,14 +7,69 @@ import { expect, test } from "@playwright/test";
  */
 
 test("the first screen says what it is, with an example that is only a picture", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const hero = page.locator("#top");
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText("Know who needs you before you reach out.");
-  const example = hero.getByRole("figure");
-  await expect(example.getByText("Halden Health")).toBeVisible();
-  await expect(example.getByText("Worth a short call?")).toBeVisible();
-  await expect(example.getByRole("button")).toHaveCount(0);
-  await expect(page.getByText("Example companies, names and messages.")).toBeVisible();
+  /* With reduced motion the whole path is drawn at once, and there is nothing to pause. */
+  const card = hero.locator(".hs-card");
+  await expect(card.locator(".hs-head")).toContainText("Halden Health");
+  await expect(card.locator(".hs-typed")).toHaveText(/^Hi Maya,.*Worth a short call\?$/);
+  await expect(card.locator(".hs-go .hs-b")).toHaveCSS("opacity", "1");
+  await expect(hero.locator(".hs-reply")).toBeVisible();
+  await expect(hero.locator(".hs-learn")).toBeVisible();
+  await expect(hero.getByRole("figure").getByRole("button")).toHaveCount(0);
+  await expect(hero.getByRole("button")).toHaveCount(0);
+  await expect(hero.getByText("The companies and people are invented, and most first messages get no reply.")).toBeVisible();
+});
+
+test("with no script the first screen is the finished picture", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator(".hs-typed")).toHaveText(/Worth a short call\?$/);
+  await expect(page.locator(".hs-reply")).toBeVisible();
+  await expect(page.locator("#top").getByRole("button")).toHaveCount(0);
+  await context.close();
+});
+
+test("the first screen plays the path from the event to the lesson, and moves nothing else", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.locator(".hs-stage").scrollIntoViewIfNeeded();
+  const now = page.locator(".hs-step[data-now] .hs-name");
+  const below = () => page.locator("#proof").evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+  const before = await below();
+  for (const step of ["Watches", "Scores the fit", "Writes", "You approve", "They reply", "Learns"]) {
+    await expect(now).toHaveText(step, { timeout: 8000 });
+    expect(await below(), step).toBe(before);
+  }
+  /* The next turn is another company with another kind of reason. */
+  await expect(page.locator(".hs-caught")).toContainText("Orbitline", { timeout: 9000 });
+  expect(await below()).toBe(before);
+});
+
+test("the example can be paused, and waits while it is out of sight", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.locator(".hs-stage").scrollIntoViewIfNeeded();
+  const typed = page.locator(".hs-typed");
+  const writing = () => expect.poll(async () => (await typed.textContent())!.length, { timeout: 12_000, intervals: [100] });
+  await writing().toBeLessThan(5); // the turn has begun
+  await writing().toBeGreaterThan(20);
+  await page.getByRole("button", { name: "Pause the example" }).click();
+  await page.waitForTimeout(100);
+  const held = await typed.textContent();
+  await page.waitForTimeout(700);
+  expect(await typed.textContent()).toBe(held);
+  await page.getByRole("button", { name: "Play the example" }).click();
+  await writing().toBeGreaterThan(held!.length);
+  await page.locator("#faq").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const away = await typed.textContent();
+  await page.waitForTimeout(700);
+  expect(await typed.textContent()).toBe(away);
 });
 
 test("what was seen, what was worked out and what is unknown are told apart", async ({ page }) => {

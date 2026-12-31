@@ -1,0 +1,84 @@
+/* The hero's story (HeroStory.tsx). Drawn finished; the script only moves
+   opacity, transform and clip-path, so the page under it never shifts. */
+@layer components {
+  /* The headline gives way on a short screen, so the story is on the first one. */
+  .hs-top { padding-top: clamp(40px, 6vh, 84px); }
+  .hs-top .s-h1 { font-size: clamp(40px, min(7.2vw, 8.6vh), 88px); }
+  .hs-in { margin-top: clamp(28px, 4.4vh, 64px); }
+
+  .hs-tile { min-height: 0; padding: 26px 28px 0; background-image: radial-gradient(60% 70% at 50% 100%, var(--hl-brand-surface), transparent); }
+  .hs-stage { font-size: 15px; line-height: 1.4; color: var(--hl-text); }
+  .hs-steady { display: grid; }
+  .hs-steady > * { grid-area: 1 / 1; min-width: 0; }
+
+  /* The steps. */
+  .hs-line { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: min(720px, calc(100% - 120px)); margin: 0 auto; }
+  .hs-bar { display: block; height: 4px; border-radius: 4px; overflow: hidden; background: var(--hl-btn-neutral); }
+  .hs-bar i { display: block; height: 100%; border-radius: 4px; background: var(--hl-brand-vivid); transform-origin: 0 50%; }
+  .hs-name { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; text-align: center; white-space: nowrap; color: var(--hl-text-muted); transition: color 0.25s; }
+  .hs-step[data-now] .hs-name { color: var(--hl-text); }
+  .hs-now { display: none; text-align: center; font-weight: 600; }
+
+  .hs-field { position: relative; margin-top: 24px; }
+  .hs-card { position: relative; width: min(500px, 100%); margin: 0 auto; padding: 24px 24px 30px; border-radius: 26px 26px 0 0; text-align: left; background: var(--hl-surface); }
+  .hs-lift { filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.08)); }
+  [data-theme="dark"] .hs-lift { filter: none; }
+  .hs-head { display: flex; align-items: center; gap: 16px; }
+  .hs-msg { margin-top: 16px; padding: 16px 18px; border-radius: 18px; font-size: 17px; line-height: 1.47; background: var(--hl-canvas); }
+  .hs-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; vertical-align: -0.18em; background: var(--hl-brand-vivid); opacity: 0; }
+  .hs-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  .hs-foot > span { display: grid; align-items: center; }
+  .hs-foot .hs-a, .hs-foot .hs-b { grid-area: 1 / 1; }
+  .hs-go { height: 44px; padding: 0 20px; border-radius: var(--hl-radius-button); font-size: 17px; font-weight: 600; justify-items: center; background: var(--hl-btn-primary); color: var(--hl-btn-primary-ink); }
+  .hs-go .hs-b { display: inline-flex; align-items: center; gap: 7px; }
+  .hs-stage:not([data-yes]) .hs-b, .hs-stage[data-yes] .hs-a { opacity: 0; }
+
+  .hs-side { padding: 16px; border-radius: 20px; text-align: left; background: var(--hl-surface); box-shadow: var(--hl-shadow-float); }
+  .hs-text { margin: 10px 0 6px; font-size: 16px; line-height: 1.4; }
+  .hs-tag { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .hs-tick { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: #fff; background: var(--hl-tile-4); }
+  .hs-av { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; font-size: 13px; font-weight: 700; background: var(--hl-btn-neutral); }
+  .hs-learn .hs-steady { align-items: center; }
+  .hs-learn { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 16px; box-shadow: 0 0 0 calc(var(--glow, 0) * 3px) var(--hl-brand-surface), var(--hl-shadow-float); }
+  [data-theme="dark"] :is(.hs-card, .hs-side) { background: var(--hl-well); }
+  [data-theme="dark"] .hs-msg { background: var(--hl-btn-neutral); }
+
+  /* What drifts past: nothing of it is in the finished picture. */
+  .hs-drift { position: absolute; inset: 0; overflow: hidden; mask-image: linear-gradient(transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+  .hs-ev { position: absolute; top: 0; left: calc(var(--col) * 33.333% + 16.666% - 116px); width: 232px; padding: 11px 16px; border-radius: 18px; text-align: left; line-height: 1.35; background: var(--hl-canvas); opacity: 0; }
+  .hs-caught { left: 50%; width: 264px; background: var(--hl-surface); box-shadow: 0 0 0 0 var(--hl-brand-vivid), var(--hl-shadow-float); transform: translate(-50%, 0); transition: box-shadow 0.3s; }
+  .hs-caught[data-on] { box-shadow: 0 0 0 3px var(--hl-brand-vivid), var(--hl-shadow-float); }
+  [data-theme="dark"] .hs-ev { background: var(--hl-btn-neutral); }
+  [data-theme="dark"] .hs-caught { background: var(--hl-well); }
+
+  .hs-pause { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--hl-text); background: var(--hl-btn-neutral); }
+  .hs-pause:hover { background: var(--hl-btn-neutral-hover); }
+
+  /* Room at the card's sides: the fact on its left, what comes back on its right. */
+  @media (width >= 1080px) {
+    .hs-field { --cols: 3; }
+    .hs-fact { position: absolute; top: 58px; left: 0; width: 218px; }
+    .hs-back { position: absolute; top: 34px; right: 0; width: 218px; }
+  }
+  /* No room there: what comes back follows the card, and the card keeps the fact in its own line. */
+  @media (width < 1080px) {
+    .hs-tile { padding-bottom: 24px; }
+    .hs-card { border-radius: 26px; }
+    .hs-fact { display: none; }
+    .hs-back { width: min(500px, 100%); margin: 12px auto 0; }
+    .hs-ev:not(.hs-caught) { left: calc(50% - 132px); width: 264px; }
+  }
+  @media (width >= 1080px) and (height < 760px) {
+    .hs-tile { padding-top: 20px; }
+    .hs-field { margin-top: 18px; }
+  }
+  @media (width < 760px) {
+    .hs-tile { padding: 18px 16px 16px; }
+    .hs-line { width: calc(100% - 56px); margin: 0; gap: 5px; }
+    .hs-name { display: none; }
+    .hs-now { display: block; margin-top: 8px; width: calc(100% - 56px); text-align: left; }
+    .hs-field { margin-top: 20px; }
+    .hs-card { padding: 20px 18px; }
+    .hs-pause { top: 10px; right: 10px; }
+  }
+}
