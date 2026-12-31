@@ -120,7 +120,7 @@ export function LoopCard() {
           </div>
         </fieldset>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+        <div className="flex items-center justify-between gap-3 pt-4">
           <div className="min-w-0">
             <p id="loop-tips" className="text-ui font-medium text-fg">Page tips</p>
             <p className="text-caption text-fg-muted">One line in the assistant about the page you are on.</p>
@@ -132,7 +132,7 @@ export function LoopCard() {
             checked={prefs?.tips ?? true}
             disabled={disabled || !shown}
             onChange={(e) => setPrefs({ tips: e.target.checked })}
-            className="size-4 accent-[var(--hl-brand-vivid)]"
+            className="shrink-0"
           />
         </div>
       </CardBody>

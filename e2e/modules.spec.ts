@@ -28,6 +28,22 @@ function watchForErrors(page: import("@playwright/test").Page): string[] {
 }
 
 test.describe("settings", () => {
+  test("every field has room for its answer, and every switch is whole", async ({ page }) => {
+    /* Owner, 31 Dec 2026: two fields side by side on a phone hid both answers. */
+    test.setTimeout(90_000);
+    for (const path of ["settings", "settings/you", "settings/product", "settings/icp", "settings/mailboxes", "settings/privacy", "assistant/knowledge", "team"]) {
+      await page.goto(`/${ORG}/${path}`);
+      await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
+      const bad = await page.evaluate(() => {
+        const wide = (e: Element) => e.getBoundingClientRect().width;
+        const fields = [...document.querySelectorAll("main [data-field] :is(input:not([type=checkbox], [type=radio]), select, textarea)")].filter((e) => wide(e) > 0 && wide(e) < 100);
+        const switches = [...document.querySelectorAll("main input[role=switch]")].filter((e) => wide(e) > 0 && wide(e) < 44);
+        return [...fields, ...switches].map((e) => `${e.getAttribute("aria-label") ?? e.id ?? e.tagName}: ${Math.round(wide(e))}px`);
+      });
+      expect(bad, path).toEqual([]);
+    }
+  });
+
   test("the organisation screen renders, and says why the slug is fixed", async ({ page }) => {
     const errors = watchForErrors(page);
     await page.goto(`/${ORG}/settings`);

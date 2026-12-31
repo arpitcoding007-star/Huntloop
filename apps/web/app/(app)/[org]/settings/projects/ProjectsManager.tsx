@@ -281,7 +281,7 @@ function ProjectRow({
       : "Everyone in the workspace";
 
   return (
-    <li className="py-4">
+    <li className="py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 items-start gap-3">
           <span aria-hidden className={`mt-1.5 size-2.5 shrink-0 rounded-xs ${PROJECT_SWATCH[project.color] ?? PROJECT_SWATCH.blue}`} />
