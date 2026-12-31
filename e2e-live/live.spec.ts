@@ -1438,6 +1438,20 @@ test("without HubSpot connected, a selection offers no push", async ({ page, con
   await expect(page.getByRole("button", { name: "Push to HubSpot" })).toHaveCount(0);
 });
 
+test("on a phone, what More folds is one press away", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(context, owner);
+  await page.goto(`/${ACME}/dashboard`);
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("navigation", { name: "Main sections" }).getByRole("button", { name: "More" }).click();
+  const sheet = page.getByRole("dialog", { name: "More" });
+  await expect(sheet.getByRole("button", { name: "New hunt" })).toHaveCount(0);
+  await sheet.getByRole("button", { name: "New", exact: true }).click();
+  await expect(sheet.getByRole("button", { name: "New hunt" })).toBeVisible();
+  await sheet.locator("button[aria-expanded=false]").filter({ hasText: "@" }).click();
+  await expect(sheet.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
+
 test("a contacted deal gone still, with a new signal since, asks to be written to again", async ({ page, context }) => {
   await signIn(context, owner);
   const org = await workspace(owner, `stalled-${stamp}`);

@@ -405,9 +405,6 @@ test.describe("the phone dock", () => {
     /* Low enough to see the page it opened over (owner, 31 Dec 2026: pop-ups took too much of a phone). */
     const share = await sheet.evaluate((d) => (window.innerHeight - Math.max(...[...d.children].map((c) => c.getBoundingClientRect().top))) / window.innerHeight);
     expect(share, "the part of the screen More covers").toBeLessThanOrEqual(0.65);
-    /* What it folds is one press away. */
-    await sheet.getByRole("button", { name: "New", exact: true }).click();
-    await expect(sheet.getByRole("button", { name: "New hunt" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
