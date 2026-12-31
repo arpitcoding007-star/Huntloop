@@ -13,16 +13,19 @@
  * out of Git, because it holds real companies and real sellers' briefs):
  *
  *   npm run reason-test -- gather --file companies.csv [--out <dir>]
- *       Free except news search. For each company: its own site, the job
- *       boards its site links to, and, when EXA_API_KEY is set, one news
- *       search (about 0.7 cents). No AI.
+ *       Free except news search. For each company: its own site, the posts it
+ *       published in the last 30 days, the job boards its site links to, and,
+ *       when EXA_API_KEY is set, one news search (about 0.7 cents). No AI.
+ *       Evidence gathered before posts were read is topped up with them.
  *
  *   npm run reason-test -- judge --sellers sellers.json [--opus 20] [--max-dollars 40] [--out <dir>]
  *       Spends money (needs ANTHROPIC_API_KEY). Runs the production steps,
  *       qualify_opportunity then explain_why_now, on Haiku and Sonnet for
- *       every company and on Opus for the first --opus of them. Stops before
- *       going past --max-dollars. Writes sheet.csv for a person to judge with
- *       the models' names hidden, and key.json, which says which is which.
+ *       every company and on Opus for the first --opus of them. Never starts an
+ *       answer that could take the total, earlier runs included, past
+ *       --max-dollars. Run it again to get answers that never came back. Writes
+ *       sheet.csv for a person to judge with the models' names hidden, and
+ *       key.json, which says which is which.
  *
  *   npm run reason-test -- score [--out <dir>]
  *       Reads the judged sheet.csv and key.json and prints the four measures
@@ -42,9 +45,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  eventDateOf,
   explainWhyNow,
   MODELS,
-  nullRecorder,
   qualifyOpportunity,
   runTask,
   type IcpSummary,
@@ -52,13 +55,15 @@ import {
   type Qualification,
   type ResearchPage,
   type Route,
+  type RunRecorder,
   type WhyNow,
 } from "@huntloop/ai";
 import { atsApiUrl, careersPages, findAtsBoards, parseAtsPostings } from "../packages/jobs/src/ats.ts";
 import { fetchPage } from "../packages/jobs/src/fetch.ts";
 import { boardBelongsTo } from "../packages/jobs/src/handlers/fetch-company-signals.ts";
 import { RESEARCH_SITE_KINDS } from "../packages/jobs/src/handlers/research-company.ts";
-import { readSite } from "../packages/jobs/src/web/site.ts";
+import { extractDocument, politeFetch, readPage } from "../packages/jobs/src/web/read.ts";
+import { linksOf, readSite, sameSite } from "../packages/jobs/src/web/site.ts";
 import { exaAdapter } from "../packages/providers/src/adapters/exa.ts";
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -99,6 +104,8 @@ export interface Evidence {
   pages: ResearchPage[];
   observed: ObservedEvidence[];
   notes: string[];
+  /** The company's own recent posts have been looked for. Absent on evidence gathered before they were. */
+  postsRead?: boolean;
 }
 
 export interface Judged {
@@ -150,6 +157,16 @@ export function blindOrder<T>(items: T[], seed: string): T[] {
     .map((item, i) => ({ item, key: createHash("sha256").update(`${seed}:${i}`).digest("hex") }))
     .sort((a, b) => a.key.localeCompare(b.key))
     .map((x) => x.item);
+}
+
+/** Runs `work` over every item, at most `size` at a time. */
+export async function pool<T>(items: readonly T[], size: number, work: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(Math.max(1, size), items.length) }, async () => {
+      while (next < items.length) await work(items[next++]!);
+    }),
+  );
 }
 
 /* ── CSV ─────────────────────────────────────────────────────────────── */
@@ -259,18 +276,206 @@ async function newsEvidence(domain: string, now: Date): Promise<{ observed: Obse
   }
 }
 
-async function gather(file: string, out: string): Promise<void> {
+/* A company's own posts. The site reader keeps one page per kind, so it sees
+   the blog's front page but not the posts on it, nor when they were published. */
+
+const POST_SECTION = /^(?:blog|news|press|newsroom|insights|resources?|updates|announcements?|articles?|posts?|newsposts?|press-releases?|media|stories)$/i;
+const NOT_A_POST = /^(?:author|authors|category|categories|tag|tags|topic|topics|page|feed|search|archive)$/i;
+const MAX_POSTS_OPENED = 16;
+const MAX_POSTS_KEPT = 8;
+/* The opening of a post carries its news, and the text sent to the model is capped. */
+const MAX_POST_CHARS = 2_500;
+
+const segmentsOf = (url: string): string[] => {
+  try {
+    return new URL(url).pathname.split("/").filter(Boolean);
+  } catch {
+    return [];
+  }
+};
+
+/** A single post: inside a news section, with a title-like last segment. */
+export function isPostUrl(url: string): boolean {
+  const segments = segmentsOf(url);
+  const last = segments.at(-1) ?? "";
+  const section = segments.findIndex((s) => POST_SECTION.test(s));
+  if (section < 0 || section === segments.length - 1) return false;
+  return !segments.some((s) => NOT_A_POST.test(s)) && !POST_SECTION.test(last) && last.length >= 8;
+}
+
+/** The front page of a news section: /blog, /en/news, /resource/news. */
+export const isPostListing = (url: string): boolean => {
+  const segments = segmentsOf(url);
+  return segments.length > 0 && segments.length <= 3 && POST_SECTION.test(segments.at(-1)!);
+};
+
+const MONTH_SHORT = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/** The first full date written in a text, as YYYY-MM-DD. Month-only and day/month-ambiguous dates don't count. */
+export function dateInText(text: string): string | null {
+  const month = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+  const found: { at: number; y: number; m: number; d: number }[] = [];
+  const iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/.exec(text);
+  if (iso) found.push({ at: iso.index, y: +iso[1]!, m: +iso[2]!, d: +iso[3]! });
+  const md = new RegExp(`\\b${month}\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20\\d{2})\\b`, "i").exec(text);
+  if (md) found.push({ at: md.index, y: +md[3]!, m: MONTH_SHORT.indexOf(md[1]!.toLowerCase()) + 1, d: +md[2]! });
+  const dm = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+${month},?\\s+(20\\d{2})\\b`, "i").exec(text);
+  if (dm) found.push({ at: dm.index, y: +dm[3]!, m: MONTH_SHORT.indexOf(dm[2]!.toLowerCase()) + 1, d: +dm[1]! });
+  for (const f of found.sort((a, b) => a.at - b.at)) {
+    const date = new Date(Date.UTC(f.y, f.m - 1, f.d));
+    if (date.getUTCMonth() === f.m - 1 && date.getUTCDate() === f.d) return date.toISOString().slice(0, 10);
+  }
+  return null;
+}
+
+/** When a post says it was published: its structured data, then its tags, then the date by its title. */
+export function publishedDate(page: { html: string | null; publishedAt: string | null; markdown: string }): string | null {
+  const data = /"datePublished"\s*:\s*"([^"]+)"/i.exec(page.html ?? "")?.[1];
+  if (data && !Number.isNaN(Date.parse(data))) return new Date(data).toISOString();
+  return page.publishedAt ?? dateInText(page.markdown.slice(0, 1_500));
+}
+
+/** Posts a sitemap says changed in the window, newest first. Only a hint of what to open: the post gives its own date. */
+export function sitemapPosts(xml: string, now: Date): string[] {
+  return [...xml.matchAll(/<url>([\s\S]*?)<\/url>/gi)]
+    .map((m) => ({
+      url: /<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)/i.exec(m[1]!)?.[1]?.replace(/&amp;/g, "&") ?? "",
+      changed: /<lastmod>\s*([^<\s]+)/i.exec(m[1]!)?.[1] ?? "",
+    }))
+    .filter((e) => isPostUrl(e.url) && withinWindow(e.changed, now))
+    .sort((a, b) => Date.parse(b.changed) - Date.parse(a.changed))
+    .map((e) => e.url);
+}
+
+/**
+ * One from each list in turn, without repeats. No single source of posts can use
+ * up the reads: a homepage links old favourites, and a sitemap can call every
+ * page changed. Translations come after everything else.
+ */
+export function takeTurns(lists: string[][], limit: number): string[] {
+  const out = new Map<string, string>();
+  const longest = Math.max(0, ...lists.map((l) => l.length));
+  for (let i = 0; i < longest; i++) for (const list of lists) if (list[i] && !out.has(urlKey(list[i]!))) out.set(urlKey(list[i]!), list[i]!);
+  const translated = (url: string) => /^(?!en)[a-z]{2}(?:-[a-z]{2})?$/i.test(segmentsOf(url)[0] ?? "");
+  const all = [...out.values()];
+  return [...all.filter((u) => !translated(u)), ...all.filter(translated)].slice(0, limit);
+}
+
+const urlKey = (url: string) => url.trim().toLowerCase().replace(/^https?:\/\/(?:www\.)?/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+
+async function recentSitemapPosts(domain: string, now: Date): Promise<string[]> {
+  const read = async (url: string) => {
+    try {
+      return (await politeFetch(url, { maxBytes: 5 * 1024 * 1024, accept: "application/xml, text/xml, */*;q=0.5" })).body;
+    } catch {
+      return "";
+    }
+  };
+  const root = await read(`https://${domain}/sitemap.xml`);
+  if (!/<sitemapindex[\s>]/i.test(root.slice(0, 2_000))) return sitemapPosts(root, now);
+  const children = [...root.matchAll(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)/gi)]
+    .map((m) => m[1]!.replace(/&amp;/g, "&"))
+    .filter((u) => sameSite(normalizeDomain(u), domain) && /post|news|blog|press|announce|article|resource/i.test(u));
+  const out: string[] = [];
+  for (const child of children.slice(0, 4)) out.push(...sitemapPosts(await read(child), now));
+  return out;
+}
+
+async function postEvidence(domain: string, sitePages: ResearchPage[], now: Date): Promise<{ observed: ObservedEvidence[]; pages: ResearchPage[]; note: string }> {
+  if (!sitePages.length) return { observed: [], pages: [], note: "posts: site not read" };
+  const queue = ["blog", "home"].flatMap((kind) => sitePages.filter((p) => p.kind === kind).map((p) => p.url));
+  const listings = new Set<string>();
+  const linked: string[][] = [];
+  const feeds = new Set<string>();
+  for (let i = 0; i < queue.length && listings.size < 5; i++) {
+    const url = queue[i]!;
+    if (listings.has(urlKey(url))) continue;
+    listings.add(urlKey(url));
+    try {
+      const page = await politeFetch(url, { maxBytes: 2 * 1024 * 1024 });
+      for (const feed of (await extractDocument(page)).discoveredFeeds) if (!/comments/i.test(feed)) feeds.add(feed);
+      const links = linksOf(page.body, page.url, domain);
+      linked.push(links.filter(isPostUrl));
+      queue.push(...links.filter(isPostListing));
+    } catch {
+      continue;
+    }
+  }
+
+  const fed: string[] = [];
+  for (const feed of [...feeds].slice(0, 2)) {
+    try {
+      const { documents } = await extractDocument(await politeFetch(feed, { maxBytes: 2 * 1024 * 1024 }));
+      for (const d of documents) if (withinWindow(d.publishedAt, now) && sameSite(normalizeDomain(d.url), domain)) fed.push(d.url);
+    } catch {
+      continue;
+    }
+  }
+
+  const kept: { url: string; title: string; markdown: string; date: string }[] = [];
+  let undated = 0;
+  const open = takeTurns([fed, ...linked, await recentSitemapPosts(domain, now)], MAX_POSTS_OPENED);
+  for (const url of open) {
+    try {
+      const page = await readPage(url);
+      const date = publishedDate(page);
+      if (!date) undated++;
+      if (!withinWindow(date, now) || !page.title || !page.markdown.trim()) continue;
+      if (kept.some((k) => urlKey(k.url) === urlKey(page.url) || k.title === page.title!.trim())) continue;
+      kept.push({ url: page.url, title: page.title.trim(), markdown: page.markdown.trim().slice(0, MAX_POST_CHARS), date: date! });
+    } catch {
+      continue;
+    }
+  }
+  kept.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  const newest = kept.slice(0, MAX_POSTS_KEPT);
+  return {
+    observed: newest.map((p) => ({
+      claim: `The company published "${p.title}" on its own site`,
+      kind: "fact",
+      confidence: "high",
+      sourceUrl: p.url,
+      excerpt: p.title,
+      eventDate: p.date,
+    })),
+    pages: newest.map((p) => ({ url: p.url, kind: "news", title: p.title, markdown: p.markdown })),
+    note: `posts: ${open.length} opened, ${kept.length} from the last ${WINDOW_DAYS} days${undated ? `, ${undated} with no date` : ""}`,
+  };
+}
+
+/** Adds the company's recent posts: right after the homepage, so the cap on supplied text never drops them. */
+async function withPosts(evidence: Evidence): Promise<Evidence> {
+  const posts = await postEvidence(evidence.domain, evidence.pages, new Date(evidence.readAt));
+  const have = new Set(posts.pages.map((p) => urlKey(p.url)));
+  const rest = evidence.pages.filter((p) => !have.has(urlKey(p.url)));
+  return {
+    ...evidence,
+    pages: [...rest.slice(0, 1), ...posts.pages, ...rest.slice(1)],
+    observed: [...evidence.observed, ...posts.observed],
+    notes: [...evidence.notes, posts.note],
+    postsRead: true,
+  };
+}
+
+async function gather(file: string, out: string, parallel: number): Promise<void> {
   const companies = parseCompanies(readFileSync(path.resolve(file), "utf8"));
   if (!companies.length) throw new Error(`No companies in ${file}. One per line: domain,seller`);
   const dir = path.join(out, "evidence");
   mkdirSync(dir, { recursive: true });
   let searches = 0;
   console.log(`Gathering evidence for ${companies.length} companies into ${dir}`);
-  for (const { domain, seller } of companies) {
+  await pool(companies, parallel, async ({ domain, seller }) => {
     const target = path.join(dir, `${fileOf(domain)}.json`);
     if (existsSync(target)) {
-      console.log(`  ${domain}: already gathered`);
-      continue;
+      const saved = JSON.parse(readFileSync(target, "utf8")) as Evidence;
+      if (saved.postsRead) {
+        console.log(`  ${domain}: already gathered`);
+        return;
+      }
+      const topped = await withPosts(saved);
+      writeFileSync(target, JSON.stringify(topped, null, 2));
+      console.log(`  ${domain}: ${topped.notes.at(-1)}`);
+      return;
     }
     const now = new Date();
     const notes: string[] = [];
@@ -286,47 +491,124 @@ async function gather(file: string, out: string): Promise<void> {
     const news = await newsEvidence(domain, now);
     searches += news.credits;
     notes.push(boards.note, news.note);
-    const evidence: Evidence = { domain, seller, readAt: now.toISOString(), pages, observed: [...boards.observed, ...news.observed], notes };
+    const evidence = await withPosts({ domain, seller, readAt: now.toISOString(), pages, observed: [...boards.observed, ...news.observed], notes });
     writeFileSync(target, JSON.stringify(evidence, null, 2));
-    console.log(`  ${domain}: ${notes.join("; ")}`);
-  }
+    console.log(`  ${domain}: ${evidence.notes.join("; ")}`);
+  });
   console.log(`\nDone. News searches: ${searches} (about $${(searches * 0.007).toFixed(2)}).`);
 }
 
 /* ── Step 2: judge ───────────────────────────────────────────────────── */
 
-async function judgeOne(evidence: Evidence, icp: IcpSummary, routes: { qualify: Route; whyNow: Route }): Promise<Judged> {
-  let costCents = 0;
-  try {
-    const q = await runTask(
-      qualifyOpportunity,
-      { url: evidence.domain, icp, observed: evidence.observed, ...(evidence.pages.length ? { pages: evidence.pages } : {}) },
-      { orgId: ORG, recorder: nullRecorder, route: routes.qualify },
-    );
-    costCents += q.costCents;
-    const w = await runTask(
-      explainWhyNow,
-      { companyName: q.output.companyName, canonicalDomain: q.output.canonicalDomain, icp, priority: q.output.priority, evidence: q.output.evidence },
-      { orgId: ORG, recorder: nullRecorder, route: routes.whyNow },
-    );
-    costCents += w.costCents;
-    return { model: routes.qualify.model, costCents, qualification: q.output, whyNow: w.output, error: null };
-  } catch (e) {
-    return { model: routes.qualify.model, costCents, qualification: null, whyNow: null, error: e instanceof Error ? e.message.slice(0, 300) : String(e) };
+/**
+ * What an answer is held at until its real cost is known, in cents: well above
+ * a normal one, so answers running side by side can't pass the limit together.
+ */
+export const HOLD_CENTS: Record<string, number> = { haiku: 10, sonnet: 60, opus: 120 };
+
+/** Money, counted before it is spent. */
+export class Budget {
+  spent: number;
+  private held = 0;
+  readonly limit: number;
+  constructor(limitCents: number, spentCents = 0) {
+    this.limit = limitCents;
+    this.spent = spentCents;
+  }
+  /** Sets `cents` aside, or refuses because the limit could be passed. */
+  hold(cents: number): boolean {
+    if (this.spent + this.held + cents > this.limit) return false;
+    this.held += cents;
+    return true;
+  }
+  settle(held: number, actual: number): void {
+    this.held -= held;
+    this.spent += actual;
   }
 }
 
-/** The newest dated observation a reason rests on, or null when it rests on nothing dated. */
+/**
+ * Whether asking again is fair: the call never got through. An answer the
+ * task's own checks refused is an answer, and asking until a reason comes back
+ * would make every model look better than it is.
+ */
+export const worthRetrying = (error: string | null): boolean => Boolean(error) && !/^(?:qualify_opportunity|explain_why_now):/.test(error!);
+
+/** Waits out "too many requests", which is not billed. */
+async function patiently<T>(call: () => Promise<T>): Promise<T> {
+  for (let wait = 15; ; wait *= 2) {
+    try {
+      return await call();
+    } catch (e) {
+      if ((e as { status?: number }).status !== 429 || wait > 60) throw e;
+      await new Promise((done) => setTimeout(done, wait * 1000));
+    }
+  }
+}
+
+/** `done` is the verdict an earlier try got before its reason failed; it is kept, not paid for again. */
+async function judgeOne(evidence: Evidence, icp: IcpSummary, routes: { qualify: Route; whyNow: Route }, done: Qualification | null): Promise<Judged> {
+  /* Counted by the recorder, because an answer that fails its checks is billed too. */
+  let costCents = 0;
+  const recorder: RunRecorder = {
+    async started() {
+      return "run";
+    },
+    async succeeded(_id, finish) {
+      costCents += finish.costCents;
+    },
+    async failed(_id, _error, _ms, spent) {
+      costCents += spent?.costCents ?? 0;
+    },
+  };
+  let qualification = done;
+  try {
+    qualification ??= (
+      await patiently(() =>
+        runTask(
+          qualifyOpportunity,
+          { url: evidence.domain, icp, observed: evidence.observed, ...(evidence.pages.length ? { pages: evidence.pages } : {}) },
+          { orgId: ORG, recorder, route: routes.qualify },
+        ),
+      )
+    ).output;
+    const { companyName, canonicalDomain, priority, evidence: found } = qualification;
+    const w = await patiently(() =>
+      runTask(explainWhyNow, { companyName, canonicalDomain, icp, priority, evidence: found }, { orgId: ORG, recorder, route: routes.whyNow }),
+    );
+    return { model: routes.qualify.model, costCents, qualification, whyNow: w.output, error: null };
+  } catch (e) {
+    return { model: routes.qualify.model, costCents, qualification, whyNow: null, error: e instanceof Error ? e.message.slice(0, 300) : String(e) };
+  }
+}
+
+/**
+ * The newest date a reason rests on, or null when it rests on nothing dated.
+ *
+ * A date written in the cited claim comes first: an article from this week about a licence granted in May is a May
+ * event. Otherwise it is the date of the observation the claim came from. A
+ * date still to come is a plan, so it never counts as the newest event.
+ */
 export function newestCitedDate(evidence: Evidence, judged: Judged): string | null {
-  const cited = new Set(judged.whyNow?.basedOn ?? []);
-  const qualified = judged.qualification?.evidence ?? [];
-  const citedUrls = new Set(qualified.filter((e) => cited.has(e.claim)).map((e) => e.sourceUrl).filter(Boolean));
-  const dates = evidence.observed
-    .filter((o) => o.eventDate && (cited.has(o.claim) || (o.sourceUrl && citedUrls.has(o.sourceUrl))))
-    .map((o) => o.eventDate!)
-    .filter((d) => !Number.isNaN(Date.parse(d)))
-    .sort();
-  return dates.at(-1) ?? null;
+  const latest = Date.parse(evidence.readAt) + DAY_MS;
+  const past = (d: string | null | undefined): d is string => Boolean(d) && !Number.isNaN(Date.parse(d!)) && Date.parse(d!) <= latest;
+  const dates: string[] = [];
+  for (const claim of new Set(judged.whyNow?.basedOn ?? [])) {
+    const e = (judged.qualification?.evidence ?? []).find((q) => q.claim.trim() === claim);
+    const observed = evidence.observed
+      .filter((o) => o.claim === claim || (o.sourceUrl && e?.sourceUrl && urlKey(o.sourceUrl) === urlKey(e.sourceUrl)))
+      .map((o) => o.eventDate)
+      .filter(past);
+    const written = eventDateOf({ claim, kind: e?.kind ?? "fact", confidence: null, sourceUrl: null, excerpt: null });
+    /* `dateInText` also reads "Nov 4, 2026", which the product's reader does not. */
+    const full = dateInText(claim);
+    const day = full ?? written?.date.toISOString().slice(0, 10);
+    if (!past(day)) dates.push(...observed);
+    /* "In December 2026" reads as the 1st; the observation knows the day. */
+    else if (!full && !written!.precise && observed.some((d) => d.slice(0, 7) === day.slice(0, 7))) dates.push(...observed.filter((d) => d.slice(0, 7) === day.slice(0, 7)));
+    else dates.push(day);
+  }
+  return dates.sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? null;
 }
 
 export const SHEET_HEADER = [
@@ -349,10 +631,16 @@ export const SHEET_HEADER = [
 export function sheetRows(evidence: Evidence, answers: { label: string; judged: Judged }[]): string[][] {
   const now = new Date(evidence.readAt);
   return answers.map(({ label, judged }) => {
-    if (!judged.qualification || !judged.whyNow) {
-      return [evidence.domain, evidence.seller, label, "failed", "", judged.error ?? "", "", "", "", "0", "", "", "", ""];
+    const facts = (judged.qualification?.evidence ?? []).filter((e) => e.kind === "fact");
+    const listed = facts.map((f, i) => `${i + 1}. ${f.claim} — ${f.sourceUrl ?? "no source"}`).join("\n");
+    /* "No reason", said with a citation or a confidence it should have left out. The answer is still no. */
+    if (judged.qualification && /^explain_why_now: no reason was found/.test(judged.error ?? "")) {
+      return [evidence.domain, evidence.seller, label, judged.qualification.priority, "no", "No reason given (answer in the wrong form).", "", "", "no", String(facts.length), listed, "", "", ""];
     }
-    const facts = judged.qualification.evidence.filter((e) => e.kind === "fact");
+    if (!judged.qualification || !judged.whyNow) {
+      /* The facts of an answer whose reason failed were still stated, so they are still judged. */
+      return [evidence.domain, evidence.seller, label, "failed", "", judged.error ?? "", "", "", "", String(facts.length), listed, "", "", ""];
+    }
     const date = newestCitedDate(evidence, judged);
     return [
       evidence.domain,
@@ -365,7 +653,7 @@ export function sheetRows(evidence: Evidence, answers: { label: string; judged: 
       date ?? "",
       date && withinWindow(date, now) ? "yes" : "no",
       String(facts.length),
-      facts.map((f, i) => `${i + 1}. ${f.claim} — ${f.sourceUrl ?? "no source"}`).join("\n"),
+      listed,
       "",
       "",
       "",
@@ -373,8 +661,11 @@ export function sheetRows(evidence: Evidence, answers: { label: string; judged: 
   });
 }
 
-async function judge(out: string, sellersFile: string, opusCount: number, maxDollars: number): Promise<void> {
+async function judge(out: string, sellersFile: string, opusCount: number, maxDollars: number, parallel: number): Promise<void> {
   if (!process.env.ANTHROPIC_API_KEY?.trim()) throw new Error("ANTHROPIC_API_KEY is not set (environment or apps/web/.env.local).");
+  /* The product's limit fits a one-minute function. Giving up on a slow answer
+     here would only pay for it twice. */
+  process.env.HUNTLOOP_AI_TIMEOUT_MS = "600000";
   const sellers = JSON.parse(readFileSync(path.resolve(sellersFile), "utf8")) as Record<string, IcpSummary>;
   const evDir = path.join(out, "evidence");
   const resDir = path.join(out, "results");
@@ -388,36 +679,51 @@ async function judge(out: string, sellersFile: string, opusCount: number, maxDol
   /* Opus reads a random but repeatable subset, not the first in the alphabet. */
   const opusSet = new Set(blindOrder(evidences.map((e) => e.domain), "opus").slice(0, opusCount));
 
-  let spentCents = 0;
+  const work = evidences.flatMap((evidence) =>
+    ["haiku", "sonnet", ...(opusSet.has(evidence.domain) ? ["opus"] : [])].map((name) => {
+      const target = path.join(resDir, `${fileOf(evidence.domain)}.${name}.json`);
+      return { evidence, name, target, saved: existsSync(target) ? (JSON.parse(readFileSync(target, "utf8")) as Judged) : null };
+    }),
+  );
+  const earlier = work.reduce((sum, w) => sum + (w.saved?.costCents ?? 0), 0);
+  const budget = new Budget(maxDollars * 100, earlier);
+  const todo = work.filter((w) => !w.saved || worthRetrying(w.saved.error));
+  const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+  console.log(`Judging ${evidences.length} companies (Opus on ${opusSet.size}): ${todo.length} answers to get, ${dollars(earlier)} spent before, limit $${maxDollars}.`);
+  let skipped = 0;
+  await pool(todo, parallel, async (w) => {
+    const hold = HOLD_CENTS[w.name]!;
+    if (!budget.hold(hold)) {
+      skipped++;
+      return;
+    }
+    const judged = await judgeOne(w.evidence, sellers[w.evidence.seller]!, ROUTES_UNDER_TEST[w.name]!, w.saved?.qualification ?? null);
+    budget.settle(hold, judged.costCents);
+    /* A second try keeps what the first one cost. */
+    w.saved = { ...judged, costCents: judged.costCents + (w.saved?.costCents ?? 0) };
+    writeFileSync(w.target, JSON.stringify(w.saved, null, 2));
+    console.log(`  ${w.evidence.domain} ${w.name}: ${judged.error ? `failed (${judged.error.slice(0, 120)})` : judged.whyNow?.hasReason ? "reason" : "no reason"}  (${dollars(budget.spent)} in all)`);
+  });
+
   const sheet: string[][] = [[...SHEET_HEADER]];
   const key: Record<string, Record<string, string>> = {};
-  console.log(`Judging ${evidences.length} companies (Opus on ${opusSet.size}); stops before $${maxDollars}.`);
   for (const evidence of evidences) {
-    const models = ["haiku", "sonnet", ...(opusSet.has(evidence.domain) ? ["opus"] : [])];
-    const answers: { name: string; judged: Judged }[] = [];
-    for (const name of models) {
-      const target = path.join(resDir, `${fileOf(evidence.domain)}.${name}.json`);
-      let judged: Judged;
-      if (existsSync(target)) judged = JSON.parse(readFileSync(target, "utf8")) as Judged;
-      else {
-        if (spentCents >= maxDollars * 100) {
-          console.log(`\nStopped: $${(spentCents / 100).toFixed(2)} spent, the limit is $${maxDollars}. Run again with a higher --max-dollars to continue.`);
-          writeSheet(out, sheet, key);
-          return;
-        }
-        judged = await judgeOne(evidence, sellers[evidence.seller]!, ROUTES_UNDER_TEST[name]!);
-        spentCents += judged.costCents;
-        writeFileSync(target, JSON.stringify(judged, null, 2));
-      }
-      answers.push({ name, judged });
-    }
+    const answers = work.filter((w) => w.evidence === evidence && w.saved).map((w) => ({ name: w.name, judged: w.saved! }));
+    if (!answers.length) continue;
     const labelled = blindOrder(answers, evidence.domain).map((a, i) => ({ ...a, label: String.fromCharCode(65 + i) }));
     key[evidence.domain] = Object.fromEntries(labelled.map((a) => [a.label, a.name]));
     sheet.push(...sheetRows(evidence, labelled));
-    console.log(`  ${evidence.domain}: ${labelled.map((a) => (a.judged.error ? "failed" : a.judged.whyNow?.hasReason ? "reason" : "no reason")).join(", ")}  ($${(spentCents / 100).toFixed(2)} so far)`);
   }
-  writeSheet(out, sheet, key);
-  console.log(`\nSpent this run: $${(spentCents / 100).toFixed(2)}.`);
+  /* Answers that give a reason come first: those are the ones that need a y or n. */
+  const reasonAt = SHEET_HEADER.indexOf("has_reason");
+  const [head, ...rows] = sheet;
+  writeSheet(out, [head!, ...rows.filter((r) => r[reasonAt] === "yes"), ...rows.filter((r) => r[reasonAt] !== "yes")], key);
+  const refused = work.filter((w) => w.saved?.error && !worthRetrying(w.saved.error)).length;
+  const lost = work.filter((w) => worthRetrying(w.saved?.error ?? null)).length;
+  if (refused) console.log(`${refused} answer(s) broke the task's own rules. They stand as they are.`);
+  if (lost) console.log(`${lost} answer(s) never came back. Run the same command again to get them.`);
+  if (skipped) console.log(`${skipped} answer(s) not started: they could have passed the $${maxDollars} limit. Raise --max-dollars to get them.`);
+  console.log(`Spent this run: ${dollars(budget.spent - earlier)}. In all: ${dollars(budget.spent)}.`);
 }
 
 function writeSheet(out: string, sheet: string[][], key: Record<string, Record<string, string>>): void {
@@ -514,11 +820,11 @@ async function main(): Promise<void> {
   if (command === "gather") {
     const file = flag(args, "--file");
     if (!file) throw new Error("Name the list: npm run reason-test -- gather --file companies.csv");
-    await gather(file, out);
+    await gather(file, out, Number(flag(args, "--parallel") ?? 10));
   } else if (command === "judge") {
     const sellers = flag(args, "--sellers");
     if (!sellers) throw new Error("Name the briefs: npm run reason-test -- judge --sellers sellers.json");
-    await judge(out, sellers, Number(flag(args, "--opus") ?? 20), Number(flag(args, "--max-dollars") ?? 40));
+    await judge(out, sellers, Number(flag(args, "--opus") ?? 20), Number(flag(args, "--max-dollars") ?? 40), Number(flag(args, "--parallel") ?? 8));
   } else if (command === "score") {
     score(out);
   } else {
