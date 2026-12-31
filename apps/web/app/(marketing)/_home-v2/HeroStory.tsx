@@ -144,7 +144,7 @@ export function HeroStory() {
       const top = card.offsetTop;
       const rise = out(seg(t, 0.1, 1.5));
       caught.style.transform = `translate(-50%, ${top + (1 - rise) * (H - top + 20)}px) scale(${1 + 0.03 * seg(t, 1, 1.3) * (1 - seg(t, 1.5, 1.7))})`;
-      caught.style.opacity = t < 1.75 ? String(seg(t, 0.1, 0.4)) : String(1 - seg(t, 1.75, 1.95));
+      caught.style.opacity = t < 13.8 ? String(1 - seg(t, 1.75, 1.95)) : "0"; // solid from below the edge, so it reads over what it passes
       caught.toggleAttribute("data-on", t > 1);
       const grow = inout(seg(t, 1.7, 2.2));
       /* First only its head, with the fit; it opens downward when there is a message to hold. */
