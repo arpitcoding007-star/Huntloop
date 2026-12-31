@@ -32,8 +32,9 @@ export function DataSourceBanner({ source }: { source: DataSource }) {
          orange band it sat directly under the amber AI Assistant button and
          the amber count, three warm things in the first 80px. A rounded
          chip rather than a square band across the column (owner, 19 Dec
-         2026: no pointed corners). */
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-tile bg-panel px-3.5 py-2"
+         2026: no pointed corners). Its end stays clear of the
+         tools that float over it. */
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-tile bg-panel py-2 pr-28 pl-3.5 lg:pr-40"
     >
       <Icon className="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.75} />
       <span className="text-caption font-semibold text-fg">Demo data.</span>

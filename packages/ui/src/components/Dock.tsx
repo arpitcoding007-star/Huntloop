@@ -63,7 +63,8 @@ export function Dock({ tabs, activeKey, hidden, linkComponent: Link = Anchor, la
     >
       <div
         ref={rowRef}
-        className="hl-glass relative grid h-(--hl-dock-h) items-center rounded-full px-1"
+        /* Equal tabs; on the narrowest phones each takes the room its name needs. */
+        className="hl-glass relative grid h-(--hl-dock-h) items-center rounded-full px-1 max-[359px]:flex"
         style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
       >
         <span ref={thumbRef} aria-hidden data-axis="x" className="hl-liquid rounded-full bg-brand-surface" />
@@ -87,7 +88,7 @@ function Tab({ tab, active, Link, onPress }: { tab: DockTab; active: boolean; Li
     </>
   );
   const cls = cn(
-    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-[54px] min-w-0 flex-col items-center justify-center gap-[5px] rounded-full transition-colors duration-(--hl-duration-fast)",
+    "hl-focusable hl-press relative z-(--hl-z-raised) flex h-[54px] min-w-0 flex-col max-[359px]:flex-auto items-center justify-center gap-[5px] rounded-full transition-colors duration-(--hl-duration-fast)",
     active ? "bg-brand-surface text-brand-text" : "text-fg-secondary active:text-fg",
   );
   const a11y = count > 0 ? `${tab.label}, ${count} waiting` : tab.label;

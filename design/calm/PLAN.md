@@ -132,6 +132,7 @@ Done when: a test walks every route in the registry from the sidebar, tabs, + or
 * **The mock is the specification** (owner, 31 December 2026: "exactly like the mocks"). Sizes, spacing and layouts are its own, kept in `packages/ui/src/calm.css`. What the mock has no place for goes behind a name, in a menu or below what it draws.
 * **Every shadow is 8% black,** and dark mode has no wide blur (owner, same day). This is the one place the product differs from the mock's pictures.
 * A place's other pages are behind its name instead of a second row of segments. Only Companies and People are segments, as drawn.
+* **On a phone a sheet covers about half the page** (owner, same day: pop-ups took too much space). Short rows go two abreast, and what is used less is folded behind one row. Only writing takes the whole screen.
 * The sidebar is the same list for everyone. A page with nothing in it yet waits behind its place's name.
 * The home page takes the mock's header, first screen, "Reasons, not lists" and closing, and keeps the product's own sections between them.
 * Not drawn as switches, because they are not choices: asking before a first message, stopping on a reply, looking again every day. They say "Always on".

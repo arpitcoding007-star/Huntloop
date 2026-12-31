@@ -267,17 +267,26 @@ export function CompanyManager({
 }
 
 function Chips({ title, values, on, onToggle }: { title: string; values: string[]; on: string[]; onToggle: (v: string) => void }) {
+  const [all, setAll] = useState(false);
   if (values.length < 2) return null;
+  /* A few to start with, and any already chosen; the rest on asking. */
+  const FEW = 5;
+  const shown = all || values.length <= FEW + 1 ? values : values.filter((v, i) => i < FEW || on.includes(v));
   return (
     <section>
       <h3 className="c-gl">{title}</h3>
       <div className="c-list px-[18px] py-4">
         <div className="c-chips" role="group" aria-label={title}>
-          {values.map((v) => (
+          {shown.map((v) => (
             <button key={v} type="button" aria-pressed={on.includes(v)} onClick={() => onToggle(v)} className="c-chip hl-focusable hl-press">
               {v}
             </button>
           ))}
+          {shown.length < values.length && (
+            <button type="button" onClick={() => setAll(true)} className="hl-focusable min-h-10 rounded-control px-2 text-ui font-semibold text-brand-text">
+              {values.length - shown.length} more
+            </button>
+          )}
         </div>
       </div>
     </section>

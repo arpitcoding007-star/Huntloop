@@ -83,9 +83,9 @@ export function StartHub({
       aria-labelledby="start-hub"
       className="mb-section c-list"
     >
-      <header className="flex items-center gap-3 px-card pt-5 pb-3">
+      <header className="flex items-center gap-3 px-card pt-5 pb-3 max-lg:pt-3 max-lg:pb-1">
         <div className="min-w-0 flex-1">
-          <h2 id="start-hub" className="text-xl font-bold tracking-tight text-fg">
+          <h2 id="start-hub" className="text-xl font-bold tracking-tight text-fg max-lg:text-body">
             Getting started
           </h2>
           {milestones.length > 0 && (
@@ -135,7 +135,7 @@ export function StartHub({
       </header>
 
       {state === "open" && (
-        <div id="start-hub-body" className="space-y-6 px-card pt-1 pb-6">
+        <div id="start-hub-body" className="space-y-6 px-card pt-1 pb-6 max-lg:space-y-3 max-lg:pb-2">
           {research.kind !== "none" && (
             <div className="c-inset p-4">
               <p className="flex items-center gap-1.5 text-caption font-semibold text-ai-text">
@@ -200,14 +200,16 @@ export function StartHub({
 
           {actions.length > 0 && (
             <div>
-              <h3 className="text-caption font-semibold text-fg-muted">Start with</h3>
-              <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3">
+              <h3 className="text-caption font-semibold text-fg-muted max-lg:sr-only">Start with</h3>
+              <ul className="hl-stagger mt-2 grid gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3 max-lg:mt-0 max-lg:gap-0">
                 {actions.map((a, i) => (
                   <li key={a.key}>
                     <Link
                       href={a.href}
                       className={[
                         "hl-focusable flex h-full items-center gap-3 rounded-tile px-4 py-3 transition-colors duration-(--hl-duration-fast)",
+                        /* On a phone, rows one line high: the work below is what the screen is for. */
+                        "max-lg:min-h-11 max-lg:bg-transparent max-lg:px-0 max-lg:py-2",
                         i === 0
                           ? "bg-brand-surface"
                           : "bg-(--hl-inset) hover:bg-hover",
@@ -215,7 +217,7 @@ export function StartHub({
                     >
                       <span className="min-w-0 flex-1">
                         <span className={["block text-body font-semibold", i === 0 ? "text-brand-text" : "text-fg"].join(" ")}>{a.label}</span>
-                        <span className="mt-0.5 block text-caption text-fg-muted">{a.description}</span>
+                        <span className="mt-0.5 block text-caption text-fg-muted max-lg:sr-only">{a.description}</span>
                       </span>
                       <ChevronRight aria-hidden className="size-4 shrink-0 text-fg-faint" />
                     </Link>
@@ -227,10 +229,11 @@ export function StartHub({
 
           {milestones.length > 0 && (
             <div>
-              <h3 className="text-caption font-semibold text-fg-muted">Milestones</h3>
-              <ol className="mt-2 space-y-1.5">
+              <h3 className="text-caption font-semibold text-fg-muted max-lg:sr-only">Milestones</h3>
+              {/* A phone shows the next one; the line under the title counts the rest. */}
+              <ol className="mt-2 space-y-1.5 max-lg:mt-0 max-lg:pb-2">
                 {milestones.map((m) => (
-                  <li key={m.key} className="flex items-start gap-2.5 text-ui">
+                  <li key={m.key} className={`flex items-start gap-2.5 text-ui ${m.key === nextUp?.key ? "" : "max-lg:hidden"}`}>
                     <span
                       aria-hidden
                       className={[

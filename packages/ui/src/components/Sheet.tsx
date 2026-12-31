@@ -277,6 +277,7 @@ export function SheetRow({
   selected?: boolean;
   onClick?: () => void;
   disabled?: boolean;
+  "aria-expanded"?: boolean;
 }) {
   return (
     <button

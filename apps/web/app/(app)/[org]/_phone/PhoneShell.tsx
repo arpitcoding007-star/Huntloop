@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChartColumn, ChevronLeft, Ellipsis, Flame, Home as HomeIcon, ListTodo, Search, Sparkles, type LucideIcon } from "lucide-react";
+import { ChartColumn, ChevronDown, ChevronLeft, Ellipsis, Flame, Home as HomeIcon, ListTodo, Plus, Search, Sparkles, type LucideIcon } from "lucide-react";
 import {
   Dock,
   Sheet,
@@ -165,6 +165,9 @@ export function PhoneDock(p: PhoneDockProps) {
  */
 function MenuSheet({ open, onClose, sections, footerSections, activeHref, verbs, workspace, account, moreItems, onSearch, org }: PhoneDockProps & { open: boolean; onClose: () => void }) {
   const router = useRouter();
+  /* What you can make is folded: the sheet is opened for a place far more often. */
+  const [making, setMaking] = useState(false);
+  const [mine, setMine] = useState(false);
   const rest = sections.filter((s) => !TAB_OF[s.id] && s.items.length > 0);
   const go = (href: string) => {
     router.push(href);
@@ -178,8 +181,8 @@ function MenuSheet({ open, onClose, sections, footerSections, activeHref, verbs,
   return (
     <Sheet open={open} onClose={onClose} title="More">
       <div className="flex flex-col gap-[22px]">
-        <Group>{rest.flatMap(placeRow)}</Group>
-        <Group>
+        <Group pair>{rest.flatMap(placeRow)}</Group>
+        <Group pair>
           <SheetRow
             icon={Search}
             label="Search"
@@ -189,19 +192,23 @@ function MenuSheet({ open, onClose, sections, footerSections, activeHref, verbs,
             }}
           />
           {footerSections.map(placeRow)}
+          {verbs.length > 0 && <SheetRow icon={Plus} label="New" aria-expanded={making} onClick={() => setMaking((m) => !m)} />}
         </Group>
-        {verbs.length > 0 && (
-          <Group label="New">
+        {making && (
+          <Group label="New" pair>
             {verbs.map((v) => (
               <SheetRow key={v.href} icon={v.icon} label={v.label} onClick={() => go(v.href)} />
             ))}
           </Group>
         )}
-        <Group label="Workspace">{workspace}</Group>
-        <Group label="You">
-          <div className="px-[18px] py-3">{account.header}</div>
+        <Group>
+          {workspace}
+          <button type="button" aria-expanded={mine} onClick={() => setMine((m) => !m)} className="hl-focusable flex w-full items-center gap-3 px-[18px] py-3 text-left active:bg-hover">
+            <span className="min-w-0 flex-1">{account.header}</span>
+            <ChevronDown aria-hidden className={cn("size-5 shrink-0 text-fg-muted transition-transform", mine && "rotate-180")} strokeWidth={1.9} />
+          </button>
           {/* A page a row above already opens is left out. */}
-          {[...account.items.slice(0, -1), ...moreItems, ...account.items.slice(-1)]
+          {mine && [...account.items.slice(0, -1), ...moreItems, ...account.items.slice(-1)]
             .filter((item) => !(item.href && shown.has(item.href)))
             .map((item) => (
               <MenuItemRow key={item.label} item={{ ...item, separated: false }} go={go} />
@@ -212,11 +219,12 @@ function MenuSheet({ open, onClose, sections, footerSections, activeHref, verbs,
   );
 }
 
-function Group({ label, children }: { label?: string; children: ReactNode }) {
+/** `pair` sets short rows two abreast, so the sheet stays low enough to see the page behind it. */
+function Group({ label, pair, children }: { label?: string; pair?: boolean; children: ReactNode }) {
   return (
     <section aria-label={label}>
       {label && <h3 className="c-gl">{label}</h3>}
-      <div className="c-list">{children}</div>
+      <div className={pair ? "c-list grid grid-cols-2 [&_button]:gap-2.5 [&_button]:px-3.5 [&_button_span]:leading-tight [&_button_span]:whitespace-normal" : "c-list"}>{children}</div>
     </section>
   );
 }
@@ -230,8 +238,8 @@ function MenuItemRow({ item, go }: { item: MenuItem; go: (href: string) => void 
     return (
       <>
         {rule}
-        <div role="group" aria-label={item.label} className="flex min-h-[52px] items-center gap-3.5 px-3 text-lead text-fg">
-          {Icon && <Icon className="size-5 shrink-0 text-fg-muted" strokeWidth={1.6} />}
+        <div role="group" aria-label={item.label} className="flex min-h-[52px] items-center gap-3.5 px-[18px] text-body text-fg">
+          {Icon && <Icon className="size-5 shrink-0 text-brand-text" strokeWidth={1.9} />}
           <span className="flex-1">{item.label}</span>
           <div className="flex gap-0.5 rounded-button bg-(--hl-btn-neutral) p-[3px]">
             {options.map((o) => {

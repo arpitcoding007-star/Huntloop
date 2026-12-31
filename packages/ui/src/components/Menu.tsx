@@ -314,6 +314,9 @@ export function Menu({
           : "text-fg hover:bg-hover focus-visible:bg-hover",
     );
 
+  /* A long list on a phone goes two abreast, so the sheet covers half the page rather than all of it. */
+  const wide = sheet && items.length > 8 && !items.some((i) => i.choices);
+
   return (
     <>
       {trigger({
@@ -355,7 +358,7 @@ export function Menu({
           className={
             sheet
               ? /* The caller's width is for a dropdown; a sheet is the screen's width. */
-                "hl-sheet-rise fixed inset-x-0 bottom-0 z-(--hl-z-popover) mx-auto max-h-[85dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-sheet bg-panel px-2 pt-2 pb-[calc(12px+var(--hl-safe-bottom))] shadow-modal outline-none"
+                cn("hl-sheet-rise fixed inset-x-0 bottom-0 z-(--hl-z-popover) mx-auto max-h-[85dvh] w-full max-w-[640px] overflow-y-auto overscroll-contain rounded-t-sheet bg-panel px-2 pt-2 pb-[calc(12px+var(--hl-safe-bottom))] shadow-modal outline-none", wide && "grid grid-cols-2")
               : cn(
                   "fixed z-(--hl-z-popover) min-w-[180px] overflow-y-auto overscroll-contain hl-glass rounded-callout p-1.5 outline-none",
                   // Hidden until measured, rather than rendered off-screen and
@@ -365,14 +368,14 @@ export function Menu({
                 )
           }
         >
-          {sheet && <div aria-hidden className="mx-auto mb-2 h-[5px] w-9 rounded-full bg-fg/25" />}
+          {sheet && <div aria-hidden className="col-span-2 mx-auto mb-2 h-[5px] w-9 rounded-full bg-fg/25" />}
           {sheet && label && !header && (
-            <div role="none" className="px-3 pt-1 pb-2 font-display text-section font-semibold text-fg">
+            <div role="none" className="col-span-2 px-3 pt-1 pb-2 font-display text-section font-semibold text-fg">
               {label}
             </div>
           )}
           {header && (
-            <div role="none" className="px-2 pt-1.5 pb-2 mb-1">
+            <div role="none" className="col-span-2 px-2 pt-1.5 pb-2 mb-1">
               {header}
             </div>
           )}
@@ -445,7 +448,7 @@ export function Menu({
             );
 
             return (
-              <div key={item.label}>
+              <div key={item.label} className={wide && item.separated ? "col-span-2" : "min-w-0"}>
                 {rule}
                 {item.href && !item.disabled ? (
                   <Link

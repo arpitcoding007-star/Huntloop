@@ -25,6 +25,7 @@ removed; never name a missing production secret or an open vulnerability here.
 - **Drag deals between stages,** or press “Move to”.
 - **What we've learned starts with your own numbers,** a sentence and a picture for each.
 - **New hunt.** Start one from anywhere with +, and see what it costs at most before it runs.
+- **Pop-ups take less of a phone.** Sheets are as tall as what is in them, and longer ones start with what you use most. Getting started is half as tall, too.
 - **Settings are grouped lists.** On and off are switches, and every form reads as rows.
 - **The assistant opens over the page,** with Loop inside it and help for the page you are on.
 - **Search, filters and new requests open as sheets.**

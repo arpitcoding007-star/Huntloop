@@ -41,6 +41,9 @@ export function CompanyForm({
     { ok: true; message?: string } | { ok: false; error: string } | null
   >(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  /* On a phone a new company asks for its name and domain; the rest is a press away, or open where something in it needs fixing. */
+  const [asked, setAsked] = useState(false);
+  const more = asked || Boolean(company) || Object.keys(fieldErrors).some((k) => k !== "name" && k !== "domain");
   const [pending, start] = useTransition();
 
   const isDemo = Boolean(company?.id.startsWith("demo-"));
@@ -118,6 +121,12 @@ export function CompanyForm({
           </Field>
         </div>
 
+        {!more && (
+          <Button variant="ghost" onClick={() => setAsked(true)} className="self-start text-brand-text hover:text-brand-text lg:hidden">
+            Add more details
+          </Button>
+        )}
+        <div className={more ? "contents" : "hidden lg:contents"}>
         <div className="grid gap-5 @2xl:grid-cols-2">
           <Field label="Website" error={fieldErrors.website}>
             {(a) => (
@@ -215,6 +224,7 @@ export function CompanyForm({
             />
           )}
         </Field>
+        </div>
 
         <FormMessage result={result} />
 
