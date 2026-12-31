@@ -267,11 +267,11 @@ export function CompanyManager({
 }
 
 function Chips({ title, values, on, onToggle }: { title: string; values: string[]; on: string[]; onToggle: (v: string) => void }) {
-  const [all, setAll] = useState(false);
+  const [every, showEvery] = useState(false);
   if (values.length < 2) return null;
   /* A few to start with, and any already chosen; the rest on asking. */
   const FEW = 5;
-  const shown = all || values.length <= FEW + 1 ? values : values.filter((v, i) => i < FEW || on.includes(v));
+  const shown = every || values.length <= FEW + 1 ? values : values.filter((v, i) => i < FEW || on.includes(v));
   return (
     <section>
       <h3 className="c-gl">{title}</h3>
@@ -283,7 +283,7 @@ function Chips({ title, values, on, onToggle }: { title: string; values: string[
             </button>
           ))}
           {shown.length < values.length && (
-            <button type="button" onClick={() => setAll(true)} className="hl-focusable min-h-10 rounded-control px-2 text-ui font-semibold text-brand-text">
+            <button type="button" onClick={() => showEvery(true)} className="hl-focusable min-h-10 rounded-control px-2 text-ui font-semibold text-brand-text">
               {values.length - shown.length} more
             </button>
           )}

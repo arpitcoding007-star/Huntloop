@@ -8,7 +8,7 @@ import { Button, Modal } from "@huntloop/ui";
 export function ShareReport({ org, period, reportHref, figure, label, text, exports }: { org: string; period: string; reportHref: string; figure: string; label: string; text: string; exports: { label: string; href: string }[] }) {
   const [open, setOpen] = useState(false);
   /* On a phone the sheet is the three common ways; the other spreadsheets are a press away. */
-  const [all, setAll] = useState(false);
+  const [every, showEvery] = useState(false);
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   const copy = () =>
     void Promise.resolve(navigator.clipboard?.writeText(new URL(reportHref, window.location.href).href) ?? Promise.reject(new Error("no clipboard"))).then(
@@ -36,12 +36,12 @@ export function ShareReport({ org, period, reportHref, figure, label, text, expo
             <Row icon={FileText}>Save as PDF</Row>
           </a>
           {exports.map((e, i) => (
-            <a key={e.href} href={e.href} className={`c-li hl-focusable ${i > 0 && !all ? "max-lg:hidden" : ""}`}>
+            <a key={e.href} href={e.href} className={`c-li hl-focusable ${i > 0 && !every ? "max-lg:hidden" : ""}`}>
               <Row icon={Download}>{e.label}</Row>
             </a>
           ))}
-          {exports.length > 1 && !all && (
-            <button type="button" className="c-li hl-focusable text-brand-text lg:hidden" onClick={() => setAll(true)}>
+          {exports.length > 1 && !every && (
+            <button type="button" className="c-li hl-focusable text-brand-text lg:hidden" onClick={() => showEvery(true)}>
               {exports.length - 1} more spreadsheets
             </button>
           )}
