@@ -10,6 +10,7 @@ import { isExchangeEnabled } from "../exchange/flag";
 import { isRenderableAvatar } from "../avatar";
 import { countUnread } from "./feed";
 import { menuHolds } from "./menu";
+import { checkQuota, type Quota } from "./usage";
 import type { HoldKey } from "../navigation/registry";
 import type { UnreadCounts } from "../notifications/model";
 
@@ -70,8 +71,8 @@ export interface ShellChrome {
 export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome> => {
   /* PERF-101: one wave. The badge needs a count, so it uses the count-only
      gather (no context read); the opportunity count runs alongside rather
-     than after, and is ignored when the plan has no limit. */
-  const [{ data: org }, { data: plans }, session, needsYou, unread, opportunityCount, holds] = await Promise.all([
+     than after. */
+  const [{ data: org }, { data: plans }, session, needsYou, unread, opportunityCount, metered, holds] = await Promise.all([
     getOrganization(orgSlug),
     listPlans(),
     loadSession(),
@@ -81,26 +82,18 @@ export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome
     countDefaultNeedsYou(orgSlug).catch(() => null),
     countUnread(orgSlug).catch(() => null),
     countOpportunities(orgSlug).catch(() => null),
+    loadQuota(orgSlug).catch(() => null),
     menuHolds(orgSlug).catch(() => null),
   ]);
 
   const plan = org?.planId ? plans.find((p) => p.id === org.planId) : undefined;
-  const limit = plan?.limits.opportunities ?? null;
 
   return {
     orgName: org?.name ?? orgSlug,
     planLabel: plan ? `${plan.name} plan` : null,
-    /* `limit === null` is "unlimited", which is a real answer and not a
-       missing one — but it is not a meter, so the chrome shows nothing
-       rather than a bar at 0%. */
-    quota:
-      limit === null || limit === 0
-        ? null
-        : {
-            label: "Opportunities",
-            used: org ? (opportunityCount ?? 0) : 0,
-            limit,
-          },
+    /* Null for unlimited, and for a count that could not be read: neither is
+       a number of opportunities left. */
+    quota: org && metered?.limit ? { label: "Opportunities", used: metered.used, limit: metered.limit } : null,
     account: session,
     needsYou,
     opportunities: org ? opportunityCount : null,
@@ -115,11 +108,8 @@ export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome
  * selecting the opportunities themselves to call `.length` on them is the
  * shape of query that is fine at 8 rows and a problem at 10,000.
  *
- * Deliberately not `checkQuota`. That reads `usage_counters`, which is the
- * *metered* figure for the current billing month; the sidebar is answering
- * "how full is this workspace", which is the stored total. The two differ
- * after a month rolls over, and showing the metered number under a heading
- * that says "Opportunities" would be the more confusing of the two.
+ * What the workspace holds, for the menu's count. What is left of the plan is
+ * `loadQuota` below: a different number, since a plan counts by the month.
  */
 async function countOpportunities(orgSlug: string): Promise<number> {
   const { data } = await load(
@@ -140,6 +130,19 @@ async function countOpportunities(orgSlug: string): Promise<number> {
       return count ?? 0;
     },
     () => 0,
+  );
+  return data;
+}
+
+/**
+ * What is left of the plan's opportunities this month, by the function that
+ * enforces it, so the line under the person's name, Usage and spend and the
+ * refusal itself always agree.
+ */
+async function loadQuota(orgSlug: string): Promise<Quota | null> {
+  const { data } = await load(
+    async (db): Promise<Quota | null> => checkQuota(db, await requireOrgId(orgSlug, "loadQuota"), "opportunities"),
+    () => null,
   );
   return data;
 }

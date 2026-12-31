@@ -36,6 +36,7 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ### Fixed
 - **Reply rates from small groups look as uncertain as they are.** Each rate shows the range it could really be, and a change is a percentage only when there is enough to compare with.
+- **“Opportunities left” is one number everywhere.** The menu now counts by the month, as your plan does, and agrees with Usage and spend.
 - **The Team and Assignments pages name the workspace,** not its web address.
 
 ## [0.30.0] – 2026-12-28
