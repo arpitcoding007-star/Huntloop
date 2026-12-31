@@ -19,15 +19,19 @@
  * every page has an entry here.
  */
 
-/** The sections of the redesign (SPEC §7.1): the work, plus Home and Settings. */
+/**
+ * The places in the sidebar (design/calm/PLAN.md). One row each; a row with
+ * more than one page shows them as tabs at the top of the page.
+ */
 export type SectionId =
   | "home"
-  | "discover"
-  | "contacts"
-  | "outreach"
+  | "needs"
   | "pipeline"
-  | "learn"
+  | "opportunities"
+  | "companies"
   | "exchange"
+  | "performance"
+  | "learn"
   | "settings";
 
 /** Lucide icon names. `icons.ts` maps each to its component. */
@@ -125,7 +129,7 @@ export interface RouteDef {
   /** A trailing tag on the nav row. */
   badge?: "ai";
   /** A live number on the nav row, from the shell's chrome. */
-  count?: "needsYou";
+  count?: "needsYou" | "opportunities";
   /** Absent, not greyed out, while the flag is off. */
   flag?: FlagKey;
   /**
@@ -148,21 +152,23 @@ export interface RouteDef {
 
 export interface SectionDef {
   id: SectionId;
-  /** The rail caption, one short word. */
+  /** The row's text, one or two words. */
   label: string;
-  /** One line under the panel's title. */
-  description?: string;
   icon: IconKey;
-  /** The rail, or pinned to its foot. */
+  /** The list, or pinned to its foot. */
   placement: "rail" | "foot";
   flag?: FlagKey;
-  /**
-   * Route ids, in panel order. A route may sit in two sections (Product and
-   * ICP are under Company and Settings); the Sidebar keeps whichever section
-   * you came from lit.
-   */
+  /** The heading the row sits under. The first few rows, the daily work, have none. */
+  heading?: "Discover" | "Results";
+  /** Route ids, in tab order. The first is where the row leads. */
   items: readonly string[];
-  /** A panel heading that starts at the given item id: `{ ops: "Admin" }`. */
+  /**
+   * Pages of this place that are actions rather than places: they open from
+   * Create or from the assistant, so they are not tabs. Search still finds
+   * them, and their row lights while one is open.
+   */
+  quiet?: readonly string[];
+  /** A heading that starts at the given item id, in Settings' own list: `{ ops: "Admin" }`. */
   groups?: Readonly<Record<string, string>>;
 }
 
@@ -180,7 +186,7 @@ export const ROUTES: readonly RouteDef[] = [
      view *of* the loop. As a one-item section it has no panel, so it gets the
      full width. It grows from starting actions into the Command Center as
      real data arrives (redesign, SPEC §5). */
-  { id: "dashboard", path: "/dashboard", label: "Home", section: "home", icon: "house" },
+  { id: "dashboard", path: "/dashboard", label: "Today", section: "home", icon: "house" },
   /* The bell's full page (PLAN.md §5.6). No nav row: the bell is its door. */
   { id: "updates", path: "/updates", label: "Updates", section: "home" },
   /* The changelog, from the More menu (D-7). No nav row. */
@@ -189,43 +195,43 @@ export const ROUTES: readonly RouteDef[] = [
   // ── Discover (was Hunt, plus Sources from Company)
   /* The few to start with, for the project being worked in: a ranked view of
      Opportunities, the brief and past meetings, not a second list. */
-  { id: "matches", path: "/matches", label: "Matches", section: "discover", icon: "handshake", appearsWith: "opportunities" },
-  { id: "opportunities", path: "/opportunities", label: "Opportunities", section: "discover", icon: "flame" },
-  { id: "opportunities.detail", path: "/opportunities/[id]", label: "Opportunity", section: "discover", parent: "opportunities" },
-  { id: "companies", path: "/companies", label: "Companies", section: "discover", icon: "building-2" },
-  { id: "companies.detail", path: "/companies/[id]", label: "Company", section: "discover", parent: "companies" },
+  { id: "matches", path: "/matches", label: "Matches", section: "opportunities", icon: "handshake", appearsWith: "opportunities" },
+  { id: "opportunities", path: "/opportunities", label: "Opportunities", section: "opportunities", icon: "flame", count: "opportunities" },
+  { id: "opportunities.detail", path: "/opportunities/[id]", label: "Opportunity", section: "opportunities", parent: "opportunities" },
+  { id: "companies", path: "/companies", label: "Companies", section: "companies", icon: "building-2" },
+  { id: "companies.detail", path: "/companies/[id]", label: "Company", section: "companies", parent: "companies" },
   /* "Analyze a URL" was an internal name for a user's question. */
-  { id: "analyze", path: "/analyze", label: "Research a company", section: "discover", icon: "globe" },
-  { id: "imports", path: "/imports", label: "Import a list", section: "discover", icon: "upload" },
+  { id: "analyze", path: "/analyze", label: "Research a company", section: "companies", icon: "globe" },
+  { id: "imports", path: "/imports", label: "Import a list", section: "companies", icon: "upload" },
   /* Where Discover looks. Promoted to a destination in §10; moved here from
      Company because it is part of finding, not of describing yourself. */
-  { id: "sources", path: "/sources", label: "Searches & sources", section: "discover", icon: "radar" },
+  { id: "sources", path: "/sources", label: "Searches & sources", section: "settings", icon: "radar" },
 
   // ── Contacts (new): the people to reach, across every company
-  { id: "contacts", path: "/contacts", label: "People", section: "contacts", icon: "user-round", appearsWith: "people" },
-  { id: "contacts.lists", path: "/contacts/lists", label: "Saved lists", section: "contacts", icon: "list", appearsWith: "lists" },
-  { id: "contacts.network", path: "/contacts/network", label: "Find professionals", section: "contacts", icon: "users", appearsWith: "network" },
-  { id: "contacts.lists.detail", path: "/contacts/lists/[id]", label: "List", section: "contacts", parent: "contacts.lists" },
-  { id: "contacts.duplicates", path: "/contacts/duplicates", label: "Duplicate people", section: "contacts", parent: "contacts" },
-  { id: "contacts.detail", path: "/contacts/[id]", label: "Person", section: "contacts", parent: "contacts" },
+  { id: "contacts", path: "/contacts", label: "People", section: "companies", icon: "user-round", appearsWith: "people" },
+  { id: "contacts.lists", path: "/contacts/lists", label: "Saved lists", section: "companies", icon: "list", appearsWith: "lists" },
+  { id: "contacts.network", path: "/contacts/network", label: "Find professionals", section: "companies", icon: "users", appearsWith: "network" },
+  { id: "contacts.lists.detail", path: "/contacts/lists/[id]", label: "List", section: "companies", parent: "contacts.lists" },
+  { id: "contacts.duplicates", path: "/contacts/duplicates", label: "Duplicate people", section: "companies", parent: "contacts" },
+  { id: "contacts.detail", path: "/contacts/[id]", label: "Person", section: "companies", parent: "contacts" },
 
   // ── Outreach (was Engage, without Pipeline)
   /* First because it is the work itself: the ranked queue of replies, drafts,
      due steps and quiet accounts (0037). The same number Home shows. */
-  { id: "needs-you", path: "/needs-you", label: "Needs you", section: "outreach", icon: "list-todo", count: "needsYou" },
-  { id: "outreach", path: "/outreach", label: "Drafts & campaigns", section: "outreach", icon: "send" },
+  { id: "needs-you", path: "/needs-you", label: "Needs you", section: "needs", icon: "list-todo", count: "needsYou" },
+  { id: "outreach", path: "/outreach", label: "Drafts & campaigns", section: "needs", icon: "send" },
   /* No count until something counts it. "12" was a fixture. */
-  { id: "inbox", path: "/inbox", label: "Inbox", section: "outreach", icon: "inbox", appearsWith: "messages" },
+  { id: "inbox", path: "/inbox", label: "Inbox", section: "needs", icon: "inbox", appearsWith: "messages" },
   /* Every reach-out on every channel, with what came of it: a view over the
      activity ledger, not a second store (§8.1b). */
-  { id: "outreach.log", path: "/outreach/log", label: "Outreach log", section: "outreach", parent: "outreach", icon: "scroll-text", appearsWith: "touches" },
+  { id: "outreach.log", path: "/outreach/log", label: "Outreach log", section: "needs", parent: "outreach", icon: "scroll-text", appearsWith: "touches" },
 
   // ── Pipeline
   { id: "pipeline", path: "/pipeline", label: "Pipeline", section: "pipeline", icon: "kanban-square", appearsWith: "opportunities" },
 
   // ── Learn (kept by name, owner 3 Dec; SPEC §7.1, §6.5)
-  { id: "performance", path: "/performance", label: "Performance", section: "learn", icon: "bar-chart-3", appearsWith: "touches" },
-  { id: "performance.report", path: "/performance/report", label: "Performance report", section: "learn", parent: "performance" },
+  { id: "performance", path: "/performance", label: "Performance", section: "performance", icon: "bar-chart-3", appearsWith: "touches" },
+  { id: "performance.report", path: "/performance/report", label: "Performance report", section: "performance", parent: "performance" },
   { id: "intelligence", path: "/intelligence", label: "Intelligence", section: "learn", icon: "lightbulb", appearsWith: "opportunities", badge: "ai" },
   { id: "competitors", path: "/competitors", label: "Competitors", section: "learn", icon: "swords", appearsWith: "competitors" },
   { id: "competitors.detail", path: "/competitors/[id]", label: "Competitor", section: "learn", parent: "competitors" },
@@ -233,19 +239,19 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "learn", path: "/learn", label: "What we’ve learned", section: "learn", icon: "graduation-cap", appearsWith: "outcomes", badge: "ai" },
   /* The tests behind every learned change (0081, 0082), on their own page. */
   { id: "learn.experiments", path: "/learn/experiments", label: "Experiments", section: "learn", icon: "flask-conical", appearsWith: "experiments" },
-  { id: "demand", path: "/demand", label: "Prospect demand", section: "learn", icon: "trending-up", appearsWith: "demand" },
+  { id: "demand", path: "/demand", label: "Prospect demand", section: "performance", icon: "trending-up", appearsWith: "demand" },
   /* Notes the team taught it. One store, read by both assistant surfaces. */
   { id: "memory", path: "/memory", label: "Memory", section: "learn", icon: "brain", appearsWith: "memories" },
   /* 0089: how much each AI feature may remember. Reached from Memory. */
   { id: "memory.settings", path: "/memory/settings", label: "Memory settings", section: "learn", parent: "memory", icon: "sliders-horizontal" },
   /* Learn → AI Assistant. The same system as the top-bar panel (SPEC §6.5):
      these pages are where it is managed in depth; nothing is stored twice. */
-  { id: "assistant", path: "/assistant", label: "Conversations", section: "learn", icon: "messages-square", appearsWith: "conversations", badge: "ai" },
-  { id: "assistant.knowledge", path: "/assistant/knowledge", label: "Business knowledge", section: "learn", icon: "building", appearsWith: "conversations" },
+  { id: "assistant", path: "/assistant", label: "Conversations", section: "settings", icon: "messages-square", appearsWith: "conversations", badge: "ai" },
+  { id: "assistant.knowledge", path: "/assistant/knowledge", label: "Business knowledge", section: "settings", icon: "building", appearsWith: "conversations" },
   /* Redirects: what it reads is on the page below, with what it does. */
-  { id: "assistant.context", path: "/assistant/context", label: "AI context", section: "learn", icon: "eye", parent: "assistant.settings" },
-  { id: "assistant.preferences", path: "/assistant/preferences", label: "Preferences & instructions", section: "learn", icon: "sliders-horizontal", appearsWith: "conversations" },
-  { id: "assistant.settings", path: "/assistant/settings", label: "What it can do", section: "learn", icon: "eye", appearsWith: "conversations" },
+  { id: "assistant.context", path: "/assistant/context", label: "AI context", section: "settings", icon: "eye", parent: "assistant.settings" },
+  { id: "assistant.preferences", path: "/assistant/preferences", label: "Preferences & instructions", section: "settings", icon: "sliders-horizontal", appearsWith: "conversations" },
+  { id: "assistant.settings", path: "/assistant/settings", label: "What it can do", section: "settings", icon: "eye", appearsWith: "conversations" },
 
   // ── Exchange (build plan Phase 2), behind `HUNTLOOP_EXCHANGE`
   { id: "exchange", path: "/exchange", label: "My requests", section: "exchange", icon: "clipboard-list", flag: "exchange" },
@@ -294,81 +300,48 @@ export const ROUTES: readonly RouteDef[] = [
 /*
  * ── Sections ────────────────────────────────────────────────────────────
  *
- * Seven, plus Exchange behind its flag (redesign, SPEC §7.1). The rail
- * carries the work; the panel beside it the pages of whichever section you
- * are in, with headings where a section has groups.
+ * The daily work first, then what you can find, then how it is going
+ * (design/calm/PLAN.md). One list instead of a rail and a second menu; what
+ * was the second menu is a row of tabs on the page itself.
  */
 export const SECTIONS: readonly SectionDef[] = [
-  { id: "home", label: "Home", icon: "house", placement: "rail", items: ["dashboard"] },
-  {
-    id: "discover",
-    label: "Discover",
-    description: "Find the companies worth pursuing.",
-    icon: "compass",
-    placement: "rail",
-    items: ["opportunities", "matches", "companies", "analyze", "imports", "sources"],
-  },
-  {
-    id: "contacts",
-    label: "Contacts",
-    description: "The people to reach at each account.",
-    icon: "users",
-    placement: "rail",
-    items: ["contacts", "contacts.lists", "contacts.network"],
-  },
-  {
-    id: "outreach",
-    label: "Outreach",
-    description: "Draft, approve, send and follow up.",
-    icon: "send",
-    placement: "rail",
-    items: ["needs-you", "outreach", "inbox", "outreach.log"],
-  },
+  { id: "home", label: "Today", icon: "house", placement: "rail", items: ["dashboard"] },
+  { id: "needs", label: "Needs you", icon: "list-todo", placement: "rail", items: ["needs-you", "inbox", "outreach", "outreach.log"] },
   { id: "pipeline", label: "Pipeline", icon: "kanban-square", placement: "rail", items: ["pipeline"] },
+  { id: "opportunities", label: "Opportunities", icon: "flame", placement: "rail", heading: "Discover", items: ["opportunities", "matches"] },
   {
-    id: "learn",
-    label: "Learn",
-    description: "What the loop is teaching you, and the assistant that uses it.",
-    icon: "lightbulb",
+    id: "companies",
+    label: "Companies",
+    icon: "building-2",
     placement: "rail",
-    items: [
-      "performance",
-      "intelligence",
-      "competitors",
-      "learn",
-      "learn.experiments",
-      "demand",
-      "memory",
-      "assistant",
-      "assistant.knowledge",
-      "assistant.preferences",
-      "assistant.settings",
-    ],
-    groups: { assistant: "AI Assistant" },
+    heading: "Discover",
+    items: ["companies", "contacts", "contacts.lists", "contacts.network"],
+    quiet: ["analyze", "imports"],
   },
-  /* Absent, not greyed out, while the flag is off. */
   {
     id: "exchange",
     label: "Exchange",
-    description: "Say what you need, and see who can supply it.",
     icon: "arrow-left-right",
     placement: "rail",
+    heading: "Discover",
     flag: "exchange",
-    items: [
-      "exchange",
-      "exchange.new",
-      "exchange.intros",
-      "exchange.supplier",
-      "exchange.market",
-      "exchange.privacy",
-    ],
+    items: ["exchange", "exchange.intros", "exchange.supplier", "exchange.market", "exchange.privacy"],
+    quiet: ["exchange.new"],
   },
-  /* At the foot of the rail: where you change the loop, not a stage of it.
-     Opens on the overview. Admin sits apart, and its pages say so to members. */
+  { id: "performance", label: "Performance", icon: "bar-chart-3", placement: "rail", heading: "Results", items: ["performance", "demand"] },
+  {
+    id: "learn",
+    label: "What we’ve learned",
+    icon: "lightbulb",
+    placement: "rail",
+    heading: "Results",
+    items: ["learn", "intelligence", "competitors", "learn.experiments", "memory"],
+  },
+  /* Settings keeps a list of its own beside its pages: seventeen tabs would
+     not be tabs. Admin sits apart, and its pages say so to members. */
   {
     id: "settings",
     label: "Settings",
-    description: "How this workspace is set up.",
     icon: "settings",
     placement: "foot",
     items: [
@@ -382,18 +355,24 @@ export const SECTIONS: readonly SectionDef[] = [
       "settings.product",
       "settings.icp",
       "settings.scoring",
+      "sources",
       "settings.mailboxes",
       "settings.sending",
+      "assistant.settings",
+      "assistant.knowledge",
+      "assistant.preferences",
       "settings.integrations",
       "settings.assistants",
       "settings.privacy",
       "ops",
       "analytics",
     ],
+    quiet: ["assistant"],
     groups: {
       settings: "Workspace",
       "settings.product": "Your market",
       "settings.mailboxes": "Outbound",
+      "assistant.settings": "Assistant",
       "settings.integrations": "Data",
       ops: "Admin",
     },
@@ -433,9 +412,9 @@ export function matchRoute(pathname: string): RouteDef | undefined {
   return best?.route;
 }
 
-/** Ids of every route that has a nav row, in any section. */
+/** Ids of every route a section holds: its tabs, and the pages opened from Create. */
 export function navRouteIds(): Set<string> {
-  return new Set(SECTIONS.flatMap((s) => s.items));
+  return new Set(SECTIONS.flatMap((s) => [...s.items, ...(s.quiet ?? [])]));
 }
 
 /**
@@ -502,7 +481,7 @@ export function trailFor(pathname: string, litSection?: SectionId): Trail | unde
   }
 
   const sectionId =
-    litSection && sectionById(litSection)?.items.some((id) => id === route.id || ancestors.some((a) => a.id === id))
+    litSection && [...(sectionById(litSection)?.items ?? []), ...(sectionById(litSection)?.quiet ?? [])].some((id) => id === route.id || ancestors.some((a) => a.id === id))
       ? litSection
       : route.section;
   const section = sectionId === "home" ? undefined : sectionById(sectionId);
@@ -515,7 +494,7 @@ export function trailFor(pathname: string, litSection?: SectionId): Trail | unde
 
 /**
  * A route's document title before the root layout's "· Huntloop" template:
- * `Opportunities · Discover`, or `Home` on Home. Generated here so the
+ * `Matches · Opportunities`, or `Today` on Today. Generated here so the
  * tab, the nav row and the trail cannot drift apart again (B-5).
  */
 export function documentTitle(id: string): string {

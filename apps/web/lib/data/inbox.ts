@@ -75,6 +75,8 @@ export interface Thread {
   opportunityId: string | null;
   /** The company the conversation is with, when it is attached to an opportunity. */
   company: string | null;
+  /** The opportunity's main contact, when it has one. */
+  person: string | null;
   /** Who is handling this conversation. */
   assigneeId: string | null;
   lastMessageAt: string | null;
@@ -118,7 +120,7 @@ export async function listThreads(orgSlug: string): Promise<Loaded<Thread[]>> {
         .from("threads")
         .select(
           `id, subject, status, classification, opportunity_id, assignee_id, last_message_at,
-           opportunities(companies(name)),
+           opportunities(companies(name), people(first_name, last_name)),
            messages(${MESSAGE_COLUMNS})`,
         )
         .eq("org_id", orgId)
@@ -227,6 +229,7 @@ export function mapThread(row: any): Thread {
     classification: row.classification ?? null,
     opportunityId: row.opportunity_id ?? null,
     company: (Array.isArray(row.opportunities) ? row.opportunities[0] : row.opportunities)?.companies?.name ?? null,
+    person: personName(Array.isArray(row.opportunities) ? row.opportunities[0] : row.opportunities),
     assigneeId: row.assignee_id ?? null,
     lastMessageAt: row.last_message_at ?? null,
     messages,
@@ -297,6 +300,7 @@ const DEMO: Thread[] = [
     classification: "interested",
     opportunityId: null,
     company: null,
+    person: null,
     assigneeId: null,
     lastMessageAt: null,
     hasFailure: false,
@@ -356,6 +360,7 @@ const DEMO: Thread[] = [
     classification: null,
     opportunityId: null,
     company: null,
+    person: null,
     assigneeId: null,
     lastMessageAt: null,
     hasFailure: true,
@@ -406,6 +411,8 @@ export interface Draft {
   edited: boolean;
   opportunityId: string | null;
   company: string | null;
+  /** The opportunity's main contact, when it has one: who a reviewer would say this is to. */
+  person: string | null;
   campaign: string | null;
   /** Why approving it would send nothing (PANEL-304), or null when it can go. */
   blocked: string | null;
@@ -418,6 +425,13 @@ export interface Draft {
   writtenWith?: WrittenWith | null;
 }
 
+/** The opportunity's main contact as a name, from an embedded row. Null when nobody is named. */
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- nested select, no generated types */
+function personName(opp: any): string | null {
+  const p = Array.isArray(opp?.people) ? opp.people[0] : opp?.people;
+  return [p?.first_name, p?.last_name].filter(Boolean).join(" ") || null;
+}
+
 export async function listDrafts(orgSlug: string): Promise<Loaded<Draft[]>> {
   return load(
     async (db) => {
@@ -427,8 +441,8 @@ export async function listDrafts(orgSlug: string): Promise<Loaded<Draft[]>> {
         .select(
           `id, subject, body_text, to_email, ai_generated, evidence_ids, created_at, edited_at,
            opportunity_id,
-           opportunities(id, status, deleted_at, companies(name)),
-           enrollments(opportunity_id, status, deleted_at, campaigns(name, status, deleted_at), opportunities(id, status, deleted_at, companies(name)))`,
+           opportunities(id, status, deleted_at, companies(name), people(first_name, last_name)),
+           enrollments(opportunity_id, status, deleted_at, campaigns(name, status, deleted_at), opportunities(id, status, deleted_at, companies(name), people(first_name, last_name)))`,
         )
         .eq("org_id", orgId)
         .eq("direction", "outbound")
@@ -458,6 +472,7 @@ export async function listDrafts(orgSlug: string): Promise<Loaded<Draft[]>> {
           edited: Boolean(row.edited_at),
           opportunityId: opp?.id ? String(opp.id) : (row.opportunity_id ?? null),
           company: opp?.companies?.name ?? null,
+          person: personName(opp),
           campaign: one(enrollment?.campaigns)?.name ?? null,
           blocked: enrollment ? draftBlocked(enrollment) : null,
           checks: approverWarnings({
@@ -510,6 +525,7 @@ const DEMO_DRAFTS: Draft[] = [
     edited: false,
     opportunityId: null,
     company: "Alphio AI",
+    person: null,
     campaign: "Agent governance: founders",
     blocked: null,
     checks: [],

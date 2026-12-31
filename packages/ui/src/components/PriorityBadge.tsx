@@ -26,11 +26,12 @@ export interface PriorityBadgeProps {
 /* A dot and a word in the priority's colour, no pill (owner, 8 Dec 2026;
    design/interaction-and-depth/SPEC.md §5). The colour is back on every
    verdict, and the word always travels with it. */
+/* The word in the page's ink: the dot beside it is the colour. */
 const STYLES: Record<Priority, string> = {
-  hot: "text-hot",
-  warm: "text-warm",
-  watch: "text-watch",
-  ignore: "text-ignore",
+  hot: "text-fg",
+  warm: "text-fg",
+  watch: "text-fg",
+  ignore: "text-fg-muted",
 };
 
 const DOTS: Record<Priority, string> = {
@@ -70,8 +71,8 @@ export function PriorityBadge({
       /* The word opens the reason on hover or focus, so it carries a dotted
          underline: the sign that there is more behind it. */
       triggerClassName={cn(
-        "inline-flex items-center gap-1.5 rounded-sm font-semibold whitespace-nowrap",
-        size === "sm" ? "min-h-6 text-micro" : "min-h-6 text-caption",
+        "inline-flex items-center gap-1.5 rounded-sm whitespace-nowrap",
+        size === "sm" ? "min-h-6 text-ui font-normal" : "min-h-6 text-body font-semibold",
         STYLES[priority],
       )}
       panel={
@@ -87,7 +88,7 @@ export function PriorityBadge({
     >
       {/* The word carries the verdict; the dot only reinforces it. */}
       <span aria-hidden className={cn("size-2 shrink-0 rounded-full", DOTS[priority])} />
-      <span className="underline decoration-current/35 decoration-dotted underline-offset-[3px]">{WORD[priority]}</span>
+      {WORD[priority]}
     </HoverPanel>
   );
 }
@@ -99,7 +100,7 @@ export function PriorityBadge({
  */
 export function PriorityWord({ priority, className }: { priority: Priority; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-micro font-semibold whitespace-nowrap", STYLES[priority], className)}>
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap", STYLES[priority], className)}>
       <span aria-hidden className={cn("size-2 shrink-0 rounded-full", DOTS[priority])} />
       {WORD[priority]}
     </span>

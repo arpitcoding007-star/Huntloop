@@ -253,7 +253,7 @@ function describe(enrolled: number, alreadyIn: number, name: string, status: str
   const next =
     status === "active"
       ? ". The first step is due on the next run."
-      : `. Nothing sends while the campaign is ${status}. Start it from Outreach.`;
+      : `. Nothing sends while the campaign is ${status}. Start it from Drafts & campaigns.`;
   return `${added}${overlap}${next}`;
 }
 

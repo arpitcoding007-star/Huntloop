@@ -351,7 +351,7 @@ export default function KitchenSink() {
       <Foundations />
 
       <div id="overview" className="mt-6 scroll-mt-6 border-t border-line-subtle pt-6 sm:mt-8 sm:pt-8">
-      <p className="hl-label mb-3">In context: the product components on a sample Command Center</p>
+      <p className="hl-label mb-3">In context: the product components on a sample page</p>
       {/* ── Page header (Kima's Command Center chrome) ─────────────────── */}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -882,7 +882,7 @@ function OverlaysAndFeedback() {
               items={[
                 { label: "Copy link", icon: Copy, onSelect: () => {} },
                 { label: "Export CSV", icon: Download, onSelect: () => {} },
-                { label: "Open the Command Center", href: "/demo/dashboard" },
+                { label: "Open Today", href: "/demo/dashboard" },
                 {
                   label: "Delete",
                   icon: Trash2,

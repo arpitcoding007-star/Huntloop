@@ -52,6 +52,8 @@ export interface ShellChrome {
    * The same number the dashboard rail shows, from the same cached call.
    */
   needsYou: number | null;
+  /** Opportunities the workspace holds. Null when it could not be read. */
+  opportunities: number | null;
   /** Unread notifications for the bell (0073). Null when they could not be read. */
   unread: UnreadCounts | null;
   /** The Exchange section is shown only when the deployment flag is on. */
@@ -78,7 +80,7 @@ export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome
        workspace down with it. */
     countDefaultNeedsYou(orgSlug).catch(() => null),
     countUnread(orgSlug).catch(() => null),
-    countOpportunities(orgSlug).catch(() => 0),
+    countOpportunities(orgSlug).catch(() => null),
     menuHolds(orgSlug).catch(() => null),
   ]);
 
@@ -96,11 +98,12 @@ export const getShellChrome = cache(async (orgSlug: string): Promise<ShellChrome
         ? null
         : {
             label: "Opportunities",
-            used: org ? opportunityCount : 0,
+            used: org ? (opportunityCount ?? 0) : 0,
             limit,
           },
     account: session,
     needsYou,
+    opportunities: org ? opportunityCount : null,
     unread,
     exchange: isExchangeEnabled(),
     holds,

@@ -1,21 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ChartColumn, ChevronLeft, Ellipsis, Flame, Home as HomeIcon, ListTodo, Search, Sparkles, type LucideIcon } from "lucide-react";
 import {
-  ChevronLeft,
-  ChevronRight,
-  Compass,
-  Home as HomeIcon,
-  LayoutGrid,
-  Search,
-  Send,
-  type LucideIcon,
-} from "lucide-react";
-import {
-  AssistantIcon,
-  BrandMark,
   Dock,
   Sheet,
   SheetRow,
@@ -26,42 +15,29 @@ import {
   type MenuItem,
   type NavSection,
 } from "@huntloop/ui";
-import type { SectionId, Trail } from "../../../../lib/navigation/registry";
-import type { ResolvedDockAction } from "./dock-action";
+import type { Trail } from "../../../../lib/navigation/registry";
 
 /* ── The header ────────────────────────────────────────────────────────── */
 
 /**
- * The phone's top bar (design/mobile/PLAN.md §3.1), in the dock's material
- * (owner, 8 Dec): two capsules of smoked glass floating over the page, no
- * bar behind them and no line under it. Like the dock, it is out of the
- * flow: the page starts under it (`<main>`'s `--hl-phone-bar` top
- * padding) and scrolls beneath the capsules, and the gap between them lets
- * taps through.
- *
- *  · Left, where you are. Home: the workspace, which is also its switcher.
- *    A section's page: the mark and the section's name ("Discover"). Once
- *    the page's `h1` scrolls under the bar, the name gives way to the page's
- *    own title, rising in. A pushed screen: `‹ Parent`, the way back.
- *  · Right, search and the bell, each a full 44px target, in one capsule.
- *    The section's name is a button: a tap scrolls back to the top.
- *
- * The capsules are the dock's glass, which follows the theme: light in light
- * mode, dark in dark (owner, 9 Dec 2026).
+ * The top of a phone screen: the tools in a glass capsule at the right
+ * (the assistant and the bell; search is in More), and nothing else. The page starts with
+ * its own large title beside them. Once that title has scrolled away, a
+ * second capsule rises in at the left with the page's name; a tap goes back
+ * to the top, or, on a record, to the page above.
  */
 export function PhoneHeader({
   trail,
   mainRef,
-  workspace,
   bell,
-  onSearch,
+  onAsk,
   pathname,
 }: {
   trail: Trail | undefined;
   mainRef: RefObject<HTMLElement | null>;
-  workspace: ReactNode;
   bell: ReactNode;
-  onSearch: () => void;
+  /** Absent on the assistant's own page. */
+  onAsk?: () => void;
   pathname: string;
 }) {
   const [scrolled, setScrolled] = useState(false);
@@ -69,8 +45,8 @@ export function PhoneHeader({
   useEffect(() => {
     const el = mainRef.current;
     if (!el) return;
-    setScrolled(el.scrollTop > 56);
-    const onScroll = () => setScrolled(el.scrollTop > 56);
+    setScrolled(el.scrollTop > 72);
+    const onScroll = () => setScrolled(el.scrollTop > 72);
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
   }, [mainRef, pathname]);
@@ -83,84 +59,62 @@ export function PhoneHeader({
   }, [pathname, trail]);
 
   const parent = trail?.ancestors.filter((a) => a.href).at(-1);
-  const section = trail?.section?.label;
-  /* What the left capsule says on a section's page: the section, then the
-     page once its heading has gone under the bar. */
-  const here = scrolled && title ? title : section;
-  const capsule = "hl-smoke-float flex h-11 min-w-0 items-center rounded-md";
+  const capsule = "hl-glass relative flex h-[52px] min-w-0 items-center rounded-full";
+  const tool = "hl-focusable hl-press flex size-11 items-center justify-center rounded-full text-fg active:bg-hover";
 
   return (
-    <header
-      className={cn(
-        "pointer-events-none absolute inset-x-0 top-0 z-(--hl-z-sticky) flex h-(--hl-phone-bar) items-center justify-between gap-2 px-(--hl-gutter) pt-[env(safe-area-inset-top)] lg:hidden print:hidden",
-      )}
-    >
+    <header className="pointer-events-none absolute inset-x-0 top-0 z-(--hl-z-sticky) flex items-start justify-between gap-2 px-(--hl-gutter) pt-[calc(env(safe-area-inset-top)+14px)] lg:hidden print:hidden">
       <div className="pointer-events-auto flex min-w-0 text-fg">
-        {parent?.href ? (
-          <Link
-            href={parent.href}
-            className={cn(capsule, "hl-focusable hl-press gap-0.5 pr-4 pl-1.5 text-ui font-medium")}
-          >
-            <ChevronLeft className="size-5 shrink-0" strokeWidth={1.9} />
-            <span className="truncate">{scrolled && title ? title : parent.label}</span>
-          </Link>
-        ) : section ? (
-          /* A tap goes back to the top of the page, as a phone's title bar
-             does; otherwise the capsule looked like a control and did nothing. */
-          <button
-            type="button"
-            onClick={() => mainRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
-            aria-label={`${here ?? ""}. Back to top`}
-            className={cn(capsule, "hl-focusable hl-press gap-2 pr-4 pl-3")}
-          >
-            <BrandMark aria-hidden className="size-5 shrink-0" />
-            {/* Keyed, so each change of name rises in rather than snapping. */}
-            <span key={here} className="truncate text-ui font-semibold tracking-[-0.01em] motion-safe:animate-[hl-crumb-in_var(--hl-duration-base)_ease-out]">
-              {here}
-            </span>
-          </button>
-        ) : (
-          <div className={cn(capsule, "px-1 [&>button]:h-9 [&>button]:rounded-control")}>{workspace}</div>
-        )}
+        {scrolled && title ? (
+          parent?.href ? (
+            <Link href={parent.href} aria-label={`Back to ${parent.label}`} className={cn(capsule, "hl-focusable hl-press gap-0.5 pr-5 pl-2 text-body font-semibold motion-safe:animate-[hl-crumb-in_var(--hl-duration-base)_ease-out]")}>
+              <ChevronLeft aria-hidden className="size-[22px] shrink-0 text-brand-text" strokeWidth={2.2} />
+              <span className="truncate">{title}</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => mainRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
+              aria-label={`${title}. Back to top`}
+              className={cn(capsule, "hl-focusable hl-press px-5 text-body font-semibold motion-safe:animate-[hl-crumb-in_var(--hl-duration-base)_ease-out]")}
+            >
+              <span className="truncate">{title}</span>
+            </button>
+          )
+        ) : null}
       </div>
-      <div className={cn(capsule, "pointer-events-auto shrink-0 text-fg")}>
-        <button
-          type="button"
-          onClick={onSearch}
-          aria-label="Search or jump to"
-          aria-haspopup="dialog"
-          className="hl-focusable hl-press flex size-11 items-center justify-center rounded-md text-fg-secondary active:bg-hover"
-        >
-          <Search className="size-5" strokeWidth={1.75} />
-        </button>
-        {/* Only the bell's own trigger (a direct child of its root), never
-            what it opens: its sheet renders inside the same element, and a
-            descendant rule turned every button in it into a 36px circle. */}
-        <div className="[&>div>button]:size-11 [&>div>button]:rounded-md [&>div>button>svg]:size-5 [&>div>span>button]:size-11 [&>div>span>button]:rounded-md [&>div>span>button>svg]:size-5">{bell}</div>
+      {/* Not on a record: the way back and the record have the screen. */}
+      <div className={cn(capsule, "pointer-events-auto shrink-0 px-1", parent?.href && "hidden", "[body:has(.c-split[data-open=true])_&]:hidden")}>
+        {onAsk && (
+          <button type="button" onClick={onAsk} aria-label="AI Assistant" aria-haspopup="dialog" className={tool}>
+            <Sparkles aria-hidden className="size-[21px]" strokeWidth={1.9} />
+          </button>
+        )}
+        {bell}
       </div>
     </header>
   );
 }
 
-/* ── The dock and its two sheets ─────────────────────────────────────── */
+/* ── The tab bar and its More sheet ──────────────────────────────────── */
 
-/** Sections on the dock's own tabs. Everything else is under Menu. */
-const DOCK_SECTION: Partial<Record<SectionId | "home", string>> = { home: "home", discover: "discover", outreach: "outreach" };
+/** The places on the bar's own tabs. Everything else is under More. */
+const TAB_OF: Partial<Record<string, string>> = { home: "home", opportunities: "opportunities", needs: "needs", performance: "performance" };
 
 export interface PhoneDockProps {
   org: string;
   sections: NavSection[];
   footerSections: NavSection[];
   activeHref: string;
-  /** The section the page is in; `home` for Home. */
-  section: SectionId | "home" | undefined;
+  /** The place the page is in. */
+  section: string | undefined;
   needsYou: number | null;
   scroller: RefObject<HTMLElement | null>;
   pathname: string;
-  /** The screen's own action, if it gave one. */
-  pageAction: ResolvedDockAction | null;
   /** What may be made here, current section first. */
   verbs: { label: string; icon: LucideIcon; href: string; here: boolean }[];
+  /** The workspace and project switchers. */
+  workspace: ReactNode;
   account: { header: ReactNode; items: MenuItem[] };
   /** Help, What's new, the home page. */
   moreItems: MenuItem[];
@@ -168,36 +122,24 @@ export interface PhoneDockProps {
 }
 
 /**
- * The floating dock (design/mobile/PLAN.md §3.2–3.4) with its Menu sheet and
- * its Create sheet. Hides while you scroll down, while the keyboard is up,
- * and while a screen's own action bar holds the bottom.
+ * The tab bar: Today, Discover, Needs you, Results and More. Hides while you
+ * scroll down, while the keyboard is up, and while a screen's own action bar
+ * holds the bottom.
  */
 export function PhoneDock(p: PhoneDockProps) {
-  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [createOpen, setCreateOpen] = useState(false);
   const scrolledAway = useHideOnScroll(p.scroller, p.pathname);
   const keyboard = useKeyboardOpen();
   const claimed = useBottomClaimed();
 
-  /* A new page closes whatever sheet led to it. */
+  /* A new page closes the sheet that led to it. */
   const [shownFor, setShownFor] = useState(p.pathname);
   if (shownFor !== p.pathname) {
     setShownFor(p.pathname);
     setMenuOpen(false);
-    setCreateOpen(false);
   }
 
-  const ask = `/${p.org}/assistant`;
-  const sectionVerb = p.verbs.find((v) => v.here);
-  const action: ResolvedDockAction = p.pageAction ??
-    (p.section === "discover" && sectionVerb
-      ? { label: "Research", icon: sectionVerb.icon, href: sectionVerb.href, description: sectionVerb.label }
-      : { label: "Ask", icon: AssistantIcon, href: ask, description: "Ask Huntloop" });
-
-  const active = (p.section && DOCK_SECTION[p.section]) || (p.section ? "menu" : undefined);
-  const sectionHref = (id: string, fallback: string) =>
-    p.sections.find((s) => s.id === id)?.items[0]?.href ?? fallback;
+  const active = p.section ? (TAB_OF[p.section] ?? "menu") : undefined;
 
   return (
     <>
@@ -207,130 +149,77 @@ export function PhoneDock(p: PhoneDockProps) {
         activeKey={menuOpen ? "menu" : active}
         className="lg:hidden"
         tabs={[
-          { key: "home", label: "Home", icon: HomeIcon, href: `/${p.org}/dashboard` },
-          { key: "discover", label: "Discover", icon: Compass, href: sectionHref("discover", `/${p.org}/opportunities`) },
-          { key: "outreach", label: "Outreach", icon: Send, href: sectionHref("outreach", `/${p.org}/needs-you`), count: p.needsYou },
-          { key: "menu", label: "Menu", icon: LayoutGrid, onSelect: () => setMenuOpen(true), opensDialog: true },
+          { key: "home", label: "Today", icon: HomeIcon, href: `/${p.org}/dashboard` },
+          { key: "opportunities", label: "Discover", icon: Flame, href: `/${p.org}/opportunities` },
+          { key: "needs", label: "Needs you", icon: ListTodo, href: `/${p.org}/needs-you`, count: p.needsYou },
+          { key: "performance", label: "Results", icon: ChartColumn, href: `/${p.org}/performance` },
+          { key: "menu", label: "More", icon: Ellipsis, onSelect: () => setMenuOpen(true), opensDialog: true },
         ]}
-        action={{
-          label: action.label,
-          icon: action.icon,
-          description: action.description,
-          href: action.href,
-          onPress: action.onPress,
-        }}
-        onActionMenu={() => setCreateOpen(true)}
       />
       <MenuSheet {...p} open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <Sheet open={createOpen} onClose={() => setCreateOpen(false)} title="Create" description="Everything you can start from here.">
-        <SheetRow icon={AssistantIcon} label="Ask Huntloop" note="A question about your pipeline, a company, a person" onClick={() => router.push(ask)} />
-        <SheetRow
-          icon={Search}
-          label="Search or jump to"
-          onClick={() => {
-            setCreateOpen(false);
-            p.onSearch();
-          }}
-        />
-        {p.verbs.length > 0 && <hr className="my-2 border-0" />}
-        {p.verbs.map((v) => (
-          <SheetRow key={v.href} icon={v.icon} label={v.label} onClick={() => router.push(v.href)} />
-        ))}
-      </Sheet>
     </>
   );
 }
 
 /**
- * Menu (§3.2): every section as a tile, a tap opens its pages within the
- * sheet; then the account, the theme, help and signing out. The dock's four
- * tabs cover the daily loop; this covers everything else in two taps.
+ * More: every place the bar has no tab for, what you can make, and then you:
+ * the workspace, the project, the account, the theme and signing out.
  */
-function MenuSheet({
-  open,
-  onClose,
-  sections,
-  footerSections,
-  activeHref,
-  account,
-  moreItems,
-}: PhoneDockProps & { open: boolean; onClose: () => void }) {
+function MenuSheet({ open, onClose, sections, footerSections, activeHref, verbs, workspace, account, moreItems, onSearch }: PhoneDockProps & { open: boolean; onClose: () => void }) {
   const router = useRouter();
-  const all = useMemo(() => [...sections, ...footerSections].filter((s) => s.id !== "home" && s.items.length > 0), [sections, footerSections]);
-  const [drill, setDrill] = useState<string | null>(null);
-  useEffect(() => {
-    if (!open) setDrill(null);
-  }, [open]);
-  const shown = all.find((s) => s.id === drill);
-  const tileHrefs = new Set(all.flatMap((s) => s.items.map((i) => i.href)));
+  const rest = sections.filter((s) => !TAB_OF[s.id] && s.items.length > 0);
   const go = (href: string) => {
     router.push(href);
     onClose();
   };
+  const shown = new Set([...rest, ...footerSections].flatMap((s) => s.items.map((i) => i.href)));
+  const placeRow = (s: NavSection) => {
+    return <SheetRow key={s.id} icon={s.icon} label={s.label} selected={s.items.some((i) => i.href === activeHref)} onClick={() => go(s.items[0]!.href)} />;
+  };
 
   return (
-    <Sheet open={open} onClose={onClose} title={shown ? shown.label : "Menu"} hideTitle={!shown} size={shown ? "half" : "auto"}>
-      {shown ? (
-        <div>
-          <SheetRow icon={ChevronLeft} label="All sections" onClick={() => setDrill(null)} />
-          <hr className="my-1 border-0" />
-          {shown.items.map((item, i) => {
-            const heading = item.group && item.group !== shown.items[i - 1]?.group ? item.group : null;
-            return (
-              <div key={item.href}>
-                {heading && <p className="px-3 pt-3 pb-1 text-caption tracking-wider text-fg-faint">{heading}</p>}
-                <SheetRow
-                  icon={item.icon}
-                  label={item.label}
-                  selected={item.href === activeHref}
-                  trailing={item.count ? <span className="rounded-sm bg-attention px-1.5 text-caption font-semibold text-attention-ink">{item.count}</span> : undefined}
-                  onClick={() => go(item.href)}
-                />
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div>
-          <div className="px-3 pt-1 pb-3">{account.header}</div>
-          <div className="grid grid-cols-3 gap-2 px-1 pb-2">
-            {all.map((s) => {
-              const Icon = s.icon;
-              const lit = s.items.some((i) => i.href === activeHref);
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => (s.items.length === 1 ? go(s.items[0]!.href) : setDrill(s.id))}
-                  aria-current={lit || undefined}
-                  className={cn(
-                    "hl-focusable hl-press flex h-[84px] flex-col items-start justify-between rounded-md p-3 text-left",
-                    /* Tone, not outline: a tile is a step off the sheet; the
-                       section you are in is the brand's. */
-                    lit ? "bg-brand-surface text-brand-text" : "bg-surface-hover text-fg",
-                  )}
-                >
-                  <Icon className="size-5" strokeWidth={1.7} />
-                  <span className="flex w-full items-center justify-between gap-1 text-ui font-medium">
-                    <span className="truncate">{s.label}</span>
-                    {s.items.length > 1 && <ChevronRight className="size-3.5 shrink-0 text-fg-faint" />}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <hr className="my-2 border-0" />
-          {/* A row whose page a tile above already opens is left out: the
-              sheet listed "Workspace settings" and "Integrations" under the
-              Settings tile that leads to both. */}
+    <Sheet open={open} onClose={onClose} title="More" hideTitle>
+      <div className="flex flex-col gap-4 px-2 pt-1">
+        <div className="px-3">{account.header}</div>
+        <Group>
+          {rest.flatMap(placeRow)}
+          <SheetRow
+            icon={Search}
+            label="Search or jump to"
+            onClick={() => {
+              onClose();
+              onSearch();
+            }}
+          />
+          {footerSections.map(placeRow)}
+        </Group>
+        {verbs.length > 0 && (
+          <Group label="New">
+            {verbs.map((v) => (
+              <SheetRow key={v.href} icon={v.icon} label={v.label} onClick={() => go(v.href)} />
+            ))}
+          </Group>
+        )}
+        <Group label="Workspace">{workspace}</Group>
+        <Group label="You">
+          {/* A page a row above already opens is left out. */}
           {[...account.items.slice(0, -1), ...moreItems, ...account.items.slice(-1)]
-            .filter((item) => !(item.href && tileHrefs.has(item.href)))
+            .filter((item) => !(item.href && shown.has(item.href)))
             .map((item) => (
-            <MenuItemRow key={item.label} item={item} go={go} />
-          ))}
-        </div>
-      )}
+              <MenuItemRow key={item.label} item={{ ...item, separated: false }} go={go} />
+            ))}
+        </Group>
+      </div>
     </Sheet>
+  );
+}
+
+function Group({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <section aria-label={label}>
+      {label && <p className="px-3 pb-1.5 text-caption font-semibold text-fg-muted">{label}</p>}
+      <div className="overflow-hidden rounded-callout bg-well p-1">{children}</div>
+    </section>
   );
 }
 
@@ -346,7 +235,7 @@ function MenuItemRow({ item, go }: { item: MenuItem; go: (href: string) => void 
         <div role="group" aria-label={item.label} className="flex min-h-[52px] items-center gap-3.5 px-3 text-lead text-fg">
           {Icon && <Icon className="size-5 shrink-0 text-fg-muted" strokeWidth={1.6} />}
           <span className="flex-1">{item.label}</span>
-          <div className="flex gap-1 rounded-md bg-well p-1">
+          <div className="flex gap-0.5 rounded-button bg-(--hl-btn-neutral) p-[3px]">
             {options.map((o) => {
               const OIcon = o.icon;
               const on = value === o.value;
@@ -357,7 +246,7 @@ function MenuItemRow({ item, go }: { item: MenuItem; go: (href: string) => void 
                   aria-pressed={on}
                   aria-label={o.label}
                   onClick={() => onChange(o.value)}
-                  className={cn("hl-focusable hl-press flex h-9 w-11 items-center justify-center rounded-control", on ? "bg-surface text-fg shadow-raised" : "text-fg-muted")}
+                  className={cn("hl-focusable hl-press flex h-9 w-11 items-center justify-center rounded-button", on ? "bg-segment text-fg shadow-raised" : "text-fg-muted")}
                 >
                   <OIcon className="size-4" strokeWidth={1.75} />
                 </button>

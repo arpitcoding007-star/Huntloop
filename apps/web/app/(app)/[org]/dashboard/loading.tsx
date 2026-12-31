@@ -12,7 +12,7 @@ import { Announce, Bone, CardBone, HeaderBone, InnerBone } from "../_skeleton/Bo
  */
 export default function Loading() {
   return (
-    <div className="hl-page grid max-w-[1600px] gap-section">
+    <div className="hl-page grid max-w-[1120px] gap-section">
       <Announce />
       <div className="flex min-w-0 items-start justify-between gap-4 @max-lg:flex-col">
         <HeaderBone title="w-32" line="w-72" />

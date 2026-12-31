@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   BookOpen,
   Building2,
-  Ellipsis,
   Globe,
   Home,
   Keyboard,
@@ -26,11 +25,9 @@ import type { SectionId } from "../../../lib/navigation/registry";
 import type { ShellAccess } from "./OrgShell";
 import { isTyping, setSingleKeys, singleKeysOn, useSingleKeys } from "../../../lib/shortcuts";
 
-/* The bar's icon strip (design/navigation/PLAN.md §5.10): square 28px
-   buttons, 32 on a coarse pointer, filled while their menu is open. On a
-   phone `hl-hit` gives each a 44px target without the button growing (UX-104). */
-const STRIP_BUTTON =
-  "hl-focusable hl-hit relative flex size-7 shrink-0 items-center justify-center rounded-tile text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg aria-expanded:bg-nav-active aria-expanded:text-fg pointer-coarse:size-8";
+/* A tool, floating at the page's top right: a 44px target, filled while its menu is open. */
+const TOOL_BUTTON =
+  "hl-focusable hl-press relative flex size-11 shrink-0 items-center justify-center rounded-full text-fg transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover aria-expanded:bg-nav-active";
 
 interface CreateVerb {
   label: string;
@@ -41,14 +38,14 @@ interface CreateVerb {
 }
 
 const VERBS: readonly CreateVerb[] = [
-  { label: "Research a company", icon: Globe, path: "/analyze", section: "discover", gate: "write" },
-  { label: "Add a company", icon: Building2, path: "/companies?new=1", section: "discover", gate: "write" },
-  { label: "Import a list", icon: Upload, path: "/imports", section: "discover", gate: "write" },
-  { label: "Add a source", icon: Radar, path: "/sources?new=1", section: "discover", gate: "write" },
+  { label: "Research a company", icon: Globe, path: "/analyze", section: "companies", gate: "write" },
+  { label: "Add a company", icon: Building2, path: "/companies?new=1", section: "companies", gate: "write" },
+  { label: "Import a list", icon: Upload, path: "/imports", section: "companies", gate: "write" },
+  { label: "Add a source", icon: Radar, path: "/sources?new=1", section: "settings", gate: "write" },
   { label: "Add a competitor", icon: Swords, path: "/competitors?new=1", section: "learn", gate: "write" },
   { label: "New Exchange request", icon: MessageSquarePlus, path: "/exchange/new", section: "exchange", gate: "exchange" },
   { label: "Invite a teammate", icon: UserPlus, path: "/team?invite=1", section: "settings", gate: "admin" },
-  { label: "New AI Assistant chat", icon: MessagesSquare, path: "/assistant", section: "learn", gate: "write" },
+  { label: "New AI Assistant chat", icon: MessagesSquare, path: "/assistant", section: "settings", gate: "write" },
 ];
 
 /**
@@ -131,9 +128,9 @@ export function CreateMenu({
             }}
             aria-label="Create"
             aria-keyshortcuts="c"
-            className={STRIP_BUTTON}
+            className={TOOL_BUTTON}
           >
-            <Plus className="size-4" strokeWidth={1.75} />
+            <Plus className="size-[22px]" strokeWidth={1.9} />
           </button>
         </Tooltip>
       )}
@@ -142,25 +139,10 @@ export function CreateMenu({
 }
 
 /**
- * More (§5.10): help, shortcuts, feedback and the home page. They lived in
- * the account menu and as a "Feedback" text link in the bar; the account
- * menu now answers only who you are, which workspace, how it looks, and
- * leaving.
- */
-export interface PhoneMenuExtras {
-  /** Who is signed in: the account menu's header. */
-  header: ReactNode;
-  /** The bar's own controls that a phone has no room for: AI Assistant, Create. */
-  lead: MenuItem[];
-  /** The account menu's rows, sign out last. */
-  account: MenuItem[];
-}
-
-/**
  * Help, shortcuts, feedback, What’s new and the home page. From lg they sit
- * at the foot of the account menu in the rail (owner, 9 Dec 2026: "plan all
+ * in the account menu at the foot of the sidebar (owner, 9 Dec 2026: "plan all
  * those drop down menus so we don’t have multiple things in the top nav
- * bar"); below lg they open from More. Called once, in the shell, so the
+ * bar"); below lg, in More. Called once, in the shell, so the
  * `?` key and the shortcuts dialog exist once whichever menu shows them.
  */
 export function useHelpMenu(org: string): { items: MenuItem[]; dialog: ReactNode } {
@@ -192,60 +174,6 @@ export function useHelpMenu(org: string): { items: MenuItem[]; dialog: ReactNode
     { label: "Huntloop home page", icon: Home, href: "/" },
   ];
   return { items, dialog: <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} /> };
-}
-
-/** More (⋯), below lg only: the help items, and on a phone everything else the bar has no room for. */
-export function MoreMenu({ help, phone }: { help: MenuItem[]; phone?: PhoneMenuExtras }) {
-  const isPhone = usePhone();
-  const items = help.map((item, i) => (i === help.length - 2 ? { ...item, separated: true } : item));
-
-  /* On a phone the bar is the menu button, the workspace, search, this and
-     the bell. Everything else that lives in the bar on a wider screen is
-     here, in the order a person reaches for it: the bar’s own tools, then
-     their account and the workspace, then help, then leaving. */
-  const phoneMode = Boolean(phone && isPhone);
-  const shown: MenuItem[] = phoneMode && phone
-    ? [
-        ...phone.lead,
-        ...phone.account.slice(0, -1).map((item, i) => (i === 0 && phone.lead.length ? { ...item, separated: true } : item)),
-        ...items.map((item, i) => (i === 0 ? { ...item, separated: true } : item)),
-        ...phone.account.slice(-1),
-      ]
-    : items;
-
-  return (
-    <Menu
-      label="More"
-      align="end"
-      linkComponent={Link}
-      className={phoneMode ? "w-[264px]" : "w-60"}
-      header={phoneMode ? phone?.header : undefined}
-      items={shown}
-      trigger={(props) => (
-        <Tooltip label="More" align="end">
-          <button type="button" {...props} aria-label="More" className={STRIP_BUTTON}>
-            <Ellipsis className="size-4" strokeWidth={1.75} />
-          </button>
-        </Tooltip>
-      )}
-    />
-  );
-}
-
-/**
- * True below Tailwind's `sm` (640px), where the bar hides everything but
- * the essentials. False on the server and on first render, so the two agree.
- */
-function usePhone(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const mq = window.matchMedia("(max-width: 639.98px)");
-      mq.addEventListener("change", onChange);
-      return () => mq.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia("(max-width: 639.98px)").matches,
-    () => false,
-  );
 }
 
 /**

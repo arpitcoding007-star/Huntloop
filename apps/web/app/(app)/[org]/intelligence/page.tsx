@@ -57,7 +57,7 @@ export default async function IntelligencePage({
   const total = data.counts.fact + data.counts.inference + data.counts.unknown;
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title="Intelligence"
         description={<>What has been observed, and how much of it is established</>}

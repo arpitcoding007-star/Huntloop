@@ -1,74 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
-import { ChevronRight } from "lucide-react";
-import {
-  Badge,
-  Button,
-  Card,
-  CompanyMark,
-  Field,
-  FormMessage,
-  Input,
-  Pager,
-  PriorityBadge,
-  ScrollRegion,
-  Select,
-  Sheet,
-  SheetRow,
-  useMedia,
-  type Priority,
-} from "@huntloop/ui";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { ArrowUpRight, Check, Ellipsis } from "lucide-react";
+import { Button, FormMessage, Menu, Modal, PriorityWord, type Priority } from "@huntloop/ui";
 import type { CompetitorOption } from "../../../../lib/data/competitors";
 import type { PipelineExtra } from "../../../../lib/data/pipeline";
 import type { Assignment } from "../../../../lib/data/team";
-import { setOpportunityStatusAction } from "./actions";
 import { sentenceCase } from "../../../../lib/sentence-case";
+import { setOpportunityStatusAction } from "./actions";
+import { LostReason } from "./LostReason";
 
 /**
- * The pipeline — the `opportunity_status` enum from `0003`, as a board.
+ * The pipeline: the `opportunity_status` enum from `0003`, as a board
+ * (design/calm/mock/1).
  *
- * ── Why the columns are a subset, and why the rest are not hidden ────────
+ * A card moves three ways, all writing the same column: drag it, press "Move
+ * to" for the next stage, or pick any stage from its menu. The last two are
+ * the ones a keyboard, a screen reader and a phone use, so dragging is never
+ * the only way.
  *
- * The enum has eleven states. Eight of them are a pipeline — `discovered`
- * through `won` — and three are terminal or out of band: `lost`, `archived`,
- * and `ignore`-like states that would each add a column nobody drags into.
- * Rendering all eleven makes the board unreadable at the width a board is
- * useful; rendering eight and *dropping* the others would make an opportunity
- * disappear when it is marked lost, which is the worse failure. So the closed
- * states get one shared column at the end, and the count is honest.
- *
- * ── Why this is a select and not drag-and-drop ───────────────────────────
- *
- * A board implies dragging, and dragging that works properly is a keyboard
- * story, a touch story and a live-region story — A11Y-01/02/03 are in this
- * repo's history for a reason. A per-card stage select is operable by
- * everybody on day one and writes exactly the same column. When drag lands it
- * should be added alongside this control, not instead of it.
+ * Nine stages are lanes. What has left the pipeline (lost, archived) shares
+ * one at the end, so a deal never disappears by being lost, and a status the
+ * board does not know lands there rather than nowhere.
  */
 
 /** In pipeline order. The order is the product's, not the enum's declaration. */
-const STAGES = [
-  { key: "discovered", label: "Discovered" },
-  { key: "researching", label: "Researching" },
-  { key: "qualified", label: "Qualified" },
-  { key: "assigned", label: "Assigned" },
-  { key: "contacted", label: "Contacted" },
-  { key: "replied", label: "Replied" },
-  { key: "meeting", label: "Meeting" },
-  { key: "proposal", label: "Proposal" },
-  { key: "won", label: "Won" },
-] as const;
-
-/** Everything that has left the pipeline, in one column rather than three. */
+const STAGES = ["discovered", "researching", "qualified", "assigned", "contacted", "replied", "meeting", "proposal", "won"] as const;
 const CLOSED = ["lost", "archived"] as const;
+const ALL = [...STAGES, ...CLOSED] as const;
+const LANES = [...STAGES, "closed"] as const;
+/** Cards a lane shows before "27 more". */
+const FIRST = 3;
 
-const ALL_STATUSES = [...STAGES.map((s) => s.key), ...CLOSED] as const;
+type Result = { ok: true; message?: string } | { ok: false; error: string } | null;
+type Why = { category: string | null; competitorId: string | null; reason: string };
 
-/** A stage as a person reads it: the menus used to show the stored value. */
-function stageLabel(key: string): string {
-  return STAGES.find((s) => s.key === key)?.label ?? sentenceCase(key);
+/** Where a card goes next, in the order the work happens. Assigning is a choice of person, so it is skipped. */
+function nextStage(status: string): string | null {
+  const order = STAGES.filter((s) => s !== "assigned");
+  const at = status === "assigned" ? order.indexOf("qualified") : order.indexOf(status as (typeof order)[number]);
+  return at < 0 ? null : (order[at + 1] ?? null);
 }
 
 export function PipelineBoard({
@@ -89,473 +61,220 @@ export function PipelineBoard({
   /** The server's clock, so every age on the board is measured from one instant. */
   now: string;
 }) {
-  const [result, setResult] = useState<
-    { ok: true; message?: string } | { ok: false; error: string } | null
-  >(null);
-
-  const columns = useMemo(() => {
-    const byStage = new Map<string, Assignment[]>();
-    for (const stage of STAGES) byStage.set(stage.key, []);
-    byStage.set("closed", []);
-
-    for (const o of opportunities) {
-      const key = (CLOSED as readonly string[]).includes(o.status) ? "closed" : o.status;
-      // A status the board does not know about still has to appear somewhere,
-      // or an opportunity silently vanishes from the only screen that shows
-      // the whole pipeline.
-      (byStage.get(key) ?? byStage.get("closed"))!.push(o);
-    }
-    return byStage;
-  }, [opportunities]);
-  /* On a phone the stages are pages you swipe between, one at a time
-     (design/mobile/PLAN.md §5.6), starting on the first stage with deals. */
-  const phone = useMedia("(max-width: 1023.98px)");
-  const stages = [...STAGES, { key: "closed", label: "Closed" } as const];
-  const cardsFor = (key: string) => {
-    const cards = columns.get(key) ?? [];
-    return cards.length === 0 ? (
-      <p className="rounded-md border border-dashed border-line px-3 py-4 text-center text-caption text-fg-muted">
-        Nothing here
-      </p>
-    ) : (
-      cards.map((o) => (
-        <PipelineCard
-          key={o.id}
-          org={org}
-          opportunity={o}
-          competitors={competitors}
-          canWrite={canWrite}
-          extra={extras[o.id]}
-          now={now}
-          onResult={setResult}
-        />
-      ))
-    );
-  };
-
-  if (phone) {
-    const firstFull = stages.find((st) => (columns.get(st.key) ?? []).length > 0)?.key;
-    return (
-      <div className="space-y-3">
-        <FormMessage result={result} />
-        <Pager
-          label="Pipeline stages"
-          memoryKey="pipeline-stages"
-          initial={firstFull}
-          className="-mx-(--hl-gutter)"
-          pages={stages.map((stage) => {
-            const cards = columns.get(stage.key) ?? [];
-            const value = cards.reduce((sum, o) => sum + (extras[o.id]?.valueCents ?? 0), 0);
-            return {
-              key: stage.key,
-              label: stage.label,
-              count: cards.length,
-              content: (
-                <div className="space-y-2 px-(--hl-gutter) pt-3">
-                  {value > 0 && <p className="font-mono text-caption text-fg-muted">{money(value)} in this stage</p>}
-                  {cardsFor(stage.key)}
-                </div>
-              ),
-            };
-          })}
-        />
-      </div>
-    );
+  const [result, setResult] = useState<Result>(null);
+  const [, start] = useTransition();
+  /* Where a card was put a moment ago, until the server says the same. */
+  const [moved, setMoved] = useState<Record<string, string>>({});
+  const [seen, setSeen] = useState(opportunities);
+  if (seen !== opportunities) {
+    setSeen(opportunities);
+    setMoved({});
   }
+  const [drag, setDrag] = useState<string | null>(null);
+  const [over, setOver] = useState<string | null>(null);
+  const [all, setAll] = useState<ReadonlySet<string>>(new Set());
+  /* Choosing Lost asks why before it moves (0037), so cancelling leaves the card where it was. */
+  const [asking, setAsking] = useState<Assignment | null>(null);
+  const board = useRef<HTMLDivElement>(null);
 
-  return (
-    <div className="space-y-4">
-      <FormMessage result={result} />
+  const lanes = useMemo(() => {
+    const by = new Map<string, Assignment[]>(LANES.map((k) => [k, []]));
+    for (const o of opportunities) {
+      const status = moved[o.id] ?? o.status;
+      const lane = by.get(status) ?? by.get("closed")!;
+      if (moved[o.id]) lane.unshift(o);
+      else lane.push(o);
+    }
+    return by;
+  }, [opportunities, moved]);
 
-      {/*
-        The board scrolls inside its own container. The page body must never
-        scroll sideways — ten columns at a readable width exceed any viewport,
-        and a horizontally scrolling document drags the sidebar off with it.
+  /* The board opens on Qualified, where the work with people starts. What is
+     only found or being researched is one swipe back. */
+  const later = LANES.slice(2).some((k) => lanes.get(k)!.length > 0);
+  useEffect(() => {
+    const el = board.current;
+    const lane = el?.querySelector<HTMLElement>('[data-lane="qualified"]');
+    if (el && lane && later) el.scrollLeft = lane.offsetLeft - parseFloat(getComputedStyle(el).paddingLeft);
+  }, []); // where it opens, once
 
-        ── `relative` is load-bearing, and `overflow-x-auto` alone is not ──
-
-        `overflow` only clips descendants it is the containing block for. An
-        absolutely positioned element resolves its containing block to the
-        nearest *positioned* ancestor, so while this div was `static` every
-        `sr-only` span inside the board — one per `PriorityBadge`, one per
-        stage `<select>` label — hung off an ancestor further up and escaped
-        the clip entirely. Each sits at the x-offset of its column, up to
-        2,500px out, and the document grew to match.
-
-        It is invisible in every direction you would normally look. The spans
-        are screen-reader-only so nothing appears on screen; the computed
-        styles all read correctly (this box `overflow-x: auto` at 364px,
-        `main` above it `overflow-y: auto`, the shell above that
-        `overflow: hidden`); and walking the tree for wide elements finds
-        nothing, because the offenders are 1px wide. The only symptom is
-        `documentElement.scrollWidth` — 2493 against a 412 viewport — and a
-        page that really does scroll sideways, dragging the sidebar with it.
-
-        Making this div `relative` gives those spans a containing block inside
-        the scroller, so it clips them. The same reason there is no
-        `-mx-6 … px-6` bleed to the page edge: it widens this box past its
-        container and leaks the overflow a second way, for a cosmetic gain.
-
-        `e2e/engage.spec.ts` asserts the page cannot scroll sideways, on both
-        viewport projects — which is what turns this from a comment into
-        something that stays true. It was the mobile project that caught it.
-      */}
-      <PipelineShape
-        stages={stages.map((s) => {
-          const cards = columns.get(s.key) ?? [];
-          return { key: s.key, label: s.label, count: cards.length, cents: cards.reduce((sum, o) => sum + (extras[o.id]?.valueCents ?? 0), 0) };
-        })}
-      />
-      <ScrollRegion label="Pipeline stages" className="relative snap-x snap-mandatory pb-4 @max-2xl:scroll-px-0">
-        <div className="flex min-w-max gap-3">
-          {[...STAGES, { key: "closed", label: "Closed" } as const].map((stage) => {
-            const cards = columns.get(stage.key) ?? [];
-            const value = cards.reduce((s, o) => s + (extras[o.id]?.valueCents ?? 0), 0);
-            return (
-              <section key={stage.key} id={`stage-${stage.key}`} className="w-[260px] shrink-0 snap-start @max-2xl:w-[calc(100cqw-3.5rem)]">
-                <header className="flex items-center justify-between px-1 pb-2">
-                  <h2 className="text-ui font-semibold text-fg">
-                    {stage.label}
-                  </h2>
-                  <span className="font-mono text-caption text-fg-muted">
-                    {cards.length}
-                    {value > 0 && <span className="ml-1.5">· {money(value)}</span>}
-                  </span>
-                </header>
-
-                <div className="space-y-2">{cardsFor(stage.key)}</div>
-              </section>
-            );
-          })}
-        </div>
-      </ScrollRegion>
-    </div>
-  );
-}
-
-/**
- * Where deals are piling up, as a line of stops: one round count per stage,
- * in order, each bringing its column into view.
- *
- * It replaced ten equal bars (owner, 16 Dec 2026), which squeezed with the
- * window until the names read "Di…" and drew as pills. Each stop keeps a
- * minimum width, so a narrow window scrolls the line sideways rather than
- * cutting a name, and a wide one spreads it out. A phone never sees it: there
- * the stages are pager tabs that already carry their counts.
- */
-function PipelineShape({ stages }: { stages: { key: string; label: string; count: number; cents: number }[] }) {
-  const most = Math.max(1, ...stages.map((s) => s.count));
-  const show = (key: string) => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById(`stage-${key}`)?.scrollIntoView({ behavior: still ? "auto" : "smooth", inline: "start", block: "nearest" });
+  const move = (o: Assignment, status: string, why?: Why) => {
+    setAsking(null);
+    setResult(null);
+    setMoved((m) => ({ ...m, [o.id]: status }));
+    start(async () => {
+      const res = await setOpportunityStatusAction(org, o.id, status, why ?? null);
+      setResult(res.ok ? { ok: true, message: res.message ?? `${o.company} moved to ${sentenceCase(status)}.` } : { ok: false, error: res.error });
+      if (!res.ok) setMoved(({ [o.id]: _, ...rest }) => rest);
+    });
   };
+  const choose = (o: Assignment, status: string) => (status === "lost" ? setAsking(o) : move(o, status));
+  const drop = (lane: string) => {
+    const o = opportunities.find((x) => x.id === drag);
+    setDrag(null);
+    setOver(null);
+    if (o && !lanes.get(lane)!.includes(o)) choose(o, lane === "closed" ? "lost" : lane);
+  };
+
   return (
-    <Card>
-    <ScrollRegion label="Deals in each stage" className="relative">
-      <div role="group" aria-label="Deals in each stage" data-testid="pipeline-shape" className="relative flex min-w-max gap-1">
-        {stages.map((s) => (
-          <button
-            key={s.key}
-            type="button"
-            onClick={() => show(s.key)}
-            aria-label={`${s.label}: ${s.count}${s.cents > 0 ? `, ${money(s.cents)}` : ""}. Show this stage`}
-            className="hl-focusable group/stop flex w-24 flex-1 flex-col rounded-md px-3 pt-3 pb-2.5 text-left transition-colors duration-(--hl-duration-fast) hover:bg-hover"
-          >
-            {/* Columns to one scale, so the stage where deals pile up is the tall one. */}
-            <span aria-hidden className="flex h-16 items-end">
-              <span
-                className={`w-full rounded-t-sm transition-[filter] group-hover/stop:brightness-110 ${s.count === 0 ? "bg-surface-active" : s.key === "won" ? "bg-success" : s.key === "closed" ? "bg-ignore-dot" : "bg-brand-vivid"}`}
-                style={{ height: s.count === 0 ? 3 : `${Math.max(8, (s.count / most) * 100)}%` }}
-              />
-            </span>
-            <span aria-hidden className={`mt-2 text-heading leading-7 font-semibold ${s.count === 0 ? "text-fg-muted" : "text-fg"}`}>{s.count}</span>
-            <span aria-hidden className="text-caption whitespace-nowrap text-fg-secondary group-hover/stop:text-fg">{s.label}</span>
-            <span aria-hidden className="hl-tabular min-h-5 text-caption whitespace-nowrap text-fg-muted">{s.cents > 0 ? money(s.cents) : ""}</span>
-          </button>
-        ))}
+    <>
+      <FormMessage result={result} className="mb-3" />
+      {/* It scrolls inside itself; the page never does. `relative`, so the
+          hidden words on far lanes are clipped here too. */}
+      <div ref={board} role="region" aria-label="Pipeline stages" tabIndex={0} className="c-bd hl-focusable relative">
+        {LANES.map((key) => {
+          const cards = lanes.get(key)!;
+          const shown = all.has(key) ? cards : cards.slice(0, FIRST);
+          const label = key === "closed" ? "Closed" : sentenceCase(key);
+          return (
+            <section
+              key={key}
+              data-lane={key}
+              aria-label={label}
+              className="c-lane"
+              data-over={over === key ? "" : undefined}
+              onDragOver={(e) => {
+                if (!drag) return;
+                e.preventDefault();
+                if (over !== key) setOver(key);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                drop(key);
+              }}
+            >
+              <div className="c-body flex px-1.5 py-1">
+                <h2 className="c-hd">{label}</h2>
+                <span className="hl-tabular c-sec ml-auto">{cards.length}</span>
+              </div>
+              {shown.map((o) => (
+                <DealCard
+                  key={o.id}
+                  org={org}
+                  deal={o}
+                  status={moved[o.id] ?? o.status}
+                  extra={extras[o.id]}
+                  canWrite={canWrite}
+                  now={now}
+                  onChoose={(status) => choose(o, status)}
+                  onDrag={setDrag}
+                  onDragEnd={() => {
+                    setDrag(null);
+                    setOver(null);
+                  }}
+                />
+              ))}
+              {cards.length > shown.length && (
+                <button type="button" onClick={() => setAll((s) => new Set(s).add(key))} className="c-sm c-sec hl-focusable self-start rounded-control px-1.5 py-1 hover:text-fg">
+                  {cards.length - shown.length} more
+                </button>
+              )}
+            </section>
+          );
+        })}
       </div>
-    </ScrollRegion>
-    </Card>
+
+      <Modal open={asking !== null} onClose={() => setAsking(null)} title={asking ? `Why was ${asking.company} lost?` : "Why was it lost?"} size="sm">
+        {asking && <LostReason competitors={competitors} pending={false} onCommit={(why) => move(asking, "lost", why)} onSkip={() => move(asking, "lost")} onCancel={() => setAsking(null)} />}
+      </Modal>
+    </>
   );
 }
 
-function PipelineCard({
+function DealCard({
   org,
-  opportunity,
-  competitors,
-  canWrite,
+  deal: o,
+  status,
   extra,
+  canWrite,
   now,
-  onResult,
+  onChoose,
+  onDrag,
+  onDragEnd,
 }: {
   org: string;
-  opportunity: Assignment;
-  competitors: CompetitorOption[];
-  canWrite: boolean;
+  deal: Assignment;
+  status: string;
   extra: PipelineExtra | undefined;
+  canWrite: boolean;
   now: string;
-  onResult: (r: { ok: true; message?: string } | { ok: false; error: string }) => void;
+  onChoose: (status: string) => void;
+  onDrag: (id: string) => void;
+  onDragEnd: () => void;
 }) {
-  const [pending, start] = useTransition();
-  /* Choosing Lost asks why before it moves (0037). The select's own value
-     stays on the current stage until the reason panel commits or is skipped,
-     so cancelling leaves the card exactly where it was. */
-  const [askingWhy, setAskingWhy] = useState(false);
-  const [moving, setMoving] = useState(false);
-
-  const move = (status: string, why?: { category: string | null; competitorId: string | null; reason: string }) =>
-    start(async () => {
-      const res = await setOpportunityStatusAction(org, opportunity.id, status, why ?? null);
-      onResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
-      if (res.ok) setAskingWhy(false);
-    });
-
+  const next = nextStage(status);
+  const owner = o.ownerId ? (o.ownerIsYou ? "You own it" : `${o.ownerName ?? "A teammate"} owns it`) : "Nobody owns it yet";
   return (
-    <Card tone="item" className="p-3">
-      <Link
-        href={`/${org}/opportunities/${opportunity.id}`}
-        className="hl-focusable flex min-w-0 items-center gap-2 rounded-sm text-ui font-medium text-fg underline-offset-2 hover:underline pointer-coarse:-my-2 pointer-coarse:py-2"
-      >
-        <CompanyMark name={opportunity.company} size="sm" />
-        <span className="truncate">{opportunity.company}</span>
-      </Link>
-
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <PriorityBadge
-          priority={opportunity.priority as Priority}
-          reason={opportunity.priorityReason}
+    <article
+      className="c-kcard"
+      draggable={canWrite}
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", o.company);
+        e.dataTransfer.effectAllowed = "move";
+        onDrag(o.id);
+      }}
+      onDragEnd={onDragEnd}
+    >
+      <div className="flex items-center gap-2.5">
+        <span aria-hidden className="c-mk">
+          {o.company
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((w) => w[0]?.toUpperCase() ?? "")
+            .join("")}
+        </span>
+        <Link href={`/${org}/opportunities/${o.id}`} draggable={false} className="hl-focusable c-body flex min-h-[38px] min-w-0 flex-1 items-center rounded-control leading-[1.25] font-semibold hover:underline">
+          {o.company}
+        </Link>
+        <Menu
+          label={`Stage for ${o.company}`}
+          align="end"
+          linkComponent={Link}
+          header={<p className="c-sm c-sec">{owner}</p>}
+          items={[
+            ...(canWrite ? ALL.map((s) => ({ label: s === "lost" ? "Lost…" : sentenceCase(s), icon: s === status ? Check : undefined, disabled: s === status, onSelect: () => onChoose(s) })) : []),
+            { label: "Open it", icon: ArrowUpRight, href: `/${org}/opportunities/${o.id}`, separated: canWrite },
+          ]}
+          trigger={(props) => (
+            <button {...props} type="button" aria-label={`Move ${o.company} to another stage`} className="hl-focusable hl-hit -mr-1.5 grid size-8 shrink-0 place-items-center rounded-full text-fg-muted hover:bg-hover hover:text-fg aria-expanded:bg-hover">
+              <Ellipsis aria-hidden className="size-[18px]" strokeWidth={2} />
+            </button>
+          )}
         />
-        {opportunity.ownerId ? (
-          <Badge variant="neutral">{opportunity.ownerIsYou ? "Yours" : "Assigned"}</Badge>
-        ) : (
-          <Badge variant="neutral">Unassigned</Badge>
-        )}
-        {extra?.valueCents ? (
-          <span className="hl-tabular text-caption text-fg-secondary">{money(extra.valueCents)}</span>
-        ) : null}
       </div>
-
-      {extra && <CardFacts extra={extra} now={now} />}
-
-      {/* Phone (design/mobile/AUDIT.md §4): "Move to…" opens a sheet of stages
-          in 44px rows, not a native select squeezed into the card. */}
-      {canWrite && (
-        <>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => setMoving(true)}
-            className="hl-focusable mt-2 flex min-h-11 w-full items-center justify-between rounded-(--hl-radius-control) border border-line px-3 text-ui text-fg-secondary lg:hidden"
-          >
-            <span>
-              Move to… <span className="text-fg-muted">· now {stageLabel(opportunity.status)}</span>
-            </span>
-            <ChevronRight aria-hidden className="size-4 text-fg-faint" />
-          </button>
-          <Sheet open={moving} onClose={() => setMoving(false)} title={`Move ${opportunity.company}`}>
-            {ALL_STATUSES.map((st) => (
-              <SheetRow
-                key={st}
-                label={stageLabel(st)}
-                selected={st === opportunity.status}
-                disabled={pending || st === opportunity.status}
-                onClick={() => {
-                  setMoving(false);
-                  if (st === "lost") setAskingWhy(true);
-                  else move(st);
-                }}
-              />
-            ))}
-          </Sheet>
-        </>
+      <p className="c-sm c-sec">{noteFor(extra, now)}</p>
+      <div className="c-sm flex items-center">
+        <PriorityWord priority={o.priority as Priority} />
+        {extra?.valueCents ? <span className="hl-tabular ml-auto font-semibold">{money(extra.valueCents)}</span> : null}
+      </div>
+      {canWrite && next && (
+        <Button className="w-full text-[0.9375rem]" onClick={() => onChoose(next)} aria-label={`Move ${o.company} to ${sentenceCase(next)}`}>
+          Move to {sentenceCase(next)}
+        </Button>
       )}
-      {canWrite && (
-        <label className="mt-2 block max-lg:hidden">
-          <span className="sr-only">Stage for {opportunity.company}</span>
-          <Select
-            value={opportunity.status}
-            disabled={pending}
-            className="mt-0 h-9 text-caption"
-            onChange={(e) => {
-              if (e.target.value === "lost") {
-                setAskingWhy(true);
-                return;
-              }
-              move(e.target.value);
-            }}
-          >
-            {ALL_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {stageLabel(s)}
-              </option>
-            ))}
-          </Select>
-        </label>
-      )}
-
-      {canWrite && askingWhy && (
-        <LostReason
-          company={opportunity.company}
-          competitors={competitors}
-          pending={pending}
-          onCommit={(why) => move("lost", why)}
-          onSkip={() => move("lost")}
-          onCancel={() => setAskingWhy(false)}
-        />
-      )}
-    </Card>
+    </article>
   );
 }
 
-const CHANNEL: Record<string, string> = {
-  email: "email",
-  linkedin: "LinkedIn",
-  phone: "phone",
-  meeting: "meeting",
-  chat: "chat",
-  other: "other",
-};
-
-/** "today", "1 day ago", "12 days ago" — whole days on the server's clock. */
-function ago(iso: string, now: string): string {
-  const days = Math.max(0, Math.floor((Date.parse(now) - Date.parse(iso)) / 86_400_000));
-  return days === 0 ? "today" : days === 1 ? "1 day ago" : `${days} days ago`;
-}
-
-function due(iso: string, now: string): { text: string; late: boolean } {
-  const days = Math.floor((Date.parse(iso) - Date.parse(now)) / 86_400_000);
-  if (days < 0) return { text: `overdue ${-days} ${days === -1 ? "day" : "days"}`, late: true };
-  if (days === 0) return { text: "due today", late: false };
-  return { text: `due in ${days} ${days === 1 ? "day" : "days"}`, late: false };
-}
+const plural = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 
 /**
- * Whether the deal is moving, in three short lines: the last touch (which way,
- * on what, how long ago), the next step and when it is due, and how far an
- * active sequence has got. A line with nothing to say is left out rather than
- * filled with a dash.
+ * Whether the deal is moving, in one line: a step that is due, else the last
+ * thing that happened, and how far a running sequence has got.
  */
-function CardFacts({ extra, now }: { extra: PipelineExtra; now: string }) {
-  const step = extra.nextStep ? (extra.nextStepDueAt ? due(extra.nextStepDueAt, now) : null) : null;
-  return (
-    <dl className="mt-2 space-y-0.5 text-caption leading-[1.45]">
-      <div className="flex gap-1.5">
-        <dt className="shrink-0 text-fg-muted">Last touch</dt>
-        <dd className="min-w-0 truncate text-fg-secondary">
-          {extra.lastTouch
-            ? `${extra.lastTouch.direction === "inbound" ? "They replied" : "Reached out"} · ${CHANNEL[extra.lastTouch.channel] ?? extra.lastTouch.channel} · ${ago(extra.lastTouch.at, now)}`
-            : "None yet"}
-        </dd>
-      </div>
-      {extra.nextStep && (
-        <div className="flex gap-1.5">
-          <dt className="shrink-0 text-fg-muted">Next</dt>
-          <dd className="min-w-0 truncate text-fg-secondary" title={extra.nextStep}>
-            {extra.nextStep}
-            {step && <span className={step.late ? "text-warning-text" : "text-fg-muted"}> · {step.text}</span>}
-          </dd>
-        </div>
-      )}
-      {extra.sequence && (
-        <div className="flex gap-1.5">
-          <dt className="shrink-0 text-fg-muted">Sequence</dt>
-          <dd className="text-fg-secondary">
-            {extra.sequence.sent}/{extra.sequence.total} emails sent
-          </dd>
-        </div>
-      )}
-    </dl>
-  );
+function noteFor(extra: PipelineExtra | undefined, now: string): string {
+  const age = (iso: string) => Math.floor((Date.parse(now) - Date.parse(iso)) / 86_400_000);
+  if (extra?.nextStep) {
+    const late = extra.nextStepDueAt ? age(extra.nextStepDueAt) : null;
+    return `${extra.nextStep}${late === null ? "" : late > 0 ? `, ${plural(late)} late` : late === 0 ? ", due today" : `, due in ${plural(-late)}`}`;
+  }
+  const sent = extra?.sequence ? `, ${extra.sequence.sent} of ${extra.sequence.total} emails sent` : "";
+  const last = extra?.lastTouch;
+  if (!last) return `No message yet${sent}`;
+  const days = age(last.at);
+  const when = days <= 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
+  return last.direction === "inbound" ? `They answered ${when}${sent}` : `Waiting for an answer since ${when === "today" || when === "yesterday" ? when : when.replace(" ago", "")}${sent}`.replace(/since (\d+ days)/, "for $1");
 }
 
 function money(cents: number): string {
   return `$${Math.round(cents / 100).toLocaleString("en-US")}`;
-}
-
-const LOSS_REASONS = [
-  { value: "no_response", label: "They stopped responding" },
-  { value: "chose_competitor", label: "Chose a competitor" },
-  { value: "no_budget", label: "No budget" },
-  { value: "timing", label: "Wrong time" },
-  { value: "no_need", label: "No real need" },
-  { value: "missing_capability", label: "Needed something we do not offer" },
-  { value: "not_a_fit", label: "Not a fit after all" },
-  { value: "wrong_contact", label: "Never reached the right person" },
-  { value: "other", label: "Something else" },
-];
-
-/**
- * Why a deal was lost — asked at the moment it is lost, when the answer is
- * still remembered. Skippable, because a forced field gets "other".
- */
-function LostReason({
-  company,
-  competitors,
-  pending,
-  onCommit,
-  onSkip,
-  onCancel,
-}: {
-  company: string;
-  competitors: CompetitorOption[];
-  pending: boolean;
-  onCommit: (why: { category: string | null; competitorId: string | null; reason: string }) => void;
-  onSkip: () => void;
-  onCancel: () => void;
-}) {
-  const [category, setCategory] = useState("no_response");
-  const [competitorId, setCompetitorId] = useState("");
-  const [reason, setReason] = useState("");
-
-  return (
-    <div className="mt-3 space-y-2 rounded-md border border-line bg-canvas p-2.5">
-      <p className="text-caption text-fg-secondary">Why was {company} lost?</p>
-      <Field label="Reason">
-        {(field) => (
-          <Select {...field} value={category} disabled={pending} className="mt-1 h-9 text-caption" onChange={(e) => setCategory(e.target.value)}>
-            {LOSS_REASONS.map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
-      {category === "chose_competitor" && competitors.length > 0 && (
-        <Field label="To whom">
-          {(field) => (
-            <Select {...field} value={competitorId} disabled={pending} className="mt-1 h-9 text-caption" onChange={(e) => setCompetitorId(e.target.value)}>
-              <option value="">Not sure</option>
-              {competitors.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-      )}
-      <Field label={category === "missing_capability" ? "What did they need?" : "Detail (optional)"}>
-        {(field) => (
-          <Input {...field} value={reason} maxLength={1000} disabled={pending} className="mt-1 h-9 text-caption" onChange={(e) => setReason(e.target.value)} />
-        )}
-      </Field>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Button
-          size="sm"
-          variant="primary"
-          disabled={pending}
-          onClick={() => onCommit({ category, competitorId: competitorId || null, reason })}
-        >
-          {pending ? "Saving…" : "Mark lost"}
-        </Button>
-        <Button size="sm" variant="ghost" disabled={pending} onClick={onSkip}>
-          Skip
-        </Button>
-        <Button size="sm" variant="ghost" disabled={pending} onClick={onCancel}>
-          Cancel
-        </Button>
-      </div>
-    </div>
-  );
 }

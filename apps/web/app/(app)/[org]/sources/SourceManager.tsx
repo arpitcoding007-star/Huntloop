@@ -145,7 +145,7 @@ export function SourceManager({
   const failing = monitored.filter((s) => s.status !== "ok");
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title="Searches & sources"
         description={<>{monitored.length} monitored · where Huntloop looks for signals</>}

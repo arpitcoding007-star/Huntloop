@@ -60,7 +60,7 @@ export default async function OutreachPage({
   );
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title="Drafts & campaigns"
         description={<>What would go out, and who approves it first</>}

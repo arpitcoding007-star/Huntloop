@@ -40,7 +40,7 @@ export function NotificationsCard({ org, muted, live }: { org: string; muted: Ca
     <Card id="notifications">
       <CardHeader
         title="Notifications"
-        description="What reaches the bell in the top bar. Work that waits on you always stays in Needs you."
+        description="What reaches the bell. Work that waits on you always stays in Needs you."
       />
       <CardBody className="space-y-3">
         <ul className="space-y-2">

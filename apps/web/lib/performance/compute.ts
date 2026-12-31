@@ -260,6 +260,8 @@ export interface PipelineValue {
   openCents: number;
   openWithValue: number;
   openCount: number;
+  /** The same total by stage, largest first. Only stages with a value typed in. */
+  openByStage: { stage: string; cents: number }[];
   /** Won in the window, by the won outcome's date. */
   wonCents: number;
   wonWithValue: number;
@@ -282,7 +284,10 @@ export function pipelineValue(
       .map((o) => o.opportunityId as string),
   );
   const won = [...wonIds].map((id) => byId.get(id)).filter((o): o is PerfOpportunity => Boolean(o));
+  const byStage = new Map<string, number>();
+  for (const o of open.filter(valued)) byStage.set(o.status, (byStage.get(o.status) ?? 0) + (o.valueCents ?? 0));
   return {
+    openByStage: [...byStage].map(([stage, cents]) => ({ stage, cents })).sort((a, b) => b.cents - a.cents),
     openCents: open.filter(valued).reduce((s, o) => s + (o.valueCents ?? 0), 0),
     openWithValue: open.filter(valued).length,
     openCount: open.length,

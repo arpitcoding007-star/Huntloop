@@ -27,20 +27,11 @@ export function WorkspaceSwitcher({
   orgName,
   planLabel,
   role,
-  compact,
-  hideOnPhone,
-  variant = "bar",
 }: {
   org: string;
   orgName: string;
   planLabel: string | null;
   role: string | null;
-  /** The panel is hidden: the mark alone over the rail (lg and up). */
-  compact: boolean;
-  /** A child page on a phone, where `‹ Parent` takes this place. */
-  hideOnPhone: boolean;
-  /** `panel`: the reference's workspace tile at the top of the sidebar panel. */
-  variant?: "bar" | "panel";
 }) {
   const pathname = usePathname();
   /* idle: not asked yet · none: nobody signed in (demo), so no list to show */
@@ -99,7 +90,7 @@ export function WorkspaceSwitcher({
         </div>
       }
       items={items}
-      trigger={(props) => variant === "panel" ? (
+      trigger={(props) => (
         <button
           type="button"
           {...props}
@@ -110,45 +101,11 @@ export function WorkspaceSwitcher({
             props.onClick();
           }}
           aria-label={`Workspace: ${orgName}. Switch workspace`}
-          className="hl-focusable flex h-14 w-full min-w-0 items-center gap-3 rounded-tile px-2 transition-[background-color,box-shadow] duration-(--hl-duration-fast) hover:bg-raised hover:shadow-raised aria-expanded:bg-raised aria-expanded:shadow-raised"
+          className="hl-focusable flex group/ws h-[38px] w-full min-w-0 items-center gap-2.5 rounded-control px-3 text-left transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover aria-expanded:bg-nav-active"
         >
-          {/* The reference's glossy ink tile around the mark. */}
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-action text-action-ink shadow-action [[data-theme=dark]_&]:[--hl-mark-dot:var(--hl-action-ink)]">
-            <BrandMark className="size-5" />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col items-start leading-[1.2]">
-            <span className="max-w-full truncate text-ui font-semibold tracking-[-0.01em] text-fg">{orgName}</span>
-            {planLabel && <span className="max-w-full truncate text-caption text-fg-muted">{planLabel}</span>}
-          </span>
-          <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-fg-faint" strokeWidth={1.8} />
-        </button>
-      ) : (
-        <button
-          type="button"
-          {...props}
-          onPointerEnter={preload}
-          onFocus={preload}
-          onClick={() => {
-            preload();
-            props.onClick();
-          }}
-          aria-label={`Workspace: ${orgName}. Switch workspace`}
-          className={[
-            "hl-focusable hl-hit flex h-8 max-w-full min-w-0 items-center gap-2 rounded-md pr-1.5 pl-2 transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover aria-expanded:bg-nav-active",
-            compact ? "lg:w-8 lg:justify-center lg:p-0" : "",
-            hideOnPhone ? "max-md:hidden" : "",
-          ].join(" ")}
-        >
-          <BrandMark className="size-5 shrink-0 text-fg" />
-          <span className={["flex min-w-0 flex-col items-start leading-[1.15]", compact ? "lg:sr-only" : ""].join(" ")}>
-            <span className="max-w-full truncate text-ui font-semibold tracking-[-0.01em] text-fg">{orgName}</span>
-            {planLabel && <span className="max-w-full truncate text-micro text-fg-muted max-md:hidden">{planLabel}</span>}
-          </span>
-          <ChevronsUpDown
-            aria-hidden
-            className={["size-3.5 shrink-0 text-fg-faint", compact ? "lg:hidden" : ""].join(" ")}
-            strokeWidth={1.8}
-          />
+          <BrandMark className="size-7 shrink-0 text-fg" />
+          <span className="min-w-0 truncate text-[1.1875rem] font-bold tracking-[-0.02em] text-fg">{orgName}</span>
+          <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-fg-muted opacity-0 transition-opacity group-hover/ws:opacity-100 group-focus-visible/ws:opacity-100 max-lg:opacity-100" strokeWidth={2} />
         </button>
       )}
     />

@@ -19,7 +19,7 @@ import { LoadingSkeleton } from "@huntloop/ui";
  */
 export default function Loading() {
   return (
-    <div className="hl-page max-w-[1600px]">
+    <div className="hl-page max-w-[1120px]">
       {/* Header block: title, then the subtitle line under it. */}
       <div className="flex flex-col gap-2">
         <div

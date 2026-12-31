@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, Field, FormMessage, Input, SectionLabel } from "@huntloop/ui";
+import { Button, Field, FormMessage, Input } from "@huntloop/ui";
 import { CalendarClock, Check, Pencil, X } from "lucide-react";
 import type { NextAction } from "../../../../../lib/needs-you/next-action";
 import { clearNextStepAction, setNextStepAction } from "./activity-actions";
@@ -15,15 +15,12 @@ import { clearNextStepAction, setNextStepAction } from "./activity-actions";
  * can be checked against the page rather than taken on trust.
  */
 
-const TONE: Record<NextAction["tone"], string> = {
-  neutral: "border-line-subtle bg-surface",
-  info: "border-brand-border bg-brand-surface",
-  warning: "border-warning-border bg-warning-surface",
-  success: "border-success-border bg-success-surface",
-};
-
 type Result = { ok: true; message?: string } | { ok: false; error: string } | null;
 
+/**
+ * What to do next, as a row of the deal: the person's own next step when they
+ * set one, else what Huntloop recommends, and always what that rests on.
+ */
 export function NextStepBar({
   org,
   opportunityId,
@@ -48,63 +45,45 @@ export function NextStepBar({
     });
 
   return (
-    /* The label and the controls share the top line; the advice takes the
-       full width under them. It used to be one wrapping row of label, text and
-       buttons, where the text was the only part allowed to shrink — on a
-       phone it was squeezed to a column one word wide and 400px tall. The
-       label is the eyebrow, not a 19px heading: it names the box, and the
-       sentence in it is what should be read first. */
-    <div data-boxed className={`mt-4 rounded-md border px-card py-3 @2xl:mt-5 ${TONE[action.tone]}`}>
-      <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <SectionLabel variant="eyebrow">{nextStep ? "Next step" : "Recommended"}</SectionLabel>
+    <div className="c-fld !items-start !py-3 max-md:!flex-col max-md:!gap-1">
+      <span className="c-l">{nextStep ? "Next step" : "Recommended"}</span>
+      <div className="min-w-0 flex-1">
+        <p>{action.text}</p>
+        {action.inputs.length > 0 && <p className="c-sm c-sec">Based on: {action.inputs.join(", ")}</p>}
         {canWrite && !editing && (
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             {nextStep ? (
               <>
-                <Button size="sm" variant="secondary" icon={Check} disabled={pending} onClick={() => finish(true)}>
+                <Button size="sm" icon={Check} disabled={pending} onClick={() => finish(true)}>
                   Done
                 </Button>
-                <Button size="sm" variant="ghost" icon={Pencil} disabled={pending} onClick={() => setEditing(true)}>
+                <Button size="sm" variant="neutral" icon={Pencil} disabled={pending} onClick={() => setEditing(true)}>
                   Edit
                 </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  icon={X}
-                  disabled={pending}
-                  onClick={() => finish(false)}
-                  aria-label="Clear the next step"
-                >
+                <Button size="sm" variant="ghost" icon={X} disabled={pending} onClick={() => finish(false)} aria-label="Clear the next step">
                   Clear
                 </Button>
               </>
             ) : (
-              <Button size="sm" variant="secondary" icon={CalendarClock} onClick={() => setEditing(true)}>
+              <Button size="sm" icon={CalendarClock} onClick={() => setEditing(true)}>
                 Set next step
               </Button>
             )}
           </div>
         )}
+        {editing && (
+          <NextStepForm
+            org={org}
+            opportunityId={opportunityId}
+            initial={nextStep}
+            onDone={(res) => {
+              if (res) setResult(res);
+              if (!res || res.ok) setEditing(false);
+            }}
+          />
+        )}
+        <FormMessage result={result} className="mt-2" />
       </div>
-      <p className="mt-1.5 text-body leading-5 text-fg">{action.text}</p>
-      {action.inputs.length > 0 && (
-        <p className="mt-1 text-caption leading-5 text-fg-muted">
-          <span className="font-medium">Based on:</span> {action.inputs.join(" · ")}
-        </p>
-      )}
-
-      {editing && (
-        <NextStepForm
-          org={org}
-          opportunityId={opportunityId}
-          initial={nextStep}
-          onDone={(res) => {
-            if (res) setResult(res);
-            if (!res || res.ok) setEditing(false);
-          }}
-        />
-      )}
-      <FormMessage result={result} className="mt-2" />
     </div>
   );
 }

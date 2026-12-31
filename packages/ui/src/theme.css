@@ -19,6 +19,10 @@
   --color-raised: var(--hl-raised);
   /* The chosen segment of a segmented control. */
   --color-segment: var(--hl-segment);
+  --color-dot-hot: var(--hl-dot-hot);
+  --color-dot-warm: var(--hl-dot-warm);
+  --color-dot-good: var(--hl-dot-good);
+  --color-dot-watch: var(--hl-dot-watch);
 
   /* Borders */
   --color-line-subtle: var(--hl-border-subtle);

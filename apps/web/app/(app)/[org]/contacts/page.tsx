@@ -41,7 +41,7 @@ export default async function PeoplePage({
   ]);
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title="People"
         description="Everyone found at the companies you're working, with whether Huntloop can reach them."

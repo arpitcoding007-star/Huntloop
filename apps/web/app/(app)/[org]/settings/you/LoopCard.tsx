@@ -9,11 +9,11 @@ const MODES: { value: LoopMode; label: string; description: string }[] = [
   { value: "reduced", label: "Reduced motion", description: "Only short, meaningful moments, like a check being drawn. Waiting and resting are still pictures." },
   { value: "paused", label: "Paused", description: "Loop freezes where it is until you resume, here or from Loop's own menu." },
   { value: "static", label: "Static", description: "Loop stays visible as a still picture of what is happening. Nothing moves." },
-  { value: "hidden", label: "Hidden", description: "No Loop anywhere in Huntloop: no corner, no pictures, nothing running in the background." },
+  { value: "hidden", label: "Hidden", description: "No Loop anywhere in Huntloop: no pictures, nothing running in the background." },
 ];
 
 /**
- * Loop's settings: how it appears, when the corner shows it, and page tips.
+ * Loop's settings: how it appears, when it shows itself, and page tips.
  * Saved in this browser at once and to your account, so they follow you.
  */
 export function LoopCard() {
@@ -24,13 +24,13 @@ export function LoopCard() {
   const shown = mode !== "hidden";
 
   const choose = (m: LoopMode) =>
-    setPrefs(m === "paused" ? { mode: m, resume: mode === "reduced" || mode === "static" ? mode : "full" } : { mode: m, tucked: false });
+    setPrefs(m === "paused" ? { mode: m, resume: mode === "reduced" || mode === "static" ? mode : "full" } : { mode: m });
 
   return (
     <Card id="loop">
       <CardHeader
         title="Loop"
-        description="Huntloop's little detective. It shows the work you start while it runs, and opens help for the page you are on. Saved to your account, so it follows you to other devices."
+        description="Huntloop's little detective. It lives in the assistant: it shows the work you start while it runs, and has help for the page you are on. Saved to your account, so it follows you to other devices."
       />
       <CardBody className="py-0">
         <fieldset className="min-w-0 py-4" disabled={disabled}>
@@ -90,11 +90,11 @@ export function LoopCard() {
         )}
 
         <fieldset className="min-w-0 py-4" disabled={disabled || !shown}>
-          <legend className="text-ui font-medium text-fg">The corner</legend>
+          <legend className="text-ui font-medium text-fg">In the assistant</legend>
           <div className="mt-3 space-y-2">
             {(
               [
-                ["always", "Always", "Loop keeps you company in the corner of every page."],
+                ["always", "Always", "Loop is there whenever you open the assistant."],
                 ["contextual", "Only when something is happening", "Loop appears while your work runs and for its result, then steps away."],
               ] as const
             ).map(([value, label, description]) => (
@@ -123,7 +123,7 @@ export function LoopCard() {
         <div className="flex flex-wrap items-center justify-between gap-3 py-4">
           <div className="min-w-0">
             <p id="loop-tips" className="text-ui font-medium text-fg">Page tips</p>
-            <p className="text-caption text-fg-muted">A one-line note the first time you open each page in a session.</p>
+            <p className="text-caption text-fg-muted">One line in the assistant about the page you are on.</p>
           </div>
           <input
             type="checkbox"
@@ -135,18 +135,6 @@ export function LoopCard() {
             className="size-4 accent-[var(--hl-brand-vivid)]"
           />
         </div>
-
-        {shown && prefs && (prefs.corner !== "bottom-right" || prefs.tucked) && (
-          <div className="py-4">
-            <button
-              type="button"
-              onClick={() => setPrefs({ corner: "bottom-right", tucked: false })}
-              className="hl-focusable rounded-md text-ui font-medium text-brand-text hover:underline"
-            >
-              Put Loop back in the bottom-right corner
-            </button>
-          </div>
-        )}
       </CardBody>
     </Card>
   );

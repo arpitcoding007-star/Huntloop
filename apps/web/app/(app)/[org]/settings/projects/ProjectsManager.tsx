@@ -398,7 +398,7 @@ export function ProjectsManager({
       <Card id="projects">
         <CardHeader
           title="Projects"
-          description="Switch between them from the top bar. Lists, the pipeline, campaigns and the assistant follow the project you're working in, and new work goes into it."
+          description="Switch between them from the sidebar. Lists, the pipeline, campaigns and the assistant follow the project you're working in, and new work goes into it."
         />
         <CardBody className="py-0">
           <ul>

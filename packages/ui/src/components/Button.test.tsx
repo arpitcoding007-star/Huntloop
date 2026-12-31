@@ -7,12 +7,12 @@ afterEach(cleanup);
 const tokens = (className: string) => className.split(/\s+/);
 
 describe("small controls on touch", () => {
-  it("draws 32px for a mouse and 36px on a phone, with a 44px hit area", () => {
+  it("draws small for a mouse and 40px on a phone, with a 44px hit area", () => {
     const { getByRole } = render(<Button size="sm">Reply</Button>);
     const button = getByRole("button");
     const cls = tokens(button.className);
     expect(cls).toContain("h-(--hl-control-height-sm)");
-    expect(cls).toContain("pointer-coarse:max-lg:h-9");
+    expect(cls).toContain("pointer-coarse:max-lg:h-10");
     /* tokens.css grows the hit area from this attribute. */
     expect(button.hasAttribute("data-hl-button")).toBe(true);
   });

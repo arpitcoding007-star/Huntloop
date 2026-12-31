@@ -345,7 +345,7 @@ describe("pipelineValue", () => {
     const c = opp({ status: "lost", valueCents: 900_00 });
     const d = opp({ status: "won", valueCents: 300_00 });
     const v = pipelineValue([a, b, c, d], [{ opportunityId: d.id, kind: "won", occurredAt: day(5), reasonCategory: null, competitorId: null }], window);
-    expect(v).toEqual({ openCents: 500_00, openWithValue: 1, openCount: 2, wonCents: 300_00, wonWithValue: 1, wonCount: 1 });
+    expect(v).toEqual({ openCents: 500_00, openWithValue: 1, openCount: 2, openByStage: [{ stage: "meeting", cents: 500_00 }], wonCents: 300_00, wonWithValue: 1, wonCount: 1 });
   });
 
   it("counts a win only inside the window", () => {

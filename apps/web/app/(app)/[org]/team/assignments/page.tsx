@@ -33,7 +33,7 @@ export default async function AssignmentsPage({
   ]);
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title="Assignments"
         description={<>Which opportunities each person in {workspace?.name ?? "this workspace"} owns.</>}

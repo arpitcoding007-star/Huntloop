@@ -143,7 +143,7 @@ test.describe("outreach", () => {
     /* The section's name: the sidebar panel's heading, or on a phone the
        dock's lit tab (the sidebar is not shown there). */
     if (isMobile) {
-      await expect(page.getByRole("navigation", { name: "Main sections" }).getByRole("link", { name: /^Outreach/ })).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("navigation", { name: "Main sections" }).getByRole("link", { name: /^Needs you/ })).toHaveAttribute("aria-current", "page");
     } else {
       await expect(page.getByRole("heading", { name: "Outreach" })).toBeVisible();
     }

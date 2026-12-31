@@ -47,9 +47,9 @@ const DOTS: Record<BadgeVariant, string> = {
   neutral: "bg-fg-faint",
   brand: "bg-fg-secondary",
   ai: "bg-ai",
-  success: "bg-success",
-  warning: "bg-warning",
-  danger: "bg-danger",
+  success: "bg-dot-good",
+  warning: "bg-dot-warm",
+  danger: "bg-dot-hot",
   info: "bg-fg-muted",
 };
 

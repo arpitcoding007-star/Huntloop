@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { Avatar, isAvatarSrc } from "./TopBar";
+import { Avatar, isAvatarSrc } from "./Avatar";
 
 /** Explicit cleanup, because `globals: false`. See the note in DataTable.test.tsx. */
 afterEach(cleanup);

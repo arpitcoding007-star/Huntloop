@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { SECTIONS, hrefFor, navRouteIds, routeById } from "../apps/web/lib/navigation/registry";
 
 /**
  * The authenticated shell, exercised in demo mode.
@@ -42,6 +43,41 @@ test.describe("navigation", () => {
     for (const href of hrefs) {
       const response = await page.request.get(href, { maxRedirects: 0 });
       expect(response.status(), `${href} is a live nav link`).toBeLessThan(400);
+    }
+  });
+
+  test("every page of the registry can be reached from the sidebar, its tabs, or search", async ({ page }) => {
+    /* The two menus became one list and a row of tabs (design/calm/PLAN.md).
+       Nothing may have been lost on the way: walk what a person can click and
+       compare it with the registry. */
+    test.skip(test.info().project.name === "mobile", "the phone's More sheet has its own test");
+    test.setTimeout(120_000);
+    const reached = new Set<string>();
+    const take = async (selector: string) => {
+      for (const h of await page.locator(selector).evaluateAll((all) => all.map((a) => a.getAttribute("href")!))) reached.add(h.split(/[?#]/)[0]!);
+    };
+    await page.goto(`/${ORG}/dashboard`);
+    await take('nav[aria-label="Primary"] a[href]');
+    for (const href of [...reached]) {
+      await page.goto(href);
+      await expect(page.locator("#main h1")).toBeVisible();
+      await take('nav[aria-label$=" pages"] a[href], nav[aria-label="Settings"] a[href]');
+    }
+    const quiet = new Set(SECTIONS.flatMap((s) => s.quiet ?? []));
+    const missing = [...navRouteIds()].filter((id) => !quiet.has(id) && !reached.has(hrefFor(ORG, routeById(id)!)));
+    expect(missing).toEqual([]);
+
+    /* The pages that open from Create or the assistant are in search for everyone. */
+    await page.goto(`/${ORG}/dashboard`);
+    for (const id of quiet) {
+      const route = routeById(id)!;
+      await expect(async () => {
+        await page.getByRole("button", { name: "Search or jump to" }).first().click();
+        await expect(page.getByRole("dialog")).toBeVisible({ timeout: 1000 });
+      }).toPass({ timeout: 15000 });
+      await page.getByRole("dialog").getByRole("combobox").fill(route.label);
+      await expect(page.getByRole("option", { name: new RegExp(route.label) }).first()).toBeVisible();
+      await page.keyboard.press("Escape");
     }
   });
 
@@ -331,27 +367,26 @@ test.describe("the phone dock", () => {
   test.skip(({ isMobile }) => !isMobile, "only meaningful below the lg breakpoint");
 
   test("is the navigation on a phone, with the sidebar out of reach", async ({ page }) => {
-    /* design/mobile/PLAN.md §3.2: four tabs and the action key, and the
+    /* design/mobile/PLAN.md §3.2: the tabs, and the
        desktop sidebar neither shown nor tabbable. */
     await page.goto(`/${ORG}/dashboard`);
     const dock = page.getByRole("navigation", { name: "Main sections" });
     await expect(dock).toBeVisible();
-    await expect(dock.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    await expect(dock.getByRole("link", { name: "Discover" })).toBeVisible();
-    await expect(dock.getByRole("link", { name: /^Outreach/ })).toBeVisible();
+    await expect(dock.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
+    for (const name of [/^Discover/, /^Needs you/, /^Results/]) await expect(dock.getByRole("link", { name })).toBeVisible();
     await expect(page.locator('nav[aria-label="Primary"]')).toBeHidden();
   });
 
-  test("Menu opens a sheet that reaches every section, and Escape closes it", async ({ page }) => {
+  test("More opens a sheet that reaches every other place, and Escape closes it", async ({ page }) => {
     await page.goto(`/${ORG}/dashboard`);
-    const menu = page.getByRole("navigation", { name: "Main sections" }).getByRole("button", { name: "Menu" });
+    const menu = page.getByRole("navigation", { name: "Main sections" }).getByRole("button", { name: "More" });
     /* Retried: a tap before hydration does nothing. */
     await expect(async () => {
       await menu.click();
       await expect(page.getByRole("dialog")).toBeVisible({ timeout: 1000 });
     }).toPass({ timeout: 15000 });
     const sheet = page.getByRole("dialog");
-    for (const section of ["Discover", "Contacts", "Outreach", "Pipeline", "Learn", "Settings"]) {
+    for (const section of ["Pipeline", "Companies", "Exchange", "What we’ve learned", "Settings"]) {
       await expect(sheet.getByRole("button", { name: section, exact: false }).first()).toBeVisible();
     }
     await page.keyboard.press("Escape");

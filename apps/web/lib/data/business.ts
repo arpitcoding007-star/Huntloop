@@ -169,7 +169,7 @@ const DEMO: BusinessView = {
             "You describe who you sell to once. Huntloop then looks through public sources for companies that match, and gives each one a score. Every score comes with the reasons and the pages behind it.",
           howItWorks: "Each source is read on a schedule. When something new appears, it is matched against your customer profile and scored on fit, timing and evidence, so a strong match with no recent event stays below one that just started hiring.",
           different: "Most lead lists are filtered by size and industry. This one also asks what has changed at the company, so you reach fewer companies with a better reason.",
-          fits: "It comes first. Everything it finds can go straight into Outreach drafts.",
+          fits: "It comes first. Everything it finds can go straight into your drafts.",
           problem: "Lists of companies do not say who needs you or when.",
           customers: "Founders and salespeople who look for their own customers.",
           features: [

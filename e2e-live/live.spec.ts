@@ -91,7 +91,7 @@ test("a page whose data can't be read says so, and Try again asks for it again",
     await expect(page.getByText("This page couldn’t load")).toBeVisible();
     await expect(page.getByText(/doesn’t mean it is empty/)).toBeVisible();
     /* The rest of the workspace is still there to go to. */
-    await expect(page.getByRole("link", { name: "Discover" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Companies" }).first()).toBeVisible();
     await outage();
     await page.getByRole("button", { name: "Try again" }).click();
     await expect(page.getByText("Prospect 17", { exact: true }).first()).toBeVisible();
@@ -127,23 +127,24 @@ test("a new workspace has a short menu, and a page joins it once there is someth
   await page.goto(`/${slug}/dashboard`);
   const nav = page.locator('nav[aria-label="Primary"]');
   const place = (name: string) => nav.getByRole("link", { name, exact: true });
-  for (const name of ["Home", "Discover", "Outreach", "More", "Settings"]) await expect(place(name).first()).toBeVisible();
-  for (const name of ["Contacts", "Pipeline", "Learn"]) await expect(place(name)).toHaveCount(0);
+  const more = nav.getByRole("button", { name: "More" });
+  for (const name of ["Today", "Needs you", "Opportunities", "Companies", "Settings"]) await expect(place(name)).toBeVisible();
+  for (const name of ["Pipeline", "Performance", "What we’ve learned"]) await expect(place(name)).toHaveCount(0);
 
-  /* Nothing is out of reach: it waits under More, with its own heading. */
-  await place("More").first().click();
-  await place("Competitors").click();
+  /* Nothing is out of reach: it waits under More. */
+  await more.click();
+  await page.getByRole("menuitem", { name: "Competitors" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Competitors" })).toBeVisible();
-  await expect(place("Competitors")).toBeVisible();
   await page.getByRole("button", { name: "Add a competitor" }).click();
   await page.getByLabel(/^name/i).first().fill("Rival Co");
   await page.getByRole("dialog").or(page.getByRole("main")).getByRole("button", { name: /^(add|save)/i }).last().click();
   await expect.poll(async () => (await sql(`select 1 from competitors where name = 'Rival Co'`)).length).toBe(1);
-  /* It has a place now, without a reload. One page alone has no panel. */
-  await expect(place("Learn").first()).toHaveAttribute("href", `/${slug}/competitors`);
-  await place("More").first().click();
-  await expect(nav.getByRole("heading", { name: "More" })).toBeVisible();
-  await expect(place("Competitors")).toHaveCount(0);
+  /* It has a place now, without a reload, and has left More. */
+  await expect(place("What we’ve learned")).toHaveAttribute("href", `/${slug}/competitors`);
+  await more.click();
+  await expect(page.getByRole("menuitem", { name: "Memory" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Competitors" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await clean("the short menu");
 });
 

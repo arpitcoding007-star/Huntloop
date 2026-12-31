@@ -13,7 +13,7 @@ const CARDS = [3, 2, 2, 1, 1, 1, 0, 0, 1, 2];
 
 export default function Loading() {
   return (
-    <div className="hl-page max-w-[1600px]">
+    <div className="hl-page max-w-[1120px]">
       <Announce />
       <HeaderBone title="w-44" line="w-96" />
 

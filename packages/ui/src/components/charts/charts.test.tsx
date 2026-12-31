@@ -79,17 +79,18 @@ describe("on screen", () => {
     const metric = (key: string, values: number[]): Metric => ({
       key,
       label: key,
-      tone: "found",
+      noun: ["company", "companies"],
       total: values.reduce((a, b) => a + b, 0),
       values,
       behind: values.map((v) => (v ? [{ label: `${key} co`, href: "/x" }] : [])),
     });
-    act(() => root.render(<MetricExplorer metrics={[metric("Found", [1, 0, 3]), metric("Won", [0, 0, 1])]} points={points} grain="day by day" />));
+    act(() => root.render(<MetricExplorer metrics={[metric("Found", [1, 0, 3]), metric("Won", [0, 0, 1])]} points={points} grain="day by day" period="3 days" />));
     const [, won] = host.querySelectorAll<HTMLButtonElement>('[role="group"] button');
     act(() => won!.click());
     expect(won!.getAttribute("aria-pressed")).toBe("true");
-    const plot = host.querySelector<HTMLElement>('[role="slider"]')!;
+    const plot = host.querySelector<HTMLElement>('input[type="range"]')!;
     act(() => void plot.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+    expect(host.querySelector("h2")?.textContent).toBe("1 company.");
     expect(host.querySelector('a[href="/x"]')?.textContent).toBe("Won co");
     /* The numbers are there without a pointer. */
     expect([...host.querySelectorAll("tbody th")].map((x) => x.textContent)).toEqual(points.map((p) => p.long));

@@ -43,7 +43,7 @@ export default async function CompetitorPage({
   if (!competitor) notFound();
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title={competitor.name}
         badges={

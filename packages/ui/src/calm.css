@@ -1,0 +1,158 @@
+/* ============================================================================
+   The calm look, as drawn (design/calm/mock). These are the approved mock's
+   own measurements, not an interpretation of them: every screen is built from
+   these classes, so a change here changes the product. Colours are tokens
+   (tokens.css), so both themes and both colour-vision sets follow.
+   ========================================================================== */
+@layer components {
+  /* ── Type ── */
+  .c-t1 { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -0.026em; text-wrap: balance; }
+  .c-t2 { font-size: 28px; line-height: 1.18; font-weight: 700; letter-spacing: -0.024em; text-wrap: balance; }
+  .c-t3 { font-size: 22px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
+  .c-hd { font-size: 17px; font-weight: 600; }
+  .c-body { font-size: 17px; line-height: 1.42; }
+  .c-sm { font-size: 15px; line-height: 1.42; }
+  .c-xs { font-size: 13px; line-height: 1.42; letter-spacing: -0.004em; }
+  .c-sec { color: var(--hl-text-muted); }
+  .c-tint { color: var(--hl-brand-text); }
+  .c-big { font-size: 44px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+  .c-mid { font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -0.026em; font-variant-numeric: tabular-nums; }
+
+  /* ── Surfaces ── */
+  .c-card { background: var(--hl-surface); border-radius: 22px; padding: 24px; box-shadow: var(--hl-shadow-card); }
+  .c-list { background: var(--hl-surface); border-radius: 20px; overflow: hidden; box-shadow: var(--hl-shadow-card); }
+  .c-gl { padding: 0 18px 8px; font-size: 15px; font-weight: 600; color: var(--hl-text-muted); }
+  .c-gf { padding: 8px 18px 0; font-size: 13px; line-height: 1.42; color: var(--hl-text-muted); }
+
+  /* A row: an avatar or a tile, two lines, what is at its end. */
+  .c-li { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 11px 18px; position: relative; text-align: left; font-size: 17px; line-height: 1.42; color: var(--hl-text); transition: background 0.2s; }
+  :is(a, button).c-li:hover, .c-li-hover:hover { background: var(--hl-hover); }
+  .c-list .c-li .c-sm { line-height: 24px; }
+  .c-plain { display: flex; flex-direction: column; gap: 2px; }
+  .c-plain .c-li { border-radius: 14px; }
+  .c-li[aria-current="true"], .c-li[aria-current="page"], .c-li[aria-pressed="true"] { background: var(--hl-surface); box-shadow: var(--hl-shadow-card); }
+  [data-theme="dark"] .c-li:is([aria-current="true"], [aria-current="page"], [aria-pressed="true"]) { background: var(--hl-well); }
+
+  /* An avatar for a company (square) or a person (round); a coloured tile. */
+  .c-mk { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--hl-btn-neutral); font-size: 14px; font-weight: 600; color: var(--hl-text-muted); overflow: hidden; }
+  .c-mk[data-round] { border-radius: 99px; }
+  .c-gi { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; color: #fff; }
+  .c-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 9px; }
+  .c-st { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+  /* ── Meters ── */
+  .c-bar { display: block; height: 8px; border-radius: 9px; background: var(--hl-btn-neutral); overflow: hidden; }
+  .c-bar > i { display: block; height: 100%; border-radius: 9px; background: var(--hl-brand-vivid); transition: width 0.6s var(--hl-ease-emphasis); }
+
+  /* ── Page ── */
+  .c-page { width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 36px 72px; }
+  .c-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; min-height: 56px; padding-right: 178px; }
+  .c-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .c-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .c-hero { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; }
+
+  /* List and record. The list keeps its place while the record changes. */
+  .c-split { display: grid; grid-template-columns: 372px minmax(0, 1fr); height: 100dvh; }
+  .c-pane { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 28px 12px 40px 24px; }
+  .c-pane2 { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 104px 36px 72px 24px; }
+  .c-pane2 > div { max-width: 760px; margin: 0 auto; }
+
+  /* ── Forms ── */
+  .c-fld { display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 6px 18px; position: relative; font-size: 17px; }
+  .c-fld > :is(label, .c-l) { flex: none; width: 170px; font-weight: 500; }
+  .c-fld :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { flex: 1; min-width: 0; min-height: 40px; padding: 8px; border: 0; border-radius: 8px; background-color: transparent; color: inherit; resize: none; }
+  .c-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .c-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: var(--hl-radius-button); background: var(--hl-btn-neutral); font-size: 15px; font-weight: 500; white-space: nowrap; color: var(--hl-text); transition: background 0.2s; }
+  .c-chip:hover { background: var(--hl-btn-neutral-hover); }
+  .c-chip:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current="page"], :has(input:checked)) { background: var(--hl-btn-primary); color: var(--hl-btn-primary-ink); }
+
+  /* ── Figures and charts ── */
+  .c-kps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .c-kp { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 16px 18px; border-radius: 18px; text-align: left; transition: background 0.25s; }
+  .c-kp:hover { background: var(--hl-hover); }
+  .c-kp[aria-pressed="true"] { background: var(--hl-brand-surface); }
+  .c-plot { position: relative; height: 270px; margin: 14px 44px 0 0; }
+  .c-plot > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; touch-action: pan-y; }
+  .c-plot:has(> input:focus-visible) { outline: 3px solid var(--hl-brand-text); outline-offset: 6px; border-radius: 8px; }
+  .c-cols { position: absolute; inset: 0; display: flex; align-items: flex-end; }
+  .c-cols > span { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; transition: opacity 0.2s; }
+  .c-cols i { width: 34%; max-width: 22px; border-radius: 5px 5px 2px 2px; background: var(--hl-brand-vivid); transition: height 0.55s var(--hl-ease-emphasis); }
+  .c-cols i[data-before] { background: var(--hl-chart-prev); }
+  .c-gd { position: absolute; left: 0; right: -44px; height: 1px; background: var(--hl-hair); }
+  .c-gd > span { position: absolute; right: 0; top: -9px; padding-left: 6px; background: var(--hl-surface); font-size: 13px; line-height: 18px; color: var(--hl-text-muted); }
+  .c-ax { display: flex; justify-content: space-between; margin: 8px 44px 0 0; font-size: 13px; color: var(--hl-text-muted); }
+  .c-heat { display: grid; grid-template-columns: 44px repeat(5, minmax(0, 1fr)); gap: 5px; font-size: 13px; }
+  .c-heat > * { display: grid; place-items: center; }
+  .c-heat > [data-cell] { height: 36px; border-radius: 9px; background: var(--hl-btn-neutral); font-weight: 600; }
+  .c-heat > [data-row-name] { place-items: center start; color: var(--hl-text-muted); }
+  .c-heat > [data-col-name] { height: 22px; color: var(--hl-text-muted); }
+
+  /* ── Table ── */
+  .c-tb { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 16px; }
+  .c-tb thead th { padding: 14px 18px 8px; text-align: left; font-size: 13px; font-weight: 500; color: var(--hl-text-muted); }
+  .c-tb :is(td, tbody th) { padding: 11px 18px; text-align: left; vertical-align: middle; font-weight: 400; color: var(--hl-text); }
+  .c-tb tbody tr:hover > * { background: var(--hl-hover); }
+
+  /* ── Board ── */
+  .c-bd { display: flex; gap: 14px; overflow-x: auto; margin: 0 -36px; padding: 4px 36px 40px; scroll-snap-type: x proximity; scroll-padding-inline: 36px; }
+  .c-lane { flex: 0 0 246px; display: flex; flex-direction: column; gap: 10px; min-height: 430px; padding: 12px; border-radius: 22px; background: var(--hl-btn-neutral); scroll-snap-align: start; transition: background 0.2s, box-shadow 0.2s; }
+  .c-lane[data-over] { background: var(--hl-brand-surface); box-shadow: inset 0 0 0 2px var(--hl-brand-vivid); }
+  .c-kcard { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 16px; background: var(--hl-surface); box-shadow: var(--hl-shadow-raised); }
+
+  /* A loop that closes as far as the share it shows, with the figure inside. */
+  .c-ring { position: relative; display: inline-grid; place-items: center; flex: none; }
+  .c-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .c-ring circle { fill: none; stroke: var(--hl-btn-neutral); }
+  .c-ring circle + circle { stroke: var(--hl-brand-vivid); stroke-linecap: round; transition: stroke-dasharray 0.7s var(--hl-ease-emphasis); }
+  .c-ring > b { position: relative; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+  /* ── Messages ── */
+  .c-mail { padding: 22px 24px; border-radius: 22px; background: var(--hl-surface); box-shadow: var(--hl-shadow-card); }
+  .c-bub { max-width: 86%; padding: 12px 16px; border-radius: 20px; background: var(--hl-surface); box-shadow: var(--hl-shadow-card); font-size: 16px; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .c-bub[data-me] { margin-left: auto; background: var(--hl-btn-primary); box-shadow: none; color: #fff; }
+  .c-src { display: inline; padding: 1px 5px; border-radius: 6px; background: var(--hl-brand-surface); font-weight: 500; color: var(--hl-brand-text); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .c-page, .c-pane2 > div { animation: c-rise 0.45s var(--hl-ease-emphasis); }
+  }
+  @keyframes c-rise { from { opacity: 0; transform: translateY(10px); } }
+
+  @supports (corner-shape: squircle) {
+    .c-card, .c-list, .c-kcard { corner-shape: squircle; }
+    .c-card, .c-list, .c-kcard { border-radius: 30px; }
+  }
+
+  /* ── Tablet: the room the page has, not the window's ── */
+  @media (width < 1180px) {
+    .c-split { grid-template-columns: 320px minmax(0, 1fr); }
+    .c-hero { grid-template-columns: minmax(0, 1fr); }
+    .c-kp { padding: 14px 12px; }
+  }
+
+  /* ── Phone ── */
+  @media (width < 1024px) {
+    .c-page { padding: 20px 16px 24px; }
+    .c-head { min-height: 52px; margin-bottom: 16px; padding-right: 104px; flex-wrap: wrap; gap: 12px; }
+    .c-t1 { font-size: 32px; }
+    .c-big { font-size: 38px; }
+    .c-split { display: block; height: auto; }
+    .c-pane { padding: 20px 12px 24px; }
+    .c-pane2 { padding: 16px 16px 24px; }
+    .c-split[data-open="false"] > .c-pane2, .c-split[data-open="true"] > .c-pane { display: none; }
+    .c-bd { margin: 0 -16px; padding: 4px 16px 24px; scroll-padding-inline: 16px; }
+  }
+  @media (width < 760px) {
+    .c-hero, .c-g2, .c-g3 { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .c-card { padding: 20px; }
+    .c-kps { display: flex; overflow: auto; margin: 0 -20px; padding: 0 14px; scrollbar-width: none; }
+    .c-kp { flex: 0 0 150px; }
+    .c-plot { height: 210px; margin-right: 30px; }
+    .c-gd { right: -30px; }
+    .c-ax { margin-right: 30px; }
+    .c-lane { flex-basis: 78%; }
+    .c-fld > :is(label, .c-l) { width: 116px; }
+    .c-heat { grid-template-columns: 36px repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .c-scr { overflow-x: auto; }
+    .c-scr > .c-tb { min-width: 620px; }
+  }
+}

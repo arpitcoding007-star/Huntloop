@@ -667,7 +667,7 @@ export async function testRuleAction(org: string, id: string): Promise<ActionRes
     if (open >= settings.maxConcurrent) {
       return fail(
         `${open} changes are already under test, the most this workspace runs at once. ` +
-          "Wait for one to finish, or raise the limit on Learn → Experiments.",
+          "Wait for one to finish, or raise the limit on What we’ve learned → Experiments.",
       );
     }
 
@@ -699,7 +699,7 @@ export async function testRuleAction(org: string, id: string): Promise<ActionRes
     return ok(
       undefined,
       row.is_active
-        ? `Testing. The rule now applies to ${100 - settings.holdoutPct}% of companies and is held back from the rest; the verdict appears on Learn → Experiments.`
+        ? `Testing. The rule now applies to ${100 - settings.holdoutPct}% of companies and is held back from the rest; the verdict appears on What we’ve learned → Experiments.`
         : "Testing starts when you turn the rule on. Until then it applies to nothing.",
     );
   });

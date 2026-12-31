@@ -128,19 +128,19 @@ const SELECTED =
    height: 8 on the small one, the control radius (10) from 32 up, so a
    button and the input beside it match. */
 const SIZES: Record<ButtonSize, string> = {
-  sm: "h-(--hl-control-height-sm) gap-1.5 rounded-button px-3.5 text-caption pointer-coarse:max-lg:h-10",
-  md: "h-(--hl-control-height) gap-2 rounded-button px-[18px] text-ui pointer-coarse:max-lg:h-11",
-  lg: "h-(--hl-control-height-lg) gap-2 rounded-button px-6 text-body",
+  sm: "h-(--hl-control-height-sm) gap-1.5 rounded-button px-4 text-ui pointer-coarse:max-lg:h-10",
+  md: "h-(--hl-control-height) gap-2 rounded-button px-5 text-ui",
+  lg: "h-(--hl-control-height-lg) gap-2 rounded-button px-[26px] text-body",
   xl: "h-[52px] gap-2 rounded-button px-7 text-body",
 };
 const ICON_ONLY: Record<ButtonSize, string> = {
   sm: "w-(--hl-control-height-sm) px-0 pointer-coarse:max-lg:w-10",
-  md: "w-(--hl-control-height) px-0 pointer-coarse:max-lg:w-11",
+  md: "w-(--hl-control-height) px-0",
   lg: "w-(--hl-control-height-lg) px-0",
   xl: "w-[52px] px-0",
 };
 /* The glyph: 14 beside a small label, 16 otherwise, 18 on the large one. */
-const GLYPH: Record<ButtonSize, string> = { sm: "size-3.5", md: "size-4", lg: "size-[18px]", xl: "size-[18px]" };
+const GLYPH: Record<ButtonSize, string> = { sm: "size-4", md: "size-[18px]", lg: "size-[18px]", xl: "size-[18px]" };
 
 /* ── The marketing site's buttons, unchanged ─────────────────────────── */
 const SITE_VARIANTS: Record<ButtonVariant, string> = {

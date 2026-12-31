@@ -332,6 +332,7 @@ export interface DetailQueryRow {
     canonical_domain: string;
     industry: string | null;
     region: string | null;
+    country?: string | null;
     employee_count: number | null;
     description: string | null;
     company_triggers: TriggerRow[];
@@ -898,7 +899,7 @@ export function mapDetail(
     company: r.companies.name,
     domain: r.companies.canonical_domain,
     industry: r.companies.industry ?? "Industry unknown",
-    location: r.companies.region ?? "Location unknown",
+    location: r.companies.region ?? r.companies.country ?? "Location unknown",
     employees:
       r.companies.employee_count === null ? "–" : String(r.companies.employee_count),
     priority: r.priority,

@@ -1,108 +1,48 @@
-import { QuestionCard } from "../QuestionCard";
-import { getQuestionFor } from "../../../../lib/data/questions";
-import { Fragment, type ReactNode } from "react";
-import { HuntNowButton } from "./HuntNowButton";
-import Link from "next/link";
-import { canSpend, canWrite, currentViewer } from "../../../../lib/data/membership";
-import { getDashboard } from "../../../../lib/data/dashboard";
-import { getDefaultNeedsYou } from "../../../../lib/data/needs-you";
-import { HomeFocus } from "./HomeFocus";
-import { LoopPicture } from "./LoopPicture";
-import { getOnboardingState } from "../../../../lib/data/onboarding";
-import { PersonalStartCard } from "./PersonalStartCard";
-import { StartHub } from "./StartHub";
-import { getStartHub } from "../../../../lib/data/start-hub";
-import { LearningNewsCard } from "./LearningNewsCard";
-import { getLearningNews } from "../../../../lib/data/personal-learning";
-import { personalize, type DashboardSection } from "../../../../lib/data/personalization";
-import { getIcpQuality } from "../../../../lib/data/icp-quality";
-import { IcpQualityCard } from "./IcpQualityCard";
-import { getNudge } from "../../../../lib/data/nudges";
-import { LearningNudge } from "./LearningNudge";
-import { RefreshButton } from "../RefreshButton";
 import { cookies } from "next/headers";
-import { ChangesCard } from "./ChangesCard";
-import { getChangesSince } from "../../../../lib/data/changes";
+import Link from "next/link";
+import { Button } from "@huntloop/ui";
 import { resolveWindow, seenCookieName } from "../../../../lib/changes-window";
-import {
-  AssistantIcon,
-  BreakdownList,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  ClaimBadge,
-  EmptyState,
-  EvidenceList,
-  Freshness,
-  PageHeader,
-  PriorityBadge,
-  QuotaBar,
-  QuotaBarGroup,
-  ScorePill,
-  SectionLabel,
-  StatCard,
-  StatGrid,
-} from "@huntloop/ui";
-import {
-  ArrowRight,
-  Binoculars,
-  ChevronDown,
-  Eye,
-  FileText,
-  Flame,
-  Database,
-  Link2,
-  Search,
-  Thermometer,
-  Zap,
-} from "lucide-react";
+import { getChangesSince } from "../../../../lib/data/changes";
+import { getDashboard } from "../../../../lib/data/dashboard";
+import { getIcpQuality } from "../../../../lib/data/icp-quality";
+import { canAdmin, canSpend, canWrite, currentViewer } from "../../../../lib/data/membership";
+import { getDefaultNeedsYou, getReachOutProgress } from "../../../../lib/data/needs-you";
+import { getNudge } from "../../../../lib/data/nudges";
+import { getOnboardingState } from "../../../../lib/data/onboarding";
+import { getLearningNews } from "../../../../lib/data/personal-learning";
+import { personalize } from "../../../../lib/data/personalization";
+import { getQuestionFor } from "../../../../lib/data/questions";
+import { clockFor } from "../../../../lib/data/source";
+import { getStartHub } from "../../../../lib/data/start-hub";
 import { routeMetadata } from "../../../../lib/navigation/registry";
 import { PageCommands } from "../../../../lib/page-commands";
-import { clockFor } from "../../../../lib/data/source";
+import { QuestionCard } from "../QuestionCard";
+import { IcpQualityCard } from "./IcpQualityCard";
+import { LearningNewsCard } from "./LearningNewsCard";
+import { LearningNudge } from "./LearningNudge";
+import { MarkSeen } from "./MarkSeen";
+import { PersonalStartCard } from "./PersonalStartCard";
+import { StartHub } from "./StartHub";
+import { ChangedTiles, PaceCard, SignalsAndSending } from "./TodayCards";
+import { NextUp, TodayHero } from "./TodayHero";
+
+/** How many of the queue follow the first item. The rest are one tap away. */
+const NEXT_UP = 4;
 
 /**
- * The Command Center — plan §2's layout, re-cut against the master context.
+ * Today (design/calm/mock/1-screens.jpg): one thing to do, how you are
+ * keeping up, what is next, and what changed. It answers "what now?" and
+ * leaves the rest to the page each part opens.
  *
- * What changed and why: the previous version led with pipeline stages (New /
- * Qualified / Approved / Contacted), which is a campaign tool's dashboard.
- * Master context §46 asks the opportunity dashboard to answer four questions
- * on sight — how urgent (§15 HOT/WARM/WATCH/IGNORE), how strong (§16 score),
- * why now (§13 trigger), and what to do next — so priority leads, why-now
- * gets its own section with the evidence attached, and activity counts drop
- * below both. §88's rule applies here more than anywhere: this screen is the
- * one connected loop, not a wall of unrelated metrics.
- *
- * ── Every number here now comes from a query ─────────────────────────────
- *
- * It did not before. Each figure was a literal in this file — `value={12}`,
- * "9 new triggers in the last 24h", two mailboxes at `acme.co` with sending
- * quotas — which read identically on a live deployment and an empty one. The
- * screen carried an unconditional "these are not real" banner because that was
- * the only honest thing it could say about itself.
- *
- * `lib/data/dashboard.ts` is the other half of that change, and the banner is
- * gone: in demo mode the layout's `DataSourceBanner` already says the whole
- * deployment is on fixtures, and there is nothing left on this screen that is
- * invented independently of it.
- *
- * ── Why a section can disappear ──────────────────────────────────────────
- *
- * Because "nothing to show" and "nothing measured" are different, and both are
- * different from zero. A workspace with no connected mailbox has no sending
- * capacity to draw — not a bar at 0/0 — and an empty action rail means nothing
- * needs a person, which is a real and good state. Rendering an empty frame in
- * either case invents a shape for data that does not exist.
+ * Every figure comes from a query, and a part with nothing behind it is
+ * absent rather than drawn empty: no mailbox means no sending list, not a bar
+ * at 0 of 0. A new workspace opens on getting started instead.
  */
-export default async function DashboardPage({
-  params,
-}: {
-  params: Promise<{ org: string }>;
-}) {
+export default async function TodayPage({ params }: { params: Promise<{ org: string }> }) {
   const { org } = await params;
-  /* Debt #13: the window "What changed" counts over, from this browser's last visit. */
+  /* The window "What changed" counts over when it has no daily figures: from this browser's last visit. */
   const changesWindow = resolveWindow((await cookies()).get(seenCookieName(org))?.value ?? null, new Date());
-  const [viewer, { data, source }, onboarding, icpQuality, nudge, learningNews, questionKey, { data: changes }, hub] = await Promise.all([
+  const [viewer, { data, source }, onboarding, icpQuality, nudge, learningNews, questionKey, { data: changes }, hub, { data: needsYou }, { data: progress }] = await Promise.all([
     currentViewer(org),
     getDashboard(org),
     getOnboardingState(org),
@@ -112,510 +52,76 @@ export default async function DashboardPage({
     getQuestionFor(org, "dashboard"),
     getChangesSince(org, changesWindow.since),
     getStartHub(org),
+    /* The queue the way this role works by default: an SDR's own, a founder's everything. */
+    getDefaultNeedsYou(org),
+    getReachOutProgress(org),
   ]);
-
-  /* The layout this person gets. Order and defaults only — never capability;
-     see lib/data/personalization.ts for why that line is where it is. */
   const layout = personalize(onboarding?.role ?? null, onboarding?.goals ?? [], org);
-
-  /* "Needs you", filtered the way this role works by default (§14.2: the
-     role's `defaultFilter` was computed and never applied). An SDR sees
-     their own queue; a founder sees everything. The full page lets anyone
-     switch. */
-  const { data: needsYou } = await getDefaultNeedsYou(org);
-  const attention = needsYou.items;
-  const RAIL_LIMIT = 5;
+  /* One instant for every age on the page. */
+  const now = clockFor(source);
+  const at = now.toISOString();
+  const { counts, capacity } = data;
+  const known = counts.hot + counts.warm + counts.watch + counts.ignore;
+  const queue = needsYou.items;
   const mayHunt = canSpend(viewer);
 
-  /* Resolved once per request and passed down, so every relative age on the
-     page is measured from one instant rather than from a fresh `new Date()`
-     per component. */
-  const now = clockFor(source);
+  return (
+    <div className="c-page">
+      <header className="c-head">
+        <div className="min-w-0 flex-1">
+          <p className="c-sm c-sec font-semibold">{now.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}, {now.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}</p>
+          <h1 className="c-t1">Today</h1>
+        </div>
+      </header>
+      <PageCommands
+        commands={[
+          { label: "Open Needs you", href: `/${org}/needs-you` },
+          { label: "Research a company", href: `/${org}/analyze` },
+          { label: "Review sources", href: `/${org}/sources` },
+        ]}
+      />
+      <MarkSeen org={org} at={at} />
 
-  const { counts, whyNow, loop, outcomes, capacity } = data;
-  const totalOpportunities = counts.hot + counts.warm + counts.watch + counts.ignore;
+      {/* First run: what to do first, until every milestone is done. */}
+      <StartHub org={org} actions={hub.actions} milestones={hub.milestones} research={hub.research} business={hub.business} mayRead={mayHunt} />
+      {onboarding?.workspaceKind === "personal" && !onboarding.hasIcp && <PersonalStartCard org={org} />}
 
-  /* No `DemoFigures` here any more, and its own comment is the argument for
-     removing it: a screen renders it while its numbers do not come from the
-     database, and stops on the commit that wires it up. That commit is this
-     one. In demo mode the layout's `DataSourceBanner` already says the whole
-     deployment is on fixtures, and two banners saying the same thing in
-     different words reads as one of them being about something else. */
-  /*
-   * The main column, as values rather than in source order.
-   *
-   * Rendered from `layout.order`, so a founder leads with why-now, an SDR
-   * leads with sending capacity, and a RevOps lead leads with the loop. The
-   * content of each section is identical for all of them.
-   *
-   * Every section is always present. Personalization reorders and never
-   * removes, because a role that hides a feature produces a support ticket
-   * reading "where did X go" — and it means somebody who picked the wrong
-   * option in onboarding is quietly locked out of something they can see a
-   * nav item for.
-   */
-  const sections: Record<DashboardSection, ReactNode> = {
-    /* With something waiting, the four counts are tiles in HomeFocus's
-       left card, so they are not shown twice. */
-    counts: attention.length > 0 ? null : (
-      <>
-        {/* §15 — the headline classification, above everything else.
-            Each card deep-links into the list filtered to its bucket, which is
-            why `?priority=` exists on that page. These four were `href="#"`:
-            cards that said "Click to view →" and did not. */}
-        <section className="mt-section">
-          <SectionLabel>Priority</SectionLabel>
-          <StatGrid className="mt-4">
-            <StatCard
-              label="Hot"
-              value={counts.hot}
-              icon={Flame}
-              tone="hot"
-              href={`/${org}/opportunities?priority=hot`}
-              linkLabel="Open the list"
-              linkComponent={Link}
-              hint="Strong fit · strong pain · fresh trigger"
-              aiGenerated
-            />
-            <StatCard
-              label="Warm"
-              value={counts.warm}
-              icon={Thermometer}
-              tone="warm"
-              href={`/${org}/opportunities?priority=warm`}
-              linkLabel="Open the list"
-              linkComponent={Link}
-              hint="Good fit · weaker trigger"
-              aiGenerated
-            />
-            <StatCard
-              label="Watch"
-              value={counts.watch}
-              icon={Eye}
-              tone="watch"
-              href={`/${org}/opportunities?priority=watch`}
-              linkLabel="Open the list"
-              linkComponent={Link}
-              hint="Possible fit · evidence too thin"
-              aiGenerated
-            />
-            <StatCard
-              label="Ignore"
-              value={counts.ignore}
-              icon={Binoculars}
-              tone="ignore"
-              href={`/${org}/opportunities?priority=ignore`}
-              linkLabel="Open the list"
-              linkComponent={Link}
-              hint="Poor fit: kept, not deleted"
-              aiGenerated
-            />
-          </StatGrid>
-        </section>
-      </>
-    ),
-    whyNow: (
-      <>
-        {/* §13 + §52 — the differentiator, and the reason the score is
-            trustworthy. Evidence sits inline rather than behind a click:
-            a why-now claim with the source one page away is a claim most
-            users will never check. */}
-        <section className="mt-section">
-          <SectionLabel>Why now</SectionLabel>
-          {whyNow.length === 0 ? (
-            <Card className="mt-3">
-              <div className="p-card">
-                {/* An empty state that names the one next thing to do, rather
-                    than describing what would be here if there were anything.
-                    A first-run user cannot tell "nothing has arrived yet" from
-                    "this is broken", and the difference between the two is a
-                    single sentence saying what to do about it. The action is
-                    chosen from what they said they wanted in onboarding — one,
-                    not a menu, because somebody who has just answered five
-                    questions has spent their decision budget. */}
-                <EmptyState
-                  preview="list"
-                  icon={Search}
-                  title="Nothing is waiting for a verdict"
-                  description="Why now lists the opportunities nobody has triaged yet. When a scan or a search turns up a company that fits, it appears here with the evidence behind it."
-                  action={
-                    <Button
-                      variant="secondary"
-                      href={layout.firstAction.href}
-                      linkComponent={Link}
-                    >
-                      {layout.firstAction.label}
-                    </Button>
-                  }
-                />
-              </div>
-            </Card>
-          ) : (
-            <div className="mt-4 flex flex-col gap-3">
-              {whyNow.map((o) => (
-                /* The whole card opens the opportunity (owner, 9 Dec 2026:
-                   "plan what clicking inside the modal will lead you to"):
-                   the company link stretches over it, and only the score and
-                   the evidence toggle sit above it with their own actions. */
-                <Card tone="item" key={o.id} flush className="relative transition-shadow duration-(--hl-duration-fast) hover:shadow-raised">
-                  {/* Two rows, each with its right-hand end: who and how they
-                      scored, then why now and what backs it. The score and the
-                      evidence count sit in one column at the card's edge, so
-                      the three cards read down that edge as a list. The
-                      evidence toggle was a third row of its own, in 11px
-                      tracked capitals, under a gap. */}
-                  <div className="flex items-start justify-between gap-3 px-card pt-card">
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                      <Link
-                        href={`/${org}/opportunities/${o.id}`}
-                        className="hl-focusable rounded-sm text-lead leading-6 font-semibold text-fg after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] @2xl:text-base"
-                      >
-                        {o.company}
-                      </Link>
-                      <span className="relative z-(--hl-z-raised)"><PriorityBadge priority={o.priority} reason={o.priorityReason} /></span>
-                      <span className="font-mono text-caption text-fg-muted @max-2xl:hidden">
-                        {o.domain}
-                      </span>
-                    </div>
-                    <span className="relative z-(--hl-z-raised)">
-                    <ScorePill
-                      variant="slab"
-                      size="sm"
-                      score={o.score}
-                      explanation={o.scoreExplanation}
-                      confidence={o.confidence}
-                      dimensions={o.dimensions}
-                      scoredAt={o.scoredAt}
-                    />
-                    </span>
-                  </div>
-
-                  <details className="group px-card pt-1 pb-card">
-                    <summary className="hl-focusable flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-sm [&::-webkit-details-marker]:hidden">
-                      {o.trigger ? (
-                        <>
-                          <span className="min-w-0 text-ui text-fg-secondary @max-md:basis-full">{o.trigger}</span>
-                          {o.triggerDate && <Freshness date={o.triggerDate} now={now} />}
-                        </>
-                      ) : (
-                        /* §7: no trigger on file is a fact about the
-                           evidence, not a blank space to fill with one. */
-                        <span className="text-ui text-fg-muted">No trigger recorded yet</span>
-                      )}
-                      <span className="relative z-(--hl-z-raised) ml-auto inline-flex shrink-0 items-center gap-1 text-caption text-fg-muted transition-colors duration-(--hl-duration-fast) group-hover:text-fg-secondary">
-                        Evidence ({o.evidence.length})
-                        <ChevronDown
-                          aria-hidden
-                          className="size-3.5 transition-transform duration-(--hl-duration-fast) group-open:rotate-180"
-                          strokeWidth={1.75}
-                        />
-                      </span>
-                    </summary>
-                    {o.evidence.length === 0 ? (
-                      <p className="relative z-(--hl-z-raised) mt-3 text-ui text-fg-muted">
-                        Nothing is attributed to this opportunity yet, so the score
-                        above rests on the company research rather than on evidence
-                        gathered for it.
-                      </p>
-                    ) : (
-                      <EvidenceList items={o.evidence} now={now} className="relative z-(--hl-z-raised) mt-3" />
-                    )}
-                  </details>
-                </Card>
-              ))}
+      <div className="c-hero">
+        {queue.length > 0 || known > 0 ? (
+          <TodayHero org={org} items={queue} canWrite={canWrite(viewer)} now={at} />
+        ) : (
+          <section aria-label="Needs you" className="c-card flex min-h-[312px] flex-col gap-3.5 !p-8 max-md:!p-[22px]">
+            <h2 className="c-t1 max-w-[17ch]">Let’s find your first companies.</h2>
+            <p className="c-body c-sec max-w-[46ch]">When a search or a scan turns up a company that fits, it appears here with the reason to write to it.</p>
+            <div className="mt-auto pt-3">
+              <Button variant="primary" size="lg" href={layout.firstAction.href} linkComponent={Link}>
+                {layout.firstAction.label}
+              </Button>
             </div>
-          )}
-        </section>
-      </>
-    ),
-    loop: (
-      <>
-        {/* Activity, demoted below the verdict it produces: one picture of the
-            week instead of seven number cards. Each stop opens the screen its
-            number came from. */}
-        <section className="mt-section">
-          <div className="flex items-baseline justify-between gap-3">
-            <SectionLabel>Loop this week</SectionLabel>
-            {/* No denominator: there is no plan ceiling in the schema for one
-                to have come from. */}
-            <Link
-              href={`/${org}/companies`}
-              className="hl-focusable hl-hit rounded-sm text-caption text-fg-muted hover:text-fg-secondary"
-            >
-              {outcomes.companies} {outcomes.companies === 1 ? "company" : "companies"} known
-            </Link>
-          </div>
-          <Card className="mt-4">
-            <div className="p-card">
-              <LoopPicture org={org} counts={{ ...loop, meetings: outcomes.meetings, won: outcomes.won }} />
-            </div>
-          </Card>
-        </section>
-      </>
-    ),
-    capacity: (
-      <>
-        {capacity.length > 0 && (
-          <section className="mt-section">
-            <SectionLabel>Sending capacity</SectionLabel>
-            <Card className="mt-3">
-              <QuotaBarGroup>
-                {capacity.map((m) => (
-                  <QuotaBar key={m.label} label={m.label} used={m.used} limit={m.limit} />
-                ))}
-              </QuotaBarGroup>
-            </Card>
           </section>
         )}
-      </>
-    ),
-    signals: (
-      <>
-        <section className="mt-section grid gap-4 @4xl:grid-cols-2">
-          <Card flush>
-            <CardHeader
-              title="Signals by type"
-              description="What the sources actually produced this week."
-            />
-            <CardBody>
-              {data.signalsByType.length === 0 ? (
-                <BreakdownEmpty>No triggers were recorded this week.</BreakdownEmpty>
-              ) : (
-                <BreakdownList items={data.signalsByType} />
-              )}
-            </CardBody>
-          </Card>
-
-          <Card flush>
-            <CardHeader
-              title="Source performance"
-              description="Evidence attributed, not articles scraped."
-            />
-            <CardBody>
-              {data.sourcePerformance.length === 0 ? (
-                <BreakdownEmpty>No evidence has been attributed to a source this week.</BreakdownEmpty>
-              ) : (
-                <BreakdownList items={data.sourcePerformance} />
-              )}
-            </CardBody>
-          </Card>
-        </section>
-      </>
-    ),
-  };
-
-  return (
-    <>
-      {/* The rail's 320px column exists only when the rail does. It used to
-          be reserved unconditionally at ≥1440px, so a workspace with nothing
-          waiting got its content squeezed into two thirds of the screen
-          beside an empty column. */}
-      <div className="hl-page grid max-w-[1600px] gap-section">
-      {/* ── Title ─────────────────────────────────────────────────────────
-          The title and its chips are one group, spanning both columns, and
-          always first: stacked, the rail follows it rather than sitting
-          above the page's own name. The grid's gap is the space under it. */}
-      <div className="min-w-0">
-        <div>
-        <PageHeader
-          align="start"
-          title="Home"
-          description={
-            <>
-              {totalOpportunities === 0
-                ? "No opportunities yet"
-                : `${totalOpportunities} ${totalOpportunities === 1 ? "opportunity" : "opportunities"} scored against your customer profile`}
-              {/* What this arrangement leads with, said out loud: a dashboard
-                  that rearranged itself per role without saying why would be
-                  disorienting. */}
-              <span className="block">{layout.lead}</span>
-            </>
-          }
-          actions={
-            <>
-            <RefreshButton variant="secondary" />
-            <Button
-              icon={Database}
-              variant="neutral"
-              href={`/${org}/sources`}
-              linkComponent={Link}
-              className="@max-2xl:w-8 @max-2xl:px-0 @max-2xl:pointer-coarse:w-9 @max-2xl:pointer-coarse:px-0"
-            >
-              <span className="@max-2xl:sr-only">Sources</span>
-            </Button>
-            {mayHunt && <HuntNowButton org={org} />}
-            {/* One solid blue per screen (design/interaction-and-depth/SPEC.md
-                §2): Hunt now is it, so this is a grey button. */}
-            {mayHunt && (
-              <Button
-                icon={Link2}
-                variant="neutral"
-                href={`/${org}/analyze`}
-                linkComponent={Link}
-                /* On a phone the two labelled buttons share what the icons
-                   leave, so the row ends on the page's right edge. */
-                className="@max-lg:flex-1 @max-[22rem]:px-2 @max-[22rem]:pointer-coarse:px-2 @max-[22rem]:[&>svg]:hidden"
-              >
-                <span className="@max-2xl:hidden">Research a company</span>
-                <span className="@2xl:hidden">Research</span>
-              </Button>
-            )}
-            </>
-          }
-        />
-        <PageCommands
-          commands={[
-            { label: "Open Needs you", href: `/${org}/needs-you` },
-            { label: "Research a company", href: `/${org}/analyze` },
-            { label: "Review sources", href: `/${org}/sources` },
-          ]}
-        />
-
-        {/*
-          Alert chips. All three were `href="#"` — links that look like links,
-          announce as links, and go nowhere (audit A11Y-03 caught them; the
-          underlying fault is the FEAT-01 one, the product asserting a
-          capability it doesn't have).
-
-          The counts are real now, and each chip is rendered only when its
-          count is non-zero: "0 new triggers in the last 24h" is a sentence
-          nobody needs, and a row of zeroes reads as a broken screen rather
-          than a quiet week.
-        */}
-        <div className="mt-4 flex flex-wrap gap-2 empty:hidden">
-          {data.triggersLastDay > 0 && (
-            <span className="inline-flex h-9 items-center gap-2 rounded-control border border-warning-border bg-warning-surface px-3 text-ui text-warning-text">
-              <Zap className="size-3.5" strokeWidth={1.75} />
-              {data.triggersLastDay} new{" "}
-              {data.triggersLastDay === 1 ? "trigger" : "triggers"} in the last 24h
-            </span>
-          )}
-          {/* Not beside the queue below it, which counts the same work. */}
-          {data.awaitingReview > 0 && attention.length === 0 && (
-            <Link
-              href={`/${org}/opportunities`}
-              className="hl-focusable inline-flex h-9 items-center gap-2 rounded-control border border-brand-border bg-brand-surface px-3 text-ui text-brand-text @max-lg:w-full pointer-coarse:h-11 transition-colors duration-(--hl-duration-fast) hover:border-brand"
-            >
-              <AssistantIcon className="size-3.5 shrink-0" strokeWidth={1.75} />
-              <span className="min-w-0 truncate">
-                {data.awaitingReview} {data.awaitingReview === 1 ? "opportunity" : "opportunities"} awaiting your review
-              </span>
-              <ArrowRight aria-hidden className="ml-auto size-3.5 shrink-0" strokeWidth={2} />
-            </Link>
-          )}
-          {/* Only for someone without the header's "Analyze a URL" button.
-              Beside it, this was the same destination offered twice, 120px
-              apart. */}
-          {!mayHunt && (
-            <Link
-              href={`/${org}/analyze`}
-              className="hl-focusable inline-flex h-9 items-center gap-2 rounded-control border border-line bg-surface px-3 text-ui text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:border-brand-border hover:bg-hover hover:text-fg"
-            >
-              <Search className="size-3.5" strokeWidth={1.75} />
-              Research a company →
-            </Link>
-          )}
-        </div>
-        </div>
+        <PaceCard org={org} progress={progress} canSetGoals={canAdmin(viewer)} />
       </div>
 
-      {/* ── Needs you ───────────────────────────────────────────────────
-          The queue and the selected item's why-now as two level cards, right
-          under the title (design/interaction-and-depth/SPEC.md). It replaced
-          the 320px right rail, which only sat beside the content at 1440px and
-          stacked under the title below it anyway. Rendered only when something
-          is actually waiting. */}
-      {attention.length > 0 && (
-        <HomeFocus
-          org={org}
-          items={attention.slice(0, RAIL_LIMIT)}
-          total={attention.length}
-          counts={counts}
-          canWrite={canWrite(viewer)}
-          aside={<ChangesCard org={org} changes={changes} window={changesWindow} now={now} recentLimit={3} className="shrink-0" />}
-        />
-      )}
+      {queue.length > 1 && <NextUp org={org} items={queue.slice(1, 1 + NEXT_UP)} total={queue.length} now={at} />}
+      <ChangedTiles org={org} changes={changes} window={changesWindow} />
+      <SignalsAndSending org={org} changes={changes} capacity={capacity} now={now} />
 
-      {/* ── Main column ─────────────────────────────────────────────── */}
-      <div className="min-w-0">
-
-        {/* Ordered by role and goal — see the record above. The fragment
-            carries the key, because a section is a JSX expression rather than
-            a component and cannot take one itself. */}
-        {/* A personal workspace (K1) that has not said what it sells yet: what
-            it can do now, and the way into the part that needs a company. */}
-        {/* Redesign screens 18–24: research status, starting actions by
-            objective, and milestones. Hides itself once every milestone is done. */}
-        <StartHub org={org} actions={hub.actions} milestones={hub.milestones} research={hub.research} business={hub.business} mayRead={mayHunt} />
-
-        {attention.length === 0 && <ChangesCard org={org} changes={changes} window={changesWindow} now={now} />}
-
-        {learningNews && <LearningNewsCard org={org} news={learningNews} />}
-        {/* K4: one question at most, and only when nothing above is asking. */}
-        {!learningNews && <QuestionCard org={org} questionKey={questionKey} />}
-
-        {onboarding?.workspaceKind === "personal" && !onboarding.hasIcp && (
-          <PersonalStartCard org={org} />
-        )}
-
-        {layout.order.map((name) => (
-          <Fragment key={name}>{sections[name]}</Fragment>
-        ))}
-
-        {/* Below the work, not above it.
-            This is advice about the profile rather than something that needs
-            doing today, and a suggestion sitting above the pipeline would be
-            read as an interruption. It returns null on its own once the
-            profile is complete or the viewer has dismissed it. */}
-        {/* One card, not two.
-            The learning nudge wins when there is one: it is about something
-            that has *happened* — ten approvals, a rejection streak, a reply —
-            where the quality card is about a field that was never filled in.
-            Stacking both would put two pieces of advice under a pipeline
-            somebody opened to work, and two suggestions get read as none. */}
-        {nudge ? (
+      {/* One thing to answer or consider at most, under the work: news of what
+          was learned, else a question, else advice about the profile. */}
+      <div className="mt-9 empty:hidden">
+        {learningNews ? (
+          <LearningNewsCard org={org} news={learningNews} />
+        ) : questionKey ? (
+          <QuestionCard org={org} questionKey={questionKey} />
+        ) : nudge ? (
           <LearningNudge org={org} nudge={nudge} />
         ) : icpQuality ? (
           <IcpQualityCard org={org} quality={icpQuality} />
         ) : null}
-
-        {/* §7 — the rule the whole product rests on, stated where the numbers
-            above are read rather than buried in a docs page. */}
-        {/* Each badge and its meaning stay together on one line; the rule
-            under them is its own sentence. Wrapped as one run, it broke
-            between a badge and its words on a phone. */}
-        <div className="mt-section text-caption leading-5 text-fg-muted">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <ClaimBadge kind="fact" /> observed at a source
-            </span>
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <ClaimBadge kind="inference" /> concluded by a model
-            </span>
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <ClaimBadge kind="unknown" /> not established
-            </span>
-          </p>
-          <p className="mt-1">Huntloop never promotes an inference into a fact.</p>
-        </div>
       </div>
-
-      </div>
-    </>
-  );
-}
-
-/** An empty breakdown card: a quiet icon tile over one centred sentence. */
-function BreakdownEmpty({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-col items-center py-4 text-center">
-      <span className="flex size-11 items-center justify-center rounded-callout bg-brand-surface text-fg-muted">
-        <FileText aria-hidden className="size-[18px]" strokeWidth={1.75} />
-      </span>
-      <p className="mt-3 max-w-[260px] text-ui leading-relaxed text-fg-muted">{children}</p>
     </div>
   );
 }
-
 
 export const metadata = routeMetadata("dashboard");

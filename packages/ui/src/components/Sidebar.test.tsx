@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Flame } from "lucide-react";
-import { Sidebar, type NavSection } from "./Sidebar";
+import { SectionList, Sidebar, type NavSection } from "./Sidebar";
 
 /** Explicit cleanup, because `globals: false`. See the note in DataTable.test.tsx. */
 afterEach(cleanup);
@@ -30,17 +30,17 @@ afterEach(cleanup);
 
 const sections: NavSection[] = [
   {
-    id: "hunt",
-    label: "Hunt",
+    id: "opportunities",
+    label: "Opportunities",
     icon: Flame,
     // `icon` is required on NavItem — the rail renders it when collapsed, so
     // an item without one has nothing to show at the width where the label
     // is gone. One icon for both items is enough; none of this is about which.
     items: [
       { label: "Opportunities", href: "/acme/opportunities", icon: Flame },
-      { label: "Companies", href: "/acme/companies", icon: Flame, unbuilt: true },
     ],
   },
+  { id: "companies", label: "Companies", icon: Flame, items: [{ label: "Companies", href: "/acme/companies", icon: Flame, unbuilt: true }] },
 ];
 
 /**
@@ -96,78 +96,87 @@ describe("an unbuilt destination", () => {
   });
 });
 
-/* ── Two levels ────────────────────────────────────────────────────────── */
+/* ── One list ──────────────────────────────────────────────────────────── */
 
 const Icon = Flame;
-const twoLevel: NavSection[] = [
-  { id: "home", label: "Home", icon: Icon, items: [{ label: "Command Center", href: "/a/dashboard", icon: Icon }] },
+const list: NavSection[] = [
+  { id: "home", label: "Today", icon: Icon, items: [{ label: "Today", href: "/a/dashboard", icon: Icon }] },
   {
-    id: "company",
-    label: "Company",
+    id: "needs",
+    label: "Needs you",
     icon: Icon,
     items: [
-      { label: "Product", href: "/a/settings/product", icon: Icon },
-      { label: "ICP", href: "/a/settings/icp", icon: Icon },
+      { label: "Needs you", href: "/a/needs-you", icon: Icon, count: 4, countTone: "attention" },
+      { label: "Inbox", href: "/a/inbox", icon: Icon },
     ],
   },
-];
-const settings: NavSection[] = [
   {
-    id: "settings",
-    label: "Settings",
+    id: "companies",
+    label: "Companies",
     icon: Icon,
+    heading: "Discover",
     items: [
-      { label: "Organisation", href: "/a/settings", icon: Icon },
-      { label: "ICP", href: "/a/settings/icp", icon: Icon },
+      { label: "Companies", href: "/a/companies", icon: Icon },
+      { label: "People", href: "/a/contacts", icon: Icon },
     ],
+    quiet: [{ label: "Import a list", href: "/a/imports", icon: Icon }],
   },
+  { id: "more", label: "More", icon: Icon, items: [{ label: "Demand", href: "/a/demand", icon: Icon }, { label: "Memory", href: "/a/memory", icon: Icon }] },
 ];
-const panel = () => screen.queryByRole("list", { name: /company|settings/i });
-const railCurrent = () =>
-  document.querySelector('a[aria-current="page"][title]')?.getAttribute("title");
+const row = (name: string | RegExp) => screen.getByRole("link", { name });
 
-describe("the two-level sidebar", () => {
-  it("rail entries lead to their section's first page", () => {
-    render(<Sidebar sections={twoLevel} footerSections={settings} activeHref="/a/dashboard" />);
-    expect(screen.getByTitle("Company").getAttribute("href")).toBe("/a/settings/product");
-    expect(screen.getByTitle("Settings").getAttribute("href")).toBe("/a/settings");
+describe("the sidebar's one list", () => {
+  it("leads each row to its place's first page, and says what is waiting", () => {
+    render(<Sidebar sections={list} activeHref="/a/dashboard" />);
+    expect(row("Companies").getAttribute("href")).toBe("/a/companies");
+    expect(row(/^Needs you.*4.*waiting$/).getAttribute("href")).toBe("/a/needs-you");
   });
 
-  it("gives a single-page section no panel", () => {
-    render(<Sidebar sections={twoLevel} activeHref="/a/dashboard" />);
-    expect(panel()).toBeNull();
+  it("lights the row of the place you are in, on any of its pages", () => {
+    const { rerender } = render(<Sidebar sections={list} activeHref="/a/companies" />);
+    expect(row("Companies").getAttribute("aria-current")).toBe("page");
+    /* Another tab of it, and a page that opens from Create. */
+    for (const href of ["/a/contacts", "/a/imports"]) {
+      rerender(<Sidebar sections={list} activeHref={href} />);
+      expect(row("Companies").getAttribute("aria-current")).toBe("true");
+      expect(row("Today").getAttribute("aria-current")).toBeNull();
+    }
   });
 
-  it("shows the current section's pages beside the rail", () => {
-    render(<Sidebar sections={twoLevel} activeHref="/a/settings/icp" />);
-    const list = within(panel()!);
-    expect(list.getByRole("link", { name: "ICP" }).getAttribute("aria-current")).toBe("page");
+  it("does not list a place's other pages: they are tabs on the page", () => {
+    render(<Sidebar sections={list} activeHref="/a/companies" />);
+    expect(screen.queryByText("People")).toBeNull();
+    expect(screen.queryByText("Import a list")).toBeNull();
   });
 
-  it("hides the panel, not the rail, when closed", () => {
-    render(<Sidebar sections={twoLevel} activeHref="/a/settings/icp" panelOpen={false} />);
-    expect(screen.getByTitle("Company")).toBeTruthy();
-    expect(screen.getByText("ICP").closest("[inert]")).not.toBeNull();
+  it("opens a menu for a place that is only a list of pages", () => {
+    render(<Sidebar sections={list} activeHref="/a/dashboard" menus={["more"]} />);
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.getByRole("menuitem", { name: "Demand" }).getAttribute("href")).toBe("/a/demand");
+    expect(screen.getByRole("menuitem", { name: "Memory" })).toBeTruthy();
   });
 
-  it("keeps the section you came from when a page sits in two", () => {
-    const { rerender } = render(
-      <Sidebar sections={twoLevel} footerSections={settings} activeHref="/a/settings" />,
-    );
-    rerender(<Sidebar sections={twoLevel} footerSections={settings} activeHref="/a/settings/icp" />);
-    expect(railCurrent()).toBe("Settings");
-
-    rerender(<Sidebar sections={twoLevel} footerSections={settings} activeHref="/a/settings/product" />);
-    rerender(<Sidebar sections={twoLevel} footerSections={settings} activeHref="/a/settings/icp" />);
-    expect(railCurrent()).toBe("Company");
+  it("takes its rows out of reach when hidden", () => {
+    render(<Sidebar sections={list} activeHref="/a/dashboard" open={false} />);
+    expect(screen.getByRole("navigation", { name: "Primary", hidden: true }).hasAttribute("inert")).toBe(true);
   });
+});
 
-  it("previews a section instead of navigating when the rail selects", () => {
-    render(
-      <Sidebar sections={twoLevel} footerSections={settings} activeHref="/a/dashboard" railSelects />,
-    );
-    const tap = fireEvent.click(screen.getByTitle("Settings"));
-    expect(tap).toBe(false); // default prevented
-    expect(within(panel()!).getByRole("link", { name: "Organisation" })).toBeTruthy();
+describe("SectionList", () => {
+  it("lists the pages under their headings and marks the current one", () => {
+    const settings: NavSection = {
+      id: "settings",
+      label: "Settings",
+      icon: Icon,
+      items: [
+        { label: "General", href: "/a/settings", icon: Icon, group: "Workspace" },
+        { label: "Team", href: "/a/team", icon: Icon, group: "Workspace" },
+        { label: "Scoring", href: "/a/settings/scoring", icon: Icon, group: "Your market" },
+      ],
+    };
+    render(<SectionList section={settings} activeHref="/a/team" />);
+    expect(screen.getAllByText(/^(Workspace|Your market)$/)).toHaveLength(2);
+    expect(row("Team").getAttribute("aria-current")).toBe("page");
+    expect(row("General").getAttribute("aria-current")).toBeNull();
   });
 });

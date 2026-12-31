@@ -3,7 +3,7 @@ import { Announce, CardBone, ExplorerBone, HeaderBone, InnerBone } from "../_ske
 /** Performance while its rows are read: the figures, the line, and two cards of bars. */
 export default function Loading() {
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <Announce />
       <HeaderBone title="w-48" line="w-96" />
       <ExplorerBone figures={5} />

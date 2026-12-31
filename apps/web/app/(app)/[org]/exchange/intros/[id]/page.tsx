@@ -59,7 +59,7 @@ export default async function IntroPage({ params }: { params: Promise<{ org: str
       ];
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <p className="text-caption text-fg-muted">
         <Link href={`/${org}/exchange/intros`} className="hl-focusable hover:underline">
           Introductions

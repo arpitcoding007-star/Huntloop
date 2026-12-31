@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { must, type TenantClient } from "@huntloop/db";
 import type { SuppressionRow } from "@huntloop/db/contact";
 import type { EvidenceItem } from "@huntloop/ui";
@@ -99,9 +100,10 @@ export const LIST_LIMIT = 500;
 /** Ids per evidence query, so the request URL stays well inside gateway limits. */
 const EVIDENCE_BATCH = 150;
 
-export async function listOpportunities(
+/* Cached per request: the list beside a record, and the page that opens on its first row, ask once. */
+export const listOpportunities = cache(async (
   orgSlug: string,
-): Promise<Loaded<OpportunityRow[]>> {
+): Promise<Loaded<OpportunityRow[]>> => {
   return load(
     async (db) => {
       const orgId = await orgIdFor(orgSlug, "listOpportunities");
@@ -149,7 +151,7 @@ export async function listOpportunities(
     },
     () => [...OPPORTUNITIES].map(toRow).sort(byPriorityThenScore),
   );
-}
+});
 
 /**
  * Evidence kinds per opportunity, in one round trip.
@@ -225,7 +227,7 @@ export async function getOpportunity(
            owner_id, why_this_company, identified_problem, potential_gap,
            why_now, why_now_written_at, current_approach, potential_use_case, outreach_angle,
            next_step, next_step_due_at, estimated_value_cents,
-           companies!inner(name, origin, canonical_domain, industry, region,
+           companies!inner(name, origin, canonical_domain, industry, region, country,
              employee_count, description,
              company_triggers(trigger_type, event_date, strength, deleted_at,
                evidence(kind, source_url)),

@@ -81,7 +81,7 @@ export interface DataTableProps<T> {
    One DOM for both layouts, so selection, row actions, sorting state and
    the tests see exactly one table. */
 const PHONE_CARD =
-  "@max-2xl:relative @max-2xl:-mx-2 @max-2xl:rounded-sm @max-2xl:px-2 @max-2xl:py-3.5";
+  "@max-2xl:relative @max-2xl:mx-1 @max-2xl:rounded-callout @max-2xl:px-4 @max-2xl:py-4";
 /* A row that opens something: its marked link covers the row, everything
    else interactive sits above that cover. */
 const LINKED_ROW =
@@ -160,7 +160,7 @@ export function DataTable<T>({
         "overflow-y-hidden",
         /* Below `sm` each row is a card of its own (see PHONE_* below), so
            the frame steps back and nothing scrolls sideways. */
-        "@max-2xl:overflow-visible @max-2xl:rounded-none @max-2xl:bg-transparent @max-2xl:shadow-none",
+        "@max-2xl:overflow-visible @max-2xl:py-2",
         "hl-focusable",
         className,
       )}

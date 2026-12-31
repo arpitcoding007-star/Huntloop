@@ -63,9 +63,9 @@ export function Tabs<K extends string>({ label, items, value, onChange, panelId,
             onClick={() => onChange(t.key)}
             onKeyDown={(e) => move(e, i)}
             className={cn(
-              "hl-press hl-focusable relative shrink-0 rounded-button px-4 py-1.5 text-ui whitespace-nowrap pointer-coarse:py-2",
+              "hl-press hl-focusable relative shrink-0 min-h-[38px] rounded-button px-4 text-[0.9375rem] whitespace-nowrap pointer-coarse:py-2",
               on
-                ? "bg-segment font-semibold text-fg shadow-raised group-data-slid/tabs:bg-transparent group-data-slid/tabs:shadow-none" : "font-medium text-fg-secondary hover:text-fg",
+                ? "bg-segment font-semibold text-fg shadow-raised group-data-slid/tabs:bg-transparent group-data-slid/tabs:shadow-none" : "font-medium text-fg",
             )}
           >
             {t.label}

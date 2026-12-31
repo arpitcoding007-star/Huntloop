@@ -118,7 +118,7 @@ export default async function AnalyticsPage({
   const escalated = spend.economy.reduce((n, e) => n + e.escalated, 0);
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title="AI spend"
         description={<>Every model call this organisation has made in the last {days} days, and what
@@ -143,14 +143,13 @@ export default async function AnalyticsPage({
           <Explorer
             points={t.points}
             grain={t.weekly ? "week by week" : "day by day"}
-            previousLabel={`the ${days} days before`}
+            period={`${days} days`}
             metrics={[
               {
                 key: "spend",
-                label: "Total spend",
-                tone: "found",
+                label: "Spent",
+                noun: ["spent on AI"],
                 format: "money",
-                good: "neither",
                 total: spend.totalCents,
                 previousTotal: t.before?.totalCents ?? null,
                 values: t.cents,
@@ -160,8 +159,7 @@ export default async function AnalyticsPage({
               {
                 key: "runs",
                 label: "Runs",
-                tone: "contacted",
-                good: "neither",
+                noun: ["run", "runs"],
                 total: spend.runCount,
                 previousTotal: t.before?.runCount ?? null,
                 values: t.runs,
@@ -169,8 +167,8 @@ export default async function AnalyticsPage({
               },
               {
                 key: "cache",
-                label: "Cache hit rate",
-                tone: "won",
+                label: "From cache",
+                noun: ["read from cache"],
                 format: "percent",
                 total: spend.cacheHitRate,
                 values: t.cacheRate,
@@ -179,8 +177,7 @@ export default async function AnalyticsPage({
               {
                 key: "failed",
                 label: "Failed",
-                tone: "failed",
-                good: "down",
+                noun: ["run failed", "runs failed"],
                 total: spend.failedCount,
                 previousTotal: t.before?.failedCount ?? null,
                 values: t.failed,

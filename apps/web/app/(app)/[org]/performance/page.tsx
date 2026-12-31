@@ -1,34 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  BreakdownList,
-  Card,
-  CardBody,
-  CardHeader,
-  Delta,
-  List,
-  Note,
-  PageHeader,
-  SectionLabel,
-  SegmentedNav,
-  changeOf,
-  type ChartTone,
-} from "@huntloop/ui";
-import { Download } from "lucide-react";
+import { Card, CardBody, CardHeader, Note, PageHeader, SegmentedNav, type Metric } from "@huntloop/ui";
+import { Mail, MessageSquare, Phone, Users, type LucideIcon } from "lucide-react";
 import { canAdmin, canSpend, currentViewer } from "../../../../lib/data/membership";
+import { getActivation } from "../../../../lib/data/activation";
+import { getShellChrome } from "../../../../lib/data/chrome";
 import { getOnboardingState } from "../../../../lib/data/onboarding";
 import { getPerformance, type PerformanceScope } from "../../../../lib/data/performance";
 import { personalize } from "../../../../lib/data/personalization";
-import {
-  MIN_SEGMENT,
-  PERIODS,
-  PERIOD_LABEL,
-  type Funnel,
-  type Insight,
-  type Period,
-  type TrendKey,
-} from "../../../../lib/performance/compute";
-import { getActivation } from "../../../../lib/data/activation";
+import { routeMetadata } from "../../../../lib/navigation/registry";
+import { MIN_SEGMENT, PERIODS, PERIOD_LABEL, windowsFor, type Funnel, type Insight, type Period, type TrendKey } from "../../../../lib/performance/compute";
+import { sentenceCase } from "../../../../lib/sentence-case";
 import { Explorer } from "../_charts/Explorer";
 import { DemoFigures } from "../DemoFigures";
 import { ActivationCard } from "./ActivationCard";
@@ -36,401 +18,375 @@ import { AnswerTimes } from "./AnswerTimes";
 import { AnswerWeeks } from "./AnswerWeeks";
 import { Breakdowns } from "./Breakdowns";
 import { DimensionOutcomes } from "./DimensionOutcomes";
-import { FunnelPicture } from "./FunnelPicture";
 import { GoalsCard } from "./GoalsCard";
 import { Narrative } from "./Narrative";
-import { routeMetadata } from "../../../../lib/navigation/registry";
+import { ShareReport } from "./ShareReport";
 
 /**
- * Performance — what the loop is producing, and why. COMMAND.md §16.3-E.
+ * Performance: what the loop is producing, and why (COMMAND.md §16.3-E; drawn
+ * in design/calm/mock/2).
  *
- * Replaces the Learn section's "Analytics", which was model spend under a
- * name that promised outcomes (M-11). Spend now lives under Operate as "AI
- * spend"; this screen joins it to outcomes as cost per meeting.
+ * The figures and their days first, then six short answers: from found to
+ * won, how many wrote back, which channel, when, what is open, what it cost.
+ * The tests, splits and tables those rest on follow under "In more detail".
  *
- * Order is the argument: what the data says (insights that pass a significance
- * test, or a plain "not enough data"), then the funnel those rest on, then
- * where replies come from, then why deals end, then what it cost.
+ * Rates are measured on the companies first contacted in the period, on every
+ * channel, and are only given from MIN_SEGMENT companies.
  */
 
 const pct = (r: number | null) => (r === null ? "–" : `${Math.round(r * 100)}%`);
-const days = (d: number | null) => (d === null ? "–" : d < 1 ? "<1 day" : `${Math.round(d * 10) / 10} days`);
+const days = (d: number | null) => (d === null ? "Not known yet" : d < 1 ? "Under a day" : `${Math.round(d * 10) / 10} days`);
+/** Whole US dollars: the unit the Deal value field takes. */
+const money = (cents: number) => `$${Math.round(cents / 100).toLocaleString("en-US")}`;
+const spent = (cents: number | null) => (cents === null ? "Not known yet" : `$${(cents / 100).toFixed(2)}`);
 
 /** The figures the page leads with, in the order the work happens. */
-const TREND: { key: TrendKey; label: string; tone: ChartTone; note: string }[] = [
-  { key: "discovered", label: "Found", tone: "found", note: "Companies that became opportunities." },
-  { key: "contacted", label: "Contacted", tone: "contacted", note: "Companies reached for the first time, on any channel." },
-  { key: "replied", label: "Replied", tone: "replied", note: "Companies that answered for the first time." },
-  { key: "meetings", label: "Meetings", tone: "meetings", note: "Meetings recorded as an outcome." },
-  { key: "won", label: "Won", tone: "won", note: "Deals recorded as won." },
+const TREND: { key: TrendKey; label: string; noun: Metric["noun"] }[] = [
+  { key: "discovered", label: "Found", noun: ["company found", "companies found"] },
+  { key: "contacted", label: "Contacted", noun: ["company contacted", "companies contacted"] },
+  { key: "replied", label: "Replied", noun: ["company replied", "companies replied"] },
+  { key: "meetings", label: "Meetings", noun: ["meeting booked", "meetings booked"] },
+  { key: "won", label: "Won", noun: ["deal won", "deals won"] },
 ];
-
-const TONE: Record<Insight["tone"], string> = {
-  strength: "border-success-border bg-success-surface",
-  risk: "border-warning-border bg-warning-surface",
-  change: "border-brand-border bg-brand-surface",
-  info: "border-line-subtle bg-surface",
+/** The three that are one press away; the months wait in the menu. */
+const SHORT: { period: Period; label: string }[] = [
+  { period: "7d", label: "7 days" },
+  { period: "30d", label: "30 days" },
+  { period: "90d", label: "90 days" },
+];
+const PERIOD_NOUN: Record<Period, string> = { "7d": "7 days", "30d": "30 days", "90d": "90 days", month: "days", "last-month": "month" };
+const CHANNEL: Record<string, { icon: LucideIcon; tile: string }> = {
+  email: { icon: Mail, tile: "var(--hl-tile-1)" },
+  linkedin: { icon: MessageSquare, tile: "var(--hl-tile-2)" },
+  phone: { icon: Phone, tile: "var(--hl-tile-7)" },
 };
+const DOT: Record<Insight["tone"], string> = { strength: "bg-dot-good", risk: "bg-dot-warm", change: "bg-brand-vivid", info: "bg-fg-muted" };
 
-export default async function PerformancePage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ org: string }>;
-  searchParams: Promise<{ period?: string; scope?: string }>;
-}) {
+export default async function PerformancePage({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ period?: string; scope?: string }> }) {
   const { org } = await params;
   const { period: requested, scope: requestedScope } = await searchParams;
   const viewer = await currentViewer(org);
   if (!viewer) notFound();
 
   const period: Period = (PERIODS as readonly string[]).includes(requested ?? "") ? (requested as Period) : "30d";
-  /* "Me" by default for roles that work their own accounts (SDR, AE) — the
-     same rule Needs you uses for Mine — and the whole workspace otherwise.
-     An explicit `?scope=` always wins. */
+  /* "Me" by default for roles that work their own accounts (SDR, AE), the same
+     rule Needs you uses for Mine, and the whole workspace otherwise. An
+     explicit `?scope=` always wins. */
   const onboarding = await getOnboardingState(org);
-  const roleDefault: PerformanceScope =
-    personalize(onboarding?.role ?? null, onboarding?.goals ?? [], org).defaultFilter === "assigned" ? "mine" : "everyone";
-  const scope: PerformanceScope =
-    requestedScope === "mine" || requestedScope === "everyone" ? requestedScope : roleDefault;
-  const [{ data, source }, { data: activation }] = await Promise.all([
-    getPerformance(org, period, scope),
-    getActivation(org),
-  ]);
+  const roleDefault: PerformanceScope = personalize(onboarding?.role ?? null, onboarding?.goals ?? [], org).defaultFilter === "assigned" ? "mine" : "everyone";
+  const scope: PerformanceScope = requestedScope === "mine" || requestedScope === "everyone" ? requestedScope : roleDefault;
+  const [{ data, source }, { data: activation }, chrome] = await Promise.all([getPerformance(org, period, scope), getActivation(org), getShellChrome(org)]);
   const p = data.performance;
   const f: Funnel = p.funnel;
   const prev: Funnel = p.previousFunnel;
-  const admin = canAdmin(viewer);
-  const exportHref = (table: string) =>
-    `/${org}/performance/export?period=${period}&table=${table}${scope === "mine" ? "&scope=mine" : ""}`;
   const pv = p.pipeline;
+  const here = (over: { period?: Period; scope?: PerformanceScope }) => `/${org}/performance?period=${over.period ?? period}&scope=${over.scope ?? scope}`;
+  const exportHref = (table: string) => `/${org}/performance/export?period=${period}&table=${table}${scope === "mine" ? "&scope=mine" : ""}`;
+  const noun = PERIOD_NOUN[period];
+  const words = PERIOD_LABEL[period].toLowerCase().replace(/^last (\d)/, "the last $1");
+
+  /* A change needs a period to compare with: not one from before the
+     workspace existed. */
+  const now = new Date();
+  const born = activation?.steps.find((s) => s.key === "signup")?.at ?? null;
+  const comparable = born === null || Date.parse(born) <= windowsFor(period, now).previous.from.getTime() || TREND.some((t) => prev[t.key] > 0);
+  const age = born ? Math.max(1, Math.floor((now.getTime() - Date.parse(born)) / 86_400_000)) : 0;
+
+  const channels = p.breakdowns.channel.filter((c) => c.contacted > 0);
+  const best = [...channels].sort((a, b) => b.replied - a.replied)[0];
+  const replies = channels.reduce((n, c) => n + c.replied, 0);
+  const few = p.cohort.contacted < MIN_SEGMENT || p.cohort.replyRate === null;
+  const stages = [
+    ["Found", f.discovered],
+    ["Hot or warm", f.qualified],
+    ["Contacted", f.contacted],
+    ["Replied", f.replied],
+    ["Positive", f.positive],
+    ["Meetings", f.meetings],
+    ["Won", f.won],
+  ] as const;
   const turned = activation?.steps.every((step) => step.at !== null) ?? false;
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="c-page">
       <PageHeader
         title="Performance"
-        description={<>What the loop produced in this period, what the numbers say about why, and what it cost.
-            Rates are measured on the companies first contacted in the period, on every channel.</>}
-        actions={
-          <>
-            {/* `min-w-0`: without it the period picker's full width was this
-                group's minimum, and on a phone it pushed the page wider than the
-                screen instead of scrolling inside its own frame. */}
-            <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 @max-2xl:w-full">
-            <SegmentedNav
-              label="Whose figures"
-              linkComponent={Link}
-              items={(["mine", "everyone"] as const).map((value) => ({
-                href: `/${org}/performance?period=${period}&scope=${value}`,
-                label: value === "mine" ? "Me" : "Everyone",
-                current: value === scope,
-              }))}
-            />
-            <SegmentedNav
-              label="Period"
-              linkComponent={Link}
-              className="@max-2xl:order-last @max-2xl:basis-full"
-              items={PERIODS.map((value) => ({
-                href: `/${org}/performance?period=${value}&scope=${scope}`,
-                label: PERIOD_LABEL[value],
-                current: value === period,
-              }))}
-            />
-            <Link
-              href={`/${org}/performance/report?period=${period}&scope=${scope}`}
-              className="hl-focusable hl-hit rounded-sm text-ui text-fg-muted hover:text-fg-secondary @max-2xl:ml-auto"
-            >
-              Share report →
-            </Link>
-            </div>
-          </>
-        }
+        description={[scope === "mine" && "The companies you own", !SHORT.some((x) => x.period === period) && PERIOD_LABEL[period]].filter(Boolean).join(", ") || undefined}
+        className="mb-6"
+        views={[
+          ...(["everyone", "mine"] as const).map((value) => ({ label: value === "mine" ? "Only mine" : "Everyone’s", href: here({ scope: value }), current: value === scope })),
+          ...(["month", "last-month"] as const).map((value, i) => ({ label: PERIOD_LABEL[value], href: here({ period: value }), current: value === period, separated: i === 0 })),
+        ]}
       />
-      {scope === "mine" && (
-        <p className="mt-3 text-caption text-fg-muted">
-          Showing opportunities you own. Model spend is the workspace's.{" "}
-          <Link href={`/${org}/performance?period=${period}&scope=everyone`} className="hl-focusable rounded-sm underline underline-offset-2">
-            See everyone
-          </Link>
-        </p>
-      )}
+      <div className="mb-[18px] flex flex-wrap items-center gap-3">
+        <SegmentedNav label="Period" linkComponent={Link} items={SHORT.map((s) => ({ href: here({ period: s.period }), label: s.label, current: s.period === period }))} />
+        <span className="ml-auto" />
+        <ShareReport
+          org={chrome.orgName}
+          period={PERIOD_LABEL[period]}
+          reportHref={`/${org}/performance/report?period=${period}&scope=${scope}`}
+          figure={String(f.discovered)}
+          label={f.discovered === 1 ? "company found." : "companies found."}
+          text={`${f.contacted} contacted, ${f.replied} replied, ${f.meetings} ${f.meetings === 1 ? "meeting" : "meetings"}.`}
+          exports={[
+            { label: "Export the numbers", href: exportHref("funnel") },
+            { label: "Export where replies come from", href: exportHref("segments") },
+            { label: "Export why deals ended", href: exportHref("reasons") },
+            { label: "Export stalled deals", href: exportHref("stalled") },
+          ]}
+        />
+      </div>
 
-      {source !== "live" && (
-        <div className="mt-section">
-          <DemoFigures what="These figures come from example opportunities with no outreach history, which is why most of the screen says there is nothing to measure yet." />
-        </div>
-      )}
-      {data.partial && (
-        <div className="mt-section">
-          <Note tone="warning">{data.partial}</Note>
+      {(source !== "live" || data.partial) && (
+        <div className="mb-[18px] space-y-3">
+          {source !== "live" && <DemoFigures what="These figures come from example opportunities with no outreach history, which is why most of the screen says there is nothing to measure yet." />}
+          {data.partial && <Note tone="warning">{data.partial}</Note>}
         </div>
       )}
 
       {/* Until the loop has turned once, the next step is the page's answer.
           After that it is history, and moves to the foot. */}
       {activation && !turned && (
-        <section aria-label="Is the loop working?" className="mt-section">
+        <section aria-label="Is the loop working?" className="mb-[18px]">
           <ActivationCard summary={activation} />
         </section>
       )}
 
-      {/* ── The figures and their lines ────────────────────────────────── */}
-      <section aria-label="The period at a glance" className="mt-section">
-        <Card>
-          <Explorer
-            points={p.trend.points}
-            grain={p.trend.weekly ? "week by week" : "day by day"}
-            previousLabel="the period before"
-            metrics={TREND.map(({ key, label, tone, note }) => ({
-              key,
-              label,
-              tone,
-              note,
-              total: f[key],
-              previousTotal: prev[key],
-              values: p.trend.measures[key].now,
-              previous: p.trend.measures[key].before,
-              behind: p.trend.measures[key].who.map((day) =>
-                day.map((c) => ({ label: c.name, href: `/${org}/opportunities/${c.id}` })),
-              ),
-            }))}
-          />
-        </Card>
+      <section aria-label="The period at a glance" className="c-card">
+        <Explorer
+          points={p.trend.points}
+          grain={p.trend.weekly ? "week by week" : "day by day"}
+          period={noun}
+          noEarlier={`${chrome.orgName} is ${age} ${age === 1 ? "day" : "days"} old, so there are no earlier ${noun} to compare.`}
+          metrics={TREND.map(({ key, label, noun: said }) => ({
+            key,
+            label,
+            noun: said,
+            total: f[key],
+            previousTotal: comparable ? prev[key] : null,
+            values: p.trend.measures[key].now,
+            previous: p.trend.measures[key].before,
+            behind: p.trend.measures[key].who.map((day) => day.map((c) => ({ label: c.name, href: `/${org}/opportunities/${c.id}` }))),
+          }))}
+        />
       </section>
 
-      {/* ── What the data says ─────────────────────────────────────────── */}
-      <section aria-labelledby="insights" className="mt-section">
-        <h2 id="insights">
-          <SectionLabel>What the data says</SectionLabel>
-        </h2>
-        <ul className="mt-3 grid gap-3 @3xl:grid-cols-2">
+      <div className="c-g2 mt-[18px]">
+        <section aria-labelledby="funnel" className="c-card">
+          <h2 id="funnel" className="c-t3">
+            From found to won
+          </h2>
+          <p className="c-body c-sec mt-1 mb-2.5">What happened in {words}</p>
+          <ol data-testid="funnel">
+            {stages.map(([label, value]) => (
+              <Bar key={label} label={label} value={String(value)} share={value / Math.max(1, ...stages.map((s) => s[1]))} />
+            ))}
+          </ol>
+        </section>
+
+        <section aria-labelledby="rate" className="c-card flex flex-col gap-[18px]">
+          <div>
+            <h2 id="rate" className="c-t3">
+              {few ? "Too few to judge a rate." : `${pct(p.cohort.replyRate)} wrote back.`}
+            </h2>
+            <p className="c-body c-sec mt-1">
+              {p.cohort.replied} {p.cohort.replied === 1 ? "reply" : "replies"} from {p.cohort.contacted} {p.cohort.contacted === 1 ? "company" : "companies"} contacted
+              {!few && p.previousCohort.contacted >= MIN_SEGMENT && comparable && `, ${pct(p.previousCohort.replyRate)} before`}
+            </p>
+          </div>
+          <div className="grid flex-1 place-items-center">
+            <span aria-hidden className="c-ring" style={{ width: 196, height: 196 }}>
+              <svg viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15.915" strokeWidth="3.4" />
+                <circle cx="18" cy="18" r="15.915" strokeWidth="3.4" strokeDasharray={`${few ? 0 : Math.round((p.cohort.replyRate ?? 0) * 100)} 100`} strokeOpacity={few || !p.cohort.replyRate ? 0 : 1} transform="rotate(-90 18 18)" />
+              </svg>
+              <b style={{ fontSize: 40 }}>{few ? `${p.cohort.replied} of ${p.cohort.contacted}` : pct(p.cohort.replyRate)}</b>
+            </span>
+          </div>
+          <dl className="grid grid-cols-2 gap-[18px]">
+            <Fact label="Typical wait for a reply" value={days(p.cohort.medianDaysToReply)} />
+            <Fact label="Typical wait for a meeting" value={days(p.cohort.medianDaysToMeeting)} />
+          </dl>
+        </section>
+
+        <section aria-labelledby="channels" className="c-card">
+          <h2 id="channels" className="c-t3">
+            {!best || replies === 0 ? "No channel has brought a reply yet." : best.replied * 2 > replies ? `${best.label} brings the answers.` : "More than one channel gets answers."}
+          </h2>
+          <p className="c-body c-sec mt-1 mb-2.5">Companies that replied, by first channel. Under {MIN_SEGMENT} is too few to judge.</p>
+          {channels.length === 0 && <p className="c-body">Nobody was first contacted in {words}.</p>}
+          {channels.map((c) => {
+            const { icon: Icon, tile } = CHANNEL[c.key] ?? { icon: Users, tile: "var(--hl-tile-7)" };
+            const enough = c.contacted >= MIN_SEGMENT;
+            return (
+              <div key={c.key} className="flex min-h-[92px] items-center gap-3.5">
+                <span aria-hidden className="c-gi" style={{ background: tile }}>
+                  <Icon className="size-[18px]" strokeWidth={2} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="c-body flex">
+                    <span className="font-semibold">{c.label}</span>
+                    <span className="hl-tabular ml-auto">{enough ? pct(c.replyRate) : `${c.replied} of ${c.contacted}`}</span>
+                  </p>
+                  <span aria-hidden className="c-bar mt-2 mb-1.5">
+                    <i style={{ width: enough ? pct(c.replyRate) : 0 }} />
+                  </span>
+                  <p className="c-sm c-sec">{enough ? `${c.replied} of ${c.contacted} companies` : "Too few to judge"}</p>
+                </div>
+              </div>
+            );
+          })}
+        </section>
+
+        <section className="c-card">
+          <AnswerTimes at={p.answeredAt} period={words} />
+        </section>
+
+        {/* Only values people typed in (0040): a total over 5 of 181 deals is
+            a floor, and says so. */}
+        <section aria-labelledby="value" className="c-card">
+          <h2 id="value" className="c-t3">
+            {pv.openWithValue === 0 ? "No open deal has a value yet." : `${money(pv.openCents)} is open.`}
+          </h2>
+          <p className="c-body c-sec mt-1 mb-3.5">
+            {pv.openWithValue === 0
+              ? "Add one on an opportunity and it is counted here."
+              : `${pv.openWithValue} of ${pv.openCount} open ${pv.openCount === 1 ? "deal has" : "deals have"} a value. The rest are counted, not guessed.`}
+          </p>
+          <dl>
+            {pv.openByStage.map((s) => (
+              <Line key={s.stage} label={sentenceCase(s.stage)} value={money(s.cents)} />
+            ))}
+            <Line label={`Won in ${words}`} value={pv.wonWithValue === 0 ? (pv.wonCount === 0 ? "None" : `${pv.wonCount}, no value given`) : money(pv.wonCents)} />
+          </dl>
+        </section>
+
+        <section aria-labelledby="cost" className="c-card">
+          <h2 id="cost" className="c-t3">
+            What it cost
+          </h2>
+          <p className="c-body c-sec mt-1 mb-3.5">
+            <Link href={`/${org}/analytics`} className="hl-focusable rounded-sm text-brand-text hover:underline">
+              AI spend
+            </Link>{" "}
+            in {words}
+            {scope === "mine" && ", for the whole workspace"}
+          </p>
+          <dl>
+            <Line label="Spent on AI" value={spent(p.cost.aiCents)} />
+            <Line label="For each hot or warm company" value={spent(p.cost.perQualifiedCents)} />
+            <Line label="For each meeting" value={spent(p.cost.perMeetingCents)} />
+            {p.cost.providerCredits > 0 && <Line label="Data credits used" value={p.cost.providerCredits.toLocaleString("en-US")} />}
+          </dl>
+        </section>
+      </div>
+
+      {/* ── What the six answers rest on ─────────────────────────────── */}
+      <h2 className="c-t2 mt-[52px] mb-[18px]">In more detail</h2>
+
+      <section aria-labelledby="insights">
+        <h3 id="insights" className="c-gl">
+          What the data says
+        </h3>
+        <div className="c-list">
           {p.insights.map((i) => (
-            <li key={i.id} data-boxed className={`rounded-md border px-card py-3 ${TONE[i.tone]}`}>
-              <p className="text-body text-fg">{i.headline}</p>
-              <p className="mt-1 text-caption text-fg-muted">{i.basis}</p>
+            <div key={i.id} className="c-li">
+              <span aria-hidden className={`c-dot ${DOT[i.tone]}`} />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{i.headline}</p>
+                <p className="c-sm c-sec">{i.basis}</p>
+              </div>
               {i.breakdown && (
-                <a href="#breakdowns" className="hl-focusable mt-1 inline-block rounded-sm text-caption text-brand-text underline underline-offset-2">
-                  See the companies behind it
+                <a href="#breakdowns" className="hl-focusable hl-hit shrink-0 rounded-sm text-ui font-semibold text-brand-text hover:underline">
+                  See them
                 </a>
               )}
-            </li>
+            </div>
           ))}
           {p.insights.length === 0 && (
-            <li data-boxed className="rounded-md border border-line-subtle px-card py-3 text-ui text-fg-muted">
-              Nothing stands out. No group differs from the rest by more than chance, and nothing is
-              stalled.
-            </li>
+            <p className="c-li">
+              <span className="c-sec">Nothing stands out. No group differs from the rest by more than chance, and nothing is stalled.</span>
+            </p>
           )}
-        </ul>
+        </div>
         <Narrative org={org} period={period} scope={scope} canAsk={canSpend(viewer)} />
       </section>
 
-      {/* ── The funnel, and the rates behind it ────────────────────────── */}
-      <section aria-labelledby="funnel" className="mt-section grid gap-4 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
-        <Card flush>
-          <CardHeader
-            title={<span id="funnel">From found to won</span>}
-            description={`${PERIOD_LABEL[period]}. Each step counts what happened in the period, so a later step can be the larger one.`}
-            actions={<CsvLink href={exportHref("funnel")} />}
-          />
-          <CardBody>
-            <FunnelPicture
-              stages={[
-                { key: "found", label: "Found", value: f.discovered, before: prev.discovered },
-                { key: "qualified", label: "Hot or warm", value: f.qualified, before: prev.qualified },
-                { key: "contacted", label: "Contacted", value: f.contacted, before: prev.contacted },
-                { key: "replied", label: "Replied", value: f.replied, before: prev.replied },
-                { key: "positive", label: "Positive", value: f.positive, before: prev.positive },
-                { key: "meetings", label: "Meetings", value: f.meetings, before: prev.meetings },
-                { key: "won", label: "Won", value: f.won, before: prev.won },
-              ]}
-            />
-          </CardBody>
-        </Card>
-        <Card flush>
-          <CardHeader title="How often, how fast" description={`Of the ${p.cohort.contacted} first contacted in the period.`} />
-          <CardBody className="space-y-5">
-            <Rate
-              label="Replied"
-              now={p.cohort.replyRate}
-              before={p.previousCohort.replyRate}
-              of={p.cohort.contacted}
-              ofBefore={p.previousCohort.contacted}
-            />
-            <Rate
-              label="Met"
-              now={p.cohort.meetingRate}
-              before={p.previousCohort.meetingRate}
-              of={p.cohort.contacted}
-              ofBefore={p.previousCohort.contacted}
-            />
-            <div className="space-y-2 rounded-md bg-well p-compact">
-              <Row label="Typical wait for a reply" value={days(p.cohort.medianDaysToReply)} />
-              <Row label="Typical wait for a meeting" value={days(p.cohort.medianDaysToMeeting)} />
-            </div>
-          </CardBody>
-        </Card>
+      <section className="mt-[18px]">
+        <Breakdowns org={org} breakdowns={p.breakdowns} />
       </section>
 
-      {/* ── Where replies come from ─────────────────────────────────────── */}
-      <section className="mt-section">
-        <Breakdowns org={org} breakdowns={p.breakdowns} csvHref={exportHref("segments")} />
-      </section>
-
-      {/* ── How fast, and when ─────────────────────────────────────────── */}
-      <section className="mt-section grid gap-4 @4xl:grid-cols-2">
+      <div className="c-g2 mt-[18px]">
         <Card flush>
-          <CardHeader
-            title="How fast companies answer"
-            description="By the week they were first contacted: how many had answered within each stretch."
-          />
+          <CardHeader title="How fast companies answer" description="By the week they were first contacted: how many had answered within each stretch." />
           <CardBody>
             <AnswerWeeks weeks={p.answers} />
           </CardBody>
         </Card>
         <Card flush>
-          <CardHeader title="When answers arrive" description="Every answer in the period, by weekday and hour in your time zone." />
+          <CardHeader title="Why deals ended" description={`Lost and not-a-fit reasons recorded in ${words}.`} />
           <CardBody>
-            <AnswerTimes at={p.answeredAt} />
+            {p.reasons.lost.length + p.reasons.disqualified.length === 0 ? (
+              <p className="c-body c-sec">No deal was lost or ruled out, or none was given a reason. Reasons are asked for when a deal moves to Lost and when it is marked not a fit.</p>
+            ) : (
+              (
+                [
+                  ["Lost", p.reasons.lost],
+                  ["Not a fit", p.reasons.disqualified],
+                  ["Lost to", p.reasons.competitors],
+                ] as const
+              ).map(
+                ([title, list]) =>
+                  list.length > 0 && (
+                    <div key={title} className="mt-3 first:mt-0">
+                      <h4 className="c-sm c-sec font-semibold">{title}</h4>
+                      <ul>
+                        {list.map((t) => (
+                          <Bar key={t.key} label={t.label} value={String(t.count)} share={t.count / Math.max(...list.map((x) => x.count))} />
+                        ))}
+                      </ul>
+                    </div>
+                  ),
+              )
+            )}
           </CardBody>
         </Card>
-      </section>
+      </div>
 
-      {/* ── Which score dimensions line up with results (ML-22b) ────────── */}
+      {/* Which score dimensions line up with results (ML-22b). */}
       {p.dimensions.some((d) => d.bands.some((b) => b.key !== "unknown")) && (
-        <section className="mt-section">
+        <section className="mt-[18px]">
           <DimensionOutcomes dimensions={p.dimensions} />
         </section>
       )}
 
-      {/* ── Money, why deals end, stalls, pace, cost ────────────────────── */}
-      <div className="mt-section grid gap-4 @4xl:grid-cols-2">
-        {/* Pipeline value (0040). Sums only values people typed on the
-            opportunity, and says how many had one: a total over 3 of 40
-            deals is a floor, and the screen should not let it read as more. */}
+      <div className="c-g2 mt-[18px]">
+        <GoalsCard org={org} goals={data.goals} progress={data.progress} canAdmin={canAdmin(viewer)} />
         <Card flush>
-          <CardHeader
-            title="Pipeline value"
-            description="From deal values entered on opportunities. Deals without a value are counted, not guessed."
-          />
-          <CardBody>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-ui text-fg-secondary">Open pipeline</p>
-                <p className="text-metric leading-10 font-medium tracking-[-0.03em] text-fg">{money(pv.openCents)}</p>
-                <p className="text-caption text-fg-muted">
-                  {pv.openWithValue} of {pv.openCount} open {pv.openCount === 1 ? "deal has" : "deals have"} a value
-                </p>
-              </div>
-              <div>
-                <p className="text-ui text-fg-secondary">Won in this period</p>
-                <p className="text-metric leading-10 font-medium tracking-[-0.03em] text-fg">{money(pv.wonCents)}</p>
-                <p className="text-caption text-fg-muted">
-                  {pv.wonCount} won · {pv.wonWithValue} with a value
-                </p>
-              </div>
-            </div>
-            {pv.openWithValue === 0 && (
-              <p className="mt-3 text-caption text-fg-muted">
-                No open deal has a value yet. Add one under Deal value on an opportunity, and it is
-                summed here and on the Pipeline board.
-              </p>
-            )}
-          </CardBody>
-        </Card>
-        <Card flush>
-          <CardHeader
-            title="Why deals ended"
-            description="Lost and not-a-fit reasons recorded in this period."
-            actions={
-              <CsvLink href={exportHref("reasons")} />
-            }
-          />
-          <CardBody className="space-y-4">
-            {p.reasons.lost.length + p.reasons.disqualified.length === 0 ? (
-              <p className="text-ui text-fg-muted">
-                No deal was lost or ruled out in this period, or none was given a reason. Reasons are
-                asked for when a deal moves to Lost and when it is marked not a fit.
-              </p>
-            ) : (
-              <>
-                {p.reasons.lost.length > 0 && (
-                  <div>
-                    <p className="text-caption font-medium text-fg-secondary">Lost</p>
-                    <BreakdownList items={p.reasons.lost.map((t) => ({ label: t.label, value: t.count }))} />
-                  </div>
-                )}
-                {p.reasons.disqualified.length > 0 && (
-                  <div>
-                    <p className="text-caption font-medium text-fg-secondary">Not a fit</p>
-                    <BreakdownList items={p.reasons.disqualified.map((t) => ({ label: t.label, value: t.count }))} />
-                  </div>
-                )}
-                {p.reasons.competitors.length > 0 && (
-                  <div>
-                    <p className="text-caption font-medium text-fg-secondary">Lost to</p>
-                    <BreakdownList items={p.reasons.competitors.map((t) => ({ label: t.label, value: t.count }))} />
-                  </div>
-                )}
-              </>
-            )}
-          </CardBody>
-        </Card>
-
-        <GoalsCard org={org} goals={data.goals} progress={data.progress} canAdmin={admin} />
-
-        <Card flush>
-          <CardHeader
-            title="Stalled deals"
-            description="At meeting or proposal stage, with no activity for 14 days or more."
-          />
+          <CardHeader title="Stalled deals" description="At meeting or proposal, with nothing for 14 days or more." />
           <CardBody>
             {p.stalled.length === 0 ? (
-              <p className="text-ui text-fg-muted">Nothing late-stage has gone quiet.</p>
+              <p className="c-body c-sec">Nothing late in the pipeline has gone quiet.</p>
             ) : (
-              <List>
+              <ul>
                 {p.stalled.slice(0, 10).map((s) => (
-                  <li key={s.id} className="flex items-center justify-between gap-2 py-2 text-ui">
-                    <Link href={`/${org}/opportunities/${s.id}`} className="hl-focusable rounded-sm text-fg underline-offset-2 hover:underline">
+                  <li key={s.id} className="flex min-h-11 items-center justify-between gap-3">
+                    <Link href={`/${org}/opportunities/${s.id}`} className="hl-focusable hl-hit c-body truncate rounded-sm font-semibold hover:underline">
                       {s.company}
                     </Link>
-                    <span className="text-fg-muted">
-                      {s.stage} · {s.idleDays} days
+                    <span className="c-sm c-sec shrink-0">
+                      {sentenceCase(s.stage)}, {s.idleDays} days
                     </span>
                   </li>
                 ))}
-              </List>
+              </ul>
             )}
-          </CardBody>
-        </Card>
-
-        <Card flush>
-          <CardHeader title="What it cost" description="Model spend and provider credits in this period, against what they produced." />
-          <CardBody className="space-y-2 text-ui">
-            <Row label="Model spend" value={`$${(p.cost.aiCents / 100).toFixed(2)}`} />
-            <Row label="Provider credits" value={String(p.cost.providerCredits)} />
-            <Row
-              label="Model spend per qualified opportunity"
-              value={p.cost.perQualifiedCents === null ? "–" : `$${(p.cost.perQualifiedCents / 100).toFixed(2)}`}
-            />
-            <Row
-              label="Model spend per meeting"
-              value={p.cost.perMeetingCents === null ? "–" : `$${(p.cost.perMeetingCents / 100).toFixed(2)}`}
-            />
-            <p className="pt-1 text-caption text-fg-muted">
-              Credits are not converted to money: the price per credit is set by your provider
-              contract, and inventing one would put a made-up number here.{" "}
-              <Link href={`/${org}/analytics`} className="hl-focusable rounded-sm underline underline-offset-2">
-                Full AI spend →
-              </Link>
-            </p>
           </CardBody>
         </Card>
       </div>
 
       {activation && turned && (
-        <section aria-label="Is the loop working?" className="mt-section">
+        <section aria-label="Is the loop working?" className="mt-[18px]">
           <ActivationCard summary={activation} />
         </section>
       )}
@@ -438,45 +394,34 @@ export default async function PerformancePage({
   );
 }
 
-/** Whole US dollars — the unit the Deal value field takes. */
-function money(cents: number): string {
-  return `$${Math.round(cents / 100).toLocaleString("en-US")}`;
-}
-
-function CsvLink({ href }: { href: string }) {
+function Bar({ label, value, share }: { label: string; value: string; share: number }) {
   return (
-    <a href={href} className="hl-focusable hl-hit inline-flex items-center gap-1 rounded-sm text-caption text-fg-muted hover:text-fg">
-      <Download aria-hidden className="size-3.5" strokeWidth={1.75} /> CSV
-    </a>
+    <li className="flex flex-col gap-[7px] py-2">
+      <span className="c-body flex">
+        <span>{label}</span>
+        <span className="hl-tabular ml-auto font-semibold">{value}</span>
+      </span>
+      <span aria-hidden className="c-bar">
+        <i style={{ width: `${share * 100}%` }} />
+      </span>
+    </li>
   );
 }
 
-/** A share of the companies first contacted, with the period before under it. */
-function Rate({ label, now, before, of, ofBefore }: { label: string; now: number | null; before: number | null; of: number; ofBefore: number }) {
-  /* A change is only said when both periods have enough in them to have a rate. */
-  const enough = of >= MIN_SEGMENT && ofBefore >= MIN_SEGMENT;
+function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-ui text-fg-secondary">{label}</p>
-      <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className="text-metric leading-10 font-medium tracking-[-0.03em] text-fg">{pct(now)}</span>
-        {enough && <Delta change={changeOf(now, before, "percent")} />}
-      </p>
-      <div aria-hidden className="mt-1 h-2 overflow-hidden rounded-full bg-surface-active">
-        <span className="block h-full rounded-full bg-brand-vivid" style={{ width: `${(now ?? 0) * 100}%` }} />
-      </div>
-      <p className="mt-1.5 text-caption text-fg-muted">
-        {ofBefore === 0 ? "Nobody was first contacted in the period before." : `${pct(before)} of ${ofBefore} in the period before.`}
-      </p>
+      <dt className="c-sm c-sec">{label}</dt>
+      <dd className="c-mid">{value}</dd>
     </div>
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Line({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
-      <span className="text-fg-secondary">{label}</span>
-      <span className="hl-tabular text-fg">{value}</span>
+    <div className="c-body flex min-h-11 items-center gap-3">
+      <dt>{label}</dt>
+      <dd className="hl-tabular ml-auto text-right font-semibold">{value}</dd>
     </div>
   );
 }

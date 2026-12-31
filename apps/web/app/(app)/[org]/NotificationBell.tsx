@@ -98,32 +98,31 @@ export function NotificationBell({
   const categories = CATEGORIES.filter((c) => c.id !== "exchange" || exchange);
   const glyph = (
     <>
-      <Bell className="size-4" strokeWidth={1.75} />
+      <Bell className="size-[21px]" strokeWidth={1.9} />
       {bell.badge && (
         /* Re-keyed on the count, so a new arrival pops it (tokens.css). */
         <span
           key={bell.badge}
-          className="hl-badge-pop absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-attention px-1 text-micro font-semibold text-attention-ink"
+          className="hl-badge-pop absolute top-[5px] right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--hl-badge) px-1 text-micro font-bold text-white"
         >
           {bell.badge}
         </span>
       )}
       {bell.dot && (
-        <span className="absolute top-1 right-1 size-2 rounded-full bg-brand ring-2 ring-toolbar" />
+        <span className="absolute top-2.5 right-2.5 size-2 rounded-full bg-brand-vivid" />
       )}
     </>
   );
-  /* `hl-hit`: a 44px target on a phone, the button unchanged (UX-104). */
   const iconButton =
-    "hl-focusable hl-hit relative flex size-8 shrink-0 items-center justify-center rounded-control text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover hover:text-fg";
+    "hl-focusable hl-press relative flex size-11 shrink-0 items-center justify-center rounded-full text-fg transition-colors duration-(--hl-duration-fast) hover:bg-toolbar-hover aria-expanded:bg-nav-active";
 
   /* One feed, two frames: the popover (md and up) and the phone's sheet. */
   const panel = (inSheet: boolean) => {
     const close = () => (inSheet ? setSheet(false) : setOpen(false));
     return (
       <>
-        <header className="flex items-center gap-2 border-b border-line-subtle px-3 py-2">
-          <h2 className="flex-1 text-subhead font-semibold text-fg">Notifications</h2>
+        <header className="flex items-center gap-1 px-5 pt-4 pb-2">
+          <h2 className="flex-1 text-section font-bold tracking-heading text-fg">Notifications</h2>
           <button
             type="button"
             aria-pressed={unreadOnly}
@@ -131,14 +130,14 @@ export function NotificationBell({
               setUnreadOnly(!unreadOnly);
               load(category, !unreadOnly);
             }}
-            className="hl-focusable h-8 pointer-coarse:h-11 rounded-control px-2 text-caption text-fg-secondary hover:bg-hover aria-pressed:bg-brand-surface aria-pressed:text-brand-text"
+            className="hl-focusable h-9 pointer-coarse:h-11 rounded-button px-3 text-caption font-semibold text-brand-text hover:bg-hover aria-pressed:bg-brand-surface"
           >
             Unread
           </button>
           <button
             type="button"
             onClick={() => read(null)}
-            className="hl-focusable h-8 pointer-coarse:h-11 rounded-control px-2 text-caption text-fg-secondary hover:bg-hover"
+            className="hl-focusable h-9 pointer-coarse:h-11 rounded-button px-3 text-caption font-semibold text-brand-text hover:bg-hover"
           >
             Mark all read
           </button>
@@ -146,7 +145,7 @@ export function NotificationBell({
             href={`/${org}/settings/you#notifications`}
             aria-label="Notification settings"
             onClick={() => close()}
-            className="hl-focusable flex size-7 pointer-coarse:size-11 items-center justify-center rounded-control text-fg-muted hover:bg-hover hover:text-fg"
+            className="hl-focusable flex size-9 pointer-coarse:size-11 items-center justify-center rounded-full text-fg-muted hover:bg-hover hover:text-fg"
           >
             <Settings className="size-4" strokeWidth={1.75} />
           </Link>
@@ -156,7 +155,7 @@ export function NotificationBell({
           <Link
             href={`/${org}/needs-you`}
             onClick={() => close()}
-            className="hl-focusable flex items-center justify-between border-b border-line-subtle bg-attention/10 px-3 py-2 text-ui text-fg hover:bg-attention/15"
+            className="hl-focusable mx-3 flex min-h-11 items-center justify-between rounded-callout bg-brand-surface px-4 text-ui font-semibold text-fg hover:bg-attention/15"
           >
             <span>
               {needsYou} {needsYou === 1 ? "thing needs" : "things need"} you
@@ -165,7 +164,7 @@ export function NotificationBell({
           </Link>
         )}
 
-        <div role="tablist" aria-label="Category" className="flex flex-wrap gap-1 border-b border-line-subtle px-3 py-2">
+        <div role="tablist" aria-label="Category" className="flex flex-wrap gap-1.5 px-4 py-3">
           {[{ id: "all" as const, label: "All" }, ...categories].map((c) => (
             <button
               key={c.id}
@@ -176,7 +175,7 @@ export function NotificationBell({
                 setCategory(c.id);
                 load(c.id, unreadOnly);
               }}
-              className="hl-focusable h-8 pointer-coarse:h-11 shrink-0 rounded-control border border-line px-2.5 text-caption text-fg-secondary hover:bg-hover aria-selected:border-brand-border aria-selected:bg-brand-surface aria-selected:text-brand-text"
+              className="hl-focusable h-8 pointer-coarse:h-11 shrink-0 rounded-button bg-(--hl-btn-neutral) px-3.5 text-caption font-medium text-fg hover:bg-(--hl-btn-neutral-hover) aria-selected:bg-(--hl-btn-primary) aria-selected:text-(--hl-btn-primary-ink)"
             >
               {c.label}
             </button>
@@ -209,7 +208,7 @@ export function NotificationBell({
           )}
         </div>
 
-        <footer className="border-t border-line-subtle px-3 py-2 text-center">
+        <footer className="px-3 pt-2 pb-4 text-center">
           <Link
             href={`/${org}/updates`}
             onClick={() => close()}
@@ -233,14 +232,14 @@ export function NotificationBell({
         aria-label={bell.label}
         aria-haspopup="dialog"
         aria-expanded={sheet}
-        className={`${iconButton} md:hidden`}
+        className={`${iconButton} lg:hidden`}
       >
         {glyph}
       </button>
       <Sheet open={sheet} onClose={() => setSheet(false)} title="Notifications" hideTitle size="half">
         <div className="-mx-2 -mb-3 flex min-h-full flex-col">{panel(true)}</div>
       </Sheet>
-      <Tooltip label="Notifications" align="end" className="max-md:hidden">
+      <Tooltip label="Notifications" align="end" className="max-lg:hidden">
       <button
         ref={button}
         type="button"
@@ -249,7 +248,7 @@ export function NotificationBell({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         aria-haspopup="dialog"
-        className={`${iconButton} max-md:hidden`}
+        className={`${iconButton} max-lg:hidden`}
       >
         {glyph}
       </button>
@@ -261,7 +260,7 @@ export function NotificationBell({
           role="dialog"
           aria-label="Notifications"
           /* On the decks' top line and right edge, like the other bar menus. */
-          className="fixed top-[calc(var(--hl-topbar-h)+8px)] right-2 z-(--hl-z-popover) flex max-h-[min(600px,calc(100dvh-var(--hl-topbar-h)-16px))] w-100 flex-col overflow-hidden rounded-lg border border-line bg-panel shadow-popover max-md:hidden"
+          className="hl-glass hl-enter-pop absolute top-[calc(100%+12px)] right-0 z-(--hl-z-popover) flex max-h-[min(640px,calc(100dvh-110px))] w-100 origin-top-right flex-col overflow-hidden rounded-lg max-lg:hidden"
         >
           {panel(false)}
         </div>

@@ -10,7 +10,8 @@ export function OpportunityPager({ org, id }: { org: string; id: string }) {
       id={id}
       label="Opportunities"
       hrefFor={(i) => `/${org}/opportunities/${i}`}
-      className="mb-2 justify-end"
+      /* The list beside it is the pager; the keys still work. */
+      className="sr-only"
     />
   );
 }

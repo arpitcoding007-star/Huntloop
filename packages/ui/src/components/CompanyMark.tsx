@@ -1,5 +1,5 @@
 import { cn } from "../utils/cn";
-import { Avatar } from "./TopBar";
+import { Avatar } from "./Avatar";
 
 /**
  * A company's initials on a quiet tile, so a list can be scanned by shape as

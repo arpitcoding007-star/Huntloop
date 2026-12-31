@@ -1,31 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { X } from "lucide-react";
-import { cn } from "../../utils/cn";
 import { Anchor, type LinkComponent } from "../../utils/link";
-import { Button } from "../Button";
-import { ChartTable } from "./ChartTable";
-import { Delta } from "./Delta";
-import { changeOf, formatValue, TONE_VAR, type ChartFormat, type ChartTone } from "./shared";
-import { Sparkline } from "./Sparkline";
-import { LineKey, TrendChart, type ChartPoint } from "./TrendChart";
+import { formatValue, ticksFor, type ChartFormat } from "./shared";
+import type { ChartPoint } from "./TrendChart";
 
 export interface Metric {
   key: string;
   label: string;
-  tone: ChartTone;
   format?: ChartFormat;
+  /** How the figure is said over the chart: `["company found", "companies found"]`, or `["spent on AI"]` for money. */
+  noun: readonly [string] | readonly [string, string];
   /** The figure for the whole period. Null when it is not known. */
   total: number | null;
+  /** Null when there is no known period to compare with. */
   previousTotal?: number | null;
   values: readonly (number | null)[];
   previous?: readonly (number | null)[];
-  /** Which way is good, for the colour of the change. */
-  good?: "up" | "down" | "neither";
   /** One line under the chart: what is counted, and what is not. */
   note?: string;
-  /** What is behind each point, for opening a day. Shorter than the value when there are more. */
+  /** What is behind each point. Shorter than the value when there are more. */
   behind?: readonly (readonly { label: string; href?: string; note?: string }[])[];
 }
 
@@ -34,139 +29,196 @@ export interface MetricExplorerProps {
   points: readonly ChartPoint[];
   /** "day by day", "week by week". */
   grain: string;
-  /** "the 30 days before". */
-  previousLabel?: string;
+  /** "30 days": how the period is said. */
+  period: string;
+  /** Said instead of a comparison when there is nothing earlier to compare with. */
+  noEarlier?: string;
   linkComponent?: LinkComponent;
   initial?: string;
 }
 
 /**
- * A figure and its line. The figures are the choice; the chosen one is drawn
- * over time against the period before, and a day opens to show who or what is
- * behind it. This is how every dashboard in Huntloop starts, so a reader learns
- * it once.
+ * The figures of a period and the days behind them (design/calm/mock/2).
+ *
+ * The figures are the choice. The chosen one is said as a sentence, drawn as
+ * a bar a day beside the same day of the period before, and sliding along the
+ * chart reads each day out: the sentence changes, the other days fade. It is
+ * one range input under the pointer, so a keyboard and a screen reader read
+ * the days the same way a finger does.
  */
-export function MetricExplorer({ metrics, points, grain, previousLabel = "the period before", linkComponent, initial }: MetricExplorerProps) {
+export function MetricExplorer({ metrics, points, grain, period, noEarlier, linkComponent, initial }: MetricExplorerProps) {
   const [key, setKey] = useState(initial ?? metrics[0]!.key);
+  const [compare, setCompare] = useState(true);
   const [open, setOpen] = useState<number | null>(null);
+  const id = useId();
   const m = metrics.find((x) => x.key === key) ?? metrics[0]!;
   const Link = linkComponent ?? Anchor;
+  const canCompare = m.previousTotal !== null && m.previousTotal !== undefined;
+  const before = canCompare && compare ? m.previous : undefined;
   const empty = m.values.every((v) => !v) && (m.previous ?? []).every((v) => !v);
-  const behind = open === null ? null : (m.behind?.[open] ?? []);
-  const more = open === null ? 0 : Math.max(0, (m.values[open] ?? 0) - (behind?.length ?? 0));
+  const say = (n: number | null | undefined) => `${formatValue(n, m.format)} ${m.format === undefined || m.format === "count" ? (n === 1 ? m.noun[0] : (m.noun[1] ?? m.noun[0])) : m.noun[0]}`;
+
+  const behind = open === null ? [] : (m.behind?.[open] ?? []);
+  const more = open === null ? 0 : Math.max(0, (m.values[open] ?? 0) - behind.length);
+  const sentence = `${say(open === null ? m.total : m.values[open])}.`;
+  const under = open !== null ? points[open]!.long : !canCompare ? (noEarlier ?? "There is nothing earlier to compare with yet.") : difference(m, period);
+
+  /* Three lines: none, half, the top. A count's top is a multiple of four, so the half is a whole company. */
+  const most = Math.max(...[...m.values, ...(m.previous ?? [])].map((v) => v ?? 0));
+  const round = m.format === "money" || m.format === "percent" ? ticksFor(Math.max(m.format === "percent" ? 0.1 : 1, most), m.format, 2) : [];
+  const top = round.at(-1) ?? Math.max(4, Math.ceil(most / 4) * 4);
+  const ticks = round.length ? round : [0, top / 2, top];
+  const height = (v: number | null | undefined) => `${((v ?? 0) / top) * 100}%`;
+  const axis = [...new Set([0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * (points.length - 1))))];
 
   return (
-    <div className="@container min-w-0">
-      <div role="group" aria-label="Choose a figure to draw" className="grid grid-cols-2 gap-2 @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:grid-cols-none">
-        {metrics.map((x) => {
-          const on = x.key === m.key;
-          return (
-            <button
-              key={x.key}
-              type="button"
-              aria-pressed={on}
-              onClick={() => {
-                setKey(x.key);
-                setOpen(null);
-              }}
-              className={cn(
-                "hl-press hl-focusable flex min-w-0 flex-col rounded-md px-3 py-3 text-left transition-colors duration-(--hl-duration-fast)",
-                "@max-2xl:last:odd:col-span-2",
-                on ? "bg-well" : "hover:bg-hover",
-              )}
-            >
-              <span className={cn("flex items-center gap-2 text-ui", on ? "font-medium text-fg" : "text-fg-secondary")}>
-                <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: TONE_VAR[x.tone] }} />
-                <span className="truncate">{x.label}</span>
-              </span>
-              <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                <span className="text-metric leading-10 font-medium tracking-[-0.03em] text-fg">{formatValue(x.total, x.format)}</span>
-                <Delta change={changeOf(x.total, x.previousTotal ?? null, x.format)} good={x.good} against={previousLabel} />
-              </span>
-              <Sparkline values={x.values} tone={x.tone} className="mt-2 @max-2xl:hidden" />
-            </button>
-          );
-        })}
+    <div className="min-w-0">
+      <div role="group" aria-label="Choose a figure to draw" className="c-kps" style={{ gridTemplateColumns: `repeat(${metrics.length}, minmax(0, 1fr))` }}>
+        {metrics.map((x) => (
+          <button
+            key={x.key}
+            type="button"
+            aria-pressed={x.key === m.key}
+            onClick={() => {
+              setKey(x.key);
+              setOpen(null);
+            }}
+            className="c-kp hl-focusable"
+          >
+            <span className="c-sm font-semibold">{x.label}</span>
+            <span className="c-mid mt-1 mb-0.5">{formatValue(x.total, x.format)}</span>
+            <span className="c-sm c-sec">{change(x, period)}</span>
+          </button>
+        ))}
       </div>
 
-      <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-ui font-semibold text-fg">
-          {m.label}, {grain}
-        </h3>
-        <p className="flex flex-wrap items-center gap-x-4 text-caption text-fg-secondary">
-          <span className="inline-flex items-center gap-2">
-            <LineKey color={TONE_VAR[m.tone]} /> This period
-          </span>
-          {m.previous && (
-            <span className="inline-flex items-center gap-2">
-              <LineKey color="var(--hl-chart-before)" /> {previousLabel.charAt(0).toUpperCase() + previousLabel.slice(1)}
-            </span>
-          )}
-        </p>
-      </div>
-      {empty ? (
-        <p className="mt-3 rounded-md bg-well px-4 py-10 text-center text-ui text-fg-secondary">
-          Nothing was recorded here in this period, so there is no line to draw yet.
-        </p>
-      ) : (
-        <TrendChart
-          className="mt-4"
-          label={m.label}
-          points={points}
-          values={m.values}
-          previous={m.previous}
-          previousLabel={previousLabel}
-          tone={m.tone}
-          format={m.format}
-          selected={open}
-          onSelect={m.behind ? (i) => setOpen(i === open ? null : i) : undefined}
-        />
-      )}
-
-      {open !== null && behind && (
-        <section aria-live="polite" className="mt-4 rounded-md bg-well p-compact">
-          <div className="flex items-center justify-between gap-3">
-            <h4 className="text-ui font-semibold text-fg">
-              {points[open]!.long} · {formatValue(m.values[open], m.format)} {m.label.toLowerCase()}
-            </h4>
-            <Button size="sm" variant="ghost" icon={X} aria-label="Close this day" onClick={() => setOpen(null)} />
-          </div>
-          {behind.length === 0 ? (
-            <p className="mt-1 text-ui text-fg-secondary">Nothing was recorded on this {grain.startsWith("week") ? "week" : "day"}.</p>
-          ) : (
-            <ul className="mt-2 grid gap-x-6 gap-y-1 @xl:grid-cols-2 @4xl:grid-cols-3">
-              {behind.map((b, i) => (
-                <li key={i} className="flex min-w-0 items-baseline justify-between gap-3 py-1 text-ui">
-                  {b.href ? (
-                    <Link href={b.href} className="hl-focusable hl-hit truncate rounded-sm font-medium text-brand-text hover:underline">
-                      {b.label}
-                    </Link>
-                  ) : (
-                    <span className="truncate font-medium text-fg">{b.label}</span>
-                  )}
-                  {b.note && <span className="shrink-0 text-caption text-fg-secondary">{b.note}</span>}
-                </li>
-              ))}
-              {more > 0 && <li className="py-1 text-ui text-fg-secondary">and {formatValue(more)} more</li>}
-            </ul>
-          )}
-        </section>
-      )}
-
-      <div className="mt-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <p className="max-w-[70ch] text-caption text-fg-muted">
-          {m.note}
-          {m.behind && !empty && `${m.note ? " " : ""}Choose a point to see who is behind it.`}
-        </p>
-        {!empty && (
-          <ChartTable
-            className="open:w-full"
-            caption={`${m.label}, ${grain}`}
-            head={["When", m.label, ...(m.previous ? [previousLabel.charAt(0).toUpperCase() + previousLabel.slice(1)] : [])]}
-            rows={points.map((p, i) => [p.long, formatValue(m.values[i], m.format), ...(m.previous ? [formatValue(m.previous[i], m.format)] : [])])}
-          />
+      <div className="mt-[26px] flex items-start gap-5">
+        <div className="min-w-0 flex-1">
+          <h2 className="c-t2">{sentence}</h2>
+          <p className="c-body c-sec mt-1" aria-live="polite">
+            {under}
+          </p>
+        </div>
+        {m.previous && (
+          <label className="c-sm flex min-h-11 items-center gap-2.5 max-md:hidden" style={canCompare ? undefined : { opacity: 0.4 }}>
+            Compare
+            <input type="checkbox" role="switch" checked={compare && canCompare} disabled={!canCompare} onChange={(e) => setCompare(e.target.checked)} />
+          </label>
         )}
       </div>
+
+      {empty ? (
+        <p className="c-body c-sec mt-4 grid h-[210px] place-items-center rounded-callout bg-well px-6 text-center">Nothing was recorded in this period.</p>
+      ) : (
+        <>
+          <div className="c-plot">
+            {ticks.map((t) => (
+              <div key={t} aria-hidden className="c-gd" style={{ bottom: `${(t / top) * 100}%` }}>
+                <span className="hl-tabular">{formatValue(t, m.format)}</span>
+              </div>
+            ))}
+            <div aria-hidden className="c-cols">
+              {points.map((p, i) => (
+                <span key={p.long} style={{ opacity: open === null || open === i ? 1 : 0.35 }}>
+                  {before && <i data-before="" style={{ height: height(before[i]) }} />}
+                  <i style={{ height: height(m.values[i]) }} />
+                </span>
+              ))}
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={points.length - 1}
+              value={open ?? points.length - 1}
+              onChange={(e) => setOpen(Number(e.target.value))}
+              /* The last day is where the slider rests, so moving to it is not a change. */
+              onPointerDown={() => open === null && setOpen(points.length - 1)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setOpen(null);
+                else if (e.key === "Enter") setOpen(open === null ? points.length - 1 : null);
+              }}
+              aria-label={`Choose a ${grain.startsWith("week") ? "week" : "day"} to see its figure`}
+              aria-valuetext={open === null ? `${say(m.total)} in all` : `${points[open]!.long}: ${say(m.values[open])}`}
+              aria-describedby={`${id}-behind`}
+            />
+          </div>
+          <div aria-hidden className="c-ax">
+            {axis.map((i) => (
+              <span key={i}>{points[i]!.short}</span>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* Who is behind the chosen day. Nothing here until one is chosen. */}
+      <div id={`${id}-behind`}>
+        {open !== null && m.behind && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {behind.map((b, i) =>
+              b.href ? (
+                <Link key={i} href={b.href} className="c-chip hl-focusable">
+                  {b.label}
+                  {b.note && <span className="c-sec font-normal">{b.note}</span>}
+                </Link>
+              ) : (
+                <span key={i} className="c-chip">
+                  {b.label}
+                  {b.note && <span className="c-sec font-normal">{b.note}</span>}
+                </span>
+              ),
+            )}
+            {more > 0 && <span className="c-sm c-sec px-1">and {formatValue(more)} more</span>}
+          </div>
+        )}
+        {open !== null && (
+          <button type="button" onClick={() => setOpen(null)} className="hl-focusable mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-control text-ui font-semibold text-brand-text">
+            <X aria-hidden className="size-4" strokeWidth={2.2} />
+            Show the whole period
+          </button>
+        )}
+      </div>
+
+      {m.note && <p className="c-xs c-sec mt-4 max-w-[70ch]">{m.note}</p>}
+      {/* The same figures as a table, for a screen reader. Sighted readers
+          slide along the chart, or export them. */}
+      <table className="sr-only">
+        <caption>{`${m.label}, ${grain}`}</caption>
+        <thead>
+          <tr>
+            {["When", m.label, ...(canCompare && m.previous ? ["The period before"] : [])].map((h) => (
+              <th key={h} scope="col">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {points.map((p, i) => (
+            <tr key={p.long}>
+              <th scope="row">{p.long}</th>
+              <td>{formatValue(m.values[i], m.format)}</td>
+              {canCompare && m.previous && <td>{formatValue(m.previous[i], m.format)}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
+}
+
+/** Under a figure: "Up from 5". Never a percentage, and never a change without something to compare with. */
+function change(m: Metric, period: string): string {
+  const { total, previousTotal: was } = m;
+  if (total === null || was === null || was === undefined) return `in ${period}`;
+  const [a, b] = [formatValue(total, m.format), formatValue(was, m.format)];
+  return a === b ? "Same as before" : `${total > was ? "Up" : "Down"} from ${b}`;
+}
+
+/** The same, as a sentence under the headline. */
+function difference(m: Metric, period: string): string {
+  if (m.total === null) return "Not known for this period.";
+  const d = m.total - m.previousTotal!;
+  if (formatValue(m.total, m.format) === formatValue(m.previousTotal, m.format)) return `The same as the ${period} before.`;
+  if (m.format === "percent") return `${d > 0 ? "Up" : "Down"} from ${formatValue(m.previousTotal, m.format)} in the ${period} before.`;
+  return `${formatValue(Math.abs(d), m.format)} ${d > 0 ? "more" : m.format === "money" ? "less" : "fewer"} than the ${period} before.`;
 }

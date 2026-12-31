@@ -52,7 +52,7 @@ export default async function CompanyPage({
   ].filter(Boolean);
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title={company.name}
         meta={

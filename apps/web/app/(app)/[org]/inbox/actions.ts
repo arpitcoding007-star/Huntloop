@@ -198,7 +198,7 @@ export async function replyToThreadAction(
     if (!mailboxId) {
       return fail(
         "This conversation is not attached to a mailbox, so there is nothing to " +
-          "send from. Connect one under Outreach.",
+          "send from. Connect one under Drafts & campaigns.",
       );
     }
 
@@ -217,7 +217,7 @@ export async function replyToThreadAction(
     if (mailbox.status !== "connected") {
       return fail(
         `That mailbox is ${mailbox.status}, so nothing can be sent from it. ` +
-          "Reconnect it under Outreach.",
+          "Reconnect it under Drafts & campaigns.",
       );
     }
 
@@ -503,7 +503,7 @@ export async function relabelThreadAction(org: string, threadId: string, label: 
       ["unsubscribe", "bounce"].includes(String(thread.classification))
         ? "Label changed. The address stays on the do-not-contact list."
         : next === "out_of_office"
-          ? "Label changed. Resume the sequence under Outreach if it should go on."
+          ? "Label changed. Resume the sequence under Drafts & campaigns if it should go on."
           : "Label changed.",
     );
   });
@@ -739,7 +739,7 @@ export async function redraftAction(
       );
     }
     if (!put?.length) {
-      return fail("Its sequence is not running, so a new draft would never be written. Resume the sequence under Outreach first, or edit this draft.");
+      return fail("Its sequence is not running, so a new draft would never be written. Resume the sequence under Drafts & campaigns first, or edit this draft.");
     }
 
     const { error } = await db

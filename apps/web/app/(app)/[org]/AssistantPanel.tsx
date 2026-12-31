@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AssistantIcon } from "@huntloop/ui";
 import Link from "next/link";
 import { ChevronDown, Maximize2, SquarePen, X } from "lucide-react";
 import { AssistantChat } from "./assistant/AssistantChat";
+import { LoopGuide } from "./_companion/LoopGuide";
 import {
   getAssistantPanelAction,
   type AssistantPanelData,
@@ -16,10 +16,10 @@ const MIN = 320;
 const DEFAULT = 400;
 
 /**
- * The AI Assistant panel, opened from the top bar or ⌘J on every page
+ * The AI Assistant panel, opened from the tools or ⌘J on every page
  * (redesign, SPEC §6.1 and §6.5, screens 29–34).
  *
- * One system, two surfaces: this panel and Learn → AI Assistant read the same
+ * One system, two surfaces: this panel and the full page read the same
  * conversations through the same server actions (`askAssistantAction`,
  * `getAssistantPanelAction`) with the same permission checks. Expanding opens
  * the full page on the same thread; nothing is copied between them.
@@ -122,7 +122,7 @@ export function AssistantPanel({
     <aside
       aria-label="AI Assistant"
       style={{ ["--hl-assistant-w" as string]: `${width}px` }}
-      className="fixed inset-0 z-(--hl-z-drawer) flex flex-col bg-panel lg:relative lg:inset-auto lg:my-2 lg:mr-2 lg:w-(--hl-assistant-w) lg:shrink-0 lg:rounded-lg lg:bg-slab lg:shadow-slab lg:[--hl-canvas:var(--hl-slab)] print:hidden"
+      className="fixed inset-0 z-(--hl-z-drawer) flex flex-col bg-panel motion-safe:animate-[hl-enter-side_420ms_var(--hl-ease-emphasis)] lg:relative lg:inset-auto lg:my-3 lg:mr-3 lg:w-(--hl-assistant-w) lg:shrink-0 lg:rounded-(--hl-radius-float) lg:shadow-float print:hidden"
     >
       {/* A button so it is reachable and announced; arrow keys resize. */}
       <button
@@ -138,15 +138,14 @@ export function AssistantPanel({
         className="hl-focusable absolute inset-y-0 -left-1 z-(--hl-z-sticky) hidden w-2 cursor-col-resize lg:block"
       />
 
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line-subtle pr-2 pl-4">
-        <AssistantIcon aria-hidden className="size-4 text-ai-text" />
+      <header className="flex h-16 shrink-0 items-center gap-1 pr-3 pl-5">
         <div className="relative min-w-0 flex-1">
           <button
             type="button"
             aria-haspopup="listbox"
             aria-expanded={menu}
             onClick={() => setMenu((m) => !m)}
-            className="hl-focusable flex max-w-full items-center gap-1 rounded-sm text-ui font-semibold text-fg"
+            className="hl-focusable flex max-w-full items-center gap-1 rounded-control text-body font-semibold text-fg"
           >
             <span className="truncate">{data?.title ?? "New chat"}</span>
             <ChevronDown
@@ -158,7 +157,7 @@ export function AssistantPanel({
             <ul
               role="listbox"
               aria-label="Your conversations"
-              className="absolute top-8 left-0 z-(--hl-z-popover) max-h-80 w-72 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-lg"
+              className="hl-glass absolute top-9 left-0 z-(--hl-z-popover) max-h-80 w-72 overflow-y-auto rounded-callout p-1.5"
             >
               {(data?.conversations ?? []).length === 0 && (
                 <li className="px-2 py-1.5 text-caption text-fg-muted">
@@ -190,12 +189,12 @@ export function AssistantPanel({
                   </button>
                 </li>
               ))}
-              <li className="mt-1 border-t border-line-subtle pt-1">
+              <li className="mt-1">
                 <Link
                   href={`/${org}/assistant`}
                   className="hl-focusable block rounded-md px-2 py-1.5 text-ui text-brand-text hover:bg-hover"
                 >
-                  All conversations in Learn
+                  All conversations
                 </Link>
               </li>
             </ul>
@@ -208,15 +207,15 @@ export function AssistantPanel({
           onClick={() => choose("new")}
           className={ICON}
         >
-          <SquarePen className="size-4" />
+          <SquarePen className="size-[18px]" />
         </button>
         <Link
           href={expandHref}
           title="Open full page"
-          aria-label="Open in Learn, full page"
+          aria-label="Open the full page"
           className={ICON}
         >
-          <Maximize2 className="size-4" />
+          <Maximize2 className="size-[18px]" />
         </Link>
         <button
           type="button"
@@ -225,11 +224,12 @@ export function AssistantPanel({
           onClick={onClose}
           className={ICON}
         >
-          <X className="size-4" />
+          <X className="size-[18px]" />
         </button>
       </header>
 
-      <div className="hl-deck-scroll @container min-h-0 flex-1 overflow-y-auto px-4 py-4">
+      <div className="hl-deck-scroll @container min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-5">
+        <LoopGuide org={org} />
         {error ? (
           <p role="alert" className="text-ui text-danger">
             {error}
@@ -267,4 +267,4 @@ export function AssistantPanel({
 }
 
 const ICON =
-  "hl-focusable flex size-7 shrink-0 items-center justify-center rounded-tile text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg";
+  "hl-focusable flex size-10 shrink-0 items-center justify-center rounded-full text-fg-secondary transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover hover:text-fg";

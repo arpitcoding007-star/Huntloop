@@ -30,7 +30,7 @@ export default async function MarketDemandPage({ params }: { params: Promise<{ o
   );
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title="Market demand"
         description={<>Open buyer requests on the Exchange, by category and region. Groups of fewer than ten are never shown.</>}

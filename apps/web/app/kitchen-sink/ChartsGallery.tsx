@@ -20,11 +20,12 @@ export function ChartsGallery() {
           <MetricExplorer
             points={DAYS}
             grain="day by day"
+            period="30 days"
             metrics={[
-              { key: "found", label: "Found", tone: "found", total: sum(FOUND), previousTotal: sum(BEFORE), values: FOUND, previous: BEFORE, behind: FOUND.map((n) => (n > 0 ? [{ label: "Example company", note: "Hot" }] : [])) },
-              { key: "rate", label: "Cache hit rate", tone: "won", format: "percent", total: 0.88, values: FOUND.map((n, i) => (i % 5 === 4 ? null : 0.8 + n / 100)) },
-              { key: "spend", label: "Spend", tone: "contacted", format: "money", good: "neither", total: 591, previousTotal: 560, values: FOUND.map((n) => n * 9), previous: BEFORE.map((n) => n * 9) },
-              { key: "won", label: "Won", tone: "meetings", total: 0, previousTotal: 0, values: DAYS.map(() => 0) },
+              { key: "found", noun: ["company found", "companies found"], label: "Found", total: sum(FOUND), previousTotal: sum(BEFORE), values: FOUND, previous: BEFORE, behind: FOUND.map((n) => (n > 0 ? [{ label: "Example company", note: "Hot" }] : [])) },
+              { key: "rate", noun: ["read from cache"], label: "Cache hit rate", format: "percent", total: 0.88, values: FOUND.map((n, i) => (i % 5 === 4 ? null : 0.8 + n / 100)) },
+              { key: "spend", noun: ["spent on AI"], label: "Spend", format: "money", total: 591, previousTotal: 560, values: FOUND.map((n) => n * 9), previous: BEFORE.map((n) => n * 9) },
+              { key: "won", noun: ["deal won", "deals won"], label: "Won", total: 0, previousTotal: 0, values: DAYS.map(() => 0) },
             ]}
           />
         </div>

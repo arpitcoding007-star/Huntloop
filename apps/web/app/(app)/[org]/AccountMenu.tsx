@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Bell, History, LogIn, LogOut, Palette, Plug, Settings, ShieldCheck, UserRound, Users } from "lucide-react";
+import { Bell, Gauge, History, LogIn, LogOut, Palette, Plug, Settings, ShieldCheck, UserRound, Users } from "lucide-react";
 import {
   Avatar,
   Menu,
@@ -67,6 +67,7 @@ export function useAccountMenu({ org, chrome, access, onSignOut }: AccountMenuPr
       : []),
     { label: "Workspace settings", icon: Settings, href: `/${org}/settings`, separated: Boolean(account) },
     ...(access.admin && !access.demo ? [{ label: "Members", icon: Users, href: `/${org}/team` }] : []),
+    { label: "Usage", icon: Gauge, href: `/${org}/settings/usage` },
     { label: "Integrations", icon: Plug, href: `/${org}/settings/integrations` },
     ...(access.admin && !access.demo ? [{ label: "Activity log", icon: History, href: `/${org}/settings/activity` }] : []),
     {
@@ -109,17 +110,11 @@ export function useAccountMenu({ org, chrome, access, onSignOut }: AccountMenuPr
   return { items, header };
 }
 
-/**
- * The avatar and its menu. In the rail (`place="rail"`) it opens upward from
- * the rail's foot, with `extra` (help, the panel toggle) before Sign out.
- * On a phone the avatar is not in the bar: the same header and items open
- * from More (⋯) instead, so the bar keeps room for the workspace name.
- */
+/** Who is signed in, at the foot of the sidebar. Its menu opens upward, with `extra` (help) before Sign out. */
 export function AccountMenu({
-  place = "bar",
   extra = [],
   ...props
-}: AccountMenuProps & { place?: "bar" | "rail"; extra?: MenuItem[] }) {
+}: AccountMenuProps & { extra?: MenuItem[] }) {
   const account_ = useAccountMenu(props);
   const header = account_.header;
   const items = extra.length
@@ -130,13 +125,15 @@ export function AccountMenu({
       ]
     : account_.items;
   const account = props.chrome.account;
+  const role = props.access.role ? props.access.role[0]!.toUpperCase() + props.access.role.slice(1) : null;
   const orgName = props.chrome.orgName;
-  const rail = place === "rail";
+  const quota = props.chrome.quota;
+  const left = quota && `${Math.max(0, quota.limit - quota.used).toLocaleString()} ${quota.label.toLowerCase()} left`;
   return (
     <Menu
       label="Account"
-      align={rail ? "start" : "end"}
-      side={rail ? "top" : "bottom"}
+      align="start"
+      side="top"
       linkComponent={Link}
       className="w-[264px]"
       header={header}
@@ -146,17 +143,13 @@ export function AccountMenu({
           type="button"
           {...props}
           aria-label={account ? `Account menu for ${account.name}` : "Account menu"}
-          className={
-            rail
-              ? "hl-focusable group flex size-11 shrink-0 items-center justify-center rounded-tile transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover aria-expanded:bg-nav-hover"
-              : "hl-focusable hl-hit group flex shrink-0 items-center rounded-control transition-shadow duration-(--hl-duration-fast) aria-expanded:shadow-[0_0_0_3px_var(--hl-brand-surface)]"
-          }
+          className="hl-focusable flex h-14 w-full min-w-0 items-center gap-3 rounded-control px-3 text-left transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover aria-expanded:bg-nav-active"
         >
-          <Avatar
-            initials={account?.name ?? orgName}
-            src={account?.avatarUrl}
-            className={(rail ? "size-8" : "size-7") + " text-micro transition-[filter] duration-(--hl-duration-fast) group-hover:brightness-[0.96]"}
-          />
+          <Avatar initials={account?.name ?? orgName} src={account?.avatarUrl} className="size-[34px] shrink-0" />
+          <span className="min-w-0 flex-1 leading-[1.25]">
+            <span className="block truncate text-ui font-medium text-fg">{account?.name ?? orgName}</span>
+            <span className="block truncate text-micro text-fg-muted">{left ?? role ?? "Sample data"}</span>
+          </span>
         </button>
       )}
     />

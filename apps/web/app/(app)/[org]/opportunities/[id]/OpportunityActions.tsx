@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Badge, Button, Field, FormMessage, Input, Select } from "@huntloop/ui";
-import { Ban, Send, ThumbsDown, UploadCloud, UserPlus } from "lucide-react";
+import { Button, Field, FormMessage, Input, Menu, Modal, Select } from "@huntloop/ui";
+import { Ban, Check, Ellipsis, Pencil, Send, ThumbsDown, UploadCloud, UserRoundPlus } from "lucide-react";
+import { askInPage } from "./ask-in-page";
 import type { Member } from "../../../../../lib/data/team";
 import type { CampaignTarget } from "../../../../../lib/data/outreach";
 import { assignOpportunityAction } from "../../team/actions";
@@ -45,6 +46,8 @@ import { trackLoop } from "../../../../../lib/loop/bus";
 export function OpportunityActions({
   org,
   opportunityId,
+  company,
+  canAsk,
   owner,
   ownerId,
   priority,
@@ -58,6 +61,9 @@ export function OpportunityActions({
   org: string;
   opportunityId: string;
   /** The label — "You", or "another member". See `OpportunityDetail.owner`. */
+  company: string;
+  /** Whether this person may run a model: writing a first message does. */
+  canAsk: boolean;
   owner: string | null;
   ownerId: string | null;
   /** The band the system arrived at. What a disagreement is recorded against. */
@@ -80,122 +86,69 @@ export function OpportunityActions({
   /* One open panel at a time, as one value. M-17 was two booleans that could
      both be true; a single state cannot be. */
   const [panel, setPanel] = useState<"assign" | "enrol" | "disagree" | "not-fit" | null>(null);
-  const toggle = (next: NonNullable<typeof panel>) => setPanel((open) => (open === next ? null : next));
-  const assigning = panel === "assign";
-  const enrolling = panel === "enrol";
-  const disagreeing = panel === "disagree";
-  const notFit = panel === "not-fit";
   const [result, setResult] = useState<
     { ok: true; message?: string } | { ok: false; error: string } | null
   >(null);
 
   if (!canWrite) {
     return (
-      <Badge variant="neutral">{owner ? `Owned by ${owner}` : "Unassigned"}</Badge>
+      <p className="c-body c-sec">{owner ? `Owned by ${owner}` : "Nobody owns this yet"}</p>
     );
   }
 
+  const close = () => setPanel(null);
+  const cannotEnrol = statedNeed
+    ? "This buyer came through the Exchange. Reply in the introduction instead."
+    : campaigns.length === 0
+      ? "No campaigns yet. Create one under Drafts & campaigns."
+      : null;
+  const push = () =>
+    startPush(async () => {
+      const outcome = await trackLoop("addingToCrm", requestCrmPushAction(org, opportunityId), (r) => (r.ok ? "queued" : "error"));
+      setResult(outcome.ok ? { ok: true, message: outcome.message } : outcome);
+    });
+
   return (
-    <>
-      <Button
-        variant="neutral"
-        icon={UserPlus}
-        onClick={() => toggle("assign")}
-      >
+    <div className="flex flex-wrap items-center gap-3 max-lg:gap-[9px]">
+      {canAsk ? (
+        <Button variant="primary" icon={Pencil} onClick={() => askInPage("What should I write?")}>
+          Write a message
+        </Button>
+      ) : null}
+      <Button icon={UserRoundPlus} onClick={() => setPanel("assign")}>
         {owner ? `Owned by ${owner}` : "Assign"}
       </Button>
-      <Button
-        variant="primary"
-        icon={Send}
-        onClick={() => toggle("enrol")}
-        pending={
-          statedNeed
-            ? "This buyer came through the Exchange. Reply in the introduction instead. They never go into a campaign."
-            : campaigns.length === 0
-              ? "There are no campaigns to add this to yet. Create one under Outreach."
-              : undefined
-        }
-      >
-        Add to campaign
-      </Button>
-      {/* The disagreement. Deliberately as prominent as the other two: a
-          salesperson overruling the verdict is the highest-quality signal this
-          product can receive, and a control they have to hunt for is one they
-          use once. */}
-      <Button
-        variant="neutral"
-        icon={ThumbsDown}
-        onClick={() => toggle("disagree")}
-      >
-        Disagree
-      </Button>
-      {!closed && (
-        <Button variant="neutral" icon={Ban} onClick={() => toggle("not-fit")}>
-          Not a fit
-        </Button>
-      )}
-      {crmConnected && (
-        <Button
-          variant="secondary"
-          icon={UploadCloud}
-          disabled={pushing}
-          onClick={() =>
-            startPush(async () => {
-              const outcome = await trackLoop("addingToCrm", requestCrmPushAction(org, opportunityId), (r) => (r.ok ? "queued" : "error"));
-              setResult(outcome.ok ? { ok: true, message: outcome.message } : outcome);
-            })
-          }
-        >
-          {pushing ? "Queuing…" : "Push to HubSpot"}
-        </Button>
-      )}
-
-      {/* Full-width, so the panels sit under the header rather than squeezing
-          the score and status badges beside them. `basis-full` inside the
-          header's existing wrap is what puts them on their own line. */}
-      {panel && (
-        <div className="basis-full rounded-md border border-line bg-surface p-4">
-          {assigning && (
-            <Assign
-              org={org}
-              opportunityId={opportunityId}
-              ownerId={ownerId}
-              members={members}
-              onResult={setResult}
-              onDone={() => setPanel(null)}
-            />
-          )}
-          {enrolling && (
-            <Enrol
-              org={org}
-              opportunityId={opportunityId}
-              campaigns={campaigns}
-              onResult={setResult}
-              onDone={() => setPanel(null)}
-            />
-          )}
-          {disagreeing && (
-            <Disagree
-              org={org}
-              opportunityId={opportunityId}
-              priority={priority}
-              onResult={setResult}
-              onDone={() => setPanel(null)}
-            />
-          )}
-          {notFit && (
-            <NotAFit
-              org={org}
-              opportunityId={opportunityId}
-              onResult={setResult}
-              onDone={() => setPanel(null)}
-            />
-          )}
-        </div>
-      )}
-
+      {/* Overruling the verdict is the best signal the product gets, so it is
+          the first thing in here, in words. */}
+      <Menu
+        label={`More for ${company}`}
+        align="start"
+        trigger={(props) => (
+          <button {...props} type="button" aria-label={`More actions for ${company}`} className="hl-focusable hl-press grid size-11 shrink-0 place-items-center rounded-full bg-(--hl-btn-tint) text-(--hl-btn-tint-ink) hover:bg-(--hl-btn-tint-hover)">
+            <Ellipsis aria-hidden className="size-5" strokeWidth={2} />
+          </button>
+        )}
+        items={[
+          { label: "I disagree with this score", icon: ThumbsDown, onSelect: () => setPanel("disagree") },
+          { label: cannotEnrol ?? "Add to campaign", icon: Send, disabled: Boolean(cannotEnrol), onSelect: () => setPanel("enrol") },
+          ...(crmConnected ? [{ label: pushing ? "Queuing…" : "Push to HubSpot", icon: UploadCloud, disabled: pushing, onSelect: push }] : []),
+          ...(closed ? [] : [{ label: "Not a fit", icon: Ban, tone: "danger" as const, separated: true, onSelect: () => setPanel("not-fit") }]),
+        ]}
+      />
+      <Modal open={panel === "assign"} onClose={close} title="Assign">
+        <Assign org={org} opportunityId={opportunityId} ownerId={ownerId} members={members} onResult={setResult} onDone={close} />
+      </Modal>
+      <Modal open={panel === "enrol"} onClose={close} title="Add to campaign">
+        <Enrol org={org} opportunityId={opportunityId} campaigns={campaigns} onResult={setResult} onDone={close} />
+      </Modal>
+      <Modal open={panel === "disagree"} onClose={close} title="Disagree">
+        <Disagree org={org} opportunityId={opportunityId} priority={priority} onResult={setResult} onDone={close} />
+      </Modal>
+      <Modal open={panel === "not-fit"} onClose={close} title="Not a fit">
+        <NotAFit org={org} opportunityId={opportunityId} onResult={setResult} onDone={close} />
+      </Modal>
       {result && <FormMessage result={result} className="basis-full" />}
-    </>
+    </div>
   );
 }
 
@@ -216,38 +169,26 @@ function Assign({
 }) {
   const [pending, start] = useTransition();
 
+  const choose = (userId: string | null) =>
+    start(async () => {
+      const res = await assignOpportunityAction(org, opportunityId, userId);
+      onResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
+      if (res.ok) onDone();
+    });
   return (
-    <Field label="Owner" className="max-w-[380px]">
-      {(field) => (
-        <Select
-          {...field}
-          defaultValue={ownerId ?? ""}
-          disabled={pending}
-          onChange={(e) =>
-            start(async () => {
-              const res = await assignOpportunityAction(
-                org,
-                opportunityId,
-                /* The empty option is "nobody", which is NULL rather than an
-                   empty string the uuid column would reject. */
-                e.target.value || null,
-              );
-              onResult(
-                res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error },
-              );
-              if (res.ok) onDone();
-            })
-          }
-        >
-          <option value="">Unassigned</option>
-          {members.map((m) => (
-            <option key={m.userId} value={m.userId}>
-              {memberLabel(m)}
-            </option>
-          ))}
-        </Select>
-      )}
-    </Field>
+    <ul className="c-list">
+      {[{ userId: null, label: "Nobody" }, ...members.map((m) => ({ userId: m.userId, label: memberLabel(m) }))].map((m) => (
+        <li key={m.userId ?? "none"}>
+          <button type="button" disabled={pending} aria-current={m.userId === ownerId ? "true" : undefined} onClick={() => choose(m.userId)} className="c-li hl-focusable !bg-transparent !shadow-none hover:!bg-hover disabled:opacity-60">
+            <span aria-hidden data-round className="c-mk">
+              {m.userId ? m.label.slice(0, 2).toUpperCase() : "–"}
+            </span>
+            <span className="min-w-0 flex-1 truncate font-semibold">{m.label}</span>
+            {m.userId === ownerId && <Check aria-hidden className="size-5 shrink-0 text-brand-text" strokeWidth={2.2} />}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -375,8 +316,8 @@ function Disagree({
   const [reason, setReason] = useState("");
 
   return (
-    <div className="max-w-[520px] space-y-3">
-      <p className="text-caption text-fg-muted">
+    <div className="space-y-4">
+      <p className="c-body c-sec">
         The system called this <strong className="text-fg-secondary">{priority}</strong>. Setting a
         different band changes it now and keeps your correction, which the weekly
         analysis reads alongside what actually happened.
@@ -470,8 +411,8 @@ function NotAFit({
   const [reason, setReason] = useState("");
 
   return (
-    <div className="max-w-[560px] space-y-3">
-      <p className="text-caption text-fg-muted">
+    <div className="space-y-4">
+      <p className="c-body c-sec">
         This closes the opportunity, moves it to Ignore, and stops any sequence on it. The reason is
         kept for the learning loop and shows on the timeline.
       </p>

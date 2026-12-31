@@ -39,7 +39,6 @@ export function ProjectSwitcher({
   projects,
   currentId,
   live,
-  hideOnPhone,
 }: {
   org: string;
   projects: SwitcherProject[];
@@ -47,7 +46,6 @@ export function ProjectSwitcher({
   currentId: string | null;
   /** False in demo mode: the menu shows, choosing does nothing. */
   live: boolean;
-  hideOnPhone: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -97,19 +95,17 @@ export function ProjectSwitcher({
           aria-label={`Project: ${label}. Switch project`}
           aria-busy={pending || undefined}
           className={[
-            "hl-focusable flex h-8 max-w-[14rem] min-w-0 items-center gap-2 rounded-control pr-1.5 pl-2 transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover aria-expanded:bg-nav-active",
-            hideOnPhone ? "max-md:hidden" : "",
+            "hl-focusable flex h-9 w-full min-w-0 items-center gap-2.5 rounded-control px-3 text-left transition-colors duration-(--hl-duration-fast) hover:bg-nav-hover aria-expanded:bg-nav-active",
             pending ? "opacity-70" : "",
           ].join(" ")}
         >
-          <span aria-hidden className="text-fg-faint">/</span>
           {current ? (
-            <span aria-hidden className={`size-2 shrink-0 rounded-xs ${PROJECT_SWATCH[current.color] ?? PROJECT_SWATCH.blue}`} />
+            <span aria-hidden className={`mx-[3px] size-2.5 shrink-0 rounded-full ${PROJECT_SWATCH[current.color] ?? PROJECT_SWATCH.blue}`} />
           ) : (
-            <Layers aria-hidden className="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.8} />
+            <Layers aria-hidden className="size-4 shrink-0 text-fg-muted" strokeWidth={1.8} />
           )}
-          <span className="max-w-full truncate text-ui font-medium text-fg">{label}</span>
-          <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-fg-faint" strokeWidth={1.8} />
+          <span className="min-w-0 truncate text-ui font-medium text-fg-secondary">{label}</span>
+          <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-fg-muted" strokeWidth={2} />
         </button>
       )}
     />

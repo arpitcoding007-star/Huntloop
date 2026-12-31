@@ -38,8 +38,17 @@ export function PageTransition({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <ViewTransition key={pathname} enter="hl-page" exit="hl-page" default="none">
+    <ViewTransition key={frameOf(pathname)} enter="hl-page" exit="hl-page" default="none">
       {children}
     </ViewTransition>
   );
+}
+
+/**
+ * Pages that share a frame keep it: the list beside a record is one layout
+ * for both addresses, and a new key would build it again, back at its top.
+ */
+function frameOf(pathname: string): string {
+  const [, org, place] = pathname.split("/");
+  return place === "opportunities" || place === "needs-you" ? `/${org}/${place}` : pathname;
 }

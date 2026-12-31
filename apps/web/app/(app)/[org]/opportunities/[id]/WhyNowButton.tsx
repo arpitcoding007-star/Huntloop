@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, FormMessage } from "@huntloop/ui";
-import { RefreshCw } from "lucide-react";
+import { FormMessage } from "@huntloop/ui";
 import { refreshWhyNowAction } from "./actions";
 
 /**
@@ -23,11 +22,9 @@ export function WhyNowButton({
   const [pending, start] = useTransition();
 
   return (
-    <div className="mt-3 space-y-2">
-      <Button
-        variant="neutral"
-        size="sm"
-        icon={RefreshCw}
+    <>
+      <button
+        type="button"
         disabled={pending}
         onClick={() =>
           start(async () => {
@@ -35,10 +32,11 @@ export function WhyNowButton({
             setResult(res.ok ? { ok: true, message: res.message } : { ok: false, error: res.error });
           })
         }
+        className="hl-focusable hl-hit rounded-sm font-semibold text-brand-text hover:underline disabled:opacity-60"
       >
         {pending ? "Working it out…" : hasText ? "Work it out again" : "Work out why now"}
-      </Button>
-      <FormMessage result={result} />
-    </div>
+      </button>
+      <FormMessage result={result} className="basis-full" />
+    </>
   );
 }

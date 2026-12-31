@@ -192,6 +192,9 @@ export interface ReachOutProgress {
   /** The workspace's weekly goal per person (Performance → Your pace), and its daily share. */
   weeklyGoal: number | null;
   dailyGoal: number | null;
+  /** Meetings this month on accounts this person owns, and the workspace's monthly goal: Performance's own definition. */
+  meetings: number;
+  meetingsGoal: number | null;
 }
 
 /** The same touch kinds Performance counts, so the two numbers agree. */
@@ -227,21 +230,34 @@ export async function getReachOutProgress(orgSlug: string): Promise<Loaded<Reach
               .is("deleted_at", null)
           : Promise.resolve({ count: 0 });
 
-      const [today, thisWeek, org] = await Promise.all([
+      const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+      const [today, thisWeek, org, met] = await Promise.all([
         count(day),
         count(week),
         must(db.from("organizations").select("settings").eq("id", orgId).maybeSingle(), "this workspace"),
+        userId
+          ? db.from("outcomes").select("opportunity_id").eq("org_id", orgId).eq("kind", "meeting").gte("occurred_at", month.toISOString()).limit(1000)
+          : Promise.resolve({ data: [] as { opportunity_id: string | null }[] }),
       ]);
-      const weeklyGoal = parseOrgProfile((org.data as { settings?: unknown } | null)?.settings).goals.touchesPerWeek;
+      const metIds = (met.data ?? []).map((r) => r.opportunity_id).filter((id): id is string => Boolean(id));
+      const mine =
+        userId && metIds.length > 0
+          ? await db.from("opportunities").select("id").eq("org_id", orgId).eq("owner_id", userId).in("id", [...new Set(metIds)])
+          : { data: [] as { id: string }[] };
+      const owned = new Set((mine.data ?? []).map((r) => String(r.id)));
+      const goals = parseOrgProfile((org.data as { settings?: unknown } | null)?.settings).goals;
+      const weeklyGoal = goals.touchesPerWeek;
       return {
         today: Number(today.count ?? 0),
         week: Number(thisWeek.count ?? 0),
         weeklyGoal,
         dailyGoal: dailyGoal(weeklyGoal),
+        meetings: metIds.filter((id) => owned.has(String(id))).length,
+        meetingsGoal: goals.meetingsPerMonth,
       };
     },
     /* The fixtures have no touches, so the honest demo is zero against no goal. */
-    () => ({ today: 0, week: 0, weeklyGoal: null, dailyGoal: null }),
+    () => ({ today: 0, week: 0, weeklyGoal: null, dailyGoal: null, meetings: 0, meetingsGoal: null }),
   );
 }
 

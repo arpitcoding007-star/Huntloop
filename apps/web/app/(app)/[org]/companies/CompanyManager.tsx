@@ -171,7 +171,7 @@ export function CompanyManager({
     editing && editing !== "new" ? (companies.find((c) => c.id === editing) ?? null) : null;
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title="Companies"
         description={<>{companies.length} {companies.length === 1 ? "company" : "companies"} ·

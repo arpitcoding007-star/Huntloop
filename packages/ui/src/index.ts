@@ -91,12 +91,7 @@ export { BreakdownList } from "./components/BreakdownList";
 export type { BreakdownItem, BreakdownListProps } from "./components/BreakdownList";
 
 
-export {
-  Sidebar,
-  SidebarCollapseButton,
-  SidebarQuota,
-  sectionHasPanel,
-} from "./components/Sidebar";
+export { SectionList, Sidebar, sectionOf } from "./components/Sidebar";
 export type { CountTone, NavItem, NavSection, SidebarProps } from "./components/Sidebar";
 
 export { ScoreSlab } from "./components/ScoreSlab";
@@ -112,8 +107,7 @@ export { BrandMark } from "./components/BrandMark";
 export { useShortcutLabel } from "./utils/shortcut";
 export { useLiquidThumb } from "./utils/liquid";
 
-export { Breadcrumbs, middleTruncate } from "./components/Breadcrumbs";
-export { PageHeader, PageToolbar } from "./components/PageHeader";
+export { PageHeader, PageToolbar, TitleMenu } from "./components/PageHeader";
 export { Tooltip } from "./components/Tooltip";
 export { FilterFold } from "./components/FilterFold";
 export { List, ListRow } from "./components/ListRow";
@@ -123,16 +117,16 @@ export type { TabItem, TabsProps } from "./components/Tabs";
 export type { FilterFoldProps } from "./components/FilterFold";
 export type { TooltipProps } from "./components/Tooltip";
 export type { PageHeaderProps, PageToolbarProps } from "./components/PageHeader";
-export type { BreadcrumbItem, BreadcrumbsProps } from "./components/Breadcrumbs";
-export { Avatar, isAvatarSrc, TopBar, TopBarSearch, SidebarSearch } from "./components/TopBar";
-export type { TopBarProps, TopBarSide } from "./components/TopBar";
+export { Avatar, isAvatarSrc, SidebarSearch } from "./components/Avatar";
+export { PageChromeProvider, usePageChrome } from "./components/PageChrome";
+export type { PageChromeValue } from "./components/PageChrome";
 
 /* ── Overlays and feedback ──────────────────────────────────────────────
    Modals, menus and toasts: the three surfaces the system asserted in its
    own docs and never had, so every screen that needed one either invented
    it inline or did without. */
 
-export { Modal } from "./components/Modal";
+export { Alert, Modal } from "./components/Modal";
 export type { ModalProps, ModalSize } from "./components/Modal";
 
 export { Menu } from "./components/Menu";
@@ -143,7 +137,7 @@ export type { MenuChoice, MenuItem, MenuProps } from "./components/Menu";
 export { Sheet, SheetRow } from "./components/Sheet";
 export type { SheetProps } from "./components/Sheet";
 export { Dock, DockSpacer } from "./components/Dock";
-export type { DockAction, DockProps, DockTab } from "./components/Dock";
+export type { DockProps, DockTab } from "./components/Dock";
 export { SwipeRow } from "./components/SwipeRow";
 export type { SwipeAction, SwipeRowProps } from "./components/SwipeRow";
 export { GestureItem, SwipeRail, useRowGestures, ROW_ACTION_TONE } from "./components/RowGestures";

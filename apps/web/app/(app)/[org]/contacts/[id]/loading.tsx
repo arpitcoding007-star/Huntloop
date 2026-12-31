@@ -8,7 +8,7 @@ import { Announce, CardBone, HeaderBone, InnerBone } from "../../_skeleton/Bone"
  */
 export default function Loading() {
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <Announce />
       <HeaderBone title="w-56" line="w-72" />
 

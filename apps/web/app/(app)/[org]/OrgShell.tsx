@@ -11,39 +11,29 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  AssistantIcon,
-  Breadcrumbs,
+  PageChromeProvider,
+  SectionList,
   Sidebar,
-  SidebarCollapseButton,
-  ThemeCycleButton,
-  SidebarQuota,
-  TopBar,
-  TopBarSearch,
-  sectionHasPanel,
+  SidebarSearch,
+  sectionOf,
   useInputModality,
   type JumpToGroup,
-  type TopBarSide,
+  type PageChromeValue,
 } from "@huntloop/ui";
 import type { ShellChrome } from "../../../lib/data/chrome";
 import { buildNav } from "../../../lib/navigation/nav";
 import { activeNavRoute, hrefFor, trailFor, type SectionId } from "../../../lib/navigation/registry";
 import { AccountMenu, useAccountMenu } from "./AccountMenu";
-import { CreateMenu, MoreMenu, createVerbs, useHelpMenu } from "./BarMenus";
+import { CreateMenu, createVerbs, useHelpMenu } from "./BarMenus";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import { ProjectSwitcher, type SwitcherProject } from "./ProjectSwitcher";
 import { AssistantPanel } from "./AssistantPanel";
-import { UsageChip } from "./UsageChip";
-import dynamic from "next/dynamic";
-import { BookOpen, Home, Megaphone, MessageSquare, Plus } from "lucide-react";
-import { PullToRefresh, useMedia, type MenuItem } from "@huntloop/ui";
+import { useLoopStatus } from "./_companion/LoopGuide";
+import { BookOpen, Home, Megaphone, MessageSquare, PanelLeft, Sparkles } from "lucide-react";
+import { PullToRefresh, type MenuItem } from "@huntloop/ui";
 import { PhoneDock, PhoneHeader } from "./_phone/PhoneShell";
-import { DockActionProvider, type ResolvedDockAction } from "./_phone/dock-action";
 
 const ASSISTANT_OPEN_KEY = "hl:assistant-open";
-
-/* The corner companion: loaded after the page, never server-rendered, so it
-   costs nothing on first paint and never shifts the layout. */
-const Companion = dynamic(() => import("./_companion/Companion").then((m) => m.Companion), { ssr: false });
 
 const PANEL_KEY = "hl:sidebar-panel";
 
@@ -78,7 +68,7 @@ export function OrgShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  /** Section panel hidden — desktop only, where the sidebar is in flow.
+  /** Sidebar hidden: desktop only, where it is in flow.
       Remembered per browser: it is a preference about this screen, not
       state anyone else needs. Read after mount so the server render and
       the first client render agree. */
@@ -99,12 +89,6 @@ export function OrgShell({
       /* Not remembered; still toggled. */
     }
   };
-  /** Below lg the app is a phone app (design/mobile/PLAN.md): a dock and
-      sheets instead of the drawer, and no corner companion. False on the
-      server, so the companion only ever loads where it belongs. */
-  const desktop = useMedia("(min-width: 1024px)");
-  /** The action the current screen gives the dock's centre key. */
-  const [pageAction, setPageAction] = useState<ResolvedDockAction | null>(null);
   /** Submitted by the account menu's "Sign out". See the item for why. */
   const signOutForm = useRef<HTMLFormElement>(null);
 
@@ -203,8 +187,8 @@ export function OrgShell({
   );
   const needsYou = counts.needsYou;
   const { sections, footerSections } = useMemo(
-    () => buildNav({ org, flags: { exchange: chrome.exchange }, needsYou, holds: chrome.holds }),
-    [org, chrome.exchange, chrome.holds, needsYou],
+    () => buildNav({ org, flags: { exchange: chrome.exchange }, needsYou, opportunities: chrome.opportunities, holds: chrome.holds }),
+    [org, chrome.exchange, chrome.holds, chrome.opportunities, needsYou],
   );
 
   /*
@@ -290,17 +274,33 @@ export function OrgShell({
   const activeRoute = activeNavRoute(pathname);
   const activeHref = activeRoute ? hrefFor(org, activeRoute) : "";
 
-  /* The bar's left block matches the sidebar at `lg`: both columns, the rail
-     alone when the person hid the panel, or its own width on a section with
-     no panel (Home), so the workspace name never disappears from the page
-     everyone lands on. */
-  const activeSection = [...sections, ...footerSections].find((s) =>
-    s.items.some((i) => i.href === activeHref),
-  );
-  const side: TopBarSide = !sectionHasPanel(activeSection) ? "auto" : collapsed ? "rail" : "panel";
-  /* Where this page is, from the same registry. The section is the one the
-     sidebar lit, should a page ever sit in two. */
+  const activeSection = sectionOf([...sections, ...footerSections], activeHref);
+  /* Where this page is, from the same registry. */
   const trail = trailFor(pathname, activeSection?.id as SectionId | undefined);
+  const inSettings = activeSection?.id === "settings";
+
+  /*
+   * The page's own place, for its header (`PageHeader`): the pages beside it
+   * as tabs, and the one above a record as the way back. Settings has a list
+   * of its own instead of tabs; on a phone its overview is that list.
+   */
+  const parent = trail?.ancestors.filter((a) => a.href).at(-1);
+  const pageChrome = useMemo<PageChromeValue>(() => {
+    const pages = activeSection?.items ?? [];
+    const onTab = pages.some((i) => i.href === pathname);
+    return {
+      linkComponent: Link,
+      back: parent?.href && !onTab ? { href: parent.href, label: parent.label } : undefined,
+      tabs:
+        onTab && pages.length > 1 && !inSettings
+          ? {
+              label: `${activeSection!.label} pages`,
+              menu: activeSection!.id !== "companies",
+              items: pages.filter((i) => !i.unbuilt).map((i) => ({ href: i.href, label: i.label, current: i.href === activeHref, later: i.later && i.href !== activeHref })),
+            }
+          : undefined,
+    };
+  }, [activeSection, activeHref, inSettings, parent?.href, parent?.label, pathname]);
 
   /* One account menu, opened from the avatar on wider screens and from
      the dock's Menu sheet on a phone. */
@@ -354,161 +354,9 @@ export function OrgShell({
         Skip to content
       </a>
 
-      {/* Below lg: the phone's own header (design/mobile/PLAN.md §3.1). */}
-      <PhoneHeader
-        trail={trail}
-        mainRef={mainRef}
-        pathname={pathname}
-        onSearch={() => setJumpOpen(true)}
-        workspace={
-          <WorkspaceSwitcher org={org} orgName={chrome.orgName} planLabel={chrome.planLabel} role={access.role} compact={false} hideOnPhone={false} />
-        }
-        bell={
-          <NotificationBell
-            org={org}
-            counts={counts.unread}
-            needsYou={needsYou}
-            exchange={chrome.exchange}
-            canAdmin={access.admin && !access.demo}
-            onChanged={refreshCounts}
-          />
-        }
-      />
-
-      <TopBar
-        className="max-lg:hidden print:hidden"
-        side={side}
-        start={
-          /*
-           * The workspace, not the product.
-           *
-           * This used to read "Huntloop" beside the mark, which is the one
-           * thing a signed-in user already knows and never needs the
-           * top bar to tell them. What they do need, especially anyone in
-           * more than one workspace, is which workspace they are looking
-           * at and what it is paying for, so the header states both and
-           * doubles as the switcher. In every state it shows in full: with
-           * the panel hidden it used to be the mark alone squeezed into the
-           * rail's width, which cut it and the project off (owner, 19 Dec
-           * 2026).
-           */
-          <div className="flex min-w-0 items-center gap-0.5">
-            <WorkspaceSwitcher
-              org={org}
-              orgName={chrome.orgName}
-              planLabel={chrome.planLabel}
-              role={access.role}
-              /* The full name in every state: with the panel hidden the bar's
-                 left block grows to fit it (TopBar's SIDE). */
-              compact={false}
-              hideOnPhone={Boolean(trail && trail.ancestors.length > 0)}
-            />
-            {projects && projects.list.length > 0 && (
-              <ProjectSwitcher
-                org={org}
-                projects={projects.list}
-                currentId={projects.currentId}
-                live={projects.live}
-                hideOnPhone
-              />
-            )}
-          </div>
-        }
-        /*
-          Opens the jump-to palette the Sidebar builds and binds ⌘K for.
-          This was once `() => {}`, a search field for a shortcut nothing
-          bound (audit UX-02).
-        */
-        location={
-          trail && (
-            <Breadcrumbs
-              section={trail.section?.label}
-              ancestors={trail.ancestors}
-              current={trail.current.label}
-              pageKey={pathname}
-              linkComponent={Link}
-            />
-          )
-        }
-        command={
-          <TopBarSearch onClick={() => setJumpOpen(true)} />
-        }
-        end={
-          <>
-            {/* The icon strip (PLAN.md §5.10): Create, the bell, More. Then
-                the account menu, which is a person, not a tool. Feedback and
-                Help moved into More. */}
-            <UsageChip org={org} quota={chrome.quota} planLabel={chrome.planLabel} />
-            {/* Below `sm` the bar is ☰, the workspace, search, the bell and
-                More: the assistant, Create and the account menu open from
-                More instead (`phoneExtras`), so nothing is squeezed. */}
-            {!onAssistantPage && (
-              <button
-                type="button"
-                onClick={() => toggleAsk()}
-                aria-pressed={askOpen}
-                aria-keyshortcuts="Meta+J Control+J"
-                title="AI Assistant (⌘J)"
-                className={[
-                  /* Solid Huntloop blue, white words, and the star turning
-                     through light colours, the dock key's hl-ai-flow (owner,
-                     9 Dec 2026: "make the ai assistant color blue, the ai logo
-                     with gradient animating"). Open, it sits a step deeper. */
-                  "hl-focusable mr-1 inline-flex h-9 max-sm:hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-3 text-ui font-semibold text-(--hl-btn-primary-ink) transition-[background-color,box-shadow] duration-(--hl-duration-fast)",
-                  "[--hl-dock-ai-1:#ffffff] [--hl-dock-ai-2:#c4d5ff] [--hl-dock-ai-3:#ffc9ec]",
-                  askOpen ? "bg-(--hl-btn-primary-active)" : "bg-(--hl-btn-primary) hover:bg-(--hl-btn-primary-hover)",
-                ].join(" ")}
-              >
-                <AssistantIcon aria-hidden className="hl-ai-flow size-4" strokeWidth={2} />
-                <span className="max-sm:sr-only">AI Assistant</span>
-              </button>
-            )}
-            {/* The bell is always last (owner, 9 Dec 2026: "the notification be
-                the rightmost"). From lg the avatar and help live in the rail
-                (AccountMenu place="rail"); below it, More and the avatar
-                stay here, before the bell. */}
-            <div className="flex items-center gap-0.5">
-              <div className="contents max-sm:hidden">
-                <CreateMenu org={org} access={access} section={trail?.section?.id} exchange={chrome.exchange} />
-              </div>
-              <div className="contents lg:hidden">
-              <MoreMenu
-                help={help.items}
-                phone={{
-                  header: account.header,
-                  account: account.items,
-                  lead: [
-                    ...(onAssistantPage
-                      ? []
-                      : [{ label: "AI Assistant", icon: AssistantIcon, onSelect: () => toggleAsk(true) }]),
-                    ...(createVerbs(org, access, trail?.section?.id, chrome.exchange).length
-                      ? [{ label: "Create…", icon: Plus, onSelect: () => setJumpOpen(true) }]
-                      : []),
-                  ],
-                }}
-              />
-              </div>
-              <div className="contents max-sm:hidden lg:hidden">
-                <AccountMenu {...accountProps} />
-              </div>
-              <NotificationBell
-                org={org}
-                counts={counts.unread}
-                needsYou={needsYou}
-                exchange={chrome.exchange}
-                canAdmin={access.admin && !access.demo}
-                onChanged={refreshCounts}
-              />
-            </div>
-            <NotificationAnnouncer action={counts.unread?.action ?? null} />
-            {help.dialog}
-          </>
-        }
-      />
-
       <div className="relative flex min-h-0 flex-1 print:block">
         {/*
-          Below lg the sidebar is not shown at all: the dock and its Menu
+          Below lg the sidebar is not shown at all: the tab bar and its More
           sheet are the navigation (design/mobile/PLAN.md §3.2). It stays
           mounted, hidden, because it hosts the command bar and binds ⌘K;
           `invisible` takes its links out of the tab order and the
@@ -516,7 +364,6 @@ export function OrgShell({
           visible again in the top layer.
         */}
         <div className="max-lg:invisible max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:-translate-x-full lg:shrink-0 print:hidden">
-
           <Sidebar
             sections={sections}
             footerSections={footerSections}
@@ -526,49 +373,83 @@ export function OrgShell({
              PERF-01). */
             linkComponent={Link}
             activeHref={activeHref}
-            panelOpen={!collapsed}
-            railSelects={false}
+            open={!collapsed}
+            onHide={togglePanel}
             jumpTo={jumpTo}
-            className="h-full"
-            onPinPanel={collapsed ? togglePanel : undefined}
-            panelFooter={
-              /* Omitted, not zeroed, when the plan is unlimited or unknown —
-               a meter with no maximum is a bar that can only be empty. */
-              chrome.quota && (
-                <SidebarQuota
-                  label={chrome.quota.label}
-                  used={chrome.quota.used}
-                  limit={chrome.quota.limit}
-                />
-              )
-            }
-            railFooter={
+            header={
               <>
-                {/* Day and night, under Settings (owner, 8 Dec). */}
-                <ThemeCycleButton />
-                {/* The panel toggle, back on the rail (owner, 19 Dec 2026).
-                    With the panel hidden, resting on a section still peeks
-                    it, with a pin to keep it open. */}
-                {sectionHasPanel(activeSection) && (
-                  <SidebarCollapseButton
-                    collapsed={collapsed}
-                    onToggle={togglePanel}
-                    className="max-lg:hidden"
-                  />
-                )}
-                {/* The account, at the rail's foot (owner, 9 Dec 2026). Its
-                    menu holds help. */}
-                <div className="contents max-lg:hidden">
-                  <AccountMenu {...accountProps} place="rail" extra={help.items} />
+                {/* The workspace, not the product: which one you are in is
+                    what a person in several needs to see, and it doubles as
+                    the switcher. */}
+                <div className="pr-10">
+                  <WorkspaceSwitcher org={org} orgName={chrome.orgName} planLabel={chrome.planLabel} role={access.role} />
                 </div>
+                {projects && projects.list.length > 1 && (
+                  <ProjectSwitcher org={org} projects={projects.list} currentId={projects.currentId} live={projects.live} />
+                )}
+                <SidebarSearch onClick={() => setJumpOpen(true)} />
               </>
+            }
+            footer={
+              <AccountMenu {...accountProps} extra={help.items} />
             }
           />
         </div>
 
-        {/* The slab (globals.css): from lg the content column is a raised,
-            rounded sheet on the stage, the reference's dashboard frame. */}
-        <div className="hl-slab relative flex min-h-0 min-w-0 flex-1 flex-col print:block lg:mx-2 lg:my-2 lg:overflow-hidden">
+        <div className="hl-slab relative flex min-h-0 min-w-0 flex-1 print:block [--hl-tools-w:0px] max-lg:[--hl-tools-w:104px] lg:[--hl-tools-w:142px] print:[--hl-tools-w:0px]">
+          {/* The way back to a hidden sidebar, where it was. */}
+          {collapsed && (
+            <button
+              type="button"
+              onClick={togglePanel}
+              aria-label="Show sidebar"
+              title="Show sidebar"
+              className="hl-glass hl-focusable absolute bottom-5 left-5 z-(--hl-z-sticky) flex size-11 items-center justify-center rounded-full text-fg-secondary hover:text-fg max-lg:hidden print:hidden"
+            >
+              <PanelLeft aria-hidden className="size-5" strokeWidth={1.8} />
+            </button>
+          )}
+
+          {/* The tools, floating over the page: make something, ask, and what
+              happened. The bell is always last (owner, 9 Dec 2026). */}
+          <div className="hl-glass absolute top-6 right-7 z-(--hl-z-sticky) flex items-center rounded-full p-1 max-lg:hidden print:hidden">
+            <CreateMenu org={org} access={access} section={trail?.section?.id} exchange={chrome.exchange} />
+            {!onAssistantPage && <AssistantButton open={askOpen} onClick={() => toggleAsk()} />}
+            <NotificationBell
+              org={org}
+              counts={counts.unread}
+              needsYou={needsYou}
+              exchange={chrome.exchange}
+              canAdmin={access.admin && !access.demo}
+              onChanged={refreshCounts}
+            />
+          </div>
+          <NotificationAnnouncer action={counts.unread?.action ?? null} />
+          {help.dialog}
+          <PhoneHeader
+            trail={trail}
+            mainRef={mainRef}
+            pathname={pathname}
+            onAsk={onAssistantPage ? undefined : () => toggleAsk(true)}
+            bell={
+              <NotificationBell
+                org={org}
+                counts={counts.unread}
+                needsYou={needsYou}
+                exchange={chrome.exchange}
+                canAdmin={access.admin && !access.demo}
+                onChanged={refreshCounts}
+              />
+            }
+          />
+
+          {inSettings && (
+            <div className="hl-deck-scroll w-[292px] shrink-0 overflow-y-auto overscroll-contain pt-7 pr-2 pb-7 pl-6 max-lg:hidden print:hidden">
+              <p className="c-t1 px-3 pb-3.5">Settings</p>
+              <SectionList section={activeSection} activeHref={activeHref} linkComponent={Link} />
+            </div>
+          )}
+
           {/*
           `tabIndex={-1}` is what makes the skip link actually skip. Without
           it, following `#main` moves the scroll position but leaves focus
@@ -581,13 +462,12 @@ export function OrgShell({
             tabIndex={-1}
             className={[
               "hl-deck-scroll @container relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain print:overflow-visible",
-              /* The last row scrolls clear of the dock (PLAN.md §3.4), and
-                 the first starts under the floating header's capsules. */
+              /* The last row scrolls clear of the tab bar (PLAN.md §3.4). */
               onAssistantPage ? "" : "max-lg:pb-(--hl-dock-space)",
-              "max-lg:pt-(--hl-phone-bar)",
+              "max-lg:pt-[env(safe-area-inset-top,0px)]",
             ].join(" ")}
           >
-            <DockActionProvider onChange={setPageAction}>
+            <PageChromeProvider value={pageChrome}>
               {/* Pull down at the top to refresh, on a touch screen (PLAN.md §4). */}
               <PullToRefresh
                 onRefresh={() =>
@@ -599,28 +479,31 @@ export function OrgShell({
               >
                 <PageCommandsProvider onChange={setPageCommands}>{children}</PageCommandsProvider>
               </PullToRefresh>
-            </DockActionProvider>
+            </PageChromeProvider>
           </main>
-          {/* In the content column, so it can never sit over the sidebar, the
-              bar or the assistant panel. Not on the assistant page itself,
-              and never on a phone: no pixel art below lg (PLAN.md §6). */}
-          {!onAssistantPage && desktop && <Companion org={org} onAsk={() => toggleAsk(true)} />}
 
-          {/* The phone's floating dock. Not on the assistant's own page,
-              which is a full-screen conversation with its composer at the
-              bottom (PLAN.md §5.9). */}
+          {/* The phone's tab bar. Not on the assistant's own page, which is a
+              full-screen conversation with its composer at the bottom
+              (PLAN.md §5.9). */}
           {!onAssistantPage && (
             <PhoneDock
               org={org}
               sections={sections}
               footerSections={footerSections}
               activeHref={activeHref}
-              section={trail?.section?.id ?? (trail ? "home" : undefined)}
+              section={activeSection?.id}
               needsYou={needsYou}
               scroller={mainRef}
               pathname={pathname}
-              pageAction={pageAction}
               verbs={createVerbs(org, access, trail?.section?.id, chrome.exchange)}
+              workspace={
+                <>
+                  <WorkspaceSwitcher org={org} orgName={chrome.orgName} planLabel={chrome.planLabel} role={access.role} />
+                  {projects && projects.list.length > 1 && (
+                    <ProjectSwitcher org={org} projects={projects.list} currentId={projects.currentId} live={projects.live} />
+                  )}
+                </>
+              }
               account={{ header: account.header, items: account.items }}
               moreItems={phoneMore}
               onSearch={() => setJumpOpen(true)}
@@ -650,5 +533,25 @@ export function OrgShell({
         <AssistantPanel org={org} open={askOpen && !onAssistantPage} onClose={() => toggleAsk(false)} />
       </div>
     </div>
+  );
+}
+
+/** Opens the assistant from the tools. ⌘J does the same from anywhere. */
+function AssistantButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+  const status = useLoopStatus();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={status.busy ? `AI Assistant. ${status.text}` : "AI Assistant"}
+      aria-pressed={open}
+      aria-keyshortcuts="Meta+J Control+J"
+      title="AI Assistant (⌘J)"
+      className="hl-focusable hl-press relative flex size-11 items-center justify-center rounded-full text-fg hover:bg-toolbar-hover aria-pressed:bg-brand-surface aria-pressed:text-brand-text"
+    >
+      <Sparkles aria-hidden className="size-[21px]" strokeWidth={1.9} />
+      {/* Work you started is running: the same thing Loop shows inside. */}
+      {status.busy && <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-brand-vivid motion-safe:animate-pulse" />}
+    </button>
   );
 }

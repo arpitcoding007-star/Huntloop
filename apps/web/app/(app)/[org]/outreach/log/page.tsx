@@ -33,7 +33,7 @@ export default async function OutreachLogPage({
   const replyRate = data.total > 0 ? Math.round((data.counts.replied / data.total) * 100) : null;
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title="Outreach log"
         description={<>Every reach-out on every channel, newest first. Emails are recorded as they send; log

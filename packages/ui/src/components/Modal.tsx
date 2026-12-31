@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { X } from "lucide-react";
 import { cn } from "../utils/cn";
-import { IconButton } from "./IconButton";
 
 export type ModalSize = "sm" | "md" | "lg";
 
@@ -16,6 +14,10 @@ export interface ModalProps {
   children?: ReactNode;
   /** The action row. Primary action last, as everywhere else in the system. */
   footer?: ReactNode;
+  /** The sheet's main action, at the right of its title: "Start", "Save". */
+  action?: ReactNode;
+  /** The way out, at the left of the title. */
+  closeLabel?: string;
   size?: ModalSize;
   /**
    * Suppresses backdrop-click and Escape dismissal.
@@ -35,9 +37,9 @@ export interface ModalProps {
 }
 
 const SIZES: Record<ModalSize, string> = {
-  sm: "max-w-[400px]",
-  md: "max-w-[520px]",
-  lg: "max-w-[720px]",
+  sm: "max-w-[480px]",
+  md: "max-w-[620px]",
+  lg: "max-w-[760px]",
 };
 
 /**
@@ -64,6 +66,8 @@ export function Modal({
   description,
   children,
   footer,
+  action,
+  closeLabel = "Cancel",
   size = "md",
   dismissible = true,
   placement = "center",
@@ -158,7 +162,7 @@ export function Modal({
       <div
         ref={panel}
         className={cn(
-          "flex max-h-full w-full flex-col overflow-hidden rounded-xl bg-panel shadow-modal",
+          "flex max-h-full w-full flex-col overflow-hidden rounded-xl bg-(--hl-sheet) shadow-modal supports-[corner-shape:squircle]:rounded-[38px] supports-[corner-shape:squircle]:[corner-shape:squircle]",
           // Entrance. `open:` rather than a mount transition, because the
           // element is in the DOM the whole time.
           "hl-enter-modal",
@@ -170,37 +174,76 @@ export function Modal({
             : "max-sm:max-h-[92dvh] max-sm:max-w-none max-sm:rounded-none max-sm:rounded-t-sheet max-sm:pb-(--hl-safe-bottom)",
         )}
       >
-        <header className="flex items-start justify-between gap-4 px-6 pt-6 pb-2">
-          <div className="min-w-0">
-            <h2
-              id={titleId}
-              className="font-display text-subhead font-bold tracking-heading text-fg"
-            >
-              {title}
-            </h2>
-            {description && (
-              <p id={descId} className="mt-1 text-ui text-fg-muted">
-                {description}
-              </p>
+        {/* The title in the middle, the way out on the left, the action on
+            the right: one line, always in reach however long the sheet. */}
+        <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 pt-3 pb-2">
+          <span className="justify-self-start">
+            {dismissible && (
+              <button type="button" onClick={onClose} className="hl-focusable hl-press min-h-11 rounded-button px-2.5 text-ui font-semibold text-brand-text hover:bg-hover">
+                {closeLabel}
+              </button>
             )}
-          </div>
-          {dismissible && (
-            /* The shared icon button (DEBT-102): 44px on a phone (UX-104). */
-            <IconButton icon={X} label="Close" onClick={onClose} className="-mt-1 -mr-1 shrink-0" />
-          )}
+          </span>
+          <h2 id={titleId} className="c-hd text-fg">
+            {title}
+          </h2>
+          <span className="justify-self-end">{action}</span>
         </header>
-
-        {children && (
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 text-ui leading-prose text-fg-secondary">
-            {children}
-          </div>
+        {description && (
+          <p id={descId} className="px-6 pb-2 text-ui text-fg-muted">
+            {description}
+          </p>
         )}
+
+        {children && <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-6 pt-1.5 pb-7 text-body text-fg">{children}</div>}
 
         {footer && (
           <footer className="flex items-center justify-end gap-2.5 px-6 pt-3 pb-6">
             {footer}
           </footer>
         )}
+      </div>
+    </dialog>
+  );
+}
+
+/**
+ * A question with two answers, over everything: "Send this message?". Glass,
+ * narrow, centred; the action on the right, and Cancel is always there.
+ */
+export function Alert({ open, onClose, title, children, actions }: { open: boolean; onClose: () => void; title: string; children?: ReactNode; actions: ReactNode }) {
+  const id = useId();
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
+    const onCancel = (e: Event) => {
+      e.preventDefault();
+      onClose();
+    };
+    el.addEventListener("cancel", onCancel);
+    return () => el.removeEventListener("cancel", onCancel);
+  }, [open, onClose]);
+  return (
+    <dialog
+      ref={ref}
+      role="alertdialog"
+      aria-labelledby={`${id}-t`}
+      aria-describedby={children ? `${id}-d` : undefined}
+      className="visible m-0 h-full max-h-none w-full max-w-none items-center justify-center bg-transparent p-6 backdrop:bg-overlay open:flex"
+    >
+      <div className="hl-glass hl-enter-pop relative w-full max-w-[340px] rounded-[26px] px-5 pt-6 pb-[18px] text-center text-fg supports-[corner-shape:squircle]:rounded-[34px] supports-[corner-shape:squircle]:[corner-shape:squircle]">
+        <h2 id={`${id}-t`} className="c-hd mb-1.5">
+          {title}
+        </h2>
+        {children && (
+          <p id={`${id}-d`} className="c-sm">
+            {children}
+          </p>
+        )}
+        <div className="mt-5 flex gap-2.5 [&>*]:flex-1">{actions}</div>
       </div>
     </dialog>
   );

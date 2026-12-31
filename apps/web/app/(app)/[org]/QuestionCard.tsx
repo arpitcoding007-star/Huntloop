@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { Button, FormMessage, Textarea } from "@huntloop/ui";
-import { HelpCircle } from "lucide-react";
 import { questionByKey } from "../../../lib/questions/catalog";
 import { answerQuestionAction, declineQuestionAction } from "./questions-actions";
 
@@ -36,34 +35,33 @@ export function QuestionCard({ org, questionKey }: { org: string; questionKey: s
 
   const ways = (
     <>
-      <Button size="sm" variant="ghost" disabled={pending} onClick={() => decline("later")}>
+      <Button variant="ghost" disabled={pending} onClick={() => decline("later")}>
         Not now
       </Button>
-      <Button size="sm" variant="ghost" disabled={pending} onClick={() => decline("never")}>
+      <Button variant="ghost" disabled={pending} onClick={() => decline("never")}>
         Don&rsquo;t ask again
       </Button>
     </>
   );
   const id = `question-${q.key.replace(/\./g, "-")}`;
   return (
-    <section aria-labelledby={id} className="mb-section rounded-lg border border-brand-border bg-surface p-card shadow-card">
-      <h2 id={id} className="flex items-center gap-1.5 text-ui font-semibold text-fg">
-        <HelpCircle aria-hidden className="size-4 text-brand-text" strokeWidth={1.75} />
-        {q.ask}
+    <section aria-labelledby={id} className="c-card">
+      <h2 id={id} className="c-t3 flex items-center gap-2.5">
+                {q.ask}
       </h2>
-      <p className="mt-0.5 text-caption text-fg-muted">{q.why}</p>
+      <p className="c-body c-sec mt-1">{q.why}</p>
 
       {q.input.kind === "choice" ? (
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
+        <div className="mt-4 flex flex-wrap gap-2">
           {q.input.choices.map((c) => (
-            <Button key={c.value} size="sm" variant="secondary" disabled={pending} onClick={() => submit(c.value)}>
+            <Button key={c.value} variant="secondary" disabled={pending} onClick={() => submit(c.value)}>
               {c.label}
             </Button>
           ))}
         </div>
       ) : (
         <form
-          className="mt-2.5"
+          className="mt-4"
           onSubmit={(e) => {
             e.preventDefault();
             submit(answer);
@@ -81,7 +79,7 @@ export function QuestionCard({ org, questionKey }: { org: string; questionKey: s
           {/* The answer and the two ways out share a line: three rows of
               buttons made a question look like more work than it is. */}
           <div className="mt-3 flex flex-wrap items-center gap-1">
-            <Button type="submit" size="sm" variant="primary" disabled={pending || !answer.trim()}>
+            <Button type="submit" variant="primary" disabled={pending || !answer.trim()}>
               {pending ? "Saving…" : "Save"}
             </Button>
             {ways}

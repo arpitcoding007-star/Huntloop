@@ -106,20 +106,20 @@
   /* 30 / 36 / 700 — in-app page titles. Was 40: a marketing size on a work
      screen, where the title is read once and the page under it all day. */
   --hl-text-display: 2.125rem;
-  --hl-text-title: 1.875rem;     /* 28 / 32 / 600 — focused-flow titles */
+  --hl-text-title: 1.75rem;     /* 28 / 32 / 600 — focused-flow titles */
   --hl-text-title-sm: 1.5rem;   /* 24 / 32 / 600 — a marketing section's heading */
-  --hl-text-h1: 1.5rem;       /* 22 / 28 / 600 */
-  --hl-text-h2: 1.25rem;       /* 18 / 24 / 600 */
+  --hl-text-h1: 1.375rem;       /* 22 / 28 / 600 */
+  --hl-text-h2: 1.375rem;       /* 18 / 24 / 600 */
   --hl-text-lead: 1.0625rem;    /* 17 — a page's one introductory line */
   --hl-text-body: 1.0625rem;         /* 16 / 23 / 400 — reading text, fields */
-  --hl-text-body-sm: 0.9375rem; /* 15 / 21 / 400 — the workhorse */
-  --hl-text-caption: 0.84375rem; /* 13.5 / 20 / 400 */
+  --hl-text-body-sm: 1rem; /* 15 / 21 / 400 — the workhorse */
+  --hl-text-caption: 0.875rem; /* 13.5 / 20 / 400 */
   /* 13 — the floor. Badges, counts, kbd chips. Nothing smaller is text.
      The whole ladder moved up about two pixels on 31 Dec 2026: reviewers
      found the product hard to read. Outfit draws small letters inside its
      box, so its 13px read like another face's 12. */
   --hl-text-micro: 0.8125rem;
-  --hl-text-label: 0.84375rem;  /* 13.5 / 20 / 500 sentence case: the label */
+  --hl-text-label: 0.875rem;  /* 13.5 / 20 / 500 sentence case: the label */
   --hl-text-metric: 2.125rem;       /* 32 / 36 / 600 tabular */
   --hl-text-metric-sm: 1.25rem; /* 20 / 24 / 600 tabular */
 
@@ -192,6 +192,7 @@
   --hl-radius-lg: 22px;  /* cards, and the shell's sheets: rail, panel, assistant, top bar */
   --hl-radius-xl: 28px;  /* modals, drawers */
   --hl-radius-2xl: 32px; /* full-bleed marketing figures — same as xl */
+  --hl-radius-float: 24px; /* the sidebar and the assistant: glass panels */
   --hl-radius-sheet: 28px; /* a bottom sheet's top corners */
   --hl-radius-full: 9999px;
   /* Buttons, inputs, chips, menu items and icon tiles. One token, so the
@@ -207,9 +208,9 @@
   /* ── Density ─────────────────────────────────────────────────────────── */
   --hl-row-height: 56px;
   --hl-nav-height: 40px;
-  --hl-control-height: 40px;
-  --hl-control-height-sm: 34px;
-  --hl-control-height-lg: 48px;
+  --hl-control-height: 44px;
+  --hl-control-height-sm: 36px;
+  --hl-control-height-lg: 52px;
   /* The box of a checkbox. 20px with the 6px radius above is the owner's
      reference; the tick and the dash are drawn from the same size. */
   --hl-check-size: 22px;
@@ -220,14 +221,21 @@
   --hl-check-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
 
   /* ── Shell ───────────────────────────────────────────────────────────────
-     The app's chrome. The top bar is 48: 32px controls with 8 above and
-     below. It was 64, which spent 16px of every first screen, an eighth of
-     the bar on an 812px phone, on padding. The sidebar's two columns are
-     named so the top bar's left block can be exactly their width and the
-     search field starts where the page does (design/navigation/PLAN.md). */
-  --hl-topbar-h: 52px;
-  --hl-sidebar-rail: 68px;
+     One floating sidebar, and the tools floating at the page's top right
+     (design/calm/PLAN.md). `--hl-tools-w` is the room the tools take, set by
+     the shell, so a page's title never runs under them. */
   --hl-sidebar-panel: 264px;
+
+  /* ── Tiles ───────────────────────────────────────────────────────────────
+     The coloured squares that name a group in Settings. White glyphs on
+     every one (4.6:1 or more); the same in both themes. Never a state. */
+  --hl-tile-1: #1f58f0;
+  --hl-tile-2: #0f7488;
+  --hl-tile-3: #c0202a;
+  --hl-tile-4: #17752f;
+  --hl-tile-5: #7a3fd1;
+  --hl-tile-6: #a65200;
+  --hl-tile-7: #5f5f65;
 
   /* ── Radius by role ────────────────────────────────────────────────────
      Two roles between the steps above that the product draws again and
@@ -275,7 +283,7 @@
   /* Word in the -text leaf, dot in the fill — the reference's chips: Hot
      reads #AE1B22 beside a #C22F36 dot, Watch #0E57B1 beside #1A63BD. */
   --hl-priority-hot: var(--hl-danger-text);
-  --hl-priority-hot-dot: var(--hl-danger);
+  --hl-priority-hot-dot: var(--hl-dot-hot);
   --hl-priority-hot-surface: var(--hl-danger-surface);
   --hl-priority-hot-border: var(--hl-danger-border);
 
@@ -284,13 +292,13 @@
   --hl-priority-warm: var(--hl-warning-text);
   --hl-priority-warm-surface: var(--hl-warning-surface);
   --hl-priority-warm-border: var(--hl-warning-border);
-  --hl-priority-warm-dot: var(--hl-warning);
+  --hl-priority-warm-dot: var(--hl-dot-warm);
 
   /* Teal, not the info blue (owner, 8 Dec 2026): blue means "you can press
      this", so a status must not wear it. The colour-vision themes point it
      back at their own info value. */
   --hl-priority-watch: var(--hl-watch-text);
-  --hl-priority-watch-dot: var(--hl-watch);
+  --hl-priority-watch-dot: var(--hl-dot-watch);
   --hl-priority-watch-surface: var(--hl-watch-surface);
   --hl-priority-watch-border: var(--hl-watch-border);
 
@@ -368,8 +376,9 @@
 
 @media (width >= 64rem) {
   :root {
-    --hl-gutter: 1.5rem;
+    --hl-gutter: 2.25rem;
     --hl-page-top: 1.75rem;
+    --hl-page-bottom: 4.5rem;
     /* 24 inside cards and table rows on a desktop: at 16 the content sat
        tight against every edge (owner, 19 Dec 2026). */
     --hl-inset-card: 1.5rem;
@@ -384,10 +393,7 @@
 
    `.hl-band` is anything outside a page that must line up with its edge,
    the demo-data note and the setup card above it.
-
-   And back up when the column is wide (the side panel hidden, no
-   assistant): the page has the room, so the work gets a wider margin
-   instead of running to the column's edges (owner, 19 Dec 2026). */
+ */
 @container (width < 40rem) {
   .hl-page,
   .hl-band {
@@ -407,21 +413,6 @@
     --hl-page-top: 1.25rem;
   }
 }
-@container (76rem <= width < 100rem) {
-  .hl-page,
-  .hl-band {
-    --hl-gutter: 3rem;
-    --hl-page-top: 2rem;
-  }
-}
-@container (width >= 100rem) {
-  .hl-page,
-  .hl-band {
-    --hl-gutter: 4.5rem;
-    --hl-page-top: 2.5rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   :root {
     --hl-duration-fast: 0ms;
@@ -515,8 +506,8 @@
      Muted #9A9EA6: 6.9 on canvas · 6.3 on a card · 5.3 on surface-active.
      Faint is decoration only (icons, chevrons) — 3.5 on a card. */
   --hl-text: #f5f5f7;
-  --hl-text-secondary: #d1d1d6;
-  --hl-text-muted: #b0b0b6;
+  --hl-text-secondary: #a6a6ac;
+  --hl-text-muted: #a6a6ac;
   /* Words, so 4.5:1 on a card (was #6e6e6e, 3.0:1: AUDIT.md A4). Rules,
      ornaments and dots that only decorate take `--hl-text-decor`. */
   --hl-text-faint: #98989e;
@@ -533,7 +524,7 @@
   --hl-brand-ink: #ffffff;
   --hl-brand-surface: rgba(80, 130, 255, 0.18);
   --hl-brand-border: rgba(110, 155, 255, 0.38);
-  --hl-brand-text: #8fb1ff;
+  --hl-brand-text: #86abff;
   /* The glow a lit control throws on a dark ground. Dark only: on light the
      reference lifts with shadow, not light. */
   --hl-brand-glow: none;
@@ -573,16 +564,16 @@
   --hl-btn-primary-hover: color-mix(in srgb, #2a62f4 90%, #ffffff);
   --hl-btn-primary-active: color-mix(in srgb, #2a62f4 82%, #000000);
   --hl-btn-primary-ink: #ffffff;
-  --hl-btn-tint: rgb(118 118 128 / 0.28);
-  --hl-btn-tint-hover: rgb(118 118 128 / 0.38);
+  --hl-btn-tint: rgb(118 118 128 / 0.26);
+  --hl-btn-tint-hover: rgb(118 118 128 / 0.4);
   --hl-btn-tint-active: rgb(118 118 128 / 0.48);
-  --hl-btn-tint-ink: #8fb1ff;
-  --hl-btn-neutral: rgb(118 118 128 / 0.28);
-  --hl-btn-neutral-hover: rgb(118 118 128 / 0.38);
+  --hl-btn-tint-ink: #86abff;
+  --hl-btn-neutral: rgb(118 118 128 / 0.26);
+  --hl-btn-neutral-hover: rgb(118 118 128 / 0.4);
   --hl-btn-neutral-active: rgb(118 118 128 / 0.48);
   --hl-btn-quiet-hover: rgb(118 118 128 / 0.24);
   --hl-btn-quiet-active: rgb(118 118 128 / 0.36);
-  --hl-btn-danger: rgb(118 118 128 / 0.28);
+  --hl-btn-danger: rgb(118 118 128 / 0.26);
   --hl-btn-danger-hover: color-mix(in srgb, var(--hl-danger) 24%, transparent);
   --hl-btn-danger-active: color-mix(in srgb, var(--hl-danger) 32%, transparent);
   --hl-btn-off: rgb(118 118 128 / 0.18);
@@ -644,15 +635,12 @@
   --hl-chart-6: #7c7c80;
   --hl-chart-before: #8e8e93;
 
-  /* ── Elevation ────────────────────────────────────────────────────────
-     Value does the lifting in Dark, and a one-pixel top highlight stands in
-     for the light the reference's cards catch on their upper edge. Drop
-     shadows are kept for things that float free of the layout. */
-  --hl-shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 18px 50px -12px rgba(0, 0, 0, 0.8);
-  --hl-shadow-modal: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 28px 70px -12px rgba(0, 0, 0, 0.85);
-  --hl-shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.3);
+  /* ── Elevation: the same 8% as Light, with no wide blur (see there). */
+  --hl-shadow-popover: 0 1px 2px rgb(0 0 0 / 0.08);
+  --hl-shadow-modal: 0 1px 2px rgb(0 0 0 / 0.08);
+  --hl-shadow-raised: 0 1px 2px rgb(0 0 0 / 0.08);
   /* A top highlight does in dark what the shadow does in light. */
-  --hl-shadow-card: none;
+  --hl-shadow-card: 0 1px 2px rgb(0 0 0 / 0.08);
   /* A track or well is pressed in, not lifted. */
   --hl-shadow-inset: none;
   --hl-violet-surface: rgba(167, 139, 250, 0.13);
@@ -668,30 +656,45 @@
   --hl-sidebar-raised: #2c2c2e;
   --hl-toolbar: #1c1c1e;
   --hl-toolbar-well: rgb(118 118 128 / 0.26);
-  --hl-nav-hover: rgb(118 118 128 / 0.22);
+  --hl-nav-hover: rgb(118 118 128 / 0.26);
   --hl-toolbar-hover: rgb(118 118 128 / 0.26);
   /* `--hl-hover` is the one hover for anything clickable that is not a nav
      row — buttons, menu items, table rows, close controls. Declared per
      theme (not as a :root alias) so an inverted band resolves its own. */
-  --hl-hover: rgb(118 118 128 / 0.22);
+  --hl-hover: rgb(118 118 128 / 0.26);
   --hl-nav-active: rgb(118 118 128 / 0.4);
   --hl-nav-active-ring: none;
 
   /* #9A9EA6 is --hl-text-muted. */
   --hl-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239E9E9E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
+  /* ── Dots ────────────────────────────────────────────────────────────
+     The brightest a state gets, and only ever as an 8px dot or a bar beside
+     its word, which carries the meaning. */
+  --hl-dot-hot: #ff453a;
+  --hl-dot-warm: #ff9f0a;
+  --hl-dot-good: #30d158;
+  --hl-dot-watch: #40c8e0;
+  /* The period before, in a chart. */
+  --hl-chart-prev: rgb(142 142 147 / 0.4);
+  --hl-hair: rgb(255 255 255 / 0.1);
+  --hl-badge: #d70015;
+
   /* ── Glass ───────────────────────────────────────────────────────────
      The one material for things that float over the page: the sidebar, the
      tools, the tab bar, menus, alerts. Nothing in the page itself wears it. */
-  --hl-glass: rgb(34 34 37 / 0.74);
+  --hl-glass: rgb(36 36 38 / 0.72);
   --hl-glass-solid: #222225;
-  --hl-glass-edge: rgb(255 255 255 / 0.13);
-  --hl-glass-rim: rgb(0 0 0 / 0.3);
-  --hl-shadow-float: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 24px 60px -12px rgb(0 0 0 / 0.8);
+  --hl-glass-edge: rgb(255 255 255 / 0.12);
+  --hl-glass-rim: rgb(255 255 255 / 0.08);
+  --hl-nav-icon: #86abff;
+  --hl-shadow-float: 0 1px 2px rgb(0 0 0 / 0.08);
   /* The chosen segment, and a switch that is on. */
+  /* A sheet, and the cards on it. */
+  --hl-sheet: #1c1c1e;
   --hl-segment: #636366;
   --hl-switch-on: #248a3d;
-  --hl-switch-off: rgb(118 118 128 / 0.5);
+  --hl-switch-off: rgb(118 118 128 / 0.4);
 
   --hl-font-display: var(--hl-font-sans);
 }
@@ -737,7 +740,7 @@
   --hl-field-hover: #fafafb;
   /* The tinted box inside a card (see Dark's note), the ground's own value
      so it reads as a window onto the page. Only ever inside a card. */
-  --hl-well: #f3f3f6;
+  --hl-well: #f5f5f7;
 
   /* The public site's two grounds: the workspace's stage and slab (see
      Dark's note). */
@@ -753,9 +756,9 @@
 
   /* ── Text ────────────────────────────────────────────────────────────── */
   --hl-text: #1d1d1f;           /* headings, numerals, nav labels */
-  --hl-text-secondary: #424247; /* descriptions, stat labels */
+  --hl-text-secondary: #5f5f65; /* descriptions, stat labels */
   /* 6.3:1 on a card · 5.4:1 on the sunk step, the worst text case. */
-  --hl-text-muted: #5c5c62;
+  --hl-text-muted: #5f5f65;
   /* 3.8:1 on a card, so DECORATION ONLY: inactive nav icons, chevrons,
      dividers. Real text uses --hl-text-muted. */
   --hl-text-faint: #6c6c72;
@@ -774,7 +777,7 @@
        --hl-brand-text   #1D4FC0  words on the blue tint (4.95:1).
 
      A fill darkens under a hand, mixing in the ink. */
-  --hl-brand-vivid: #2f6bff;
+  --hl-brand-vivid: #1f58f0;
   --hl-brand: #1f58f0;
   --hl-brand-hover: color-mix(in srgb, #1f58f0 86%, #0a0b0c);
   --hl-brand-active: color-mix(in srgb, #1f58f0 76%, #0a0b0c);
@@ -787,7 +790,7 @@
      callouts (Recommended, the current step, the getting-started tile);
      the reference keeps full-strength lime to small marks — the count,
      the marker, the primary in Dark. Navy-olive words on it are 11:1. */
-  --hl-brand-surface: #e9eefe; /* blue tint: chips, callouts, selection */
+  --hl-brand-surface: rgba(31, 88, 240, 0.1); /* blue tint: chips, callouts, selection */
   --hl-brand-border: #c6d5fb;
   --hl-brand-text: #1b4fdc;
   --hl-brand-glow: none;
@@ -895,12 +898,12 @@
   --hl-chart-6: #9aa1a9;
   --hl-chart-before: #8e8e93;
 
-  /* ── Elevation — the reference's soft, wide, cool lift ───────────────
-     A raised control (the selected segment, a ghost button) is a white chip
-     with a tight shadow and a white top edge. A card is lifted by a wide
-     faint shadow and the same white edge; the border stays a hairline. */
-  --hl-shadow-raised: 0 1px 4px rgba(0, 0, 0, 0.14);
-  --hl-shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 28px -12px rgba(0, 0, 0, 0.1);
+  /* ── Elevation ───────────────────────────────────────────────────────
+     One strength everywhere: 8% black (owner, 31 Dec 2026). Only the reach
+     differs, by how far a thing floats. Dark uses the same 8% and no wide
+     blur: there, a step in tone does the lifting. */
+  --hl-shadow-raised: 0 1px 4px rgb(0 0 0 / 0.08);
+  --hl-shadow-card: 0 2px 12px rgb(0 0 0 / 0.08);
   /* A track or well is pressed in, not lifted. */
   --hl-shadow-inset: none;
 
@@ -911,8 +914,8 @@
   --hl-violet-text: #451aaf;
   --hl-tile-neutral: #ebebef;
   --hl-tile-neutral-text: #424247;
-  --hl-shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.05), 0 18px 50px -14px rgba(0, 0, 0, 0.26);
-  --hl-shadow-modal: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 28px 70px -16px rgba(0, 0, 0, 0.34);
+  --hl-shadow-popover: 0 8px 32px rgb(0 0 0 / 0.08);
+  --hl-shadow-modal: 0 8px 32px rgb(0 0 0 / 0.08);
 
   /* ── Sidebar — the reference's frosted column ────────────────────────
      A lighter column beside the page. The active row is a blue chip with
@@ -923,7 +926,7 @@
      so both halves of the shell answer a pointer the same way. */
   --hl-nav-hover: rgb(118 118 128 / 0.12);
   --hl-toolbar-hover: rgb(118 118 128 / 0.12);
-  --hl-hover: rgb(118 118 128 / 0.1);
+  --hl-hover: rgb(118 118 128 / 0.12);
   /* The top bar sits on the page ground in Light — the frame is drawn by
      its hairline, not a fill — and its search well is one grey step down. */
   --hl-toolbar: #fcfcfd;
@@ -941,18 +944,32 @@
      swapped in a serif; an inverted band (`data-theme="dark"` inside a
      light page) then alternated serif and sans for one heading tier on one
      scroll, which is why the display face is the sans everywhere. */
+  /* ── Dots ────────────────────────────────────────────────────────────
+     The brightest a state gets, and only ever as an 8px dot or a bar beside
+     its word, which carries the meaning. */
+  --hl-dot-hot: #ff3b30;
+  --hl-dot-warm: #ff9500;
+  --hl-dot-good: #34c759;
+  --hl-dot-watch: #1a9cb5;
+  /* The period before, in a chart. */
+  --hl-chart-prev: rgb(118 118 128 / 0.3);
+  --hl-hair: rgb(60 60 67 / 0.13);
+  --hl-badge: #d70015;
+
   /* ── Glass ───────────────────────────────────────────────────────────
      The one material for things that float over the page: the sidebar, the
      tools, the tab bar, menus, alerts. Nothing in the page itself wears it. */
-  --hl-glass: rgb(255 255 255 / 0.74);
+  --hl-glass: rgb(255 255 255 / 0.72);
   --hl-glass-solid: #fdfdfe;
   --hl-glass-edge: rgb(255 255 255 / 0.9);
-  --hl-glass-rim: rgb(0 0 0 / 0.07);
-  --hl-shadow-float: 0 2px 6px rgb(0 0 0 / 0.05), 0 18px 50px -14px rgb(0 0 0 / 0.2);
+  --hl-glass-rim: rgb(0 0 0 / 0.06);
+  --hl-nav-icon: #1b4fdc;
+  --hl-shadow-float: 0 4px 24px rgb(0 0 0 / 0.08);
   /* The chosen segment, and a switch that is on. */
+  --hl-sheet: #f5f5f7;
   --hl-segment: #ffffff;
   --hl-switch-on: #248a3d;
-  --hl-switch-off: rgb(118 118 128 / 0.32);
+  --hl-switch-off: rgb(118 118 128 / 0.2);
 
   --hl-font-display: var(--hl-font-sans);
 }
@@ -1013,7 +1030,7 @@ body {
 .hl-heading {
   font-family: var(--hl-font-display);
   font-size: var(--hl-text-display);
-  line-height: 1.2;
+  line-height: 1.12;
   font-weight: 700;
   letter-spacing: var(--hl-tracking-display);
   text-wrap: balance;
@@ -1047,7 +1064,7 @@ body {
     font-size: 1.875rem;
   }
   .hl-heading {
-    font-size: 1.875rem;
+    font-size: 2rem;
   }
   .hl-title {
     font-size: 1.375rem;
@@ -1063,7 +1080,7 @@ body {
     font-size: 1.875rem;
   }
   .hl-heading {
-    font-size: 1.875rem;
+    font-size: 2rem;
   }
   .hl-title {
     font-size: 1.375rem;
@@ -1467,6 +1484,9 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes hl-enter-side {
+  from { opacity: 0; transform: translateX(40px); }
+}
 @keyframes hl-badge-pop {
   0% { transform: scale(0.5); opacity: 0; }
   60% { transform: scale(1.12); opacity: 1; }
@@ -1628,10 +1648,7 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
    anchored to it, and the motion says where they went when dismissed.
    ========================================================================== */
 :root {
-  /* The bar's height, and the key's: a rounded square the bar's height (Dock.tsx).
-     Slim, so it takes little of the screen (owner, 8 Dec). Both, and the header capsules, take the md
-     curve with control-curved chips inside, never a full round (owner, 15 Dec). */
-  --hl-dock-h: 52px;
+  --hl-dock-h: 62px;
   --hl-dock-gap: 12px;
   /* The phone header: its capsules float in this band at the top, over the
      page, which starts beneath it (PhoneShell.tsx, OrgShell.tsx). */
@@ -1639,113 +1656,19 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   --hl-safe-bottom: env(safe-area-inset-bottom, 0px);
   --hl-dock-space: calc(var(--hl-dock-h) + var(--hl-dock-gap) + var(--hl-safe-bottom) + 16px);
   --hl-z-dock: 45;
-  --hl-dock-surface: color-mix(in srgb, var(--hl-panel) 82%, transparent);
-  /* The dock's count badge: one saturated blue in both
-     themes (the dark theme's brand-vivid is a pale tint, too weak under white). */
-  --hl-dock-key: #2f6bff;
 }
 
-/* Smoked glass: the phone dock's material, the same in both themes. The
-   desktop rail used it too until the owner asked (8 Dec) for the rail to
-   wear the panel's dark slab instead (dark in both themes). `hl-smoke`
-   paints the glass without a blur; `hl-smoke-float` is the same glass,
-   blurred, for things the page scrolls under (the phone header's capsules). */
-:root {
-  /* Near-black and nearly opaque, so the icons read on any page (owner,
-     8 Dec: the lighter glass let busy pages wash them out). */
-  --hl-smoke-glass: rgb(20 20 23 / 0.9);
-  --hl-smoke-edge: rgb(255 255 255 / 0.08);
-  /* The section in use: the signature blue on its icon, over a faint chip
-     that only gives the selection its shape (owner, 8 Dec). */
-  --hl-smoke-chip: rgb(255 255 255 / 0.08);
-  --hl-smoke-lit: var(--hl-dock-key);
-}
-/* In light mode the glass is light too, with dark icons (owner, 9 Dec 2026:
-   "make all in white for the light mode, dark elements in dark mode"). */
-[data-theme="light"] {
-  --hl-smoke-glass: rgb(255 255 255 / 0.9);
-  --hl-smoke-edge: rgb(15 23 42 / 0.09);
-  --hl-smoke-chip: rgb(15 23 42 / 0.06);
-}
-@utility hl-smoke {
-  background: var(--hl-smoke-glass);
-  box-shadow: inset 0 0 0 1px var(--hl-smoke-edge), var(--hl-shadow-modal);
-}
-
-/* The glass and its blur are on a layer behind the content, not on the
-   element: a backdrop-filter makes its element the containing block of every
-   `position: fixed` descendant, so a menu or sheet opened from a capsule
-   (the workspace switcher, the bell) was placed against the 44px capsule
-   instead of the screen, on top of it and cut off. */
-@utility hl-smoke-float {
-  position: relative;
-  isolation: isolate;
-  box-shadow: var(--hl-shadow-modal);
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: var(--hl-smoke-glass);
-    box-shadow: inset 0 0 0 1px var(--hl-smoke-edge);
-    -webkit-backdrop-filter: blur(20px) saturate(1.8);
-    backdrop-filter: blur(20px) saturate(1.8);
-    pointer-events: none;
-  }
-}
-
-/* The dock's material: smoked glass, the same in both themes (owner,
-   8 Dec), so the bar stands off any page, light or dark; the page shows
-   through, blurred. Light icons on it, the lit tab on a lighter capsule.
-   · `--hl-dock-glass`   the bar and the action key, translucent
-   · `--hl-dock-ink`     an unlit icon; `--hl-dock-ink-on` the lit one and the key's
-   · `--hl-dock-chip`    the lit tab's capsule
-   · `--hl-dock-edge`    the one hairline round both
-   · `--hl-dock-ai-1..3` the colours the assistant's star turns through */
-[data-hl-dock] {
-  --hl-dock-glass: var(--hl-smoke-glass);
-  --hl-dock-edge: var(--hl-smoke-edge);
-  --hl-dock-ink: #c9c9d1;
-  --hl-dock-ink-on: #ffffff;
-  --hl-dock-chip: var(--hl-smoke-chip);
-  --hl-dock-shadow: 0 14px 32px -10px rgb(15 23 42 / 0.45), 0 3px 8px -2px rgb(15 23 42 / 0.2);
-  --hl-dock-ai-1: #7aa7ff;
-  --hl-dock-ai-2: #b79cff;
-  --hl-dock-ai-3: #ff8fd0;
-}
-[data-theme="light"] [data-hl-dock] {
-  --hl-dock-ink: #4b4f5c;
-  --hl-dock-ink-on: #121317;
-  --hl-dock-shadow: 0 14px 32px -12px rgb(15 23 42 / 0.28), 0 3px 8px -2px rgb(15 23 42 / 0.12);
-}
-[data-theme="dark"] [data-hl-dock] {
-  --hl-dock-shadow: 0 14px 32px -8px rgb(0 0 0 / 0.65), 0 3px 8px -2px rgb(0 0 0 / 0.45);
-}
-
-/* The bar and the key: the glass, its edge, a brighter one along its top,
-   and the shadow beneath. */
-.hl-dock-glass {
-  background: var(--hl-dock-glass);
-  -webkit-backdrop-filter: blur(20px) saturate(1.8);
-  backdrop-filter: blur(20px) saturate(1.8);
-}
-.hl-dock-rim {
-  box-shadow: inset 0 0 0 1px var(--hl-dock-edge), var(--hl-dock-shadow);
-}
-
-/* The assistant's star on the dock's key: its two gradient stops turn
+/* The assistant's star: its two gradient stops turn
    through three colours, a third of a turn apart, so the sweep moves across
    the star. Still under reduced motion. */
 @keyframes hl-ai-flow {
-  0%, 100% { stop-color: var(--hl-dock-ai-1); }
-  33% { stop-color: var(--hl-dock-ai-2); }
-  66% { stop-color: var(--hl-dock-ai-3); }
+  0%, 100% { stop-color: var(--hl-ai-1, #7aa7ff); }
+  33% { stop-color: var(--hl-ai-2, #b79cff); }
+  66% { stop-color: var(--hl-ai-3, #ff8fd0); }
 }
 .hl-ai-flow {
-  --hl-ai-grad-from: var(--hl-dock-ai-1);
-  --hl-ai-grad-to: var(--hl-dock-ai-2);
+  --hl-ai-grad-from: var(--hl-ai-1, #7aa7ff);
+  --hl-ai-grad-to: var(--hl-ai-2, #b79cff);
 }
 @media (prefers-reduced-motion: no-preference) {
   .hl-ai-flow stop {
@@ -1760,16 +1683,9 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   from { transform: translateY(100%); }
   to { transform: none; }
 }
-@keyframes hl-dock-key {
-  0% { transform: scale(0.9); }
-  100% { transform: scale(1); }
-}
 @media (prefers-reduced-motion: no-preference) {
   .hl-sheet-rise {
     animation: hl-sheet-rise 420ms var(--hl-spring) backwards;
-  }
-  .hl-dock-key {
-    animation: hl-dock-key 420ms var(--hl-spring-bouncy) backwards;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1867,6 +1783,7 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
     background: var(--hl-glass-solid);
     box-shadow: inset 0 0 0 0.5px var(--hl-glass-edge), 0 0 0 0.5px var(--hl-glass-rim);
     pointer-events: none;
+    corner-shape: inherit;
   }
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
@@ -1892,13 +1809,13 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
   }
   .hl-app [data-slot="card"] {
     corner-shape: squircle;
-    border-radius: calc(var(--hl-radius-lg) * 1.35);
+    border-radius: 30px;
   }
 }
 
-/* A switch: a checkbox drawn as one. `role="switch"` stays the caller's. */
+/* A switch: any checkbox with `role="switch"`. */
 @layer base {
-  input[type="checkbox"].hl-switch {
+  input[type="checkbox"][role="switch"] {
     position: relative;
     display: inline-block;
     width: 52px;
@@ -1907,7 +1824,7 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
     border-radius: 9999px;
     background-color: var(--hl-switch-off);
   }
-  input[type="checkbox"].hl-switch::before {
+  input[type="checkbox"][role="switch"]::before {
     position: absolute;
     top: 2px;
     left: 2px;
@@ -1915,18 +1832,29 @@ html[data-hl-input="pointer"] .hl-focusable-row:focus-visible {
     height: 28px;
     border-radius: 9999px;
     background: #ffffff;
-    box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
     -webkit-mask: none;
     mask: none;
     opacity: 1;
+    clip-path: none;
     transform: none;
     transition: transform var(--hl-duration-spring) var(--hl-spring);
   }
-  input[type="checkbox"].hl-switch:checked,
-  input[type="checkbox"].hl-switch:hover:not(:disabled):checked {
+  input[type="checkbox"][role="switch"]:checked,
+  input[type="checkbox"][role="switch"]:hover:not(:disabled):checked {
     background-color: var(--hl-switch-on);
   }
-  input[type="checkbox"].hl-switch:checked::before {
-    transform: translateX(20px);
+  input[type="checkbox"][role="switch"]:checked::before {
+    translate: 20px 0;
   }
+}
+/* A question or a menu is read, not looked through. */
+dialog .hl-glass::before,
+[role="menu"].hl-glass::before,
+[role="dialog"].hl-glass::before {
+  background: color-mix(in srgb, var(--hl-surface) 90%, transparent);
+}
+/* On a dark sheet, a card is one step up from it. */
+[data-theme="dark"] dialog :is(.c-list, .c-card) {
+  background: var(--hl-well);
 }

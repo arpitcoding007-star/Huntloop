@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@huntloop/ui/tokens.css";
 @import "@huntloop/ui/theme.css";
+@import "@huntloop/ui/calm.css";
 
 /* Tailwind must scan the design-system package for class names. */
 @source "../../../packages/ui/src";
@@ -58,11 +59,8 @@
    or a `pb-0` beside it. */
 @utility hl-page {
   width: 100%;
-  /* Left-aligned, never centred: every page starts at the slab's padding
-     edge, so moving between Settings and Discover does not make the heading
-     jump (design/interaction-and-depth/AUDIT.md finding 8). A reading-width
-     page caps its width and stays on that edge. */
-  margin-inline: 0;
+  /* Centred in the room beside the sidebar, as in the calm mock. */
+  margin-inline: auto;
   /* The spacing-by-role tokens in tokens.css: 16 / 20 / 24 at the sides. */
   padding: var(--hl-page-top) var(--hl-gutter) var(--hl-page-bottom);
 }
@@ -350,11 +348,6 @@
    A page's title is its large title on a phone: 28px, set heavier, read at
    arm's length. The header's compact title takes over once it scrolls off. */
 @media (max-width: 1023.98px) {
-  #main .hl-heading {
-    font-size: 1.75rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
   /* Body copy one step up on a phone. */
   #main {
     scroll-padding-bottom: var(--hl-dock-space);

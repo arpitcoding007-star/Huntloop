@@ -59,11 +59,11 @@ export function SegmentedNav({ label, items, linkComponent, className }: Segment
           data-active={item.current ? "true" : undefined}
           className={cn(
             /* A finger gets the 44px target (AUDIT §5.3), not a taller label. */
-            "hl-press hl-focusable relative inline-flex shrink-0 items-center rounded-button px-4 py-1.5 text-ui font-medium whitespace-nowrap pointer-coarse:min-h-11 pointer-coarse:py-0 transition-colors duration-(--hl-duration-fast)",
+            "hl-press hl-focusable relative inline-flex shrink-0 items-center rounded-button min-h-[38px] px-4 text-[0.9375rem] font-medium whitespace-nowrap pointer-coarse:min-h-11 pointer-coarse:py-0 transition-colors duration-(--hl-duration-fast)",
             item.current
               ? /* Its own fill until the indicator has arrived under it. */
                 "bg-segment font-semibold text-fg shadow-raised group-data-slid/seg:bg-transparent group-data-slid/seg:shadow-none"
-              : "text-fg-secondary hover:text-fg",
+              : "text-fg",
           )}
         >
           {item.label}

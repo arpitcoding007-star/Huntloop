@@ -10,7 +10,8 @@
     ".": "./src/index.ts",
     "./brand": "./src/brand.ts",
     "./tokens.css": "./src/tokens.css",
-    "./theme.css": "./src/theme.css"
+    "./theme.css": "./src/theme.css",
+    "./calm.css": "./src/calm.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

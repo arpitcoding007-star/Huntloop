@@ -17,7 +17,7 @@ export default async function DuplicatePeoplePage({ params }: { params: Promise<
   const [{ data }, { data: merges }] = await Promise.all([listDuplicatePeople(org), listPersonMerges(org)]);
 
   return (
-    <div className="hl-page max-w-[1200px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title="Duplicate people"
         description="Contacts at one company who may be the same person. Merging puts their addresses, history and deals on the one you keep."

@@ -396,7 +396,7 @@ export function OpportunityTable({
               icon: Send,
               tone: "brand" as const,
               swipe: "right" as const,
-              disabledReason: campaigns.length === 0 ? "No campaigns yet. Create one under Outreach." : undefined,
+              disabledReason: campaigns.length === 0 ? "No campaigns yet. Create one under Drafts & campaigns." : undefined,
               onSelect: () => {
                 setSelected([o.id]);
                 setEnrolling(true);
@@ -497,7 +497,7 @@ export function OpportunityTable({
   );
 
   return (
-    <div className="hl-page max-w-[1600px]">
+    <div className="hl-page max-w-[1120px]">
       <PageHeader
         title="Opportunities"
         description={<>{all.length} qualified against your customer profile · ordered by verdict, then score</>}
@@ -619,7 +619,7 @@ export function OpportunityTable({
                   onClick={() => setEnrolling((open) => !open)}
                   pending={
                     campaigns.length === 0
-                      ? "There are no campaigns to add these to yet. Create one under Outreach."
+                      ? "There are no campaigns to add these to yet. Create one under Drafts & campaigns."
                       : undefined
                   }
                 >
