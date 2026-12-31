@@ -9,6 +9,8 @@ removed; never name a missing production secret or an open vulnerability here.
 
 ## [Unreleased]
 
+## [0.32.0] – 2026-12-31
+
 ### Added
 - **Huntloop reads what companies announce themselves.** For every company you have an open opportunity with, it checks their own news and blog pages every two days and files what happened, with the date and the sentence that says so. An old event in a new article keeps its old date.
 
