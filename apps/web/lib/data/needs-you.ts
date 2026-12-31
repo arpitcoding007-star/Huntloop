@@ -240,9 +240,10 @@ export async function getReachOutProgress(orgSlug: string): Promise<Loaded<Reach
           : Promise.resolve({ data: [] as { opportunity_id: string | null }[] }),
       ]);
       const metIds = (met.data ?? []).map((r) => r.opportunity_id).filter((id): id is string => Boolean(id));
+      const held = [...new Set(metIds)];
       const mine =
         userId && metIds.length > 0
-          ? await db.from("opportunities").select("id").eq("org_id", orgId).eq("owner_id", userId).in("id", [...new Set(metIds)])
+          ? await must(db.from("opportunities").select("id").eq("org_id", orgId).eq("owner_id", userId).in("id", held).limit(1000), "who owns this month's meetings")
           : { data: [] as { id: string }[] };
       const owned = new Set((mine.data ?? []).map((r) => String(r.id)));
       const goals = parseOrgProfile((org.data as { settings?: unknown } | null)?.settings).goals;
